@@ -79,14 +79,14 @@ struct Location {
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
                                            const std::vector<cora::sets::Zonotope> &R);
 
-    /// The bundle with one interval per basis of the cut of R0 and R by the hyperplane normal'x =
+    /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x =
     /// gamma (`location.guardIntersect_zonoGirard`).
     static ZonoBundle guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
                                                   const cora::sets::Zonotope &R0,
                                                   const std::vector<cora::sets::Zonotope> &R,
                                                   const cora::Tensor &normal, double gamma);
 
-    /// The bundle with one interval per basis of the parallelotope of the sets cut by the polytope
+    /// The bundle with one box per basis of the parallelotope of the sets cut by the polytope
     /// guard, each cut boxed by the method box ("fm" with fm_passes passes, "cert", or "both";
     /// `location.guardIntersect_nondetGuard`).
     static ZonoBundle guard_intersect_nondet_guard(const std::vector<cora::Tensor> &Bs,

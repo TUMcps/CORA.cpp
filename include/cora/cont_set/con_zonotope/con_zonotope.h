@@ -504,8 +504,8 @@ class ConZonotope : public ContSet {
     /// "exact" (a linear program per bound) or "iter" (interval arithmetic). Not a batch.
     ConZonotope rescale(const std::string &method = "exact") const;
 
-    /// The two halves of the set cut at the center of coordinate N (0-based) of its interval: the
-    /// intersections with the halves of the interval; and the list for every
+    /// The two halves of the set cut at the center of coordinate N (0-based) of its interval
+    /// enclosure: the intersections with the halves of that enclosure; and the list for every
     /// coordinate (split(cZ)). They cover the set. Not a batch.
     std::pair<ConZonotope, ConZonotope> split(int64_t N) const;
 

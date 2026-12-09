@@ -5,7 +5,7 @@
 // The center c and the generators G, one per row: G b = sum_i b_i G_i. Batch first, as PyTorch: the
 // center c is (batch..., elem...), the generators G are (batch..., h, elem...). A vector zonotope
 // has elem = (n), a matrix zonotope (Zonotope::matrix) elem = (r, c): a set of matrix-shaped
-// points, whose interval, sum, reduction, containment and volume are the zonotope's; its
+// points, whose interval enclosure, sum, reduction, containment and volume are the zonotope's; its
 // exponential is in mat_exp. Points and directions given to or returned by the operations are (...,
 // n), N points (..., N, n), as for every set. Immutable.
 //
@@ -183,8 +183,8 @@ class Zonotope : public ContSet {
     /// The zonotope that holds a polynomial zonotope.
     explicit Zonotope(const PolyZonotope &poly);
 
-    /// The capsule that holds the zonotope: its interval in the basis of the left singular vectors
-    /// of [-G, G], as a capsule, rotated back. Not a batch.
+    /// The capsule that holds the zonotope: its interval enclosure in the basis of the left
+    /// singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
     Capsule capsule() const;
 
     /// The zonotope as a constrained polynomial zonotope: its generators are dependent, with the

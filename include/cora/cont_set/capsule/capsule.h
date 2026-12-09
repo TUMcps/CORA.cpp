@@ -130,7 +130,7 @@ class Capsule : public ContSet {
     Ellipsoid ellipsoid(const std::string &method = "exact") const;
 
     /// The polytope of the capsule: exact for a segment or a point, in one dimension, else method
-    /// "outer" encloses it by the interval in the basis of the generator ("exact":
+    /// "outer" encloses it by the interval enclosure in the basis of the generator ("exact":
     /// Error::no_exact_alg, "inner": Error::not_supported).
     Polytope polytope(const std::string &method = "exact") const;
 
@@ -252,8 +252,8 @@ class Capsule : public ContSet {
     static Capsule origin(int64_t n);
 
     /// The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays
-    /// and the length of the shorter one joins the radius; with a vector the center shifts; with an
-    /// interval or a zonotope the center shifts by the interval's, the radius grows by its radius.
+    /// and the length of the shorter one joins the radius; a vector shifts the center; an interval
+    /// or zonotope shifts it by the center of its interval enclosure, the radius grows by its own.
     Capsule plus(const Capsule &S) const;
 
     /// The capsule shifted by the point v.

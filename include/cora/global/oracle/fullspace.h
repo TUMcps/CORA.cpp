@@ -51,7 +51,7 @@ class Fullspace {
     /// The whole space of a JSON value of the wire format of the oracle.
     static Fullspace from_json(const std::string &dtype, const Json &j);
 
-    /// R^n, and the oracle's interval of it.
+    /// R^n, and the oracle's interval enclosure of it.
     static Fullspace inf(int64_t n);
 
     /// The box around the whole space, as a whole space.

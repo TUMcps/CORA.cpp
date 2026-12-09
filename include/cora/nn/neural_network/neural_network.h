@@ -240,7 +240,7 @@ struct NnOptions {
     std::optional<bool> remove_gi = std::nullopt;
     /// Whether the errors of the activations are added to the set.
     bool use_approx_error = true;
-    /// Whether a constrained zonotope's neuron bounds come from the interval of its factors instead
+    /// Whether a constrained zonotope's neuron bounds come from the box of its factors instead
     /// of two linear programs.
     bool bound_approx = true;
 };
@@ -341,7 +341,7 @@ struct ReduceOptions {
 };
 
 /// The options of explain (no verbose output, no plots). A set of freed features keeps the class
-/// if the network on their interval as a zonotope (poly_method regression, the default)
+/// if the network on their interval enclosure as a zonotope (poly_method regression, the default)
 /// has every logit difference at most 0; a regression network: output radius <= output_threshold.
 struct ExplainOptions {
     /// "standard" (the network itself) or "abstract+refine" (reduced networks, refined on failure).
@@ -577,7 +577,7 @@ class NeuralNetwork {
                                  const std::vector<std::vector<int64_t>> &output_shapes = {},
                                  int64_t concat_dim = 0, int64_t previous = -1);
     /// The generator reduction of a batch: of the batch's generators keep the max_gens - n first of
-    /// the ascending lengths, the others become the interval
+    /// the ascending lengths, the others become the box
     /// diag(sum |g|); (B, max_gens, n). A batch with at most max_gens - n generators is kept.
     static ZonotopeBatch reduce_generators(const ZonotopeBatch &Z, int64_t max_gens);
     /// The merge buckets of an activation layer: its values at -inf and inf that are finite

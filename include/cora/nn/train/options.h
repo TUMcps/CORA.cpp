@@ -154,7 +154,7 @@ struct Pgd {
 
 // The methods -------------------------------------------------------------------------------------
 
-/// The generators of the input zonotopes of set-based training: the interval (l_inf), random
+/// The generators of the input zonotopes of set-based training: the box (l_inf), random
 /// generators, or the num_init_gens inputs of the largest gradient (sensitivity).
 enum class InitGens {
     /// Initial generators along the axes.

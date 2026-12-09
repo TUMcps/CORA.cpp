@@ -85,7 +85,7 @@ class Polytope {
 
     // Vertex form ------------------------------------------------------------------------------
 
-    /// The interval of the vertices (`interval`; `box` is the same).
+    /// The interval enclosure of the vertices (`interval`; `box` is the same).
     Interval interval() const;
 
     /// The interval that holds the mean of the vertices (`center`).

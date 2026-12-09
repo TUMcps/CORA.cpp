@@ -145,7 +145,7 @@ class ContSet {
     /// max_{x in S} d'x for a direction d (..., n); returns (...).
     Tensor support_function(const Tensor &d) const;
 
-    /// The smallest axis-aligned interval containing the set.
+    /// The tightest axis-aligned interval enclosure of the set.
     Interval interval() const;
 
     /// N random points of the set as rows (..., N, n), drawn on the host with rng.

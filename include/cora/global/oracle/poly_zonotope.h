@@ -117,7 +117,7 @@ class PolyZonotope {
     /// The Cartesian product of the polynomial zonotope and another one.
     PolyZonotope cart_prod(const cora::sets::Zonotope &Z) const;
     /// CORA's isIntersecting_(P, S, 'approx') with a polytope: false (certain) if a row of S is
-    /// violated by the interval of its image of zonotope(P), the equalities within tol.
+    /// violated by the interval enclosure of its image of zonotope(P), the equalities within tol.
     bool is_intersecting(const cora::sets::Polytope &S, double tol) const;
     /// CORA's splitDepFactor(P, id) and splitLongestGen(P): the halves [0, 1] and [-1, 0].
     std::pair<PolyZonotope, PolyZonotope> split_dep_factor(int64_t id) const;

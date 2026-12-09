@@ -83,8 +83,8 @@ class Polygon {
     /// The empty polygon of n dimensions.
     static Polygon empty();
 
-    /// The hull of the pieces, their interval, the stored pieces and vertices (2, k), the support
-    /// bound.
+    /// The hull of the pieces, their interval enclosure, the stored pieces and vertices (2, k), the
+    /// support bound.
     Polytope convex_hull() const;
 
     /// The interval enclosure of the polygon.
