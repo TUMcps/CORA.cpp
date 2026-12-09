@@ -2,12 +2,12 @@
 //
 // A process-wide counter hands out identifiers that no earlier call returned, from any thread.
 // Every operation that creates factors without identifiers given by the caller draws from it: the
-// conversions of a zonotope or a box, the fresh factors of restructure, part_zonotope and enclose,
-// the factors of linear_combination, and the second set of plus. Two sets built independently
-// therefore have no factor in common, and exact_plus, stack and the other operations that merge by
-// identifier treat them as independent. Identifiers the caller passes to the constructor stay as
-// given: equal identifiers mean the same factor, and the counter counts on above them, so a new
-// identifier is never one that a set already has.
+// conversions of a zonotope or an interval, the fresh factors of restructure, part_zonotope and
+// enclose, the factors of linear_combination, and the second set of plus. Two sets built
+// independently therefore have no factor in common, and exact_plus, stack and the other operations
+// that merge by identifier treat them as independent. Identifiers the caller passes to the
+// constructor stay as given: equal identifiers mean the same factor, and the counter counts on
+// above them, so a new identifier is never one that a set already has.
 //
 // Syntax:
 //           std::vector<int64_t> id = PolyZonotope::fresh_ids(count);

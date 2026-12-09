@@ -78,8 +78,8 @@ int main() {
         // stack of independent sets is the product: the corners are in
         const PolyZonotope S = PolyZonotope::stack({P1, P2});
         check(S.ids().size() == 2 && S.num_dependent() == 2, b + ": stack keeps both factors");
-        const Interval box = S.interval();
-        check(close(box.inf(), {-1.0, -1.0}, 1e-12) && close(box.sup(), {1.0, 1.0}, 1e-12),
+        const Interval hull = S.interval();
+        check(close(hull.inf(), {-1.0, -1.0}, 1e-12) && close(hull.sup(), {1.0, 1.0}, 1e-12),
               b + ": stack of independent sets is the square");
         // a set and its own image share the factors: the dependency stays
         const PolyZonotope N = P1.linear_map(Tensor::eye(1) * -1.0);
