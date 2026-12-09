@@ -6,8 +6,8 @@
 //
 // Sets:
 //           the constraints are [I B] x = b, the first p factors determined by the others, so that
-//           points of the set are drawn by rejection; b comes from a factor vector inside the box,
-//           so the set is nonempty
+//           points of the set are drawn by rejection; b comes from a factor vector inside the
+//           interval, so the set is nonempty
 //
 // See also: testing.h
 
@@ -64,7 +64,7 @@ inline cora::sets::ConZonotope hexagon() {
 }
 
 /// N points of the set as CORA's columns (n, N), the sets take their transpose (N, n) (#163); the
-/// free factors uniform in the box, the others from [I B] x = b, by rejection.
+/// free factors uniform in the interval, the others from [I B] x = b, by rejection.
 inline cora::Tensor sample_points(const cora::sets::ConZonotope &cz, cora::Rng &rng, int N) {
     const int64_t n = cz.dim(), m = cz.nr_generators(), p = cz.A().shape()[0];
     const std::vector<double> c = cz.c().data(), G = cz.generators().matrix_transpose().data(),
@@ -104,7 +104,7 @@ inline cora::Tensor sample_points(const cora::sets::ConZonotope &cz, cora::Rng &
     return cora::Tensor::from_data(points, {n, int64_t(N)});
 }
 
-/// Whether the column points of P are inside the box [inf, sup] up to slack.
+/// Whether the column points of P are inside the interval [inf, sup] up to slack.
 inline bool inside_box(const cora::Tensor &P, const cora::sets::Interval &I, double slack = 1e-9) {
     const std::vector<double> x = P.data(), lo = I.inf().data(), hi = I.sup().data();
     const int64_t n = P.shape()[0], N = P.shape()[1];

@@ -1,14 +1,14 @@
 // test_lean_nn_relaxation - the lines and bounds of NeuralNetwork::verify against CORALean
 //
 // Bit for bit against the oracle, every rounding cost of CORALean's definitions zero at nearest:
-// the lines of sign, the square, exp, 1 / max(x, 1), x^3, 1 / x, sin and cos over boxes (narrow
-// ones and boxes of many periods; nnLayer.relaxation), the ReLU line at optimized slopes alpha,
-// the monotone lines of softplus, root and inv_sqrt_root at both slopes on boxes of every scale,
-// the product line on a zonotope (nnLayer.productLine), the box of a softmax's sums
-// (nnLayer.softmaxSumBounds), the dual certificate (conZonotope.dualBound), a convolution's map
-// (the layer conv of nnLayer.evaluateZonotope) and CROWN's backward bound
-// (neuralNetwork.backwardBound). Another backend compares a line by its values at the box's ends,
-// not by its slope, which is ill-conditioned on a narrow box.
+// the lines of sign, the square, exp, 1 / max(x, 1), x^3, 1 / x, sin and cos over intervals (narrow
+// ones and intervals of many periods; nnLayer.relaxation), the ReLU line at optimized slopes alpha,
+// the monotone lines of softplus, root and inv_sqrt_root at both slopes on intervals of every
+// scale, the product line on a zonotope (nnLayer.productLine), the interval enclosure of a
+// softmax's sums (nnLayer.softmaxSumBounds), the dual certificate (conZonotope.dualBound), a
+// convolution's map (the layer conv of nnLayer.evaluateZonotope) and CROWN's backward bound
+// (neuralNetwork.backwardBound). Another backend compares a line by its values at the interval's
+// ends, not by its slope, which is ill-conditioned on a narrow interval.
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
@@ -53,7 +53,8 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
-/// Boxes [l, u] as columns (n, 1): random ones of every scale, plus points and boxes at zero.
+/// Intervals [l, u] as columns (n, 1): random ones of every scale, plus points and intervals at
+/// zero.
 std::pair<Tensor, Tensor> aux_boxes(oracle::Random &rnd, int64_t n) {
     std::vector<double> l, u;
     for (int64_t i = 0; i < n; ++i) {
@@ -62,14 +63,14 @@ std::pair<Tensor, Tensor> aux_boxes(oracle::Random &rnd, int64_t n) {
         l.push_back(std::min(a, b));
         u.push_back(std::max(a, b));
     }
-    // a point, a box ending at zero, one starting at zero
+    // a point, an interval ending at zero, one starting at zero
     l.insert(l.end(), {0.75, -2.0, 0.0});
     u.insert(u.end(), {0.75, 0.0, 3.0});
     const auto m = int64_t(l.size());
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
 }
 
-/// Boxes for sin and cos: ends up to 1000, widths from 1e-9 to many periods, and around pi / 2.
+/// Intervals for sin and cos: ends up to 1000, widths from 1e-9 to many periods, and around pi / 2.
 std::pair<Tensor, Tensor> aux_trig_boxes(oracle::Random &rnd, int64_t n) {
     std::vector<double> l, u;
     for (int64_t i = 0; i < n; ++i) {
@@ -77,14 +78,14 @@ std::pair<Tensor, Tensor> aux_trig_boxes(oracle::Random &rnd, int64_t n) {
         l.push_back(a);
         u.push_back(a + w);
     }
-    // a box of 50 periods, one at the maximum of sin, one ending a hair past it
+    // an interval of 50 periods, one at the maximum of sin, one ending a hair past it
     l.insert(l.end(), {-157.0, 1.5707963267948966, 1.0});
     u.insert(u.end(), {157.0, 1.5707963267948966, 1.5707963267948968});
     const auto m = int64_t(l.size());
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
 }
 
-/// Boxes for exp: u at most 40 (no overflow), widths from 0 to 30, and two subnormal widths.
+/// Intervals for exp: u at most 40 (no overflow), widths from 0 to 30, and two subnormal widths.
 std::pair<Tensor, Tensor> aux_exp_boxes(oracle::Random &rnd, int64_t n) {
     std::vector<double> l, u;
     for (int64_t i = 0; i < n; ++i) {
@@ -98,9 +99,9 @@ std::pair<Tensor, Tensor> aux_exp_boxes(oracle::Random &rnd, int64_t n) {
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
 }
 
-/// Boxes for the monotone lines: softplus anywhere up to 40, root at x >= 0 and inv_sqrt_root at
-/// x > 0 from 1e-6 to 1e4; widths from 1e-9 (1e-8 off lean, where an ulp of torch's sqrt moves the
-/// line fitted to a narrower box beyond tol) to 100 times the scale, plus points and edge boxes.
+/// Intervals for the monotone lines: softplus anywhere up to 40, root at x >= 0 and inv_sqrt_root
+/// at x > 0 from 1e-6 to 1e4; widths from 1e-9 (1e-8 off lean, where an ulp of torch's sqrt moves
+/// the line fitted to a narrower interval beyond tol) to 100 times the scale, plus points, edges.
 std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Activation a) {
     const double narrowest = oracle::pass() == "lean" ? -9.0 : -8.0;
     std::vector<double> l, u;
@@ -115,7 +116,7 @@ std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Act
             u.push_back(x + x * std::pow(10.0, rnd.uniform(narrowest, 2.0)));
         }
     }
-    // a point, then the boxes at the edges of each domain
+    // a point, then the intervals at the edges of each domain
     if (a == Activation::softplus) {
         l.insert(l.end(), {0.75, -2.0, 0.0, -700.0, -1e-300});
         u.insert(u.end(), {0.75, 0.0, 3.0, -690.0, 1e-300});
@@ -130,9 +131,9 @@ std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Act
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
 }
 
-/// The line against the oracle's over the boxes [l, u]: bit for bit on lean; on another backend by
-/// its values at both ends and its radius within the pass's tolerance of the line's scale (an ulp
-/// of exp makes a narrow box's slope ill-conditioned, not its values).
+/// The line against the oracle's over the intervals [l, u]: bit for bit on lean; on another backend
+/// by its values at both ends and its radius within the pass's tolerance of the line's scale (an
+/// ulp of exp makes a narrow interval's slope ill-conditioned, not its values).
 void aux_check(const std::string &kind, const PrivLine &line, const lean::NnLine &lean,
                const Tensor &l, const Tensor &u) {
     if (oracle::pass() == "lean") {
@@ -142,7 +143,7 @@ void aux_check(const std::string &kind, const PrivLine &line, const lean::NnLine
         oracle::check(kind + " radius", line.radius + 0.0, lean.error);
         return;
     }
-    // the values at the ends and the radius, per box
+    // the values at the ends and the radius, per interval
     const std::vector<double> lv = l.data(), uv = u.data(), m = line.slope.data(),
                               o = line.offset.data(), r = line.radius.data();
     const std::vector<double> m2 = lean.slope.gather().data(), o2 = lean.offset.gather().data(),
@@ -176,12 +177,12 @@ int main() {
             aux_check("square", priv_square_line(l, u), lean::relaxation("square", l, u), l, u);
             aux_check("reciprocal", priv_reciprocal_line(l, u),
                       lean::relaxation("reciprocal", l, u), l, u);
-            // x^3, and 1 / x on boxes above zero
+            // x^3, and 1 / x on intervals above zero
             aux_check("cube", priv_cube_line(l, u), lean::relaxation("cube", l, u), l, u);
             const Tensor pl = l.abs() + 1e-3, pu = pl + (u - l);
             aux_check("inverse", priv_inverse_line(pl, pu), lean::relaxation("inverse", pl, pu), pl,
                       pu);
-            // sin and cos on the same boxes, and on boxes of up to many periods
+            // sin and cos on the same intervals, and on intervals of up to many periods
             const auto [tl, tu] = aux_trig_boxes(rnd, n);
             for (const auto &[bl, bu] : {std::pair{l, u}, std::pair{tl, tu}}) {
                 aux_check("sin", priv_trig_line(bl, bu, false), lean::relaxation("sin", bl, bu), bl,
@@ -199,7 +200,7 @@ int main() {
         }
     });
 
-    // the monotone lines at both slopes (the default is regression) on boxes of every scale
+    // the monotone lines at both slopes (the default is regression) on intervals of every scale
     oracle::run("nnLayer.relaxation", [&](oracle::Random &rnd) {
         for (const int64_t n : {1, 6, 60}) {
             for (const auto &[kind, a] : std::vector<std::pair<std::string, Activation>>{
@@ -271,7 +272,7 @@ int main() {
         }
     });
 
-    // the box of a softmax's sums: the exps' box through the sum layer's map
+    // the interval enclosure of a softmax's sums: the exps' interval through the sum layer's map
     oracle::run("nnLayer.softmaxSumBounds", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : std::vector<std::pair<int64_t, int64_t>>{{2, 1}, {5, 3}}) {
             const Tensor W = rnd.matrix(m, n), b = rnd.vector(m) * 0.1;
@@ -329,7 +330,7 @@ int main() {
             oracle::check("conv generators", mine_G, Y.generators().gather().slice(1, 0, h));
         }
     });
-    // CROWN's backward bound of a ReLU network at the forward pass's boxes
+    // CROWN's backward bound of a ReLU network at the forward pass's intervals
     oracle::run("neuralNetwork.backwardBound", [&](oracle::Random &rnd) {
         for (const auto &[n0, n1, m] :
              std::vector<std::tuple<int64_t, int64_t, int64_t>>{{2, 3, 2}, {3, 8, 4}}) {

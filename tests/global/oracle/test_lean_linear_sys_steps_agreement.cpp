@@ -1,8 +1,9 @@
 // test_lean_linear_sys_steps_agreement - the solutions of a step against the CORALean oracle
 //
-// The boxes agree to 1e-9 (relative), not bit for bit: CORALean bounds the remainder of the Taylor
-// series by a norm and applies [e^{A dt}] as an interval matrix, where CORA takes elementwise
-// remainders and the matrix e^{A dt}. With dt = 0.01 and 10 terms the remainders are 1e-20.
+// The intervals agree to 1e-9 (relative), not bit for bit: CORALean bounds the remainder of the
+// Taylor series by a norm and applies [e^{A dt}] as an interval matrix, where CORA takes
+// elementwise remainders and the matrix e^{A dt}. With dt = 0.01 and 10 terms the remainders are
+// 1e-20.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -73,7 +74,7 @@ void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap) 
         ok = a[i] >= b[i] - slack && a[i] <= b[i] + far && c[i] <= d[i] + slack &&
              c[i] >= d[i] - far;
     }
-    test::check(ok, test::oracle::op_name() + ": inside the oracle's box and close to it");
+    test::check(ok, test::oracle::op_name() + ": inside the oracle's interval and close to it");
 }
 
 /// The body on the default backend against the oracle at nearest (the lean backend has no expm,

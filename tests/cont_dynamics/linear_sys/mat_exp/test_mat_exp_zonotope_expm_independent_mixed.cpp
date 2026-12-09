@@ -35,7 +35,7 @@ using test::close;
 
 namespace {
 
-/// The exponential of every member is in the sum of the two parts' boxes, for several orders.
+/// The exponential of every member is in the sum of the two parts' intervals, for several orders.
 void expm_ind_mixed_encloses(const std::string &b) {
     Rng rng(83);
     const Zonotope A = test::random_set(rng, 3, 2, 0.3);

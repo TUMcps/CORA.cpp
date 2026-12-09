@@ -1,4 +1,4 @@
-// test_interval_convex_hull - interval convex_hull: the hull of two boxes
+// test_interval_convex_hull - interval convex_hull: the hull of two intervals
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -34,7 +34,7 @@ void convex_hull_takes_the_extremes(const std::string &b) {
     const Interval I1(vec({-1.0, 0.0}), vec({1.0, 2.0})), I2(vec({0.0, 3.0}), vec({4.0, 5.0}));
     const Interval R = I1.convex_hull(I2);
     check(close(R.inf(), std::vector<double>{-1, 0}) && close(R.sup(), std::vector<double>{4, 5}),
-          b + ": the hull of two boxes");
+          b + ": the hull of two intervals");
     check(close(I2.convex_hull(I1).inf(), R.inf()) && close(I2.convex_hull(I1).sup(), R.sup()),
           b + ": the hull is symmetric");
     const Interval S = Interval::stack({I1, I2}).convex_hull(Interval::stack({I2, I2}));
@@ -47,11 +47,11 @@ void convex_hull_takes_the_extremes(const std::string &b) {
 void convex_hull_of_an_empty_box(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0})), E = Interval::empty(2);
     check(close(I.convex_hull(E).inf(), I.inf()) && close(E.convex_hull(I).sup(), I.sup()),
-          b + ": the empty box is neutral");
-    check(E.convex_hull(E).is_empty(), b + ": two empty boxes");
+          b + ": the empty interval is neutral");
+    check(E.convex_hull(E).is_empty(), b + ": two empty intervals");
 }
 
-/// Boxes of other dimensions are refused; with the checks off the result is the same.
+/// Intervals of other dimensions are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0})), J(vec({0.0}), vec({1.0}));
     check(test::raises([&] { I.convex_hull(J); }, Error::dimension_mismatch),

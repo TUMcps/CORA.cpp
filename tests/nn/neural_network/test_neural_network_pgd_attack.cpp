@@ -6,10 +6,10 @@
 // (PGD with CORA's settings, with momentum, step sizes per restart, hops and polish, targeted per
 // polytope, and FGSM) run on the NnProblem through make_attack, a round at a time. Their
 // properties: every candidate the attack hands to the confirm check and every counterexample lies
-// in the input box, a counterexample's float64 output lies in the unsafe set when replayed, the
-// attack finds none where the cell bounds exclude the unsafe set, the same seed repeats the same
-// candidates, counterexample and counts, and PGD finds a counterexample on most instances that have
-// one.
+// in the input interval, a counterexample's float64 output lies in the unsafe set when replayed,
+// the attack finds none where the cell bounds exclude the unsafe set, the same seed repeats the
+// same candidates, counterexample and counts, and PGD finds a counterexample on most instances that
+// have one.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -54,7 +54,7 @@ constexpr int64_t kSamples = 20000;
 
 using Vec = std::vector<double>;
 
-/// A random instance: the network with its host layers, the input box and the two halfspaces.
+/// A random instance: the network with its host layers, the input interval and the two halfspaces.
 struct Instance {
     std::optional<NeuralNetwork> net; ///< set by aux_instance
     std::vector<Vec> W, b;
@@ -81,7 +81,7 @@ double aux_act(Activation a, double v) {
 
 /// The least of a . y over the interval bounds of the output on the cell [lo, hi], rounded down.
 double aux_ibp_min(const Instance &in, Vec lo, Vec hi) {
-    // each layer's box by the center and radius of the last one
+    // each layer's interval by the center and radius of the last one
     for (std::size_t L = 0; L < in.W.size(); ++L) {
         const int64_t rows = in.sizes[L + 1], cols = in.sizes[L];
         Vec nlo(std::size_t(rows), 0.0), nhi(std::size_t(rows), 0.0);
@@ -100,7 +100,7 @@ double aux_ibp_min(const Instance &in, Vec lo, Vec hi) {
         lo = nlo;
         hi = nhi;
     }
-    // the least of a . y over the output box
+    // the least of a . y over the output interval
     double s = 0.0;
     for (int64_t j = 0; j < in.m; ++j) {
         s += in.a[std::size_t(j)] > 0 ? in.a[std::size_t(j)] * lo[std::size_t(j)]
@@ -109,12 +109,12 @@ double aux_ibp_min(const Instance &in, Vec lo, Vec hi) {
     return s - 1e-9 * (std::abs(s) + 1.0);
 }
 
-/// The least of a . y over the input box by the interval bounds of a grid of cells.
+/// The least of a . y over the input interval by the interval bounds of a grid of cells.
 double aux_certified_min(const Instance &in) {
     const int64_t per = in.n == 2 ? 64 : 16, cells = in.n == 2 ? per * per : per * per * per;
     double least = std::numeric_limits<double>::infinity();
     for (int64_t c = 0; c < cells; ++c) {
-        // the box of cell c
+        // the interval enclosure of cell c
         Vec lo(std::size_t(in.n)), hi(std::size_t(in.n));
         int64_t rest = c;
         for (int64_t d = 0; d < in.n; ++d, rest /= per) {
@@ -128,7 +128,7 @@ double aux_certified_min(const Instance &in) {
     return least;
 }
 
-/// The instance of a seed: the network, the box, the row and its two thresholds.
+/// The instance of a seed: the network, the interval, the row and its two thresholds.
 Instance aux_instance(int seed, Rng &rng) {
     Instance in;
     const Activation acts[3] = {Activation::relu, Activation::sigmoid, Activation::tanh};
@@ -162,7 +162,7 @@ Instance aux_instance(int seed, Rng &rng) {
         in.b.push_back(b);
     }
     in.net.emplace(layers, activations);
-    // the input box: a random center and radius
+    // the input interval: a random center and radius
     Vec c(std::size_t(in.n)), r(std::size_t(in.n));
     rng.uniform(c.data(), c.size(), -0.5, 0.5);
     rng.uniform(r.data(), r.size(), 0.3, 1.0);
@@ -233,7 +233,7 @@ Run aux_run(const Instance &in, double t, const std::string &method, const NnVer
     return run;
 }
 
-/// True if x (n) lies in the input box of the instance.
+/// True if x (n) lies in the input interval of the instance.
 bool aux_inside(const Instance &in, const Vec &x) {
     if (x.size() != std::size_t(in.n)) {
         return false;
@@ -252,11 +252,11 @@ bool aux_check(const Instance &in, double t, const std::string &what, const Run 
     for (const Vec &x : run.candidates) {
         inside = inside && aux_inside(in, x);
     }
-    check(inside, what + ": every candidate lies in the input box");
+    check(inside, what + ": every candidate lies in the input interval");
     if (run.result.x.empty()) {
         return false;
     }
-    check(aux_inside(in, run.result.x), what + ": the counterexample lies in the input box");
+    check(aux_inside(in, run.result.x), what + ": the counterexample lies in the input interval");
     // the replay of the counterexample
     const Vec y = in.net->evaluate(Tensor::from_data(run.result.x, {1, in.n})).data();
     double s = 0.0;

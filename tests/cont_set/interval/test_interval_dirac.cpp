@@ -1,4 +1,4 @@
-// test_interval_dirac - interval dirac: the Dirac delta and its derivatives on a box
+// test_interval_dirac - interval dirac: the Dirac delta and its derivatives on an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -35,7 +35,8 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// Whether the tensor holds exactly these numbers (infinities included).
 bool aux_same(const Tensor &t, const std::vector<double> &values) { return t.data() == values; }
 
-/// Six boxes: left of 0, right of 0, around 0, 0 as the lower end, 0 as the upper end, the point 0.
+/// Six intervals: left of 0, right of 0, around 0, 0 as the lower end, 0 as the upper end, the
+/// point 0.
 Interval aux_boxes() {
     return {vec({-3.0, 2.0, -1.0, 0.0, -2.0, 0.0}), vec({-1.0, 4.0, 1.0, 3.0, 0.0, 0.0})};
 }
@@ -58,7 +59,7 @@ void dirac_of_order_1(const std::string &b) {
 void dirac_of_higher_order(const std::string &b) {
     for (const int64_t n : {2, 5}) {
         const Interval R = aux_boxes().dirac(n);
-        // orders of the Dirac box
+        // orders of the Dirac interval
         check(aux_same(R.inf(), std::vector<double>{0, 0, -kInf, -kInf, -kInf, -kInf}) &&
                   aux_same(R.sup(), std::vector<double>{0, 0, kInf, kInf, kInf, kInf}),
               b + ": order " + std::to_string(n) + " is the line on 0");

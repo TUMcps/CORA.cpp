@@ -146,7 +146,7 @@ bool aux_covered(const HybridReachSet &R, double t, const Tensor &p) {
                 continue;
             }
             const Interval box = b.time_interval[k]->interval();
-            // the box first, then the set
+            // the interval first, then the set
             if ((box.inf() - p).max().item() <= 1e-9 && (p - box.sup()).max().item() <= 1e-9 &&
                 contains(*b.time_interval[k], Zonotope(p, p.zeros_like({0, 2})), 1e-9)) {
                 return true;
@@ -183,7 +183,7 @@ void ball(const std::string &name, alg::GuardIntersect method, BallFlow kind = B
 }
 
 /// The nonlinear ball on polynomial zonotopes (alg "poly"): the sets are polynomial zonotopes, the
-/// bounce lies between the hit times, and exact trajectories lie in the boxes of their times.
+/// bounce lies between the hit times, and exact trajectories lie in the intervals of their times.
 void ball_poly() {
     alg::HybridStandard a = aux_alg(alg::ZonoGirard{{alg::Enclose::box}});
     a.polynomialization = true;
@@ -200,7 +200,7 @@ void ball_poly() {
     const TimeRange first = R.branches[1].time_point_times[0];
     check(first[0] <= t_lo && first[1] >= t_hi && first[0] > t_lo - 0.05,
           "poly ball: the first bounce between the hit times");
-    // exact trajectories from random heights lie in the boxes of the sets of their times
+    // exact trajectories from random heights lie in the intervals of the sets of their times
     Rng rng(43);
     int missed = 0;
     for (int k = 0; k < 40; ++k) {
@@ -220,7 +220,7 @@ void ball_poly() {
         }
         missed += covered ? 0 : 1;
     }
-    check(missed == 0, "poly ball: exact states lie in the boxes");
+    check(missed == 0, "poly ball: exact states lie in the intervals");
     // exactly one initial set, and polynomialization goes with the polynomial one
     HybridReachProblem both = p;
     both.initial_set = aux_drop().initial_set;

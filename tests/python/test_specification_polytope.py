@@ -44,7 +44,7 @@ class UnsafePolytope(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def box(l1, l2, u1, u2):
-    """The box as a polytope of four rows."""
+    """The interval as a polytope of four rows."""
     return cora.sets.Polytope(np.array([[1.0, 0], [0, 1], [-1, 0], [0, -1]]), np.array([u1, u2, -l1, -l2]))
 
 

@@ -87,13 +87,13 @@ void points(const std::string &b) {
     check(V.contains(vec({0.5, 0.5}), "exact:venum"), b + ": vertices: venum");
 }
 
-/// Sets: a box, a zonotope, polytopes of both forms, the empty and the whole set.
+/// Sets: an interval, a zonotope, polytopes of both forms, the empty and the whole set.
 void aux_sets(const std::string &b) {
     const Polytope H = Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
                                 vec({1.0, 1.0, 0.0, 0.0}));
     const Interval in(vec({0.2, 0.2}), vec({0.8, 0.8})), out(vec({0.5, 0.5}), vec({1.5, 1.0}));
-    check(H.contains(in) && !H.contains(out), b + ": a box");
-    check(H.contains(in, "approx") && !H.contains(out, "approx"), b + ": a box, approx");
+    check(H.contains(in) && !H.contains(out), b + ": an interval");
+    check(H.contains(in, "approx") && !H.contains(out, "approx"), b + ": an interval, approx");
     const Zonotope Z(vec({0.5, 0.5}), Tensor({{0.3, 0.0}, {0.1, 0.3}}));
     check(H.contains(Z) && H.contains(Z, "approx"), b + ": a zonotope");
     check(!H.contains(Zonotope(vec({1.0, 1.0}), Tensor({{0.3, 0.0}, {0.0, 0.3}}))),
@@ -106,13 +106,13 @@ void aux_sets(const std::string &b) {
     check(
         H.contains(Polytope(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}), vec({0.0, 0.0, 1.0}))),
         b + ": a halfspace polytope inside");
-    // containment of polytopes and boxes
+    // containment of polytopes and intervals
     check(H.contains(Polytope::empty(2)) && !Polytope::empty(2).contains(H),
           b + ": empty is inside everything");
     check(Polytope::inf(2).contains(H) && !H.contains(Polytope::inf(2)), b + ": R^n");
     check(Polytope(Tensor({{1.0}, {4.0}})).contains(Interval(vec({2.0}), vec({3.0}))),
-          b + ": 1D: a box");
-    check(H.contains(Interval::empty(2)), b + ": the empty box");
+          b + ": 1D: an interval");
+    check(H.contains(Interval::empty(2)), b + ": the empty interval");
     check(H.contains(H) &&
               Polytope(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}})).contains(H),
           b + ": a set contains itself");
@@ -150,7 +150,7 @@ void refusals() {
                        Error::dimension_mismatch),
           "contains: the set has the dimension of the polytope");
     check(test::raises([&] { H.contains(H, "approx"); }, Error::not_supported),
-          "contains: approx needs a zonotope or a box");
+          "contains: approx needs a zonotope or an interval");
     check(test::raises(
               [&] {
                   Polytope(Tensor::ones({2, 1, 2}), Tensor::ones({2, 1})).contains(vec({0.0, 0.0}));
@@ -162,8 +162,8 @@ void refusals() {
     check(H.contains(vec({0.5, 0.5})), "contains: the same with the checks off");
 }
 
-/// Samples are contained, probes beyond the box are not, the vertex route agrees with the
-/// halfspace route, and a polytope contains the boxes of its inner scaling.
+/// Samples are contained, probes beyond the interval are not, the vertex route agrees with the
+/// halfspace route, and a polytope contains the intervals of its inner scaling.
 void properties(const std::string &b) {
     Rng rng(4);
     for (const int n : {2, 3}) {
@@ -171,7 +171,7 @@ void properties(const std::string &b) {
         check(Q.contains(test::sample_points(Q, rng, 30)).all(),
               b + ": samples, " + std::to_string(n) + "D");
         check(!Q.contains(Q.interval().sup() + 0.5),
-              b + ": beyond the box, " + std::to_string(n) + "D");
+              b + ": beyond the interval, " + std::to_string(n) + "D");
         const Tensor points = test::sphere_points(rng, n, n + 3);
         const Polytope V(points), H(V.constraints().A, V.constraints().b);
         bool same = true;
@@ -183,8 +183,9 @@ void properties(const std::string &b) {
         }
         check(same, b + ": vertices and halfspaces agree, " + std::to_string(n) + "D");
         const Interval inner(Q.center() - 0.05, Q.center() + 0.05);
-        // a small box about the center
-        check(Q.contains(inner), b + ": a small box about the center, " + std::to_string(n) + "D");
+        // a small interval about the center
+        check(Q.contains(inner),
+              b + ": a small interval about the center, " + std::to_string(n) + "D");
     }
 }
 

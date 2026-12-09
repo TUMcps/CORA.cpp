@@ -45,7 +45,7 @@ void norms_of_the_example(const std::string &b) {
           b + ": the Frobenius norm");
     check(close(set_norm(A, Tensor::Norm::fro).item(), A.interval().norm(Tensor::Norm::fro).item(),
                 0),
-          b + ": the norm of the box around the set");
+          b + ": the norm of the interval enclosure of the set");
 }
 
 /// No member has a larger norm; a batch gives one bound per set.

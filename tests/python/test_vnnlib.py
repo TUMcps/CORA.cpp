@@ -1,14 +1,13 @@
-"""test_vnnlib - VNN-LIB 1.0 and 2.0 properties as input boxes and unions of output polytopes
+"""test_vnnlib - VNN-LIB 1.0 and 2.0 properties as input intervals and unions of output polytopes
 
-The 1.0 reader on boxes, comparisons of two outputs and of an output with a constant (both
-directions), a disjunction of conjunctions, and a disjunction of input boxes (ACAS Xu's property
-6) merged per box; a 2.0 text, written by to_vnnlib2 from the 1.0 text (exponents as decimals),
-reads to the same arrays bit for bit; a 2.0 input fixed by ==, a scaled bound and a box of 2000
-inputs; errors for unbounded and empty inputs and for an input constraint that is no box; a 2.0
-text with exponents reads too; the specifications as cora objects. Two networks (equal-to): their
-inputs and outputs stacked, the relations of inputs, a row of both outputs; products of variables
-and comparisons of inputs with outputs are not polytopes.
-"""
+The 1.0 reader on intervals, comparisons of two outputs and of an output with a constant (both
+directions), a disjunction of conjunctions, and a disjunction of input intervals (ACAS Xu's property
+6) merged per interval; a 2.0 text, written by to_vnnlib2 from the 1.0 text (exponents as decimals),
+reads to the same arrays bit for bit; a 2.0 input fixed by ==, a scaled bound and an interval of
+2000 inputs; errors for unbounded and empty inputs and for an input constraint that is no interval;
+a 2.0 text with exponents reads too; the specifications as cora objects. Two networks (equal-to):
+their inputs and outputs stacked, the relations of inputs, a row of both outputs; products of
+variables and comparisons of inputs with outputs are not polytopes. """
 
 # Authors:       Claude Opus 5.5
 # Written:       21-November-2026
@@ -49,7 +48,7 @@ class Version1(unittest.TestCase):
         np.testing.assert_array_equal(case.polytopes[1][1], [-2, 0])
 
     def test_disjunction_of_boxes(self):
-        # two boxes times two output disjuncts: two cases of two polytopes each
+        # two intervals times two output disjuncts: two cases of two polytopes each
         p = parse_vnnlib(TWO_BOXES, 3, 3)
         self.assertEqual([len(c.polytopes) for c in p.cases], [2, 2])
         np.testing.assert_array_equal([c.lo[0] for c in p.cases], [0, 2])
@@ -98,7 +97,7 @@ class Version2(unittest.TestCase):
         np.testing.assert_array_equal(b, [-1.5])
 
     def test_input_atoms(self):
-        # an input fixed by ==, a scaled bound and 2000 inputs of a box; a sum of inputs is no box
+        # an input fixed by ==, a scaled bound and 2000 inputs of an interval; a sum of inputs is none
         n = 2000
         head = (
             "(vnnlib-version <2.0>)\n(declare-network N\n"
@@ -117,7 +116,7 @@ class Version2(unittest.TestCase):
         self.assertEqual(case.relations, [({0: 1.0, 1: 1.0}, -1.0)])
 
     def test_box_lines(self):
-        # box lines (either bound first) read apart: the same cases as by the parser alone
+        # interval lines (either bound first) read apart: the same cases as by the parser alone
         import cora.nn.vnnlib as reader
 
         head = ("(vnnlib-version <2.0>)\n(declare-network N\n (declare-input X float32 [2, 3])\n"
@@ -141,7 +140,7 @@ class Version2(unittest.TestCase):
         np.testing.assert_array_equal(fast.cases[0].lo, [0.0, -0.25, -0.5, -0.75, -1.0, -1.0])
         np.testing.assert_array_equal(fast.cases[0].hi, [0.0, 0.5, 1.0, 1.5, 2.0, 0.25])
         self.assertEqual(len(fast.cases[0].polytopes), 2)
-        # an output in a box line: the whole text by the parser
+        # an output in an interval line: the whole text by the parser
         output_box = "(assert (and (>= Y[0] -9.0) (<= Y[0] 9.0)))\n"
         self.assertEqual(reader.parse_with_boxes(text + output_box)[1], {})
 
@@ -189,7 +188,7 @@ class SeveralNetworks(unittest.TestCase):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-# f and g (equal-to): a box of X_f, X_g[0] <= X_f[0], X_g[1] == X_f[1], Y_f[0,1] < Y_g[0,1]
+# f and g (equal-to): an interval of X_f, X_g[0] <= X_f[0], X_g[1] == X_f[1], Y_f[0,1] < Y_g[0,1]
 PAIR = (
     "(vnnlib-version <2.0>)\n"
     "(declare-network f\n (declare-input X_f real [1, 2])\n (declare-output Y_f real [1, 2])\n)\n"

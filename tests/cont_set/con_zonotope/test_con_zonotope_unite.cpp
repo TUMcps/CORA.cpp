@@ -31,17 +31,17 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: the union of two boxes is enclosed, and the result has no constraints.
+/// Hand-computed: the union of two intervals is enclosed, and the result has no constraints.
 void unite_known(const std::string &b) {
     const ConZonotope left(vec({-2.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     const ConZonotope right(vec({2.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     const ConZonotope u = left.unite(right);
     check(u.A().numel() == 0, b + ": no constraints");
     check(u.contains(left.interval()) && u.contains(right.interval()),
-          b + ": both boxes are inside");
+          b + ": both intervals are inside");
     check(u.contains(vec({0.0, 0.0})), b + ": and the gap, the set is convex");
     check(left.unite(Interval(vec({1.0, -1.0}), vec({3.0, 1.0}))).contains(right.interval()),
-          b + ": with a box");
+          b + ": with an interval");
     check(left.unite(vec({5.0, 5.0})).contains(vec({5.0, 5.0})), b + ": with a point");
     check(left.unite({right, left}).contains(right.interval()), b + ": with a list");
     check((Set(left) | Set(right))->dim() == 2, b + ": the operator");

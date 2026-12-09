@@ -1,4 +1,4 @@
-// test_con_zonotope_contains - ConZonotope::contains: points, zonotopes and boxes in the set
+// test_con_zonotope_contains - ConZonotope::contains: points, zonotopes and intervals in the set
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -39,29 +39,30 @@ void contains_known(const std::string &b) {
     check(segment.contains(vec({0.5, 0.5})) && segment.contains(vec({0.0, 1.0})),
           b + ": points of the segment");
     check(!segment.contains(vec({0.5, 0.6})) && !segment.contains(vec({1.5, -0.5})),
-          b + ": a point off the line, a point on the line beyond the box");
+          b + ": a point off the line, a point on the line beyond the interval");
     check(segment.contains(Tensor({{0.5, 0.5}, {1.0, 0.0}})).all(), b + ": several points: all in");
     check(!segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}})).all(),
           b + ": several points: one out");
     check(test::close(segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}, {1.0, 0.0}})).tensor(),
                       {1.0, 0.0, 1.0}),
           b + ": several points: a flag each");
-    // a tolerance, then zonotopes and boxes in the segment
+    // a tolerance, then zonotopes and intervals in the segment
     check(segment.contains(vec({0.5, 0.5 + 1e-9}), "exact", 1e-6),
           b + ": a tolerance admits a point off the line");
     check(segment.contains(Zonotope(vec({0.5, 0.5}), Tensor({{0.25, -0.25}}))),
           b + ": a zonotope on it");
     check(!segment.contains(Zonotope(vec({0.5, 0.5}), Tensor({{0.25, 0.25}}))),
           b + ": a zonotope across it");
-    check(segment.contains(Interval(vec({0.5, 0.5}), vec({0.5, 0.5}))), b + ": a point box");
+    check(segment.contains(Interval(vec({0.5, 0.5}), vec({0.5, 0.5}))), b + ": a point interval");
     check(!segment.contains(Interval(vec({0.0, 0.0}), vec({1.0, 1.0}))),
-          b + ": a box is not in a segment");
+          b + ": an interval is not in a segment");
     // the box [-1, 1]^2 as a constrained zonotope with a trivial constraint
     const ConZonotope square(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.0, 0.0}}),
                              Tensor({{0.0, 0.0, 1.0}}), vec({0.0}));
-    check(square.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.0}))), b + ": a box in a square");
+    check(square.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.0}))),
+          b + ": an interval in a square");
     check(!square.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
-          b + ": a box sticking out");
+          b + ": an interval sticking out");
     check(square.contains(Zonotope(vec({0.0, 0.0}), Tensor({{0.5, 0.5}, {0.5, -0.5}}))),
           b + ": a zonotope in a square");
     check(square.contains(vec({1.0 + 1e-9, 0.0}), "exact", 1e-6), b + ": a tolerance admits it");
@@ -88,10 +89,10 @@ void contains_property(const std::string &b) {
         const ConZonotope A = test::random_con_zonotope(rng, 3, 5, 2);
         check(A.contains(test::sample_points(A, rng, 40).matrix_transpose(), "exact", 1e-7).all(),
               b + ": the sampled points");
-        check(!A.contains(A.interval().sup() + Tensor::ones({3})), b + ": beyond the box");
-        // a small box around the center, and its corners, are in a full-dimensional set
+        check(!A.contains(A.interval().sup() + Tensor::ones({3})), b + ": beyond the interval");
+        // a small interval around the center, and its corners, are in a full-dimensional set
         const Tensor c = A.center();
-        check(A.contains(Interval(c - 1e-6, c + 1e-6)), b + ": a tiny box around the center");
+        check(A.contains(Interval(c - 1e-6, c + 1e-6)), b + ": a tiny interval around the center");
     }
 }
 

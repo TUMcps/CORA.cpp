@@ -36,8 +36,8 @@ using test::vec;
 
 namespace {
 
-/// Whether two sets have the same box.
-// the boxes of two sets agree
+/// Whether two sets have the same interval.
+// the intervals of two sets agree
 bool same_box(const ContSet &A, const ContSet &B) {
     const Interval a = A.interval(), b = B.interval();
     return test::close(a.inf(), b.inf(), 1e-12) && test::close(a.sup(), b.sup(), 1e-12);

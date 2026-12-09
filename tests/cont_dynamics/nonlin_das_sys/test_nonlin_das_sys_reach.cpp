@@ -92,7 +92,7 @@ DaeDecomposition coupled_decomposition() {
         test::vec({0.0})};
 }
 
-/// Whether the sample j of the run T lies in the box of Z, up to `tol`.
+/// Whether the sample j of the run T lies in the interval enclosure of Z, up to `tol`.
 bool in_box(const Zonotope &Z, const Trajectory &T, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

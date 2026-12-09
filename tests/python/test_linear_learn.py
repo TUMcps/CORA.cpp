@@ -61,7 +61,7 @@ with cora.backend("torch"):
 
 
 def loss(A, measurements):
-    """How far the measurements (a Trajectory) leave the boxes around the time-point sets."""
+    """How far the measurements (a Trajectory) leave the interval enclosures of the time-point sets."""
     R = cora.dynamics.LinearSys(A).reach(X0, time_step=0.1, t_final=1.0, taylor_terms=6)
     boxes = [Z.interval() for Z in R.time_point]
     inf = torch.stack([b.inf for b in boxes])  # (steps + 1, 2), as the time axis of x

@@ -33,8 +33,8 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: squares apart, touching, within tol; a diamond and a box near its corner, which
-/// the boxes around them (type "approx") cannot tell apart.
+/// Hand-computed: squares apart, touching, within tol; a diamond and an interval near its corner,
+/// which the intervals around them (type "approx") cannot tell apart.
 void intersecting_known(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     const auto square_at = [](double x) {
@@ -50,9 +50,9 @@ void intersecting_known(const std::string &b) {
     const Interval corner(vec({0.6, 0.6}), vec({1.0, 1.0}));
     check(!diamond.is_intersecting(corner), b + ": the diamond |x| + |y| <= 1 misses [0.6, 1]^2");
     check(diamond.is_intersecting(corner, "approx"),
-          b + ": their boxes meet, so 'approx' says true");
+          b + ": their intervals meet, so 'approx' says true");
     check(diamond.is_intersecting(Interval(vec({0.2, 0.2}), vec({1.0, 1.0}))),
-          b + ": a box that cuts the diamond");
+          b + ": an interval that cuts the diamond");
     check(!diamond.is_intersecting(Zonotope(vec({0.9, 0.9}), Tensor({{0.1, 0.1}}))),
           b + ": a segment beyond the corner");
 
@@ -63,7 +63,7 @@ void intersecting_known(const std::string &b) {
           b + ": points: all must be in");
     check(is_intersecting(Z, square_at(1.5)), b + ": through the registry");
     check(!is_intersecting(Z, Interval(vec({3.0, 0.0}), vec({4.0, 1.0}))),
-          b + ": zonotope and box through the registry");
+          b + ": zonotope and interval through the registry");
 }
 
 /// Stated property: symmetric; true when a sampled point of one lies in the other; false when a

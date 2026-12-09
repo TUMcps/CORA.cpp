@@ -6,7 +6,7 @@
 // supportFunc; the Booleans contains, isIntersecting (a proof of disjointness), isequal, isConvex,
 // isFullDim, isBounded and representsa (emptySet); empty. Not compared: vertices (CORA.cpp gives
 // the outline of every piece, CORALean the stored vertices) and the clipping operations, which
-// CORALean answers with boxes.
+// CORALean answers with intervals.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -136,7 +136,7 @@ int main() {
         const Polygon A = aux_polygon(rnd, 2);
         aux_check("project", A.project({1, 0}), lean::Polygon(A).project({1, 0}));
     });
-    // the hull, the box, the pieces and the support bound
+    // the hull, the interval, the pieces and the support bound
     oracle::run("polygon.convHull", [](oracle::Random &rnd) {
         const Polygon A = aux_polygon(rnd, 3);
         oracle::check("convHull", A.convex_hull(), lean::Polygon(A).convex_hull());

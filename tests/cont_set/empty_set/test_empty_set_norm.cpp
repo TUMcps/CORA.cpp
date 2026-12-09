@@ -30,7 +30,7 @@ using test::check;
 
 namespace {
 
-/// The same -Inf for every type and mode, and for the empty box; a batch-free (1, 1) tensor.
+/// The same -Inf for every type and mode, and for the empty interval; a batch-free (1, 1) tensor.
 void the_norm_is_minus_infinity(const std::string &b) {
     const std::vector<double> minus_inf{-std::numeric_limits<double>::infinity()};
     const EmptySet E(2);
@@ -41,7 +41,7 @@ void the_norm_is_minus_infinity(const std::string &b) {
               b + ": the empty set");
     }
     check(static_cast<const ContSet &>(Interval::empty(2)).norm().data() == minus_inf,
-          b + ": the empty box");
+          b + ": the empty interval");
 }
 
 /// A mode outside CORA's three is refused; with the checks off the call goes through.

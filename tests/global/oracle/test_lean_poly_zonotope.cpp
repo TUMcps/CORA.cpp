@@ -151,16 +151,16 @@ int main() {
         }
     });
 
-    // the sum with a polynomial zonotope, a zonotope, a box and a point
+    // the sum with a polynomial zonotope, a zonotope, an interval and a point
     oracle::run("polyZonotope.plus", [](oracle::Random &rnd) {
         for (const Dims &s : kDims) {
             const Raw r = aux_raw(rnd, s, true), q = aux_raw(rnd, {s.n, s.h, s.p, s.q}, true);
             const PolyZonotope P = aux_set(r), Q = aux_set(q);
             oracle::check("plus pZ", P.plus(Q), aux_lean(r).plus(aux_lean(q)));
-            // a zonotope, a box and a point join the independent part
+            // a zonotope, an interval and a point join the independent part
             const Zonotope Z(rnd.point(s.n), rnd.matrix(s.n, 3).matrix_transpose());
             oracle::check("plus Z", P.plus(Z), aux_lean(r).plus(Z));
-            // the point after the box, as the oracle's op takes them
+            // the point after the interval, as the oracle's op takes them
             const Interval I = rnd.box(s.n);
             oracle::check("plus I", P.plus(I), aux_lean(r).plus(I));
             const Tensor v = rnd.point(s.n);
@@ -185,7 +185,7 @@ int main() {
         }
     });
 
-    // the box of that zonotope
+    // the interval enclosure of that zonotope
     oracle::run("polyZonotope.interval", [](oracle::Random &rnd) {
         for (const Dims &s : kDims) {
             const Raw r = aux_raw(rnd, s, true);
@@ -283,7 +283,7 @@ int main() {
         }
     });
 
-    // CORA's quadMap: nonzeroFilter, the box of one output, no dependent generators
+    // CORA's quadMap: nonzeroFilter, the interval enclosure of one output, no dependent generators
     oracle::run("polyZonotope.quadMap", [](oracle::Random &rnd) {
         const auto compare = [](const std::string &what, const Raw &r,
                                 const std::vector<Tensor> &Q) {

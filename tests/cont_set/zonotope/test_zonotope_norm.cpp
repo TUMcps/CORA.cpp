@@ -40,8 +40,8 @@ namespace {
 
 using Norm = Tensor::Norm;
 
-/// Hand-computed: the box around the zonotope is [0, 2] x [-3, 1], whose largest magnitudes are (2,
-/// 3).
+/// Hand-computed: the interval enclosure of the zonotope is [0, 2] x [-3, 1], whose largest
+/// magnitudes are (2, 3).
 void norm_known(const std::string &b) {
     const Zonotope Z(vec({1.0, -1.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}));
     check(close(Z.norm(), std::vector<double>{std::sqrt(13.0)}, 1e-14),
@@ -53,11 +53,11 @@ void norm_known(const std::string &b) {
     check(batch.norm(Norm::one).shape() == std::vector<int64_t>({2}),
           b + ": a batch gives one per member");
     check(close(batch.norm(Norm::one).slice(0, 1, 2).squeeze(0), std::vector<double>{15}, 0),
-          b + ": member 2: the box [10, 12] x [-3, 1]");
+          b + ": member 2: the interval [10, 12] x [-3, 1]");
 }
 
 /// Stated property: no point of the zonotope has a larger norm, and the bound is attained by the
-/// box.
+/// interval.
 void norm_bounds_the_points(const std::string &b) {
     cora::Rng rng(15);
     const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, 4);

@@ -37,7 +37,7 @@ using test::check;
 
 namespace {
 
-/// The problem of CORA's example: a box around the MATLAB window, a small input set.
+/// The problem of CORA's example: an interval around the MATLAB window, a small input set.
 ReachProblem<> aux_problem() {
     return {.initial_set =
                 Zonotope(test::arx::nonlinear_y0().reshape(Shape{6}), Tensor::eye(6) * 0.05),

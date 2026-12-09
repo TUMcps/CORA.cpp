@@ -30,7 +30,7 @@ using test::vec;
 
 namespace {
 
-/// The box `[1, 3] x [0, 2]` as a zonotope.
+/// The interval `[1, 3] x [0, 2]` as a zonotope.
 Zonotope box() { return {Tensor({2.0, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})}; }
 
 /// The halfspace {x | a'x <= b} as a safe set.
@@ -59,7 +59,7 @@ void safe_polytope(const std::string &b) {
     check(low_top.set().is<Polytope>(), b + ": the set is kept");
     // the same polytope decides an interval, a constrained zonotope and a bundle
     const Specification spec = Specification::safe_set(Polytope(A, vec({3.0, 2.0})));
-    check(spec.check(Interval(test::vec({1.0, 0.0}), test::vec({3.0, 2.0}))), b + ": a box");
+    check(spec.check(Interval(test::vec({1.0, 0.0}), test::vec({3.0, 2.0}))), b + ": an interval");
     check(spec.check(ConZonotope(Z)), b + ": a constrained zonotope");
     check(!spec.check(ConZonotope(Zonotope(Tensor({2.5, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})))),
           b + ": a shifted one is left");

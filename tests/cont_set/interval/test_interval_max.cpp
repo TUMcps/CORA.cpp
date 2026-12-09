@@ -1,4 +1,4 @@
-// test_interval_max - interval max: the elementwise larger of two boxes
+// test_interval_max - interval max: the elementwise larger of two intervals
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -57,7 +57,7 @@ void max_takes_the_larger_bounds(const std::string &b) {
 void checks_and_their_switch() {
     const Interval I(vec({0.0, -1.0}), vec({2.0, 1.0}));
     check(test::raises([&] { I.max(Interval(vec({0.0}), vec({1.0}))); }, Error::dimension_mismatch),
-          "max: a box of dimension 1");
+          "max: an interval of dimension 1");
     check(test::raises([&] { I.max(vec({1.0, 2.0, 3.0})); }, Error::dimension_mismatch),
           "max: three numbers for two coordinates");
     const Tensor on = I.max(vec({1.0, 0.5})).sup();

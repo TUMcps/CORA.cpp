@@ -3,8 +3,9 @@
 // result, member by member
 //
 // The oracle's plain `zonoBundle.quadMap` maps each member through its own (wider) enclosure, so
-// the box of each member of CORA.cpp's result lies inside the box of the oracle's member; the
-// bit-exact comparison is test_lean_zono_bundle_quad_map, against `zonoBundle.quadMapCora`.
+// the interval of each member of CORA.cpp's result lies inside the interval enclosure of the
+// oracle's member; the bit-exact comparison is test_lean_zono_bundle_quad_map, against
+// `zonoBundle.quadMapCora`.
 
 // Authors:       Claude Opus 5.5
 // Written:       07-November-2026
@@ -46,7 +47,7 @@ int main() {
         const lean::ZonoBundle theirs = lean::ZonoBundle(a).quad_map(theirs_Q);
         test::check(mine.parallel_sets() == int64_t(theirs.zonotopes().size()),
                     "zonoBundle.quadMap: one member per member");
-        // member by member, as the boxes they span
+        // member by member, as the intervals they span
         for (std::size_t i = 0; i < theirs.zonotopes().size(); ++i) {
             oracle::check_inside(mine.zonotopes()[i].interval(), theirs.zonotopes()[i].interval());
         }

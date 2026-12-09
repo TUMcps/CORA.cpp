@@ -30,7 +30,8 @@ using test::vec;
 
 namespace {
 
-/// The same box as an interval and as a zonotope is equal in either order; a different one is not.
+/// The same interval as an interval and as a zonotope is equal in either order; a different one is
+/// not.
 void equality_across_classes(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0})), J(vec({-1.0, 0.0}), vec({1.0, 2.001}));
     const Zonotope Z(vec({0.0, 1.0}), Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2})),

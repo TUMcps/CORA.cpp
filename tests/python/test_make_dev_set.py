@@ -1,4 +1,4 @@
-"""test_make_dev_set - the sub-boxes and the 2.0-only comparison of examples/vnncomp/make_dev_set.py
+"""test_make_dev_set - the sub-intervals and 2.0-only comparison of examples/vnncomp/make_dev_set.py
 """
 
 # Authors:       Claude Opus 5.5
@@ -39,7 +39,7 @@ class SubBoxes(unittest.TestCase):
         out = script._resample_boxes(text, np.random.default_rng(0))
         bounds = {(op, i): float(v) for op, i, v in re.findall(r"\((<=|>=) X_(\d+) (\S+?)\)", out)}
         numbers = {f"X_{i}{op}": v for (op, i), v in bounds.items()}
-        # the fixed input stays, the free one lies inside its box
+        # the fixed input stays, the free one lies inside its interval
         self.assertEqual(numbers["X_0<="], 0.5)
         self.assertEqual(numbers["X_0>="], 0.5)
         self.assertGreaterEqual(numbers["X_1>="], 0.0)

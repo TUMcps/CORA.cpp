@@ -1,4 +1,4 @@
-// test_interval_enlarge - interval enlarge: a box scaled about its center
+// test_interval_enlarge - interval enlarge: an interval scaled about its center
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -43,7 +43,7 @@ void enlarge_scales_about_the_center(const std::string &b) {
               close(Q.sup(), std::vector<double>{1.5, 3}),
           b + ": a column scales each dimension, 0 gives the center");
     check(close(I.enlarge(1.0).inf(), I.inf()) && close(I.enlarge(1.0).sup(), I.sup()),
-          b + ": a factor of 1 keeps the box");
+          b + ": a factor of 1 keeps the interval");
     const Interval S = Interval::stack({I, I}).enlarge(2.0);
     check(S.inf().shape() == std::vector<int64_t>({2, 2}), b + ": a batch has a batch shape");
     check(close(S.sup().slice(0, 1, 2).reshape({2}), R.sup()), b + ": a batch member");
@@ -70,7 +70,7 @@ void enlarge_unbounded_boxes(const std::string &b) {
           b + ": a bounded dimension scales");
 }
 
-/// A negative factor, a factor of the wrong shape, and f < 1 on an unbounded box are refused;
+/// A negative factor, a factor of the wrong shape, and f < 1 on an unbounded interval are refused;
 /// with the checks off the result is the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 5.0}));
@@ -78,7 +78,7 @@ void checks_and_their_switch() {
     check(test::raises([&] { I.enlarge(vec({1.0, 1.0, 1.0})); }, Error::dimension_mismatch),
           "enlarge: three factors for two dimensions");
     check(test::raises([&] { Interval::unbounded(1).enlarge(0.5); }, Error::not_supported),
-          "enlarge: f < 1 on an unbounded box");
+          "enlarge: f < 1 on an unbounded interval");
     const Tensor on = I.enlarge(2.0).sup();
     ChecksScope off(false);
     check(close(I.enlarge(2.0).sup(), on, 0), "enlarge: the same with the checks off");

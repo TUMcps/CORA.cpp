@@ -62,7 +62,7 @@ void linear_map_cases_of_cora(const std::string &b) {
 }
 
 /// PROPERTY: for random matrices, with and without a zero row, every sampled image M x lies in the
-/// box of the result (it is an enclosure).
+/// interval of the result (it is an enclosure).
 void the_result_encloses_the_image(const std::string &b) {
     Rng rng(4);
     for (int trial = 0; trial < 20; ++trial) {

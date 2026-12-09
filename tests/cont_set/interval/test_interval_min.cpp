@@ -1,4 +1,4 @@
-// test_interval_min - interval min: the elementwise smaller of two boxes
+// test_interval_min - interval min: the elementwise smaller of two intervals
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -57,7 +57,7 @@ void min_takes_the_smaller_bounds(const std::string &b) {
 void checks_and_their_switch() {
     const Interval I(vec({0.0, -1.0}), vec({2.0, 1.0}));
     check(test::raises([&] { I.min(Interval(vec({0.0}), vec({1.0}))); }, Error::dimension_mismatch),
-          "min: a box of dimension 1");
+          "min: an interval of dimension 1");
     check(test::raises([&] { I.min(vec({1.0, 2.0, 3.0})); }, Error::dimension_mismatch),
           "min: three numbers for two coordinates");
     const Tensor on = I.min(vec({1.0, 0.5})).sup();

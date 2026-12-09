@@ -32,14 +32,15 @@ using test::vec;
 
 namespace {
 
-/// The unchecked form gives what the entry gives: a zonotope contains a small box, not a far one.
+/// The unchecked form gives what the entry gives: a zonotope contains a small interval, not a far
+/// one.
 void contains_impl_agrees_with_the_entry(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0})), J(vec({0.5, 1.0}), vec({3.0, 3.0})),
         K(vec({-0.25, 0.75}), vec({0.25, 1.25}));
     const Zonotope Z(vec({0.0, 1.0}), Tensor::from_data({0.5, 0.0, 0.0, 0.5}, {2, 2}));
     check(cora::sets::detail::contains_impl(Z, K, std::nullopt) &&
               !cora::sets::detail::contains_impl(Z, J, std::nullopt),
-          b + ": a zonotope contains a box");
+          b + ": a zonotope contains an interval");
     for (const ContSet *B : {static_cast<const ContSet *>(&J), static_cast<const ContSet *>(&K),
                              static_cast<const ContSet *>(&Z)}) {
         check(cora::sets::detail::contains_impl(Z, *B, std::nullopt) == contains(Z, *B),

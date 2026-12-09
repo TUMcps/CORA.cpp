@@ -41,7 +41,7 @@ void enclose_known(const std::string &b) {
     check(close(image.generators().matrix_transpose(), {1.5, -2, -0.5}, 0),
           b + ": (G+G2)/2, (c-c2)/2, (G-G2)/2");
     check(close(image.interval().inf(), {-2}, 1e-9) && close(image.interval().sup(), {6}, 1e-9),
-          b + ": the box [-2, 6] holds both");
+          b + ": the interval [-2, 6] holds both");
     // the second set with fewer generators: the longer one's extra generators are kept
     const ConZonotope two(vec({0.0}), Tensor({{1.0}, {0.5}}));
     const ConZonotope shorter(vec({4.0}), Tensor({{1.0}}));

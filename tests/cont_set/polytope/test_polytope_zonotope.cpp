@@ -32,7 +32,7 @@ using test::close;
 
 namespace {
 
-/// Squares and triangles are enclosed; the zonotope of a box contains the box.
+/// Squares and triangles are enclosed; the zonotope of an interval contains the interval.
 void enclosures(const std::string &b) {
     for (const Polytope &P : {test::square_h(), test::square_v(), test::triangle_h()}) {
         const Zonotope Z = P.zonotope();

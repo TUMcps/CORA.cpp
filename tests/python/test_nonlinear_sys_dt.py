@@ -34,7 +34,7 @@ def pendulum():
 
 
 def start():
-    # the initial set: a box around (1, 0.5)
+    # the initial set: an interval around (1, 0.5)
     return cora.sets.Zonotope(cora.Tensor([1.0, 0.5]), 0.05 * cora.Tensor.eye(2))
 
 

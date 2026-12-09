@@ -1,4 +1,4 @@
-// test_linear_sys_expm_remainder - the error box of the truncated exponential series, a public
+// test_linear_sys_expm_remainder - the error interval of the truncated exponential series, a public
 //
 // building block of reach
 
@@ -28,7 +28,7 @@ using test::check;
 
 namespace {
 
-/// The box is symmetric around 0 and shrinks with more Taylor terms.
+/// The interval is symmetric around 0 and shrinks with more Taylor terms.
 void the_box_shrinks_with_the_terms() {
     const LinearSys sys = LinearSys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}));
     const Interval E4 = sys.expm_remainder(0.1, 4), E8 = sys.expm_remainder(0.1, 8);
@@ -38,10 +38,10 @@ void the_box_shrinks_with_the_terms() {
     for (std::size_t i = 0; i < w4.size(); ++i) {
         smaller = smaller && w8[i] <= w4[i] && w8[i] >= 0;
     }
-    check(smaller, "8 terms leave a smaller box than 4");
+    check(smaller, "8 terms leave a smaller interval than 4");
 }
 
-/// A step size of zero and no terms are refused; the checks off give the same box.
+/// A step size of zero and no terms are refused; the checks off give the same interval.
 void checks_and_their_switch() {
     const LinearSys sys = LinearSys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}));
     check(test::raises([&] { sys.expm_remainder(0.0, 4); }, Error::wrong_value), "time_step 0");

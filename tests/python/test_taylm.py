@@ -1,4 +1,4 @@
-"""test_taylm - the Taylm class in Python: models of boxes and zonotopes, arithmetic and bounds.
+"""test_taylm - the Taylm class in Python: models of intervals and zonotopes, arithmetic and bounds.
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -28,7 +28,7 @@ import numpy as np
 
 
 class Models(unittest.TestCase):
-    # a box gives its own bounds, a zonotope its coordinates
+    # an interval gives its own bounds, a zonotope its coordinates
     def test_factories(self):
         x = models()
         self.assertEqual(x[0].num_vars, 2)
@@ -67,7 +67,7 @@ class Models(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def models():
-    """The models of the box [1, 3] x [0, 2]."""
+    """The models of the interval [1, 3] x [0, 2]."""
     return cora.sets.Taylm.from_interval(cora.sets.Interval(np.array([1.0, 0.0]), np.array([3.0, 2.0])))
 
 

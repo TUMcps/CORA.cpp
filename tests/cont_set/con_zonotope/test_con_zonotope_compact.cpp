@@ -55,7 +55,7 @@ void compact_known(const std::string &b) {
     check(ConZonotope::empty(2).compact().A().shape() == Shape{1, 0}, b + ": empty stays empty");
 }
 
-/// Stated property: the set is unchanged (same box, same points), and compacting twice changes
+/// Stated property: the set is unchanged (same interval, same points), and compacting twice changes
 /// nothing.
 void compact_property(const std::string &b) {
     cora::Rng rng(24);
@@ -73,7 +73,7 @@ void compact_property(const std::string &b) {
         check(once.generators().matrix_transpose().shape() ==
                   base.generators().matrix_transpose().shape(),
               b + ": the padding is gone");
-        check(close(once.interval().inf(), base.interval().inf(), 1e-9), b + ": the same box");
+        check(close(once.interval().inf(), base.interval().inf(), 1e-9), b + ": the same interval");
         check(close(once.compact().A(), once.A(), 0), b + ": idempotent");
     }
 }

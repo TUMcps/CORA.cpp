@@ -1,4 +1,4 @@
-// test_interval_cos - interval cos: the cosine of a box by CORA's case analysis
+// test_interval_cos - interval cos: the cosine of an interval by CORA's case analysis
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -34,7 +34,7 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-/// Hand-computed boxes: monotone pieces, a maximum, a minimum, both, and a wide box.
+/// Hand-computed intervals: monotone pieces, a maximum, a minimum, both, and a wide interval.
 void cos_on_known_boxes(const std::string &b) {
     const Interval I(vec({0.0, -1.0, 3.0, 1.0, 1.0, -10.0, 2.0}),
                      vec({1.0, 1.0, 4.0, 2.0, 7.0, 20.0, 2.0}));
@@ -42,14 +42,14 @@ void cos_on_known_boxes(const std::string &b) {
     const std::vector<double> inf{std::cos(1.0), std::cos(1.0), -1.0,         std::cos(2.0),
                                   -1.0,          -1.0,          std::cos(2.0)};
     const std::vector<double> sup{1.0, 1.0, std::cos(4.0), std::cos(1.0), 1.0, 1.0, std::cos(2.0)};
-    check(close(R.inf(), inf, 1e-12) && close(R.sup(), sup, 1e-12), b + ": cos of known boxes");
+    check(close(R.inf(), inf, 1e-12) && close(R.sup(), sup, 1e-12), b + ": cos of known intervals");
     const Interval S = Interval::stack({I, I}).cos();
     check(S.inf().shape() == std::vector<int64_t>({2, 7}), b + ": a batch has a batch shape");
     check(close(S.inf().slice(0, 1, 2).reshape({7}), R.inf()), b + ": a batch member");
 }
 
-/// Dense samples of the box give the exact range, which the result matches (up to the sampling)
-/// and contains (up to rounding).
+/// Dense samples of the interval give the exact range, which the result matches (up to the
+/// sampling) and contains (up to rounding).
 void cos_is_the_range(const std::string &b) {
     cora::Rng rng(32);
     const int kSamples = 4000;

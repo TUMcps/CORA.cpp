@@ -1,4 +1,4 @@
-// test_interval_abs - interval abs: the image of a box under the absolute value
+// test_interval_abs - interval abs: the image of an interval under the absolute value
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -38,7 +38,7 @@ void abs_of_the_three_cases(const std::string &b) {
     check(close(A.sup(), std::vector<double>{3.0, 4.0, 2.0}), b + ": abs upper bounds");
 }
 
-/// A batch of boxes gives the batch of their images; a matrix of intervals is elementwise.
+/// A batch of intervals gives the batch of their images; a matrix of intervals is elementwise.
 void abs_of_a_batch_and_a_matrix(const std::string &b) {
     const Interval I1(vec({-3.0, 1.0}), vec({-1.0, 2.0})), I2(vec({-1.0, -5.0}), vec({2.0, 0.5}));
     const Interval A = Interval::stack({I1, I2}).abs();
@@ -50,7 +50,7 @@ void abs_of_a_batch_and_a_matrix(const std::string &b) {
     check(close(M.abs().sup(), std::vector<double>{1.0, 4.0, 2.0, 3.0}), b + ": matrix, upper");
 }
 
-/// Every point of the box maps into the result, and both bounds are reached.
+/// Every point of the interval maps into the result, and both bounds are reached.
 void abs_encloses_the_image_exactly(const std::string &b) {
     cora::Rng rng(11);
     for (const int n : {1, 3, 6}) {

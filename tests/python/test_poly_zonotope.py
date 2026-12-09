@@ -74,7 +74,7 @@ class Constructor(unittest.TestCase):
         self.assertEqual(P.G.shape, (2, 2))
         self.assertEqual(P.E.shape, (2, 2))
         self.assertEqual(list(P.id), [1, 2])
-        # a zonotope and a box convert with E = I
+        # a zonotope and an interval convert with E = I
         Z = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
         np.testing.assert_array_equal(Z.E, np.eye(2, dtype=int))
         box = cora.sets.PolyZonotope(cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
@@ -118,7 +118,7 @@ class Operations(unittest.TestCase):
         self.assertEqual(P.cart_prod(Z).dim, 4)
         self.assertEqual(P.enclose(P.linear_map(np.zeros((2, 2)))).dim, 2)
 
-    # reduce to a box, and the quadratic map
+    # reduce to an interval, and the quadratic map
     def test_reduce_and_quad_map(self):
         P = known()
         R = P.reduce(1)
@@ -179,7 +179,7 @@ class Factors(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             P.only_id([1, 1])
 
-    # a factor fixed to a value or to a box
+    # a factor fixed to a value or to an interval
     def test_get_subset(self):
         P = known()
         S = P.get_subset([1], np.array([0.5]))
@@ -274,7 +274,7 @@ class Maps(unittest.TestCase):
 
     def test_outer_approx(self):
         P = known()
-        # a large tolerance boxes every generator that depends on a factor outside id
+        # a large tolerance intervals every generator that depends on a factor outside id
         self.assertEqual(P.outer_approx(10.0, []).num_dependent, 0)
         self.assertEqual(P.outer_approx(10.0, [1, 2]).num_dependent, 2)
         self.assertEqual(P.outer_approx(0.0, []).num_dependent, 2)

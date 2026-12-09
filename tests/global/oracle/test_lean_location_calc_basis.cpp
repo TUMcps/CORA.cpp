@@ -1,4 +1,4 @@
-// test_lean_location_calc_basis - the box and pca bases against the CORALean oracle
+// test_lean_location_calc_basis - the interval and pca bases against the CORALean oracle
 //
 // The `box` basis is the identity of the state dimension, one per entry of `enclose`. The `pca`
 // basis is CORALean's eigenvectors of the generators' covariance (ten Jacobi sweeps, the generators

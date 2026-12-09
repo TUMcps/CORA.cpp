@@ -3,12 +3,11 @@
 // Bit for bit where CORALean builds the same capsule at nearest: center, convHull (and enclose of
 // two capsules, which is the hull), empty, origin, enclosePoints, interval, isBounded, isFullDim,
 // isequal, lift, mtimes and contains for a point, plus (the longer generator stays), project,
-// reduce, radius, representsa (point, origin) and zonotope (the segment and the box of the ball).
-// polytope is bit for bit too.
-// isIntersecting is a certificate of disjointness (the bounding radii separate the centers in one
-// coordinate) where CORA.cpp computes the least distance of the axes, so the oracle's answer may
-// not contradict CORA.cpp's (no bit-exact test exists). k is the number of Newton steps of
-// CORALean's roots.
+// reduce, radius, representsa (point, origin) and zonotope (the segment and the interval enclosure
+// of the ball). polytope is bit for bit too. isIntersecting is a certificate of disjointness (the
+// bounding radii separate the centers in one coordinate) where CORA.cpp computes the least distance
+// of the axes, so the oracle's answer may not contradict CORA.cpp's (no bit-exact test exists). k
+// is the number of Newton steps of CORALean's roots.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -122,7 +121,7 @@ int main() {
         oracle::check(Capsule::enclose_points(points.matrix_transpose()),
                       lean::Capsule::enclose_points(points));
     });
-    // the box, and the predicates on it
+    // the interval, and the predicates on it
     oracle::run("capsule.interval", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
         oracle::check(C.interval(), lean::Capsule(C).interval());

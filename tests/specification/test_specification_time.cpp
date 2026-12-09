@@ -35,13 +35,13 @@ using test::vec;
 
 namespace {
 
-/// The box [lo1, hi1] x [lo2, hi2] as a polytope.
+/// The interval [lo1, hi1] x [lo2, hi2] as a polytope.
 Polytope box(double lo1, double hi1, double lo2, double hi2) {
     return {Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
             vec({hi1, -lo1, hi2, -lo2})};
 }
 
-/// A point (zonotope without generators) or a small box around (x, y).
+/// A point (zonotope without generators) or a small interval around (x, y).
 Zonotope around(double x, double y, double r) {
     return {vec({x, y}), Tensor({{r, 0.0}, {0.0, r}})};
 }

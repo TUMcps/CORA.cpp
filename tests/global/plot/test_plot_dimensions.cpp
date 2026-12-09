@@ -77,10 +77,11 @@ void three_dimensions_are_faces(const std::string &b) {
     Figure fig;
     plot(fig, box_set(), {0, 1, 2}, {.label = "box"});
     check(fig.dimension == 3 && fig.layers()[0].kind == Figure::Kind::surface, b + ": a surface");
-    check(fig.layers()[0].faces.size() == 6, b + ": six faces for a box");
+    check(fig.layers()[0].faces.size() == 6, b + ": six faces for an interval");
     check(fig.zlabel == "x[2]", b + ": three axes are named");
     const Figure::Limits l = fig.limits();
-    check(l.z0 < 2 - 3 && l.z1 > 2 + 3 && l.x0 < 0 && l.y1 > 2, b + ": the limits hold the box");
+    check(l.z0 < 2 - 3 && l.z1 > 2 + 3 && l.x0 < 0 && l.y1 > 2,
+          b + ": the limits hold the interval");
     check(has(fig.svg(), "<path"), b + ": drawn as SVG");
     check(test::throws([&] { plot(fig, box_set(), {0, 1}); }),
           b + ": 2-D layers need their own figure");
@@ -105,7 +106,7 @@ void colors_of_edge_and_face(const std::string &b) {
           b + ": an edge color alone keeps the next color as the fill");
 }
 
-// A reachable set over time is boxes over the time intervals, united; the time points are lines.
+// A reachable set over time is intervals over the time intervals, united; time points are lines.
 void a_reach_set_over_time(const std::string &b) {
     use_cora_colors("CORA:default");
     const ReachSet<> R = oscillator();

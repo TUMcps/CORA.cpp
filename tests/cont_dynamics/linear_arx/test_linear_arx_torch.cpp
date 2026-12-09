@@ -84,7 +84,7 @@ Example aux_example(const torch::TensorOptions &o) {
 /// The gradients of reach and simulate.
 void gradients_of_reach_and_simulate(const torch::TensorOptions &o, const std::string &d) {
     const Example e = aux_example(o);
-    // the sum over the time points of the radii of the boxes of the output sets
+    // the sum over the time points of the radii of the intervals of the output sets
     const auto size = [&](const torch::Tensor &A, const torch::Tensor &B) {
         const LinearARX sys(from_torch(A), from_torch(B), 0.1);
         const ReachProblem<> P{

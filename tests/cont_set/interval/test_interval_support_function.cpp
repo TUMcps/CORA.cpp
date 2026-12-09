@@ -1,4 +1,4 @@
-// test_interval_support_function - interval support_function: the best corner of the box
+// test_interval_support_function - interval support_function: the best corner of the interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
@@ -32,7 +32,7 @@ using test::vec;
 
 namespace {
 
-/// The support of a box along `d` is the best corner, `Σ max(d_i lo_i, d_i hi_i)`.
+/// The support of an interval along `d` is the best corner, `Σ max(d_i lo_i, d_i hi_i)`.
 void support_function_matches_the_corners(const std::string &b) {
     cora::Rng rng(1);
     for (const int n : {1, 2, 4}) {
@@ -51,7 +51,7 @@ void support_function_matches_the_corners(const std::string &b) {
     }
 }
 
-/// A box with an infinite bound: only the bound that counts enters, a zero direction in an
+/// An interval with an infinite bound: only the bound that counts enters, a zero direction in an
 /// unbounded coordinate adds nothing (#470); a bounded member of a batch keeps its value.
 void support_function_of_unbounded_boxes(const std::string &b) {
     const double kInf = std::numeric_limits<double>::infinity();

@@ -1,7 +1,7 @@
 // test_neural_network_backprop - the gradient of a network, its bounds, and the bounds of layers
 //
 // backprop is the chain rule (the Jacobian of sensitivity times the gradient), the interval version
-// is the same on a point box and exact through an affine layer, and propagate_bounds carries
+// is the same on a point interval and exact through an affine layer, and propagate_bounds carries
 // bounds to the next activation layer.
 
 // Authors:       Claude Sonnet 5.5
@@ -59,13 +59,13 @@ void gradients(const std::string &b) {
                           1e-12),
               b + ": backprop is the Jacobian times the gradient (activation " +
                   std::to_string(int(a)) + ")");
-        // on a point box the interval version is the same
+        // on a point interval the interval version is the same
         const auto [gl, gu] = nn.backprop_interval_batch(x, x, g, g);
         check(test::close(gl, got.data(), 1e-12) && test::close(gu, got.data(), 1e-12),
-              b + ": the interval version on a point box (activation " + std::to_string(int(a)) +
-                  ")");
+              b + ": the interval version on a point interval (activation " +
+                  std::to_string(int(a)) + ")");
     }
-    // a box through affine layers: W^T g -+ |W|^T r, exactly
+    // an interval through affine layers: W^T g -+ |W|^T r, exactly
     const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
     const auto [lo, hi] = lin.backprop_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}),
                                                       Tensor({{1.5}}), Tensor({{2.5}}));
@@ -81,7 +81,7 @@ void gradients(const std::string &b) {
                                                   Tensor({{1.0, 1.0}}), Tensor({{1.0, 1.0}}));
               },
               Error::not_supported),
-          b + ": a product has no box image");
+          b + ": a product has no interval image");
     check(test::raises(
               [&] { aux_network(Activation::tanh).backprop(Tensor({{1.0}}), Tensor({{1.0}})); },
               Error::dimension_mismatch),
@@ -96,17 +96,17 @@ void gradients(const std::string &b) {
           b + ": the gradient of a product");
 }
 
-/// The gradients in the weights over a box: dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W) and
-/// db = sum (gu + gl) of each layer's input box; on a point box twice the chain rule.
+/// The gradients in the weights over an interval: dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W)
+/// and db = sum (gu + gl) of each layer's input interval; on a point interval twice the chain rule.
 void weights(const std::string &b) {
-    // one affine layer over the box [0, 1]^2: mu = r = 0.5
+    // one affine layer over the interval [0, 1]^2: mu = r = 0.5
     const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
     WeightGradients w;
     lin.backprop_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}), Tensor({{1.5}}),
                                 Tensor({{2.5}}), w);
     check(w.W.size() == 1 && test::close(w.W[0], std::vector<double>{2.5, 1.5}, 1e-12) &&
               test::close(w.b[0], std::vector<double>{4.0}, 1e-12),
-          b + ": the weights' gradients over a box");
+          b + ": the weights' gradients over an interval");
     // two layers at a point: the hidden layer is (0.05, 1.04), both neurons active
     const NeuralNetwork nn({{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
                             {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
@@ -118,7 +118,7 @@ void weights(const std::string &b) {
               test::close(p.b[1], std::vector<double>{4.0}, 1e-12) &&
               test::close(p.W[0], std::vector<double>{1.6, 3.6, 1.6, 3.6}, 1e-12) &&
               test::close(p.b[0], std::vector<double>{4.0, 4.0}, 1e-12),
-          b + ": on a point box the weights' gradients are twice the chain rule");
+          b + ": on a point interval the weights' gradients are twice the chain rule");
 }
 
 /// A layer merged away entirely has no neurons: its gradient is the empty row, the one before it
@@ -146,7 +146,7 @@ void bounds(const std::string &b) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     std::vector<NnBounds> none(3), have = none;
     have[0] = {Tensor({-1.0, 0.0, 1.0}), Tensor({1.0, 2.0, 3.0})};
-    // relu of the boxes [0, 1] x [0, 2] x [1, 3] through W1 and b1 reach the second activation
+    // relu of the intervals [0, 1] x [0, 2] x [1, 3] through W1 and b1 reach the second activation
     const std::vector<NnBounds> out = nn.propagate_bounds(have, 0);
     check(test::close(out[1].l, std::vector<double>{-2.9, -0.1}, 1e-12) &&
               test::close(out[1].u, std::vector<double>{1.6, 1.9}, 1e-12),

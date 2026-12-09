@@ -80,10 +80,10 @@ void adding_and_joining(const std::string &b) {
                       {0.0, 1.0, 1.0, std::exp(1.0), 2.0, 3.0, std::exp(2.0), std::exp(3.0)},
                       1e-12),
           b + ": a join along the second dimension");
-    // a batch of zonotopes through the graph holds the points of its box
+    // a batch of zonotopes through the graph holds the points of its interval
     const Tensor c0 = Tensor({{x0, x1}}), G = Tensor::from_data({0.05, 0.0, 0.0, 0.05}, {1, 2, 2});
     const ZonotopeBatch out = sum.evaluate_zonotope_batch(c0, G);
-    // a point of the box against the batch's center and reach
+    // a point of the interval against the batch's center and reach
     const std::vector<double> y0 = sum.evaluate(Tensor({{x0 + 0.04, x1 - 0.03}})).data(),
                               cc = out.c.data();
     const std::vector<double> reach = out.G.abs().sum(1).data();

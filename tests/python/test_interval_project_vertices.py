@@ -1,4 +1,4 @@
-"""test_interval_project_vertices - the projection and the vertices of a box in Python.
+"""test_interval_project_vertices - the projection and the vertices of an interval in Python.
 """
 
 # Authors:       Claude Sonnet 5.5

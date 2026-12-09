@@ -42,7 +42,7 @@ NeuralNetwork product_network() {
                          {Activation::square, Activation::identity});
 }
 
-/// A box (1, n) of [lo, hi] and the unsafe set y_0 <= t, or y_0 >= t with above.
+/// An interval (1, n) of [lo, hi] and the unsafe set y_0 <= t, or y_0 >= t with above.
 NnProperty aux_half_space(int64_t n, double lo, double hi, double t, bool above) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>(std::size_t(n), lo), {1, n});
@@ -111,8 +111,9 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
     check(violations == 0, b + ": " + std::to_string(violations) + " outputs left the enclosure");
 }
 
-/// verify of the product on [-1, 1]^2: x1 x2 >= 1.01 is unsat (the root box's bound is [-1, 1]),
-/// x1 x2 >= 0.99 is sat (a corner), x1 x2 <= -0.5 is sat; the attack's gradient goes through 2 x.
+/// verify of the product on [-1, 1]^2: x1 x2 >= 1.01 is unsat (the root interval's bound is [-1,
+/// 1]), x1 x2 >= 0.99 is sat (a corner), x1 x2 <= -0.5 is sat; the attack's gradient goes through 2
+/// x.
 void verify_bounds_and_falsifies_the_product(const std::string &b) {
     const NeuralNetwork nn = product_network();
     // the zonotope's, the VNN-COMP preset's (alpha, CROWN) and CORA's (conzonotope) bounding

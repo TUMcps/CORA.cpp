@@ -34,7 +34,7 @@ using test::check;
 
 namespace {
 
-/// The predicate "the box stays below 2 in x1" on [1, 3] x [0, 2] and on a smaller set.
+/// The predicate "the interval stays below 2 in x1" on [1, 3] x [0, 2] and on a smaller set.
 void custom(const std::string &b) {
     const Specification below =
         Specification::custom([](const ContSet &S) { return S.interval().sup().data()[0] <= 2.0; });

@@ -5,7 +5,7 @@
 // These cannot match the oracle bit for bit, by construction, so there is no ORACLE tag: radius
 // takes square roots, which the oracle computes by Newton steps rounded up (a few ulp above the
 // correctly rounded ones); quad_map is CORA's zonotope map, where
-// CORALean maps through a polynomial zonotope (a different, wider set), so its box only has to
+// CORALean maps through a polynomial zonotope (a different, wider set), so its interval only has to
 // lie inside the oracle's. Radius is compared within a relative 1e-12.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

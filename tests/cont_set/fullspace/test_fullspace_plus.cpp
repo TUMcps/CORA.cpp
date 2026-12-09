@@ -38,7 +38,7 @@ void plus_is_the_whole_space(const std::string &b) {
     const Zonotope Z(vec({1.0, 2.0}), Tensor::from_data({1, 0, 0, 1}, {2, 2}));
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     check(F.plus(Z)->dim() == 2 && F.plus(I)->dim() == 2 && F.plus(Fullspace(2))->dim() == 2,
-          b + ": with a zonotope, a box and the space");
+          b + ": with a zonotope, an interval and the space");
     check(F.plus(Interval(vec({1.0, 1.0}), vec({1.0, 1.0})))->dim() == 2,
           b + ": a point is [p, p]");
     check(plus(Z, F).is<Fullspace>() && (Set(I) + Set(F)).is<Fullspace>(),

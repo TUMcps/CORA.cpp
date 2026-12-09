@@ -39,21 +39,21 @@ using N = Tensor::Norm;
 
 namespace {
 
-/// The box [-3, 1] x [2, 4] has largest magnitudes (3, 4); the zonotope with center (1, -1) and
-/// generators (1, 1), (0, 2) has the box [0, 2] x [-4, 2], so (2, 4): the same bound for every
-/// type and each of the two.
+/// The interval [-3, 1] x [2, 4] has largest magnitudes (3, 4); the zonotope with center (1, -1)
+/// and generators (1, 1), (0, 2) has the interval [0, 2] x [-4, 2], so (2, 4): the same bound for
+/// every type and each of the two.
 void norms_of_a_box_and_a_zonotope(const std::string &b) {
     const Interval I(vec({-3.0, 2.0}), vec({1.0, 4.0}));
     const Zonotope Z(vec({1.0, -1.0}), Tensor::from_data({1.0, 1.0, 0.0, 2.0}, {2, 2}));
     const ContSet &S = I, &T = Z;
-    check(test::close(S.norm(), {5.0}), b + ": a box, the 2-norm by default");
+    check(test::close(S.norm(), {5.0}), b + ": an interval, the 2-norm by default");
     check(test::close(S.norm(N::one), {7.0}) && test::close(S.norm(N::inf), {4.0}) &&
               test::close(S.norm(N::fro), {5.0}),
-          b + ": a box, 1, inf and fro");
-    check(test::close(S.norm(N::two, "exact"), {5.0}), b + ": a box ignores the mode");
+          b + ": an interval, 1, inf and fro");
+    check(test::close(S.norm(N::two, "exact"), {5.0}), b + ": an interval ignores the mode");
     check(test::close(T.norm(), {std::sqrt(20.0)}) && test::close(T.norm(N::one), {6.0}) &&
               test::close(T.norm(N::inf), {4.0}) && test::close(T.norm(N::fro), {std::sqrt(20.0)}),
-          b + ": a zonotope, the norm of its box");
+          b + ": a zonotope, the norm of its interval");
     const Zonotope batch = Zonotope::stack({Z, Z + vec({10.0, 0.0})});
     const Tensor n = static_cast<const ContSet &>(batch).norm(N::inf);
     check(n.shape() == Shape({2}) && test::close(n, {4.0, 12.0}), b + ": a batch");

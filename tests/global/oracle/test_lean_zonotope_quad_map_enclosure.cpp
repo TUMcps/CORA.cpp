@@ -1,9 +1,9 @@
-// test_lean_zonotope_quad_map_enclosure - Zonotope::quad_map inside the CORALean oracle's box
+// test_lean_zonotope_quad_map_enclosure - Zonotope::quad_map inside the CORALean oracle's interval
 //
 // CORALean maps the zonotope as a polynomial zonotope, an enclosure with (n + m + 1)^2 generators
 // and the center as a generator, where CORA keeps the center and has 1 + m + m (m + 1) / 2
 // generators; a bit-exact test needs a float version of its Zonotope.quadMapTri
-// (docs/oracle-requests.md). CORA.cpp's box lies inside the oracle's.
+// (docs/oracle-requests.md). CORA.cpp's interval lies inside the oracle's.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
@@ -60,7 +60,7 @@ int main() {
                 inside = lo[i] >= blo[i] - 1e-12 * (1 + std::abs(blo[i])) &&
                          hi[i] <= bhi[i] + 1e-12 * (1 + std::abs(bhi[i]));
             }
-            test::check(inside, "zonotope.quadMap: the box inside the oracle's");
+            test::check(inside, "zonotope.quadMap: the interval inside the oracle's");
         }
     });
     return test::finish("lean zonotope quad_map");

@@ -63,7 +63,7 @@ void a_batch_is_its_systems(const std::string &b) {
     // the remainder of the series of the exponential
     const Interval E = batch.expm_remainder(dt, terms);
     check(E.inf().shape() == Shape({2, 2, 2}),
-          b + ": the remainder of a batch has a box per system");
+          b + ": the remainder of a batch has an interval per system");
     check(member_is(E, 0, LinearSys(A).expm_remainder(dt, terms)) &&
               member_is(E, 1, LinearSys(A * 0.5).expm_remainder(dt, terms)),
           b + ": the remainder of each system");

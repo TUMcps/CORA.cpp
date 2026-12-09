@@ -1,4 +1,4 @@
-// test_ellipsoid_interval - Ellipsoid::interval: the box [q - r, q + r], r = sqrt(diag Q)
+// test_ellipsoid_interval - Ellipsoid::interval: the interval [q - r, q + r], r = sqrt(diag Q)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -47,8 +47,8 @@ void interval_known(const std::string &b) {
           b + ": a batch");
 }
 
-/// Stated property: the box is the smallest one that holds the ellipsoid. Points of the boundary
-/// are inside it, and the points where it touches (q +- Q e_i / r_i) are on the boundary.
+/// Stated property: the interval is the smallest one that holds the ellipsoid. Points of the
+/// boundary are inside it, and the points where it touches (q +- Q e_i / r_i) are on the boundary.
 void interval_property(const std::string &b) {
     cora::Rng rng(17);
     for (int k = 0; k < 5; ++k) {
@@ -62,19 +62,19 @@ void interval_property(const std::string &b) {
                 inside = inside && x[j * 3 + i] >= lo[i] - 1e-12 && x[j * 3 + i] <= hi[i] + 1e-12;
             }
         }
-        check(inside, b + ": boundary points are in the box");
+        check(inside, b + ": boundary points are in the interval");
         const Tensor r = (I.sup() - I.inf()) * 0.5;
         for (int i = 0; i < 3; ++i) {
             // the touching point q + Q e_i / r_i
             const Tensor touch = E.q() + E.Q().slice(1, i, i + 1).squeeze(-1) / r.data()[i];
             check(test::finite_near(E.ellipsoid_norm(touch - E.q()), 1.0) &&
                       close(touch.slice(0, i, i + 1), I.sup().slice(0, i, i + 1), 1e-12),
-                  b + ": the box touches the ellipsoid in coordinate i");
+                  b + ": the interval touches the ellipsoid in coordinate i");
         }
     }
 }
 
-/// No input to get wrong; with the checks off the box is the same.
+/// No input to get wrong; with the checks off the interval is the same.
 void switch_off() {
     const Ellipsoid E(vec({1.0}), Tensor({{4.0}}));
     const Interval on = E.interval();

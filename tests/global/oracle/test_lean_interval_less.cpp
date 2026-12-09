@@ -1,6 +1,6 @@
 // test_lean_interval_less - Interval::less against the CORALean oracle (its `lt`)
 //
-// The box against itself is checked in both modes where the oracle compares strictly by the
+// The interval against itself is checked in both modes where the oracle compares strictly by the
 // machine's order at nearest; the oracles before batch 5 add a margin there that rounds away, and
 // read equal bounds as strictly inside, so with them the exact mode leaves it out.
 

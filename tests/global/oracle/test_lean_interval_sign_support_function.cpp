@@ -5,8 +5,8 @@
 // The oracle has ops of its own for sign ([sign inf, sign sup], `interval.signCora`) and for the
 // support function (d'c + |d|'r, the center rounded both ways, `interval.supportFuncCora`); at
 // dtype nearest they are CORA's, bit for bit. The oracle's plain `interval.sign` and
-// `interval.supportFunc` are other definitions (the first is 0 below a positive box, the second a
-// maximum per coordinate), and are not compared here.
+// `interval.supportFunc` are other definitions (the first is 0 below a positive interval, the
+// second a maximum per coordinate), and are not compared here.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
@@ -34,8 +34,8 @@ using namespace cora::sets;
 
 namespace {
 
-/// A box of n dimensions: unit-scale bounds, with 0 as a bound in the first and last coordinate
-/// when `zeros`, which are the cases where a sign differs most.
+/// An interval of n dimensions: unit-scale bounds, with 0 as a bound in the first and last
+/// coordinate when `zeros`, which are the cases where a sign differs most.
 Interval aux_box(test::oracle::Random &rnd, int n, bool zeros) {
     std::vector<double> a(n), b(n);
     for (int i = 0; i < n; ++i) {

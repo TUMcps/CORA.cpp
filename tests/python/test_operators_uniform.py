@@ -1,7 +1,7 @@
 """test_operators_uniform - the Python operators that every set class answers alike.
 
 A number or a point shifts a set (+, -, and v - S), A <= B is containment, a Taylm takes numbers,
-numpy defers to the operators, and the predicates of a batch of boxes answer a mask.
+numpy defers to the operators, and the predicates of a batch of intervals answer a mask.
 """
 
 # Authors:       Claude Opus 5.5
@@ -113,7 +113,7 @@ class Masks(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
 
-    # a batch of boxes answers one flag per member, one box a plain bool
+    # a batch of intervals answers one flag per member, one interval a plain bool
     def test_the_predicates_of_a_batch_of_intervals(self):
         I = cora.sets.Interval(np.zeros((2, 2)), np.array([[1.0, 1.0], [2.0, 2.0]]))
         p = np.array([1.5, 1.5])

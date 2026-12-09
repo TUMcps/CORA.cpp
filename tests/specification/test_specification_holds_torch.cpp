@@ -34,20 +34,20 @@ int main() {
     const Polytope right(Tensor({{1.0, 0.0}}), vec({3.0}));
     const Polytope left(Tensor({{1.0, 0.0}}), vec({2.5}));
 
-    check(Specification::safe_set(right).check(box), "safe set: the box touches x1 <= 3");
-    check(!Specification::safe_set(left).check(box), "safe set: the box leaves x1 <= 2.5");
+    check(Specification::safe_set(right).check(box), "safe set: the interval touches x1 <= 3");
+    check(!Specification::safe_set(left).check(box), "safe set: the interval leaves x1 <= 2.5");
 
-    // The unsafe halfspace x1 <= 1.5 touches the box (left edge at 1).
+    // The unsafe halfspace x1 <= 1.5 touches the interval (left edge at 1).
     check(!Specification::unsafe_set(Polytope(Tensor({{1.0, 0.0}}), vec({1.5}))).check(box),
           "unsafe set: touched");
     check(Specification::unsafe_set(Polytope(Tensor({{1.0, 0.0}}), vec({0.5}))).check(box),
           "unsafe set: clear");
 
-    // A polytope: x1 <= 3 and x1 >= 1 (that is, -x1 <= -1) keeps the box.
+    // A polytope: x1 <= 3 and x1 >= 1 (that is, -x1 <= -1) keeps the interval.
     const Polytope band(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), vec({3.0, -1.0}));
     check(Specification::safe_set(band).check(box), "a polytope of two rows");
 
-    // The polytope operations take one set: a batch of three boxes is refused.
+    // The polytope operations take one set: a batch of three intervals is refused.
     const torch::Tensor c =
         torch::tensor({{{0.0}, {0.0}}, {{2.0}, {0.0}}, {{4.0}, {0.0}}}, torch::kDouble);
     const torch::Tensor G = torch::eye(2, torch::kDouble).expand({3, 2, 2}).contiguous();

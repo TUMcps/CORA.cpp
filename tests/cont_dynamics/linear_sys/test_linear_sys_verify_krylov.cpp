@@ -59,7 +59,7 @@ Specification unsafe(const std::vector<double> &a, double b) {
     return Specification::unsafe_set(test::halfspace(test::column(a), b));
 }
 
-/// The unsafe box [lo1, hi1] x [lo2, hi2] as four halfspaces.
+/// The unsafe interval [lo1, hi1] x [lo2, hi2] as four halfspaces.
 Specification unsafe_box(double lo1, double hi1, double lo2, double hi2) {
     return Specification::unsafe_set(test::polytope({{test::column({1, 0}), hi1},
                                                      {test::column({0, 1}), hi2},
@@ -121,10 +121,10 @@ int main() {
     // Unsafe halfspaces {a'y <= b}: y1 >= 1.5 is avoided, y1 >= 1.0 is hit by R0.
     check(verified(osc0, none, unsafe({-1, 0}, -1.5)), "unsafe y1 >= 1.5 is avoided");
     check(!verified(osc0, none, unsafe({-1, 0}, -1.0)), "unsafe y1 >= 1.0 is hit");
-    // Unsafe boxes: a row separates the box from the reachable set on every step.
-    check(verified(osc0, none, unsafe_box(1.5, 2, -1, 1)), "unsafe box right of the set");
-    check(verified(osc0, none, unsafe_box(-1, 1, 1.5, 2)), "unsafe box above the set");
-    check(!verified(osc0, none, unsafe_box(0.5, 2, -1, 1)), "unsafe box on the set");
+    // Unsafe intervals: a row separates the interval from the reachable set on every step.
+    check(verified(osc0, none, unsafe_box(1.5, 2, -1, 1)), "unsafe interval right of the set");
+    check(verified(osc0, none, unsafe_box(-1, 1, 1.5, 2)), "unsafe interval above the set");
+    check(!verified(osc0, none, unsafe_box(0.5, 2, -1, 1)), "unsafe interval on the set");
     // An input set adds to the support: u in [0, 0.1] moves y2 by at most 0.1 per unit time.
     check(verified(osc1, u05, safe({1, 0}, 2)), "input: safe y1 <= 2 holds");
     check(!verified(osc1, u05, safe({0, 1}, 0.5)), "input: safe y2 <= 0.5 is hit");

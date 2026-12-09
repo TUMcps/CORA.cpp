@@ -1,4 +1,4 @@
-// test_interval_sin - interval sin: the sine of a box
+// test_interval_sin - interval sin: the sine of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -42,7 +42,7 @@ void sin_on_known_boxes(const std::string &b) {
     const Interval R = I.sin();
     check(close(R.inf(), std::vector<double>{0, -1, 0, -1, -1, -1}) &&
               close(R.sup(), std::vector<double>{1, 1, 1, 0, 1, 1}),
-          b + ": sin of known boxes");
+          b + ": sin of known intervals");
     const Interval S = Interval::stack({I, I}).sin();
     check(S.inf().shape() == std::vector<int64_t>({2, 6}), b + ": a batch has a batch shape");
     check(close(S.sup().slice(0, 1, 2).reshape({6}), R.sup()), b + ": a batch member");

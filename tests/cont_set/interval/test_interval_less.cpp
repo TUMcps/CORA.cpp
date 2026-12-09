@@ -1,4 +1,4 @@
-// test_interval_less - interval less: whether a box lies strictly in another (CORA's lt)
+// test_interval_less - interval less: whether an interval lies strictly in another (CORA's lt)
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -28,8 +28,8 @@ namespace {
 
 void less_is_strict_containment(const std::string &b) {
     const Interval small(vec({0.0, 1.0}), vec({1.0, 2.0})), big(vec({-1.0, 0.0}), vec({3.0, 3.0}));
-    check(small.less(big) && small < big, b + ": a box strictly inside");
-    // NOLINTNEXTLINE(misc-redundant-expression): the test is that a box is not less than itself
+    check(small.less(big) && small < big, b + ": an interval strictly inside");
+    // NOLINTNEXTLINE(misc-redundant-expression): the test: an interval is not less than itself
     check(!small.less(small) && !(small < small), b + ": not in itself");
     check(!small.less(Interval(vec({0.0, 0.0}), vec({3.0, 3.0}))),
           b + ": a shared lower bound is not strict");
@@ -40,7 +40,7 @@ void less_is_strict_containment(const std::string &b) {
           b + ": a batch needs every member");
 }
 
-/// Boxes of different dimension are refused; the checks off give the same.
+/// Intervals of different dimension are refused; the checks off give the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0}));
     check(

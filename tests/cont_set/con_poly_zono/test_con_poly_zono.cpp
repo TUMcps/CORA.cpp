@@ -1,8 +1,8 @@
 // test_con_poly_zono - ConPolyZono: the constructors, the conversions and the predicates
 //
 // The known set (con_poly_zono_testing.h) has its fields, its center and a factor point that meets
-// its row; the conversions of a box, the origin and the empty set are what they say, isequal and
-// representsa decide on the stored data, and a wrong operand is refused. The bit-exact rows are
+// its row; the conversions of an interval, the origin and the empty set are what they say, isequal
+// and representsa decide on the stored data, and a wrong operand is refused. The bit-exact rows are
 // tests/global/oracle/test_lean_con_poly_zono*.cpp; one file per operation tests the others.
 
 // Authors:       Claude Opus 5.5
@@ -53,7 +53,7 @@ int main() {
         // the conversions
         check(in_box(ConPolyZono(Interval(test::vec({-1.0, 0.0}), test::vec({1.0, 2.0}))),
                      {1.0, 2.0}),
-              bk + ": the box as a set");
+              bk + ": the interval as a set");
         const Zonotope Z(test::vec({1.0, 2.0}), Tensor::from_data({1, 0, 0, 1}, {2, 2}));
         check(ConPolyZono(Z).generators().shape()[0] == 2 && ConPolyZono(Z).ids().size() == 2,
               bk + ": a zonotope's generators dependent");

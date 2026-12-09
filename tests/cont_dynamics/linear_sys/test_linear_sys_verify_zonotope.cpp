@@ -85,8 +85,8 @@ Rand rand02() {
              zono({0.016688895501438653}, {6.865518650766428e-06}, 1), 2.1085100373254217}};
 }
 
-/// The four halfspaces of a box as RAND's JSON gives them: rows (1,0), (0,1), (-1,-0), (-0,-1)
-/// with the bounds b of the file.
+/// The four halfspaces of an interval as RAND's JSON gives them: rows (1,0), (0,1), (-1,-0),
+/// (-0,-1) with the bounds b of the file.
 std::vector<Specification> rand_specs(const std::vector<double> &b1,
                                       const std::vector<double> &b2) {
     auto box = [](const std::vector<double> &b) {
@@ -195,7 +195,7 @@ void adaptive_reach_rand02_matches_matlab() {
     }
 }
 
-/// A safe set: one halfspace, or the unsafe box [lo1, hi1] x [lo2, hi2].
+/// A safe set: one halfspace, or the unsafe interval [lo1, hi1] x [lo2, hi2].
 Specification safe_halfspace(double a1, double a2, double b) {
     return Specification::safe_set(test::halfspace(test::column({a1, a2}), b));
 }
@@ -221,12 +221,12 @@ void refinement_cases_match_matlab() {
     const std::vector<Case> cases = {
         {"safe y1 <= 4.98", {safe_halfspace(1, 0, 4.98)}, true, 2},
         {"safe y1 <= 4.96", {safe_halfspace(1, 0, 4.96)}, false, 3},
-        {"unsafe box far away", {unsafe_box(10, 11, 0, 1)}, true, 1},
-        {"unsafe box close", {unsafe_box(4.6, 5.5, 2.4695, 3)}, true, 2},
-        {"unsafe box hit", {unsafe_box(4.6, 5.5, 2.40, 3)}, false, 1},
+        {"unsafe interval far away", {unsafe_box(10, 11, 0, 1)}, true, 1},
+        {"unsafe interval close", {unsafe_box(4.6, 5.5, 2.4695, 3)}, true, 2},
+        {"unsafe interval hit", {unsafe_box(4.6, 5.5, 2.40, 3)}, false, 1},
         {"safe y2 <= 2.475", {safe_halfspace(0, 1, 2.475)}, true, 2},
-        {"unsafe box late", {unsafe_box(-0.05, 0.0005, -0.05, 0.0005)}, true, 1},
-        {"unsafe box late, far", {unsafe_box(0.002, 0.05, 0.05, 0.1)}, true, 1},
+        {"unsafe interval late", {unsafe_box(-0.05, 0.0005, -0.05, 0.0005)}, true, 1},
+        {"unsafe interval late, far", {unsafe_box(0.002, 0.05, 0.05, 0.1)}, true, 1},
     };
     for (const Case &c : cases) {
         const VerifyResult res = r.sys.verify(r.params, c.specs, alg::ReachAvoidZonotope{});
@@ -242,12 +242,12 @@ void refinement_cases_match_matlab() {
     VerifyResult n1 = no_input.verify(p0, {safe_halfspace(1, 0, 4.98)}, alg::ReachAvoidZonotope{});
     check(n1.verified && n1.iterations == 2, "no input, safe y1 <= 4.98");
     n1 = no_input.verify(p0, {unsafe_box(4.6, 5.5, 2.4695, 3)}, alg::ReachAvoidZonotope{});
-    check(n1.verified && n1.iterations == 2, "no input, unsafe box close");
+    check(n1.verified && n1.iterations == 2, "no input, unsafe interval close");
     const ReachProblem<> p2{r.params.initial_set, zono({0}, {0.3}, 1), r.params.t_final};
     n1 = r.sys.verify(p2, {safe_halfspace(1, 0, 5.3)}, alg::ReachAvoidZonotope{});
     check(n1.verified && n1.iterations == 2, "large input set, safe y1 <= 5.3");
     n1 = r.sys.verify(p2, {unsafe_box(4.6, 5.6, 2.6, 3)}, alg::ReachAvoidZonotope{});
-    check(n1.verified && n1.iterations == 1, "large input set, unsafe box");
+    check(n1.verified && n1.iterations == 1, "large input set, unsafe interval");
 }
 
 /// A three-dimensional system with three uncertain inputs and two outputs (the reduction of the
@@ -294,17 +294,17 @@ void reduction_case_matches_matlab() {
         }
     }
 
-    // Verdicts and refinements: a far box, a close one (y1 >= 2.35), boxes needing 2 and 14, a hit.
+    // Verdicts and refinements: a far interval, a close one (y1 >= 2.35), ones with 2, 14, a hit.
     VerifyResult r = sys.verify(params, {unsafe_box(5, 6, 5, 6)}, alg::ReachAvoidZonotope{});
-    check(r.verified && r.iterations == 1, "3-dim: far box");
+    check(r.verified && r.iterations == 1, "3-dim: far interval");
     r = sys.verify(params, {unsafe_box(2.35, 4, -1, 3)}, alg::ReachAvoidZonotope{});
-    check(r.verified && r.iterations == 1, "3-dim: close box");
+    check(r.verified && r.iterations == 1, "3-dim: close interval");
     r = sys.verify(params, {unsafe_box(2.25, 4, -1, 3)}, alg::ReachAvoidZonotope{});
-    check(r.verified && r.iterations == 2, "3-dim: box at y1 >= 2.25");
+    check(r.verified && r.iterations == 2, "3-dim: interval at y1 >= 2.25");
     r = sys.verify(params, {unsafe_box(2.21, 4, -1, 3)}, alg::ReachAvoidZonotope{});
-    check(r.verified && r.iterations == 14, "3-dim: box at y1 >= 2.21 takes 14 refinements");
+    check(r.verified && r.iterations == 14, "3-dim: interval at y1 >= 2.21 takes 14 refinements");
     r = sys.verify(params, {unsafe_box(2.01, 4, -1, 3)}, alg::ReachAvoidZonotope{});
-    check(!r.verified && r.iterations == 1, "3-dim: box that is hit");
+    check(!r.verified && r.iterations == 1, "3-dim: interval that is hit");
 }
 
 /// The verdicts on the two benchmark instances.

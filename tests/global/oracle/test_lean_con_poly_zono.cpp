@@ -5,7 +5,7 @@
 // Every operation follows CORALean's float definition of ConPolyZono (conPolyZono.* ops): the
 // conversions of a zonotope, a polynomial zonotope and a constrained zonotope, the map, the sums,
 // the product, the intersection (the agreement rows), the linear combination and the hull, the
-// projections, compact, Girard's reduction, the box, the zonotope and the polynomial part.
+// projections, compact, Girard's reduction, the interval, the zonotope and the polynomial part.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

@@ -40,7 +40,7 @@ void the_tolerance_is_checked() {
           "dimensions 2 and 3");
     const test::UnregisteredSet U;
     check(test::raises([&] { is_intersecting(Z, U); }, Error::noops), "no pair: noops");
-    check(is_intersecting(Z, I), "zonotope and box: the pair is registered");
+    check(is_intersecting(Z, I), "zonotope and interval: the pair is registered");
     ChecksScope off(false);
     check(test::raises([&] { is_intersecting(Z, U, -1.0); }, Error::noops),
           "the checks off skip tol");

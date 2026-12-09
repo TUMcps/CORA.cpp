@@ -505,7 +505,7 @@ class Gaps(unittest.TestCase):
         self.assertIn("slope", OnnxNetwork(leaky_net(alpha=1.5)).layers()[1])
 
     def test_leaky_relu_encloses(self):
-        # the zonotope of the box holds the sampled outputs (the other boundings: the next loop)
+        # the zonotope of the interval holds the sampled outputs (the other boundings: next loop)
         for m in (leaky_net(), leaky_net(dense=True)):
             net = OnnxNetwork(m, dtype=torch.float64)
             nn, _ = net.to_neural_network()

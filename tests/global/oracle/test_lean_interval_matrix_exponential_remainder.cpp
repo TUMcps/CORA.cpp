@@ -4,7 +4,8 @@
 //
 // [-W, W] with W >= e^|A| - sum_{i <= eta} |A|^i / i!, e^|A| by scaling and squaring, is the
 // oracle's bit for bit at nearest (MatExp.exponentialRemainder), with and without halvings; where
-// no count below 128 halves |A| to norm 1/2 the oracle has none and CORA.cpp the unbounded box.
+// no count below 128 halves |A| to norm 1/2 the oracle has none and CORA.cpp the unbounded
+// interval.
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026

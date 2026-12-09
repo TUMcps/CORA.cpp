@@ -42,12 +42,12 @@ void support_function_known(const std::string &b) {
               close(test::support(zono_bundle, {-1, 0}), 1.0) &&
               close(test::support(zono_bundle, {0, 1}), 1.0) &&
               close(test::support(zono_bundle, {1, 1}), 3.0),
-          b + ": the box [-1, 2] x [-1, 1]");
+          b + ": the interval [-1, 2] x [-1, 1]");
     check(test::support(ZonoBundle::empty(2), {1, 0}) < -1e300, b + ": the empty set has -Inf");
 }
 
 /// Stated property: the value bounds d'x of every point of the bundle and is reached by a vertex
-/// of the box when the directions are the axes.
+/// of the interval when the directions are the axes.
 void support_function_property(const std::string &b) {
     Rng rng(68);
     for (int k = 0; k < 3; ++k) {

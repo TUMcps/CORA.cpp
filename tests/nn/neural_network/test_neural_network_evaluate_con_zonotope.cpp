@@ -94,7 +94,7 @@ void con_zonotope(const std::string &b) {
               b + ": the outputs of sampled points lie in the set, bound_approx " +
                   std::to_string(approx));
     }
-    // a set without constraints: a box through a ReLU that is stable (active and zero)
+    // a set without constraints: an interval through a ReLU that is stable (active and zero)
     const NeuralNetwork stable({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({5.0, -5.0})}},
                                {Activation::relu});
     const ConZonotope U(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));

@@ -44,7 +44,7 @@ def network(activation):
 # the three operations
 class SetEvaluation(unittest.TestCase):
     def test_taylm_contains_the_outputs(self):
-        # the box of the inputs as models, and the models of the outputs
+        # the interval enclosure of the inputs as models, and the models of the outputs
         nn = network("tanh")
         x = cora.sets.Taylm.from_interval(cora.sets.Interval(np.array([-1.0, -1.0]), np.array([1.0, 1.0])))
         y = nn.evaluate_taylm(x, poly_method="regression", orders=[[2], None])

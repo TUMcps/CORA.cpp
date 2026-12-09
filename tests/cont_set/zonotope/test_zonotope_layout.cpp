@@ -35,11 +35,12 @@ void rows_and_center(const std::string &b) {
           b + ": center (2), generators (3, 2)");
     const Zonotope C(Tensor({1.0, 0.0}), Z.generators());
     check(close(C.center(), Z.center(), 0), b + ": a column center is the vector");
-    // the box: the radius sums the rows
-    check(close(Z.interval().sup(), test::vec({3.0, 2.0}), 0), b + ": the box sums |G| over h");
+    // the interval: the radius sums the rows
+    check(close(Z.interval().sup(), test::vec({3.0, 2.0}), 0),
+          b + ": the interval sums |G| over h");
 }
 
-/// A matrix zonotope: C (r, c), G (h, r, c); M @ X, X @ M, plus, reduce and the box.
+/// A matrix zonotope: C (r, c), G (h, r, c); M @ X, X @ M, plus, reduce and the interval.
 void matrix_zonotope(const std::string &b) {
     const Zonotope A =
         Zonotope::matrix(Tensor({{1.0, 0.0}, {0.0, 1.0}}),
@@ -54,11 +55,12 @@ void matrix_zonotope(const std::string &b) {
     check(close(left.generators(), M.matmul(A.generators()), 0) &&
               close(right.generators(), A.generators().matmul(M), 0),
           b + ": every generator multiplied");
-    // the sum, the box, the reduction and the scaling keep the matrix shape
+    // the sum, the interval, the reduction and the scaling keep the matrix shape
     const Zonotope S = A + A;
     check(S.elem_rank() == 2 && S.nr_generators() == 4, b + ": the sum joins the generators");
     const Interval I = A.interval();
-    check(close(I.sup(), Tensor({{1.1, 0.2}, {0.2, 1.0}}), 1e-15), b + ": the box of the matrices");
+    check(close(I.sup(), Tensor({{1.1, 0.2}, {0.2, 1.0}}), 1e-15),
+          b + ": the interval enclosure of the matrices");
     const Zonotope R = (A + A + A).reduce(1);
     check(R.elem_rank() == 2 && R.nr_generators() <= 4 && R.generators().shape()[1] == 2,
           b + ": reduced to order 1, the shape kept");
@@ -94,7 +96,8 @@ void refusals() {
                        Error::wrong_input_in_constructor),
           "a matrix zonotope needs (h, r, c) generators");
     const Zonotope A = Zonotope::matrix(Tensor({{1.0}}), Tensor::from_data({1.0}, {1, 1, 1}));
-    check(test::raises([&] { A.box(); }, Error::not_supported), "box: not for a matrix zonotope");
+    check(test::raises([&] { A.box(); }, Error::not_supported),
+          "interval: not for a matrix zonotope");
     ChecksScope off(false);
     check(Zonotope(test::vec({1.0}), Tensor({{2.0}})).nr_generators() == 1,
           "the same with the checks off");

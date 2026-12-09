@@ -1,9 +1,9 @@
 // test_poly_zonotope_outer_approx - PolyZonotope outer_approx: small generators boxed
 //
 // The dependent generators below the threshold (sorted by size, the even ones halved for the
-// sort) leave the set and their magnitudes are added to a diagonal box in the independent block;
-// the result contains the set.
-// Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
+// sort) leave the set and their magnitudes are added to a diagonal interval in the independent
+// block; the result contains the set. Bit for bit against CORALean:
+// tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -46,10 +46,10 @@ int main() {
         check(S.num_dependent() == 1 && S.exponents()[0] == std::vector<int>({3}),
               b + ": the two small generators leave");
         check(close(S.independent_generators(), std::vector<double>{0.1, 0.0, 0.0, 0.01}, 1e-15),
-              b + ": their magnitudes form the box");
+              b + ": their magnitudes form the interval");
         Rng rng(51);
         check(test::inside(S.zonotope(), test::sample(Q, rng, 30)), b + ": the set is enclosed");
-        // tol 0: nothing is taken, the box is zero
+        // tol 0: nothing is taken, the interval is zero
         const PolyZonotope Z = Q.outer_approx(0.0, {});
         check(Z.num_dependent() == 3 &&
                   close(Z.independent_generators(), Tensor::zeros({2, 2}), 0.0),
@@ -64,7 +64,7 @@ int main() {
         const Tensor radius =
             P.generators().abs().sum(-2) + P.independent_generators().abs().sum(-2);
         check(close(R.independent_generators().slice(-2, 2, 4).sum(-2), radius, 1e-12),
-              b + ": the box of all the generators");
+              b + ": the interval enclosure of all the generators");
         check(test::inside(R.zonotope(), test::sample(P, rng, 30)),
               b + ": the random set is enclosed");
         check(test::raises([&] { P.outer_approx(-1.0, {}); }, Error::wrong_value),

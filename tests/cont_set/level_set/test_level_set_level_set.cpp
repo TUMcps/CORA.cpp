@@ -44,9 +44,9 @@ int main() {
         check(close(ls.gradient(0, 0).eval({3.0, 4.0}), 6.0) &&
                   close(ls.gradient(0, 1).eval({3.0, 4.0}), 8.0),
               b + ": the partial derivatives");
-        // the box [0, 1] x [0, 1] has f in [-1, 1]
+        // the interval [0, 1] x [0, 1] has f in [-1, 1]
         const Interval F = ls.fun_han(test::box({0, 0}, {1, 1}));
-        check(close(F.inf(), {-1.0}) && close(F.sup(), {1.0}), b + ": fun_han over a box");
+        check(close(F.inf(), {-1.0}) && close(F.sup(), {1.0}), b + ": fun_han over an interval");
         // empty and Inf: 1 <= 0 and -1 <= 0
         check(close(LevelSet::empty(2).fun_han(pts), {1.0, 1.0, 1.0}), b + ": the empty set");
         check(close(LevelSet::inf(2).fun_han(pts), {-1.0, -1.0, -1.0}), b + ": the whole space");

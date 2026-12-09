@@ -71,7 +71,7 @@ class Subclass(unittest.TestCase):
 
 @cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "euler_box")
 def euler_box(sys, problem, time_step=0.1):
-    """A crude prototype: steps of x + dt A x on the zonotope, enlarged by a box."""
+    """A crude prototype: steps of x + dt A x on the zonotope, enlarged by an interval."""
     A = np.asarray(sys.A)
     X, sets = problem.initial_set, [problem.initial_set]
     for _ in range(int(round(problem.t_final / time_step))):
@@ -145,7 +145,7 @@ class ErrorsAndSettings(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 class Box(cora.sets.ContSet):
-    """A box c + r [-1, 1]^n written in Python: only the _impl layer."""
+    """An interval c + r [-1, 1]^n written in Python: only the _impl layer."""
 
     def __init__(self, c, r):
         super().__init__()

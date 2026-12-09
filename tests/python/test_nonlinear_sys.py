@@ -150,7 +150,7 @@ class ReachSet(unittest.TestCase):
                           cora.Tensor([[1.0, 1.0], [0.5, -0.4], [0.3, 0.01]]))
         # the third generator is boxed: two kept and two box generators
         self.assertEqual(np.asarray(Z.reduce_adaptive(0.05).generators).shape, (4, 2))
-        # everything boxed: the box of Z
+        # everything boxed: the interval enclosure of Z
         self.assertTrue(np.allclose(np.asarray(Z.reduce_adaptive(1.0).generators), [[1.8, 0.0], [0.0, 1.41]]))
         with self.assertRaises(cora.errors.WrongValue):
             Z.reduce_adaptive(-1.0)
@@ -158,7 +158,7 @@ class ReachSet(unittest.TestCase):
     def test_reduce_pca_boxes_the_generators(self):
         Z = cora.sets.Zonotope(cora.Tensor([0.0, 0.0]),
                           cora.Tensor([[3.0, 0.0], [1.0, 0.0], [0.0, 2.0]]))
-        # three generators in the plane become two, the box of them
+        # three generators in the plane become two, the interval enclosure of them
         R = Z.reduce_pca()
         self.assertEqual(np.asarray(R.generators).shape, (2, 2))
         np.testing.assert_allclose(np.abs(np.asarray(R.generators)).sum(axis=1), [4.0, 2.0], atol=1e-12)

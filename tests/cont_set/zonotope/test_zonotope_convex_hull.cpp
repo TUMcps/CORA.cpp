@@ -36,7 +36,8 @@ using test::vec;
 
 namespace {
 
-/// A zonotope, a box and a point: the hull encloses each, and equals enclose of the converted set.
+/// A zonotope, an interval and a point: the hull encloses each, and equals enclose of the converted
+/// set.
 void convex_hull_with_each_kind_of_set(const std::string &b) {
     cora::Rng rng(19);
     const int n = 3;
@@ -53,7 +54,7 @@ void convex_hull_with_each_kind_of_set(const std::string &b) {
         const std::vector<double> d = test::random_direction(rng, n);
         check(test::support(with_box, d) >=
                   std::max(test::support(Z, d), test::support(I, d)) - 1e-9,
-              b + ": box");
+              b + ": interval");
         // the support along each direction
         check(test::support(with_point, d) >=
                   std::max(test::support(Z, d),
@@ -64,7 +65,7 @@ void convex_hull_with_each_kind_of_set(const std::string &b) {
     const Set via_sets = convex_hull(Z, Z2);
     check(via_sets.is<Zonotope>() && via_sets.as<Zonotope>().dim() == n,
           b + ": through the registry");
-    check(convex_hull(Z, I).is<Zonotope>(), b + ": a box through the registry");
+    check(convex_hull(Z, I).is<Zonotope>(), b + ": an interval through the registry");
 }
 
 /// Operands of another dimension, and a point that is not a column, are refused.
@@ -74,7 +75,7 @@ void checks_and_their_switch() {
           "convex_hull: dim 1");
     check(test::raises([&] { Z.convex_hull(Interval(vec({0.0}), vec({1.0}))); },
                        Error::dimension_mismatch),
-          "convex_hull: a box of dimension 1");
+          "convex_hull: an interval of dimension 1");
     check(test::raises([&] { Z.convex_hull(vec({1.0, 2.0, 3.0})); }, Error::dimension_mismatch),
           "convex_hull: a point of dimension 3");
     const Tensor on = Z.convex_hull(Z).generators();

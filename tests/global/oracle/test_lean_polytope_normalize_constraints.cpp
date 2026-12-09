@@ -2,9 +2,9 @@
 //
 // Bit for bit. Type "b": an inequality row is divided by the magnitude of its offset, an equality
 // row by its offset, a row of offset zero by 1 (CORA.cpp divides; `polytope.normalizeConstraints`
-// multiplies by the reciprocal and is another set of bits). The oracle takes a box dom for the
-// rounding of the rows; at nearest the rounding is none. The offsets are of both signs, and one is
-// zero.
+// multiplies by the reciprocal and is another set of bits). The oracle takes an interval dom for
+// the rounding of the rows; at nearest the rounding is none. The offsets are of both signs, and one
+// is zero.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026

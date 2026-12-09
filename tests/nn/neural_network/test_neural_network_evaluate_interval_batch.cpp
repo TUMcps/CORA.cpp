@@ -1,7 +1,8 @@
-// test_neural_network_evaluate_interval_batch - the outputs of a network over a batch of boxes
+// test_neural_network_evaluate_interval_batch - the outputs of a network over a batch of intervals
 //
-// The boxes of the outputs are those of interval arithmetic: exact through an affine layer, a point
-// box gives the point's output, and every sampled point of a box lies in the output box.
+// The intervals of the outputs are those of interval arithmetic: exact through an affine layer, a
+// point interval gives the point's output, and every sampled point of an interval lies in the
+// output interval.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
@@ -44,7 +45,7 @@ void intervals(const std::string &b) {
     check(test::close(lo, std::vector<double>{-2.0}, 1e-12) &&
               test::close(hi, std::vector<double>{1.0}, 1e-12),
           b + ": an affine layer is exact");
-    // a point box is the point's output, and the box of a wider one contains it
+    // a point interval is the point's output, and the interval enclosure of a wider one contains it
     for (const Activation a : {Activation::relu, Activation::tanh, Activation::sigmoid,
                                Activation::square, Activation::reciprocal}) {
         const NeuralNetwork nn = aux_network(a);
@@ -52,23 +53,23 @@ void intervals(const std::string &b) {
         const auto [pl, pu] = nn.evaluate_interval_batch(x, x);
         check(test::close(pl, nn.evaluate(x).data(), 1e-12) &&
                   test::close(pu, nn.evaluate(x).data(), 1e-12),
-              b + ": a point box gives the point's output (activation " + std::to_string(int(a)) +
-                  ")");
+              b + ": a point interval gives the point's output (activation " +
+                  std::to_string(int(a)) + ")");
         const Tensor r({{0.1, 0.1}, {0.1, 0.1}});
         const auto [wl, wu] = nn.evaluate_interval_batch(x - r, x + r);
         const std::vector<double> y = nn.evaluate(x).data(), l = wl.data(), u = wu.data();
         check(l[0] <= y[0] && y[0] <= u[0] && l[1] <= y[1] && y[1] <= u[1],
-              b + ": the box contains the output of the center (activation " +
+              b + ": the interval contains the output of the center (activation " +
                   std::to_string(int(a)) + ")");
     }
-    // the boxes are rows of the input's size, and the layers a chain
+    // the intervals are rows of the input's size, and the layers a chain
     check(test::raises(
               [&] {
                   aux_network(Activation::relu)
                       .evaluate_interval_batch(Tensor({{0.0}}), Tensor({{1.0}}));
               },
               Error::dimension_mismatch),
-          b + ": a box of the wrong size");
+          b + ": an interval of the wrong size");
     const NeuralNetwork graph(NeuralNetwork::softmax_layer(2));
     check(test::raises(
               [&] { graph.evaluate_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}})); },

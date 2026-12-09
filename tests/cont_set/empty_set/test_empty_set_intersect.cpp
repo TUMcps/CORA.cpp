@@ -34,7 +34,7 @@ namespace {
 void the_intersection_is_empty(const std::string &b) {
     const EmptySet E(2);
     const Interval I(test::vec({0.0, 0.0}), test::vec({1.0, 1.0}));
-    check(E.intersect(I).dim() == 2, b + ": with a box");
+    check(E.intersect(I).dim() == 2, b + ": with an interval");
     check(E.intersect(E).dim() == 2, b + ": with itself");
     check(E.intersect(Interval::empty(2)).dim() == 2, b + ": with the empty interval");
     // random sets: the result is the empty set of the same dimension, also through the registry
@@ -52,7 +52,7 @@ void checks_and_their_switch() {
     const EmptySet E(2);
     const Interval I3(test::vec({0.0, 0.0, 0.0}), test::vec({1.0, 1.0, 1.0}));
     check(test::raises([&] { E.intersect(I3); }, Error::dimension_mismatch),
-          "intersect: a box of 3 dimensions");
+          "intersect: an interval of 3 dimensions");
     ChecksScope off(false);
     check(E.intersect(I3).dim() == 2, "intersect: the same with the checks off");
 }

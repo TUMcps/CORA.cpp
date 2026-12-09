@@ -1,4 +1,4 @@
-"""test_matrix_zonotope - cora.sets.Zonotope.matrix: the constructor, the box and the stacking, products
+"""test_matrix_zonotope - cora.sets.Zonotope.matrix: constructor, interval, stacking, products
 
 and sums, the powers and the matrix exponential (cora.dynamics.mat_exp).
 """
@@ -272,7 +272,7 @@ class Gradients(unittest.TestCase):
         self.check(lambda A: A ** 3, center, generators)
         self.check(lambda A: cora.dynamics.mat_exp.powers(A, 3)[2], center, generators)
         self.check(lambda A: A.stacked().generators, center, generators)
-        # the box, the norm and the series
+        # the interval, the norm and the series
         self.check(lambda A: A.interval(), center, generators)
         self.check(lambda A: A.norm("fro"), center, generators)
         self.check(lambda A: cora.dynamics.mat_exp.dependent_terms(A, 0.5)[1], center, generators)

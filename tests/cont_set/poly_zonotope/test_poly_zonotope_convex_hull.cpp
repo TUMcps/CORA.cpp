@@ -54,10 +54,10 @@ int main() {
         const Zonotope hull = H.zonotope();
         check(test::inside(hull, test::sample(P, rng, 30)), b + ": the first set is enclosed");
         check(test::inside(hull, test::sample(Q, rng, 30)), b + ": the second set is enclosed");
-        // a zonotope and a box
+        // a zonotope and an interval
         const Zonotope Z(Q.center(), Q.generators());
         check(P.convex_hull(Z).dim() == 2 && P.convex_hull(Q.interval()).dim() == 2,
-              b + ": a zonotope and a box");
+              b + ": a zonotope and an interval");
         check(test::raises([&] { P.convex_hull(test::random_poly(rng, 3)); },
                            Error::dimension_mismatch),
               b + ": different dimensions");

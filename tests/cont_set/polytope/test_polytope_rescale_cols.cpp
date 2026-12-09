@@ -1,6 +1,6 @@
-// test_polytope_rescale_cols - Polytope::rescale_cols: the rows in the coordinates of a box
+// test_polytope_rescale_cols - Polytope::rescale_cols: the rows in the coordinates of an interval
 //
-// The square in the coordinates of the box [0, 1]^2 (center 0.5, radius 0.5) is the unit box;
+// The square in the coordinates of the interval [0, 1]^2 (center 0.5, radius 0.5) is the unit box;
 // equalities and a batch shift and scale alike. The bits are those of the factor rows of
 // ConZonotope::rescale, which the oracle tests compare. The stated property: y is in
 // P.rescale_cols(mid, rad) exactly if mid + diag(rad) y is in P.
@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// The square in the coordinates of its box, equalities, and a batch.
+/// The square in the coordinates of its interval, equalities, and a batch.
 void rows(const std::string &b) {
     const Polytope P = test::square_h().rescale_cols(vec({0.5, 0.5}), vec({0.5, 0.5}));
     check(close(P.A(), {0.5, 0, 0, 0.5, -0.5, 0, 0, -0.5}, 0.0) &&
@@ -60,7 +60,7 @@ void properties(const std::string &b) {
         const Tensor x = vec({0.25 + 1.5 * y[0], -0.5 + 0.75 * y[1]});
         same = same && S.contains(vec(y)) == P.contains(x);
     }
-    check(same, b + ": the coordinates of the box");
+    check(same, b + ": the coordinates of the interval");
 }
 
 } // namespace

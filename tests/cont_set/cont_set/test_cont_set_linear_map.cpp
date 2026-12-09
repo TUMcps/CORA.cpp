@@ -30,8 +30,8 @@ using test::vec;
 
 namespace {
 
-/// A shear maps a box to the hull of its image and a zonotope exactly; a row matrix lowers the
-/// dimension.
+/// A shear maps an interval to the hull of its image and a zonotope exactly; a row matrix lowers
+/// the dimension.
 void the_image_of_any_set(const std::string &b) {
     const Tensor M = Tensor::from_data({1.0, 1.0, 0.0, 1.0}, {2, 2});
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0}));
@@ -40,7 +40,7 @@ void the_image_of_any_set(const std::string &b) {
     // center (0, 1) -> (1, 1); radius (1, 1) -> (2, 1)
     check(RI.is<Interval>() && test::close(RI.as<Interval>().inf(), {-1.0, 0.0}) &&
               test::close(RI.as<Interval>().sup(), {3.0, 2.0}),
-          b + ": the hull of the image of a box");
+          b + ": the hull of the image of an interval");
     const Set RZ = static_cast<const ContSet &>(Z).linear_map(M);
     check(RZ.is<Zonotope>() &&
               test::close(RZ.as<Zonotope>().center().expand_dims(-1), {1.0, 0.0}) &&

@@ -1,4 +1,4 @@
-// test_interval_minus - interval minus: the difference of a box and a box or a point
+// test_interval_minus - interval minus: the difference of an interval and an interval or a point
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -44,7 +44,7 @@ void minus_subtracts_the_opposite_bounds(const std::string &b) {
           b + ": a number");
     const Interval W = Interval::minus(vec({1.0, 1.0}), I);
     check(close(W.inf(), std::vector<double>{-1, -3}) && close(W.sup(), std::vector<double>{1, 0}),
-          b + ": a point minus a box is [v - sup, v - inf]");
+          b + ": a point minus an interval is [v - sup, v - inf]");
     const Interval S = Interval::stack({I, J}) - vec({1.0, 1.0});
     // a batch
     check(S.inf().shape() == std::vector<int64_t>({2, 2}) &&
@@ -52,18 +52,18 @@ void minus_subtracts_the_opposite_bounds(const std::string &b) {
           b + ": a batch");
 }
 
-/// A box of another dimension and an array of another shape are refused; the checks off give the
-/// same.
+/// An interval of another dimension and an array of another shape are refused; the checks off give
+/// the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 4.0}));
     check(
         test::raises([&] { I.minus(Interval(vec({0.0}), vec({1.0}))); }, Error::dimension_mismatch),
-        "minus: a box of dimension 1");
+        "minus: an interval of dimension 1");
     check(test::raises([&] { I.minus(vec({1.0, 2.0, 3.0})); }, Error::dimension_mismatch),
           "minus: three numbers for two coordinates");
     check(
         test::raises([&] { Interval::minus(vec({1.0, 2.0, 3.0}), I); }, Error::dimension_mismatch),
-        "minus: a point of three coordinates minus a box");
+        "minus: a point of three coordinates minus an interval");
     const Tensor on = I.minus(I).sup();
     ChecksScope off(false);
     check(close(I.minus(I).sup(), on, 0), "minus: the same with the checks off");

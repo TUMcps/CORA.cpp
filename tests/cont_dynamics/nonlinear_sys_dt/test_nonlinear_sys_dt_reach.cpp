@@ -76,7 +76,7 @@ double aux_uniform(Rng &rng) {
     return v;
 }
 
-/// Whether the point (a vector) lies in the box hull of Z.
+/// Whether the point (a vector) lies in the interval hull of Z.
 bool aux_in_hull(const Zonotope &Z, const Tensor &p) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data(), v = p.data();

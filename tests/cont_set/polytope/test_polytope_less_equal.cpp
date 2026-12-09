@@ -34,14 +34,14 @@ using test::vec;
 
 namespace {
 
-/// Containment in polytopes, boxes, zonotopes and the special sets.
+/// Containment in polytopes, intervals, zonotopes and the special sets.
 void containments(const std::string &b) {
     const Polytope big(Interval(vec({-1.0, -1.0}), vec({2.0, 2.0})));
     check(test::square_h().less_equal(big) && !big.less_equal(test::square_h()),
           b + ": a polytope");
     check(test::square_v().less_equal(Interval(vec({-1.0, -1.0}), vec({2.0, 2.0}))) &&
               !test::square_v().less_equal(Interval(vec({0.5, 0.0}), vec({2.0, 2.0}))),
-          b + ": a box");
+          b + ": an interval");
     check(test::square_h().less_equal(Zonotope(vec({0.5, 0.5}), Tensor::eye(2))) &&
               !test::square_h().less_equal(Zonotope(vec({0.5, 0.5}), Tensor::eye(2) * 0.2)),
           b + ": a zonotope");

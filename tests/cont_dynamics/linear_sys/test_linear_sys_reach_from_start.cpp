@@ -57,7 +57,7 @@ Zonotope coupled_set() {
             Tensor({{0.2, 0.0, 0.0}, {0.0, 0.1, 0.0}, {0.1, 0.0, 0.3}})};
 }
 
-/// The boxes of two sets agree up to tol.
+/// The intervals of two sets agree up to tol.
 bool same_box(const Zonotope &a, const Zonotope &b, double tol) {
     return test::close(a.interval().inf(), b.interval().inf(), tol) &&
            test::close(a.interval().sup(), b.interval().sup(), tol);

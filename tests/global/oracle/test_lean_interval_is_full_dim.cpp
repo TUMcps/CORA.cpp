@@ -2,9 +2,9 @@
 //
 // `isFullDim`)
 //
-// The flat box is checked where the oracle compares strictly by the machine's order at nearest.
-// The oracles before batch 5 add a margin there that rounds away and read a zero width as positive,
-// so with them only boxes of positive width are compared.
+// The flat interval is checked where the oracle compares strictly by the machine's order at
+// nearest. The oracles before batch 5 add a margin there that rounds away and read a zero width as
+// positive, so with them only intervals of positive width are compared.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -38,7 +38,7 @@ int main() {
             if (!test::oracle::nearest_is_strict()) {
                 continue;
             }
-            // a flat box: the first coordinate has no width
+            // a flat interval: the first coordinate has no width
             const Tensor flat = I.inf().slice(-1, 0, 1), rest = I.inf().slice(-1, 1, n);
             const Interval F(Tensor::concat({flat, rest}, -1),
                              Tensor::concat({flat, I.sup().slice(-1, 1, n)}, -1));

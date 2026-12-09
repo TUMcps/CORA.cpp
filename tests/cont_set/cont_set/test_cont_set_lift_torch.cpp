@@ -3,8 +3,8 @@
 // torch
 //
 // lift permutes rows and enclose combines centers and generators linearly: differentiable. norm
-// is the norm of the box around the zonotope, made of abs and max: piecewise, checked away from
-// the ties.
+// is the norm of the interval enclosure of the zonotope, made of abs and max: piecewise, checked
+// away from the ties.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

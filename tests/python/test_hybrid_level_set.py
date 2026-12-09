@@ -36,7 +36,7 @@ class LevelSetLocation(unittest.TestCase):
         steps = len(R.branches[0].time_interval)
         self.assertTrue(15 <= steps <= 19)
 
-    # the circle is crossed at x = 1: the branch beyond starts in a thin box around it
+    # the circle is crossed at x = 1: the branch beyond starts in a thin interval around it
     def test_guard_is_enclosed(self):
         HA = cora.dynamics.HybridAutomaton("disc", [particle(), beyond()])
         X0 = cora.sets.Zonotope(np.array([-0.5, 0.0]), 0.05 * np.eye(2))

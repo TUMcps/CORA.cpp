@@ -87,7 +87,7 @@ class MatrixSets(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_interval_matrix_to_mat_zonotope(self):
-        # one generator per entry, the same box
+        # one generator per entry, the same interval
         A = cora.sets.Interval.from_center_delta(np.array([[1.0, 2.0], [3.0, 4.0]]),
                                             np.array([[0.5, 0.0], [0.0, 1.0]]))
         M = cora.sets.Zonotope.from_interval_matrix(A)

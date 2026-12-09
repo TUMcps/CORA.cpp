@@ -143,7 +143,7 @@ class Containment(unittest.TestCase):
         with self.assertRaises(cora.errors.DimensionMismatch):
             C.contains(np.array([0.0, 0.0, 0.0]))
 
-    # containment of a capsule, a zonotope, a box and the special sets
+    # containment of a capsule, a zonotope, an interval and the special sets
     def test_sets(self):
         outer = capsule([0, 0], [2, 0], 1.0)
         self.assertTrue(np.all(outer.contains(capsule([0.5, 0], [1, 0], 0.5))))

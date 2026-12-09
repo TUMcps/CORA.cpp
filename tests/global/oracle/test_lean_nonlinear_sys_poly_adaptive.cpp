@@ -7,9 +7,10 @@
 // linearization xs, the matrix A, the zero generators of the error) are the oracle's bit for bit,
 // as are the first step sizes of a run, the true error and the radius of the solutions of the
 // errors (the abstraction error is CORALean's operation for operation, priv_poly_quad.cpp). The
-// boxes of the window and of the end set (PolyZonotope.interval, error box included) agree to 1e-5
-// only: CORALean keeps the center shift of zonotopeEven in the error box of VerrorDyn, where it is
-// part of the varying input, and CORA.cpp's zonotopes have no error box (docs/oracle-requests.md).
+// intervals of the window and of the end set (PolyZonotope.interval, error interval included) agree
+// to 1e-5 only: CORALean keeps the center shift of zonotopeEven in the error interval of VerrorDyn,
+// where it is part of the varying input, and CORA.cpp's zonotopes have no error interval
+// (docs/oracle-requests.md).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
@@ -115,7 +116,7 @@ Interval aux_free_box(const PolyZonotope &Z) {
     return {Tensor::like(Z.center(), lo, {N}), Tensor::like(Z.center(), hi, {N})};
 }
 
-/// The boxes agree to rel (relative to 1 and the larger width).
+/// The intervals agree to rel (relative to 1 and the larger width).
 bool aux_close_box(const Interval &mine, const Interval &theirs, double rel) {
     const std::vector<double> a = mine.inf().data(), b = theirs.inf().data(), c = mine.sup().data(),
                               d = theirs.sup().data();
@@ -183,7 +184,7 @@ int main() {
                         b + ": xs agrees with the oracle's");
             test::check(test::oracle::agree(b + " A", mine->A, lean::Tensor(theirs->A)),
                         b + ": A agrees with the oracle's");
-            // the zero generators, then the boxes of the sets and the errors
+            // the zero generators, then the intervals of the sets and the errors
             std::vector<bool> gzero(mine->gzero.begin(), mine->gzero.end());
             test::check(gzero == theirs->g_zero, b + ": the zero generators of the error");
             const Interval hull_i = aux_free_box(mine->Rti), hull_p = aux_free_box(mine->Rtp);

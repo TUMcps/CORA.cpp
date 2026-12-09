@@ -47,7 +47,7 @@ Polytope unsafe_of(const Set &S) {
     return inverse({Specification::safe_set(S)})[0].set().as<Polytope>();
 }
 
-/// A set of every class that converts to a polytope keeps its box; the others are refused.
+/// A set of every class that converts to a polytope keeps its interval; the others are refused.
 void every_class_with_a_polytope_form(const std::string &b) {
     const Zonotope Z(vec({1.0, -1.0}), Tensor({{1.0, 0.0}, {0.0, 0.5}}));
     const std::vector<std::pair<std::string, Set>> exact = {
@@ -61,7 +61,7 @@ void every_class_with_a_polytope_form(const std::string &b) {
         const Interval box = unsafe_of(S).interval();
         check(test::close(box.inf(), S->interval().inf(), 1e-9) &&
                   test::close(box.sup(), S->interval().sup(), 1e-9),
-              b + ": " + name + " keeps its box");
+              b + ": " + name + " keeps its interval");
     }
     check(unsafe_of(Set(EmptySet::empty(2))).dim() == 2, b + ": EmptySet becomes a polytope");
     check(unsafe_of(Set(Fullspace::inf(2))).dim() == 2, b + ": Fullspace becomes a polytope");

@@ -1,4 +1,4 @@
-// test_interval_boundary_point - interval boundary_point: where a ray leaves the box
+// test_interval_boundary_point - interval boundary_point: where a ray leaves the interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -52,19 +52,19 @@ void boundary_point_from_the_center_and_from_a_start(const std::string &b) {
           b + ": the length of dir does not matter");
 }
 
-/// A degenerate box is left at once; an empty box has no boundary point.
+/// A degenerate interval is left at once; an empty interval has no boundary point.
 void boundary_point_of_special_boxes(const std::string &b) {
     const Interval point(vec({1.0, 2.0}), vec({1.0, 2.0}));
     check(close(point.boundary_point(vec({1.0, 1.0})), std::vector<double>{1.0, 2.0}),
           b + ": a point is its own boundary point");
     const Tensor none = Interval::empty(2).boundary_point(vec({1.0, 1.0}), vec({0.0, 0.0}));
     check(none.shape() == std::vector<int64_t>({2}) && std::isnan(none.data()[0]),
-          b + ": an empty box gives NaN");
+          b + ": an empty interval gives NaN");
 }
 
-/// A box unbounded on one side is left through the finite one; where no bound is finite the ray
-/// ends at infinity, in the coordinates of dir (CORA returns -Inf for [0, Inf] and dir -1, start
-/// 1).
+/// An interval unbounded on one side is left through the finite one; where no bound is finite the
+/// ray ends at infinity, in the coordinates of dir (CORA returns -Inf for [0, Inf] and dir -1,
+/// start 1).
 void boundary_point_of_unbounded_boxes(const std::string &b) {
     const Interval half(vec({0.0, 0.0}), vec({kInf, kInf}));
     check(close(half.boundary_point(vec({-1.0, 0.0}), vec({1.0, 2.0})),
@@ -77,7 +77,7 @@ void boundary_point_of_unbounded_boxes(const std::string &b) {
           b + ": the whole space, from its center (the origin)");
 }
 
-/// The result lies on the boundary of the box, on the ray, and just beyond it is outside.
+/// The result lies on the boundary of the interval, on the ray, and just beyond it is outside.
 void boundary_point_is_the_exit_of_the_ray(const std::string &b) {
     cora::Rng rng(21);
     for (int trial = 0; trial < 30; ++trial) {
@@ -85,7 +85,7 @@ void boundary_point_is_the_exit_of_the_ray(const std::string &b) {
         const Tensor start = I.rand_point(1, rng).squeeze(0),
                      dir = vec(test::random_direction(rng, 4));
         const Tensor x = I.boundary_point(dir, start);
-        check(I.contains(x), b + ": the exit point is in the box");
+        check(I.contains(x), b + ": the exit point is in the interval");
         const Tensor beyond = x + (x - start) * 1e-3;
         check(!I.contains(beyond, 0.0), b + ": beyond the exit point is outside");
         // x - start is a positive multiple of dir
@@ -98,19 +98,19 @@ void boundary_point_is_the_exit_of_the_ray(const std::string &b) {
     }
 }
 
-/// A zero direction, a start point outside, an unbounded box without start and wrong shapes are
-/// refused; with the checks off the exit point is the same.
+/// A zero direction, a start point outside, an unbounded interval without start and wrong shapes
+/// are refused; with the checks off the exit point is the same.
 void checks_and_their_switch() {
     const Interval I(vec({1.0, -1.0}), vec({4.0, 3.0}));
     check(test::raises([&] { I.boundary_point(vec({0.0, 0.0})); }, Error::wrong_value),
           "boundary_point: a zero direction");
     check(test::raises([&] { I.boundary_point(vec({1.0, 1.0}), vec({9.0, 0.0})); },
                        Error::wrong_value),
-          "boundary_point: a start point outside the box");
+          "boundary_point: a start point outside the interval");
     check(test::raises(
               [&] { Interval(vec({0.0, 0.0}), vec({kInf, 1.0})).boundary_point(vec({1.0, 1.0})); },
               Error::wrong_value),
-          "boundary_point: a box with an infinite center needs a start point");
+          "boundary_point: an interval with an infinite center needs a start point");
     check(test::raises([&] { I.boundary_point(vec({1.0, 1.0, 1.0})); }, Error::dimension_mismatch),
           "boundary_point: dir of dimension 3");
     check(test::raises([&] { I.boundary_point(vec({1.0, 1.0}), vec({2.0})); },

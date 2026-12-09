@@ -36,7 +36,7 @@ using test::vec;
 
 namespace {
 
-/// The forms of CORA's constructor and the conversions from a zonotope and a box.
+/// The forms of CORA's constructor and the conversions from a zonotope and an interval.
 void constructor_forms(const std::string &b) {
     const ConZonotope plain(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
     check(plain.dim() == 2 && plain.A().shape() == Shape{0, 2} && plain.b().shape() == Shape{0},
@@ -52,8 +52,9 @@ void constructor_forms(const std::string &b) {
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
     check(close(ConZonotope(Z).generators(), Z.generators(), 0), b + ": from a zonotope");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 5.0}));
-    check(close(ConZonotope(I).c(), {1, 3}, 0), b + ": from a box: its center");
-    check(close(ConZonotope(I).generators(), {1, 0, 0, 2}, 0), b + ": from a box: its radius");
+    check(close(ConZonotope(I).c(), {1, 3}, 0), b + ": from an interval: its center");
+    check(close(ConZonotope(I).generators(), {1, 0, 0, 2}, 0),
+          b + ": from an interval: its radius");
     const Set via_set = ConZonotope::empty(2);
     check(via_set.is<ConZonotope>() && via_set.class_id() == ClassId::con_zonotope,
           b + ": a Set holds it as its class");

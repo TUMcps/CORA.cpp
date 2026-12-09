@@ -3,10 +3,11 @@
 // against the CORALean oracle, bit for bit
 //
 // rescale scales at the factor ranges of its linear programs, which are sent as the certificate
-// (ConZonotope.rescale); split cuts CORA.cpp's box of the set at (inf + sup) / 2 and intersects
-// (ConZonotope.splitWith at that box); intersect_strip at a given gain builds G - L (C G) and
-// L diag(phi) (ConZonotope.intersectStrip); reduce is Girard's on [G; A] (ConZonotope.reduce).
-// The programs themselves (the ranges, the box) and the gains of the methods have no oracle op.
+// (ConZonotope.rescale); split cuts CORA.cpp's interval of the set at (inf + sup) / 2 and
+// intersects (ConZonotope.splitWith at that interval); intersect_strip at a given gain builds G - L
+// (C G) and L diag(phi) (ConZonotope.intersectStrip); reduce is Girard's on [G; A]
+// (ConZonotope.reduce). The programs themselves (the ranges, the interval) and the gains of the
+// methods have no oracle op.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -51,7 +52,7 @@ int main() {
             oracle::check(cz.rescale("exact"), lean::ConZonotope(cz).rescale(L, H));
         }
     });
-    // the halves of CORA.cpp's box, in every coordinate
+    // the halves of CORA.cpp's interval, in every coordinate
     oracle::run("conZonotope.split", [](oracle::Random &rnd) {
         const ConZonotope cz = rnd.con_zonotope(3, 5, 2);
         const lean::Interval I(cz.interval());

@@ -110,21 +110,22 @@ void a_hard_specification_is_unknown(const std::string &b) {
     check(true, b + ": no unknown verdict between falsified and verified");
 }
 
-/// The pieces of the split cover the box: sampled points lie in some piece, and the volumes add.
+/// The pieces of the split cover the interval: sampled points lie in some piece, and the volumes
+/// add.
 void the_pieces_cover_the_initial_set(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     const Interval box(test::vec({1.3, 2.2}), test::vec({1.5, 2.4}));
     for (const int levels : {0, 1, 3, 5}) {
         const std::vector<Interval> pieces = sys.split_pieces(box, levels);
         check(pieces.size() == (std::size_t{1} << levels), b + ": 2^levels pieces");
-        // the volume of the pieces is that of the box (they overlap in measure zero)
+        // the volume of the pieces is that of the interval (they overlap in measure zero)
         double volume = 0;
         for (const Interval &p : pieces) {
             const std::vector<double> lo = p.inf().data(), hi = p.sup().data();
             volume += (hi[0] - lo[0]) * (hi[1] - lo[1]);
         }
         check(std::abs(volume - 0.2 * 0.2) < 1e-12, b + ": the volumes add up");
-        // every sampled point of the box lies in a piece
+        // every sampled point of the interval lies in a piece
         cora::Rng rng(7);
         std::vector<double> u(2 * 200);
         rng.uniform(u.data(), u.size(), 0.0, 1.0);
@@ -139,7 +140,7 @@ void the_pieces_cover_the_initial_set(const std::string &b) {
             }
             outside += !found;
         }
-        check(outside == 0, b + ": the pieces cover the box");
+        check(outside == 0, b + ": the pieces cover the interval");
     }
     // the dimension is the one with the largest radius times sensitivity
     check(sys.split_dimension(Interval(test::vec({0.0, 0.0}), test::vec({1.0, 1e-6}))) == 0,

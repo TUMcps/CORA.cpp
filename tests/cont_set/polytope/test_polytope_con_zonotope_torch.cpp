@@ -1,7 +1,7 @@
 // test_polytope_con_zonotope_torch - Polytope con_zonotope: gradients through torch
 //
-// With a given box the result is built of products and corner choices: differentiable in the
-// rows, offsets and box, piecewise in the signs of the rows.
+// With a given interval the result is built of products and corner choices: differentiable in the
+// rows, offsets and interval, piecewise in the signs of the rows.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026

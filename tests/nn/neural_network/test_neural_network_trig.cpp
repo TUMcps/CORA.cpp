@@ -1,6 +1,6 @@
 // test_neural_network_trig - sin and cos as activations (ml4acopf's power flows)
 //
-// On points, their lines and boxes on random ranges (narrow: the tangent, wide: slope 0), the
+// On points, their lines and intervals on random ranges (narrow: the tangent, wide: slope 0), the
 // sensitivity, and in verify (the zonotope, alpha-CROWN, the gradient heuristics).
 
 // Authors:       Claude Opus 5.5
@@ -41,7 +41,7 @@ NeuralNetwork aux_network(Activation a) {
                          {a, Activation::identity});
 }
 
-/// The box [lo, hi]^2 and the unsafe set y <= t.
+/// The interval [lo, hi]^2 and the unsafe set y <= t.
 NnProperty aux_below(double lo, double hi, double t) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>{lo, lo}, {1, 2});
@@ -61,8 +61,8 @@ void points(const std::string &b) {
           b + ": cos at a point");
 }
 
-/// The lines enclose sin and cos at sampled points of random boxes (widths 0.01 to 20), and the
-/// boxes hold the functions' values; a narrow range takes the tangent, a wide one slope 0.
+/// The lines enclose sin and cos at sampled points of random intervals (widths 0.01 to 20), and the
+/// intervals hold the functions' values; a narrow range takes the tangent, a wide one slope 0.
 void lines_hold(const std::string &b) {
     std::mt19937 rng(5);
     std::uniform_real_distribution<double> U(-10.0, 10.0), V(-2.0, 1.3);
@@ -82,7 +82,7 @@ void lines_hold(const std::string &b) {
             }
         }
     }
-    check(violations == 0, b + ": the lines and boxes of sin and cos hold 8160 points");
+    check(violations == 0, b + ": the lines and intervals of sin and cos hold 8160 points");
     // a narrow range: the tangent (slope cos c); [0, 2 pi]: slope 0 over [-1, 1]
     const PrivLine narrow = priv_trig_line(Tensor({0.4}), Tensor({0.6}), false);
     check(std::abs(narrow.slope.reshape({1}).item() - std::cos(0.5)) < 1e-12 &&

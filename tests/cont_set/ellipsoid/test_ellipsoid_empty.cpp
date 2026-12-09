@@ -38,7 +38,7 @@ void empty_known(const std::string &b) {
           b + ": the center is NaN");
     check(!E.is_full_dim() && E.is_bounded(), b + ": empty: no interior, bounded");
     check(E.generators().shape() == Shape{0, 3}, b + ": empty: no generators");
-    check(E.interval().is_empty(), b + ": empty: the empty box");
+    check(E.interval().is_empty(), b + ": empty: the empty interval");
     // a set of data is not empty: the shape matrix 0 is a point
     check(!Ellipsoid(Tensor::zeros({3, 3})).is_empty() && !Ellipsoid::origin(3).is_empty(),
           b + ": a point is not empty");

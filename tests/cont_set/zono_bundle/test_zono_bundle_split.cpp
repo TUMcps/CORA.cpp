@@ -1,4 +1,4 @@
-// test_zono_bundle_split - ZonoBundle::split: the pieces of a bundle cut at the middle of its box
+// test_zono_bundle_split - ZonoBundle::split: the pieces cut at the middle of the bundle's interval
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -31,7 +31,7 @@ using test::close;
 
 namespace {
 
-/// The box [-1, 2] x [-1, 1] of the two zonotopes is cut at x = 0.5.
+/// The interval [-1, 2] x [-1, 1] of the two zonotopes is cut at x = 0.5.
 void split_known(const std::string &b) {
     const ZonoBundle zono_bundle = test::two_zonotopes();
     const auto [low, high] = zono_bundle.split(0);

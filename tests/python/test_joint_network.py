@@ -1,10 +1,10 @@
-"""test_joint_network - several networks as one joint network on a box of new inputs
+"""test_joint_network - several networks as one joint network on an interval of new inputs
 
 The network field of VNN-COMP 2026 (a literal list of pairs, or one path). InputMap: equalities of
 inputs (isomorphic_acasxu's X_g == X_f) leave the inputs of f, exactly; an inequality
 (monotonic_acasxu's X_g[0] <= X_f[0], X_g[0] >= lo) becomes a new input of the slack and a clamp,
-and every point of the box maps to feasible inputs while every feasible input has a point (the
-box covers the feasible set); an infeasible or unbounded set fails. joint_layers: the joint
+and every point of the interval maps to feasible inputs while every feasible input has a point (the
+interval covers the feasible set); an infeasible or unbounded set fails. joint_layers: the joint
 network equals the networks side by side on the mapped inputs, with and without the clamp layer;
 networks of different depths are not supported.
 """
@@ -40,7 +40,7 @@ class NetworkField(unittest.TestCase):
 
 class Inputs(unittest.TestCase):
     def test_equalities(self):
-        # X_g[i] == X_f[i] for 3 inputs: the box of X_f, X_g a copy
+        # X_g[i] == X_f[i] for 3 inputs: the interval enclosure of X_f, X_g a copy
         lo, hi = np.array([0.0, -1, 2] + [-np.inf] * 3), np.array([1.0, 1, 2] + [np.inf] * 3)
         imap = InputMap(lo, hi, EQUAL3)
         np.testing.assert_array_equal(imap.lo, [0, -1, 2])
@@ -63,7 +63,7 @@ class Inputs(unittest.TestCase):
         corners = np.array([[a, b] for a in (imap.lo[0], imap.hi[0]) for b in (imap.lo[1], imap.hi[1])])
         for v in imap.inputs(np.vstack([w, corners])):
             self.assertTrue(imap.feasible(v), v)
-        # every feasible input has a point in the box: its slack and its x0
+        # every feasible input has a point in the interval: its slack and its x0
         x0 = rng.uniform(-0.5, 1.0, 300)
         x1 = -0.5 + rng.random(300) * (x0 + 0.5)
         z = np.stack([x0, x1], 1)
@@ -90,7 +90,7 @@ class Layers(unittest.TestCase):
              [({3: 1.0, 0: -1.0}, 0.0)] + EQUAL3[2:]),
         ]
         for lo, hi, relations in cases:
-            # the joint network on points of the box against the two on the mapped inputs
+            # the joint network on points of the interval against the two on the mapped inputs
             imap = InputMap(lo, hi, relations)
             layers, acts = joint_layers(imap, nets, [slice(0, 3), slice(3, 6)])
             w = imap.lo + rng.random((50, imap.dim)) * (imap.hi - imap.lo)

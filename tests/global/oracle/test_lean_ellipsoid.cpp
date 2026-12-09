@@ -4,8 +4,8 @@
 // columns, q extended), and the Booleans isFullDim and isBigger on well-conditioned ellipsoids,
 // where CORA's rank and eigenvalue tests and CORALean's certified Cholesky checks agree (CORA's
 // tolerances 100 eps and 1e-6 do not enter, and CORA's shortcut for dimension 1 is not taken;
-// docs/cora-differences.md). The box is the center plus and minus the root of the diagonal of Q:
-// at nearest the oracle's root is the machine's, as CORA.cpp's. The rest of the batch has no
+// docs/cora-differences.md). The interval is the center plus and minus the root of the diagonal of
+// Q: at nearest the oracle's root is the machine's, as CORA.cpp's. The rest of the batch has no
 // oracle op: ellipsoid-ellipsoid cartProd, contains, and, enclose, enclosePoints, generators,
 // intersectStrip, ellipsoidNorm, isBadDir.
 
@@ -69,7 +69,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    // the box of the ellipsoid, then CORA's M E
+    // the interval enclosure of the ellipsoid, then CORA's M E
     oracle::run("ellipsoid.interval", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 5}) {
             const Ellipsoid E = aux_ellipsoid(rnd, n);

@@ -1,7 +1,7 @@
 // test_nonlin_das_sys_evaluate - nonlinDASys: the equations and their derivatives
 //
 // x' = y, 0 = y - x^2 (index 1, F = 1): the values and the Jacobian blocks at a point, the Hessians
-// over a box (zero entries empty), and the checks of a wrong number of equations.
+// over an interval (zero entries empty), and the checks of a wrong number of equations.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -62,7 +62,7 @@ void the_values_and_the_jacobian(const std::string &b) {
           b + ": no input columns");
 }
 
-/// The Hessian of g over a box is -2 in the (x, x) entry, the zeros are empty.
+/// The Hessian of g over an interval is -2 in the (x, x) entry, the zeros are empty.
 void the_hessian_over_a_box(const std::string &b) {
     const NonlinDASys sys = square_system();
     const Range x(mat(0.0), mat(1.0)), y(mat(0.0), mat(1.0)), u(Tensor::zeros({0, 1}));

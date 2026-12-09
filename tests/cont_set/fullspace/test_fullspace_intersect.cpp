@@ -39,7 +39,8 @@ void intersect_returns_the_operand(const std::string &b) {
     check(SZ.is<Zonotope>() &&
               SZ.as<Zonotope>().center().expand_dims(-1).data() == Z.center().data(),
           b + ": a zonotope");
-    check(SI.is<Interval>() && SI.as<Interval>().sup().data() == I.sup().data(), b + ": a box");
+    check(SI.is<Interval>() && SI.as<Interval>().sup().data() == I.sup().data(),
+          b + ": an interval");
     check(SF.is<Fullspace>() && SF->dim() == 2, b + ": the whole space");
     check(intersect(F, Z).is<Zonotope>() && intersect(I, F).is<Interval>(),
           b + ": through the registry, in either order");

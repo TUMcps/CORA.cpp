@@ -47,7 +47,7 @@ void rescale_known(const std::string &b) {
 }
 
 /// Stated property: the set is the same (its sampled points are in the rescaled set and the
-/// boxes agree), and every factor now spans [-1, 1].
+/// intervals agree), and every factor now spans [-1, 1].
 void rescale_property(const std::string &b) {
     cora::Rng rng(46);
     for (int k = 0; k < 3; ++k) {
@@ -58,7 +58,7 @@ void rescale_property(const std::string &b) {
                   b + ": same points (" + method + ")");
             check(close(r.interval().inf(), cz.interval().inf(), 1e-7) &&
                       close(r.interval().sup(), cz.interval().sup(), 1e-7),
-                  b + ": same box (" + method + ")");
+                  b + ": same interval (" + method + ")");
         }
     }
 }

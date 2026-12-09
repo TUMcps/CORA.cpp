@@ -1,4 +1,4 @@
-// test_interval_uplus - interval uplus: the unary plus of a box
+// test_interval_uplus - interval uplus: the unary plus of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -30,7 +30,7 @@ namespace {
 void uplus_is_the_identity(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({2.0, 0.5}));
     check(close(I.uplus().inf(), I.inf(), 0) && close(I.uplus().sup(), I.sup(), 0),
-          b + ": the box itself");
+          b + ": the interval itself");
     check(close((+I).inf(), I.inf(), 0) && close((+I).sup(), I.sup(), 0), b + ": the operator");
 }
 

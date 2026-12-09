@@ -62,7 +62,7 @@ def model():
 
 
 def output_set(m, x, eps):
-    """The output zonotopes of the eps-boxes around the points x, from the current weights."""
+    """The output zonotopes of the eps-intervals around the points x, from the current weights."""
     net = cora.nn.NeuralNetwork([(l.weight, l.bias) for l in m if isinstance(l, nn.Linear)])
     return net.evaluate(cora.sets.Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
 

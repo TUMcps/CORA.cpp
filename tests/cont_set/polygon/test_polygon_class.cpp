@@ -77,10 +77,10 @@ void star_split() {
     }
 }
 
-/// A two-dimensional set as a polygon: a box, a parallelogram, a polygon itself.
+/// A two-dimensional set as a polygon: an interval, a parallelogram, a polygon itself.
 void from_sets(const std::string &b) {
     const Polygon box(Interval(vec({0.0, 0.0}), vec({2.0, 1.0})));
-    check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": a box, area 2");
+    check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": an interval, area 2");
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {1.0, 1.0}}));
     check(close(Polygon(Z).volume(), 4.0), b + ": a parallelogram, area 4");
     check(Polygon(test::l_shape()).num_pieces() == test::l_shape().num_pieces(),
@@ -92,7 +92,7 @@ void pieces_and_refusals() {
     const Polygon pgon({Polytope(Interval(vec({0.0, 0.0}), vec({1.0, 2.0}))),
                         Polytope(Tensor({{3.0, 0.0}, {4.0, 0.0}, {3.0, 1.0}}))});
     check(pgon.num_pieces() == 2 && pgon.pieces()[0].is_v_rep() && close(pgon.volume(), 2.5),
-          "class: a box piece is held by its vertices");
+          "class: an interval piece is held by its vertices");
     // the refusals
     check(
         test::raises([] { Polygon(Tensor({{0.0, 0.0, 1.0}})); }, Error::wrong_input_in_constructor),

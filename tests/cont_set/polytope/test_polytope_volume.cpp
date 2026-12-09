@@ -45,7 +45,7 @@ void volumes(const std::string &b) {
         Tensor({{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}));
     check(close(simplex.volume(), 1.0 / 6.0), b + ": the 3D simplex");
     const Polytope box(Interval(vec({0.0, 1.0, 2.0}), vec({2.0, 4.0, 3.0})));
-    check(close(box.volume(), 6.0), b + ": a 3D box");
+    check(close(box.volume(), 6.0), b + ": a 3D interval");
     constexpr double inf = std::numeric_limits<double>::infinity();
     check(Polytope::inf(2).volume() == inf &&
               Polytope(Tensor({{1.0, 0.0}}), vec({1.0})).volume() == inf,

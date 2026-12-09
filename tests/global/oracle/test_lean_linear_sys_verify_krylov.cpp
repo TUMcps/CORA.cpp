@@ -55,7 +55,7 @@ struct Problem {
     double t_final = 1.0, time_step = 0.01, krylov_error = numerics::kKrylovError;
 };
 
-/// A box about c of radius r in every coordinate.
+/// An interval about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = int64_t(c.size());
     std::vector<double> G(std::size_t(n * n), 0.0);
@@ -128,7 +128,7 @@ void aux_verify(const std::string &name, const Problem &P) {
     }
 }
 
-/// The damped rotation x' = [-0.5 2; -2 -0.5] x + [1; 0.5] u, y = x, from a box around (1, 0)
+/// The damped rotation x' = [-0.5 2; -2 -0.5] x + [1; 0.5] u, y = x, from an interval around (1, 0)
 /// for one second, against the specification at the step size.
 Problem aux_rotation(const Specification &spec, double time_step) {
     const Zonotope U(Tensor::from_data({0.2}, {1}), Tensor::from_data({0.1}, {1, 1}));

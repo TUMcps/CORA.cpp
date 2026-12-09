@@ -1,4 +1,4 @@
-// test_polytope_reduce_over_domain - Polytope::reduce_over_domain: one halfspace for a box
+// test_polytope_reduce_over_domain - Polytope::reduce_over_domain: one halfspace for an interval
 //
 // Property: over the domain the outer halfspace contains the set and the inner one lies inside it
 
@@ -34,8 +34,8 @@ using test::vec;
 
 namespace {
 
-/// The unit square over its own box: the rows have the box [-1, 1]^2 and the offsets [0, 1], so the
-/// offset is [0, 1] - ([-1, 1] [0, 1] + [-1, 1] [0, 1]) = [-2, 3].
+/// The unit square over its own interval: the rows have the box [-1, 1]^2 and the offsets [0, 1],
+/// so the offset is [0, 1] - ([-1, 1] [0, 1] + [-1, 1] [0, 1]) = [-2, 3].
 void reductions(const std::string &b) {
     const Interval dom(vec({0.0, 0.0}), vec({1.0, 1.0}));
     const Polytope outer = test::square_h().reduce_over_domain(dom);
@@ -56,14 +56,14 @@ void properties(const std::string &b) {
         const Polytope outer = P.reduce_over_domain(dom),
                        inner = P.reduce_over_domain(dom, "inner");
         ok = ok && outer.contains(test::sample_points(P, rng, 15), "exact", 1e-8).all();
-        // points of the box that the inner halfspace holds are points of P
+        // points of the interval that the inner halfspace holds are points of P
         const Tensor y = test::sample_points(Polytope(dom), rng, 40);
         for (int64_t k = 0; k < y.shape()[0]; ++k) {
             const Tensor p = y.slice(-2, k, k + 1);
             ok = ok && (!inner.contains(p, "exact", 0.0) || P.contains(p, "exact", 1e-9));
         }
     }
-    check(ok, b + ": outer contains the set over the box, inner lies inside it");
+    check(ok, b + ": outer contains the set over the interval, inner lies inside it");
 }
 
 } // namespace

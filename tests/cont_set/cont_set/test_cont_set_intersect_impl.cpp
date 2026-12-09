@@ -40,14 +40,14 @@ void intersect_impl_agrees_with_the_entry(const std::string &b) {
     const Set X = cora::sets::detail::intersect_impl(I, J);
     check(X.is<Interval>() && test::close(X.as<Interval>().inf(), {0.5, 1.0}) &&
               test::close(X.as<Interval>().sup(), {1.0, 2.0}),
-          b + ": the intersection of two boxes");
+          b + ": the intersection of two intervals");
     for (const ContSet *B : {static_cast<const ContSet *>(&J), static_cast<const ContSet *>(&Z)}) {
         const Set Y = cora::sets::detail::intersect_impl(Z, *B), Y2 = intersect(Z, *B);
         check(test::close(test::support(Y, {1.0, 0.0}), test::support(Y2, {1.0, 0.0}), 0.0),
               b + ": the same set as the entry");
     }
     check(test::close(cora::sets::detail::intersect_impl(I, K).as<Interval>().inf(), K.inf(), 0.0),
-          b + ": a box inside the other is the intersection");
+          b + ": an interval inside the other is the intersection");
 }
 
 /// A pair without an entry is noops; the entry checks the dimensions, the unchecked form does not.

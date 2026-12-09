@@ -2,10 +2,10 @@
 //
 // oracle, as enclosure
 //
-// The oracle gives the box swept from `start` to an upper bound of the exit step (`boundaryPoint`),
-// nothing if no facet row bounds the ray, and states that CORA's single point lies in it. So the
-// check is that CORA.cpp's point lies in the box; the box is not a point at nearest,
-// so no bit-exact test exists and there is no ORACLE tag.
+// The oracle gives the interval swept from `start` to an upper bound of the exit step
+// (`boundaryPoint`), nothing if no facet row bounds the ray, and states that CORA's single point
+// lies in it. So the check is that CORA.cpp's point lies in the interval; the interval is not a
+// point at nearest, so no bit-exact test exists and there is no ORACLE tag.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

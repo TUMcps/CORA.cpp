@@ -1,4 +1,4 @@
-// test_capsule_plus - Capsule plus: the sum with a capsule, a vector, a box and a zonotope
+// test_capsule_plus - Capsule plus: the sum with a capsule, a vector, an interval and a zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -43,14 +43,14 @@ void plus_known(const std::string &b) {
               b + ": c adds, the longer g stays");
         check(close(S.r(), {2.5}, 1e-14), b + ": r = 1 + 0.5 + |(1, 0)|");
     }
-    // a vector shifts, a box shifts and widens by the radius of the box, a zonotope by its box
+    // a vector shifts; an interval shifts and widens by its radius; a zonotope by its interval
     check(close(A.plus(vec({1.0, 2.0})).c(), {1, 2}, 0), b + ": a vector");
     const Interval I(vec({0.0, 0.0}), vec({2.0, 4.0}));
     const Capsule with_box = A.plus(I);
     check(close(with_box.c(), {1, 2}, 0) && close(with_box.r(), {1.0 + std::sqrt(5.0)}, 1e-14),
-          b + ": a box");
+          b + ": an interval");
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}));
-    check(close(A.plus(Z).r(), with_box.r(), 0), b + ": a zonotope is its box");
+    check(close(A.plus(Z).r(), with_box.r(), 0), b + ": a zonotope is its interval");
     check(A.plus(Capsule::empty(2)).is_empty() && Capsule::empty(2).plus(A).is_empty(),
           b + ": empty");
     check(plus(A, I).is<Capsule>() && plus(Z, A).is<Capsule>(), b + ": through the registry");

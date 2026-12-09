@@ -1,8 +1,9 @@
 // test_lean_interval_matrix_representsa - Interval::representsa against the CORALean oracle
 //
 // The oracle decides emptySet, point and origin of the stacked entries, with tol 0 only; a true
-// is certain. At dtype nearest the oracle answers emptySet true for a box with inf = sup (its
-// strict comparison is not strict there), so emptySet is compared on boxes of positive radius only.
+// is certain. At dtype nearest the oracle answers emptySet true for an interval with inf = sup (its
+// strict comparison is not strict there), so emptySet is compared on intervals of positive radius
+// only.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

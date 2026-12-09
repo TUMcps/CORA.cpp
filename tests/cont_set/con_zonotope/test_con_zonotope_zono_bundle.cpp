@@ -47,8 +47,9 @@ void zono_bundle_known(const std::string &b) {
     check(ConZonotope::empty(2).zono_bundle().representsa("emptySet"), b + ": the empty set");
 }
 
-/// Stated property: the bundle contains the sampled points and lies in the box of the set (up to
-/// the slack of the slabs: the bundle is the same set, so its points are in the set).
+/// Stated property: the bundle contains the sampled points and lies in the interval enclosure of
+/// the set (up to the slack of the slabs: the bundle is the same set, so its points are in the
+/// set).
 void zono_bundle_property(const std::string &b) {
     Rng rng(78);
     for (int k = 0; k < 3; ++k) {

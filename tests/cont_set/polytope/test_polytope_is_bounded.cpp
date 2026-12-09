@@ -1,6 +1,6 @@
 // test_polytope_is_bounded - Polytope::is_bounded: whether the set is bounded
 //
-// Property: the random polytopes with the box |x| <= 3 are bounded, a halfspace is not
+// Property: the random polytopes with the interval |x| <= 3 are bounded, a halfspace is not
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -63,7 +63,7 @@ void properties(const std::string &b) {
         bounded = bounded && P.is_bounded();
         finite = finite && std::isfinite(test::support(P, test::random_direction(rng, n)));
     }
-    check(bounded && finite, b + ": random polytopes with the box |x| <= 3 are bounded");
+    check(bounded && finite, b + ": random polytopes with the interval |x| <= 3 are bounded");
 }
 
 } // namespace

@@ -32,7 +32,7 @@ using test::close;
 
 namespace {
 
-/// Whether two sets enclose the same box.
+/// Whether two sets enclose the same interval.
 bool same_box(const ContSet &A, const ContSet &B, double tol = 1e-12) {
     return close(A.interval().inf(), B.interval().inf(), tol) &&
            close(A.interval().sup(), B.interval().sup(), tol);

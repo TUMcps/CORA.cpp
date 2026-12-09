@@ -88,7 +88,7 @@ void the_invariant_ends_the_reach(const std::string &b) {
     alg::HybridStandard a;
     a.time_step = {0.1};
     const HybridReachSet R = HA.reach(p, a);
-    // the box leaves the disc at x = 1 + 0.05 after 1.55 s, so about 16 steps of 30
+    // the interval leaves the disc at x = 1 + 0.05 after 1.55 s, so about 16 steps of 30
     const std::size_t steps = R.branches.at(0).time_interval.size();
     check(R.verified && steps >= 15 && steps <= 19,
           b + ": the reach ends at the disc: " + std::to_string(steps));
@@ -124,7 +124,7 @@ void the_flow_decides(const std::string &b) {
     for (const Set &S : kept) {
         check(S->center().data()[0] > 0, b + ": a kept set is on the right");
     }
-    // at the top the center flow is 0 but the box has points that move out: the set stays
+    // at the top the center flow is 0 but the interval has points that move out: the set stays
     const std::vector<Set> top{box_at(0.5, 0.0), box_at(0.0, 1.0)};
     check(priv_check_flow(loc, guard, top, U).size() == 2, b + ": a set that may move out stays");
 }
@@ -157,7 +157,7 @@ void the_enclosure_is_around_the_circle(const std::string &b) {
     a.time_step = {0.1};
     const HybridReachSet R = HA.reach(p, a);
     check(R.branches.size() == 2, b + ": the guard is crossed once");
-    // the first set after the jump is on the circle, near x = 1, within the box of the start set
+    // the first set after the jump is on the circle, near x = 1, within the start set's interval
     const Interval first = R.branches.at(1).time_point.front()->interval();
     check(first.inf().data()[0] > 0.9 && first.sup().data()[0] < 1.1,
           b + ": the jump set is around x = 1");

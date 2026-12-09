@@ -1,8 +1,8 @@
 // test_lean_zonotope_radius - Zonotope::ball_radius against the CORALean oracle, bit for bit
 //
 // The oracle's `zonotope.radiusCora` takes the smaller of the sum of the generator lengths and the
-// norm of the half-widths of the box, built as CORA builds it (`zonotope.radius` is another
-// definition and is not compared). The request carries an error box, all zeros.
+// norm of the half-widths of the interval, built as CORA builds it (`zonotope.radius` is another
+// definition and is not compared). The request carries an error interval, all zeros.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026

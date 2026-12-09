@@ -40,7 +40,7 @@ void mink_diff_known(const std::string &b) {
     const ConZonotope expected(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     for (const char *type : {"exact", "inner:vertices", "inner:Vinod"}) {
         const ConZonotope r = big.mink_diff(Set(small), type).as<ConZonotope>();
-        check(r.isequal(expected), b + ": the box difference (" + type + ")");
+        check(r.isequal(expected), b + ": the interval difference (" + type + ")");
     }
     const Zonotope Z(vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     check(big.mink_diff(Set(Z)).as<ConZonotope>().isequal(

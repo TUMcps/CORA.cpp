@@ -1,4 +1,4 @@
-// test_interval_cart_prod - interval cart_prod: boxes stacked, a point as a degenerate box
+// test_interval_cart_prod - interval cart_prod: intervals stacked, a point as a degenerate interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -39,7 +39,7 @@ void cart_prod_stacks_columns(const std::string &b) {
               close(P.sup(), std::vector<double>{1, 6, 4, 2}),
           b + ": the columns are stacked");
     const Set S = cart_prod(I1, I2);
-    check(close(S.as<Interval>().inf(), P.inf()), b + ": the registry gives the same box");
+    check(close(S.as<Interval>().inf(), P.inf()), b + ": the registry gives the same interval");
 }
 
 /// Two rows are joined side by side; a column with a row is refused.
@@ -55,7 +55,7 @@ void cart_prod_joins_rows(const std::string &b) {
           b + ": a row and a column of 2 entries");
 }
 
-/// An empty operand returns the other; a point is the box [p, p], on either side.
+/// An empty operand returns the other; a point is the interval [p, p], on either side.
 void cart_prod_with_empty_and_with_a_point(const std::string &b) {
     const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0}));
     const Interval E = Interval::empty(2);
@@ -64,9 +64,9 @@ void cart_prod_with_empty_and_with_a_point(const std::string &b) {
     const Tensor p = vec({7.0});
     check(close(I.cart_prod(p).inf(), std::vector<double>{0, 1, 7}) &&
               close(I.cart_prod(p).sup(), std::vector<double>{1, 2, 7}),
-          b + ": the point after the box");
+          b + ": the point after the interval");
     check(close(Interval::cart_prod(p, I).inf(), std::vector<double>{7, 0, 1}),
-          b + ": the point before the box");
+          b + ": the point before the interval");
 }
 
 /// A batch is stacked member by member; mismatched batches are refused; checks off give the same.

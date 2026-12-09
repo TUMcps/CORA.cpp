@@ -50,7 +50,7 @@ class Origin(unittest.TestCase):
 class Measures(unittest.TestCase):
     def test_radius(self):
         Z = zonotope([0, 0], [[1, 2], [3, 1]])
-        self.assertAlmostEqual(Z.ball_radius(), 5)  # the box radius (4, 3)
+        self.assertAlmostEqual(Z.ball_radius(), 5)  # the interval radius (4, 3)
         self.assertEqual(cora.sets.Zonotope.origin(2).ball_radius(), 0)
 
     def test_rank(self):
@@ -144,7 +144,7 @@ class QuadMap(unittest.TestCase):
             Z.quad_map([np.ones((3, 3))])
 
     def test_interval(self):
-        # the quadratic map of a box
+        # the quadratic map of an interval
         I = cora.sets.Interval(np.array([-1.0]), np.array([1.0]))
         R = I.quad_map([np.array([[2.0]])])
         np.testing.assert_allclose((R.inf, R.sup), ([0.0], [2.0]))

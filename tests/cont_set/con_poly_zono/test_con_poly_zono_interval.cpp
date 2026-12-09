@@ -1,4 +1,4 @@
-// test_con_poly_zono_interval - the box, the zonotope and the polynomial part hold x0
+// test_con_poly_zono_interval - the interval, the zonotope and the polynomial part hold x0
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

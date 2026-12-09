@@ -55,7 +55,7 @@ void methods(const std::string &b) {
 /// The special sets.
 void special(const std::string &b) {
     check(close(Polytope::inf(2).center(), {0, 0}, 0), b + ": R^n: the origin");
-    // the empty set has no center: NaN, as the empty box's
+    // the empty set has no center: NaN, as the empty interval's
     check(Polytope::empty(2).center().shape() == Shape{2} &&
               std::isnan(Polytope::empty(2).center().data()[0]),
           b + ": the empty set: no center");

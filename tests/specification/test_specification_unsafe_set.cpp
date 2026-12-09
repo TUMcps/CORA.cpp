@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// The box `[1, 3] x [0, 2]` as a zonotope.
+/// The interval `[1, 3] x [0, 2]` as a zonotope.
 Zonotope box() { return {Tensor({2.0, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})}; }
 
 /// The unsafe halfspace {x | a'x <= b}.
@@ -50,7 +50,7 @@ void unsafe_set(const std::string &b) {
     check(halfspace(1.0, 0.0, 0.5).type() == SpecType::unsafe_set, b + ": the type");
     // any set class the polytope can intersect
     check(halfspace(1.0, 0.0, 0.5).check(Interval(test::vec({1.0, 0.0}), test::vec({3.0, 2.0}))),
-          b + ": a box");
+          b + ": an interval");
     check(!halfspace(1.0, 0.0, 1.5).check(ConZonotope(Z)), b + ": a constrained zonotope");
     check(halfspace(1.0, 0.0, 0.5).check(ZonoBundle({Z, Z})), b + ": a bundle");
     // no intersection test between a polytope and an ellipsoid: refused, not guessed

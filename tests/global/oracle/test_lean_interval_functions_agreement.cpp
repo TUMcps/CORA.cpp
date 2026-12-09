@@ -7,7 +7,7 @@
 // and atan2 CORA.cpp's bounds (libm, as CORA) differ from the oracle's by at most kAgree, relative,
 // at p = 20, k = 24 (measured: 1e-6). exp, log and cosh differ by at most kLooseAgree (measured:
 // 3e-5 for exp, 1e-5 for log on [1, 40]; the oracle is looser than libm), tanh too (3e-7). sqrt and
-// tan are taken on boxes where the oracle's principal branch and CORA agree (inf >= 0, inside
+// tan are taken on intervals where the oracle's principal branch and CORA agree (inf >= 0, inside
 // (-1.4, 1.4)): they differ by at most kSqrtAgree and kTanAgree (measured: 2e-16, 2e-14).
 
 // Authors:       Claude Opus 5.5
@@ -41,7 +41,7 @@ namespace {
 constexpr double kAgree = 1e-6, kLooseAgree = 1e-3, kSqrtAgree = 1e-15, kTanAgree = 1e-13;
 constexpr int kTerms = 20, kSteps = 24;
 
-/// A box of n dimensions with bounds drawn from [low, high].
+/// An interval of n dimensions with bounds drawn from [low, high].
 Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     std::vector<double> a(n), b(n);
     for (int i = 0; i < n; ++i) {
@@ -72,7 +72,7 @@ bool aux_agree(const std::string &what, const Interval &a, const lean::Interval 
     return ok;
 }
 
-/// One function: CORA.cpp's result on boxes drawn from [low, high] against the oracle's, in
+/// One function: CORA.cpp's result on intervals drawn from [low, high] against the oracle's, in
 /// agreement within `agree` (relative).
 void aux_function(const std::string &name, double agree, double low, double high,
                   const std::function<Interval(const Interval &)> &mine,

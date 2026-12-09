@@ -1,4 +1,4 @@
-// test_interval_quad_map - interval quad_map: the box around a quadratic map of boxes
+// test_interval_quad_map - interval quad_map: a quadratic map of intervals, enclosed by an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -48,8 +48,8 @@ void quad_map_by_hand(const std::string &b) {
           b + ": x1 x2 on [1, 2] x [-1, 3]");
 }
 
-/// It is the interval hull of Zonotope::quad_map of the zonotopes of the boxes, and encloses the
-/// map of sampled points.
+/// It is the interval hull of Zonotope::quad_map of the zonotopes of the intervals, and encloses
+/// the map of sampled points.
 void quad_map_is_the_hull_of_the_zonotope_map(const std::string &b) {
     cora::Rng rng(141);
     const Interval I = Interval::generate_random(rng, 3), J = Interval::generate_random(rng, 3);
@@ -71,24 +71,25 @@ void quad_map_is_the_hull_of_the_zonotope_map(const std::string &b) {
                  y = ZJ.rand_point(50, rng).matrix_transpose();
     for (int k = 0; k < 50; ++k) {
         const Tensor p = x.slice(-1, k, k + 1), q = y.slice(-1, k, k + 1);
-        // the image of points of both boxes
+        // the image of points of both intervals
         const Tensor image = Tensor::concat({p.matrix_transpose().matmul(Q[0]).matmul(q),
                                              p.matrix_transpose().matmul(Q[1]).matmul(q)},
                                             0);
-        check(M.contains(image.squeeze(-1), 1e-9), b + ": the image of points of both boxes");
+        check(M.contains(image.squeeze(-1), 1e-9), b + ": the image of points of both intervals");
     }
 }
 
-/// An unbounded box and a matrix of intervals are refused; with the checks off the box is the same.
+/// An unbounded interval and a matrix of intervals are refused; with the checks off the interval is
+/// the same.
 void checks_and_their_switch() {
     const double inf = std::numeric_limits<double>::infinity();
     const Interval I(vec({0.0}), vec({1.0}));
     check(test::raises([&] { Interval(vec({0.0}), vec({inf})).quad_map({Tensor({{1.0}})}); },
                        Error::wrong_value),
-          "quad_map: an unbounded box");
+          "quad_map: an unbounded interval");
     check(test::raises([&] { I.quad_map(Interval(vec({0.0}), vec({inf})), {Tensor({{1.0}})}); },
                        Error::wrong_value),
-          "quad_map: an unbounded second box");
+          "quad_map: an unbounded second interval");
     check(test::raises([&] { I.quad_map({Tensor({{1.0, 0.0}, {0.0, 1.0}})}); },
                        Error::dimension_mismatch),
           "quad_map: a matrix of the wrong size");

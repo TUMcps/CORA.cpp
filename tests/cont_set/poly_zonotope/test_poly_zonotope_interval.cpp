@@ -1,4 +1,4 @@
-// test_poly_zonotope_interval - PolyZonotope interval: the box of the enclosing zonotope
+// test_poly_zonotope_interval - PolyZonotope interval: the interval of the enclosing zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -49,7 +49,7 @@ int main() {
         const Interval I = P.interval();
         // c +- (|1| + 0) and (|1| + |2| + 1): the zonotope has the generators (1,1), (0,2), (0,1)
         check(close(I.inf(), {0.0, -4.0}, 0) && close(I.sup(), {2.0, 4.0}, 0),
-              b + ": the box of the zonotope");
+              b + ": the interval enclosure of the zonotope");
     });
 
     ChecksScope off(false);

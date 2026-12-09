@@ -1,8 +1,8 @@
 // test_lean_taylm - Taylm against the CORALean oracle (its `taylm.*` ops)
 //
-// The models of random boxes and zonotopes, and products of them truncated at their order, so
+// The models of random intervals and zonotopes, and products of them truncated at their order, so
 // that the remainders are not zero; every term (its monomial in the map's order, its coefficient)
-// and the remainder is compared, and the oracle's error box is zero at nearest. CORA.cpp's
+// and the remainder is compared, and the oracle's error interval is zero at nearest. CORA.cpp's
 // mtimes and mpower of a scalar model are its times and power. The oracle's wire form has no -0,
 // so the cases are chosen without one; the test checks that.
 
@@ -44,7 +44,7 @@ namespace {
 /// Whether a value is -0, which the oracle's wire form cannot carry.
 bool aux_negative_zero(double x) { return x == 0.0 && std::signbit(x); }
 
-/// CORA.cpp's model against the oracle's: the terms in order, the remainder, no error box.
+/// CORA.cpp's model against the oracle's: the terms in order, the remainder, no error interval.
 void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lean::Taylm &theirs) {
     const auto &terms = theirs.terms();
     test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
@@ -63,10 +63,10 @@ void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lea
     oracle::check(what + " remainder inf", r[0], theirs.remainder()[0]);
     oracle::check(what + " remainder sup", r[1], theirs.remainder()[1]);
     // the roundings of the sound operations cost nothing at nearest
-    test::check(theirs.error()[0] == 0.0 && theirs.error()[1] == 0.0, what + ": no error box");
+    test::check(theirs.error()[0] == 0.0 && theirs.error()[1] == 0.0, what + ": no error interval");
 }
 
-/// The operands: the coordinates of a box and of a zonotope, and products of them, which
+/// The operands: the coordinates of an interval and of a zonotope, and products of them, which
 /// truncate at the order and leave a remainder.
 std::vector<cora::sets::Taylm> aux_models(oracle::Random &rnd, int max_order) {
     std::vector<cora::sets::Taylm> out;

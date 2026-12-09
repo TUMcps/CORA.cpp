@@ -81,7 +81,7 @@ void scalar_example(const std::string &b) {
 }
 
 /// For every parameter b in [-1, 1] the Taylor polynomial of r M(b) is the matrix of K for the
-/// coefficients b^l and 2 b^l - 1; the powers are the powers of r M(b) in b; the remainder box
+/// coefficients b^l and 2 b^l - 1; the powers are the powers of r M(b) in b; the remainder interval
 /// contains what the series leaves out, so exp(r M(b)) is in K + remainder.
 void series_for_one_parameter(const std::string &bname) {
     Rng rng(91);

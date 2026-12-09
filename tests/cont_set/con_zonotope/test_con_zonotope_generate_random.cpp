@@ -34,7 +34,7 @@ int main() {
         check(cz.dim() == 3 && cz.generators().matrix_transpose().shape() == Shape{3, 6} &&
                   cz.A().shape() == Shape{2, 6},
               b + ": the sizes");
-        check(!cz.representsa("emptySet"), b + ": the constraints have a solution in the box");
+        check(!cz.representsa("emptySet"), b + ": the constraints have a solution in the interval");
         const ConZonotope plain = ConZonotope::generate_random(rng, 2, std::nullopt, 3, 0);
         check(plain.A().shape()[0] == 0 &&
                   plain.generators().matrix_transpose().shape() == Shape{2, 3},

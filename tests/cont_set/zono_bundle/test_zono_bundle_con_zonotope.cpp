@@ -40,7 +40,8 @@ void two_squares(const std::string &b) {
           b + ": the generators of both members");
     check(cz.A().shape() == Shape{2, 4}, b + ": one equality per dimension");
     const Interval box = cz.interval();
-    check(close(box.inf(), {1.0, 1.0}) && close(box.sup(), {2.0, 2.0}), b + ": the box [1, 2]^2");
+    check(close(box.inf(), {1.0, 1.0}) && close(box.sup(), {2.0, 2.0}),
+          b + ": the interval [1, 2]^2");
     check(cz.contains(vec({1.5, 1.5})) && !cz.contains(vec({0.5, 1.5})),
           b + ": a point inside and one outside");
 }

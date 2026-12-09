@@ -107,7 +107,7 @@ int main() {
         }
     });
 
-    // the reduction by the diagonal share keeps what it must and replaces the rest by a box
+    // the reduction by the diagonal share keeps what it must and replaces the rest by an interval
     aux_run("zonotope.reduce", [&](test::oracle::Random &rnd) {
         for (int k = 0; k < 10; ++k) {
             // three generators of each size, so that some are boxed and some kept

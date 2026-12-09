@@ -69,7 +69,7 @@ NonlinearSys quadratic() {
         3, 1);
 }
 
-/// Whether the point j of the rows (N, n) lies in the box of the set up to tol.
+/// Whether the point j of the rows (N, n) lies in the interval enclosure of the set up to tol.
 bool in_box(const PolyZonotope &Z, const std::vector<double> &points, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
@@ -120,7 +120,7 @@ int aux_outside(const NonlinearSys &sys, const Zonotope &X0, const std::optional
     return outside;
 }
 
-/// The set Z is a subset of the box of W (up to tol).
+/// The set Z is a subset of the interval enclosure of W (up to tol).
 bool box_in(const PolyZonotope &Z, const PolyZonotope &W, double tol) {
     const Interval a = Z.interval(), b = W.interval();
     const std::vector<double> alo = a.inf().data(), ahi = a.sup().data(), blo = b.inf().data(),
@@ -164,8 +164,9 @@ void quadratic_system_encloses_simulations(const std::string &b) {
           b + ": " + std::to_string(outside) + " points left the sets of the quadratic system");
 }
 
-/// The adaptive reduction of a polynomial zonotope keeps a superset and boxes into the independent
-/// part; reduce_only_dep keeps the longest generators; restructure leaves no independent part.
+/// The adaptive reduction of a polynomial zonotope keeps a superset and intervals into the
+/// independent part; reduce_only_dep keeps the longest generators; restructure leaves no
+/// independent part.
 void reductions_keep_a_superset(const std::string &b) {
     const Tensor c({0.5, -1.0});
     const Tensor G({{0.3, 0.1}, {0.02, 0.03}, {0.5, -0.4}, {0.001, 0.002}, {0.04, 0.05}});

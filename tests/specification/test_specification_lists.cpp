@@ -36,7 +36,7 @@ using test::vec;
 
 namespace {
 
-/// The box [lo1, hi1] x [lo2, hi2] as a polytope.
+/// The interval [lo1, hi1] x [lo2, hi2] as a polytope.
 Polytope box(double lo1, double hi1, double lo2, double hi2) {
     return {Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
             vec({hi1, -lo1, hi2, -lo2})};
@@ -62,7 +62,7 @@ void projection(const std::string &b) {
     check(p.time().has_value() && p.type() == SpecType::safe_set, b + ": time and type stay");
     check(p.set().as<Polytope>().contains(vec({2.5})) &&
               !p.set().as<Polytope>().contains(vec({3.5})),
-          b + ": the projected box is [2, 3]");
+          b + ": the projected interval is [2, 3]");
     // a list, a custom predicate, and a dimension that is not there
     check(project({spec, spec}, {0}).size() == 2, b + ": a list");
     check(test::raises(

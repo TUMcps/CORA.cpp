@@ -53,7 +53,7 @@ Polytope polytope(const std::vector<Row> &rows) {
     return Polytope(Tensor::from_data(A, {m, 2}), Tensor::from_data(b, {m}));
 }
 
-/// The box [l1, u1] x [l2, u2] as four rows.
+/// The interval [l1, u1] x [l2, u2] as four rows.
 std::vector<Row> box(double l1, double l2, double u1, double u2) {
     return {hs(1, 0, u1), hs(0, 1, u2), hs(-1, 0, -l1), hs(0, -1, -l2)};
 }
@@ -64,11 +64,11 @@ bool safe(const Zonotope &Z, const std::vector<Row> &P) {
 
 void unsafe_polytope(const std::string &b) {
     const Zonotope Z1(Tensor({2.0, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})); // [1, 3] x [0, 2]
-    check(safe(Z1, box(0, 0, 0.5, 2)), b + ": disjoint box");
-    check(!safe(Z1, box(2.5, 0.5, 5, 1)), b + ": overlapping box");
+    check(safe(Z1, box(0, 0, 0.5, 2)), b + ": disjoint interval");
+    check(!safe(Z1, box(2.5, 0.5, 5, 1)), b + ": overlapping interval");
     check(!safe(Z1, box(3, 0, 5, 2)), b + ": touching counts");
     check(safe(Z1, box(3.1, 0, 5, 2)), b + ": just apart");
-    check(!safe(Z1, box(-5, -5, 5, 5)), b + ": containing box");
+    check(!safe(Z1, box(-5, -5, 5, 5)), b + ": containing interval");
 
     // the segment from (0, 0) to (2, 2): each halfspace alone meets it, together they may not
     const Zonotope Z2(Tensor({1.0, 1.0}), Tensor({{1.0, 1.0}}));

@@ -1,7 +1,7 @@
 // test_lean_interval_sqrt - Interval::sqrt against the CORALean oracle, bit for bit
 //
-// The oracle's `interval.sqrtCora` is CORA's sqrt of a nonnegative box (the machine root at both
-// ends); the oracle's plain `interval.sqrt` rounds outward and is not compared. Boxes of
+// The oracle's `interval.sqrtCora` is CORA's sqrt of a nonnegative interval (the machine root at
+// both ends); the oracle's plain `interval.sqrt` rounds outward and is not compared. Intervals of
 // nonnegative numbers only, with bounds of several scales.
 
 // Authors:       Claude Sonnet 5.5

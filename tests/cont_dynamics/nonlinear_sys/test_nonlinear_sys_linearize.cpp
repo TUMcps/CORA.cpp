@@ -62,7 +62,7 @@ void the_derivatives_at_a_point(const std::string &b) {
           b + ": the Hessians");
 }
 
-/// Over the box x0 in [0, 1], x1 in [1, 2], u in [0, 1]: d2f1/dx0^2 = -sin x0 in [-sin 1, 0],
+/// Over the interval x0 in [0, 1], x1 in [1, 2], u in [0, 1]: d2f1/dx0^2 = -sin x0 in [-sin 1, 0],
 /// d3f1/dx0^3 = -cos x0 in [-1, -cos 1], and no other third derivative.
 void the_derivatives_over_a_box(const std::string &b) {
     const NonlinearSys sys = aux_system();

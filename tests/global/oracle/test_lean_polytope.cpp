@@ -1,10 +1,10 @@
 // test_lean_polytope - the operations of Polytope that the CORALean oracle serves
 //
 // Bit for bit where CORALean builds the same set: Inf, empty, and and cartProd of halfspace
-// polytopes (their rows stack), interval, box and center of vertices (the extremes, and the mean
-// as a box that is a point at nearest), contains (a Boolean), the polytope of a box, and the
-// vertices that convHull and enclosePoints keep (CORALean lists every point, CORA.cpp the extreme
-// ones: compared after compact 'V').
+// polytopes (their rows stack), interval, interval and center of vertices (the extremes, and the
+// mean as an interval that is a point at nearest), contains (a Boolean), the polytope of an
+// interval, and the vertices that convHull and enclosePoints keep (CORALean lists every point,
+// CORA.cpp the extreme ones: compared after compact 'V').
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -63,7 +63,7 @@ Tensor aux_sphere(oracle::Random &rnd, int64_t n, int64_t k, double radius = 1.0
     return Tensor::from_data(x, {n, k}).matrix_transpose();
 }
 
-/// The box |x| <= 2 and m random rows with offset 3: nonempty and bounded.
+/// The interval |x| <= 2 and m random rows with offset 3: nonempty and bounded.
 Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
     // the negative identity with +0 off the diagonal, as the oracle prints it
     const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;
@@ -110,12 +110,12 @@ int main() {
     });
     oracle::run("polytope.center", [](oracle::Random &rnd) {
         const Polytope P(aux_sphere(rnd, 3, 7));
-        // the mean of the vertices is the oracle's box at nearest, a point
+        // the mean of the vertices is the oracle's interval at nearest, a point
         const Tensor mean = P.center("avg");
         const lean::Interval theirs = lean::Polytope(P).center();
         oracle::check(mean, theirs);
     });
-    // a box and a zonotope inside and outside
+    // an interval and a zonotope inside and outside
     oracle::run("polytope.contains", [](oracle::Random &rnd) {
         const Polytope P = aux_halfspaces(rnd, 3, 2);
         const Tensor c = rnd.point(3) * 0.0;

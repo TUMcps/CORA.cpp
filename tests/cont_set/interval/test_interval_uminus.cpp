@@ -1,4 +1,4 @@
-// test_interval_uminus - interval uminus: the negated box
+// test_interval_uminus - interval uminus: the negated interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

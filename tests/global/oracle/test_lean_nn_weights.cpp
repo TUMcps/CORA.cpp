@@ -93,7 +93,7 @@ void aux_check_orders(const std::string &what, const std::vector<std::vector<int
     }
 }
 
-/// A box that is a point, as CORA.cpp's tensor of that shape.
+/// An interval that is a point, as CORA.cpp's tensor of that shape.
 void aux_check_point(const std::string &what, const Tensor &mine, const lean::Interval &theirs) {
     const auto [lo, hi] = theirs.gather();
     oracle::check(what + " inf", mine.reshape(lo.shape()), lo);

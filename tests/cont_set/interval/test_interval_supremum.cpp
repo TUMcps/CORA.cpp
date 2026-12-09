@@ -1,4 +1,4 @@
-// test_interval_supremum - interval supremum: the upper bound of a box
+// test_interval_supremum - interval supremum: the upper bound of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

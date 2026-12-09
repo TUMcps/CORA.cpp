@@ -2,7 +2,7 @@
 //
 // Random sets (fixed seed) with a factor point a0 that meets the constraint by construction
 // (b = A mu(a0)): the support function bounds d' x0 in random directions, and the polygons of the
-// plot reach x0 (it lies in their bounding box).
+// plot reach x0 (it lies in their interval enclosure).
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

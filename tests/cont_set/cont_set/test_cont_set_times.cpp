@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// A column scales per coordinate, a number scales all; for a zonotope and a box.
+/// A column scales per coordinate, a number scales all; for a zonotope and an interval.
 void times_scales(const std::string &b) {
     const Zonotope Z(vec({1.0, 2.0}), Tensor::from_data({0.5, 0.2, 0.0, 0.5}, {2, 2}));
     const Interval I(vec({-1.0, 0.0}), vec({2.0, 3.0}));
@@ -46,7 +46,7 @@ void times_scales(const std::string &b) {
           b + ": a zonotope by a column");
     check(B.is<Interval>() && test::close(B.as<Interval>().inf(), {-2.0, -3.0}) &&
               test::close(B.as<Interval>().sup(), {4.0, 0.0}),
-          b + ": a box by a column");
+          b + ": an interval by a column");
     const Set C = static_cast<const ContSet &>(Z).times(3.0),
               D = static_cast<const ContSet &>(I).times(-2.0);
     check(test::close(C.as<Zonotope>().center().expand_dims(-1), {3.0, 6.0}) &&
@@ -54,7 +54,7 @@ void times_scales(const std::string &b) {
           b + ": a zonotope by a number");
     check(test::close(D.as<Interval>().inf(), {-4.0, -6.0}) &&
               test::close(D.as<Interval>().sup(), {2.0, 0.0}),
-          b + ": a box by a number");
+          b + ": an interval by a number");
     // a 1 x 1 tensor is a number as well
     check(test::close(test::support(static_cast<const ContSet &>(Z).times(vec({3.0})), {1.0, 0.0}),
                       test::support(C, {1.0, 0.0})),
@@ -62,7 +62,7 @@ void times_scales(const std::string &b) {
     // the support function: h_{diag(f) S}(d) = h_S(f .* d)
     check(test::close(test::support(A, {1.0, 1.0}), test::support(Z, {2.0, -1.0})),
           b + ": the support of the product");
-    // a zero entry times an unbounded coordinate gives 0 for a box
+    // a zero entry times an unbounded coordinate gives 0 for an interval
     const double inf = std::numeric_limits<double>::infinity();
     const Interval U(vec({-inf, 0.0}), vec({inf, 1.0}));
     const Interval R = static_cast<const ContSet &>(U).times(vec({0.0, 2.0})).as<Interval>();
@@ -83,7 +83,7 @@ void times_of_the_extremes() {
 void errors_and_their_switch() {
     const Interval I(vec({0.0, 0.0}), vec({1.0, 1.0}));
     const ContSet &S = I;
-    // a factor (2, 2) is a batch of two factors (#163), which a box broadcasts
+    // a factor (2, 2) is a batch of two factors (#163), which an interval broadcasts
     check(S.times(Tensor::from_data({1.0, 2.0, 3.0, 4.0}, {2, 2})).as<Interval>().inf().shape() ==
               Shape({2, 2}),
           "a batch of factors");

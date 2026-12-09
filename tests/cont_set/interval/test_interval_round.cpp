@@ -1,4 +1,4 @@
-// test_interval_round - interval round: the bounds of a box rounded to decimals
+// test_interval_round - interval round: the bounds of an interval rounded to decimals
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

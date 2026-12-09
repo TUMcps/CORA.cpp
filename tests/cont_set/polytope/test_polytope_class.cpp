@@ -79,7 +79,7 @@ void constructor_forms(const std::string &b) {
           b + ": a Set holds it as its class");
 }
 
-/// A box as a polytope.
+/// An interval as a polytope.
 void from_interval(const std::string &b) {
     const Interval I(vec({0.0, -1.0}), vec({2.0, 3.0}));
     const Polytope P(I);
@@ -89,8 +89,10 @@ void from_interval(const std::string &b) {
     const Polytope half(Interval(vec({0.0, -inf}), vec({inf, 3.0})));
     check(close(half.A(), {0, 1, -1, 0}, 0) && close(half.b(), {3, 0}, 0),
           b + ": unbounded sides give no row");
-    check(Polytope(Interval::unbounded(2)).A().shape() == Shape{0, 2}, b + ": a box of R^2 is R^2");
-    check(Polytope(Interval::empty(2)).V().shape() == Shape{0, 2}, b + ": the empty box is empty");
+    check(Polytope(Interval::unbounded(2)).A().shape() == Shape{0, 2},
+          b + ": an interval of R^2 is R^2");
+    check(Polytope(Interval::empty(2)).V().shape() == Shape{0, 2},
+          b + ": the empty interval is empty");
 }
 
 /// What the accessors refuse and what the constructors refuse.
@@ -166,7 +168,7 @@ void equalities(const std::string &b) {
 }
 
 /// Stated property: the halfspaces of random vertices hold the vertices, the halfspace polytope
-/// spans the same box, and a point is in one form exactly when it is in the other.
+/// spans the same interval, and a point is in one form exactly when it is in the other.
 void the_forms_agree(const std::string &b) {
     cora::Rng rng(4);
     for (const int n : {2, 3}) {
@@ -177,7 +179,7 @@ void the_forms_agree(const std::string &b) {
         const Polytope H(C.A, C.b);
         check(close(H.interval().inf(), V.interval().inf(), 1e-7) &&
                   close(H.interval().sup(), V.interval().sup(), 1e-7),
-              b + ": the same box");
+              b + ": the same interval");
         // probes in and around the set
         for (int k = 0; k < 30; ++k) {
             std::vector<double> p(static_cast<std::size_t>(n));

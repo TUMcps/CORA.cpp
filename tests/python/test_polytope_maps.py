@@ -52,7 +52,7 @@ class PolytopeMaps(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
 
-    # the origin represents itself, the square is a box
+    # the origin represents itself, the square is an interval
     def test_origin_and_representsa(self):
         P = cora.sets.Polytope.origin(3)
         self.assertTrue(P.representsa("origin"))

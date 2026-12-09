@@ -132,7 +132,7 @@ Tensor aux_hessenberg(const ArnoldiFloat &s, int64_t k) {
     return Tensor::from_data(H, {k + 1, k});
 }
 
-/// CORA.cpp's set lies in the oracle's box and is narrower by at most `gap` (relative).
+/// CORA.cpp's set lies in the oracle's interval and is narrower by at most `gap` (relative).
 void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap,
                 const std::string &what) {
     const Interval box = mine.interval();
@@ -151,7 +151,7 @@ void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap,
     if (!ok) {
         std::cerr << "  " << what << ": the widest difference " << worst << "\n";
     }
-    test::check(ok, what + ": inside the oracle's box and close to it");
+    test::check(ok, what + ": inside the oracle's interval and close to it");
 }
 
 /// The problems: random, non-normal, a breakdown, an order beyond 170.

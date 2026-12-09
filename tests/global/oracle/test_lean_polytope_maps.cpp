@@ -69,7 +69,7 @@ Tensor aux_sphere(oracle::Random &rnd, int64_t n, int64_t k, double shift = 0.0)
     return Tensor::from_data(x, {n, k}).matrix_transpose();
 }
 
-/// The box |x| <= 2 and m random rows with offset 3: nonempty and bounded.
+/// The interval |x| <= 2 and m random rows with offset 3: nonempty and bounded.
 Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
     // the negative identity with +0 off the diagonal, as the oracle prints it
     const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;
@@ -104,7 +104,7 @@ Polytope aux_sorted(const Polytope &P) {
 }
 
 /// The extreme vertices of CORA.cpp's result against those of the oracle's list (a vertex polytope
-/// keeps every vertex it is given); an oracle result with error boxes has none to compare.
+/// keeps every vertex it is given); an oracle result with error intervals has none to compare.
 void aux_check_vertices(const std::string &what, const Polytope &mine,
                         const lean::Polytope &theirs) {
     if (!theirs.exact()) {

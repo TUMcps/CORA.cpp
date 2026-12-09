@@ -28,8 +28,8 @@ using test::check;
 
 namespace {
 
-/// A point matrix is a point (and the origin if it is 0), a box is neither; types that every box
-/// is, and the one that none is, answer as the interval does on the stacked vector.
+/// A point matrix is a point (and the origin if it is 0), an interval is neither; types that every
+/// interval is, and the one that none is, answer as the interval does on the stacked vector.
 void types_of_the_example(const std::string &b) {
     const Interval A = test::example(), P = test::interval_matrix(test::matrix({1, 2, 3, 4}, 2, 2)),
                    O = test::interval_matrix(test::matrix({0, 0, 0, 0}, 2, 2));
@@ -38,7 +38,8 @@ void types_of_the_example(const std::string &b) {
     check(!A.representsa("origin") && !P.representsa("origin") && O.representsa("origin"),
           b + ": origin");
     check(!A.representsa("emptySet") && !P.representsa("emptySet"), b + ": emptySet");
-    check(A.representsa("interval") && A.representsa("zonotope"), b + ": every box is an interval");
+    check(A.representsa("interval") && A.representsa("zonotope"),
+          b + ": every interval is an interval");
     check(!A.representsa("fullspace") && !A.representsa("halfspace"), b + ": no unbounded set");
     // at most one entry with a width: a capsule; the example has three
     const Interval one = test::interval_matrix(
@@ -54,7 +55,7 @@ void tolerance_and_batches(const std::string &b) {
     const Interval P = test::interval_matrix(test::matrix({1, 2, 3, 4}, 2, 2));
     check((Interval::stack({P, P})).representsa("point"), b + ": a batch of points");
     check(!(Interval::stack({P, test::example()})).representsa("point"),
-          b + ": a batch with a box");
+          b + ": a batch with an interval");
 }
 
 /// Random matrices: a point matrix is a point, a set of positive widths is not, and its center is.

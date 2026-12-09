@@ -1,4 +1,4 @@
-// test_interval_ellipsoid - Interval::ellipsoid: the ellipsoid of a box
+// test_interval_ellipsoid - Interval::ellipsoid: the ellipsoid of an interval
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026
@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// The center of the box and n diag(r^2) for the radii r; a thin edge is widened to 5e-3.
+/// The center of the interval and n diag(r^2) for the radii r; a thin edge is widened to 5e-3.
 void shape_matrix(const std::string &b) {
     const Interval I(vec({0.0, 0.0}), vec({2.0, 1.0}));
     const Ellipsoid E = I.ellipsoid();
@@ -43,17 +43,17 @@ void shape_matrix(const std::string &b) {
     check(Ellipsoid(I).isequal(E), b + ": the constructor forwards to the member");
 }
 
-/// Stated property: the ellipsoid of a random box holds the box.
+/// Stated property: the ellipsoid of a random interval holds the interval.
 void holds_a_random_box(const std::string &b) {
     cora::Rng rng(122);
     for (int trial = 0; trial < 10; ++trial) {
         const Interval I = Interval::generate_random(rng, 4);
-        check(I.ellipsoid().contains(I), b + ": the ellipsoid holds the box");
+        check(I.ellipsoid().contains(I), b + ": the ellipsoid holds the interval");
     }
 }
 
-/// The method "inner", a flat edge and an empty box are refused; the checks off do not change a
-/// valid call.
+/// The method "inner", a flat edge and an empty interval are refused; the checks off do not change
+/// a valid call.
 void checks_and_their_switch() {
     const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
     check(test::raises([&] { flat.ellipsoid(); }, Error::not_supported), "ellipsoid: a flat edge");
@@ -66,7 +66,7 @@ void checks_and_their_switch() {
     const double kInf = std::numeric_limits<double>::infinity();
     const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
     check(test::raises([&] { ray.ellipsoid(); }, Error::wrong_value),
-          "ellipsoid: a box with an infinite bound has no center (#470)");
+          "ellipsoid: an interval with an infinite bound has no center (#470)");
     ChecksScope off(false);
     check(I.ellipsoid().isequal(on), "ellipsoid: the same with the checks off");
 }

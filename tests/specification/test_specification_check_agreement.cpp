@@ -68,7 +68,7 @@ int main() {
         return 0;
     }
     oracle::run("specification.check", [](oracle::Random &rnd) {
-        // the polytopes of 2 and 3 rows in 2 and 3 dimensions, a box and a zonotope each
+        // the polytopes of 2 and 3 rows in 2 and 3 dimensions, an interval and a zonotope each
         int proved = 0, total = 0;
         for (const int n : {2, 3}) {
             for (const int p : {2, 3}) {

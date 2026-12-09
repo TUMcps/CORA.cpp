@@ -52,7 +52,7 @@ void member_by_member(const std::string &b) {
 }
 
 /// The form with a map and a shift takes M Z_i + Zplus; a bundle as shift is replaced by the
-/// zonotope of its box (any number of members).
+/// zonotope of its interval (any number of members).
 void with_a_map(const std::string &b) {
     const Zonotope A1(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
         A2(vec({1.0, 0.0}), Tensor({{1.0, 1.0}})), Zp(vec({0.5, 0.5}), Tensor({{0.1, 0.0}}));
@@ -66,7 +66,7 @@ void with_a_map(const std::string &b) {
     check(R2.parallel_sets() == 2 &&
               close((R2.zonotopes()[0]).center(),
                     (A1.enclose(M, shift.interval().zonotope())).center(), 0),
-          b + ": a bundle shifts as its box");
+          b + ": a bundle shifts as its interval");
 }
 
 /// Stated property: a convex combination of a point of the bundle and a point of its image is in
@@ -87,8 +87,8 @@ void convex_combinations(const std::string &b) {
     }
 }
 
-/// Bundles of other sizes, a map of another size and a box are refused; the same call with the
-/// checks off.
+/// Bundles of other sizes, a map of another size and an interval are refused; the same call with
+/// the checks off.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const ZonoBundle one({Z}), two({Z, Z});
@@ -101,7 +101,7 @@ void checks_and_their_switch() {
     check(test::raises(
               [&] { Set(one).get().enclose(Set(Interval(vec({0.0, 0.0}), vec({1.0, 1.0})))); },
               Error::noops),
-          "enclose: a box is not a class of CORA's bundle enclose");
+          "enclose: an interval is not a class of CORA's bundle enclose");
     // the set interface pairs the members itself, so it refuses a mismatch with the checks off too
     ChecksScope off(false);
     check(test::raises([&] { Set(one).get().enclose(Set(two)); }, Error::wrong_value),

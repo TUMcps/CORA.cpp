@@ -1,4 +1,4 @@
-// test_con_zonotope_interval - ConZonotope::interval: the smallest box around the set
+// test_con_zonotope_interval - ConZonotope::interval: the tightest interval enclosure of the set
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -31,11 +31,11 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: a zonotope's box; the exact range of a segment; a set without points.
+/// Hand-computed: a zonotope's interval; the exact range of a segment; a set without points.
 void interval_known(const std::string &b) {
     const ConZonotope plain(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
     check(close(plain.interval().inf(), {0, -1}, 0) && close(plain.interval().sup(), {2, 5}, 0),
-          b + ": without constraints the box of the zonotope");
+          b + ": without constraints the interval enclosure of the zonotope");
     // the segment from (0, 1) to (1, 0): x1 in [0, 1] although xi1 reaches [-1, 1]
     const ConZonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
                               Tensor({{1.0, 1.0}}), vec({1.0}));
@@ -43,32 +43,32 @@ void interval_known(const std::string &b) {
     check(close(I.inf(), {0, 0}, 1e-9) && close(I.sup(), {1, 1}, 1e-9),
           b + ": the exact range of a segment");
     const ConZonotope none(vec({0.0}), Tensor({{1.0}}), Tensor({{1.0}}), vec({3.0}));
-    check(none.interval().is_empty(), b + ": no point: the empty box");
+    check(none.interval().is_empty(), b + ": no point: the empty interval");
     check(Set(segment)->interval().sup().shape() == Shape{2}, b + ": through the set interface");
-    // zero generators and zero rows do not change the box
+    // zero generators and zero rows do not change the interval
     const ConZonotope padded(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.0, 0.0}}),
                              Tensor({{1.0, 1.0, 0.0}, {0.0, 0.0, 0.0}}), vec({1.0, 0.0}));
     check(close(padded.interval().sup(), {1, 1}, 1e-9),
           b + ": zero generators and rows are dropped");
 }
 
-/// Stated property: the box holds every point of the set, and is no larger than the box that
-/// forgets the constraints.
+/// Stated property: the interval holds every point of the set, and is no larger than the interval
+/// that forgets the constraints.
 void interval_property(const std::string &b) {
     cora::Rng rng(22);
     for (int k = 0; k < 6; ++k) {
         const ConZonotope cz = test::random_con_zonotope(rng, 3, 5, 2);
         const Interval I = cz.interval();
         const Tensor points = test::sample_points(cz, rng, 200);
-        check(test::inside_box(points, I), b + ": every sampled point is in the box");
-        // never larger than the box of the zonotope that forgets the constraints
+        check(test::inside_box(points, I), b + ": every sampled point is in the interval");
+        // never larger than the interval enclosure of the zonotope that forgets the constraints
         const Interval loose = ConZonotope(cz.c(), cz.generators()).interval();
         check(test::inside_box(I.inf(), loose) && test::inside_box(I.sup(), loose),
-              b + ": inside the box of the zonotope");
+              b + ": inside the interval enclosure of the zonotope");
     }
 }
 
-/// A batch with constraints is refused; with the checks off a valid call gives the same box.
+/// A batch with constraints is refused; with the checks off a valid call gives the same interval.
 void checks_and_their_switch() {
     const ConZonotope batch(Tensor::zeros({2, 1}), Tensor::ones({2, 1, 2}).matrix_transpose(),
                             Tensor::ones({2, 1, 2}), Tensor::zeros({2, 1}));

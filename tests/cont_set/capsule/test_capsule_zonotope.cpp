@@ -1,4 +1,4 @@
-// test_capsule_zonotope - Capsule zonotope: the segment plus the box of the ball
+// test_capsule_zonotope - Capsule zonotope: the segment plus the interval enclosure of the ball
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

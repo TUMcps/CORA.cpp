@@ -49,12 +49,12 @@ bool contains_all(const Zonotope &Z, const Tensor &points) {
     return Z.contains(points, "exact", 1e-9).all();
 }
 
-/// Hand-computed: the frame U = I gives the box around the points.
+/// Hand-computed: the frame U = I gives the interval enclosure of the points.
 void enclose_points_known(const std::string &b) {
     const Tensor points({{0.0, 0.0}, {2.0, 2.0}, {2.0, 0.0}});
     const Zonotope Z = Zonotope::enclose_points(points, Tensor::eye(2));
     check(close(Z.center(), std::vector<double>{1, 1}, 1e-14),
-          b + ": frame I: the center of the box [0, 2]^2");
+          b + ": frame I: the center of the interval [0, 2]^2");
     check(close(Z.generators(), std::vector<double>{1, 0, 0, 1}, 1e-14),
           b + ": frame I: the radii");
     const double s = std::sqrt(0.5);
@@ -84,7 +84,7 @@ void enclose_points_contain_the_cloud(const std::string &b) {
     const Tensor points = cloud(rng, 3, 40);
     check(contains_all(Zonotope::enclose_points(points), points), b + ": the default is maiga");
     const Zonotope maiga = Zonotope::enclose_points(cloud(rng, 2, 30), "maiga");
-    check(maiga.nr_generators() >= 2, b + ": maiga: at least the n generators of the box");
+    check(maiga.nr_generators() >= 2, b + ": maiga: at least the n generators of the interval");
 }
 
 /// A method that does not exist, an empty cloud and a frame of the wrong size are refused; with

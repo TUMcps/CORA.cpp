@@ -1,4 +1,4 @@
-// test_interval_mink_diff - interval mink_diff: the box of x with x + S in I
+// test_interval_mink_diff - interval mink_diff: the interval enclosure of x with x + S in I
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -38,10 +38,10 @@ void mink_diff_of_boxes_and_points(const std::string &b) {
     check(!R.is_empty(), b + ": nonempty");
     const Interval P = I.mink_diff(vec({1.0, 2.0}));
     check(close(P.inf(), std::vector<double>{-1, -2}) && close(P.sup(), std::vector<double>{9, 2}),
-          b + ": a point shifts the box by -p");
+          b + ": a point shifts the interval by -p");
     const Interval F = I.mink_diff(Interval(vec({-1.0, 0.0}), vec({1.0, 0.0})));
     check(close(F.inf(), std::vector<double>{1, 0}) && close(F.sup(), std::vector<double>{9, 4}),
-          b + ": a flat box shrinks one coordinate");
+          b + ": a flat interval shrinks one coordinate");
 }
 
 void mink_diff_can_be_empty(const std::string &b) {
@@ -76,18 +76,18 @@ void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor::from_data({0.5, 0, 0, 0.5}, {2, 2}));
     check(test::raises([&] { I.mink_diff(Interval(vec({0.0}), vec({1.0}))); },
                        Error::dimension_mismatch),
-          "mink_diff: a box of dimension 1");
+          "mink_diff: an interval of dimension 1");
     check(test::raises([&] { I.mink_diff(vec({1.0})); }, Error::dimension_mismatch),
           "mink_diff: a point of dimension 1");
     check(test::raises([&] { I.mink_diff(Z, std::string("exact")); }, Error::no_exact_alg),
           "mink_diff: no exact algorithm for a zonotope");
     check(test::raises([&] { I.mink_diff(Z, std::string("outer")); }, Error::wrong_value),
           "mink_diff: an unknown type");
-    // through the base class, a box takes the exact rule of boxes
+    // through the base class, an interval takes the exact rule of intervals
     const Interval J(vec({1.0, 1.0}), vec({2.0, 2.0}));
     check(close(static_cast<const ContSet &>(I).mink_diff(J).as<Interval>().sup(),
                 I.mink_diff(J).sup(), 0),
-          "mink_diff: a box through the base class");
+          "mink_diff: an interval through the base class");
     const Tensor on = I.mink_diff(Z).sup();
     ChecksScope off(false);
     check(close(I.mink_diff(Z).sup(), on, 0), "mink_diff: the same with the checks off");

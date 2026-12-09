@@ -1,8 +1,8 @@
 // test_neural_network_quotient - x^3, 1 / x and the quotient x^3 / sum x^3 (nn4sys' pensieve)
 //
-// On points, their lines on random boxes, the out-of-range failure of 1 / x at l <= 0, the bounds
-// of 1 / x from the cubes' box, and in verify (the conzonotope, alpha-CROWN, the gradient
-// heuristics).
+// On points, their lines on random intervals, the out-of-range failure of 1 / x at l <= 0, the
+// bounds of 1 / x from the cubes' interval, and in verify (the conzonotope, alpha-CROWN, the
+// gradient heuristics).
 
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
@@ -54,7 +54,7 @@ NeuralNetwork quotient_network() {
                           Activation::product, Activation::identity});
 }
 
-/// The box [lo, hi] of two inputs and the unsafe set y <= t.
+/// The interval [lo, hi] of two inputs and the unsafe set y <= t.
 NnProperty aux_below(double lo, double hi, double t) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>{lo, lo}, {1, 2});
@@ -79,7 +79,8 @@ void points(const std::string &b) {
           b + ": the quotient at a point");
 }
 
-/// The lines enclose x^3 (boxes across 0 and on either side) and 1 / x (l > 0) at sampled points.
+/// The lines enclose x^3 (intervals across 0 and on either side) and 1 / x (l > 0) at sampled
+/// points.
 void lines_hold(const std::string &b) {
     std::mt19937 rng(11);
     std::uniform_real_distribution<double> U(-3.0, 3.0), V(0.0, 1.0);
@@ -99,7 +100,7 @@ void lines_hold(const std::string &b) {
             violations += !inside(cube, x, x * x * x) + !inside(inv, xp, 1.0 / xp);
         }
     }
-    check(violations == 0, b + ": the lines of x^3 and 1 / x hold 4920 points of 120 boxes");
+    check(violations == 0, b + ": the lines of x^3 and 1 / x hold 4920 points of 120 intervals");
     // a point range: the line is the value (up to the rounding)
     const PrivLine at = priv_cube_line(Tensor({2.0}), Tensor({2.0}));
     check(std::abs(at.slope.reshape({1}).item() - 12.0) < 1e-12 &&
@@ -122,7 +123,7 @@ void inverse_lower_end(const std::string &b) {
         const long double x = 1.0L / std::sqrt(-m);
         violations += lo > 1.0L / x - m * x;
     }
-    check(violations == 0, b + ": 1 / x's band is below its least value at 200 boxes");
+    check(violations == 0, b + ": 1 / x's band is below its least value at 200 intervals");
 }
 
 /// 1 / x has no line where l <= 0 (or NaN): verify's out-of-range failure.
@@ -146,7 +147,7 @@ void inverse_out_of_range(const std::string &b) {
     check(failed, b + ": x^3 of 1e120 is out of range");
 }
 
-/// The bounds of 1 / x's input from the cubes' box: on [-2, -1]^2 a ReLU of the first neuron
+/// The bounds of 1 / x's input from the cubes' interval: on [-2, -1]^2 a ReLU of the first neuron
 /// crosses 0 and the second is 0, so the sum of cubes may be 0 (out of range); on [0.5, 1]^2 its
 /// lower bound is at least the sum of the cubes of the ReLUs' lower bounds.
 void inverse_reads_the_cubes(const std::string &b) {

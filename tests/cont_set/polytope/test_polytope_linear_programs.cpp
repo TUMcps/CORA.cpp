@@ -1,9 +1,9 @@
-// test_polytope_linear_programs - Polytope::LinearPrograms: programs over a polytope in a box
+// test_polytope_linear_programs - Polytope::LinearPrograms: programs over a polytope in an interval
 //
-// A segment of the plane in the unit box and a halfspace in a box, by hand: emptiness, the range
-// of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev center.
-// On random constrained zonotopes the programs of the factor polytope give the same bits as the
-// linear program with the box as bounds (the stated property: the box stays bounds).
+// A segment of the plane in the unit box and a halfspace in an interval, by hand: emptiness, the
+// range of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev
+// center. On random constrained zonotopes the programs of the factor polytope give the same bits as
+// the linear program with the interval as bounds (the stated property: the interval stays bounds).
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
@@ -57,7 +57,7 @@ void segment(const std::string &b) {
           b + ": both coordinates range over [0, 1]");
     const auto x = lp.chebyshev_center();
     check(x && std::abs((*x)[0] + (*x)[1] - 1.0) < 1e-12, b + ": the center is on the line");
-    // the line x1 + x2 = 3 misses the box
+    // the line x1 + x2 = 3 misses the interval
     const Polytope far(Tensor::zeros({0, 2}), Tensor::zeros({0}), Tensor({{1.0, 1.0}}), vec({3.0}));
     const Polytope::LinearPrograms none = far.linear_programs({-1.0, -1.0}, {1.0, 1.0});
     check(none.is_empty() && !none.range({1.0, 0.0}) && !none.maximum({1.0, 0.0}),
@@ -65,14 +65,15 @@ void segment(const std::string &b) {
     check(!none.chebyshev_center(), b + ": no center");
 }
 
-/// The halfspace x1 <= 0 in the box [-2, 2] x [-1, 1], and without a box (infinite bounds).
+/// The halfspace x1 <= 0 in the interval [-2, 2] x [-1, 1], and without an interval (infinite
+/// bounds).
 void halfspace(const std::string &b) {
     const Polytope H(Tensor({{1.0, 0.0}}), vec({0.0}));
     const Polytope::LinearPrograms lp = H.linear_programs({-2.0, -1.0}, {2.0, 1.0});
     const auto [lo, hi] = lp.bounds();
     check(std::abs(lo[0] + 2.0) < 1e-12 && std::abs(hi[0]) < 1e-12 &&
               std::abs(lo[1] + 1.0) < 1e-12 && std::abs(hi[1] - 1.0) < 1e-12,
-          b + ": the bounds are the box cut at 0");
+          b + ": the bounds are the interval cut at 0");
     const auto x = lp.chebyshev_center();
     check(x && std::abs((*x)[0] + 1.0) < 1e-12 && std::abs((*x)[1]) < 1e-12,
           b + ": the ball of radius 1 centered at (-1, 0)");
@@ -80,7 +81,7 @@ void halfspace(const std::string &b) {
     check(!free.is_empty() && !free.range({1.0, 0.0}), b + ": unbounded below, no range");
 }
 
-/// The programs of the factor polytope of random sets: the bits of the program with the box as
+/// The programs of the factor polytope of random sets: the bits of the program with the interval as
 /// bounds.
 void same_programs() {
     Rng rng(7);
@@ -100,7 +101,7 @@ void same_programs() {
         for (double &x : direct.f) {
             x = -x;
         }
-        // the program with the box as bounds, solved directly
+        // the program with the interval as bounds, solved directly
         const LinProgResult r = linprog(direct);
         const auto best = lp.maximum(f);
         check(r.status == LinProgResult::Status::optimal && best && best->value == -r.fval &&
@@ -110,12 +111,12 @@ void same_programs() {
     }
 }
 
-/// A batch and a box of the wrong size are refused, the batch also with the checks off.
+/// A batch and an interval of the wrong size are refused, the batch also with the checks off.
 void refusals() {
     const Polytope line(Tensor::zeros({0, 2}), Tensor::zeros({0}), Tensor({{1.0, 1.0}}),
                         vec({1.0}));
     check(test::raises([&] { line.linear_programs({-1.0}, {1.0}); }, Error::dimension_mismatch),
-          "a box of one dimension for two");
+          "an interval of one dimension for two");
     const Polytope batch(Tensor::ones({2, 1, 2}), Tensor::ones({2, 1}));
     ChecksScope off(false);
     check(test::raises([&] { batch.linear_programs({-1.0, -1.0}, {1.0, 1.0}); },

@@ -1,6 +1,6 @@
-// test_lean_cont_set - the operations every set has (ContSet) on a box and a zonotope against the
+// test_lean_cont_set - the operations every set has (ContSet) on an interval and a zonotope,
 //
-// CORALean oracle
+// against the CORALean oracle
 //
 // The oracle serves them per class (`interval.*`, `zonotope.*`); the generic entry of CORA.cpp must
 // give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`: the property
@@ -85,7 +85,7 @@ void aux_check_projected(const Zonotope &mine, const lean::Zonotope &theirs) {
                 "projectOnHyperplane: the other generators are zero at nearest");
 }
 
-/// A projection of a box: the same bits at nearest.
+/// A projection of an interval: the same bits at nearest.
 void aux_check_projected(const Interval &mine, const lean::Interval &theirs) {
     oracle::check(mine, theirs);
 }
@@ -143,7 +143,7 @@ int main() {
         const Interval I = rnd.box(4);
         oracle::check(aux_set(I).is_full_dim(0.0), lean::Interval(I).is_full_dim(0.0));
         if (oracle::nearest_is_strict()) {
-            // a flat box: the first coordinate has no width
+            // a flat interval: the first coordinate has no width
             const Tensor &lo = I.inf();
             const Tensor hi = Tensor::concat({lo.slice(-1, 0, 1), I.sup().slice(-1, 1, 4)}, -1);
             const Interval flat(lo, hi);
@@ -179,7 +179,7 @@ int main() {
     });
 
     oracle::run("mtimes", [&](oracle::Random &rnd) {
-        // the linear map of boxes
+        // the linear map of intervals
         for (const auto &[n, m] : sizes) {
             const Tensor M = rnd.matrix(n, n);
             const Interval I = rnd.box(n);
@@ -201,7 +201,7 @@ int main() {
 
     oracle::run("interval.minus", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
-            // a vector is the point box, and I - [p, p] is I + (-p) in every bound
+            // a vector is the point interval, and I - [p, p] is I + (-p) in every bound
             const Interval I = rnd.box(n);
             const Tensor p = rnd.point(n);
             oracle::check(aux_set(I).minus(p).as<Interval>(),
@@ -313,7 +313,7 @@ int main() {
 
     oracle::run("interval.and", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
-            // J is I shifted by a third of its width, so the boxes overlap
+            // J is I shifted by a third of its width, so the intervals overlap
             const Interval I = rnd.box(n);
             const Tensor shift = (I.sup() - I.inf()) * 0.3;
             const Interval J(I.inf() + shift, I.sup() + shift);
@@ -335,7 +335,7 @@ int main() {
         }
     });
 
-    // CORA.cpp's box contains points; the oracle's containment of a box is asked for the point box
+    // CORA.cpp's interval contains points; the oracle is asked for the point interval's containment
     oracle::run("interval.contains", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
@@ -363,7 +363,7 @@ int main() {
         }
     });
 
-    // the generic entry: the interval hull of a box, a zonotope and a capsule
+    // the generic entry: the interval hull of an interval, a zonotope and a capsule
     oracle::run("interval", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Interval I = rnd.box(n);
@@ -376,7 +376,7 @@ int main() {
         oracle::check(S.interval(), lean::Capsule(C).interval());
     });
 
-    // the generic entry, with its checks: two boxes
+    // the generic entry, with its checks: two intervals
     oracle::run("isIntersecting", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n), J = rnd.box(n), K = I.enlarge(0.5);
@@ -389,7 +389,7 @@ int main() {
 
     oracle::run("supportFunc", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
-            // support functions of boxes and zonotopes
+            // support functions of intervals and zonotopes
             const Interval I = rnd.box(n);
             const Tensor d = rnd.direction(n);
             oracle::check(aux_set(I).support_function(d), lean::Interval(I).support_function(d));
@@ -398,7 +398,7 @@ int main() {
         }
     });
 
-    // -S is the matrix -I times S (a box: its own negation), S .* f the matrix diag(f) times S
+    // -S is the matrix -I times S (an interval: its own negation), S .* f is diag(f) times S
     oracle::run("uminus", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Interval I = rnd.box(n);

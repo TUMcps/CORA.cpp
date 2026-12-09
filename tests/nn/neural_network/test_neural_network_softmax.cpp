@@ -1,6 +1,6 @@
 // test_neural_network_softmax - exp, 1 / max(x, 1), a softmax of them and gathers with factors
 //
-// On points, on sets (the lines hold, a softmax of a box) and in verify; the heuristics, the
+// On points, on sets (the lines hold, a softmax of an interval) and in verify; the heuristics, the
 // sensitivity and order-2 polynomials through x^2, sign, exp, 1 / max(x, 1) and floor; the interval
 // center through their negative slopes.
 
@@ -114,7 +114,7 @@ void lines_hold(const std::string &b) {
 /// long double, are at least the line's lower end (the closed-form minimum, sound in floats; the
 /// value at a rounded stationary point is not a lower bound).
 void lower_end_at_the_minimum(const std::string &b) {
-    // a draw of boxes from 1e-12 to 10 wide
+    // a draw of intervals from 1e-12 to 10 wide
     std::mt19937 gen(41);
     std::uniform_real_distribution<double> start(-20.0, 20.0), scale(-12.0, 1.0);
     int violations = 0;
@@ -137,7 +137,7 @@ void lower_end_at_the_minimum(const std::string &b) {
     check(violations == 0, b + ": the lines of exp and 1 / max(x, 1) hold at their minima");
 }
 
-/// The softmax of a box: the enclosure holds sampled softmax values, inside (0, 1).
+/// The softmax of an interval: the enclosure holds sampled softmax values, inside (0, 1).
 void softmax_of_a_box(const std::string &b) {
     const NeuralNetwork nn = softmax_network(3);
     const std::vector<double> c{0.5, -0.5, 1.0}, r{0.2, 0.3, 0.1};
@@ -145,7 +145,7 @@ void softmax_of_a_box(const std::string &b) {
         nn.evaluate(Zonotope(Tensor({c[0], c[1], c[2]}),
                              Tensor({{r[0], 0.0, 0.0}, {0.0, r[1], 0.0}, {0.0, 0.0, r[2]}})))
             .interval();
-    // a 5 x 5 x 5 grid of the box
+    // a 5 x 5 x 5 grid of the interval
     int violations = 0;
     for (int s = 0; s < 125; ++s) {
         const int d0 = s % 5 - 2, d1 = (s / 5) % 5 - 2, d2 = s / 25 - 2;
@@ -156,7 +156,7 @@ void softmax_of_a_box(const std::string &b) {
             violations += y[i] < I.inf().data()[i] || y[i] > I.sup().data()[i];
         }
     }
-    check(violations == 0, b + ": the softmax of a box holds 125 sampled points");
+    check(violations == 0, b + ": the softmax of an interval holds 125 sampled points");
     check(I.inf().data()[1] > 0.0 && I.sup().data()[2] < 1.0,
           b + ": the bounds stay inside (0, 1)");
 }
@@ -177,7 +177,7 @@ void scaled_gather(const std::string &b) {
           b + ": its matrix");
 }
 
-/// A box (1, n) and the unsafe set y_k <= t.
+/// An interval (1, n) and the unsafe set y_k <= t.
 NnProperty aux_below(const std::vector<double> &lo, const std::vector<double> &hi, int64_t k,
                      int64_t m, double t) {
     NnProperty p;
@@ -296,7 +296,7 @@ void negative_slopes(const std::string &b) {
             rad += out.dr.reshape({1}).item();
         }
         const double c = out.c.reshape({1}).item();
-        // sampled points of the box inside the bounds
+        // sampled points of the interval inside the bounds
         for (int s = 0; s < 400; ++s) {
             const double p0 = center + 0.3 * U(rng), p1 = 0.4 * U(rng);
             const double y = nn.evaluate(Tensor({{p0, p1}})).reshape({1}).item();

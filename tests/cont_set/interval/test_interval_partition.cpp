@@ -1,4 +1,4 @@
-// test_interval_partition - interval partition: a box cut into the boxes of an equal grid
+// test_interval_partition - interval partition: an interval cut into the intervals of an equal grid
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -46,13 +46,14 @@ void partition_cuts_the_grid(const std::string &b) {
     }
     check(same, b + ": the pieces, the last coordinate fastest");
     check(I.partition(1).size() == 1 && close(I.partition(1)[0].sup(), I.sup()),
-          b + ": one split is the box");
+          b + ": one split is the interval");
     const std::vector<Interval> B = Interval::stack({I, I}).partition(3);
     check(B.size() == 9 && B[4].inf().shape() == std::vector<int64_t>({2, 2}),
           b + ": a batch has a batch shape");
 }
 
-/// The pieces cover the box: every sampled point is in a piece, and the pieces lie in the box.
+/// The pieces cover the interval: every sampled point is in a piece, and the pieces lie in the
+/// interval.
 void partition_covers_the_box(const std::string &b) {
     cora::Rng rng(71);
     for (int trial = 0; trial < 10; ++trial) {
@@ -71,7 +72,7 @@ void partition_covers_the_box(const std::string &b) {
             inside = inside && I.contains(piece.inf()) && I.contains(piece.sup());
         }
         check(covered, b + ": the pieces cover the sample");
-        check(inside, b + ": the pieces lie in the box");
+        check(inside, b + ": the pieces lie in the interval");
     }
 }
 
@@ -87,13 +88,13 @@ void partition_has_no_gaps(const std::string &b) {
           b + ": no gap between neighbours, the ends are the bounds");
 }
 
-/// Splits below 1, a matrix and an empty box are refused, and so are too many pieces; with the
+/// Splits below 1, a matrix and an empty interval are refused, and so are too many pieces; with the
 /// checks off the result is the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0}));
     check(test::raises([&] { I.partition(0); }, Error::wrong_value), "partition: 0 splits");
     check(test::raises([&] { Interval::empty(2).partition(2); }, Error::not_supported),
-          "partition: an empty box");
+          "partition: an empty interval");
     check(test::raises(
               [&] {
                   Interval::matrix(Tensor::from_data({0, 0, 0, 0}, {2, 2}),

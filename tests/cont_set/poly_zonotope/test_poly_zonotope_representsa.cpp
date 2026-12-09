@@ -1,7 +1,7 @@
 // test_poly_zonotope_representsa - PolyZonotope representsa: whether the set is of another type
 //
-// A point, a box, a zonotope and a set with a squared factor against the types; the types that
-// every set is or none is; the tests that are not ported are refused.
+// A point, an interval, a zonotope and a set with a squared factor against the types; the types
+// that every set is or none is; the tests that are not ported are refused.
 //
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_ids.cpp.
 
@@ -54,7 +54,7 @@ int main() {
         check(box.representsa("zonotope") && box.representsa("interval") &&
                   box.representsa("polytope") && !box.representsa("parallelotope") &&
                   !box.representsa("point"),
-              b + ": a box of two factors (generators dependent: no parallelotope test)");
+              b + ": an interval of two factors (generators dependent: no parallelotope test)");
         // 1D sets are everything
         const PolyZonotope line(vec({0.0}), Tensor::from_data({1, 2}, {2, 1}),
                                 Tensor::zeros({0, 1}), {{1}, {2}}, {1});

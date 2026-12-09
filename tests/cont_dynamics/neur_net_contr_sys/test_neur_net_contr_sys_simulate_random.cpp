@@ -43,7 +43,7 @@ void the_runs_start_in_the_initial_set(const std::string &b) {
     const Trajectory runs = sys.simulate_random(X0(), U(), 0.1, 0.05, 10, 0.5, rng);
     check(runs.points_at(0).shape() == std::vector<int64_t>({10, 2}),
           b + ": ten runs in two dimensions");
-    // every start in the box of X0, the corners on its boundary
+    // every start in the interval enclosure of X0, the corners on its boundary
     const std::vector<double> start = runs.points_at(0).data();
     int inside = 0, corners = 0;
     for (int j = 0; j < 10; ++j) {

@@ -1,6 +1,6 @@
 // test_lean_conversions - the conversions of sets that the CORALean oracle serves, bit for bit
 //
-// A zonotope and a box as a zonotope bundle of one member, a zonotope as a matrix zonotope of
+// A zonotope and an interval as a zonotope bundle of one member, a zonotope as a matrix zonotope of
 // column matrices, the empty set and the full space as polytopes. The oracle builds the same
 // object from the same operand (its centre, generators, bounds), so the stored data must agree.
 

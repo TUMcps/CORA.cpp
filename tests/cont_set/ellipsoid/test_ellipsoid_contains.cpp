@@ -1,4 +1,4 @@
-// test_ellipsoid_contains - Ellipsoid::contains: points, a zonotope, a box and trivial ellipsoids
+// test_ellipsoid_contains - Ellipsoid::contains: points, a zonotope, an interval, trivial sets
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -46,16 +46,16 @@ void contains_known(const std::string &b) {
     check(E.contains(vec({3.0000001, 2.0}), "exact", 1e-6).all(),
           b + ": the tolerance admits a hair");
     check(!E.contains(vec({3.0000001, 2.0}), "exact", 0.0).all(), b + ": no tolerance, no hair");
-    // zonotopes and boxes
+    // zonotopes and intervals
     const Zonotope inside(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 0.5}}));
     const Zonotope sticks_out(vec({1.0, 2.0}), Tensor({{2.5, 0.0}, {0.0, 0.0}}));
     check(E.contains(inside) && !E.contains(sticks_out), b + ": zonotopes");
     const Interval box(vec({0.0, 1.5}), vec({2.0, 2.5})), wide(vec({-4.0, 0.0}), vec({6.0, 4.0}));
     check(E.contains(box) && !E.contains(wide),
-          b + ": boxes (the corners of [0, 2] x [1.5, 2.5] are in)");
+          b + ": intervals (the corners of [0, 2] x [1.5, 2.5] are in)");
     const double inf = std::numeric_limits<double>::infinity();
-    check(!E.contains(Interval(vec({0.0, 0.0}), vec({inf, 1.0}))), b + ": an unbounded box");
-    check(E.contains(Interval::empty(2)), b + ": the empty box");
+    check(!E.contains(Interval(vec({0.0, 0.0}), vec({inf, 1.0}))), b + ": an unbounded interval");
+    check(E.contains(Interval::empty(2)), b + ": the empty interval");
     check(E.contains(Zonotope(vec({1.0, 2.0}), Tensor::zeros({0, 2}))),
           b + ": a zonotope that is a point");
     // ellipsoids that are points, empty, or contained trivially
@@ -96,13 +96,13 @@ void contains_property(const std::string &b) {
             all = all && E.contains(v).all();
         }
         check(E.contains(Z) == all, b + ": the search agrees with the vertices");
-        // the box of half the generators: its corners decide as well
+        // the interval enclosure of half the generators: its corners decide as well
         const Interval I(Z.center() - Z.generators().abs().sum(0) * 0.5,
                          Z.center() + Z.generators().abs().sum(0) * 0.5);
         bool corners = true;
         for (int mask = 0; mask < 8; ++mask) {
             std::vector<double> sel;
-            // the corners of the box are contained
+            // the corners of the interval are contained
             sel.reserve(3);
             for (int j = 0; j < 3; ++j) {
                 sel.push_back(((mask >> j) & 1) ? 1.0 : 0.0);
@@ -111,7 +111,7 @@ void contains_property(const std::string &b) {
             const Tensor corner = I.inf() + (I.sup() - I.inf()).multiply(w);
             corners = corners && E.contains(corner).all();
         }
-        check(E.contains(I) == corners, b + ": a box agrees with its corners");
+        check(E.contains(I) == corners, b + ": an interval agrees with its corners");
     }
 }
 

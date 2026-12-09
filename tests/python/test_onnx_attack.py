@@ -62,7 +62,7 @@ class Cells(unittest.TestCase):
         np.testing.assert_array_equal(np.trunc(points[:, 4]), [0, 1, 2, 3])
         self.assertTrue(np.all(points[:, 4] >= 0.2) and np.all(points[:, 4] <= 3.7))
         np.testing.assert_array_equal(points[:, :4], np.tile([1.0, 2.0, 3.0, 4.0], (4, 1)))
-        # each cell's boxes: the reals and the float32 box, the cast input inside its cell
+        # each cell's intervals: the reals and the float32 interval, the cast input inside its cell
         for cell, value in zip(cells.cells(), range(4), strict=True):
             for lo, hi in cells.boxes(cell):
                 self.assertEqual((np.trunc(lo[4]), np.trunc(hi[4])), (value, value))

@@ -1,4 +1,4 @@
-// test_zonotope_cart_prod - zonotope cart_prod: the product with a zonotope, a box or a point
+// test_zonotope_cart_prod - zonotope cart_prod: the product with a zonotope, an interval or a point
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -36,7 +36,8 @@ using test::vec;
 
 namespace {
 
-/// Centers stack, generators sit on the block diagonal; a point and a box are zonotopes first.
+/// Centers stack, generators sit on the block diagonal; a point and an interval are zonotopes
+/// first.
 void cart_prod_of_known_sets(const std::string &b) {
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 3.0}, {2.0, 4.0}}));
     const Zonotope Z2(vec({5.0}), Tensor({{6.0}, {7.0}, {8.0}}));
@@ -56,8 +57,11 @@ void cart_prod_of_known_sets(const std::string &b) {
 
     const Interval I(vec({0.0, -1.0}), vec({2.0, 1.0}));
     const Zonotope with_box = Z.cart_prod(I);
-    check(close(with_box.center(), std::vector<double>{1, 2, 1, 0}, 0), b + ": a box: its center");
-    check(with_box.generators().shape() == std::vector<int64_t>({4, 4}), b + ": a box: two axes");
+    // the product with an interval
+    check(close(with_box.center(), std::vector<double>{1, 2, 1, 0}, 0),
+          b + ": interval: its center");
+    check(with_box.generators().shape() == std::vector<int64_t>({4, 4}),
+          b + ": interval: two axes");
 
     const Set via_sets = cart_prod(Z, I);
     // through the registry

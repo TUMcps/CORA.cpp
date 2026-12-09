@@ -40,7 +40,7 @@ class Conversions(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_origin_and_the_conversions_of_one_set(self):
-        # a bundle of one member from a point, a zonotope or a box
+        # a bundle of one member from a point, a zonotope or an interval
         O = cora.sets.ZonoBundle.origin(3)
         self.assertEqual((O.dim, O.parallel_sets), (3, 1))
         self.assertEqual(two_zonotopes().dim, 2)
@@ -148,7 +148,7 @@ class QueriesAndSampling(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_support_function_and_vertices(self):
-        # the box [-1, 2] x [-1, 1] and two unit cubes that meet in a cube
+        # the interval [-1, 2] x [-1, 1] and two unit cubes that meet in a cube
         zB = cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                               zonotope([1.0, 0.0], [[2.0, 0.0], [0.0, 1.0]])])
         self.assertAlmostEqual(zB.support_function(np.array([1.0, 1.0])), 3.0)
@@ -173,7 +173,7 @@ class QueriesAndSampling(unittest.TestCase):
             self.assertEqual(points.shape, (6, 2))
             self.assertTrue(np.all(zB.contains(points)))
         self.assertTrue(np.all(zB.contains(zB.rand_point(3, rng))))
-        # the pieces are cut at the middle of the box [-1, 2] x [-1, 1]
+        # the pieces are cut at the middle of the interval [-1, 2] x [-1, 1]
         low, high = zB.split(0)
         self.assertEqual((low.parallel_sets, high.parallel_sets), (3, 3))
         self.assertAlmostEqual(low.interval().sup[0], 0.5)
@@ -203,7 +203,7 @@ def zonotope(c, G):
 
 
 def two_zonotopes():
-    """The box [-2, 2] x [-1, 1] and a hexagon in [-1, 3] x [-1, 1]: their boxes meet in [-1, 2] x [-1, 1]."""
+    """The interval [-2, 2] x [-1, 1], a hexagon in [-1, 3] x [-1, 1]: intervals meet in [-1, 2] x [-1, 1]."""
     return cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                             zonotope([1.0, 0.0], [[1.0, 0.0], [1.0, 1.0]])])
 

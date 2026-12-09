@@ -166,8 +166,8 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
 }
 
 /// The automaton of the checkFlow fixtures: x' = flow, the invariant x1 >= 0 and the guard x1 = 0
-/// to a box location (`bounded`: the invariant row x1 >= 0 is -0.5 x1 <= 0, which certifies no
-/// side).
+/// to an interval location (`bounded`: the invariant row x1 >= 0 is -0.5 x1 <= 0, which certifies
+/// no side).
 std::vector<Spec> aux_flow_specs(double flow, bool bounded) {
     const Tensor I = Tensor::eye(2), Z = Tensor::zeros({2, 2});
     const auto vec = [](double a) { return Tensor::from_data({a, 0.0}, {2}); };

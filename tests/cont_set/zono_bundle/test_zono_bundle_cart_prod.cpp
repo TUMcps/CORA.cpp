@@ -53,13 +53,13 @@ void pairs_of_members(const std::string &b) {
     }
 }
 
-/// A zonotope, a box and a point multiply every member; a point may come first.
+/// A zonotope, an interval and a point multiply every member; a point may come first.
 void one_set_against_every_member(const std::string &b) {
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 3.0}}));
     const ZonoBundle bundle({Z, Z});
     const Interval I(vec({0.0}), vec({2.0}));
     check(bundle.cart_prod(I).parallel_sets() == 2 && bundle.cart_prod(I).dim() == 3,
-          b + ": a box");
+          b + ": an interval");
     check(close((bundle.cart_prod(vec({7.0})).zonotopes()[1]).center().expand_dims(-1),
                 {1.0, 2.0, 7.0}, 0),
           b + ": a point behind");
@@ -86,8 +86,8 @@ void points_of_the_product(const std::string &b) {
     }
 }
 
-/// A point that is no column, another batch shape and an empty box are refused; the same call with
-/// the checks off.
+/// A point that is no column, another batch shape and an empty interval are refused; the same call
+/// with the checks off.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const ZonoBundle bundle({Z});
@@ -101,7 +101,7 @@ void checks_and_their_switch() {
         test::raises([&] { bundle.cart_prod(Zonotope::stack({Z, Z})); }, Error::dimension_mismatch),
         "cart_prod: another batch shape");
     check(test::raises([&] { bundle.cart_prod(Interval::empty(1)); }, Error::not_supported),
-          "cart_prod: an empty box");
+          "cart_prod: an empty interval");
     ChecksScope off(false);
     check(bundle.cart_prod(bundle).dim() == 4, "cart_prod: the same with the checks off");
 }

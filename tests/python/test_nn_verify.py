@@ -11,7 +11,7 @@ Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-t
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
 accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
 scoring's check accepts, and unsat; a product of an output and an input by the branch and bound
-of boxes (sat and unsat). Robust witnesses: kept, repaired and written, or unknown (no margin).
+of intervals (sat and unsat). Robust witnesses: kept, repaired and written, or unknown (no margin).
 """
 
 # Authors:       Claude Opus 5.5
@@ -194,7 +194,7 @@ class Verdicts(unittest.TestCase):
         prop = os.path.join(self.dir.name, "mask.vnnlib")
         with open(prop, "w") as out:
             out.write(head + box + "(assert (<= Y[0,0] 100.0))\n")
-        # it lowers and equals the graph at points of the box; folded in one group
+        # it lowers and equals the graph at points of the interval; folded in one group
         instance = nn_verify.load(path, prop)
         self.assertIsNotNone(instance.network, instance.why)
         self.assertTrue(instance.folded)
@@ -261,7 +261,7 @@ class Verdicts(unittest.TestCase):
                           + f"(assert (>= Y_0 {rhs}))\n")
             return prop
 
-        bound = float(np.abs(WO).ravel() @ np.abs(WF).sum(0)) + 1.0  # |y| < bound on the boxes
+        bound = float(np.abs(WO).ravel() @ np.abs(WF).sum(0)) + 1.0  # |y| < bound on the intervals
         prop = write(bound)
         instance = nn_verify.load(path, prop)
         self.assertIsNotNone(instance.network, instance.why)
@@ -409,7 +409,7 @@ class SeveralNetworks(unittest.TestCase):
         # smart_turn's two inputs: sat with a counterexample of both, as the scoring's check, unsat
         path = os.path.join(self.dir.name, "two.onnx")
         two_input_network(path)
-        # the least Y_0 - Y_1 over samples of the box of both inputs
+        # the least Y_0 - Y_1 over samples of the interval enclosure of both inputs
         rng = np.random.default_rng(1)
         ab = rng.uniform(-1, 1, (200000, 4))
         y = np.maximum(ab[:, :2] + ab[:, 2:], 0.0) @ WT
@@ -446,7 +446,7 @@ class Nonlinear(unittest.TestCase):
             g = np.linspace(-1, 1, 401)
             x = np.stack(np.meshgrid(g, g), -1).reshape(-1, 2)
             best = float((outputs(x)[:, 0] * x[:, 0]).max())
-            # each property through the branch and bound of the boxes
+            # each property through the branch and bound of the intervals
             for rhs, want in ((best - 0.05, "sat"), (best + 0.5, "unsat")):
                 path = os.path.join(tmp, "nl.vnnlib")
                 with open(path, "w") as out:

@@ -2,7 +2,7 @@
 //
 // The second-order expansion of the equation solved for the state of the largest derivative
 // (Kochdumper et al., HSCC 2020). The parabola x2 + x1^2 = 0 on [-1, 1] x [-2, 2] by hand (the
-// sign of the quadratic term), the stated property (the solutions in the box stay) on random
+// sign of the quadratic term), the stated property (the solutions in the interval stay) on random
 // circles, a point, an empty contraction, a flat equation, and the arguments.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -42,7 +42,8 @@ using test::vec;
 
 namespace {
 
-/// Stated property: every point of a random circle in the box of the set is in the result.
+/// Stated property: every point of a random circle in the interval enclosure of the set is in the
+/// result.
 void intersect_property(const std::string &b) {
     Rng rng(17);
     for (int k = 0; k < 10; ++k) {
@@ -91,11 +92,11 @@ int main() {
         };
         check(line.intersect(pt(1.0)).has_value(), b + ": a point on the set");
         check(!line.intersect(pt(2.0)).has_value(), b + ": a point beyond the set");
-        // a contraction without a point: the circle misses the box
+        // a contraction without a point: the circle misses the interval
         const LevelSet circle(test::circle(0, 0, 1), 2, CompOp::eq);
         check(!circle.intersect(PolyZonotope(test::box({3, 3}, {4, 4}))).has_value(),
-              b + ": a circle that misses the box");
-        // a flat equation (x1^2 = 1 has no slope at the center): the box itself
+              b + ": a circle that misses the interval");
+        // a flat equation (x1^2 = 1 has no slope at the center): the interval itself
         const LevelSet flat(pow(Expr::var(0), 2) - 1.0, 1, CompOp::eq);
         const Interval F = flat.intersect(PolyZonotope(test::box({-1}, {1})))->interval();
         check(close(F.inf(), test::vec({-1.0})) && close(F.sup(), test::vec({1.0})),

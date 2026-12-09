@@ -1,12 +1,12 @@
 // test_lean_nn_verify - the sets of CORA's verify (the bounding "conzonotope") against CORALean
 //
 // The batched zonotope of verify with a slot for every error (a point center) is, member by member,
-// the oracle's neuralNetwork.evaluate at poly_method "singh" (ReLU, sigmoid, tanh), the bias boxes
-// of its linear layers dropped. Then a whole verify
-// of an ACAS Xu-sized network (5-24-24-5) on lean: unsat, and the sets of its first batch (the
-// output zonotope and the factor system of Prop. 2) through the oracle. Not served (docs/oracle-
-// requests.md): the slots with an interval center, the clamps, the "bounds" line of sigmoid and
-// tanh, the zonotack candidates, the constraints of Prop. 2 and verify itself.
+// the oracle's neuralNetwork.evaluate at poly_method "singh" (ReLU, sigmoid, tanh), the bias
+// intervals of its linear layers dropped. Then a whole verify of an ACAS Xu-sized network
+// (5-24-24-5) on lean: unsat, and the sets of its first batch (the output zonotope and the factor
+// system of Prop. 2) through the oracle. Not served (docs/oracle- requests.md): the slots with an
+// interval center, the clamps, the "bounds" line of sigmoid and tanh, the zonotack candidates, the
+// constraints of Prop. 2 and verify itself.
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
@@ -63,7 +63,7 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, Ac
 }
 
 /// The oracle's output of member i of the batch (c (B, n), G (B, q, n)), without the zero
-/// generators of its linear layers (the bias boxes).
+/// generators of its linear layers (the bias intervals).
 lean::Zonotope aux_oracle_member(const NeuralNetwork &nn, const Tensor &c, const Tensor &G,
                                  int64_t i) {
     std::vector<lean::NnLayer> layers;
@@ -161,7 +161,7 @@ int main() {
         }
         const NeuralNetwork nn = aux_net(rnd, {5, 24, 24, 5}, Activation::relu, 0.4);
         const Tensor lo = nn.layers()[0].W.full_like({1, 5}, -0.1), hi = lo.negative();
-        // unsafe below the least sampled y_0 (a corner box of points), less a margin
+        // unsafe below the least sampled y_0 (a corner interval of points), less a margin
         Tensor pts = (rnd.matrix(400, 5) * 0.1).clip(-0.1, 0.1);
         const double least = nn.evaluate(pts).slice(1, 0, 1).min().item();
         NnProperty p;

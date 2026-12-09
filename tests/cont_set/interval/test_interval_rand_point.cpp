@@ -1,4 +1,4 @@
-// test_interval_rand_point - interval rand_point: points uniform in the box
+// test_interval_rand_point - interval rand_point: points uniform in the interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -31,7 +31,7 @@ using test::check;
 
 namespace {
 
-/// Random points fill the box: all inside, close to every side, centred.
+/// Random points fill the interval: all inside, close to every side, centred.
 void rand_point_samples_the_box(const std::string &b) {
     cora::Rng rng(4);
     const int n = 3, N = 2000;
@@ -53,12 +53,12 @@ void rand_point_samples_the_box(const std::string &b) {
         }
         const double width = hi[i] - lo[i];
         check(smallest - lo[i] < 0.02 * width + 1e-12 && hi[i] - largest < 0.02 * width + 1e-12,
-              b + ": the points miss a side of the box");
+              b + ": the points miss a side of the interval");
         // the points are centred
         check(std::abs(mean - (lo[i] + hi[i]) / 2) < 0.05 * width + 1e-12,
               b + ": the points are not centred");
     }
-    check(inside, b + ": a random point left the box");
+    check(inside, b + ": a random point left the interval");
 }
 
 /// A negative number of points is refused; with the checks off the draw is the same.

@@ -33,7 +33,7 @@ using test::vec;
 namespace {
 
 /// Stated property: the product of models bounds the product of the values at sampled points of
-/// the box, with a low max_order so that the truncation is exercised.
+/// the interval, with a low max_order so that the truncation is exercised.
 void product_property(const std::string &name) {
     Rng rng(5);
     for (int k = 0; k < 20; ++k) {

@@ -39,13 +39,13 @@ void empty_set(const std::string &b) {
     check(Polytope::empty(1).A().shape() == Shape{1, 1}, b + ": one row in 1D");
 }
 
-/// The empty set has no point, no center, and an empty box.
+/// The empty set has no point, no center, and an empty interval.
 void properties(const std::string &b) {
     const Polytope P = Polytope::empty(2);
     check(!P.contains(Tensor({{0.0, 0.0}})), b + ": it holds no point");
     check(P.center().shape() == Shape{2} && std::isnan(P.center().data()[0]),
           b + ": it has no center");
-    check(P.interval().is_empty(), b + ": its box is empty");
+    check(P.interval().is_empty(), b + ": its interval is empty");
 }
 
 /// A negative dimension is refused; with the checks off the dimension is still valid.

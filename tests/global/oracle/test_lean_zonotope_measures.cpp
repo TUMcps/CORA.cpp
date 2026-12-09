@@ -60,12 +60,12 @@ int main() {
         oracle::check(Z.is_bounded(), lean::Zonotope(Z).is_bounded());
     });
 
-    // the box test: a zonotope or a box below the set's box in the first coordinate, apart by gap
+    // the interval test: a zonotope or interval below the set's interval in coordinate 0, by gap
     oracle::run("zonotope.isIntersectingApprox", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}, {5, 8}}) {
             const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m);
             const std::vector<double> lo = Z.interval().inf().data();
-            // the gaps at the end of the range only on lean, where both boxes are the same
+            // the gaps at the end of the range only on lean, where both intervals are the same
             std::vector<double> gaps = {0.5, -0.5, 2.0};
             if (oracle::pass() == "lean") {
                 gaps.insert(gaps.end(), {0.0, 0.25});
@@ -78,7 +78,7 @@ int main() {
                     const Interval I(Tensor::from_data(inf, {n}), Tensor::from_data(sup, {n}));
                     test::check(Z.is_intersecting(I, "approx", tol) ==
                                     lean::Zonotope(Z).is_intersecting_approx(I, tol),
-                                "isIntersecting: the box's answer");
+                                "isIntersecting: the interval's answer");
                 }
             }
             // a zonotope near the set and one far from it
@@ -144,7 +144,7 @@ int main() {
             }
             const Tensor direction = rnd.direction(n);
             const auto reference = lean::Zonotope::enclose_many(theirs, direction);
-            test::check(reference.has_value(), "encloseMany: the oracle found a box");
+            test::check(reference.has_value(), "encloseMany: the oracle found an interval");
             // the oracle reduces to order 1 with its own Girard and takes a boxed inverse
             if (reference) {
                 oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);

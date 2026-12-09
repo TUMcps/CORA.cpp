@@ -51,7 +51,7 @@ needs_oracle = unittest.skipUnless(
 @needs_oracle
 class Layers(unittest.TestCase):
     def test_every_lowered_layer_type(self):
-        # the dense layers of both graphs, on a box and on a box with one fixed input
+        # the dense layers of both graphs, on an interval and on an interval with one fixed input
         for m in (dense_graph(), conv_graph()):
             layers, why = cora.nn.onnx_network.OnnxNetwork(m).dense_layers()
             self.assertIsNone(why)
@@ -73,8 +73,8 @@ class EndToEnd(unittest.TestCase):
             y0 = net(torch.as_tensor(np.random.default_rng(0).uniform(-0.1, 0.1, (4000, 5))))[:, 0]
             low = float(y0.min())
             layers = net.dense_layers()[0]
-            # the first set of the bounding, the input box, through the oracle
-            check_zonotope(self, layers, np.zeros(5), np.full(5, 0.1), "the input box")
+            # the first set of the bounding, the input interval, through the oracle
+            check_zonotope(self, layers, np.zeros(5), np.full(5, 0.1), "the input interval")
             verdicts = []
             for threshold, timeout, max_iter in ((low - 1.0, 60, 10**9), (low + 0.01, 60, 10**9),
                                                  (low - 1e-3, 5, 1)):
@@ -163,7 +163,7 @@ def lean_layers(layers):
 
 def without_bias_generators(G, layers, inputs):
     """The oracle's generators (rows) without the zero ones of its linear layers (CORALean adds
-    the bias as a box of radius zero): the inputs', then each activation's."""
+    the bias as an interval of radius zero): the inputs', then each activation's."""
     keep, h, n = list(range(inputs)), inputs, 0
     for layer in layers:
         n = layer[1].shape[0] if layer[0] == "linear" else n
@@ -190,7 +190,7 @@ def lean_nearest():
 
 
 def check_zonotope(test, layers, c, r, what):
-    """CORA.cpp's output zonotope of the lowered layers on the box (c, r) against the oracle's."""
+    """CORA.cpp's output zonotope of the lowered layers on the interval (c, r) against the oracle's."""
     active = np.flatnonzero(r > 0)
     G = np.zeros((len(active), len(c)))
     G[np.arange(len(active)), active] = r[active]
@@ -203,7 +203,7 @@ def check_zonotope(test, layers, c, r, what):
         same_bits(test, Y.center, nominal.center, what + " c")
         theirs = without_bias_generators(np.asarray(nominal.generators, dtype=np.float64), wire, len(active))
         same_bits(test, Y.generators, theirs, what + " G")
-        same_bits(test, error.inf, np.zeros(len(error.inf)), what + " no error box")
+        same_bits(test, error.inf, np.zeros(len(error.inf)), what + " no error interval")
     return np.asarray(nominal.center, dtype=np.float64).reshape(-1), theirs
 
 

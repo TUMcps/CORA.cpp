@@ -1,4 +1,4 @@
-// test_zono_bundle_from - ZonoBundle::from: a zonotope or a box as a bundle of one member
+// test_zono_bundle_from - ZonoBundle::from: a zonotope or an interval as a bundle of one member
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -42,12 +42,12 @@ int main() {
         check(from_box.parallel_sets() == 1 &&
                   close((from_box.zonotopes()[0]).center().expand_dims(-1), {1, 0}, 0) &&
                   close((from_box.zonotopes()[0]).generators().matrix_transpose(), {1, 0, 0, 1}, 0),
-              b + ": a box is the zonotope of its center and radius");
-        check(close(from_box.interval().sup(), {2, 1}, 0), b + ": the box is the same");
+              b + ": an interval is the zonotope of its center and radius");
+        check(close(from_box.interval().sup(), {2, 1}, 0), b + ": the interval is the same");
     });
     // wrong input is refused; the same call works with the checks off
     check(test::raises([] { ZonoBundle::from(Interval::empty(2)); }, Error::not_supported),
-          "from: the empty box has no zonotope");
+          "from: the empty interval has no zonotope");
     ChecksScope off(false);
     check(ZonoBundle::from(Interval(vec({0.0}), vec({1.0}))).dim() == 1,
           "from: the same with the checks off");

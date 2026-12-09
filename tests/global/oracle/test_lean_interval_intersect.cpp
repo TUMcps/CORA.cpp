@@ -27,7 +27,7 @@ int main() {
     }
     test::oracle::run("interval.and", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
-            // J is I shifted by a third of its width, so the boxes overlap
+            // J is I shifted by a third of its width, so the intervals overlap
             const Interval I = rnd.box(n);
             const Tensor shift = (I.sup() - I.inf()) * 0.3;
             const Interval J(I.inf() + shift, I.sup() + shift);

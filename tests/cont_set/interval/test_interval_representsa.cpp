@@ -1,4 +1,4 @@
-// test_interval_representsa - interval representsa: whether a box is also a set of another type
+// test_interval_representsa - interval representsa: whether an interval is a set of another type
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -59,7 +59,8 @@ void lines_planes_and_halfspaces(const std::string &b) {
     for (const char *type : {"capsule", "ellipsoid"}) {
         check(seg.representsa(type, 0) && pt.representsa(type, 0) && line1.representsa(type, 0) &&
                   !full.representsa(type, 0),
-              b + ": " + type + ": at most one coordinate with a width (CORA accepts the box)");
+              b + ": " + type +
+                  ": at most one coordinate with a width (CORA accepts the interval)");
     }
     check(seg.representsa("conHyperplane", 0) && pt.representsa("conHyperplane", 0) &&
               line1.representsa("conHyperplane", 0) && !full.representsa("conHyperplane", 0),
@@ -75,7 +76,7 @@ void lines_planes_and_halfspaces(const std::string &b) {
 
 void sets_that_every_box_is(const std::string &b) {
     const Interval I = box({0, 0}, {1, 2});
-    // classes a box represents
+    // classes an interval represents
     for (const char *type :
          {"interval", "zonotope", "conZonotope", "polytope", "polyZonotope", "zonoBundle",
           "conPolyZono", "levelSet", "parallelotope", "convexSet"}) {

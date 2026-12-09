@@ -159,7 +159,7 @@ void max_pool(const std::string &b) {
     }
 }
 
-/// The points in the box [c - r, c + r] of the network lie in the zonotope's support in 20
+/// The points in the interval [c - r, c + r] of the network lie in the zonotope's support in 20
 /// directions.
 int aux_violations(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y, int out) {
     cora::Rng rng(9);
@@ -224,7 +224,7 @@ void new_activations(const std::string &b) {
             Tensor({{1.5, 2.5}}), Tensor::from_data({0.5, 0.0, 0.0, 0.4}, {1, 2, 2}));
         const Zonotope Y(out.c.squeeze(0), out.G.squeeze(0));
         check(aux_violations(nn, X, Y, 2) == 0, b + ": the batch through the layer");
-        // the gradient at a point against the Jacobian, and the box of the gradient
+        // the gradient at a point against the Jacobian, and the interval enclosure of the gradient
         const Tensor p({{1.5, 2.5}}), g({{1.0, 1.0}});
         check(test::close(nn.backprop(p, g),
                           aux_dense(nn).sensitivity(Tensor({1.5, 2.5})).sum(0).data(), 1e-12),

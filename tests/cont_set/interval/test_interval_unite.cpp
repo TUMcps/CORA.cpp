@@ -1,4 +1,4 @@
-// test_interval_unite - interval unite: the smallest box around a box and a box or a point (or)
+// test_interval_unite - interval unite: the interval hull of two intervals or of one and a point
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -41,7 +41,7 @@ void unite_is_the_hull(const std::string &b) {
           b + ": an empty operand returns the other");
     const Interval P = I.unite(vec({-1.0, 3.0}));
     check(close(P.inf(), std::vector<double>{-1, 0}) && close(P.sup(), std::vector<double>{1, 3}),
-          b + ": a point grows the box");
+          b + ": a point grows the interval");
     check(close(Interval::empty(2).unite(vec({1.0, 2.0})).sup(), std::vector<double>{1, 2}),
           b + ": a point and the empty interval");
     const Set S = unite(I, J);
@@ -53,13 +53,13 @@ void unite_is_the_hull(const std::string &b) {
           b + ": a batch");
 }
 
-/// A box of another dimension and a point of another shape are refused; the checks off give the
-/// same.
+/// An interval of another dimension and a point of another shape are refused; the checks off give
+/// the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 0.0}), vec({1.0, 1.0}));
     check(
         test::raises([&] { I.unite(Interval(vec({0.0}), vec({1.0}))); }, Error::dimension_mismatch),
-        "unite: a box of dimension 1");
+        "unite: an interval of dimension 1");
     check(test::raises([&] { I.unite(vec({1.0})); }, Error::dimension_mismatch),
           "unite: a point of dimension 1");
     const Tensor on = I.unite(I).sup();

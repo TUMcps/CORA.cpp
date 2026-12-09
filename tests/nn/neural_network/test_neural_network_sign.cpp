@@ -34,7 +34,7 @@ NeuralNetwork sign_network() {
                          {Activation::sign, Activation::identity});
 }
 
-/// The box [lo, hi]^2 and the unsafe set y <= t.
+/// The interval [lo, hi]^2 and the unsafe set y <= t.
 NnProperty aux_below(double lo, double hi, double t) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>{lo, lo}, {1, 2});
@@ -50,12 +50,12 @@ void points_and_sets(const std::string &b) {
     check(
         test::close(nn.evaluate(Tensor({{0.5, -2.0}, {0.0, 3.0}})), std::vector<double>{0.0, 1.0}),
         b + ": sign at points (sign 0 is 0)");
-    // a box on one side is exact, a box across 0 gives [-1, 1] per neuron
+    // an interval on one side is exact, an interval across 0 gives [-1, 1] per neuron
     const Interval one =
         nn.evaluate(Zonotope(Tensor({0.5, 0.5}), Tensor({{0.25, 0.0}, {0.0, 0.25}}))).interval();
     check(test::close(one.inf(), std::vector<double>{2.0}) &&
               test::close(one.sup(), std::vector<double>{2.0}),
-          b + ": a box with x > 0 maps to 2");
+          b + ": an interval with x > 0 maps to 2");
     const Interval across =
         nn.evaluate(Zonotope(Tensor({0.0, 0.5}), Tensor({{1.0, 0.0}, {0.0, 0.25}}))).interval();
     check(test::close(across.inf(), std::vector<double>{0.0}) &&
@@ -69,7 +69,7 @@ void verify_decides(const std::string &b) {
     const NeuralNetwork nn = sign_network();
     for (const NnVerifyOptions &o : {NnVerifyOptions{}, vnncomp_options("sign")}) {
         check(nn.verify(aux_below(0.1, 1.0, 1.5), 20, o).status == "unsat",
-              b + " " + o.bounding_method + ": y <= 1.5 is unsat on the positive box");
+              b + " " + o.bounding_method + ": y <= 1.5 is unsat on the positive interval");
         const NnVerifyResult sat = nn.verify(aux_below(-1.0, 1.0, -1.5), 20, o);
         check(sat.status == "sat" && sat.x.size() == 2 && sat.x[0] < 0 && sat.x[1] < 0,
               b + " " + o.bounding_method + ": y <= -1.5 is sat at x < 0");

@@ -44,10 +44,10 @@ std::vector<double> aux_random(std::mt19937 &gen, int64_t n) {
     return x;
 }
 
-/// The batch of boxes through the network holds sampled outputs.
+/// The batch of intervals through the network holds sampled outputs.
 int aux_violations(const NeuralNetwork &nn, const std::vector<double> &c,
                    const std::vector<double> &r, const ZonotopeBatchOptions &o, std::mt19937 &gen) {
-    // the box as a batch of one: the center and a generator per radius
+    // the interval as a batch of one: the center and a generator per radius
     const int64_t n = int64_t(c.size());
     std::vector<double> G(std::size_t(n * n), 0.0);
     for (int64_t i = 0; i < n; ++i) {
@@ -60,12 +60,12 @@ int aux_violations(const NeuralNetwork &nn, const std::vector<double> &c,
         radius = radius + Y.dr;
     }
     const std::vector<double> lo = (Y.c - radius).data(), hi = (Y.c + radius).data();
-    // the samples of the box against the enclosure
+    // the samples of the interval against the enclosure
     std::uniform_real_distribution<double> d(-1.0, 1.0);
     // the violations of the lower and upper end of every output
     int bad = 0;
     for (int s = 0; s < 200; ++s) {
-        // a random point of the box and its output
+        // a random point of the interval and its output
         std::vector<double> x = c;
         for (int64_t i = 0; i < n; ++i) {
             x[std::size_t(i)] += r[std::size_t(i)] * d(gen);
@@ -88,10 +88,10 @@ void batches(const std::string &b) {
     for (const ZonotopeBatchOptions &o : {ZonotopeBatchOptions{}, singh, few}) {
         check(aux_violations(NeuralNetwork(NeuralNetwork::softmax_layer(3)), {0.5, -0.5, 1.0},
                              {0.2, 0.3, 0.1}, o, gen) == 0,
-              b + ": a box through a softmax (" + o.poly_method + ")");
+              b + ": an interval through a softmax (" + o.poly_method + ")");
         check(aux_violations(NeuralNetwork(NeuralNetwork::max_pool2d_layer({2, 2}, {1, 2, 4})),
                              aux_random(gen, 8), std::vector<double>(8, 0.4), o, gen) == 0,
-              b + ": a box through a max pool (" + o.poly_method + ")");
+              b + ": an interval through a max pool (" + o.poly_method + ")");
     }
     // a ReLU across zero, with Singh's line and with held lines (the same values)
     const NeuralNetwork relu({{Tensor({{1.0, -1.0}, {0.5, 1.0}}), Tensor({0.1, -0.2})},
@@ -101,7 +101,7 @@ void batches(const std::string &b) {
     held.hold_lines = true;
     for (const ZonotopeBatchOptions &o : {singh, held}) {
         check(aux_violations(relu, {0.2, -0.1}, {0.6, 0.5}, o, gen) == 0,
-              b + ": a box through a ReLU across zero (singh" +
+              b + ": an interval through a ReLU across zero (singh" +
                   (o.hold_lines ? ", held lines)" : ")"));
     }
     const ZonotopeBatch free = relu.evaluate_zonotope_batch(

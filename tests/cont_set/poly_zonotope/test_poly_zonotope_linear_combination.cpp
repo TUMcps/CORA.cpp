@@ -79,7 +79,7 @@ int main() {
         const PolyZonotope U = PolyZonotope(Z).linear_combination(P);
         check(test::inside(U.zonotope(), test::sample(P, rng, 30)), b + ": the longer one second");
         const Interval box(Tensor::from_data({-1.0, 0.0}, {2}), Tensor::from_data({1.0, 2.0}, {2}));
-        check(P.linear_combination(box).dim() == 2, b + ": a box");
+        check(P.linear_combination(box).dim() == 2, b + ": an interval");
         check(test::raises([&] { P.linear_combination(test::random_poly(rng, 3)); },
                            Error::dimension_mismatch),
               b + ": different dimensions");

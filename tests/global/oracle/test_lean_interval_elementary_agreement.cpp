@@ -4,11 +4,12 @@
 //
 // CORA evaluates sin and sinh with the platform math library, and CORALean's float definitions are
 // tuned enclosures (a midpoint form for sin, exp-based halvings for sinh), so no bit-exact test
-// exists. CORA.cpp's bounds differ from the oracle's by at most kAgree, relative, for sin on boxes
-// inside [-1.2, 1.2], where the cosine is certified positive and the oracle takes the corner values
-// (measured 3e-15 at p = 20); for sinh by at most kLooseAgree (measured 1.3e-5 on [-3, 3]). For
-// sign, CORA's lower bound is 1 on a positive box where the oracle's is 0 (a float comparison
-// certifies only <=): the boxes agree bit for bit across 0, which is what is compared.
+// exists. CORA.cpp's bounds differ from the oracle's by at most kAgree, relative, for sin on
+// intervals inside [-1.2, 1.2], where the cosine is certified positive and the oracle takes the
+// corner values (measured 3e-15 at p = 20); for sinh by at most kLooseAgree (measured 1.3e-5 on
+// [-3, 3]). For sign, CORA's lower bound is 1 on a positive interval where the oracle's is 0 (a
+// float comparison certifies only <=): the intervals agree bit for bit across 0, which is what is
+// compared.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -41,7 +42,7 @@ namespace {
 constexpr double kAgree = 1e-12, kLooseAgree = 1e-3;
 constexpr int kTerms = 20;
 
-/// A box of n dimensions with bounds drawn from [low, high].
+/// An interval of n dimensions with bounds drawn from [low, high].
 Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     std::vector<double> a(n), b(n);
     for (int i = 0; i < n; ++i) {
@@ -72,7 +73,7 @@ bool aux_agree(const std::string &what, const Interval &a, const lean::Interval 
     return ok;
 }
 
-/// One function on boxes drawn from [low, high]: within `agree` of the oracle's bounds.
+/// One function on intervals drawn from [low, high]: within `agree` of the oracle's bounds.
 template <class F, class G>
 void aux_function(const std::string &name, double agree, double low, double high, F mine,
                   G theirs) {

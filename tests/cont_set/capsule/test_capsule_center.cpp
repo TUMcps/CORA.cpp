@@ -36,7 +36,7 @@ void center_known(const std::string &b) {
     check(close(Capsule(vec({5.0})).center(), {5}, 0), b + ": a point is its own center");
     check(Capsule::empty(2).center().shape() == Shape{2} &&
               std::isnan(Capsule::empty(2).center().data()[0]),
-          b + ": empty: NaN, as the empty box");
+          b + ": empty: NaN, as the empty interval");
     const Tensor c = Tensor::from_data({1, 2, 3, 4}, {2, 2});
     check(close(Capsule(c, c, 0.1).center(), c, 0), b + ": a batch gives the stored centers");
     check(Capsule(vec({1.0, 2.0})).center().shape() == Shape{2}, b + ": a vector");

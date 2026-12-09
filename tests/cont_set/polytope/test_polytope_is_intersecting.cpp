@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// Polytopes of the two forms, boxes, zonotopes, constrained zonotopes and bundles.
+/// Polytopes of the two forms, intervals, zonotopes, constrained zonotopes and bundles.
 void aux_sets(const std::string &b) {
     const Polytope sq = test::square_h();
     const Polytope near = sq.plus(vec({0.5, 0.5})), far = sq.plus(vec({3.0, 3.0}));
@@ -46,10 +46,10 @@ void aux_sets(const std::string &b) {
     check(test::square_v().is_intersecting(test::as_vertices(near)) &&
               !test::square_v().is_intersecting(test::as_vertices(far)),
           b + ": V and V");
-    // a box, a zonotope and a constrained zonotope, each meeting and missing
+    // an interval, a zonotope and a constrained zonotope, each meeting and missing
     check(sq.is_intersecting(Interval(vec({0.5, 0.5}), vec({2.0, 2.0}))) &&
               !sq.is_intersecting(Interval(vec({2.0, 2.0}), vec({3.0, 3.0}))),
-          b + ": a box");
+          b + ": an interval");
     check(sq.is_intersecting(Zonotope(vec({1.0, 1.0}), Tensor::eye(2) * 0.6)) &&
               !sq.is_intersecting(Zonotope(vec({3.0, 3.0}), Tensor::eye(2) * 0.6)),
           b + ": a zonotope");
@@ -149,19 +149,19 @@ int main() {
               },
               Error::wrong_value),
           "is_intersecting: the type");
-    // approx of a constrained zonotope, a box with matrix bounds, other dimensions
+    // approx of a constrained zonotope, an interval with matrix bounds, other dimensions
     const Zonotope Z(vec({0.0, 0.0}), Tensor::eye(2));
     check(test::raises([&] { test::square_h().is_intersecting(ConZonotope(Z), "approx"); },
                        Error::not_supported),
           "is_intersecting: approx of a constrained zonotope");
-    // a box whose bounds are matrices is no box
+    // an interval whose bounds are matrices is no interval
     check(test::raises(
               [] {
                   test::square_h().is_intersecting(
                       Interval::matrix(Tensor::zeros({2, 2}), Tensor::ones({2, 2})));
               },
               Error::dimension_mismatch),
-          "is_intersecting: a box with matrix bounds");
+          "is_intersecting: an interval with matrix bounds");
     check(test::raises(
               [] {
                   test::square_h().is_intersecting(Zonotope(vec({0.0, 0.0, 0.0}), Tensor::eye(3)));

@@ -2,11 +2,11 @@
 //
 // A rotation x' = A x + u(t) with A dt = 2 pi, so that the summed series matrix applied to the
 // input set is almost 0: the integral of e^{As} over the step vanishes. The input u(t) = e^{-A(dt -
-// t)} (r, 0) stays in the box |u| <= r but is aligned with the rotation at every time, so the state
-// after the step is x0 + dt (r, 0) and the state over the step t e^{A(t - dt)} (r, 0) + e^{At} x0
-// (plus the integral of the constant center). A set that applies the summed matrix to the varying
-// input (or to the segment [0, u] of the center) misses these points; the term by term sum of the
-// boxes of the series (CORALean's polyWindowFloat and polyPointFloat) holds them.
+// t)} (r, 0) stays in the interval |u| <= r but is aligned with the rotation at every time, so the
+// state after the step is x0 + dt (r, 0) and the state over the step t e^{A(t - dt)} (r, 0) +
+// e^{At} x0 (plus the integral of the constant center). A set that applies the summed matrix to the
+// varying input (or to the segment [0, u] of the center) misses these points; the term by term sum
+// of the intervals of the series (CORALean's polyWindowFloat and polyPointFloat) holds them.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
@@ -90,7 +90,7 @@ int main() {
         const PolyZonotope Vs(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}), Tensor::zeros({0, 2}), {},
                               {});
         for (const bool shifted : {false, true}) {
-            // the input box has the radius r = 0.1 about the center
+            // the input interval has the radius r = 0.1 about the center
             const std::array<double, 2> center =
                 shifted ? std::array<double, 2>{0.3, 0.2} : std::array<double, 2>{0.0, 0.0};
             const double r = 0.1;
@@ -98,7 +98,7 @@ int main() {
             const auto [window, diff] = priv_poly_window(*series, V, X0, 1e-4);
             const PolyZonotope end = priv_poly_point(*series, V, X0, Vs, 1e-4);
             bool inside = true, ends = true, diffs = true;
-            // the corners, the center and 12 starts drawn from the box (a fixed seed)
+            // the corners, the center and 12 starts drawn from the interval (a fixed seed)
             std::vector<std::array<double, 2>> starts;
             for (const double sx : {-1.0, 0.0, 1.0}) {
                 for (const double sy : {-1.0, 0.0, 1.0}) {

@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// Halfspaces: the block diagonal; vertices: all pairs; mixed forms; boxes; points.
+/// Halfspaces: the block diagonal; vertices: all pairs; mixed forms; intervals; points.
 void products(const std::string &b) {
     const Polytope H1(Tensor({{1.0}, {-1.0}}), vec({1.0, 0.0}));
     const Polytope H2(Tensor({{1.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}), vec({1.0, 0.0, 0.0}));
@@ -54,10 +54,10 @@ void products(const std::string &b) {
     check(Polytope(Tensor::zeros({0, 2})).cart_prod(V2).V().shape() == Shape{0, 4},
           b + ": an empty vertex set");
     const Polytope boxed = H1.cart_prod(Interval(vec({0.0, 0.0}), vec({1.0, 2.0})));
-    // the product with a box
+    // the product with an interval
     check(boxed.dim() == 3 && boxed.contains(vec({0.5, 0.5, 1.5})) &&
               !boxed.contains(vec({0.5, 1.5, 1.5})),
-          b + ": with a box");
+          b + ": with an interval");
     const Polytope pt = H1.cart_prod(vec({3.0, 4.0}));
     check(pt.dim() == 3 && pt.contains(vec({0.5, 3.0, 4.0})) && !pt.contains(vec({0.5, 3.0, 5.0})),
           b + ": with a point");

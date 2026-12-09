@@ -1,4 +1,4 @@
-// test_interval_enclose_points - interval enclose_points: the smallest box around points
+// test_interval_enclose_points - interval enclose_points: the tightest interval enclosure of points
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -35,7 +35,7 @@ void enclose_points_takes_min_and_max(const std::string &b) {
     const Interval I = Interval::enclose_points(P.matrix_transpose());
     check(close(I.inf(), std::vector<double>{-2, -1}) && close(I.sup(), std::vector<double>{3, 5}),
           b + ": the extremes of the rows");
-    check(I.inf().shape() == std::vector<int64_t>({2}), b + ": a box of the dimension");
+    check(I.inf().shape() == std::vector<int64_t>({2}), b + ": an interval of the dimension");
     check(I.contains(P.slice(-1, 2, 3).squeeze(-1)), b + ": a point is inside");
     // a batch of two point clouds
     const Tensor B = Tensor::concat({P.reshape({1, 2, 4}), (P * 2.0).reshape({1, 2, 4})}, 0);
@@ -45,7 +45,7 @@ void enclose_points_takes_min_and_max(const std::string &b) {
           b + ": a batch member by member");
     check(close(Interval::enclose_points(P.slice(-1, 0, 1).matrix_transpose()).sup(),
                 P.slice(-1, 0, 1).squeeze(-1)),
-          b + ": one point is a point box");
+          b + ": one point is a point interval");
 }
 
 /// No point is refused; with the checks off the result is the same.

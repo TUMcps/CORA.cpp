@@ -40,7 +40,7 @@ NeuralNetwork turns_network() {
         {Activation::floor, Activation::identity});
 }
 
-/// The box [lo, hi] of one input and the unsafe set y <= t.
+/// The interval [lo, hi] of one input and the unsafe set y <= t.
 NnProperty aux_below(double lo, double hi, double t) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>{lo}, {1, 1});
@@ -57,18 +57,18 @@ void points_and_sets(const std::string &b) {
     check(test::close(f.evaluate(Tensor({{2.5}, {-0.5}, {3.0}})),
                       std::vector<double>{2.0, -1.0, 3.0}),
           b + ": floor at points");
-    // a box inside one step maps to the integer, a box across steps to [floor l, floor u]
+    // an interval inside one step maps to the integer, one across steps to [floor l, floor u]
     const Interval one = f.evaluate(Zonotope(Tensor({1.5}), Tensor({{0.25}}))).interval();
     check(test::close(one.inf(), std::vector<double>{1.0}) &&
               test::close(one.sup(), std::vector<double>{1.0}),
-          b + ": a box inside [1, 2) maps to 1");
+          b + ": an interval inside [1, 2) maps to 1");
     const Interval across = f.evaluate(Zonotope(Tensor({1.0}), Tensor({{1.5}}))).interval();
     check(test::close(across.inf(), std::vector<double>{-1.0}) &&
               test::close(across.sup(), std::vector<double>{2.0}),
           b + ": [-0.5, 2.5] maps to [-1, 2]");
 }
 
-/// The line encloses floor at sampled points of random boxes.
+/// The line encloses floor at sampled points of random intervals.
 void line_holds(const std::string &b) {
     std::mt19937 rng(7);
     std::uniform_real_distribution<double> U(-5.0, 5.0), V(0.0, 1.0);
@@ -77,14 +77,14 @@ void line_holds(const std::string &b) {
         const double l = U(rng), u = l + 3.0 * V(rng);
         const PrivLine line = priv_floor_line(Tensor({l}), Tensor({u}));
         const double o = line.offset.reshape({1}).item(), r = line.radius.reshape({1}).item();
-        // slope 0: every floor value of the box inside [o - r, o + r]
+        // slope 0: every floor value of the interval inside [o - r, o + r]
         for (int s = 0; s <= 20; ++s) {
             const double y = std::floor(l + (u - l) * s / 20.0);
             violations += y < o - r || y > o + r;
         }
         violations += line.slope.reshape({1}).item() != 0.0;
     }
-    check(violations == 0, b + ": floor's line holds 1050 points of 50 boxes");
+    check(violations == 0, b + ": floor's line holds 1050 points of 50 intervals");
 }
 
 /// verify: on [5, 8] the turns are 0 or 1, so y <= -0.5 is unsat (across a step) and y <= 0.5 is

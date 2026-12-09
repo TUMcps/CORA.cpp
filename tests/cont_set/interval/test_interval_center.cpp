@@ -1,4 +1,4 @@
-// test_interval_center - interval center, rad and dim, for boxes and for interval matrices
+// test_interval_center - interval center, rad and dim, for intervals and for interval matrices
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -50,8 +50,8 @@ void bounds_can_be_matrices(const std::string &b) {
     check(M.center().shape() == std::vector<int64_t>({2, 2}), b + ": matrix shape");
 }
 
-/// An infinite center is NaN, the whole space has the origin, an empty box has no center, and a
-/// batch is handled member by member.
+/// An infinite center is NaN, the whole space has the origin, an empty interval has no center, and
+/// a batch is handled member by member.
 void center_of_unbounded_and_empty_boxes(const std::string &b) {
     const double kInf = std::numeric_limits<double>::infinity();
     const Interval half(vec({0.0, -kInf}), vec({kInf, 2.0}));
@@ -61,11 +61,11 @@ void center_of_unbounded_and_empty_boxes(const std::string &b) {
     check(close(all.center(), std::vector<double>{0.0, 0.0}), b + ": the whole space: the origin");
     const Tensor none = Interval::empty(2).center();
     check(none.shape() == std::vector<int64_t>({2}) && std::isnan(none.data()[0]),
-          b + ": an empty box: NaN of the dimension");
+          b + ": an empty interval: NaN of the dimension");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     const std::vector<double> batch = Interval::stack({I, all}).center().data();
     check(close(batch[0], 1.0) && close(batch[1], 2.0) && batch[2] == 0.0 && batch[3] == 0.0,
-          b + ": a batch of a box and the whole space");
+          b + ": a batch of an interval and the whole space");
 }
 
 /// center has no input to refuse; with the checks off the result is the same.

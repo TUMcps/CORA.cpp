@@ -1,8 +1,8 @@
 // test_lean_zono_bundle_maps - the maps and sums of ZonoBundle against the CORALean oracle
 //
 // Bit for bit: mtimes, project, reduce and replace map every member on its own; plus is
-// the sum of every pair (the paper's, not CORA's box of the second bundle); origin; zonotope is the
-// member of least volume (quadMap: test_lean_zono_bundle_quad_map_enclosure).
+// the sum of every pair (the paper's, not CORA's interval of the second bundle); origin; zonotope
+// is the member of least volume (quadMap: test_lean_zono_bundle_quad_map_enclosure).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026

@@ -39,7 +39,7 @@ Zonotope square(double radius, const std::vector<double> &c = {0.0, 0.0}) {
 }
 
 /// Hand-computed in two dimensions (always the exact algorithm): aligned generators subtract; a
-/// segment out of a square needs the program; a point and a box as subtrahend.
+/// segment out of a square needs the program; a point and an interval as subtrahend.
 void mink_diff_known_2d(const std::string &b) {
     const Zonotope aligned = square(2.0, {1.0, 1.0}).mink_diff(square(1.0, {0.0, 0.5}));
     check(close(aligned.center(), std::vector<double>{1, 0.5}, 0) &&
@@ -128,14 +128,14 @@ void mink_diff_refuses() {
     check(close(square(1.0).mink_diff(square(0.5)).generators(), on, 0), "mink_diff: checks off");
 }
 
-/// A box as subtrahend is enclosed by a zonotope, with a warning.
+/// An interval as subtrahend is enclosed by a zonotope, with a warning.
 void mink_diff_of_a_box(const std::string &b) {
     int warnings = 0;
     const WarningHandler previous =
         set_warning_handler([&](const std::string &, const std::string &) { ++warnings; });
     const Zonotope D = square(2.0).mink_diff(Interval(vec({-0.5, -0.5}), vec({0.5, 0.5})));
     set_warning_handler(previous);
-    check(warnings == 1, b + ": a box as subtrahend warns once");
+    check(warnings == 1, b + ": an interval as subtrahend warns once");
     check(close(D.generators(), std::vector<double>{1.5, 0, 0, 1.5}, 1e-9),
           b + ": [-2, 2]^2 less [-0.5, 0.5]^2");
 }

@@ -1,4 +1,4 @@
-// test_interval_half_width - interval half_width: the half-width of each coordinate of a box
+// test_interval_half_width - interval half_width: the half-width of each coordinate of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

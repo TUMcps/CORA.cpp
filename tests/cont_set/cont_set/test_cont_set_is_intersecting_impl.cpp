@@ -47,10 +47,10 @@ void is_intersecting_impl_agrees_with_the_entry(const std::string &b) {
     }
     check(cora::sets::detail::is_intersecting_impl(I, J, std::nullopt) &&
               cora::sets::detail::is_intersecting_impl(I, K, std::nullopt),
-          b + ": the boxes meet");
+          b + ": the intervals meet");
     const Interval far(vec({5.0, 5.0}), vec({6.0, 6.0}));
     check(!cora::sets::detail::is_intersecting_impl(I, far, std::nullopt),
-          b + ": far boxes do not");
+          b + ": far intervals do not");
 }
 
 /// A pair without an entry is noops; the entry checks the dimensions.

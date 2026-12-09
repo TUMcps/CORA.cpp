@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// Two planar zonotopes: a box and a segment.
+/// Two planar zonotopes: an interval and a segment.
 std::vector<Zonotope> two_members() {
     return {Zonotope(vec({1.0, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
             Zonotope(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}))};

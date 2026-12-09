@@ -7,7 +7,7 @@
 // layers; the port's max_pool2d_layer (its convolutions and gathers as matrices) after a ReLU
 // layer, and composite_layer of a ReLU and an identity branch, added and concatenated. Each with
 // every error in a slot, every error in the interval center (dr, the oracle's
-// error box) and the first layer's alone in it; with the record and without (a layer's error
+// error interval) and the first layer's alone in it; with the record and without (a layer's error
 // generators then wait for the next map). Not served: splits, alpha slopes, the slots chosen by
 // length, the ranges of sources (reciprocal, 1 / x, x^3), sigmoid and tanh.
 
@@ -73,7 +73,7 @@ std::string aux_activation(Activation a) {
 }
 
 /// The network as the oracle's graph layers; the layers marked in none keep their errors in the
-/// error box.
+/// error interval.
 std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::vector<bool> &none) {
     std::vector<lean::NnGraphLayer> graph;
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
@@ -91,7 +91,7 @@ std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::ve
 }
 
 /// ZonoNet::forward of the zonotope (one member) against the oracle: c, G, and dr (zero where
-/// undefined) against the error box's upper end.
+/// undefined) against the error interval's upper end.
 void aux_check(const std::string &what, const NeuralNetwork &nn, const Zonotope &X,
                const std::vector<bool> &none, bool record) {
     ZonoNet net(nn, kInf, kInf, "singh", "sequential");

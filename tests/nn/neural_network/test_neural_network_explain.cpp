@@ -1,12 +1,12 @@
 // test_neural_network_explain - CORA's explain and computeFGSMAttack
 //
-// A linear network whose logit differences are exact on a box gives a hand-computed explanation:
-// the least sensitive features are freed until the next one would flip the class. The abstract
-// method with the original network at its only rate equals the standard one, a reduced network
-// gives a freed set whose box the network classifies the same on samples, a flipped class is
-// found by the gradient attack, and a regression network is judged by the radius of its output.
-// The attack moves every unmasked feature by epsilon along the sign of the gradient. CORALean has
-// no explanation, so these are property tests.
+// A linear network whose logit differences are exact on an interval gives a hand-computed
+// explanation: the least sensitive features are freed until the next one would flip the class. The
+// abstract method with the original network at its only rate equals the standard one, a reduced
+// network gives a freed set whose interval the network classifies the same on samples, a flipped
+// class is found by the gradient attack, and a regression network is judged by the radius of its
+// output. The attack moves every unmasked feature by epsilon along the sign of the gradient.
+// CORALean has no explanation, so these are property tests.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -58,7 +58,8 @@ NeuralNetwork aux_relu(double a = 1.0) {
         {Activation::relu, Activation::identity});
 }
 
-/// Whether a sample of the box of the freed features (the others fixed) keeps the class.
+/// Whether a sample of the interval enclosure of the freed features (the others fixed) keeps the
+/// class.
 bool aux_sound(const NeuralNetwork &nn, const Tensor &x, int64_t label, double eps,
                const std::vector<int64_t> &freed) {
     Rng rng(9);
@@ -111,7 +112,7 @@ void standard(const std::string &b) {
 }
 
 void regression(const std::string &b) {
-    // y = 2 x0 + 0.1 x1: the radius of the output box is the sum of |weight| epsilon
+    // y = 2 x0 + 0.1 x1: the radius of the output interval is the sum of |weight| epsilon
     const NeuralNetwork nn({{Tensor({{2.0, 0.1}}), Tensor({0.0})}}, {Activation::identity});
     ExplainOptions o;
     o.output_threshold = 0.5;

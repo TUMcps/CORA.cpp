@@ -52,7 +52,7 @@ inline cora::sets::ZonoBundle random_zono_bundle(cora::Rng &rng, int n, int k, i
 }
 
 /// The zonotopes [-2, 2] x [-1, 1] and c = (1, 0), G = [1 1; 0 1] (a hexagon in [-1, 3] x [-1, 1]):
-/// both contain the origin, and their boxes meet in [-1, 2] x [-1, 1].
+/// both contain the origin, and their intervals meet in [-1, 2] x [-1, 1].
 inline cora::sets::ZonoBundle two_zonotopes() {
     return cora::sets::ZonoBundle(
         {cora::sets::Zonotope(vec({0.0, 0.0}), cora::Tensor({{2.0, 0.0}, {0.0, 1.0}})),

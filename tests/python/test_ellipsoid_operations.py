@@ -131,7 +131,7 @@ class Operations(unittest.TestCase):
         points = F.rand_point(20, cora.Rng(7))
         self.assertTrue(np.all(F.contains(points, tol=1e-6)))
         self.assertTrue(np.all(F.contains(F.rand_point(20, cora.Rng(8), type="extreme"), tol=1e-6)))
-        # the ellipsoids of a box and of a zonotope
+        # the ellipsoids of an interval and of a zonotope
         box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
         np.testing.assert_allclose(cora.sets.Ellipsoid(box).Q, 2 * np.diag([1.0, 0.25]), atol=1e-12)
         np.testing.assert_allclose(cora.sets.Ellipsoid(box).q, [1.0, 0.5])
@@ -152,7 +152,7 @@ class Operations(unittest.TestCase):
         self.assertFalse(flat.is_full_dim())
 
     def test_ellipsoid_of_a_box_and_a_zonotope(self):
-        # n diag(r^2) for a box and n G' G for independent generators; the constructors agree
+        # n diag(r^2) for an interval and n G' G for independent generators; the constructors agree
         I = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
         E = I.ellipsoid()
         np.testing.assert_allclose(E.Q, [[2.0, 0.0], [0.0, 0.5]])

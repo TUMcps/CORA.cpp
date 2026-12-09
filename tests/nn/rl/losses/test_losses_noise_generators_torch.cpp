@@ -37,7 +37,7 @@ int main() {
     const torch::Tensor G = noise_generators(noise, 2, 3, rl_test::cpu64());
     // radius times the identity, per zonotope
     check(G.size(0) == 3 && torch::equal(G[2], 0.2 * torch::eye(2, rl_test::cpu64())),
-          "a radius is a box");
+          "a radius is an interval");
     Noise box;
     box.generators =
         from_torch(torch::tensor({{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}}, rl_test::cpu64()));

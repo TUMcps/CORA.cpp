@@ -1,4 +1,4 @@
-// test_interval_con_poly_zono - Interval::con_poly_zono: the box as a ConPolyZono
+// test_interval_con_poly_zono - Interval::con_poly_zono: the interval as a ConPolyZono
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026
@@ -45,7 +45,8 @@ void one_generator_per_side(const std::string &b) {
     check(ConPolyZono(I).isequal(S), b + ": the constructor gives the same set");
 }
 
-/// An empty box and an interval matrix are refused; with the checks off a valid call is the same.
+/// An empty interval and an interval matrix are refused; with the checks off a valid call is the
+/// same.
 void checks_and_their_switch() {
     check(test::raises([] { Interval::empty(2).con_poly_zono(); }, Error::not_supported),
           "con_poly_zono: empty");

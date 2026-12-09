@@ -1,4 +1,4 @@
-// test_polytope_interval_torch - Polytope interval and box: gradients through torch
+// test_polytope_interval_torch - Polytope interval and interval: gradients through torch
 //
 // The bounds of vertices are their coordinate-wise extremes: piecewise, away from ties.
 

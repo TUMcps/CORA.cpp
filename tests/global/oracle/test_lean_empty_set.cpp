@@ -1,10 +1,10 @@
 // test_lean_empty_set - EmptySet against the CORALean oracle (its `emptySet.*` ops)
 //
 // The set holds no scalar, so every answer is exact (a dimension, a bool, a set that is given
-// back). The other operand is an empty set, a box or a zonotope; the oracle reads its dimension,
-// and its emptiness (a center without columns) for contains and isIntersecting. center, vertices
-// and interval compare what the oracle has (no center, no vertex, CORALean's crossed empty box)
-// with what CORA.cpp has (shape (n, 0)).
+// back). The other operand is an empty set, an interval or a zonotope; the oracle reads its
+// dimension, and its emptiness (a center without columns) for contains and isIntersecting. center,
+// vertices and interval compare what the oracle has (no center, no vertex, CORALean's crossed empty
+// interval) with what CORA.cpp has (shape (n, 0)).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -63,7 +63,7 @@ using test::oracle::Random;
 
 namespace {
 
-// The other operands of dimension n: the empty set, the empty box, a box and a zonotope.
+// The other operands of dimension n: the empty set, the empty interval, an interval and a zonotope.
 std::vector<Set> aux_operands(Random &rnd, int64_t n) {
     return {EmptySet(n), Interval::empty(n), rnd.box(n), rnd.zonotope(n, 3)};
 }
@@ -143,7 +143,7 @@ int main() {
         const lean::Tensor V = lean::EmptySet(2).vertices();
         check(EmptySet(2).vertices().empty() && V.rows() == 2, V.cols() == 0);
     });
-    // the oracle's empty box is crossed (inf > sup), CORA.cpp's has no columns: both are empty
+    // the oracle's empty interval is crossed (inf > sup), CORA.cpp's has no columns: both are empty
     test::oracle::run(
         "emptySet.interval", each_dimension([](Random &, int64_t n) {
             const std::pair<Tensor, Tensor> theirs = lean::EmptySet(n).interval().gather();

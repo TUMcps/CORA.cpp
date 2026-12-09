@@ -38,12 +38,12 @@ int main() {
                 {1.0, 0.0, 0.0}),
             b + ": a flag per point");
         check(!circle.contains(Tensor::from_data({0.0, 0.0}, {1, 2})),
-              b + ": point inside box violating equation");
+              b + ": point inside interval violating equation");
         // x_0 = 1: the point (1, -0.5) meets it, x_1 is free
         const PolyLevelSet line(Tensor::from_data({1.0, 0.0}, {1, 2}),
                                 Tensor::from_data({1.0}, {1}), {{1, 0}, {0, 1}}, 2);
         check(line.contains(Tensor::from_data({1.0, -0.5}, {1, 2})),
-              b + ": point meeting equation in box");
+              b + ": point meeting equation in interval");
         // the point 1.5 solves x_0 = 1.5 but is outside [-1, 1]
         const PolyLevelSet outside(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({1.5}, {1}),
                                    {{1}}, 1);
@@ -63,9 +63,9 @@ int main() {
         check(test::close(empty.contains(Tensor::from_data({-1.0, 1.0, 1.2, 0.0}, {2, 2})).tensor(),
                           {1.0, 0.0}),
               b + ": empty system, a flag per point");
-        // outside the box, and no points
+        // outside the interval, and no points
         check(!empty.contains(Tensor::from_data({1.2, 0.0}, {1, 2})),
-              b + ": empty system rejects outside box");
+              b + ": empty system rejects outside interval");
         check(empty.contains(Tensor::zeros({0, 2})).tensor().numel() == 0,
               b + ": no points, no flags");
     });
@@ -83,7 +83,7 @@ int main() {
           "contains: NaN tolerance");
     check(test::raises([&] { (void)p.contains(Tensor::zeros({1, 2})); }, Error::dimension_mismatch),
           "contains: wrong point dimension");
-    // an empty system tests the box only, but still refuses a point of another dimension
+    // an empty system tests the interval only, but still refuses a point of another dimension
     const PolyLevelSet none = PolyLevelSet::none(p.b(), 1);
     check(test::raises([&] { (void)none.contains(Tensor::zeros({1, 2})); },
                        Error::dimension_mismatch),

@@ -1,4 +1,4 @@
-// test_polytope_intersect - Polytope::intersect: the intersection with a polytope, a box or a point
+// test_polytope_intersect - Polytope::intersect: the intersection with a polytope, interval, point
 //
 // Property: a point is in the intersection iff it is in both sets
 
@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// Polytopes: the rows stack; R^n is neutral; boxes; points.
+/// Polytopes: the rows stack; R^n is neutral; intervals; points.
 void intersections(const std::string &b) {
     const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
                      vec({2.0, 2.0, 0.0, 0.0}));
@@ -49,10 +49,10 @@ void intersections(const std::string &b) {
     check(close(P.intersect(Polytope::inf(2)).A(), P.A(), 0), b + ": R^n on the right");
     check(close(Polytope::inf(2).intersect(P).A(), P.A(), 0), b + ": R^n on the left");
     const Polytope S = P.intersect(Interval(vec({1.0, 1.0}), vec({5.0, 5.0})));
-    check(S.contains(vec({1.5, 1.5})) && !S.contains(vec({0.5, 1.5})), b + ": a box");
+    check(S.contains(vec({1.5, 1.5})) && !S.contains(vec({0.5, 1.5})), b + ": an interval");
     check(P.intersect(Interval::empty(2)).interval().is_empty() ||
               !P.intersect(Interval::empty(2)).contains(vec({1.0, 1.0})),
-          b + ": the empty box");
+          b + ": the empty interval");
     const Polytope pt = P.intersect(vec({1.0, 1.0}));
     check(pt.is_v_rep() && close(pt.V(), {1, 1}, 0), b + ": a point inside: the point");
     // a point inside, outside

@@ -107,7 +107,7 @@ int main() {
             test::oracle::check(Fullspace(3).linear_map(M).as<Fullspace>(),
                                 lean::Fullspace(3).linear_map(M));
         }
-        // a zero row: the box with that coordinate at 0 is inside the whole space of the oracle
+        // a zero row: the interval with that coordinate at 0 is inside the oracle's whole space
         const Tensor M = Tensor::concat({rnd.matrix(2, 3), Tensor::zeros({1, 3})}, -2);
         test::oracle::check((*Fullspace(3).linear_map(M)).dim(),
                             lean::Fullspace(3).linear_map(M).dim());

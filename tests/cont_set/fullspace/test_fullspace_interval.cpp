@@ -1,4 +1,4 @@
-// test_fullspace_interval - fullspace interval: the box (-Inf, Inf)^n
+// test_fullspace_interval - fullspace interval: the interval (-Inf, Inf)^n
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -38,7 +38,7 @@ void interval_has_infinite_bounds(const std::string &b) {
     check(Fullspace(2).vertices()[0].size() == 4, b + ": four corners in the plane");
 }
 
-/// R^0 has no box, as CORA; the checks off give the same answer elsewhere.
+/// R^0 has no interval, as CORA; the checks off give the same answer elsewhere.
 void checks_and_their_switch() {
     check(test::raises([] { Fullspace(0).interval(); }, Error::out_of_domain), "interval: R^0");
     ChecksScope off(false);
