@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -47,11 +47,21 @@ using Binary = Tensor::Binary;
 
 /// The numbers n[from], n[from + 1], ... as the sizes of a shape.
 std::vector<int64_t> aux_ints(const Numbers &n, std::size_t from = 0) {
-    return std::vector<int64_t>(n.begin() + static_cast<std::ptrdiff_t>(from), n.end());
+    std::vector<int64_t> sizes;
+    for (std::size_t k = from; k < n.size(); ++k) {
+        sizes.push_back(static_cast<int64_t>(n[k]));
+    }
+    return sizes;
 }
 
 /// The numbers n[from], ... as axes.
-std::vector<int> aux_axes(const Numbers &n) { return std::vector<int>(n.begin(), n.end()); }
+std::vector<int> aux_axes(const Numbers &n) {
+    std::vector<int> axes;
+    for (const double x : n) {
+        axes.push_back(static_cast<int>(x));
+    }
+    return axes;
+}
 
 /// A number as a tensor like x.
 Tensor aux_number(const Tensor &x, double v) { return Tensor::like(x, {v}, Shape{}); }

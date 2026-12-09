@@ -563,7 +563,7 @@ inline bool agree(const std::string &what, const cora::sets::Mask &a, const std:
     const std::vector<double> flags = a.tensor().data();
     bool ok = flags.size() == b.size();
     for (std::size_t k = 0; ok && k < b.size(); ++k) {
-        ok = agree(what + " [" + std::to_string(k) + "]", flags[k] != 0.0, b[k]);
+        ok = agree(what + " [" + std::to_string(k) + "]", flags[k] != 0.0, static_cast<bool>(b[k]));
     }
     return ok;
 }
