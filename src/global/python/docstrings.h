@@ -189,10 +189,10 @@ inline constexpr const char *Capsule_origin = "The capsule that is the origin of
 
 // Capsule_plus
 inline constexpr const char *Capsule_plus =
-    "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
-    "and the length of the shorter one joins the radius; a vector shifts the center; an "
-    "interval or zonotope shifts it by the center of its interval enclosure, the radius grows "
-    "by its own.";
+    "Minkowski sum with a capsule, enclosed: centers add, the longer generator stays, the "
+    "shorter one's length joins the radius; a vector shifts the center, an interval or "
+    "zonotope shifts it by its interval enclosure's center, the radius by the 2-norm of the "
+    "enclosure's half-widths.";
 
 // Capsule_polytope
 inline constexpr const char *Capsule_polytope =
@@ -337,7 +337,7 @@ inline constexpr const char *ConPolyZono_poly_zonotope =
 // ConPolyZono_reduce
 inline constexpr const char *ConPolyZono_reduce =
     "At most order * n generators: compact, then the generators of the two blocks ranked by "
-    "||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is an interval.";
+    "||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.";
 
 // ConPolyZono_representsa
 inline constexpr const char *ConPolyZono_representsa =
@@ -459,8 +459,8 @@ inline constexpr const char *ConZonotope_enclose_2 =
 // ConZonotope_generate_random
 inline constexpr const char *ConZonotope_generate_random =
     "A random set: dimension (default that of center, else 1..10), center, nr_generators "
-    "(default 2 n) and nr_constraints (default random); a random point of the interval "
-    "satisfies the constraints.";
+    "(default 2 n) and nr_constraints (default random); a random point of the unit box of the "
+    "factors satisfies the constraints.";
 
 // ConZonotope_generators
 inline constexpr const char *ConZonotope_generators =
@@ -485,7 +485,7 @@ inline constexpr const char *ConZonotope_is_bounded =
 // ConZonotope_is_full_dim
 inline constexpr const char *ConZonotope_is_full_dim =
     "Whether the set has a nonempty interior: the generators, restricted to the directions "
-    "the constraints and the interval leave free, span the space (up to tol). The second form "
+    "the constraints and the unit box leave free, span the space (up to tol). The second form "
     "also gives a basis of the span.";
 
 // ConZonotope_is_full_dim_subspace
@@ -495,8 +495,8 @@ inline constexpr const char *ConZonotope_is_full_dim_subspace =
 // ConZonotope_is_intersecting
 inline constexpr const char *ConZonotope_is_intersecting =
     "Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n) "
-    "intersect: method \"exact\" (a linear program) or \"approx\" (the intervals overlap). Not a "
-    "batch.";
+    "intersect: method \"exact\" (a linear program) or \"approx\" (the interval enclosures "
+    "overlap). Not a batch.";
 
 // ConZonotope_isequal
 inline constexpr const char *ConZonotope_isequal =
@@ -571,7 +571,7 @@ inline constexpr const char *ConZonotope_unite =
 // ConZonotope_zono_bundle
 inline constexpr const char *ConZonotope_zono_bundle =
     "The same set as a bundle of zonotopes: the factors solved from the constraints are "
-    "bounded by the slabs of the interval, one zonotope per factor. Not a batch.";
+    "bounded by the slabs of the unit box, one zonotope per factor. Not a batch.";
 
 // ConZonotope_zonotope
 inline constexpr const char *ConZonotope_zonotope =
@@ -675,7 +675,7 @@ inline constexpr const char *ContSet_enlarge =
 
 // ContSet_interval
 inline constexpr const char *ContSet_interval =
-    "The tightest axis-aligned interval enclosure of the set.";
+    "The interval enclosure of the set, the tightest one where the class can compute it.";
 
 // ContSet_is_bounded
 inline constexpr const char *ContSet_is_bounded =
@@ -766,8 +766,8 @@ inline constexpr const char *CtrlEnvironment_CtrlEnvironment =
 
 // CtrlEnvironment_initial_set
 inline constexpr const char *CtrlEnvironment_initial_set =
-    "The set of the initial states: the interval enclosure of x0 as a zonotope, or its "
-    "center/inf/sup point.";
+    "The set of the initial states: the interval of x0 as a zonotope, or its center/inf/sup "
+    "point.";
 
 // CtrlEnvironment_state
 inline constexpr const char *CtrlEnvironment_state = "The states now (N, n).";
@@ -1485,7 +1485,7 @@ inline constexpr const char *HybridReachSet_verified =
 // Interval
 inline constexpr const char *Interval =
     "The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an "
-    "interval of matrices.";
+    "interval matrix.";
 
 // Interval_Interval
 inline constexpr const char *Interval_Interval =
@@ -1737,8 +1737,8 @@ inline constexpr const char *Interval_matrix_power =
 // Interval_max
 inline constexpr const char *Interval_max =
     "The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y "
-    "is an interval or any set (its interval hull), or a number or array of the shape of the "
-    "bounds. Without an argument, the upper (lower) bound.";
+    "is an interval or any set (its interval enclosure), or a number or array of the shape of "
+    "the bounds. Without an argument, the upper (lower) bound.";
 
 // Interval_min
 inline constexpr const char *Interval_min = "The elementwise minimum with a set Y, as an interval.";
@@ -1945,8 +1945,8 @@ inline constexpr const char *LevelSet_inf = "The whole space R^n: the constraint
 // LevelSet_intersect
 inline constexpr const char *LevelSet_intersect =
     "A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020): "
-    "f == 0 expanded to second order and solved for one state; the interval if that is no "
-    "tighter, none if empty. One '==' constraint only (see intersect.cpp).";
+    "f == 0 expanded to second order and solved for one state; the interval enclosure of S if "
+    "that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).";
 
 // LevelSet_is_intersecting_2
 inline constexpr const char *LevelSet_is_intersecting_2 =
@@ -2755,8 +2755,8 @@ inline constexpr const char *PolyLevelSet_compact =
 
 // PolyLevelSet_contains
 inline constexpr const char *PolyLevelSet_contains =
-    "Whether each point of x (..., N, p), or the one point (p), is in the interval and meets "
-    "every row within tol (the test of LevelSet): a mask (..., N).";
+    "Whether each point of x (..., N, p), or the one point (p), is in the box and meets every "
+    "row within tol (the test of LevelSet): a mask (..., N).";
 
 // PolyLevelSet_get_subset
 inline constexpr const char *PolyLevelSet_get_subset =
@@ -3338,9 +3338,9 @@ inline constexpr const char *Polytope_zono_bundle =
 
 // Polytope_zonotope
 inline constexpr const char *Polytope_zonotope =
-    "A zonotope around the bounded set: \"outer\" (default) is the interval enclosure of the "
-    "covariance ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not "
-    "a batch.";
+    "A zonotope around the bounded set: \"outer\" (default) is the box around the set in the "
+    "axes of the covariance ellipsoid of the vertices, \"inner\" and \"exact\" are "
+    "Error::not_supported. Not a batch.";
 
 // ReachState
 inline constexpr const char *ReachState =
@@ -3738,7 +3738,8 @@ inline constexpr const char *Stl_until =
 
 // Taylm
 inline constexpr const char *Taylm =
-    "A Taylor model: a polynomial in variables on an interval, plus a remainder interval.";
+    "A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder "
+    "interval.";
 
 // Taylm_bounds
 inline constexpr const char *Taylm_bounds =
@@ -3751,8 +3752,7 @@ inline constexpr const char *Taylm_constant = "The constant c in `vars` variable
 // Taylm_evaluate
 inline constexpr const char *Taylm_evaluate =
     "The value of the expression f on the models x (one per variable of f): an enclosure of "
-    "its range over the variables' interval, where the dependency stays as far as f is "
-    "polynomial.";
+    "its range over the variables' box, where the dependency stays as far as f is polynomial.";
 
 // Taylm_from_interval
 inline constexpr const char *Taylm_from_interval =
@@ -4013,7 +4013,7 @@ inline constexpr const char *ZonoBundle_intersect =
 // ZonoBundle_is_intersecting
 inline constexpr const char *ZonoBundle_is_intersecting =
     "Whether the bundle meets a bundle. Method \"exact\" asks whether the bundle of both is "
-    "empty; \"approx\" tests the intervals, S's enlarged by tol. Not a batch.";
+    "empty; \"approx\" tests the interval enclosures, S's enlarged by tol. Not a batch.";
 
 // ZonoBundle_isequal
 inline constexpr const char *ZonoBundle_isequal =
@@ -4289,8 +4289,8 @@ inline constexpr const char *Zonotope_hausdorff_distance_to_box =
 
 // Zonotope_intersect
 inline constexpr const char *Zonotope_intersect =
-    "A zonotope that encloses the intersection with a zonotope. Two intervals intersect "
-    "exactly (an error if they do not meet, as the empty set is not a class yet). Otherwise "
+    "A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly "
+    "(an error if they do not meet, as the empty set is not a class yet). Otherwise "
     "\"averaging\" weights the generators of both; \"conZonotope\" needs ConZonotope.";
 
 // Zonotope_intersect_strip
