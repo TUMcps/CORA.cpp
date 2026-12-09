@@ -149,6 +149,32 @@ int main() {
             oracle::check(Z.contains(outer, "approx:st"),
                           lean::Zonotope(Z).contains(lean::Zonotope(outer)));
         }
+        // points on rays from the center as point zonotopes: the oracle's test is sufficient
+        for (const auto &[n, m] : {std::pair{2, 3}, {5, 8}, {6, 40}}) {
+            const Zonotope Z = rnd.zonotope(n, m);
+            const std::vector<double> c = Z.center().data();
+            for (const double factor : {0.3, 0.9, 0.999, 1.001, 1.5, 4.0}) {
+                // the point on the ray through the boundary at that factor
+                const std::vector<double> b = Z.boundary_point(rnd.direction(n)).data();
+                std::vector<double> p(n);
+                for (int64_t i = 0; i < n; ++i) {
+                    p[i] = c[i] + factor * (b[i] - c[i]);
+                }
+                const Tensor point = Tensor::like(Z.center(), p, {n});
+                const auto theirs = lean::Zonotope(Z).contains(
+                    lean::Zonotope(Zonotope(point, point.zeros_like({1, n}))));
+                const bool mine = Z.contains(point).all();
+                // agreeing where the oracle can decide (well inside, outside)
+                if (factor == 0.3 || factor > 1.0) {
+                    oracle::check(mine, theirs);
+                } else {
+                    // near the boundary it proves nothing that is not inside
+                    test::check(!theirs.value || mine,
+                                "contains: a point the oracle proves is inside");
+                    test::check(mine == (factor < 1.0), "contains: near the boundary, on its side");
+                }
+            }
+        }
     });
     oracle::run("zonotope.dominantDirections", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 9}, {4, 12}}) {

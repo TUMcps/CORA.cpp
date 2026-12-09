@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
@@ -20,9 +21,12 @@
 #include "testing.h"
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -140,6 +144,126 @@ void large_zonogon(const std::string &b) {
     check(seconds < 10.0, b + ": 4000 generators in " + std::to_string(seconds) + " s");
 }
 
+/// Runs `body` with the certificates of the point test switched off.
+struct NoCertificates {
+    NoCertificates() { priv_contains_certificates() = false; }
+    ~NoCertificates() { priv_contains_certificates() = true; }
+    NoCertificates(const NoCertificates &) = delete;
+    NoCertificates &operator=(const NoCertificates &) = delete;
+};
+
+/// The flags of Z.contains(p) with the certificates and by the linear program alone.
+std::pair<std::vector<double>, std::vector<double>> both_answers(const Zonotope &Z, const Tensor &p,
+                                                                 Tol tol) {
+    const std::vector<double> fast = Z.contains(p, "exact", tol).tensor().data();
+    const NoCertificates off;
+    return {fast, Z.contains(p, "exact", tol).tensor().data()};
+}
+
+/// Points of Z: inside, scaled boundary points about the center (0.5 to 3 times), near the
+/// boundary (1 +- 1e-9, 1 +- 1e-5) and random far points, as rows (N, n).
+Tensor mixed_points(const Zonotope &Z, cora::Rng &rng) {
+    const int64_t n = Z.dim();
+    const std::vector<double> c = Z.center().data();
+    std::vector<double> rows = Z.rand_point(40, rng).data();
+    for (const double factor : {0.5, 0.9, 0.999999, 1.0 - 1e-9, 1.0 + 1e-9, 1.00001, 1.1, 3.0}) {
+        for (int trial = 0; trial < 4; ++trial) {
+            const std::vector<double> dir = rng.normal(std::size_t(n), 1.0);
+            const std::vector<double> b =
+                Z.boundary_point(Tensor::like(Z.center(), dir, {n})).data();
+            for (int64_t i = 0; i < n; ++i) {
+                rows.push_back(c[i] + factor * (b[i] - c[i]));
+            }
+        }
+    }
+    const std::vector<double> far = rng.normal(std::size_t(4 * n), 10.0);
+    rows.insert(rows.end(), far.begin(), far.end());
+    return Tensor::like(Z.center(), rows, {int64_t(rows.size()) / n, n});
+}
+
+/// The certificates answer as the linear program alone, on random zonotopes of the facet path (few
+/// facets) and of the projections, with duplicate, parallel and zero generators.
+void certificates_agree_with_the_program(const std::string &b) {
+    cora::Rng rng(61);
+    for (const auto &[n, m] : {std::pair{1, 3},
+                               {2, 2},
+                               {2, 6},
+                               {3, 3},
+                               {3, 12},
+                               {5, 8},
+                               {6, 40},
+                               {9, 12},
+                               {12, 30},
+                               {20, 40}}) {
+        Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
+        for (int variant = 0; variant < 4; ++variant) {
+            Tensor G = Z.generators();
+            // 1 a repeated generator, 2 a parallel one, 3 a zero one
+            if (variant == 1) {
+                G = Tensor::concat({G, G.slice(0, 0, 1)}, 0);
+            } else if (variant == 2) {
+                G = Tensor::concat({G, G.slice(0, 0, 1) * -2.5}, 0);
+            } else if (variant == 3) {
+                G = Tensor::concat({G, G.zeros_like({1, n})}, 0);
+            }
+            const Zonotope V(Z.center(), G);
+            const auto [fast, lp] = both_answers(V, mixed_points(V, rng), std::nullopt);
+            check(fast == lp, b + ": " + std::to_string(n) + "x" + std::to_string(m) + " variant " +
+                                  std::to_string(variant) + ": the same answers as the program");
+        }
+    }
+}
+
+/// Zonotopes with fewer generators than dimensions (enlarged by tol) or one generator, and a
+/// larger tol: the same answers as the linear program.
+void flat_zonotopes_and_tolerances(const std::string &b) {
+    cora::Rng rng(62);
+    for (const auto &[n, m] : {std::pair{3, 1}, {3, 2}, {6, 4}, {10, 3}}) {
+        const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
+        const std::vector<double> c = Z.center().data();
+        std::vector<double> rows = Z.rand_point(8, rng).data();
+        const std::vector<double> off = rng.normal(std::size_t(n) * 8, 1e-3);
+        for (std::size_t i = 0; i < off.size(); ++i) {
+            rows.push_back(rows[i] + off[i]); // near the flat set, off it by 1e-3
+        }
+        const Tensor p = Tensor::like(Z.center(), rows, {int64_t(rows.size()) / n, n});
+        for (const double tol : {1e-12, 1e-6, 1e-2}) {
+            const auto [fast, lp] = both_answers(Z, p, tol);
+            check(fast == lp, b + ": flat " + std::to_string(n) + "x" + std::to_string(m) +
+                                  ", tol " + std::to_string(tol));
+        }
+    }
+    // a larger tolerance moves the boundary: 1.001 times is in with tol 1e-2 only
+    const Zonotope Z = diamond();
+    const Tensor p = Tensor({{1.001, 1.001}, {0.5, 0.5}});
+    const std::vector<double> loose = Z.contains(p, "exact", 1e-2).tensor().data();
+    const std::vector<double> tight = Z.contains(p, "exact", 1e-9).tensor().data();
+    check(loose == std::vector<double>{1.0, 1.0} && tight == std::vector<double>{0.0, 1.0},
+          b + ": tol moves the boundary");
+}
+
+/// A batch of points (2, 3, n) keeps its shape, and float32 gives the answers of float64 away
+/// from the boundary.
+void batches_and_float32(const std::string &b) {
+    cora::Rng rng(63);
+    const Zonotope Z = Zonotope::generate_random(rng, 4, std::nullopt, 9);
+    const Tensor p = mixed_points(Z, rng).slice(0, 0, 6).reshape({2, 3, 4});
+    const Mask mask = Z.contains(p);
+    check(mask.tensor().shape() == Shape({2, 3}), b + ": the mask of a batch of points");
+    {
+        const NoCertificates off;
+        check(mask.tensor().data() == Z.contains(p).tensor().data(),
+              b + ": a batch, as the program");
+    }
+    const Zonotope Z32(Z.center().to(DType::float32), Z.generators().to(DType::float32));
+    // points about the center: 0.9 of the way to a sampled point, and 50 times as far
+    const Tensor &c = Z.center();
+    const Tensor q = Z.rand_point(10, rng) - c;
+    const Tensor q32 = (q * 0.9 + c).to(DType::float32);
+    const Tensor out32 = (q * 50.0 + c).to(DType::float32);
+    check(Z32.contains(q32).all() && !Z32.contains(out32).all(), b + ": float32");
+}
+
 /// Wrong operands and methods are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Zonotope Z = diamond();
@@ -177,6 +301,9 @@ int main() {
         scaled_copies(b);
         polymax_agrees_with_venum(b);
         large_zonogon(b);
+        certificates_agree_with_the_program(b);
+        flat_zonotopes_and_tolerances(b);
+        batches_and_float32(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope contains");
