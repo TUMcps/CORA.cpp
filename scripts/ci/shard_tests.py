@@ -100,7 +100,8 @@ def program_of(test, commands):
     return test["name"].rsplit("/", 1)[-1].split(":", 1)[0]
 
 
-ADD_TEST = re.compile(r'^add_test\("([^"]+)" "([^"]+)"', re.M)
+# add_test(<name> <command> ...), quoted ("...", CMake 4) or bracketed ([=[...]=], CMake 3.28)
+ADD_TEST = re.compile(r'^add_test\(\s*(?:"([^"]+)"|\[(=*)\[(.*?)\]\2\])\s+(?:"([^"]+)"|\[(=*)\[(.*?)\]\5\])', re.M)
 
 
 def test_commands(build):
@@ -108,7 +109,8 @@ def test_commands(build):
     built yet)."""
     commands = {}
     for path in Path(build).rglob("CTestTestfile.cmake"):
-        commands.update(ADD_TEST.findall(path.read_text(encoding="utf-8", errors="replace")))
+        for m in ADD_TEST.finditer(path.read_text(encoding="utf-8", errors="replace")):
+            commands[m[1] or m[3]] = m[4] or m[6]
     return commands
 
 
