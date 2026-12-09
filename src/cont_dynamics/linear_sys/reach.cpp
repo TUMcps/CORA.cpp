@@ -13,7 +13,8 @@
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
-//           ReachSet<> R = sys.reach(problem, alg::Krylov{...});
+//           ReachSet<> R = sys.reach(problem, alg::Standard{.time_step = 0.01});
+//           ReachSet<> R = sys.reach(problem, "standard", {{"time_step", 0.01}});
 //           ReachSet<> R = sys.reach(problem, custom);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);
 //
@@ -42,6 +43,11 @@
 //             then keeps no set
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
+//           name - the name of an algorithm, built in or registered
+//             (choices("LinearSys.reach", "alg")), with its options by name: in Python as keywords
+//             (sys.reach(problem, "standard", time_step=0.01)) or as a dict
+//           options - the options of the named algorithm by name (optional, default none: every
+//             option keeps its default)
 //
 // Outputs:
 //           R - the reachable sets:
@@ -64,7 +70,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff

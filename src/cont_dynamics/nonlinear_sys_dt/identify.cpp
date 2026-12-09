@@ -19,6 +19,10 @@
 //           sys = NonlinearSysDT::identify(trajectories, custom);
 //           sys = NonlinearSysDT::identify(trajectories, custom, basis);
 //           sys = NonlinearSysDT::identify(trajectories, custom, basis, time_step);
+//           sys = NonlinearSysDT::identify(trajectories, name);
+//           sys = NonlinearSysDT::identify(trajectories, name, basis);
+//           sys = NonlinearSysDT::identify(trajectories, name, basis, time_step);
+//           sys = NonlinearSysDT::identify(trajectories, name, basis, time_step, options);
 //
 // Inputs:
 //           trajectories - the measured states x (and inputs u), one or more realizations

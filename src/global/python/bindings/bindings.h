@@ -262,51 +262,231 @@ inline py::object required(const py::kwargs &kwargs, const char *key, const char
     return kwargs[key];
 }
 
-/// An operation from keywords: the problem P and an algorithm of the registry, built in (of the
-/// variant V) or of Python; `extra` names keywords the caller takes itself. One positional argument
-/// is the first field of P.
+/// S with the fields given in kwargs (the keys used removed), as fill, but a value of the wrong
+/// type raises Error::wrong_value naming `where` and the field instead of pybind's TypeError.
+template <class S>
+S fill_checked(S s, py::dict &kwargs, const std::string &where) {
+    std::apply(
+        [&](const auto &...f) {
+            // each field given: converted, or refused with CORA's error that names it
+            (([&] {
+                 if (!kwargs.contains(f.name)) {
+                     return;
+                 }
+                 using T = std::decay_t<decltype(s.*(f.member))>;
+                 try {
+                     s.*(f.member) = value_of<T>(kwargs[f.name], f.name);
+                 } catch (const py::cast_error &) {
+                     const std::string type = cora::detail::type_name<T>();
+                     const std::string got = py::repr(kwargs[f.name]);
+                     const std::string article = type == "int" ? "an " : "a ";
+                     CORA_FAIL(Error::wrong_value,
+                               where + ": " + f.name +
+                                   (type == "object"
+                                        ? " cannot be " + got
+                                        : " must be " + article + type + ", got " + got));
+                 }
+                 PyDict_DelItemString(kwargs.ptr(), f.name);
+             }()),
+             ...);
+        },
+        S::fields());
+    return s;
+}
+
+/// The keys of `kwargs` that are fields of S.
+template <class S>
+std::vector<std::string> fields_given(const py::dict &kwargs) {
+    std::vector<std::string> out;
+    for (const std::string &f : field_names<S>()) {
+        if (kwargs.contains(f.c_str())) {
+            out.push_back(f);
+        }
+    }
+    return out;
+}
+
+/// The name of the Python class of the problem P, as the messages write it.
+template <class P>
+std::string problem_class() {
+    const py::handle type = py::detail::get_type_handle(typeid(P), false);
+    return type ? std::string(py::str(type.attr("__name__"))) : std::string("the problem");
+}
+
+/// The problem of a call: a P or a dict as the first positional argument, or the keywords (one
+/// positional argument that is neither is the first field of P). Keywords of the problem next to
+/// a problem object are refused: they belong into it. The keys used are removed from `rest`.
+template <class P>
+P problem_of_call(const std::string &where, const py::args &args, py::dict &rest) {
+    const char *first = std::get<0>(P::fields()).name;
+    const bool given =
+        !args.empty() && (py::isinstance<P>(args[0]) || py::isinstance<py::dict>(args[0]));
+    // a problem object or dict: no field of the problem next to it
+    if (given) {
+        const std::vector<std::string> twice = fields_given<P>(rest);
+        if (!twice.empty()) {
+            CORA_FAIL(Error::wrong_value, where + ": " + twice.front() +
+                                              " belongs into the problem: " + problem_class<P>() +
+                                              "(..., " + twice.front() + "=...), not next to it");
+        }
+        if (py::isinstance<P>(args[0])) {
+            return py::cast<P>(args[0]);
+        }
+        py::dict d;
+        for (const auto &item : py::reinterpret_borrow<py::dict>(args[0])) {
+            d[item.first] = item.second;
+        }
+        const P problem = fill_checked(P{}, d, where);
+        refuse_leftovers(d, field_names<P>(), where + ": the problem");
+        return problem;
+    }
+    // else the keywords, with the first field positional if given
+    if (!args.empty()) {
+        if (rest.contains(first)) {
+            CORA_FAIL(Error::wrong_value, where + ": " + first + " is given twice");
+        }
+        rest[first] = args[0];
+    }
+    return fill_checked(P{}, rest, where);
+}
+
+/// The struct of the variant V that `alg` is an instance of, as V; none if it is none of them.
+template <class V, std::size_t I = 0>
+std::optional<V> variant_of_object(const py::handle &alg) {
+    if constexpr (I == std::variant_size_v<V>) {
+        return std::nullopt;
+    } else {
+        using A = std::variant_alternative_t<I, V>;
+        if (py::isinstance<A>(alg)) {
+            return V(py::cast<A>(alg));
+        }
+        return variant_of_object<V, I + 1>(alg);
+    }
+}
+
+/// Refuses keywords left next to an algorithm object: an option of it belongs into the object,
+/// anything else is unknown (with the closest name).
+inline void refuse_next_to_object(const py::dict &rest, const std::string &where,
+                                  const std::string &label, const std::vector<std::string> &options,
+                                  const std::vector<std::string> &known) {
+    for (const auto &item : rest) {
+        const std::string key = py::cast<std::string>(item.first);
+        if (std::find(options.begin(), options.end(), key) != options.end()) {
+            CORA_FAIL(Error::wrong_value, where + ": " + key + " belongs into the algorithm: " +
+                                              label + "(..., " + key + "=...), not next to it");
+        }
+        refuse_leftovers(rest, known, where);
+    }
+}
+
+/// The algorithm argument of a call: the second positional argument or the keyword alg (not
+/// both); none if neither is given. A third positional argument, the dict of the options, merges
+/// into `rest` and needs a name before it; a key given twice is refused.
+inline py::object algorithm_argument(const std::string &where, const py::args &args,
+                                     py::dict &rest) {
+    // 1. the second positional argument or alg=
+    if (args.size() > 3) {
+        CORA_FAIL(Error::wrong_value, where + ": at most the problem, the algorithm and the dict "
+                                              "of its options are positional");
+    }
+    if (args.size() >= 2 && rest.contains("alg")) {
+        CORA_FAIL(Error::wrong_value, where + ": the algorithm is given twice, as the second "
+                                              "argument and as alg=");
+    }
+    py::object alg = args.size() >= 2       ? py::object(args[1])
+                     : rest.contains("alg") ? py::object(rest["alg"])
+                                            : py::object(py::none());
+    if (rest.contains("alg")) {
+        PyDict_DelItemString(rest.ptr(), "alg");
+    }
+    // 2. the dict of the options, after a name only, each key once
+    if (args.size() == 3) {
+        if (!py::isinstance<py::str>(alg) || !py::isinstance<py::dict>(args[2])) {
+            CORA_FAIL(Error::wrong_value, where + ": a dict of options follows the name of an "
+                                                  "algorithm: (problem, \"name\", {...})");
+        }
+        for (const auto &item : py::reinterpret_borrow<py::dict>(args[2])) {
+            if (rest.contains(item.first)) {
+                CORA_FAIL(Error::wrong_value,
+                          where + ": " + py::cast<std::string>(item.first) +
+                              " is given twice, in the dict of the options and as a keyword");
+            }
+            rest[item.first] = item.second;
+        }
+    }
+    return alg;
+}
+
+/// sys.op(problem, alg, options) from Python in any form: the problem P, the algorithm a name, an
+/// object of cora.dynamics.alg (variant V) or one's own with options; `extra` are the caller's
+/// keywords.
 template <class P, class V, class Run>
 inline py::object run_with_kwargs(const py::object &self, const char *operation,
                                   const py::args &args, const py::kwargs &kwargs,
                                   const std::vector<std::string> &extra, Run run,
                                   const std::function<void(const P &)> &validate = {}) {
     const std::string system_name = py::str(py::type::of(self).attr("__name__"));
-    py::dict rest; // a copy: the keys used are removed
+    const Owner owner = algorithm_owner(system_name, operation);
+    const std::string where = owner.name();
+    py::dict rest; // a copy without the caller's keywords: the keys used are removed
     for (const auto &item : kwargs) {
-        rest[item.first] = item.second;
-    }
-    const char *first = std::get<0>(P::fields()).name;
-    if (args.size() > 1 || (args.size() == 1 && kwargs.contains(first))) {
-        CORA_FAIL(Error::wrong_value, std::string(operation) + ": give " + first +
-                                          " as the one positional argument, the rest by keyword");
-    }
-    if (args.size() == 1) {
-        rest[first] = args[0];
-    }
-    for (const std::string &k : extra) {
-        if (rest.contains(k.c_str())) {
-            PyDict_DelItemString(rest.ptr(), k.c_str());
+        const std::string key = py::cast<std::string>(item.first);
+        if (std::find(extra.begin(), extra.end(), key) == extra.end()) {
+            rest[item.first] = item.second;
         }
     }
-    const Owner owner = algorithm_owner(system_name, operation);
-    const std::string name = pop_alg(rest, default_algorithm(owner));
-    const P problem = fill(P{}, rest);
-    const std::string where = operation;
+    const py::object alg = algorithm_argument(where, args, rest);
+    const P problem = problem_of_call<P>(where, args, rest);
+    // an object of cora.dynamics.alg: no option next to it
+    if (!alg.is_none() && !py::isinstance<py::str>(alg)) {
+        if (std::optional<V> chosen = variant_of_object<V>(alg)) {
+            std::vector<std::string> options =
+                algorithm_fields<V>(std::make_index_sequence<std::variant_size_v<V>>());
+            refuse_next_to_object(rest, where,
+                                  "alg." + std::string(py::str(py::type::of(alg).attr("__name__"))),
+                                  options, field_names<P>());
+            return run(problem, *chosen);
+        }
+        // one's own Python algorithm with its options: it belongs to this operation
+        if (!py::hasattr(alg, "_cora_owner")) {
+            std::string names;
+            for (const std::string &n : dynamics::algorithm_registry().names(owner)) {
+                names += (names.empty() ? "'" : ", '") + n + "'";
+            }
+            CORA_FAIL(Error::wrong_value,
+                      where + ": " + std::string(py::str(py::repr(alg))) + " is no algorithm of " +
+                          where + "; use a name (" + names +
+                          "), an object of cora.dynamics.alg or an algorithm of one's own");
+        }
+        if (py::cast<std::string>(alg.attr("_cora_owner")) != where) {
+            CORA_FAIL(Error::wrong_value,
+                      where + ": the algorithm '" + py::cast<std::string>(alg.attr("name")) +
+                          "' is one of " + py::cast<std::string>(alg.attr("_cora_owner")));
+        }
+        refuse_next_to_object(rest, where, py::cast<std::string>(alg.attr("name")),
+                              py::cast<std::vector<std::string>>(alg.attr("_cora_options")),
+                              field_names<P>());
+        if (validate) {
+            validate(problem);
+        }
+        return alg.attr("_cora_run")(self, py::cast(problem));
+    }
+    const std::string name = alg.is_none() ? default_algorithm(owner) : py::cast<std::string>(alg);
     // the entry of the name: an unknown one raises with the names of the registry
     const dynamics::AlgorithmEntry entry = dynamics::algorithm_registry().find(owner, name);
     if (entry.script != nullptr) {
         // an algorithm of Python: the same problem checks, then the function with the keywords
         if (!validate) {
-            CORA_FAIL(Error::wrong_value, owner.name() + ": an alg of Python cannot run here");
+            CORA_FAIL(Error::wrong_value, where + ": an alg of Python cannot run here");
         }
         validate(problem);
         const auto &function = *static_cast<const py::object *>(entry.script.get());
         return function(self, py::cast(problem), **rest);
     }
-    std::optional<V> alg = algorithm<V>(name, rest);
-    if (!alg) {
-        CORA_FAIL(Error::wrong_value, owner.name() + ": the alg '" + name +
-                                          "' is registered in C++ only; choose it from C++");
+    std::optional<V> chosen = algorithm<V>(name, rest);
+    if (!chosen) {
+        CORA_FAIL(Error::wrong_value,
+                  where + ": the alg '" + name + "' is registered in C++ only; choose it from C++");
     }
     // the problem, this algorithm's options and the caller's keywords are known
     std::vector<std::string> known = field_names<P>();
@@ -316,7 +496,7 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
                 known.push_back(f);
             }
         },
-        *alg);
+        *chosen);
     for (const std::string &k : extra) {
         known.push_back(k);
     }
@@ -324,7 +504,7 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
     const std::vector<std::string> others =
         algorithm_fields<V>(std::make_index_sequence<std::variant_size_v<V>>());
     refuse_leftovers(rest, known, where, others, name);
-    return run(problem, *alg);
+    return run(problem, *chosen);
 }
 
 /// The algorithm of the variant named `name`, filled from kwargs; refuses what is left over.
@@ -414,6 +594,7 @@ void bind_stl(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);
+void bind_algorithms(py::module_ &m);
 
 // NOLINTEND(backend,clones)
 

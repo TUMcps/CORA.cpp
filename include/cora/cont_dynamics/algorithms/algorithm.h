@@ -36,6 +36,7 @@
 #include <concepts>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -262,9 +263,11 @@ using AlgorithmOf = Algorithm<R(const Sys &, const Problem &)>;
 // The aliases -------------------------------------------------------------------------------------
 
 /// Whether A is no algorithm of the operation Target (an Algorithm<R(Args...)>): the constraint of
-/// the overload that refuses it at compile time.
+/// the overload that refuses it at compile time. A name is no such argument: it picks the overload
+/// that takes the algorithm by name.
 template <class A, class Target>
-concept DoesNotFit = !std::convertible_to<const A &, Target>;
+concept DoesNotFit =
+    !std::convertible_to<const A &, Target> && !std::convertible_to<const A &, std::string_view>;
 
 /// An algorithm of the reachable sets of the system Sys, for sets of the class S.
 template <class Sys, class S = sets::Zonotope>

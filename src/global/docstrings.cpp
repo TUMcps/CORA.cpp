@@ -1466,8 +1466,7 @@ const char *const HybridAutomaton_best_initial_location =
 // HybridAutomaton_identify
 const char *const HybridAutomaton_identify =
     "The automaton fit to trajectories: locations of the clusters of local affine models, "
-    "invariants and guards from the observed switches and jumps.\n\n"
-    "The algorithms (alg) and their options: cora.help(HybridAutomaton.identify, \"alg\").";
+    "invariants and guards from the observed switches and jumps.";
 
 // HybridAutomaton_locations
 const char *const HybridAutomaton_locations = "The locations of the automaton.";
@@ -1478,8 +1477,7 @@ const char *const HybridAutomaton_name = "The name of the automaton.";
 // HybridAutomaton_reach
 const char *const HybridAutomaton_reach =
     "The reachable sets from problem.initial_set in problem.start_location up to t_final, the "
-    "specifications checked on every set of a location where they are active.\n\n"
-    "The algorithms (alg) and their options: cora.help(HybridAutomaton.reach, \"alg\").";
+    "specifications checked on every set of a location where they are active.";
 
 // HybridAutomaton_simulate
 const char *const HybridAutomaton_simulate =
@@ -2086,8 +2084,7 @@ const char *const LinearSysDT_c = "The constant offset c (n), if there is one.";
 // LinearSysDT_conform
 const char *const LinearSysDT_conform =
     "Reachset conformance synthesis (white box): the sets of problem scaled and moved so that "
-    "the reachable outputs hold every measurement of the test suite at least cost.\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSysDT.conform, \"alg\").";
+    "the reachable outputs hold every measurement of the test suite at least cost.";
 
 // LinearSysDT_dim
 const char *const LinearSysDT_dim = "The number n of states.";
@@ -2100,8 +2097,7 @@ const char *const LinearSysDT_general_output_model =
 // LinearSysDT_identify
 const char *const LinearSysDT_identify =
     "The system [A c B] fit to the trajectories: the states of every trajectory, resampled at "
-    "time_step (default: their mean step).\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSysDT.identify, \"alg\").";
+    "time_step (default: their mean step).";
 
 // LinearSysDT_input_dim
 const char *const LinearSysDT_input_dim = "The number m of inputs (0 without B and D).";
@@ -2196,8 +2192,7 @@ const char *const LinearSys_homogeneous_solution = "e^{A dt} X, the enclosure of
 // LinearSys_identify
 const char *const LinearSys_identify =
     "The system x' = A x + B u + c fit to trajectories, resampled at their mean time step; c "
-    "comes apart, as LinearSys has no constant input.\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSys.identify, \"alg\").";
+    "comes apart, as LinearSys has no constant input.";
 
 // LinearSys_init_reach
 const char *const LinearSys_init_reach =
@@ -2259,14 +2254,12 @@ const char *const LinearSys_reach =
 const char *const LinearSys_simulate =
     "Trajectories from the points initial_state (..., N, n) at the times k*time_step, k = "
     "0..steps: exact, with the constant inputs (needs B) as rows (N, m) or one vector (m) if "
-    "given. One trajectory per start point (leading dimensions flattened, row-major).\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSys.simulate, \"alg\").";
+    "given. One trajectory per start point (leading dimensions flattened, row-major).";
 
 // LinearSys_simulate_random
 const char *const LinearSys_simulate_random =
     "simulate from `points` random points of initial_set (any set), with as many random "
-    "constant inputs of input_set if given; rng makes the points repeatable.\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSys.simulate_random, \"alg\").";
+    "constant inputs of input_set if given; rng makes the points repeatable.";
 
 // LinearSys_trajectory_error
 const char *const LinearSys_trajectory_error =
@@ -2282,8 +2275,7 @@ const char *const LinearSys_validate =
 // LinearSys_verify
 const char *const LinearSys_verify =
     "Whether every specification holds for the outputs y = C x (+ B u reached from the "
-    "initial set and the input set) up to t_final. `specs` are over the output space.\n\n"
-    "The algorithms (alg) and their options: cora.help(LinearSys.verify, \"alg\").";
+    "initial set and the input set) up to t_final. `specs` are over the output space.";
 
 // Linearized
 const char *const Linearized =
@@ -2503,16 +2495,14 @@ const char *const NonlinDASys_input_dim = "The number m of inputs.";
 const char *const NonlinDASys_reach =
     "The reachable sets from problem.initial_set with the piecewise constant inputs "
     "problem.input (a row per step), the input set and the guess y0_guess; the Lagrange "
-    "remainder of a decomposition is that of its parts. `algebraic` is per step.\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinDASys.reach, \"alg\").";
+    "remainder of a decomposition is that of its parts. `algebraic` is per step.";
 
 // NonlinDASys_simulate
 const char *const NonlinDASys_simulate =
     "A trajectory from the state x0 with the algebraic variables made consistent from "
     "y_guess, under the constant input u (vectors n, p, m): the classical Runge-Kutta method, "
     "y solved at every stage. The Trajectory holds the states x and, as y, the algebraic "
-    "variables.\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinDASys.simulate, \"alg\").";
+    "variables.";
 
 // NonlinDASys_steady_state
 const char *const NonlinDASys_steady_state =
@@ -2540,8 +2530,7 @@ const char *const NonlinearARX_general_output_model =
 const char *const NonlinearARX_identify =
     "The model y(k) = Theta phi(window, inputs) of order p fit to the outputs (else the "
     "states) of trajectories resampled at time_step (default: the mean step); CORA identifies "
-    "the model by genetic programming, here by the algorithms of NonlinearSysDT::identify.\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinearARX.identify, \"alg\").";
+    "the model by genetic programming, here by the algorithms of NonlinearSysDT::identify.";
 
 // NonlinearARX_input_dim
 const char *const NonlinearARX_input_dim = "The number m of inputs.";
@@ -2630,8 +2619,7 @@ const char *const NonlinearSysDT_post =
 const char *const NonlinearSysDT_reach =
     "The reachable states from problem.initial_set under problem.input_set at the times "
     "k*time_step: time_point, with the linearization errors in `error`, by the algorithm "
-    "(alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinearSysDT.reach, \"alg\").";
+    "(alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).";
 
 // NonlinearSysDT_simulate
 const char *const NonlinearSysDT_simulate =
@@ -2669,20 +2657,17 @@ const char *const NonlinearSys_post =
 const char *const NonlinearSys_reach =
     "The reachable sets from problem.initial_set with the input set problem.input_set, by the "
     "algorithm: a built-in one (alg::Linearization, alg::LinearizationAdaptive) or one of "
-    "one's own with run(sys, problem) or start(sys, problem).\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinearSys.reach, \"alg\").";
+    "one's own with run(sys, problem) or start(sys, problem).";
 
 // NonlinearSys_simulate
 const char *const NonlinearSys_simulate =
     "Trajectories from the points initial_state (N, n) at the times k*time_step, k = "
-    "0..steps, with the constant input `input` (N, m) or (m); one trajectory per start point.\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinearSys.simulate, \"alg\").";
+    "0..steps, with the constant input `input` (N, m) or (m); one trajectory per start point.";
 
 // NonlinearSys_simulate_random
 const char *const NonlinearSys_simulate_random =
     "simulate from `points` random points of initial_set (any set), each with a constant "
-    "random input of input_set; rng makes them repeatable.\n\n"
-    "The algorithms (alg) and their options: cora.help(NonlinearSys.simulate_random, \"alg\").";
+    "random input of input_set; rng makes them repeatable.";
 
 // OneStep
 const char *const OneStep =
@@ -4660,9 +4645,6 @@ const char *const generate_random =
     "neuralNetwork.generateRandom on CORA.cpp's units: the sizes given (0: drawn from "
     "size_draws in that order) and per layer the units of W (m, n) and b (m).";
 
-// identify
-const char *const identify = "\"identify\", as the texts write it.";
-
 // init_weights
 const char *const init_weights =
     "neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which "
@@ -4825,9 +4807,6 @@ const char *const lean_Vertices_E = "The error of the vertices.";
 // lean_Vertices_V
 const char *const lean_Vertices_V = "The vertices of the box.";
 
-// linear_arx
-const char *const linear_arx = "\"LinearARX\", as the texts write it.";
-
 // log
 const char *const log = "The natural logarithm of an expression.";
 
@@ -4954,9 +4933,6 @@ const char *const use_cora_colors =
 // validate
 const char *const validate =
     "Raises Error::wrong_field_value or Error::not_supported for a value out of its range.";
-
-// verify
-const char *const verify = "\"verify\", as the texts write it.";
 
 // version
 const char *const version = "The version of the library, \"v2027.0.0\" (vYEAR.MAJOR.MINOR).";
@@ -14330,6 +14306,8 @@ const DocRecord doc_records[] = {
      "          HA = HybridAutomaton::identify(trajectories);\n"
      "          HA = HybridAutomaton::identify(trajectories, alg);\n"
      "          HA = HybridAutomaton::identify(trajectories, custom);\n"
+     "          HA = HybridAutomaton::identify(trajectories, name);\n"
+     "          HA = HybridAutomaton::identify(trajectories, name, options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the measured runs: states x (M, S, K, n) and inputs u (M, K, m)\n"
@@ -14349,6 +14327,11 @@ const DocRecord doc_records[] = {
      "HSCC\n"
      "       2025.",
      "(Trajectory, alg::HybridIdentify)", true},
+    // HybridAutomaton.identify (method)
+    {"HybridAutomaton.identify", "HybridAutomaton", "method", "dynamics", "hybrid", "",
+     "The same with the algorithm named `name` (cora::choices(\"HybridAutomaton.identify\", "
+     "\"alg\")) and its options by name.",
+     "", "(Trajectory, std::string_view, Options)", true},
     // HybridAutomaton.identify (method)
     {"HybridAutomaton.identify", "HybridAutomaton", "method", "dynamics", "hybrid", "",
      "The same for an algorithm of one's own, whose run(trajectories) fits the automaton.", "",
@@ -14390,6 +14373,9 @@ const DocRecord doc_records[] = {
      "          R = HA.reach(problem, alg);\n"
      "          R = HA.reach(problem, alg, specs);\n"
      "          R = HA.reach(problem, custom, specs);\n"
+     "          R = HA.reach(problem, name);\n"
+     "          R = HA.reach(problem, name, specs);\n"
+     "          R = HA.reach(problem, name, specs, options);\n"
      "\n"
      "Inputs:\n"
      "          HA - a hybrid automaton with n states\n"
@@ -14420,6 +14406,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: Location, simulate",
      "(HybridReachProblem, alg::HybridReach, std::vector<HybridSpecification>)", true},
+    // HybridAutomaton.reach (method)
+    {"HybridAutomaton.reach", "HybridAutomaton", "method", "dynamics", "hybrid", "",
+     "The same with the algorithm named `name` (cora::choices(\"HybridAutomaton.reach\", \"alg\")) "
+     "and its options by name.",
+     "", "(HybridReachProblem, std::string_view, std::vector<HybridSpecification>, Options)", true},
     // HybridAutomaton.reach (method)
     {"HybridAutomaton.reach", "HybridAutomaton", "method", "dynamics", "hybrid", "",
      "The same for an algorithm of one's own, whose run(sys, problem, specs) computes the "
@@ -18342,6 +18333,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Syntax:\n"
      "          ReachSet<> R = sys.reach(problem, alg);\n"
+     "          ReachSet<> R = sys.reach(problem, name);\n"
+     "          ReachSet<> R = sys.reach(problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear parametric system\n"
@@ -18361,6 +18354,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: init_reach, post, LinearSys::reach",
      "(ReachProblem<>, alg::ReachOf<LinParamSys>)", true},
+    // LinParamSys.reach (method)
+    {"LinParamSys.reach", "LinParamSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinParamSys.reach\", \"alg\")) and "
+     "its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
     // LinParamSys.reach (method)
     {"LinParamSys.reach", "LinParamSys", "method", "dynamics", "continuous", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -18595,6 +18593,8 @@ const DocRecord doc_records[] = {
      "          ConformResult r = sys.conform(suite, problem);\n"
      "          ConformResult r = sys.conform(suite, problem, alg);\n"
      "          ConformResult r = sys.conform(test_suite, problem, custom);\n"
+     "          ConformResult r = sys.conform(test_suite, problem, name);\n"
+     "          ConformResult r = sys.conform(test_suite, problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear ARX model\n"
@@ -18624,6 +18624,11 @@ const DocRecord doc_records[] = {
      "71(5),\n"
      "       2026.",
      "(Trajectory, ReachProblem<>, alg::Conform)", false},
+    // LinearARX.conform (method)
+    {"LinearARX.conform", "LinearARX", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearARX.conform\", \"alg\")) and "
+     "its options by name.",
+     "", "(Trajectory, ReachProblem<>, std::string_view, Options)", false},
     // LinearARX.conform (method)
     {"LinearARX.conform", "LinearARX", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.", "",
@@ -18699,6 +18704,11 @@ const DocRecord doc_records[] = {
      "          LinearARX sys = LinearARX::identify(trajectories, alg, order);\n"
      "          LinearARX sys = LinearARX::identify(trajectories, alg, order, time_step);\n"
      "          LinearARX sys = LinearARX::identify(trajectories, custom, order, time_step);\n"
+     "          LinearARX sys = LinearARX::identify(trajectories, name);\n"
+     "          LinearARX sys = LinearARX::identify(trajectories, name, order);\n"
+     "          LinearARX sys = LinearARX::identify(trajectories, name, order, time_step);\n"
+     "          LinearARX sys = LinearARX::identify(trajectories, name, order, time_step, "
+     "options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the trajectories with inputs u and outputs y (or states x)\n"
@@ -18725,6 +18735,11 @@ const DocRecord doc_records[] = {
      "control\", SIAM\n"
      "       Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.",
      "(Trajectory, alg::LinearIdentify, int64_t, std::optional<double>)", true},
+    // LinearARX.identify (method)
+    {"LinearARX.identify", "LinearARX", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearARX.identify\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, std::string_view, int64_t, std::optional<double>, Options)", true},
     // LinearARX.identify (method)
     {"LinearARX.identify", "LinearARX", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(trajectories, order, time_step) fits "
@@ -19462,6 +19477,8 @@ const DocRecord doc_records[] = {
      "          LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});\n"
      "          LinearFit fit = LinearSys::identify(trajectories, alg::SimulationFit{});\n"
      "          LinearFit fit = LinearSys::identify(trajectories, custom);\n"
+     "          LinearFit fit = LinearSys::identify(trajectories, name);\n"
+     "          LinearFit fit = LinearSys::identify(trajectories, name, options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the trajectories with their times and states x, and the inputs u if "
@@ -19488,6 +19505,11 @@ const DocRecord doc_records[] = {
      "control\", SIAM\n"
      "       Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.",
      "(Trajectory, alg::LinearIdentify)", true},
+    // LinearSys.identify (method)
+    {"LinearSys.identify", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSys.identify\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, std::string_view, Options)", true},
     // LinearSys.identify (method)
     {"LinearSys.identify", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(trajectories) fits the system.", "",
@@ -19929,7 +19951,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Syntax:\n"
      "          ReachSet<> R = sys.reach(problem, alg);\n"
-     "          ReachSet<> R = sys.reach(problem, alg::Krylov{...});\n"
+     "          ReachSet<> R = sys.reach(problem, alg::Standard{.time_step = 0.01});\n"
+     "          ReachSet<> R = sys.reach(problem, \"standard\", {{\"time_step\", 0.01}});\n"
      "          ReachSet<> R = sys.reach(problem, custom);\n"
      "          ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);\n"
      "\n"
@@ -19966,6 +19989,13 @@ const DocRecord doc_records[] = {
      "          custom - an algorithm of one's own, a struct with name, fields() and run; the "
      "checks\n"
      "            of the problem and the options are those of the built-in algorithms\n"
+     "          name - the name of an algorithm, built in or registered\n"
+     "            (choices(\"LinearSys.reach\", \"alg\")), with its options by name: in Python as "
+     "keywords\n"
+     "            (sys.reach(problem, \"standard\", time_step=0.01)) or as a dict\n"
+     "          options - the options of the named algorithm by name (optional, default none: "
+     "every\n"
+     "            option keeps its default)\n"
      "\n"
      "Outputs:\n"
      "          R - the reachable sets:\n"
@@ -19991,6 +20021,11 @@ const DocRecord doc_records[] = {
      "the\n"
      "       Krylov subspace\", IEEE TAC 65(2), 2020, pp. 477-492.",
      "(ReachProblem<>, alg::ReachOf<LinearSys>)", true},
+    // LinearSys.reach (method)
+    {"LinearSys.reach", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSys.reach\", \"alg\")) and "
+     "its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
     // LinearSys.reach (method)
     {"LinearSys.reach", "LinearSys", "method", "dynamics", "continuous", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -20027,6 +20062,8 @@ const DocRecord doc_records[] = {
      "Syntax:\n"
      "          Trajectory T = sys.simulate(problem, alg);\n"
      "          Trajectory T = sys.simulate(problem, custom);\n"
+     "          Trajectory T = sys.simulate(problem, name);\n"
+     "          Trajectory T = sys.simulate(problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear system (A may be a batch of matrices that broadcasts with the "
@@ -20051,6 +20088,11 @@ const DocRecord doc_records[] = {
      "(SimulationProblem, alg::LinearSimulate)", true},
     // LinearSys.simulate (method)
     {"LinearSys.simulate", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSys.simulate\", \"alg\")) "
+     "and its options by name.",
+     "", "(SimulationProblem, std::string_view, Options)", true},
+    // LinearSys.simulate (method)
+    {"LinearSys.simulate", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(sys, problem) computes the "
      "trajectories; the problem and the options are checked as for a built-in algorithm.",
      "", "(SimulationProblem, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>)", true},
@@ -20071,6 +20113,8 @@ const DocRecord doc_records[] = {
      "Syntax:\n"
      "          Trajectory T = sys.simulate_random(problem, alg, points, rng);\n"
      "          Trajectory T = sys.simulate_random(problem, custom, points, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, points, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, points, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear system\n"
@@ -20093,6 +20137,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: simulate, ContSet::rand_point",
      "(RandomSimulationProblem, alg::LinearSimulate, int64_t, Rng)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSys.simulate_random\", "
+     "\"alg\")) and its options by name.",
+     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
@@ -20236,6 +20285,8 @@ const DocRecord doc_records[] = {
      "Syntax:\n"
      "          VerifyResult res = sys.verify(problem, specs, alg);\n"
      "          VerifyResult res = sys.verify(problem, specs, custom);\n"
+     "          VerifyResult res = sys.verify(problem, specs, name);\n"
+     "          VerifyResult res = sys.verify(problem, specs, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear system, A a single matrix (n, n)\n"
@@ -20281,6 +20332,12 @@ const DocRecord doc_records[] = {
      "reachability\n"
      "       analysis with support functions\", HSCC 2023.",
      "(ReachProblem<>, std::vector<specification::Specification>, alg::LinearVerify)", true},
+    // LinearSys.verify (method)
+    {"LinearSys.verify", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSys.verify\", \"alg\")) and "
+     "its options by name.",
+     "", "(ReachProblem<>, std::vector<specification::Specification>, std::string_view, Options)",
+     true},
     // LinearSys.verify (method)
     {"LinearSys.verify", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(sys, problem, specs) decides; the "
@@ -20419,6 +20476,8 @@ const DocRecord doc_records[] = {
      "          ConformResult r = sys.conform(suite, problem);\n"
      "          ConformResult r = sys.conform(suite, problem, alg);\n"
      "          ConformResult r = sys.conform(test_suite, problem, custom);\n"
+     "          ConformResult r = sys.conform(test_suite, problem, name);\n"
+     "          ConformResult r = sys.conform(test_suite, problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear discrete-time system\n"
@@ -20452,6 +20511,11 @@ const DocRecord doc_records[] = {
      "safety\n"
      "       verification of high-order road vehicle models\", ACC 2012, pp. 3559-3566.",
      "(Trajectory, ReachProblem<>, alg::Conform)", true},
+    // LinearSysDT.conform (method)
+    {"LinearSysDT.conform", "LinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSysDT.conform\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, ReachProblem<>, std::string_view, Options)", true},
     // LinearSysDT.conform (method)
     {"LinearSysDT.conform", "LinearSysDT", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.", "",
@@ -20531,6 +20595,9 @@ const DocRecord doc_records[] = {
      "          LinearSysDT sys = LinearSysDT::identify(trajectories, alg);\n"
      "          LinearSysDT sys = LinearSysDT::identify(trajectories, alg, time_step);\n"
      "          LinearSysDT sys = LinearSysDT::identify(trajectories, custom, time_step);\n"
+     "          LinearSysDT sys = LinearSysDT::identify(trajectories, name);\n"
+     "          LinearSysDT sys = LinearSysDT::identify(trajectories, name, time_step);\n"
+     "          LinearSysDT sys = LinearSysDT::identify(trajectories, name, time_step, options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the trajectories with states x (and inputs u), one realization "
@@ -20558,6 +20625,11 @@ const DocRecord doc_records[] = {
      "control\", SIAM\n"
      "       Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.",
      "(Trajectory, alg::LinearIdentify, std::optional<double>)", true},
+    // LinearSysDT.identify (method)
+    {"LinearSysDT.identify", "LinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSysDT.identify\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, std::string_view, std::optional<double>, Options)", true},
     // LinearSysDT.identify (method)
     {"LinearSysDT.identify", "LinearSysDT", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(trajectories, time_step) fits the "
@@ -20742,6 +20814,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Syntax:\n"
      "          ReachSet<> R = sys.reach(problem, alg);\n"
+     "          ReachSet<> R = sys.reach(problem, name);\n"
+     "          ReachSet<> R = sys.reach(problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear discrete-time system\n"
@@ -20765,6 +20839,11 @@ const DocRecord doc_records[] = {
      "       discrete-time dynamical systems with disturbances\", Automatica 47(7), 2011, pp. "
      "1414-1426.",
      "(ReachProblem<>, alg::ReachOf<LinearSysDT>)", true},
+    // LinearSysDT.reach (method)
+    {"LinearSysDT.reach", "LinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"LinearSysDT.reach\", \"alg\")) and "
+     "its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
     // LinearSysDT.reach (method)
     {"LinearSysDT.reach", "LinearSysDT", "method", "dynamics", "discrete time", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -24218,6 +24297,11 @@ const DocRecord doc_records[] = {
      "(ReachProblem<>, alg::DaeReachOf, DaeDecomposition *)", true},
     // NonlinDASys.reach (method)
     {"NonlinDASys.reach", "NonlinDASys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinDASys.reach\", \"alg\")) and "
+     "its options by name.",
+     "", "(ReachProblem<>, std::string_view, DaeDecomposition *, Options)", true},
+    // NonlinDASys.reach (method)
+    {"NonlinDASys.reach", "NonlinDASys", "method", "dynamics", "continuous", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
     // NonlinDASys.simulate (method)
     {"NonlinDASys.simulate", "NonlinDASys", "method", "dynamics", "continuous", "",
@@ -24267,6 +24351,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: NonlinearSys::simulate, consistent_initial_state",
      "(Tensor, Tensor, Tensor, double, alg::NonlinearSimulate)", true},
+    // NonlinDASys.simulate (method)
+    {"NonlinDASys.simulate", "NonlinDASys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinDASys.simulate\", \"alg\")) "
+     "and its options by name.",
+     "", "(Tensor, Tensor, Tensor, double, std::string_view, Options)", true},
     // NonlinDASys.simulate (method)
     {"NonlinDASys.simulate", "NonlinDASys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(sys, x0, y_guess, u, t_final) "
@@ -24417,6 +24506,8 @@ const DocRecord doc_records[] = {
      "          r = sys.conform(suite, problem);\n"
      "          r = sys.conform(suite, problem, alg);\n"
      "          r = sys.conform(test_suite, problem, custom);\n"
+     "          r = sys.conform(test_suite, problem, name);\n"
+     "          r = sys.conform(test_suite, problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear ARX model of order p with q outputs and m inputs\n"
@@ -24443,6 +24534,11 @@ const DocRecord doc_records[] = {
      "71(5),\n"
      "       2026.",
      "(Trajectory, ReachProblem<>, alg::Conform)", false},
+    // NonlinearARX.conform (method)
+    {"NonlinearARX.conform", "NonlinearARX", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearARX.conform\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, ReachProblem<>, std::string_view, Options)", false},
     // NonlinearARX.conform (method)
     {"NonlinearARX.conform", "NonlinearARX", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.", "",
@@ -24532,6 +24628,12 @@ const DocRecord doc_records[] = {
      "          sys = NonlinearARX::identify(trajectories, custom, order);\n"
      "          sys = NonlinearARX::identify(trajectories, custom, order, basis);\n"
      "          sys = NonlinearARX::identify(trajectories, custom, order, basis, time_step);\n"
+     "          sys = NonlinearARX::identify(trajectories, name);\n"
+     "          sys = NonlinearARX::identify(trajectories, name, order);\n"
+     "          sys = NonlinearARX::identify(trajectories, name, order, basis);\n"
+     "          sys = NonlinearARX::identify(trajectories, name, order, basis, time_step);\n"
+     "          sys = NonlinearARX::identify(trajectories, name, order, basis, time_step, "
+     "options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the measured inputs u and outputs y (or states x), one or more\n"
@@ -24560,6 +24662,12 @@ const DocRecord doc_records[] = {
      "       sparse identification of nonlinear dynamical systems\", PNAS 113(15), 2016, pp. "
      "3932-3937.",
      "(Trajectory, alg::NonlinearIdentify, int64_t, IdentifyBasis, std::optional<double>)", true},
+    // NonlinearARX.identify (method)
+    {"NonlinearARX.identify", "NonlinearARX", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearARX.identify\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, std::string_view, int64_t, IdentifyBasis, std::optional<double>, Options)",
+     true},
     // NonlinearARX.identify (method)
     {"NonlinearARX.identify", "NonlinearARX", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(trajectories, order, basis, time_step) "
@@ -24633,6 +24741,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Syntax:\n"
      "          R = sys.reach(problem, alg);\n"
+     "          R = sys.reach(problem, name);\n"
+     "          R = sys.reach(problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear ARX model of order p with q outputs and m inputs\n"
@@ -24650,6 +24760,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: general_output_model, simulate",
      "(ReachProblem<>, alg::ReachOf<NonlinearARX>)", true},
+    // NonlinearARX.reach (method)
+    {"NonlinearARX.reach", "NonlinearARX", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearARX.reach\", \"alg\")) "
+     "and its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
     // NonlinearARX.reach (method)
     {"NonlinearARX.reach", "NonlinearARX", "method", "dynamics", "discrete time", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -24969,6 +25084,9 @@ const DocRecord doc_records[] = {
      "          sys = NonlinearSys::identify(trajectories, alg, basis);\n"
      "          sys = NonlinearSys::identify(trajectories, custom);\n"
      "          sys = NonlinearSys::identify(trajectories, custom, basis);\n"
+     "          sys = NonlinearSys::identify(trajectories, name);\n"
+     "          sys = NonlinearSys::identify(trajectories, name, basis);\n"
+     "          sys = NonlinearSys::identify(trajectories, name, basis, options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the measured states x (and inputs u) and times of one or more\n"
@@ -24996,6 +25114,11 @@ const DocRecord doc_records[] = {
      "       sparse identification of nonlinear dynamical systems\", PNAS 113(15), 2016, pp. "
      "3932-3937.",
      "(Trajectory, alg::NonlinearIdentify, IdentifyBasis)", false},
+    // NonlinearSys.identify (method)
+    {"NonlinearSys.identify", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.identify\", \"alg\")) "
+     "and its options by name.",
+     "", "(Trajectory, std::string_view, IdentifyBasis, Options)", false},
     // NonlinearSys.identify (method)
     {"NonlinearSys.identify", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(trajectories, basis) fits the system.", "",
@@ -25181,6 +25304,11 @@ const DocRecord doc_records[] = {
      "(ReachProblem<>, alg::ReachOf<NonlinearSys>)", true},
     // NonlinearSys.reach (method)
     {"NonlinearSys.reach", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.reach\", \"alg\")) "
+     "and its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
+    // NonlinearSys.reach (method)
+    {"NonlinearSys.reach", "NonlinearSys", "method", "dynamics", "continuous", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
     // NonlinearSys.reach (method)
     {"NonlinearSys.reach", "NonlinearSys", "method", "dynamics", "continuous", "",
@@ -25190,6 +25318,11 @@ const DocRecord doc_records[] = {
      "own.",
      "", "(ReachProblem<sets::PolyZonotope>, alg::ReachOf<NonlinearSys, sets::PolyZonotope>)",
      true},
+    // NonlinearSys.reach (method)
+    {"NonlinearSys.reach", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"ReachSet<sets.reach\", \"alg\")) "
+     "and its options by name.",
+     "", "(ReachProblem<sets::PolyZonotope>, std::string_view, Options)", true},
     // NonlinearSys.reach (method)
     {"NonlinearSys.reach", "NonlinearSys", "method", "dynamics", "continuous", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -25215,6 +25348,8 @@ const DocRecord doc_records[] = {
      "Syntax:\n"
      "          traj = sys.simulate(problem, alg);\n"
      "          traj = sys.simulate(problem, custom);\n"
+     "          traj = sys.simulate(problem, name);\n"
+     "          traj = sys.simulate(problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear system with n states and m inputs\n"
@@ -25237,6 +25372,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: simulate_random, reach",
      "(SimulationProblem, alg::NonlinearSimulate)", true},
+    // NonlinearSys.simulate (method)
+    {"NonlinearSys.simulate", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.simulate\", \"alg\")) "
+     "and its options by name.",
+     "", "(SimulationProblem, std::string_view, Options)", true},
     // NonlinearSys.simulate (method)
     {"NonlinearSys.simulate", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own, whose run(sys, problem) computes the "
@@ -25262,6 +25402,8 @@ const DocRecord doc_records[] = {
      "Syntax:\n"
      "          traj = sys.simulate_random(problem, alg, points, rng);\n"
      "          traj = sys.simulate_random(problem, custom, points, rng);\n"
+     "          traj = sys.simulate_random(problem, name, points, rng);\n"
+     "          traj = sys.simulate_random(problem, name, points, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear system with n states and m inputs\n"
@@ -25283,6 +25425,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: simulate, ContSet::rand_point",
      "(RandomSimulationProblem, alg::NonlinearSimulate, int64_t, Rng)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.simulate_random\", "
+     "\"alg\")) and its options by name.",
+     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
@@ -25452,6 +25599,8 @@ const DocRecord doc_records[] = {
      "          r = sys.conform(suite, problem);\n"
      "          r = sys.conform(suite, problem, alg);\n"
      "          r = sys.conform(test_suite, problem, custom);\n"
+     "          r = sys.conform(test_suite, problem, name);\n"
+     "          r = sys.conform(test_suite, problem, name, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a discrete-time nonlinear system with n states, m inputs and p outputs\n"
@@ -25476,6 +25625,11 @@ const DocRecord doc_records[] = {
      "71(5),\n"
      "       2026.",
      "(Trajectory, ReachProblem<>, alg::Conform)", false},
+    // NonlinearSysDT.conform (method)
+    {"NonlinearSysDT.conform", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSysDT.conform\", "
+     "\"alg\")) and its options by name.",
+     "", "(Trajectory, ReachProblem<>, std::string_view, Options)", false},
     // NonlinearSysDT.conform (method)
     {"NonlinearSysDT.conform", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.", "",
@@ -25560,6 +25714,10 @@ const DocRecord doc_records[] = {
      "          sys = NonlinearSysDT::identify(trajectories, custom);\n"
      "          sys = NonlinearSysDT::identify(trajectories, custom, basis);\n"
      "          sys = NonlinearSysDT::identify(trajectories, custom, basis, time_step);\n"
+     "          sys = NonlinearSysDT::identify(trajectories, name);\n"
+     "          sys = NonlinearSysDT::identify(trajectories, name, basis);\n"
+     "          sys = NonlinearSysDT::identify(trajectories, name, basis, time_step);\n"
+     "          sys = NonlinearSysDT::identify(trajectories, name, basis, time_step, options);\n"
      "\n"
      "Inputs:\n"
      "          trajectories - the measured states x (and inputs u), one or more realizations\n"
@@ -25589,6 +25747,11 @@ const DocRecord doc_records[] = {
      "       sparse identification of nonlinear dynamical systems\", PNAS 113(15), 2016, pp. "
      "3932-3937.",
      "(Trajectory, alg::NonlinearIdentify, IdentifyBasis, std::optional<double>)", false},
+    // NonlinearSysDT.identify (method)
+    {"NonlinearSysDT.identify", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSysDT.identify\", "
+     "\"alg\")) and its options by name.",
+     "", "(Trajectory, std::string_view, IdentifyBasis, std::optional<double>, Options)", false},
     // NonlinearSysDT.identify (method)
     {"NonlinearSysDT.identify", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
      "The same for an algorithm of one's own, whose run(trajectories, basis, time_step) fits "
@@ -25721,6 +25884,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: output_set, simulate",
      "(ReachProblem<>, alg::ReachOf<NonlinearSysDT>)", true},
+    // NonlinearSysDT.reach (method)
+    {"NonlinearSysDT.reach", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
+     "The same with the algorithm named `name` (cora::choices(\"NonlinearSysDT.reach\", \"alg\")) "
+     "and its options by name.",
+     "", "(ReachProblem<>, std::string_view, Options)", true},
     // NonlinearSysDT.reach (method)
     {"NonlinearSysDT.reach", "NonlinearSysDT", "method", "dynamics", "discrete time", "",
      "Refuses an algorithm that does not fit this system, at compile time.", "", "()", true},
@@ -41215,6 +41383,19 @@ const DocRecord doc_records[] = {
      "and returns the response; throws with the oracle's message if it answers "
      "{\"ok\":false,...}.",
      "", "(Json)", false},
+    // call_by_name (function)
+    {"call_by_name", "", "function", "dynamics.alg", "algorithms", "",
+     "Calls `call` with the algorithm of `name` and its options, made for the first of the "
+     "operations Ops that it fits (the built-in variant, then one's own): the overloads that "
+     "take an algorithm by name. An unknown name or option raises Error::wrong_value with the "
+     "names there are.",
+     "", "()", false},
+    // call_first (function)
+    {"call_first", "", "function", "dynamics.alg", "algorithms", "",
+     "Calls `call` with the algorithm of the entry, made by the factory of the first of Op, "
+     "Rest that it has; refuses the name if it has none (an algorithm of Python, or of other "
+     "arguments).",
+     "", "()", false},
     // call_of (function)
     {"call_of", "", "function", "cora", "options", "",
      "How the examples of the messages of S write it: its call constant if it has one, else "
@@ -47865,7 +48046,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4651;
+const std::size_t doc_record_count = 4679;
 
 } // namespace cora::detail
 

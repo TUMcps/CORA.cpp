@@ -1,11 +1,14 @@
-// linear_sys_simulate - the built-in algorithms of LinearSys.simulate, registered by name
+// linear_sys_simulate - the algorithms of LinearSys.simulate, by name
 //
 // One line per algorithm, the first the default of the operation. The registry of the algorithms
 // calls this function once, when it is first used (register_algorithm.h): a file that registered
-// itself could be dropped by the linker of a static library.
+// itself could be dropped by the linker of a static library. The overload of LinearSys.simulate
+// that takes the name of an algorithm and its options makes the algorithm through the registry, so
+// a name registered later (one's own) works as well.
 //
 // Syntax:
 //           register_linear_sys_simulate();
+//           result = sys.simulate(..., "name", {{"option", value}});
 //
 // See also: cora/cont_dynamics/algorithms/register_algorithm.h, linear_sys.h
 
@@ -21,7 +24,12 @@
 #include "cont_dynamics/algorithms/built_in.h"
 #include "cora/cont_dynamics/algorithms/exact.h"
 #include "cora/cont_dynamics/algorithms/register_algorithm.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/options_by_name.h"
+
+#include <string_view>
 
 namespace cora::dynamics::detail {
 
@@ -34,5 +42,16 @@ void register_linear_sys_simulate() {
 }
 
 } // namespace cora::dynamics::detail
+
+namespace cora::dynamics {
+
+Trajectory LinearSys::simulate(const SimulationProblem &problem, std::string_view name,
+                               const Options &options) const {
+    // 1. result: the operation with the algorithm of the name, built in or one's own
+    return call_by_name<op::LinearSysSimulate, op::LinearSysSimulateOwn>(
+        name, options, [&](const auto &a) { return simulate(problem, a); });
+}
+
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

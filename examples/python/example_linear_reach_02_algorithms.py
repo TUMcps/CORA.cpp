@@ -15,13 +15,13 @@ See also: example_linear_reach_01_5dim
 
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import Tensor
-from cora.dynamics import LinearSys
+from cora.dynamics import LinearSys, ReachProblem, alg
 from cora.sets import Zonotope
 
 
@@ -45,8 +45,9 @@ sys = LinearSys(Tensor([[-0.1, 3.0], [-3.0, -0.1]]))
 
 # Reachability Analysis ---------------------------------------------------------------------
 
-Rstandard = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms, alg="standard")
-RwrappingFree = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms, alg="wrapping_free")
+problem = ReachProblem(initial_set=R0, t_final=t_final)
+Rstandard = sys.reach(problem, alg.Standard(time_step=time_step, taylor_terms=taylor_terms))
+RwrappingFree = sys.reach(problem, alg.WrappingFree(time_step=time_step, taylor_terms=taylor_terms))
 
 
 # Evaluation --------------------------------------------------------------------------------

@@ -101,6 +101,7 @@ PYBIND11_MODULE(_cora, m) {
     // the oracle and the other modules
     bind_lean(m);
     bind_help(m);
+    bind_algorithms(m);
 }
 
 

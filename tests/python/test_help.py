@@ -132,7 +132,7 @@ class Pages(unittest.TestCase):
 
 class OwnAlgorithm(unittest.TestCase):
     def test_an_own_algorithm_is_listed_and_runs(self):
-        @cora.dynamics.register_algorithm(LinearSys, "help_euler", replace=True)
+        @cora.dynamics.register_algorithm(LinearSys.reach, "help_euler", replace=True)
         def help_euler(sys, problem, time_step: float = 0.1):
             """Euler steps of the test."""
             return cora.dynamics.ReachSet(time_interval=[problem.initial_set],
@@ -147,9 +147,9 @@ class OwnAlgorithm(unittest.TestCase):
         # run by its name; a built-in name is never replaced
         sys = LinearSys(np.array([[-1.0]]))
         X0 = Zonotope(np.array([1.0]), np.array([[0.1]]))
-        sys.reach(X0, t_final=1.0, alg="help_euler", time_step=0.5)
+        sys.reach(cora.dynamics.ReachProblem(initial_set=X0, t_final=1.0), help_euler(time_step=0.5))
         with self.assertRaisesRegex(cora.errors.WrongValue, "built in"):
-            cora.dynamics.register_algorithm(LinearSys, "standard", replace=True)(help_euler)
+            cora.dynamics.register_algorithm(LinearSys.reach, "standard", replace=True)(help_euler.function)
 
 
 class Readme(unittest.TestCase):

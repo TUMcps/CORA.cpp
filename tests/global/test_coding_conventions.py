@@ -82,6 +82,7 @@ def main():
     check_collecting_headers(issues_by_file)
     check_one_struct_per_header(issues_by_file)
     check_algorithms_registered(issues_by_file)
+    check_algorithms_by_name(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -360,6 +361,8 @@ PY_MULTI_CLASS = {
     "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
     "onnx_intervals.py": "Iv and Undecided are the interval and the refusal of OnnxIntervals",
     "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
+    "extend.py": "Algorithm and Configured are one's own algorithm and it with its options",
+    "options.py": "Option and the common options derived from it are the types of the options",
 }
 
 
@@ -1147,7 +1150,7 @@ def check_portable_types(issues_by_file):
 
 
 # Python names whose C++ home is `cora` itself: Tensor and its machinery (cora::tensor::Tensor is a using-declaration)
-CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol"}
+CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol", "Option"}  # Option: the limits of an option
 
 # a name that a Python module re-exports as a submodule is no declaration
 PY_SUBMODULES = {"rl", "dynamics", "nn", "sets", "tensor", "specification", "plotting", "errors", "lean"}
@@ -1246,6 +1249,27 @@ def check_algorithms_registered(issues_by_file):
                 issues_by_file.setdefault(rel(path), []).append(
                     f"the algorithm {name} has no line register_algorithm<alg::{name}>(...) in "
                     "src/cont_dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
+
+
+def check_algorithms_by_name(issues_by_file):
+    """Every operation that takes an algorithm (an Operation of register_algorithm.h) has the
+    overload that takes it by name, `std::string_view name` among its parameters, in the header of
+    its class, so that C++ calls it as Python does: sys.reach(problem, "standard", options)."""
+    text = "\n".join(read_lines("include/cora/cont_dynamics/algorithms/register_algorithm.h"))
+    pairs = sorted(set(re.findall(r"Operation<\s*(\w+),\s*\w+,\s*op_(\w+),", text)))
+    for cls, operation in pairs:
+        headers = files(f"include/cora/**/{snake(cls)}.h")
+        found = any(re.search(rf"\b{operation}\([^;{{]*std::string_view name", "\n".join(read_lines(h)))
+                    for h in headers)
+        if not found:
+            issues_by_file.setdefault(rel(headers[0]) if headers else "register_algorithm.h", []).append(
+                f"{cls}.{operation} takes an algorithm but has no overload that takes it by name "
+                f"({operation}(..., std::string_view name, const Options &options = {{}}))")
+
+
+def snake(name):
+    """The file stem of a class: LinearSysDT -> linear_sys_dt, NonlinDASys -> nonlin_das_sys."""
+    return {"NonlinDASys": "nonlin_das_sys"}.get(name, re.sub(r"(?<=[a-z])(?=[A-Z])", "_", name).lower())
 
 
 def check_layout_of_the_rest(issues_by_file):

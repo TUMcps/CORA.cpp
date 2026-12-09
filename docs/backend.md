@@ -117,7 +117,8 @@ cora::register_backend("mylib", [state](const cora::BackendSpec &spec) {
   read: a tensor on it is never taken for host memory (`device_memory` reports no memory,
   `free_device_cache` does nothing).
 - **Listing.** `backends()` returns name, description, devices, options, id and whether the backend
-  is built in, in the order of the ids.
+  is built in, in the order of the ids. `cora.choices(cora.backend)` (`cora::choices("backend")`) returns them as
+  the table of the argument, and `cora.help(cora.backend)` prints it.
 - **Threads and exit.** Registering and looking up are safe from any thread. The registry is never
   destroyed, so a backend (a Python one holds Python objects) is never destroyed after the
   interpreter or other static objects have gone. The factory runs without a lock (a backend that

@@ -12,6 +12,8 @@
 // Syntax:
 //           traj = sys.simulate(problem, alg);
 //           traj = sys.simulate(problem, custom);
+//           traj = sys.simulate(problem, name);
+//           traj = sys.simulate(problem, name, options);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs

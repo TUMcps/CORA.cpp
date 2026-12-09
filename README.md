@@ -84,7 +84,7 @@ ctest --preset core
 
 Examples can be found in `./examples`. In Python, `cora.help()` gives an overview of what is available, and e.g. `cora.help(LinearSys.reach)` explains one function, including the algorithms you can choose and their options.
 
-Advanced users can also define their own [algorithms](docs/architecture.md) and [backends](docs/backend.md#registering).
+Advanced users can also define their own [algorithms](docs/adding_an_algorithm.md) and [backends](docs/backend.md).
 
 ## Connection to CORALean
 

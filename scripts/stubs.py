@@ -286,8 +286,43 @@ def class_stub(cls, module):
         elif isinstance(member, staticmethod):
             out += functions(name, member.__func__.__doc__, module, 1, "static")
         elif callable(member):
-            out += functions(name, member.__doc__, module, 1, "method")
+            out += algorithm_overloads(cls.__name__, name, member.__doc__, module) or \
+                functions(name, member.__doc__, module, 1, "method")
     return out + ([] if len(out) > 1 else ["    ..."])
+
+
+def algorithm_overloads(cls, name, doc, module):
+    """The overloads of an operation with an algorithm (`*args, **kwargs` in pybind11): the problem
+    and an object of alg or one's own; one per built-in name with its typed options; a last one for
+    any name. The names come from the registry of the library; [] for any other method."""
+    found = overloads(doc)
+    if len(found) != 1 or [p.strip() for p in split_top(found[0][0])][1:] != ["*args", "**kwargs"]:
+        return []
+    compiled = importlib.import_module(module)
+    try:
+        table = compiled._choices(f"{cls}.{name}", "alg")
+    except Exception:  # noqa: BLE001  no operation with an algorithm: an ordinary method
+        return []
+    text = found[0][2]
+    problem = "ReachProblem | dict[str, typing.Any] | None = None" if hasattr(compiled, "ReachProblem") \
+        else "typing.Any = None"
+    out = ["    @overload", f"    def {name}(self, problem: {problem}, alg: typing.Any = None, /) -> typing.Any: ..."]
+    for entry in table:
+        if entry.source != "built-in":
+            continue
+        options = [f"{o['name']}: {OPTION_TYPES.get(o['type'], 'typing.Any')} = ..." for o in entry.options]
+        out += ["    @overload", f"    def {name}(self, problem: {problem}, "
+                f"alg: typing.Literal[{entry.name!r}] = ..., /, " + ", ".join(
+                    (["*"] if options else []) + options + ["**fields: typing.Any"])
+                + ") -> typing.Any: ..."]
+    out += ["    @overload", f"    def {name}(self, *args: typing.Any, **kwargs: typing.Any) -> typing.Any:",
+            docstring(text, "        ")]
+    return out
+
+
+# The Python types of the option types of the registry (OptionInfo.type).
+OPTION_TYPES = {"int": "int", "float": "float", "bool": "bool", "str": "str", "list[float]": "list[float]",
+                "list[int]": "list[int]", "list[str]": "list[str]"}
 
 
 def submodules(module):

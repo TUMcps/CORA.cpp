@@ -8,6 +8,8 @@
 // Syntax:
 //           Trajectory T = sys.simulate_random(problem, alg, points, rng);
 //           Trajectory T = sys.simulate_random(problem, custom, points, rng);
+//           Trajectory T = sys.simulate_random(problem, name, points, rng);
+//           Trajectory T = sys.simulate_random(problem, name, points, rng, options);
 //
 // Inputs:
 //           sys - a linear system

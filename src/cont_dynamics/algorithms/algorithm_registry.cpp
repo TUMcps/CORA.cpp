@@ -64,13 +64,12 @@ thread_local bool registering_built_ins = false;
 /// What the registry of the algorithms says about itself on the page help("register").
 RegistryDoc aux_doc() {
     return {"an algorithm of reach, simulate, verify, identify or conform",
-            "  @cora.dynamics.register_algorithm(LinearSys, \"my_euler\", \"reach\")\n"
-            "  def my_euler(sys, problem, time_step: float = 0.01): ...\n"
-            "  R = sys.reach(X0, t_final=1.0, alg=\"my_euler\", time_step=0.1)",
+            "  @cora.dynamics.register_algorithm(LinearSys.reach, \"my_euler\")\n"
+            "  def my_euler(sys, problem, time_step: TimeStep = 0.01): ...\n"
+            "  R = sys.reach(problem, my_euler(time_step=0.1))",
             "  struct MyEuler { double time_step = 0.01; ...fields(), run(sys, problem) };\n"
             "  cora::dynamics::register_algorithm<MyEuler>(&LinearSys::reach, \"my_euler\");\n"
-            "  auto alg = algorithm_by_name<op::LinearSysReach>(\"my_euler\", {{\"time_step\", "
-            "0.1}});"};
+            "  R = sys.reach(problem, \"my_euler\", {{\"time_step\", 0.1}});"};
 }
 
 /// The registry without the built-in algorithms; made once, never destroyed.

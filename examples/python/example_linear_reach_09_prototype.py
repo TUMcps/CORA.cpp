@@ -22,14 +22,14 @@ See also: example_linear_reach_02_algorithms, docs/CONTRIBUTING.md (Python stubs
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import Tensor
-from cora.dynamics import LinearSys, ReachProblem, ReachSet, register_algorithm
+from cora.dynamics import LinearSys, ReachProblem, ReachSet, TimeStep, alg, register_algorithm
 from cora.sets import Zonotope
 
 
 # Algorithm ---------------------------------------------------------------------------------
 
-@register_algorithm(LinearSys, "euler")
-def euler(sys: LinearSys, problem: ReachProblem, time_step: float = 0.1) -> ReachSet:
+@register_algorithm(LinearSys.reach, "euler")
+def euler(sys: LinearSys, problem: ReachProblem, time_step: TimeStep = 0.1) -> ReachSet:
     """Steps x + dt A x on the zonotope of the initial set (no error term)."""
     step = Tensor.eye(sys.A.shape[-1]) + time_step * sys.A
     X = problem.initial_set
@@ -55,9 +55,11 @@ sys = LinearSys(Tensor([[-1.0, 0.0], [0.0, -2.0]]))
 
 # Reachability Analysis ---------------------------------------------------------------------
 
-Rprototype = sys.reach(R0, t_final=t_final, alg="euler", time_step=0.1)
+problem = ReachProblem(initial_set=R0, t_final=t_final)
 
-Rstandard = sys.reach(R0, t_final=t_final, alg="standard", time_step=0.1)
+Rprototype = sys.reach(problem, euler(time_step=0.1))
+
+Rstandard = sys.reach(problem, alg.Standard(time_step=0.1))
 
 
 # Evaluation --------------------------------------------------------------------------------

@@ -16,6 +16,8 @@
 //           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg);
 //           r = sys.conform(test_suite, problem, custom);
+//           r = sys.conform(test_suite, problem, name);
+//           r = sys.conform(test_suite, problem, name, options);
 //
 // Inputs:
 //           sys - a discrete-time nonlinear system with n states, m inputs and p outputs

@@ -119,35 +119,35 @@ template <class R, class... P>
 using Static = R (*)(P...);
 
 /// "LinearSys", as the texts write it.
-inline constexpr char linear_sys[] = "LinearSys";
+inline constexpr char cls_linear_sys[] = "LinearSys";
 /// "LinearSysDT", as the texts write it.
-inline constexpr char linear_sys_dt[] = "LinearSysDT";
+inline constexpr char cls_linear_sys_dt[] = "LinearSysDT";
 /// "NonlinearSys", as the texts write it.
-inline constexpr char nonlinear_sys[] = "NonlinearSys";
+inline constexpr char cls_nonlinear_sys[] = "NonlinearSys";
 /// "NonlinearSysDT", as the texts write it.
-inline constexpr char nonlinear_sys_dt[] = "NonlinearSysDT";
+inline constexpr char cls_nonlinear_sys_dt[] = "NonlinearSysDT";
 /// "LinParamSys", as the texts write it.
-inline constexpr char lin_param_sys[] = "LinParamSys";
+inline constexpr char cls_lin_param_sys[] = "LinParamSys";
 /// "NonlinearARX", as the texts write it.
-inline constexpr char nonlinear_arx[] = "NonlinearARX";
+inline constexpr char cls_nonlinear_arx[] = "NonlinearARX";
 /// "LinearARX", as the texts write it.
-inline constexpr char linear_arx[] = "LinearARX";
+inline constexpr char cls_linear_arx[] = "LinearARX";
 /// "NonlinDASys", as the texts write it.
-inline constexpr char nonlin_das_sys[] = "NonlinDASys";
+inline constexpr char cls_nonlin_das_sys[] = "NonlinDASys";
 /// "HybridAutomaton", as the texts write it.
-inline constexpr char hybrid_automaton[] = "HybridAutomaton";
+inline constexpr char cls_hybrid_automaton[] = "HybridAutomaton";
 /// "reach", as the texts write it.
-inline constexpr char reach[] = "reach";
+inline constexpr char op_reach[] = "reach";
 /// "simulate", as the texts write it.
-inline constexpr char simulate[] = "simulate";
+inline constexpr char op_simulate[] = "simulate";
 /// "simulate_random", as the texts write it.
-inline constexpr char simulate_random[] = "simulate_random";
+inline constexpr char op_simulate_random[] = "simulate_random";
 /// "verify", as the texts write it.
-inline constexpr char verify[] = "verify";
+inline constexpr char op_verify[] = "verify";
 /// "identify", as the texts write it.
-inline constexpr char identify[] = "identify";
+inline constexpr char op_identify[] = "identify";
 /// "conform", as the texts write it.
-inline constexpr char conform[] = "conform";
+inline constexpr char op_conform[] = "conform";
 
 /// The specifications of a verification.
 using Specs = std::vector<specification::Specification>;
@@ -167,146 +167,147 @@ using Own = alg::Algorithm<R(Args...)>;
 
 /// LinearSys.reach.
 using LinearSysReach = Operation<
-    LinearSys, linear_sys, reach, alg::ReachOf<LinearSys>,
+    LinearSys, cls_linear_sys, op_reach, alg::ReachOf<LinearSys>,
     Member<LinearSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinearSys> &>>;
 /// LinearSys.simulate.
 using LinearSysSimulate = Operation<
-    LinearSys, linear_sys, simulate, alg::LinearSimulate,
+    LinearSys, cls_linear_sys, op_simulate, alg::LinearSimulate,
     Member<LinearSys, Trajectory, const SimulationProblem &, const alg::LinearSimulate &>>;
 /// LinearSys.simulate, with an algorithm of one's own.
 using LinearSysSimulateOwn =
-    Operation<LinearSys, linear_sys, simulate,
+    Operation<LinearSys, cls_linear_sys, op_simulate,
               Own<Trajectory, const LinearSys &, const SimulationProblem &>,
               Member<LinearSys, Trajectory, const SimulationProblem &,
                      const Own<Trajectory, const LinearSys &, const SimulationProblem &> &>>;
 /// LinearSys.simulate_random.
 using LinearSysSimulateRandom =
-    Operation<LinearSys, linear_sys, simulate_random, alg::LinearSimulate,
+    Operation<LinearSys, cls_linear_sys, op_simulate_random, alg::LinearSimulate,
               Member<LinearSys, Trajectory, const RandomSimulationProblem &,
                      const alg::LinearSimulate &, int64_t, Rng &>>;
 /// LinearSys.verify.
-using LinearSysVerify = Operation<LinearSys, linear_sys, verify, alg::LinearVerify,
+using LinearSysVerify = Operation<LinearSys, cls_linear_sys, op_verify, alg::LinearVerify,
                                   Member<LinearSys, VerifyResult, const ReachProblem<> &,
                                          const Specs &, const alg::LinearVerify &>>;
 /// LinearSys.verify, with an algorithm of one's own.
 using LinearSysVerifyOwn = Operation<
-    LinearSys, linear_sys, verify,
+    LinearSys, cls_linear_sys, op_verify,
     Own<VerifyResult, const LinearSys &, const ReachProblem<> &, const Specs &>,
     Member<LinearSys, VerifyResult, const ReachProblem<> &, const Specs &,
            const Own<VerifyResult, const LinearSys &, const ReachProblem<> &, const Specs &> &>>;
 /// LinearSys.identify.
 using LinearSysIdentify =
-    Operation<LinearSys, linear_sys, identify, alg::LinearIdentify,
+    Operation<LinearSys, cls_linear_sys, op_identify, alg::LinearIdentify,
               Static<LinearFit, const Trajectory &, const alg::LinearIdentify &>>;
 /// LinearSys.identify, with an algorithm of one's own.
 using LinearSysIdentifyOwn =
-    Operation<LinearSys, linear_sys, identify, Own<LinearFit, const Trajectory &>,
+    Operation<LinearSys, cls_linear_sys, op_identify, Own<LinearFit, const Trajectory &>,
               Static<LinearFit, const Trajectory &, const Own<LinearFit, const Trajectory &> &>>;
 
 /// LinearSysDT.reach.
 using LinearSysDTReach = Operation<
-    LinearSysDT, linear_sys_dt, reach, alg::ReachOf<LinearSysDT>,
+    LinearSysDT, cls_linear_sys_dt, op_reach, alg::ReachOf<LinearSysDT>,
     Member<LinearSysDT, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinearSysDT> &>>;
 /// LinearSysDT.conform.
-using LinearSysDTConform = Operation<LinearSysDT, linear_sys_dt, conform, alg::Conform,
+using LinearSysDTConform = Operation<LinearSysDT, cls_linear_sys_dt, op_conform, alg::Conform,
                                      Member<LinearSysDT, ConformResult, const Trajectory &,
                                             const ReachProblem<> &, const alg::Conform &>>;
 /// LinearSysDT.identify.
 using LinearSysDTIdentify =
-    Operation<LinearSysDT, linear_sys_dt, identify, alg::LinearIdentify,
+    Operation<LinearSysDT, cls_linear_sys_dt, op_identify, alg::LinearIdentify,
               Static<LinearSysDT, const Trajectory &, const alg::LinearIdentify &, MaybeStep>>;
 
 /// NonlinearSys.reach.
 using NonlinearSysReach = Operation<
-    NonlinearSys, nonlinear_sys, reach, alg::ReachOf<NonlinearSys>,
+    NonlinearSys, cls_nonlinear_sys, op_reach, alg::ReachOf<NonlinearSys>,
     Member<NonlinearSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<NonlinearSys> &>>;
 /// NonlinearSys.reach, from a polynomial zonotope.
 using NonlinearSysReachPoly =
-    Operation<NonlinearSys, nonlinear_sys, reach, alg::ReachOf<NonlinearSys, PolyZ>,
+    Operation<NonlinearSys, cls_nonlinear_sys, op_reach, alg::ReachOf<NonlinearSys, PolyZ>,
               Member<NonlinearSys, ReachSet<PolyZ>, const ReachProblem<PolyZ> &,
                      const alg::ReachOf<NonlinearSys, PolyZ> &>>;
 /// NonlinearSys.simulate.
 using NonlinearSysSimulate = Operation<
-    NonlinearSys, nonlinear_sys, simulate, alg::NonlinearSimulate,
+    NonlinearSys, cls_nonlinear_sys, op_simulate, alg::NonlinearSimulate,
     Member<NonlinearSys, Trajectory, const SimulationProblem &, const alg::NonlinearSimulate &>>;
 /// NonlinearSys.simulate, with an algorithm of one's own.
 using NonlinearSysSimulateOwn =
-    Operation<NonlinearSys, nonlinear_sys, simulate,
+    Operation<NonlinearSys, cls_nonlinear_sys, op_simulate,
               Own<Trajectory, const NonlinearSys &, const SimulationProblem &>,
               Member<NonlinearSys, Trajectory, const SimulationProblem &,
                      const Own<Trajectory, const NonlinearSys &, const SimulationProblem &> &>>;
 /// NonlinearSys.simulate_random.
 using NonlinearSysSimulateRandom =
-    Operation<NonlinearSys, nonlinear_sys, simulate_random, alg::NonlinearSimulate,
+    Operation<NonlinearSys, cls_nonlinear_sys, op_simulate_random, alg::NonlinearSimulate,
               Member<NonlinearSys, Trajectory, const RandomSimulationProblem &,
                      const alg::NonlinearSimulate &, int64_t, Rng &>>;
 /// NonlinearSys.identify.
 using NonlinearSysIdentify =
-    Operation<NonlinearSys, nonlinear_sys, identify, alg::NonlinearIdentify,
+    Operation<NonlinearSys, cls_nonlinear_sys, op_identify, alg::NonlinearIdentify,
               Static<NonlinearSys, const Trajectory &, const alg::NonlinearIdentify &,
                      const IdentifyBasis &>>;
 
 /// NonlinearSysDT.reach.
 using NonlinearSysDTReach =
-    Operation<NonlinearSysDT, nonlinear_sys_dt, reach, alg::ReachOf<NonlinearSysDT>,
+    Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_reach, alg::ReachOf<NonlinearSysDT>,
               Member<NonlinearSysDT, ReachSet<>, const ReachProblem<> &,
                      const alg::ReachOf<NonlinearSysDT> &>>;
 /// NonlinearSysDT.conform.
-using NonlinearSysDTConform = Operation<NonlinearSysDT, nonlinear_sys_dt, conform, alg::Conform,
-                                        Member<NonlinearSysDT, ConformResult, const Trajectory &,
-                                               const ReachProblem<> &, const alg::Conform &>>;
+using NonlinearSysDTConform =
+    Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_conform, alg::Conform,
+              Member<NonlinearSysDT, ConformResult, const Trajectory &, const ReachProblem<> &,
+                     const alg::Conform &>>;
 /// NonlinearSysDT.identify.
 using NonlinearSysDTIdentify =
-    Operation<NonlinearSysDT, nonlinear_sys_dt, identify, alg::NonlinearIdentify,
+    Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_identify, alg::NonlinearIdentify,
               Static<NonlinearSysDT, const Trajectory &, const alg::NonlinearIdentify &,
                      const IdentifyBasis &, MaybeStep>>;
 
 /// LinParamSys.reach.
 using LinParamSysReach = Operation<
-    LinParamSys, lin_param_sys, reach, alg::ReachOf<LinParamSys>,
+    LinParamSys, cls_lin_param_sys, op_reach, alg::ReachOf<LinParamSys>,
     Member<LinParamSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinParamSys> &>>;
 
 /// NonlinearARX.reach.
 using NonlinearARXReach = Operation<
-    NonlinearARX, nonlinear_arx, reach, alg::ReachOf<NonlinearARX>,
+    NonlinearARX, cls_nonlinear_arx, op_reach, alg::ReachOf<NonlinearARX>,
     Member<NonlinearARX, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<NonlinearARX> &>>;
 /// NonlinearARX.conform.
-using NonlinearARXConform = Operation<NonlinearARX, nonlinear_arx, conform, alg::Conform,
+using NonlinearARXConform = Operation<NonlinearARX, cls_nonlinear_arx, op_conform, alg::Conform,
                                       Member<NonlinearARX, ConformResult, const Trajectory &,
                                              const ReachProblem<> &, const alg::Conform &>>;
 /// NonlinearARX.identify.
 using NonlinearARXIdentify =
-    Operation<NonlinearARX, nonlinear_arx, identify, alg::NonlinearIdentify,
+    Operation<NonlinearARX, cls_nonlinear_arx, op_identify, alg::NonlinearIdentify,
               Static<NonlinearARX, const Trajectory &, const alg::NonlinearIdentify &, int64_t,
                      const IdentifyBasis &, MaybeStep>>;
 
 /// LinearARX.conform.
-using LinearARXConform = Operation<LinearARX, linear_arx, conform, alg::Conform,
+using LinearARXConform = Operation<LinearARX, cls_linear_arx, op_conform, alg::Conform,
                                    Member<LinearARX, ConformResult, const Trajectory &,
                                           const ReachProblem<> &, const alg::Conform &>>;
 /// LinearARX.identify.
 using LinearARXIdentify = Operation<
-    LinearARX, linear_arx, identify, alg::LinearIdentify,
+    LinearARX, cls_linear_arx, op_identify, alg::LinearIdentify,
     Static<LinearARX, const Trajectory &, const alg::LinearIdentify &, int64_t, MaybeStep>>;
 
 /// NonlinDASys.reach.
-using NonlinDASysReach = Operation<NonlinDASys, nonlin_das_sys, reach, alg::DaeReachOf,
+using NonlinDASysReach = Operation<NonlinDASys, cls_nonlin_das_sys, op_reach, alg::DaeReachOf,
                                    Member<NonlinDASys, ReachSet<>, const ReachProblem<> &,
                                           const alg::DaeReachOf &, const DaeDecomposition *>>;
 /// NonlinDASys.simulate.
 using NonlinDASysSimulate =
-    Operation<NonlinDASys, nonlin_das_sys, simulate, alg::NonlinearSimulate,
+    Operation<NonlinDASys, cls_nonlin_das_sys, op_simulate, alg::NonlinearSimulate,
               Member<NonlinDASys, Trajectory, const Tensor &, const Tensor &, const Tensor &,
                      double, const alg::NonlinearSimulate &>>;
 
 /// HybridAutomaton.reach.
 using HybridAutomatonReach =
-    Operation<HybridAutomaton, hybrid_automaton, reach, alg::HybridReach,
+    Operation<HybridAutomaton, cls_hybrid_automaton, op_reach, alg::HybridReach,
               Member<HybridAutomaton, HybridReachSet, const HybridReachProblem &,
                      const alg::HybridReach &, const HybridSpecs &>>;
 /// HybridAutomaton.identify.
 using HybridAutomatonIdentify =
-    Operation<HybridAutomaton, hybrid_automaton, identify, alg::HybridIdentify,
+    Operation<HybridAutomaton, cls_hybrid_automaton, op_identify, alg::HybridIdentify,
               Static<HybridAutomaton, const Trajectory &, const alg::HybridIdentify &>>;
 
 } // namespace detail
@@ -486,6 +487,21 @@ struct Registrar<A, std::index_sequence<I...>>
         first_fit<A, I>(std::make_index_sequence<std::tuple_size_v<Operations>>())>::operator()...;
 };
 
+/// Calls `call` with the algorithm of the entry, made by the factory of the first of Op, Rest that
+/// it has; refuses the name if it has none (an algorithm of Python, or of other arguments).
+template <class Op, class... Rest, class Call>
+decltype(auto) call_first(const Owner &owner, const std::string &name, const AlgorithmEntry &entry,
+                          const Options &options, const Call &call) {
+    if (const AlgorithmFactory<typename Op::Alg> *make = entry.factory<typename Op::Alg>()) {
+        return call((*make)(options));
+    }
+    if constexpr (sizeof...(Rest) > 0) {
+        return call_first<Rest...>(owner, name, entry, options, call);
+    } else {
+        refuse_overload(owner, name);
+    }
+}
+
 } // namespace detail
 
 
@@ -511,6 +527,19 @@ typename Op::Alg algorithm_by_name(const std::string &name, const Options &optio
     }
     // 3. result: the algorithm with the options
     return (*make)(options);
+}
+
+/// Calls `call` with the algorithm of `name` and its options, made for the first of the operations
+/// Ops that it fits (the built-in variant, then one's own): the overloads that take an algorithm by
+/// name. An unknown name or option raises Error::wrong_value with the names there are.
+template <class... Ops, class Call>
+decltype(auto) call_by_name(std::string_view name, const Options &options, const Call &call) {
+    // 1. the entry of the name, for this class or one of its bases
+    using First = std::tuple_element_t<0, std::tuple<Ops...>>;
+    const Owner owner = owner_of<First>();
+    const AlgorithmEntry entry = algorithm_registry().find(owner, std::string(name));
+    // 2. result: the operation with the algorithm of the first operation that has a factory
+    return detail::call_first<Ops...>(owner, std::string(name), entry, options, call);
 }
 
 } // namespace cora::dynamics

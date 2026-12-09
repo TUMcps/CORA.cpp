@@ -13,6 +13,8 @@
 // Syntax:
 //           VerifyResult res = sys.verify(problem, specs, alg);
 //           VerifyResult res = sys.verify(problem, specs, custom);
+//           VerifyResult res = sys.verify(problem, specs, name);
+//           VerifyResult res = sys.verify(problem, specs, name, options);
 //
 // Inputs:
 //           sys - a linear system, A a single matrix (n, n)

@@ -48,11 +48,13 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace cora::dynamics {
 
@@ -122,6 +124,11 @@ class LinearARX {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
+    /// The same with the algorithm named `name` (cora::choices("LinearARX.conform", "alg")) and its
+    /// options by name.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          std::string_view name, const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Algorithm<ConformResult(const LinearARX &, const Trajectory &,
@@ -138,6 +145,12 @@ class LinearARX {
     /// time_step (default: their mean step).
     static LinearARX identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                               int64_t order = 2, std::optional<double> time_step = std::nullopt);
+
+    /// The same with the algorithm named `name` (cora::choices("LinearARX.identify", "alg")) and
+    /// its options by name.
+    static LinearARX identify(const Trajectory &trajectories, std::string_view name,
+                              int64_t order = 2, std::optional<double> time_step = std::nullopt,
+                              const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories, order, time_step) fits it.
     static LinearARX identify(

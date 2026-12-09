@@ -17,6 +17,9 @@
 //           R = HA.reach(problem, alg);
 //           R = HA.reach(problem, alg, specs);
 //           R = HA.reach(problem, custom, specs);
+//           R = HA.reach(problem, name);
+//           R = HA.reach(problem, name, specs);
+//           R = HA.reach(problem, name, specs, options);
 //
 // Inputs:
 //           HA - a hybrid automaton with n states

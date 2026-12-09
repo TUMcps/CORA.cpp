@@ -539,7 +539,7 @@ adds a pair at run time.
    every algorithm struct has its line.
 
 To prototype in Python first, decorate a function with
-`@register_algorithm(LinearSys, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
+`@register_algorithm(LinearSys.reach, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
 `sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see
 `src/global/python/cora/dynamics/extend.py`).
 

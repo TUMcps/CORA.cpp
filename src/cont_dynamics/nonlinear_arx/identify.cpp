@@ -22,6 +22,11 @@
 //           sys = NonlinearARX::identify(trajectories, custom, order);
 //           sys = NonlinearARX::identify(trajectories, custom, order, basis);
 //           sys = NonlinearARX::identify(trajectories, custom, order, basis, time_step);
+//           sys = NonlinearARX::identify(trajectories, name);
+//           sys = NonlinearARX::identify(trajectories, name, order);
+//           sys = NonlinearARX::identify(trajectories, name, order, basis);
+//           sys = NonlinearARX::identify(trajectories, name, order, basis, time_step);
+//           sys = NonlinearARX::identify(trajectories, name, order, basis, time_step, options);
 //
 // Inputs:
 //           trajectories - the measured inputs u and outputs y (or states x), one or more

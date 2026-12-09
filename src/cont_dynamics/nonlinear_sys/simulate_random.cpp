@@ -10,6 +10,8 @@
 // Syntax:
 //           traj = sys.simulate_random(problem, alg, points, rng);
 //           traj = sys.simulate_random(problem, custom, points, rng);
+//           traj = sys.simulate_random(problem, name, points, rng);
+//           traj = sys.simulate_random(problem, name, points, rng, options);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs

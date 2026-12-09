@@ -280,11 +280,12 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
   `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` and
   `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
   its pairs registered with `cora.sets.register_binary`), plotting and specifications.
-- `@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "my_alg")` adds an algorithm to
+- `@cora.dynamics.register_algorithm(LinearSys.reach, "my_alg")` adds an algorithm to
   the registry of the library (see Registries below).
-  `sys.reach(X0, t_final=..., alg="my_alg", ...)` then validates the problem as for a built-in
-  algorithm and calls the function with the other keywords. The result is a `ReachSet`, so
-  plotting and specifications work on it.
+  `sys.reach(problem, my_alg(time_step=...))` (or by name) then validates the problem as for a
+  built-in algorithm, checks the options against the function's annotations and `Option` limits,
+  and calls it. The result is a `ReachSet`, so plotting and specifications work on it
+  ([Adding an algorithm](adding_an_algorithm.md)).
 - The building blocks of the reach algorithms are public and checked entries. Inside an
   algorithm they run unchecked, as nested entries:
   - `correction_matrix_state`;
@@ -309,7 +310,12 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 - C++: `cora::dynamics::register_algorithm<MyEuler>(&LinearSys::reach, "my_euler")`, one line per
   built-in algorithm in `src/cont_dynamics/algorithms/<class>_<operation>.cpp`; the CI checks
   that every algorithm struct has its line.
-- Python: `@cora.dynamics.register_algorithm(LinearSys, "my_euler", "reach")`.
+- Python: `@cora.dynamics.register_algorithm(LinearSys.reach, "my_euler")`.
+- Calling by name: every operation that takes an algorithm has the overload
+  `(..., std::string_view name, const Options &options = {})`, which makes the algorithm through
+  the registry (`call_by_name`); the CI checks that every such operation has it. Python's
+  `run_with_kwargs` takes a name, an object of `cora.dynamics.alg` (the built-in structs, bound
+  generically from their `fields()`) or one's own algorithm with its options.
 - Listing: `cora.choices(LinearSys.reach, "alg")`, `cora::choices("LinearSys.reach", "alg")`, and
   `cora.help(LinearSys.reach, "alg")` / `cora::help(...)` print the same table.
 - Files: `include/cora/global/registry.h`, `include/cora/global/help.h`,

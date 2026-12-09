@@ -13,6 +13,9 @@
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, alg);
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, alg, time_step);
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, custom, time_step);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, name);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, name, time_step);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, name, time_step, options);
 //
 // Inputs:
 //           trajectories - the trajectories with states x (and inputs u), one realization each

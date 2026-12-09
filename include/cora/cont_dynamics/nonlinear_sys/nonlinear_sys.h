@@ -55,6 +55,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
@@ -63,6 +64,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace cora::dynamics {
@@ -206,6 +208,11 @@ class NonlinearSys {
     /// with the constant input `input` (N, m) or (m); one trajectory per start point.
     Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSys.simulate", "alg")) and
+    /// its options by name.
+    Trajectory simulate(const SimulationProblem &problem, std::string_view name,
+                        const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
     /// the problem and the options are checked as for a built-in algorithm.
     Trajectory
@@ -216,6 +223,11 @@ class NonlinearSys {
     /// input of input_set; rng makes them repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSys.simulate_random",
+    /// "alg")) and its options by name.
+    Trajectory simulate_random(const RandomSimulationProblem &problem, std::string_view name,
+                               int64_t points, Rng &rng, const Options &options = {}) const;
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory
@@ -249,6 +261,11 @@ class NonlinearSys {
     /// own with run(sys, problem) or start(sys, problem).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearSys> &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSys.reach", "alg")) and
+    /// its options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<NonlinearSys>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
@@ -268,6 +285,11 @@ class NonlinearSys {
     ReachSet<sets::PolyZonotope>
     reach(const ReachProblem<sets::PolyZonotope> &problem,
           const alg::ReachOf<NonlinearSys, sets::PolyZonotope> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("ReachSet<sets.reach", "alg")) and
+    /// its options by name.
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                       std::string_view name, const Options &options = {}) const;
 
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<NonlinearSys, sets::PolyZonotope>>
@@ -328,6 +350,11 @@ class NonlinearSys {
     static NonlinearSys identify(const Trajectory &trajectories,
                                  const alg::NonlinearIdentify &alg = alg::Dmd{},
                                  const IdentifyBasis &basis = {});
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSys.identify", "alg")) and
+    /// its options by name.
+    static NonlinearSys identify(const Trajectory &trajectories, std::string_view name,
+                                 const IdentifyBasis &basis = {}, const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories, basis) fits the system.
     static NonlinearSys
