@@ -29,7 +29,7 @@ from cora.sets import Zonotope
 
 t_final = 3.0
 
-# Four initial sets: different centers, and intervals of different size.
+# Four initial sets: different centers, and boxes of different size.
 centers = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -2.0]]
 scales = [0.05, 0.1, 0.2, 0.4]
 singles = [Zonotope(Tensor(c), s * Tensor.eye(2)) for c, s in zip(centers, scales)]

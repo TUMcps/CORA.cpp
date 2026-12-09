@@ -460,7 +460,7 @@ def sampled_dist_shift(args, work):
         top, second = np.argsort(-y)[:2]
         if top != labels[idx]:
             continue
-        # the interval enclosure of the latent inputs, the property of the two classes
+        # the interval of the latent inputs, the property of the two classes
         std = np.exp(0.5 * logvar[0].astype(np.float64))
         lo = np.concatenate([img.reshape(-1).astype(np.float64), mu[0] - 0.13 * std])
         hi = np.concatenate([img.reshape(-1).astype(np.float64), mu[0] + 0.13 * std])

@@ -80,7 +80,7 @@ def heat_matrix(samples):
 
 
 def initial_state(samples):
-    """The script's aux_getInit(A, samples, 1): 1 on the interval [0, 0.4] x [0, 0.2] x [0, max_z]."""
+    """The script's aux_getInit(A, samples, 1): 1 on the box [0, 0.4] x [0, 0.2] x [0, max_z]."""
     x0 = [0.0] * samples**3
     max_z = 0.1 / (1 / samples) if samples >= 10 else 0.2 / (1 / samples)
     # MATLAB's 0:v runs to floor(v) up to a few ulps of v

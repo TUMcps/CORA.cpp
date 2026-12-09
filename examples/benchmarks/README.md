@@ -231,10 +231,10 @@ verdict 0, CORA's. Before that error CORA.cpp ran for over 30 minutes: Inf times
 (docs/cora-differences.md). The ARCH26 report lists BRKNP01 as verified (52.20 s), with a
 different setup, so the speedup is left out.
 
-**Guard intervals.** The guards of `nondetGuard` and `conZonotope` cut each set by the polytope (the
+**Guard boxes.** The guards of `nondetGuard` and `conZonotope` cut each set by the polytope (the
 rows stay rows on the factors, `ConZonotope::cut`) and box the cut by the option `box`
 (`alg::CutBox`, CORALean's `ConZonotope.BoxMethod`). `fm` uses `fm_passes` Fourier-Motzkin passes
-(`ConZonotope::interval_tight`, default 10), CORALean's float definition bit for bit; the intervals
+(`ConZonotope::interval_tight`, default 10), CORALean's float definition bit for bit; the boxes
 are never tighter than CORA's, and for SRA01-08, SRNA01, SRU01/02 and SPRE22 (`nondetGuard`) the
 verdicts and the number of sets do not change (the times are the same within the noise of the shared
 machine). `cert` takes the dual solution of CORA's two linear programs per coordinate and bounds
@@ -388,7 +388,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 
 [e] LOVO25: a sound verdict, not CORA's script (which writes `res = true`; it runs as
 `LOVO25-script`, 0.09 s, area 8.92e-3, MATLAB 11.4 s). The automaton (with a jump back out of
-`inside`) is reached from 8 pieces of the initial interval with no restart and no cut; 7 pieces give
+`inside`) is reached from 8 pieces of the initial box with no restart and no cut; 7 pieces give
 one final branch with 2 jumps, and the piece with the tangential arc (x1 near 1.288 to 1.291) makes
 CORA's linearization error explode in the jumps in and out, so the flow alone encloses it. The area
 of all sets at x3 = 3.64 is below 1e-2 and none is in `inside`; exactly 2 and exactly 4 crossings
@@ -402,7 +402,7 @@ are shown by simulated trajectories (x1 = 1.2891 and 1.288). The CORA time colum
 | LALO20 W001 | width of x4 0.00380 (CORA 0.004, JuliaReach 0.003) |
 | LALO20 W005 | width of x4 0.0395 (CORA 0.042, JuliaReach 0.019) |
 | LALO20 W01 | width of x4 0.0582 (CORA 0.060, JuliaReach 0.031) |
-| LOVO25 | area 2.24e-3 (CORA 8.9e-3, JuliaReach 9e-5; the flow alone from the whole interval 3.04e-5) |
+| LOVO25 | area 2.24e-3 (CORA 8.9e-3, JuliaReach 9e-5; the flow alone from the whole box 3.04e-5) |
 
 **TRAF22** reads the controls from `examples/data/benchmarks/BEL_Putte-4_2_T-1_controls.csv` (copied from CORA): 33
 segments of 0.1 s, each reached in 20 steps from the end of the one before. CORA's script uses a
@@ -438,7 +438,7 @@ CORA's `lin-adaptive` is not sound as written (its Hessian region and its third-
 `LinReachAdaptiveCora1D.lean`, `AbstrErrAdaptiveTensor3Cora2D.lean`), so the program runs CORA's
 algorithm as CORALean repairs it (`reachAdaptiveFloat`; `docs/cora-differences.md`): the same
 passes, tuning and tensor orders 2 and 3 as CORA's, with the Hessian read over the interval enclosure
-enclosure of the set joined with the linearization point. It needs 38787, 40269 and 28381 sets (CORA
+of the set joined with the linearization point. It needs 38787, 40269 and 28381 sets (CORA
 16501, 22494 and
 25960) and a set costs 0.75 ms, 10.9 ms and 3.3 ms (CORA's 8 ms, 10 ms and 13
 ms). The cost of case (2) is the linear step: its Taylor order is raised until `eta + 2 >= 2 ||A dt||`
@@ -488,7 +488,7 @@ of x4 at t = 20 is 0.0582 (CORA 0.0600). The time of 261 s (machine load 6 to 8)
 CORA's 208 s. The earlier row (224 s, width 0.0571, verdict 1) was an unsound step: it applied the
 summed series matrix to the time-varying input and to the segment (docs/cora-differences.md). The
 sound step keeps the terms apart; with the varying input boxed to n generators before the series
-(CORALean's !918) it was 2.5 % wider than CORA's at t = 3 and gave verdict 0, without the interval
+(CORALean's !918) it was 2.5 % wider than CORA's at t = 3 and gave verdict 0, without the box
 (CORALean's !926) it is within 0.1 %. The abstraction error is CORALean's operation for operation
 (the true error and the radius of the error solutions of a pass are bit for bit its,
 `test_lean_nonlinear_sys_poly_adaptive`); the sets differ by the center shift of `zonotopeEven`,
@@ -507,8 +507,8 @@ because the repaired algorithm differs in its error terms (docs/cora-differences
 differential-algebraic system of 15 states, 27 algebraic variables and 19 inputs, analysed in four runs, each from the end
 set of the one before: normal operation to 0.1 s (time step 0.005), the fault of bus 1 to 0.13 s (0.001), normal operation to
 2 s (0.005) and on to 5 s (0.02), zonotope order 400, Taylor terms 6, `errorOrder` 3, `maxError_x` 0.6 on the five speeds
-and 0 elsewhere, `maxError_y` 0.01. The verdict is the script's: the interval hull of the set at 5 s
-lies in the initial interval, which is the report's goal (R(t) returns to R(0)); the script checks t
+and 0 elsewhere, `maxError_y` 0.01. The verdict is the script's: the interval enclosure of the set at 5 s
+lies in the initial box, which is the report's goal (R(t) returns to R(0)); the script checks t
 = 5, the report asks for some t > tc. The report's x* is the steady state the script computes
 (`steadyState`). The Lagrange remainder is evaluated on the two subsystems of [Althoff, TPS 2014]
 (the buses 1, 2, 6 and 3, 8, with the other buses as inputs, CORA's `indexForSubsystems`, ported in
@@ -622,7 +622,7 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 [b] Single Pendulum: CROWN-Reach's ARCH-COMP 2026 repeatability code (0.647 s, `single_pendulum.cpp:124`) checks an empty unsafe set (x1 <= 0 and x1 >= 1 at once) instead of theta outside [0, 1]; the report does not mention it.
 
 [c] Attitude Control: CROWN-Reach's ARCH-COMP 2026 repeatability code (3.237 s,
-`attitude_control.cpp:147`) has an empty unsafe interval (x4 >= -0.4 and x4 <= -0.6, where the
+`attitude_control.cpp:147`) has an empty unsafe box (x4 >= -0.4 and x4 <= -0.6, where the
 report has x4 in [-0.7, -0.6]); the report does not mention it.
 
 [d] Double Pendulum less-robust: CORA.cpp runs the script's time step 0.01 with CORA's loop (45 s at load 7, 56 s at load 11; the script row 0.14 s); CORALean's region step (`CORACPP_ERROR_BOUND=region`) fails its region check at 0.01 and needs 0.005 (62 s and 0.18 s); CORA.cpp splits the initial set (depth 14: 3103 pieces reached, 1552 leaves, up to 12 splits deep, 8 threads), as CROWN-Reach does with 5 x 5 x 3 x 3 uniform pieces; the script without splitting is UNKNOWN for CORA and CORA.cpp (the second row), CORA's 5.604 s is for that UNKNOWN. JuliaReach verifies it in 824.729 s.
@@ -678,8 +678,8 @@ reach-tanh, checked at t = 0.5, 1, ..., 5).
   enclosure of the initial set (tested to cover it), VERIFIED needs every leaf verified, and a piece
   is split at most `depth - 1` times as CORA does; the depth-first search with the early stop gives
   CORA's verdict. FALSIFIED still needs a simulated run. CORA's `split(pZ, n)` encloses
-  `zonotope(pZ)` by a parallelotope, which is the interval itself for an interval, so the pieces agree for
-  the intervals of every instance here.
+  `zonotope(pZ)` by a parallelotope, which for a box is the box itself, so the pieces agree for the
+  boxes of every instance here.
 - *The VCAS loop* (the script's, not a class of CORA): the advisory is taken only when its logit beats all
   others on the whole set (else UNKNOWN), which is sound. The script's acceleration rule is not sound for the
   report's problem: it sets the acceleration to 0 whenever the climb rate complies, also when the previous
@@ -726,7 +726,7 @@ the set of the step by a zonotope first (`priv_lin_reach_poly`), which is looser
 sigmoid, 0.1 and 0.05 verify the remain). The Unicycle row "with the report's disturbance" adds
 w in 1e-4 [-1, 1] to the speed, which the report states and the script sets to 0; it verifies too.
 The Double Pendulum less-robust reach of the script stops at t = 0.05, where the set leaves the safe
-interval (CORA's is also UNKNOWN); splitting verifies it only at `depth` 14 (depth 12 ends UNKNOWN
+box (CORA's is also UNKNOWN); splitting verifies it only at `depth` 14 (depth 12 ends UNKNOWN
 after 1277 pieces, depth 14 verifies after 3103 pieces; the pieces are cut where the radius times
 the sensitivity is largest, not uniformly). The falsifications are the simulated runs `x0 = (1.3, 1,
 1, 1)` (more-robust: x3 = -1.510 < -1.5 at t = 0.32) and the Airplane run from `(0, 0, 0, 1, 1, 0,
@@ -751,7 +751,7 @@ the splitting of `verify` (rule 0: CORA's sensitivity, 1: `widest`; for CartPole
 **Not ported here.** CORA's `refine` of the network (order 2 in a layer, which QUAD's script uses; `NeuralNetwork` has order 1),
 `LinearSys`, `LinParamSys` plants and the discrete-time systems of CORA's `neurNetContrSys` (the VCAS loop is the
 benchmark's own, composed of `NeuralNetwork::evaluate` and `PolyZonotope` maps), the root layer, and CORA's check of
-the Docking sets (above). `split(pZ, n)` of a set that is not an interval splits its interval enclosure.
+the Docking sets (above). `split(pZ, n)` of a set that is not a box splits its enclosing parallelotope.
 CORA's `refine` in QUAD's script is not used for ARCH-COMP (a leftover of the network-reduction
 work), and QUAD verifies with order 1; order-k evaluation is CORA.cpp#112.
 
