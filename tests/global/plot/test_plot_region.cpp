@@ -433,6 +433,82 @@ void a_label_with_two_looks_is_warned_about() {
           "one warning");
 }
 
+// The columns follow the labels and the width of the group, one to four.
+void the_legend_columns_follow_labels_and_width() {
+    const std::vector<std::string> two = {"a", "b"}, six(6, "a long label here");
+    check(FigureGrid::legend_columns(two, 20) == 2,
+          "two short labels in a wide group: two columns");
+    check(FigureGrid::legend_columns(six, 100) == 4, "never more than four");
+    check(FigureGrid::legend_columns(six, 10) == 2, "long labels in a narrow group: fewer");
+    check(FigureGrid::legend_columns(six, 1) == 1 && FigureGrid::legend_columns({}, 10) == 1,
+          "at least one column, also without labels");
+    check(FigureGrid::legend_columns(std::vector<std::string>(1, "x"), 100) == 1,
+          "one entry: one column");
+}
+
+// A grid whose cells hold a region and a set (first cell), and a region (second cell).
+FigureGrid legend_grid() {
+    FigureGrid grid(1, 2);
+    plot(grid.at(0, 0), Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.label = "Set"});
+    plot(grid.at(0, 0), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0.5)),
+         {0, 1}, {.label = "Unsafe"});
+    plot(grid.at(0, 1), Specification::safe_set(test::halfspace(test::column({1, 0}), 0.5)), {0, 1},
+         {.label = "Safe"});
+    grid.at(0, 0).legend();
+    return grid;
+}
+
+// All exports list the entries in the same order: cell by cell, by zorder (the region is first).
+void the_joint_legend_has_one_order_in_every_export() {
+    const FigureGrid grid = legend_grid();
+    const std::vector<const Figure::Layer *> layers = grid.joint_legend_layers();
+    check(layers.size() == 3 && layers[0]->label == "Unsafe" && layers[1]->label == "Set" &&
+              layers[2]->label == "Safe",
+          "the layers: Unsafe, Set, Safe");
+    const std::string tikz = grid.tikz(), svg = grid.svg();
+    check(tikz.find("\\addlegendentry{Unsafe}") < tikz.find("\\addlegendentry{Set}") &&
+              tikz.find("\\addlegendentry{Set}") < tikz.find("\\addlegendentry{Safe}"),
+          "TikZ: the same order");
+    check(svg.find(">Unsafe<") < svg.find(">Set<") && svg.find(">Set<") < svg.find(">Safe<"),
+          "SVG: the same order");
+    // one frame for the whole group, none in the cells; the swatches show face and edge
+    check(count(svg, "rx=\"3\"") == 1 && count(svg, ">Unsafe<") == 1, "SVG: one joint legend");
+    check(has(svg, "<rect x=") && has(svg, "fill=\"" + cora_color("CORA:unsafeLight").hex() +
+                                               "\" fill-opacity=\"1\" stroke=\"" +
+                                               cora_color("CORA:unsafe").hex() + "\"/>"),
+          "SVG: the swatch has the face and the edge");
+    // per-axes legends: only the cell whose legend is on
+    FigureGrid each = legend_grid();
+    each.joint_legend = false;
+    check(count(each.svg(), "rx=\"3\"") == 1 && each.joint_legend_layers().empty() &&
+              !has(each.svg(), ">Safe<"),
+          "joint_legend off: the legend of the cell");
+    // a group without a legend, and a single figure, have no joint one
+    FigureGrid none(1, 2);
+    plot(none.at(0, 0), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 1)), {0, 1},
+         {.label = "x"});
+    check(none.joint_legend_layers().empty() && !has(none.svg(), "rx=\"3\""),
+          "no legend is on: none shown");
+}
+
+// The frame lies on top of the layers: axis on top in every axes, and last in the SVG.
+void the_frame_lies_on_top_of_the_layers() {
+    FigureGrid grid(1, 2);
+    for (int c = 0; c < 2; ++c) {
+        plot(grid.at(0, c), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0.5)),
+             {0, 1});
+    }
+    check(count(grid.tikz(), "axis on top") == 2 && count(grid.tikz(), "\\nextgroupplot[") == 2,
+          "TikZ: axis on top in each axes of a group");
+    Figure one;
+    plot(one, Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0.5)), {0, 1});
+    check(count(one.tikz(), "axis on top") == 1, "TikZ: and in a single axes");
+    const std::string svg = one.svg();
+    check(svg.find("<g fill=") < svg.find("fill=\"none\" stroke=\"black\"/>"),
+          "SVG: the frame is drawn after the region");
+}
+
 // SVG: one group holds the colors; the face has no stroke and the edge no fill.
 void the_svg_draws_face_and_edge_apart() {
     Figure fig;
@@ -490,6 +566,9 @@ int main() {
         // the joint legend and the group files
         a_group_writes_a_file_per_cell();
         a_joint_legend_names_each_label_once();
+        the_frame_lies_on_top_of_the_layers();
+        the_legend_columns_follow_labels_and_width();
+        the_joint_legend_has_one_order_in_every_export();
         a_label_with_two_looks_is_warned_about();
         the_svg_draws_face_and_edge_apart();
     });

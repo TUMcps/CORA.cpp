@@ -193,6 +193,28 @@ class Tikz(unittest.TestCase):
         self.assertGreater(text.index("\\ref{legend}"), text.index("\\end{groupplot}"))
         self.assertNotIn("legend pos", text)
 
+    def test_the_joint_legend_reads_by_rows_in_the_order_of_tikz_and_uses_its_columns(self):
+        fig = cora.plotting.subplots(1, 2, figsize=(4, 3))
+        sets = [cora.sets.Zonotope(cora.Tensor([float(k), 0.0]), 0.1 * cora.Tensor.eye(2))
+                for k in range(5)]
+        names = [f"label {k}" for k in range(5)]
+        for k, (Z, name) in enumerate(zip(sets, names, strict=True)):
+            cora.plotting.plot(Z, ax=fig[0, k % 2], label=name)
+        legend = fig.legend()
+        columns = cora._cora.FigureGrid.legend_columns(names, 4 * 2.54)
+        self.assertEqual(legend._ncols, columns)
+        # matplotlib fills columns first: the texts, put back by rows, are the labels in order
+        texts = [t.get_text() for t in legend.get_texts()]
+        rows = -(-len(names) // columns)
+        by_rows = [texts[c * rows + r] for r in range(rows) for c in range(columns)]
+        # first appearance by cell row-major: the first cell's labels, then the second's
+        self.assertEqual(by_rows[:5], ["label 0", "label 2", "label 4", "label 1", "label 3"])
+        # the TikZ legend lists the same
+        tikz = fig.tikz()
+        order = [tikz.index("\\addlegendentry{" + n + "}") for n in by_rows[:5]]
+        self.assertEqual(order, sorted(order))
+        self.assertIn(f"legend columns={columns}", tikz)
+
     def test_legends_of_each_axes_can_be_kept(self):
         fig = self.two_walls()
         fig.legend(each=True)

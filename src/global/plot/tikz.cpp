@@ -503,6 +503,8 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
     }
     o.push_back("xmin=" + aux_fixed(a.lim.x0, a.dx) + ", xmax=" + aux_fixed(a.lim.x1, a.dx));
     o.push_back("ymin=" + aux_fixed(a.lim.y0, a.dy) + ", ymax=" + aux_fixed(a.lim.y1, a.dy));
+    // the frame, the ticks and their labels lie above the layers (regions reach the frame)
+    o.emplace_back("axis on top");
     if (fig.dimension == 3) {
         o.push_back("zmin=" + aux_fixed(a.lim.z0, a.dz) + ", zmax=" + aux_fixed(a.lim.z1, a.dz));
         o.push_back("view={" + aux_fixed(fig.azimuth, 2) + "}{" + aux_fixed(fig.elevation, 2) +
@@ -563,19 +565,10 @@ std::string aux_legend_name(const std::string &prefix) {
     return name + "legend";
 }
 
-// The columns of the joint legend that fit the group (an entry: 1.2cm and 0.17cm per character).
-int aux_legend_columns(const std::vector<std::pair<std::string, std::string>> &entries, int cols,
-                       const std::string &width) {
-    double cell = 5;
-    if (width.size() > 2 && width.compare(width.size() - 2, 2, "cm") == 0) {
-        cell = std::strtod(width.c_str(), nullptr);
-    }
-    double longest = 0;
-    for (const auto &e : entries) {
-        longest = std::max(longest, 1.2 + 0.17 * static_cast<double>(e.second.size()));
-    }
-    const int fit = static_cast<int>(cell * cols / longest);
-    return std::clamp(fit, 1, std::min(4, static_cast<int>(entries.size())));
+// The width of a group in cm: a cell is as wide as asked in cm, else 5cm.
+double aux_group_width(const std::string &width, int cols) {
+    const bool cm = width.size() > 2 && width.compare(width.size() - 2, 2, "cm") == 0;
+    return (cm ? std::strtod(width.c_str(), nullptr) : 5.0) * cols;
 }
 
 // A grid of figures (or one) as a tikzpicture, and as a document if asked.
@@ -645,7 +638,13 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
     }
     // The joint legend, named after the file, with the first axes of the group holding it.
     const std::string legend_name = aux_legend_name(table_prefix);
-    const int columns = w.joint ? aux_legend_columns(w.joint_entries, cols, options.width) : 0;
+    std::vector<std::string> labels;
+    labels.reserve(w.joint_entries.size());
+    for (const auto &entry : w.joint_entries) {
+        labels.push_back(entry.second);
+    }
+    const int columns =
+        w.joint ? FigureGrid::legend_columns(labels, aux_group_width(options.width, cols)) : 0;
     const std::string legend_options = "  legend to name=" + legend_name +
                                        ", legend columns=" + std::to_string(columns) +
                                        ", legend cell align=left";

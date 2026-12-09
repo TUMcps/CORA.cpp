@@ -75,32 +75,39 @@ class Figure:
         return len(self._axes)
 
     def legend(self, each=False, **kwargs):
-        """The legend of the figure: one joint legend centred below all axes, with the labels of
-        every axes once, in the order they first appear (`ncol` defaults to at most 4 columns); with
-        `each=True` every axes gets its own legend, as `ax.legend(**kwargs)`. TikZ follows."""
+        """The legend of the figure: one joint legend centred below all axes, with the entries of
+        every axes in the order TikZ and SVG list them (cell by cell, row by row, layers as
+        drawn), read left to right, in as many columns as fit (`FigureGrid.legend_columns`).
+        Entries merge if label and look are the same, else both stay, with a warning. With
+        `each=True` every axes has its own legend, as `ax.legend(**kwargs)`. TikZ and SVG follow."""
         self.joint_legend = not each
         if each:
             for ax in self._axes:
                 ax.legend(**kwargs)
             return None
-        handles, labels, looks = [], [], []
+        from matplotlib.lines import Line2D
+        entries, looks = [], []
         for ax in self._axes:
-            for handle, label in zip(*ax.get_legend_handles_labels(), strict=True):
+            for label, handle in _ordered_handles(ax):
                 # entries merge only if label and look are the same; else both stay, with a warning
                 look = _look(handle)
-                if (label, look) in zip(labels, looks, strict=True):
+                if (label, look) in looks:
                     continue
-                if label in labels:
+                if label in [e[0] for e in entries]:
                     warnings.warn(f"legend: the label '{label}' stands for different looks; give "
                                   "them different labels", stacklevel=2)
-                handles.append(handle)
-                labels.append(label)
-                looks.append(look)
-        kwargs.setdefault("loc", "lower center")
-        kwargs.setdefault("ncol", max(1, min(4, len(labels))))
-        legend = self.mpl.legend(handles, labels, **kwargs)
-        self.mpl.tight_layout(rect=(0, 0.1, 1, 1))
-        return legend
+                entries.append((label, handle))
+                looks.append((label, look))
+        columns = _CoreGrid.legend_columns([e[0] for e in entries], self.mpl.get_figwidth() * 2.54)
+        # matplotlib fills columns top to bottom: reorder (with blanks) so that it reads by rows
+        rows = -(-len(entries) // columns)
+        blank = ("", Line2D([], [], alpha=0))
+        padded = entries + [blank] * (rows * columns - len(entries))
+        ordered = [padded[r * columns + c] for c in range(columns) for r in range(rows)]
+        kwargs.setdefault("loc", "outside lower center")
+        kwargs.setdefault("ncol", columns)
+        self.mpl.set_layout_engine("constrained")
+        return self.mpl.legend([e[1] for e in ordered], [e[0] for e in ordered], **kwargs)
 
     def core(self):
         """The C++ figure grid with everything drawn so far, and the matplotlib texts and limits."""
@@ -141,6 +148,18 @@ class Figure:
         """matplotlib's show."""
         import matplotlib.pyplot as plt
         plt.show()
+
+
+def _ordered_handles(ax):
+    """The labelled handles of the axes in the order its layers are drawn (zorder, then added);
+    handles that matplotlib was given directly follow."""
+    by_label = {}
+    for handle, label in zip(*ax.get_legend_handles_labels(), strict=True):
+        by_label.setdefault(label, []).append(handle)
+    layers = sorted((m for m in core_figure(ax).layers() if m["label"]), key=lambda m: m["zorder"])
+    ordered = [(m["label"], by_label[m["label"]].pop(0))
+               for m in layers if by_label.get(m["label"])]
+    return ordered + [(label, h) for label, hs in by_label.items() for h in hs]
 
 
 def _look(handle):

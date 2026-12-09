@@ -62,6 +62,12 @@ def core_figure(ax):
         ax._cora_drawn = 0
         if getattr(ax, "name", "") == "3d":
             ax.view_init(elev=ax._cora_figure.elevation, azim=ax._cora_figure.azimuth - 90)
+        else:
+            # the frame, the ticks and their labels lie above everything drawn (regions reach it)
+            for spine in ax.spines.values():
+                spine.set_zorder(10)
+            ax.xaxis.set_zorder(10)
+            ax.yaxis.set_zorder(10)
     return ax._cora_figure
 
 

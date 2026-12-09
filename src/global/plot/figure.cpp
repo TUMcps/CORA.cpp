@@ -60,6 +60,13 @@ void aux_override(const std::optional<std::array<double, 2>> &lim, double &lo, d
     }
 }
 
+// Whether two layers look the same in a legend: kind, colors, widths, opacity, dashes.
+bool aux_same_look(const Figure::Layer &a, const Figure::Layer &b) {
+    return a.kind == b.kind && a.edge.hex() == b.edge.hex() && a.face.hex() == b.face.hex() &&
+           a.filled == b.filled && a.face_alpha == b.face_alpha && a.line_width == b.line_width &&
+           a.radius == b.radius && a.dashed == b.dashed;
+}
+
 // The polygons with an area are united; points and segments have none and stay as they are.
 std::vector<Outline> aux_unite(std::vector<Outline> polygons) {
     std::vector<Outline> degenerate; // points and segments have no area to unite
@@ -185,6 +192,58 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
             piece.clear();
         }
     }
+}
+
+// Whether the joint legend is shown: wanted, for several cells, and on in one of them.
+bool aux_legend_shown(bool wanted, const std::vector<Figure> &cells) {
+    return wanted && cells.size() > 1 &&
+           std::any_of(cells.begin(), cells.end(), [](const Figure &f) { return f.legend_on; });
+}
+
+// The width of the longest legend entry in cm: 1.2 and 0.17 per character (at least 1).
+double aux_longest_entry(const std::vector<std::string> &labels) {
+    double longest = 1;
+    for (const std::string &label : labels) {
+        longest = std::max(longest, 1.2 + 0.17 * static_cast<double>(label.size()));
+    }
+    return longest;
+}
+
+// Adds the layer to the entries unless one of its label and look is there; another look is warned.
+void aux_join_entry(std::vector<const Figure::Layer *> &entries, std::vector<std::string> &warned,
+                    const Figure::Layer *l) {
+    const auto same_label = [&](const Figure::Layer *e) { return e->label == l->label; };
+    const auto same_look = [&](const Figure::Layer *e) {
+        return same_label(e) && aux_same_look(*e, *l);
+    };
+    if (l->label.empty() || std::any_of(entries.begin(), entries.end(), same_look)) {
+        return;
+    }
+    if (std::any_of(entries.begin(), entries.end(), same_label) &&
+        std::find(warned.begin(), warned.end(), l->label) == warned.end()) {
+        warned.push_back(l->label);
+        warn("CORA:plot", "legend: the label '" + l->label +
+                              "' stands for different looks; give them different labels");
+    }
+    entries.push_back(l);
+}
+
+// The entries of all cells: cell by cell, layer by layer in the order they are drawn.
+std::vector<const Figure::Layer *> aux_joined_entries(const std::vector<Figure> &cells) {
+    std::vector<const Figure::Layer *> entries;
+    std::vector<std::string> warned;
+    for (const Figure &cell : cells) {
+        std::vector<const Figure::Layer *> stacked;
+        for (const Figure::Layer &l : cell.layers()) {
+            stacked.push_back(&l);
+        }
+        std::stable_sort(stacked.begin(), stacked.end(),
+                         [](const auto *p, const auto *q) { return p->zorder < q->zorder; });
+        for (const Figure::Layer *l : stacked) {
+            aux_join_entry(entries, warned, l);
+        }
+    }
+    return entries;
 }
 
 } // namespace
@@ -409,6 +468,24 @@ FigureGrid::FigureGrid(int rows, int cols) : rows_(rows), cols_(cols) {
     }
     // 2. the cells
     cells_.resize(static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols));
+}
+
+
+// The Joint Legend --------------------------------------------------------------------------------
+
+// The labelled layers of all cells, in the order of their first appearance, one per look.
+std::vector<const Figure::Layer *> FigureGrid::joint_legend_layers() const {
+    // 1. the entries of all cells, if the legend is shown
+    return aux_legend_shown(joint_legend, cells_) ? aux_joined_entries(cells_)
+                                                  : std::vector<const Figure::Layer *>{};
+}
+
+int FigureGrid::legend_columns(const std::vector<std::string> &labels, double width_cm) {
+    // 1. the width of the longest entry
+    const double longest = aux_longest_entry(labels);
+    // 2. as many columns as fit, at most 4 and at most one per entry
+    const int fit = static_cast<int>(width_cm / longest);
+    return std::clamp(fit, 1, std::max(1, std::min(4, static_cast<int>(labels.size()))));
 }
 
 const Figure &FigureGrid::at(int row, int col) const {

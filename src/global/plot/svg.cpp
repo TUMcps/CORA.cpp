@@ -348,6 +348,58 @@ double aux_text_width(const std::string &s) {
     return 7.5 * n;
 }
 
+// One legend entry: the swatch with the fill and the edge of the layer, and its label.
+void aux_legend_entry(std::ostringstream &out, const Figure::Layer &l, double x, double row) {
+    const Color swatch = l.filled || l.kind == Figure::Kind::region ? l.face : l.edge;
+    out << "<rect x=\"" << x + 8 << "\" y=\"" << row - 12 << "\" width=\"14\" height=\"10\""
+        << " fill=\"" << swatch.hex() << "\" fill-opacity=\"" << (l.filled ? l.face_alpha : 1.0)
+        << "\" stroke=\"" << l.edge.hex() << "\"/>\n<text x=\"" << x + 28 << "\" y=\"" << row - 3
+        << "\">" << aux_text(l.label) << "</text>\n";
+}
+
+// The joint legend of a grid: where it stands below the cells, and what it needs.
+struct JointLegend {
+    std::vector<const Figure::Layer *> layers;
+    int columns = 1;
+    double column_width = 0, w = 0, h = 0;
+};
+
+JointLegend aux_joint_legend(const FigureGrid &grid) {
+    JointLegend j;
+    j.layers = grid.joint_legend_layers();
+    if (j.layers.empty()) {
+        return j;
+    }
+    std::vector<std::string> labels;
+    double text = 0;
+    for (const Figure::Layer *l : j.layers) {
+        labels.push_back(l->label);
+        text = std::max(text, aux_text_width(l->label));
+    }
+    // columns as many as fit the width of the drawing (96 pixels to the inch)
+    j.columns = FigureGrid::legend_columns(labels, grid.width / 96 * 2.54);
+    j.column_width = 14 + 6 + text + 16;
+    const int rows = (static_cast<int>(labels.size()) + j.columns - 1) / j.columns;
+    j.w = 8 + j.column_width * j.columns;
+    j.h = 16 * rows + 8;
+    return j;
+}
+
+// The framed joint legend centred at the bottom, its entries row by row.
+void aux_joint_legend_draw(std::ostringstream &out, const JointLegend &j, double width,
+                           double height) {
+    if (j.layers.empty()) {
+        return;
+    }
+    const double x = (width - j.w) / 2, y = height - j.h - 8;
+    out << "<rect x=\"" << x << "\" y=\"" << y << "\" width=\"" << j.w << "\" height=\"" << j.h
+        << "\" rx=\"3\" fill=\"#ffffff\" stroke=\"#cccccc\"/>\n";
+    for (std::size_t i = 0; i < j.layers.size(); ++i) {
+        const int k = static_cast<int>(i), row = k / j.columns, column = k % j.columns;
+        aux_legend_entry(out, *j.layers[i], x + column * j.column_width, y + 20 + 16 * row);
+    }
+}
+
 // The legend: framed, in the corner of the axes that covers the least of the sets (loc="best").
 void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
     std::vector<const Figure::Layer *> rows;
@@ -376,12 +428,7 @@ void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
         << "\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.85\" stroke=\"#cccccc\"/>\n";
     double row = y + 4 + 16;
     for (const Figure::Layer *l : rows) {
-        const Color swatch = l->filled || l->kind == Figure::Kind::region ? l->face : l->edge;
-        out << "<rect x=\"" << x + 8 << "\" y=\"" << row - 12 << "\" width=\"14\" height=\"10\""
-            << " fill=\"" << swatch.hex() << "\" fill-opacity=\""
-            << (l->filled ? l->face_alpha : 1.0) << "\" stroke=\"" << l->edge.hex()
-            << "\"/>\n<text x=\"" << x + 28 << "\" y=\"" << row - 3 << "\">" << aux_text(l->label)
-            << "</text>\n";
+        aux_legend_entry(out, *l, x, row);
         row += 16;
     }
 }
@@ -433,7 +480,7 @@ void aux_three_dimensional(std::ostringstream &out, const Figure &fig, Frame f) 
 
 // The group of one figure in the cell at (x, y) of size width x height, with `lim` as limits.
 std::string aux_figure(const Figure &fig, double x, double y, double width, double height,
-                       const Figure::Limits &lim, bool x_ticks, bool y_ticks) {
+                       const Figure::Limits &lim, bool x_ticks, bool y_ticks, bool own_legend) {
     const double left = 70, right = 20, top = fig.title.empty() ? 20 : 40, bottom = 55;
     Frame f{left, top, width - left - right, height - top - bottom, lim};
     std::ostringstream out;
@@ -457,7 +504,7 @@ std::string aux_figure(const Figure &fig, double x, double y, double width, doub
         out << "<text x=\"" << left + f.pw / 2 << "\" y=\"22\" text-anchor=\"middle\" "
             << "font-size=\"15\">" << aux_text(fig.title) << "</text>\n";
     }
-    if (fig.legend_on) {
+    if (fig.legend_on && own_legend) {
         aux_legend(out, fig, f);
     }
     out << "</g>\n";
@@ -489,7 +536,7 @@ Figure::Limits aux_shared_limits(const std::vector<Figure> &cells) {
 /// A cell with its own limits unless the axis is shared; the numbers of a shared axis are written
 /// at the last row and the first column.
 std::string aux_grid_cell(const FigureGrid &grid, int r, int c, const Figure::Limits &shared,
-                          double cw, double ch) {
+                          double cw, double ch, bool own_legend) {
     const Figure &f = grid.at(r, c);
     const double top = f.title.empty() ? 20 : 40;
     Figure::Limits lim = f.limits(cw - 90, ch - top - 55);
@@ -502,7 +549,20 @@ std::string aux_grid_cell(const FigureGrid &grid, int r, int c, const Figure::Li
         lim.y1 = shared.y1;
     }
     return aux_figure(f, c * cw, r * ch, cw, ch, lim, !grid.share_x || r == grid.rows() - 1,
-                      !grid.share_y || c == 0);
+                      !grid.share_y || c == 0, own_legend);
+}
+
+// The height that the joint legend takes at the bottom of the drawing.
+double aux_strip(const JointLegend &joint) { return joint.layers.empty() ? 0 : joint.h + 16; }
+
+// The cells in rows and columns, without legends of their own if there is a joint one.
+void aux_cells(std::ostringstream &out, const FigureGrid &grid, const Figure::Limits &shared,
+               const JointLegend &joint, double cw, double ch) {
+    for (int r = 0; r < grid.rows(); ++r) {
+        for (int c = 0; c < grid.cols(); ++c) {
+            out << aux_grid_cell(grid, r, c, shared, cw, ch, joint.layers.empty());
+        }
+    }
 }
 
 } // namespace
@@ -516,7 +576,7 @@ std::string Figure::svg() const {
     // 2. the limits of the axes in the drawing area
     const Limits lim = limits(width - 90, height - top - 55);
     // 3. the picture
-    return aux_root(width, height) + aux_figure(*this, 0, 0, width, height, lim, true, true) +
+    return aux_root(width, height) + aux_figure(*this, 0, 0, width, height, lim, true, true, true) +
            "</svg>\n";
 }
 
@@ -527,23 +587,21 @@ void Figure::save(const std::string &path) const {
 
 // The cells side by side; a shared axis has the union of its cells' limits, labels on the last row.
 std::string FigureGrid::svg() const {
-    // 1. the size of a cell
-    const double cw = width / cols_, ch = height / rows_;
-    // 2. the limits of the shared axes
-    const Figure::Limits shared = aux_shared_limits(cells_);
+    // 1. the joint legend, if any, takes a strip at the bottom
+    const JointLegend joint = aux_joint_legend(*this);
+    // 2. the size of a cell: the rest of the drawing, shared out
+    const double cw = width / cols_, ch = (height - aux_strip(joint)) / rows_;
     // 3. the picture
     std::ostringstream out;
     // 4. the frame
     out << aux_root(width, height);
-    // 5. cell by cell
-    for (int r = 0; r < rows_; ++r) {
-        for (int c = 0; c < cols_; ++c) {
-            out << aux_grid_cell(*this, r, c, shared, cw, ch);
-        }
-    }
-    // 6. the end of the picture
+    // 5. cell by cell, the limits of the shared axes
+    aux_cells(out, *this, aux_shared_limits(cells_), joint, cw, ch);
+    // 6. the joint legend below the cells
+    aux_joint_legend_draw(out, joint, width, height);
+    // 7. the end of the picture
     out << "</svg>\n";
-    // 7. result
+    // 8. result
     return out.str();
 }
 

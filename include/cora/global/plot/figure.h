@@ -249,6 +249,15 @@ class FigureGrid {
     /// The size of the whole drawing in pixels.
     double width = 640, height = 480;
 
+    /// The labelled layers of the joint legend, none unless it is shown (`joint_legend`, several
+    /// cells, a legend on). Cell by cell, by zorder, one per label and look; a label with two
+    /// looks is warned about once. TikZ, SVG and the Python plot list the same.
+    std::vector<const Figure::Layer *> joint_legend_layers() const;
+
+    /// The columns of a joint legend of `labels` in a group `width_cm` wide: as many as fit, 1 to
+    /// 4 (an entry takes about 1.2 cm and 0.17 cm per character); TikZ, SVG and Python use it.
+    static int legend_columns(const std::vector<std::string> &labels, double width_cm);
+
     /// The number of rows.
     int rows() const { return rows_; }
 

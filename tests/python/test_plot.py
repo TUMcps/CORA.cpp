@@ -188,6 +188,19 @@ class Plot(unittest.TestCase):
         self.assertEqual(tuple(box.get_edgecolor()[:3]), cora.plotting.cora_color("CORA:unsafe"))
         self.fig.canvas.draw()
 
+    def test_the_frame_and_ticks_lie_above_the_regions_which_stay_clipped(self):
+        cora.plotting.plot(self.X0, ax=self.ax)
+        region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax)
+        # spines, ticks above everything drawn; the region below them, clipped to the axes
+        artists = [a for a in self.ax.get_children() if hasattr(a, "get_zorder")]
+        drawn = [a.get_zorder() for a in artists
+                 if a not in list(self.ax.spines.values()) + [self.ax.xaxis, self.ax.yaxis]]
+        frame = [s.get_zorder() for s in self.ax.spines.values()] + [
+            self.ax.xaxis.get_zorder(), self.ax.yaxis.get_zorder()]
+        self.assertGreater(min(frame), max(drawn))
+        self.assertTrue(region.face.get_clip_on() and region.edge.get_clip_on())
+        self.assertLess(region.face.get_zorder(), min(s.get_zorder() for s in self.ax.spines.values()))
+
     def test_the_style_of_a_specification_follows_its_row(self):
         P = cora.sets.Polytope
         T = cora.Tensor

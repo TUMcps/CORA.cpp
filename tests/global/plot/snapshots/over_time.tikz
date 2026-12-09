@@ -5,6 +5,7 @@
   ylabel={$x_1$},
   xmin=-0.05, xmax=1.05,
   ymin=0.307655, ymax=1.163994,
+  axis on top,
   legend cell align=left,
 ]
   \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, area legend] coordinates {

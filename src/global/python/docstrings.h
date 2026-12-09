@@ -1171,6 +1171,12 @@ inline constexpr const char *FigureGrid_joint_legend =
     "below the grid in TikZ and in the Python plot: the labels of all cells, each once, in "
     "the order they appear. Without it every cell has its own legend. (SVG: always per cell.)";
 
+// FigureGrid_legend_columns
+inline constexpr const char *FigureGrid_legend_columns =
+    "The columns of a joint legend of `labels` in a group `width_cm` wide: as many as fit, 1 "
+    "to 4 (an entry takes about 1.2 cm and 0.17 cm per character); TikZ, SVG and Python use "
+    "it.";
+
 // FigureGrid_rows
 inline constexpr const char *FigureGrid_rows = "The number of rows.";
 
