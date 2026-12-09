@@ -23,7 +23,8 @@ Syntax:
 Inputs:
           obj - what is drawn, by its type: a ReachSet of LinearSys/NonlinearSys.reach, a Zonotope
             or an Interval (filled, in the next default color), a Trajectory from simulate, points
-            from rand_point (N, n), or a Specification (the region it forbids); plot_rand_point
+            from rand_point (N, n), or a Specification (the set, a polytope as a region; red
+            for an unsafe set and green for a safe set; another set as itself); plot_rand_point
             takes a set
           dims - the one, two or three dimensions to show (default (0, 1)); three need axes of
             projection="3d"
@@ -37,12 +38,15 @@ Inputs:
             matplotlib
 
 Outputs:
-          artist - what was drawn: one matplotlib artist, or a list of them
+          artist - what was drawn: one matplotlib artist, or a list of them; a region (the polytope
+            of a Specification) is one container with the face and the edge, which has set_color,
+            set_edgecolor, set_facecolor, set_alpha, set_label and remove, and is redrawn when the
+            limits of the axes change
 """
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -58,6 +62,12 @@ def core_figure(ax):
         ax._cora_drawn = 0
         if getattr(ax, "name", "") == "3d":
             ax.view_init(elev=ax._cora_figure.elevation, azim=ax._cora_figure.azimuth - 90)
+        else:
+            # the frame, the ticks and their labels lie above everything drawn (regions reach it)
+            for spine in ax.spines.values():
+                spine.set_zorder(10)
+            ax.xaxis.set_zorder(10)
+            ax.yaxis.set_zorder(10)
     return ax._cora_figure
 
 
@@ -189,13 +199,10 @@ def _draw_polygons(ax, layer, style):
     """All polygons of the layer as one path, so that holes stay open and the fill is one region."""
     import numpy as np
     from matplotlib.patches import PathPatch
-    from matplotlib.path import Path
-    # a closed Path takes its last vertex as the closing code, so the first vertex is repeated there
     polygons = [np.asarray(p, dtype=float) for p in layer["polygons"]]
-    paths = [Path(np.vstack([p, p[:1]]), closed=True) if len(p) >= 3 else Path(p) for p in polygons]
     face = layer["face"]
     patch = PathPatch(
-        Path.make_compound_path(*paths) if paths else Path(np.empty((0, 2))),
+        _compound_path(polygons),
         facecolor=(*face, layer["face_alpha"]) if face is not None else "none",
         fill=face is not None, edgecolor=layer["edge"], linewidth=layer["line_width"],
         linestyle=":" if layer["dashed"] else "-", joinstyle="miter", zorder=layer["zorder"],
@@ -205,22 +212,114 @@ def _draw_polygons(ax, layer, style):
     return patch
 
 
-def _draw_region(ax, layer, style):
+def _compound_path(polygons):
+    """The polygons as one path (holes stay open); a closed Path takes its last vertex as the
+    closing code, so the first vertex is repeated there."""
     import numpy as np
-    from matplotlib.patches import Polygon
-    x0, x1 = ax.get_xlim()
-    y0, y1 = ax.get_ylim()
-    corners = np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
-    region = Figure.clip_region(corners, layer["a"], layer["b"], layer["sign"])
-    ax.set_xlim(x0, x1)
-    ax.set_ylim(y0, y1)
-    if len(region) < 3:
-        return None
-    patch = Polygon(region, closed=True, facecolor=layer["face"], edgecolor=layer["edge"],
-                    linewidth=1.2, zorder=layer["zorder"], label=layer["label"] or None)
-    patch.set(**style)
-    ax.add_patch(patch)
-    return patch
+    from matplotlib.path import Path
+    paths = [Path(np.vstack([p, p[:1]]), closed=True) if len(p) >= 3 else Path(p) for p in polygons]
+    return Path.make_compound_path(*paths) if paths else Path(np.empty((0, 2)))
+
+
+_REGION_CLASS = []
+
+
+def _region_class():
+    """The container class of a region, made when matplotlib is first needed: the face (a patch
+    without an edge) and the edge (lines along the rows of the set, none on the axes), changed as
+    one, drawn as one legend entry, redrawn when the limits change."""
+    if _REGION_CLASS:
+        return _REGION_CLASS[0]
+    from matplotlib.container import Container
+    from matplotlib.legend import Legend
+    from matplotlib.legend_handler import HandlerBase
+    from matplotlib.patches import Rectangle
+
+    class RegionContainer(Container):
+        """The face and the edge of a region of a Specification, as one object."""
+
+        def attach(self, ax, layer):
+            """Puts the artists on the axes, and keeps them to the limits from now on."""
+            self.face, self.edge = self
+            self.ax, self.rows = ax, layer["rows"]
+            ax.add_artist(self.face)
+            ax.add_collection(self.edge, autolim=False)
+            ax.add_container(self)
+            self.callbacks = [ax.callbacks.connect(name, self.update)
+                              for name in ("xlim_changed", "ylim_changed")]
+            self.update()
+
+        def update(self, _ax=None):
+            """The face and the edge cut to the limits of the axes now."""
+            x0, x1 = sorted(self.ax.get_xlim())
+            y0, y1 = sorted(self.ax.get_ylim())
+            faces, edges = Figure.region_shape(self.rows, x0, x1, y0, y1)
+            self.face.set_path(_compound_path(faces))
+            self.edge.set_segments(edges)
+
+        def set_color(self, color):
+            """The color of the face and of the edge."""
+            self.set_facecolor(color)
+            self.set_edgecolor(color)
+
+        def set_facecolor(self, color):
+            """The color of the face."""
+            self.face.set_facecolor(color)
+
+        def set_edgecolor(self, color):
+            """The color of the edge."""
+            self.edge.set_color(color)
+
+        def set_alpha(self, alpha):
+            """The opacity of the face and of the edge."""
+            self.face.set_alpha(alpha)
+            self.edge.set_alpha(alpha)
+
+        def set(self, **kwargs):
+            """Properties by name: those the container has, else those of the artists that do."""
+            for key, value in kwargs.items():
+                if hasattr(self, "set_" + key):
+                    getattr(self, "set_" + key)(value)
+                    continue
+                for artist in self:
+                    if hasattr(artist, "set_" + key):
+                        artist.set(**{key: value})
+
+        def remove(self):
+            """Takes the face and the edge off the axes."""
+            for cid in self.callbacks:
+                self.ax.callbacks.disconnect(cid)
+            super().remove()
+
+    class HandlerRegion(HandlerBase):
+        """The legend entry of a region: one box with its face and its edge."""
+
+        def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height,
+                           fontsize, trans):
+            return [Rectangle((xdescent, ydescent), width, height, transform=trans,
+                              facecolor=orig_handle.face.get_facecolor(),
+                              edgecolor=orig_handle.edge.get_edgecolor()[0],
+                              linewidth=orig_handle.edge.get_linewidth()[0])]
+
+    Legend.update_default_handler_map({RegionContainer: HandlerRegion()})
+    _REGION_CLASS.append(RegionContainer)
+    return RegionContainer
+
+
+def _draw_region(ax, layer, style):
+    """The region of a polytope: one container with the face and the edge."""
+    import numpy as np
+    from matplotlib.collections import LineCollection
+    from matplotlib.patches import PathPatch
+    from matplotlib.path import Path
+    z = layer["zorder"]
+    face = PathPatch(Path(np.empty((0, 2))), facecolor=layer["face"], edgecolor="none", zorder=z)
+    edge = LineCollection([], colors=[layer["edge"]], linewidths=layer["line_width"], zorder=z,
+                          joinstyle="miter")
+    region = _region_class()((face, edge), label=layer["label"] or None)
+    region.attach(ax, layer)
+    region.set(**style)
+    return region
 
 
 def _draw_surface(ax, layer, style):

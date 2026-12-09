@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -20,7 +20,6 @@
 #include "cora/global/plot/tikz.h"
 #include "global/python/bindings/bindings.h"
 
-#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -167,12 +166,48 @@ py::dict layer_dict(const Figure::Layer &l) {
     d["dashed"] = l.dashed;
     d["line_width"] = l.line_width;
     d["radius"] = l.radius;
-    d["a"] = py::make_tuple(l.a[0], l.a[1]);
-    d["b"] = l.b;
-    d["sign"] = l.sign;
+    // the rows of a region as an array (rows, 3): the normal and the offset
+    py::array_t<double> rows({static_cast<py::ssize_t>(l.rows.size()), py::ssize_t(3)});
+    auto row_values = rows.mutable_unchecked<2>();
+    for (std::size_t i = 0; i < l.rows.size(); ++i) {
+        const py::ssize_t k = static_cast<py::ssize_t>(i);
+        row_values(k, 0) = l.rows[i].a[0];
+        row_values(k, 1) = l.rows[i].a[1];
+        row_values(k, 2) = l.rows[i].b;
+    }
+    d["rows"] = rows;
+    d["style"] = l.style;
     d["label"] = l.label;
     d["zorder"] = l.zorder;
     return d;
+}
+
+/// The face and the edge of the region of the rows (a0, a1, b) in a box, as two lists of arrays; a
+/// closed edge repeats its first point.
+py::tuple
+region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::forcecast> &rows,
+                    double x0, double x1, double y0, double y1) {
+    // the region of the rows
+    Figure::Layer region{Figure::Kind::region, {}, {}, Color(), Color()};
+    auto view = rows.unchecked<2>();
+    for (py::ssize_t i = 0; i < view.shape(0); ++i) {
+        region.rows.push_back({{view(i, 0), view(i, 1)}, view(i, 2)});
+    }
+    // the face and the edge in the box
+    const Figure::RegionShape shape = Figure::region_shape(region, x0, x1, y0, y1);
+    py::list faces, edges;
+    for (const Outline &p : shape.faces) {
+        faces.append(polygon_array(p));
+    }
+    // the open pieces of the edge, then the closed ones with their first point repeated
+    for (const Outline &p : shape.lines) {
+        edges.append(polygon_array(p));
+    }
+    for (Outline p : shape.loops) {
+        p.push_back(p.front());
+        edges.append(polygon_array(p));
+    }
+    return py::make_tuple(faces, edges);
 }
 
 } // namespace
@@ -269,6 +304,7 @@ void bind_plot(py::module_ &m) {
                 return layers;
             },
             docs::Figure_take_layers)
+        // the limits of the axes and the figure as text
         .def(
             "limits",
             [](const Figure &fig, double pw, double ph) {
@@ -285,29 +321,22 @@ void bind_plot(py::module_ &m) {
                 return fig.tikz(tikz_options_of(kwargs));
             },
             docs::Figure_tikz)
+        // the figure written to a file
         .def(
             "save_tikz",
             [](const Figure &fig, const std::string &path, const py::kwargs &kwargs) {
                 fig.save_tikz(path, tikz_options_of(kwargs));
             },
             py::arg("path"), docs::Figure_save_tikz)
-        .def_static(
-            "clip_region",
-            [](const py::array_t<double, py::array::c_style | py::array::forcecast> &polygon,
-               const std::array<double, 2> &a, double b, double sign) {
-                Outline corners;
-                auto view = polygon.unchecked<2>();
-                for (py::ssize_t i = 0; i < view.shape(0); ++i) {
-                    corners.push_back({view(i, 0), view(i, 1)});
-                }
-                // clip a polygon by a half-plane
-                return polygon_array(Figure::clip_region(corners, a, b, sign));
-            },
-            py::arg("polygon"), py::arg("a"), py::arg("b"), py::arg("sign"),
-            docs::Figure_clip_region);
+        .def_static("region_shape", &region_shape_arrays, py::arg("rows"), py::arg("x0"),
+                    py::arg("x1"), py::arg("y0"), py::arg("y1"), docs::Figure_region_shape);
 
+    // the grid of figures, with the legend that its cells share
     py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
+        .def_readwrite("joint_legend", &FigureGrid::joint_legend, docs::FigureGrid_joint_legend)
+        .def_static("legend_columns", &FigureGrid::legend_columns, py::arg("labels"),
+                    py::arg("width_cm"), docs::FigureGrid_legend_columns)
         .def_readwrite("share_x", &FigureGrid::share_x, docs::FigureGrid_share_x)
         .def_readwrite("share_y", &FigureGrid::share_y, docs::FigureGrid_share_y)
         .def_readwrite("width", &FigureGrid::width, docs::FigureGrid_width)

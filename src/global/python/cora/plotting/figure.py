@@ -18,10 +18,12 @@ were made.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      08-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+import warnings
 
 from .._cora import FigureGrid as _CoreGrid
 from .plot import core_figure
@@ -34,6 +36,7 @@ class Figure:
         self.mpl = mpl_figure
         self.rows, self.cols = rows, cols
         self.sharex, self.sharey = sharex, sharey
+        self.joint_legend = True           # one legend below all axes (see `legend`)
         self._axes = list(axes)            # row by row
 
     @classmethod
@@ -71,13 +74,49 @@ class Figure:
     def __len__(self):
         return len(self._axes)
 
+    def legend(self, each=False, **kwargs):
+        """The legend of the figure: one joint legend centred below all axes, with the entries of
+        every axes in the order TikZ and SVG list them (cell by cell, row by row, layers as
+        drawn), read left to right, in as many columns as fit (`FigureGrid.legend_columns`).
+        Entries merge if label and look are the same, else both stay, with a warning. With
+        `each=True` every axes has its own legend, as `ax.legend(**kwargs)`. TikZ and SVG follow."""
+        self.joint_legend = not each
+        if each:
+            for ax in self._axes:
+                ax.legend(**kwargs)
+            return None
+        from matplotlib.lines import Line2D
+        entries, looks = [], []
+        for ax in self._axes:
+            for label, handle in _ordered_handles(ax):
+                # entries merge only if label and look are the same; else both stay, with a warning
+                look = _look(handle)
+                if (label, look) in looks:
+                    continue
+                if label in [e[0] for e in entries]:
+                    warnings.warn(f"legend: the label '{label}' stands for different looks; give "
+                                  "them different labels", stacklevel=2)
+                entries.append((label, handle))
+                looks.append((label, look))
+        columns = _CoreGrid.legend_columns([e[0] for e in entries], self.mpl.get_figwidth() * 2.54)
+        # matplotlib fills columns top to bottom: reorder (with blanks) so that it reads by rows
+        rows = -(-len(entries) // columns)
+        blank = ("", Line2D([], [], alpha=0))
+        padded = entries + [blank] * (rows * columns - len(entries))
+        ordered = [padded[r * columns + c] for c in range(columns) for r in range(rows)]
+        kwargs.setdefault("loc", "outside lower center")
+        kwargs.setdefault("ncol", columns)
+        self.mpl.set_layout_engine("constrained")
+        return self.mpl.legend([e[1] for e in ordered], [e[0] for e in ordered], **kwargs)
+
     def core(self):
         """The C++ figure grid with everything drawn so far, and the matplotlib texts and limits."""
         grid = _CoreGrid(self.rows, self.cols)
         grid.share_x, grid.share_y = self.sharex, self.sharey
+        grid.joint_legend = self.joint_legend
         for k, ax in enumerate(self._axes):
             figure = core_figure(ax)
-            _take_over(ax, figure)
+            _take_over(ax, figure, bool(self.mpl.legends))
             grid.set(k // self.cols, k % self.cols, figure)
         return grid
 
@@ -89,7 +128,9 @@ class Figure:
 
     def save_tikz(self, path, **options):
         """Writes the figure as pgfplots code to `path`; `external_data=True` also writes the
-        coordinates to `<path without extension>_<k>.dat` tables. Options as in `tikz`."""
+        coordinates to files: `<path without extension>_<k>.dat` tables for one axes, and for
+        several one `<path without extension>_<row>_<col>.tex` of \\addplot commands per axes,
+        which `path` inputs. Options as in `tikz`."""
         self.core().save_tikz(str(path), **options)
 
     def svg(self):
@@ -109,7 +150,30 @@ class Figure:
         plt.show()
 
 
-def _take_over(ax, figure):
+def _ordered_handles(ax):
+    """The labelled handles of the axes in the order its layers are drawn (zorder, then added);
+    handles that matplotlib was given directly follow."""
+    by_label = {}
+    for handle, label in zip(*ax.get_legend_handles_labels(), strict=True):
+        by_label.setdefault(label, []).append(handle)
+    layers = sorted((m for m in core_figure(ax).layers() if m["label"]), key=lambda m: m["zorder"])
+    ordered = [(m["label"], by_label[m["label"]].pop(0))
+               for m in layers if by_label.get(m["label"])]
+    return ordered + [(label, h) for label, hs in by_label.items() for h in hs]
+
+
+def _look(handle):
+    """What a legend entry looks like: the colors, widths, markers and styles of its artists."""
+    look = []
+    for artist in handle if isinstance(handle, tuple) else (handle,):
+        for name in ("get_facecolor", "get_edgecolor", "get_color", "get_linewidth", "get_marker",
+                     "get_linestyle"):
+            if hasattr(artist, name):
+                look.append(str(getattr(artist, name)()))
+    return tuple(look)
+
+
+def _take_over(ax, figure, shared_legend=False):
     """What matplotlib knows about the axes and the core does not: texts and fixed limits."""
     figure.title = ax.get_title() or figure.title
     for name in ("x", "y", "z"):
@@ -120,8 +184,8 @@ def _take_over(ax, figure):
             setattr(figure, name + "lim", tuple(getattr(ax, f"get_{name}lim")()))
     if getattr(ax, "name", "") == "3d":
         figure.elevation, figure.azimuth = ax.elev, ax.azim + 90
-    # a legend as matplotlib shows it: only after ax.legend() / plt.legend()
-    figure.legend_on = ax.get_legend() is not None
+    # a legend as matplotlib shows it: only after ax.legend() / plt.legend() / fig.legend()
+    figure.legend_on = ax.get_legend() is not None or shared_legend
 
 
 def subplots(nrows=1, ncols=1, *, sharex=False, sharey=False, projection=None, figsize=None, **kw):

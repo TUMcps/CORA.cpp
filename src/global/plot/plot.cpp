@@ -4,11 +4,13 @@
 // dimensions), the faces of a polytope (three) or a bar (one); the colors come from the options,
 // else from the scheme of use_cora_colors. A reachable set draws its time-interval sets ("ti") or
 // time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (a box
-// per time-interval set, a line per trajectory). A specification shades the region its halfspaces
-// forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one the
-// data lack, if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor
-// "tp", if options.step is below 1, or if the reachable set has no sets or no time step where the
-// plot needs one.
+// per time-interval set, a line per trajectory). A specification is drawn in one style: red for an
+// unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as a region whose
+// edge lies on its rows only and whose fill is lighter where it is unbounded, any other set with
+// its own plot. Raises
+// Error::wrong_value if dims has too few or too many dimensions or names one the data lack, if the
+// figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if options.step
+// is below 1, or if the reachable set has no sets or no time step where the plot needs one.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -45,7 +47,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
@@ -63,8 +65,11 @@
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/specification.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -440,28 +445,68 @@ void aux_add_lines(Figure &fig, std::vector<Outline> lines, const PlotOptions &o
     }
 }
 
-/// The side of a halfspace a'x <= b that a specification forbids: 1 for a safe set, -1 for an
-/// unsafe set.
-double aux_forbidden_sign(const Specification &spec) {
+// How a specification looks: its style name, edge and fill colors (lighter if unbounded).
+struct SpecStyle {
+    std::string name;
+    Color edge, face, face_light;
+};
+
+// An unsafe set is red, a safe set and an invariant are green, as CORA colors them.
+SpecStyle aux_spec_style(const Specification &spec) {
     switch (spec.type()) {
     case SpecType::safe_set:
-        return 1;
+    case SpecType::invariant:
+        return {"safe", cora_color("CORA:safe"), cora_color("CORA:safe"),
+                cora_color("CORA:safeLight")};
     case SpecType::unsafe_set:
-        return -1;
+        return {"unsafe", cora_color("CORA:unsafe"), cora_color("CORA:unsafe"),
+                cora_color("CORA:unsafeLight")};
     default:
-        CORA_FAIL(Error::wrong_value, "plot: unknown specification type; expected SafeSet or "
-                                      "UnsafeSet");
+        CORA_FAIL(Error::wrong_value, "plot: unknown specification type; expected SafeSet, "
+                                      "UnsafeSet or Invariant");
     }
 }
 
-// The polytope of a specification, whose rows are the regions.
-const Polytope &aux_spec_polytope(const Specification &spec) {
-    if (!spec.set().is<Polytope>()) {
-        CORA_FAIL(Error::not_supported, "plot: a specification is drawn as the rows of a "
-                                        "Polytope, not a " +
-                                            spec.set().class_name());
+// Whether the rows bound the plane: no gap of a half turn between their normals' directions.
+bool aux_bounded(const std::vector<PlotRow> &rows) {
+    std::vector<double> angles;
+    for (const PlotRow &h : rows) {
+        if (h.normal[0] != 0 || h.normal[1] != 0) {
+            angles.push_back(std::atan2(h.normal[1], h.normal[0]));
+        }
     }
-    return spec.set().as<Polytope>();
+    std::sort(angles.begin(), angles.end());
+    const double pi = std::acos(-1.0);
+    double gap = angles.empty() ? 2 * pi : 2 * pi + angles.front() - angles.back();
+    for (std::size_t i = 1; i < angles.size(); ++i) {
+        gap = std::max(gap, angles[i] - angles[i - 1]);
+    }
+    return gap < pi - numerics::kUnionExtent;
+}
+
+// The options of the set's own plot for the row of the style: opaque, in the colors of the style.
+PlotOptions aux_spec_set_options(const SpecStyle &style, const PlotOptions &options) {
+    PlotOptions set_options = options;
+    set_options.edge_color = options.edge_color.value_or(options.color.value_or(style.edge));
+    set_options.face_color = options.face_color.value_or(options.color.value_or(style.face));
+    set_options.color = std::nullopt;
+    set_options.face_alpha = 1.0;
+    return set_options;
+}
+
+// The rows of a polytope as the region of the style: the user's colors win over the style's.
+void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
+                         const SpecStyle &style, const PlotOptions &options) {
+    std::vector<Figure::Row> rows;
+    std::vector<PlotRow> plot_rows = aux_rows(P, dims);
+    rows.reserve(plot_rows.size());
+    for (const PlotRow &h : plot_rows) {
+        rows.push_back({h.normal, h.b});
+    }
+    const Color face = aux_bounded(plot_rows) ? style.face : style.face_light;
+    fig.add_region(std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
+                   options.face_color.value_or(options.color.value_or(face)), options.label,
+                   style.name);
 }
 
 } // namespace
@@ -572,19 +617,14 @@ void plot(Figure &fig, const Specification &spec, const PlotDims &dims,
           const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims, 2, 2);
-    // 2. the forbidden side of a halfspace
-    const double sign = aux_forbidden_sign(spec);
-    // 3. the regions are the rows of the polytope
-    const Polytope &P = aux_spec_polytope(spec);
-    // 4. only the first region carries the label
-    bool first = true;
-    // 5. a region per row
-    for (const PlotRow &h : aux_rows(P, dims)) {
-        fig.add_region(h.normal, h.b, sign, options.color.value_or(cora_color("CORA:unsafe")),
-                       options.face_color.value_or(cora_color("CORA:unsafeLight")),
-                       first ? options.label : "");
-        first = false;
+    // 2. the style of the specification
+    const SpecStyle style = aux_spec_style(spec);
+    // 3. a polytope is one region: its rows give the edge and the face
+    if (spec.set().is<Polytope>()) {
+        return aux_add_spec_region(fig, spec.set().as<Polytope>(), dims, style, options);
     }
+    // 4. any other set is drawn by its own plot, in the style
+    plot(fig, spec.set().get(), dims, aux_spec_set_options(style, options));
 }
 
 void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims,

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a MATLAB figure's axes, as a value.
@@ -58,6 +58,13 @@ void aux_override(const std::optional<std::array<double, 2>> &lim, double &lo, d
         lo = (*lim)[0];
         hi = (*lim)[1];
     }
+}
+
+// Whether two layers look the same in a legend: kind, colors, widths, opacity, dashes.
+bool aux_same_look(const Figure::Layer &a, const Figure::Layer &b) {
+    return a.kind == b.kind && a.edge.hex() == b.edge.hex() && a.face.hex() == b.face.hex() &&
+           a.filled == b.filled && a.face_alpha == b.face_alpha && a.line_width == b.line_width &&
+           a.radius == b.radius && a.dashed == b.dashed;
 }
 
 // The polygons with an area are united; points and segments have none and stay as they are.
@@ -120,6 +127,123 @@ void aux_clip_edge(Outline &out, const Point &p, const Point &q, double vp, doub
         const double t = vp / (vp - vq);
         out.push_back({p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])});
     }
+}
+
+// The box cut by every row in turn: the set where all rows hold (convex, empty if they clash).
+Outline aux_cut_by_rows(const Outline &box, const std::vector<Figure::Row> &rows) {
+    Outline set = box;
+    for (const Figure::Row &r : rows) {
+        set = Figure::clip_region(set, r.a, r.b, -1);
+    }
+    return set;
+}
+
+// Whether both ends of an edge lie on the line of a row: within the tolerance of the box's extent.
+bool aux_on_a_row(const Point &p, const Point &q, const std::vector<Figure::Row> &rows,
+                  double extent) {
+    for (const Figure::Row &r : rows) {
+        const double reach = numerics::kUnionExtent * extent * std::hypot(r.a[0], r.a[1]);
+        if (reach > 0 && std::abs(r.a[0] * p[0] + r.a[1] * p[1] - r.b) <= reach &&
+            std::abs(r.a[0] * q[0] + r.a[1] * q[1] - r.b) <= reach) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The corner p, unless it repeats the last one (clipping gives a corner twice).
+void aux_push_corner(Outline &piece, const Point &p, double extent) {
+    if (piece.empty() || std::hypot(p[0] - piece.back()[0], p[1] - piece.back()[1]) >
+                             numerics::kUnionExtent * extent) {
+        piece.push_back(p);
+    }
+}
+
+// The runs of edges of a convex polygon that lie on a row, as open lines or one closed loop.
+void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, double extent,
+                     Figure::RegionShape &shape) {
+    const std::size_t m = set.size();
+    std::vector<bool> on(m);
+    std::size_t start = m; // an edge on a row whose predecessor is not
+    for (std::size_t i = 0; i < m; ++i) {
+        on[i] = aux_on_a_row(set[i], set[(i + 1) % m], rows, extent);
+    }
+    for (std::size_t i = 0; i < m && start == m; ++i) {
+        start = on[i] && !on[(i + m - 1) % m] ? i : m;
+    }
+    if (start == m) {
+        // all edges lie on rows, or none does
+        if (m > 1 && on[0]) {
+            shape.loops.push_back(set);
+        }
+        return;
+    }
+    // every run begins after an edge that is off the rows: walk once around from the first
+    Outline piece;
+    for (std::size_t k = 0; k < m; ++k) {
+        const std::size_t i = (start + k) % m;
+        if (on[i]) {
+            aux_push_corner(piece, set[i], extent);
+            aux_push_corner(piece, set[(i + 1) % m], extent);
+        } else if (!piece.empty()) {
+            if (piece.size() >= 2) {
+                shape.lines.push_back(piece);
+            }
+            piece.clear();
+        }
+    }
+}
+
+// Whether the joint legend is shown: wanted, for several cells, and on in one of them.
+bool aux_legend_shown(bool wanted, const std::vector<Figure> &cells) {
+    return wanted && cells.size() > 1 &&
+           std::any_of(cells.begin(), cells.end(), [](const Figure &f) { return f.legend_on; });
+}
+
+// The width of the longest legend entry in cm: 1.2 and 0.17 per character (at least 1).
+double aux_longest_entry(const std::vector<std::string> &labels) {
+    double longest = 1;
+    for (const std::string &label : labels) {
+        longest = std::max(longest, 1.2 + 0.17 * static_cast<double>(label.size()));
+    }
+    return longest;
+}
+
+// Adds the layer to the entries unless one of its label and look is there; another look is warned.
+void aux_join_entry(std::vector<const Figure::Layer *> &entries, std::vector<std::string> &warned,
+                    const Figure::Layer *l) {
+    const auto same_label = [&](const Figure::Layer *e) { return e->label == l->label; };
+    const auto same_look = [&](const Figure::Layer *e) {
+        return same_label(e) && aux_same_look(*e, *l);
+    };
+    if (l->label.empty() || std::any_of(entries.begin(), entries.end(), same_look)) {
+        return;
+    }
+    if (std::any_of(entries.begin(), entries.end(), same_label) &&
+        std::find(warned.begin(), warned.end(), l->label) == warned.end()) {
+        warned.push_back(l->label);
+        warn("CORA:plot", "legend: the label '" + l->label +
+                              "' stands for different looks; give them different labels");
+    }
+    entries.push_back(l);
+}
+
+// The entries of all cells: cell by cell, layer by layer in the order they are drawn.
+std::vector<const Figure::Layer *> aux_joined_entries(const std::vector<Figure> &cells) {
+    std::vector<const Figure::Layer *> entries;
+    std::vector<std::string> warned;
+    for (const Figure &cell : cells) {
+        std::vector<const Figure::Layer *> stacked;
+        for (const Figure::Layer &l : cell.layers()) {
+            stacked.push_back(&l);
+        }
+        std::stable_sort(stacked.begin(), stacked.end(),
+                         [](const auto *p, const auto *q) { return p->zorder < q->zorder; });
+        for (const Figure::Layer *l : stacked) {
+            aux_join_entry(entries, warned, l);
+        }
+    }
+    return entries;
 }
 
 } // namespace
@@ -213,19 +337,19 @@ Figure::Layer &Figure::add_points(std::vector<Point> points, Color color, double
     return layers_.back();
 }
 
-// A region is a halfspace of the plane, shaded on the side sign * (a.x - b) >= 0.
-Figure::Layer &Figure::add_region(Point a, double b, double sign, Color edge, Color face,
-                                  const std::string &label) {
+// A region is the set of its rows, shaded up to the limits of the axes.
+Figure::Layer &Figure::add_region(std::vector<Row> rows, Color edge, Color face,
+                                  const std::string &label, const std::string &style) {
     // 1. the layer
     Layer l{Kind::region, {}, {}, edge, face};
-    // 2. the halfspace
-    l.a = a;
-    // 3. its offset
-    l.b = b;
-    // 4. its shaded side
-    l.sign = sign;
-    // 5. the legend entry
+    // 2. the rows
+    l.rows = std::move(rows);
+    // 3. the name of its style
+    l.style = style;
+    // 4. the legend entry
     l.label = label;
+    // 5. the width of the edge
+    l.line_width = 1.2;
     // 6. regions lie at the bottom
     l.zorder = 0;
     // 7. the layer is the last one
@@ -258,6 +382,25 @@ Outline Figure::clip_region(const Outline &poly, Point a, double b, double sign)
     }
     // 4. result
     return out;
+}
+
+// The set of the rows in the box is the face (or its outside); the edge is where it lies on a row.
+Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double x1, double y0,
+                                         double y1) {
+    // 1. the box
+    const Outline box = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+    // 2. the set of the rows in the box
+    const Outline set = aux_cut_by_rows(box, region.rows);
+    // 3. the shape
+    RegionShape shape;
+    // 4. the face: the set, if it has an area
+    if (set.size() >= 3) {
+        shape.faces.push_back(set);
+    }
+    // 5. the edge lies on the rows
+    aux_edge_pieces(set, region.rows, std::max(x1 - x0, y1 - y0), shape);
+    // 6. result
+    return shape;
 }
 
 void Figure::clear() {
@@ -325,6 +468,24 @@ FigureGrid::FigureGrid(int rows, int cols) : rows_(rows), cols_(cols) {
     }
     // 2. the cells
     cells_.resize(static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols));
+}
+
+
+// The Joint Legend --------------------------------------------------------------------------------
+
+// The labelled layers of all cells, in the order of their first appearance, one per look.
+std::vector<const Figure::Layer *> FigureGrid::joint_legend_layers() const {
+    // 1. the entries of all cells, if the legend is shown
+    return aux_legend_shown(joint_legend, cells_) ? aux_joined_entries(cells_)
+                                                  : std::vector<const Figure::Layer *>{};
+}
+
+int FigureGrid::legend_columns(const std::vector<std::string> &labels, double width_cm) {
+    // 1. the width of the longest entry
+    const double longest = aux_longest_entry(labels);
+    // 2. as many columns as fit, at most 4 and at most one per entry
+    const int fit = static_cast<int>(width_cm / longest);
+    return std::clamp(fit, 1, std::max(1, std::min(4, static_cast<int>(labels.size()))));
 }
 
 const Figure &FigureGrid::at(int row, int col) const {

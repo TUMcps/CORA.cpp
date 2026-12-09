@@ -2,9 +2,9 @@
 //
 // A color is three components in [0, 1]. A name converts to a color implicitly, so that options
 // read `{.color = "CORA:red"}`. The names are "CORA:<name>" with <name> one of reachSet, next,
-// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, invariant, highlight1, highlight2,
-// the palette names blue, red, yellow, purple, green, light-blue, dark-red or their numbers color1
-// ... color7. A name may end in ":light" or ":dark".
+// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, safeLight, invariant, highlight1,
+// highlight2, the palette names blue, red, yellow, purple, green, light-blue, dark-red or their
+// numbers color1 ... color7. A name may end in ":light" or ":dark".
 //
 // Syntax:
 //           Color c;
@@ -35,7 +35,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 #pragma once

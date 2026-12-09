@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -37,6 +37,24 @@ void shades() {
     check(light.hex() == "#b0d2ff" && full.hex() == "#4596ff", "reachSet: the end shades");
     check(std::abs(middle.r - (light.r + full.r) / 2) < 1e-12, "reachSet: the middle shade");
     check(cora_color("CORA:reachSet").hex() == "#4596ff", "reachSet: one color is the full blue");
+}
+
+/// unsafeLight is the triple of cora-macs; both light colors are their color mixed 20% with white.
+void light_colors() {
+    const Color unsafe = cora_color("CORA:unsafe"), safe = cora_color("CORA:safe");
+    const Color unsafe_light = cora_color("CORA:unsafeLight"),
+                safe_light = cora_color("CORA:safeLight");
+    check(unsafe_light.r == 0.9882 && unsafe_light.g == 0.9098 && unsafe_light.b == 0.9137,
+          "unsafeLight: the triple of cora-macs");
+    // pgf's safe!20: 0.2 of the color and 0.8 of white, per channel
+    check(std::abs(safe_light.r - (0.2 * safe.r + 0.8)) < 5e-5 &&
+              std::abs(safe_light.g - (0.2 * safe.g + 0.8)) < 5e-5 &&
+              std::abs(safe_light.b - (0.2 * safe.b + 0.8)) < 5e-5,
+          "safeLight: safe mixed 20% with white");
+    check(safe_light.r == 0.8941 && safe_light.g == 0.9545 && safe_light.b == 0.8996,
+          "safeLight: its triple");
+    // cora-macs's unsafeLight is that rule for unsafe, up to its rounding
+    check(std::abs(unsafe_light.g - (0.2 * unsafe.g + 0.8)) < 1e-3, "unsafeLight: the same rule");
 }
 
 /// "CORA:next" takes the palette color of its index and cycles after seven.
@@ -72,6 +90,7 @@ void refused_indices() {
 
 int main() {
     shades();
+    light_colors();
     palette();
     refused_indices();
     return test::finish("plot color");

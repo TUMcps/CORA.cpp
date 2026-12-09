@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -125,7 +125,8 @@ class Tikz(unittest.TestCase):
         self.assertLess(fig.tikz(thin_tolerance=0.5).count("("), 10)
 
     def test_the_coordinates_can_go_to_tables_next_to_the_file(self):
-        fig = self.group()
+        # one axes: a table per plot
+        fig = self.one()
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "reach.tikz")
             fig.save_tikz(path, external_data=True)
@@ -136,6 +137,99 @@ class Tikz(unittest.TestCase):
             self.assertTrue(read(os.path.join(folder, tables[0])).startswith("x y\n"))
             with self.assertRaises(ValueError):
                 fig.tikz(external_data=True)
+
+    def test_a_group_has_a_file_per_axes_that_the_general_file_inputs(self):
+        fig = self.group()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "reach.tikz")
+            fig.save_tikz(path, external_data=True)
+            text = read(path)
+            # one file per axes, which the general file inputs
+            cells = sorted(f for f in os.listdir(folder) if f.endswith(".tex"))
+            self.assertEqual(cells, ["reach_0_0.tex", "reach_0_1.tex", "reach_1_0.tex", "reach_1_1.tex"])
+            for cell in cells:
+                self.assertIn("\\input{" + os.path.join(folder, cell) + "}", text)
+                self.assertIn("\\addplot", read(os.path.join(folder, cell)))
+            self.assertNotIn("\\addplot", text)
+            self.assertIn("\\nextgroupplot", text)
+
+    def test_a_specification_has_one_style_in_one_block_before_the_axes(self):
+        # an unsafe halfspace with a label in one axes, a safe one in the other
+        fig = cora.plotting.subplots(1, 2)
+        wall = cora.sets.Polytope(cora.Tensor([[1.0, 0.0]]), cora.Tensor([1.0]))
+        cora.plotting.plot(self.X0, ax=fig[0, 0])
+        cora.plotting.plot(cora.specification.Specification.unsafe_set(wall), ax=fig[0, 0], label="wall")
+        cora.plotting.plot(cora.specification.Specification.safe_set(wall), ax=fig[0, 1])
+        # the second axes shows a safe set
+        fig[0, 0].legend()
+        text = fig.tikz()
+        self.assertEqual(text.count("\\pgfplotsset{"), 1)
+        self.assertLess(text.index("unsafe1/.style"), text.index("\\begin{groupplot}"))
+        self.assertIn("safe1/.style", text)
+        self.assertIn("\\addplot[unsafe1, draw=none", text)
+        self.assertIn("\\addplot[unsafe1, fill=none", text)
+        self.assertIn("\\addlegendimage{unsafe1, area legend}", text)
+
+    def two_walls(self, second_unsafe=True):
+        fig = cora.plotting.subplots(1, 2)
+        wall = cora.sets.Polytope(cora.Tensor([[1.0, 0.0]]), cora.Tensor([1.0]))
+        spec = cora.specification.Specification
+        cora.plotting.plot(spec.unsafe_set(wall), ax=fig[0, 0], label="wall")
+        cora.plotting.plot(spec.unsafe_set(wall) if second_unsafe else spec.safe_set(wall),
+                           ax=fig[0, 1], label="wall")
+        return fig
+
+    def test_a_group_has_one_joint_legend_below_it(self):
+        # the label of both axes once, in one legend of the figure, none in the axes
+        fig = self.two_walls()
+        legend = fig.legend()
+        self.assertEqual([t.get_text() for t in legend.get_texts()], ["wall"])
+        self.assertEqual(fig.mpl.legends, [legend])
+        self.assertTrue(all(ax.get_legend() is None for ax in fig))
+        # TikZ: the entry in the general file, a node with its reference below the group
+        text = fig.tikz()
+        self.assertEqual(text.count("\\addlegendentry"), 1)
+        self.assertIn("legend to name=legend, legend columns=1", text)
+        self.assertGreater(text.index("\\ref{legend}"), text.index("\\end{groupplot}"))
+        self.assertNotIn("legend pos", text)
+
+    def test_the_joint_legend_reads_by_rows_in_the_order_of_tikz_and_uses_its_columns(self):
+        fig = cora.plotting.subplots(1, 2, figsize=(4, 3))
+        sets = [cora.sets.Zonotope(cora.Tensor([float(k), 0.0]), 0.1 * cora.Tensor.eye(2))
+                for k in range(5)]
+        names = [f"label {k}" for k in range(5)]
+        for k, (Z, name) in enumerate(zip(sets, names, strict=True)):
+            cora.plotting.plot(Z, ax=fig[0, k % 2], label=name)
+        legend = fig.legend()
+        columns = cora._cora.FigureGrid.legend_columns(names, 4 * 2.54)
+        self.assertEqual(legend._ncols, columns)
+        # matplotlib fills columns first: the texts, put back by rows, are the labels in order
+        texts = [t.get_text() for t in legend.get_texts()]
+        rows = -(-len(names) // columns)
+        by_rows = [texts[c * rows + r] for r in range(rows) for c in range(columns)]
+        # first appearance by cell row-major: the first cell's labels, then the second's
+        self.assertEqual(by_rows[:5], ["label 0", "label 2", "label 4", "label 1", "label 3"])
+        # the TikZ legend lists the same
+        tikz = fig.tikz()
+        order = [tikz.index("\\addlegendentry{" + n + "}") for n in by_rows[:5]]
+        self.assertEqual(order, sorted(order))
+        self.assertIn(f"legend columns={columns}", tikz)
+
+    def test_legends_of_each_axes_can_be_kept(self):
+        fig = self.two_walls()
+        fig.legend(each=True)
+        self.assertTrue(all(ax.get_legend() is not None for ax in fig))
+        text = fig.tikz()
+        self.assertNotIn("legend to name", text)
+        self.assertEqual(text.count("\\addlegendentry"), 2)
+
+    def test_a_label_with_two_looks_keeps_both_entries_and_warns(self):
+        fig = self.two_walls(second_unsafe=False)
+        with self.assertWarns(UserWarning) as caught:
+            legend = fig.legend()
+        self.assertIn("'wall' stands for different looks", str(caught.warning))
+        self.assertEqual(len(legend.get_texts()), 2)
+        self.assertEqual(fig.tikz().count("\\addlegendentry"), 2)
 
     # a wrong option is described
     def test_a_wrong_option_is_described(self):

@@ -5,9 +5,9 @@
 //
 // See also: cora/global/plot/figure.h, experiments/paper/latex/cora-macs.sty (CORA's colors)
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -36,9 +36,9 @@ struct TikzOptions {
     /// The tolerance below which points of a path are thinned out.
     double thin_tolerance = numerics::kThinTolerance;
 
-    /// Whether the coordinates of every layer go to a table next to the .tikz file,
-    /// `<path without extension>_<k>.dat`, which the .tikz file reads (by the path given to
-    /// save_tikz, so compile from where it is valid). Only save_tikz can write tables.
+    /// Whether the coordinates go to files that the .tikz file reads: tables `<stem>_<k>.dat` for a
+    /// figure, one `<stem>_<row>_<col>.tex` of \addplot commands per cell of a grid, which the
+    /// group \inputs; styles, axes and legend stay in the .tikz file. Only save_tikz writes them.
     bool external_data = false;
 
     /// The size of each axes: a TeX length, e.g. "6cm" or "0.9\\linewidth"; empty is pgfplots's
