@@ -84,11 +84,9 @@ namespace detail {
 
 /// The members of a step of an algorithm's own type, read as a Step<S>.
 template <class S, class T>
-Step<S> to_step(T &&own) {
+Step<S> to_step(T &own) {
     Step<S> step{std::move(own.time_point)};
-    if constexpr (requires { own.time_interval.has_value(); }) {
-        step.time_interval = std::move(own.time_interval);
-    } else if constexpr (requires { own.time_interval; }) {
+    if constexpr (requires { own.time_interval; }) {
         step.time_interval = std::move(own.time_interval);
     }
     if constexpr (requires { own.length; }) {
@@ -108,7 +106,7 @@ Step<S> to_step(T &&own) {
 
 /// Appends a member of a step to a list: an optional one only if it is set.
 template <class V, class M>
-void append(std::vector<V> &list, M &&member) {
+void append(std::vector<V> &list, M &member) {
     if constexpr (requires { member.has_value(); }) {
         if (member.has_value()) {
             list.push_back(std::move(*member));
@@ -236,13 +234,13 @@ auto collect(T steps) {
     R.time_point.push_back(steps.initial());
     for (auto step = steps.next(); step; step = steps.next()) {
         if constexpr (requires { step->time_interval; }) {
-            detail::append(R.time_interval, std::move(step->time_interval));
+            detail::append(R.time_interval, step->time_interval);
         }
         if constexpr (requires { step->algebraic; }) {
-            detail::append(R.algebraic, std::move(step->algebraic));
+            detail::append(R.algebraic, step->algebraic);
         }
         if constexpr (requires { step->error; }) {
-            detail::append(R.error, std::move(step->error));
+            detail::append(R.error, step->error);
         }
         if (record_times) {
             if constexpr (requires { step->length; }) {
