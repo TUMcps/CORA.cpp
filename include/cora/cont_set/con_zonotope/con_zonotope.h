@@ -6,7 +6,7 @@
 // the factor polytope A x = b has A (batch..., p, m) and b (batch..., p); it is built by the row
 // operations of Polytope (lift, stack_rows, ...). p = 0 is a zonotope. Points are (..., n), N
 // points (..., N, n). Immutable. center() is a point inside the set, c() the stored offset. The set
-// is empty if the constraints have no solution in the box.
+// is empty if the constraints have no solution in the interval.
 //
 // Syntax:
 //           ConZonotope cz(c, G);
@@ -26,7 +26,7 @@
 //           b - constraint offset (batch..., p)
 //           F - factor polytope {x | A x = b}, equalities only, of the batch shape of c
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           P - a bounded polytope of dimension n; with a method: conversions.cpp
 //           bundle - a zonotope bundle of dimension n
 //           n - the dimension
@@ -137,7 +137,7 @@ class ConZonotope : public ContSet {
         /// The image M (m, n) of the set, the rows unchanged.
         Cut linear_map(const Tensor &M) const;
 
-        /// A box that holds the set, from `passes` Fourier-Motzkin passes on the rows (see
+        /// An interval that holds the set, from `passes` Fourier-Motzkin passes on the rows (see
         /// ConZonotope::interval_tight); empty if a pass proves the rows infeasible.
         Interval interval_tight(int passes) const;
 
@@ -145,11 +145,12 @@ class ConZonotope : public ContSet {
         /// a program has no solution, the set being empty.
         std::optional<Certificate> certificate() const;
 
-        /// The box of the weak-duality bounds at the multipliers (see ConZonotope::interval_cert);
-        /// the second form takes them from the linear programs, empty if there are none.
+        /// The interval of the weak-duality bounds at the multipliers (see
+        /// ConZonotope::interval_cert); the second form takes them from the linear programs, empty
+        /// if there are none.
         Interval interval_cert(const Certificate &w) const;
 
-        /// The box around the set from its certificates.
+        /// The interval enclosure of the set from its certificates.
         Interval interval_cert() const;
 
         /// The coordinatewise cut of interval_cert() and interval_tight(passes); empty if either
@@ -168,7 +169,7 @@ class ConZonotope : public ContSet {
         std::string order = "cora"; ///< order of the sums: "cora", or "coralean" (bit-exact)
     };
 
-    /// The bounds of a batch of constrained zonotopes: the box (l, u) (..., n) and the bounds
+    /// The bounds of a batch of constrained zonotopes: the interval (l, u) (..., n) and the bounds
     /// (bl, bu) (..., q) of the factors; NaN and 0 for an empty member.
     struct Bounds {
         /// The lower bounds l of the set (..., n).
@@ -231,7 +232,7 @@ class ConZonotope : public ContSet {
     /// The constrained zonotope that holds a zonotope bundle.
     explicit ConZonotope(const ZonoBundle &bundle);
 
-    /// The constrained zonotope of a box.
+    /// The constrained zonotope of an interval.
     explicit ConZonotope(const Interval &I);
 
     /// The set as a constrained polynomial zonotope: the generators are dependent with the identity
@@ -243,7 +244,7 @@ class ConZonotope : public ContSet {
     Polytope polytope() const;
 
     /// The same set as a bundle of zonotopes: the factors solved from the
-    /// constraints are bounded by the slabs of the box, one zonotope per factor.
+    /// constraints are bounded by the slabs of the interval, one zonotope per factor.
     /// Not a batch.
     ZonoBundle zono_bundle() const;
 
@@ -264,14 +265,14 @@ class ConZonotope : public ContSet {
                                      int num_union_const = 1,
                                      const std::optional<BoundsOptions> &options = std::nullopt);
 
-    /// The Cartesian product with a constrained zonotope, a zonotope, a box or a point (n2):
+    /// The Cartesian product with a constrained zonotope, a zonotope, an interval or a point (n2):
     /// exact; centers stack, generators and constraints sit on the block diagonal.
     ConZonotope cart_prod(const ConZonotope &S) const;
 
     /// The Cartesian product with a zonotope.
     ConZonotope cart_prod(const Zonotope &Z) const;
 
-    /// The Cartesian product with a box.
+    /// The Cartesian product with an interval.
     ConZonotope cart_prod(const Interval &I) const;
 
     /// The Cartesian product with a point.
@@ -298,11 +299,11 @@ class ConZonotope : public ContSet {
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the set contains the box I, by the method.
+    /// Whether the set contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// The convex hull with a constrained zonotope, a zonotope, a box or a point (n):
+    /// The convex hull with a constrained zonotope, a zonotope, an interval or a point (n):
     /// exact. method "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper".
     ConZonotope convex_hull(const ConZonotope &S,
                             const std::string &method = "exact:Raghuraman") const;
@@ -311,7 +312,7 @@ class ConZonotope : public ContSet {
     ConZonotope convex_hull(const Zonotope &Z,
                             const std::string &method = "exact:Raghuraman") const;
 
-    /// The convex hull with a box, by the method.
+    /// The convex hull with an interval, by the method.
     ConZonotope convex_hull(const Interval &I,
                             const std::string &method = "exact:Raghuraman") const;
 
@@ -357,13 +358,13 @@ class ConZonotope : public ContSet {
 
     /// A random set: dimension (default that of center, else 1..10),
     /// center, nr_generators (default 2 n) and nr_constraints (default random); a random point of
-    /// the box satisfies the constraints.
+    /// the interval satisfies the constraints.
     static ConZonotope generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                        const std::optional<Tensor> &center = std::nullopt,
                                        std::optional<int64_t> nr_generators = std::nullopt,
                                        std::optional<int64_t> nr_constraints = std::nullopt);
 
-    /// The intersection with a constrained zonotope, a zonotope or a box: exact; the
+    /// The intersection with a constrained zonotope, a zonotope or an interval: exact; the
     /// factors of both stay and one equality per dimension makes the points agree. Without zero
     /// rows and generators (compact).
     ConZonotope intersect(const ConZonotope &S) const;
@@ -371,7 +372,7 @@ class ConZonotope : public ContSet {
     /// The intersection with a zonotope.
     ConZonotope intersect(const Zonotope &Z) const;
 
-    /// The intersection with a box.
+    /// The intersection with an interval.
     ConZonotope intersect(const Interval &I) const;
     /// With a polytope: exact; its equalities become constraints, and every
     /// inequality the set breaks a constraint with a new factor. Not a batch.
@@ -390,34 +391,35 @@ class ConZonotope : public ContSet {
     ConZonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                 const StripObserver &aux) const;
 
-    /// The box of the weak-duality bounds along +e_i and -e_i, each at the multipliers w (see
+    /// The interval of the weak-duality bounds along +e_i and -e_i, each at the multipliers w (see
     /// CertWeights) in a fixed directed order: outer for every w. Pure float
-    /// arithmetic, bit-exact with the formalized box at the same multipliers.
+    /// arithmetic, bit-exact with the formalized interval at the same multipliers.
     Interval interval_cert(const Certificate &w) const;
 
     /// The same at the dual solutions of the linear programs of interval (the solver
-    /// proposes, the bound checks): outer whatever the solver says, the empty box if a
+    /// proposes, the bound checks): outer whatever the solver says, the empty interval if a
     /// program has no solution. Not a batch.
     Interval interval_cert() const;
 
-    /// A box that holds the set and keeps the constraints, from `passes` Fourier-Motzkin passes
-    /// (Koller et al., ICLR 2026) from the unit box on the factors; pure float arithmetic, the
-    /// bits of the formalized box. Never tighter than interval (a program per bound).
+    /// An interval that holds the set and keeps the constraints, from `passes` Fourier-Motzkin
+    /// passes (Koller et al., ICLR 2026) from the unit box on the factors; pure float arithmetic,
+    /// the bits of the formalized interval. Never tighter than interval (a program per bound).
     Interval interval_tight(int passes) const;
 
     /// Always true: the generators are bounded by the unit box.
     bool is_bounded() const;
 
     /// Whether the set has a nonempty interior: the generators, restricted to the directions the
-    /// constraints and the box leave free, span the space (up to tol). The second form also gives
-    /// a basis of the span.
+    /// constraints and the interval leave free, span the space (up to tol). The second form also
+    /// gives a basis of the span.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the set lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
-    /// Whether the set and a constrained zonotope, a zonotope, a box or points (..., n) intersect:
-    /// method "exact" (a linear program) or "approx" (the boxes overlap). Not a batch.
+    /// Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n)
+    /// intersect: method "exact" (a linear program) or "approx" (the intervals overlap). Not a
+    /// batch.
     bool is_intersecting(const ConZonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -425,7 +427,7 @@ class ConZonotope : public ContSet {
     bool is_intersecting(const Zonotope &Z, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the set intersects the box I, by the method.
+    /// Whether the set intersects the interval I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -433,7 +435,7 @@ class ConZonotope : public ContSet {
     Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the set equals a constrained zonotope, a zonotope or a box: the
+    /// Whether the set equals a constrained zonotope, a zonotope or an interval: the
     /// same data up to the order of the factors, else the vertices of each lie in the other. Not
     /// a batch. tol default: the repository tolerance.
     bool isequal(const ConZonotope &S, Tol tol = std::nullopt) const;
@@ -441,7 +443,7 @@ class ConZonotope : public ContSet {
     /// Whether the set equals the zonotope Z.
     bool isequal(const Zonotope &Z, Tol tol = std::nullopt) const;
 
-    /// Whether the set equals the box I.
+    /// Whether the set equals the interval I.
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
 
     /// The set in N dimensions whose state dims[i] is state i (a permutation: new dimensions would
@@ -452,7 +454,7 @@ class ConZonotope : public ContSet {
     /// constraints stay.
     ConZonotope linear_map(const Tensor &M) const;
 
-    /// The Minkowski difference {x | x + S in this set} with a zonotope, a box
+    /// The Minkowski difference {x | x + S in this set} with a zonotope, an interval
     /// or a point (n): method "exact" (default), "inner:vertices" or "inner:Vinod". Not a batch.
     using ContSet::mink_diff;
 
@@ -462,14 +464,14 @@ class ConZonotope : public ContSet {
     /// The origin {0} in n dimensions (no generators, no constraints), n >= 1.
     static ConZonotope origin(int64_t n);
 
-    /// The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n):
-    /// exact; centers add, generators join, constraints on the block diagonal.
+    /// The Minkowski sum with a constrained zonotope, a zonotope, an interval or a point v (...,
+    /// n): exact; centers add, generators join, constraints on the block diagonal.
     ConZonotope plus(const ConZonotope &S) const;
 
     /// The sum with a zonotope, as a constrained zonotope.
     ConZonotope plus(const Zonotope &Z) const;
 
-    /// The sum with a box, as a constrained zonotope.
+    /// The sum with an interval, as a constrained zonotope.
     ConZonotope plus(const Interval &I) const;
 
     /// The set shifted by the point v.
@@ -502,8 +504,8 @@ class ConZonotope : public ContSet {
     /// "exact" (a linear program per bound) or "iter" (interval arithmetic). Not a batch.
     ConZonotope rescale(const std::string &method = "exact") const;
 
-    /// The two halves of the set cut at the center of coordinate N (0-based) of its box: the
-    /// intersections with the halves of the box; and the list for every
+    /// The two halves of the set cut at the center of coordinate N (0-based) of its interval: the
+    /// intersections with the halves of the interval; and the list for every
     /// coordinate (split(cZ)). They cover the set. Not a batch.
     std::pair<ConZonotope, ConZonotope> split(int64_t N) const;
 
@@ -511,8 +513,8 @@ class ConZonotope : public ContSet {
     std::vector<std::pair<ConZonotope, ConZonotope>> split() const;
 
     /// The least and the largest value of d'x over the set for a direction d (n): two linear
-    /// programs over the factors, with or without constraints; the empty box if the set is empty.
-    /// Not a batch.
+    /// programs over the factors, with or without constraints; the empty interval if the set is
+    /// empty. Not a batch.
     Interval support_function_range(const Tensor &d) const;
 
     /// A constrained zonotope without constraints that encloses the union with the sets (method
@@ -528,7 +530,7 @@ class ConZonotope : public ContSet {
     ConZonotope unite(const Zonotope &Z, const std::string &method = "linprog",
                       std::optional<int> order = std::nullopt) const;
 
-    /// The union with a box, enclosed by a constrained zonotope, by the method.
+    /// The union with an interval, enclosed by a constrained zonotope, by the method.
     ConZonotope unite(const Interval &I, const std::string &method = "linprog",
                       std::optional<int> order = std::nullopt) const;
 
@@ -574,7 +576,7 @@ class ConZonotope : public ContSet {
 // Operators: M * cz maps, s * cz scales, cz + S sums, a point v translates.
 ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz);
 
-/// The sum of a box and a constrained zonotope.
+/// The sum of an interval and a constrained zonotope.
 ConZonotope operator+(const Interval &I, const ConZonotope &cz);
 
 } // namespace cora::sets

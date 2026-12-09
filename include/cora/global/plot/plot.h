@@ -148,8 +148,8 @@ template <class S>
 void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
-/// The dimension `dim` of R over time: each set is a box from its time interval and its range,
-/// the time-point sets are vertical lines. Needs R.time_step.
+/// The dimension `dim` of R over time: each set is an interval from its time interval and its
+/// range, the time-point sets are vertical lines. Needs R.time_step.
 template <class S>
 void plot_over_time(Figure &fig, const dynamics::ReachSet<S> &R, int64_t dim = 0,
                     const PlotOptions &options = {});

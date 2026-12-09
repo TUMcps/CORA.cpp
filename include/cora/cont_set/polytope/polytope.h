@@ -30,7 +30,7 @@
 //           b - inequality offset (batch..., m)
 //           Ae - equality matrix (batch..., k, n)
 //           be - equality offset (batch..., k)
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           E - the empty set of dimension n
 //           F - the whole space of dimension n
 //           Z - a zonotope of dimension n
@@ -116,20 +116,20 @@ class Polytope : public ContSet {
         Tensor be;
     };
 
-    /// The linear programs over the set in the box lb <= x <= ub, prepared on the host for many
-    /// costs; the box stays the bounds of the programs, not rows.
-    /// A single polytope in halfspace form (not a batch); lb and ub have n entries each.
+    /// The linear programs over the set in the interval lb <= x <= ub, prepared on the host for
+    /// many costs; the interval stays the bounds of the programs, not rows. A single polytope in
+    /// halfspace form (not a batch); lb and ub have n entries each.
     class LinearPrograms {
       public:
         /// The linear programs of the polytope with the lower and upper bounds lb and ub.
         LinearPrograms(const Polytope &P, std::vector<double> lb, std::vector<double> ub);
 
-        /// Whether no point of the set lies in the box (a feasibility program; never without
+        /// Whether no point of the set lies in the interval (a feasibility program; never without
         /// rows).
         bool is_empty() const;
 
         /// The least and the largest value of f'x (two programs that share phase 1); none if no
-        /// point of the set lies in the box.
+        /// point of the set lies in the interval.
         std::optional<std::pair<double, double>> range(const std::vector<double> &f) const;
 
         /// The largest value of f'x and a point that takes it; none if there is no point.
@@ -144,15 +144,15 @@ class Polytope : public ContSet {
         std::optional<Maximum> maximum(const std::vector<double> &f) const;
 
         /// The least and the largest value of every coordinate (2 n programs that share phase 1)
-        /// over a set that has a point in the box.
+        /// over a set that has a point in the interval.
         std::pair<std::vector<double>, std::vector<double>> bounds() const;
 
-        /// The center of the largest ball in the set and the box (the
-        /// finite sides of the box as rows after the halfspaces, lower sides first); none if the
-        /// set is empty, NaN if the radius has no bound.
+        /// The center of the largest ball in the set and the interval (the
+        /// finite sides of the interval as rows after the halfspaces, lower sides first); none if
+        /// the set is empty, NaN if the radius has no bound.
         std::optional<std::vector<double>> chebyshev_center() const;
 
-        /// The program without a cost: the rows (row-major) and the box.
+        /// The program without a cost: the rows (row-major) and the interval.
         const LinProg &program() const noexcept { return lp_; }
 
       private:
@@ -204,8 +204,8 @@ class Polytope : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides.
-    /// A box of matrix bounds or without a point is refused.
+    /// An interval as a polytope: the rows x <= sup and -x <= -inf of the bounded sides.
+    /// An interval of matrix bounds or without a point is refused.
     explicit Polytope(const Interval &I);
 
     /// The empty set as a polytope: the same as empty(n).
@@ -243,7 +243,7 @@ class Polytope : public ContSet {
     /// The bundle of the strips along the rows of the bounded set. Not a batch.
     ZonoBundle zono_bundle() const;
 
-    /// A zonotope around the bounded set: "outer" (default) is the box of the
+    /// A zonotope around the bounded set: "outer" (default) is the interval enclosure of the
     /// covariance ellipsoid of the vertices, "inner"
     /// and "exact" are Error::not_supported. Not a batch.
     Zonotope zonotope(const std::string &method = "outer") const;
@@ -255,12 +255,12 @@ class Polytope : public ContSet {
     /// R^n for R^n, the empty set for the empty set.
     Polytope box() const;
 
-    /// The Cartesian product with a polytope, a box or a point (n2), exact: halfspaces on the
+    /// The Cartesian product with a polytope, an interval or a point (n2), exact: halfspaces on the
     /// block diagonal, or all pairs of vertices if both are in vertex form. R^n times a point is
     /// not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex form.
     Polytope cart_prod(const Polytope &P2) const;
 
-    /// The Cartesian product with a box.
+    /// The Cartesian product with an interval.
     Polytope cart_prod(const Interval &I) const;
 
     /// The Cartesian product with a point.
@@ -299,11 +299,11 @@ class Polytope : public ContSet {
     bool contains(const ContSet &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// The convex hull with a polytope, a box or a point (n), as a vertex
+    /// The convex hull with a polytope, an interval or a point (n), as a vertex
     /// polytope of the extreme vertices. The hull with R^n is R^n. Not a batch.
     Polytope convex_hull(const Polytope &P2) const;
 
-    /// The convex hull with a box.
+    /// The convex hull with an interval.
     Polytope convex_hull(const Interval &I) const;
 
     /// The convex hull with a point.
@@ -348,12 +348,12 @@ class Polytope : public ContSet {
     /// The polytope scaled by one half from the right, with k extra dimensions.
     Polytope half_scaled_right(int64_t k) const;
 
-    /// The Hausdorff distance to a polytope, a box or the points (N, n):
+    /// The Hausdorff distance to a polytope, an interval or the points (N, n):
     /// the largest distance of a vertex of one set to the other, by quadratic programs. Not a
     /// batch.
     double hausdorff_distance(const Polytope &P2) const;
 
-    /// The Hausdorff distance to a box.
+    /// The Hausdorff distance to an interval.
     double hausdorff_distance(const Interval &I) const;
 
     /// The Hausdorff distance to the points.
@@ -363,12 +363,12 @@ class Polytope : public ContSet {
     /// for n <= 8; vertices are not ported, so none are held here.
     static Polytope inf(int64_t n);
 
-    /// The intersection with a polytope, a box or a point (n): the rows of both
+    /// The intersection with a polytope, an interval or a point (n): the rows of both
     /// stack, exactly, as halfspaces; a point gives itself if it is contained, else the empty set.
     /// R^n is neutral. A polytope in vertex form is converted by constraints (not a batch).
     Polytope intersect(const Polytope &S) const;
 
-    /// The intersection with a box.
+    /// The intersection with an interval.
     Polytope intersect(const Interval &I) const;
 
     /// The intersection with a point, as a polytope.
@@ -381,13 +381,13 @@ class Polytope : public ContSet {
     /// Whether the polytope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
-    /// Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or
-    /// points (..., n): method "exact" (default; a linear program) or
-    /// "approx" (support functions along the rows; not for a polytope). Not a batch.
+    /// Whether the set meets a polytope, an interval, a zonotope, a constrained zonotope, a bundle
+    /// or points (..., n): method "exact" (default; a linear program) or "approx" (support
+    /// functions along the rows; not for a polytope). Not a batch.
     bool is_intersecting(const Polytope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the polytope intersects the box I, by the method.
+    /// Whether the polytope intersects the interval I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -434,7 +434,7 @@ class Polytope : public ContSet {
     /// matrix gives the origin. An interval matrix is Error::not_supported.
     Polytope linear_map(const Tensor &M) const;
 
-    /// The programs of the set in the box (what a constrained zonotope asks of its factors).
+    /// The programs of the set in the interval (what a constrained zonotope asks of its factors).
     LinearPrograms linear_programs(std::vector<double> lb, std::vector<double> ub) const;
 
     /// The Minkowski difference {x | x + S in this set} (through
@@ -460,12 +460,12 @@ class Polytope : public ContSet {
     /// (CORA also stores the simplex x >= 0, sum x <= 0 that holds only the origin).
     static Polytope origin(int64_t n);
 
-    /// The Minkowski sum with a polytope, a box or a vector v (..., n): exact; R^n
+    /// The Minkowski sum with a polytope, an interval or a vector v (..., n): exact; R^n
     /// absorbs, the empty set annihilates, the sum of two halfspace sets is the projection of their
     /// block product, of two vertex sets all pairs of vertices.
     Polytope plus(const Polytope &S) const;
 
-    /// The sum with a box, as a polytope.
+    /// The sum with an interval, as a polytope.
     Polytope plus(const Interval &I) const;
 
     /// The polytope shifted by the point v.
@@ -495,7 +495,7 @@ class Polytope : public ContSet {
     Polytope reduce(int order, const std::string &method, Rng *rng = nullptr) const;
 
     /// One halfspace that encloses (type "outer", default) or lies inside ("inner") the set over
-    /// the box dom: the average of the normalized rows against the
+    /// the interval dom: the average of the normalized rows against the
     /// offsets over dom.
     Polytope reduce_over_domain(const Interval &dom, const std::string &type = "outer") const;
 
@@ -532,7 +532,7 @@ class Polytope : public ContSet {
     /// The convex hull of the union: convex_hull.
     Polytope unite(const Polytope &S) const;
 
-    /// The union with a box, as a polytope.
+    /// The union with an interval, as a polytope.
     Polytope unite(const Interval &I) const;
 
     /// The union with a point, as a polytope.

@@ -1,12 +1,12 @@
-// specification - the oracle's check of a specification on a box or a zonotope (CORALean)
+// specification - the oracle's check of a specification on an interval or a zonotope (CORALean)
 //
 // Syntax:
 //           bool proved = lean::check_specification("safeSet", A, b, I);
 //
 // Meaning:
 //           the specification {x | A x <= b} of kind "safeSet", "unsafeSet" or "invariant"
-//           against a box or a zonotope: true proves the set contained (safeSet, invariant) or
-//           disjoint from the specification's set (unsafeSet); false says only that no proof was
+//           against an interval or a zonotope: true proves the set contained (safeSet, invariant)
+//           or disjoint from the specification's set (unsafeSet); false says only that no proof was
 //           found
 //
 // See also: lean/request.h, cora/specification/specification.h
@@ -28,12 +28,13 @@
 
 namespace cora::lean {
 
-/// Whether the oracle proves that the box / zonotope satisfies the specification of the polytope
-/// A x <= b (A is (p, n), b is (p, 1)).
+/// Whether the oracle proves that the interval / zonotope satisfies the specification of the
+/// polytope A x <= b (A is (p, n), b is (p, 1)).
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Interval &I);
 
-/// Whether a box or zonotope satisfies a specification of the given kind, as the oracle checks it.
+/// Whether an interval or zonotope satisfies a specification of the given kind, as the oracle
+/// checks it.
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Zonotope &Z);
 

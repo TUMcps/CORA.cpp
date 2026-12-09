@@ -26,7 +26,7 @@
 //             tol
 //           tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, default:
 //             the repository tolerance
-//           I - a box of dimension n, with a method: conversions.cpp
+//           I - an interval of dimension n, with a method: conversions.cpp
 //           Z - a zonotope of dimension n, with a method: conversions.cpp
 //           P - a bounded polytope of dimension n, with a method: conversions.cpp
 //           C - a capsule of dimension n, with a method: conversions.cpp
@@ -134,8 +134,8 @@ class Ellipsoid : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The ellipsoid of Interval::ellipsoid: it holds the box, radii widened to 5e-3; "inner" and a
-    /// box with a flat edge need an SDP, Error::not_supported.
+    /// The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "inner"
+    /// and an interval with a flat edge need an SDP, Error::not_supported.
     explicit Ellipsoid(const Interval &I, const std::string &method = "outer");
 
     /// The ellipsoid of Zonotope::ellipsoid, for n independent generators: n G' G for the outer
@@ -165,7 +165,8 @@ class Ellipsoid : public ContSet {
     Tensor ball_radius() const;
 
     /// The Cartesian product with an ellipsoid or a point (..., n2), method
-    /// "outer": exact for a point, else the ellipsoid of the product of the two bounding boxes.
+    /// "outer": exact for a point, else the ellipsoid of the product of the two interval
+    /// enclosures.
     Ellipsoid cart_prod(const Ellipsoid &S, const std::string &method = "outer") const;
 
     /// The Cartesian product with a point, by the method.
@@ -175,9 +176,8 @@ class Ellipsoid : public ContSet {
     static Ellipsoid cart_prod(const Tensor &p, const Ellipsoid &E,
                                const std::string &method = "outer");
 
-    /// Whether the ellipsoid contains the points p (..., n), a zonotope or a box, up to tol in the
-    /// norm of the ellipsoid. The points answer a mask, one flag per point. Not
-    /// a batch.
+    /// Whether the ellipsoid contains the points p (..., n), a zonotope or an interval, up to tol
+    /// in the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -185,7 +185,7 @@ class Ellipsoid : public ContSet {
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the ellipsoid contains the box S, by the method.
+    /// Whether the ellipsoid contains the interval S, by the method.
     bool contains(const Interval &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 

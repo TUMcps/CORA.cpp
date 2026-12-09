@@ -6,8 +6,8 @@
 //           R.gather();
 //
 // Parts:
-//           the oracle's set is the capsule c, g, r plus the error box E of the sound float
-//           operations; at dtype nearest the box is empty (nominal())
+//           the oracle's set is the capsule c, g, r plus the error interval E of the sound float
+//           operations; at dtype nearest the interval is empty (nominal())
 //
 // Crossing:
 //           gather() returns the nominal part as a cora::sets::Capsule, exactly or throws
@@ -41,29 +41,30 @@ class Zonotope;
 /// A capsule of exact values, computed by CORALean.
 class Capsule {
   public:
-    /// An exact capsule (empty error box) in the current dtype.
+    /// An exact capsule (empty error interval) in the current dtype.
     Capsule(const cora::sets::Capsule &C);
 
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
 
-    /// The nominal part c, g and r as the oracle returns them; the error box is not looked at.
+    /// The nominal part c, g and r as the oracle returns them; the error interval is not looked at.
     /// Throws if a value is not a double.
     cora::sets::Capsule nominal() const;
 
-    /// Whether the error box is empty (all zero).
+    /// Whether the error interval is empty (all zero).
     bool exact() const;
 
-    /// nominal() when the error box is empty, else it throws.
+    /// nominal() when the error interval is empty, else it throws.
     cora::sets::Capsule gather() const;
 
 
     // Operations -------------------------------------------------------------------------------
 
-    /// The stored center (`capsule.center`) and the box that encloses the capsule (`interval`).
+    /// The stored center (`capsule.center`) and the interval that encloses the capsule
+    /// (`interval`).
     Tensor center() const;
 
-    /// The box around the capsule.
+    /// The interval enclosure of the capsule.
     Interval interval() const;
 
     /// Whether the point p (n, 1) is in the capsule; a proof when true (`capsule.contains`).
@@ -110,7 +111,7 @@ class Capsule {
     /// Whether the capsule is a point or the origin (`capsule.representsa`, tolerance 0).
     bool representsa(const std::string &type, double tol = 0) const;
 
-    /// The zonotope of the segment and the box of the ball (`capsule.zonotope`).
+    /// The zonotope of the segment and the interval enclosure of the ball (`capsule.zonotope`).
     Zonotope zonotope() const;
 
     /// The halfspace polytope [B'; -B'] x <= support values (`capsule.polytope`), B the

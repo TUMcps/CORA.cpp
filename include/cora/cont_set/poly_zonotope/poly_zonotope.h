@@ -31,7 +31,7 @@
 //             nonnegative integers
 //           id - identifiers of the p factors (p), integers
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           cz - a constrained zonotope: Error::not_supported
 //           C - a capsule: Error::not_supported
 //           ell - an ellipsoid: Error::not_supported
@@ -182,7 +182,7 @@ class PolyZonotope : public ContSet {
     /// identifiers are 1, 2, ...
     explicit PolyZonotope(const Zonotope &Z);
 
-    /// The box as a polynomial zonotope: the one of its zonotope.
+    /// The interval as a polynomial zonotope: the one of its zonotope.
     explicit PolyZonotope(const Interval &I);
 
     /// Refused with Error::not_supported: the conversion goes through the vertices.
@@ -230,7 +230,7 @@ class PolyZonotope : public ContSet {
     /// The convex hull with a zonotope.
     PolyZonotope convex_hull(const Zonotope &Z) const;
 
-    /// The convex hull with a box.
+    /// The convex hull with an interval.
     PolyZonotope convex_hull(const Interval &I) const;
 
     /// The image of z_i = sum_k x_k (x' T[i][k] x), exact over the factors: one generator per
@@ -254,8 +254,8 @@ class PolyZonotope : public ContSet {
     /// Error::wrong_value.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const Tensor &val) const;
 
-    /// The same for a factor restricted to the box val[i] of [-1, 1]: the generators are expanded
-    /// binomially in the factor (the box [-1, 1] changes nothing). An empty box is
+    /// The same for a factor restricted to the interval val[i] of [-1, 1]: the generators are
+    /// expanded binomially in the factor (the box [-1, 1] changes nothing). An empty interval is
     /// Error::wrong_value.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const Interval &val) const;
 
@@ -281,7 +281,7 @@ class PolyZonotope : public ContSet {
     /// Whether the set equals the zonotope Z, as a polynomial zonotope.
     bool isequal(const Zonotope &Z, Tol tol = std::nullopt) const;
 
-    /// Whether the set equals the box I, as a polynomial zonotope.
+    /// Whether the set equals the interval I, as a polynomial zonotope.
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
 
     /// The derivative of the dependent part along each factor in ids (default: all), as a
@@ -300,14 +300,14 @@ class PolyZonotope : public ContSet {
     /// The linear combination of the set and a zonotope.
     PolyZonotope linear_combination(const Zonotope &Z) const;
 
-    /// The linear combination of the set and a box.
+    /// The linear combination of the set and an interval.
     PolyZonotope linear_combination(const Interval &I) const;
 
     /// M * pZ for a matrix M (k, n): exact, the factors stay.
     PolyZonotope linear_map(const Tensor &M) const;
 
     /// [M] * pZ for an interval matrix (with (k, n) bounds): an enclosure, the width of the matrix
-    /// times the box of the set is added as independent generators.
+    /// times the interval enclosure of the set is added as independent generators.
     PolyZonotope linear_map(const Interval &M) const;
 
     /// The product of two matrix-valued sets, this one n x k and S k x m, each stored column by
@@ -332,10 +332,11 @@ class PolyZonotope : public ContSet {
     /// exponents of the factors ids, each group (except the constant one) on a new factor.
     PolyZonotope part_zonotope(const std::vector<int64_t> &ids) const;
 
-    /// The Minkowski sum with a zonotope, a box or a point (n): they join the independent part.
+    /// The Minkowski sum with a zonotope, an interval or a point (n): they join the independent
+    /// part.
     PolyZonotope plus(const Zonotope &Z) const;
 
-    /// The sum with a box.
+    /// The sum with an interval.
     PolyZonotope plus(const Interval &I) const;
 
     /// The set shifted by the point v.

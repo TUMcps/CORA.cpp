@@ -6,8 +6,8 @@
 //           r.nominal();
 //
 // Parts:
-//           the oracle's polygon is a list of lean vertex polytopes, each with its own error box
-//           (at dtype nearest they are empty)
+//           the oracle's polygon is a list of lean vertex polytopes, each with its own error
+//           interval (at dtype nearest they are empty)
 //
 // Crossing:
 //           nominal() returns the pieces as a cora::sets::Polygon, exactly or throws
@@ -39,7 +39,7 @@ namespace cora::lean {
 /// A polygon of exact values, computed by CORALean.
 class Polygon {
   public:
-    /// An exact polygon (empty error boxes) in the current dtype, piece by piece.
+    /// An exact polygon (empty error intervals) in the current dtype, piece by piece.
     Polygon(const cora::sets::Polygon &pgon);
 
     /// The polygon of its convex pieces.
@@ -51,7 +51,7 @@ class Polygon {
     /// The convex pieces of the polygon.
     const std::vector<Polytope> &pieces() const noexcept { return pieces_; }
 
-    /// The pieces as a cora::sets::Polygon; throws if an error box is not empty or a value no
+    /// The pieces as a cora::sets::Polygon; throws if an error interval is not empty or a value no
     /// double.
     cora::sets::Polygon nominal() const;
 
@@ -83,10 +83,11 @@ class Polygon {
     /// The empty polygon of n dimensions.
     static Polygon empty();
 
-    /// The hull of the pieces, their box, the stored pieces and vertices (2, k), the support bound.
+    /// The hull of the pieces, their interval, the stored pieces and vertices (2, k), the support
+    /// bound.
     Polytope convex_hull() const;
 
-    /// The box around the polygon.
+    /// The interval enclosure of the polygon.
     Interval interval() const;
 
     /// The polygon split into convex sets.

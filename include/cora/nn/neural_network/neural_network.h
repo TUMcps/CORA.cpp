@@ -228,7 +228,7 @@ struct NnOptions {
     /// neuron's, a list of the size of the layer is one per neuron.
     std::vector<std::vector<int>> orders = {};
     /// The most generators the sets in the network may have; 0: no limit.
-    /// The longest stay, the others become a box added as the error.
+    /// The longest stay, the others become an interval added as the error.
     int64_t num_generators = 0;
     /// The most generators after the powers; -1: 100 * num_generators.
     int64_t max_gens_post = -1;
@@ -240,8 +240,8 @@ struct NnOptions {
     std::optional<bool> remove_gi = std::nullopt;
     /// Whether the errors of the activations are added to the set.
     bool use_approx_error = true;
-    /// Whether a constrained zonotope's neuron bounds come from the box of its factors instead of
-    /// two linear programs.
+    /// Whether a constrained zonotope's neuron bounds come from the interval of its factors instead
+    /// of two linear programs.
     bool bound_approx = true;
 };
 
@@ -289,11 +289,11 @@ struct ZonotopeBatch {
     Tensor dr;
 };
 
-/// The input boxes of an activation layer's neurons: undefined, or with a NaN, for none.
+/// The input intervals of an activation layer's neurons: undefined, or with a NaN, for none.
 struct NnBounds {
-    /// The lower bounds of the box.
+    /// The lower bounds of the interval.
     Tensor l;
-    /// The upper bounds of the box.
+    /// The upper bounds of the interval.
     Tensor u;
 };
 
@@ -341,7 +341,7 @@ struct ReduceOptions {
 };
 
 /// The options of explain (no verbose output, no plots). A set of freed features keeps the class
-/// if the network on their box as a zonotope (poly_method regression, the default)
+/// if the network on their interval as a zonotope (poly_method regression, the default)
 /// has every logit difference at most 0; a regression network: output radius <= output_threshold.
 struct ExplainOptions {
     /// "standard" (the network itself) or "abstract+refine" (reduced networks, refined on failure).
@@ -361,7 +361,7 @@ struct ExplainOptions {
     std::vector<double> refine_steps = {};
     /// "static" or "dynamic" buckets of the reduction.
     std::string bucket_type = "static";
-    /// A regression network is verified if the radius of its output box is at most this.
+    /// A regression network is verified if the radius of its output interval is at most this.
     double output_threshold = 0.0;
     /// Seconds: stop when freeing the next feature would take longer in total (the rule of the
     /// search).
@@ -577,7 +577,7 @@ class NeuralNetwork {
                                  const std::vector<std::vector<int64_t>> &output_shapes = {},
                                  int64_t concat_dim = 0, int64_t previous = -1);
     /// The generator reduction of a batch: of the batch's generators keep the max_gens - n first of
-    /// the ascending lengths, the others become the box
+    /// the ascending lengths, the others become the interval
     /// diag(sum |g|); (B, max_gens, n). A batch with at most max_gens - n generators is kept.
     static ZonotopeBatch reduce_generators(const ZonotopeBatch &Z, int64_t max_gens);
     /// The merge buckets of an activation layer: its values at -inf and inf that are finite
@@ -692,19 +692,19 @@ class NeuralNetwork {
     /// updated. A chain of any layers but a product.
     Tensor backprop(const Tensor &x, const Tensor &grad_out) const;
 
-    /// The box [yl, yu] (B, out) of the outputs over the box [l, u] (B, in) by interval arithmetic
-    /// (Gowal et al. 2019): a layer's midpoint through W, its radius through |W|. Differentiable on
-    /// the torch backend, in the weights too.
+    /// The interval [yl, yu] (B, out) of the outputs over the interval [l, u] (B, in) by interval
+    /// arithmetic (Gowal et al. 2019): a layer's midpoint through W, its radius through |W|.
+    /// Differentiable on the torch backend, in the weights too.
     std::pair<Tensor, Tensor> evaluate_interval_batch(const Tensor &l, const Tensor &u) const;
 
-    /// The bounds [gl, gu] (B, in) of the gradients at the input over the box [l, u] (B, in)
+    /// The bounds [gl, gu] (B, in) of the gradients at the input over the interval [l, u] (B, in)
     /// from the bounds (B, out) at the output (Gowal et al. 2019):
-    /// each layer's input box is that of interval arithmetic.
+    /// each layer's input interval is that of interval arithmetic.
     std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                       const Tensor &gl, const Tensor &gu) const;
     /// The same with the gradients in the weights:
     /// dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W), db = sum (gu + gl) of the layer's input
-    /// box).
+    /// interval).
     std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                       const Tensor &gl, const Tensor &gu,
                                                       WeightGradients &weights) const;

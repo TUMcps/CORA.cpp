@@ -4,7 +4,7 @@
 // the Jacobian and the Hessian of a nonlinear system, e.g. for the van der Pol oscillator
 // f(x) = {x[1], (1 - x[0]*x[0])*x[1] - x[0]}.
 // An expression is evaluated on tensors (elementwise, so one call handles a whole batch of
-// points), or over a box (an interval enclosure of its range); both stay differentiable.
+// points), or over an interval (an interval enclosure of its range); both stay differentiable.
 //
 // Syntax:
 //           Expr x = Expr::var(0);
@@ -149,7 +149,7 @@ class Expr {
     /// The value at the point x (one number per variable), computed on the current backend.
     double eval(const std::vector<double> &x) const;
 
-    /// A range that contains every value of the expression over the box x (one Range per
+    /// A range that contains every value of the expression over the interval x (one Range per
     /// variable, all of one shape); it is exact for a variable that occurs once.
     Range enclose(const std::vector<Range> &x) const;
 
@@ -162,7 +162,7 @@ class Expr {
     /// {"op":..,"args":..}. Throws for a power of a non-integer other than 1/2 (the square root).
     std::string to_json(int states, const std::function<std::string(double)> &number) const;
 
-    /// The ranges of all expressions over the box x; a shared subexpression is enclosed once.
+    /// The ranges of all expressions over the interval x; a shared subexpression is enclosed once.
     static std::vector<Range> enclose(const std::vector<Expr> &exprs, const std::vector<Range> &x);
 
     /// The root of the tree for a walk over it: the operation, its constant (`value`: the number

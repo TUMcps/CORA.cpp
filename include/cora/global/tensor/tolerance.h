@@ -150,7 +150,7 @@ inline constexpr double kVerifiedMargin = 1e-4;    ///< verify: float32 network 
 inline constexpr double kFoldedMargin = 1e-5;      ///< verify: a folded property's margin (mscn)
 inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded margin (float64)
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
-inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
+inline constexpr double kEmptySide = 1e-6; ///< verify: a side beyond the interval by this is empty
 
 
 // Conformance and identification ------------------------------------------------------------------
@@ -175,7 +175,7 @@ inline constexpr double kZeroError = 1e-12;        ///< identify: an error this 
 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products
 inline constexpr int64_t kMaxPowerGenerators = int64_t{1} << 24; ///< most generators of the powers
-inline constexpr int64_t kMaxPieces = int64_t{1} << 24; ///< most boxes that partition returns
+inline constexpr int64_t kMaxPieces = int64_t{1} << 24; ///< most intervals that partition returns
 inline constexpr int64_t kVertexCandidates = int64_t{1} << 20; ///< most bases that vertices try
 inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per block of volume
 
@@ -219,7 +219,7 @@ inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that 
 inline constexpr double kEllipsoidNormZero = 1e-10; ///< ellipsoid_norm: smaller values count as 0
 inline constexpr double kStripWeight = 1e-4; ///< intersect_strip: the largest weight of Gollamudi
 inline constexpr int kFixedPointSteps = 100000; ///< most steps of the fixed point of Halder's sum
-inline constexpr double kBoxRadiusMin = 5e-3;  ///< a box is widened to this radius for an ellipsoid
+inline constexpr double kBoxRadiusMin = 5e-3;  ///< the least radius of an interval for an ellipsoid
 inline constexpr double kVerticesPoint = 1e-8; ///< vertices of a capsule: a point if within this
 
 

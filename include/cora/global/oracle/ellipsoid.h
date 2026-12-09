@@ -6,8 +6,8 @@
 //           R.gather();
 //
 // Parts:
-//           the oracle's set is {Q, q} and the error box E of the sound float operations; at
-//           dtype nearest the box is empty
+//           the oracle's set is {Q, q} and the error interval E of the sound float operations; at
+//           dtype nearest the interval is empty
 //
 // Crossing:
 //           nominal() returns Q and q as a cora::sets::Ellipsoid, exactly or throws
@@ -40,7 +40,7 @@ class Zonotope;
 /// An ellipsoid of exact values, computed by CORALean.
 class Ellipsoid {
   public:
-    /// An exact ellipsoid (empty error box) in the current dtype.
+    /// An exact ellipsoid (empty error interval) in the current dtype.
     Ellipsoid(const cora::sets::Ellipsoid &E);
 
     /// The dtype of the values.
@@ -48,10 +48,10 @@ class Ellipsoid {
 
     /// The ellipsoid of the center q and the shape matrix Q the oracle returns, in CORA.cpp's
     /// layout (a vector center, CORA's empty one as the empty mask); throws if a value is not a
-    /// double. The error box is not looked at.
+    /// double. The error interval is not looked at.
     cora::sets::Ellipsoid nominal() const;
 
-    /// Whether the error box is empty (all zero).
+    /// Whether the error interval is empty (all zero).
     bool exact() const;
 
 
@@ -119,7 +119,7 @@ class Ellipsoid {
     /// The radius of the ellipsoid.
     double radius(int p = 100) const;
 
-    /// The box q +- sqrt(diag Q), a column box (`ellipsoid.interval`, k Newton steps).
+    /// The interval q +- sqrt(diag Q), a column interval (`ellipsoid.interval`, k Newton steps).
     Interval interval(int k = 20) const;
 
     /// The parallelotope that holds the ellipsoid (`ellipsoid.zonotope`).

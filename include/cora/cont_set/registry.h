@@ -18,7 +18,7 @@
 //
 // Inputs:
 //           Z - a zonotope
-//           I - a box
+//           I - an interval
 //           S1 - a set
 //           S2 - a set of the dimension of S1
 //           tol - how far apart the sets may be, the repository tolerance if not given

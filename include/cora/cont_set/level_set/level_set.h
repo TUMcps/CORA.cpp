@@ -4,9 +4,9 @@
 //
 // The functions f_i are expressions of the state (Expr), each with one comparison; all constraints
 // must hold. The partial derivatives are formed once, for the contractors and the guard methods. An
-// operation that needs the range of f_i over a box evaluates the expression over it, so the range
-// is an enclosure. The set has no interval, center, support function, vertices or random points
-// (Error::noops). What is not available is listed in docs/cora-differences.md.
+// operation that needs the range of f_i over an interval evaluates the expression over it, so the
+// range is an enclosure. The set has no interval, center, support function, vertices or random
+// points (Error::noops). What is not available is listed in docs/cora-differences.md.
 //
 // Syntax:
 //           LevelSet L(eq, n, ops);
@@ -124,11 +124,12 @@ class LevelSet : public detail::DimensionSet {
         return contains(points, tol);
     }
 
-    /// Whether the box I is in the set by the interval evaluation of f over it: the upper bound
-    /// of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says nothing.
+    /// Whether the interval I is in the set by the interval evaluation of f over it: the upper
+    /// bound of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says
+    /// nothing.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
 
-    /// Whether the level set contains the box I, by the method.
+    /// Whether the level set contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(I, tol);
@@ -137,19 +138,19 @@ class LevelSet : public detail::DimensionSet {
     /// The constraints at the points x (..., n), one per row: the values (..., m) .
     Tensor fun_han(const Tensor &x) const;
 
-    /// A box (m) that holds the values of the constraints over the box I (n).
+    /// An interval (m) that holds the values of the constraints over the interval I (n).
     Interval fun_han(const Interval &I) const;
 
     /// The derivative of constraint i with respect to state j.
     const tensor::Expr &gradient(int64_t i, int64_t j) const;
 
     /// A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020):
-    /// f == 0 expanded to second order and solved for one state; the box if that is no tighter,
-    /// none if empty. One '==' constraint only (see intersect.cpp).
+    /// f == 0 expanded to second order and solved for one state; the interval if that is no
+    /// tighter, none if empty. One '==' constraint only (see intersect.cpp).
     std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
 
-    /// Whether the set may meet S: the interval evaluation of f over the box of S. False is
-    /// certain, true says nothing.
+    /// Whether the set may meet S: the interval evaluation of f over the interval enclosure of S.
+    /// False is certain, true says nothing.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// Whether the level set intersects the set S, by the method.
@@ -163,7 +164,7 @@ class LevelSet : public detail::DimensionSet {
     /// constraints.
     std::pair<std::optional<LevelSet>, std::optional<LevelSet>> split_equality() const;
 
-    /// The box I contracted to the points that can satisfy every constraint f_i = 0 (type
+    /// The interval I contracted to the points that can satisfy every constraint f_i = 0 (type
     /// "forwardBackward"): all constraints must be '=='. None if the contraction shows that no
     /// point of I satisfies them.
     std::optional<Interval> tighten_domain(const Interval &I,

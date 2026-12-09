@@ -92,7 +92,7 @@ enum class ClassId : unsigned char {
     zono_bundle,
     /// A zonotope.
     zonotope,
-    /// A box.
+    /// An interval.
     interval,
     custom, ///< a class defined outside the library (a Python subclass of ContSet)
     /// The number of classes; not a class.
@@ -145,7 +145,7 @@ class ContSet {
     /// max_{x in S} d'x for a direction d (..., n); returns (...).
     Tensor support_function(const Tensor &d) const;
 
-    /// The smallest axis-aligned box containing the set.
+    /// The smallest axis-aligned interval containing the set.
     Interval interval() const;
 
     /// N random points of the set as rows (..., N, n), drawn on the host with rng.
@@ -235,8 +235,8 @@ class ContSet {
     Set project_on_hyperplane(const Tensor &c, const Tensor &d) const;
 
     /// The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default
-    /// 0..n-1). A class defines what the other coordinates are: unbounded for a
-    /// box, absent for a zonotope, which therefore needs N = n and a permutation.
+    /// 0..n-1). A class defines what the other coordinates are: unbounded for an
+    /// interval, absent for a zonotope, which therefore needs N = n and a permutation.
     Set lift(int64_t N, const std::optional<std::vector<int64_t>> &proj = std::nullopt) const;
 
     /// An upper bound (...) of the norm of the points: type one, two, inf or
@@ -245,7 +245,8 @@ class ContSet {
     Tensor norm(Tensor::Norm type = Tensor::Norm::two, const std::string &method = "ub") const;
 
     /// A set that encloses this one and S2: the class of this set, which takes
-    /// the operand it can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.
+    /// the operand it can (an interval and an interval, a zonotope and a zonotope); Error::noops
+    /// otherwise.
     Set enclose(const ContSet &S2) const;
 
     /// A random set of one of the admissible classes ("interval", "zonotope"), of

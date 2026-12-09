@@ -84,8 +84,8 @@ struct SetPropagation {
     bool exact_backprop = true;
 };
 
-/// The radius of the perturbation of an observation: a box of the half-width `radius` (a scalar),
-/// or the generators (n, q) of a zonotope.
+/// The radius of the perturbation of an observation: an interval of the half-width `radius` (a
+/// scalar), or the generators (n, q) of a zonotope.
 struct Noise {
     /// The radius of the perturbation set.
     double radius = 0.1;

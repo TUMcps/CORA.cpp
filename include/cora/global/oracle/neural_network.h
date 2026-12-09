@@ -10,12 +10,12 @@
 //           on the zonotope, each activation by its relaxation at poly_method "singh" (CORA's
 //           line) or "curvature" (CORALean's tighter sigmoid and tanh); the layer "poly" (the
 //           fit of order k given) on a polynomial zonotope by nnLayer.evaluatePolyZonotope;
-//           nnLayer.relaxation, the line of an activation over boxes; nn_evaluate_taylm the
+//           nnLayer.relaxation, the line of an activation over intervals; nn_evaluate_taylm the
 //           layers on Taylor models (neuralNetwork.evaluateTaylm); neuralNetwork.evaluateGraph:
 //           a graph network (sources, residuals) in the order of CORA.cpp's ZonoNet::forward,
-//           the radii of the interval center as the error box; the forms (merge buckets, group
+//           the radii of the interval center as the error interval; the forms (merge buckets, group
 //           sort, generator reduction, normal form) and the passes of a ReLU chain (propagate
-//           bounds, the gradients at a box and at a point, the sensitivity); batch gradients,
+//           bounds, the gradients at an interval and at a point, the sensitivity); batch gradients,
 //           FGSM, the input order, the structure, the weights, the orders, the system, explain,
 //           the reduced network, the constrained zonotope and a ReLU's region polynomials
 //
@@ -104,8 +104,8 @@ struct NnLayer {
     /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);
     /// CORA.cpp's activation with a line of its own, the relaxation of nnLayer.relaxation at every
-    /// neuron's box: "exp", "reciprocal", "cube", "inverse", "softplus", "root" or "invSqrt"; the
-    /// monotone lines take the regression slope at poly_method "regression", else Singh's.
+    /// neuron's interval: "exp", "reciprocal", "cube", "inverse", "softplus", "root" or "invSqrt";
+    /// the monotone lines take the regression slope at poly_method "regression", else Singh's.
     static NnLayer line(const std::string &kind);
     /// CORA.cpp's port's linear layers as it folds them (fields in `geometry`): scale .* x +
     /// offset; batch norm per channel of (C, H, W); the pool windows' means; the rows of W x + b
@@ -140,8 +140,8 @@ struct NnLine {
 };
 
 /// nnLayer.relaxation: the line of `kind` ("sign", "square", "relu", "sin", "cos", an NnLayer::line
-/// kind) over each box [l_i, u_i] (columns); relu: alpha the crossing neurons' slopes; softplus,
-/// root, invSqrt: method "regression" or "singh" (empty: the oracle's default).
+/// kind) over each interval [l_i, u_i] (columns); relu: alpha the crossing neurons' slopes;
+/// softplus, root, invSqrt: method "regression" or "singh" (empty: the oracle's default).
 NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Tensor &u,
                   const cora::Tensor &alpha = cora::Tensor(), const std::string &method = "");
 
@@ -151,11 +151,11 @@ NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Te
 NnLine product_line(const cora::Tensor &c, const cora::Tensor &G,
                     const cora::Tensor &dr = cora::Tensor());
 
-/// nnLayer.softmaxSumBounds: the box (inf, sup) of W exp(d) + b for l <= d <= u (columns).
+/// nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u (columns).
 std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::Tensor &b,
                                              const cora::Tensor &l, const cora::Tensor &u);
 
-/// A layer of neuralNetwork.backwardBound: an affine map, or a ReLU with the box [l, u] of its
+/// A layer of neuralNetwork.backwardBound: an affine map, or a ReLU with the interval [l, u] of its
 /// inputs and optionally the slopes alpha of its crossing neurons.
 struct CrownLayer {
     /// The kind of the layer: "linear" or "relu".
@@ -179,7 +179,7 @@ struct CrownLayer {
                            const cora::Tensor &alpha = cora::Tensor());
 };
 /// neuralNetwork.backwardBound: CROWN's lower bound (q, 1) of every row of C (q, m) on the outputs
-/// over the box |x' - x| <= r (columns), CORA.cpp's priv_backward_lower.
+/// over the interval |x' - x| <= r (columns), CORA.cpp's priv_backward_lower.
 Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor &x,
                       const cora::Tensor &r, const cora::Tensor &C);
 
@@ -240,8 +240,8 @@ struct NnGraphResidual {
 };
 
 /// A graph layer: W times the output `source` (-1: the input, kPrevious: the one before), plus b
-/// and the residuals, then the activation; its errors as generators ("all") or in the error box.
-/// activation: "identity", "relu", "sign", "square" or "product" (of the halves).
+/// and the residuals, then the activation; its errors as generators ("all") or in the error
+/// interval. activation: "identity", "relu", "sign", "square" or "product" (of the halves).
 struct NnGraphLayer {
     /// The source that stands for the previous layer.
     static constexpr int64_t kPrevious = -2;
@@ -261,7 +261,7 @@ struct NnGraphLayer {
 };
 
 /// The graph network on the zonotope (neuralNetwork.evaluateGraph): the last layer's output, the
-/// radii of its interval center in the error box.
+/// radii of its interval center in the error interval.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
 
 
@@ -274,10 +274,10 @@ Tensor merge_buckets(const std::string &kind);
 Tensor group_sort(const cora::Tensor &x, int64_t group);
 
 /// nnLayer.generatorReduction: the max_gens - n shortest generators by |g|_1 kept (ties by index),
-/// the others summed into a box.
+/// the others summed into an interval.
 Zonotope generator_reduction(const Zonotope &Z, int64_t max_gens);
 
-/// A layer of the oracle's normal form: W and b as boxes, and the name of its activation.
+/// A layer of the oracle's normal form: W and b as intervals, and the name of its activation.
 struct NnDense {
     /// The interval weights W of the layer.
     Interval W;
@@ -296,8 +296,8 @@ std::vector<NnDense> normal_form(const nn::NeuralNetwork &nn);
 std::vector<nn::NnBounds> propagate_bounds(const nn::NeuralNetwork &nn,
                                            const std::vector<nn::NnBounds> &bounds, int64_t i);
 
-/// neuralNetwork.backpropIntervalBatch: the boxes of the input gradient's lower and upper bound
-/// over the box [l, u] (in) from the bounds [gl, gu] (out) at the output.
+/// neuralNetwork.backpropIntervalBatch: the intervals of the input gradient's lower and upper bound
+/// over the interval [l, u] (in) from the bounds [gl, gu] (out) at the output.
 std::pair<Interval, Interval> backprop_interval(const nn::NeuralNetwork &nn, const cora::Tensor &l,
                                                 const cora::Tensor &u, const cora::Tensor &gl,
                                                 const cora::Tensor &gu);
@@ -305,7 +305,7 @@ std::pair<Interval, Interval> backprop_interval(const nn::NeuralNetwork &nn, con
 /// neuralNetwork.backprop: the input gradient at the point x (in) of the output gradient g (out).
 Interval backprop(const nn::NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &g);
 
-/// neuralNetwork.sensitivity: the box of the Jacobian (out, in) at the point x (in).
+/// neuralNetwork.sensitivity: the interval enclosure of the Jacobian (out, in) at the point x (in).
 Interval sensitivity(const nn::NeuralNetwork &nn, const cora::Tensor &x);
 
 // The zonotope batch's gradients and the structure ------------------------------------------------
@@ -392,7 +392,7 @@ std::vector<std::vector<int64_t>> refine(const nn::NeuralNetwork &nn,
                                          const std::string &type, const std::string &kind,
                                          int64_t max_order, double gamma);
 
-/// The sizes (inputs, outputs, layers, hidden) and the weights (boxes) of generateRandom.
+/// The sizes (inputs, outputs, layers, hidden) and the weights (intervals) of generateRandom.
 struct NnRandom {
     /// The sizes of the network's input and its layers.
     std::array<int64_t, 4> sizes{};
@@ -405,8 +405,8 @@ struct NnRandom {
 NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<double> &size_draws,
                          const std::vector<std::pair<cora::Tensor, cora::Tensor>> &draws);
 
-/// neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which (all
-/// if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, with
+/// neuralNetwork.initWeights on CORA.cpp's draws: the new W (an interval) of every layer in which
+/// (all if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, with
 /// normals, shi's m n standard normals, which the oracle only scales.
 std::vector<std::optional<Interval>> init_weights(const nn::NeuralNetwork &nn,
                                                   const std::string &method,
@@ -473,13 +473,13 @@ std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double 
 /// One set of a batch of neuralNetwork.verifyZonotack: its center x and radius r (n), its case
 /// and the lower bounds of the rows of the unsafe polytopes over its output zonotope (P K).
 struct NnVerifySet {
-    /// The center of the box.
+    /// The center of the interval.
     cora::Tensor x;
-    /// The radius of the box.
+    /// The radius of the interval.
     cora::Tensor r;
     /// The lower bounds of the rows, polytope by polytope.
     cora::Tensor lower;
-    /// The case of the box.
+    /// The case of the interval.
     int64_t box_case = 0;
 };
 
@@ -492,14 +492,14 @@ struct NnVerifyRun {
     cora::Tensor x, y;
     /// The sets of each batch.
     std::vector<std::vector<NnVerifySet>> batches;
-    /// iterations, boxes, check_verified, empty_children, point_children, refined_children,
+    /// iterations, intervals, check_verified, empty_children, point_children, refined_children,
     /// queue_peak and relu_rows (CORA's ReLU rows, counted only).
     std::map<std::string, double> counts;
 };
 
 /// neuralNetwork.verifyZonotack (nearest only): CORALean's Float.SetBasedNet.verify, CORA.cpp's
 /// verify at the bounding "conzonotope" with the attack "zonotack", on a dense ReLU chain, the
-/// property's boxes binary32 values and its rows finite, at the options CORA.cpp reads there.
+/// property's intervals binary32 values and its rows finite, at the options CORA.cpp reads there.
 NnVerifyRun verify_zonotack(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
                             const nn::NnVerifyOptions &options);
 

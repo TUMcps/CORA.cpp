@@ -6,9 +6,9 @@
 //           lean::Zonotope Z = sys.homogeneous_solution(X, time_step, taylor_terms);
 //
 // Outputs:
-//           R - the reachable sets, lean zonotopes whose nominal part and error box together
+//           R - the reachable sets, lean zonotopes whose nominal part and error interval together
 //             enclose the real result
-//           Z - the homogeneous solution as a lean zonotope with its error box
+//           Z - the homogeneous solution as a lean zonotope with its error interval
 //
 // Scheme:
 //           CORALean's sound float definitions; the error terms are tuned bounds of their own,
@@ -58,11 +58,11 @@ struct Step {
     Zonotope time_interval;
 };
 
-/// canonical_form: the centered input set in the state space and the constant input as a box.
+/// canonical_form: the centered input set in the state space and the constant input as an interval.
 struct CanonicalForm {
     /// The input set U.
     Zonotope U;
-    /// The input box u.
+    /// The input interval u.
     Interval u;
 };
 
@@ -74,9 +74,9 @@ struct TaylorMatrices {
     int64_t order;
     /// The matrix W of the window.
     Tensor W;
-    /// The box F of the error of the state.
+    /// The interval F of the error of the state.
     Interval F;
-    /// The box G of the error of the input.
+    /// The interval G of the error of the input.
     Interval G;
 };
 
@@ -85,9 +85,9 @@ struct TaylorMatrices {
 struct VerifyCorrection {
     /// The scales of the windows.
     Tensor scales;
-    /// The order and box of the error F, if there is one.
+    /// The order and interval of the error F, if there is one.
     std::optional<std::pair<int64_t, Interval>> F;
-    /// The order and box of the error G, if there is one.
+    /// The order and interval of the error G, if there is one.
     std::optional<std::pair<int64_t, Interval>> G;
 };
 
@@ -151,11 +151,11 @@ struct VerifyZonotopeGridStep {
     double budget = 0;
 };
 
-/// A full step of verify_zonotope_pass: the output set <c, G> plus the box r, and the flags.
+/// A full step of verify_zonotope_pass: the output set <c, G> plus the interval r, and the flags.
 struct VerifyZonotopeStep {
     /// The center c of the zonotope.
     Tensor c;
-    /// The radius r of the box.
+    /// The radius r of the interval.
     Tensor r;
     /// The generators G of the zonotope.
     std::vector<Tensor> G;

@@ -1,4 +1,4 @@
-// mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box (CORALean)
+// mat_zonotope - lean::MatZonotope: a matrix zonotope of exact values plus an error interval
 //
 // Syntax:
 //           lean::MatZonotope A(mZ);
@@ -40,25 +40,26 @@
 
 namespace cora::lean {
 
-/// A matrix zonotope of exact values plus an error box, computed by CORALean.
+/// A matrix zonotope of exact values plus an error interval, computed by CORALean.
 class MatZonotope {
   public:
-    /// An exact matrix zonotope (empty error box) in the current dtype, of a Zonotope::matrix.
+    /// An exact matrix zonotope (empty error interval) in the current dtype, of a Zonotope::matrix.
     explicit MatZonotope(const cora::sets::Zonotope &A);
 
-    /// The matrix zonotope of the center c, the generators G and the error box E.
+    /// The matrix zonotope of the center c, the generators G and the error interval E.
     MatZonotope(Tensor c, std::vector<Tensor> G, Interval E);
 
-    /// The center (rows, cols), the generators (rows, cols each), the error box (rows, cols).
+    /// The center (rows, cols), the generators (rows, cols each), the error interval (rows, cols).
     const Tensor &center() const noexcept { return c_; }
 
     /// The generators.
     const std::vector<Tensor> &generators() const noexcept { return G_; }
 
-    /// The error box.
+    /// The error interval.
     const Interval &error() const noexcept { return E_; }
 
-    /// The center as the oracle returns it, and the box of the set (the error box included).
+    /// The center as the oracle returns it, and the interval enclosure of the set (the error
+    /// interval included).
     Tensor center_value() const;
 
     /// The interval matrix around the matrix zonotope.
@@ -80,7 +81,7 @@ class MatZonotope {
     MatZonotope powers(const MatZonotope &P, int64_t k) const;
 
     /// The enclosure of exp(A) of a square set (CORA's expm calls expmInd): the Taylor series to
-    /// max_order and a remainder box from a bound of the norm, coarser than CORA's.
+    /// max_order and a remainder interval from a bound of the norm, coarser than CORA's.
     MatZonotope expm(int64_t max_order) const;
 
     /// The exponential of the matrix zonotope, to the maximal order, with independent terms.
@@ -93,7 +94,8 @@ class MatZonotope {
     /// Whether the stacked set is the point or the origin ("point", "origin"), exactly.
     bool representsa(const std::string &type, double tol = 0) const;
 
-    /// The corner matrices (2^h of them, with repeats) and the box that encloses their rounding.
+    /// The corner matrices (2^h of them, with repeats) and the interval that encloses their
+    /// rounding.
     MatrixVertices vertices() const;
 
     /// CORA's reduce(mZ, "girard", order) as it is meant to run: the stacked set reduced by
