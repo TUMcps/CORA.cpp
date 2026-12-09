@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -72,6 +72,29 @@ void the_point_is_on_the_boundary(const std::string &b) {
     }
 }
 
+/// A large program (#514): a seeded 50 x 100 zonotope with standard normal generators; the point
+/// along each direction, from the center and from an interior start, is on the boundary (zonotope
+/// norm 1 from the center, and a little further out is not contained).
+void a_large_zonotope(const std::string &b) {
+    cora::Rng rng(514);
+    const int64_t n = 50, m = 100;
+    std::vector<double> g(std::size_t(n * m));
+    rng.normal(g.data(), g.size(), 1.0);
+    const Zonotope Z(vec(std::vector<double>(std::size_t(n), 0.0)), Tensor::from_data(g, {m, n}));
+    for (int trial = 0; trial < 4; ++trial) {
+        const Tensor d = vec(test::random_direction(rng, int(n)));
+        const Tensor x = Z.boundary_point(d);
+        check(close(Z.zonotope_norm(x), std::vector<double>{1.0}, 1e-6),
+              b + ": 50 x 100, from the center: norm 1");
+        check(Z.contains(x, "exact", 1e-6) && !Z.contains(x * 1.001),
+              b + ": 50 x 100, from the center: on the boundary");
+        const Tensor start = Z.rand_point(1, rng).squeeze(0) * 0.5;
+        const Tensor y = Z.boundary_point(d, start);
+        check(Z.contains(y, "exact", 1e-6) && !Z.contains(start + (y - start) * 1.001),
+              b + ": 50 x 100, from an interior start: on the boundary");
+    }
+}
+
 /// A zero direction, a start outside, and wrong shapes are refused; with the checks off the
 /// result is the same.
 void checks_and_their_switch() {
@@ -103,6 +126,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         known_rays(b);
         the_point_is_on_the_boundary(b);
+        a_large_zonotope(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope boundary_point");
