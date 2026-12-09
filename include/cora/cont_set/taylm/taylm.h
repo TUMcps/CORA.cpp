@@ -79,7 +79,7 @@
 namespace cora::sets {
 // Taylor models -----------------------------------------------------------------------------------
 
-/// A Taylor model: a polynomial in variables on an interval, plus a remainder interval.
+/// A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 class Taylm {
   public:
     /// The exponents of the variables of one monomial.
@@ -139,7 +139,7 @@ class Taylm {
     // Operations ----------------------------------------------------------------------------------
 
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
-    /// its range over the variables' interval, where the dependency stays as far as f is
+    /// its range over the variables' box, where the dependency stays as far as f is
     /// polynomial.
     static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
 

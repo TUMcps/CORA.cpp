@@ -80,7 +80,7 @@ std::vector<std::vector<sets::Point3>> hull_faces(const std::vector<sets::Point3
 /// left, 3 lower right, the first on a tie (as matplotlib's and pgfplots' default order).
 int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, double h);
 
-/// The intervals {x0, x1, y0, y1} of the polygons of a figure's layers in the unit square of the
+/// The boxes {x0, x1, y0, y1} of the polygons of a figure's layers in the unit square of the
 /// limits, for legend_corner.
 std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<sets::Outline>> &layers,
                                               double x0, double x1, double y0, double y1);

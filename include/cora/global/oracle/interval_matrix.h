@@ -47,10 +47,10 @@ class MatZonotope;
 /// An interval matrix of exact values, and its operations of the oracle.
 class IntervalMatrix {
   public:
-    /// The interval matrix of an interval of matrices.
+    /// The interval matrix of the bounds, an Interval of shape (r, c).
     explicit IntervalMatrix(Interval bounds) : bounds_(std::move(bounds)) {}
 
-    /// The interval enclosure of the interval matrix.
+    /// The bounds of the interval matrix, as an Interval.
     const Interval &interval() const noexcept { return bounds_; }
 
 
@@ -86,7 +86,7 @@ class IntervalMatrix {
     /// encloses the rounding errors.
     MatrixVertices vertices() const;
 
-    /// An upper bound of the volume of the interval enclosure of the entries.
+    /// An upper bound of the volume of the interval matrix as a set of its entries.
     double volume() const;
 
     /// The same set as a matrix zonotope (CORALean's Zonotope.ofIntervalMat).

@@ -81,7 +81,7 @@ class Taylm {
     Taylm times(double s) const;
     /// The k-th power, k >= 0.
     Taylm power(int k) const;
-    /// The range over the variables' interval (CORA's interval, method "int").
+    /// The range over the variables' box (CORA's interval, method "int").
     std::array<double, 2> bounds() const;
 
     /// The taylm as JSON, the wire format of the oracle.

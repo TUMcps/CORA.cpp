@@ -116,20 +116,20 @@ class Polytope : public ContSet {
         Tensor be;
     };
 
-    /// The linear programs over the set in the interval lb <= x <= ub, prepared on the host for
-    /// many costs; the interval stays the bounds of the programs, not rows. A single polytope in
+    /// The linear programs over the set in the box lb <= x <= ub, prepared on the host for
+    /// many costs; the box stays the bounds of the programs, not rows. A single polytope in
     /// halfspace form (not a batch); lb and ub have n entries each.
     class LinearPrograms {
       public:
         /// The linear programs of the polytope with the lower and upper bounds lb and ub.
         LinearPrograms(const Polytope &P, std::vector<double> lb, std::vector<double> ub);
 
-        /// Whether no point of the set lies in the interval (a feasibility program; never without
+        /// Whether no point of the set lies in the box (a feasibility program; never without
         /// rows).
         bool is_empty() const;
 
         /// The least and the largest value of f'x (two programs that share phase 1); none if no
-        /// point of the set lies in the interval.
+        /// point of the set lies in the box.
         std::optional<std::pair<double, double>> range(const std::vector<double> &f) const;
 
         /// The largest value of f'x and a point that takes it; none if there is no point.
@@ -144,15 +144,15 @@ class Polytope : public ContSet {
         std::optional<Maximum> maximum(const std::vector<double> &f) const;
 
         /// The least and the largest value of every coordinate (2 n programs that share phase 1)
-        /// over a set that has a point in the interval.
+        /// over a set that has a point in the box.
         std::pair<std::vector<double>, std::vector<double>> bounds() const;
 
-        /// The center of the largest ball in the set and the interval (the
-        /// finite sides of the interval as rows after the halfspaces, lower sides first); none if
+        /// The center of the largest ball in the set and the box (the
+        /// finite sides of the box as rows after the halfspaces, lower sides first); none if
         /// the set is empty, NaN if the radius has no bound.
         std::optional<std::vector<double>> chebyshev_center() const;
 
-        /// The program without a cost: the rows (row-major) and the interval.
+        /// The program without a cost: the rows (row-major) and the box.
         const LinProg &program() const noexcept { return lp_; }
 
       private:
@@ -243,8 +243,8 @@ class Polytope : public ContSet {
     /// The bundle of the strips along the rows of the bounded set. Not a batch.
     ZonoBundle zono_bundle() const;
 
-    /// A zonotope around the bounded set: "outer" (default) is the interval enclosure of the
-    /// covariance ellipsoid of the vertices, "inner"
+    /// A zonotope around the bounded set: "outer" (default) is the box around the set in the axes
+    /// of the covariance ellipsoid of the vertices, "inner"
     /// and "exact" are Error::not_supported. Not a batch.
     Zonotope zonotope(const std::string &method = "outer") const;
 
@@ -434,7 +434,7 @@ class Polytope : public ContSet {
     /// matrix gives the origin. An interval matrix is Error::not_supported.
     Polytope linear_map(const Tensor &M) const;
 
-    /// The programs of the set in the interval (what a constrained zonotope asks of its factors).
+    /// The programs of the set in the box (what a constrained zonotope asks of its factors).
     LinearPrograms linear_programs(std::vector<double> lb, std::vector<double> ub) const;
 
     /// The Minkowski difference {x | x + S in this set} (through

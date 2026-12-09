@@ -145,8 +145,8 @@ class LevelSet : public detail::DimensionSet {
     const tensor::Expr &gradient(int64_t i, int64_t j) const;
 
     /// A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020):
-    /// f == 0 expanded to second order and solved for one state; the interval if that is no
-    /// tighter, none if empty. One '==' constraint only (see intersect.cpp).
+    /// f == 0 expanded to second order and solved for one state; the interval enclosure of S if
+    /// that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).
     std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
 
     /// Whether the set may meet S: the interval evaluation of f over the interval enclosure of S.

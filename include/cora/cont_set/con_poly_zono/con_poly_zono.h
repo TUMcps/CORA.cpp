@@ -216,7 +216,7 @@ class ConPolyZono : public ContSet {
     ConPolyZono plus(const Tensor &v) const;
 
     /// At most order * n generators: compact, then the generators of the two blocks ranked by
-    /// ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is an interval.
+    /// ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.
     ConPolyZono reduce(int order = 1) const;
 
     /// Whether the set is a point (type "point": no generator in either block) or empty (type

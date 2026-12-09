@@ -228,7 +228,7 @@ struct NnOptions {
     /// neuron's, a list of the size of the layer is one per neuron.
     std::vector<std::vector<int>> orders = {};
     /// The most generators the sets in the network may have; 0: no limit.
-    /// The longest stay, the others become an interval added as the error.
+    /// The longest stay, the others become a box added as the error.
     int64_t num_generators = 0;
     /// The most generators after the powers; -1: 100 * num_generators.
     int64_t max_gens_post = -1;
@@ -341,8 +341,9 @@ struct ReduceOptions {
 };
 
 /// The options of explain (no verbose output, no plots). A set of freed features keeps the class
-/// if the network on their interval enclosure as a zonotope (poly_method regression, the default)
-/// has every logit difference at most 0; a regression network: output radius <= output_threshold.
+/// if the network on the interval of the input with them moved, as a zonotope (poly_method
+/// regression, the default), has every logit difference at most 0; a regression network: output
+/// radius <= output_threshold.
 struct ExplainOptions {
     /// "standard" (the network itself) or "abstract+refine" (reduced networks, refined on failure).
     std::string method = "standard";

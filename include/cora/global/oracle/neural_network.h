@@ -274,7 +274,7 @@ Tensor merge_buckets(const std::string &kind);
 Tensor group_sort(const cora::Tensor &x, int64_t group);
 
 /// nnLayer.generatorReduction: the max_gens - n shortest generators by |g|_1 kept (ties by index),
-/// the others summed into an interval.
+/// the others summed into a box.
 Zonotope generator_reduction(const Zonotope &Z, int64_t max_gens);
 
 /// A layer of the oracle's normal form: W and b as intervals, and the name of its activation.

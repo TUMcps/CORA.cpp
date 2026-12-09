@@ -338,7 +338,7 @@ class Zonotope : public ContSet {
     /// radius, the default above), "wgreedy" or "wopt". "ell" is not supported.
     Tensor hausdorff_distance_to_box(const std::optional<std::string> &method = std::nullopt) const;
 
-    /// A zonotope that encloses the intersection with a zonotope. Two intervals intersect exactly
+    /// A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly
     /// (an error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
     /// weights the generators of both; "conZonotope" needs ConZonotope.
     Zonotope intersect(const Zonotope &Z2, const std::string &method = "conZonotope") const;

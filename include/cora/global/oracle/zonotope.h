@@ -260,10 +260,11 @@ class Zonotope {
 
     /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
-    /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the intervals are apart.
+    /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures are
+    /// apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;
 
-    /// Whether the zonotope intersects the interval I, by the interval test.
+    /// Whether the zonotope intersects the interval I, by its interval enclosure.
     bool is_intersecting_approx(const Interval &I, double tol) const;
 
 

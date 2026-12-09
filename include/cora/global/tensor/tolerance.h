@@ -150,7 +150,8 @@ inline constexpr double kVerifiedMargin = 1e-4;    ///< verify: float32 network 
 inline constexpr double kFoldedMargin = 1e-5;      ///< verify: a folded property's margin (mscn)
 inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded margin (float64)
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
-inline constexpr double kEmptySide = 1e-6; ///< verify: a side beyond the interval by this is empty
+/// verify: a split side past the interval by this is empty
+inline constexpr double kEmptySide = 1e-6;
 
 
 // Conformance and identification ------------------------------------------------------------------
@@ -219,7 +220,7 @@ inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that 
 inline constexpr double kEllipsoidNormZero = 1e-10; ///< ellipsoid_norm: smaller values count as 0
 inline constexpr double kStripWeight = 1e-4; ///< intersect_strip: the largest weight of Gollamudi
 inline constexpr int kFixedPointSteps = 100000; ///< most steps of the fixed point of Halder's sum
-inline constexpr double kBoxRadiusMin = 5e-3;  ///< the least radius of an interval for an ellipsoid
+inline constexpr double kBoxRadiusMin = 5e-3;  ///< an ellipsoid widens an interval's radius to this
 inline constexpr double kVerticesPoint = 1e-8; ///< vertices of a capsule: a point if within this
 
 

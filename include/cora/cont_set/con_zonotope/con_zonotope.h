@@ -6,7 +6,7 @@
 // the factor polytope A x = b has A (batch..., p, m) and b (batch..., p); it is built by the row
 // operations of Polytope (lift, stack_rows, ...). p = 0 is a zonotope. Points are (..., n), N
 // points (..., N, n). Immutable. center() is a point inside the set, c() the stored offset. The set
-// is empty if the constraints have no solution in the interval.
+// is empty if the constraints have no solution in the unit box [-1, 1]^m of the factors.
 //
 // Syntax:
 //           ConZonotope cz(c, G);
@@ -244,7 +244,7 @@ class ConZonotope : public ContSet {
     Polytope polytope() const;
 
     /// The same set as a bundle of zonotopes: the factors solved from the
-    /// constraints are bounded by the slabs of the interval, one zonotope per factor.
+    /// constraints are bounded by the slabs of the unit box, one zonotope per factor.
     /// Not a batch.
     ZonoBundle zono_bundle() const;
 
@@ -358,7 +358,7 @@ class ConZonotope : public ContSet {
 
     /// A random set: dimension (default that of center, else 1..10),
     /// center, nr_generators (default 2 n) and nr_constraints (default random); a random point of
-    /// the interval satisfies the constraints.
+    /// the unit box of the factors satisfies the constraints.
     static ConZonotope generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                        const std::optional<Tensor> &center = std::nullopt,
                                        std::optional<int64_t> nr_generators = std::nullopt,
@@ -410,7 +410,7 @@ class ConZonotope : public ContSet {
     bool is_bounded() const;
 
     /// Whether the set has a nonempty interior: the generators, restricted to the directions the
-    /// constraints and the interval leave free, span the space (up to tol). The second form also
+    /// constraints and the unit box leave free, span the space (up to tol). The second form also
     /// gives a basis of the span.
     bool is_full_dim(Tol tol = std::nullopt) const;
 
@@ -418,8 +418,8 @@ class ConZonotope : public ContSet {
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
     /// Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n)
-    /// intersect: method "exact" (a linear program) or "approx" (the intervals overlap). Not a
-    /// batch.
+    /// intersect: method "exact" (a linear program) or "approx" (the interval enclosures
+    /// overlap). Not a batch.
     bool is_intersecting(const ConZonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 

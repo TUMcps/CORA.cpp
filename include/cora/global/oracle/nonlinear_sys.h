@@ -161,8 +161,8 @@ struct AbstrErrResult {
 };
 
 /// The run of reach_poly_adaptive: the step sizes, the time reached, the interval enclosure of the
-/// set at the end and of the set over every step (the intervals of the polynomial zonotopes, free
-/// in every generator).
+/// set at the end and of the set over every step (the interval enclosures of the polynomial
+/// zonotopes, free in every generator).
 struct PolyAdaptiveRun {
     /// The step sizes.
     std::vector<double> steps;
@@ -174,7 +174,8 @@ struct PolyAdaptiveRun {
     std::vector<cora::sets::Interval> time_interval;
 };
 
-/// One pass of poly-adaptive: the intervals of its sets and what the tuning reads of them.
+/// One pass of poly-adaptive: the interval enclosures of its sets and what the tuning reads of
+/// them.
 struct PolyAdaptivePassResult {
     /// The interval over the step.
     cora::sets::Interval time_interval;

@@ -253,7 +253,8 @@ class Capsule : public ContSet {
 
     /// The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays
     /// and the length of the shorter one joins the radius; a vector shifts the center; an interval
-    /// or zonotope shifts it by the center of its interval enclosure, the radius grows by its own.
+    /// or zonotope shifts it by the center of its interval enclosure, the radius by the 2-norm of
+    /// the half-widths of that enclosure.
     Capsule plus(const Capsule &S) const;
 
     /// The capsule shifted by the point v.

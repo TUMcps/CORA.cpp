@@ -77,8 +77,8 @@ class Ellipsoid;
 class Polytope;
 class Zonotope;
 
-/// The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an interval of
-/// matrices.
+/// The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an interval
+/// matrix.
 class Interval : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -385,8 +385,8 @@ class Interval : public ContSet {
     Interval matrix_power(int64_t exponent) const;
 
     /// The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y is an
-    /// interval or any set (its interval hull), or a number or array of the shape of the bounds.
-    /// Without an argument, the upper (lower) bound.
+    /// interval or any set (its interval enclosure), or a number or array of the shape of the
+    /// bounds. Without an argument, the upper (lower) bound.
     Interval max(const ContSet &Y) const;
 
     /// The elementwise maximum with a point Y, as an interval.

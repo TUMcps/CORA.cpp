@@ -216,7 +216,7 @@ class CtrlEnvironment : public Environment {
     /// The plant of the environment.
     const dynamics::NonlinearSys &plant() const { return plant_; }
 
-    /// The set of the initial states: the interval enclosure of x0 as a zonotope, or its
+    /// The set of the initial states: the interval of x0 as a zonotope, or its
     /// center/inf/sup point.
     sets::Zonotope initial_set(EnvOptions::Initial initial) const;
     /// The reachable set of the control step number `step_number` from the zonotope `state` of
