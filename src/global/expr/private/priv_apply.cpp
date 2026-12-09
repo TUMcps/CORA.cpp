@@ -94,7 +94,7 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
 
 // On ranges ---------------------------------------------------------------------------------------
 
-/// The same over boxes.
+/// The same over intervals.
 Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
     switch (n.op) {
     case ExprOp::add:

@@ -618,7 +618,7 @@ void bind_neural_network(py::module_ &m) {
                 "generator (num_approx_err). hold_lines: the activations' lines (slope, offset, "
                 "error) "
                 "are constants for autograd (CORA's exact_backprop false); the values are the same")
-            // the gradient at points, and its bounds over a box
+            // the gradient at points, and its bounds over an interval
             .def(
                 "backprop",
                 [](const NeuralNetwork &nn, const py::object &x, const py::object &grad_out) {
@@ -636,7 +636,7 @@ void bind_neural_network(py::module_ &m) {
                 },
                 py::arg("l"), py::arg("u"), py::arg("gl"), py::arg("gu"),
                 "CORA's backpropIntervalBatch: the bounds (gl, gu) of the input gradient over the "
-                "box "
+                "interval "
                 "[l, u] from the bounds at the output")
             // the bounds of the activation layers, the order of the inputs and the normal form
             .def(

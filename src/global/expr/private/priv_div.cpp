@@ -33,7 +33,7 @@ Range priv_div(const Range &a, const Range &b) {
         if (lo[i] <= 0 && hi[i] >= 0) {
             CORA_FAIL(Error::out_of_domain,
                       "cora: an expression divides by a range that contains 0; "
-                      "the box is too large for this dynamics");
+                      "the interval is too large for this dynamics");
         }
     }
     const Tensor one = priv_constant(b.lo, 1.0);

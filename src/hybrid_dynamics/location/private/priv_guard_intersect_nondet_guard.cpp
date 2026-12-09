@@ -1,11 +1,11 @@
 // priv_guard_intersect_nondet_guard - the guard intersection of uncertain guards (nondetGuard)
 //
-// Per basis B, the sets are enclosed by the box of their images B'R, united, and mapped back;
-// that zonotope is cut by the guard (its rows kept on the factors, ConZonotope::cut), and the cut
-// is enclosed by its box in the same basis (priv_box_cut: Fourier-Motzkin passes, the dual
-// certificates of linear programs, or both).
-// Several bases give a bundle. A basis that is orthogonal only up to rounding widens the
-// parallelotope and the member by the box of (I - B B') x (priv_defect).
+// Per basis B, the sets are enclosed by the interval enclosure of their images B'R, united, and
+// mapped back; that zonotope is cut by the guard (its rows kept on the factors, ConZonotope::cut),
+// and the cut is enclosed by its interval in the same basis (priv_box_cut: Fourier-Motzkin passes,
+// the dual certificates of linear programs, or both). Several bases give a bundle. A basis that is
+// orthogonal only up to rounding widens the parallelotope and the member by the interval enclosure
+// of (I - B B') x (priv_defect).
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, fm_passes);
@@ -17,7 +17,8 @@
 //           guard - the guard (any polytope)
 //           B - the bases (n, n)
 //           box - how a cut is boxed (alg::CutBox), fm_passes - the passes of fm and both
-//           dense - a generator per axis in every box, as for a box converted to a zonotope
+//           dense - a generator per axis in every interval, as for an interval converted to a
+//             zonotope
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -62,7 +63,7 @@ std::optional<Set> priv_guard_intersect_nondet_guard(const std::vector<Set> &R,
                                                      int fm_passes, bool dense) {
     std::vector<Zonotope> parts;
     for (const Tensor &basis : B) {
-        // the union of the boxes of the sets in the basis, back in the state space
+        // the union of the intervals of the sets in the basis, back in the state space
         const Tensor Bt = basis.matrix_transpose();
         std::optional<Interval> I;
         for (const Set &S : R) {

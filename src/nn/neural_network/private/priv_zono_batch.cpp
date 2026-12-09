@@ -2,7 +2,7 @@
 //
 // See priv_zono_batch.h. The order of the operations of a layer is CORALean's Layer.activation
 // (as in evaluate.cpp): the bounds as CORALean's interval of a zonotope, the line, the slope map
-// with + 0.0 (a zero slope makes -0 +0), and the box of the offset and the error.
+// with + 0.0 (a zero slope makes -0 +0), and the interval enclosure of the offset and the error.
 // Without a record the error rows v_i e_j of a layer wait for the next linear map, which makes
 // them v_i times the row j of W: no (B, dn, n) block and no product with it.
 //
@@ -326,10 +326,10 @@ PrivLine aux_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, cons
 }
 
 
-// The boxes of the sources ------------------------------------------------------------------------
+// The intervals of the sources --------------------------------------------------------------------
 
-/// Whether layer k's bounds take the box of the layer it reads alone: a reciprocal (a softmax's
-/// sums of exps), 1 / x (sums of cubes) or x^3 (of ReLUs).
+/// Whether layer k's bounds take the interval enclosure of the layer it reads alone: a reciprocal
+/// (a softmax's sums of exps), 1 / x (sums of cubes) or x^3 (of ReLUs).
 bool aux_reads_range(const ZonoNet &net, std::size_t k) {
     const Activation a = net.activations[k];
     if (a != Activation::reciprocal && a != Activation::inverse && a != Activation::cube) {
@@ -343,7 +343,8 @@ bool aux_reads_range(const ZonoNet &net, std::size_t k) {
     return s == Activation::exp || s == Activation::cube || s == Activation::relu;
 }
 
-/// The output box of a rising activation layer (exp, x^3, ReLU) at its clamped bounds [lc, uc].
+/// The output interval of a rising activation layer (exp, x^3, ReLU) at its clamped bounds [lc,
+/// uc].
 std::pair<Tensor, Tensor> aux_range(Activation a, const Tensor &lc, const Tensor &uc) {
     if (a == Activation::exp) {
         return {lc.exp(), uc.exp()};
@@ -354,8 +355,8 @@ std::pair<Tensor, Tensor> aux_range(Activation a, const Tensor &lc, const Tensor
     return {lc.maximum(0.0), uc.maximum(0.0)};
 }
 
-/// The box [lo, hi] (B, n_in) through layer k's map: its center's image +- |W| times its radius,
-/// widened by the rounding (n_in + 4 ulps of the largest term).
+/// The interval [lo, hi] (B, n_in) through layer k's map: its center's image +- |W| times its
+/// radius, widened by the rounding (n_in + 4 ulps of the largest term).
 std::pair<Tensor, Tensor> aux_box_image(const ZonoNet &net, std::size_t k, const Tensor &lo,
                                         const Tensor &hi) {
     const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
@@ -700,7 +701,7 @@ ProductPlanes aux_product_planes(const Tensor &lc, const Tensor &uc, const Tenso
 
 // ===========================================  MAIN  =========================================== //
 
-// The lines and boxes of a layer ------------------------------------------------------------------
+// The lines and intervals of a layer --------------------------------------------------------------
 
 Tensor priv_relu_chord_offset(const Tensor &l, const Tensor &u, const Tensor &chord) {
     // -chord l alone can fall below relu(u) = u once the slope is rounded: the larger of the two
@@ -1024,7 +1025,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
     if (!chain) {
         states[0] = {c, dr, G};
     }
-    // a layer's output box at its clamped bounds, for a layer that reads it alone (aux_reads_range)
+    // the output interval of a layer at its clamped bounds, if it reads it alone (aux_reads_range)
     std::vector<std::pair<Tensor, Tensor>> ranges(W.size());
     std::vector<bool> range_read(W.size(), false);
     for (std::size_t k = 0; k < W.size(); ++k) {
@@ -1091,7 +1092,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             u = u + dr;
         }
         if (aux_reads_range(*this, k)) {
-            // also in the image of the source's box (sums of exps >= 1, of cubes of ReLUs >= 0)
+            // also in the image of the source's interval (sums of exps >= 1, cubes of ReLUs >= 0)
             const auto &range = ranges[std::size_t(sources[k])];
             const auto [lo, hi] = aux_box_image(*this, k, range.first, range.second);
             l = l.maximum(lo);
@@ -1120,7 +1121,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             const auto held = [](const Tensor &t) { return t.defined() ? t.detach() : t; };
             line = {held(line.slope), held(line.offset), held(line.radius)};
         }
-        // CORALean's Layer.activation: the slope map and the box of the offset and the error
+        // CORALean's Layer.activation: the slope map, the interval of the offset and the error
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);
         ZonoLayerRecord rec;
@@ -1498,7 +1499,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
         constant = constant + lam.multiply(net.b[k]).sum(-1);
         net.linear_t(k, lam, lams);
     }
-    // the input box
+    // the input interval
     const Tensor &lam = lams[0];
     const Tensor value = lam.matmul(x.expand_dims(-1)).squeeze(-1) -
                          lam.abs().matmul(rad.expand_dims(-1)).squeeze(-1) + constant;
@@ -1511,7 +1512,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     if (!reverse) {
         return value;
     }
-    // the reverse: each layer's input at the box's minimizing corner through the linear bounds
+    // the reverse: each layer's input at the interval's minimizing corner through the linear bounds
     if (g_alpha) {
         g_alpha->assign(top, Tensor());
     }
@@ -1629,7 +1630,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             L.bu = (line.offset + line.radius).expand_dims(1);
         }
     }
-    // the rows at the output, the input box, the best bound so far and Adam's constants
+    // the rows at the output, the input interval, the best bound so far and Adam's constants
     const Tensor lam0 = rows.expand_dims(0).broadcast_to({B, R, rows.shape()[1]});
     const Tensor xe = x.expand_dims(-1), re = rad.expand_dims(-1);
     Tensor best;
@@ -1661,7 +1662,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             constant = constant + lam.multiply(net.b[k]).sum(-1);
             net.linear_t(k, lam, acc);
         }
-        // the bound over the input box
+        // the bound over the input interval
         const Tensor &lam = acc[0];
         const Tensor value =
             lam.matmul(xe).squeeze(-1) - lam.abs().matmul(re).squeeze(-1) + constant;
@@ -1670,7 +1671,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         if (t == iterations || now_seconds() >= std::min(deadline, net.deadline)) {
             break;
         }
-        // the reverse: d value / d Lambda from the input box up, the slopes' gradients on the way
+        // the reverse: d value / d Lambda from the input interval, the slopes' gradients on the way
         std::vector<Tensor> gs{x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1))};
         const double c1 = 1.0 - std::pow(kB1, double(t + 1)),
                      c2 = 1.0 - std::pow(kB2, double(t + 1));

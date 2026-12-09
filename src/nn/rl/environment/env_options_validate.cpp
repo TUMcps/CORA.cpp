@@ -1,9 +1,9 @@
 // env_options_validate - the checks of the options of an environment
 //
-// Raises Error::dimension_mismatch if the box of the initial states does not have n entries,
-// Error::wrong_value if a lower bound exceeds its upper bound, and Error::out_of_domain unless the
-// control step dt and the sampling time_step are positive with time_step <= dt, max_step is
-// positive, and max_steps and num_envs are at least 1.
+// Raises Error::dimension_mismatch if the interval enclosure of the initial states does not have n
+// entries, Error::wrong_value if a lower bound exceeds its upper bound, and Error::out_of_domain
+// unless the control step dt and the sampling time_step are positive with time_step <= dt, max_step
+// is positive, and max_steps and num_envs are at least 1.
 //
 // Syntax:
 //           env_options_validate() - EnvOptions::validate, e.g.
@@ -44,7 +44,7 @@ namespace cora::nn::rl {
 
 // the checks of the options
 void EnvOptions::validate(int64_t n) const {
-    // 1. fail if the initial box has the wrong size
+    // 1. fail if the initial interval has the wrong size
     if (int64_t(x0_inf.size()) != n || int64_t(x0_sup.size()) != n) {
         CORA_FAIL(Error::dimension_mismatch,
                   "EnvOptions: x0_inf and x0_sup have " + std::to_string(n) + " entries");

@@ -2,9 +2,9 @@
 //
 // The independent generators are boxed into one generator per coordinate, the sum of their
 // magnitudes added from the last generator to the first. Every dependent generator is kept. The
-// boxes are made dependent: each gets a factor of its own with a fresh identifier above those of
-// the set, as does a zero generator per coordinate (the empty error box of the rounding). So the
-// result has the h dependent generators and 2 n new ones, no independent generators, and the
+// intervals are made dependent: each gets a factor of its own with a fresh identifier above those
+// of the set, as does a zero generator per coordinate (the empty error interval of the rounding).
+// So the result has the h dependent generators and 2 n new ones, no independent generators, and the
 // dependency of the kept generators stays. A restructuring by a zonotope enclosure reduced by a
 // method of the caller's choice is not available (docs/cora-differences.md).
 //
@@ -65,7 +65,7 @@ PolyZonotope PolyZonotope::restructure() const {
     // check inputs
     InputChecks checks;
 
-    // 1. the boxes and the zero columns of the error box, each on a factor of its own
+    // 1. the intervals and the zero columns of the error interval, each on a factor of its own
     const int64_t n = dim(), k = 2 * n;
     // 2. the radius of the independent part
     const Tensor radius = aux_radius(c_, GI_);
@@ -73,7 +73,7 @@ PolyZonotope PolyZonotope::restructure() const {
     std::vector<int64_t> id = priv_append_fresh_ids(id_, k);
     // 4. one unit exponent column per new factor
     Exponents E = priv_padded_exponents(E_, id_.size(), k);
-    // 5. the boxes as diagonal generators, then the zero columns of the empty error box
+    // 5. the intervals as diagonal generators, then the zero columns of the empty error interval
     return {c_,
             Tensor::concat({G_, radius.expand_dims(-1).diag(), c_.zeros_like({n, n})}, -2),
             GI_.zeros_like({0, n}),

@@ -1,9 +1,9 @@
-// contains - whether a capsule contains points, a capsule, a zonotope or a box
+// contains - whether a capsule contains points, a capsule, a zonotope or an interval
 //
 // A point is inside if its distance to the segment c - g to c + g is at most r. A capsule is inside
-// if both ends of its segment, each with its radius, are. A zonotope or a box is inside exactly if
-// its corners are. The empty capsule contains only the empty set, and every capsule contains the
-// empty one. Of a batch of capsules, every member must contain.
+// if both ends of its segment, each with its radius, are. A zonotope or an interval is inside
+// exactly if its corners are. The empty capsule contains only the empty set, and every capsule
+// contains the empty one. Of a batch of capsules, every member must contain.
 //
 // Syntax:
 //           mask = C.contains(p);
@@ -19,7 +19,7 @@
 //           p - points (..., N, n), or one point (n)
 //           S - a capsule of dimension n
 //           Z - a zonotope of dimension n, at most 12 generators after compact
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the capsule has one algorithm
@@ -116,9 +116,10 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
                       const Interval &I) {
     check_tol(tol_arg, cc.dtype(), "contains");
     if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1))) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the interval must be a box of dimension " +
-                                                 std::to_string(self.dim()) + ", got the shape " +
-                                                 shape_text(I.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the interval must be an interval of dimension " +
+                      std::to_string(self.dim()) + ", got the shape " +
+                      shape_text(I.inf().shape()));
     }
     if (!I.is_empty()) {
         aux_check_zonotope(self, I.zonotope(), "contains");
@@ -190,11 +191,11 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-    // 2. the empty box is contained in every set
+    // 2. the empty interval is contained in every set
     if (I.is_empty()) {
         return true;
     }
-    // 3. a box is the zonotope of its axes
+    // 3. an interval is the zonotope of its axes
     const Zonotope Z = I.zonotope();
     // 4. a convex set holds a zonotope exactly if it holds its corners
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));

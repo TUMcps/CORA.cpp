@@ -1,7 +1,7 @@
 // box - the smallest box around the whole space
 //
-// The whole space is its own box: the result is the set itself, and interval() gives the same box
-// with its bounds.
+// The whole space is its own box: the result is the set itself, and interval() gives the same set
+// as the interval (-Inf, Inf)^n.
 //
 // Syntax:
 //           B = F.box();

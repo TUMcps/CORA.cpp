@@ -1,15 +1,15 @@
 // verify - the verdict of a network on a VNN-COMP property: falsification and branch and bound
 //
-// verify decides whether the network's output can reach an unsafe polytope for an input in a box.
-// Two methods work on it: a falsification method (options.falsification_method: "pgd", "fgsm",
-// "center" or "zonotack") that searches for a counterexample, and the branch and bound of the
-// bounding method (options.bounding_method: "zonotope", "conzonotope" or "zonotope-alpha"), which
-// splits the input boxes until the bounds prove the output safe. options.falsification_order
-// sets which comes first. With "attack-first" the attack runs for at most attack_time_share of
-// the timeout (at most attack_first_rounds rounds) before the branch and bound; with
-// "bound-first" the branch and bound starts at once. In both an open verdict gets the attack
-// again until the deadline. A network that the bounding cannot take gets the attack alone, and
-// result.note says why. The verdict "sat" needs the confirm check of the counterexample. Out of
+// verify decides whether the network's output can reach an unsafe polytope for an input in an
+// interval. Two methods work on it: a falsification method (options.falsification_method: "pgd",
+// "fgsm", "center" or "zonotack") that searches for a counterexample, and the branch and bound of
+// the bounding method (options.bounding_method: "zonotope", "conzonotope" or "zonotope-alpha"),
+// which splits the input intervals until the bounds prove the output safe.
+// options.falsification_order sets which comes first. With "attack-first" the attack runs for at
+// most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch and
+// bound; with "bound-first" the branch and bound starts at once. In both an open verdict gets the
+// attack again until the deadline. A network that the bounding cannot take gets the attack alone,
+// and result.note says why. The verdict "sat" needs the confirm check of the counterexample. Out of
 // memory ends a step without a verdict, so the verdict stays open.
 //
 // Syntax:
@@ -19,7 +19,7 @@
 //
 // Inputs:
 //           nn - the network to verify
-//           property - the input boxes and the unsafe polytopes (NnProperty)
+//           property - the input intervals and the unsafe polytopes (NnProperty)
 //           timeout - seconds of wall time from the call
 //           options - the strategies and their options (NnVerifyOptions): the methods and their
 //             order, the attack's steps and restarts, the splitting heuristics, the memory budget;
@@ -30,9 +30,9 @@
 //
 // Outputs:
 //           r - r.status is "sat" (a counterexample is found: r.x its input, r.y its output),
-//             "unsat" (no input of any box reaches an unsafe polytope) or "unknown" (the deadline
-//             or an error ended the search); r.stats holds the counts, r.note the reason that
-//             the bounding was not used
+//             "unsat" (no input of any interval reaches an unsafe polytope) or "unknown" (the
+//             deadline or an error ended the search); r.stats holds the counts, r.note the reason
+//             that the bounding was not used
 //
 // See also: cora/nn/neural_network/verify.h, docs/nn_verification.md
 //
@@ -176,7 +176,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         result.stats["attack_iterations"] += double(found.iterations);
         return found;
     };
-    // a long attack first: the bounding's first batch over the root boxes may decide it already
+    // a long attack first: the bounding's first batch over the root intervals may decide it already
     if (o.root_check_first && o.falsification_order == "attack-first" && can_bound &&
         chunks.empty()) {
         NnVerifyOptions root = o;
@@ -272,11 +272,11 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
         }
     }
 
-    // the boxes have the input dimension, the polytopes the output dimension
+    // the intervals have the input dimension, the polytopes the output dimension
     if (!(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
           property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "verify: the boxes must be (C, " + std::to_string(n_in) + "), got " +
+                  "verify: the intervals must be (C, " + std::to_string(n_in) + "), got " +
                       shape_text(property.lo.shape()) + " and " + shape_text(property.hi.shape()));
     }
 

@@ -1,4 +1,4 @@
-// rescale_cols - the polytope in the coordinates of a box
+// rescale_cols - the polytope in the coordinates of an interval
 //
 // The coordinates are x = mid + diag(rad) y: the rows become A diag(rad) (scale_cols) and the
 // offsets b - A mid, the equalities likewise. A polytope in vertex form is converted to halfspaces
@@ -10,8 +10,8 @@
 //
 // Inputs:
 //           P - polytope of dimension n
-//           mid - center of the box (..., n)
-//           rad - radius of the box (..., n)
+//           mid - center of the interval (..., n)
+//           rad - radius of the interval (..., n)
 //
 // Outputs:
 //           Pres - {y | mid + diag(rad) y in P}, in halfspace form

@@ -19,7 +19,7 @@
 // Outputs:
 //           S - the columns of the subset P for which P box(P^-1 Z) has the least volume (n, n)
 //
-// See also: reduce, box
+// See also: reduce, interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -86,7 +86,7 @@ Tensor aux_volumes(const Tensor &P, const Tensor &G) {
     const Tensor singular_values = P.svd()[1]; // (B, n, 1), descending
     const Tensor tolerance = singular_values.slice(-2, 0, 1) * (double(n) * machine_eps(P.dtype()));
     const Tensor singular = singular_values.slice(-2, n - 1, n).less_equal(tolerance);
-    const Tensor radius = P.inv().matmul(G).abs_sum(); // the box of P^-1 Z, (B, n, 1)
+    const Tensor radius = P.inv().matmul(G).abs_sum(); // the interval of P^-1 Z, (B, n, 1)
     const Tensor volume = priv_abs_det(P).multiply(radius.prod(-2, true));
     return Tensor::where(singular,
                          volume.full_like(volume.shape(), std::numeric_limits<double>::infinity()),

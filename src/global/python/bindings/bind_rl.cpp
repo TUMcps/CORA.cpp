@@ -336,7 +336,7 @@ void bind_rl(py::module_ &m) {
         .def(py::init([](const NonlinearSys &plant, const py::function &reward,
                          const py::function &collision, const std::vector<double> &x0_inf,
                          const std::vector<double> &x0_sup, const py::kwargs &kwargs) {
-                 // the box and the keywords become the options
+                 // the interval and the keywords become the options
                  EnvOptions o;
                  o.x0_inf = x0_inf;
                  o.x0_sup = x0_sup;

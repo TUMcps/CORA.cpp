@@ -1,15 +1,16 @@
-// support_function - the support function of a box in a direction
+// support_function - the support function of an interval in a direction
 //
-// rho(d) = max over x in I of d'x = d'c + |d|' r, with the center c and the half-width r. A box
-// with an infinite bound has no center: there rho(d) is the sum of d_i * sup_i for d_i > 0 and
-// d_i * inf_i for d_i < 0, the coordinates with d_i = 0 do not count (so [0, inf] has the value inf
-// in direction 1, 0 in direction -1 and 0 in direction 0). A bounded box keeps the formula above.
+// rho(d) = max over x in I of d'x = d'c + |d|' r, with the center c and the half-width r. An
+// interval with an infinite bound has no center: there rho(d) is the sum of d_i * sup_i for d_i > 0
+// and d_i * inf_i for d_i < 0, the coordinates with d_i = 0 do not count (so [0, inf] has the value
+// inf in direction 1, 0 in direction -1 and 0 in direction 0). A bounded interval keeps the formula
+// above.
 //
 // Syntax:
 //           rho = I.support_function(d);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
+//           I - an interval of dimension n with bounds (batch..., n)
 //           d - the direction (..., n)
 //
 // Outputs:
@@ -50,11 +51,11 @@ Tensor aux_bound_sum(const Tensor &inf, const Tensor &sup, const Tensor &d) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::support_function_impl(const Tensor &d) const {
-    // 1. the direction and the box as columns (..., n, 1)
+    // 1. the direction and the interval as columns (..., n, 1)
     const Tensor column = d.expand_dims(-1);
     // 2. center and radius as columns
     const Tensor c = center().expand_dims(-1), r = half_width().expand_dims(-1);
-    // 3. the support function of a box with center
+    // 3. the support function of an interval with center
     const Tensor rho =
         (column.matrix_transpose().matmul(c) + column.abs().matrix_transpose().matmul(r))
             .squeeze(-1)

@@ -214,8 +214,8 @@ HostH aux_constraints_1d(const Rows &points) {
     return H;
 }
 
-/// The halfspaces of a hull in the plane that is a point or a segment: a box around a point, or the
-/// segment's line and its two caps.
+/// The halfspaces of a hull in the plane that is a point or a segment: an interval around a point,
+/// or the segment's line and its two caps.
 HostH aux_constraints_2d_degenerate(const Rows &points) {
     // all points the same: four rows around it
     HostH H;

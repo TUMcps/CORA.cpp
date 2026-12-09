@@ -7,8 +7,8 @@
 //           A = I.abs();
 //
 // Inputs:
-//           I - an interval with bounds inf, sup (batch..., elem...): a box (batch..., n) or an
-//             interval matrix (batch..., r, c)
+//           I - an interval with bounds inf, sup (batch..., elem...): an interval (batch..., n) or
+//             an interval matrix (batch..., r, c)
 //
 // Outputs:
 //           A - the interval of |x| over I, with bounds (batch..., elem...)

@@ -55,7 +55,7 @@ std::vector<Interval> intervals_of(const py::list &items) {
 void bind_interval(py::module_ &m) {
     py::class_<Interval, ContSet>(m, "Interval", docs::Interval)
         .def(py::init([](const Array &inf, const Array &sup) {
-                 // a box from its bounds
+                 // an interval from its bounds
                  return Interval(point_of(inf, "inf"), point_of(sup, "sup"));
              }),
              py::arg("inf"), py::arg("sup"), docs::Interval_Interval)
@@ -70,7 +70,7 @@ void bind_interval(py::module_ &m) {
             "generate_random",
             [](cora::Rng &rng, const std::optional<int64_t> &dimension, const py::object &center,
                const py::object &max_radius) {
-                // a random box
+                // a random interval
                 std::optional<Tensor> c, r;
                 if (!center.is_none()) {
                     c = point_of(center, "center");
@@ -102,7 +102,7 @@ void bind_interval(py::module_ &m) {
                 return I.linear_map(tensor_of(M, "the matrix"));
             },
             py::arg("M"), docs::Interval_linear_map)
-        // the box of all points
+        // the interval enclosure of all points
         .def("plus", &Interval::plus, py::arg("I2"), docs::Interval_plus)
         .def_static("unbounded", &Interval::unbounded, py::arg("n"), docs::Interval_unbounded)
         .def("abs", &Interval::abs, docs::Interval_abs)
@@ -166,7 +166,7 @@ void bind_interval(py::module_ &m) {
         // transposes
         .def("ctranspose", &Interval::ctranspose, docs::Interval_ctranspose)
         .def("transpose", &Interval::transpose, docs::Interval_transpose)
-        .def_property_readonly("T", &Interval::transpose, "The transposed box")
+        .def_property_readonly("T", &Interval::transpose, "The transposed interval")
         .def(
             "supremum", [](const Interval &I) { return values(I.supremum()); },
             docs::Interval_supremum)
@@ -178,7 +178,7 @@ void bind_interval(py::module_ &m) {
         .def("triu", &Interval::triu, py::arg("K") = 0, docs::Interval_triu)
         .def(
             "volume", [](const Interval &I) { return values(I.volume()); }, docs::Interval_volume)
-        // the conversions of a box
+        // the conversions of an interval
         .def("capsule", &Interval::capsule, docs::Interval_capsule)
         .def("con_poly_zono", &Interval::con_poly_zono, docs::Interval_con_poly_zono)
         .def("ellipsoid", &Interval::ellipsoid, py::arg("method") = "outer",
@@ -203,13 +203,13 @@ void bind_interval(py::module_ &m) {
         .def(
             "infimum", [](const Interval &I) { return values(I.infimum()); },
             docs::Interval_infimum)
-        // the interval matrix of a box
+        // the interval matrix of an interval
         .def("interval_matrix", &Interval::interval_matrix, docs::Interval_interval_matrix)
-        // the predicates of a batch of boxes answer a bool array, one flag per box
+        // the predicates of a batch of intervals answer a bool array, one flag per interval
         .def(
             "is_bounded", [](const Interval &I) { return values(I.is_bounded()); },
             docs::Interval_is_bounded)
-        // predicates of the box
+        // predicates of the interval
         .def(
             "is_full_dim", [](const Interval &I, Tol tol) { return values(I.is_full_dim(tol)); },
             py::arg("tol") = py::none(), docs::Interval_is_full_dim)
@@ -233,7 +233,7 @@ void bind_interval(py::module_ &m) {
                 return values(I.isequal(point_of(other, "the point"), tol));
             },
             py::arg("other"), py::arg("tol") = py::none(), docs::Interval_isequal)
-        // comparisons of boxes
+        // comparisons of intervals
         .def("less_equal", &Interval::less_equal, py::arg("I2"), docs::Interval_less_equal)
         .def("less", &Interval::less, py::arg("I2"), docs::Interval_less)
         .def(
@@ -280,7 +280,7 @@ void bind_interval(py::module_ &m) {
                 if (py::isinstance<ContSet>(other)) {
                     return py::cast(I.min(py::cast<const ContSet &>(other)));
                 }
-                // minima of two boxes
+                // minima of two intervals
                 return py::cast(I.min(operand(I, other, "the operand")));
             },
             py::arg("other") = py::none(), docs::Interval_min)
@@ -302,7 +302,7 @@ void bind_interval(py::module_ &m) {
                 if (py::isinstance<Interval>(other)) {
                     return I.unite(py::cast<Interval>(other));
                 }
-                // union with a box or a point
+                // union with an interval or a point
                 return I.unite(point_of(other, "the point"));
             },
             py::arg("other"), docs::Interval_unite)
@@ -343,13 +343,13 @@ void bind_interval(py::module_ &m) {
                 return I.power(point_of(e, "the exponent"));
             },
             py::arg("exponent"), docs::Interval_power)
-        // powers of a box
+        // powers of an interval
         .def_static(
             "power_of",
             [](const py::object &base, const Interval &exponent) {
                 return Interval::power(operand(exponent, base, "the base"), exponent);
             },
-            py::arg("base"), py::arg("exponent"), "Numbers to the power of a box")
+            py::arg("base"), py::arg("exponent"), "Numbers to the power of an interval")
         .def(
             "rdivide",
             [](const Interval &I, const py::object &other) {
@@ -365,7 +365,7 @@ void bind_interval(py::module_ &m) {
                 return Interval::rdivide(operand(denominator, numerator, "the numerator"),
                                          denominator);
             },
-            py::arg("numerator"), py::arg("denominator"), "Numbers over a box, entrywise")
+            py::arg("numerator"), py::arg("denominator"), "Numbers over an interval, entrywise")
         // products and partitions
         .def("prod", &Interval::prod, py::arg("dim") = py::none(), docs::Interval_prod)
         .def("partition", &Interval::partition, py::arg("splits"), docs::Interval_partition)
@@ -384,7 +384,7 @@ void bind_interval(py::module_ &m) {
         .def(
             "contains",
             [](const Interval &I, const py::object &p, Tol tol) {
-                // a point (..., n) of a box, or a matrix (..., r, c) of an interval matrix
+                // a point (..., n) of an interval, or a matrix (..., r, c) of an interval matrix
                 return values(I.contains(point_of(p, "the point"), tol));
             },
             py::arg("p"), py::arg("tol") = py::none(), docs::Interval_contains)

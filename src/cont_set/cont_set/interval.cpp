@@ -1,9 +1,10 @@
 // interval - the interval hull of a set
 //
-// The class gives the smallest axis-aligned box that contains its set where it can (a zonotope, a
-// capsule, an ellipsoid, a polytope, a constrained zonotope by linear programs); a bundle gives the
-// intersection of the boxes of its members and a polynomial zonotope the box of its enclosing
-// zonotope, which are enclosures only. The box of the empty set is the empty box.
+// The class gives the smallest axis-aligned interval that contains its set where it can (a
+// zonotope, a capsule, an ellipsoid, a polytope, a constrained zonotope by linear programs); a
+// bundle gives the intersection of the intervals of its members and a polynomial zonotope the
+// interval of its enclosing zonotope, which are enclosures only. The interval of the empty set is
+// the empty interval.
 //
 //           I = [min_x x_i, max_x x_i] over x in S, per coordinate i
 //
@@ -14,7 +15,7 @@
 //           S - a set of dimension n
 //
 // Outputs:
-//           I - a box of dimension n that contains S
+//           I - an interval of dimension n that contains S
 //
 // See also: support_function, Zonotope::interval_impl
 

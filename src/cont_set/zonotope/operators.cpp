@@ -1,4 +1,4 @@
-// operators - the operators that combine a zonotope with a number, a matrix or a box
+// operators - the operators that combine a zonotope with a number, a matrix or an interval
 //
 // Syntax:
 //           Zonotope P = A * B;
@@ -14,7 +14,7 @@
 //           M - a matrix (..., k, c)
 //           Z - a zonotope
 //           s - the factor
-//           I - a box
+//           I - an interval
 //
 // Outputs:
 //           P - the product, as matmul
@@ -74,7 +74,7 @@ Zonotope operator*(const Zonotope &Z, double s) { return s * Z; }
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-/// The sum of a box and a zonotope, as a zonotope.
+/// The sum of an interval and a zonotope, as a zonotope.
 Zonotope operator+(const Interval &I, const Zonotope &Z) { return Z.plus(I); }
 
 

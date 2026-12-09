@@ -14,7 +14,7 @@
 // Outputs:
 //           lo - the lower bound of the range
 //           hi - the upper bound of the range
-//           I - the box [lo, hi], of dimension 1
+//           I - the interval [lo, hi], of dimension 1
 //
 // See also: evaluate
 //
@@ -64,7 +64,7 @@ CORA_FROM_NUMBERS Interval Taylm::interval() const {
 
     // 1. the bounds of the model
     const std::array<double, 2> b = bounds();
-    // 2. the box of the bounds
+    // 2. the interval enclosure of the bounds
     return {Tensor::from_data({b[0]}, {1}), Tensor::from_data({b[1]}, {1})};
 }
 

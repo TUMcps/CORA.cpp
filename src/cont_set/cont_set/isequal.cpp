@@ -1,8 +1,8 @@
 // isequal - whether two sets are the same set
 //
 // The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
-// not in it raises Error::noops. A class relaxes its own parts by tol: the bounds of a box, the
-// center and generators of a zonotope (up to order and sign), the rows of a polytope, the shape
+// not in it raises Error::noops. A class relaxes its own parts by tol: the bounds of an interval,
+// the center and generators of a zonotope (up to order and sign), the rows of a polytope, the shape
 // matrix and center of an ellipsoid. Where the data differ, a polytope, a constrained zonotope and
 // a bundle are compared by mutual containment. Sets of different dimension are not equal. Of a
 // batch, every member must be.

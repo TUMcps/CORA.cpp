@@ -116,13 +116,13 @@ inline constexpr const char *Capsule_Capsule_3 =
 
 // Capsule_Capsule_5
 inline constexpr const char *Capsule_Capsule_5 =
-    "The capsule that holds a box: the segment runs along a widest edge through the center "
-    "and the ball covers the half-widths of the other edges.";
+    "The capsule that holds an interval: the segment runs along a widest edge through the "
+    "center and the ball covers the half-widths of the other edges.";
 
 // Capsule_Capsule_6
 inline constexpr const char *Capsule_Capsule_6 =
-    "The capsule that holds a zonotope: the box of the zonotope in the basis of the left "
-    "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
+    "The capsule that holds a zonotope: the interval enclosure of the zonotope in the basis "
+    "of the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Capsule_ball_radius
 inline constexpr const char *Capsule_ball_radius =
@@ -191,13 +191,13 @@ inline constexpr const char *Capsule_origin = "The capsule that is the origin of
 inline constexpr const char *Capsule_plus =
     "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
     "and the length of the shorter one joins the radius; with a vector the center shifts; "
-    "with a box or a zonotope the center shifts by that of its box and the radius grows by "
-    "the box's.";
+    "with an interval or a zonotope the center shifts by the interval's, the radius grows by "
+    "its radius.";
 
 // Capsule_polytope
 inline constexpr const char *Capsule_polytope =
     "The polytope of the capsule: exact for a segment or a point, in one dimension, else "
-    "method \"outer\" encloses it by the box in the basis of the generator (\"exact\": "
+    "method \"outer\" encloses it by the interval in the basis of the generator (\"exact\": "
     "Error::no_exact_alg, \"inner\": Error::not_supported).";
 
 // Capsule_r
@@ -221,8 +221,9 @@ inline constexpr const char *Capsule_volume =
 
 // Capsule_zonotope
 inline constexpr const char *Capsule_zonotope =
-    "A zonotope that contains the capsule: the segment plus the box around the ball, with n "
-    "axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).";
+    "A zonotope that contains the capsule: the segment plus the interval enclosure of the "
+    "ball, with n axis generators (docs/cora-differences.md has the tighter enclosure by 5 n "
+    "- 1).";
 
 // ConPolyZono
 inline constexpr const char *ConPolyZono =
@@ -257,7 +258,7 @@ inline constexpr const char *ConPolyZono_ConPolyZono_5 =
 
 // ConPolyZono_ConPolyZono_6
 inline constexpr const char *ConPolyZono_ConPolyZono_6 =
-    "The set of a box: its zonotope with a generator per side, no constraint.";
+    "The set of an interval: its zonotope with a generator per side, no constraint.";
 
 // ConPolyZono_b
 inline constexpr const char *ConPolyZono_b = "The offset b of the constraints A x^R = b.";
@@ -298,8 +299,8 @@ inline constexpr const char *ConPolyZono_exact_plus =
 
 // ConPolyZono_get_subset
 inline constexpr const char *ConPolyZono_get_subset =
-    "The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes "
-    "center + radius * a in the generators and in the rows.";
+    "The set at the factor id restricted to val, a sub-interval of [-1, 1]: the factor "
+    "becomes center + radius * a in the generators and in the rows.";
 
 // ConPolyZono_intersect
 inline constexpr const char *ConPolyZono_intersect =
@@ -336,7 +337,7 @@ inline constexpr const char *ConPolyZono_poly_zonotope =
 // ConPolyZono_reduce
 inline constexpr const char *ConPolyZono_reduce =
     "At most order * n generators: compact, then the generators of the two blocks ranked by "
-    "||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.";
+    "||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is an interval.";
 
 // ConPolyZono_representsa
 inline constexpr const char *ConPolyZono_representsa =
@@ -346,8 +347,8 @@ inline constexpr const char *ConPolyZono_representsa =
 
 // ConPolyZono_split
 inline constexpr const char *ConPolyZono_split =
-    "The halves of the box I (default: interval()) along coordinate dim, each intersected "
-    "with the set.";
+    "The halves of the interval I (default: interval()) along coordinate dim, each "
+    "intersected with the set.";
 
 // ConPolyZono_split_dep_factor
 inline constexpr const char *ConPolyZono_split_dep_factor =
@@ -389,7 +390,7 @@ inline constexpr const char *ConZonotope_ConZonotope_6 =
     "The constrained zonotope that holds a zonotope bundle.";
 
 // ConZonotope_ConZonotope_7
-inline constexpr const char *ConZonotope_ConZonotope_7 = "The constrained zonotope of a box.";
+inline constexpr const char *ConZonotope_ConZonotope_7 = "The constrained zonotope of an interval.";
 
 // ConZonotope_approximate_bounds
 inline constexpr const char *ConZonotope_approximate_bounds =
@@ -407,8 +408,8 @@ inline constexpr const char *ConZonotope_c =
 
 // ConZonotope_cart_prod
 inline constexpr const char *ConZonotope_cart_prod =
-    "The Cartesian product with a constrained zonotope, a zonotope, a box or a point (n2): "
-    "exact; centers stack, generators and constraints sit on the block diagonal.";
+    "The Cartesian product with a constrained zonotope, a zonotope, an interval or a point "
+    "(n2): exact; centers stack, generators and constraints sit on the block diagonal.";
 
 // ConZonotope_compact
 inline constexpr const char *ConZonotope_compact =
@@ -433,8 +434,8 @@ inline constexpr const char *ConZonotope_contains =
 
 // ConZonotope_convex_hull
 inline constexpr const char *ConZonotope_convex_hull =
-    "The convex hull with a constrained zonotope, a zonotope, a box or a point (n): exact. "
-    "method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".";
+    "The convex hull with a constrained zonotope, a zonotope, an interval or a point (n): "
+    "exact. method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".";
 
 // ConZonotope_cubic_map
 inline constexpr const char *ConZonotope_cubic_map =
@@ -458,8 +459,8 @@ inline constexpr const char *ConZonotope_enclose_2 =
 // ConZonotope_generate_random
 inline constexpr const char *ConZonotope_generate_random =
     "A random set: dimension (default that of center, else 1..10), center, nr_generators "
-    "(default 2 n) and nr_constraints (default random); a random point of the box satisfies "
-    "the constraints.";
+    "(default 2 n) and nr_constraints (default random); a random point of the interval "
+    "satisfies the constraints.";
 
 // ConZonotope_generators
 inline constexpr const char *ConZonotope_generators =
@@ -467,9 +468,9 @@ inline constexpr const char *ConZonotope_generators =
 
 // ConZonotope_intersect
 inline constexpr const char *ConZonotope_intersect =
-    "The intersection with a constrained zonotope, a zonotope or a box: exact; the factors of "
-    "both stay and one equality per dimension makes the points agree. Without zero rows and "
-    "generators (compact).";
+    "The intersection with a constrained zonotope, a zonotope or an interval: exact; the "
+    "factors of both stay and one equality per dimension makes the points agree. Without zero "
+    "rows and generators (compact).";
 
 // ConZonotope_intersect_strip
 inline constexpr const char *ConZonotope_intersect_strip =
@@ -484,8 +485,8 @@ inline constexpr const char *ConZonotope_is_bounded =
 // ConZonotope_is_full_dim
 inline constexpr const char *ConZonotope_is_full_dim =
     "Whether the set has a nonempty interior: the generators, restricted to the directions "
-    "the constraints and the box leave free, span the space (up to tol). The second form also "
-    "gives a basis of the span.";
+    "the constraints and the interval leave free, span the space (up to tol). The second form "
+    "also gives a basis of the span.";
 
 // ConZonotope_is_full_dim_subspace
 inline constexpr const char *ConZonotope_is_full_dim_subspace =
@@ -493,15 +494,15 @@ inline constexpr const char *ConZonotope_is_full_dim_subspace =
 
 // ConZonotope_is_intersecting
 inline constexpr const char *ConZonotope_is_intersecting =
-    "Whether the set and a constrained zonotope, a zonotope, a box or points (..., n) "
-    "intersect: method \"exact\" (a linear program) or \"approx\" (the boxes overlap). Not a "
+    "Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n) "
+    "intersect: method \"exact\" (a linear program) or \"approx\" (the intervals overlap). Not a "
     "batch.";
 
 // ConZonotope_isequal
 inline constexpr const char *ConZonotope_isequal =
-    "Whether the set equals a constrained zonotope, a zonotope or a box: the same data up to "
-    "the order of the factors, else the vertices of each lie in the other. Not a batch. tol "
-    "default: the repository tolerance.";
+    "Whether the set equals a constrained zonotope, a zonotope or an interval: the same data "
+    "up to the order of the factors, else the vertices of each lie in the other. Not a batch. "
+    "tol default: the repository tolerance.";
 
 // ConZonotope_mink_diff
 inline constexpr const char *ConZonotope_mink_diff =
@@ -513,8 +514,8 @@ inline constexpr const char *ConZonotope_origin =
 
 // ConZonotope_plus
 inline constexpr const char *ConZonotope_plus =
-    "The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n): "
-    "exact; centers add, generators join, constraints on the block diagonal.";
+    "The Minkowski sum with a constrained zonotope, a zonotope, an interval or a point v "
+    "(..., n): exact; centers add, generators join, constraints on the block diagonal.";
 
 // ConZonotope_polytope
 inline constexpr const char *ConZonotope_polytope =
@@ -554,9 +555,9 @@ inline constexpr const char *ConZonotope_rescale =
 
 // ConZonotope_split
 inline constexpr const char *ConZonotope_split =
-    "The two halves of the set cut at the center of coordinate N (0-based) of its box: the "
-    "intersections with the halves of the box; and the list for every coordinate (split(cZ)). "
-    "They cover the set. Not a batch.";
+    "The two halves of the set cut at the center of coordinate N (0-based) of its interval: "
+    "the intersections with the halves of the interval; and the list for every coordinate "
+    "(split(cZ)). They cover the set. Not a batch.";
 
 // ConZonotope_split_2
 inline constexpr const char *ConZonotope_split_2 =
@@ -570,7 +571,7 @@ inline constexpr const char *ConZonotope_unite =
 // ConZonotope_zono_bundle
 inline constexpr const char *ConZonotope_zono_bundle =
     "The same set as a bundle of zonotopes: the factors solved from the constraints are "
-    "bounded by the slabs of the box, one zonotope per factor. Not a batch.";
+    "bounded by the slabs of the interval, one zonotope per factor. Not a batch.";
 
 // ConZonotope_zonotope
 inline constexpr const char *ConZonotope_zonotope =
@@ -665,7 +666,7 @@ inline constexpr const char *ContSet_display =
 // ContSet_enclose
 inline constexpr const char *ContSet_enclose =
     "A set that encloses this one and S2: the class of this set, which takes the operand it "
-    "can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.";
+    "can (an interval and an interval, a zonotope and a zonotope); Error::noops otherwise.";
 
 // ContSet_enlarge
 inline constexpr const char *ContSet_enlarge =
@@ -673,7 +674,8 @@ inline constexpr const char *ContSet_enlarge =
     "subtracted, the set scaled coordinate by coordinate and the center added back.";
 
 // ContSet_interval
-inline constexpr const char *ContSet_interval = "The smallest axis-aligned box containing the set.";
+inline constexpr const char *ContSet_interval =
+    "The smallest axis-aligned interval containing the set.";
 
 // ContSet_is_bounded
 inline constexpr const char *ContSet_is_bounded =
@@ -688,8 +690,8 @@ inline constexpr const char *ContSet_is_full_dim =
 // ContSet_lift
 inline constexpr const char *ContSet_lift =
     "The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default "
-    "0..n-1). A class defines what the other coordinates are: unbounded for a box, absent for "
-    "a zonotope, which therefore needs N = n and a permutation.";
+    "0..n-1). A class defines what the other coordinates are: unbounded for an interval, "
+    "absent for a zonotope, which therefore needs N = n and a permutation.";
 
 // ContSet_linear_map
 inline constexpr const char *ContSet_linear_map =
@@ -764,7 +766,8 @@ inline constexpr const char *CtrlEnvironment_CtrlEnvironment =
 
 // CtrlEnvironment_initial_set
 inline constexpr const char *CtrlEnvironment_initial_set =
-    "The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.";
+    "The set of the initial states: the interval enclosure of x0 as a zonotope, or its "
+    "center/inf/sup point.";
 
 // CtrlEnvironment_state
 inline constexpr const char *CtrlEnvironment_state = "The states now (N, n).";
@@ -818,8 +821,8 @@ inline constexpr const char *Ellipsoid_Ellipsoid_2 =
 
 // Ellipsoid_Ellipsoid_3
 inline constexpr const char *Ellipsoid_Ellipsoid_3 =
-    "The ellipsoid of Interval::ellipsoid: it holds the box, radii widened to 5e-3; \"inner\" "
-    "and a box with a flat edge need an SDP, Error::not_supported.";
+    "The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "
+    "\"inner\" and an interval with a flat edge need an SDP, Error::not_supported.";
 
 // Ellipsoid_Q
 inline constexpr const char *Ellipsoid_Q = "The stored shape matrix Q, center q and tolerance.";
@@ -832,12 +835,13 @@ inline constexpr const char *Ellipsoid_ball_radius =
 // Ellipsoid_cart_prod
 inline constexpr const char *Ellipsoid_cart_prod =
     "The Cartesian product with an ellipsoid or a point (..., n2), method \"outer\": exact for "
-    "a point, else the ellipsoid of the product of the two bounding boxes.";
+    "a point, else the ellipsoid of the product of the two interval enclosures.";
 
 // Ellipsoid_contains
 inline constexpr const char *Ellipsoid_contains =
-    "Whether the ellipsoid contains the points p (..., n), a zonotope or a box, up to tol in "
-    "the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.";
+    "Whether the ellipsoid contains the points p (..., n), a zonotope or an interval, up to "
+    "tol in the norm of the ellipsoid. The points answer a mask, one flag per point. Not a "
+    "batch.";
 
 // Ellipsoid_convex_hull
 inline constexpr const char *Ellipsoid_convex_hull =
@@ -1480,11 +1484,12 @@ inline constexpr const char *HybridReachSet_verified =
 
 // Interval
 inline constexpr const char *Interval =
-    "The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of "
-    "matrices.";
+    "The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an "
+    "interval of matrices.";
 
 // Interval_Interval
-inline constexpr const char *Interval_Interval = "The box of the bounds inf <= sup, (batch..., n).";
+inline constexpr const char *Interval_Interval =
+    "The interval of the bounds inf <= sup, (batch..., n).";
 
 // Interval_abs
 inline constexpr const char *Interval_abs =
@@ -1498,65 +1503,68 @@ inline constexpr const char *Interval_acos =
 
 // Interval_acosh
 inline constexpr const char *Interval_acosh =
-    "The inverse hyperbolic cosine of the box, as an enclosing box.";
+    "The inverse hyperbolic cosine of the interval, as an enclosing interval.";
 
 // Interval_asin
-inline constexpr const char *Interval_asin = "The arcsine of the box, as an enclosing box.";
+inline constexpr const char *Interval_asin =
+    "The arcsine of the interval, as an enclosing interval.";
 
 // Interval_asinh
 inline constexpr const char *Interval_asinh =
-    "The inverse hyperbolic sine of the box, as an enclosing box.";
+    "The inverse hyperbolic sine of the interval, as an enclosing interval.";
 
 // Interval_atan
-inline constexpr const char *Interval_atan = "The arctangent of the box, as an enclosing box.";
+inline constexpr const char *Interval_atan =
+    "The arctangent of the interval, as an enclosing interval.";
 
 // Interval_atan2
 inline constexpr const char *Interval_atan2 =
     "The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where "
-    "the box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.";
+    "the interval misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.";
 
 // Interval_atanh
 inline constexpr const char *Interval_atanh =
-    "The inverse hyperbolic tangent of the box, as an enclosing box.";
+    "The inverse hyperbolic tangent of the interval, as an enclosing interval.";
 
 // Interval_ball_radius
 inline constexpr const char *Interval_ball_radius =
-    "The radius of the ball around the center that encloses the box: the 2-norm of the "
+    "The radius of the ball around the center that encloses the interval: the 2-norm of the "
     "half-widths over all entries, (batch...).";
 
 // Interval_boundary_point
 inline constexpr const char *Interval_boundary_point =
-    "The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start "
-    "are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
+    "The point (..., n) where the ray start + s dir, s >= 0, leaves the interval; dir and "
+    "start are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
     "coordinates of dir.";
 
 // Interval_capsule
 inline constexpr const char *Interval_capsule =
-    "The capsule that holds the box: the segment runs along a widest edge through the center "
-    "and the ball covers the half-widths of the other edges. Not empty, not an interval "
-    "matrix.";
+    "The capsule that holds the interval: the segment runs along a widest edge through the "
+    "center and the ball covers the half-widths of the other edges. Not empty, not an "
+    "interval matrix.";
 
 // Interval_cart_prod
 inline constexpr const char *Interval_cart_prod =
-    "The Cartesian product: the coordinates of two boxes joined, or the rows of two interval "
-    "matrices of one row side by side; an empty operand returns the other. A point p (..., m) "
-    "is the box [p, p].";
+    "The Cartesian product: the coordinates of two intervals joined, or the rows of two "
+    "interval matrices of one row side by side; an empty operand returns the other. A point p "
+    "(..., m) is the interval [p, p].";
 
 // Interval_cat
 inline constexpr const char *Interval_cat =
-    "The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim "
-    "1 joins boxes into a box.";
+    "The intervals joined along dim (1: stacked, 2: side by side); intervals are columns, so "
+    "dim 1 joins intervals into an interval.";
 
 // Interval_con_poly_zono
 inline constexpr const char *Interval_con_poly_zono =
-    "The box as a constrained polynomial zonotope: the zonotope of the box with one generator "
-    "per side, each on a factor of its own, no constraint. Not empty, not an interval matrix.";
+    "The interval as a constrained polynomial zonotope: the zonotope of the interval with one "
+    "generator per side, each on a factor of its own, no constraint. Not empty, not an "
+    "interval matrix.";
 
 // Interval_contains
 inline constexpr const char *Interval_contains =
     "Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in "
-    "the box enlarged by tol in every entry (as within_tol): a mask of the batch shape, false "
-    "for an empty member. tol default: the repository tolerance (docs/architecture.md).";
+    "the interval enlarged by tol in every entry (as within_tol): a mask of the batch shape, "
+    "false for an empty member. tol default: the repository tolerance (docs/architecture.md).";
 
 // Interval_contains_2
 inline constexpr const char *Interval_contains_2 =
@@ -1564,7 +1572,7 @@ inline constexpr const char *Interval_contains_2 =
 
 // Interval_convex_hull
 inline constexpr const char *Interval_convex_hull =
-    "The hull of the two boxes; an empty operand returns the other.";
+    "The hull of the two intervals; an empty operand returns the other.";
 
 // Interval_cos
 inline constexpr const char *Interval_cos =
@@ -1573,7 +1581,7 @@ inline constexpr const char *Interval_cos =
 
 // Interval_cosh
 inline constexpr const char *Interval_cosh =
-    "The hyperbolic cosine of the box, as an enclosing box.";
+    "The hyperbolic cosine of the interval, as an enclosing interval.";
 
 // Interval_ctranspose
 inline constexpr const char *Interval_ctranspose =
@@ -1581,24 +1589,24 @@ inline constexpr const char *Interval_ctranspose =
 
 // Interval_diag
 inline constexpr const char *Interval_diag =
-    "A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the "
-    "box of its k-th diagonal; off the diagonal the matrix is [0, 0].";
+    "An interval (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as "
+    "the interval of its k-th diagonal; off the diagonal the matrix is [0, 0].";
 
 // Interval_dirac
 inline constexpr const char *Interval_dirac =
-    "The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is "
-    "not in the box, else infinite bounds as dirac.cpp lists them.";
+    "The derivative of order n of the Dirac delta on the interval, elementwise: [0, 0] where "
+    "0 is not in the interval, else infinite bounds as dirac.cpp lists them.";
 
 // Interval_divide
 inline constexpr const char *Interval_divide =
-    "The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
+    "The interval divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
     "(-Inf, Inf); Error::out_of_domain if a quotient is NaN.";
 
 // Interval_ellipsoid
 inline constexpr const char *Interval_ellipsoid =
-    "The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the "
-    "radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "
-    "\"inner\" and a box with a flat edge need an SDP: Error::not_supported.";
+    "The ellipsoid that holds the interval: the center of the interval and Q = k diag(r^2) "
+    "for the radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. "
+    "Method \"inner\" and an interval with a flat edge need an SDP: Error::not_supported.";
 
 // Interval_empty
 inline constexpr const char *Interval_empty =
@@ -1606,21 +1614,22 @@ inline constexpr const char *Interval_empty =
 
 // Interval_enclose_points
 inline constexpr const char *Interval_enclose_points =
-    "The smallest box around the points (..., N, n): the minimum and maximum over the N "
-    "points.";
+    "The tightest interval enclosure of the points (..., N, n): the minimum and maximum over "
+    "the N points.";
 
 // Interval_enlarge
 inline constexpr const char *Interval_enlarge =
-    "The box scaled by factor about its center: [c - r f, c + r f]. factor is a number or of "
-    "the shape of the elements, nonnegative. An unbounded half-width stays unbounded for "
-    "factor > 1 and is refused (Error::not_supported) for factor < 1.";
+    "The interval scaled by factor about its center: [c - r f, c + r f]. factor is a number "
+    "or of the shape of the elements, nonnegative. An unbounded half-width stays unbounded "
+    "for factor > 1 and is refused (Error::not_supported) for factor < 1.";
 
 // Interval_exact_square
 inline constexpr const char *Interval_exact_square =
     "The interval matrix of the entrywise range of M M, M in the set: the exact square.";
 
 // Interval_exp
-inline constexpr const char *Interval_exp = "The exponential of the box, as an enclosing box.";
+inline constexpr const char *Interval_exp =
+    "The exponential of the interval, as an enclosing interval.";
 
 // Interval_from_center_delta
 inline constexpr const char *Interval_from_center_delta =
@@ -1629,7 +1638,7 @@ inline constexpr const char *Interval_from_center_delta =
 
 // Interval_generate_random
 inline constexpr const char *Interval_generate_random =
-    "A random box: dimension (default that of center or max_radius, else 1..10), center "
+    "A random interval: dimension (default that of center or max_radius, else 1..10), center "
     "(default U[-2, 2]), max_radius (default U[0, 10]).";
 
 // Interval_generate_random_matrix
@@ -1656,12 +1665,12 @@ inline constexpr const char *Interval_infinity_norm =
 
 // Interval_intersect
 inline constexpr const char *Interval_intersect =
-    "The intersection with I2: empty if the boxes are disjoint by more than eps.";
+    "The intersection with I2: empty if the intervals are disjoint by more than eps.";
 
 // Interval_interval_matrix
 inline constexpr const char *Interval_interval_matrix =
     "The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, "
-    "a box as its one column.";
+    "an interval as its one column.";
 
 // Interval_is_bounded
 inline constexpr const char *Interval_is_bounded =
@@ -1679,25 +1688,26 @@ inline constexpr const char *Interval_is_full_dim =
 
 // Interval_is_intersecting_2
 inline constexpr const char *Interval_is_intersecting_2 =
-    "Whether each member intersects the box I2, by the method.";
+    "Whether each member intersects the interval I2, by the method.";
 
 // Interval_isequal
 inline constexpr const char *Interval_isequal =
-    "Whether the boxes have the same bounds, up to tol as within_tol; infinite bounds must "
-    "agree exactly. Boxes of different shape are not equal. A point p is the box [p, p]. A "
-    "mask of the batch shape (two empty members are equal). tol default: the repository "
-    "tolerance.";
+    "Whether the intervals have the same bounds, up to tol as within_tol; infinite bounds "
+    "must agree exactly. Intervals of different shape are not equal. A point p is the "
+    "interval [p, p]. A mask of the batch shape (two empty members are equal). tol default: "
+    "repository tolerance.";
 
 // Interval_kron_3
-inline constexpr const char *Interval_kron_3 = "The Kronecker product of a matrix A and a box.";
+inline constexpr const char *Interval_kron_3 =
+    "The Kronecker product of a matrix A and an interval.";
 
 // Interval_less
 inline constexpr const char *Interval_less =
-    "Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.";
+    "Whether this interval lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.";
 
 // Interval_less_equal
 inline constexpr const char *Interval_less_equal =
-    "Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.";
+    "Whether this interval lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.";
 
 // Interval_linear_map
 inline constexpr const char *Interval_linear_map =
@@ -1711,7 +1721,8 @@ inline constexpr const char *Interval_log =
 // Interval_matmul
 inline constexpr const char *Interval_matmul =
     "[A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of "
-    "numbers (M [A] is linear_map). A box is the column (n, 1); a box B gives a box.";
+    "numbers (M [A] is linear_map). An interval is the column (n, 1); an interval B gives an "
+    "interval.";
 
 // Interval_matrix
 inline constexpr const char *Interval_matrix =
@@ -1725,12 +1736,12 @@ inline constexpr const char *Interval_matrix_power =
 
 // Interval_max
 inline constexpr const char *Interval_max =
-    "The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a "
-    "box or any set (its interval hull), or a number or array of the shape of the bounds. "
-    "Without an argument, the upper (lower) bound.";
+    "The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y "
+    "is an interval or any set (its interval hull), or a number or array of the shape of the "
+    "bounds. Without an argument, the upper (lower) bound.";
 
 // Interval_min
-inline constexpr const char *Interval_min = "The elementwise minimum with a set Y, as a box.";
+inline constexpr const char *Interval_min = "The elementwise minimum with a set Y, as an interval.";
 
 // Interval_mink_diff_3
 inline constexpr const char *Interval_mink_diff_3 =
@@ -1738,8 +1749,8 @@ inline constexpr const char *Interval_mink_diff_3 =
 
 // Interval_minus
 inline constexpr const char *Interval_minus =
-    "The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted "
-    "by -v, and v - I the box [v - sup, v - inf].";
+    "The difference of two intervals, [inf - sup2, sup - inf2]; with a point v, the interval "
+    "shifted by -v, and v - I the interval [v - sup, v - inf].";
 
 // Interval_origin
 inline constexpr const char *Interval_origin =
@@ -1747,8 +1758,9 @@ inline constexpr const char *Interval_origin =
 
 // Interval_partition
 inline constexpr const char *Interval_partition =
-    "The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of "
-    "nested loops (the first coordinate slowest), neighbours touching or overlapping.";
+    "The intervals of the equal grid cut: splits per coordinate, splits^n intervals in the "
+    "order of nested loops (the first coordinate slowest), neighbours touching or "
+    "overlapping.";
 
 // Interval_plus
 inline constexpr const char *Interval_plus = "The Minkowski sum: the bounds add.";
@@ -1756,13 +1768,13 @@ inline constexpr const char *Interval_plus = "The Minkowski sum: the bounds add.
 // Interval_polytope
 inline constexpr const char *Interval_polytope =
     "The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite "
-    "offset; the empty box gives the empty polytope. An interval matrix is "
+    "offset; the empty interval gives the empty polytope. An interval matrix is "
     "Error::wrong_value.";
 
 // Interval_power
 inline constexpr const char *Interval_power =
-    "The elementwise power: the exponent is a number, numbers of the shape of the bounds or a "
-    "box; integer exponents take the hull of the end powers.";
+    "The elementwise power: the exponent is a number, numbers of the shape of the bounds or "
+    "an interval; integer exponents take the hull of the end powers.";
 
 // Interval_prod
 inline constexpr const char *Interval_prod =
@@ -1771,32 +1783,32 @@ inline constexpr const char *Interval_prod =
 
 // Interval_project_high_dim
 inline constexpr const char *Interval_project_high_dim =
-    "The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this "
-    "box and [0, 0] elsewhere; the empty interval stays empty.";
+    "The interval in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of "
+    "this interval and [0, 0] elsewhere; the empty interval stays empty.";
 
 // Interval_quad_map
 inline constexpr const char *Interval_quad_map =
-    "The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2, "
-    "x1' Q_i x2 for x1 in this box and x2 in I2.";
+    "The interval enclosure of the image of the quadratic map x -> (x' Q_i x)_i over this "
+    "interval; with I2, x1' Q_i x2 for x1 in this interval and x2 in I2.";
 
 // Interval_quad_map_2
 inline constexpr const char *Interval_quad_map_2 =
-    "The image under the quadratic map with the matrices Q and a second box I2.";
+    "The image under the quadratic map with the matrices Q and a second interval I2.";
 
 // Interval_rdivide
 inline constexpr const char *Interval_rdivide =
-    "The entrywise quotient: a box over numbers, numbers over a box, or a box over a box (I "
-    ".* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.";
+    "The entrywise quotient: an interval over numbers, numbers over an interval, or an "
+    "interval over an interval (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN "
+    "quotient.";
 
 // Interval_reduce
-inline constexpr const char *Interval_reduce = "The box itself, for any order of at least 1.";
+inline constexpr const char *Interval_reduce = "The interval itself, for any order of at least 1.";
 
 // Interval_representsa
 inline constexpr const char *Interval_representsa =
-    "Whether the box is also a set of the type: \"origin\", \"point\", \"emptySet\", "
-    "\"fullspace\", "
-    "\"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members are. tol "
-    "default: the repository tolerance. Not a returned set: convert instead.";
+    "Whether the interval is also a set of the type: \"origin\", \"point\", \"emptySet\", "
+    "\"fullspace\", \"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members "
+    "are. tol default: the repository tolerance. Not a returned set: convert instead.";
 
 // Interval_round
 inline constexpr const char *Interval_round =
@@ -1813,12 +1825,13 @@ inline constexpr const char *Interval_sin =
     "sinh(sup)].";
 
 // Interval_sinh
-inline constexpr const char *Interval_sinh = "The hyperbolic sine of the box, as an enclosing box.";
+inline constexpr const char *Interval_sinh =
+    "The hyperbolic sine of the interval, as an enclosing interval.";
 
 // Interval_split
 inline constexpr const char *Interval_split =
-    "The two halves of the box cut at the center of coordinate n (0-based): the lower half "
-    "has the center as upper bound there, the upper half as lower bound.";
+    "The two halves of the interval cut at the center of coordinate n (0-based): the lower "
+    "half has the center as upper bound there, the upper half as lower bound.";
 
 // Interval_sqrt
 inline constexpr const char *Interval_sqrt =
@@ -1842,16 +1855,16 @@ inline constexpr const char *Interval_supremum = "The upper bound.";
 
 // Interval_tan
 inline constexpr const char *Interval_tan =
-    "The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not "
-    "reach past a pole, else (-Inf, Inf).";
+    "The image under tan: [tan(inf), tan(sup)] where the interval is narrower than pi and "
+    "does not reach past a pole, else (-Inf, Inf).";
 
 // Interval_tanh
 inline constexpr const char *Interval_tanh =
-    "The hyperbolic tangent of the box, as an enclosing box.";
+    "The hyperbolic tangent of the interval, as an enclosing interval.";
 
 // Interval_times
 inline constexpr const char *Interval_times =
-    "The entrywise product with a box or with numbers (I .* F): the hull of the corner "
+    "The entrywise product with an interval or with numbers (I .* F): the hull of the corner "
     "products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a "
     "scalar).";
 
@@ -1866,15 +1879,15 @@ inline constexpr const char *Interval_tril =
 
 // Interval_triu
 inline constexpr const char *Interval_triu =
-    "The upper triangular part of the box of matrices from the K-th diagonal.";
+    "The upper triangular part of an interval matrix from the K-th diagonal.";
 
 // Interval_unbounded
-inline constexpr const char *Interval_unbounded = "The box (-Inf, Inf)^n of n dimensions.";
+inline constexpr const char *Interval_unbounded = "The interval (-Inf, Inf)^n of n dimensions.";
 
 // Interval_unite
 inline constexpr const char *Interval_unite =
-    "The smallest box around this and I2; an empty operand returns the other. With a point p, "
-    "the box grown to contain p.";
+    "The tightest interval enclosure of this and I2; an empty operand returns the other. With "
+    "a point p, the interval grown to contain p.";
 
 // Interval_vertcat
 inline constexpr const char *Interval_vertcat = "The intervals stacked; they agree in the columns.";
@@ -1886,8 +1899,8 @@ inline constexpr const char *Interval_vertex_matrices =
 
 // Interval_volume
 inline constexpr const char *Interval_volume =
-    "The volume of the box, (batch...): the product of the widths, 0 for an empty or a "
-    "degenerate box.";
+    "The volume of the interval, (batch...): the product of the widths, 0 for an empty or a "
+    "degenerate interval.";
 
 // Interval_zonotope
 inline constexpr const char *Interval_zonotope =
@@ -1932,8 +1945,8 @@ inline constexpr const char *LevelSet_inf = "The whole space R^n: the constraint
 // LevelSet_intersect
 inline constexpr const char *LevelSet_intersect =
     "A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020): "
-    "f == 0 expanded to second order and solved for one state; the box if that is no tighter, "
-    "none if empty. One '==' constraint only (see intersect.cpp).";
+    "f == 0 expanded to second order and solved for one state; the interval if that is no "
+    "tighter, none if empty. One '==' constraint only (see intersect.cpp).";
 
 // LevelSet_is_intersecting_2
 inline constexpr const char *LevelSet_is_intersecting_2 =
@@ -1949,7 +1962,7 @@ inline constexpr const char *LevelSet_split_equality =
 
 // LevelSet_tighten_domain
 inline constexpr const char *LevelSet_tighten_domain =
-    "The box I contracted to the points that can satisfy every constraint f_i = 0 (type "
+    "The interval I contracted to the points that can satisfy every constraint f_i = 0 (type "
     "\"forwardBackward\"): all constraints must be '=='. None if the contraction shows that no "
     "point of I satisfies them.";
 
@@ -2445,8 +2458,8 @@ inline constexpr const char *NeuralNetwork_output_dim = "The number of outputs."
 // NeuralNetwork_reduce_generators
 inline constexpr const char *NeuralNetwork_reduce_generators =
     "The generator reduction of a batch: of the batch's generators keep the max_gens - n "
-    "first of the ascending lengths, the others become the box diag(sum |g|); (B, max_gens, "
-    "n). A batch with at most max_gens - n generators is kept.";
+    "first of the ascending lengths, the others become the interval diag(sum |g|); (B, "
+    "max_gens, n). A batch with at most max_gens - n generators is kept.";
 
 // NeuralNetwork_root_layer
 inline constexpr const char *NeuralNetwork_root_layer =
@@ -2742,8 +2755,8 @@ inline constexpr const char *PolyLevelSet_compact =
 
 // PolyLevelSet_contains
 inline constexpr const char *PolyLevelSet_contains =
-    "Whether each point of x (..., N, p), or the one point (p), is in the box and meets every "
-    "row within tol (the test of LevelSet): a mask (..., N).";
+    "Whether each point of x (..., N, p), or the one point (p), is in the interval and meets "
+    "every row within tol (the test of LevelSet): a mask (..., N).";
 
 // PolyLevelSet_get_subset
 inline constexpr const char *PolyLevelSet_get_subset =
@@ -2797,7 +2810,7 @@ inline constexpr const char *PolyZonotope_PolyZonotope_4 =
 
 // PolyZonotope_PolyZonotope_5
 inline constexpr const char *PolyZonotope_PolyZonotope_5 =
-    "The box as a polynomial zonotope: the one of its zonotope.";
+    "The interval as a polynomial zonotope: the one of its zonotope.";
 
 // PolyZonotope_PolyZonotope_6
 inline constexpr const char *PolyZonotope_PolyZonotope_6 =
@@ -2838,7 +2851,7 @@ inline constexpr const char *PolyZonotope_convex_hull_2 =
 inline constexpr const char *PolyZonotope_convex_hull_3 = "The convex hull with a zonotope.";
 
 // PolyZonotope_convex_hull_4
-inline constexpr const char *PolyZonotope_convex_hull_4 = "The convex hull with a box.";
+inline constexpr const char *PolyZonotope_convex_hull_4 = "The convex hull with an interval.";
 
 // PolyZonotope_cubic_map
 inline constexpr const char *PolyZonotope_cubic_map =
@@ -2906,7 +2919,7 @@ inline constexpr const char *PolyZonotope_linear_combination_2 =
 
 // PolyZonotope_linear_combination_3
 inline constexpr const char *PolyZonotope_linear_combination_3 =
-    "The linear combination of the set and a box.";
+    "The linear combination of the set and an interval.";
 
 // PolyZonotope_linear_map
 inline constexpr const char *PolyZonotope_linear_map =
@@ -2948,7 +2961,8 @@ inline constexpr const char *PolyZonotope_part_zonotope =
 
 // PolyZonotope_plus
 inline constexpr const char *PolyZonotope_plus =
-    "The Minkowski sum with a zonotope, a box or a point (n): they join the independent part.";
+    "The Minkowski sum with a zonotope, an interval or a point (n): they join the independent "
+    "part.";
 
 // PolyZonotope_polynomial_map
 inline constexpr const char *PolyZonotope_polynomial_map =
@@ -3138,8 +3152,8 @@ inline constexpr const char *Polytope_Polytope_3 =
 
 // Polytope_Polytope_4
 inline constexpr const char *Polytope_Polytope_4 =
-    "A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. A box of "
-    "matrix bounds or without a point is refused.";
+    "An interval as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. An "
+    "interval of matrix bounds or without a point is refused.";
 
 // Polytope_Polytope_8
 inline constexpr const char *Polytope_Polytope_8 =
@@ -3166,9 +3180,10 @@ inline constexpr const char *Polytope_box =
 
 // Polytope_cart_prod
 inline constexpr const char *Polytope_cart_prod =
-    "The Cartesian product with a polytope, a box or a point (n2), exact: halfspaces on the "
-    "block diagonal, or all pairs of vertices if both are in vertex form. R^n times a point "
-    "is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex form.";
+    "The Cartesian product with a polytope, an interval or a point (n2), exact: halfspaces on "
+    "the block diagonal, or all pairs of vertices if both are in vertex form. R^n times a "
+    "point is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex "
+    "form.";
 
 // Polytope_compact
 inline constexpr const char *Polytope_compact =
@@ -3199,7 +3214,7 @@ inline constexpr const char *Polytope_contains =
 
 // Polytope_convex_hull
 inline constexpr const char *Polytope_convex_hull =
-    "The convex hull with a polytope, a box or a point (n), as a vertex polytope of the "
+    "The convex hull with a polytope, an interval or a point (n), as a vertex polytope of the "
     "extreme vertices. The hull with R^n is R^n. Not a batch.";
 
 // Polytope_distance
@@ -3235,8 +3250,8 @@ inline constexpr const char *Polytope_generate_random =
 
 // Polytope_hausdorff_distance
 inline constexpr const char *Polytope_hausdorff_distance =
-    "The Hausdorff distance to a polytope, a box or the points (N, n): the largest distance "
-    "of a vertex of one set to the other, by quadratic programs. Not a batch.";
+    "The Hausdorff distance to a polytope, an interval or the points (N, n): the largest "
+    "distance of a vertex of one set to the other, by quadratic programs. Not a batch.";
 
 // Polytope_inf
 inline constexpr const char *Polytope_inf =
@@ -3257,9 +3272,9 @@ inline constexpr const char *Polytope_is_h_rep =
 
 // Polytope_is_intersecting
 inline constexpr const char *Polytope_is_intersecting =
-    "Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or "
-    "points (..., n): method \"exact\" (default; a linear program) or \"approx\" (support "
-    "functions along the rows; not for a polytope). Not a batch.";
+    "Whether the set meets a polytope, an interval, a zonotope, a constrained zonotope, a "
+    "bundle or points (..., n): method \"exact\" (default; a linear program) or \"approx\" "
+    "(support functions along the rows; not for a polytope). Not a batch.";
 
 // Polytope_is_v_rep
 inline constexpr const char *Polytope_is_v_rep = "Whether the polytope is stored by its vertices.";
@@ -3294,7 +3309,7 @@ inline constexpr const char *Polytope_reduce =
 // Polytope_reduce_over_domain
 inline constexpr const char *Polytope_reduce_over_domain =
     "One halfspace that encloses (type \"outer\", default) or lies inside (\"inner\") the set "
-    "over the box dom: the average of the normalized rows against the offsets over dom.";
+    "over the interval dom: the average of the normalized rows against the offsets over dom.";
 
 // Polytope_representsa
 inline constexpr const char *Polytope_representsa =
@@ -3323,8 +3338,9 @@ inline constexpr const char *Polytope_zono_bundle =
 
 // Polytope_zonotope
 inline constexpr const char *Polytope_zonotope =
-    "A zonotope around the bounded set: \"outer\" (default) is the box of the covariance "
-    "ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not a batch.";
+    "A zonotope around the bounded set: \"outer\" (default) is the interval enclosure of the "
+    "covariance ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not "
+    "a batch.";
 
 // ReachState
 inline constexpr const char *ReachState =
@@ -3722,7 +3738,7 @@ inline constexpr const char *Stl_until =
 
 // Taylm
 inline constexpr const char *Taylm =
-    "A Taylor model: a polynomial in variables on a box, plus a remainder interval.";
+    "A Taylor model: a polynomial in variables on an interval, plus a remainder interval.";
 
 // Taylm_bounds
 inline constexpr const char *Taylm_bounds =
@@ -3735,17 +3751,18 @@ inline constexpr const char *Taylm_constant = "The constant c in `vars` variable
 // Taylm_evaluate
 inline constexpr const char *Taylm_evaluate =
     "The value of the expression f on the models x (one per variable of f): an enclosure of "
-    "its range over the variables' box, where the dependency stays as far as f is polynomial.";
+    "its range over the variables' interval, where the dependency stays as far as f is "
+    "polynomial.";
 
 // Taylm_from_interval
 inline constexpr const char *Taylm_from_interval =
-    "The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one "
+    "The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one "
     "variable per coordinate).";
 
 // Taylm_from_range
 inline constexpr const char *Taylm_from_range =
-    "A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as "
-    "the constant, the half-width as the remainder.";
+    "A model with no dependency on the variables that holds the interval [lo, hi]: the "
+    "midpoint as the constant, the half-width as the remainder.";
 
 // Taylm_from_zonotope
 inline constexpr const char *Taylm_from_zonotope =
@@ -3753,7 +3770,7 @@ inline constexpr const char *Taylm_from_zonotope =
     "generator).";
 
 // Taylm_interval
-inline constexpr const char *Taylm_interval = "The same bounds as a box of one dimension.";
+inline constexpr const char *Taylm_interval = "The same bounds as an interval of one dimension.";
 
 // Taylm_max_order
 inline constexpr const char *Taylm_max_order = "The largest order of a term.";
@@ -3957,8 +3974,8 @@ inline constexpr const char *ZonoBundle_ZonoBundle_3 =
 
 // ZonoBundle_cart_prod
 inline constexpr const char *ZonoBundle_cart_prod =
-    "The Cartesian product with a bundle (every pair of members), a zonotope, a box or a "
-    "point (n2), member by member: exact.";
+    "The Cartesian product with a bundle (every pair of members), a zonotope, an interval or "
+    "a point (n2), member by member: exact.";
 
 // ZonoBundle_con_zonotope
 inline constexpr const char *ZonoBundle_con_zonotope =
@@ -3982,7 +3999,7 @@ inline constexpr const char *ZonoBundle_enclose =
 // ZonoBundle_enclose_3
 inline constexpr const char *ZonoBundle_enclose_3 =
     "The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and "
-    "M Z_i + the zonotope of the box around S for a bundle S.";
+    "M Z_i + the zonotope of the interval enclosure of S for a bundle S.";
 
 // ZonoBundle_generate_random
 inline constexpr const char *ZonoBundle_generate_random =
@@ -3996,7 +4013,7 @@ inline constexpr const char *ZonoBundle_intersect =
 // ZonoBundle_is_intersecting
 inline constexpr const char *ZonoBundle_is_intersecting =
     "Whether the bundle meets a bundle. Method \"exact\" asks whether the bundle of both is "
-    "empty; \"approx\" tests the boxes, S's enlarged by tol. Not a batch.";
+    "empty; \"approx\" tests the intervals, S's enlarged by tol. Not a batch.";
 
 // ZonoBundle_isequal
 inline constexpr const char *ZonoBundle_isequal =
@@ -4046,8 +4063,8 @@ inline constexpr const char *ZonoBundle_representsa =
 
 // ZonoBundle_split
 inline constexpr const char *ZonoBundle_split =
-    "The two sets cut at the middle of coordinate N (0-based) of the box around the bundle: "
-    "the intersections with the two halves of the box. Not a batch.";
+    "The two sets cut at the middle of coordinate N (0-based) of the interval enclosure of "
+    "the bundle: the intersections with the two halves of the interval. Not a batch.";
 
 // ZonoBundle_split_2
 inline constexpr const char *ZonoBundle_split_2 = "The pair of halves for every coordinate.";
@@ -4121,7 +4138,8 @@ inline constexpr const char *Zonotope_abs =
 // Zonotope_ball_radius
 inline constexpr const char *Zonotope_ball_radius =
     "An upper bound (...) of the distance from the center: the smaller of the sum of the "
-    "generator lengths and the 2-norm of the radius of the box around the zonotope.";
+    "generator lengths and the 2-norm of the radius of the interval enclosure of the "
+    "zonotope.";
 
 // Zonotope_batch_shape
 inline constexpr const char *Zonotope_batch_shape =
@@ -4139,13 +4157,13 @@ inline constexpr const char *Zonotope_box =
 
 // Zonotope_capsule
 inline constexpr const char *Zonotope_capsule =
-    "The capsule that holds the zonotope: its box in the basis of the left singular vectors "
-    "of [-G, G], as a capsule, rotated back. Not a batch.";
+    "The capsule that holds the zonotope: its interval in the basis of the left singular "
+    "vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Zonotope_cart_prod
 inline constexpr const char *Zonotope_cart_prod =
-    "The Cartesian product with a zonotope, a box or a point (n2): centers stack, generators "
-    "go on the block diagonal.";
+    "The Cartesian product with a zonotope, an interval or a point (n2): centers stack, "
+    "generators go on the block diagonal.";
 
 // Zonotope_center
 inline constexpr const char *Zonotope_center =
@@ -4169,14 +4187,15 @@ inline constexpr const char *Zonotope_constraints_satisfied =
 
 // Zonotope_contains
 inline constexpr const char *Zonotope_contains =
-    "Whether the zonotope contains the points p (..., n), a zonotope or a box, up to tol; "
-    "method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a mask, one "
-    "flag per point (..., a 0-d mask for one point). Not a batch.";
+    "Whether the zonotope contains the points p (..., n), a zonotope or an interval, up to "
+    "tol; method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a "
+    "mask, "
+    "one flag per point (..., a 0-d mask for one point). Not a batch.";
 
 // Zonotope_convex_hull
 inline constexpr const char *Zonotope_convex_hull =
-    "A zonotope that encloses the convex hull of the zonotope and a zonotope, a box or a "
-    "point.";
+    "A zonotope that encloses the convex hull of the zonotope and a zonotope, an interval or "
+    "a point.";
 
 // Zonotope_corners
 inline constexpr const char *Zonotope_corners =
@@ -4232,7 +4251,7 @@ inline constexpr const char *Zonotope_enclose_many =
 // Zonotope_enclose_points
 inline constexpr const char *Zonotope_enclose_points =
     "A zonotope that contains the points (N, n): method \"maiga\" (default) or \"stursberg\"; "
-    "with a frame U (n, n) (orthogonal) the box around the points in that frame.";
+    "with a frame U (n, n) (orthogonal) the interval enclosure of the points in that frame.";
 
 // Zonotope_exact_plus
 inline constexpr const char *Zonotope_exact_plus =
@@ -4270,8 +4289,8 @@ inline constexpr const char *Zonotope_hausdorff_distance_to_box =
 
 // Zonotope_intersect
 inline constexpr const char *Zonotope_intersect =
-    "A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly "
-    "(an error if they do not meet, as the empty set is not a class yet). Otherwise "
+    "A zonotope that encloses the intersection with a zonotope. Two intervals intersect "
+    "exactly (an error if they do not meet, as the empty set is not a class yet). Otherwise "
     "\"averaging\" weights the generators of both; \"conZonotope\" needs ConZonotope.";
 
 // Zonotope_intersect_strip
@@ -4296,16 +4315,16 @@ inline constexpr const char *Zonotope_is_full_dim_subspace =
 
 // Zonotope_is_intersecting
 inline constexpr const char *Zonotope_is_intersecting =
-    "Whether the zonotope and a zonotope, a box or points (..., n) (a mask, one flag per "
-    "point) intersect, with S enlarged by tol (default: the repository tolerance). method "
-    "\"exact\" decides by a linear program, \"approx\" tests the boxes around the sets. Not a "
+    "Whether the zonotope and a zonotope, an interval or points (..., n) (a mask, one flag "
+    "per point) intersect, with S enlarged by tol (default: the repository tolerance). method "
+    "\"exact\" decides by a linear program, \"approx\" tests the interval enclosures. Not a "
     "batch.";
 
 // Zonotope_isequal
 inline constexpr const char *Zonotope_isequal =
-    "Whether the zonotope equals a zonotope, a box or a point (n): the centers agree (as "
-    "within_tol) and so do the generators after compact \"all\", up to order and sign. Not a "
-    "batch. tol default: the repository tolerance.";
+    "Whether the zonotope equals a zonotope, an interval or a point (n): the centers agree "
+    "(as within_tol) and so do the generators after compact \"all\", up to order and sign. Not "
+    "a batch. tol default: the repository tolerance.";
 
 // Zonotope_linear_combination
 inline constexpr const char *Zonotope_linear_combination =
@@ -4349,7 +4368,8 @@ inline constexpr const char *Zonotope_plus =
 
 // Zonotope_plus_2
 inline constexpr const char *Zonotope_plus_2 =
-    "The Minkowski sum with a box: its center adds, its radius becomes n axis generators.";
+    "The Minkowski sum with an interval: its center adds, its radius becomes n axis "
+    "generators.";
 
 // Zonotope_poly_zonotope
 inline constexpr const char *Zonotope_poly_zonotope =
@@ -4682,8 +4702,8 @@ inline constexpr const char *exponential_remainder =
 
 // fourier_motzkin_bounds
 inline constexpr const char *fourier_motzkin_bounds =
-    "The factor box of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes of "
-    "Koller et al., ICLR 2026, Prop. 3 from the unit box "
+    "The factor interval of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes "
+    "of Koller et al., ICLR 2026, Prop. 3 from the unit box "
     "(`conZonotope.fourierMotzkinBounds`).";
 
 // generate_random
@@ -4693,9 +4713,9 @@ inline constexpr const char *generate_random =
 
 // init_weights
 inline constexpr const char *init_weights =
-    "neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which "
-    "(all if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, "
-    "with normals, shi's m n standard normals, which the oracle only scales.";
+    "neuralNetwork.initWeights on CORA.cpp's draws: the new W (an interval) of every layer in "
+    "which (all if empty), none for a layer kept; per layer drawn again the units (glorot m "
+    "n) or, with normals, shi's m n standard normals, which the oracle only scales.";
 
 // input_neuron_order
 inline constexpr const char *input_neuron_order =
@@ -4756,8 +4776,8 @@ inline constexpr const char *lean_Fullspace_complement = "The complement of the 
 
 // lean_Fullspace_contains
 inline constexpr const char *lean_Fullspace_contains =
-    "Whether the set contains / meets a box: contains proves the containment, is_intersecting "
-    "the disjointness.";
+    "Whether the set contains / meets an interval: contains proves the containment, "
+    "is_intersecting the disjointness.";
 
 // lean_Fullspace_convex_hull
 inline constexpr const char *lean_Fullspace_convex_hull =
@@ -4771,7 +4791,7 @@ inline constexpr const char *lean_Fullspace_enclose_points =
     "R^n of the dimension of the points (n, N), and R^N.";
 
 // lean_Fullspace_inf
-inline constexpr const char *lean_Fullspace_inf = "R^n, and the oracle's box of it.";
+inline constexpr const char *lean_Fullspace_inf = "R^n, and the oracle's interval of it.";
 
 // lean_Fullspace_intersect
 inline constexpr const char *lean_Fullspace_intersect =
@@ -4830,7 +4850,7 @@ inline constexpr const char *lean_LinearSys_reach =
 
 // lean_MatrixVertices
 inline constexpr const char *lean_MatrixVertices =
-    "The result of vertices: the corner matrices and a box E that encloses the rounding "
+    "The result of vertices: the corner matrices and an interval E that encloses the rounding "
     "errors.";
 
 // lean_MatrixVertices_E
@@ -4851,13 +4871,14 @@ inline constexpr const char *lean_ReachSet_time_point = "The sets at the end of 
 
 // lean_Vertices
 inline constexpr const char *lean_Vertices =
-    "The vertices of a set as columns of V, and a box E that encloses the rounding errors.";
+    "The vertices of a set as columns of V, and an interval E that encloses the rounding "
+    "errors.";
 
 // lean_Vertices_E
 inline constexpr const char *lean_Vertices_E = "The error of the vertices.";
 
 // lean_Vertices_V
-inline constexpr const char *lean_Vertices_V = "The vertices of the box.";
+inline constexpr const char *lean_Vertices_V = "The vertices of the interval.";
 
 // log
 inline constexpr const char *log = "The natural logarithm of an expression.";

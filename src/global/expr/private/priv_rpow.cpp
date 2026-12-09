@@ -29,7 +29,7 @@ Range priv_rpow(const Range &a, double p) {
         if (!(l > 0 || (p > 0 && l >= 0))) {
             CORA_FAIL(Error::out_of_domain,
                       "cora: an expression takes a real power of a range that is not positive; "
-                      "the box is too large for this dynamics");
+                      "the interval is too large for this dynamics");
         }
     }
     if (p == 0.5) {

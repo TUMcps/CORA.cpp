@@ -1,8 +1,8 @@
 // lift - a set placed into a space of higher dimension
 //
 // Coordinate j of the set becomes coordinate proj[j] of the result. What the other coordinates are
-// is the class's: free (unbounded) for a box, a polytope and a level set, and the whole space for
-// R^n. A zonotope, a capsule, an ellipsoid, a constrained zonotope, a polynomial zonotope and a
+// is the class's: free (unbounded) for an interval, a polytope and a level set, and the whole space
+// for R^n. A zonotope, a capsule, an ellipsoid, a constrained zonotope, a polynomial zonotope and a
 // bundle cannot grow, since the new coordinates would be unbounded: they need N = n and a
 // permutation (Error::not_defined otherwise). The empty set stays empty. The check refuses N < n, a
 // proj of another length or a position outside [0, N) (Error::wrong_value). Error::noops for a

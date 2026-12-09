@@ -409,7 +409,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> interval_matmul(const HostTensor<T> &inf,
     return {lo, hi};
 }
 
-// T = (inf + sup) / 2, S = max(|inf - T|, |sup - T|) in scratch memory, then c T', G T', the box.
+// T = (inf + sup) / 2, S = max(|inf - T|, |sup - T|) in scratch memory, then c T', G T', interval.
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const HostTensor<T> &c,
@@ -437,7 +437,7 @@ zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const 
         }
         const auto Gz = MapC<T>(G.p + r * m * k, m, k);
         const auto cz = MapC<T>(c.p + r * k, 1, k);
-        // the box S |[c; G]|' 1, and c T', G T'; |c| + (|g_0| + (... + 0)), CORALean's order
+        // the interval S |[c; G]|' 1, and c T', G T'; |c| + (|g_0| + (... + 0)), CORALean's order
         aux_abs_rows(G.p + r * m * k, m, k, reach);
         for (int64_t j = 0; j < k; ++j) {
             reach[j] = std::abs(c.p[r * k + j]) + reach[j];

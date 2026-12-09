@@ -1,4 +1,4 @@
-// convex_hull - the convex hull of a polytope and a polytope, a box or a point
+// convex_hull - the convex hull of a polytope and a polytope, an interval or a point
 //
 // The hull is exact. In one dimension it is the least and the greatest value. The vertices of a
 // halfspace polytope are found by enumeration (a bounded set). The hull with the empty set is the
@@ -12,7 +12,7 @@
 // Inputs:
 //           P - polytope of dimension n, bounded unless n = 1
 //           P2 - polytope of dimension n, bounded unless n = 1
-//           I - box of dimension n, bounded unless n = 1
+//           I - interval of dimension n, bounded unless n = 1
 //           p - point (n)
 //
 // Outputs:
@@ -52,13 +52,13 @@ namespace cora::sets {
 namespace {
 // The second operand ------------------------------------------------------------------------------
 
-/// The corners of the box (n) as points: its sign patterns of lower and upper bounds.
+/// The corners of the interval (n) as points: its sign patterns of lower and upper bounds.
 Rows aux_corners(const Interval &I) {
     const int64_t n = I.dim();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     for (int64_t i = 0; i < n; ++i) {
         if (std::isinf(lo[std::size_t(i)]) || std::isinf(hi[std::size_t(i)])) {
-            CORA_FAIL(Error::not_supported, "convex_hull: the box is unbounded");
+            CORA_FAIL(Error::not_supported, "convex_hull: the interval is unbounded");
         }
     }
     Rows corners;
@@ -72,7 +72,7 @@ Rows aux_corners(const Interval &I) {
     return corners;
 }
 
-/// Whether the box is R^n.
+/// Whether the interval is R^n.
 bool aux_interval_fullspace(const Interval &I) {
     constexpr double kInf = std::numeric_limits<double>::infinity();
     return !I.is_empty() && I.inf().detach().max().item() == -kInf &&
@@ -158,7 +158,7 @@ void aux_check_inputs(const Polytope &self, const Tensor &p) {
 
 // ===========================================  MAIN  =========================================== //
 
-// With a polytope, a box, a point -----------------------------------------------------------------
+// With a polytope, an interval, a point -----------------------------------------------------------
 
 Polytope Polytope::convex_hull(const Polytope &P2) const {
     // check inputs

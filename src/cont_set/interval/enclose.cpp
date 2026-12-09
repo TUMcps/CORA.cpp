@@ -1,4 +1,4 @@
-// enclose - a box that contains two boxes
+// enclose - an interval that contains two intervals
 //
 // The same as the convex hull of the two. Through the generic ContSet::enclose, the other set must
 // be an interval, else Error::noops.
@@ -11,7 +11,7 @@
 //           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - the smallest box that contains I and I2, as convex_hull
+//           R - the smallest interval that contains I and I2, as convex_hull
 //
 // See also: convex_hull
 

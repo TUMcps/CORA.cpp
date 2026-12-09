@@ -1,6 +1,7 @@
 // mink_diff - the Minkowski difference of an interval and a set
 //
-// The set {x | x + S in I}. For a box S it is [inf - inf_S, sup - sup_S], for a point p it is [inf
+// The set {x | x + S in I}. For an interval S it is [inf - inf_S, sup - sup_S], for a point p it is
+// [inf
 // - p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per coordinate i,
 // where h_S is the support function of S and e_i the i-th unit vector. If a lower bound then
 // exceeds the upper one the difference is empty and the result is the empty interval; in a batch
@@ -13,11 +14,11 @@
 //           R = I.mink_diff(S, method);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
-//           I2 - a box of dimension n (Error::dimension_mismatch otherwise)
+//           I - an interval of dimension n with bounds (batch..., n)
+//           I2 - an interval of dimension n (Error::dimension_mismatch otherwise)
 //           p - a point (n), of the dimension of I (Error::dimension_mismatch otherwise)
-//           S - a set of dimension n, not a box
-//           method - how the difference is found, for a set S other than a box (optional):
+//           S - a set of dimension n, not an interval
+//           method - how the difference is found, for a set S other than an interval (optional):
 //             "inner" (default)   from the support function of S
 //             "exact"             Error::no_exact_alg: there is no exact algorithm for a set
 //
@@ -110,7 +111,7 @@ void aux_check_inputs(const Interval &self, const ContSet &S,
         CORA_FAIL(Error::wrong_value,
                   "mink_diff: method must be 'exact' or 'inner', got '" + *method + "'");
     }
-    // there is no exact algorithm for a set that is no box
+    // there is no exact algorithm for a set that is no interval
     if (!(!method || *method != "exact")) {
         CORA_FAIL(Error::no_exact_alg,
                   "mink_diff: there is no exact algorithm for a " + S.class_name());
@@ -162,12 +163,12 @@ Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> 
         up.push_back(S.support_function(e).expand_dims(-1));
         down.push_back(S.support_function(-e).expand_dims(-1));
     }
-    // 4. the box, empty if the bounds cross
+    // 4. the interval, empty if the bounds cross
     return aux_box_or_empty(*this, inf_ + Tensor::concat(down, -1), sup_ - Tensor::concat(up, -1));
 }
 
 Set Interval::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const {
-    // 1. a box takes the exact rule, any other set the support function
+    // 1. an interval takes the exact rule, any other set the support function
     if (S2.class_id() == ClassId::interval) {
         return mink_diff(static_cast<const Interval &>(S2));
     }

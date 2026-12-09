@@ -10,7 +10,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           Z2 - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           p - a point (n)
 //
 // Outputs:
@@ -93,7 +93,7 @@ Zonotope Zonotope::convex_hull(const Interval &I) const {
         aux_check_inputs(*this, elem_rank_, I);
     }
 
-    // 1. a box is the zonotope of its axis generators
+    // 1. an interval is the zonotope of its axis generators
     return enclose(I.zonotope());
 }
 

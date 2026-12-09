@@ -3,7 +3,8 @@
 // A matrix M maps the center and the generators and keeps the factors: the image is exact. An
 // interval matrix [M] = Mc + [-R, R] maps the center and the generators by Mc, the center of its
 // bounds (an infinite bound stays infinite), and adds the independent generators diag(R s), where s
-// is |center| + radius of the box of the set per coordinate: the image is an enclosure.
+// is |center| + radius of the interval enclosure of the set per coordinate: the image is an
+// enclosure.
 //
 // Syntax:
 //           S = pZ.linear_map(M);
@@ -89,9 +90,9 @@ PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
         aux_check_inputs(*this, M);
     }
 
-    // 1. the center and radius of the matrix; the largest |x| of the set, |center| + rad of its box
+    // 1. center and radius of the matrix; largest |x| of the set, |center| + rad of its interval
     const Tensor Mc = (M.sup() + M.inf()) * 0.5, R = M.half_width();
-    // 2. the box of the set
+    // 2. the interval enclosure of the set
     const Interval box = interval();
     // 3. largest magnitude per coordinate
     const Tensor S = (box.center().abs() + box.half_width()).expand_dims(-1);

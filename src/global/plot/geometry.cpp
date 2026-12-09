@@ -5,7 +5,7 @@
 // that would keep fewer than three, stays as it is. hull_faces grows the hull from a start
 // tetrahedron, merges coplanar triangles into one face, and returns a point, a segment or a flat
 // set as one face. legend_corner picks, of the four corners, the first one where a legend of size w
-// x h covers the least area of the boxes of unit_boxes. union_polygons is in polygon_union.cpp.
+// x h covers the least area of the intervals of unit_boxes. union_polygons is in polygon_union.cpp.
 //
 // Syntax:
 //           p = thin_polygon(polygon, resolution);
@@ -24,14 +24,15 @@
 //           x1 - the upper limit of the x axis
 //           y0 - the lower limit of the y axis
 //           y1 - the upper limit of the y axis
-//           boxes - the boxes {x0, x1, y0, y1} of the drawn polygons in the unit square of the axes
+//           boxes - the intervals {x0, x1, y0, y1} of the drawn polygons in the unit square of the
+//             axes
 //           w - the width of the legend in the unit square
 //           h - the height of the legend in the unit square
 //
 // Outputs:
 //           p - the polygon without the dropped vertices
 //           faces - the faces of the hull, each a polygon seen counter-clockwise from outside
-//           boxes - the box {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
+//           boxes - the interval {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
 //           corner - 0 upper right, 1 upper left, 2 lower left, 3 lower right
 //
 // See also: cora/global/plot/geometry.h, cora/global/plot/figure.h
@@ -399,9 +400,9 @@ std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
 
 std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outline>> &layers,
                                               double x0, double x1, double y0, double y1) {
-    // 1. the boxes
+    // 1. the intervals
     std::vector<std::array<double, 4>> boxes;
-    // 2. the bounding box of each polygon, in units of the axes
+    // 2. the interval enclosure of each polygon, in units of the axes
     for (const std::vector<Outline> &polygons : layers) {
         for (const Outline &p : polygons) {
             if (p.empty()) {
@@ -427,7 +428,7 @@ int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, dou
     double best = 1e300;
     // 3. the corner that covers it
     int pick = 0;
-    // 4. the area of the boxes under the legend at each corner; the first least one wins
+    // 4. the area of the intervals under the legend at each corner; the first least one wins
     for (int k = 0; k < 4; ++k) {
         const auto &c = corners[static_cast<std::size_t>(k)];
         double covered = 0;

@@ -1,4 +1,4 @@
-// lift - a box placed into a higher-dimensional space
+// lift - an interval placed into a higher-dimensional space
 //
 // Coordinate j of I becomes coordinate dims[j] of the result; all other coordinates are free,
 // (-Inf, Inf). For a repeated entry of dims the last one counts. An empty interval is refused
@@ -9,12 +9,12 @@
 //           R = I.lift(N, dims);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
+//           I - an interval of dimension n with bounds (batch..., n)
 //           N - the dimension of the space, N >= n
 //           dims - the coordinates (0-based) in the new space of the n coordinates of I
 //
 // Outputs:
-//           R - the box of dimension N with bounds (batch..., N)
+//           R - the interval of dimension N with bounds (batch..., N)
 //
 // See also: project, project_high_dim
 

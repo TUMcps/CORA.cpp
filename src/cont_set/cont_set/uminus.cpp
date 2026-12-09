@@ -1,7 +1,7 @@
 // uminus - the negated set
 //
-// By default the set is mapped by -I (linear_map); a box and a constrained zonotope negate their
-// own data.
+// By default the set is mapped by -I (linear_map); an interval and a constrained zonotope negate
+// their own data.
 //
 //           R = -S = {-x | x in S}
 //

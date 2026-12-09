@@ -1,11 +1,11 @@
 // priv_verify_naive - the bounding "zonotope": the network's output zonotope and input splits
 //
-// A box is bounded by the output zonotope of NeuralNetwork::evaluate (a generator per input
+// An interval is bounded by the output zonotope of NeuralNetwork::evaluate (a generator per input
 // dimension of positive radius, each activation by its parallelogram, DeepZ): the lower bound of
 // a row is A c - sum |A G| - b. The branch and bound takes batches from the front (breadth first)
-// or the back of the queue, checks the centers of the open boxes, and cuts each open box into
-// num_splits equal parts along the dimension of its input_split_heuristic: "largest-radius", or
-// "most-sensitive-input-radius" (the radius times the objective's gradient at the center).
+// or the back of the queue, checks the centers of the open intervals, and cuts each open interval
+// into num_splits equal parts along the dimension of its input_split_heuristic: "largest-radius",
+// or "most-sensitive-input-radius" (the radius times the objective's gradient at the center).
 //
 // Syntax:
 //           register_bounding("zonotope", ...)   (the built-in, by name)
@@ -58,7 +58,7 @@ std::vector<int64_t> aux_argmax_rows(const Tensor &score) {
     return out;
 }
 
-/// Every box cut into `pieces` equal parts along its dimension dims[i].
+/// Every interval cut into `pieces` equal parts along its dimension dims[i].
 void aux_split(Tensor &lo, Tensor &hi, Tensor &cases, const std::vector<int64_t> &dims,
                int64_t pieces) {
     const int64_t B = lo.shape()[0], n = lo.shape()[1];
@@ -105,11 +105,11 @@ class ZonotopeBounding : public Bounding {
         return true;
     }
 
-    /// The lower bounds (B, P, K) of A y - b over each box.
+    /// The lower bounds (B, P, K) of A y - b over each interval.
     Tensor lower(const NnProblem &problem, const Tensor &lo, const Tensor &hi) const {
         const int64_t B = lo.shape()[0], n = lo.shape()[1];
         const Tensor c = (lo + hi) * 0.5, r = (hi - lo) * 0.5;
-        // a generator for each dimension that some box of the batch perturbs
+        // a generator for each dimension that some interval of the batch perturbs
         std::vector<int64_t> active;
         const std::vector<double> wide = r.max(0).data();
         for (int64_t i = 0; i < n; ++i) {
@@ -160,7 +160,7 @@ class ZonotopeBounding : public Bounding {
             lo = lo.slice(0, ka, ke);
             hi = hi.slice(0, ka, ke);
             cases = cases.slice(0, ka, ke);
-            // a box is verified when every polytope of its case is excluded by a row
+            // an interval is verified when every polytope of its case is excluded by a row
             const Tensor decided =
                 lower(problem, blo, bhi).greater(blo.full_like({1}, o_.verified_margin)).any(2);
             const Tensor excluded =
@@ -175,7 +175,7 @@ class ZonotopeBounding : public Bounding {
             blo = blo.take(open, 0);
             bhi = bhi.take(open, 0);
             bcase = bcase.take(open, 0);
-            // a cheap falsification of the open boxes: their centers
+            // a cheap falsification of the open intervals: their centers
             if (priv_check_points(problem, (blo + bhi) * 0.5, bcase, found)) {
                 stats["iterations"] = double(iteration);
                 return "sat";

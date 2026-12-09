@@ -1,10 +1,10 @@
 // zonotope - a zonotope that contains a bounded polytope
 //
 // Method "outer" is the parallelotope along the axes of an ellipsoid E = (c, Q): with R = sqrt(Q)
-// the box of R^+ (P - c) is exact from the vertices, and the zonotope is c + R box. E is the
-// covariance ellipsoid of the vertices (docs/cora-differences.md has the largest inscribed
-// ellipsoid, a semidefinite program); every E gives an enclosure. R^n and unbounded sets are
-// Error::special_error; the empty set has no zonotope. Not a batch.
+// the interval enclosure of R^+ (P - c) is exact from the vertices, and the zonotope is c + R
+// interval. E is the covariance ellipsoid of the vertices (docs/cora-differences.md has the largest
+// inscribed ellipsoid, a semidefinite program); every E gives an enclosure. R^n and unbounded sets
+// are Error::special_error; the empty set has no zonotope. Not a batch.
 //
 // Syntax:
 //           Z = P.zonotope();
@@ -97,13 +97,13 @@ Zonotope Polytope::zonotope(const std::string &method) const {
     // 4. the vertices as columns
     const Tensor V =
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)).matrix_transpose();
-    // 5. the axes of the covariance ellipsoid, and the box of the vertices in them
+    // 5. the axes of the covariance ellipsoid, and the interval enclosure of the vertices in them
     const Ellipsoid E = Ellipsoid::enclose_points(V.matrix_transpose());
     // 6. the axes
     const Tensor R = aux_sqrtm(E.Q()), q = E.q().expand_dims(-1);
     // 7. the vertices in them
     const Tensor Y = R.pinv().matmul(V - q);
-    // 8. their box
+    // 8. their interval
     const Tensor lower = Y.min(-1, true), upper = Y.max(-1, true);
     // 9. center and radius
     const Tensor center = (upper + lower) * 0.5, radius = (upper - lower) * 0.5;

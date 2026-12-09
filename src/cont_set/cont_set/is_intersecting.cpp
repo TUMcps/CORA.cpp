@@ -2,7 +2,7 @@
 //
 // The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
 // not in it raises Error::noops, sets of different dimension Error::dimension_mismatch and a
-// negative tol Error::wrong_value. Boxes decide exactly; a zonotope, a polytope, a constrained
+// negative tol Error::wrong_value. Intervals decide exactly; a zonotope, a polytope, a constrained
 // zonotope and a bundle by a linear program; the empty set meets nothing and the whole space meets
 // every nonempty set. Two proper ellipsoids need a solver (Error::not_supported). Of a batch, every
 // member must meet.

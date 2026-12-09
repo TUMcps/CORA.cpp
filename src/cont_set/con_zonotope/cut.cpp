@@ -3,9 +3,9 @@
 // The intersection of a polytope (intersect) adds, for each inequality a'x <= b, a factor s and the
 // equality a'(c + G x) + s r = m, with a linear program for r and m. Here the inequality stays one:
 // a'G x <= b - a'c, widened by what carrying the row onto the factors rounds off (zero when up and
-// down agree) and by the error box of the set (zero). An equality is its two halves, and no row is
-// skipped for being redundant. The result is bit-exact with the formalized float definition; boxing
-// it by interval_tight keeps the rows, as the linear programs of interval do.
+// down agree) and by the error interval of the set (zero). An equality is its two halves, and no
+// row is skipped for being redundant. The result is bit-exact with the formalized float definition;
+// boxing it by interval_tight keeps the rows, as the linear programs of interval do.
 //
 // Syntax:
 //           ConZonotope::Cut K = cz.cut(P);
@@ -84,7 +84,7 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
 }
 
 /// Each row a x <= r onto the factors: C = a'G, and d = r - a'c widened by the carrying error and
-/// the error box (both zero).
+/// the error interval (both zero).
 std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tensor &center,
                                      const Tensor &generators) {
     const int64_t n = center.shape()[0], h = generators.size(-2);

@@ -12,7 +12,7 @@
 // Outputs:
 //           Zres - the zonotope with center |c| and generators |G| (batch..., h, elem...)
 //
-// See also: box, interval
+// See also: interval, interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

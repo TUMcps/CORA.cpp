@@ -182,7 +182,7 @@ std::pair<Tensor, Tensor> derived::zonotope_linear_map(const Tensor &M, const Te
     return {c.expand_dims(-2).matmul(Mt).squeeze(-2), G.matmul(Mt)}; // c as a row (..., 1, n)
 }
 
-// T maps the zonotope; the box is R (|c| + sum|G|), R = max(|inf - T|, |sup - T|).
+// T maps the zonotope; the interval is R (|c| + sum|G|), R = max(|inf - T|, |sup - T|).
 std::pair<Tensor, Tensor> derived::zonotope_interval_map(const Tensor &inf, const Tensor &sup,
                                                          const Tensor &c, const Tensor &G) {
     // 1. the midpoint of the interval matrix
@@ -193,11 +193,11 @@ std::pair<Tensor, Tensor> derived::zonotope_interval_map(const Tensor &inf, cons
     const Tensor cr = c.expand_dims(-2); // the center as a row (..., 1, n)
     // 4. how far each coordinate reaches
     const Tensor reach = cr.abs() + G.abs().sum(-2, true);
-    // 5. the box around the interval part of the image
+    // 5. the interval enclosure of the interval part of the image
     const Tensor box = R.multiply(reach).sum(-1, true);
     // 6. the transposed midpoint
     const Tensor Tt = T.matrix_transpose();
-    // 7. the center and the generators, the box as new generators
+    // 7. the center and the generators, the interval as new generators
     return {cr.matmul(Tt).squeeze(-2), Tensor::concat({G.matmul(Tt), box.diag()}, -2)};
 }
 

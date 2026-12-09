@@ -26,7 +26,7 @@
 //             tol
 //           tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, default:
 //             the repository tolerance
-//           I - a box of dimension n, with a method: conversions.cpp
+//           I - an interval of dimension n, with a method: conversions.cpp
 //           Z - a zonotope of dimension n, with a method: conversions.cpp
 //           P - a bounded polytope of dimension n, with a method: conversions.cpp
 //           C - a capsule of dimension n, with a method: conversions.cpp

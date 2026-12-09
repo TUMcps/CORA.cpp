@@ -1,21 +1,22 @@
-// interval_tight - the box of a constrained zonotope that keeps the constraints, in floating point
+// interval_tight - the interval of a constrained zonotope that keeps the constraints, in floats
 //
 // interval solves two linear programs per coordinate. Here the factors are bounded by
 // `passes` passes of Fourier-Motzkin contraction (Koller et al., ICLR 2026, Prop. 3) on the rows of
-// the constraints from the unit box: each row contracts the box of the previous pass alone, and the
-// contractions intersect. The box is c + G J, with J the bounds of the factors, plus the rounding
-// error. Every operation is one rounded step in a fixed order, so the result is bit-identical
-// to the formalized definition; it is never tighter than the exact ranges of interval.
+// the constraints from the unit box: each row contracts the interval enclosure of the previous pass
+// alone, and the contractions intersect. The interval is c + G J, with J the bounds of the factors,
+// plus the rounding error. Every operation is one rounded step in a fixed order, so the result is
+// bit-identical to the formalized definition; it is never tighter than the exact ranges of
+// interval.
 //
 // Syntax:
 //           Interval I = cz.interval_tight(passes);
 //           Interval I = cut.interval_tight(passes);
 //
 // Inputs:
-//           passes - the number of contraction passes (0: the box of the zonotope)
+//           passes - the number of contraction passes (0: the interval enclosure of the zonotope)
 //
 // Outputs:
-//           I - a box that holds the set; empty if a pass proves the constraints infeasible
+//           I - an interval that holds the set; empty if a pass proves the constraints infeasible
 //
 // See also: interval, cut, approximate_bounds
 
@@ -24,7 +25,7 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a floating-point box by Fourier-Motzkin passes instead of linear programs
+// CORA.cpp only: a floating-point interval by Fourier-Motzkin passes instead of linear programs
 // CORALean: ContSet/Conversion/Float/Operations/ConZonotope_to_IntervalTight.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -61,7 +62,7 @@ struct Rows {
 };
 
 /// The rows that absorbRounding makes of the constraints: C x <= d, then A x <= b and -A x <= -b.
-/// The right-hand side is d + 0 (the slack and the error box of a float set are zero).
+/// The right-hand side is d + 0 (the slack and the error interval of a float set are zero).
 Rows aux_rows(const ConZonotope::Cut &cut) {
     Rows rows;
     rows.h = cut.G.shape()[0];
@@ -88,7 +89,7 @@ Rows aux_rows(const ConZonotope::Cut &cut) {
 
 // One pass ----------------------------------------------------------------------------------------
 
-/// The sum of the other terms of the row at the box, rounded up: the room that a_j x_j has.
+/// The sum of the other terms of the row at the interval, rounded up: the room that a_j x_j has.
 double aux_rest(const double *a, const Vec &lo, const Vec &hi, int64_t h, int64_t j) {
     double acc = 0.0;
     for (int64_t k = h; k-- > 0;) {
@@ -98,7 +99,7 @@ double aux_rest(const double *a, const Vec &lo, const Vec &hi, int64_t h, int64_
     return acc;
 }
 
-/// One pass: the box [lo, hi] contracted by each row alone, the contractions intersected.
+/// One pass: the interval [lo, hi] contracted by each row alone, the contractions intersected.
 void aux_pass(const Rows &rows, Vec &lo, Vec &hi) {
     const Vec from_lo = lo, from_hi = hi;
     const int64_t h = rows.h;
@@ -157,7 +158,8 @@ bool aux_has_empty_range(const FactorBox &box) {
     return false;
 }
 
-/// The box of the image: the center and the error box (zero), plus the box of G J.
+/// The interval of the image: the center and the error interval (zero), plus the interval enclosure
+/// of G J.
 Interval aux_image_box(const Tensor &c, const Tensor &G, const FactorBox &box) {
     const int64_t n = c.shape()[0], h = G.shape()[0];
     Vec inf(std::size_t(n), 0.0), sup(std::size_t(n), 0.0);
@@ -209,7 +211,7 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
     if (aux_has_empty_range(box)) {
         return Interval::empty(c.shape()[0]);
     }
-    // 4. the box of the image
+    // 4. the interval enclosure of the image
     return aux_image_box(c, G, box);
 }
 

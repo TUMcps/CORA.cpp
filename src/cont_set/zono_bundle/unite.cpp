@@ -12,7 +12,7 @@
 //           bundle - a zonotope bundle of dimension n
 //           S - a zonotope bundle of dimension n
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //
 // Outputs:
 //           R - a bundle that contains both sets; Error::dimension_mismatch if the dimensions
@@ -108,7 +108,7 @@ ZonoBundle ZonoBundle::unite(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. the box is a zonotope as well
+    // 1. the interval is a zonotope as well
     return con_zonotope().unite(I).zono_bundle();
 }
 

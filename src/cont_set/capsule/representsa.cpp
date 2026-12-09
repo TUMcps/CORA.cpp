@@ -131,7 +131,7 @@ bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
     if (type == "origin" || type == "point") {
         return ball && segment && (type == "point" || aux_zero(cc(), tol));
     }
-    // 5. a box has no radius and its generator on one axis
+    // 5. an interval has no radius and its generator on one axis
     if (type == "interval") {
         return dim() == 1 || (segment && aux_on_one_axis(gc(), tol, dim()));
     }

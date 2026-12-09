@@ -1,11 +1,12 @@
 // intersect - the intersection of a constrained zonotope with a set
 //
-// The intersection is exact. For a constrained zonotope, a zonotope and a box one equality per
-// dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, each with
-// its constraints, and the result has no zero rows and generators (compact). A polytope adds its
-// equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r = m with
-// a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is skipped
-// for a constrained hyperplane. The result keeps the new factors. Not a batch for a polytope.
+// The intersection is exact. For a constrained zonotope, a zonotope and an interval one equality
+// per dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, each
+// with its constraints, and the result has no zero rows and generators (compact). A polytope adds
+// its equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r = m
+// with a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is
+// skipped for a constrained hyperplane. The result keeps the new factors. Not a batch for a
+// polytope.
 //
 // Syntax:
 //           cZres = cz.intersect(S);
@@ -17,7 +18,7 @@
 //           cz - constrained zonotope of dimension n
 //           S - constrained zonotope of dimension n
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           P - polytope of dimension n
 //
 // Outputs:
@@ -157,7 +158,7 @@ ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
     return aux_intersection(*this, S);
 }
 
-// a zonotope and a box enter as constrained zonotopes without constraints
+// a zonotope and an interval enter as constrained zonotopes without constraints
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
@@ -178,7 +179,7 @@ ConZonotope ConZonotope::intersect(const Interval &I) const {
         aux_check_inputs(*this, ConZonotope(I));
     }
 
-    // 1. a box is a set without constraints
+    // 1. an interval is a set without constraints
     const ConZonotope S(I);
     // 2. the intersection
     return aux_intersection(*this, S);

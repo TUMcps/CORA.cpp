@@ -64,11 +64,11 @@ bool Fullspace::isequal(const ContSet &S, Tol tol) const {
     if (S.class_id() == ClassId::fullspace) {
         return true;
     }
-    // 3. only the unbounded box
+    // 3. only the unbounded interval
     if (S.class_id() != ClassId::interval) {
         return false;
     }
-    // 4. infinite bounds must agree exactly, so only the box (-Inf, Inf)^n matches
+    // 4. infinite bounds must agree exactly, so only the interval (-Inf, Inf)^n matches
     return static_cast<const Interval &>(S).isequal(Interval::unbounded(n_), 0.0).all();
 }
 

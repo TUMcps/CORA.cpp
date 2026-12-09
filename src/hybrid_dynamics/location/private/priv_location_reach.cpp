@@ -333,7 +333,7 @@ Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonoto
     return image.plus(Zonotope(w, w.zeros_like({n, n})));
 }
 
-/// Whether a set may meet the invariant: the generic test of the pair for a polytope, the box
+/// Whether a set may meet the invariant: the generic test of the pair for a polytope, the interval
 /// evaluation for a level set.
 bool aux_meets_invariant(const Location &loc, const Set &S) {
     if (const auto *P = std::get_if<Polytope>(&loc.invariant())) {
@@ -395,7 +395,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
         return out; // the analysis ends at a violation
     }
 
-    // the guards the sets meet, their intersections and resets (CORALean's boxes: dense)
+    // the guards the sets meet, their intersections and resets (CORALean's intervals: dense)
     const bool lean = !alg.time_point_swap;
     const GuardHits hits = priv_pot_int(loc, out.R, final_locations, alg.time_point_swap);
     const double widen = t_start[1] - t_start[0];

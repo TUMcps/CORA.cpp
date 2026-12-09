@@ -1,4 +1,4 @@
-// intersect - the intersection of a polytope with a polytope, a box or a point
+// intersect - the intersection of a polytope with a polytope, an interval or a point
 //
 // The intersection is exact, as halfspaces: the inequalities of both sets stacked, and the
 // equalities. A vertex polytope is converted to halfspaces first, which is not possible in a batch.
@@ -13,7 +13,7 @@
 // Inputs:
 //           P - polytope of dimension n
 //           P2 - polytope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           p - point (n)
 //           tol - how far the point may lie outside P; optional, default: the repository tolerance
 //
@@ -124,7 +124,7 @@ Polytope Polytope::intersect(const Interval &I) const {
         aux_check_inputs(*this, I.polytope());
     }
 
-    // 1. a box is the polytope of its bounds
+    // 1. an interval is the polytope of its bounds
     const Polytope S = I.polytope();
     // 2. the intersection
     return aux_intersect(*this, S);

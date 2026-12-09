@@ -13,8 +13,8 @@
 // Inputs:
 //           I - an interval with bounds inf, sup (batch..., elem...)
 //           S - a set of the dimension of I (Error::dimension_mismatch otherwise)
-//           Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) for
-//             an interval matrix (Error::dimension_mismatch otherwise)
+//           Y - a number, or a point with the shape of the elements, (n) for an interval and (r, c)
+//             for an interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
 //           R - the interval with bounds (batch..., elem...)
@@ -49,7 +49,7 @@ Interval Interval::min(const ContSet &Y) const {
         priv_check_extremum(*this, Y, "min");
     }
 
-    // 1. the box
+    // 1. the interval
     const Interval box = Y.interval();
     // 2. the minima
     return with(inf_.minimum(box.inf()), sup_.minimum(box.sup()));
@@ -70,7 +70,7 @@ Tensor Interval::min() const {
     // check inputs
     InputChecks checks;
 
-    // 1. the smallest value of the box in each entry is its infimum
+    // 1. the smallest value of the interval in each entry is its infimum
     return inf_;
 }
 

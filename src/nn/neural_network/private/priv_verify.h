@@ -3,8 +3,8 @@
 // The built-in strategies register themselves when a registry is first read (attacks: center,
 // pgd, fgsm, zonotack; boundings: zonotope, conzonotope; CORA's ten neuron heuristics; the input
 // split heuristics of the zonotope bounding). A candidate point is checked in the search dtype,
-// clamped into its case's float32 box: those in the closed unsafe set, the least loss first and at
-// most max_candidates of them, go to the problem's confirm check.
+// clamped into its case's float32 interval: those in the closed unsafe set, the least loss first
+// and at most max_candidates of them, go to the problem's confirm check.
 //
 // Syntax:
 //           priv_register_builtins();
@@ -70,7 +70,7 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
 /// and FGSM of verify take it, and so does NeuralNetwork::compute_fgsm_attack (alpha < 0 ascends).
 Tensor priv_sign_step(const Tensor &x, const Tensor &g, const Tensor &alpha);
 
-/// The candidates x (S, n) of the cases (S), clamped into their search boxes, checked.
+/// The candidates x (S, n) of the cases (S), clamped into their search intervals, checked.
 bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
                        AttackResult &result);
 

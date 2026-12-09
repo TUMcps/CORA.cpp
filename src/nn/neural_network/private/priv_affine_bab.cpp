@@ -8,7 +8,7 @@
 // fixes the first D neurons of one order to a side. Inactive (z <= 0, y = 0), the neuron's factor
 // is -1 - (a / h) z; active (z >= 0, y = z), ((1 - a) z - h) / h: the row's own coefficient of
 // the factor is replaced by that form of z, and the side and the root's bound on it (z >= l,
-// z <= u) get multipliers >= 0. The bound is the Lagrangian's minimum over the factors' box, a
+// z <= u) get multipliers >= 0. The bound is the Lagrangian's minimum over the factors' interval, a
 // 1-norm (weak duality, docs/nn_verification.md). The nodes of one depth share the neurons' rows
 // and differ in their signs only: a batch costs a few products with the (D, n) rows.
 //
@@ -53,7 +53,8 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-/// A side no factor of the box reaches by more than this is empty (the forms' rounding is below).
+/// A side no factor of the interval reaches by more than this is empty (the forms' rounding is
+/// below).
 constexpr double kEmptySide = numerics::kEmptySide;
 
 
@@ -98,7 +99,7 @@ std::pair<Tensor, Tensor> aux_forms(const AffineTable &t, const ZonoPropagation 
                              : t.x.zeros_like({R, c}));
     }
     const Tensor A = Tensor::concat(parts, -1);
-    // the pass's value is the form's minimum over the box: its center lies |A|_1 above
+    // the pass's value is the form's minimum over the interval: its center lies |A|_1 above
     if (lines) {
         *lines = got;
     }
@@ -209,7 +210,7 @@ std::vector<int64_t> aux_order(const AffineTable &t, const Tensor &d, double c0,
             const Step s = aux_line_search(r, dir, dc, none.broadcast_to({to - at}), 30);
             const Tensor value = shift + s.eta.multiply(dc) -
                                  (r + dir.multiply(s.eta.expand_dims(-1))).abs().sum(-1);
-            // a side that no factor of the box reaches: never the worse one
+            // a side that no factor of the interval reaches: never the worse one
             const Tensor side = Tensor::where(s.unbounded, none, value + c0);
             worse = worse.defined() ? worse.minimum(side) : side;
         }
@@ -422,7 +423,7 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     t.rad = rad;
     t.n0 = x.shape()[1];
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one box");
+        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one interval");
     }
     // ReLU layers only: every other layer is linear
     for (const Activation a : net.activations) {
@@ -535,7 +536,7 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     }
     const double started = now_seconds();
     const auto late = [&] { return now_seconds() >= std::min(o.deadline, net.deadline); };
-    // the row's form: its root bound is the form's minimum over the box
+    // the row's form: its root bound is the form's minimum over the interval
     const auto [d2, center] = priv_affine_rows(t, out, net, bounds, row);
     const Tensor d = d2.squeeze(0);
     const double c0 = (center - offset).item();

@@ -7,7 +7,7 @@
 // independent generators pair up as the zonotope enclosure does: the half-sums, then the
 // half-differences, the surplus of the longer block copied. Nothing is merged and no zero generator
 // is dropped, which changes the generators but not the set (docs/cora-differences.md). A zonotope
-// or a box is converted to a polynomial zonotope first.
+// or an interval is converted to a polynomial zonotope first.
 //
 // Syntax:
 //           lc = pZ.linear_combination(S2);
@@ -18,7 +18,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //           S2 - a polynomial zonotope of dimension n
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //
 // Outputs:
 //           lc - the combination, with p1 + p2 + 1 factors for the p1 of pZ and the p2 of the other

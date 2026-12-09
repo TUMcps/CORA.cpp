@@ -11,7 +11,7 @@
 //           other - the second operand of the operation, a lean polygon
 //
 // Outputs:
-//           r - the oracle's result: a polygon, a polytope, a box, a Boolean or a bound
+//           r - the oracle's result: a polygon, a polytope, an interval, a Boolean or a bound
 //           p - the nominal polygon of r
 //
 // See also: lean/polygon.h, lean/polytope.cpp, lean/request.h
@@ -127,7 +127,7 @@ Polygon Polygon::project(const std::vector<int64_t> &dims) const {
 
 Polygon Polygon::empty() { return aux_set(ask("polygon.empty")); }
 
-// The hull, the box, the pieces and the bounds ----------------------------------------------
+// The hull, the interval, the pieces and the bounds ----------------------------------------------
 
 Polytope Polygon::convex_hull() const {
     return ask("polygon.convHull", {{"pgon", *this}}).get<Polytope>("P");

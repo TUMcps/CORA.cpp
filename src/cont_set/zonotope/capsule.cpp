@@ -1,7 +1,8 @@
 // capsule - a capsule that contains a zonotope
 //
-// The zonotope is rotated into the basis B of the left singular vectors of [-G, G], where its box
-// is tight; the capsule of that box is rotated back. B is orthogonal, so the radius stays.
+// The zonotope is rotated into the basis B of the left singular vectors of [-G, G], where its
+// interval is tight; the capsule of that interval is rotated back. B is orthogonal, so the radius
+// stays.
 //
 // Syntax:
 //           Capsule C = Z.capsule();
@@ -10,8 +11,8 @@
 //           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           C - a capsule that contains Z: center and generator are those of the box in the basis B
-//             rotated back (n), the radius is that of the capsule of the box ()
+//           C - a capsule that contains Z: center and generator are those of the interval in the
+//             basis B rotated back (n), the radius is that of the capsule of the interval ()
 //
 // See also: interval, Interval::capsule, Capsule::Capsule
 
@@ -70,7 +71,7 @@ Capsule Zonotope::capsule() const {
     if (B.shape().back() < n) {
         B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
     }
-    // 5. the box of the rotated zonotope as a capsule
+    // 5. the interval enclosure of the rotated zonotope as a capsule
     const Capsule rotated = linear_map(B.matrix_transpose()).interval().capsule();
     // 6. center: rotated back
     const Tensor c = B.matmul(rotated.c().expand_dims(-1)).squeeze(-1);

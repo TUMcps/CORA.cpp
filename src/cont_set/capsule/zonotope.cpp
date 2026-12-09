@@ -1,6 +1,6 @@
 // zonotope - a zonotope that contains a capsule
 //
-// The segment is the zonotope with center c and generator g; the ball adds its box, n axis
+// The segment is the zonotope with center c and generator g; the ball adds its interval, n axis
 // generators of length r (none for r = 0). The result is larger than the capsule; the capsule is
 // enclosed more tightly by a ball covered with 5 n - 1 generators (docs/cora-differences.md).
 //

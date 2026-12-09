@@ -9,9 +9,9 @@
 // A graph's layer reads an earlier output and adds residuals: their rows are the first factors of
 // the layer's (generators add row by row). A ReLU takes CORALean's line, sigmoid and tanh CORA's
 // "bounds" or CORALean's "singh", x^2 its chord-tangent parallelogram, a product its line on the
-// set (priv_product_line), a softmax's sums also the exps' box; dr maps by |slope|. splits (B, s)
-// hold signed neuron ids of earlier splits (-id: >= 0, +id: <= 0) that clamp the bounds; sums nest
-// right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads the records.
+// set (priv_product_line), a softmax's sums also the exps' interval; dr maps by |slope|. splits (B,
+// s) hold signed neuron ids of earlier splits (-id: >= 0, +id: <= 0) that clamp the bounds; sums
+// nest right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads them.
 //
 // Syntax:
 //           ZonoNet net(nn, q0, dn, "bounds", "length");
@@ -149,8 +149,8 @@ class ZonoNet {
     /// The sensitivity at the points (B, n0).
     ZonoSensitivity sensitivity(const Tensor &x) const;
 
-    /// The box (x, r) (B, n0) with a generator for each of the q0 dimensions dims (B, q0; all in
-    /// order if undefined), the rest of the radius in dr.
+    /// The interval (x, r) (B, n0) with a generator for each of the q0 dimensions dims (B, q0; all
+    /// in order if undefined), the rest of the radius in dr.
     ZonoInput input_zonotope(const Tensor &x, const Tensor &r, const Tensor &dims = {}) const;
 
     /// The output of the batch: every linear layer exactly, every activation by its line, the
@@ -235,7 +235,7 @@ struct ZonoBackward {
     /// out: per ReLU layer -min(Lambda, 0) times the chord's offset (B, R, n), each crossing
     /// neuron's share of the bound's loss (the branching score); undefined for other layers.
     std::vector<Tensor> *intercepts = nullptr;
-    Tensor *corner = nullptr; ///< out: the input box's corner minimizing each row (B, R, n0)
+    Tensor *corner = nullptr; ///< out: the input interval's corner minimizing each row (B, R, n0)
     /// One slope a per crossing ReLU below and above (per ReLU layer (B, n), clamped to [0, 1];
     /// below 0 or undefined: the chord's): its output is a z + e, e in [0, max(-a l, u - a u)].
     const std::vector<Tensor> *one_slope = nullptr;
@@ -250,8 +250,8 @@ struct ZonoBackward {
     std::vector<Tensor> *g_product_mix = nullptr, *g_product_side = nullptr;
 };
 
-/// CROWN's lower bounds (B, R) of the rows (R, m) times the output over the input boxes (x, rad),
-/// with each activation's linear bounds at the record's clamped bounds: a ReLU's slope alpha (else
+/// CROWN's lower bounds (B, R) of the rows (R, m) times the output over the input intervals (x,
+/// rad), with each activation's linear bounds at the clamped bounds: a ReLU's slope alpha (else
 /// CROWN's 0 or 1), a sigmoid or tanh between the zonotope line's two parallels; opt: ZonoBackward.
 Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,
@@ -304,7 +304,7 @@ struct CrownBabSearch {
     const ZonoBounds *bounds = nullptr;
 };
 /// beta-CROWN's branch and bound (priv_crown_bab.cpp) of the rows (K, m) minus offsets (K) of
-/// one polytope over the box (x, rad) (B = 1); check(points) confirms a counterexample. 1:
+/// one polytope over the interval (x, rad) (B = 1); check(points) confirms a counterexample. 1:
 /// verified, 2: confirmed, 0: open (the deadline, the frontier's bytes, a node fully split).
 int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBounds &bounds,
                    const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,
@@ -337,13 +337,13 @@ ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype);
 // The branch and bound on the root's affine form --------------------------------------------------
 
 /// The affine forms of the inputs of a ReLU net's crossing neurons (U of them, layer by layer)
-/// over one box at given bounds, each ReLU one slope (priv_affine_bab.cpp): z_j = c_j + A_j e for
-/// the factors e in [-1, 1]^n, n = n0 + U (the input's dimensions, then each neuron's error).
+/// over one interval at given bounds, each ReLU one slope (priv_affine_bab.cpp): z_j = c_j + A_j e
+/// for the factors e in [-1, 1]^n, n = n0 + U (the input's dimensions, then each neuron's error).
 struct AffineTable {
     bool applicable = false; ///< ReLU layers only, and the rows within the budget
     int64_t n0 = 0, U = 0;
     std::vector<std::vector<int64_t>> pos; ///< per layer of the net its crossing neurons
-    Tensor x, rad;                         ///< the box (1, n0)
+    Tensor x, rad;                         ///< the interval (1, n0)
     Tensor A, c;                           ///< (U, n), (U)
     Tensor l, u, slope, half;              ///< (U): the bounds, the line's slope, half its offset
     std::vector<Tensor> slopes;            ///< the slopes asked for (ZonoBackward::one_slope)
@@ -363,9 +363,9 @@ struct AffineBabOptions {
     double deadline = std::numeric_limits<double>::infinity();
 };
 
-/// The table of the record's crossing neurons at `bounds` over the box (x, rad) (B = 1) with the
-/// ReLUs' slopes (ZonoBackward::one_slope; empty: the chords'): one priv_backward_lower pass per
-/// chunk of neurons. Not applicable: a layer that is not a ReLU, or rows beyond max_bytes.
+/// The table of the record's crossing neurons at `bounds` over the interval (x, rad) (B = 1) with
+/// the ReLUs' slopes (ZonoBackward::one_slope; empty: the chords'): one priv_backward_lower pass
+/// per chunk of neurons. Not applicable: a layer that is not a ReLU, or rows beyond max_bytes.
 AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
                               const ZonoBounds &bounds, const Tensor &x, const Tensor &rad,
                               const std::vector<Tensor> &slopes, int64_t max_bytes);
@@ -384,7 +384,7 @@ Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out,
                                std::vector<int64_t> *order = nullptr, int64_t polyak = 0);
 
 /// The ReLU-split branch and bound of row (1, m) times the output minus offset (1) on the
-/// table's affine forms. 1: above o.margin on the whole box, 0: open (the deadline, the
+/// table's affine forms. 1: above o.margin on the whole interval, 0: open (the deadline, the
 /// frontier's bytes, every neuron split, not applicable).
 int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
                     const ZonoBounds &bounds, const Tensor &row, const Tensor &offset,
@@ -454,8 +454,9 @@ Tensor priv_relu_chord_offset(const Tensor &l, const Tensor &u, const Tensor &ch
 /// [0, h] with h = max(-a l, u - a u), the offset and the radius h / 2 (CORALean's reluRelaxation).
 PrivLine priv_alpha_line(const PrivLine &base, const Tensor &l, const Tensor &u, const Tensor &a);
 
-/// The box [lo, hi] (B, n_in) through layer k's map: the center's image +- |W| times the radius,
-/// widened by n_in + 4 ulps of the largest term (a softmax's sums, CORALean's softmaxSumBounds).
+/// The interval [lo, hi] (B, n_in) through layer k's map: the center's image +- |W| times the
+/// radius, widened by n_in + 4 ulps of the largest term (a softmax's sums, CORALean's
+/// softmaxSumBounds).
 std::pair<Tensor, Tensor> priv_box_image(const ZonoNet &net, std::size_t k, const Tensor &lo,
                                          const Tensor &hi);
 

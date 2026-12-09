@@ -19,7 +19,7 @@
 // Outputs:
 //           Zres - the zonotope without the generators that method drops (batch..., h', n)
 //
-// See also: reduce, box
+// See also: reduce, interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

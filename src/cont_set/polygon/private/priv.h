@@ -64,7 +64,7 @@ bool priv_piece_holds(const Piece &p, Point x);
 bool priv_piece_subset(const Piece &p, const Piece &q);
 
 /// The upper bound of a . x over the piece: the largest a0 x0 + (a1 x1 + 0)
-/// from the last vertex, + 0 for the empty error box.
+/// from the last vertex, + 0 for the empty error interval.
 double priv_bound_dot(const Piece &p, Point a);
 
 

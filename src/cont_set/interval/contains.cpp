@@ -11,8 +11,8 @@
 //
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
-//           p - the points, of the shape of the elements: (..., n) for a box, (..., r, c) for an
-//             interval matrix; another element shape is Error::dimension_mismatch
+//           p - the points, of the shape of the elements: (..., n) for an interval, (..., r, c) for
+//             an interval matrix; another element shape is Error::dimension_mismatch
 //           method - how containment is decided; any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
@@ -20,7 +20,7 @@
 //             repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           mask - one flag per member of the batch of boxes and points (batch...)
+//           mask - one flag per member of the batch of intervals and points (batch...)
 //
 // See also: is_intersecting, Specification::check
 
@@ -71,7 +71,7 @@ Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
 void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &inf,
                       const Tensor &p) {
     check_tol(tol_arg, inf.dtype(), "contains");
-    // a point of a box, or a matrix of an interval matrix
+    // a point of an interval, or a matrix of an interval matrix
     if (!(priv_fits_elements(p, self))) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the point must have the shape " +
                                                  shape_text(self.elem_shape()) +
@@ -110,7 +110,7 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
-    // 2. the bounds and the points broadcast to one shape (a batch of boxes, or of points)
+    // 2. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
     // 3. the points
     const Tensor x = p + zero;

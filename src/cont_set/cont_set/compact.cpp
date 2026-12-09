@@ -2,7 +2,7 @@
 //
 // A zonotope drops zero or aligned generators (default: the zero ones), a polytope redundant rows
 // or vertices, a constrained polynomial zonotope merges monomials of equal exponents and drops
-// unused factors; a box, the empty set and the whole space are returned as they are, without
+// unused factors; an interval, the empty set and the whole space are returned as they are, without
 // reading the arguments. A class whose compact has methods (a zonotope, a polytope, a constrained
 // polynomial zonotope) gets method and tol checked here (Error::wrong_value for an unknown method
 // or a negative tol). Error::noops for a class without compact_impl: the polynomial and the

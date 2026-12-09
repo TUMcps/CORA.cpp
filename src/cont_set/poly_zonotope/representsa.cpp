@@ -15,12 +15,12 @@
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n, not a batch
 //           type - the class to compare with:
-//             "origin"         a point with center of norm <= tol, or a box of norm <= tol
+//             "origin"         a point with center of norm <= tol, or an interval of norm <= tol
 //             "point"          every generator entry is zero up to tol, as the set stands
 //             "capsule"        dimension 1, or a point
 //             "ellipsoid"      dimension 1, or a point
 //             "zonotope"       dimension 1, or every factor in one generator alone
-//             "interval"       such a zonotope that is a box, or dimension 1
+//             "interval"       such a zonotope that is an interval, or dimension 1
 //             "parallelotope"  no dependent generators and a parallelotope, or dimension 1
 //             "conZonotope"    dimension 1 or a zonotope, else Error::not_supported
 //             "polytope"       dimension 1 or a zonotope, else Error::not_supported

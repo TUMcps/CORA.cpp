@@ -1,8 +1,8 @@
 // is_intersecting - whether an interval meets another interval or a point
 //
-// Two boxes meet if in every coordinate the bounds overlap, up to the tolerance (within_tol). An
-// empty member meets nothing. A point meets a box if it is inside. Every entry of an interval
-// matrix counts. Both methods decide exactly.
+// Two intervals meet if in every coordinate the bounds overlap, up to the tolerance (within_tol).
+// An empty member meets nothing. A point meets an interval if it is inside. Every entry of an
+// interval matrix counts. Both methods decide exactly.
 //
 // Syntax:
 //           mask = I.is_intersecting(I2);
@@ -14,7 +14,8 @@
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
 //           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
-//           p - a point (..., n) of the dimension of I, a box only (Error::dimension_mismatch)
+//           p - a point (..., n) of the dimension of I, an interval only
+//             (Error::dimension_mismatch)
 //           method - how the test is decided (optional); any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
@@ -100,7 +101,7 @@ Mask Interval::is_intersecting(const Interval &I2, Tol tol_arg) const {
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
-    // 2. the lower bound of the box that starts first lies below the upper bound of the other
+    // 2. the lower bound of the interval that starts first lies below the upper bound of the other
     const Tensor first = aux_below(inf_, I2.inf(), tol);
     // 3. whether they meet
     const Tensor meet =

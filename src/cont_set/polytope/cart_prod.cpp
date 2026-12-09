@@ -1,4 +1,4 @@
-// cart_prod - the Cartesian product of a polytope with a polytope, a box or a point
+// cart_prod - the Cartesian product of a polytope with a polytope, an interval or a point
 //
 // The product is exact. The halfspaces sit on the block diagonal (a vertex polytope is converted to
 // halfspaces first), or the result has all pairs of vertices if neither operand has halfspaces. A
@@ -14,7 +14,7 @@
 // Inputs:
 //           P - polytope of dimension n
 //           P2 - polytope of dimension n2
-//           I - box of dimension n2
+//           I - interval of dimension n2
 //           p - point (..., n2); as the first operand (n1), a single point
 //
 // Outputs:
@@ -152,7 +152,7 @@ Polytope Polytope::cart_prod(const Interval &I) const {
         aux_check_inputs(*this, I.polytope());
     }
 
-    // 1. a box is the polytope of its bounds
+    // 1. an interval is the polytope of its bounds
     const Polytope P2 = I.polytope();
     // 2. the product
     return aux_product(*this, P2);

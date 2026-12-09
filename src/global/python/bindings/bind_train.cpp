@@ -344,7 +344,7 @@ void bind_train(py::module_ &m) {
     m.def(
         "evaluate_interval_batch_custom",
         [](const NeuralNetwork &nn, const py::object &l, const py::object &u) {
-            // the output box, as arrays
+            // the output interval, as arrays
             const auto [lo, hi] =
                 evaluate_interval_batch_custom(nn, point_of(l, "l"), point_of(u, "u"));
             return py::make_tuple(values(lo), values(hi));

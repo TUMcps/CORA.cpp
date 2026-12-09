@@ -164,7 +164,7 @@ inline std::vector<Tensor> matrix_list_of(const py::list &Q) {
     return out;
 }
 
-/// A Python number or array as the operand of a box: a number is one entry, else as it is.
+/// A Python number or array as the operand of an interval: a number is one entry, else as it is.
 inline Tensor operand(const sets::Interval &I, const py::object &o, const char *what) {
     if (is_number(o)) {
         return I.inf().full_like({1}, py::cast<double>(o));

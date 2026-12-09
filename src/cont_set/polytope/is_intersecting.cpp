@@ -2,11 +2,11 @@
 //
 // Method "exact" decides by a linear program: two halfspace sets by the emptiness of their rows, a
 // halfspace set and a vertex set by a convex combination, two vertex sets likewise; a constrained
-// zonotope (a zonotope and a box are one) by the least violation of the rows over its points, which
-// meets if it is below 1e-6; a bundle by the sum of the slacks. Method "approx" says false if the
-// set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
+// zonotope (a zonotope and an interval are one) by the least violation of the rows over its points,
+// which meets if it is below 1e-6; a bundle by the sum of the slacks. Method "approx" says false if
+// the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
 // exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
-// each other. In one dimension the boxes decide. Not a batch.
+// each other. In one dimension the intervals decide. Not a batch.
 //
 // Syntax:
 //           res = P.is_intersecting(S);
@@ -21,7 +21,7 @@
 // Inputs:
 //           P - polytope of dimension n, not a batch
 //           S - polytope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           Z - zonotope of dimension n
 //           cz - constrained zonotope of dimension n
 //           bundle - zonotope bundle of dimension n
@@ -388,11 +388,12 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
                       const Interval &I, const std::string &method) {
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
     if (!(I.elem_rank() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the interval must be a box with column bounds, got the shape " +
-                      shape_text(I.inf().shape()));
+        CORA_FAIL(
+            Error::dimension_mismatch,
+            "is_intersecting: the interval must be an interval with column bounds, got the shape " +
+                shape_text(I.inf().shape()));
     }
-    // an empty box meets nothing, and is not checked against the set
+    // an empty interval meets nothing, and is not checked against the set
     if (!I.is_empty()) {
         aux_check_inputs(self, I, method, "is_intersecting");
     }
@@ -450,7 +451,7 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     if (priv_is_fullspace(S)) {
         return !representsa("emptySet", machine_eps());
     }
-    // 4. in 1D by the boxes
+    // 4. in 1D by the intervals
     if (dim() == 1) {
         return interval().is_intersecting(S.interval(), tol).all();
     }
@@ -462,7 +463,7 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     return aux_meets_polytope(*this, S);
 }
 
-// Boxes, zonotopes, constrained zonotopes and bundles ---------------------------------------------
+// Intervals, zonotopes, constrained zonotopes and bundles -----------------------------------------
 
 bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
@@ -506,7 +507,7 @@ bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
-    // 2. an empty box meets nothing
+    // 2. an empty interval meets nothing
     if (I.is_empty()) {
         return false;
     }

@@ -2,11 +2,11 @@
 //
 // The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
 // b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
-// neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
+// neuron by neuron on [lo, up], the bounds of the neuron by the interval enclosure of the factors
 // (options.bound_approx) or two linear programs: a neuron that is never positive is zeroed, an
 // unstable one becomes a new factor y in [0, up] with the triangle's constraints y >= 0, y >= g x +
 // c, y <= up / (up - lo) (g x + c - lo). The star set returns to a constrained zonotope: rows that
-// bound one factor become its box, the others equalities with a slack factor each
+// bound one factor become its interval, the others equalities with a slack factor each
 // (docs/cora-differences.md). An infeasible set is the empty set. Raises Error::dimension_mismatch
 // for a wrong input dimension and Error::not_supported for a batch of sets, a graph of layers or an
 // activation other than the identity and the ReLU.
@@ -19,7 +19,7 @@
 //           nn - the network, a chain of identity and ReLU layers
 //           X - the input set, a single constrained zonotope of the network's input dimension
 //           options - NnOptions, optional; bound_approx (default true) takes the bounds of a neuron
-//             from the box of the factors instead of two linear programs
+//             from the interval enclosure of the factors instead of two linear programs
 //
 // Outputs:
 //           Y - a constrained zonotope that contains the network's outputs on X
@@ -187,7 +187,7 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
     const std::size_t k = S.k;
     const std::vector<double> g(S.G.begin() + std::ptrdiff_t(j * k),
                                 S.G.begin() + std::ptrdiff_t((j + 1) * k));
-    // the bounds of the neuron: the box of the factors, or two linear programs
+    // the bounds of the neuron: the interval enclosure of the factors, or two linear programs
     double lo = 0.0, up = 0.0;
     if (bound_approx) {
         double mid = S.c[j], rad = 0.0;

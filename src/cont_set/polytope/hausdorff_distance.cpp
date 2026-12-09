@@ -1,4 +1,4 @@
-// hausdorff_distance - the Hausdorff distance of a polytope to a polytope, a box or points
+// hausdorff_distance - the Hausdorff distance of a polytope to a polytope, an interval or points
 //
 // The distance is the largest distance of a vertex of one set to the other set, each a quadratic
 // program (a least-distance problem). It is Inf if a set is unbounded and the other is not or they
@@ -14,7 +14,7 @@
 // Inputs:
 //           P - polytope of dimension n, not a batch
 //           P2 - polytope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           points - points (N, n), one per row
 //
 // Outputs:

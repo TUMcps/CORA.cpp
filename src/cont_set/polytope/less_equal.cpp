@@ -1,8 +1,9 @@
 // less_equal - whether a polytope is contained in a set
 //
 // P <= S is S.contains(P). The polytope is tested by its vertices (an unbounded one is in no
-// bounded set, the empty set is in every set), so S is a polytope, a box, a zonotope, a constrained
-// zonotope, a bundle, the whole space or the empty set; any other set is Error::not_supported.
+// bounded set, the empty set is in every set), so S is a polytope, an interval, a zonotope, a
+// constrained zonotope, a bundle, the whole space or the empty set; any other set is
+// Error::not_supported.
 //
 // Syntax:
 //           res = P.less_equal(S);

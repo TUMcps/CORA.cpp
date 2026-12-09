@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of a capsule with a capsule, a point, a box or a zonotope
+// plus - the Minkowski sum of a capsule with a capsule, a point, an interval or a zonotope
 //
 // The sum of two capsules is enclosed: the centers add, the longer generator stays (ours on a tie)
-// and the length of the shorter one joins the radius. A point shifts the center. A box or a
-// zonotope shifts it by the center of its box and widens the radius by the Euclidean norm of the
-// box's half-widths. An empty operand gives the empty capsule.
+// and the length of the shorter one joins the radius. A point shifts the center. An interval or a
+// zonotope shifts it by the center of its interval and widens the radius by the Euclidean norm of
+// the interval's half-widths. An empty operand gives the empty capsule.
 //
 // Syntax:
 //           Cres = C.plus(S);
@@ -15,7 +15,7 @@
 //           C - a capsule of dimension n
 //           S - a capsule of dimension n
 //           v - a point (..., n)
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           Z - a zonotope of dimension n
 //
 // Outputs:
@@ -73,7 +73,7 @@ void aux_check_inputs(const Capsule &self, const Tensor &v) {
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Interval &I) {
     if (!(I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the box differs in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "plus: the interval differs in dimension, " +
                                                  std::to_string(I.dim()) + " and " +
                                                  std::to_string(self.dim()));
     }
@@ -122,7 +122,7 @@ Capsule Capsule::plus(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. radius: widened by the ball around the box
+    // 1. radius: widened by the ball around the interval
     const Tensor r =
         rc().add(I.half_width().vector_norm(Tensor::Norm::two, -1).expand_dims(-1).expand_dims(-1));
     // 2. capsule

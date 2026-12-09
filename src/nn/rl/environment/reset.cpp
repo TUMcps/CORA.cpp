@@ -1,8 +1,8 @@
 // reset - starts new episodes
 //
-// The initial states of the N environments drawn from the box of the options by the seeded CPU
-// generator: uniform, a corner of the box (symmetric: a fair coin per coordinate), the center, or
-// the lower or upper corner. The step counter restarts at 1.
+// The initial states of the N environments drawn from the interval enclosure of the options by the
+// seeded CPU generator: uniform, a corner of the interval (symmetric: a fair coin per coordinate),
+// the center, or the lower or upper corner. The step counter restarts at 1.
 //
 // Syntax:
 //           obs = env.reset();
@@ -41,7 +41,7 @@ namespace cora::nn::rl {
 namespace {
 
 /// The initial states (N, n) of the environments by the option of the initial set: drawn from the
-/// seeded CPU generator, or a fixed point of the box.
+/// seeded CPU generator, or a fixed point of the interval.
 torch::Tensor aux_initial_states(const EnvOptions &options, int64_t n, torch::Generator &generator,
                                  const torch::TensorOptions &tensor_options) {
     const int64_t N = options.num_envs;
@@ -56,7 +56,7 @@ torch::Tensor aux_initial_states(const EnvOptions &options, int64_t n, torch::Ge
     case EnvOptions::Initial::uniform:
         return inf + (sup - inf) * draw();
     case EnvOptions::Initial::symmetric:
-        // a corner of the box, each coordinate by a fair coin (CORA's binornd)
+        // a corner of the interval, each coordinate by a fair coin (CORA's binornd)
         return torch::where(draw() < 0.5, inf.expand({N, n}), sup.expand({N, n}));
     case EnvOptions::Initial::center:
         return (0.5 * (inf + sup)).expand({N, n}).clone();

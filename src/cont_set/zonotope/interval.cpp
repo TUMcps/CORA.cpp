@@ -7,9 +7,9 @@
 //           Z - a zonotope with center c (batch..., n) and generators G (batch..., h, n)
 //
 // Outputs:
-//           I - the smallest box that contains Z, with center c and radius sum_j |G_j|
+//           I - the smallest interval that contains Z, with center c and radius sum_j |G_j|
 //
-// See also: box, Interval
+// See also: interval, Interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -32,14 +32,14 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Interval Zonotope::interval_impl() const {
-    // 1. the box of a vector zonotope: its radius is one fused sum (a column, as a vector)
+    // 1. the interval enclosure of a vector zonotope: its radius is one fused sum (a column vector)
     if (elem_rank_ == 1) {
         const Tensor r = G_.abs_sum_rows().squeeze(-1);
         return {c_ - r, c_ + r};
     }
     // 2. the radius of a matrix zonotope: the sum of |G| over h
     const Tensor r = G_.abs().sum(-3);
-    // 3. box
+    // 3. interval
     return Interval::matrix(c_ - r, c_ + r);
 }
 

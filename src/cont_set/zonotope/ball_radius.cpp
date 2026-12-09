@@ -1,7 +1,7 @@
 // ball_radius - a bound on the distance of the points of a zonotope from its center
 //
 // The bound is the smaller of the sum of the lengths of the generators and the 2-norm of the
-// half-widths of the box around the zonotope.
+// half-widths of the interval enclosure of the zonotope.
 //
 // Syntax:
 //           r = Z.ball_radius();
@@ -39,7 +39,7 @@ Tensor Zonotope::ball_radius() const {
 
     // 1. the generators' total length bounds the radius
     const Tensor lengths = G_.vector_norm(Tensor::Norm::two, -1).sum(-1);
-    // 2. so does the diagonal of the box
+    // 2. so does the diagonal of the interval
     const Tensor box = interval().half_width().vector_norm(Tensor::Norm::two, -1);
     // 3. radius: the smaller bound
     return lengths.minimum(box);

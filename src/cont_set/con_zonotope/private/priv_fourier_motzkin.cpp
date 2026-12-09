@@ -1,9 +1,9 @@
-// priv_fourier_motzkin - the factor bounds of a batch of systems A x <= b in a box (ICLR Prop. 3)
+// priv_fourier_motzkin - the factor bounds of systems A x <= b in an interval (ICLR Prop. 3)
 //
 // Each pass bounds every factor by every row from the least value of the row's other terms over
-// the box the pass starts from (Jacobi), and intersects; the passes stop when no bound moves by
-// more than `tighter` (a crossed bound, an empty member, also stops). Two orders of the sum of the
-// other terms: "cora" takes the row's sum minus the term (O(p q) per pass); "coralean" sums the
+// the interval the pass starts from (Jacobi), and intersects; the passes stop when no bound moves
+// by more than `tighter` (a crossed bound, an empty member, also stops). Two orders of the sum of
+// the other terms: "cora" takes the row's sum minus the term (O(p q) per pass); "coralean" sums the
 // other terms one by one, the rows in order (O(p q^2)), which on the lean backend is the oracle's
 // bit for bit. A row with the offset +inf bounds nothing.
 //
@@ -13,8 +13,8 @@
 // Inputs:
 //           A - the constraint matrices (M, p, q)
 //           b - the constraint offsets (M, p)
-//           bl - lower end of the box to start from (M, q)
-//           bu - upper end of the box to start from (M, q)
+//           bl - lower end of the interval to start from (M, q)
+//           bu - upper end of the interval to start from (M, q)
 //           passes - the most passes
 //           order - the order of the sum of the other terms of a row: cora or coralean
 //           tighter - a pass that moves no bound by more than this ends the passes
@@ -88,8 +88,9 @@ std::pair<Tensor, Tensor> aux_pass_cora(const Tensor &A, const CoraParts &parts,
 
 // The order of coralean ---------------------------------------------------------------------------
 
-/// One pass in the order `coralean`: each row contracts the starting box, the
-/// sum of the other terms nested to the right, and the result is intersected with the running box.
+/// One pass in the order `coralean`: each row contracts the starting interval, the
+/// sum of the other terms nested to the right, and the result is intersected with the running
+/// interval.
 std::pair<Tensor, Tensor> aux_pass_coralean(const Tensor &A, const Tensor &b, const Tensor &bl,
                                             const Tensor &bu) {
     const int64_t p = A.shape()[1], q = A.shape()[2];

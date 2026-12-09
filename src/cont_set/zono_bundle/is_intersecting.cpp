@@ -1,9 +1,9 @@
 // is_intersecting - whether a zonotope bundle and a set or points intersect
 //
 // "exact" asks whether the bundle of both is empty, which is a linear program on its constrained
-// zonotope; "approx" tests the boxes around the two sets, so it can say true for disjoint sets.
-// Points are tested by contains, whatever the method, a flag per point. The empty box meets
-// nothing. Not a batch.
+// zonotope; "approx" tests the interval enclosures of the two sets, so it can say true for disjoint
+// sets. Points are tested by contains, whatever the method, a flag per point. The empty interval
+// meets nothing. Not a batch.
 //
 // Syntax:
 //           res = bundle.is_intersecting(S);
@@ -17,13 +17,14 @@
 //           bundle - a zonotope bundle of dimension n, not a batch
 //           S - a zonotope bundle of dimension n
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           p - points (..., n), one per row
 //           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
-//             "approx"            the boxes only; for points as "exact"
-//           tol - for points the tolerance of contains, for "approx" how far the box of the set is
-//             enlarged; optional, default: the repository tolerance (docs/architecture.md)
+//             "approx"            the intervals only; for points as "exact"
+//           tol - for points the tolerance of contains, for "approx" how far the interval enclosure
+//             of the set is enlarged; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the sets intersect
@@ -115,7 +116,7 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the boxes
+    // 2. the intervals
     if (method == "approx") {
         return interval().is_intersecting(S.interval(), tol).all();
     }
@@ -133,7 +134,7 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the boxes, or the emptiness of the bundle of both
+    // 2. the intervals, or the emptiness of the bundle of both
     if (method == "approx") {
         return interval().is_intersecting(Z.interval(), tol).all();
     }
@@ -151,11 +152,11 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the boxes
+    // 2. the intervals
     if (method == "approx") {
         return interval().is_intersecting(I, tol).all();
     }
-    // 3. the empty box meets nothing; else as for a zonotope
+    // 3. the empty interval meets nothing; else as for a zonotope
     return !I.is_empty() && !priv_bundle_is_empty(intersect(I));
 }
 

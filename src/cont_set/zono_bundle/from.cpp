@@ -1,6 +1,6 @@
-// from - a zonotope or a box as a zonotope bundle
+// from - a zonotope or an interval as a zonotope bundle
 //
-// A bundle of one member. A member is a zonotope, so a box goes through its zonotope.
+// A bundle of one member. A member is a zonotope, so an interval goes through its zonotope.
 //
 // Syntax:
 //           bundle = ZonoBundle::from(Z);
@@ -8,7 +8,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n, not empty (Error::not_supported otherwise)
+//           I - an interval of dimension n, not empty (Error::not_supported otherwise)
 //
 // Outputs:
 //           bundle - the same set, one member
@@ -44,7 +44,7 @@ namespace {
 /// Raises if the inputs of ZonoBundle::from are wrong.
 void aux_check_inputs(const Interval &I) {
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported, std::string("from: the empty box has no zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("from: the empty interval has no zonotope"));
     }
 }
 
@@ -68,7 +68,7 @@ ZonoBundle ZonoBundle::from(const Interval &I) {
         aux_check_inputs(I);
     }
 
-    // 1. the box as a zonotope in a bundle of one
+    // 1. the interval as a zonotope in a bundle of one
     return ZonoBundle({I.zonotope()});
 }
 

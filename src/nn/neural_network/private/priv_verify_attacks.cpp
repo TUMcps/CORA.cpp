@@ -1,11 +1,11 @@
 // priv_verify_attacks - the falsification methods center, pgd and fgsm of verify
 //
-// "center" checks the center of every box (CORA's falsification_method 'center'). "pgd" is
+// "center" checks the center of every interval (CORA's falsification_method 'center'). "pgd" is
 // projected gradient descent on the property's objective: sign steps of pgd_step_size times the
-// box radius, multiplied by pgd_decay at the pgd_decay_at fractions of the steps, from the center
-// and from uniform restarts (pgd_restarts per box, as many as the memory budget holds, fewer once
-// pgd_min_steps steps would not fit in the time), in rounds until the deadline (CORA's
-// computePGDAttack). With pgd_targeted, the restarts are per polytope of a box's case, each
+// interval radius, multiplied by pgd_decay at the pgd_decay_at fractions of the steps, from the
+// center and from uniform restarts (pgd_restarts per interval, as many as the memory budget holds,
+// fewer once pgd_min_steps steps would not fit in the time), in rounds until the deadline (CORA's
+// computePGDAttack). With pgd_targeted, the restarts are per polytope of an interval's case, each
 // toward its own polytope (a targeted attack per output class of a disjunction, as
 // alpha-beta-CROWN's per-OR restarts). "fgsm" is one sign step of the full radius from the center
 // (CORA's computeFGSMAttack). Every point of a step whose loss is at most 0 is a candidate for the
@@ -69,7 +69,7 @@ const double kAdamFloor = 5.0e7 * machine_eps(), kPolishGate = 5.0e11 * machine_
 
 // The center --------------------------------------------------------------------------------------
 
-/// CORA's 'center': the center of every box.
+/// CORA's 'center': the center of every interval.
 class CenterAttack : public Attack {
   public:
     AttackResult run(NnProblem &problem, double, int64_t) override {
@@ -123,11 +123,13 @@ class PgdAttack : public Attack {
     }
 
   private:
-    /// A box of the problem and the polytope its samples aim at (-1: the best one of the case).
+    /// An interval of the problem and the polytope its samples aim at (-1: the best one of the
+    /// case).
     struct Group {
         int64_t box, target;
     };
-    /// The samples' boxes, centers, radii and steps, a row each; the first of each box marked.
+    /// The samples' intervals, centers, radii and steps, a row each; the first of each interval
+    /// marked.
     struct Rows {
         Tensor lo, hi, cases, radius, center, is_first, targets, fraction;
     };
@@ -136,7 +138,7 @@ class PgdAttack : public Attack {
     /// into result.
     void aux_search(NnProblem &problem, double deadline, int64_t rounds, AttackResult &result) {
         Rng rng(seed_);
-        // restarts samples per group (a box, or a box and a polytope) per round, as memory allows
+        // restarts samples per group (interval, or interval + polytope) per round, as memory allows
         const std::vector<Group> groups = aux_groups(problem);
         const int64_t boxes = int64_t(groups.size());
         int64_t per_box = std::max<int64_t>(
@@ -144,7 +146,7 @@ class PgdAttack : public Attack {
         Rows r = aux_rows(problem, groups, per_box);
         const int64_t limit = rounds >= 0 ? rounds : rounds_;
         for (int64_t round = 0; now_seconds() < deadline && (limit < 0 || round < limit); ++round) {
-            // uniform restarts, the first one of each box at its center in the first round
+            // uniform restarts, the first one of each interval at its center in the first round
             std::vector<double> u(std::size_t(r.lo.numel()));
             rng.uniform(u.data(), u.size(), 0.0, 1.0);
             Tensor x = r.lo + Tensor::like(r.lo, u, r.lo.shape()).multiply(r.hi - r.lo);
@@ -213,14 +215,16 @@ class PgdAttack : public Attack {
                            window, {nullptr, nullptr}, result, true);
     }
 
-    /// The groups and the restarts per box of the round's rows, which may shrink (nullptr: not).
+    /// The groups and the restarts per interval of the round's rows, which may shrink (nullptr:
+    /// not).
     struct Shrink {
         const std::vector<Group> *groups;
         int64_t *per_box;
     };
 
-    /// steps sign steps of x (the rows r) on the objective, projected into the box, the best point
-    /// and loss of every row kept; true once a candidate passes the confirm check (in result).
+    /// steps sign steps of x (the rows r) on the objective, projected into the interval, the best
+    /// point and loss of every row kept; true once a candidate passes the confirm check (in
+    /// result).
     bool aux_descend(NnProblem &problem, double deadline, Rows &r, Tensor &x, Tensor &best_x,
                      Tensor &best_loss, int64_t steps, const std::set<int64_t> *decay,
                      double window, const Shrink &shrink, AttackResult &result, bool adam = false) {
@@ -231,7 +235,7 @@ class PgdAttack : public Attack {
             if (decay->count(step)) {
                 alpha = alpha * decay_;
             }
-            // one sign step on the objective, projected back into the box
+            // one sign step on the objective, projected back into the interval
             const double started = now_seconds();
             Tensor loss;
             const Tensor g = problem.objective_gradient(x, r.cases, &loss,
@@ -272,7 +276,7 @@ class PgdAttack : public Attack {
             if (now_seconds() >= deadline) {
                 break;
             }
-            // too slow for pgd_min_steps steps in the time left: fewer restarts per box
+            // too slow for pgd_min_steps steps in the time left: fewer restarts per interval
             const double took = now_seconds() - started, left = deadline - now_seconds();
             // the shrunk rows, each state with them
             if (step == 0 && shrink.per_box && *shrink.per_box > 1 &&
@@ -313,7 +317,7 @@ class PgdAttack : public Attack {
         return t;
     }
 
-    /// The boxes, or with targeted every box with each polytope of its case.
+    /// The intervals, or with targeted every interval with each polytope of its case.
     std::vector<Group> aux_groups(const NnProblem &problem) const {
         std::vector<Group> groups;
         const int64_t boxes = problem.num_boxes();
@@ -335,7 +339,8 @@ class PgdAttack : public Attack {
         return groups;
     }
 
-    /// The boxes of the samples, per_box of each group in a row, the first of each box marked.
+    /// The intervals of the samples, per_box of each group in a row, the first of each interval
+    /// marked.
     Rows aux_rows(const NnProblem &problem, const std::vector<Group> &groups,
                   int64_t per_box) const {
         std::vector<int64_t> rows;
@@ -343,7 +348,7 @@ class PgdAttack : public Attack {
         for (std::size_t g = 0; g < groups.size(); ++g) {
             for (int64_t j = 0; j < per_box; ++j) {
                 rows.push_back(groups[g].box);
-                // the center once per box: its first group's first sample
+                // the center once per interval: its first group's first sample
                 const bool new_box = g == 0 || groups[g - 1].box != groups[g].box;
                 first.push_back(j == 0 && new_box ? 1.0 : 0.0);
                 target.push_back(double(std::max<int64_t>(0, groups[g].target)));
@@ -351,7 +356,7 @@ class PgdAttack : public Attack {
                 fraction.push_back(sizes_[std::size_t(j) % sizes_.size()]);
             }
         }
-        // their boxes, centers and radii
+        // their intervals, centers and radii
         Rows r;
         r.lo = problem.lo.take(rows, 0);
         r.hi = problem.hi.take(rows, 0);

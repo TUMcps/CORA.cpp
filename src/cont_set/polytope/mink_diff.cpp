@@ -5,8 +5,8 @@
 // Method "exact" lowers the offset of every row by the support function of S along it (the set is
 // empty if that is Inf) and the offset of an equality by the least value of S along it, which must
 // equal the largest. Method "exact:vertices" intersects the translates P - v of a vertex v of S (a
-// polytope) or, for a zonotope or a box, shifts by -center and intersects the pairs P + g and P - g
-// of its generators. R^n stays R^n. A point p gives P - p. Not a batch.
+// polytope) or, for a zonotope or an interval, shifts by -center and intersects the pairs P + g and
+// P - g of its generators. R^n stays R^n. A point p gives P - p. Not a batch.
 //
 // Syntax:
 //           Pres = P.mink_diff(S);
@@ -104,8 +104,8 @@ Polytope aux_vertex_translates(const Polytope &P, const Tensor &V) {
     return result;
 }
 
-/// The difference by shifts: for a polytope the translates of its vertices; for a zonotope or a box
-/// the center, then the pair P + g and P - g of every generator.
+/// The difference by shifts: for a polytope the translates of its vertices; for a zonotope or an
+/// interval the center, then the pair P + g and P - g of every generator.
 Polytope aux_by_vertices(const Polytope &P, const ContSet &S) {
     switch (S.class_id()) {
     case ClassId::polytope:

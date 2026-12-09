@@ -62,7 +62,7 @@ CORA_FROM_NUMBERS Interval Interval::empty(int64_t n) {
 
     // 1. the bounds keep the dimension; the mask says the set is empty
     const Tensor zero = Tensor::zeros({n});
-    // 2. the empty box
+    // 2. the empty interval
     return {zero, zero, 1, EmptyMask::all_members()};
 }
 

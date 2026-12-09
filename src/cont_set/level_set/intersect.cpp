@@ -1,14 +1,15 @@
 // intersect - the intersection of a level set f(x) = 0 with a polynomial zonotope
 //
-// The box of the polynomial zonotope is contracted to the level set (tighten_domain). Then f is
-// expanded to second order at the center m of the box, with the Lagrange remainder rem of the third
-// derivatives over the box, and solved for the state var with the largest partial derivative: x_var
-// = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var, for the deviations d_i =
-// r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope in the factors alpha_i that
-// holds the intersection. If f_var is 0, or the error 2 rad(rem + 1/2 d' H d) exceeds twice the
-// radius of the box in var, the box is returned. A set without extent (a point) is kept if f of the
-// point is below 0 or within the repository tolerance of 0. Raises Error::not_supported unless the
-// level set has one constraint with '=='; Error::dimension_mismatch if the dimensions differ.
+// The interval of the polynomial zonotope is contracted to the level set (tighten_domain). Then f
+// is expanded to second order at the center m of the interval, with the Lagrange remainder rem of
+// the third derivatives over the interval, and solved for the state var with the largest partial
+// derivative: x_var = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var, for the
+// deviations d_i = r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope in the
+// factors alpha_i that holds the intersection. If f_var is 0, or the error 2 rad(rem + 1/2 d' H d)
+// exceeds twice the radius of the interval in var, the interval is returned. A set without extent
+// (a point) is kept if f of the point is below 0 or within the repository tolerance of 0. Raises
+// Error::not_supported unless the level set has one constraint with '=='; Error::dimension_mismatch
+// if the dimensions differ.
 //
 // Syntax:
 //           R = L.intersect(S);
@@ -66,7 +67,7 @@ namespace {
 
 using Bounds = cora::detail::ScalarInterval;
 
-/// x' Q x for x in the box d, with the cross terms summed first.
+/// x' Q x for x in the interval d, with the cross terms summed first.
 Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vector<Bounds> &d) {
     Bounds res;
     for (std::size_t k = 0; k < d.size(); ++k) {
@@ -83,8 +84,8 @@ Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vecto
 
 // The derivatives ---------------------------------------------------------------------------------
 
-/// The derivatives of f at the center m and over the box: grad, Hessian, and the third derivative
-/// matrices T[k] = d/dx_k of the Hessian.
+/// The derivatives of f at the center m and over the interval: grad, Hessian, and the third
+/// derivative matrices T[k] = d/dx_k of the Hessian.
 struct Derivatives {
     double f = 0;
     std::vector<double> grad;
@@ -130,7 +131,7 @@ Derivatives aux_derivatives(const LevelSet &ls, const std::vector<double> &m,
     for (std::size_t i = 0; i < n * n; ++i) {
         d.hess[i / n][i % n] = h[i].item();
     }
-    // the third derivatives over the box
+    // the third derivatives over the interval
     const std::vector<Range> t = Expr::enclose(third, box);
     d.third.assign(n, std::vector<std::vector<Bounds>>(n, std::vector<Bounds>(n)));
     for (std::size_t i = 0; i < n * n * n; ++i) {
@@ -183,19 +184,20 @@ std::optional<PolyZonotope> aux_point_inside(const LevelSet &ls, const PolyZonot
 
 // The expansion -----------------------------------------------------------------------------------
 
-/// The second-order expansion of f about the center of a box: the state to solve for, the Lagrange
-/// remainder, and whether the expansion is unusable (flat) or too coarse for the box to gain.
+/// The second-order expansion of f about the center of an interval: the state to solve for, the
+/// Lagrange remainder, and whether the expansion is unusable (flat) or too coarse for the interval
+/// to gain.
 struct Expansion {
-    std::vector<double> m, r; ///< the center and the radius of the box
+    std::vector<double> m, r; ///< the center and the radius of the interval
     Derivatives D;
     std::size_t var =
         0;             ///< the state to solve for: the largest partial derivative (first on a tie)
     Bounds rem;        ///< sum_i 1/6 d_i (d' T_i d) for the deviations d from the center
     bool flat = false; ///< the constraint cannot be solved: no gradient
-    bool coarse = false; ///< the error 2 rad(rem + 1/2 d' H d) exceeds the box: nothing to gain
+    bool coarse = false; ///< the error 2 rad(rem + 1/2 d' H d) exceeds the interval: no gain
 };
 
-/// The expansion of the level set's f over the box I.
+/// The expansion of the level set's f over the interval I.
 Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
     const auto n = std::size_t(ls.dim());
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
@@ -223,7 +225,7 @@ Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
         X.rem = X.rem + cora::detail::times(cora::detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
                                             aux_quad_eval(X.D.third[i], dev));
     }
-    // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the box to gain
+    // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the interval to gain
     std::vector<std::vector<Bounds>> H(n, std::vector<Bounds>(n));
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
@@ -276,7 +278,7 @@ Terms aux_terms(const Expansion &X) {
 }
 
 /// The polynomial zonotope that solves f = 0 for the state var: the row var holds the terms
-/// divided by the derivative, the other rows the box.
+/// divided by the derivative, the other rows the interval.
 PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
     const std::size_t n = X.m.size(), var = X.var;
     const Derivatives &D = X.D;
@@ -340,17 +342,17 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
         return aux_point_inside(*this, S);
     }
 
-    // 2. the box of the set, contracted to the level set
+    // 2. the interval enclosure of the set, contracted to the level set
     const std::optional<Interval> box = tighten_domain(S.interval());
-    // 3. nothing without a box
+    // 3. nothing without an interval
     if (!box) {
         return std::nullopt;
     }
 
-    // 4. f expanded to second order about the center of the box, with the Lagrange remainder
+    // 4. f expanded to second order about the center of the interval, with the Lagrange remainder
     const Expansion X = aux_expansion(*this, *box);
 
-    // 5. a flat constraint cannot be solved, and a coarse expansion gains nothing: the box stays
+    // 5. a flat constraint cannot be solved, a coarse expansion gains nothing: the interval stays
     if (X.flat || X.coarse) {
         return PolyZonotope(*box);
     }

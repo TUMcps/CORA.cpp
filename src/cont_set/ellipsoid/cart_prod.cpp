@@ -1,10 +1,10 @@
 // cart_prod - the Cartesian product of an ellipsoid with an ellipsoid or a point
 //
 // With a point the product is exact: the centers stack and Q is padded with zeros. With an
-// ellipsoid the result is the ellipsoid of the product of the two bounding boxes: each box is
-// widened to radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) around the center
-// of the box, r the radii and k the number of nonzero radii. Both operands have one batch shape and
-// are not empty.
+// ellipsoid the result is the ellipsoid of the product of the two interval enclosures: each
+// interval is widened to radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) around
+// the center of the interval, r the radii and k the number of nonzero radii. Both operands have one
+// batch shape and are not empty.
 //
 // Syntax:
 //           R = E.cart_prod(S);
@@ -108,7 +108,7 @@ Ellipsoid aux_with_point(const Ellipsoid &E, const Ellipsoid &point, bool point_
     return {Tensor::concat({a.q(), b.q()}, -1), Tensor::block_diag({a.Q(), b.Q()})};
 }
 
-/// The ellipsoid of a box: the radii below the
+/// The ellipsoid of an interval: the radii below the
 /// minimum are widened to it, then Q = k diag(r^2) with k the number of nonzero radii.
 Ellipsoid aux_of_box(const Interval &box) {
     const Tensor rad = box.half_width();
@@ -124,7 +124,7 @@ Ellipsoid aux_of_box(const Interval &box) {
     return {widened.center(), r.square().diag().multiply(k)};
 }
 
-/// The box of an ellipsoid and the box of another side by side.
+/// The interval of an ellipsoid and the interval enclosure of another side by side.
 Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
     const Interval I1 = E1.interval(), I2 = E2.interval();
     return {Tensor::concat({I1.inf(), I2.inf()}, -1), Tensor::concat({I1.sup(), I2.sup()}, -1)};
@@ -135,7 +135,7 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
 
 /// Raises if the inputs of Ellipsoid::cart_prod are wrong.
 void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Ellipsoid &S) {
-    // the method and the operands are checked before the boxes are formed
+    // the method and the operands are checked before the intervals are formed
     aux_check_mode(method);
     aux_check_operand(self, S);
 }

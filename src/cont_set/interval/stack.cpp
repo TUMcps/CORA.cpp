@@ -8,7 +8,7 @@
 //
 // Inputs:
 //           Is - the intervals, a list of at least one (Error::wrong_value) of one bound shape and
-//             one kind, box or interval matrix (Error::dimension_mismatch otherwise)
+//             one kind, interval or interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
 //           I - the interval with bounds (|Is|, batch..., elem...), whose first axis indexes Is
@@ -76,7 +76,7 @@ Interval Interval::stack(const std::vector<Interval> &Is) {
         sups.push_back(I.sup());
         masks.push_back(I.empty_mask());
     }
-    // 4. the stacked box
+    // 4. the stacked interval
     return {Tensor::stack(infs), Tensor::stack(sups), Is[0].elem_rank_,
             EmptyMask::stack(masks, Is[0].batch_shape())};
 }

@@ -1,19 +1,19 @@
-// polytope - the polytope of a box
+// polytope - the polytope of an interval
 //
-// The halfspace form of the box: x <= sup and -x <= -inf, the rows of the identity above those of
-// its negative,
+// The halfspace form of the interval: x <= sup and -x <= -inf, the rows of the identity above those
+// of its negative,
 //
 //           [ I ]       [  sup ]
 //           [-I ] x <=  [ -inf ]
 //
 // The constructor of the polytope drops the rows with an infinite offset, so an unbounded side
-// gives no row. The empty box gives the empty polytope.
+// gives no row. The empty interval gives the empty polytope.
 //
 // Syntax:
 //           P = I.polytope();
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n); an interval matrix is
+//           I - an interval of dimension n with bounds (batch..., n); an interval matrix is
 //             Error::wrong_value
 //
 // Outputs:
@@ -71,7 +71,7 @@ Polytope Interval::polytope() const {
 
     // 1. the dimension
     const int64_t n = dim();
-    // 2. the empty box
+    // 2. the empty interval
     if (is_empty()) {
         return Polytope::empty(n);
     }

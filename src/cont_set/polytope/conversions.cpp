@@ -16,8 +16,8 @@
 //           Polytope P(poly);
 //
 // Inputs:
-//           I - a box of dimension n, not an interval matrix; the empty box gives the empty
-//             polytope
+//           I - an interval of dimension n, not an interval matrix; the empty interval gives the
+//             empty polytope
 //           E - the empty set of dimension n
 //           F - the whole space of dimension n
 //           Z - a zonotope of dimension n
@@ -27,7 +27,7 @@
 //           poly - a polynomial zonotope of dimension n
 //           method - which polytope is returned for a capsule:
 //             "exact" (default)   exact for a segment, a point or dimension 1, else no_exact_alg
-//             "outer"             the box in the basis of the generator
+//             "outer"             the interval in the basis of the generator
 //             "inner"             Error::not_supported
 //
 // Outputs:

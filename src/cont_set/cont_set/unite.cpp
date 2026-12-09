@@ -1,11 +1,11 @@
 // unite - a set that contains the union of two sets
 //
 // The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
-// not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. A box gives
-// the smallest box around both, a zonotope an enclosing zonotope, a polytope the convex hull, a
-// constrained zonotope an enclosing constrained zonotope without constraints and a bundle the
-// enclosure through its constrained zonotope; a polygon is exact (the pieces of both). Two proper
-// ellipsoids need a solver (Error::not_supported).
+// not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. An interval
+// gives the tightest interval enclosure of both, a zonotope an enclosing zonotope, a polytope the
+// convex hull, a constrained zonotope an enclosing constrained zonotope without constraints and a
+// bundle the enclosure through its constrained zonotope; a polygon is exact (the pieces of both).
+// Two proper ellipsoids need a solver (Error::not_supported).
 //
 //           S contains S1 u S2
 //

@@ -1,9 +1,9 @@
 // norm - the largest norm of the points of a set, or an upper bound of it
 //
-// Which types and methods a class offers is its own: a zonotope bounds by the norm of its box, an
-// ellipsoid only the 2-norm around the origin, a box the exact norm of its farthest points,
-// whatever the method. The empty set has the norm -Inf. Error::wrong_value for an unknown method,
-// Error::noops for a class without norm_impl.
+// Which types and methods a class offers is its own: a zonotope bounds by the norm of its interval,
+// an ellipsoid only the 2-norm around the origin, an interval the exact norm of its farthest
+// points, whatever the method. The empty set has the norm -Inf. Error::wrong_value for an unknown
+// method, Error::noops for a class without norm_impl.
 //
 //           val >= max_{x in S} ||x||
 //

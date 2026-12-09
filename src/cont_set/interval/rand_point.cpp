@@ -1,4 +1,4 @@
-// rand_point - random points of a box
+// rand_point - random points of an interval
 //
 // Each point is inf + u (sup - inf) with u uniform in [0, 1] per coordinate.
 //
@@ -6,7 +6,7 @@
 //           P = I.rand_point(N, rng);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
+//           I - an interval of dimension n with bounds (batch..., n)
 //           N - the number of points
 //           rng - the random number generator; its seed makes the points repeatable
 //

@@ -1,11 +1,11 @@
-// fun_han - the values of the constraints at points or over a box
+// fun_han - the values of the constraints at points or over an interval
 //
 //           y_i = f_i(x),  i = 1..m
 //
-// For points the values are exact evaluations of the expressions; for a box they are the interval
-// evaluation of each f_i over it, so each value is an enclosure of the range. Raises
-// Error::dimension_mismatch if the points are not (..., n) or the box is not a single box of
-// dimension n.
+// For points the values are exact evaluations of the expressions; for an interval they are the
+// interval evaluation of each f_i over it, so each value is an enclosure of the range. Raises
+// Error::dimension_mismatch if the points are not (..., n) or the interval is not a single interval
+// of dimension n.
 //
 // Syntax:
 //           y = L.fun_han(x);
@@ -14,11 +14,11 @@
 // Inputs:
 //           L - a level set of dimension n with m constraints
 //           x - points (..., n)
-//           I - a single box of dimension n
+//           I - a single interval of dimension n
 //
 // Outputs:
 //           y - the values of the m constraints at each point (..., m)
-//           J - a box of dimension m that holds the values of the constraints over I
+//           J - an interval of dimension m that holds the values of the constraints over I
 //
 // See also: contains, is_intersecting
 
@@ -65,9 +65,9 @@ void aux_check_inputs(const LevelSet &self, const Tensor &x) {
 
 /// Raises if the inputs of LevelSet::fun_han are wrong.
 void aux_check_inputs(const LevelSet &self, const Interval &I) {
-    // the bounds of the box as the ranges of the states
+    // the bounds of the interval as the ranges of the states
     if (!(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({self.dim()}))) {
-        CORA_FAIL(Error::dimension_mismatch, "fun_han: the box must be a single box of " +
+        CORA_FAIL(Error::dimension_mismatch, "fun_han: the interval must be a single interval of " +
                                                  std::to_string(self.dim()) + " states");
     }
 }
@@ -123,7 +123,7 @@ Interval LevelSet::fun_han(const Interval &I) const {
         lo.push_back(r.lo);
         hi.push_back(r.hi);
     }
-    // 8. the box
+    // 8. the interval
     return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
 }
 

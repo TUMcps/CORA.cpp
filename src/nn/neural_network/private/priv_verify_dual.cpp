@@ -3,7 +3,7 @@
 // The output of a recorded propagation is y = c + G^T beta + delta, beta in [-1, 1]^q and
 // |delta| <= dr. A split of a neuron and the faces of a crossing ReLU are rows C beta <= d on the
 // same factors (delta taken at its worst), so the margin a^T y of a row is bounded on the part of
-// the box that satisfies them. For every lambda >= 0, weak duality gives
+// the interval that satisfies them. For every lambda >= 0, weak duality gives
 //     min { w^T beta : beta in [-1, 1]^q, C beta <= d } >= -|w + C^T lambda|_1 - lambda^T d,
 // w = G a; lambda = 0 is the zonotope's bound. lambda follows projected Adam steps on that
 // concave function in the search dtype (beta-CROWN's split multipliers, applied to the factors of
@@ -29,7 +29,7 @@
 // Last update:   24-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the dual bound of the check (CORA bounds the factors' box by dual-iter only)
+// CORA.cpp only: the dual bound of the check (CORA bounds the factors' interval by dual-iter only)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -21,7 +21,7 @@
 //             layer; optional
 //
 // Outputs:
-//           y - one model per output, enclosing the network's outputs over the variables' box
+//           y - one model per output, enclosing the network's outputs over the variables' interval
 //
 // See also: neural_network.h, evaluate.cpp, private/priv_activation_poly.h
 //

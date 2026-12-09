@@ -5,12 +5,12 @@
 //           z_i = sum_k x_k (x' T[i][k] x)
 //
 // The independent generators become dependent first, each on a factor of its own, and one zero
-// generator per coordinate is added (the error box of the rounding). Then every ordered triple (a,
-// b, c) of the N generators of [c, G], the center first, is a generator of the image, the first the
-// slowest index, with the sum of the three exponent vectors: its entry i is sum_k a_k (b' T[i][k]
-// c). The center of the image is 0 and the image has N^3 generators and no independent generators.
-// The result is exact in the factors; the way CORA keeps the independent part independent and
-// encloses its cubic terms differs (docs/cora-differences.md).
+// generator per coordinate is added (the error interval of the rounding). Then every ordered triple
+// (a, b, c) of the N generators of [c, G], the center first, is a generator of the image, the first
+// the slowest index, with the sum of the three exponent vectors: its entry i is sum_k a_k (b'
+// T[i][k] c). The center of the image is 0 and the image has N^3 generators and no independent
+// generators. The result is exact in the factors; the way CORA keeps the independent part
+// independent and encloses its cubic terms differs (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.cubic_map(T);

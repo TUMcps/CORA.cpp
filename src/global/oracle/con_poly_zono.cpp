@@ -85,7 +85,7 @@ cora::sets::ConPolyZono ConPolyZono::gather() const {
     Json part = json_;
     part.set("id", aux_ids(p));
     const cora::sets::PolyZonotope P = PolyZonotope::from_json(dtype_, part).gather();
-    // the rows: their slack must be zero, as the error box
+    // the rows: their slack must be zero, as the error interval
     const cora::Tensor b = Tensor::from_json(dtype_, json_.at("b")).gather().squeeze(-1);
     if (const Json *slack = json_.find("b_error")) {
         for (const double v : Tensor::from_json(dtype_, *slack).gather().data()) {

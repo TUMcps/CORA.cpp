@@ -99,8 +99,8 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
 
 
 def plot_over_time(obj, dim=0, ax=None, label=None, **style):
-    """Draws dimension `dim` of a ReachSet (boxes over its time intervals) or of a Trajectory, over
-    time."""
+    """Draws dimension `dim` of a ReachSet (intervals over its time intervals) or of a Trajectory,
+    over time."""
     ax = _axes(ax, False)
     options = _core_options(label, style)
     figure = core_figure(ax)

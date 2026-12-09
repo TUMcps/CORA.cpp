@@ -1,10 +1,10 @@
 // rand_point - random points of a set
 //
-// The class draws the points with the generator: a box uniformly per coordinate, a zonotope and a
-// polynomial zonotope by random factors, a polytope and a constrained zonotope by random convex
-// weights of their vertices, an ellipsoid as the image of a point of a ball, a polygon uniformly by
-// area, the whole space from the standard normal distribution; the empty set gives no point. The
-// class also decides what a batch does. Error::wrong_value for a negative N.
+// The class draws the points with the generator: an interval uniformly per coordinate, a zonotope
+// and a polynomial zonotope by random factors, a polytope and a constrained zonotope by random
+// convex weights of their vertices, an ellipsoid as the image of a point of a ball, a polygon
+// uniformly by area, the whole space from the standard normal distribution; the empty set gives no
+// point. The class also decides what a batch does. Error::wrong_value for a negative N.
 //
 // Syntax:
 //           P = S.rand_point(N, rng);

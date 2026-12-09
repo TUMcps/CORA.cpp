@@ -274,7 +274,7 @@ constexpr Table aux_build() {
         t, [](const Polytope &A, const Polytope &B) { return A.cart_prod(B); });
     aux_add_set<BinaryOp::cart_prod, Polytope, Interval>(
         t, [](const Polytope &A, const Interval &I) { return A.cart_prod(I); });
-    // a polytope contains a polytope, a box or a zonotope by the support functions along its rows
+    // a polytope contains a polytope, interval or zonotope by the support functions along its rows
     aux_add_predicate<BinaryOp::contains, Polytope, Polytope>(
         t,
         [](const Polytope &A, const Polytope &B, Tol tol) { return A.contains(B, "exact", tol); });
@@ -312,7 +312,7 @@ constexpr Table aux_build() {
         t, [](const Polytope &A, const Zonotope &Z, Tol tol) {
             return A.is_intersecting(Z, "exact", tol);
         });
-    // the sum, the hull of the union, the intersection test and the equality of polytopes and boxes
+    // the sum, the union hull, the intersection test and the equality of polytopes and intervals
     aux_add_set<BinaryOp::plus, Polytope, Polytope>(
         t, [](const Polytope &A, const Polytope &B) { return A.plus(B); });
     aux_add_set<BinaryOp::plus, Polytope, Interval>(
@@ -365,7 +365,7 @@ constexpr Table aux_build() {
         t, [](const ConZonotope &A, const Zonotope &Z) { return A.cart_prod(Z); });
     aux_add_set<BinaryOp::cart_prod, ConZonotope, Interval>(
         t, [](const ConZonotope &A, const Interval &I) { return A.cart_prod(I); });
-    // a constrained zonotope contains a zonotope or a box by the corners of that set
+    // a constrained zonotope contains a zonotope or an interval by the corners of that set
     aux_add_predicate<BinaryOp::contains, ConZonotope, Zonotope>(
         t, [](const ConZonotope &A, const Zonotope &Z, Tol tol) {
             return A.contains(Z, "exact", tol);
@@ -378,7 +378,7 @@ constexpr Table aux_build() {
 
     // Bundles and Constrained Zonotopes -----------------------------------------------------------
 
-    // the bundle has lower precedence than zonotope and box, so it is first; member by member
+    // the bundle has lower precedence than zonotope and interval, so it is first; member by member
     aux_add_set<BinaryOp::intersect, ZonoBundle, ZonoBundle>(
         t, [](const ZonoBundle &A, const ZonoBundle &B) { return A.intersect(B); });
     aux_add_set<BinaryOp::intersect, ZonoBundle, Zonotope>(
@@ -412,7 +412,7 @@ constexpr Table aux_build() {
         t, [](const ZonoBundle &A, const Zonotope &Z, Tol tol) {
             return A.is_intersecting(Z, "exact", tol);
         });
-    // a bundle intersects a box as it intersects a zonotope
+    // a bundle intersects an interval as it intersects a zonotope
     aux_add_predicate<BinaryOp::is_intersecting, ZonoBundle, Interval>(
         t, [](const ZonoBundle &A, const Interval &I, Tol tol) {
             return A.is_intersecting(I, "exact", tol);
@@ -420,14 +420,14 @@ constexpr Table aux_build() {
     // two bundles are equal member by member, else by containment both ways
     aux_add_predicate<BinaryOp::isequal, ZonoBundle, ZonoBundle>(
         t, [](const ZonoBundle &A, const ZonoBundle &B, Tol tol) { return A.isequal(B, tol); });
-    // the sum and the union with a constrained zonotope, a zonotope or a box
+    // the sum and the union with a constrained zonotope, a zonotope or an interval
     aux_add_set<BinaryOp::plus, ConZonotope, ConZonotope>(
         t, [](const ConZonotope &A, const ConZonotope &B) { return A.plus(B); });
     aux_add_set<BinaryOp::plus, ConZonotope, Zonotope>(
         t, [](const ConZonotope &A, const Zonotope &Z) { return A.plus(Z); });
     aux_add_set<BinaryOp::plus, ConZonotope, Interval>(
         t, [](const ConZonotope &A, const Interval &I) { return A.plus(I); });
-    // a bundle adds a zonotope or a box to every member, a bundle pair by pair
+    // a bundle adds a zonotope or an interval to every member, a bundle pair by pair
     aux_add_set<BinaryOp::plus, ZonoBundle, ZonoBundle>(
         t, [](const ZonoBundle &A, const ZonoBundle &B) { return A.plus(B); });
     aux_add_set<BinaryOp::plus, ZonoBundle, Zonotope>(
@@ -511,7 +511,7 @@ constexpr Table aux_build() {
     // equality: the pair of the class of lower precedence, which the other converts to
     aux_add_predicate<BinaryOp::isequal, Capsule, Capsule>(
         t, [](const Capsule &A, const Capsule &B, Tol tol) { return A.isequal(B, tol); });
-    // the sum of a capsule with a capsule, a box or a zonotope
+    // the sum of a capsule with a capsule, an interval or a zonotope
     aux_add_set<BinaryOp::plus, Capsule, Capsule>(
         t, [](const Capsule &A, const Capsule &B) { return A.plus(B); });
     aux_add_set<BinaryOp::plus, Capsule, Zonotope>(

@@ -1,7 +1,7 @@
 // constraints_satisfied - a sufficient test that all of a zonotope satisfies C x < d
 //
-// The test bounds each row: the upper bound of the box around C Z must be below d. For a batch it
-// must hold for every member.
+// The test bounds each row: the upper bound of the interval enclosure of C Z must be below d. For a
+// batch it must hold for every member.
 //
 // Syntax:
 //           res = Z.constraints_satisfied(C, d);

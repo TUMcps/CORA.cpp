@@ -53,7 +53,7 @@ struct PrivDerivative {
     Tensor value, derivative;
 };
 
-/// The image of the box [l, u] under the activation (an interval function of each neuron).
+/// The image of the interval [l, u] under the activation (an interval function of each neuron).
 std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, const Tensor &u);
 
 /// The activation at z and its derivative (CORA's getDf(1)); a group sort or a product has none.

@@ -1,8 +1,8 @@
 // cart_prod - the Cartesian product of an interval with an interval or a point
 //
-// Two boxes give the box of their coordinates joined, the first one first. Two interval matrices
-// that both have one row give the matrix of the two rows side by side. An empty operand returns the
-// other operand. A point p is the degenerate box [p, p].
+// Two intervals give the interval enclosure of their coordinates joined, the first one first. Two
+// interval matrices that both have one row give the matrix of the two rows side by side. An empty
+// operand returns the other operand. A point p is the degenerate interval [p, p].
 //
 // Syntax:
 //           P = I.cart_prod(I2);
@@ -10,15 +10,15 @@
 //           P = Interval::cart_prod(p, I);
 //
 // Inputs:
-//           I - a box of dimension n (batch..., n), or an interval matrix of one row
-//           I2 - a box of dimension m, or an interval matrix of one row; of the same batch shape as
-//             I, and of the same kind (otherwise Error::dimension_mismatch)
+//           I - an interval of dimension n (batch..., n), or an interval matrix of one row
+//           I2 - an interval of dimension m, or an interval matrix of one row; of the same batch
+//             shape as I, and of the same kind (otherwise Error::dimension_mismatch)
 //           p - a point (batch..., m), at least one-dimensional (otherwise
 //             Error::dimension_mismatch)
 //
 // Outputs:
-//           P - the product, a box of dimension n + m (batch..., n + m), or the interval matrix of
-//             the rows side by side
+//           P - the product, an interval of dimension n + m (batch..., n + m), or the interval
+//             matrix of the rows side by side
 //
 // See also: cat
 
@@ -47,8 +47,8 @@ namespace cora::sets {
 
 namespace {
 
-/// The dimension the boxes join along: 1 for two boxes, 2 for two interval matrices of one row,
-/// else 0.
+/// The dimension the intervals join along: 1 for two intervals, 2 for two interval matrices of one
+/// row, else 0.
 int aux_join_dim(const Interval &I, const Interval &I2) {
     if (I.elem_rank() == 1 && I2.elem_rank() == 1 && priv_joinable(I, I2, 1)) {
         return 1;
@@ -72,10 +72,11 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
         return;
     }
     if (!(aux_join_dim(self, I2) != 0)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the intervals must both be boxes or both rows of one batch shape, "
-                  "got the bounds " +
-                      shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
+        CORA_FAIL(
+            Error::dimension_mismatch,
+            "cart_prod: the intervals must both be intervals or both rows of one batch shape, "
+            "got the bounds " +
+                shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
     }
 }
 
@@ -106,7 +107,7 @@ Interval Interval::cart_prod(const Interval &I2) const {
     if (I2.is_empty()) {
         return *this;
     }
-    // 3. the joined box, along the join dimension
+    // 3. the joined interval, along the join dimension
     return priv_join({*this, I2}, aux_join_dim(*this, I2));
 }
 
@@ -117,7 +118,7 @@ Interval Interval::cart_prod(const Tensor &p) const {
         aux_check_inputs(p);
     }
 
-    // 1. the point is the degenerate box [p, p]
+    // 1. the point is the degenerate interval [p, p]
     return cart_prod(Interval(p, p));
 }
 
@@ -128,7 +129,7 @@ Interval Interval::cart_prod(const Tensor &p, const Interval &I) {
         aux_check_inputs(p);
     }
 
-    // 1. the point is the degenerate box [p, p]
+    // 1. the point is the degenerate interval [p, p]
     return Interval(p, p).cart_prod(I);
 }
 

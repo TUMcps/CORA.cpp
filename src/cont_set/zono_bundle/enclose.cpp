@@ -2,7 +2,8 @@
 //
 // Member by member (Zonotope::enclose): member i of the result encloses member i of this bundle and
 // member i of the second set. With a matrix M the second set is the image M bundle + S: member i of
-// it is M Z_i + S for a zonotope S, and M Z_i + the zonotope of the box around S for a bundle S.
+// it is M Z_i + S for a zonotope S, and M Z_i + the zonotope of the interval enclosure of S for a
+// bundle S.
 //
 // Syntax:
 //           R = bundle.enclose(S);
@@ -104,8 +105,8 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor 
     aux_check_matrix(self, M);
 }
 
-/// The zonotope of the box of the bundle S, which stands for the bundle; an empty box
-/// fails, checks or not, as the algorithm cannot go on.
+/// The zonotope of the interval enclosure of the bundle S, which stands for the bundle; an empty
+/// interval fails, checks or not, as the algorithm cannot go on.
 Zonotope aux_box_zonotope(const ZonoBundle &S) {
     const Interval box = S.interval();
     if (!(!box.is_empty())) {
@@ -188,7 +189,7 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
         aux_check_inputs(*this, S, M);
     }
 
-    // 1. the second bundle is replaced by the zonotope of its box
+    // 1. the second bundle is replaced by the zonotope of its interval
     const Zonotope around = aux_box_zonotope(S);
     // 2. then it is a zonotope shift
     std::vector<Zonotope> hulls;

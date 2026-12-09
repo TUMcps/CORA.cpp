@@ -1,12 +1,13 @@
 // transpose - the transpose of an interval matrix
 //
-// A box is the column (n, 1), so its transpose is the row, an interval matrix. Nothing rounds.
+// An interval is the column (n, 1), so its transpose is the row, an interval matrix. Nothing
+// rounds.
 //
 // Syntax:
 //           R = I.transpose();
 //
 // Inputs:
-//           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
+//           I - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)
 //
 // Outputs:
 //           R - the interval matrix with the bounds transposed (batch..., c, r)
@@ -35,7 +36,7 @@ Interval Interval::transpose() const {
     // check inputs
     InputChecks checks;
 
-    // 1. a box is a column, its transpose a row
+    // 1. an interval is a column, its transpose a row
     return {inf_matrix().matrix_transpose(), sup_matrix().matrix_transpose(), 2, empty_};
 }
 

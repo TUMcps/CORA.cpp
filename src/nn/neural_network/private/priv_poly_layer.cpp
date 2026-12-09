@@ -149,8 +149,8 @@ void aux_add_diagonal(Host &h, const Column &d, bool keep_zero) {
 // The reduction -----------------------------------------------------------------------------------
 
 /// CORA's reducePolyZono: the longest generators (an all-even one counts half) stay, the others
-/// become the box d. The shift of an all-even generator g a^e in [0, g] is g / 2 with the radius
-/// g / 2 (CORA shifts by g / 4, which misses the top of the generator).
+/// become the interval d. The shift of an all-even generator g a^e in [0, g] is g / 2 with the
+/// radius g / 2 (CORA shifts by g / 4, which misses the top of the generator).
 Column aux_reduce(Host &h, double nr_gen) {
     Column d(std::size_t(h.n), 0.0);
     const double N = double(h.n);
@@ -177,7 +177,7 @@ Column aux_reduce(Host &h, double nr_gen) {
         std::sort(order_of.begin(), order_of.end(), [&](std::size_t a, std::size_t b) {
             return len[a] != len[b] ? len[a] > len[b] : a < b;
         });
-        // the removed ones into the shift and the box
+        // the removed ones into the shift and the interval
         std::vector<bool> removed(P + Q, false);
         for (std::size_t k = std::min(keep, P + Q); k < P + Q; ++k) {
             removed[order_of[k]] = true;

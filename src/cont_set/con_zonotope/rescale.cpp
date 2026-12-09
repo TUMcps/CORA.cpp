@@ -146,7 +146,7 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
                  std::vector<double> &hi) {
     constexpr double kInf = std::numeric_limits<double>::infinity();
     const int64_t w = m + 1;
-    // the ranges start unbounded; the factors start in the box
+    // the ranges start unbounded; the factors start in the interval
     std::vector<double> range_lo(std::size_t(m), -kInf), range_hi(std::size_t(m), kInf);
     lo.assign(std::size_t(m), -1.0);
     hi.assign(std::size_t(m), 1.0);
@@ -267,7 +267,7 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
     // 2. the ranges of the factors of a set whose generators and constraints may be permuted
     const Rescaling s =
         method == "exact" ? aux_exact_ranges(*this, H) : aux_iterated_ranges(*this, H);
-    // 3. the ranges as a box
+    // 3. the ranges as an interval
     const Interval ranges(Tensor::like(c_, s.lo, {int64_t(s.lo.size())}),
                           Tensor::like(c_, s.hi, {int64_t(s.lo.size())}));
     // 4. its middle

@@ -2,9 +2,9 @@
 //
 // The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
 // not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. The sum is
-// exact for boxes, zonotopes, polytopes, constrained zonotopes and polygons, and an enclosure for a
-// capsule, an ellipsoid and the sum of two bundles. The sum with the empty set is empty, with the
-// whole space the whole space.
+// exact for intervals, zonotopes, polytopes, constrained zonotopes and polygons, and an enclosure
+// for a capsule, an ellipsoid and the sum of two bundles. The sum with the empty set is empty, with
+// the whole space the whole space.
 //
 //           S = {x + y | x in S1, y in S2}
 //

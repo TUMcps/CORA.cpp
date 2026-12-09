@@ -10,7 +10,7 @@
 // Inputs:
 //           P - polytope of dimension n
 //           S - polytope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           p - point (n)
 //
 // Outputs:

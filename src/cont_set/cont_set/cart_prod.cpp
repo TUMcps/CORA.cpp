@@ -1,10 +1,10 @@
 // cart_prod - the Cartesian product of two sets of any classes
 //
 // The product is not commutative: the table of binary_pairs() holds a pair only in the order of its
-// registration, the class of lower precedence first, so a pair in the other order (a box and a
-// zonotope) raises Error::noops. The sets may differ in dimension. The product is exact for boxes,
-// zonotopes, polytopes, constrained zonotopes and bundles; for two ellipsoids it is an enclosure
-// (Ellipsoid::cart_prod).
+// registration, the class of lower precedence first, so a pair in the other order (an interval and
+// a zonotope) raises Error::noops. The sets may differ in dimension. The product is exact for
+// intervals, zonotopes, polytopes, constrained zonotopes and bundles; for two ellipsoids it is an
+// enclosure (Ellipsoid::cart_prod).
 //
 //           S = {(x, y) | x in S1, y in S2}
 //

@@ -49,7 +49,7 @@ Polytope Polytope::box() const {
     if (priv_is_fullspace(*this)) {
         return inf(n);
     }
-    // 3. the box of the set
+    // 3. the interval enclosure of the set
     const Interval I = interval_impl();
     // 4. empty
     if (I.is_empty()) {

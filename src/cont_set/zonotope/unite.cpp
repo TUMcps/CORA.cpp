@@ -2,8 +2,9 @@
 //
 // "linprog" encloses the sets pairwise, then rescales the generators and moves the center, by a
 // linear program, to the least that still covers every set along its facet normals. "iterative" is
-// the pairwise enclosure alone. "parallelotope" is the box around all of them in the frame of the
-// principal axes of their generators. An order reduction (order) is not supported. Not a batch.
+// the pairwise enclosure alone. "parallelotope" is the interval enclosure of all of them in the
+// frame of the principal axes of their generators. An order reduction (order) is not supported. Not
+// a batch.
 //
 // Syntax:
 //           Zu = Z.unite({Z2, Z3});
@@ -17,12 +18,12 @@
 //           Z - a zonotope of dimension n, not a batch
 //           Z2 - a zonotope of dimension n
 //           Z3 - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           p - a point (n)
 //           method - how the union is enclosed (optional):
 //             "linprog" (default)   the pairwise enclosure, tightened by a linear program
 //             "iterative"           the pairwise enclosure
-//             "parallelotope"       the box in the frame of the principal axes
+//             "parallelotope"       the interval in the frame of the principal axes
 //             "tedrake"             Error::not_supported
 //             "althoff"             Error::not_supported
 //           order - the order to reduce to, an integer; optional, not supported
@@ -100,7 +101,7 @@ Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
     return priv_union_linprog(aux_iterative(Zs), support);
 }
 
-/// The box around all sets in the frame of the principal axes of their generators.
+/// The interval enclosure of all sets in the frame of the principal axes of their generators.
 Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
     std::vector<Tensor> columns;
     for (const Zonotope &Z : Zs) {
@@ -143,12 +144,12 @@ void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const 
                   std::string("unite: it supports a single zonotope, not a batch"));
     }
 
-    // the operands, the box as one more set
+    // the operands, the interval as one more set
     std::vector<Zonotope> sets = Zs;
     if (box) {
         if (!(box->is_bounded().all() && box->elem_rank() == 1)) {
             CORA_FAIL(Error::wrong_value,
-                      std::string("unite: the box must be bounded and a vector"));
+                      std::string("unite: the interval must be bounded and a vector"));
         }
         sets.push_back(box->zonotope());
     }
@@ -161,8 +162,8 @@ void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const 
     }
 }
 
-/// The union of Z, the sets Zs and the box (if given) by the method; every overload ends here, so
-/// the checks run once and under the one entry.
+/// The union of Z, the sets Zs and the interval (if given) by the method; every overload ends here,
+/// so the checks run once and under the one entry.
 Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *box,
                    const std::string &method, std::optional<int> order) {
     // check inputs
@@ -190,7 +191,7 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
     return aux_linprog(all);
 }
 
-/// The entry points below forward here, so the checks run once; the point and the box are
+/// The entry points below forward here, so the checks run once; the point and the interval are
 /// converted by aux_unite after the options are checked.
 Zonotope aux_sets(const Zonotope &Z, const std::vector<Zonotope> &Zs, const std::string &method,
                   std::optional<int> order) {
@@ -231,7 +232,7 @@ Zonotope Zonotope::unite(const Zonotope &Z2, const std::string &method,
 
 Zonotope Zonotope::unite(const Interval &I, const std::string &method,
                          std::optional<int> order) const {
-    // 1. union with the box
+    // 1. union with the interval
     return aux_box(*this, I, method, order);
 }
 

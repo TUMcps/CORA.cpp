@@ -561,7 +561,7 @@ PolyZonotope priv_absorb_rounding(const PolyZonotope &set) {
     const int64_t n = set.dim(), q = set.independent_generators().shape()[0], k = q + n;
     // 2. the exponents of the old columns and one unit column per new factor
     Exponents E = priv_padded_exponents(set.exponents(), set.ids().size(), k);
-    // 3. the generators, the independent ones, then the zero columns of the error box
+    // 3. the generators, the independent ones, then the zero columns of the error interval
     const Tensor G = Tensor::concat(
         {set.generators(), set.independent_generators(), set.center().zeros_like({n, n})}, -2);
     // 4. the set with the new factors and no independent generators

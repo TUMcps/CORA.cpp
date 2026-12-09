@@ -58,7 +58,7 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The range of every row a'x over the zonotope Z: the box of its image A Z.
+/// The range of every row a'x over the zonotope Z: the interval of its image A Z.
 std::pair<std::vector<double>, std::vector<double>> aux_range(const Zonotope &Z, const Tensor &A) {
     const Interval box = Z.linear_map(A).interval();
     return {box.inf().data(), box.sup().data()};

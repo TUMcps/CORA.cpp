@@ -7,9 +7,9 @@ and only a point that the confirm callback takes (the scoring's check and the ro
 cora.nn.verify) is sat. A case whose free inputs all reach the graph only through a Cast to an
 integer type (cctsdb_yolo's patch position: Gather of one element, then Cast to int64) is a finite
 set of cells, on each of which the cast values are constant; each cell's point runs (IntegerCells).
-Any other case: the box's center, then signed gradient steps from it and from random points, the
-gradient that of the float surrogate of cora.nn.onnx_network.OnnxNetwork (QuantizeLinear's round and
-clip dropped, the gradient of the quantized network being 0 almost everywhere), every iterate
+Any other case: the interval's center, then signed gradient steps from it and from random points,
+the gradient that of the float surrogate of cora.nn.onnx_network.OnnxNetwork (QuantizeLinear's round
+and clip dropped, the gradient of the quantized network being 0 almost everywhere), every iterate
 replayed by onnxruntime; random points alone where OnnxNetwork cannot run the graph. An
 int8-quantized graph's int8 products saturate on an AVX2 CPU (the scoring's;
 cora.nn.quantized_replay), and its outputs there are those of another network: a candidate must lie
@@ -34,8 +34,8 @@ Inputs:
           deadline - the time (time.monotonic()) after which the search stops
           confirm - the callback that takes a point x and returns its output, or None if the point
             is no counterexample
-          case - one case of the property: a box of the inputs and the unsafe polytopes
-          dtype - the dtype in which the box is read (default float32)
+          case - one case of the property: an interval of the inputs and the unsafe polytopes
+          dtype - the dtype in which the interval is read (default float32)
 
 Outputs:
           x - the first point that confirm takes (n), None if there is none before the deadline
@@ -104,7 +104,7 @@ class OnnxAttack:
     def run(self, deadline, confirm):
         """(x, y, stats) of the first point that the confirm callback takes (confirm(x): the
         output or None), x None if none before the deadline: the cells of each case that is a
-        set of cells, then the search on the boxes of the others, case by case in turns."""
+        set of cells, then the search on the intervals of the others, case by case in turns."""
         searches = []
         for case in self.prop.cases:
             cells = IntegerCells.of(self.network, case, self.dtype)
@@ -114,7 +114,7 @@ class OnnxAttack:
                     return (*found, self.stats)
             else:
                 searches.append(self._search(case, confirm))
-        # the boxes in turns, one step of each search at a time
+        # the intervals in turns, one step of each search at a time
         while searches and time.monotonic() < deadline:
             for search in list(searches):
                 found = next(search, STOP)
@@ -141,7 +141,7 @@ class OnnxAttack:
         return None
 
     def _search(self, case, confirm):
-        """The search on the case's box as a generator: each step yields (x, y) of a confirmed
+        """The search on the case's interval as a generator: each step yields (x, y) of a confirmed
         point or None. The center first, then signed gradient steps of the surrogate from the
         center and from random points (random points alone without a gradient)."""
         lo, hi = _float_box(case.lo, case.hi, self.dtype)
@@ -154,7 +154,7 @@ class OnnxAttack:
             for _ in range(STEPS_PER_RESTART):
                 g = self._gradient(case, x)
                 if g is None or not np.any(g):
-                    # no gradient: a random corner of the box
+                    # no gradient: a random corner of the interval
                     x = np.where(self.rng.random(len(x)) < 0.5, lo, hi).astype(self.dtype)
                     yield self._try(case, x[None], confirm)
                     break
@@ -253,7 +253,7 @@ class OnnxAttack:
 class IntegerCells:
     """The cells of a case whose free inputs (lo < hi) are each read by the graph only through a
     Cast to an integer type, of a Gather of that one element of the flat input (cctsdb_yolo's
-    patch position): the integer values each such input takes on the box, all their
+    patch position): the integer values each such input takes on the interval, all their
     combinations. On a cell the network is a function of the fixed inputs alone. ONNX's Cast to
     an integer truncates: the values of input i on [lo_i, hi_i] (read in float32 or as a real)
     are the integers from trunc(lo_i) to trunc(hi_i), the bounds' float32 roundings too."""
@@ -285,11 +285,11 @@ class IntegerCells:
         return np.stack([g.reshape(-1) for g in grids], axis=1)
 
     def boxes(self, cell):
-        """The input boxes [(lo, hi)] (float64) of a cell (its integers, one per free input) that
-        cover it: the box in the reals and the float32 box (the bounds rounded to the nearest
-        float32, as the scoring reads them), each free input cut to the values that truncate
-        to its integer; a box that misses the cell left out. Both, not their hull: a fixed
-        input is then a point in each (a box of one float32 step loses the tightness of the
+        """The input intervals [(lo, hi)] (float64) of a cell (its integers, one per free input)
+        that cover it: the interval in the reals and the float32 interval (the bounds rounded to the
+        nearest float32, as the scoring reads them), each free input cut to the values that truncate
+        to its integer; an interval that misses the cell left out. Both, not their hull: a fixed
+        input is then a point in each (an interval of one float32 step loses the tightness of the
         enclosures, cora.nn.onnx_intervals, through deep networks)."""
         out = []
         for lo, hi in ((self.case.lo, self.case.hi),
@@ -305,7 +305,7 @@ class IntegerCells:
         return out
 
     def excluded(self, intervals, deadline, workers=1):
-        """True if no cell's boxes reach the case's unsafe set by the enclosures of intervals
+        """True if no cell's intervals reach the case's unsafe set by the enclosures of intervals
         (an OnnxIntervals), False at the first cell that may (an undecided node, or an output
         bound in a polytope), None at the deadline; the cells on workers threads."""
         from concurrent.futures import ThreadPoolExecutor
@@ -336,9 +336,9 @@ class IntegerCells:
         return True
 
     def points(self):
-        """A point (count, n) in the input type in each cell that the float32 box meets, the
+        """A point (count, n) in the input type in each cell that the float32 interval meets, the
         fixed inputs at their value: each free input at its integer plus a half, clipped to the
-        box; a cell the box only meets in the reals (no float32 point) is left out."""
+        interval; a cell the interval only meets in the reals (no float32 point) is left out."""
         lo, hi = _float_box(self.case.lo, self.case.hi, self.dtype)
         cells = self.cells()
         x = np.repeat(lo[None].astype(self.dtype), len(cells), axis=0)
@@ -349,19 +349,19 @@ class IntegerCells:
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-MAX_CELLS = 1 << 16  # cells of a case at most, else the search on its box
+MAX_CELLS = 1 << 16  # cells of a case at most, else the search on its interval
 CELL_BATCH = 64  # cells' points per onnxruntime call (one run each without a batch axis)
-FIRST_STEP = 0.5  # of the box's width, the first signed step (from the center: a corner)
+FIRST_STEP = 0.5  # of the interval's width, the first signed step (from the center: a corner)
 STEP_DECAY = 0.7  # each further step of a restart this much shorter
-MIN_STEP = 0.01  # of the box's width, the shortest step
+MIN_STEP = 0.01  # of the interval's width, the shortest step
 STEPS_PER_RESTART = 12  # signed steps from one starting point
 STOP = object()  # a search that has ended
 
 
 def _float_box(lo, hi, dtype):
-    """The box in the input type, inside [lo, hi]: the least value at or above lo and the largest
-    at or below hi (float64 arrays of values of dtype); a bound between two values of a degenerate
-    box (lo = hi) is its nearest value."""
+    """The interval in the input type, inside [lo, hi]: the least value at or above lo and the
+    largest at or below hi (float64 arrays of values of dtype); a bound between two values of a
+    degenerate interval (lo = hi) is its nearest value."""
     low, high = np.asarray(lo, dtype=dtype), np.asarray(hi, dtype=dtype)
     low = np.where(low < lo, np.nextafter(low, dtype(np.inf)), low)
     high = np.where(high > hi, np.nextafter(high, dtype(-np.inf)), high)

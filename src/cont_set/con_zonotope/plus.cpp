@@ -14,7 +14,7 @@
 //           cz - constrained zonotope of dimension n
 //           S - constrained zonotope of dimension n
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           v - point (batch..., n)
 //
 // Outputs:

@@ -89,7 +89,7 @@ CORA_FROM_NUMBERS cora::sets::Polytope Polytope::nominal() const {
 
 cora::sets::Polytope Polytope::gather() const {
     if (!exact()) {
-        CORA_FAIL(Error::wrong_value, "lean: the oracle's polytope has a nonempty error box");
+        CORA_FAIL(Error::wrong_value, "lean: the oracle's polytope has a nonempty error interval");
     }
     return nominal();
 }
@@ -142,7 +142,7 @@ Interval Polytope::center() const {
     return ask("polytope.center", {{"P", *this}}).get<Interval>("I");
 }
 
-// the vertex form: the box and the mean, the hull, the conversion and the cloud
+// the vertex form: the interval and the mean, the hull, the conversion and the cloud
 
 Polytope Polytope::convex_hull(const Polytope &P2) const {
     return aux_set(ask("polytope.convHull", {{"P", *this}, {"P2", P2}}));

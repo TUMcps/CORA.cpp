@@ -44,7 +44,7 @@ namespace {
 
 // ConZonotope -------------------------------------------------------------------------------------
 
-/// A constrained zonotope from Python: a ConZonotope, or a zonotope or a box as one.
+/// A constrained zonotope from Python: a ConZonotope, or a zonotope or an interval as one.
 ConZonotope con_zonotope_of(const py::handle &o) {
     if (py::isinstance<ConZonotope>(o)) {
         return py::cast<ConZonotope>(o);

@@ -4,10 +4,10 @@
 //
 // The sets of the batch are given by their parts; q >= m, the factors without generators are
 // padded. Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter
-// times, and the box follows from them; "exact" solves a linear program per bound on the host. The
-// first num_union_const rows of A x <= b are a union: the bounds are the least and the largest of
-// the bounds of each of these rows with the other rows. A member without a point has NaN bounds (0
-// for bl and bu). Any batch shape works, the result has it too. The union rows are treated
+// times, and the interval follows from them; "exact" solves a linear program per bound on the host.
+// The first num_union_const rows of A x <= b are a union: the bounds are the least and the largest
+// of the bounds of each of these rows with the other rows. A member without a point has NaN bounds
+// (0 for bl and bu). Any batch shape works, the result has it too. The union rows are treated
 // differently from the MATLAB implementation (docs/cora-differences.md).
 //
 // Syntax:
@@ -36,7 +36,7 @@
 //               "coralean"          the order of the formalized sums, bit-exact with the oracle
 //
 // Outputs:
-//           r - the bounds: l, u box of the sets (batch..., n); bl, bu bounds of the factors
+//           r - the bounds: l, u interval of the sets (batch..., n); bl, bu bounds of the factors
 //             (batch..., q)
 //
 // See also: ConZonotope::interval, ConZonotope::interval_tight
@@ -129,7 +129,7 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
             value = r.fval;
             return r.status == LinProgResult::Status::optimal;
         };
-        // the box of the coordinates, then the bounds of the factors; the first failure ends it
+        // the interval of the coordinates, then the factor bounds; the first failure ends it
         bool feasible = true;
         for (int64_t j = 0; j < n && feasible; ++j) {
             const auto row = host_G.begin() + (i * n + j) * q;
@@ -178,7 +178,7 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
                                             "' is not supported; use 'fourier-motzkin' or 'exact'");
     }
     const auto [bl, bu] = aux_fourier_motzkin(A, b, options.max_iter, options.order);
-    // the box of the factors, mapped by G: center and radius
+    // the interval enclosure of the factors, mapped by G: center and radius
     const Tensor center = c + G.matmul((bu + bl) * 0.5);
     const Tensor radius = dr + G.abs().matmul((bu - bl) * 0.5);
     return {center - radius, center + radius, bl, bu};
@@ -246,7 +246,7 @@ int64_t aux_batch_size(const std::vector<int64_t> &lead) {
     return B;
 }
 
-/// The bounds of a batch without constraints: the zonotope's box and the unit box.
+/// The bounds of a batch without constraints: the zonotope's interval and the unit box.
 Bounds aux_unconstrained(const Tensor &c, const Tensor &G, const Tensor &dr) {
     const int64_t B = c.shape()[0], m = G.shape()[2];
     const Tensor radius = dr + G.abs_sum();
@@ -261,7 +261,7 @@ Bounds aux_constrained(const Tensor &c, const Tensor &G, const Tensor &dr, const
     const int64_t n = c.shape()[1], m = G.shape()[2], q = A.shape()[2];
     const Tensor padded = Tensor::concat({G, zeros_block(G, n, q - m)}, -1);
     const Bounds r = aux_union(c, padded, dr, A, b, num_union_const, options);
-    // a member without a point: the factor bounds cross, or the box is not a number
+    // a member without a point: the factor bounds cross, or the interval is not a number
     const Tensor crossed = r.bl.greater(r.bu).any(-2, true);
     const Tensor missing = r.l.isnan().maximum(r.u.isnan()).any(-2, true).maximum(crossed);
     const Tensor nan = r.l.full_like(r.l.shape(), kNaN);

@@ -1,6 +1,6 @@
 // vertices - the vertices of the whole plane
 //
-// The vertices of the box (-Inf, Inf)^2. R^0 has no box (Error::out_of_domain).
+// The vertices of the interval (-Inf, Inf)^2. R^0 has no interval (Error::out_of_domain).
 //
 // Syntax:
 //           V = F.vertices();

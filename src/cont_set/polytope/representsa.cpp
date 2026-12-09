@@ -22,7 +22,7 @@
 //             "halfspace"      one halfspace
 //             "hyperplane"     one equality and no inequality
 //             "conHyperplane"  a hyperplane cut by inequalities
-//             "interval"       the rows with one nonzero entry are the bounds of a box
+//             "interval"       the rows with one nonzero entry are the bounds of an interval
 //             "ellipsoid"      a bounded one-dimensional set, or a point
 //             "capsule"        a bounded one-dimensional set
 //             "zonotope"       Error::not_supported
@@ -101,7 +101,7 @@ bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
 
 // Tests of the set --------------------------------------------------------------------------------
 
-/// The support function of the box (lb, ub) along a, as an Interval gives it.
+/// The support function of the interval (lb, ub) along a, as an Interval gives it.
 double aux_box_support(const Tensor &like, const Row &lb, const Row &ub, const Row &a, bool upper) {
     const Interval box(priv_vector_tensor(like, lb), priv_vector_tensor(like, ub));
     Row direction = a;
@@ -114,7 +114,7 @@ double aux_box_support(const Tensor &like, const Row &lb, const Row &ub, const R
     return upper ? value : -value;
 }
 
-/// Whether the rows with one nonzero entry bound the set to a box and the others add nothing
+/// Whether the rows with one nonzero entry bound the set to an interval and the others add nothing
 ///: a bound of a row is its offset over the norm of the row.
 bool aux_is_interval(const Polytope &P, double tol) {
     const HostH H = priv_host_h(P.constraints());
@@ -145,13 +145,13 @@ bool aux_is_interval(const Polytope &P, double tol) {
             lb[i] = std::max(-offsets[c] / priv_norm(a), lb[i]);
         }
     }
-    // a row with several entries must not cut the box
+    // a row with several entries must not cut the interval
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     for (std::size_t c = 0; c < rows.size(); ++c) {
         if (!check[c] || aux_box_support(like, lb, ub, rows[c], true) <= offsets[c]) {
             continue;
         }
-        // the box is empty if it is beyond the row, else the row decides about emptiness
+        // the interval is empty if it is beyond the row, else the row decides about emptiness
         if (aux_box_support(like, lb, ub, rows[c], false) > offsets[c]) {
             return true;
         }
@@ -221,7 +221,7 @@ bool aux_is_point(const Polytope &P, Tol tol) {
     return !full && subspace.shape().back() == 0;
 }
 
-/// Whether the origin is the set: it contains the origin and its box is smaller than tol.
+/// Whether the origin is the set: it contains the origin and its interval is smaller than tol.
 bool aux_is_origin(const Polytope &P, double tol) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol).all()) {

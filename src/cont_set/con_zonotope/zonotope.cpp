@@ -1,10 +1,10 @@
 // zonotope - a zonotope that contains a constrained zonotope
 //
 // Method "nullSpace" solves the constraints for a particular solution p and a basis T of the null
-// space of A: the factors are p + T y, y ranges over a box found by a linear program per bound, and
-// the zonotope is the image of that box. Method "reduce" reduces the set to about n + 1 generators
-// per dimension (Girard) and drops the constraints. A set without constraints is its zonotope. An
-// empty set is Error::empty_set, there is no empty zonotope. Not a batch.
+// space of A: the factors are p + T y, y ranges over an interval found by a linear program per
+// bound, and the zonotope is the image of that interval. Method "reduce" reduces the set to about n
+// + 1 generators per dimension (Girard) and drops the constraints. A set without constraints is its
+// zonotope. An empty set is Error::empty_set, there is no empty zonotope. Not a batch.
 //
 // Syntax:
 //           Z = cz.zonotope();
@@ -84,13 +84,13 @@ std::pair<std::vector<double>, std::vector<double>> aux_ranges(const Tensor &T, 
     return {lb, ub};
 }
 
-/// The zonotope of the null space method: the factors p + T y with y in a box.
+/// The zonotope of the null space method: the factors p + T y with y in an interval.
 Zonotope aux_null_space(const ConZonotope &cz) {
     const Tensor &c = cz.c().expand_dims(-1), &G = cz.generators().matrix_transpose();
     const Tensor p = cz.A().pinv().matmul(priv_b_column(cz)), T = null_space(cz.A());
     const int64_t k = T.shape()[1];
     const auto [lb, ub] = aux_ranges(T, p);
-    // a box of one point (up to rounding) is that point, by the relative spread test
+    // an interval of one point (up to rounding) is that point, by the relative spread test
     double spread = 0.0, size = 0.0;
     std::vector<double> mid(static_cast<std::size_t>(k)), rad(static_cast<std::size_t>(k));
     for (int64_t j = 0; j < k; ++j) {

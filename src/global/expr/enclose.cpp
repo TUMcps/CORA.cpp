@@ -1,4 +1,4 @@
-// enclose - a range that contains every value of an expression over a box
+// enclose - a range that contains every value of an expression over an interval
 //
 // Evaluates the expression on ranges (lo, hi) with interval arithmetic, one range per variable, all
 // of one shape: a sum adds the bounds, a difference subtracts crosswise, a product takes the least
@@ -16,7 +16,7 @@
 // Inputs:
 //           f - an expression
 //           fs - a list of expressions
-//           x - the box, one range per variable (...); all of one shape
+//           x - the interval, one range per variable (...); all of one shape
 //
 // Outputs:
 //           R - the range of f (...), the shape of the ranges in x; one range per expression of fs

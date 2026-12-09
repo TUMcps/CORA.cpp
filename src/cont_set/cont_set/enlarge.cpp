@@ -1,7 +1,7 @@
 // enlarge - a set scaled about its center
 //
-// The center is subtracted, the set scaled coordinate by coordinate and the center added back. A
-// box scales its half-widths (an unbounded one stays unbounded, and a factor below 1 on it is
+// The center is subtracted, the set scaled coordinate by coordinate and the center added back. An
+// interval scales its half-widths (an unbounded one stays unbounded, and a factor below 1 on it is
 // Error::not_supported) and a bundle scales every member about its own center.
 //
 //           R = c + diag(f) (S - c)

@@ -1,9 +1,9 @@
 // tanh - the hyperbolic tangent of an expression
 //
 // A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
-// elementwise hyperbolic tangent. Over a range it is the box operation of Interval, which checks
-// the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it, is (1 -
-// tanh(a)^2) times the derivative of a.
+// elementwise hyperbolic tangent. Over a range it is the interval operation of Interval, which
+// checks the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it,
+// is (1 - tanh(a)^2) times the derivative of a.
 //
 // Syntax:
 //           b = tanh(a);

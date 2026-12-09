@@ -11,7 +11,7 @@
 //           d - direction (..., n)
 //
 // Outputs:
-//           rho - max_{x in cz} d'x, shape (...), or the range [min, max] as a box
+//           rho - max_{x in cz} d'x, shape (...), or the range [min, max] as an interval
 //
 // See also: priv_support, Zonotope::support_function
 

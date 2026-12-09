@@ -30,7 +30,7 @@
 //           b - inequality offset (batch..., m)
 //           Ae - equality matrix (batch..., k, n)
 //           be - equality offset (batch..., k)
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           E - the empty set of dimension n
 //           F - the whole space of dimension n
 //           Z - a zonotope of dimension n

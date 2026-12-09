@@ -1,16 +1,16 @@
-"""vnnlib - a VNN-LIB 1.0 or 2.0 property as input boxes and disjunctions of output polytopes
+"""vnnlib - a VNN-LIB 1.0 or 2.0 property as input intervals and disjunctions of output polytopes
 
-A property is a list of cases; a case is an input box [lo, hi] and the unsafe output set, a union
-of polytopes {y : A y <= b}. The property is violated (sat) if some input of a box maps into the
-union of its case. A 2.0 property may declare several networks (VNN-COMP 2026's equal-to and
-isomorphic-to pairs): their inputs and their outputs are stacked in the order of declaration
+A property is a list of cases; a case is an input interval [lo, hi] and the unsafe output set, a
+union of polytopes {y : A y <= b}. The property is violated (sat) if some input of an interval maps
+into the union of its case. A 2.0 property may declare several networks (VNN-COMP 2026's equal-to
+and isomorphic-to pairs): their inputs and their outputs are stacked in the order of declaration
 (Property.networks gives the offsets), and the input constraints that relate inputs (X_f[i] ==
 X_g[i], X_g[0] <= X_f[0]) are the case's relations, sum_i a_i x_i + c <= 0 (cora.nn.joint_network
-turns them into a box of new inputs). VNN-LIB 1.0 is read with the semantics of the VNN-COMP
-scoring parser (vnncomp2026_results/SCORING/vnnlib_v1.py: box asserts, one top-level disjunction,
-cases of the same box merged); VNN-LIB 2.0 by the reference parser (the vnnlib package), its
-assertions multiplied out into the same cases. Inputs and outputs are indexed flat, in C order of
-their ONNX shapes.
+turns them into an interval of new inputs). VNN-LIB 1.0 is read with the semantics of the VNN-COMP
+scoring parser (vnncomp2026_results/SCORING/vnnlib_v1.py: interval asserts, one top-level
+disjunction, cases of the same interval merged); VNN-LIB 2.0 by the reference parser (the vnnlib
+package), its assertions multiplied out into the same cases. Inputs and outputs are indexed flat, in
+C order of their ONNX shapes.
 
 Syntax:
           prop = read_vnnlib(path, num_inputs, num_outputs)
@@ -30,10 +30,10 @@ Inputs:
           output_shape - the ONNX shape of the output, e.g. (1, 5)
 
 Outputs:
-          prop - the property: prop.cases[k].lo and .hi are the float64 input box (n), .polytopes
-            the unsafe polytopes [(A, b)] with A (k, m) and b (k), .relations the relations
-            [({input: a_i}, c)] of sum a_i x_i + c <= 0; prop.networks is the list of NetworkInfo
-            of a 2.0 query (None for 1.0)
+          prop - the property: prop.cases[k].lo and .hi are the float64 input interval (n),
+            .polytopes the unsafe polytopes [(A, b)] with A (k, m) and b (k), .relations the
+            relations [({input: a_i}, c)] of sum a_i x_i + c <= 0; prop.networks is the list of
+            NetworkInfo of a 2.0 query (None for 1.0)
           specs - one Specification.unsafe_set per polytope of the case
           text - the 2.0 form of the 1.0 file, as VNN-COMP's repository writes it
 
@@ -59,7 +59,7 @@ import numpy as np
 
 @dataclass
 class Case:
-    """An input box [lo, hi] and the unsafe outputs: the union of the polytopes A y <= b."""
+    """An input interval [lo, hi] and the unsafe outputs: the union of the polytopes A y <= b."""
 
     lo: np.ndarray
     hi: np.ndarray
@@ -190,12 +190,12 @@ def positional(text):
 
 @functools.lru_cache(maxsize=2)
 def parse_with_boxes(text):
-    """(query, boxes) of a 2.0 text: the reference parser's query of the text without its box
-    lines, (assert (and (>= X[i] a) (<= X[i] b))) of one declared input each (or <= first), and
-    those as boxes {input name: (flat indices, lower, upper bounds)}; the whole text by the parser
-    (boxes {}) if a box line names no input, or not by its full index. A box line is a conjunct
-    of every case, as the parser makes it. Parsed once per text (the load and the scoring's
-    check of a counterexample read the same text: smart_turn's 120 MB, 10 s), the bounds
+    """(query, intervals) of a 2.0 text: the reference parser's query of the text without its
+    interval lines, (assert (and (>= X[i] a) (<= X[i] b))) of one declared input each (or <= first),
+    and those as intervals {input name: (flat indices, lower, upper bounds)}; the whole text by the
+    parser (intervals {}) if an interval line names no input, or not by its full index. An interval
+    line is a conjunct of every case, as the parser makes it. Parsed once per text (the load and the
+    scoring's check of a counterexample read the same text: smart_turn's 120 MB, 10 s), the bounds
     read-only."""
     import vnnlib
 
@@ -235,7 +235,7 @@ def parse_with_boxes(text):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-# A box line of one input: (assert (and (>= X[0,1] 0.25) (<= X[0,1] 0.5))), either bound first
+# An interval line of one input: (assert (and (>= X[0,1] 0.25) (<= X[0,1] 0.5))), either bound first
 NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
 BOX_LINE = re.compile(r"\s*\(assert \(and \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, ?\d+)*)\] "
                       + NUMBER + r"\) \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, ?\d+)*)\] "
@@ -284,7 +284,7 @@ def statements(text):
 
 
 class _Case1:
-    """A case while a 1.0 file is read: the box as [lo, hi] lists and the rows of A y <= b."""
+    """A case while a 1.0 file is read: the interval as [lo, hi] lists and the rows of A y <= b."""
 
     def __init__(self, n):
         self.lo, self.hi, self.rows, self.rhs = [-np.inf] * n, [np.inf] * n, [], []
@@ -349,7 +349,7 @@ def _read_v1(text, n, m):
                 for k in range(len(words) // 3):
                     copy.add(*words[3 * k : 3 * k + 3], m)
                 cases.append(copy)
-    # cases of the same box are one case with several polytopes
+    # cases of the same interval are one case with several polytopes
     merged = {}
     for case in cases:
         key = (tuple(case.lo), tuple(case.hi))
@@ -368,11 +368,12 @@ def _read_v1(text, n, m):
 def _read_v2(text, n, m):
     """The cases, the query and the networks of a VNN-LIB 2.0 text: parsed and type-checked by the
     reference parser, each assertion in disjunctive normal form, the conjunction of the assertions
-    multiplied out, and every conjunct split into its input box, its relations of inputs and its
-    output polytope. n, m: the stacked inputs and outputs (None: those of the query)."""
+    multiplied out, and every conjunct split into its input interval, its relations of inputs and
+    its output polytope. n, m: the stacked inputs and outputs (None: those of the query)."""
 
-    # the box lines of inputs read apart (smart_turn's 1268224: 60 s by the parser), the rest by
-    # the reference parser, which refuses an exponent (1e-05): positional, as VNN-COMP's own files
+    # the interval lines of inputs read apart (smart_turn's 1268224: 60 s by the parser), the rest
+    # by the reference parser, which refuses an exponent (1e-05): positional, as VNN-COMP's own
+    # files
     query, boxes = parse_with_boxes(text)
     if any(net.hidden for net in query.networks):
         raise NotImplementedError("vnnlib: networks without hidden variables are supported")
@@ -387,13 +388,13 @@ def _read_v2(text, n, m):
     for assertion in query.assertions:
         dnf = assertion.expr.to_dnf()
         if len(dnf) == 1:
-            # one conjunct (a box's bound): appended in place, not every list copied (vggnet16's
-            # 301057 assertions made that quadratic)
+            # one conjunct (an interval's bound): appended in place, not every list copied
+            # (vggnet16's 301057 assertions made that quadratic)
             for c in conjuncts:
                 c.extend(dnf[0])
             continue
         conjuncts = [c + list(d) for c in conjuncts for d in dnf]
-    # each atom's linear form once (a box atom is shared by every conjunct of the disjunction)
+    # each atom's linear form once (an interval atom is shared by every conjunct of the disjunction)
     forms = {}
     merged = {}
     for atoms in conjuncts:
@@ -405,7 +406,7 @@ def _read_v2(text, n, m):
             for form in forms[id(atom)]:
                 _add_atom(case, form)
         if boxes:
-            # the box lines, every conjunct's like any assertion of one conjunct
+            # the interval lines, every conjunct's like any assertion of one conjunct
             case.lo = np.maximum(case.lo, box_lo).tolist()
             case.hi = np.minimum(case.hi, box_hi).tolist()
             if any(lo > hi for lo, hi in zip(case.lo, case.hi, strict=True)):
@@ -469,7 +470,7 @@ def _linear_atoms(atom, n, m, offsets=None):
     if len(kinds) != 1 or kinds - {"Input", "Output"}:
         raise NotImplementedError("vnnlib: a constraint that mixes inputs and outputs")
     kind = kinds.pop()
-    # an input's row as its nonzero coefficients {index: c} (a dense row per atom of a box of
+    # an input's row as its nonzero coefficients {index: c} (a dense row per atom of an interval of
     # vggnet16's 150528 inputs costs n^2: 734 s), an output's row dense
     if kind == "Input":
         row = {flat: c for (_, flat), c in coeffs.items() if c != 0}

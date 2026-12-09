@@ -3,8 +3,8 @@
 // The set is compacted first. If it has at most order * n generators in the two blocks it is
 // returned. Otherwise the generators of both blocks are ranked by Girard's measure ||g||_1 -
 // ||g||_inf, the larger first, ties in order. The (order - 1) n best stay, each block in its own
-// ranking, and the rest becomes a box of n independent generators, the sums of |g| over the dropped
-// ones. The constraint stays.
+// ranking, and the rest becomes an interval of n independent generators, the sums of |g| over the
+// dropped ones. The constraint stays.
 //
 // Syntax:
 //           S = cPZ.reduce();
@@ -132,7 +132,8 @@ Kept aux_kept_generators(const ConPolyZono &X, int order) {
             {ri.begin() + ki, ri.end()}};
 }
 
-/// The radii of the box of the dropped generators: the row sums of both blocks added.
+/// The radii of the interval enclosure of the dropped generators: the row sums of both blocks
+/// added.
 std::vector<double> aux_dropped_box(const ConPolyZono &X, const Kept &kept) {
     const int64_t n = X.dim();
     const std::vector<double> r1 = aux_radius(X.generators().data(), kept.drop_d, n),
@@ -144,8 +145,8 @@ std::vector<double> aux_dropped_box(const ConPolyZono &X, const Kept &kept) {
     return r;
 }
 
-/// The polynomial zonotope of the kept generators, with the box of radii r as independent
-/// generators.
+/// The polynomial zonotope of the kept generators, with the interval enclosure of radii r as
+/// independent generators.
 PolyZonotope aux_reduced_zonotope(const ConPolyZono &X, const Kept &kept,
                                   const std::vector<double> &r) {
     Exponents E;
@@ -189,9 +190,9 @@ ConPolyZono ConPolyZono::reduce(int order) const {
     }
     // 3. the generators that stay and those that are dropped
     const Kept kept = aux_kept_generators(X, order);
-    // 4. the box of the dropped generators
+    // 4. the interval enclosure of the dropped generators
     const std::vector<double> r = aux_dropped_box(X, kept);
-    // 5. the reduced set: the kept generators and the box, the same constraints
+    // 5. the reduced set: the kept generators and the interval, the same constraints
     return {aux_reduced_zonotope(X, kept, r), X.cons_};
 }
 

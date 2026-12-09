@@ -1,9 +1,9 @@
 // vertices - polygons that enclose a constrained polynomial zonotope, for plotting
 //
 // The set is split along its longest generators (split_longest_gen) four times; a piece whose
-// constraint cannot hold (the box of the rows' polynomial, PolyLevelSet::lhs, misses 0) is
-// dropped, and each other piece is drawn as its zonotope (zonotope()). CORA plots the union of
-// the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
+// constraint cannot hold (the interval enclosure of the rows' polynomial, PolyLevelSet::lhs, misses
+// 0) is dropped, and each other piece is drawn as its zonotope (zonotope()). CORA plots the union
+// of the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
 //
 // Syntax:
 //           V = cPZ.vertices();
@@ -41,7 +41,8 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the rows of the set can hold: 0 lies in the box of every row's polynomial.
+/// Whether the rows of the set can hold: 0 lies in the interval enclosure of every row's
+/// polynomial.
 bool aux_feasible(const ConPolyZono &S) {
     if (S.constraints().num_rows() == 0) {
         return true;

@@ -1,15 +1,15 @@
 // priv_set_loss - set-based training
 //
 // The loss of the output zonotopes of the inputs' noise balls (Koller, Ladner, Althoff): each
-// point x becomes the box [x - noise, x + noise] cut to the input space, as a zonotope with the
-// generators of init_gens (the box's own, random ones, or those of the inputs with the largest
-// gradient); the batch goes through evaluate_zonotope_batch, whose activations are lines over the
-// neurons' bounds with an error generator each. The loss is (1 - tau) the objective of the center +
-// tau the size of the generators (sum of absolute values, or the F-radius, divided by the batch,
-// the output dimension and the noise). The backward pass is autograd's through the propagation (the
-// lines move with the bounds; with exact_backprop false they are detached, held), or CORA's
-// backpropZonotopeBatch with its exact_backprop (custom_backward). The F-radius of a zero set has
-// the gradient 0.
+// point x becomes the interval [x - noise, x + noise] cut to the input space, as a zonotope with
+// the generators of init_gens (the interval's own, random ones, or those of the inputs with the
+// largest gradient); the batch goes through evaluate_zonotope_batch, whose activations are lines
+// over the neurons' bounds with an error generator each. The loss is (1 - tau) the objective of the
+// center + tau the size of the generators (sum of absolute values, or the F-radius, divided by the
+// batch, the output dimension and the noise). The backward pass is autograd's through the
+// propagation (the lines move with the bounds; with exact_backprop false they are detached, held),
+// or CORA's backpropZonotopeBatch with its exact_backprop (custom_backward). The F-radius of a zero
+// set has the gradient 0.
 //
 // Syntax:
 //           auto loss = priv_set_loss(SetOptions{});
@@ -74,7 +74,7 @@ class SetLoss final : public TorchLoss {
         if (noise == 0.0) {
             return priv_point_value(objective_, net, xt, tt);
         }
-        // the boxes around the points, cut to the input space: their centers and radii
+        // the interval enclosures of the points, cut to the input space: their centers and radii
         const auto [l, u] = priv_input_box(o_.perturbation, x, noise);
         const torch::Tensor centers = 0.5 * (u + l), radii = 0.5 * (u - l);
         ZonotopeBatchOptions zo;
@@ -91,7 +91,8 @@ class SetLoss final : public TorchLoss {
     // NOLINTEND(clones)
 
   private:
-    /// The input generators (B, q, n) of the boxes with the radii `radius` (B, n) around `center`.
+    /// The input generators (B, q, n) of the intervals with the radii `radius` (B, n) around
+    /// `center`.
     torch::Tensor generators(const NeuralNetwork &net, const torch::Tensor &center,
                              const torch::Tensor &radius, const torch::Tensor &t, double noise) {
         const int64_t B = center.size(0), n = center.size(1);

@@ -1,9 +1,9 @@
 // sinh - the hyperbolic sine of an expression
 //
 // A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
-// elementwise hyperbolic sine. Over a range it is the box operation of Interval, which checks the
-// domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it, is cosh(a)
-// times the derivative of a.
+// elementwise hyperbolic sine. Over a range it is the interval operation of Interval, which checks
+// the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it, is
+// cosh(a) times the derivative of a.
 //
 // Syntax:
 //           b = sinh(a);

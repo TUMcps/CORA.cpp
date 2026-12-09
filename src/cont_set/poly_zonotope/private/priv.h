@@ -96,7 +96,7 @@ Exponents priv_extended_exponents(const Exponents &E, std::size_t rows);
 /// unit column per new factor.
 Exponents priv_padded_exponents(const Exponents &E, std::size_t p, int64_t k);
 
-/// The rounding absorbed at an empty error box: the independent generators and one zero
+/// The rounding absorbed at an empty error interval: the independent generators and one zero
 /// column per coordinate become dependent generators, each on a new factor. Nothing is merged.
 PolyZonotope priv_absorb_rounding(const PolyZonotope &set);
 

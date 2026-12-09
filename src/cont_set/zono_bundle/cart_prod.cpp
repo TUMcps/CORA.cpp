@@ -1,9 +1,9 @@
 // cart_prod - the Cartesian product of a zonotope bundle with a set or a point
 //
 // The product is exact. With a bundle, every member of this bundle is multiplied with every member
-// of the other, this bundle's index the outer one. With a zonotope, a box or a point it is member
-// by member: the second set goes behind every member, a point adds rows of zeros to the generators.
-// The static form puts the point in front.
+// of the other, this bundle's index the outer one. With a zonotope, an interval or a point it is
+// member by member: the second set goes behind every member, a point adds rows of zeros to the
+// generators. The static form puts the point in front.
 //
 // Syntax:
 //           R = bundle.cart_prod(S);
@@ -16,7 +16,7 @@
 //           bundle - a zonotope bundle of dimension n
 //           S - a zonotope bundle of dimension n2
 //           Z - a zonotope of dimension n2
-//           I - a box of dimension n2, not empty (Error::not_supported)
+//           I - an interval of dimension n2, not empty (Error::not_supported)
 //           p - a point (n2); (n1) in the static form
 //
 // Outputs:
@@ -91,7 +91,8 @@ void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "cart_prod", false);
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported, std::string("cart_prod: the empty box has no zonotope"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("cart_prod: the empty interval has no zonotope"));
     }
 }
 
@@ -137,7 +138,7 @@ ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. so does the box, as its zonotope
+    // 1. so does the interval, as its zonotope
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(I); });
 }
 

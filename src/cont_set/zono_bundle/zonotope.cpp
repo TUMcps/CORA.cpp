@@ -1,7 +1,7 @@
 // zonotope - a zonotope that contains a zonotope bundle
 //
 // The member of least volume, the volume being the product over the rows of the sum of |G| along
-// the row (the volume of the box around the member). The first such member wins a tie.
+// the row (the volume of the interval enclosure of the member). The first such member wins a tie.
 //
 // Syntax:
 //           Z = bundle.zonotope();

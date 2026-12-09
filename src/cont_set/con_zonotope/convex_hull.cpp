@@ -2,7 +2,7 @@
 //
 // The hull is exact. It has one more generator for the weight of the two sets and one slack factor
 // per bound of the scaled factors. For a list of sets the weights of all sets add to one. A
-// zonotope, a box and a point are constrained zonotopes without constraints (a point has no
+// zonotope, an interval and a point are constrained zonotopes without constraints (a point has no
 // generators).
 //
 // Syntax:
@@ -17,7 +17,7 @@
 //           cz - constrained zonotope of dimension n
 //           S - constrained zonotope of dimension n
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           p - point (n)
 //           others - list of constrained zonotopes of dimension n; the hull of all of them and cz
 //           method - which construction builds the hull (optional):
@@ -78,7 +78,7 @@ ConZonotope aux_raghuraman(const ConZonotope &cz1, const ConZonotope &cz2) {
     const int64_t s = 2 * (m1 + m2);
     const Tensor c = (c1 + c2) * 0.5;
     const Tensor G = Tensor::concat({G1, G2, (c1 - c2) * 0.5, zeros_block(G1, n, s)}, -1);
-    // the rows of the weight: the scaled factors stay within the box of their set
+    // the rows of the weight: the scaled factors stay within the interval enclosure of their set
     const Tensor A31 = Tensor::concat(
         {identity_block(G1, m1), -identity_block(G1, m1), zeros_block(G1, 2 * m2, m1)}, -2);
     const Tensor A32 = Tensor::concat(
@@ -261,7 +261,7 @@ ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &metho
         aux_check_inputs(*this, I.dim(), method);
     }
 
-    // 1. the hull with the box
+    // 1. the hull with the interval
     return aux_hull(*this, ConZonotope(I), method);
 }
 

@@ -1,22 +1,23 @@
-// partition - a box cut into boxes of an equal grid
+// partition - an interval cut into intervals of an equal grid
 //
-// Each coordinate is cut into `splits` pieces, which gives splits^n boxes in the order of nested
-// loops over the coordinates, the first coordinate slowest. Piece k of a coordinate runs from inf +
-// f_lo(k) w to inf + f_hi(k + 1) w for the width w = sup - inf. The fractions at the cut k are the
-// smaller (f_lo) and the larger (f_hi) of k / splits and 1 - (splits - k) / splits, so that
-// neighbouring pieces overlap or touch and the pieces cover the box whatever the rounding.
+// Each coordinate is cut into `splits` pieces, which gives splits^n intervals in the order of
+// nested loops over the coordinates, the first coordinate slowest. Piece k of a coordinate runs
+// from inf + f_lo(k) w to inf + f_hi(k + 1) w for the width w = sup - inf. The fractions at the cut
+// k are the smaller (f_lo) and the larger (f_hi) of k / splits and 1 - (splits - k) / splits, so
+// that neighbouring pieces overlap or touch and the pieces cover the interval whatever the
+// rounding.
 //
 // Syntax:
 //           P = I.partition(splits);
 //
 // Inputs:
-//           I - a nonempty box of dimension n (Error::not_supported for an empty box or an interval
-//             matrix)
+//           I - a nonempty interval of dimension n (Error::not_supported for an empty interval or
+//             an interval matrix)
 //           splits - the number of pieces per coordinate, at least 1 (Error::wrong_value); splits^n
 //             above numerics::kMaxPieces is Error::out_of_memory
 //
 // Outputs:
-//           P - the splits^n boxes, each with bounds (batch..., n)
+//           P - the splits^n intervals, each with bounds (batch..., n)
 //
 // See also: split, enclose_points
 
@@ -94,16 +95,17 @@ std::pair<std::vector<double>, std::vector<double>> aux_cuts(int64_t piece, int6
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the number of splits is not positive, the box is empty or a matrix, or the pieces are
-/// too many.
+/// Raises if the number of splits is not positive, the interval is empty or a matrix, or the pieces
+/// are too many.
 void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
     if (!(splits >= 1)) {
         CORA_FAIL(Error::wrong_value, "partition: the number of splits must be positive, got " +
                                           std::to_string(splits));
     }
     if (!(!self.is_empty() && elem_rank == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("partition: only a nonempty box (not a matrix) can be partitioned"));
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("partition: only a nonempty interval (not a matrix) can be partitioned"));
     }
 
     // splits^n pieces
@@ -112,7 +114,7 @@ void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
     for (int64_t i = 0; i < n; ++i) {
         if (!(count <= numerics::kMaxPieces / splits)) {
             CORA_FAIL(Error::out_of_memory, "partition: " + std::to_string(splits) + "^" +
-                                                std::to_string(n) + " boxes are more than " +
+                                                std::to_string(n) + " intervals are more than " +
                                                 std::to_string(numerics::kMaxPieces));
         }
         count *= splits;

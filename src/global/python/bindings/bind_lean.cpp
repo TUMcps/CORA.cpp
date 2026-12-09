@@ -96,10 +96,10 @@ void bind_lean(py::module_ &top) {
         .def_readonly("V", &lean::Vertices::V, docs::lean_Vertices_V)
         .def_readonly("E", &lean::Vertices::E, docs::lean_Vertices_E);
 
-    py::class_<LI>(m, "Interval", "A box of lean values and the oracle's operations on it")
+    py::class_<LI>(m, "Interval", "An interval of lean values and the oracle's operations on it")
         .def(py::init<LT, LT>(), "inf"_a, "sup"_a)
         .def(py::init<const cora::sets::Interval &>(), "I"_a,
-             "The exact box of a cora.sets.Interval")
+             "The exact interval of a cora.sets.Interval")
         .def_static(
             "from_arrays",
             [](const py::object &inf, const py::object &sup) {
@@ -109,7 +109,7 @@ void bind_lean(py::module_ &top) {
         .def(
             "gather",
             [](const LI &I) {
-                // CORA's columns (n, 1) are a box (n), other bounds an interval matrix
+                // CORA's columns (n, 1) are an interval (n), other bounds an interval matrix
                 return I.gather().first.size(-1) <= 1 ? I.gather_box() : I.gather_matrix();
             },
             "A cora.sets.Interval; an error if a bound is not a double")
@@ -310,15 +310,15 @@ void bind_lean(py::module_ &top) {
         .def("complement", &LE::complement, "CORALean's emptyset.complement, run by the oracle");
 
     py::class_<LZ>(m, "Zonotope",
-                   "A nominal zonotope plus an error box, and the oracle's operations")
+                   "A nominal zonotope plus an error interval, and the oracle's operations")
         .def(py::init([](const Array &c, const Array &G) {
                  return LZ(host_tensor(c, true), host_tensor(G, true));
              }),
              "center"_a, "generators"_a, "An exact zonotope in the current dtype")
         // the oracle's zonotope
         .def(py::init<const Zonotope &>(), "Z"_a, "The exact zonotope of a cora.sets.Zonotope")
-        .def("nominal", &LZ::nominal, "c and G with an empty error box")
-        .def("error", &LZ::error, "The error box")
+        .def("nominal", &LZ::nominal, "c and G with an empty error interval")
+        .def("error", &LZ::error, "The error interval")
         .def_property_readonly("center", &LZ::center, "The nominal center, exact lean values")
         .def_property_readonly("generators", &LZ::generators,
                                "The nominal generators, exact lean values")

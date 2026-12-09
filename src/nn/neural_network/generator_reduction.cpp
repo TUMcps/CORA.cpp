@@ -2,13 +2,13 @@
 //
 // A batch of zonotopes (B, q, n) with more than max_gens generators is reduced to exactly max_gens:
 // the generators are sorted by their L1 length (ascending, stable), the first max_gens - n stay as
-// they are, and the others are replaced by the box that contains them, one axis-parallel
+// they are, and the others are replaced by the interval that contains them, one axis-parallel
 // generator per dimension of the radius sum |g| of the replaced ones. The enclosure is sound
-// (the box contains the sum of the replaced generators' segments). The shortest generators are kept
-// and the longest boxed, the opposite of Girard's reduction. A batch whose generators fit
-// (q <= max_gens - n) is returned unchanged (docs/cora-differences.md). The center and the radius
-// dr of the interval center are untouched. Raises Error::dimension_mismatch unless the centers are
-// (B, n) and the generators (B, q, n), and Error::wrong_value if max_gens is below n.
+// (the interval contains the sum of the replaced generators' segments). The shortest generators are
+// kept and the longest boxed, the opposite of Girard's reduction. A batch whose generators fit (q
+// <= max_gens - n) is returned unchanged (docs/cora-differences.md). The center and the radius dr
+// of the interval center are untouched. Raises Error::dimension_mismatch unless the centers are (B,
+// n) and the generators (B, q, n), and Error::wrong_value if max_gens is below n.
 //
 // Syntax:
 //           generator_reduction() - the reduction, e.g.
@@ -88,15 +88,15 @@ ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t m
     if (q <= keep) {
         return Z;
     }
-    // 4. the generators by ascending length: the first `keep` stay, the rest become a box
+    // 4. the generators by ascending length: the first `keep` stay, the rest become an interval
     const Tensor order = Z.G.abs().sum(-1).argsort(1);
     // 5. the generators in that order
     const Tensor rows = order.expand_dims(-1).broadcast_to({Z.G.shape()[0], q, n});
     // 6. the sorted generators
     const Tensor sorted = Z.G.take_along_axis(rows, 1);
-    // 7. the box of the rest
+    // 7. the interval enclosure of the rest
     const Tensor box = sorted.slice(1, keep, q).abs().sum(1);
-    // 8. the box as diagonal generators
+    // 8. the interval as diagonal generators
     const Tensor diagonal = box.expand_dims(-1).multiply(box.eye_like(n).expand_dims(0));
     // 9. the reduced batch
     return {Z.c, Tensor::concat({sorted.slice(1, 0, keep), diagonal}, 1), Z.dr};

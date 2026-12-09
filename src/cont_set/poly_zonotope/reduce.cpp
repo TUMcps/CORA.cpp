@@ -155,7 +155,7 @@ PolyZonotope PolyZonotope::reduce(int order) const {
 
     // 1. too many generators: the shortest ones are enclosed by a zonotope
     const int64_t m = num_dependent() + GI_.shape()[0];
-    // 2. the box of the shortest generators if too many
+    // 2. the interval enclosure of the shortest generators if too many
     const PolyZonotope out = m > dim() * order ? aux_box_shortest(*this, order) : *this;
 
     // 3. the factors that no generator uses go

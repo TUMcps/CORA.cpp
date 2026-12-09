@@ -255,7 +255,7 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(
             "isequal",
             [](const PolyZonotope &P, const py::object &S, Tol tol) {
-                // a zonotope or a box is compared as a polynomial zonotope
+                // a zonotope or an interval is compared as a polynomial zonotope
                 if (py::isinstance<Zonotope>(S)) {
                     return P.isequal(py::cast<Zonotope>(S), tol);
                 }

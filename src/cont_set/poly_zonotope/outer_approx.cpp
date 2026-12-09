@@ -1,4 +1,4 @@
-// outer_approx - a polynomial zonotope with its small generators replaced by a box
+// outer_approx - a polynomial zonotope with its small generators replaced by an interval
 //
 // The candidates are the dependent generators that have a positive exponent in a factor outside
 // ids, and all independent generators. They are ordered by the sum of their magnitudes, the
@@ -6,7 +6,7 @@
 // half, since its monomial lies in [0, 1]. They are taken in this order while, in every coordinate,
 // the running sum of the magnitudes stays within tol times the largest magnitude of that
 // coordinate. The dependent generators taken leave the set, the independent ones taken stay. The
-// box has the radius of the sum of the magnitudes of all taken generators in every coordinate,
+// interval has the radius of the sum of the magnitudes of all taken generators in every coordinate,
 // added from the last generator to the first, and is appended to the independent generators as one
 // generator per coordinate.
 //
@@ -166,7 +166,8 @@ int64_t aux_scan_count(const Tensor &GGI, const std::vector<int64_t> &order, int
     return count;
 }
 
-/// The generators that were taken, per kind: the dependent ones leave, all of them go into the box.
+/// The generators that were taken, per kind: the dependent ones leave, all of them go into the
+/// interval.
 struct Taken {
     std::vector<bool> removed, taken;
 };
@@ -187,7 +188,7 @@ Taken aux_taken(const std::vector<int64_t> &order, int64_t count,
     return t;
 }
 
-/// The radius of the box: the removed magnitudes plus the taken ones, each from the last row.
+/// The radius of the interval: the removed magnitudes plus the taken ones, each from the last row.
 Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
     std::vector<double> mask_g, mask_gi;
     for (const bool r : t.removed) {
@@ -253,11 +254,11 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     const int64_t count = aux_scan_count(GGI, order, dim(), tol);
     // 5. which generators are taken
     const Taken taken = aux_taken(order, count, dependent, num_dependent(), GI_.shape()[0]);
-    // 6. the box of the taken generators
+    // 6. the interval enclosure of the taken generators
     const Tensor radius = aux_box_radius(G_, GI_, taken);
     // 7. the dependent generators that stay
     const std::vector<int64_t> stay = aux_staying(taken.removed);
-    // 8. the box is added as the diagonal of the independent block
+    // 8. the interval is added as the diagonal of the independent block
     return {c_,
             priv_rows(G_, stay),
             Tensor::concat({GI_, radius.expand_dims(-1).diag()}, -2),

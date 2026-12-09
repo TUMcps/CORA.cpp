@@ -1,7 +1,7 @@
 // project - the projection of a set onto some of its coordinates
 //
 // The coordinates are kept in the order of dims, a coordinate may repeat where the class allows it.
-// The projection is exact for a zonotope, a capsule, an ellipsoid, a box, a polytope and a
+// The projection is exact for a zonotope, a capsule, an ellipsoid, an interval, a polytope and a
 // constrained zonotope, and an enclosure for a bundle (member by member). Error::wrong_value for no
 // dimension or one outside 0..n-1, and Error::not_supported for an interval matrix.
 //
@@ -48,7 +48,7 @@ namespace {
 
 /// Raises if the inputs of ContSet::project are wrong.
 void aux_check_inputs(const ContSet &self, ClassId id, const std::vector<int64_t> &dims) {
-    // only a box is projected here as a matrix: a matrix zonotope refuses in its own project
+    // only an interval is projected here as a matrix: a matrix zonotope refuses in its own project
     if (!(id != ClassId::interval || !priv_is_matrix_set(self))) {
         CORA_FAIL(Error::not_supported,
                   std::string("project: needs a set of vectors, not an interval matrix"));

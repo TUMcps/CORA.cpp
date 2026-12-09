@@ -2,8 +2,8 @@
 //
 // The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
 // not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. The
-// intersection is exact for boxes, polytopes, constrained zonotopes, bundles and polygons, and is
-// the other set for the whole space and the empty set for the empty set; two zonotopes give an
+// intersection is exact for intervals, polytopes, constrained zonotopes, bundles and polygons, and
+// is the other set for the whole space and the empty set for the empty set; two zonotopes give an
 // enclosure, and two ellipsoids only the trivial cases (a point or an empty set: otherwise
 // Error::not_supported).
 //

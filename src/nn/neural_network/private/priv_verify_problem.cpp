@@ -1,12 +1,12 @@
 // priv_verify_problem - an instance prepared once for verify's strategies, and its candidate checks
 //
 // The network goes to the search dtype and to float64 (on the device of the options). The search
-// boxes are the float32 boxes inside the property's (the smallest float32 >= lo, the largest
-// <= hi; nearest where that is empty), so that a point of them passes the input check in float32
-// and in float64; the bounds take the float64 boxes that also hold the nearest float32 of each
-// bound, since the scoring compares a float32 input with the bound rounded to float32. The loss of
-// a point is negative inside the unsafe set; a candidate with a loss at most zero goes through the
-// confirm check (the objective of the attacks: priv_verify_attacks.cpp).
+// intervals are the float32 intervals inside the property's (the smallest float32 >= lo, the
+// largest <= hi; nearest where that is empty), so that a point of them passes the input check in
+// float32 and in float64; the bounds take the float64 intervals that also hold the nearest float32
+// of each bound, since the scoring compares a float32 input with the bound rounded to float32. The
+// loss of a point is negative inside the unsafe set; a candidate with a loss at most zero goes
+// through the confirm check (the objective of the attacks: priv_verify_attacks.cpp).
 //
 // Syntax:
 //           NnProblem problem(nn, property, options, confirm);
@@ -55,7 +55,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the options say
 
 
-// The network and the boxes -----------------------------------------------------------------------
+// The network and the intervals -------------------------------------------------------------------
 
 /// The network with its weights in the dtype, on the device (empty: where they are).
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
@@ -68,8 +68,8 @@ std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType
     return std::make_shared<const NeuralNetwork>(layers, net.activations());
 }
 
-/// The float32 box inside [lo, hi] (nearest where it is empty), and the float64 box around [lo, hi]
-/// and the nearest float32 of its bounds, as host values.
+/// The float32 interval inside [lo, hi] (nearest where it is empty), and the float64 interval
+/// around [lo, hi] and the nearest float32 of its bounds, as host values.
 void aux_boxes(const std::vector<double> &lo, const std::vector<double> &hi,
                std::vector<double> &in_lo, std::vector<double> &in_hi, std::vector<double> &out_lo,
                std::vector<double> &out_hi) {
@@ -92,7 +92,7 @@ void aux_boxes(const std::vector<double> &lo, const std::vector<double> &hi,
 
 // The default check -------------------------------------------------------------------------------
 
-/// The confirm check without one: the point lies in a case's box and its float64 output in a
+/// The confirm check without one: the point lies in a case's interval and its float64 output in a
 /// polytope of that case.
 std::optional<std::vector<double>> aux_default_confirm(const NeuralNetwork &net,
                                                        const NnProperty &prop,
@@ -157,7 +157,7 @@ void NnProblem::aux_set_property(const NnProperty &property) {
 
     property_ = property;
     const Tensor &like64 = net_->layers()[0].b, &like32 = net32_->layers()[0].b;
-    // the search boxes inside the property's and the outer boxes of the bounds
+    // the search intervals inside the property's and the outer intervals of the bounds
     std::vector<double> in_lo, in_hi, out_lo, out_hi;
     aux_boxes(property.lo.data(), property.hi.data(), in_lo, in_hi, out_lo, out_hi);
     const Shape box = property.lo.shape();
@@ -222,7 +222,7 @@ NnProblem NnProblem::subproblem(const std::vector<int64_t> &cases) const {
     // check inputs
     InputChecks checks;
 
-    // the cases' boxes, their polytopes, the cases renumbered in order
+    // the cases' intervals, their polytopes, the cases renumbered in order
     const int64_t n = property_.lo.shape()[1], K = property_.A.shape()[1];
     const int64_t m = property_.A.shape()[2];
     // the property's values on the host, read once for all the chunks
@@ -232,7 +232,7 @@ NnProblem NnProblem::subproblem(const std::vector<int64_t> &cases) const {
     }
     const std::vector<double> &lo_all = host_->lo, &hi_all = host_->hi;
     const std::vector<double> &A_all = host_->A, &b_all = host_->b;
-    // each case's box and its polytopes in turn
+    // each case's interval and its polytopes in turn
     NnProperty sub;
     std::vector<double> lo_s, hi_s, A_s, b_s;
     for (std::size_t j = 0; j < cases.size(); ++j) {
@@ -371,7 +371,7 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
     if (x.shape()[0] == 0) {
         return false;
     }
-    // in the search dtype, clamped into the case's float32 box
+    // in the search dtype, clamped into the case's float32 interval
     const Tensor index = cases.to(problem.lo.dtype());
     const Tensor x32 = x.to(problem.lo.dtype())
                            .maximum(problem.lo.take(index, 0))

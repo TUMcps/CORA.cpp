@@ -1,6 +1,6 @@
 // expr - the constructors of Expr
 //
-// The trees of expressions, their derivative, and their evaluation at tensors and over boxes.
+// The trees of expressions, their derivative, and their evaluation at tensors and over intervals.
 //
 // Syntax:
 //           see expr.h

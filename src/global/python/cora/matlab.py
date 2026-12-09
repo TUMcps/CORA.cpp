@@ -38,7 +38,7 @@ def zonotope(c, G):
 
 
 def interval(inf, sup):
-    """interval - the box inf <= x <= sup of vectors inf and sup."""
+    """interval - the interval inf <= x <= sup of vectors inf and sup."""
     return Interval(inf, sup)
 
 

@@ -1,9 +1,9 @@
 // convex_hull - a set that contains the convex hull of two sets
 //
 // The hull is exact where the class has it: polytopes, constrained zonotopes, the empty set (the
-// hull is the other set) and the whole space (the hull is the whole space). A box gives the
-// smallest box around both, a zonotope the enclosure of the two (coarser than the hull), a capsule
-// and an ellipsoid an enclosing capsule or ellipsoid. A pair that is not in the table of
+// hull is the other set) and the whole space (the hull is the whole space). An interval gives the
+// smallest interval around both, a zonotope the enclosure of the two (coarser than the hull), a
+// capsule and an ellipsoid an enclosing capsule or ellipsoid. A pair that is not in the table of
 // binary_pairs() raises Error::noops, sets of different dimension Error::dimension_mismatch.
 //
 //           S contains conv(S1 u S2)

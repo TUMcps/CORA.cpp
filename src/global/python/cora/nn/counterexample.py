@@ -12,7 +12,7 @@ float32, the rows of A y in float64; 2.0: every comparison in the variables' flo
 query of several networks (VNN-COMP 2026's equal-to and isomorphic-to pairs) names its ONNX files
 by the network field of the instance; each network is replayed on its own inputs. RobustWitness
 checks a CORRECT counterexample of output polytopes once more, robust to other CPUs' float32
-kernels: the input as written in the box, and every row of a polytope with a margin in three
+kernels: the input as written in the interval, and every row of a polytope with a margin in three
 replays (onnxruntime with and without graph optimizations, the network in float64), and in a
 fourth for an int8-quantized graph: onnxruntime as an AVX2 CPU without VNNI computes it (the
 scoring's, cora.nn.quantized_replay); repair pushes a witness short of it deeper by a few steps of
@@ -111,12 +111,12 @@ class RobustWitness:
     2.0 of one network). onnxruntime's float32 outputs depend on the CPU's kernels (AVX-512 or
     AVX2, fused or not, the order of sums): a witness within a few roundings of a face of its
     polytope can be sat on one machine and not on the scorer's. The written input (its printed
-    decimals parsed back, in the ONNX input type) must lie in a case's box with tolerance 0, and
-    one polytope of that case must hold in each of three replays, onnxruntime on the CPU with all
-    graph optimizations (the scoring's session, whose outputs are written) and with none, and the
-    network in float64 (cora.nn.onnx_network.OnnxNetwork), every row with a margin: A_i y - b_i <=
-    -need_i, need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i), s_i = max(1, |A_i| |y|) the size
-    of the row's terms and spread_i the largest difference of a float32 replay's row from the
+    decimals parsed back, in the ONNX input type) must lie in a case's interval with tolerance 0,
+    and one polytope of that case must hold in each of three replays, onnxruntime on the CPU with
+    all graph optimizations (the scoring's session, whose outputs are written) and with none, and
+    the network in float64 (cora.nn.onnx_network.OnnxNetwork), every row with a margin: A_i y - b_i
+    <= -need_i, need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i), s_i = max(1, |A_i| |y|) the
+    size of the row's terms and spread_i the largest difference of a float32 replay's row from the
     float64 one (the network's own float32 error, 1e-7 to 1e-4 of s_i on VNN-COMP's networks). A row
     whose value is the same in all three replays (no rounding: SAT encodings of 0/1 values, a ReLU's
     0) needs no margin. A witness short of it is pushed deeper by a short gradient descent from it
@@ -194,8 +194,8 @@ class RobustWitness:
         """A robust witness (input, ORT output, judge's dict) pushed deeper from x into its best
         polytope by at most REPAIR_STEPS steps of projected gradient descent before the deadline;
         else None. The loss is the float64 network's hinge of the rows short of twice their need
-        at x; each step a signed one scaled by the box's width, kept if it lowers the loss, else
-        halved from the best point; the best point checked once its loss is 0."""
+        at x; each step a signed one scaled by the interval's width, kept if it lowers the loss,
+        else halved from the best point; the best point checked once its loss is 0."""
         import torch
 
         xw = self.written(x)
@@ -247,7 +247,7 @@ class RobustWitness:
         return np.maximum(r + depth, 0.0).sum(axis=1)
 
     def _inner_box(self, case):
-        """The case's box in the input type, one rounding inside each face where it is wider
+        """The case's interval in the input type, one rounding inside each face where it is wider
         (the written values then off its faces, whatever the bounds' rounding)."""
         lo, hi = case.lo.astype(self.dtype), case.hi.astype(self.dtype)
         up, down = np.nextafter(lo, hi), np.nextafter(hi, lo)
@@ -256,7 +256,7 @@ class RobustWitness:
                 np.where(wide, down, hi).astype(np.float64))
 
     def _cases(self, x):
-        """The cases whose box holds x with tolerance 0, compared in the input type (the
+        """The cases whose interval holds x with tolerance 0, compared in the input type (the
         scoring's: NumPy 2 compares a float32 input with the bound rounded to float32)."""
         return [k for k, c in enumerate(self.prop.cases)
                 if np.all(x >= c.lo.astype(self.dtype)) and np.all(x <= c.hi.astype(self.dtype))]
@@ -317,7 +317,7 @@ ROBUST_SPREAD = 4.0
 # The repair: a quick push only, then the search again (the attack goes on from its own points)
 REPAIR_STEPS = 40  # projected gradient steps of a repair at most
 REPAIR_SHARE = 0.05  # of the instance's time that the repairs may take in all, and of the time left
-REPAIR_FIRST_STEP = 1e-3  # of the box's width, the first step of a repair
+REPAIR_FIRST_STEP = 1e-3  # of the interval's width, the first step of a repair
 REPAIR_CHUNK = 8  # points per float64 forward pass
 
 ASSIGNMENT_HEADER = re.compile(r"^(\S+)\s+(\S+)\s+\[([0-9,\s]*)\]$")
@@ -519,7 +519,7 @@ def _check_v1(onnx_path, vnnlib_text, content):
 
 
 def _violated_v1(prop, xs, y, dtype, tol):
-    """is_specification_vio: x (as the input dtype) in a box, A y <= b for a polytope."""
+    """is_specification_vio: x (as the input dtype) in an interval, A y <= b for a polytope."""
     replay = np.asarray(xs, dtype=dtype).ravel(order="C")
     for case in prop.cases:
         # NumPy 2 compares a float32 element with a Python float in float32, as the scoring does
@@ -581,7 +581,7 @@ def _check_v2(onnx_path, vnnlib_text, content):
 
     try:
         # exponents written positionally (as VNN-COMP's own 2.0 files), which the parser needs;
-        # the box lines of inputs apart, checked at once (each an assertion like the others)
+        # the interval lines of inputs apart, checked at once (each an assertion like the others)
         query, boxes = _query_v2(vnnlib_text)
         if any(net.hidden for net in query.networks):
             return UNSUPPORTED, "networks without hidden variables are supported"
@@ -627,7 +627,7 @@ def _check_v2(onnx_path, vnnlib_text, content):
 
 
 def _query_v2(vnnlib_text):
-    """(query, boxes) of a 2.0 text (cora.nn.vnnlib.parse_with_boxes, which parses it once: the
+    """(query, intervals) of a 2.0 text (cora.nn.vnnlib.parse_with_boxes, which parses it once: the
     load's parse of the property too)."""
     from .vnnlib import parse_with_boxes
 
@@ -635,8 +635,8 @@ def _query_v2(vnnlib_text):
 
 
 def _boxes_hold(boxes, assignment, tol):
-    """Whether every box line holds on the inputs with the tolerance, as _eval_bool decides each
-    (the variable's dtype against the Python float bound less the tolerance, which NumPy 2
+    """Whether every interval line holds on the inputs with the tolerance, as _eval_bool decides
+    each (the variable's dtype against the Python float bound less the tolerance, which NumPy 2
     rounds to that dtype)."""
     for name, (flat, lower, upper) in boxes.items():
         value = assignment[name].reshape(-1)[flat]

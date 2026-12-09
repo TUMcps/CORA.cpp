@@ -3,7 +3,7 @@
 // Two empty sets are equal and an empty and a nonempty set are not. Two points are equal if they
 // agree. Two sets are equal if their centers agree and the columns of [G; A] and of [A b] agree up
 // to their order, else if each contains the vertex candidates of the other (points of the set that
-// include its vertices). A zonotope or a box equals a set without constraints that is that
+// include its vertices). A zonotope or an interval equals a set without constraints that is that
 // zonotope. A different dimension is false. Not a batch.
 //
 // Syntax:
@@ -16,7 +16,7 @@
 //           cz - constrained zonotope
 //           S - constrained zonotope
 //           Z - zonotope
-//           I - box
+//           I - interval
 //           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
 //
 // Outputs:
@@ -187,7 +187,7 @@ bool ConZonotope::isequal(const Interval &I, Tol tol) const {
     // check inputs
     InputChecks checks;
 
-    // 1. an empty box is equal to an empty set only
+    // 1. an empty interval is equal to an empty set only
     if (I.is_empty()) {
         return priv_is_empty(priv_host_con_zonotope(*this));
     }

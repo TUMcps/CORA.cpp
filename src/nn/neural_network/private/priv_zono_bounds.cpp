@@ -5,8 +5,8 @@
 // their bounds so far: a ReLU's chord above and a lower slope in [0, 1] below (CROWN's 0 or 1, or
 // alpha-CROWN's optimized per row), another activation between the parallels of the zonotope's
 // line. Each bound is intersected with the zonotope's; ZonoNet::forward then builds its lines at
-// the intersection. Every bound holds for the true inputs of the boxes, so any line valid on it is.
-// The optimized slopes keep each row's best bound over all steps (each step's bound holds).
+// the intersection. Every bound holds for the true inputs of the intervals, so any line valid on it
+// is. The optimized slopes keep each row's best bound over all steps (each step's bound holds).
 //
 // References:
 //    [1] H. Zhang, T.-W. Weng, P.-Y. Chen, C.-J. Hsieh, L. Daniel. "Efficient neural network
@@ -259,7 +259,7 @@ aux_window_bounds(const ZonoNet &net, const ZonoBounds &bounds, const std::vecto
     const NeuralNetwork nn(layers, acts);
     ZonoNet wnet(nn, 0.0, 0.0, net.poly_method, net.approx_error_order);
     wnet.deadline = net.deadline;
-    // each window's biases, bounds, start slopes and box
+    // each window's biases, bounds, start slopes and interval
     ZonoBounds wbounds;
     wbounds.l.resize(k + 2);
     wbounds.u.resize(k + 2);
@@ -425,7 +425,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
     for (const int64_t w : net.widths) {
         widest = std::max(widest, w);
     }
-    bool earlier = false; // an activation before: the first one's input is exact on the box
+    bool earlier = false; // an activation before: the first one's input is exact on the interval
     std::size_t next = 0;
     for (std::size_t k = 0; k < L; ++k) {
         if (net.activations[k] == Activation::identity) {

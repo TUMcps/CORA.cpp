@@ -6,7 +6,8 @@
 //           R = I.ctranspose();
 //
 // Inputs:
-//           I - an interval with bounds (batch..., r, c); a box (batch..., n) is the column (n, 1)
+//           I - an interval with bounds (batch..., r, c); an interval (batch..., n) is the column
+//             (n, 1)
 //
 // Outputs:
 //           R - the interval with the bounds transposed (batch..., c, r)

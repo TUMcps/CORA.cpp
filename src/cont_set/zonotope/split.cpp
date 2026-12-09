@@ -1,9 +1,9 @@
 // split - a zonotope cut into zonotopes that together cover it
 //
-// One pair per coordinate of the box (no argument); the pair of halves (c - g/2 and c + g/2, g
-// halved) of the box or of the generator N of the reduced zonotope; the pair of the direction
+// One pair per coordinate of the interval (no argument); the pair of halves (c - g/2 and c + g/2, g
+// halved) of the interval or of the generator N of the reduced zonotope; the pair of the direction
 // split, whose generators lose their part along dir, which becomes the generator of the pieces; for
-// a plane both pieces, or Z alone if it misses Z. The generators of the box are indexed by
+// a plane both pieces, or Z alone if it misses Z. The generators of the interval are indexed by
 // coordinate, so a flat coordinate does not shift the index.
 //
 // Syntax:
@@ -16,8 +16,8 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch except for N
-//           N - a coordinate of the box around Z, 0-based; with max_order a generator of Z reduced
-//             to that order
+//           N - a coordinate of the interval enclosure of Z, 0-based; with max_order a generator of
+//             Z reduced to that order
 //           max_order - the order Z is reduced to first, at least 1
 //           dir - the normal of the cutting plane through the center (n)
 //           orig_dir - the direction that the plane is cut along (n)
@@ -26,7 +26,7 @@
 //           d - the offset of the plane a'x = d
 //
 // Outputs:
-//           pieces - the pieces that cover Z, or the box
+//           pieces - the pieces that cover Z, or the interval
 //           Z1 - the first piece
 //           Z2 - the second piece
 //
@@ -60,9 +60,10 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Boxes and cuts ----------------------------------------------------------------------------------
+// Intervals and cuts ------------------------------------------------------------------------------
 
-/// The box around Z as a zonotope with a generator for every coordinate, even a flat one.
+/// The interval enclosure of Z as a zonotope with a generator for every coordinate, even a flat
+/// one.
 Zonotope aux_box(const Zonotope &Z) {
     const Interval I = Z.interval();
     return {I.center(), I.half_width().expand_dims(-1).diag()};
@@ -204,7 +205,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
         aux_check_inputs(*this, N);
     }
 
-    // 1. the halves of the box, which has a generator for every coordinate
+    // 1. the halves of the interval, which has a generator for every coordinate
     return priv_split_generator(aux_box(*this), N);
 }
 
@@ -212,9 +213,9 @@ std::vector<std::pair<Zonotope, Zonotope>> Zonotope::split() const {
     // check inputs
     InputChecks checks;
 
-    // 1. the box, which has a generator for every coordinate
+    // 1. the interval, which has a generator for every coordinate
     const Zonotope box = aux_box(*this);
-    // 2. the halves of the box along each coordinate
+    // 2. the halves of the interval along each coordinate
     std::vector<std::pair<Zonotope, Zonotope>> pieces;
     // 3. room for one pair per coordinate
     pieces.reserve(dim());

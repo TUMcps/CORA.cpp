@@ -1,7 +1,7 @@
 // times - a set scaled coordinate by coordinate
 //
-// By default the set is mapped by the diagonal matrix of the factors (linear_map); a box has a
-// product of its own. A batch of vectors (..., n) is read as one factor vector per member.
+// By default the set is mapped by the diagonal matrix of the factors (linear_map); an interval has
+// a product of its own. A batch of vectors (..., n) is read as one factor vector per member.
 // Error::dimension_mismatch if factor is neither a number nor a vector of the dimension of the set.
 //
 //           R = diag(f) S
