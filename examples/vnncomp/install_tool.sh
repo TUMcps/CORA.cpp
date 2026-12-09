@@ -6,7 +6,8 @@
 # (scripts/requirements-vnncomp.txt), builds the Python package against that torch, and checks
 # that the package imports and the front end loads. torch is the CUDA build when the node has a
 # GPU (nvidia-smi works), else the CPU one. The interpreter is written to <build>/vnncomp-python,
-# which prepare_instance.sh and run_instance.sh read.
+# which prepare_instance.sh and run_instance.sh read. The checkout is made readable for every user,
+# since the instances may run as another one.
 #
 # Syntax:
 #           install_tool.sh [version]
@@ -87,7 +88,7 @@ fi
 
 # the Python package against the torch of that interpreter
 g++ --version | head -1
-rm -rf "$BUILD"
+rm -f "$BUILD/CMakeCache.txt" # configured afresh: another torch may be cached
 cmake -S "$ROOT" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORACPP_TORCH=ON \
       -DCORACPP_PYTHON=ON -DPython3_EXECUTABLE="$PYTHON" >/dev/null
 cmake --build "$BUILD" --parallel "${CORACPP_JOBS:-$(nproc)}" --target python
