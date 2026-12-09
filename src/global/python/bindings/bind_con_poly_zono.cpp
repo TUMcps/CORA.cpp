@@ -180,7 +180,8 @@ void bind_con_poly_zono(py::module_ &m) {
         .def_static("empty", &ConPolyZono::empty, py::arg("n"), docs::ConPolyZono_empty)
         // the conversions
         .def("poly_zonotope", &ConPolyZono::poly_zonotope, docs::ConPolyZono_poly_zonotope)
-        .def("zonotope", &ConPolyZono::zonotope, docs::ConPolyZono_zonotope)
+        .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
+             docs::ConPolyZono_zonotope)
         // the maps, the sums and the products
         .def(
             "linear_map",

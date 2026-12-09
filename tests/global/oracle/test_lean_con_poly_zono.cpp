@@ -5,7 +5,9 @@
 // Every operation follows CORALean's float definition of ConPolyZono (conPolyZono.* ops): the
 // conversions of a zonotope, a polynomial zonotope and a constrained zonotope, the map, the sums,
 // the product, the intersection (the agreement rows), the linear combination and the hull, the
-// projections, compact, Girard's reduction, the interval, the zonotope and the polynomial part.
+// projections, compact, Girard's reduction, the interval, the zonotope("drop") and the polynomial
+// part. CORALean's ConPolyZono.zonotope ignores the exponents and the constraints, which CORA's
+// zonotope does not (test_con_poly_zono_zonotope.cpp): only the method "drop" is compared.
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -29,7 +31,6 @@
 // ORACLE: contSet/@conPolyZono/compact_.m
 // ORACLE: contSet/@conPolyZono/reduce.m
 // ORACLE: contSet/@conPolyZono/interval.m
-// ORACLE: contSet/@conPolyZono/zonotope.m
 // ORACLE: contSet/@conPolyZono/polyZonotope.m
 // ORACLE: contSet/@conPolyZono/isequal.m
 // ORACLE: contSet/@conPolyZono/representsa_.m
@@ -156,7 +157,7 @@ int main() {
     oracle::run("conPolyZono.interval", [](oracle::Random &rnd) {
         const ConPolyZono S = aux_set(rnd);
         oracle::check(S.interval(), lean::ConPolyZono(S).interval());
-        oracle::check("zonotope", S.zonotope(), lean::ConPolyZono(S).zonotope());
+        oracle::check("zonotope (drop)", S.zonotope("drop"), lean::ConPolyZono(S).zonotope());
         oracle::check("polyZonotope", S.poly_zonotope(), lean::ConPolyZono(S).poly_zonotope());
     });
     // the structural equality and the point test

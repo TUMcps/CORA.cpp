@@ -361,8 +361,10 @@ inline constexpr const char *ConPolyZono_split_longest_gen =
 
 // ConPolyZono_zonotope
 inline constexpr const char *ConPolyZono_zonotope =
-    "A zonotope that holds the set: the dependent and the independent generators as rows of "
-    "one matrix, the constraint dropped.";
+    "A zonotope that contains the set: the factor domain cut by the constraints with the "
+    "method, then the zonotope of the polynomial zonotope on it; \"none\" cuts nothing, \"drop\" "
+    "keeps both blocks of generators side by side. Error::empty_set if the cut domain is "
+    "empty.";
 
 // ConZonotope
 inline constexpr const char *ConZonotope =

@@ -6,6 +6,7 @@
 // Syntax:
 //           ConPolyZono S = priv_set(c, G, GI, E, cons);
 //           Tensor R = priv_block_rows(A, B);
+//           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
 //
 // See also: con_poly_zono.h
 
@@ -29,6 +30,8 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 
@@ -46,6 +49,11 @@ Tensor priv_block_rows(const Tensor &A, const Tensor &B);
 /// The zonotope of an interval: the center (inf + sup) / 2 and one
 /// generator per side, of the radius max(sup - c, c - inf) (none dropped).
 Zonotope priv_box_zonotope(const Interval &I);
+
+/// The factor domain [-1, 1]^p contracted by the rows -b + A x^EC = 0 in one pass, by the method
+/// ("forwardBackward", "linearize", "interval", "polynomial" or "all"); none if it is empty.
+std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
+                                           int64_t p, const std::string &method);
 
 /// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero computed as -0 is
 /// compared as +0.

@@ -153,9 +153,10 @@ class ConPolyZono : public ContSet {
     /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 
-    /// A zonotope that holds the set: the dependent and the independent generators as rows of one
-    /// matrix, the constraint dropped.
-    Zonotope zonotope() const;
+    /// A zonotope that contains the set: the factor domain cut by the constraints with the method,
+    /// then the zonotope of the polynomial zonotope on it; "none" cuts nothing, "drop" keeps both
+    /// blocks of generators side by side. Error::empty_set if the cut domain is empty.
+    Zonotope zonotope(const std::string &method = "linearize") const;
 
 
     // Operations ----------------------------------------------------------------------------------

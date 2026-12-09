@@ -817,7 +817,6 @@ TESTS_OWED = (
     "src/cont_set/con_poly_zono/isequal.cpp",
     "src/cont_set/con_poly_zono/origin.cpp",
     "src/cont_set/con_poly_zono/representsa.cpp",
-    "src/cont_set/con_poly_zono/zonotope.cpp",
     # src/cont_set/con_zonotope
     "src/cont_set/con_zonotope/factor_polytope_of.cpp",
     "src/cont_set/con_zonotope/factor_programs.cpp",
