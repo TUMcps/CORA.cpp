@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -79,33 +79,36 @@ class StandardStepper {
     /// The step size.
     double time_step() const { return options_.time_step; }
 
+    /// The number of steps.
+    int step_count() const { return steps_; }
+
     /// The next step, none after the last.
     std::optional<Step<>> next() {
         // 1. the horizon is reached: no step
         if (k_ >= steps_) {
             return std::nullopt;
         }
-        // 2. the step, with the input solution if there is an input set
-        Step<> step = in_ ? with_input() : without_input();
-        // 3. the next call gives the following step
-        ++k_;
-        return step;
+        // 2. the step, with the input solution if there is an input set, and then the next one
+        const int k = k_++;
+        return in_ ? with_input(k) : without_input();
     }
 
   private:
     /// The step without input: propagate the set, enclose both, and enlarge by the curvature.
-    Step<> without_input() {
+    std::optional<Step<>> without_input() {
         Zonotope Xnext = X_.linear_map(e_adt_);
         const Zonotope H = X_.linear_combination(Xnext);
         const Zonotope C = X_.linear_map(F_);
         X_ = Xnext;
-        return {std::move(Xnext), H.plus(C), options_.time_step};
+        // the step is built in the optional: a step is not moved from one to the other
+        return std::optional<Step<>>(std::in_place, std::move(Xnext), H.plus(C),
+                                     options_.time_step);
     }
 
     /// The step with input: the affine solutions of the time point and of the interval, mapped on
     /// from the first step, and the time-varying input solution of one more step.
-    Step<> with_input() {
-        if (k_ == 0) {
+    std::optional<Step<>> with_input(int k) {
+        if (k == 0) {
             Htp_ = X_.linear_map(e_adt_) + in_->Pu;
             Hti_ = X_.linear_combination(Htp_).plus(X_.linear_map(F_));
         } else {
@@ -114,7 +117,8 @@ class StandardStepper {
             PUnext_ = PUnext_.linear_map(e_adt_);
             PU_ = PU_.plus(PUnext_).reduce(options_.zonotope_order);
         }
-        return {Htp_.plus(PU_), Hti_.plus(PU_).plus(in_->Cinput), options_.time_step};
+        return std::optional<Step<>>(std::in_place, Htp_.plus(PU_),
+                                     Hti_.plus(PU_).plus(in_->Cinput), options_.time_step);
     }
 
     Standard options_;

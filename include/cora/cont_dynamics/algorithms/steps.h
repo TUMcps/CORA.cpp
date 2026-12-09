@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has one function per algorithm and no common interface of its steps.
@@ -33,6 +33,7 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <type_traits>
@@ -145,6 +146,9 @@ class Steps {
     /// The step size; 0 if the algorithm has steps of different lengths or does not say.
     double time_step() const { return model_->time_step(); }
 
+    /// The number of steps, if the algorithm knows it beforehand; else 0.
+    std::size_t step_count() const { return model_->step_count(); }
+
     /// How the run ended, if the algorithm ended by itself.
     Ending ending() const { return model_->ending(); }
 
@@ -160,6 +164,8 @@ class Steps {
         virtual std::optional<Step<S>> next() = 0;
         /// The step size, 0 if it has none.
         virtual double time_step() const = 0;
+        /// The number of steps, 0 if the algorithm does not know it.
+        virtual std::size_t step_count() const = 0;
         /// How the run ended.
         virtual Ending ending() const = 0;
     };
@@ -174,13 +180,14 @@ class Steps {
         S initial() const override { return source_.initial(); }
         /// The next step, as a Step<S> also if the algorithm has a type of its own.
         std::optional<Step<S>> next() override {
-            auto step = source_.next();
-            if (!step) {
-                return std::nullopt;
-            }
-            if constexpr (std::is_same_v<std::remove_cvref_t<decltype(*step)>, Step<S>>) {
-                return step;
+            // a step of the type Step<S> is passed on as it is: no move
+            if constexpr (std::is_same_v<decltype(source_.next()), std::optional<Step<S>>>) {
+                return source_.next();
             } else {
+                auto step = source_.next();
+                if (!step) {
+                    return std::nullopt;
+                }
                 return detail::to_step<S>(*step);
             }
         }
@@ -188,6 +195,14 @@ class Steps {
         double time_step() const override {
             if constexpr (requires { source_.time_step(); }) {
                 return source_.time_step();
+            } else {
+                return 0;
+            }
+        }
+        /// The number of steps of the algorithm, or 0.
+        std::size_t step_count() const override {
+            if constexpr (requires { source_.step_count(); }) {
+                return static_cast<std::size_t>(source_.step_count());
             } else {
                 return 0;
             }
@@ -231,8 +246,14 @@ auto collect(T steps) {
         reach_set.time.push_back(time);
     }
     // 2. the set before the first step, then the sets of each step
+    if constexpr (requires { steps.step_count(); }) {
+        // room for all of them, if the algorithm knows their number
+        const std::size_t count = steps.step_count();
+        reach_set.time_point.reserve(count + 1);
+        reach_set.time_interval.reserve(count);
+    }
     reach_set.time_point.push_back(steps.initial());
-    for (auto step = steps.next(); step; step = steps.next()) {
+    while (auto step = steps.next()) {
         if constexpr (requires { step->time_interval; }) {
             detail::append(reach_set.time_interval, step->time_interval);
         }
