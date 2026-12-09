@@ -124,13 +124,11 @@ void bind_con_poly_zono(py::module_ &m) {
                  const Tensor dependent = generators_from_python(G, center, "G");
                  const auto h = std::size_t(dependent.shape()[0]);
                  Exponents exps = exponents_from_python(E, h);
-                 // the identifiers 1..p unless they are given
+                 // new identifiers unless they are given
                  std::vector<int64_t> ids;
                  if (id.is_none()) {
                      const std::size_t p = exps.empty() ? 0 : exps.front().size();
-                     for (std::size_t i = 0; i < p; ++i) {
-                         ids.push_back(int64_t(i) + 1);
-                     }
+                     ids = PolyZonotope::fresh_ids(int64_t(p));
                  } else {
                      ids = py::cast<std::vector<int64_t>>(id);
                  }

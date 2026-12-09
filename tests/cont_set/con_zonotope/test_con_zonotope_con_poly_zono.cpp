@@ -40,9 +40,9 @@ void rows_on_the_identity_monomials(const std::string &b) {
     const ConPolyZono S = cz.con_poly_zono();
     check(close(S.c(), {1, 0}, 0) && close(S.generators(), {1, 0.5, 0, 1, 2, 0}, 0),
           b + ": the center and the generators");
-    check(S.exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) &&
-              S.ids() == std::vector<int64_t>({1, 2, 3}),
-          b + ": the identity exponents on the factors 1, 2, 3");
+    check(S.exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) && S.ids().size() == 3 &&
+              S.ids()[1] == S.ids()[0] + 1 && S.ids()[2] == S.ids()[0] + 2,
+          b + ": the identity exponents on new factors");
     check(close(S.A(), {1, -1, 0}, 0) && close(S.b(), {0.5}, 0) &&
               S.constraint_exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}),
           b + ": the row A x = b on the monomials of degree 1");

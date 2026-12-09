@@ -9,7 +9,7 @@
 // new factor t. Otherwise the identifiers are merged, each generator of [c, G] of pZ is taken at
 // t^0 and t^1, those of S at t^0 and -t^1, and the constants join the center. The independent
 // generators are those of the enclosure of the two independent parts as zonotopes. The new factor
-// has an identifier above those of both sets.
+// has a fresh identifier (fresh_ids).
 //
 // Syntax:
 //           E = pZ.enclose(S);
@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -41,7 +41,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -80,16 +79,6 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
 
 
 // Steps -------------------------------------------------------------------------------------------
-
-/// The identifier of the new factor: one above the largest identifier of the two sets.
-int64_t aux_new_id(const std::vector<int64_t> &id1, const std::vector<int64_t> &id2) {
-    if (id1.empty() && id2.empty()) {
-        return 1;
-    }
-    return std::max(id1.empty() ? 0 : *std::max_element(id1.begin(), id1.end()),
-                    id2.empty() ? 0 : *std::max_element(id2.begin(), id2.end())) +
-           1;
-}
 
 /// The enclosure of two sets over the same factors: the points at t = 0 and 1, and the difference
 /// of the centers.
@@ -168,7 +157,7 @@ PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
     }
 
     // 1. the identifier of the new factor
-    const int64_t new_id = aux_new_id(id_, S.id_);
+    const int64_t new_id = fresh_ids(1)[0];
     // 2. the independent generators
     const Tensor GI = aux_independent(*this, S);
     // 3. the same factors: a line segment between the two sets

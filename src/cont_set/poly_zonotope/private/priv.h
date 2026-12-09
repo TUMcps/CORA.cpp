@@ -64,6 +64,13 @@ void priv_drop_unused_ids(Exponents &E, std::vector<int64_t> &id);
 /// The identifiers 1, ..., p (the default, and the choice after a block operation).
 std::vector<int64_t> priv_ids(int64_t p);
 
+/// `count` new identifiers from the process-wide counter: consecutive, none returned before and
+/// none above which a constructor was given an identifier (PolyZonotope::fresh_ids).
+std::vector<int64_t> priv_draw_ids(int64_t count);
+
+/// The counter counts on above the identifiers id of a new set: no later draw is one of them.
+void priv_reserve_ids(const std::vector<int64_t> &id);
+
 /// The rows of G (h, n) at the indices, in that order (k, n).
 Tensor priv_rows(const Tensor &G, const std::vector<int64_t> &index);
 
@@ -85,7 +92,8 @@ PolyZonotope priv_merged_set(const Tensor &c, const Tensor &G, const Tensor &GI,
 /// The position of the identifier in ids, -1 if it is not there.
 int64_t priv_find_id(const std::vector<int64_t> &ids, int64_t id);
 
-/// The identifiers ids followed by `count` new ones, each above all of ids (the next integers).
+/// The identifiers ids followed by `count` new ones from the process-wide counter
+/// (PolyZonotope::fresh_ids), which no other set has.
 std::vector<int64_t> priv_append_fresh_ids(const std::vector<int64_t> &ids, int64_t count);
 
 /// The exponent columns of [c, G]: a column of zeros for the center, then those of E, over `rows`

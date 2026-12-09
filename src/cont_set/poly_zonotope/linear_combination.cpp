@@ -1,10 +1,10 @@
 // linear_combination - the polynomial zonotope of all (1 + t)/2 x + (1 - t)/2 y
 //
 // The segments between the points of two sets, x in pZ and y in S2, t in [-1, 1]. The factors of
-// the sets stand side by side, independent of each other, with the identifiers 1, 2, ..., and one
-// new factor t is last. The dependent generators are half of those of each set (pZ at t^0 and t^1,
-// S2 at t^0 and -t^1) and the half-difference of the centers at t; the center is the midpoint. The
-// independent generators pair up as the zonotope enclosure does: the half-sums, then the
+// the sets stand side by side, independent of each other, with fresh identifiers (fresh_ids), and
+// one new factor t is last. The dependent generators are half of those of each set (pZ at t^0 and
+// t^1, S2 at t^0 and -t^1) and the half-difference of the centers at t; the center is the midpoint.
+// The independent generators pair up as the zonotope enclosure does: the half-sums, then the
 // half-differences, the surplus of the longer block copied. Nothing is merged and no zero generator
 // is dropped, which changes the generators but not the set (docs/cora-differences.md). A zonotope
 // or an interval is converted to a polynomial zonotope first.
@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -47,7 +47,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <numeric>
 #include <string>
 #include <utility>
 #include <vector>
@@ -66,13 +65,6 @@ Tensor aux_generators(const PolyZonotope &A, const PolyZonotope &S) {
     const Tensor halved = (A.center() - S.center()) * 0.5;
     // the negation as 0 - b: a zero generator stays +0, as the oracle's reply (it has no -0)
     return Tensor::concat({G1, G2, G1, G2.zeros_like() - G2, halved.expand_dims(-2)}, -2);
-}
-
-/// The identifiers 1, ..., count.
-std::vector<int64_t> aux_identifiers(std::size_t count) {
-    std::vector<int64_t> id(count);
-    std::iota(id.begin(), id.end(), int64_t(1));
-    return id;
 }
 
 /// The exponents: the factors of the sets side by side, t last; t is 0 in the first block, 1 in the
@@ -128,8 +120,8 @@ PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
     const Tensor G = aux_generators(*this, S);
     // 2. the exponents
     Exponents E = aux_exponents(*this, S);
-    // 3. the identifiers 1, 2, ...
-    std::vector<int64_t> id = aux_identifiers(id_.size() + S.id_.size() + 1);
+    // 3. new identifiers: the result shares no factor with the sets it was made of
+    std::vector<int64_t> id = fresh_ids(int64_t(id_.size() + S.id_.size()) + 1);
     // 4. the set
     return {(c_ + S.c_) * 0.5, G, priv_pair_independent(GI_, S.GI_), std::move(E), std::move(id),
             detail::Verbatim{}};

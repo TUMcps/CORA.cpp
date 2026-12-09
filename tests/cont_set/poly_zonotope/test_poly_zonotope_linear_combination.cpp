@@ -27,8 +27,10 @@
 #include "poly_zonotope_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -46,7 +48,14 @@ int main() {
         const PolyZonotope P = test::random_poly(rng, 2), Q = test::random_poly(rng, 2);
         const PolyZonotope S = P.linear_combination(Q);
         check(S.dim() == 2 && S.num_factors() == 5, b + ": the factors side by side, t last");
-        check(S.ids() == std::vector<int64_t>({1, 2, 3, 4, 5}), b + ": the identifiers 1, 2, ...");
+        const std::vector<int64_t> &id = S.ids();
+        check(std::set<int64_t>(id.begin(), id.end()).size() == 5 &&
+                  std::none_of(id.begin(), id.end(),
+                               [&](int64_t i) {
+                                   return std::count(P.ids().begin(), P.ids().end(), i) > 0 ||
+                                          std::count(Q.ids().begin(), Q.ids().end(), i) > 0;
+                               }),
+              b + ": five new identifiers");
         check(S.num_dependent() == 2 * (4 + 4) + 1, b + ": two blocks and the center column");
         check(close(S.center(), (P.center() + Q.center()) * 0.5, 0.0), b + ": the midpoint");
         // the points: x at (0.4, -0.8, beta 0.5, -0.25), y at (0.3, 0.6, beta -0.75, 1), t = 0.4
@@ -59,13 +68,14 @@ int main() {
             beta[2 + j] = ((1 + t) * b1[j] - (1 - t) * b2[j]) / 2;
             expected[j] = (1 + t) / 2 * x[j] + (1 - t) / 2 * y[j];
         }
-        const std::vector<double> z =
-            test::point(S, {{1, 0.4}, {2, -0.8}, {3, 0.3}, {4, 0.6}, {5, t}}, beta);
+        const std::vector<double> z = test::point(
+            S, {{id[0], 0.4}, {id[1], -0.8}, {id[2], 0.3}, {id[3], 0.6}, {id[4], t}}, beta);
         check(close(Tensor::from_data(z, {2}), Tensor::from_data(expected, {2}), 1e-12),
               b + ": the point of the combination");
         // t = 1 gives the first set, t = -1 the second, the independent parts as they are
-        const std::vector<double> at_one = test::point(
-            S, {{1, 0.4}, {2, -0.8}, {3, 0.3}, {4, 0.6}, {5, 1.0}}, {b1[0], b1[1], b1[0], b1[1]});
+        const std::vector<double> at_one =
+            test::point(S, {{id[0], 0.4}, {id[1], -0.8}, {id[2], 0.3}, {id[3], 0.6}, {id[4], 1.0}},
+                        {b1[0], b1[1], b1[0], b1[1]});
         check(close(Tensor::from_data(at_one, {2}), Tensor::from_data(x, {2}), 1e-12),
               b + ": t = 1 is the first set");
         // unequal independent blocks: the zonotope has none; both sets are in the zonotope hull

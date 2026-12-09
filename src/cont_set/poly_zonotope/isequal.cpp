@@ -4,8 +4,9 @@
 // the same numbers of dependent and independent generators, if the centers agree, if the dependent
 // generators with their exponents (over the common identifiers) agree up to order, and if the
 // independent generators agree up to order and sign, every entry within tol. Equal data denote one
-// set; the converse need not hold. A zonotope or an interval is compared as a polynomial zonotope;
-// an empty interval is not equal to anything.
+// set; the converse need not hold. A zonotope or an interval is compared as a polynomial zonotope
+// on the identifiers of this set (if it has as many factors, in their order; the conversion gives
+// new ones); an empty interval is not equal to anything.
 //
 // Syntax:
 //           res = pZ.isequal(S);
@@ -28,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -155,6 +156,13 @@ bool aux_isequal(const PolyZonotope &P, const PolyZonotope &S, double tol) {
 }
 
 
+/// The conversion S of a zonotope or a box, on the identifiers of P if both have as many: the
+/// conversion has new identifiers, and a set with others than the zonotope's is a different data.
+PolyZonotope aux_on_ids_of(const PolyZonotope &P, const PolyZonotope &S) {
+    return S.ids().size() == P.ids().size() ? S.replace_id(P.ids()) : S;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::isequal are wrong.
@@ -192,7 +200,7 @@ bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // 2. compare as polynomial zonotope
-    return aux_isequal(*this, PolyZonotope(Z), tol);
+    return aux_isequal(*this, aux_on_ids_of(*this, PolyZonotope(Z)), tol);
 }
 
 bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
@@ -206,7 +214,7 @@ bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // 2. compare as polynomial zonotope
-    return !I.is_empty() && aux_isequal(*this, PolyZonotope(I), tol);
+    return !I.is_empty() && aux_isequal(*this, aux_on_ids_of(*this, PolyZonotope(I)), tol);
 }
 
 } // namespace cora::sets

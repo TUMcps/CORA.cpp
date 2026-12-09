@@ -40,8 +40,9 @@ void identity_exponents(const std::string &b) {
     check(poly.independent_generators().shape() == std::vector<int64_t>({0, 2}),
           b + ": no independent generators");
     check(poly.exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) &&
-              poly.ids() == std::vector<int64_t>({1, 2, 3}),
-          b + ": the identity exponents on the factors 1, 2, 3");
+              poly.ids().size() == 3 && poly.ids()[1] == poly.ids()[0] + 1 &&
+              poly.ids()[2] == poly.ids()[0] + 2,
+          b + ": the identity exponents on new factors");
     check(PolyZonotope(Z).exponents() == poly.exponents(),
           b + ": the constructor gives the same set");
 }

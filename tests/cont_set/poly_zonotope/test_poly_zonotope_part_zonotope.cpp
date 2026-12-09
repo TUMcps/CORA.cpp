@@ -26,7 +26,6 @@
 #include "testing.h"
 
 #include <cmath>
-#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -45,7 +44,8 @@ int main() {
         // the patterns of factor 1: 1, 0, 2, 1; by last occurrence the groups are 0, 2, 1
         const PolyZonotope P = test::random_poly(rng, 2);
         const PolyZonotope S = P.part_zonotope({1});
-        check(S.num_dependent() == 8 && S.ids() == std::vector<int64_t>({1, 2, 3, 4, 5}),
+        check(S.num_dependent() == 8 && S.ids().size() == 5 && S.ids()[0] == P.ids()[0] &&
+                  S.ids()[1] == P.ids()[1],
               b + ": two blocks, a new factor per pattern");
         check(S.exponents()[0] == std::vector<int>({0, 0, 0, 0, 1}) &&
                   S.exponents()[1] == std::vector<int>({0, 1, 0, 0, 0}) &&
@@ -62,7 +62,11 @@ int main() {
         const double a = 0.7, a2 = -0.4;
         const std::vector<double> beta = {0.5, -0.25};
         const std::vector<double> x = test::point(P, {{1, a}, {2, a2}}, beta),
-                                  z = test::point(S, {{2, a2}, {4, 2 * a * a - 1}, {5, a}}, beta);
+                                  z = test::point(S,
+                                                  {{S.ids()[1], a2},
+                                                   {S.ids()[3], 2 * a * a - 1},
+                                                   {S.ids()[4], a}},
+                                                  beta);
         check(close(Tensor::from_data(z, {2}), Tensor::from_data(x, {2}), 1e-12),
               b + ": the point of the set");
         // all patterns even: x^2 and x^4 are two groups, both shifted
@@ -71,7 +75,7 @@ int main() {
         const PolyZonotope R = Q.part_zonotope({1});
         const std::vector<double> qx = test::point(Q, {{1, a}}, {});
         const std::vector<double> rz =
-            test::point(R, {{2, 2 * a * a - 1}, {3, 2 * std::pow(a, 4) - 1}}, {});
+            test::point(R, {{R.ids()[1], 2 * a * a - 1}, {R.ids()[2], 2 * std::pow(a, 4) - 1}}, {});
         check(close(Tensor::from_data(rz, {1}), Tensor::from_data(qx, {1}), 1e-12),
               b + ": all patterns even");
         check(test::raises([&] { P.part_zonotope({9}); }, Error::wrong_value),

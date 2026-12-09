@@ -23,14 +23,14 @@
 //           bundle - a zonotope bundle of dimension n: Error::not_supported
 //
 // Outputs:
-//           pZ - the polynomial zonotope of Z or I, with dependent generators only: E = I and the
-//             identifiers 1, 2, ...
+//           pZ - the polynomial zonotope of Z or I, with dependent generators only: E = I and new
+//             identifiers (fresh_ids)
 //
 // See also: poly_zonotope, Zonotope::poly_zonotope, Interval::zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the converting constructors only forward to the other set class

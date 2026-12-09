@@ -56,7 +56,7 @@ class Bindings(unittest.TestCase):
         np.testing.assert_array_equal(S.c, [1, 0])
         self.assertEqual(S.E.shape, (2, 2))
         self.assertEqual(S.EC.shape, (2, 2))
-        self.assertEqual(list(S.id), [1, 2])
+        self.assertEqual(len(set(S.id)), 2)
         self.assertTrue(S.constraints.contains(np.array([[0.5, -0.4]]), tol=1e-12))
         self.assertIsInstance(S.poly_zonotope(), cora.sets.PolyZonotope)
         self.assertIsInstance(S.zonotope(), cora.sets.Zonotope)
@@ -75,7 +75,7 @@ class Bindings(unittest.TestCase):
         np.testing.assert_array_equal(S.c, [1.0, 2.0])
         np.testing.assert_array_equal(S.G, [[1.0, 0.0], [0.5, 2.0]])
         np.testing.assert_array_equal(S.E, np.eye(2))
-        self.assertEqual(list(S.id), [1, 2])
+        self.assertEqual(len(set(S.id)), 2)
         self.assertEqual(S.A.shape[0], 0)
         self.assertTrue(cora.sets.ConPolyZono(Z).isequal(S))
         # a constrained zonotope: its row on the identity monomials

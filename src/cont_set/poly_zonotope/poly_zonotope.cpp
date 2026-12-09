@@ -41,7 +41,7 @@
 // Outputs:
 //           pZ - the polynomial zonotope with center c, dependent generators G, independent
 //             generators GI, exponents E and identifiers id; the one of Z or I, whose generators
-//             are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); empty
+//             are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); empty
 //             raises Error::not_supported
 //
 // See also: empty, origin, conversions, Zonotope::poly_zonotope
@@ -52,7 +52,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -175,13 +175,15 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
         aux_check_inputs(c_, G, GI_, E, id_);
     }
 
-    // 1. equal exponents add, zero generators go
+    // 1. the counter of new identifiers counts on above these
+    priv_reserve_ids(id_);
+    // 2. equal exponents add, zero generators go
     MergedColumns merged = priv_merge_columns(G, E);
-    // 2. the generators
+    // 3. the generators
     G_ = std::move(merged.G);
-    // 3. the exponents
+    // 4. the exponents
     E_ = std::move(merged.E);
-    // 4. no zero independent generator
+    // 5. no zero independent generator
     GI_ = aux_nonzero_rows(GI_);
 }
 
@@ -189,22 +191,27 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, const Tensor &GI, Exponents E,
                            std::vector<int64_t> id, detail::Normalized)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(aux_nonzero_rows(GI)),
       E_(std::move(E)), id_(std::move(id)) {
-    // 1. the dependent generators that are not zero
+    // 1. the counter of new identifiers counts on above these
+    priv_reserve_ids(id_);
+    // 2. the dependent generators that are not zero
     const std::vector<int64_t> keep = aux_nonzero_indices(G_);
-    // 2. none is zero: nothing to drop
+    // 3. none is zero: nothing to drop
     if (int64_t(keep.size()) == G_.shape()[0]) {
         return;
     }
-    // 3. their exponents
+    // 4. their exponents
     E_ = aux_columns(E_, keep);
-    // 4. the generators
+    // 5. the generators
     G_ = priv_rows(G_, keep);
 }
 
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id,
                            detail::Verbatim)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(std::move(GI)), E_(std::move(E)),
-      id_(std::move(id)) {}
+      id_(std::move(id)) {
+    // 1. the counter of new identifiers counts on above these
+    priv_reserve_ids(id_);
+}
 
 } // namespace cora::sets
 

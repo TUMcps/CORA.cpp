@@ -55,14 +55,12 @@ void bind_poly_zonotope(py::module_ &m) {
                  const Tensor center = point_of(c, "the center");
                  const Tensor dependent = generators_from_python(G, center, "G");
                  const auto h = std::size_t(dependent.shape()[0]);
-                 // the exponents, and the identifiers 1..p unless they are given
+                 // the exponents, and new identifiers unless they are given
                  Exponents exps = exponents_from_python(E, h);
                  std::vector<int64_t> ids;
                  if (id.is_none()) {
                      const std::size_t p = exps.empty() ? 0 : exps.front().size();
-                     for (std::size_t i = 0; i < p; ++i) {
-                         ids.push_back(int64_t(i) + 1);
-                     }
+                     ids = PolyZonotope::fresh_ids(int64_t(p));
                  } else {
                      ids = py::cast<std::vector<int64_t>>(id);
                  }
@@ -121,6 +119,8 @@ void bind_poly_zonotope(py::module_ &m) {
                                docs::PolyZonotope_num_factors)
         .def("compact_gens", &PolyZonotope::compact_gens, docs::PolyZonotope_compact_gens)
         .def_static("origin", &PolyZonotope::origin, py::arg("n"), docs::PolyZonotope_origin)
+        .def_static("fresh_ids", &PolyZonotope::fresh_ids, py::arg("count"),
+                    docs::PolyZonotope_fresh_ids)
         // the conversion, the sums and the maps
         .def("zonotope", &PolyZonotope::zonotope, docs::PolyZonotope_zonotope)
         .def(

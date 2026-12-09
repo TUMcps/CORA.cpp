@@ -87,7 +87,9 @@ int main() {
         // the point of the set, its factors at the new ids
         const std::vector<double> beta = {0.5, -0.25};
         const std::vector<double> x = test::point(P, {{1, 0.4}, {2, -0.8}}, beta);
-        const std::map<int64_t, double> at = {{1, 0.4}, {2, -0.8}, {3, beta[0]}, {4, beta[1]}};
+        const std::vector<int64_t> &id = S.ids();
+        const std::map<int64_t, double> at = {
+            {id[0], 0.4}, {id[1], -0.8}, {id[2], beta[0]}, {id[3], beta[1]}};
         const std::vector<std::vector<int64_t>> all = {{0, 1}, {0, 1}};
         check(close(Tensor::from_data(test::point(S, at, {}), {2}),
                     Tensor::from_data(cubic(T, x, all), {2}), 1e-12),
@@ -96,7 +98,10 @@ int main() {
         const std::vector<std::vector<int64_t>> ind = {{1}, {0}};
         // the same point, the columns of ind only
         const PolyZonotope R = P.cubic_map(T, ind);
-        check(close(Tensor::from_data(test::point(R, at, {}), {2}),
+        const std::vector<int64_t> &idr = R.ids();
+        const std::map<int64_t, double> at_r = {
+            {idr[0], 0.4}, {idr[1], -0.8}, {idr[2], beta[0]}, {idr[3], beta[1]}};
+        check(close(Tensor::from_data(test::point(R, at_r, {}), {2}),
                     Tensor::from_data(cubic(T, x, ind), {2}), 1e-12),
               b + ": the columns of ind");
         // the refused arguments

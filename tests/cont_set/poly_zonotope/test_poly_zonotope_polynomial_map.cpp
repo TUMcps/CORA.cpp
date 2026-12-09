@@ -24,6 +24,7 @@
 #include "poly_zonotope_testing.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -49,8 +50,9 @@ int main() {
         const std::vector<double> beta = {0.5, -0.25};
         const std::vector<double> x = test::point(P, {{1, 0.4}, {2, -0.8}}, beta);
         // the independent factors of P are the new factors 3 and 4 of the absorbed set
+        const std::vector<int64_t> &id = S.ids();
         const std::vector<double> z =
-            test::point(S, {{1, 0.4}, {2, -0.8}, {3, beta[0]}, {4, beta[1]}}, {});
+            test::point(S, {{id[0], 0.4}, {id[1], -0.8}, {id[2], beta[0]}, {id[3], beta[1]}}, {});
         // the polynomial at the point
         const double x0 = x[0], x1 = x[1];
         const std::vector<double> expected = {2 * x0 * x1 - x0 * x0 + 1.5 * x1 * x1 * x1 + 3,
@@ -64,8 +66,13 @@ int main() {
         // the identity: x0 and x1 as terms
         const PolyZonotope I =
             P.polynomial_map(Tensor::from_data({1, 0, 0, 1}, {2, 2}), {{1, 0}, {0, 1}});
-        check(close(Tensor::from_data(
-                        test::point(I, {{1, 0.4}, {2, -0.8}, {3, beta[0]}, {4, beta[1]}}, {}), {2}),
+        check(close(Tensor::from_data(test::point(I,
+                                                  {{I.ids()[0], 0.4},
+                                                   {I.ids()[1], -0.8},
+                                                   {I.ids()[2], beta[0]},
+                                                   {I.ids()[3], beta[1]}},
+                                                  {}),
+                                      {2}),
                     Tensor::from_data(x, {2}), 1e-12),
               b + ": the identity");
         // the refused arguments
