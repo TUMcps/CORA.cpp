@@ -35,7 +35,7 @@ void empty_set_data() {
           "empty: dimension, no generators");
     check(close(E.A(), Tensor::ones({1, 0}), 0) && close(E.b(), {1}, 0),
           "empty: the constraint 0 = 1");
-    check(E.interval().is_empty(), "empty: its interval is empty");
+    check(E.interval().is_empty(), "empty: its interval enclosure is empty");
     check(!E.is_full_dim(), "empty: it has no interior");
     check(!E.contains(vec({0.0, 0.0, 0.0})), "empty: it contains no point");
     check(E.center().shape() == Shape{3} && std::isnan(E.center().data()[0]),

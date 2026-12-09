@@ -2,10 +2,10 @@
 //
 // against the CORALean oracle, bit for bit
 //
-// split cuts CORA.cpp's interval of the set at (inf + sup) / 2 and intersects each half's zonotope
-// (ConPolyZono.splitWith at that interval); get_subset substitutes the factor in the generators and
-// the rows, every binomial term a column (ConPolyZono.getSubset); split_dep_factor and
-// split_longest_gen are get_subset at [-1, 0] and [0, 1] (the longest factor by longestFactor).
+// split cuts CORA.cpp's interval enclosure of the set at (inf + sup) / 2 and intersects each half's
+// zonotope (ConPolyZono.splitWith at that interval); get_subset substitutes the factor in the
+// generators and the rows, every binomial term a column (ConPolyZono.getSubset); split_dep_factor
+// and split_longest_gen are get_subset at [-1, 0] and [0, 1] (the longest factor by longestFactor).
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

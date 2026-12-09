@@ -48,7 +48,7 @@ void facets_bound_the_zonotope(const std::string &b) {
     }
 }
 
-/// A square has four facets, a point its interval and a segment in the plane two.
+/// A square has four facets, a point its box and a segment in the plane two.
 void exact_forms(const std::string &b) {
     const Zonotope square(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
     const Polytope P = square.polytope();

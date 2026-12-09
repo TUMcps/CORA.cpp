@@ -50,7 +50,7 @@ class Origin(unittest.TestCase):
 class Measures(unittest.TestCase):
     def test_radius(self):
         Z = zonotope([0, 0], [[1, 2], [3, 1]])
-        self.assertAlmostEqual(Z.ball_radius(), 5)  # the interval radius (4, 3)
+        self.assertAlmostEqual(Z.ball_radius(), 5)  # the box radius (4, 3)
         self.assertEqual(cora.sets.Zonotope.origin(2).ball_radius(), 0)
 
     def test_rank(self):

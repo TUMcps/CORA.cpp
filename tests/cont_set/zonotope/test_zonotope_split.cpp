@@ -106,7 +106,7 @@ void split_by_a_halfspace(const std::string &b) {
 }
 
 /// Stated property: every point of Z is in one of the pieces (all kinds of cut), and the pieces of
-/// a coordinate cut cover the zonotope's interval part along it.
+/// a coordinate cut cover the zonotope along it.
 void pieces_cover_the_set(const std::string &b) {
     cora::Rng rng(91);
     const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, 4);
@@ -130,7 +130,7 @@ void pieces_cover_the_set(const std::string &b) {
         check(planes[0].contains(p, "exact", 1e-9) || planes[1].contains(p, "exact", 1e-9),
               b + ": a point of Z is in neither piece of the halfspace cut");
     }
-    // the interval pieces cover the interval: the hull of the halves is the interval
+    // the pieces cover the interval enclosure: the hull of the halves is that enclosure
     const Interval box = Z.interval();
     for (int64_t i = 0; i < 3; ++i) {
         const auto [lo, hi] = Z.split(i);

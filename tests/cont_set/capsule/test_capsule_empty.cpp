@@ -39,7 +39,7 @@ void empty_known(const std::string &b) {
           b + ": the center is NaN, as the empty interval's");
     check(!C.contains(test::vec({0.0, 0.0, 0.0})), b + ": it contains no point");
     check(!Capsule(vec({0.0, 0.0, 0.0})).is_empty(), b + ": a point is not empty");
-    check(C.interval().is_empty(), b + ": its interval is empty");
+    check(C.interval().is_empty(), b + ": its interval enclosure is empty");
 }
 
 /// A batch is empty if every member is; a mixed batch is not.

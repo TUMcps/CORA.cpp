@@ -45,7 +45,7 @@ void properties(const std::string &b) {
     check(!P.contains(Tensor({{0.0, 0.0}})), b + ": it holds no point");
     check(P.center().shape() == Shape{2} && std::isnan(P.center().data()[0]),
           b + ": it has no center");
-    check(P.interval().is_empty(), b + ": its interval is empty");
+    check(P.interval().is_empty(), b + ": its interval enclosure is empty");
 }
 
 /// A negative dimension is refused; with the checks off the dimension is still valid.

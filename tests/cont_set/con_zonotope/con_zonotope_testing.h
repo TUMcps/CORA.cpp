@@ -64,7 +64,7 @@ inline cora::sets::ConZonotope hexagon() {
 }
 
 /// N points of the set as CORA's columns (n, N), the sets take their transpose (N, n) (#163); the
-/// free factors uniform in the interval, the others from [I B] x = b, by rejection.
+/// free factors uniform in the unit box, the others from [I B] x = b, by rejection.
 inline cora::Tensor sample_points(const cora::sets::ConZonotope &cz, cora::Rng &rng, int N) {
     const int64_t n = cz.dim(), m = cz.nr_generators(), p = cz.A().shape()[0];
     const std::vector<double> c = cz.c().data(), G = cz.generators().matrix_transpose().data(),

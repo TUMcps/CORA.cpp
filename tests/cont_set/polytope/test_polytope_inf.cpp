@@ -39,7 +39,7 @@ void whole_space(const std::string &b) {
     const Interval box = P.interval();
     check(box.inf().min().item() == -std::numeric_limits<double>::infinity() &&
               box.sup().max().item() == std::numeric_limits<double>::infinity(),
-          b + ": its interval is unbounded");
+          b + ": its interval enclosure is unbounded");
 }
 
 /// A negative dimension is refused; with the checks off the dimension is still valid.

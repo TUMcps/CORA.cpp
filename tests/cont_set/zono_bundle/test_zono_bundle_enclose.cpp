@@ -52,7 +52,7 @@ void member_by_member(const std::string &b) {
 }
 
 /// The form with a map and a shift takes M Z_i + Zplus; a bundle as shift is replaced by the
-/// zonotope of its interval (any number of members).
+/// zonotope of its interval enclosure (any number of members).
 void with_a_map(const std::string &b) {
     const Zonotope A1(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
         A2(vec({1.0, 0.0}), Tensor({{1.0, 1.0}})), Zp(vec({0.5, 0.5}), Tensor({{0.1, 0.0}}));
@@ -66,7 +66,7 @@ void with_a_map(const std::string &b) {
     check(R2.parallel_sets() == 2 &&
               close((R2.zonotopes()[0]).center(),
                     (A1.enclose(M, shift.interval().zonotope())).center(), 0),
-          b + ": a bundle shifts as its interval");
+          b + ": a bundle shifts as its interval enclosure");
 }
 
 /// Stated property: a convex combination of a point of the bundle and a point of its image is in

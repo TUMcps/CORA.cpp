@@ -53,7 +53,7 @@ void norms_of_a_box_and_a_zonotope(const std::string &b) {
     check(test::close(S.norm(N::two, "exact"), {5.0}), b + ": an interval ignores the mode");
     check(test::close(T.norm(), {std::sqrt(20.0)}) && test::close(T.norm(N::one), {6.0}) &&
               test::close(T.norm(N::inf), {4.0}) && test::close(T.norm(N::fro), {std::sqrt(20.0)}),
-          b + ": a zonotope, the norm of its interval");
+          b + ": a zonotope, the norm of its interval enclosure");
     const Zonotope batch = Zonotope::stack({Z, Z + vec({10.0, 0.0})});
     const Tensor n = static_cast<const ContSet &>(batch).norm(N::inf);
     check(n.shape() == Shape({2}) && test::close(n, {4.0, 12.0}), b + ": a batch");

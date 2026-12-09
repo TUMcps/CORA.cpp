@@ -3,7 +3,7 @@
 // against the CORALean oracle, bit for bit
 //
 // rescale scales at the factor ranges of its linear programs, which are sent as the certificate
-// (ConZonotope.rescale); split cuts CORA.cpp's interval of the set at (inf + sup) / 2 and
+// (ConZonotope.rescale); split cuts CORA.cpp's interval enclosure of the set at (inf + sup) / 2 and
 // intersects (ConZonotope.splitWith at that interval); intersect_strip at a given gain builds G - L
 // (C G) and L diag(phi) (ConZonotope.intersectStrip); reduce is Girard's on [G; A]
 // (ConZonotope.reduce). The programs themselves (the ranges, the interval) and the gains of the

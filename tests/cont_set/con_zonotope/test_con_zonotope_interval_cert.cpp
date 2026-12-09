@@ -94,7 +94,7 @@ void arbitrary_weights(const std::string &b) {
 }
 
 /// Stated properties: the points are held, the interval is CORA's exact interval up to rounding,
-/// inside the interval of the zonotope, and cert-tight is inside both of its parts.
+/// inside the interval enclosure of the zonotope, and cert-tight is inside both of its parts.
 void properties(const std::string &b) {
     cora::Rng rng(41);
     for (int trial = 0; trial < 6; ++trial) {

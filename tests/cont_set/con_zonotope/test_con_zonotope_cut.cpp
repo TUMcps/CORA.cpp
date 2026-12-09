@@ -66,7 +66,7 @@ void properties(const std::string &b) {
                 check(!I.is_empty() && test::inside_box(p, I), b + ": a point of both is boxed");
             }
         }
-        // the image under M: its interval holds M p
+        // the image under M: its interval enclosure holds M p
         const Tensor M = Tensor({{0.5, 1.0}, {-1.0, 0.2}});
         const Interval IM = K.linear_map(M).interval_tight(5);
         for (int64_t j = 0; j < points.shape()[1]; ++j) {

@@ -32,7 +32,7 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: with and without constraints, a flat set, a point pinned by the interval, no
+/// Hand-computed: with and without constraints, a flat set, a point pinned by the unit box, no
 /// point.
 void full_dim_known(const std::string &b) {
     const ConZonotope plain(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
@@ -52,7 +52,7 @@ void full_dim_known(const std::string &b) {
     check(line.is_full_dim(), b + ": a segment in a line is full-dimensional");
     // CORA's rank test says true: x = xi1 + 2 xi2 with xi1 + xi2 = 2 is the point 3
     const ConZonotope pinned(vec({0.0}), Tensor({{1.0}, {2.0}}), Tensor({{1.0, 1.0}}), vec({2.0}));
-    check(!pinned.is_full_dim(), b + ": the interval pins it to the point 3 (CORA: true)");
+    check(!pinned.is_full_dim(), b + ": the unit box pins it to the point 3 (CORA: true)");
     const ConZonotope none(vec({0.0}), Tensor({{1.0}, {2.0}}), Tensor({{1.0, 0.0}}), vec({5.0}));
     check(!none.is_full_dim(), b + ": a set without a point has no interior (CORA: true)");
 

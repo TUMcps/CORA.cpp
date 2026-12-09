@@ -35,9 +35,9 @@ void rows_and_center(const std::string &b) {
           b + ": center (2), generators (3, 2)");
     const Zonotope C(Tensor({1.0, 0.0}), Z.generators());
     check(close(C.center(), Z.center(), 0), b + ": a column center is the vector");
-    // the interval: the radius sums the rows
+    // the interval enclosure: the radius sums the rows
     check(close(Z.interval().sup(), test::vec({3.0, 2.0}), 0),
-          b + ": the interval sums |G| over h");
+          b + ": the interval enclosure sums |G| over h");
 }
 
 /// A matrix zonotope: C (r, c), G (h, r, c); M @ X, X @ M, plus, reduce and the interval.
