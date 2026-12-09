@@ -154,7 +154,7 @@ void bind_help(py::module_ &m) {
     m.def(
         "_choices",
         [](const std::string &name, const std::string &argument) {
-            return detail::choices_for(name, argument, "cora.choices");
+            return cora::detail::choices_for(name, argument, "cora.choices");
         },
         py::arg("name"), py::arg("argument") = "", "The table of cora.choices");
     m.def("_help_names", &help_names, "Every name that cora.help takes");
