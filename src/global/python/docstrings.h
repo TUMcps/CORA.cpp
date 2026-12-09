@@ -692,6 +692,7 @@ extern const char *const PolyZonotope_empty;
 extern const char *const PolyZonotope_enclose;
 extern const char *const PolyZonotope_exact_plus;
 extern const char *const PolyZonotope_exponents;
+extern const char *const PolyZonotope_fresh_ids;
 extern const char *const PolyZonotope_generators;
 extern const char *const PolyZonotope_get_subset;
 extern const char *const PolyZonotope_ids;

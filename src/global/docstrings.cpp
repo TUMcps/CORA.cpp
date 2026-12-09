@@ -2880,6 +2880,12 @@ const char *const PolyZonotope_exact_plus =
 // PolyZonotope_exponents
 const char *const PolyZonotope_exponents = "The exponent matrix E of the dependent generators.";
 
+// PolyZonotope_fresh_ids
+const char *const PolyZonotope_fresh_ids =
+    "count new identifiers that no earlier call returned and no set has (a process-wide "
+    "counter): the factors of independent sets get different identifiers; equal identifiers "
+    "mean the same factor.";
+
 // PolyZonotope_generators
 const char *const PolyZonotope_generators = "The dependent generators G (h, n), one per row.";
 
@@ -3025,7 +3031,8 @@ const char *const PolyZonotope_split_longest_gen =
 
 // PolyZonotope_stack
 const char *const PolyZonotope_stack =
-    "The sets one below the other, in pairs, shared identifiers staying one factor.";
+    "The sets one below the other, in pairs, over shared factors: equal identifiers stay one "
+    "factor, so independent sets need different ones; cart_prod puts them side by side.";
 
 // PolyZonotope_subs
 const char *const PolyZonotope_subs =
@@ -26266,7 +26273,7 @@ const DocRecord doc_records[] = {
      "          pZ - the polynomial zonotope with center c, dependent generators G, independent\n"
      "            generators GI, exponents E and identifiers id; the one of Z or I, whose "
      "generators\n"
-     "            are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); "
+     "            are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); "
      "empty\n"
      "            raises Error::not_supported\n"
      "\n"
@@ -27598,7 +27605,7 @@ const DocRecord doc_records[] = {
      "          pZ - the polynomial zonotope with center c, dependent generators G, independent\n"
      "            generators GI, exponents E and identifiers id; the one of Z or I, whose "
      "generators\n"
-     "            are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); "
+     "            are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); "
      "empty\n"
      "            raises Error::not_supported\n"
      "\n"
@@ -27660,7 +27667,7 @@ const DocRecord doc_records[] = {
      "          pZ - the polynomial zonotope with center c, dependent generators G, independent\n"
      "            generators GI, exponents E and identifiers id; the one of Z or I, whose "
      "generators\n"
-     "            are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); "
+     "            are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); "
      "empty\n"
      "            raises Error::not_supported\n"
      "\n"
@@ -27945,7 +27952,7 @@ const DocRecord doc_records[] = {
      "t^0 and t^1, those of S at t^0 and -t^1, and the constants join the center. The independent\n"
      "generators are those of the enclosure of the two independent parts as zonotopes. The new "
      "factor\n"
-     "has an identifier above those of both sets.\n"
+     "has a fresh identifier (fresh_ids).\n"
      "\n"
      "Syntax:\n"
      "          E = pZ.enclose(S);\n"
@@ -27992,6 +27999,38 @@ const DocRecord doc_records[] = {
     // PolyZonotope.exponents (method)
     {"PolyZonotope.exponents", "PolyZonotope", "method", "sets", "", "",
      "The exponent matrix E of the dependent generators.", "", "()", true},
+    // PolyZonotope.fresh_ids (method)
+    {"PolyZonotope.fresh_ids", "PolyZonotope", "method", "sets", "", "",
+     "count new identifiers that no earlier call returned and no set has (a process-wide "
+     "counter): the factors of independent sets get different identifiers; equal identifiers "
+     "mean the same factor.",
+     "fresh_ids - new identifiers for factors that belong to no set yet\n"
+     "\n"
+     "A process-wide counter hands out identifiers that no earlier call returned, from any "
+     "thread.\n"
+     "Every operation that creates factors without identifiers given by the caller draws from it: "
+     "the\n"
+     "conversions of a zonotope or an interval, the fresh factors of restructure, part_zonotope "
+     "and\n"
+     "enclose, the factors of linear_combination, and the second set of plus. Two sets built\n"
+     "independently therefore have no factor in common, and exact_plus, stack and the other "
+     "operations\n"
+     "that merge by identifier treat them as independent. Identifiers the caller passes to the\n"
+     "constructor stay as given: equal identifiers mean the same factor, and the counter counts "
+     "on\n"
+     "above them, so a new identifier is never one that a set already has.\n"
+     "\n"
+     "Syntax:\n"
+     "          std::vector<int64_t> id = PolyZonotope::fresh_ids(count);\n"
+     "\n"
+     "Inputs:\n"
+     "          count - the number of identifiers, count >= 0 (Error::wrong_value otherwise)\n"
+     "\n"
+     "Outputs:\n"
+     "          id - count identifiers, consecutive and larger than every identifier drawn before\n"
+     "\n"
+     "See also: PolyZonotope, exact_plus, stack",
+     "(int64_t)", true},
     // PolyZonotope.generators (method)
     {"PolyZonotope.generators", "PolyZonotope", "method", "sets", "", "",
      "The dependent generators G (h, n), one per row.", "", "()", true},
@@ -28133,8 +28172,10 @@ const DocRecord doc_records[] = {
      "independent generators agree up to order and sign, every entry within tol. Equal data denote "
      "one\n"
      "set; the converse need not hold. A zonotope or an interval is compared as a polynomial "
-     "zonotope;\n"
-     "an empty interval is not equal to anything.\n"
+     "zonotope\n"
+     "on the identifiers of this set (if it has as many factors, in their order; the conversion "
+     "gives\n"
+     "new ones); an empty interval is not equal to anything.\n"
      "\n"
      "Syntax:\n"
      "          res = pZ.isequal(S);\n"
@@ -28232,13 +28273,13 @@ const DocRecord doc_records[] = {
      "\n"
      "The segments between the points of two sets, x in pZ and y in S2, t in [-1, 1]. The factors "
      "of\n"
-     "the sets stand side by side, independent of each other, with the identifiers 1, 2, ..., and "
-     "one\n"
-     "new factor t is last. The dependent generators are half of those of each set (pZ at t^0 and "
-     "t^1,\n"
-     "S2 at t^0 and -t^1) and the half-difference of the centers at t; the center is the midpoint. "
-     "The\n"
-     "independent generators pair up as the zonotope enclosure does: the half-sums, then the\n"
+     "the sets stand side by side, independent of each other, with fresh identifiers (fresh_ids), "
+     "and\n"
+     "one new factor t is last. The dependent generators are half of those of each set (pZ at t^0 "
+     "and\n"
+     "t^1, S2 at t^0 and -t^1) and the half-difference of the centers at t; the center is the "
+     "midpoint.\n"
+     "The independent generators pair up as the zonotope enclosure does: the half-sums, then the\n"
      "half-differences, the surplus of the longer block copied. Nothing is merged and no zero "
      "generator\n"
      "is dropped, which changes the generators but not the set (docs/cora-differences.md). A "
@@ -28501,11 +28542,11 @@ const DocRecord doc_records[] = {
      "set\n"
      "\n"
      "A zonotope, an interval or a point joins the independent part (a point moves the center). A\n"
-     "polynomial zonotope adds its dependent generators on new factors: its identifiers are "
-     "shifted\n"
-     "above those of this set, so the exponents are block diagonal and the factors of the two sets "
-     "are\n"
-     "independent. exact_plus shares equal identifiers instead.\n"
+     "polynomial zonotope adds its dependent generators on new factors: they get fresh "
+     "identifiers\n"
+     "(fresh_ids), so the exponents are block diagonal and the factors of the two sets are "
+     "independent.\n"
+     "exact_plus shares equal identifiers instead.\n"
      "\n"
      "Syntax:\n"
      "          S = pZ.plus(Z);\n"
@@ -28893,16 +28934,21 @@ const DocRecord doc_records[] = {
      "()", true},
     // PolyZonotope.stack (method)
     {"PolyZonotope.stack", "PolyZonotope", "method", "sets", "", "",
-     "The sets one below the other, in pairs, shared identifiers staying one factor.",
+     "The sets one below the other, in pairs, over shared factors: equal identifiers stay one "
+     "factor, so independent sets need different ones; cart_prod puts them side by side.",
      "stack - polynomial zonotopes one below the other, sharing their factors\n"
      "\n"
      "The sets are placed one below the other in pairs: two sets of dimensions n1 and n2 are "
      "padded\n"
      "with zeros to n1 + n2 coordinates and added by exact_plus, so that equal identifiers stay "
      "one\n"
-     "factor. A set without dependent generators is added to the center only. The first two sets, "
-     "the\n"
-     "next two and so on are stacked in turn and each pair is stacked below the result so far.\n"
+     "factor. Sets that are independent need different identifiers: the conversions and fresh_ids "
+     "give\n"
+     "them; cart_prod places the factors of the sets side by side. A set without dependent "
+     "generators\n"
+     "is added to the center only. The first two sets, the next two and so on are stacked in turn "
+     "and\n"
+     "each pair is stacked below the result so far.\n"
      "\n"
      "Syntax:\n"
      "          S = PolyZonotope::stack(sets);\n"
@@ -37852,7 +37898,7 @@ const DocRecord doc_records[] = {
      "          pZ - the polynomial zonotope with center c, dependent generators G, independent\n"
      "            generators GI, exponents E and identifiers id; the one of Z or I, whose "
      "generators\n"
-     "            are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); "
+     "            are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); "
      "empty\n"
      "            raises Error::not_supported\n"
      "\n"
@@ -40478,8 +40524,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Every generator of the zonotope becomes a dependent generator of its own factor: the "
      "exponent\n"
-     "matrix is the identity and the factors are numbered 1, ..., h. The set has no independent\n"
-     "generators.\n"
+     "matrix is the identity and the factors have new identifiers (fresh_ids). The set has no\n"
+     "independent generators.\n"
      "\n"
      "Syntax:\n"
      "          PolyZonotope pZ = Z.poly_zonotope();\n"
@@ -40489,7 +40535,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Outputs:\n"
      "          pZ - the polynomial zonotope of Z: center c (n), dependent generators G (h, n),\n"
-     "            exponents I (h, h) and factors 1, ..., h; no independent generators\n"
+     "            exponents I (h, h) and h new identifiers; no independent generators\n"
      "\n"
      "See also: PolyZonotope::PolyZonotope, interval",
      "()", true},
@@ -48491,7 +48537,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4721;
+const std::size_t doc_record_count = 4722;
 
 } // namespace cora::detail
 
