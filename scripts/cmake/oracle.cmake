@@ -19,7 +19,7 @@ function(cora_oracle_command out)
     include("${CMAKE_SOURCE_DIR}/scripts/coralean.cmake")
     if(CORALEAN_VERSION STREQUAL "unpublished" OR CORALEAN_ARCHIVE_SHA256 STREQUAL "")
       message(FATAL_ERROR "CORACPP_ORACLE=DOWNLOAD: no CORALean oracle is pinned yet; "
-                          "point CORACPP_ORACLE at a local build instead (CONTRIBUTING.md)")
+                          "point CORACPP_ORACLE at a local build instead (docs/CONTRIBUTING.md)")
     endif()
     # a present file with the pinned hash is not fetched again
     set(directory "${CMAKE_BINARY_DIR}/coralean/${CORALEAN_VERSION}")

@@ -18,7 +18,7 @@ Inputs:
 Outputs:
           the files changed (or, with --check, that would change), one per line
 
-See also: scripts/ci/docstring_rules.py, scripts/ci/layout.py, CONTRIBUTING.md
+See also: scripts/ci/docstring_rules.py, scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Sonnet 5.5

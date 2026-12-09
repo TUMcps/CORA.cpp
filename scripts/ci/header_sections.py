@@ -1,7 +1,7 @@
 """header_sections - the fixed sections of a class header (#400): reading, checking and reordering
 
 The header of a set class or a dynamics class has the same sections in the same order, each under a
-marker line `    // Name ----...` (CONTRIBUTING.md has the table). A declaration is in the section that the
+marker line `    // Name ----...` (docs/CONTRIBUTING.md has the table). A declaration is in the section that the
 source file of its definition implies (`basic.cpp`: Basic, `operators.cpp`: Operators, ...), and the
 declarations of Operations and the sections below it are sorted by that file's name, so the header
 reads like the folder listing of `src/<group>/<class>/`. This module reads a header into declarations,
@@ -21,7 +21,7 @@ Inputs:
 Outputs:
           the messages, each saying what to do; an empty list for a header in order
 
-See also: scripts/ci/sort_header_sections.py, scripts/ci/layout.py, scripts/ci/split_class_files.py, CONTRIBUTING.md
+See also: scripts/ci/sort_header_sections.py, scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -645,7 +645,7 @@ def check_header(path, lines, defs=None):
             known = marker in sections or marker.startswith("Implementation of ") or marker in ("Protected", "Private")
             if not known:
                 issues.append(f"line {line + 1}: {names}the section '{marker}' is none of "
-                              f"{', '.join(sections[:1] + sections[1:])}: use these sections (CONTRIBUTING.md)")
+                              f"{', '.join(sections[:1] + sections[1:])}: use these sections (docs/CONTRIBUTING.md)")
             elif marker in sections:
                 if sections.index(marker) < last:
                     issues.append(f"line {line + 1}: {names}the section '{marker}' stands after "

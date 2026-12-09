@@ -24,7 +24,7 @@ Options:
 Exit code:
           0 if every file converted or was in the layout already, 1 if one was skipped
 
-See also: scripts/ci/layout.py, scripts/ci/convert_python_layout.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, scripts/ci/convert_python_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

@@ -14,7 +14,7 @@ Reads:
           of the paper)
 
 Writes:
-          paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex
+          docs/paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex
 
 Checks:
           --check renders the tables and compares them with the committed files, writes nothing
@@ -80,8 +80,8 @@ REPO = Path(__file__).resolve().parents[2]
 # the input and the two outputs
 RESULTS = "examples/vnncomp/results/final_results.csv"
 DIMS = "examples/vnncomp/results/input_dims.csv"
-OUTPUT = "paper/generated/vnn-comp-table.tex"
-SUMMARY = "paper/generated/vnn-comp-summary.tex"
+OUTPUT = "docs/paper/generated/vnn-comp-table.tex"
+SUMMARY = "docs/paper/generated/vnn-comp-summary.tex"
 # a tabular wider than the line shrinks to it (graphicx), a narrower one keeps its size
 FIT = r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%"
 # the summary's rows: a benchmark by its largest input n, below each bound (the last without one)

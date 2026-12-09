@@ -12,7 +12,7 @@ Syntax:
 Outputs:
           the numbers of files and functions marked
 
-See also: scripts/ci/layout.py, CONTRIBUTING.md (Conventions)
+See also: scripts/ci/layout.py, docs/CONTRIBUTING.md (Conventions)
 """
 
 # Authors:       Claude Opus 5.5

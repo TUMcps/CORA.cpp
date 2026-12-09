@@ -411,7 +411,7 @@ def check_python_modules(issues_by_file):
     stale = {n: m for m, names in homes.items() if m != "cora" for n in names
              if n not in PY_TWO_HOMES and n not in submodules and n != "rl"}
     for path in files("examples/**/*.py") + files("tests/**/*.py") + files("scripts/**/*.py") + files("docs/*.md") \
-            + files("README.md") + files("CONTRIBUTING.md") + files("src/global/python/cora/**/*.py"):
+            + files("README.md") + files("src/global/python/cora/**/*.py"):
         if rel(path) in PY_OLD_FORM_EXEMPT:
             continue
         found = []

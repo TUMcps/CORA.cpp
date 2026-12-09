@@ -4,7 +4,7 @@
 counters, runs the label, and reads them with `gcov --json-format`, also for the objects that no test
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
-lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json (CONTRIBUTING.md).
+lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json (docs/CONTRIBUTING.md).
 
 Syntax:
           python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
@@ -19,7 +19,7 @@ Inputs:
 Outputs:
           the lines of src/ and include/ per file (run), a table per suite and combined (report)
 
-See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), CONTRIBUTING.md
+See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Sonnet 5.5

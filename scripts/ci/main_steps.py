@@ -22,7 +22,7 @@ Inputs:
 Outputs:
           the offenders by size, the renumbered files, the number of files left on the list
 
-See also: scripts/ci/layout.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

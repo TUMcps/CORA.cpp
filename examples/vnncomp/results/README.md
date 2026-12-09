@@ -23,8 +23,8 @@ top tools of the competition and for CORA++ on two machines.
   - A100: an NVIDIA A100 (PCIe, 40 GB) with two Xeon Platinum 8380, 8 CPU threads per instance.
   - Laptop: an Intel i7-11800H with an RTX 3080 Laptop GPU (16 GB).
 - **The paper's tables:** `scripts/paper/vnn_table.py` writes them from this file:
-  - `paper/generated/vnn-comp-table.tex`, both machines;
-  - `paper/generated/vnn-comp-summary.tex`, the A100 alone.
+  - `docs/paper/generated/vnn-comp-table.tex`, both machines;
+  - `docs/paper/generated/vnn-comp-summary.tex`, the A100 alone.
 
 `input_dims.csv` holds each benchmark's input dimension (the n of the paper): the fewest and most inputs
 `X_i` that a property of version 1.0 declares. `python3 scripts/paper/vnn_table.py --input-dims DIR` writes

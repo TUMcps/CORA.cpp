@@ -19,7 +19,9 @@ tests/  examples/          mirror src/; tests/install/consumer builds against th
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
-docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
+docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python), CONTRIBUTING.md (this file)
+docs/paper/generated/      the data of the paper's figures and tables, written by scripts/paper/
+examples/vnncomp/          VNN-COMP: the tool interface (install_tool.sh, prepare_instance.sh, run_instance.sh), the dev sets, the results
 ```
 
 The library is namespace `cora`, split into modules (next section).
@@ -380,7 +382,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 
 ## Coverage
 
-`docs/coverage/` says per CORA method how far CORA.cpp is ([README](docs/coverage/README.md), one table per CORA
+`docs/coverage/` says per CORA method how far CORA.cpp is ([README](coverage/README.md), one table per CORA
 class). It is computed from the tags and never edited: `python scripts/coverage/coverage.py` rewrites
 it, and `ctest` (`coverage`, the first test) fails when it is stale.
 
@@ -417,12 +419,12 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
   the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
   of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
-- `scripts/paper/arch_table.py` writes `paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
+- `scripts/paper/arch_table.py` writes `docs/paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
   times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
   from `examples/data/benchmarks/arch26_tool_times.csv` (with the report table of each), the system dimensions from
   `arch26_dimensions.csv` (the states of each model, clocks and constant states not counted). Run it after a change of
   any of them; `--check` (in `checks` of ci.yml) fails on a stale file.
-- `scripts/paper/vnn_table.py` writes `paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
+- `scripts/paper/vnn_table.py` writes `docs/paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
   VNN-COMP 2026 tables, from `examples/vnncomp/results/final_results.csv` (the official counts and score per
   benchmark and tool). Run it after a change of the CSV; `--check` (in `checks` of ci.yml) fails on a stale file.
 - The generated files hold the data only; the captions are the paper's own. `scripts/paper/sync_paper.py PAPER`
@@ -652,7 +654,7 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 
 Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
 - **Every push to a pull request, and the merge queue** (`ci.yml`, under 10 minutes): `checks` (whitespace, clang-format,
-  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
+  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
   (labels `unit`, `oracle`, `backend-eigen`, `example`) and `linux-python` (`python`), one step per label on one build,
   with the CORALean oracle: on a pull request only the tests the change can affect, in the merge queue every test of
   the group on the `main` it lands on. `instructions` (pull requests only) fails when a micro-benchmark of
@@ -690,7 +692,8 @@ the checkout or recreating the environment. On Windows, `WSL: Reopen Folder in W
 
 - `F5` runs the open example, C++ or Python, through `scripts/run_example.py` (the first entry of
   the Run and Debug dropdown): a Python one runs under the Python debugger, so breakpoints in it
-  work; a C++ one is built and run. Choose `C++: debug current example` (gdb, `-O0 -g` build) to
+  work; a C++ one is built and run. Both run in `build/examples`, as ctest does, so the figures they write
+  (`example_*.svg`) stay out of the repository root. Choose `C++: debug current example` (gdb, `-O0 -g` build) to
   step through C++; it needs the C/C++ extension installed *in WSL* (extensions view >
   `Install in WSL`), else VS Code says "debug type 'cppdbg' not supported".
 - `Ctrl+Shift+B`: build and run the open C++ example.

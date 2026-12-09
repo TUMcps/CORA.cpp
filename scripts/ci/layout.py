@@ -11,7 +11,7 @@ Syntax:
 Outputs:
           the messages, each saying what to do; an empty list for a file in the layout
 
-See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, CONTRIBUTING.md
+See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -1218,7 +1218,7 @@ def check_input_checks(lines, issues):
 
 def section_gaps(lines, lang):
     """The section lines with the empty lines they should have: [(line index, empty lines above
-    wanted or None, found above, found below)]; see CONTRIBUTING.md for the rule and its exceptions."""
+    wanted or None, found above, found below)]; see docs/CONTRIBUTING.md for the rule and its exceptions."""
     # `lang` is 'cpp', 'py' or None (a file without a comment scan: shell, CMake, .def)
     code = scan(lines, lang) if lang else [(line, "line" if SECTION.match(line) else None) for line in lines]
     out = []

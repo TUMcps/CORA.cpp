@@ -15,7 +15,7 @@ Reads:
           table of each and why a time does not count) and arch26_dimensions.csv (the n)
 
 Writes:
-          paper/generated/arch-comp-table.tex (sync_paper.py copies it into the paper)
+          docs/paper/generated/arch-comp-table.tex (sync_paper.py copies it into the paper)
 
 Checks:
           --check renders the table and compares it with the committed file, writes nothing
@@ -84,9 +84,9 @@ TIMES = "examples/data/benchmarks/arch26_tool_times.csv"
 
 DIMS = "examples/data/benchmarks/arch26_dimensions.csv"
 
-OUTPUT = "paper/generated/arch-comp-table.tex"
+OUTPUT = "docs/paper/generated/arch-comp-table.tex"
 
-SUMMARY = "paper/generated/arch-comp-summary.tex"
+SUMMARY = "docs/paper/generated/arch-comp-summary.tex"
 
 CATEGORIES = ("AFF", "NLN", "AINNCS")
 

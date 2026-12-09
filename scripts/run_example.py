@@ -6,12 +6,14 @@ Syntax:
 
 Runs:
           a Python example after scripts/build.sh python, in this process, so that breakpoints in it work
-          under the Python debugger; a C++ one built with scripts/build.sh <name>, then run.
+          under the Python debugger; a C++ one built with scripts/build.sh <name>, then run. Both run in
+          <build>/examples (where ctest runs the examples), so that the figures they write land there,
+          not in the repository.
 """
 
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
-# Last update:   01-October-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -31,12 +33,17 @@ def main(argv):
         if build("python") != 0:
             sys.exit("run_example: building the Python package failed")
         sys.argv = [path] + argv[1:]
+        # in <build>/examples, so that the figures do not land in the repository
+        os.makedirs(OUT, exist_ok=True)
+        os.chdir(OUT)
         runpy.run_path(path, run_name="__main__")
     elif extension == ".cpp":
         if build(stem) != 0:
             sys.exit(f"run_example: building {stem} failed")
         program = os.path.join(BUILD, "examples", "cpp", stem + (".exe" if os.name == "nt" else ""))
-        sys.exit(call([program]))
+        # the same folder
+        os.makedirs(OUT, exist_ok=True)
+        sys.exit(call([program], OUT))
     else:
         sys.exit(f"run_example: '{os.path.basename(path)}' is neither a .py nor a .cpp example; "
                  "open an example first")
@@ -52,12 +59,15 @@ VSENV = os.path.join(ROOT, "scripts", "vsenv.cmd")
 
 BUILD = os.environ.get("CORACPP_BUILD", os.path.join(ROOT, "build"))
 
+# where the examples run, as under ctest; the figures they write go there
+OUT = os.path.join(BUILD, "examples")
 
-def call(command):
-    """Runs `command`; on Windows its output is forwarded, so that no console window of its own opens."""
+
+def call(command, cwd=ROOT):
+    """Runs `command` in `cwd`; on Windows its output is forwarded, so that no console window of its own opens."""
     if os.name != "nt":
-        return subprocess.call(command, cwd=ROOT)
-    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        return subprocess.call(command, cwd=cwd)
+    process = subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                creationflags=subprocess.CREATE_NO_WINDOW)
     for line in iter(process.stdout.readline, b""):
         sys.stdout.write(line.decode("utf-8", "replace"))

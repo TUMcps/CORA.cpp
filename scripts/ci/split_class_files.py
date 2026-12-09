@@ -1,6 +1,6 @@
 """split_class_files - one purpose per source file of a class (#379), without changing its code
 
-Splits the main file of a class (`src/<group>/<class>/<class>.cpp`) as CONTRIBUTING.md says: the main
+Splits the main file of a class (`src/<group>/<class>/<class>.cpp`) as docs/CONTRIBUTING.md says: the main
 file keeps the constructors, the converting constructors that only forward go to conversions.cpp, the
 very small functions to basic.cpp, the operators (also those defined inline in the class header or
 in another file of the class) to operators.cpp, every other function to a file named as the function.
@@ -18,7 +18,7 @@ Inputs:
 Outputs:
           the new files, the rewritten main file and header, and a line per function saying where it went
 
-See also: scripts/ci/layout.py, tests/global/test_coding_conventions.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, tests/global/test_coding_conventions.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

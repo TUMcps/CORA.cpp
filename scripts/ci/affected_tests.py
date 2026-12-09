@@ -76,7 +76,7 @@ ALL_PATTERNS = (r"^src/global/(tensor|backend)/", r"^include/cora/global/", r"(^
 # Changes no test of the core presets can see: documentation, other examples, the paper.
 NO_TEST_PATTERNS = (r"\.md$", r"^docs/", r"^LICENSE", r"^\.gitignore$",
                     r"^tests/performance/", r"^examples/(matlab|benchmarks|data)/",
-                    r"^paper/", r"^scripts/paper/")
+                    r"^scripts/paper/")
 
 # What the libtorch runs of CI cannot see; anything else, a new or unknown file included, runs them.
 NO_TORCH_PATTERNS = NO_TEST_PATTERNS + (r"^scripts/(ci|coverage)/",

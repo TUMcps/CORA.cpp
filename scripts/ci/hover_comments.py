@@ -22,7 +22,7 @@ Outputs:
 Exit code:
           0 if every header is in order, 1 otherwise
 
-See also: scripts/gen_docstrings.py, scripts/ci/layout.py, tests/global/test_layout.py, CONTRIBUTING.md
+See also: scripts/gen_docstrings.py, scripts/ci/layout.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -66,7 +66,7 @@ def main():
             print(message)
             problems += 1
     if problems:
-        print(f"{problems} problem(s): see CONTRIBUTING.md (Hover and help)", file=sys.stderr)
+        print(f"{problems} problem(s): see docs/CONTRIBUTING.md (Hover and help)", file=sys.stderr)
         sys.exit(1)
 
 

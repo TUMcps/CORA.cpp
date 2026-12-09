@@ -93,7 +93,7 @@ class SelectionTest(unittest.TestCase):
                  "src/cont_set/zonotope/plus.cpp", "tests/cont_set/zonotope/test_zonotope_plus.cpp",
                  "tests/python/test_zonotope.py", "README.md"]
         pr203 = ["src/global/python/bindings.cpp", "src/global/python/cora/__init__.py",
-                 "tests/python/test_cont_set_generic.py", "CONTRIBUTING.md"]
+                 "tests/python/test_cont_set_generic.py", "docs/CONTRIBUTING.md"]
         self.assertTrue(at.needs_torch(pr196))
         self.assertTrue(at.needs_torch(pr203))
         # every kind of file the libtorch runs build or run, alone
@@ -106,7 +106,7 @@ class SelectionTest(unittest.TestCase):
             self.assertTrue(at.needs_torch([path]), path)
 
     def test_torch_runs_skip_what_they_cannot_see(self):
-        for changed in (["README.md", "docs/architecture.md"], ["CONTRIBUTING.md"],
+        for changed in (["README.md", "docs/architecture.md"], ["docs/CONTRIBUTING.md"],
                         ["tests/performance/micro/b.cpp", "tests/performance/micro/CMakeLists.txt"],
                         ["docs/coverage/lines.json"], ["scripts/ci/check_format.py", "scripts/coverage/coverage.py"],
                         ["tests/global/test_layout.py"], ["examples/matlab/x.m"]):
