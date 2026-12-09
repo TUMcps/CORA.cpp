@@ -114,6 +114,7 @@ if(python_ok)
   # the type stubs, written from the signatures of the module just built (scripts/stubs.py), and
   # py.typed (PEP 561) beside them: the editor completes and type-checks `cora`
   set(stub_files "${module_directory}/_cora/__init__.pyi" "${module_directory}/_cora/lean.pyi"
+                 "${module_directory}/_help.pyi" "${module_directory}/_choices.pyi"
                  "${module_directory}/py.typed")
   add_custom_command(OUTPUT ${stub_files}
                      COMMAND "${CMAKE_COMMAND}" -E env "PYTHONPATH=${CMAKE_BINARY_DIR}"

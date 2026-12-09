@@ -100,6 +100,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_hybrid(m);
     // the oracle and the other modules
     bind_lean(m);
+    bind_help(m);
 }
 
 

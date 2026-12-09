@@ -81,6 +81,7 @@ def main():
     check_namespaces_match_python(issues_by_file)
     check_collecting_headers(issues_by_file)
     check_one_struct_per_header(issues_by_file)
+    check_algorithms_registered(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -113,9 +114,24 @@ MAX_LINE_LENGTH = 100
 
 CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplicated code
 
+# Files written by a script, with the script: a table of data, not code to read; the script is checked.
+GENERATED = {
+    "src/global/docstrings.cpp": "scripts/gen_docstrings.py (the texts of help and of the bindings)",
+}
+
+# Structs with a static name that are no alg of an operation, with what chooses them instead.
+NOT_AN_ALG = {
+    "ConZonotopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "NondetGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "ZonoGirard": "a guard intersection of HybridStandard (its option guard_intersect)",
+}
+
 # Directories whose .cpp files are operations, each in a folder named after its class.
 OPERATION_ROOTS = ("src/cont_set/", "src/matrix_set/", "src/cont_dynamics/", "src/specification/",
                    "src/nn/")
+
+# Folders under OPERATION_ROOTS that are no class: the registrations of the algorithms (test_registry)
+NO_CLASS_FOLDERS = ("src/cont_dynamics/algorithms/",)
 
 # The groups whose class folders stand one level deeper (src/nn/rl/<class>/, as CORA's nn/rl/@class).
 NESTED_GROUPS = ("src/nn/rl/",)
@@ -151,7 +167,8 @@ def read_lines(path):
 
 
 def files(pattern):
-    return sorted(glob.glob(os.path.join(ROOT, pattern), recursive=True))
+    """The files of the pattern, without the generated ones (GENERATED)."""
+    return sorted(p for p in glob.glob(os.path.join(ROOT, pattern), recursive=True) if rel(p) not in GENERATED)
 
 
 def header_comment(lines):
@@ -165,7 +182,8 @@ def is_operation_file(r):
     parts = r.split("/")
     # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
     return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
-        and in_class_folder(parts) and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and not r.startswith(NO_CLASS_FOLDERS) and in_class_folder(parts) \
+        and os.path.splitext(parts[-1])[0] != parts[-2] \
         and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
@@ -1211,6 +1229,23 @@ def check_one_struct_per_header(issues_by_file):
                     issues_by_file.setdefault(rel(path), []).append(
                         f"struct {name} has fields(): it stands alone in {snake}.h (or the header is listed in "
                         "HEADERS_WITH_SEVERAL with the reason)")
+
+
+def check_algorithms_registered(issues_by_file):
+    """Every algorithm struct (one with a static name in cont_dynamics/algorithms/) has its line
+    register_algorithm<alg::Name>(...) in src/cont_dynamics/algorithms/, so that choices and help
+    list it; the structs of NOT_AN_ALG are chosen by another option, with the reason."""
+    registered = set()
+    for path in files("src/cont_dynamics/algorithms/*.cpp"):
+        registered |= set(re.findall(r"register_algorithm<alg::(\w+)>", "\n".join(read_lines(path))))
+    for path in files("include/cora/cont_dynamics/algorithms/*.h"):
+        text = "\n".join(read_lines(path))
+        for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S):
+            algorithm = "static constexpr const char *name" in body
+            if algorithm and name not in registered and name not in NOT_AN_ALG:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"the algorithm {name} has no line register_algorithm<alg::{name}>(...) in "
+                    "src/cont_dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
 
 
 def check_layout_of_the_rest(issues_by_file):

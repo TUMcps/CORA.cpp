@@ -280,7 +280,8 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
   `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` and
   `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
   its pairs registered with `cora.sets.register_binary`), plotting and specifications.
-- `@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "my_alg")` adds an algorithm.
+- `@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "my_alg")` adds an algorithm to
+  the registry of the library (see Registries below).
   `sys.reach(X0, t_final=..., alg="my_alg", ...)` then validates the problem as for a built-in
   algorithm and calls the function with the other keywords. The result is a `ReachSet`, so
   plotting and specifications work on it.
@@ -292,6 +293,27 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
   - `input_solution` (C++).
 - Files: `src/global/python/bindings.cpp` (`PyContSet`, `run_with_kwargs`),
   `src/global/python/cora/dynamics/extend.py`.
+
+**Registries.** Every argument that is chosen by name has a registry
+(`include/cora/global/registry.h`): the algorithms of the operations that take `alg`
+(`register_algorithm.h`) and the backends (`backend_registry.h`). Each registry follows the same rules:
+- A name is letters, digits, `_`, `-` and `.`, not starting with a digit.
+- A built-in name is the default (the first of its function) and is never replaced; a taken name
+  is replaced only with `replace`.
+- An unknown name raises `Error::wrong_value` with the closest name and the names there are.
+- A subclass finds the methods of its bases.
+- The lock is held only to read or change the table, never while a method runs; the registries
+  are never destroyed.
+
+Registering is only for names: an own algorithm passed as it is runs without it.
+- C++: `cora::dynamics::register_algorithm<MyEuler>(&LinearSys::reach, "my_euler")`, one line per
+  built-in algorithm in `src/cont_dynamics/algorithms/<class>_<operation>.cpp`; the CI checks
+  that every algorithm struct has its line.
+- Python: `@cora.dynamics.register_algorithm(LinearSys, "my_euler", "reach")`.
+- Listing: `cora.choices(LinearSys.reach, "alg")`, `cora::choices("LinearSys.reach", "alg")`, and
+  `cora.help(LinearSys.reach, "alg")` / `cora::help(...)` print the same table.
+- Files: `include/cora/global/registry.h`, `include/cora/global/help.h`,
+  `include/cora/cont_dynamics/algorithms/register_algorithm.h`, `src/cont_dynamics/algorithms/`.
 
 **No measurable overhead.**
 - The guard is one thread-local increment and decrement, and nothing with `CORACPP_CHECKS=OFF`.

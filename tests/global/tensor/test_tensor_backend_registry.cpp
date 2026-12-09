@@ -139,7 +139,7 @@ void names_are_checked() {
     // an unknown name lists the registered ones
     const std::string unknown = aux_message([] { (void)backend("nonesuch"); });
     check(unknown.find("nonesuch") != std::string::npos &&
-              unknown.find("eigen, lean") != std::string::npos &&
+              unknown.find("'eigen', 'lean'") != std::string::npos &&
               unknown.find("toy") != std::string::npos,
           "an unknown name lists the registered ones");
     check(raises([] { const BackendScope s("nonesuch"); }, Error::wrong_value), "also in a scope");

@@ -75,6 +75,39 @@ import torch
 Array = numpy.typing.NDArray[numpy.float64] | torch.Tensor
 '''
 
+# The stub of cora/_help.py: the names that help takes, as a Literal.
+HELP_STUB = '''"""cora.help (written by scripts/stubs.py from the names of the library)."""
+from __future__ import annotations
+
+from typing import Literal
+
+#: Every name that help takes, in the dot form.
+Name = Literal[
+    {names},
+]
+
+class Help:
+    """Prints what there is in cora; see cora.help.__doc__."""
+    def __call__(self, name: Name | str | object = None, argument: str | None = None,
+                 entry: str | None = None) -> None: ...
+
+help: Help
+'''
+
+# The stub of cora/_choices.py: the names of _help.pyi.
+CHOICES_STUB = '''"""cora.choices (written by scripts/stubs.py)."""
+from __future__ import annotations
+
+from ._cora import Choices
+from ._help import Name
+
+class ChoicesOf:
+    """Returns the choices of an argument or a group as a table; see cora.choices.__doc__."""
+    def __call__(self, name: Name | str | object, argument: str | None = None) -> Choices: ...
+
+choices: ChoicesOf
+'''
+
 LITERAL = re.compile(r"^(None|True|False|\[\]|-?[\d.]+(e[+-]?\d+)?|'[^']*'|\"[^\"]*\")$")
 
 SIGNATURE = re.compile(r"^(?:\d+\. )?(\w*)\((.*)\) -> (.*)$")
@@ -330,7 +363,17 @@ def generate():
         for sub in submodules(module):
             walk(getattr(module, sub), os.path.join("_cora", sub + ".pyi"))
     walk(importlib.import_module(ROOT_MODULE), os.path.join("_cora", "__init__.pyi"))
+    files["_help.pyi"] = help_stub(importlib.import_module(ROOT_MODULE))
+    files["_choices.pyi"] = CHOICES_STUB
     return files
+
+
+def help_stub(module):
+    """The stub of cora.help: the first argument a Literal of every name that help
+    takes, so that an editor completes them; any other string, class or object is taken too."""
+    names = sorted(set(module._help_names()) | {"register", "sets", "dynamics", "nn", "specification"})
+    literal = ",\n    ".join(f'"{n}"' for n in names)
+    return HELP_STUB.format(names=literal)
 
 
 if __name__ == "__main__":

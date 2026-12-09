@@ -76,6 +76,7 @@ except ImportError:  # numpy and Eigen only
     pass
 
 from . import banner, errors
+from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
     Rng,
     _default_tol,
@@ -96,6 +97,7 @@ from ._cora import (
     tolerance,
 )
 from ._dtypes import _dtype
+from ._help import help  # noqa: A004, F401  cora.help, not exported by `from cora import *`
 from ._home import adopt
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
 from .errors import CORAError, CORAWarning

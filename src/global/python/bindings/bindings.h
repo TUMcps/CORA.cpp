@@ -14,6 +14,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // IWYU pragma: begin_exports
+#include "cora/cont_dynamics/algorithms/register_algorithm.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
@@ -44,6 +45,7 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/plot/plot.h"
+#include "cora/global/registry.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
@@ -236,21 +238,19 @@ inline std::string pop_alg(py::dict &kwargs, const std::string &fallback) {
     return name;
 }
 
-/// The algorithms registered from Python, {(system, operation, name): function}.
-inline py::dict registered_algorithms() {
-    return py::module_::import("cora.dynamics.extend").attr("ALGORITHMS");
-}
-
-/// The names of the algorithms registered from Python for (system, operation).
-inline std::vector<std::string> registered_names(const char *system, const char *operation) {
-    std::vector<std::string> names;
-    for (const auto &item : registered_algorithms()) {
-        const py::tuple key = py::reinterpret_borrow<py::tuple>(item.first);
-        if (py::cast<std::string>(key[0]) == system && py::cast<std::string>(key[1]) == operation) {
-            names.push_back(py::cast<std::string>(key[2]));
+/// The owner of system.operation in the registry of the algorithms; raises if it has none.
+inline Owner algorithm_owner(const std::string &system, const std::string &operation) {
+    for (const Owner &owner : dynamics::algorithm_registry().owners()) {
+        if (owner.class_name == system && owner.operation == operation) {
+            return owner;
         }
     }
-    return names;
+    CORA_FAIL(Error::wrong_value, system + "." + operation + " takes no alg by name");
+}
+
+/// The default algorithm of an owner: the first one the library registered.
+inline std::string default_algorithm(const Owner &owner) {
+    return dynamics::algorithm_registry().names(owner).front();
 }
 
 /// The keyword `key` of an operation, which must be given.
@@ -262,16 +262,15 @@ inline py::object required(const py::kwargs &kwargs, const char *key, const char
     return kwargs[key];
 }
 
-/// An operation run from keyword arguments: the problem P and an algorithm of the variant V,
-/// built in or registered from Python; `extra` names keywords the caller takes itself. One
-/// positional argument is the first field of P (the initial set or state).
+/// An operation from keywords: the problem P and an algorithm of the registry, built in (of the
+/// variant V) or of Python; `extra` names keywords the caller takes itself. One positional argument
+/// is the first field of P.
 template <class P, class V, class Run>
 inline py::object run_with_kwargs(const py::object &self, const char *operation,
                                   const py::args &args, const py::kwargs &kwargs,
                                   const std::vector<std::string> &extra, Run run,
                                   const std::function<void(const P &)> &validate = {}) {
     const std::string system_name = py::str(py::type::of(self).attr("__name__"));
-    const char *system = system_name.c_str();
     py::dict rest; // a copy: the keys used are removed
     for (const auto &item : kwargs) {
         rest[item.first] = item.second;
@@ -289,41 +288,43 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
             PyDict_DelItemString(rest.ptr(), k.c_str());
         }
     }
-    const std::vector<std::string> builtin = algorithm_names<V>();
-    const std::string name = pop_alg(rest, builtin.front());
+    const Owner owner = algorithm_owner(system_name, operation);
+    const std::string name = pop_alg(rest, default_algorithm(owner));
     const P problem = fill(P{}, rest);
     const std::string where = operation;
-    if (std::optional<V> alg = algorithm<V>(name, rest)) {
-        // the problem, this algorithm's options and the caller's keywords are known
-        std::vector<std::string> known = field_names<P>();
-        std::visit(
-            [&](const auto &a) {
-                for (const std::string &f : field_names<std::decay_t<decltype(a)>>()) {
-                    known.push_back(f);
-                }
-            },
-            *alg);
-        for (const std::string &k : extra) {
-            known.push_back(k);
+    // the entry of the name: an unknown one raises with the names of the registry
+    const dynamics::AlgorithmEntry entry = dynamics::algorithm_registry().find(owner, name);
+    if (entry.script != nullptr) {
+        // an algorithm of Python: the same problem checks, then the function with the keywords
+        if (!validate) {
+            CORA_FAIL(Error::wrong_value, owner.name() + ": an alg of Python cannot run here");
         }
-        known.emplace_back("alg");
-        const std::vector<std::string> others =
-            algorithm_fields<V>(std::make_index_sequence<std::variant_size_v<V>>());
-        refuse_leftovers(rest, known, where, others, name);
-        return run(problem, *alg);
+        validate(problem);
+        const auto &function = *static_cast<const py::object *>(entry.script.get());
+        return function(self, py::cast(problem), **rest);
     }
-    // an algorithm of Python: the same problem checks, then the function with the other keywords
-    const py::dict algorithms = registered_algorithms();
-    const py::tuple key = py::make_tuple(system, operation, name);
-    if (!algorithms.contains(key) || !validate) {
-        std::vector<std::string> names = builtin;
-        for (const std::string &r : registered_names(system, operation)) {
-            names.push_back(r);
-        }
-        CORA_FAIL(Error::wrong_value, unknown_algorithm(name, names, where));
+    std::optional<V> alg = algorithm<V>(name, rest);
+    if (!alg) {
+        CORA_FAIL(Error::wrong_value, owner.name() + ": the alg '" + name +
+                                          "' is registered in C++ only; choose it from C++");
     }
-    validate(problem);
-    return algorithms[key](self, py::cast(problem), **rest);
+    // the problem, this algorithm's options and the caller's keywords are known
+    std::vector<std::string> known = field_names<P>();
+    std::visit(
+        [&](const auto &a) {
+            for (const std::string &f : field_names<std::decay_t<decltype(a)>>()) {
+                known.push_back(f);
+            }
+        },
+        *alg);
+    for (const std::string &k : extra) {
+        known.push_back(k);
+    }
+    known.emplace_back("alg");
+    const std::vector<std::string> others =
+        algorithm_fields<V>(std::make_index_sequence<std::variant_size_v<V>>());
+    refuse_leftovers(rest, known, where, others, name);
+    return run(problem, *alg);
 }
 
 /// The algorithm of the variant named `name`, filled from kwargs; refuses what is left over.
@@ -412,6 +413,7 @@ void bind_stl_interval(py::module_ &m);
 void bind_stl(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_lean(py::module_ &m);
+void bind_help(py::module_ &m);
 
 // NOLINTEND(backend,clones)
 
