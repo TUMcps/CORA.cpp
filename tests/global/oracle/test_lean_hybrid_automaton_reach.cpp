@@ -8,12 +8,13 @@
 // The invariant exit follows CORALean (a row of the invariant lies strictly beyond the set). With
 // check_flow on, the guard x1 = 0 of the invariant x1 >= 0 is crossed by a flow that leaves (kept),
 // enters (the group is dropped) or is tangential (kept), and a guard no invariant row bounds is not
-// filtered. With CORACPP_ORACLE_SLOW the rendezvous instances SRA01, SRNA01 and SRU01 run as well
-// (minutes). A child's sets start from guardIntersect (groups, checkFlow, calcBasis, the method).
+// filtered. The long tier adds the pca basis at the crossings (the oracle takes minutes for it);
+// with CORACPP_ORACLE_SLOW the rendezvous instances SRA01, SRNA01 and SRU01 run as well (minutes).
+// A child's sets start from guardIntersect (groups, checkFlow, calcBasis, the method).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@hybridAutomaton/reach.m
@@ -202,9 +203,11 @@ int main() {
             const auto [n, m] = aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg);
             stays += n;
             sets += m;
-            // and with the pca basis of each crossing
-            alg.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
-            sets += aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg).second;
+            // and with the pca basis of each crossing (long: the oracle takes minutes for it)
+            if (test::long_tier()) {
+                alg.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
+                sets += aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg).second;
+            }
         }
         test::check(stays >= 6 && sets > 100, "hybridAutomaton.reach: the stays and their sets");
         // checkFlow at x1 = 0: a flow out, in, along the guard, and a guard no row certifies

@@ -654,6 +654,13 @@ The suites are ctest labels (`ctest --preset core -L oracle`; docs/architecture.
 verdict; it runs nightly only, so skip it locally with `ctest -LE benchmark`. Pull requests run one fast
 instance per family as an `example` test.
 
+**The long tier** (label `long`, as CORA's `testLong`): the extra sizes, horizons and cases of a slow test stand
+inside `if (test::long_tier()) { ... }` (tests/testing.h). CMake then adds the test a second time as `<name>:long`
+with `CORACPP_TEST_LONG=1`, which runs them too; only the nightly runs that label (`ctest -L long` locally). The
+main path of every operation stays short, with its oracle comparison where it has one: only further sizes,
+horizons and cases move, and the conventions test refuses a file in which every check is inside a long block. The
+changed-line coverage counts the short tier only, so a new line needs a short test.
+
 `with_env.sh` enters the conda environment and puts the built `cora` package on `PYTHONPATH`.
 Options (`scripts/build.sh -D...`, see `CMakeLists.txt`): `CORACPP_CHECKS` (OFF compiles the input checks out), `CORACPP_TORCH`, `CORACPP_TORCH_DIR`, `CORACPP_NATIVE`,
 `CORACPP_BLAS`, `CORACPP_SHARED`, `CORACPP_CCACHE`, `CORACPP_LINKER`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
@@ -710,8 +717,8 @@ Three tiers (`.github/workflows/`); the one check to require in the ruleset is `
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
   Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at them after
   the merge; the nightly runs the same tests.
-- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan,
-  clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
+- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the long tier
+  (job `oracle`), clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
   night opens an issue labelled `nightly`. A breakage that only another platform or preset shows
   lands on `main` and is fixed from that issue the next day.
 

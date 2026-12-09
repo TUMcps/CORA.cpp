@@ -5,15 +5,15 @@
 // generators and with repeated exponents; then the layer of order k (priv_layer_poly, the errors
 // as independent generators, no generator limit) against the oracle's layer "poly", given the fits
 // CORA.cpp computes (CORA's fits are data to CORALean, so is their error d): random sets through
-// sigmoid, tanh and ReLU at every poly_method, the neurons of one layer at different orders. The
-// oracle keeps the generators that are zero (the padded powers, the merged columns that cancel,
-// the errors of radius 0), CORA.cpp drops them: they are dropped from its answer before the
-// comparison, every other column is compared in its order.
-// Only the oracle's zero columns go (their exponents with them): a zero column of CORA.cpp fails.
+// sigmoid, tanh and ReLU at every poly_method (the largest set in the long tier), the neurons of
+// one layer at different orders. The oracle keeps the generators that are zero (the padded powers,
+// the merged columns that cancel, the errors of radius 0), CORA.cpp drops them: they are dropped
+// from its answer before the comparison, every other column is compared in its order. Only the
+// oracle's zero columns go (their exponents with them): a zero column of CORA.cpp fails.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
@@ -264,7 +264,12 @@ int main() {
         const std::vector<PolyMethod> methods = {PolyMethod::regression,
                                                  PolyMethod::ridge_regression, PolyMethod::taylor,
                                                  PolyMethod::bernstein, PolyMethod::throw_catch};
-        for (const Dims &s : kDims) {
+        // the largest set in the long tier (the oracle takes a minute for its layers)
+        std::vector<Dims> dims(kDims.begin(), kDims.end() - 1);
+        if (test::long_tier()) {
+            dims = kDims;
+        }
+        for (const Dims &s : dims) {
             for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
                 for (const PolyMethod m : methods) {
                     // CORA has no Taylor series and no throw-catch fit of the ReLU

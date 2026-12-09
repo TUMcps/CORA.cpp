@@ -3,14 +3,14 @@
 // By default the remainder W of LinearSys (expm_remainder) and the correction matrices F and G
 // (correction_matrix_state, correction_matrix_input) are CORALean's taylorMatricesFloat (the
 // oracle's WCora, FCora, GCora): e^{|A| dt} by scaling and squaring at the order asked for, bit
-// for bit at nearest, for random systems of two to six states at several step sizes and orders
-// (1 included), a nilpotent, a zero and a stiff matrix (scales up to 1e6, |A| dt up to about 40).
-// Under CORACPP_TAYLOR=entrywise the matrices are the entrywise ones at the admissible order (the
-// oracle's FEntrywise, GEntrywise; null where no order admits the enclosure).
+// for bit at nearest, for random systems of two to four states (six in the long tier) at several
+// step sizes and orders (1 included), a nilpotent, a zero and a stiff matrix (scales up to 1e6, |A|
+// dt up to about 40). Under CORACPP_TAYLOR=entrywise the matrices are the entrywise ones at the
+// admissible order (the oracle's FEntrywise, GEntrywise; null where no order admits the enclosure).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   16-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/taylorMatrices.m
@@ -88,6 +88,16 @@ void aux_compare_cora(const std::string &name, const Tensor &A, double dt, int e
                         theirs->G);
 }
 
+/// The sizes of the sweeps: two to four states, and six in the long tier (the oracle takes most of
+/// the test's two minutes for them).
+std::vector<int64_t> aux_sizes() {
+    std::vector<int64_t> sizes{2, 3, 4};
+    if (test::long_tier()) {
+        sizes.push_back(6);
+    }
+    return sizes;
+}
+
 } // namespace
 
 
@@ -99,7 +109,7 @@ int main() {
     }
     // the default: CORA's matrices with the remainder by squaring
     test::oracle::run("linearSys.taylorMatrices", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 4, 6}) {
+        for (const int64_t n : aux_sizes()) {
             for (const int eta : {1, 2, 4, 7}) {
                 for (const double dt : {0.01, 0.1, 0.5}) {
                     aux_compare_cora("cora n" + std::to_string(n) + " eta" + std::to_string(eta) +
@@ -127,7 +137,7 @@ int main() {
     // the public methods take CORALean's matrices only when asked
     test::set_env("CORACPP_TAYLOR", "entrywise");
     test::oracle::run("linearSys.taylorMatrices", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 4, 6}) {
+        for (const int64_t n : aux_sizes()) {
             for (const int eta : {1, 2, 4, 7}) {
                 for (const double dt : {0.01, 0.1, 0.5}) {
                     aux_compare("n" + std::to_string(n) + " eta" + std::to_string(eta) + " dt" +

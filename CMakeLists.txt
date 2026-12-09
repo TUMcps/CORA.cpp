@@ -190,7 +190,7 @@ endif()
 # conventions of the sources, and coverage.py --check (the tags, the coverage tables, the ratchet) run first.
 # Every test has one label of its kind (ctest -L): unit, oracle (lean bit for bit against CORALean),
 # backend-<name> (an oracle test's body on another backend, against lean within tol), gradcheck (the
-# _torch tests), python, example.
+# _torch tests), python, example; long (the extra cases of a slow test, `name:long`, nightly only).
 
 enable_testing()
 
@@ -293,8 +293,15 @@ foreach(source IN LISTS test_sources)
   cora_test_label("${relative}" label)
   cora_add_test(${folder}/${name} ${label} COMMAND ${name})
   cora_run_environment(${folder}/${name})
-  # a test of the oracle helper's run: its lean pass here, and its body once per other backend
   file(READ "${source}" test_text)
+  # the long tier (label long, the nightly): a test with extra cases under test::long_tier() runs again
+  # with them, every pass at once
+  if(test_text MATCHES "test::long_tier\\(\\)")
+    cora_add_test(${folder}/${name}:long long COMMAND ${name})
+    cora_run_environment(${folder}/${name}:long)
+    set_property(TEST ${folder}/${name}:long APPEND PROPERTY ENVIRONMENT "CORACPP_TEST_LONG=1")
+  endif()
+  # a test of the oracle helper's run: its lean pass here, and its body once per other backend
   if(test_text MATCHES "oracle::run\\(")
     set_property(TEST ${folder}/${name} APPEND PROPERTY ENVIRONMENT "CORACPP_ORACLE_PASS=lean")
     foreach(backend IN LISTS coracpp_backends)

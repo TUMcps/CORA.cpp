@@ -45,7 +45,7 @@ on:
         type: boolean
         default: false
       labels:
-        description: the ctest labels to run, one step each (CMakeLists.txt, "tests")
+        description: the ctest labels to run, one step each (CMakeLists.txt, "tests"); `long` only where asked (the nightly)
         type: string
         default: unit oracle backend-eigen backend-torch gradcheck python example
       free_disk:
@@ -208,6 +208,13 @@ jobs:
           # a build of some labels only (torch-tests) lacks the ARCH benchmark programs: plain examples
           case " $BUILD_LABELS " in "  " | *" benchmark "*) ;; *) filter+=(-E '^examples/benchmark_') ;; esac
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^example$' "${filter[@]}"
+      - name: test long
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' long ') }}
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^long$' "${filter[@]}"
       - name: test benchmark
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' benchmark ') }}
         env:
