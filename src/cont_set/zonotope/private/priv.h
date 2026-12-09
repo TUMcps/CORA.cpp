@@ -165,6 +165,14 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
 /// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
+/// Whether the single zonotope Z (without zero generators, spanning the space) contains each of the
+/// points p (n, N) as columns, as 0/1 flags: certificates first, the linear program for the rest.
+std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol);
+
+/// The switch of the tests of priv_contains_points on this thread: false sends every point to the
+/// linear program. True by default.
+bool &priv_contains_certificates();
+
 /// The halfspaces C x <= d (C (k, n), d (k, 1)) whose intersection is the single zonotope Z,
 /// including a degenerate one, without the polytope class.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z);

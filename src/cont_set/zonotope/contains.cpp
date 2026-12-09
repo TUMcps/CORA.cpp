@@ -1,6 +1,8 @@
 // contains - whether a zonotope contains points, a zonotope or a box
 //
-// Exact containment solves a linear program per point; for a set it searches the vertices
+// Exact containment of a point is the norm of the point relative to the center at most 1 + tol,
+// a linear program; only the points that a certificate does not settle (inside or outside by a
+// margin of 1e-6, priv_contains_points) go to it. For a set it searches the vertices
 // ("exact:venum") or compares support values along the facet normals of Z ("exact:polymax"), and
 // "exact" picks polymax below dimension 4. "approx" is a sufficient test [1]. A zonotope that is
 // not full-dimensional is enlarged by tol. Not for a batch.
@@ -49,7 +51,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -79,26 +81,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Points ------------------------------------------------------------------------------------------
-
-/// Whether each of the points (n x N, column by column on the host) is in the zonotope: the norm of
-/// p - c is at most 1.
-std::vector<double> aux_contains_points(const HostZonotope &Z, const std::vector<double> &p,
-                                        int64_t N, double tol) {
-    std::vector<double> flags(N, 1.0);
-    for (int64_t k = 0; k < N; ++k) {
-        std::vector<double> shifted(Z.n);
-        for (int64_t i = 0; i < Z.n; ++i) {
-            shifted[i] = p[i * N + k] - Z.c[i];
-        }
-        const double scaling = priv_zonotope_norm(Z, shifted);
-        if (!(scaling <= 1 || within_tol(scaling, 1, tol))) {
-            flags[k] = 0.0;
-        }
-    }
-    return flags;
-}
-
 /// The zonotope as the containment tests need it: without zero generators, and enlarged by tol if
 /// it is not full-dimensional.
 Zonotope aux_prepared(const Zonotope &Z, double tol) {
@@ -138,7 +120,7 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
         }
         return flags;
     }
-    return aux_contains_points(priv_host_zonotope(aux_prepared(Z, tol)), p.data(), N, tol);
+    return priv_contains_points(aux_prepared(Z, tol), p, tol);
 }
 
 
