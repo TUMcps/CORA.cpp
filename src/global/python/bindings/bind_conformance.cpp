@@ -296,8 +296,7 @@ void bind_conformance(py::module_ &m) {
                     time_step);
             },
             py::arg("trajectories"), py::arg("alg") = "dmd", py::arg("time_step") = py::none(),
-            "identify(trajectories, alg='dmd' or 'opt', time_step=None, max_iterations=100): the "
-            "system [A c B] fit to the states")
+            docs::LinearSysDT_identify)
         // conformance synthesis and checking
         .def(
             "conform",
@@ -318,9 +317,7 @@ void bind_conformance(py::module_ &m) {
             },
             py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("t_final") = 0.0, py::arg("alg") = "white",
-            "conform(test_suite, initial_set, input_set, disturbance_set, noise_set, t_final, "
-            "constraints='gen', robustness, a_min, a_max, cp_lim, weights): the conformant sets")
+            py::arg("t_final") = 0.0, py::arg("alg") = "white", docs::LinearSysDT_conform)
         // the check against the sets of a problem
         .def(
             "isconform",
@@ -335,8 +332,7 @@ void bind_conformance(py::module_ &m) {
             },
             py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("t_final") = 0.0, py::arg("tol") = py::none(),
-            "Whether every measurement lies in its reachable output set (a ConformCheck)");
+            py::arg("t_final") = 0.0, py::arg("tol") = py::none(), docs::LinearSysDT_isconform);
 }
 
 // NOLINTEND(backend,clones)
