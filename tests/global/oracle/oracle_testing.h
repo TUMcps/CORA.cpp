@@ -391,11 +391,27 @@ inline bool agree(const std::string &what, const cora::sets::Zonotope &a,
     return agree(what + ".G", a.generators().matrix_transpose(), b.generators()) && center;
 }
 
+/// Whether two identifier lists are one up to a renaming: the same length, and two positions have
+/// equal identifiers in one list exactly if they have in the other (#436).
+inline bool same_up_to_renaming(const std::vector<int64_t> &a, const std::vector<int64_t> &b) {
+    if (a.size() != b.size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        for (std::size_t j = i + 1; j < a.size(); ++j) {
+            if ((a[i] == a[j]) != (b[i] == b[j])) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 /// The oracle's polynomial zonotope against CORA.cpp's: c, G, GI in their order, then the
-/// exponent columns and the identifiers, exactly; the error interval is not compared (at nearest it
-/// is empty).
+/// exponent columns and the identifiers, exactly (up to a renaming if `renamed`, for the operations
+/// that draw new identifiers); the error interval is not compared.
 inline bool agree(const std::string &what, const cora::sets::PolyZonotope &a,
-                  const cora::lean::PolyZonotope &b) {
+                  const cora::lean::PolyZonotope &b, bool renamed = false) {
     const cora::sets::PolyZonotope other = b.gather();
     // CORA's columns, as the oracle reports them; all are reported
     bool same = agree(what + ".c", a.center().expand_dims(-1), other.center().expand_dims(-1));
@@ -409,7 +425,7 @@ inline bool agree(const std::string &what, const cora::sets::PolyZonotope &a,
         std::cerr << "  " << what << ": the exponent columns differ\n";
         same = false;
     }
-    if (a.ids() != other.ids()) {
+    if (renamed ? !same_up_to_renaming(a.ids(), other.ids()) : a.ids() != other.ids()) {
         std::cerr << "  " << what << ": the identifiers differ\n";
         same = false;
     }
@@ -643,6 +659,21 @@ void check(const std::string &op, const A &cora_result, const B &lean_result) {
 template <class A, class B>
 void check(const A &cora_result, const B &lean_result) {
     check(op_name(), cora_result, lean_result);
+}
+
+/// The check of a polynomial zonotope that has new identifiers (the oracle numbers its factors by
+/// position): the identifiers agree up to a renaming, everything else as `check` (#436).
+inline void check_renamed(const std::string &op, const cora::sets::PolyZonotope &cora_result,
+                          const cora::lean::PolyZonotope &lean_result) {
+    test::check(agree(op, cora_result, lean_result, true),
+                op + (pass() == "lean" ? ": exactly the oracle's result, up to the identifiers"
+                                       : ": the oracle's result within tol on " + pass()));
+}
+
+/// The same, for the op of `run`.
+inline void check_renamed(const cora::sets::PolyZonotope &cora_result,
+                          const cora::lean::PolyZonotope &lean_result) {
+    check_renamed(op_name(), cora_result, lean_result);
 }
 
 /// The passes to run: $CORACPP_ORACLE_PASS, else lean and the default backend (if not lean).

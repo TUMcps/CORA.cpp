@@ -1,9 +1,9 @@
 // plus - the Minkowski sum of a polynomial zonotope with a zonotope, an interval, a point or a set
 //
 // A zonotope, an interval or a point joins the independent part (a point moves the center). A
-// polynomial zonotope adds its dependent generators on new factors: its identifiers are shifted
-// above those of this set, so the exponents are block diagonal and the factors of the two sets are
-// independent. exact_plus shares equal identifiers instead.
+// polynomial zonotope adds its dependent generators on new factors: they get fresh identifiers
+// (fresh_ids), so the exponents are block diagonal and the factors of the two sets are independent.
+// exact_plus shares equal identifiers instead.
 //
 // Syntax:
 //           S = pZ.plus(Z);
@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -40,7 +40,6 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -120,29 +119,26 @@ PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
         aux_check_inputs(*this, S);
     }
 
-    // 1. the factors of S get the identifiers above those of this set, as blkdiag of the exponents
-    const int64_t shift = id_.empty() ? 0 : *std::max_element(id_.begin(), id_.end());
-    // 2. identifiers
+    // 1. the factors of S get new identifiers, as blkdiag of the exponents: S is independent
+    const std::vector<int64_t> fresh = fresh_ids(int64_t(S.id_.size()));
+    // 2. identifiers: those of this set, then the new ones
     std::vector<int64_t> id = id_;
-    // 3. shifted identifiers of the other set
-    for (const int64_t v : S.id_) {
-        id.push_back(shift + v);
-    }
-    // 4. the exponents of this set, then of S, each over all identifiers (0 for those of the other)
+    id.insert(id.end(), fresh.begin(), fresh.end());
+    // 3. the exponents of this set, then of S, each over all identifiers (0 for those of the other)
     Exponents E;
-    // 5. exponents of this set
+    // 4. exponents of this set
     for (const std::vector<int> &col : E_) {
         std::vector<int> c = col;
         c.resize(id.size(), 0);
         E.push_back(std::move(c));
     }
-    // 6. exponents of the other set
+    // 5. exponents of the other set
     for (const std::vector<int> &col : S.E_) {
         std::vector<int> c(id_.size(), 0);
         c.insert(c.end(), col.begin(), col.end());
         E.push_back(std::move(c));
     }
-    // 7. the generators side by side, the exponents of the two sets stay distinct
+    // 6. the generators side by side, the exponents of the two sets stay distinct
     return {c_ + S.c_,
             Tensor::concat({G_, S.G_}, -2),
             Tensor::concat({GI_, S.GI_}, -2),

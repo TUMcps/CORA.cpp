@@ -42,7 +42,7 @@
 // Outputs:
 //           pZ - the polynomial zonotope with center c, dependent generators G, independent
 //             generators GI, exponents E and identifiers id; the one of Z or I, whose generators
-//             are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); empty
+//             are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); empty
 //             raises Error::not_supported
 //
 // See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
@@ -249,6 +249,11 @@ class PolyZonotope : public ContSet {
     /// summands stays, a subset of the plus.
     PolyZonotope exact_plus(const PolyZonotope &S) const;
 
+    /// count new identifiers that no earlier call returned and no set has (a process-wide counter):
+    /// the factors of independent sets get different identifiers; equal identifiers mean the same
+    /// factor.
+    static std::vector<int64_t> fresh_ids(int64_t count);
+
     /// The subset in which the factors ids take the values val: the factors leave the set; a set
     /// without generators is the point, as a PolyZonotope. A missing identifier is
     /// Error::wrong_value.
@@ -395,7 +400,8 @@ class PolyZonotope : public ContSet {
     /// The halves along the factor of the largest exponent in the longest dependent generator.
     std::pair<PolyZonotope, PolyZonotope> split_longest_gen() const;
 
-    /// The sets one below the other, in pairs, shared identifiers staying one factor.
+    /// The sets one below the other, in pairs, over shared factors: equal identifiers
+    /// stay one factor, so independent sets need different ones; cart_prod puts them side by side.
     static PolyZonotope stack(const std::vector<PolyZonotope> &sets);
 
     /// The factors ids (default: all) replaced by the coordinates of inner, polynomials in its own

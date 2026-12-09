@@ -41,9 +41,9 @@ void identity_exponents(const std::string &b) {
           b + ": the center and the generators of the zonotope");
     check(S.independent_generators().shape() == std::vector<int64_t>({0, 2}),
           b + ": no independent generators");
-    check(S.exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) &&
-              S.ids() == std::vector<int64_t>({1, 2, 3}),
-          b + ": the identity exponents on the factors 1, 2, 3");
+    check(S.exponents() == Exponents({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}) && S.ids().size() == 3 &&
+              S.ids()[1] == S.ids()[0] + 1 && S.ids()[2] == S.ids()[0] + 2,
+          b + ": the identity exponents on new factors");
     check(S.A().shape()[0] == 0, b + ": no constraint row");
     check(S.isequal(ConPolyZono(Z)), b + ": the constructor gives the same set");
 }

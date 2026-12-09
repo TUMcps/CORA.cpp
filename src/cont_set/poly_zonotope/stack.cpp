@@ -2,8 +2,10 @@
 //
 // The sets are placed one below the other in pairs: two sets of dimensions n1 and n2 are padded
 // with zeros to n1 + n2 coordinates and added by exact_plus, so that equal identifiers stay one
-// factor. A set without dependent generators is added to the center only. The first two sets, the
-// next two and so on are stacked in turn and each pair is stacked below the result so far.
+// factor. Sets that are independent need different identifiers: the conversions and fresh_ids give
+// them; cart_prod places the factors of the sets side by side. A set without dependent generators
+// is added to the center only. The first two sets, the next two and so on are stacked in turn and
+// each pair is stacked below the result so far.
 //
 // Syntax:
 //           S = PolyZonotope::stack(sets);
@@ -18,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger

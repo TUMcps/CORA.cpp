@@ -2876,6 +2876,12 @@ inline constexpr const char *PolyZonotope_exact_plus =
 inline constexpr const char *PolyZonotope_exponents =
     "The exponent matrix E of the dependent generators.";
 
+// PolyZonotope_fresh_ids
+inline constexpr const char *PolyZonotope_fresh_ids =
+    "count new identifiers that no earlier call returned and no set has (a process-wide "
+    "counter): the factors of independent sets get different identifiers; equal identifiers "
+    "mean the same factor.";
+
 // PolyZonotope_generators
 inline constexpr const char *PolyZonotope_generators =
     "The dependent generators G (h, n), one per row.";
@@ -3023,7 +3029,8 @@ inline constexpr const char *PolyZonotope_split_longest_gen =
 
 // PolyZonotope_stack
 inline constexpr const char *PolyZonotope_stack =
-    "The sets one below the other, in pairs, shared identifiers staying one factor.";
+    "The sets one below the other, in pairs, over shared factors: equal identifiers stay one "
+    "factor, so independent sets need different ones; cart_prod puts them side by side.";
 
 // PolyZonotope_subs
 inline constexpr const char *PolyZonotope_subs =

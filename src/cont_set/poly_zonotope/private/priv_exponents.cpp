@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   23-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -515,13 +515,10 @@ PolyZonotope priv_merged_set(const Tensor &c, const Tensor &G, const Tensor &GI,
 std::vector<int64_t> priv_append_fresh_ids(const std::vector<int64_t> &ids, int64_t count) {
     // 1. the identifiers so far
     std::vector<int64_t> out = ids;
-    // 2. the largest of them
-    const int64_t top = ids.empty() ? int64_t(0) : *std::max_element(ids.begin(), ids.end());
-    // 3. the new identifiers count on from the largest one
-    for (int64_t j = 1; j <= count; ++j) {
-        out.push_back(top + j);
-    }
-    // 4. the identifiers with the new ones
+    // 2. the new identifiers come from the process-wide counter, so no other set has them
+    const std::vector<int64_t> fresh = PolyZonotope::fresh_ids(count);
+    // 3. the identifiers with the new ones
+    out.insert(out.end(), fresh.begin(), fresh.end());
     return out;
 }
 

@@ -68,7 +68,7 @@ class ZonotopeConversions(unittest.TestCase):
         np.testing.assert_array_equal(pZ.c, [1.0, -1.0])
         np.testing.assert_array_equal(pZ.G, [[1.0, 0.0], [0.5, 2.0], [0.0, 3.0]])
         np.testing.assert_array_equal(pZ.E, np.eye(3))
-        self.assertEqual(list(pZ.id), [1, 2, 3])
+        self.assertEqual(len(set(pZ.id)), 3)
 
     def test_simplex_and_mat_zonotope(self):
         # the simplex has n + 1 facets and contains the zonotope

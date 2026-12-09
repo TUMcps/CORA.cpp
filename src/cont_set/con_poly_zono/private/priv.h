@@ -35,7 +35,7 @@ namespace cora::sets {
 /// The identity exponents of h generators on h factors.
 Exponents priv_identity_exponents(int64_t h);
 
-/// The set of the parts, stored as given, with the identifiers 1..p of cons's factors.
+/// The set of the parts, stored as given, with the new identifiers of cons's factors.
 ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
                      PolyLevelSet cons);
 

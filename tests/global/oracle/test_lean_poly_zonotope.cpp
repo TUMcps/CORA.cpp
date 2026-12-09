@@ -156,7 +156,7 @@ int main() {
         for (const Dims &s : kDims) {
             const Raw r = aux_raw(rnd, s, true), q = aux_raw(rnd, {s.n, s.h, s.p, s.q}, true);
             const PolyZonotope P = aux_set(r), Q = aux_set(q);
-            oracle::check("plus pZ", P.plus(Q), aux_lean(r).plus(aux_lean(q)));
+            oracle::check_renamed("plus pZ", P.plus(Q), aux_lean(r).plus(aux_lean(q)));
             // a zonotope, an interval and a point join the independent part
             const Zonotope Z(rnd.point(s.n), rnd.matrix(s.n, 3).matrix_transpose());
             oracle::check("plus Z", P.plus(Z), aux_lean(r).plus(Z));
@@ -211,8 +211,8 @@ int main() {
             Raw same = aux_raw(rnd, s, false);
             same.E = r.E;
             same.id = r.id;
-            oracle::check("same factors", aux_set(r).enclose(aux_set(same)),
-                          aux_lean(r).enclose(aux_lean(same)));
+            oracle::check_renamed("same factors", aux_set(r).enclose(aux_set(same)),
+                                  aux_lean(r).enclose(aux_lean(same)));
             // the oracle's constructor is cubic in the columns, and this case builds 4 (h + h)
             if (s.h > 9) {
                 continue;
@@ -222,8 +222,8 @@ int main() {
             for (int64_t i = 0; i < s.p; ++i) {
                 other.id[std::size_t(i)] = r.id[std::size_t(i)] + i % 2;
             }
-            oracle::check("other factors", aux_set(r).enclose(aux_set(other)),
-                          aux_lean(r).enclose(aux_lean(other)));
+            oracle::check_renamed("other factors", aux_set(r).enclose(aux_set(other)),
+                                  aux_lean(r).enclose(aux_lean(other)));
         }
     });
 
@@ -338,13 +338,13 @@ int main() {
     oracle::run("zonotope.polyZonotope", [](oracle::Random &rnd) {
         for (const int64_t m : {1, 4, 9}) {
             const Zonotope Z = rnd.zonotope(4, m);
-            oracle::check(PolyZonotope(Z), lean::PolyZonotope::from_zonotope(Z));
+            oracle::check_renamed(PolyZonotope(Z), lean::PolyZonotope::from_zonotope(Z));
         }
     });
     oracle::run("interval.polyZonotope", [](oracle::Random &rnd) {
         for (const int64_t n : {1, 3, 8}) {
             const Interval I = rnd.box(n);
-            oracle::check(PolyZonotope(I), lean::PolyZonotope::from_interval(I));
+            oracle::check_renamed(PolyZonotope(I), lean::PolyZonotope::from_interval(I));
         }
     });
 

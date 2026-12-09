@@ -2,9 +2,9 @@
 //
 // See also: priv.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers)
@@ -12,7 +12,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_poly_zono/private/priv.h"
-#include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
@@ -45,8 +44,9 @@ ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponen
                      PolyLevelSet cons) {
     // 1. the number p of factors of the constraints
     const int64_t p = cons.num_vars();
-    // 2. the polynomial zonotope on the identifiers 1..p, stored as given, with the constraints
-    return {PolyZonotope(c, G, GI, std::move(E), priv_ids(p), detail::Verbatim{}), std::move(cons)};
+    // 2. the polynomial zonotope on new identifiers, stored as given, with the constraints
+    return {PolyZonotope(c, G, GI, std::move(E), PolyZonotope::fresh_ids(p), detail::Verbatim{}),
+            std::move(cons)};
 }
 
 Tensor priv_block_rows(const Tensor &A, const Tensor &B) {

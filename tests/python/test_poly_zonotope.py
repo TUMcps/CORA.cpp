@@ -80,6 +80,28 @@ class Constructor(unittest.TestCase):
         box = cora.sets.PolyZonotope(cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
         np.testing.assert_allclose(box.c, [1, 2])
 
+    # sets built independently have different factors: exact_plus and stack do not merge them
+    def test_independent_ids(self):
+        Z1 = cora.sets.Zonotope(np.array([0.0]), np.array([[1.0]]))
+        Z2 = cora.sets.Zonotope(np.array([0.0]), np.array([[-1.0]]))
+        P1, P2 = cora.sets.PolyZonotope(Z1), cora.sets.PolyZonotope(Z2)
+        self.assertFalse(set(P1.id) & set(P2.id))
+        S = P1.exact_plus(P2)
+        box = S.interval()
+        np.testing.assert_allclose([box.inf[0], box.sup[0]], [-2, 2])
+        T = cora.sets.PolyZonotope.stack([P1, P2])
+        self.assertEqual(len(set(T.id)), 2)
+        # the same set, mapped, keeps its factors
+        N = P1.linear_map(-np.eye(1))
+        self.assertEqual(list(N.id), list(P1.id))
+        np.testing.assert_allclose(P1.exact_plus(N).interval().sup, [0])
+        # the constructor without identifiers draws new ones; the given ones stay
+        A = cora.sets.PolyZonotope(np.zeros(1), np.array([[1.0]]), None, np.array([[1]]))
+        B = cora.sets.PolyZonotope(np.zeros(1), np.array([[1.0]]), None, np.array([[1]]))
+        self.assertFalse(set(A.id) & set(B.id))
+        drawn = list(cora.sets.PolyZonotope.fresh_ids(2))
+        self.assertEqual(drawn[1] - drawn[0], 1)
+
     # equal exponents add
     def test_merge(self):
         P = cora.sets.PolyZonotope(np.zeros(1), np.array([[1.0], [2.0]]), None, np.array([[1, 1]]), [1])
@@ -243,7 +265,8 @@ class Maps(unittest.TestCase):
         # the factors side by side, t last
         S = P.linear_combination(P)
         self.assertEqual(S.dim, 2)
-        self.assertEqual(list(S.id), [1, 2, 3, 4, 5])
+        self.assertEqual(len(set(S.id)), 5)
+        self.assertFalse(set(S.id) & set(P.id))
         self.assertEqual(P.lift(2, [1, 0]).dim, 2)
         with self.assertRaises(cora.errors.WrongValue):
             P.lift(1, [1, 0])

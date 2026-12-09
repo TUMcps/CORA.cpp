@@ -37,8 +37,9 @@ void one_generator_per_side(const std::string &b) {
     const ConPolyZono S = I.con_poly_zono();
     check(close(S.c(), {1, 1}, 0) && close(S.generators(), {1, 0, 0, 0}, 0),
           b + ": the center and the diagonal of the radii, also a radius of 0");
-    check(S.exponents() == Exponents({{1, 0}, {0, 1}}) && S.ids() == std::vector<int64_t>({1, 2}),
-          b + ": the identity exponents on the factors 1, 2");
+    check(S.exponents() == Exponents({{1, 0}, {0, 1}}) && S.ids().size() == 2 &&
+              S.ids()[1] == S.ids()[0] + 1,
+          b + ": the identity exponents on new factors");
     check(S.independent_generators().shape() == std::vector<int64_t>({0, 2}) &&
               S.A().shape()[0] == 0,
           b + ": no independent generator, no constraint row");

@@ -80,7 +80,7 @@ int main() {
     oracle::run("polyZonotope.restructure", [](oracle::Random &rnd) {
         for (const PolyDims &s : kDims) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
-            oracle::check(P.restructure(), lean::PolyZonotope(P).restructure());
+            oracle::check_renamed(P.restructure(), lean::PolyZonotope(P).restructure());
         }
     });
 
@@ -105,10 +105,10 @@ int main() {
             const PolyZonotope Q =
                 oracle::poly_of(oracle::poly_columns(rnd, s, oracle::poly_ids(s.p, 1)));
             const PolyZonotope R = oracle::poly_of(oracle::poly_columns(rnd, s));
-            oracle::check("apart", P.linear_combination(Q),
-                          L.linear_combination(lean::PolyZonotope(Q)));
-            oracle::check("shared", P.linear_combination(R),
-                          L.linear_combination(lean::PolyZonotope(R)));
+            oracle::check_renamed("apart", P.linear_combination(Q),
+                                  L.linear_combination(lean::PolyZonotope(Q)));
+            oracle::check_renamed("shared", P.linear_combination(R),
+                                  L.linear_combination(lean::PolyZonotope(R)));
         }
     });
 
@@ -119,8 +119,10 @@ int main() {
             const PolyZonotope Q =
                 oracle::poly_of(oracle::poly_columns(rnd, s, oracle::poly_ids(s.p, 1)));
             const PolyZonotope R = oracle::poly_of(oracle::poly_columns(rnd, s));
-            oracle::check("hull apart", P.convex_hull(Q), L.convex_hull(lean::PolyZonotope(Q)));
-            oracle::check("hull shared", P.convex_hull(R), L.convex_hull(lean::PolyZonotope(R)));
+            oracle::check_renamed("hull apart", P.convex_hull(Q),
+                                  L.convex_hull(lean::PolyZonotope(Q)));
+            oracle::check_renamed("hull shared", P.convex_hull(R),
+                                  L.convex_hull(lean::PolyZonotope(R)));
         }
     });
 
@@ -147,7 +149,7 @@ int main() {
                     T.back().push_back(rnd.matrix(s.n, s.n));
                 }
             }
-            oracle::check(P.cubic_map(T), lean::PolyZonotope(P).cubic_map(T));
+            oracle::check_renamed(P.cubic_map(T), lean::PolyZonotope(P).cubic_map(T));
         }
     });
 
@@ -159,8 +161,8 @@ int main() {
             const std::vector<int64_t> &id = P.ids();
             for (const std::vector<int64_t> &ids :
                  {std::vector<int64_t>{}, {id[1]}, {id[0], id[1]}}) {
-                oracle::check("ids " + std::to_string(ids.size()), P.part_zonotope(ids),
-                              L.part_zonotope(ids));
+                oracle::check_renamed("ids " + std::to_string(ids.size()), P.part_zonotope(ids),
+                                      L.part_zonotope(ids));
             }
         }
     });
