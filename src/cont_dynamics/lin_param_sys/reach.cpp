@@ -37,24 +37,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cora/cont_dynamics/algorithms/algorithm.h"
-#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
 #include "cora/cont_dynamics/algorithms/lin_param_standard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
-#include "cora/global/options.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tensor.h"
-#include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-#include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 
 using namespace cora::sets;
 

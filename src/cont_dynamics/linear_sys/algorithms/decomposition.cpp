@@ -46,13 +46,13 @@
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cora/cont_dynamics/algorithms/from_start.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 
 using namespace cora::sets;
 

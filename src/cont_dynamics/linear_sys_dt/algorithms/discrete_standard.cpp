@@ -36,6 +36,7 @@
 
 #include "cora/cont_dynamics/algorithms/discrete_standard.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"

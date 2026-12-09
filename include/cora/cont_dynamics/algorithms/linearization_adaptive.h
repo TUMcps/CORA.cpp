@@ -45,11 +45,8 @@
 #include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
 
-#include <memory>
-#include <optional>
 #include <tuple>
 #include <vector>
 

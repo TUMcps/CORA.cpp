@@ -36,10 +36,12 @@
 
 #include "cora/cont_dynamics/algorithms/linearization_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <memory>
 #include <optional>
 
 using namespace cora::sets;

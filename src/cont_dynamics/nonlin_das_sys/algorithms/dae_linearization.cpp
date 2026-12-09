@@ -36,13 +36,14 @@
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <cstdint>
-#include <memory>
 #include <optional>
+#include <utility>
 
 using namespace cora::sets;
 

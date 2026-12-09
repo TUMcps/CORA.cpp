@@ -67,10 +67,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
-#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
@@ -78,10 +75,8 @@
 #include "cora/cont_dynamics/algorithms/linearization_adaptive.h"
 #include "cora/cont_dynamics/algorithms/name_of.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
-#include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
-#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"

@@ -20,6 +20,7 @@
 
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 
 #include <variant>
 

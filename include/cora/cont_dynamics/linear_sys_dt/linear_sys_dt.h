@@ -49,7 +49,6 @@
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/linear_discrete_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"

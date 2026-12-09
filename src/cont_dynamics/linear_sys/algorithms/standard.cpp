@@ -37,12 +37,13 @@
 
 #include "cora/cont_dynamics/algorithms/standard.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <memory>
 #include <optional>
 #include <utility>
 

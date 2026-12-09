@@ -19,6 +19,7 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"

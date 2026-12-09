@@ -45,7 +45,6 @@
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
-#include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"

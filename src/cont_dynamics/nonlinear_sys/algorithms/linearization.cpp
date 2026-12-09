@@ -39,12 +39,15 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_steps.h"
+#include "cora/cont_dynamics/algorithms/error_bound.h"
+#include "cora/cont_dynamics/algorithms/linear_step.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <optional>
-#include <utility>
 
 using namespace cora::sets;
 

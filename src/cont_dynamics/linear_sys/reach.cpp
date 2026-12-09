@@ -77,14 +77,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "cont_dynamics/linear_sys/private/priv_block.h"
-#include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/decomposition.h"
 #include "cora/cont_dynamics/algorithms/from_start.h"
 #include "cora/cont_dynamics/algorithms/krylov.h"
-#include "cora/cont_dynamics/algorithms/linear_reach.h"
 #include "cora/cont_dynamics/algorithms/standard.h"
 #include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/algorithms/wrapping_free.h"
@@ -92,16 +88,10 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/error.h"
-#include "cora/global/options.h"
 #include "cora/global/settings.h"
-#include "cora/global/sparse_matrix.h"
-#include "cora/global/tensor/tensor.h"
 
 #include <functional>
-#include <memory>
-#include <string>
-#include <variant>
+#include <utility>
 
 using namespace cora::sets;
 

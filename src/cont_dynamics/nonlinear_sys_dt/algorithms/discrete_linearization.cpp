@@ -34,10 +34,10 @@
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>

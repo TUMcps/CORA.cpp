@@ -9,7 +9,7 @@
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 16.8 / 11.7 | 27 / 22 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2321 of 2410 rows (96.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2320 of 2409 rows (96.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -364,7 +364,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | TRAF22 | 1 | 1 | 0.955 | 25/25 bit-exact, 0 property | 138 | 152 | 152 (CORA) [a] | 159 |
 | SPRE22 | 1 | 1 | 0.993 | 46/46 bit-exact, 0 property | 34.3 | 37 | 37 (CORA) | 37.3 |
 | ROBE25 (1) | 1 | 1 | 23.4 | 18/18 bit-exact, 0 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.07 |
-| ROBE25 (2) | 1 | 1 | 64.6 | 18/18 bit-exact, 0 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.42 |
+| ROBE25 (2) | 1 | 1 | 64.6 | 17/17 bit-exact, 0 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.42 |
 | ROBE25 (3) | 1 | 1 | 33.2 | 18/18 bit-exact, 0 property | 338.7 | 310 | 217 (JuliaReach) [b] | 6.54 |
 | CVDP23 | 1 | 1 | 12.3 | 64/64 bit-exact, 0 property | 461.7 | 571 | 0.4 (JuliaReach) | 0.0324 |
 | LALO20 W001 | 1 | 1 | 1.68 | 18/18 bit-exact, 0 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.54 |
@@ -867,7 +867,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | RND05 | 2/2 | 0 | 10 |
 | RND06 | - | not measured | - |
 | ROBE25_1 | 18/18 | 0 | 14 |
-| ROBE25_2 | 18/18 | 0 | 14 |
+| ROBE25_2 | 17/17 | 0 | 14 |
 | ROBE25_3 | 18/18 | 0 | 14 |
 | SPRE22 | 46/46 | 0 | 25 |
 | SRA01 | 38/38 | 0 | 21 |
