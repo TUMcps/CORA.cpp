@@ -787,7 +787,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     z_j`) `e_j = ((1 - a) z_j - h) / h`. The row's own coefficient `d_j e_j` is replaced by that
     affine form of `z_j(e)`; the side (`sigma_j z_j(e) <= 0`) and the root's bound on that side
     (`z_j >= l_j` inactive, `z_j <= u_j` active) get multipliers `p_j, q_j >= 0`. The bound is the
-    Lagrangian's minimum over the interval enclosure of the factors: its constant minus the 1-norm
+    Lagrangian's minimum over the box of the factors: its constant minus the 1-norm
     of its coefficients, two products with the shared `(D, n)` rows per batch of nodes. The
     multipliers start at the parent's (0 for the new split) and take `affine_bab_polyak`
     supergradient steps of Polyak's size toward the margin, `eta = (margin + 1e-4 - value) /
@@ -825,7 +825,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     is exactly 0 or `z` on the side), so the substituted row equals the true row at `e*`; the
     constraints `sigma_j z_j(e*) <= 0` and `l_j <= z_j(e*) <= u_j` hold. So for any multipliers `>=
     0` the true row is at least the Lagrangian at `e*`, at least its minimum over `[-1, 1]^n` (weak
-    duality; a factor that was replaced in the row but still occurs in other rows stays an interval
+    duality; a factor that was replaced in the row but still occurs in other rows stays a box
     variable, which only relaxes). The steps and the order only choose multipliers and neurons. The
     two children of a node cover its inputs; an empty side has no input; unsat only when every
     leaf's bound exceeds `verified_margin`. Rounding: float64 nearest for the forms, as the backward
@@ -840,7 +840,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   triangle relaxation.
 - **fsb:** the neuron split heuristic filters `look_ahead_candidates` neurons by zono-norm-gradient,
   then splits the one whose worse child has the best backward bound (FSB's look-ahead).
-- **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the interval enclosure of
+- **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the interval of
   the inputs, which the refinement does not read (it rescales by the factor box), so it never
   decides; it is accepted and does the same as `fourier-motzkin`.
 

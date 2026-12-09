@@ -174,7 +174,7 @@ carried beside it) first. The operations of the polynomial zonotope float layer 
 serves none of them on its own. `linReachPolyAdaptive` (one step with its tuning) is not tested; the
 tuning formulas are the lin-adaptive ones (`dHused` aside).
 
-### Done in CORALean !926: no interval cap on the varying input
+### Done in CORALean !926: no box cap on the varying input
 
 `polyWindowFloat` and `polyPointFloat` run `inputSolutionFloat` on `Ũ` itself, not on `Reduce Ũ 1` (the
 cap of !918, which widened LALO20 W01's x4 by 2.5 % at t = 3 against CORA). CORA.cpp follows (`aux_cap`
@@ -637,7 +637,7 @@ The rows below keep the original proposals; read `id` as `ids` and `pZ` as `P`.
 | `polyZonotope.polyMap` | `PolyZonotope.evalPoly` models the univariate case only | `pZ`, `coeff`, `E` | the general polynomial map has no float definition; the request is for the multivariate term product with `mul` after `absorbRounding` |
 | `polyZonotope.convHull` | `PolyZonotope.convHull` (`Float/Operations/ConvHull.lean`) | `pZ1`, `pZ2` | `linComb(linComb(pZ1', pZ1'), linComb(pZ2', pZ2'))` of the sets without independent generators, the independent block `pairSum` then `pairDiff` then one zero column |
 | `polyZonotope.jacobian` | `PolyZonotope.jacobian` (`Float/Operations/Jacobian.lean`) | `pZ`, `k` | every column kept, `E k i` copies added from the right, the exponent of `k` lowered (not below 0), center 0 |
-| `polyZonotope.outerApprox` | `PolyZonotope.outerApprox`, `boxOut` (`Float/Operations/OuterApprox.lean`, `BoxOut.lean`) | `pZ`, `tol`, `id` | the dependent generators left, then the independent ones with the diagonal of the interval appended; the interval radius the removed magnitudes plus the taken ones, each sum added up |
+| `polyZonotope.outerApprox` | `PolyZonotope.outerApprox`, `boxOut` (`Float/Operations/OuterApprox.lean`, `BoxOut.lean`) | `pZ`, `tol`, `id` | the dependent generators left, then the independent ones with the diagonal of the box appended; the box radius the removed magnitudes plus the taken ones, each sum added up |
 
 
 
@@ -685,7 +685,7 @@ t = 1 - m; root: 1 / (4 m); inv_sqrt_root: (3/2) c, c = (-2 m)^(1/3)), not f at 
 `group_sort` (points and backprop only, as CORA), `reduce_generators` and `merge_buckets` are served since
 oracle-20261124-0322eafde (`nnLayer.groupSort`, `groupSortFloat`; `nnLayer.generatorReduction`,
 `Zonotope.reduceShortest`: the max_gens - n shortest generators by |g|_1 in CORA.cpp's order, ties by index,
-the rest an interval; `nnLayer.mergeBuckets`, `ActivationKind.mergeValues`; `test_lean_nn_forms` bit
+the rest a box; `nnLayer.mergeBuckets`, `ActivationKind.mergeValues`; `test_lean_nn_forms` bit
 for bit). `composite_layer` and the port's `max_pool2d_layer` run through
 `neuralNetwork.evaluateGraph` (`test_lean_nn_graph` bit for bit). `compute_reduced_network` is
 served since batch 10 (below), with static buckets; `find_region_polys` has no op in the oracle, so
@@ -931,7 +931,7 @@ points).
 | op (proposed) | CORALean definition today | request fields | reply |
 |---|---|---|---|
 | `polygon.and` | `Polygon.and`: the box of each pair of pieces' boxes | `pgon`, `pgon2` | `pgon`: every pair of pieces clipped |
-| `polygon.subtract`, `mldivide` | `Polygon.subtract`: pieces cut to intervals | `pgon`, `pgon2` | `pgon`: one part per edge of each subtracted piece |
+| `polygon.subtract`, `mldivide` | `Polygon.subtract`: pieces cut to boxes | `pgon`, `pgon2` | `pgon`: one part per edge of each subtracted piece |
 | `polygon.volume` | `Polygon.volume`: the area of the box | `pgon` | `value`: the area of the pieces made disjoint |
 | `polygon.triangulation` | `Polygon.triangulation`: every vertex triple of every piece | `pgon` | `pieces`: the fans of the disjoint parts |
 | `polygon.center` | none (`Polygon.regionCenter` is real and noncomputable) | `pgon` | `c`: the centroid |
