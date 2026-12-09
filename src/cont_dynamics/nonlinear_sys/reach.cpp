@@ -81,6 +81,7 @@
 #include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
@@ -314,9 +315,9 @@ ReachSet<> NonlinearSys::reach(const ReachProblem<> &problem,
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the adaptive algorithm tunes its steps
+    // 1. the steps of the algorithm that has them
     if (const auto *adaptive = std::get_if<alg::LinearizationAdaptive>(&alg)) {
-        return priv_reach_adaptive(*this, problem, *adaptive);
+        return alg::run_algorithm(*adaptive, *this, problem);
     }
     // 2. the step size
     const double time_step = std::get<alg::Linearization>(alg).time_step;

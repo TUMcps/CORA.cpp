@@ -2,7 +2,8 @@
 //
 // A struct with a name, a field list fields() (as the built-in algorithms: the options with their
 // checks), an optional validate_across() for the rules across options, and a function run that
-// computes the result of the operation from the arguments of the operation, the system first. The
+// computes the result of the operation from the arguments of the operation, the system first, or
+// start and next that compute it step by step (steps.h). The
 // struct is passed where a built-in algorithm goes, sys.reach(problem, MyAlgorithm{...}); the
 // problem and the options are checked as for a built-in algorithm and run is called, so the library
 // needs no change. Custom erases the type of such a struct; the built-in algorithms stay a
@@ -24,6 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/global/options.h"
 
 #include <concepts>
@@ -36,13 +38,19 @@
 namespace cora::dynamics::alg {
 
 /// What a struct needs to be an algorithm of an operation with the signature R(Args...): a name,
-/// its fields, and run(args...) that returns R.
+/// its fields, and either run(args...) that returns R, or start(args...) that returns the steps
+/// whose collection is R; not both.
 template <class A, class R, class... Args>
-concept CustomAlgorithm = requires(const A &a, Args... args) {
-    { A::name } -> std::convertible_to<const char *>;
-    A::fields();
-    { a.run(args...) } -> std::convertible_to<R>;
-};
+concept CustomAlgorithm =
+    requires(const A &a, Args... args) {
+        { A::name } -> std::convertible_to<const char *>;
+        A::fields();
+    } && !requires { A::built_in; } && !(Runnable<A, Args...> && Stepwise<A, Args...>) &&
+    ((Runnable<A, Args...> && requires(const A &a, Args... args) {
+         { a.run(args...) } -> std::convertible_to<R>;
+     }) || (Stepwise<A, Args...> && requires(const A &a, Args... args) {
+         { collect(a.start(args...)) } -> std::convertible_to<R>;
+     }));
 
 /// An algorithm of one's own for the operation with the signature R(Args...), without its type.
 template <class Signature>
@@ -110,8 +118,8 @@ class Custom<R(Args...)> {
         /// The options of the fields, with the defaults of the struct.
         std::vector<OptionInfo> options() const override { return describe_fields<A>(); }
 
-        /// The function run of the struct.
-        R run(Args... args) const override { return algorithm_.run(args...); }
+        /// The function run of the struct, or the steps of its start collected.
+        R run(Args... args) const override { return run_algorithm(algorithm_, args...); }
 
       private:
         /// The algorithm of the user.

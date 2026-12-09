@@ -9,6 +9,7 @@
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
+//           alg::Standard::Steps steps = alg::Standard{.time_step = 0.01}.start(sys, problem);
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
@@ -36,9 +37,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
 
+#include <memory>
+#include <optional>
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "standard": the sets of every step are enclosed and propagated.
@@ -54,6 +64,8 @@ struct Standard {
     static constexpr const char *type = "Standard";
     /// How a call writes the algorithm, as the examples of the messages show it.
     static constexpr const char *call = "alg::Standard";
+    /// Marks an algorithm of the library: its system dispatches it itself, not through Custom.
+    static constexpr bool built_in = true;
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -62,6 +74,26 @@ struct Standard {
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order));
     }
+
+    /// The steps of the algorithm; what start returns.
+    class Steps {
+      public:
+        /// The set before the first step, in the shape of the batch of systems.
+        sets::Zonotope initial() const;
+        /// The step size.
+        double time_step() const;
+        /// The next step, none after the last.
+        std::optional<Step<>> next();
+
+      private:
+        struct Impl;
+        explicit Steps(std::shared_ptr<Impl> impl) : impl_(std::move(impl)) {}
+        std::shared_ptr<Impl> impl_;
+        friend struct Standard;
+    };
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    Steps start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

@@ -20,7 +20,6 @@ src/cont_dynamics/linear_sys/private/priv_lin_error_bound.cpp
 src/cont_dynamics/linear_sys/private/priv_lyapunov_solve.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_adaptive.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_from_start.cpp
-src/cont_dynamics/linear_sys/private/priv_reach_krylov.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_standard.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_wrappingfree.cpp
 src/cont_dynamics/linear_sys/private/priv_spec_rows.cpp
@@ -62,7 +61,6 @@ src/cont_dynamics/nonlinear_sys/private/priv_poly_quad.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_poly_reach.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_poly_window.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_precomp_stat_error.cpp
-src/cont_dynamics/nonlinear_sys/private/priv_reach_adaptive.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_reach_poly_adaptive.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp

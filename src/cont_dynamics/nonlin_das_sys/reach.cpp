@@ -68,6 +68,7 @@
 #include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/error.h"
@@ -209,23 +210,6 @@ void aux_validate_problem(const NonlinDASys &sys, const ReachProblem<> &problem,
     }
 }
 
-/// The constant input of step k (0-based): row k of u_trans, the one input of a vector, or 0.
-Tensor aux_u_trans(const ReachProblem<> &problem, const Tensor &like, int64_t m, int k) {
-    if (!problem.input) {
-        return like.zeros_like({m});
-    }
-    if (problem.input->ndim() == 1) {
-        return *problem.input;
-    }
-    const int64_t steps = problem.input->shape()[0];
-    if (k >= steps && steps != 1) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: input has " + std::to_string(steps) +
-                                                 " rows, one per step, and step " +
-                                                 std::to_string(k + 1) + " has none");
-    }
-    return problem.input->slice(-2, steps == 1 ? 0 : k, steps == 1 ? 1 : k + 1).squeeze(-2);
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -251,18 +235,6 @@ void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
     validate_options(alg);
 }
 /// The reach set with the start set and the step size, before any step.
-ReachSet<> aux_start(const Zonotope &initial_set, double time_step) {
-    ReachSet<> R;
-    R.time_step = time_step;
-    R.time_point.push_back(initial_set);
-    return R;
-}
-/// Appends the sets of one step to the reach set.
-void aux_append(ReachSet<> &R, const DaeStep &step) {
-    R.time_interval.push_back(step.time_interval);
-    R.time_point.push_back(step.time_point);
-    R.algebraic.push_back(step.algebraic);
-}
 } // namespace
 
 
@@ -284,7 +256,7 @@ DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeRea
     // 2. the initial set
     const Zonotope &R0 = *problem.initial_set;
     // 3. the constant input of the first step
-    const Tensor u_trans = aux_u_trans(problem, R0.center(), m_, 0);
+    const Tensor u_trans = priv_dae_input(problem, R0.center(), m_, 0);
     // 4. the input at the center of the input set
     const Tensor u_star = problem.input_set ? problem.input_set->center() + u_trans : u_trans;
     // 5. the algebraic variables consistent with the center
@@ -330,24 +302,8 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
         aux_check_inputs(*this, problem, decomposition, alg);
     }
 
-    // 1. the step size
-    const double time_step = std::get<alg::DaeLinearization>(alg).time_step;
-    // 2. the number of steps
-    const int steps = priv_num_steps(problem.t_final - problem.t_start, time_step);
-    // 3. the start set
-    ReachSet<> R = aux_start(*problem.initial_set, time_step);
-    // 4. the first step
-    DaeStep step = init_reach(problem, alg, decomposition);
-    // 5. the sets of each step, then the step after it
-    for (int k = 1; k <= steps; ++k) {
-        aux_append(R, step);
-        if (k < steps) {
-            step = post(step, problem, aux_u_trans(problem, step.time_point.center(), m_, k), alg,
-                        decomposition);
-        }
-    }
-    // 6. the reachable sets
-    return R;
+    // 1. the steps of the algorithm, collected
+    return alg::run_algorithm(std::get<alg::DaeLinearization>(alg), *this, problem, decomposition);
 }
 
 

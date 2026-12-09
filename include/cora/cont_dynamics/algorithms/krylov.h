@@ -36,10 +36,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <memory>
+#include <optional>
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "krylov": the center and each generator of the initial set are propagated
@@ -59,6 +68,8 @@ struct Krylov {
     static constexpr const char *type = "Krylov";
     /// How a call writes the algorithm, as the examples of the messages show it.
     static constexpr const char *call = "alg::Krylov";
+    /// Marks an algorithm of the library: its system dispatches it itself, not through Custom.
+    static constexpr bool built_in = true;
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -69,6 +80,26 @@ struct Krylov {
             field("krylov_error", &Krylov::krylov_error, options::krylov_error),
             field("krylov_step", &Krylov::krylov_step, options::krylov_step));
     }
+
+    /// The steps of the algorithm, as sets of the output; what start returns.
+    class Steps {
+      public:
+        /// The output set before the first step.
+        sets::Zonotope initial() const;
+        /// The step size.
+        double time_step() const;
+        /// The next step, none after the last.
+        std::optional<Step<>> next();
+
+      private:
+        struct Impl;
+        explicit Steps(std::shared_ptr<Impl> impl) : impl_(std::move(impl)) {}
+        std::shared_ptr<Impl> impl_;
+        friend struct Krylov;
+    };
+
+    /// The steps of the algorithm on `sys` (a single system and initial set) from `problem`.
+    Steps start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

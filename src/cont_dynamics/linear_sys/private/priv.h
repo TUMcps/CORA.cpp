@@ -3,7 +3,6 @@
 // Not for callers of the class: reach uses them.
 //
 // Syntax:
-//           priv_reach_standard(X0, e_adt, F, steps);
 //           priv_num_steps(t_final, time_step);
 //
 // See also: linear_sys.h, reach.cpp
@@ -49,13 +48,9 @@ inline sets::Zonotope priv_box(const Tensor &radius) {
 /// Whether M is a square matrix equal to the identity (exact comparison).
 bool priv_is_identity(const Tensor &M);
 
-/// The algorithm "standard" with inputs; reduces to zonotope_order after each step.
-ReachSet<> priv_reach_standard(const sets::Zonotope &X0, const Tensor &e_adt,
-                               const sets::Interval &F, const InputSolution &in, int steps,
-                               int zonotope_order);
-
 /// The steps of "standard" with inputs one at a time, for callers that stop early (a location
-/// of a hybrid automaton stops once its sets leave the invariant); priv_reach_standard loops it.
+/// of a hybrid automaton stops once its sets leave the invariant); alg::Standard::Steps is the
+/// same algorithm, and replaces this class once the locations use it.
 class StandardSteps {
   public:
     StandardSteps(const sets::Zonotope &X0, const Tensor &e_adt, const sets::Interval &F,
@@ -78,10 +73,6 @@ class StandardSteps {
 /// The algorithm "wrapping-free" with inputs; the time-varying part is kept as a box.
 ReachSet<> priv_reach_wrappingfree(const sets::Zonotope &X0, const Tensor &e_adt,
                                    const sets::Interval &F, const InputSolution &in, int steps);
-
-/// The algorithm "standard". e_adt = e^{A time_step}, F the correction matrix.
-ReachSet<> priv_reach_standard(const sets::Zonotope &X0, const Tensor &e_adt,
-                               const sets::Interval &F, int steps);
 
 /// The algorithm "wrapping-free".
 ReachSet<> priv_reach_wrappingfree(const sets::Zonotope &X0, const Tensor &e_adt,

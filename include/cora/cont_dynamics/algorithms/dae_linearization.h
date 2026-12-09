@@ -41,12 +41,22 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 
+#include <memory>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
+
+namespace cora::dynamics {
+class NonlinDASys;
+struct DaeDecomposition;
+} // namespace cora::dynamics
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step
@@ -68,6 +78,8 @@ struct DaeLinearization {
     static constexpr const char *type = "DaeLinearization";
     /// How a call writes the algorithm, as the examples of the messages show it.
     static constexpr const char *call = "alg::DaeLinearization";
+    /// Marks an algorithm of the library: its system dispatches it itself, not through Custom.
+    static constexpr bool built_in = true;
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -92,6 +104,28 @@ struct DaeLinearization {
                           "reachable set); order 3 is CORA's priv_linError_thirdOrder");
         }
     }
+
+    /// The steps of the algorithm; what start returns. A step has the algebraic variables.
+    class Steps {
+      public:
+        /// The set before the first step.
+        sets::Zonotope initial() const;
+        /// The step size.
+        double time_step() const;
+        /// The next step, none after the last.
+        std::optional<Step<>> next();
+
+      private:
+        struct Impl;
+        explicit Steps(std::shared_ptr<Impl> impl) : impl_(std::move(impl)) {}
+        std::shared_ptr<Impl> impl_;
+        friend struct DaeLinearization;
+    };
+
+    /// The steps of the algorithm on `sys` from `problem` (initial_set, y0_guess, input_set, the
+    /// input of each step, t_start, t_final) with an optional decomposition into subsystems.
+    Steps start(const NonlinDASys &sys, const ReachProblem<> &problem,
+                const DaeDecomposition *decomposition) const;
 };
 
 } // namespace cora::dynamics::alg

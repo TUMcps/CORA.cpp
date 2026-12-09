@@ -208,6 +208,60 @@ struct LinearReach : Options {
     }
 };
 
+// A step of one's own: the members that collect reads, and one that it does not know.
+struct Shrunk {
+    Zonotope time_point, time_interval;
+    double length;
+    int count;
+};
+
+// the algorithm of one's own that goes step by step, and ends by itself after three steps
+struct Shrinking : Options {
+    double factor = 0.5;
+
+    static constexpr auto fields() {
+        return std::tuple_cat(Options::fields(), std::make_tuple(field("factor", &Shrinking::factor,
+                                                                       option::range(0.0, 1.0))));
+    }
+
+    // what the algorithm keeps between its steps
+    class Steps {
+      public:
+        Steps(const Zonotope &first, double scale, double length)
+            : start_(first), set_(first), factor_(scale), dt_(length) {}
+        Zonotope initial() const { return start_; }
+        std::optional<Shrunk> next() {
+            if (count_ == 3) {
+                return std::nullopt;
+            }
+            const Zonotope before = set_;
+            set_ = set_.linear_map(Tensor::eye(set_.dim()) * factor_);
+            return Shrunk{set_, before.enclose(set_), dt_, ++count_};
+        }
+        alg::Ending ending() const { return alg::Ending::exploded; }
+
+      private:
+        Zonotope start_, set_;
+        double factor_, dt_;
+        int count_ = 0;
+    };
+
+    Steps start(const LinearSys &, const ReachProblem<> &problem) const {
+        return Steps(*problem.initial_set, factor, time_step);
+    }
+};
+
+/// A struct with both run and start is no algorithm: there is one way only.
+struct Both {
+    static constexpr const char *name = "both";
+    static constexpr auto fields() { return std::make_tuple(); }
+    ReachSet<> run(const LinearSys &, const ReachProblem<> &) const { return {}; }
+    Shrinking::Steps start(const LinearSys &, const ReachProblem<> &) const;
+};
+static_assert(!alg::CustomAlgorithm<Both, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
+static_assert(
+    alg::CustomAlgorithm<Shrinking, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
+
 // the algorithm of one's own for the operations of LinearSimulate
 struct LinearSimulate : Options {
     Trajectory run(const LinearSys &sys, const SimulationProblem &problem) const {
@@ -334,6 +388,39 @@ struct HybridIdentify : Options {
 
 
 // The operations ----------------------------------------------------------------------------------
+
+/// An algorithm with start and next goes through the same entry and the same checks as one with
+/// run; its step is a type of its own, and it ends by itself.
+void steps_of_one_own_algorithm() {
+    const LinearSys sys = aux_linear();
+    const ReachProblem<> good{.initial_set = aux_start(), .t_final = 1.0};
+    ReachProblem<> wrong = good;
+    wrong.initial_set.reset();
+    // 1. the same checks as for an algorithm with run: the option, the problem
+    aux_checks(
+        "LinearSys::reach with steps",
+        [&](double dt, double d, bool ok) { sys.reach(ok ? good : wrong, user<Shrinking>(dt, d)); },
+        [&](bool ok) { sys.reach(ok ? good : wrong, alg::Standard{.time_step = 0.1}); });
+    // 2. the sets: one per step, the algorithm's own end, and what it says about it
+    const ReachSet<> R = sys.reach(good, user<Shrinking>(0.1, 0.5));
+    check(R.time_point.size() == 4 && R.time_interval.size() == 3, "steps: three steps");
+    check(R.exploded && !R.completed, "steps: the algorithm ended by itself and said why");
+    check(R.time.size() == 4 && test::close(R.time.back(), 0.3, 1e-12),
+          "steps: the times are the sums of the lengths");
+    check(test::close(R.time_point[3].center(), aux_start().center() * 0.125, 1e-12),
+          "steps: the set of the last step");
+    // 3. the steps of a built-in algorithm collected are its reach
+    const alg::Standard standard{.time_step = 0.1};
+    const ReachSet<> collected = alg::collect(standard.start(sys, good));
+    const ReachSet<> direct = sys.reach(good, standard);
+    check(collected.time_point.size() == direct.time_point.size() &&
+              test::close(collected.time_point.back().center(), direct.time_point.back().center()),
+          "steps: collect gives the reach of a built-in algorithm");
+    // 4. a caller that stores nothing takes the steps one at a time
+    int seen = 0;
+    alg::for_each_step(standard.start(sys, good), [&](const alg::Step<> &) { ++seen; });
+    check(seen == 10, "steps: for_each_step visits every step");
+}
 
 /// reach, simulate, simulate_random, verify and identify of a linear system.
 void linear_sys() {
@@ -698,6 +785,7 @@ void options_are_listed() {
 
 int main() {
     linear_sys();
+    steps_of_one_own_algorithm();
     nonlinear_sys();
     other_systems();
     data_driven_systems();

@@ -43,10 +43,19 @@
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
 
+#include <memory>
+#include <optional>
 #include <tuple>
 #include <vector>
+
+namespace cora::dynamics {
+class NonlinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3)
@@ -69,6 +78,8 @@ struct LinearizationAdaptive {
     static constexpr const char *type = "LinearizationAdaptive";
     /// How a call writes the algorithm, as the examples of the messages show it.
     static constexpr const char *call = "alg::LinearizationAdaptive";
+    /// Marks an algorithm of the library: its system dispatches it itself, not through Custom.
+    static constexpr bool built_in = true;
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -84,6 +95,24 @@ struct LinearizationAdaptive {
             field("fuel", &LinearizationAdaptive::fuel, options::fuel),
             field("linear_step", &LinearizationAdaptive::linear_step));
     }
+
+    /// The steps of the algorithm; what start returns.
+    class Steps {
+      public:
+        /// The set before the first step.
+        sets::Zonotope initial() const;
+        /// The next step with the step size that the tuning chose, none at the end of the horizon.
+        std::optional<Step<>> next();
+
+      private:
+        struct Impl;
+        explicit Steps(std::shared_ptr<Impl> impl) : impl_(std::move(impl)) {}
+        std::shared_ptr<Impl> impl_;
+        friend struct LinearizationAdaptive;
+    };
+
+    /// The steps of the algorithm on `sys` from the initial set of `problem` to its t_final.
+    Steps start(const NonlinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

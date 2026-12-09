@@ -9,7 +9,6 @@
 // sumUp and normUp at nearest.
 //
 // Syntax:
-//           ReachSet R = priv_reach_adaptive(sys, problem, alg);
 //
 // Inputs:
 //           see the declarations below
@@ -247,10 +246,6 @@ AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys,
                                       const std::optional<sets::Zonotope> &U,
                                       const alg::LinearizationAdaptive &alg, double t_final,
                                       const AdaptiveState &st);
-
-/// reach for alg "lin-adaptive".
-ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &problem,
-                               const alg::LinearizationAdaptive &alg);
 
 } // namespace cora::dynamics
 

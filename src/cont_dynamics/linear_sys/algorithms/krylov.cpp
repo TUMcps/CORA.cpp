@@ -1,33 +1,31 @@
-// priv_reach_krylov - the algorithm "krylov" of linear_sys.reach, as CORA's priv_reach_krylov
+// krylov - the steps of the algorithm "krylov" of LinearSys::reach
 //
 // Every vector of R0 (center c, generators g) and of the first input solution RV gets its own
-// subspace (V, H) under A (priv_initReach_Krylov), whose order CORALean's error bound accepts
+// subspace (V, H) under A, whose order the error bound of [2] accepts
 // (priv_krylov_subspace; the vectors of R0 in restart windows, KrylovWindows); only C V is kept.
 // Step k of the homogeneous solution maps each vector v to |v| C V y_k, y_k = e^{H t_k} e_1, and
 // adds the curvature |v| C V F(H) y_k (an interval at the start of the step: the standard reach
-// of y' = H y; CORA applies it at the end, CORALean's Krylov.alg2Corrected); the input solution
+// of y' = H y; applied at the start of the step, not at its end); the input solution
 // adds the box of |v| C V e^{H t} e_1 over the vectors of RV, the constant input its subspace at
 // t. With U_0 the input boxes so far and E the box of the subspace errors (the bound of each
 // vector times the length of the rows of C): time_point = reduce(H_tp + R_trans + U_0 + E),
 // time_interval = reduce(enclose(H_tp,prev, H_tp + R_trans) + U_0 + curvature + E + correction).
-// A zero generator of R0 stays a zero column, where CORA fails on it.
+// A zero generator of R0 stays a zero column.
 //
 // Syntax:
-//           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final);
-//           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final, on_time_interval);
+//           alg::Krylov::Steps steps = alg.start(sys, problem);
+//           std::optional<alg::Step<>> step = steps.next();
 //
 // Inputs:
 //           sys - the system
-//           R0 - the initial set
-//           U - the input set (in the input space of B) or none
-//           alg - the options
-//           t_final - the final time
-//           on_time_interval - a callback
+//           problem - the initial set R0, the input set U (in the input space of B) or none, and
+//             t_final
 //
 // Outputs:
-//           R - the output sets of each step
+//           step - the output set over the step and at its end; whoever takes the steps decides
+//             what is stored
 //
-// See also: priv_krylov_subspace, priv_krylov_inputs, LinearSys::reach
+// See also: krylov.h, steps.h, priv_krylov_subspace, priv_krylov_inputs, LinearSys::reach
 //
 // References:
 //    [1] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
@@ -38,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -49,10 +47,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/krylov.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cora/cont_dynamics/algorithms/krylov.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
@@ -106,7 +106,7 @@ std::vector<std::optional<Projected>> aux_subspaces(const HostMatVec &A, const Z
                                                     double t_final, double &bound) {
     std::vector<std::optional<Projected>> out;
     int64_t order = 15;
-    // each nonzero vector in the first subspace that CORALean's error bound accepts
+    // each nonzero vector in the first subspace that the error bound accepts
     for (const auto &v : aux_vectors(Z)) {
         if (!v) {
             out.emplace_back();
@@ -237,8 +237,7 @@ class Homogeneous {
 
 // The input solution ------------------------------------------------------------------------------
 
-/// |v| C V e^{H t} e_1 of each vector (zero for none), as columns (CORA's
-/// priv_exponential_Krylov_projected_linSysInput).
+/// |v| C V e^{H t} e_1 of each vector (zero for none), as columns.
 Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t, int64_t p,
                    const Tensor &like) {
     std::vector<Tensor> columns;
@@ -250,75 +249,143 @@ Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t
     return Tensor::concat(columns, -1);
 }
 
-} // namespace
 
+/// What the steps start from: the subspaces of the inputs, the windows of R0 and the output map.
+struct Setup {
+    Tensor like, C, rows;
+    int64_t p;
+    KrylovConstantInput constant;
+    Zonotope RV;
+    std::vector<std::optional<Projected>> input_spaces;
+    Projected u_space;
+    Tensor error_rv, error_trans;
+    Homogeneous homogeneous;
+};
 
-// ===========================================  MAIN  =========================================== //
-
-ReachSet<> priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
-                             const std::optional<Zonotope> &input_set, const alg::Krylov &alg,
-                             double t_final,
-                             const std::function<void(const Zonotope &)> &on_time_interval) {
+/// The subspaces and windows of the problem (sys, the initial and the input set), once for all
+/// steps.
+Setup aux_setup(const LinearSys &sys, const ReachProblem<> &problem, const alg::Krylov &alg) {
+    const Zonotope &R0 = *problem.initial_set;
+    const double t_final = problem.t_final;
     const int64_t n = sys.dim();
     const Tensor &like = R0.center(); // the backend and the dtype
     const Tensor C = sys.C() ? *sys.C() : like.eye_like(n);
-    const int64_t p = C.shape()[0];
     const HostMatVec A = priv_state_matvec(sys);
     // the input set split into its center u_trans and the rest, both through B
     Zonotope V(like.zeros_like({n}), like.zeros_like({0, n}));
     std::vector<double> u_trans(size_t(n), 0.0);
-    if (input_set) {
+    if (problem.input_set) {
         const Tensor &B = *sys.B();
-        V = Zonotope(input_set->center().zeros_like(), input_set->generators()).linear_map(B);
-        u_trans = B.matmul(input_set->center().expand_dims(-1)).data();
+        V = Zonotope(problem.input_set->center().zeros_like(), problem.input_set->generators())
+                .linear_map(B);
+        u_trans = B.matmul(problem.input_set->center().expand_dims(-1)).data();
     }
-
     // the subspaces of the constant input and the input solution, and the length of the rows of C
-    const Tensor rows = aux_row_norms(C);
-    const KrylovConstantInput constant = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
+    Tensor rows = aux_row_norms(C);
+    KrylovConstantInput constant = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
     double bound_rv = 0;
-    const Zonotope RV = priv_krylov_input_solution(A, V, alg, t_final);
-    const auto input_spaces = aux_subspaces(A, RV, C, alg, t_final, bound_rv);
+    Zonotope RV = priv_krylov_input_solution(A, V, alg, t_final);
+    auto input_spaces = aux_subspaces(A, RV, C, alg, t_final, bound_rv);
     Homogeneous homogeneous(A, R0, C, alg, t_final);
-    const Projected u_space{constant.proj, constant.H};
-    const Tensor error_rv = rows * bound_rv, error_trans = rows * constant.bound;
+    Projected u_space{constant.proj, constant.H};
+    Tensor error_rv = rows * bound_rv, error_trans = rows * constant.bound;
+    return {like,
+            C,
+            rows,
+            C.shape()[0],
+            std::move(constant),
+            std::move(RV),
+            std::move(input_spaces),
+            std::move(u_space),
+            std::move(error_rv),
+            std::move(error_trans),
+            std::move(homogeneous)};
+}
 
-    ReachSet<> R;
-    Zonotope previous = R0.linear_map(C);
-    if (!on_time_interval) {
-        R.time_point.push_back(previous);
-    }
+} // namespace
+
+namespace alg {
+// The state of the steps -------------------------------------------------------------------------
+
+/// What the steps keep: the setup, the set at the start of the step and the input boxes so far.
+struct Krylov::Steps::Impl {
+    Krylov alg;
+    Setup setup;
+    Zonotope initial, previous;
     std::optional<Interval> U0;
-    const int steps = priv_num_steps(t_final, alg.time_step);
-    for (int k = 1; k <= steps; ++k) {
-        const double t = k * alg.time_step;
-        // the homogeneous solution, the input solution of this step and the constant input
-        const auto [points, curvature, error] = homogeneous.next(p, like);
-        const Tensor error_r0 = (rows * error).squeeze(-1); // the row norms are a column
-        const Interval error_box(error_r0.negative(), error_r0);
+    int steps, k = 1;
+
+    Impl(const LinearSys &sys, const ReachProblem<> &problem, const Krylov &a)
+        : alg(a), setup(aux_setup(sys, problem, a)),
+          initial(problem.initial_set->linear_map(setup.C)), previous(initial),
+          steps(priv_num_steps(problem.t_final, a.time_step)) {}
+
+    /// The homogeneous solution of the step: the set at its end, the curvature over it, and the
+    /// box of the error of the subspaces.
+    std::tuple<Zonotope, Interval, Interval> homogeneous_part() {
+        const auto [points, curvature, error] = setup.homogeneous.next(setup.p, setup.like);
+        const Tensor error_r0 = (setup.rows * error).squeeze(-1); // the row norms are a column
         // the columns [c G] of the points: the center, then the generators as rows
         const Zonotope Htp(points.slice(-1, 0, 1).squeeze(-1),
                            points.slice(-1, 1, points.shape().back()).matrix_transpose());
-        const Zonotope RV_proj =
-            U0 ? aux_with_error(aux_at_time(input_spaces, t, p, like), error_rv) : RV.linear_map(C);
-        const Zonotope R_trans = aux_with_error(aux_at_time({u_space}, t, p, like), error_trans);
-        U0 = U0 ? *U0 + RV_proj.interval() : RV_proj.interval();
-        const Zonotope U0_set = U0->zonotope();
-        // the sets of the step, the error of the homogeneous part added to both of its ends
-        const Zonotope Rhom_tp = Htp + R_trans;
-        const Zonotope R_ti = previous.enclose(Rhom_tp) + U0_set +
-                              (curvature + error_box).zonotope() + constant.correction;
-        if (on_time_interval) {
-            on_time_interval(R_ti.reduce(alg.zonotope_order));
-        } else {
-            const Zonotope R_tp = Rhom_tp + U0_set + error_box.zonotope();
-            R.time_interval.push_back(R_ti.reduce(alg.zonotope_order));
-            R.time_point.push_back(R_tp.reduce(alg.zonotope_order));
-        }
-        previous = Rhom_tp;
+        return {Htp, curvature, Interval(error_r0.negative(), error_r0)};
     }
-    return R;
+
+    /// The constant input at time t, and the box of the input solutions up to t.
+    std::pair<Zonotope, Zonotope> inputs(double t) {
+        const Setup &c = setup;
+        const Zonotope RV_proj =
+            U0 ? aux_with_error(aux_at_time(c.input_spaces, t, c.p, c.like), c.error_rv)
+               : c.RV.linear_map(c.C);
+        U0 = U0 ? *U0 + RV_proj.interval() : RV_proj.interval();
+        return {aux_with_error(aux_at_time({c.u_space}, t, c.p, c.like), c.error_trans),
+                U0->zonotope()};
+    }
+};
+
+
+// ===========================================  MAIN  =========================================== //
+
+Krylov::Steps Krylov::start(const LinearSys &sys, const ReachProblem<> &problem) const {
+    // 1. the subspaces of the inputs and the windows of the initial set
+    return Steps(std::make_shared<Steps::Impl>(sys, problem, *this));
 }
+
+Zonotope Krylov::Steps::initial() const {
+    // 1. the output set of the initial set
+    return impl_->initial;
+}
+
+double Krylov::Steps::time_step() const {
+    // 1. the step size of the options
+    return impl_->alg.time_step;
+}
+
+std::optional<Step<>> Krylov::Steps::next() {
+    // 1. the state of the steps
+    Impl &s = *impl_;
+    // 2. the horizon is reached: no step
+    if (s.k > s.steps) {
+        return std::nullopt;
+    }
+    // 3. the time at the end of the step
+    const double t = s.k++ * s.alg.time_step;
+    // 4. the homogeneous solution with the error of its subspaces
+    const auto [Htp, curvature, error_box] = s.homogeneous_part();
+    // 5. the constant input and the input solution of this step
+    const auto [R_trans, U0_set] = s.inputs(t);
+    // 6. the sets of the step, the error of the homogeneous part added to both of its ends
+    const Zonotope Rhom_tp = Htp + R_trans;
+    const Zonotope R_ti = s.previous.enclose(Rhom_tp) + U0_set +
+                          (curvature + error_box).zonotope() + s.setup.constant.correction;
+    // 7. the end of this step is the start of the next
+    s.previous = Rhom_tp;
+    // 8. both sets reduced; the one at the end also carries the error
+    return Step<>{(Rhom_tp + U0_set + error_box.zonotope()).reduce(s.alg.zonotope_order),
+                  R_ti.reduce(s.alg.zonotope_order), s.alg.time_step};
+}
+
+} // namespace alg
 
 } // namespace cora::dynamics
 
