@@ -111,7 +111,7 @@ namespace {
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const alg::ReachOf<LinearSys> &alg) {
     self.validate(problem);
-    validate_options(alg);
+    validate_options(alg, problem, "LinearSys.reach");
     alg.check(self, problem);
 }
 

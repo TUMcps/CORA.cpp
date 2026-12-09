@@ -9707,6 +9707,30 @@ const DocRecord doc_records[] = {
     // ConZonotopeGuard.guard_order (property)
     {"ConZonotopeGuard.guard_order", "ConZonotopeGuard", "property", "dynamics.alg", "algorithms",
      "", "the order the sets are reduced to first, required", "", "", false},
+    // Condition (class)
+    {"Condition", "", "class", "cora", "options", "",
+     "The condition of a rule: the option of the kind has the value (options::tensor_order == "
+     "3).",
+     "options - the closest name to a mistyped option, for the messages of the checks\n"
+     "\n"
+     "Syntax:\n"
+     "          std::string hint = did_you_mean(\"time_stp\", {\"time_step\", \"t_final\"});\n"
+     "\n"
+     "Inputs:\n"
+     "          name - what was given\n"
+     "          candidates - the names there are\n"
+     "\n"
+     "Outputs:\n"
+     "          hint - \" (did you mean 'time_step'?)\", or \"\" if no candidate is close\n"
+     "\n"
+     "See also: cora/global/options.h",
+     "", false},
+    // Condition.kind (property)
+    {"Condition.kind", "Condition", "property", "cora", "options", "", "The kind of the option.",
+     "", "", false},
+    // Condition.value (property)
+    {"Condition.value", "Condition", "property", "cora", "options", "",
+     "The value that makes the rule apply.", "", "", false},
     // ConformCheck (class)
     {"ConformCheck", "", "class", "dynamics", "", "",
      "What isconform returns: whether every measurement lies in its reachable output set, the "
@@ -10514,6 +10538,32 @@ const DocRecord doc_records[] = {
     // Decomposition.zonotope_order (property)
     {"Decomposition.zonotope_order", "Decomposition", "property", "dynamics.alg", "algorithms", "",
      "with an input set, the order the input solution is reduced to", "", "", false},
+    // Described (class)
+    {"Described", "", "class", "cora", "options", "",
+     "A choice of a string option with what it means: {\"half\", \"halfspaces\"}.",
+     "options - the closest name to a mistyped option, for the messages of the checks\n"
+     "\n"
+     "Syntax:\n"
+     "          std::string hint = did_you_mean(\"time_stp\", {\"time_step\", \"t_final\"});\n"
+     "\n"
+     "Inputs:\n"
+     "          name - what was given\n"
+     "          candidates - the names there are\n"
+     "\n"
+     "Outputs:\n"
+     "          hint - \" (did you mean 'time_step'?)\", or \"\" if no candidate is close\n"
+     "\n"
+     "See also: cora/global/options.h",
+     "", false},
+    // Described.doc (property)
+    {"Described.doc", "Described", "property", "cora", "options", "", "What it means.", "", "",
+     false},
+    // Described.name (property)
+    {"Described.name", "Described", "property", "cora", "options", "", "The string.", "", "",
+     false},
+    // Described.operator== (operator)
+    {"Described.operator==", "Described", "operator", "cora", "options", "",
+     "The condition that the common option `option` has `value`.", "", "(Option, double)", false},
     // Device (class)
     {"Device", "", "class", "cora", "tensor", "",
      "Where the entries live: the CPU, CUDA device `index`, or a device of a type that a "
@@ -13892,6 +13942,31 @@ const DocRecord doc_records[] = {
      "The outputs y(0), ..., y(K - 1) of the nominal run (M, K, p), if the initial state was "
      "given.",
      "", "", true},
+    // Given (class)
+    {"Given", "", "class", "cora", "options", "",
+     "One value of an algorithm for the rules: its kind, the name of its field and the value.",
+     "options - the closest name to a mistyped option, for the messages of the checks\n"
+     "\n"
+     "Syntax:\n"
+     "          std::string hint = did_you_mean(\"time_stp\", {\"time_step\", \"t_final\"});\n"
+     "\n"
+     "Inputs:\n"
+     "          name - what was given\n"
+     "          candidates - the names there are\n"
+     "\n"
+     "Outputs:\n"
+     "          hint - \" (did you mean 'time_step'?)\", or \"\" if no candidate is close\n"
+     "\n"
+     "See also: cora/global/options.h",
+     "", false},
+    // Given.kind (property)
+    {"Given.kind", "Given", "property", "cora", "options", "", "The kind of the common option.", "",
+     "", false},
+    // Given.name (property)
+    {"Given.name", "Given", "property", "cora", "options", "", "The name of the field.", "", "",
+     false},
+    // Given.value (property)
+    {"Given.value", "Given", "property", "cora", "options", "", "The value.", "", "", false},
     // GowalOptions (class)
     {"GowalOptions", "", "class", "nn", "", "",
      "Interval bound propagation ('gowal'): kappa loss + (1 - kappa) loss of the worst case "
@@ -20942,11 +21017,6 @@ const DocRecord doc_records[] = {
     // Linearization.time_step (property)
     {"Linearization.time_step", "Linearization", "property", "dynamics.alg", "algorithms", "",
      "the step size, required", "", "", false},
-    // Linearization.validate_across (method)
-    {"Linearization.validate_across", "Linearization", "method", "dynamics.alg", "algorithms", "",
-     "Refuses the rules across options only; the limits of each option are checked by "
-     "validate_options, which calls this: call that, not this, for the full check.",
-     "", "()", false},
     // Linearization.zonotope_order (property)
     {"Linearization.zonotope_order", "Linearization", "property", "dynamics.alg", "algorithms", "",
      "the sets are reduced to zonotope_order * n generators", "", "", false},
@@ -26204,6 +26274,10 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: cora/global/options.h",
      "", false},
+    // Option.at_most_problem (property)
+    {"Option.at_most_problem", "Option", "property", "cora", "options", "",
+     "The field of the problem the value may not exceed (\"t_final\"); none: no bound.", "", "",
+     false},
     // Option.but (method)
     {"Option.but", "Option", "method", "cora", "options", "",
      "The same option with the members of `c` that are set changed, the rest kept.", "", "(Option)",
@@ -26212,6 +26286,10 @@ const DocRecord doc_records[] = {
     {"Option.choices", "Option", "property", "cora", "options", "",
      "The admissible strings of a string option, separated by '|'; none: any string.", "", "",
      false},
+    // Option.described (property)
+    {"Option.described", "Option", "property", "cora", "options", "",
+     "The admissible strings with their descriptions (one_of({{\"gen\", \"...\"}})); empty: none.",
+     "", "", false},
     // Option.description (method)
     {"Option.description", "Option", "method", "cora", "options", "",
      "The description, \"\" if there is none.", "", "()", false},
@@ -26237,6 +26315,11 @@ const DocRecord doc_records[] = {
     // Option.is_min_open (method)
     {"Option.is_min_open", "Option", "method", "cora", "options", "",
      "Whether min itself is refused.", "", "()", false},
+    // Option.kind (property)
+    {"Option.kind", "Option", "property", "cora", "options", "",
+     "What the option is, the same for every algorithm that uses it (a common option): the "
+     "rules across options match it, never the name of a field.",
+     "", "", false},
     // Option.least_entries (method)
     {"Option.least_entries", "Option", "method", "cora", "options", "",
      "The fewest entries of a list, 0 if any number is allowed.", "", "()", false},
@@ -31256,6 +31339,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: Polytope::zono_bundle, Polytope::ellipsoid, Polytope::interval",
      "(std::string)", true},
+    // ProblemOf (class)
+    {"ProblemOf", "", "class", "dynamics.alg", "algorithms", "",
+     "The problem of an operation: its second argument (the first is the system), none without "
+     "one.",
+     "", "", false},
     // RandomOptions (class)
     {"RandomOptions", "", "class", "nn", "", "",
      "The sizes of NeuralNetwork::random (0: drawn at random), the activation of every layer "
@@ -32334,6 +32422,33 @@ const DocRecord doc_records[] = {
     {"Rng.uniform", "Rng", "method", "cora", "rng", "",
      "One draw uniform in (lo, hi], as one call of the filling form.", "", "(double, double)",
      true},
+    // Rule (class)
+    {"Rule", "", "class", "cora", "options", "",
+     "A rule across options: when the condition holds, the options it needs must be set (above "
+     "0). It applies to an algorithm that has all of them, matched by their kind.",
+     "options - the closest name to a mistyped option, for the messages of the checks\n"
+     "\n"
+     "Syntax:\n"
+     "          std::string hint = did_you_mean(\"time_stp\", {\"time_step\", \"t_final\"});\n"
+     "\n"
+     "Inputs:\n"
+     "          name - what was given\n"
+     "          candidates - the names there are\n"
+     "\n"
+     "Outputs:\n"
+     "          hint - \" (did you mean 'time_step'?)\", or \"\" if no candidate is close\n"
+     "\n"
+     "See also: cora/global/options.h",
+     "", false},
+    // Rule.instead (property)
+    {"Rule.instead", "Rule", "property", "cora", "options", "",
+     "The value of the condition's option that needs none of them, if one is said.", "", "", false},
+    // Rule.needs (property)
+    {"Rule.needs", "Rule", "property", "cora", "options", "",
+     "The options needed then, with the examples of the message.", "", "", false},
+    // Rule.when (property)
+    {"Rule.when", "Rule", "property", "cora", "options", "", "When the rule applies.", "", "",
+     false},
     // RungeKutta4 (class)
     {"RungeKutta4", "", "class", "dynamics.alg", "algorithms", "",
      "The classical Runge-Kutta method, sampled every time_step with steps of at most "
@@ -41457,12 +41572,23 @@ const DocRecord doc_records[] = {
      "Refuses a method of contains or is_intersecting other than \"exact\" and \"approx\" (a class "
      "with one algorithm answers both alike); `operation` names the predicate.",
      "", "(std::string, char *)", false},
+    // check_problem_relations (function)
+    {"check_problem_relations", "", "function", "cora", "options", "",
+     "Refuses a value of `s` above the field of the problem its option names "
+     "(at_most_problem).",
+     "", "()", false},
     // check_project_high_dim (function)
     {"check_project_high_dim", "", "function", "sets", "", "",
      "The refusal of project_high_dim(N, proj) for a set of dimension n; the entries of every "
      "set class that has the operation raise it. `operation` names it in the message (lift has "
      "the same checks).",
      "", "(int64_t, int64_t, std::vector<int64_t>, char *)", false},
+    // check_rules (function)
+    {"check_rules", "", "function", "cora", "options", "",
+     "Refuses the values that break a rule whose options are all among `given`: \"label: "
+     "tensor_order=3 needs error_order and intermediate_order.\\n  Set both, e.g. ..., or use "
+     "tensor_order=2.\"",
+     "", "(std::string, std::vector<Given>)", false},
     // check_specification (function)
     {"check_specification", "", "function", "lean", "", "",
      "Whether the oracle proves that the box / zonotope satisfies the specification of the "
@@ -41473,10 +41599,6 @@ const DocRecord doc_records[] = {
      "Whether a box or zonotope satisfies a specification of the given kind, as the oracle "
      "checks it.",
      "", "(std::string, Tensor, Tensor, Zonotope)", false},
-    // check_tensor_orders (function)
-    {"check_tensor_orders", "", "function", "dynamics.alg", "algorithms", "",
-     "Raises if error_order or intermediate_order, which tensor_order 3 needs, is below 1.", "",
-     "(char *, int, int, int)", false},
     // check_tol (function)
     {"check_tol", "", "function", "cora", "tolerance", "",
      "Raises Error::wrong_value, \"<operation>: tol must be nonnegative, got <tol>\", if the "
@@ -41545,6 +41667,11 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: cora/global/help.h, help.cpp, help_text.h",
      "(std::string, std::string)", false},
+    // choices_of (function)
+    {"choices_of", "", "function", "cora", "options", "",
+     "The choices of a string option with their descriptions (\"\" where there is none); empty "
+     "if any string is allowed.",
+     "", "(Option)", false},
     // class_name (function)
     {"class_name", "", "function", "sets", "", "",
      "The name of the class (C++ and Python, e.g. \"Zonotope\").", "", "(ClassId)", false},
@@ -41610,6 +41737,9 @@ const DocRecord doc_records[] = {
      "of the value (or of the center of the value set), plus eta times the size of the value "
      "set over the noise's scale for a set-based critic.",
      "", "(NeuralNetwork, Batch, int, Noise, CriticMethod)", false},
+    // cross_option_rules (function)
+    {"cross_option_rules", "", "function", "cora", "options", "",
+     "The rules across the common options (common_options.h).", "", "()", false},
     // current_lr (function)
     {"current_lr", "", "function", "nn", "", "", "The learning rate of the first group.", "",
      "(int)", false},
@@ -42216,6 +42346,9 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: expm, expm_independent",
      "(sets::Interval, int64_t)", true},
+    // fail_option (function)
+    {"fail_option", "", "function", "cora", "options", "",
+     "Raises Error::wrong_value with the message as it is.", "", "(std::string)", false},
     // field (function)
     {"field", "", "function", "cora", "options", "",
      "The field `name` of `member`, with the check and the description of `option`.", "", "()",
@@ -42290,6 +42423,11 @@ const DocRecord doc_records[] = {
      "nnLayer.generatorReduction: the max_gens - n shortest generators by |g|_1 kept (ties by "
      "index), the others summed into a box.",
      "", "(Zonotope, int64_t)", false},
+    // given_of (function)
+    {"given_of", "", "function", "cora", "options", "",
+     "The values of the fields of `s` that are common options (a kind) and numbers, for the "
+     "rules.",
+     "", "()", false},
     // group_sort (function)
     {"group_sort", "", "function", "lean", "", "",
      "nnLayer.groupSort: the point x (n) with each group of `group` consecutive entries "
@@ -47069,6 +47207,11 @@ const DocRecord doc_records[] = {
      "One of the strings of `names` (separated by '|'; an empty one between two bars is "
      "allowed).",
      "", "(char *)", false},
+    // one_of (function)
+    {"one_of", "", "function", "cora", "options", "",
+     "One of the strings of `list`, each with what it means: one_of({{\"gen\", \"generators\"}, "
+     "...}).",
+     "", "()", false},
     // op_info (function)
     {"op_info", "", "function", "cora", "tensor", "",
      "The description of an operation of the tensor.", "", "(TensorOp)", false},
@@ -47354,6 +47497,9 @@ const DocRecord doc_records[] = {
      "neuralNetwork.prepareForZonoBatchEval: the generators of the input (inf: its width) and "
      "of each activation layer's errors (at most num_approx_err; inf: all).",
      "", "(nn::NeuralNetwork, double, double)", false},
+    // problem_value (function)
+    {"problem_value", "", "function", "cora", "options", "",
+     "The value of the field `name` of the problem p, if it is a number.", "", "()", false},
     // product_line (function)
     {"product_line", "", "function", "lean", "", "",
      "nnLayer.productLine: the line of a_i b_i on the zonotope of center c (2 n, 1), "
@@ -47546,6 +47692,11 @@ const DocRecord doc_records[] = {
      "is "
      "free.",
      "", "(Option, bool)", false},
+    // requires_when (function)
+    {"requires_when", "", "function", "cora", "options", "",
+     "The rule that `when` needs the options of `needs`; `instead` is the value that needs "
+     "none.",
+     "", "(Condition, std::initializer_list<Option>, std::optional<double>)", false},
     // reset_approx_order (function)
     {"reset_approx_order", "", "function", "lean", "", "",
      "neuralNetwork.resetApproxOrder: the order 1 of every neuron of the refinable layers.", "",
@@ -47918,16 +48069,37 @@ const DocRecord doc_records[] = {
     {"validate", "", "function", "nn", "", "",
      "Raises Error::wrong_field_value or Error::not_supported for a value out of its range.", "",
      "(MethodOptions)", true},
+    // validate_labelled (function)
+    {"validate_labelled", "", "function", "cora", "options", "",
+     "The checks of `s` under `label`: each field, the problem's bounds (if there is a "
+     "problem), the rules across the common options, then its own validate_across().",
+     "", "()", false},
     // validate_options (function)
     {"validate_options", "", "function", "dynamics.alg", "algorithms", "",
      "Refuses the values of the options of an algorithm, as validate_options does for a "
      "struct: the checks of its fields, then its validate_across().",
      "", "()", false},
     // validate_options (function)
+    {"validate_options", "", "function", "dynamics.alg", "algorithms", "",
+     "The checks of validate_options(s, problem, operation) for an algorithm without its type.", "",
+     "()", false},
+    // validate_options (function)
     {"validate_options", "", "function", "cora", "options", "",
      "Refuses the values of `s` that the options of its fields do not allow, then those that "
-     "its validate_across() refuses, if it has one: the rules across options. Silent with the "
-     "checks off.",
+     "break a rule across the common options, then those that its validate_across() refuses, "
+     "if it has one. Silent with the checks off.",
+     "", "()", false},
+    // validate_options (function)
+    {"validate_options", "", "function", "cora", "options", "",
+     "The checks of validate_options for a call of `operation` (\"LinearSys.reach\") with "
+     "`problem`: also a value above the field of the problem its option names (time_step at "
+     "most t_final); the messages name the operation and the algorithm, "
+     "LinearSys.reach(\"standard\").",
+     "", "()", false},
+    // validate_options (function)
+    {"validate_options", "", "function", "cora", "options", "",
+     "The checks of validate_options(s, problem, operation) for the algorithm that a variant "
+     "holds.",
      "", "()", false},
     // validate_options (function)
     {"validate_options", "", "function", "cora", "options", "",
@@ -47977,13 +48149,20 @@ const DocRecord doc_records[] = {
      "()", true},
     // violation_of_choice (function)
     {"violation_of_choice", "", "function", "cora", "options", "",
-     "\"\" if `value` is one of the choices of `limits` (or there are none), else what is wrong.",
+     "\"\" if `value` is one of the choices of `limits` (or there are none), else what is wrong, "
+     "with the choices, their descriptions and the closest one.",
      "", "(Option, std::string)", false},
     // violation_of_number (function)
     {"violation_of_number", "", "function", "cora", "options", "",
      "\"\" if `value` is allowed by `limits`, else what is wrong, \"must be positive and finite, "
      "got 0\".",
      "", "(Option, double, bool, std::string)", false},
+    // violation_of_problem (function)
+    {"violation_of_problem", "", "function", "cora", "options", "",
+     "\"\" if `value` is at most `bound`, the field `bound_name` of the problem, else the "
+     "message after the label: \"time_step must be positive and at most t_final (1.2), got 2.\\n "
+     "Use ...\".",
+     "", "(std::string, Option, double, bool, std::string, double)", false},
     // violation_of_size (function)
     {"violation_of_size", "", "function", "cora", "options", "",
      "\"\" if `count` entries are allowed by `limits`, else what is wrong.", "",
@@ -48046,7 +48225,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4679;
+const std::size_t doc_record_count = 4710;
 
 } // namespace cora::detail
 

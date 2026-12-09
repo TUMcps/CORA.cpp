@@ -14,10 +14,12 @@ building block (sys.correction_matrix_state, Zonotope.linear_map, ...).
     R = sys.reach(problem, "my_euler", time_step=0.05)
 
 The parameters after (sys, problem) are its options, checked before it runs (options.py): an
-unknown one with the closest name, a missing one by its name, the types of the annotations and
-the limits of Option. The function is kept in the registry of the library with the algorithms of
-C++: cora.choices(LinearSys.reach, "alg") lists it, cora.help(LinearSys.reach, "alg", "my_euler")
-shows its options.
+unknown one with the closest name, a missing one by its name, the types of the annotations (a
+Literal is a choice of strings), the limits of Option, the bound by the problem (TimeStep: at
+most t_final), the rules across the common options of C++, then the check of its own
+(@my_euler.check). The function is kept in the registry of the library with the algorithms of C++:
+cora.choices(LinearSys.reach, "alg") lists it, cora.help(LinearSys.reach, "alg", "my_euler") shows
+its options.
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -29,6 +31,7 @@ shows its options.
 
 import inspect
 import os
+import typing
 from typing import Any, Callable
 
 from .. import _cora
@@ -62,18 +65,27 @@ class Algorithm:
         self.function = function
         self.options = _options(function)
         self.__doc__ = function.__doc__
+        self.label = f'{owner}("{name}")'
+        self.own_check = None
 
     def __call__(self, **options):
         """The algorithm with the options, checked now."""
-        return Configured(self, self.check(options))
+        return Configured(self, self.checked(options))
+
+    def check(self, function):
+        """A decorator: `function(sys, problem, **options)` refuses what the algorithm cannot take
+        across its options and the problem; it runs before the algorithm, after the other checks,
+        and its error becomes CORA's, named after the algorithm."""
+        self.own_check = function
+        return function
 
     def __repr__(self):
         return f"<algorithm '{self.name}' of {self.owner}>"
 
-    def check(self, options):
+    def checked(self, options):
         """The options as the function receives them: names, types and limits checked."""
         # names first: an unknown one with the closest, a missing one by its name
-        label = f'{self.owner}("{self.name}")'
+        label = self.label
         known = [o.name for o in self.options]
         for key in options:
             if key not in known:
@@ -93,7 +105,32 @@ class Algorithm:
 
     def _run_by_name(self, sys, problem, **options):
         """The run for a call by name: the keywords are the options."""
-        return self.function(sys, problem, **self.check(options))
+        return Configured(self, self.checked(options))._cora_run(sys, problem)
+
+    def check_call(self, sys, problem, options):
+        """The checks with the problem: its bounds, the rules across options, the own check."""
+        # the bounds of the problem (time_step at most t_final)
+        for o in self.options:
+            bound = o.at_most_problem
+            value = options.get(o.name)
+            if bound and isinstance(value, (int, float)) and hasattr(problem, bound):
+                limit = float(getattr(problem, bound))
+                wrong = _cora._violation_of_problem(o.name, o.limits or {}, float(value),
+                                                    o.type is int, bound, limit)
+                if wrong:
+                    _cora._fail(f"{self.label}: {wrong}")
+        # the rules across the common options, matched by their kind
+        given = [(o.kind, o.name, float(options[o.name])) for o in self.options
+                 if o.kind and isinstance(options.get(o.name), (int, float))]
+        _cora._check_rules(self.label, given)
+        # the check of its own, its error named after the algorithm
+        if self.own_check is not None:
+            try:
+                self.own_check(sys, problem, **_accepted(self.own_check, options))
+            except CORAError:
+                raise
+            except Exception as error:  # noqa: BLE001  any refusal of the check becomes CORA's
+                _cora._fail(f"{self.label}: {error}")
 
     def _table(self):
         """The options for the registry: name, type, default, description."""
@@ -125,6 +162,7 @@ class Configured:
 
     def _cora_run(self, sys, problem):
         """Runs it: the system calls this after its problem checks."""
+        self.algorithm.check_call(sys, problem, self.options)
         return self.algorithm.function(sys, problem, **self.options)
 
     def __repr__(self):
@@ -141,15 +179,22 @@ class _Spec:
         self.name = parameter.name
         hint = parameter.annotation if parameter.annotation is not parameter.empty else None
         default = parameter.default if parameter.default is not parameter.empty else REQUIRED
-        self.limits, self.doc = None, ""
+        self.limits, self.doc, self.choices = None, "", None
+        # a Literal of strings: the choices, without descriptions
+        if typing.get_origin(hint) is typing.Literal:
+            self.choices, hint = {c: "" for c in typing.get_args(hint)}, str
         # limits from a type derived from Option, or from an Option as the default
         if isinstance(hint, type) and issubclass(hint, Option):
             self.doc = (hint.__doc__ or "").split("\n")[0]
             self.limits, hint = hint.limits, hint.base
         if isinstance(default, Option):
             self.limits, self.doc, default = default.limits, default.doc, default.default
+            self.choices = {**(self.choices or {}), **parameter.default.choices} \
+                if parameter.default.choices is not None else self.choices
         self.type = hint if hint in (float, int, str, bool) else None
         self.default = default
+        self.kind = (self.limits or {}).get("kind")
+        self.at_most_problem = (self.limits or {}).get("at_most_problem")
 
     def type_name(self):
         """The name of the type, "object" without an annotation."""
@@ -167,6 +212,10 @@ class _Spec:
             article = "an" if kind is int else "a"
             _cora._fail(f"{label}: {self.name} must be {article} {kind.__name__}, got {value!r}")
         value = float(value) if kind is float else value
+        if self.choices is not None and isinstance(value, str):
+            wrong = _cora._violation_of_choice(list(self.choices.items()), value)
+            if wrong:
+                _cora._fail(f"{label}: {self.name} {wrong}")
         if self.limits is not None and number:
             self._check_limits(label, alg, value)
         return value
@@ -186,6 +235,15 @@ def _options(function):
     """The options of the function: its parameters after (sys, problem)."""
     parameters = list(inspect.signature(function).parameters.values())[2:]
     return [_Spec(p) for p in parameters if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+
+
+def _accepted(function, options):
+    """The options that `function` takes as keywords: all with **kwargs, else those it names."""
+    parameters = inspect.signature(function).parameters.values()
+    if any(p.kind is p.VAR_KEYWORD for p in parameters):
+        return options
+    names = {p.name for p in parameters}
+    return {k: v for k, v in options.items() if k in names}
 
 
 def _description(function):

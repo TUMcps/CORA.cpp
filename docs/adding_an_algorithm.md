@@ -89,6 +89,23 @@ function runs, in both forms:
   - An option of your own takes its limits from `Option(default, min=..., max=...)`.
   - A plain `zonotope_order: int = 50` gets the type check only, so a quick prototype can use plain
     types.
+- **Choices:** a string option annotated `Literal["gen", "half", "auto"]` takes only these.
+  `Option("auto", choices={"gen": "generators of the disturbance", ...})` adds what each means;
+  the message lists them and names the closest one.
+- **The problem:** `TimeStep` is at most `t_final` of the problem, as for the built-in algorithms.
+- **Rules across options** hold for every algorithm that has all their options, matched by type
+  (`TensorOrder`, `ErrorOrder`, `IntermediateOrder`), never by name: `tensor_order=3` needs
+  `error_order` and `intermediate_order`.
+- **Your own rule** runs last, before the first step:
+
+  ```python
+  @my_euler.check
+  def _(sys, problem, *, time_step, steps_per_set):
+      if steps_per_set * time_step > problem.t_final:
+          raise ValueError("steps_per_set * time_step must be at most t_final")
+  ```
+
+  Its error becomes a CORA error named after the algorithm.
 - **Values:** your function receives plain `int`, `float` and `str` values, never an `Option`.
 
 The messages are CORA's errors, as for the built-in algorithms:
@@ -96,6 +113,8 @@ The messages are CORA's errors, as for the built-in algorithms:
 ```
 LinearSys.reach("my_euler"): time_step must be positive and finite, got 0; e.g. my_euler(time_step=0.01)
 LinearSys.reach("my_euler"): unknown option 'time_stp' (did you mean 'time_step'?); the options are ...
+LinearSys.reach("my_euler"): time_step must be positive and at most t_final (1.2), got 2.
+  Use a smaller time_step, e.g. time_step=0.01, or a larger t_final.
 ```
 
 `replace=True` registers a name of your own again, for example when a notebook cell is run twice.
@@ -124,6 +143,13 @@ const ReachSet<> R = sys.reach(problem, "my_euler", {{"time_step", 0.05}});
 
 The overload of the method is picked by what the struct fits. A struct that fits no operation does
 not compile.
+
+The checks are those of Python. A field with a common option (`alg::options::time_step`) gets its
+limits, its bound by the problem (`.at_most_problem = "t_final"`) and the rules across options of
+`common_options.h`, such as `requires_when(tensor_order == 3, {error_order, intermediate_order})`.
+A string option lists its choices with what each means:
+`options::one_of({{"gen", "generators of the disturbance"}, {"half", "halfspaces"}})`. A rule of
+the algorithm's own goes into `void validate_across() const`, which runs after the others.
 
 The library's own algorithms are registered in the same way, one line each, in one file per
 operation (`src/cont_dynamics/algorithms/<class>_<operation>.cpp`). A check of the conventions

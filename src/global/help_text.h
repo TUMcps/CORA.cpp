@@ -56,10 +56,13 @@ struct Resolved {
     std::string name;
     /// For "several": the qualified names that have it.
     std::vector<std::string> candidates;
+    /// The name as it was asked for, if it was spelled another way (zonotope/reduce,
+    /// Zonotope::reduce); "" if it was the canonical one.
+    std::string spelled;
 };
 
-/// The name in the forms help takes ("cora::sets::Zonotope", "cora.sets.Zonotope", "reduce"); an
-/// unknown one raises Error::wrong_value with the closest name. `who` names the caller.
+/// The name in the forms help takes ("cora::sets::Zonotope", "cora.sets.Zonotope", "reduce",
+/// "zonotope/reduce"); an unknown one raises with the closest name. `who` names the caller.
 Resolved resolve(const std::string &raw, const std::string &who);
 
 /// The topics of help: "register".

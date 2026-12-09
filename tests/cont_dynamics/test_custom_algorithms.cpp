@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's algorithms are the fixed strings of its options.
@@ -172,6 +172,13 @@ std::string aux_message(F f) {
     return "";
 }
 
+/// Whether `message` names the algorithm "mine" (alone or in the call of the operation) and says
+/// `what`.
+bool aux_names(const std::string &message, const std::string &what) {
+    return (message.find("mine: " + what) != std::string::npos ||
+            message.find("(\"mine\"): " + what) != std::string::npos);
+}
+
 /// The checks of one operation, for the algorithm of one's own and for a built-in one:
 /// `call(time_step, damping, good)` runs the operation with the user's algorithm and either a good
 /// or a wrong problem; `builtin(good)` runs it with the built-in algorithm.
@@ -182,15 +189,13 @@ void aux_checks(const std::string &what, Call call, Builtin builtin) {
     // 2. the option that every algorithm needs, unset, is refused as for a built-in algorithm
     check(test::raises([&] { call(0, 0.5, true); }, Error::wrong_value),
           what + ": an unset time_step");
-    check(aux_message([&] {
-              call(0, 0.5, true);
-          }).find("mine: time_step must be positive and finite, got 0") != std::string::npos,
+    check(aux_names(aux_message([&] { call(0, 0.5, true); }),
+                    "time_step must be positive and finite, got 0"),
           what + ": the message names the algorithm and the option");
     // 3. an option of its own out of its range is refused
-    check(aux_message([&] {
-              call(0.1, 2.0, true);
-          }).find("mine: damping must lie in [0, 1], got 2") != std::string::npos,
-          what + ": a damping of 2");
+    check(
+        aux_names(aux_message([&] { call(0.1, 2.0, true); }), "damping must lie in [0, 1], got 2"),
+        what + ": a damping of 2");
     // 4. a wrong problem raises the error of a built-in algorithm
     const std::string wrong = aux_error([&] { builtin(false); });
     check(!wrong.empty() && aux_error([&] { call(0.1, 0.5, false); }) == wrong,

@@ -324,16 +324,21 @@ namespace detail {
 Choices choices_for(const std::string &name, const std::string &argument, const std::string &who) {
     // 1. the name in the forms help takes
     const Resolved what = resolve(name, who);
-    // 2. a function with an argument with choices: the entries of its registry
+    // 2. spelled as the library spells it: only help takes those of MATLAB, C++ and another case
+    if (!what.spelled.empty() && who != "cora::help" && who != "cora.help") {
+        CORA_FAIL(Error::wrong_value, who + ": \"" + name + "\" is spelled " + what.name +
+                                          " here; cora.help takes the other spellings");
+    }
+    // 3. a function with an argument with choices: the entries of its registry
     if (what.kind == "function" && !registries_of(what.name).empty()) {
         const auto [registry, owner] = aux_registry(what.name, argument, who);
         return Choices(what.name, registry->argument(), registry->list(owner), false);
     }
-    // 3. a class or module: a group
+    // 4. a class or module: a group
     if (what.kind == "class" || what.kind == "module") {
         return aux_group(what, argument, who);
     }
-    // 4. anything else has no choices
+    // 5. anything else has no choices
     CORA_FAIL(Error::wrong_value, who + ": " + what.name + " has no argument with choices");
 }
 

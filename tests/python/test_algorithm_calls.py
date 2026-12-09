@@ -15,16 +15,20 @@ asserted in full, one per kind.
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
+from typing import Literal
 
 import cora
 import numpy as np
 from cora.dynamics import (
+    ErrorOrder,
+    IntermediateOrder,
     LinearSys,
     NonlinearSys,
     Option,
     ReachProblem,
     ReachSet,
     TaylorTerms,
+    TensorOrder,
     TimeStep,
     alg,
     register_algorithm,
@@ -200,6 +204,70 @@ class OwnAlgorithm(unittest.TestCase):
             self.sys.reach(self.problem, "test_damped", time_stp=0.1)
         with self.assertRaisesRegex(WrongValue, "it belongs|belongs into the algorithm"):
             self.sys.reach(self.problem, test_damped(), time_step=0.1)
+
+    def assertMessage(self, error, call, message):
+        with self.assertRaises(error) as caught:
+            call()
+        self.assertEqual(str(caught.exception), message)
+
+
+# The rules with the problem and across options -----------------------------------------------------
+
+@register_algorithm(LinearSys.reach, "test_rules", replace=True)
+def test_rules(sys, problem, time_step: TimeStep = 0.1, tensor_order: TensorOrder = 2,
+               error_order: ErrorOrder = 0, intermediate_order: IntermediateOrder = 0,
+               constraints: Literal["gen", "half", "auto"] = Option(
+                   "auto", choices={"gen": "generators of the disturbance", "half": "halfspaces",
+                                    "auto": "chosen by the dimension"}),
+               first: int = 0, last: int = 0):
+    """An algorithm with the common options of the rules."""
+    return ReachSet(time_interval=[problem.initial_set], time_point=[problem.initial_set])
+
+
+@test_rules.check
+def _(sys, problem, *, first, last):
+    if first > last:
+        raise ValueError(f"first must not exceed last, got first={first}, last={last}.\n"
+                         "  Use first <= last.")
+
+
+class RulesAndBounds(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(cora.backend("eigen"))
+        self.sys = LinearSys(np.array([[-1.0]]))
+        self.problem = ReachProblem(initial_set=Zonotope(np.array([1.0]), np.array([[0.1]])),
+                                    t_final=1.2)
+
+    def test_each_kind_of_message_in_full(self):
+        label = 'LinearSys.reach("test_rules")'
+        # the bound by the problem, by object and by name
+        bound = (f"{label}: time_step must be positive and at most t_final (1.2), got 2.\n"
+                 "  Use a smaller time_step, e.g. time_step=0.01, or a larger t_final.")
+        self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(time_step=2.0)),
+                           bound)
+        self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, "test_rules", time_step=2.0),
+                           bound)
+        # a rule across options, matched by the kinds of TensorOrder, ErrorOrder, IntermediateOrder
+        self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(tensor_order=3)),
+                           f"{label}: tensor_order=3 needs error_order and intermediate_order.\n"
+                           "  Set both, e.g. error_order=10, intermediate_order=10, or use "
+                           "tensor_order=2.")
+        self.sys.reach(self.problem, test_rules(tensor_order=3, error_order=5, intermediate_order=5))
+        # a string choice with its descriptions and the closest one
+        self.assertMessage(WrongValue, lambda: test_rules(constraints="halfs"),
+                           f"{label}: constraints must be one of 'gen' (generators of the "
+                           "disturbance), 'half' (halfspaces), 'auto' (chosen by the dimension), "
+                           "got 'halfs'. Did you mean 'half'?")
+        # the check of its own runs last, named after the algorithm
+        self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(first=2, last=1)),
+                           f"{label}: first must not exceed last, got first=2, last=1.\n"
+                           "  Use first <= last.")
+
+    def test_a_built_in_algorithm_has_the_same_bound(self):
+        self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, alg.Standard(time_step=2.0)),
+                           'LinearSys.reach("standard"): time_step must be positive and at most '
+                           "t_final (1.2), got 2.\n  Use a smaller time_step, e.g. time_step=0.01, "
+                           "or a larger t_final.")
 
     def assertMessage(self, error, call, message):
         with self.assertRaises(error) as caught:

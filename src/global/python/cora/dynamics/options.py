@@ -30,7 +30,8 @@ REQUIRED = object()
 class Option:
     """An option with limits: Option(0.5, min=0, max=1) as the default of a parameter. Without a
     default (Option(min=0)) the option is required. A subclass (TimeStep) carries the limits of a
-    common option and is used as the annotation: time_step: TimeStep = 0.1."""
+    common option and is used as the annotation: time_step: TimeStep = 0.1. A string option takes
+    its choices with what each means: Option("auto", choices={"gen": "generators", ...})."""
 
     #: The Python type of the value of a subclass (float or int); None: from the annotation.
     base = None
@@ -40,11 +41,14 @@ class Option:
     doc = ""
 
     def __init__(self, default=REQUIRED, *, min=None, max=None, min_open=False, max_open=False,
-                 finite=False, doc=""):
+                 finite=False, doc="", choices=None):
         self.default = default
         self.limits = {"min": min, "max": max, "min_open": min_open, "max_open": max_open,
                        "finite": finite}
         self.doc = doc
+        # the choices as {name: description}; a list has no descriptions
+        self.choices = dict(choices) if isinstance(choices, dict) else \
+            ({c: "" for c in choices} if choices is not None else None)
 
     def __repr__(self):
         shown = {k: v for k, v in self.limits.items() if v not in (None, False)}

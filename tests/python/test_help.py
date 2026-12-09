@@ -118,6 +118,21 @@ class Pages(unittest.TestCase):
         for part in ("Sets (cora.sets)", "Dynamics (cora.dynamics)", "Can be registered", "Next:"):
             self.assertIn(part, overview)
 
+    def test_the_spellings_of_matlab_and_cpp(self):
+        # each other spelling: the canonical page under one line naming both
+        canonical = printed("Zonotope.reduce")
+        line = "(MATLAB: zonotope/reduce; CORA++: Zonotope.reduce)\n"
+        for spelled in ("zonotope/reduce", "Zonotope::reduce", "zonotope.reduce",
+                        "cora::sets::Zonotope::reduce"):
+            self.assertEqual(printed(spelled), line + canonical, spelled)
+        self.assertEqual(printed("sets.Zonotope.reduce"), canonical)
+        self.assertEqual(printed("cora.sets.Zonotope.reduce"), canonical)
+        with self.assertRaisesRegex(cora.errors.WrongValue, "did you mean"):
+            cora.help("zonotpe/reduce")
+        # choices keep the canonical spelling only
+        with self.assertRaises(cora.errors.WrongValue):
+            cora.choices("linearsys.reach", "alg")
+
     def test_unknown_names_and_groups(self):
         with self.assertRaisesRegex(cora.errors.WrongValue,
                                     '"method" is no group of Zonotope; did you mean "methods"'):

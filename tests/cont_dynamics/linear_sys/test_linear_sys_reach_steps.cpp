@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -87,10 +87,14 @@ void counts_steps_up(const std::string &b) {
                     alg::Standard{.time_step = 0.1, .taylor_terms = 6})
                   .time_interval.size() == 3,
           b + ": 0.3 / 0.1 stays 3");
-    check(sys.reach({.initial_set = set_of(s), .t_final = 0.05},
-                    alg::Standard{.time_step = 0.1, .taylor_terms = 6})
-                  .time_point.size() == 2,
-          b + ": one step");
+    // a step longer than the horizon is refused: time_step is at most t_final
+    check(test::raises(
+              [&] {
+                  (void)sys.reach({.initial_set = set_of(s), .t_final = 0.05},
+                                  alg::Standard{.time_step = 0.1, .taylor_terms = 6});
+              },
+              Error::wrong_value),
+          b + ": a step longer than t_final");
 }
 
 /// t_final 0 and time_step 0 are refused; with the checks off the sets are the same.

@@ -297,6 +297,27 @@ void the_pages_of_help() {
           "the overview groups the namespaces and says how to go on");
 }
 
+/// The spellings help takes: MATLAB's, C++'s, a class in another case, namespaces or none.
+void the_spellings_help_takes() {
+    const std::string canonical = help_text("Zonotope.reduce", "", "", Language::cpp, 100);
+    const std::string line = "(MATLAB: zonotope/reduce; CORA++: Zonotope.reduce)\n";
+    // the other spellings: the same page under one line that names both
+    for (const char *spelled : {"zonotope/reduce", "Zonotope::reduce", "ZONOTOPE.reduce",
+                                "cora::sets::Zonotope::reduce"}) {
+        check(help_text(spelled, "", "", Language::cpp, 100) == line + canonical, spelled);
+    }
+    // the namespaces with dots are the canonical name: no line
+    check(help_text("sets.Zonotope.reduce", "", "", Language::cpp, 100) == canonical,
+          "a namespace with dots");
+    check(help_text("zonotope", "", "", Language::cpp, 100) ==
+              "(MATLAB: zonotope; CORA++: Zonotope)\n" +
+                  help_text("Zonotope", "", "", Language::cpp, 100),
+          "a class in another case");
+    // an unknown one: the closest canonical name
+    check(aux_has(aux_message([] { (void)help_text("zonotpe/reduce"); }), "did you mean"),
+          "an unknown spelling");
+}
+
 } // namespace
 
 
@@ -310,6 +331,7 @@ int main() {
     the_table_of_an_argument();
     an_own_algorithm_is_listed();
     the_pages_of_help();
+    the_spellings_help_takes();
     return test::finish("registry");
 }
 

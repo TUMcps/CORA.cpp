@@ -54,7 +54,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
@@ -179,7 +179,7 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
 /// Raises if the inputs of LinearSys::verify are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
-    validate_options(alg);
+    validate_options(alg, problem, "LinearSys.verify");
     aux_check_problem(self, problem, specs);
     // the support function algorithm decides unsafe sets of one halfspace only
     if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
@@ -198,7 +198,7 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs,
                       const alg::Algorithm<VerifyResult(const LinearSys &, const ReachProblem<> &,
                                                         const std::vector<Specification> &)> &alg) {
-    validate_options(alg);
+    validate_options(alg, problem, "LinearSys.verify");
     aux_check_problem(self, problem, specs);
 }
 

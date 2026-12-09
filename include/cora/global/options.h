@@ -5,7 +5,8 @@
 // an unknown keyword is refused with the closest name. A field can carry an Option, which holds
 // the description and the limits of its value: the check is part of the field, validate_options
 // runs it, and Python reads the same limits and descriptions. A common option (time_step, ...) is
-// one Option defined once; an algorithm lists the ones it uses, as is or with a detail changed.
+// one Option defined once; an algorithm lists the ones it uses, as is or with a detail changed. An
+// option may be bounded by a field of the problem, and the rules across options match its kind.
 //
 // Syntax:
 //           static constexpr auto fields() { return std::make_tuple(field("time_step",
@@ -13,6 +14,8 @@
 //             options::range(0.0, 1.0))); }
 //           options::time_step.but({.min = 0.5})
 //           validate_options(alg);
+//           validate_options(alg, problem, "LinearSys.reach");
+//           options::one_of({{"half", "halfspaces"}, {"gen", "generators"}})
 //           std::vector<OptionInfo> infos = describe_fields<S>();
 //           std::string hint = did_you_mean("time_stp", {"time_step", "t_final"});
 //
@@ -20,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA checks its structs at run time against a table (validateOptions).
@@ -31,16 +34,30 @@
 
 #include "cora/global/settings.h"
 
+#include <array>
 #include <cstddef>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 
 namespace cora::option {
 // The option -------------------------------------------------------------------------------------
+
+/// A choice of a string option with what it means: {"half", "halfspaces"}.
+struct Described {
+    /// The string.
+    const char *name = nullptr;
+    /// What it means.
+    const char *doc = nullptr;
+};
+
+/// The most choices with descriptions an option has.
+inline constexpr std::size_t max_described = 8;
 
 /// What an option allows and means: the description and the limits of its value. A member that is
 /// not mentioned is unset, so `but` tells it from one set to its default: {.min_open = false}
@@ -66,6 +83,13 @@ struct Option {
     const char *example = nullptr;
     /// The admissible strings of a string option, separated by '|'; none: any string.
     const char *choices = nullptr;
+    /// The admissible strings with their descriptions (one_of({{"gen", "..."}})); empty: none.
+    std::array<Described, max_described> described{};
+    /// What the option is, the same for every algorithm that uses it (a common option): the rules
+    /// across options match it, never the name of a field.
+    const char *kind = nullptr;
+    /// The field of the problem the value may not exceed ("t_final"); none: no bound.
+    const char *at_most_problem = nullptr;
 
     /// The same option with the members of `c` that are set changed, the rest kept.
     constexpr Option but(const Option &c) const {
@@ -80,6 +104,9 @@ struct Option {
         o.size = c.size ? c.size : size;
         o.example = c.example != nullptr ? c.example : example;
         o.choices = c.choices != nullptr ? c.choices : choices;
+        o.described = c.described[0].name != nullptr ? c.described : described;
+        o.kind = c.kind != nullptr ? c.kind : kind;
+        o.at_most_problem = c.at_most_problem != nullptr ? c.at_most_problem : at_most_problem;
         return o;
     }
 
@@ -139,6 +166,17 @@ constexpr Option open_range(double least, double most) {
 /// One of the strings of `names` (separated by '|'; an empty one between two bars is allowed).
 constexpr Option one_of(const char *names) { return Option{.choices = names}; }
 
+/// One of the strings of `list`, each with what it means: one_of({{"gen", "generators"}, ...}).
+template <std::size_t N>
+constexpr Option one_of(const Described (&list)[N]) {
+    static_assert(N <= max_described, "one_of: at most max_described choices");
+    Option o;
+    for (std::size_t k = 0; k < N; ++k) {
+        o.described[k] = list[k];
+    }
+    return o;
+}
+
 /// A list of at least `count` entries.
 constexpr Option at_least_entries(std::size_t count) { return Option{.min_size = count}; }
 
@@ -163,8 +201,18 @@ std::string violation_of_number(const Option &limits, double value, bool integra
 /// "" if `count` entries are allowed by `limits`, else what is wrong.
 std::string violation_of_size(const Option &limits, std::size_t count);
 
-/// "" if `value` is one of the choices of `limits` (or there are none), else what is wrong.
+/// "" if `value` is one of the choices of `limits` (or there are none), else what is wrong, with
+/// the choices, their descriptions and the closest one.
 std::string violation_of_choice(const Option &limits, const std::string &value);
+
+/// The choices of a string option with their descriptions ("" where there is none); empty if any
+/// string is allowed.
+std::vector<std::pair<std::string, std::string>> choices_of(const Option &limits);
+
+/// "" if `value` is at most `bound`, the field `bound_name` of the problem, else the message after
+/// the label: "time_step must be positive and at most t_final (1.2), got 2.\n  Use ...".
+std::string violation_of_problem(const std::string &name, const Option &limits, double value,
+                                 bool integral, const std::string &bound_name, double bound);
 
 /// The limits in words, "positive and finite", "2 or 3", "in (0, 1)"; "" if the value is free.
 std::string requirement_of(const Option &limits, bool integral);
@@ -187,8 +235,10 @@ void check_value(const std::string &label, const std::string &name, const Option
     } else if constexpr (std::is_same_v<V, bool>) {
         // a flag has no limits
     } else if constexpr (std::is_arithmetic_v<V>) {
-        const std::string wrong = violation_of_number(limits, static_cast<double>(value),
-                                                      std::is_integral_v<V>, std::to_string(value));
+        const std::string shown =
+            std::is_integral_v<V> ? std::to_string(value) : show_number(static_cast<double>(value));
+        const std::string wrong =
+            violation_of_number(limits, static_cast<double>(value), std::is_integral_v<V>, shown);
         if (!wrong.empty()) {
             refuse(label, name, wrong, limits, call);
         }
@@ -199,6 +249,65 @@ void check_value(const std::string &label, const std::string &name, const Option
         }
     }
 }
+
+/// Raises Error::wrong_value with the message as it is.
+[[noreturn]] void fail_option(const std::string &message);
+
+
+// The rules across options ------------------------------------------------------------------------
+
+/// The condition of a rule: the option of the kind has the value (options::tensor_order == 3).
+struct Condition {
+    /// The kind of the option.
+    const char *kind = nullptr;
+    /// The value that makes the rule apply.
+    double value = 0;
+};
+
+/// The condition that the common option `option` has `value`.
+constexpr Condition operator==(const Option &option, double value) { return {option.kind, value}; }
+
+/// The most options a rule needs.
+inline constexpr std::size_t max_needed = 4;
+
+/// A rule across options: when the condition holds, the options it needs must be set (above 0).
+/// It applies to an algorithm that has all of them, matched by their kind.
+struct Rule {
+    /// When the rule applies.
+    Condition when;
+    /// The options needed then, with the examples of the message.
+    std::array<Described, max_needed> needs{};
+    /// The value of the condition's option that needs none of them, if one is said.
+    std::optional<double> instead{};
+};
+
+/// The rule that `when` needs the options of `needs`; `instead` is the value that needs none.
+constexpr Rule requires_when(Condition when, std::initializer_list<Option> needs,
+                             std::optional<double> instead = std::nullopt) {
+    Rule rule{when, {}, instead};
+    std::size_t k = 0;
+    for (const Option &o : needs) {
+        rule.needs[k++] = {o.kind, o.example};
+    }
+    return rule;
+}
+
+/// One value of an algorithm for the rules: its kind, the name of its field and the value.
+struct Given {
+    /// The kind of the common option.
+    std::string kind;
+    /// The name of the field.
+    std::string name;
+    /// The value.
+    double value = 0;
+};
+
+/// The rules across the common options (common_options.h).
+std::vector<Rule> cross_option_rules();
+
+/// Refuses the values that break a rule whose options are all among `given`: "label: tensor_order=3
+/// needs error_order and intermediate_order.\n  Set both, e.g. ..., or use tensor_order=2."
+void check_rules(const std::string &label, const std::vector<Given> &given);
 
 } // namespace cora::option
 
@@ -314,28 +423,136 @@ std::string label_of() {
     }
 }
 
+/// A struct with fields(): a problem whose fields an option may be bounded by.
+template <class P>
+concept HasFields = requires { P::fields(); };
+
+/// The values of the fields of `s` that are common options (a kind) and numbers, for the rules.
+template <class S>
+std::vector<option::Given> given_of(const S &s) {
+    std::vector<option::Given> out;
+    std::apply(
+        [&](const auto &...f) {
+            (([&] {
+                 using V = std::decay_t<decltype(s.*(f.member))>;
+                 if constexpr (std::is_arithmetic_v<V> && !std::is_same_v<V, bool>) {
+                     if (f.option.kind != nullptr) {
+                         out.push_back({f.option.kind, f.name, static_cast<double>(s.*(f.member))});
+                     }
+                 }
+             }()),
+             ...);
+        },
+        S::fields());
+    return out;
+}
+
+/// The value of the field `name` of the problem p, if it is a number.
+template <class P>
+std::optional<double> problem_value(const P &p, const std::string &name) {
+    std::optional<double> out;
+    std::apply(
+        [&](const auto &...g) {
+            (([&] {
+                 using V = std::decay_t<decltype(p.*(g.member))>;
+                 if constexpr (std::is_arithmetic_v<V> && !std::is_same_v<V, bool>) {
+                     if (name == g.name) {
+                         out = static_cast<double>(p.*(g.member));
+                     }
+                 }
+             }()),
+             ...);
+        },
+        P::fields());
+    return out;
+}
+
+/// Refuses a value of `s` above the field of the problem its option names (at_most_problem).
+template <class S, class P>
+void check_problem_relations(const std::string &label, const S &s, const P &problem) {
+    std::apply(
+        [&](const auto &...f) {
+            (([&] {
+                 using V = std::decay_t<decltype(s.*(f.member))>;
+                 if constexpr (std::is_arithmetic_v<V> && !std::is_same_v<V, bool>) {
+                     const char *bound = f.option.at_most_problem;
+                     const std::optional<double> b =
+                         bound != nullptr ? problem_value(problem, bound) : std::nullopt;
+                     const std::string wrong =
+                         b ? option::violation_of_problem(f.name, f.option,
+                                                          static_cast<double>(s.*(f.member)),
+                                                          std::is_integral_v<V>, bound, *b)
+                           : "";
+                     if (!wrong.empty()) {
+                         option::fail_option(label + ": " + wrong);
+                     }
+                 }
+             }()),
+             ...);
+        },
+        S::fields());
+}
+
+/// The checks of `s` under `label`: each field, the problem's bounds (if there is a problem), the
+/// rules across the common options, then its own validate_across().
+template <class S, class... P>
+void validate_labelled(const S &s, const std::string &label, const P &...problem) {
+    const std::string call = call_of<S>();
+    // 1. each field by its option
+    std::apply(
+        [&](const auto &...f) {
+            (option::check_value(label, f.name, f.option, s.*(f.member), call), ...);
+        },
+        S::fields());
+    // 2. the bounds of the problem, then the rules across the common options
+    if constexpr (sizeof...(P) == 1 && (HasFields<P> && ...)) {
+        (check_problem_relations(label, s, problem), ...);
+    }
+    option::check_rules(label, given_of(s));
+    // 3. the rules of the algorithm itself
+    if constexpr (requires { s.validate_across(); }) {
+        s.validate_across();
+    }
+}
+
 } // namespace detail
 
 
 // The checks of a struct --------------------------------------------------------------------------
 
-/// Refuses the values of `s` that the options of its fields do not allow, then those that its
-/// validate_across() refuses, if it has one: the rules across options. Silent with the checks off.
+/// Refuses the values of `s` that the options of its fields do not allow, then those that break a
+/// rule across the common options, then those that its validate_across() refuses, if it has one.
+/// Silent with the checks off.
 template <class S>
 void validate_options(const S &s) {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        const std::string label = detail::label_of<S>(), call = detail::call_of<S>();
-        std::apply(
-            [&](const auto &...f) {
-                (option::check_value(label, f.name, f.option, s.*(f.member), call), ...);
-            },
-            S::fields());
-        if constexpr (requires { s.validate_across(); }) {
-            s.validate_across();
-        }
+        detail::validate_labelled(s, detail::label_of<S>());
     }
+}
+
+/// The checks of validate_options for a call of `operation` ("LinearSys.reach") with `problem`:
+/// also a value above the field of the problem its option names (time_step at most t_final); the
+/// messages name the operation and the algorithm, LinearSys.reach("standard").
+template <class S, class P>
+void validate_options(const S &s, const P &problem, const std::string &operation) {
+    // check inputs
+    Validation checks;
+    if (checks.on()) {
+        std::string label = detail::label_of<S>();
+        if constexpr (requires { S::name; }) {
+            label = operation + "(\"" + S::name + "\")";
+        }
+        detail::validate_labelled(s, label, problem);
+    }
+}
+
+/// The checks of validate_options(s, problem, operation) for the algorithm that a variant holds.
+template <class P, class... Alternatives>
+void validate_options(const std::variant<Alternatives...> &algorithm, const P &problem,
+                      const std::string &operation) {
+    std::visit([&](const auto &a) { validate_options(a, problem, operation); }, algorithm);
 }
 
 /// The options of the algorithm that a variant holds, checked as validate_options does for a

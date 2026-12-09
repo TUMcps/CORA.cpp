@@ -31,6 +31,7 @@
 #include "global/doc_index.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -73,11 +74,12 @@ std::string aux_join(const std::vector<std::string> &parts, std::size_t from) {
     return out;
 }
 
-/// The name with "::" as "." and without spaces at its ends.
+/// The name with "::" (C++) and "/" (MATLAB) as "." and without spaces at its ends.
 std::string aux_dotted(std::string name) {
     for (std::size_t at = name.find("::"); at != std::string::npos; at = name.find("::")) {
         name.replace(at, 2, ".");
     }
+    std::replace(name.begin(), name.end(), '/', '.');
     const std::size_t first = name.find_first_not_of(' ');
     const std::size_t last = name.find_last_not_of(' ');
     return first == std::string::npos ? "" : name.substr(first, last - first + 1);
@@ -207,6 +209,54 @@ std::pair<std::string, std::string> aux_known_rest(const std::vector<std::string
         }
     }
     return {"", ""};
+}
+
+/// Whether `name` ends with `canonical` as it is spelled.
+bool aux_contains_case(const std::string &name, const std::string &canonical) {
+    return name.size() >= canonical.size() &&
+           name.compare(name.size() - canonical.size(), canonical.size(), canonical) == 0;
+}
+
+/// The name in lower case.
+std::string aux_lower(std::string text) {
+    std::transform(text.begin(), text.end(), text.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return text;
+}
+
+/// The parts with the first one after the namespaces spelled as the one class whose name it is
+/// in any case ("zonotope" as "Zonotope"); as they are if no class or several match.
+std::vector<std::string> aux_class_case(std::vector<std::string> parts) {
+    // the first part that is no namespace
+    std::size_t at = 0;
+    while (at + 1 < parts.size() && aux_namespace_part(parts[at])) {
+        ++at;
+    }
+    // the classes of that name in any case
+    std::set<std::string> found;
+    for (std::size_t k = 0; k < doc_record_count; ++k) {
+        const DocRecord &r = doc_records[k];
+        if (std::strcmp(r.kind, "class") == 0 && aux_lower(r.name) == aux_lower(parts[at])) {
+            found.insert(r.name);
+        }
+    }
+    if (found.size() == 1) {
+        parts[at] = *found.begin();
+    }
+    return parts;
+}
+
+/// aux_known_rest of the parts as written, else with the class in the case of the library.
+std::pair<std::string, std::string> aux_known_any_case(const std::vector<std::string> &parts) {
+    const std::pair<std::string, std::string> found = aux_known_rest(parts);
+    return found.first.empty() ? aux_known_rest(aux_class_case(parts)) : found;
+}
+
+/// Whether `raw` spells the name `canonical` another way: with "::" or "/", or in another case.
+bool aux_other_spelling(const std::string &raw, const std::string &dotted,
+                        const std::string &canonical) {
+    return raw.find("::") != std::string::npos || raw.find('/') != std::string::npos ||
+           !aux_contains_case(dotted, canonical);
 }
 
 /// Every name the closest of which an unknown one is told: the topics, modules and names.
@@ -390,21 +440,21 @@ std::vector<std::string> topics() {
 }
 
 Resolved resolve(const std::string &raw, const std::string &who) {
-    // 1. a topic, the name, or the name without its leading namespaces, until help knows it
+    // 1. a topic, the name, or the name without its leading namespaces, in any case of a class
     const std::string name = aux_dotted(raw);
     const std::vector<std::string> parts = aux_parts(name);
-    const auto [kind, rest] = aux_known_rest(parts);
-    // 2. a known name is what it is
+    const auto [kind, rest] = aux_known_any_case(parts);
+    // 2. a known name is what it is; spelled another way (MATLAB, C++, a case), it says so
     if (!kind.empty()) {
-        return {kind, rest, {}};
+        return {kind, rest, {}, aux_other_spelling(raw, name, rest) ? raw : ""};
     }
     // 3. a bare method name: one class that has it, or the list
     const std::vector<std::string> having =
         parts.size() == 1 ? aux_having(name) : std::vector<std::string>{};
     // 4. one class that has it, or several
     if (!having.empty()) {
-        return having.size() == 1 ? Resolved{"function", having.front(), {}}
-                                  : Resolved{"several", name, having};
+        return having.size() == 1 ? Resolved{"function", having.front(), {}, ""}
+                                  : Resolved{"several", name, having, ""};
     }
     // 5. else the closest topic, module or name
     refuse_name(who, raw, "name of the library", aux_all_names());

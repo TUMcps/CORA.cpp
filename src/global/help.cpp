@@ -46,6 +46,7 @@
 #include "global/help_text.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstddef>
 #include <cstring>
 #include <iostream>
@@ -226,7 +227,7 @@ std::string aux_module_page(const detail::Resolved &what, Language language, std
                  cls + " - " + detail::first_sentence(detail::class_record(cls)->comment), width)) {
             out += line + "\n";
         }
-        for (const Choice &k : detail::group_entries({"class", cls, {}}, "constructors")) {
+        for (const Choice &k : detail::group_entries({"class", cls, {}, ""}, "constructors")) {
             for (const std::string &line : detail::wrap(k.name + ": " + k.description, width - 4)) {
                 out += "    " + line + "\n";
             }
@@ -310,8 +311,19 @@ std::string aux_several_page(const detail::Resolved &what, Language language) {
            detail::help_call(language, "\"" + what.candidates.front() + "\"") + ".\n";
 }
 
+/// "(MATLAB: zonotope/reduce; CORA++: Zonotope.reduce)\n" for a name spelled another way, else "".
+std::string aux_spelling_line(const detail::Resolved &what) {
+    if (what.spelled.empty() || (what.kind != "class" && what.kind != "function")) {
+        return "";
+    }
+    std::string matlab = what.name;
+    std::replace(matlab.begin(), matlab.end(), '.', '/');
+    matlab[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(matlab[0])));
+    return "(MATLAB: " + matlab + "; CORA++: " + what.name + ")\n";
+}
+
 /// The page of a resolved name: a topic, namespace, class, bare method name or function.
-std::string aux_page(const detail::Resolved &what, Language language, std::size_t width) {
+std::string aux_page_of(const detail::Resolved &what, Language language, std::size_t width) {
     if (what.kind == "topic") {
         return aux_register_page(language, width);
     }
@@ -329,6 +341,11 @@ std::string aux_page(const detail::Resolved &what, Language language, std::size_
     }
     CORA_FAIL(Error::wrong_value,
               detail::help_name(language) + ": \"" + what.name + "\" has no page");
+}
+
+/// The page, under the line that names the other spellings if the name was spelled another way.
+std::string aux_page(const detail::Resolved &what, Language language, std::size_t width) {
+    return aux_spelling_line(what) + aux_page_of(what, language, width);
 }
 
 /// A table of an argument or group, or one entry of it.

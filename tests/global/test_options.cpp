@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's validateOptions checks all algorithms by one table of its own.
@@ -90,7 +90,7 @@ void common_option_refuses() {
     check(raises([] { validate_options(Algorithm{.time_step = 0}); }, Error::wrong_value),
           "time_step 0 is refused");
     check(aux_says({.time_step = 0},
-                   "MyAlgorithm: time_step must be positive and finite, got 0.000000; e.g. "
+                   "MyAlgorithm: time_step must be positive and finite, got 0; e.g. "
                    "MyAlgorithm{.time_step = 0.01}"),
           "the message names the struct, the limits, the value and an example");
     check(aux_says({.time_step = std::numeric_limits<double>::infinity()}, "positive and finite"),
@@ -118,12 +118,12 @@ void but_changes_one_detail() {
 
 /// The builders of an own option: ranges, lists and choices.
 void own_options() {
-    check(aux_says({.time_step = 0.1, .damping = 2}, "damping must lie in [0, 1], got 2.000000"),
+    check(aux_says({.time_step = 0.1, .damping = 2}, "damping must lie in [0, 1], got 2"),
           "a closed range");
     check(aux_says({.time_step = 0.1, .gains = {1.0}}, "gains must have 2 entries, got 1"),
           "the number of entries of a list");
     check(aux_says({.time_step = 0.1, .mode = "slow"},
-                   "mode must be one of 'fast' 'tight', got 'slow'"),
+                   "mode must be one of 'fast', 'tight', got 'slow'"),
           "a string from a list of choices");
     check(option::requirement_of(option::range(2, 3), true) == "2 or 3",
           "two integers are named as 2 or 3");

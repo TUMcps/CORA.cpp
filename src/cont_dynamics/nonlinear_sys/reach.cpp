@@ -57,7 +57,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -201,7 +201,7 @@ template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem, const Alg &alg) {
     aux_check_problem(problem);
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
-    validate_options(alg);
+    validate_options(alg, problem, "NonlinearSys.reach");
 }
 /// Raises if the inputs of NonlinearSys::reach on polynomial zonotopes are wrong.
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem) {
@@ -213,7 +213,7 @@ template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem,
                       const Alg &alg) {
     aux_check_inputs(self, problem);
-    validate_options(alg);
+    validate_options(alg, problem, "NonlinearSys.reach");
 }
 } // namespace
 

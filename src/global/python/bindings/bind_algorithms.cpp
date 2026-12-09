@@ -33,7 +33,9 @@
 #include "cora/global/options.h"
 #include "global/python/bindings/bindings.h"
 
+#include <cstddef>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -138,6 +140,16 @@ option::Option aux_limits(const py::dict &d, std::string &example) {
     return o;
 }
 
+/// "" if `value` is one of the choices, else the message of C++ with their descriptions.
+std::string aux_violation_of_choice(const std::vector<std::pair<std::string, std::string>> &choices,
+                                    const std::string &value) {
+    option::Option o;
+    for (std::size_t k = 0; k < choices.size() && k < option::max_described; ++k) {
+        o.described[k] = {choices[k].first.c_str(), choices[k].second.c_str()};
+    }
+    return option::violation_of_choice(o, value);
+}
+
 /// The limits of a common option as Python's dict (common_options.h); none for another name.
 py::object aux_common_option(const std::string &name) {
     namespace o = alg::options;
@@ -163,6 +175,10 @@ py::object aux_common_option(const std::string &name) {
             d["max_open"] = limits.is_max_open();
             d["finite"] = limits.is_finite();
             d["doc"] = limits.description();
+            d["kind"] = limits.kind != nullptr ? py::object(py::str(limits.kind)) : py::none();
+            d["at_most_problem"] = limits.at_most_problem != nullptr
+                                       ? py::object(py::str(limits.at_most_problem))
+                                       : py::object(py::none());
             d["example"] = limits.example != nullptr ? py::object(py::str(limits.example))
                                                      : py::object(py::none());
             return d;
@@ -201,6 +217,7 @@ void bind_algorithms(py::module_ &m) {
     // 4. the limits of the common options, the check of a value and CORA's errors
     m.def("_common_option", &aux_common_option, py::arg("name"),
           "The limits of a common option (TimeStep, ...) as a dict; None for another name");
+    // the check of a number against the limits of a dict
     m.def(
         "_check_option",
         [](const std::string &label, const std::string &name, double value, bool integral,
@@ -215,6 +232,35 @@ void bind_algorithms(py::module_ &m) {
         },
         py::arg("label"), py::arg("name"), py::arg("value"), py::arg("integral"), py::arg("limits"),
         py::arg("call"), "Refuses a value outside the limits with the message of C++ (options.h)");
+    // 5. the bounds of the problem, the choices of a string and the rules across options
+    m.def(
+        "_violation_of_problem",
+        [](const std::string &name, const py::dict &limits, double value, bool integral,
+           const std::string &bound_name, double bound) {
+            std::string example;
+            const option::Option o = aux_limits(limits, example);
+            return option::violation_of_problem(name, o, value, integral, bound_name, bound);
+        },
+        py::arg("name"), py::arg("limits"), py::arg("value"), py::arg("integral"),
+        py::arg("bound_name"), py::arg("bound"),
+        "\"\" if the value is at most the bound of the problem, else the message of C++");
+    m.def("_violation_of_choice", &aux_violation_of_choice, py::arg("choices"), py::arg("value"),
+          "\"\" if the value is one of the choices (name, description), else the message of C++");
+    // the rules across the common options, with the values as (kind, name, value)
+    m.def(
+        "_check_rules",
+        [](const std::string &label,
+           const std::vector<std::tuple<std::string, std::string, double>> &given) {
+            std::vector<option::Given> values;
+            values.reserve(given.size());
+            for (const auto &[kind, name, value] : given) {
+                values.push_back({kind, name, value});
+            }
+            option::check_rules(label, values);
+        },
+        py::arg("label"), py::arg("given"),
+        "Refuses values that break a rule across the common options: given (kind, name, value)");
+    // CORA's errors for the messages made in Python
     m.def(
         "_fail",
         [](const std::string &message, bool unknown) {

@@ -43,7 +43,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow, Matthias Althoff
@@ -100,7 +100,10 @@ struct ConformWhite {
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
-            field("constraints", &ConformWhite::constraints, options::one_of("gen|half|auto")),
+            field("constraints", &ConformWhite::constraints,
+                  options::one_of({{"gen", "generators of the disturbance"},
+                                   {"half", "halfspaces"},
+                                   {"auto", "chosen by the dimension"}})),
             field("cost", &ConformWhite::cost, options::one_of("interval|frob")),
             field("task", &ConformWhite::task, options::one_of("reg|class")),
             field("robustness", &ConformWhite::robustness, options::at_least(0.0)),
