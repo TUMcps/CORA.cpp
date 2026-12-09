@@ -220,46 +220,46 @@ concept Stepwise = requires(const A &algorithm, Args... args) {
 template <StepSource T>
 auto collect(T steps) {
     using Set = std::remove_cvref_t<decltype(steps.initial())>;
-    ReachSet<Set> R;
+    ReachSet<Set> reach_set;
     // 1. the step size: none, if the algorithm has steps of different lengths
     if constexpr (requires { steps.time_step(); }) {
-        R.time_step = steps.time_step();
+        reach_set.time_step = steps.time_step();
     }
-    const bool record_times = R.time_step == 0;
+    const bool record_times = reach_set.time_step == 0;
     double time = 0;
     if (record_times) {
-        R.time.push_back(time);
+        reach_set.time.push_back(time);
     }
     // 2. the set before the first step, then the sets of each step
-    R.time_point.push_back(steps.initial());
+    reach_set.time_point.push_back(steps.initial());
     for (auto step = steps.next(); step; step = steps.next()) {
         if constexpr (requires { step->time_interval; }) {
-            detail::append(R.time_interval, step->time_interval);
+            detail::append(reach_set.time_interval, step->time_interval);
         }
         if constexpr (requires { step->algebraic; }) {
-            detail::append(R.algebraic, step->algebraic);
+            detail::append(reach_set.algebraic, step->algebraic);
         }
         if constexpr (requires { step->error; }) {
-            detail::append(R.error, step->error);
+            detail::append(reach_set.error, step->error);
         }
         if (record_times) {
             if constexpr (requires { step->length; }) {
                 time += step->length;
             }
             if constexpr (requires { step->time; }) {
-                R.time.push_back(step->time.value_or(time));
+                reach_set.time.push_back(step->time.value_or(time));
             } else {
-                R.time.push_back(time);
+                reach_set.time.push_back(time);
             }
         }
-        R.time_point.push_back(std::move(step->time_point));
+        reach_set.time_point.push_back(std::move(step->time_point));
     }
     // 3. how the algorithm ended, if it says
     if constexpr (requires { steps.ending(); }) {
-        R.exploded = steps.ending() == Ending::exploded;
-        R.completed = steps.ending() == Ending::completed;
+        reach_set.exploded = steps.ending() == Ending::exploded;
+        reach_set.completed = steps.ending() == Ending::completed;
     }
-    return R;
+    return reach_set;
 }
 
 
