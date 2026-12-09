@@ -63,7 +63,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/linear_verify.h"
 #include "cora/cont_dynamics/algorithms/reach_avoid_krylov.h"
 #include "cora/cont_dynamics/algorithms/reach_avoid_support_function.h"
@@ -194,8 +194,8 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
 /// Raises if the inputs of LinearSys::verify with an algorithm of one's own are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs,
-                      const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
-                                                     const std::vector<Specification> &)> &alg) {
+                      const alg::Algorithm<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                                        const std::vector<Specification> &)> &alg) {
     validate_options(alg);
     aux_check_problem(self, problem, specs);
 }
@@ -231,10 +231,10 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-VerifyResult
-LinearSys::verify(const ReachProblem<> &problem, const std::vector<Specification> &specs,
-                  const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
-                                                 const std::vector<Specification> &)> &alg) const {
+VerifyResult LinearSys::verify(
+    const ReachProblem<> &problem, const std::vector<Specification> &specs,
+    const alg::Algorithm<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                      const std::vector<Specification> &)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

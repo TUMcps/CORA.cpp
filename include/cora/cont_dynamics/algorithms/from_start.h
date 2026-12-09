@@ -31,9 +31,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "fromStart": every step is the first step's solution mapped forward by e^{A
@@ -58,6 +64,10 @@ struct FromStart {
             field("taylor_terms", &FromStart::taylor_terms, options::taylor_terms),
             field("zonotope_order", &FromStart::zonotope_order, options::zonotope_order));
     }
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

@@ -36,9 +36,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/algorithms/dmd.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
@@ -113,14 +113,18 @@ class NonlinearARX {
     // Reachability --------------------------------------------------------------------------------
 
     /// The reachable outputs: the window of the first p outputs problem.initial_set
-    /// (p q) under u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the
-    /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
+    /// (p q) under u_nom + U, by the algorithm (alg::DiscreteLinearization or one of one's own):
+    /// the outputs, in time_point.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearARX> &alg) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
-    /// the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::CustomOf<ReachSet<>, NonlinearARX, ReachProblem<>> &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<NonlinearARX>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
+    /// The state-space form [window; u(k-p..k-1)] of the model, with the input u(k): a
+    /// discrete-time nonlinear system of n + p m states, whose reach is that of the model.
+    NonlinearSysDT state_space() const;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -132,9 +136,10 @@ class NonlinearARX {
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
-    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                          const alg::Custom<ConformResult(const NonlinearARX &, const Trajectory &,
-                                                          const ReachProblem<> &)> &alg) const;
+    ConformResult
+    conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+            const alg::Algorithm<ConformResult(const NonlinearARX &, const Trajectory &,
+                                               const ReachProblem<> &)> &alg) const;
 
     /// The general output model of `steps` time points of the model linearized along the run from
     /// y0 (p, q) under u (K, m): C, D as LinearARX::general_output_model, E (K, K, q, q) and F (K,
@@ -154,8 +159,8 @@ class NonlinearARX {
     /// fits.
     static NonlinearARX
     identify(const Trajectory &trajectories,
-             const alg::Custom<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
-                                            std::optional<double>)> &alg,
+             const alg::Algorithm<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
+                                               std::optional<double>)> &alg,
              int64_t order = 2, const IdentifyBasis &basis = {},
              std::optional<double> time_step = std::nullopt);
 };

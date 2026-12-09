@@ -39,9 +39,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/algorithms/dmd.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
@@ -131,14 +131,14 @@ class NonlinearSysDT {
                const alg::DiscreteLinearization &alg) const;
 
     /// The reachable states from problem.initial_set under problem.input_set at the times
-    /// k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization in
-    /// `error`; the outputs are output_set(R, ...).
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
+    /// k*time_step: time_point, with the linearization errors in `error`, by the algorithm
+    /// (alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearSysDT> &alg) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
-    /// the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::CustomOf<ReachSet<>, NonlinearSysDT, ReachProblem<>> &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<NonlinearSysDT>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
     /// The step from R with the input set U: linearized at the center
     /// of R; the set after the step, reduced, and the error that was added:
@@ -164,8 +164,8 @@ class NonlinearSysDT {
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult
     conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-            const alg::Custom<ConformResult(const NonlinearSysDT &, const Trajectory &,
-                                            const ReachProblem<> &)> &alg) const;
+            const alg::Algorithm<ConformResult(const NonlinearSysDT &, const Trajectory &,
+                                               const ReachProblem<> &)> &alg) const;
 
     /// The general output model of `steps` time points of the system linearized along the run from
     /// x0 (n) under u ((m) or (K, m)): A, B, C, D as LinearSysDT::general_output_model of the
@@ -184,8 +184,8 @@ class NonlinearSysDT {
     /// The same for an algorithm of one's own, whose run(trajectories, basis, time_step) fits it.
     static NonlinearSysDT
     identify(const Trajectory &trajectories,
-             const alg::Custom<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
-                                              std::optional<double>)> &alg,
+             const alg::Algorithm<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
+                                                 std::optional<double>)> &alg,
              const IdentifyBasis &basis = {}, std::optional<double> time_step = std::nullopt);
 };
 

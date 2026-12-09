@@ -15,7 +15,6 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
-//           R = sys.reach(problem, custom);
 //
 // Inputs:
 //           sys - a nonlinear ARX model of order p with q outputs and m inputs
@@ -24,8 +23,6 @@
 //             input u_nom, (m) or one row per time point (K, m); t_final is the time horizon, at
 //             least p time points; the other fields are not used
 //           alg - alg::DiscreteLinearization: the options of NonlinearSysDT::post
-//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
-//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - time_point[k] encloses the outputs y(k) at k dt, k = 0, ..., t_final / dt
@@ -43,7 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
@@ -68,18 +65,9 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The entries a..b of the vectors of a zonotope.
-Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
-    return Zonotope(Z.center().slice(0, a, b), Z.generators().slice(1, a, b));
-}
-
-
-// Checks ------------------------------------------------------------------------------------------
-
 /// Raises if the inputs of NonlinearARX::reach are wrong.
-template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64_t p,
-                      double time_step, const Alg &alg) {
+                      double time_step, const alg::ReachOf<NonlinearARX> &alg) {
     validate_options(alg);
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::input);
@@ -110,21 +98,6 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64
 }
 
 
-// The steps ---------------------------------------------------------------------------------------
-
-/// The input set of time point k: u_nom(k) + U, a point without U.
-Zonotope aux_input_at(const ReachProblem<> &problem, int64_t m, int64_t k) {
-    const Tensor like = problem.initial_set->center();
-    Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
-    if (u.ndim() == 2) {
-        u = u.slice(0, k, k + 1).squeeze(0);
-    }
-    if (problem.input_set) {
-        return *problem.input_set + u;
-    }
-    return Zonotope(u, like.zeros_like(Shape{0, m}));
-}
-
 /// The state-space form [window; u(k-p..k-1)] with the input u(k) of the dynamics f.
 InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int64_t m) {
     return [f, n, q, m](const std::vector<Expr> &s, const std::vector<Expr> &u) {
@@ -139,72 +112,30 @@ InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int6
     };
 }
 
-/// The initial set of the state-space form: the window and the inputs of the first p time points.
-Zonotope aux_initial_state(const ReachProblem<> &problem, int64_t p, int64_t m) {
-    Zonotope R = *problem.initial_set;
-    for (int64_t j = 0; j < p && m > 0; ++j) {
-        R = R.cart_prod(aux_input_at(problem, m, j));
-    }
-    return R;
-}
-
-/// The output sets: the given outputs of the first p time points, then one post per step.
-ReachSet<> aux_outputs(const NonlinearSysDT &sys, Zonotope R, const ReachProblem<> &problem,
-                       const alg::DiscreteLinearization &alg, int64_t K, int64_t p, int64_t q,
-                       int64_t m) {
-    const Zonotope &Y0 = *problem.initial_set;
-    ReachSet<> out;
-    out.time_step = sys.time_step();
-    for (int64_t k = 0; k < p; ++k) {
-        out.time_point.push_back(aux_block(Y0, k * q, (k + 1) * q));
-    }
-    for (int64_t k = p; k < K; ++k) {
-        R = sys.post(R, m > 0 ? std::optional<Zonotope>(aux_input_at(problem, m, k)) : std::nullopt,
-                     alg)
-                .first;
-        out.time_point.push_back(aux_block(R, p * q - q, p * q));
-    }
-    return out;
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
-                               const alg::DiscreteLinearization &alg) const {
+NonlinearSysDT NonlinearARX::state_space() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
-    }
 
-    // 1. the sizes: order, outputs, inputs, window
-    const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
-    // 2. the number of time points
-    const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
-    // 3. the state-space form [window; u(k-p..k-1)]
-    const NonlinearSysDT sys(aux_state_space(fun_, n, q, m), n + p * m, m, time_step_);
-    // 4. its initial set
-    const Zonotope R = aux_initial_state(problem, p, m);
-    // 5. the given outputs, then one post per step
-    return aux_outputs(sys, R, problem, alg, K, p, q, m);
+    // 1. the number of states of the window
+    const int64_t n = dim();
+    // 2. the system of the window and the inputs of the past
+    return NonlinearSysDT(aux_state_space(fun_, n, output_dim(), m_), n + p_ * m_, m_, time_step_);
 }
 
-
-// An algorithm of one's own -----------------------------------------------------------------------
-
-ReachSet<>
-NonlinearARX::reach(const ReachProblem<> &problem,
-                    const alg::CustomOf<ReachSet<>, NonlinearARX, ReachProblem<>> &alg) const {
+ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
+                               const alg::ReachOf<NonlinearARX> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
     }
 
-    // 1. the reachable sets, computed by the algorithm of the user
+    // 1. the reachable sets, computed by the algorithm
     return alg.run(*this, problem);
 }
 

@@ -49,7 +49,7 @@ inline sets::Zonotope priv_box(const Tensor &radius) {
 bool priv_is_identity(const Tensor &M);
 
 /// The steps of "standard" with inputs one at a time, for callers that stop early (a location
-/// of a hybrid automaton stops once its sets leave the invariant); alg::Standard::Steps is the
+/// of a hybrid automaton stops once its sets leave the invariant); alg::Standard::start is the
 /// same algorithm, and replaces this class once the locations use it.
 class StandardSteps {
   public:
@@ -69,22 +69,6 @@ class StandardSteps {
     int zonotope_order_, k_ = 0;
     sets::Zonotope Htp_, Hti_, PUnext_, PU_, time_point_;
 };
-
-/// The algorithm "wrapping-free" with inputs; the time-varying part is kept as a box.
-ReachSet<> priv_reach_wrappingfree(const sets::Zonotope &X0, const Tensor &e_adt,
-                                   const sets::Interval &F, const InputSolution &in, int steps);
-
-/// The algorithm "wrapping-free".
-ReachSet<> priv_reach_wrappingfree(const sets::Zonotope &X0, const Tensor &e_adt,
-                                   const sets::Interval &F, int steps);
-
-/// The algorithms "from_start" and "decomposition": each step is the first one mapped forward by
-/// e^{A dt}^(k-1), per block of the partition `blocks` (one block: from_start). The input set,
-/// if any, is split by canonical_form into the constant input and the centered set.
-ReachSet<> priv_reach_from_start(const LinearSys &sys, const sets::Zonotope &X0,
-                                 const std::optional<sets::Zonotope> &input_set, double time_step,
-                                 int taylor_terms, int zonotope_order, const Blocks &blocks,
-                                 int steps);
 
 } // namespace cora::dynamics
 

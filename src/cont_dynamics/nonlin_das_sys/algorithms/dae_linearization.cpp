@@ -6,7 +6,7 @@
 // problem.input, or the one given), and both its sets are reduced to zonotope_order.
 //
 // Syntax:
-//           alg::DaeLinearization::Steps steps = alg.start(sys, problem, decomposition);
+//           alg::Steps<> steps = alg.start(sys, problem, decomposition);
 //           std::optional<alg::Step<>> step = steps.next();
 //
 // Inputs:
@@ -57,85 +57,80 @@ int aux_num_steps(const ReachProblem<> &problem, double time_step) {
     return priv_num_steps(problem.t_final - problem.t_start, time_step);
 }
 
-} // namespace
+/// The steps: the system and the problem, and the step before (its errors and its y).
+class DaeLinearizationSteps {
+  public:
+    DaeLinearizationSteps(const NonlinDASys &sys, const ReachProblem<> &problem,
+                          const DaeLinearization &options, const DaeDecomposition *decomposition)
+        : sys_(&sys), problem_(problem), options_(options), decomposition_(decomposition),
+          steps_(aux_num_steps(problem, options.time_step)) {}
 
+    /// The initial set.
+    Zonotope initial() const { return *problem_.initial_set; }
 
-// The state of the steps -------------------------------------------------------------------------
+    /// The step size.
+    double time_step() const { return options_.time_step; }
 
-/// What the steps keep: the system and the problem, and the step before (its errors and its y).
-struct DaeLinearization::Steps::Impl {
-    const NonlinDASys &sys;
-    ReachProblem<> problem;
-    DaeLinearization alg;
-    const DaeDecomposition *decomposition;
-    int steps;
-    int k = 0;
-    std::optional<DaeStep> last;
+    /// The next step, none after the last.
+    std::optional<Step<>> next() {
+        // 1. the horizon is reached: no step
+        if (k_ >= steps_) {
+            return std::nullopt;
+        }
+        // 2. the first step, or a later one
+        k_ == 0 ? first() : later();
+        // 3. the next call gives the following step
+        ++k_;
+        // 4. the step, with the algebraic variables
+        return Step<>{last_->time_point, last_->time_interval, options_.time_step, std::nullopt,
+                      last_->algebraic};
+    }
 
-    Impl(const NonlinDASys &s, const ReachProblem<> &p, const DaeLinearization &a,
-         const DaeDecomposition *d)
-        : sys(s), problem(p), alg(a), decomposition(d), steps(aux_num_steps(p, a.time_step)) {}
-
+  private:
     /// The first step: y consistent with the center of the initial set, the errors 0.
     void first() {
-        const Zonotope &R0 = *problem.initial_set;
-        const Tensor u_trans = priv_dae_input(problem, R0.center(), sys.input_dim(), 0);
-        const Tensor u_star = problem.input_set ? problem.input_set->center() + u_trans : u_trans;
+        const Zonotope &R0 = *problem_.initial_set;
+        const Tensor u_trans = priv_dae_input(problem_, R0.center(), sys_->input_dim(), 0);
+        const Tensor u_star = problem_.input_set ? problem_.input_set->center() + u_trans : u_trans;
         const Tensor y0 =
-            sys.consistent_initial_state(R0.center(), *problem.y0_guess, u_star).expand_dims(-1);
-        last = priv_dae_lin_reach(sys, R0, y0, R0.center().expand_dims(-1).zeros_like(),
-                                  y0.zeros_like(), problem.input_set, u_trans, decomposition, alg);
+            sys_->consistent_initial_state(R0.center(), *problem_.y0_guess, u_star).expand_dims(-1);
+        last_ = priv_dae_lin_reach(*sys_, R0, y0, R0.center().expand_dims(-1).zeros_like(),
+                                   y0.zeros_like(), problem_.input_set, u_trans, decomposition_,
+                                   options_);
     }
 
     /// A later step: from the set at the end of the step before, with its y and errors, and both
     /// sets reduced.
     void later() {
-        const DaeStep &before = *last;
+        const DaeStep &before = *last_;
         const Tensor u_trans =
-            priv_dae_input(problem, before.time_point.center(), sys.input_dim(), k);
+            priv_dae_input(problem_, before.time_point.center(), sys_->input_dim(), k_);
         DaeStep after = priv_dae_lin_reach(
-            sys, before.time_point, before.algebraic.center().expand_dims(-1), before.error_x,
-            before.error_y, problem.input_set, u_trans, decomposition, alg);
-        after.time_point = after.time_point.reduce(alg.zonotope_order);
-        after.time_interval = after.time_interval.reduce(alg.zonotope_order);
-        last = std::move(after);
+            *sys_, before.time_point, before.algebraic.center().expand_dims(-1), before.error_x,
+            before.error_y, problem_.input_set, u_trans, decomposition_, options_);
+        after.time_point = after.time_point.reduce(options_.zonotope_order);
+        after.time_interval = after.time_interval.reduce(options_.zonotope_order);
+        last_ = std::move(after);
     }
+
+    const NonlinDASys *sys_;
+    ReachProblem<> problem_;
+    DaeLinearization options_;
+    const DaeDecomposition *decomposition_;
+    int steps_;
+    int k_ = 0;
+    std::optional<DaeStep> last_;
 };
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-DaeLinearization::Steps DaeLinearization::start(const NonlinDASys &sys,
-                                                const ReachProblem<> &problem,
-                                                const DaeDecomposition *decomposition) const {
+Steps<> DaeLinearization::start(const NonlinDASys &sys, const ReachProblem<> &problem,
+                                const DaeDecomposition *decomposition) const {
     // 1. the number of steps and the problem
-    return Steps(std::make_shared<Steps::Impl>(sys, problem, *this, decomposition));
-}
-
-Zonotope DaeLinearization::Steps::initial() const {
-    // 1. the initial set
-    return *impl_->problem.initial_set;
-}
-
-double DaeLinearization::Steps::time_step() const {
-    // 1. the step size of the options
-    return impl_->alg.time_step;
-}
-
-std::optional<Step<>> DaeLinearization::Steps::next() {
-    // 1. the state of the steps
-    Impl &s = *impl_;
-    // 2. the horizon is reached: no step
-    if (s.k >= s.steps) {
-        return std::nullopt;
-    }
-    // 3. the first step, or a later one
-    s.k == 0 ? s.first() : s.later();
-    // 4. the next call gives the following step
-    ++s.k;
-    // 5. the step, with the algebraic variables
-    return Step<>{s.last->time_point, s.last->time_interval, s.alg.time_step, std::nullopt,
-                  s.last->algebraic};
+    return Steps<>(DaeLinearizationSteps(sys, problem, *this, decomposition));
 }
 
 } // namespace cora::dynamics::alg

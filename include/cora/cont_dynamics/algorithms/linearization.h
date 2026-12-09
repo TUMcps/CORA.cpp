@@ -47,9 +47,16 @@
 #include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class NonlinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin": each step linearizes at the center of the set (moved half a step along the
@@ -92,6 +99,14 @@ struct Linearization {
     void validate_across() const {
         check_tensor_orders(type, tensor_order, error_order, intermediate_order);
     }
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<> start(const NonlinearSys &sys, const ReachProblem<> &problem) const;
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<sets::PolyZonotope> start(const NonlinearSys &sys,
+                                    const ReachProblem<sets::PolyZonotope> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

@@ -57,7 +57,7 @@
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -125,8 +125,8 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
 
 NonlinearARX NonlinearARX::identify(
     const Trajectory &trajectories,
-    const alg::Custom<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
-                                   std::optional<double>)> &alg,
+    const alg::Algorithm<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
+                                      std::optional<double>)> &alg,
     int64_t order, const IdentifyBasis &basis, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;

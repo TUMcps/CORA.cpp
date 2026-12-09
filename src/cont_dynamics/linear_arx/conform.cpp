@@ -52,8 +52,8 @@
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
@@ -107,10 +107,10 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-ConformResult LinearARX::conform(
-    const Trajectory &test_suite, const ReachProblem<> &problem,
-    const alg::Custom<ConformResult(const LinearARX &, const Trajectory &, const ReachProblem<> &)>
-        &alg) const {
+ConformResult
+LinearARX::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                   const alg::Algorithm<ConformResult(const LinearARX &, const Trajectory &,
+                                                      const ReachProblem<> &)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

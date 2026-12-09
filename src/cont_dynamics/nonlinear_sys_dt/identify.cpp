@@ -53,7 +53,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -118,11 +118,11 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-NonlinearSysDT
-NonlinearSysDT::identify(const Trajectory &trajectories,
-                         const alg::Custom<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
-                                                          std::optional<double>)> &alg,
-                         const IdentifyBasis &basis, std::optional<double> time_step) {
+NonlinearSysDT NonlinearSysDT::identify(
+    const Trajectory &trajectories,
+    const alg::Algorithm<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
+                                        std::optional<double>)> &alg,
+    const IdentifyBasis &basis, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

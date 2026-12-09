@@ -40,9 +40,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -124,8 +124,8 @@ class LinearARX {
 
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                          const alg::Custom<ConformResult(const LinearARX &, const Trajectory &,
-                                                          const ReachProblem<> &)> &alg) const;
+                          const alg::Algorithm<ConformResult(const LinearARX &, const Trajectory &,
+                                                             const ReachProblem<> &)> &alg) const;
 
     /// The general output model of `steps` time points: C (K, q, p q) maps the window of the
     /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
@@ -140,10 +140,10 @@ class LinearARX {
                               int64_t order = 2, std::optional<double> time_step = std::nullopt);
 
     /// The same for an algorithm of one's own, whose run(trajectories, order, time_step) fits it.
-    static LinearARX
-    identify(const Trajectory &trajectories,
-             const alg::Custom<LinearARX(const Trajectory &, int64_t, std::optional<double>)> &alg,
-             int64_t order = 2, std::optional<double> time_step = std::nullopt);
+    static LinearARX identify(
+        const Trajectory &trajectories,
+        const alg::Algorithm<LinearARX(const Trajectory &, int64_t, std::optional<double>)> &alg,
+        int64_t order = 2, std::optional<double> time_step = std::nullopt);
 
     /// Reachset conformance checking: whether every measured output lies in its reachable set.
     ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,

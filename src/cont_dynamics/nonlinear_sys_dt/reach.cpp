@@ -14,7 +14,6 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
-//           R = sys.reach(problem, custom);
 //           [X, error] = sys.post(R, U, alg);
 //           sys.validate_sets(op, R, U);
 //
@@ -28,8 +27,6 @@
 //           alg - alg::DiscreteLinearization: reads zonotope_order, tensor_order (2 or 3) and
 //             error_order
 //           op - the name of the operation, for the message
-//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
-//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - time_point[k] encloses the states at k dt and error[k] is the error added in step k
@@ -50,7 +47,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -74,18 +71,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Steps -------------------------------------------------------------------------------------------
-
-/// The reach set that starts at X0, with no error at the first time point.
-ReachSet<> aux_initial_sets(const Zonotope &X0, double time_step, int64_t n) {
-    ReachSet<> R;
-    R.time_step = time_step;
-    R.time_point.push_back(X0);
-    R.error.emplace_back(X0.center().zeros_like({n}), X0.center().zeros_like({0, n}));
-    return R;
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::validate_sets are wrong.
@@ -118,8 +103,8 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
 }
 
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
-template <class Alg>
-void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem, const Alg &alg) {
+void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
+                      const alg::ReachOf<NonlinearSysDT> &alg) {
     // the fields the system uses, and the start set
     reject_unused("reach", problem, Uses::nothing);
     if (!(problem.initial_set.has_value())) {
@@ -161,46 +146,14 @@ std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
 }
 
 ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
-                                 const alg::DiscreteLinearization &alg) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, alg);
-    }
-    // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
-    const int steps =
-        static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));
-    // 2. the input set
-    const std::optional<Zonotope> U =
-        priv_input_set(*this, problem.initial_set->center(), problem.input_set);
-    // 3. the reach set, starting with the initial set
-    ReachSet<> R = aux_initial_sets(*problem.initial_set, time_step_, dim());
-    // 4. the current set
-    Zonotope X = *problem.initial_set;
-    // 5. one linearized step after the other
-    for (int k = 0; k < steps; ++k) {
-        auto [next, error] = priv_lin_reach(*this, X, U, alg);
-        X = std::move(next);
-        R.time_point.push_back(X);
-        R.error.push_back(std::move(error));
-    }
-    // 6. the reach set
-    return R;
-}
-
-
-// An algorithm of one's own -----------------------------------------------------------------------
-
-ReachSet<>
-NonlinearSysDT::reach(const ReachProblem<> &problem,
-                      const alg::CustomOf<ReachSet<>, NonlinearSysDT, ReachProblem<>> &alg) const {
+                                 const alg::ReachOf<NonlinearSysDT> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the reachable sets, computed by the algorithm of the user
+    // 1. the reachable sets, computed by the algorithm
     return alg.run(*this, problem);
 }
 

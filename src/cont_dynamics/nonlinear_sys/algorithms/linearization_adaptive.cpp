@@ -7,7 +7,7 @@
 // ten steps. The time is exact (ExactTime, a rational); a step's time is it rounded to nearest.
 //
 // Syntax:
-//           alg::LinearizationAdaptive::Steps steps = alg.start(sys, problem);
+//           alg::Steps<> steps = alg.start(sys, problem);
 //           std::optional<alg::Step<>> step = steps.next();
 //
 // Inputs:
@@ -59,53 +59,49 @@ std::optional<Zonotope> aux_input_set(const NonlinearSys &sys, const ReachProble
     return problem.input_set;
 }
 
-} // namespace
+/// The steps: the system and the tuning, and the state that the tuning carries.
+class LinearizationAdaptiveSteps {
+  public:
+    LinearizationAdaptiveSteps(const NonlinearSys &sys, const ReachProblem<> &problem,
+                               const LinearizationAdaptive &options)
+        : sys_(&sys), options_(options), U_(aux_input_set(sys, problem)), X0_(*problem.initial_set),
+          t_final_(problem.t_final), st_(X0_, sys.dim(), 0.0) {}
 
+    /// The initial set.
+    Zonotope initial() const { return X0_; }
 
-// The state of the steps -------------------------------------------------------------------------
+    /// The next step with the step size that the tuning chose, none at the end of the horizon.
+    std::optional<Step<>> next() {
+        // 1. the analysis ends at the horizon, or where the step sizes have not converged
+        if (!priv_adaptive_continues(st_.steps, st_.t, t_final_)) {
+            return std::nullopt;
+        }
+        // 2. the step of the tuned size
+        st_ = priv_lin_reach_adaptive(*sys_, U_, options_, t_final_, st_);
+        // 3. both sets reduced for the next step
+        st_.R = st_.R.reduce_adaptive(options_.zeta_z);
+        st_.Rti = st_.Rti.reduce_adaptive(options_.zeta_z * 5);
+        // 4. the step: its sets, its length and the exact time at its end
+        return Step<>{st_.R, st_.Rti, st_.time_step, st_.t.nearest()};
+    }
 
-/// What the steps keep: the system and the tuning, and the state that the tuning carries.
-struct LinearizationAdaptive::Steps::Impl {
-    const NonlinearSys &sys;
-    LinearizationAdaptive alg;
-    std::optional<Zonotope> U;
-    Zonotope X0;
-    double t_final;
-    AdaptiveState st;
-
-    Impl(const NonlinearSys &s, const ReachProblem<> &problem, const LinearizationAdaptive &a)
-        : sys(s), alg(a), U(aux_input_set(s, problem)), X0(*problem.initial_set),
-          t_final(problem.t_final), st(X0, s.dim(), 0.0) {}
+  private:
+    const NonlinearSys *sys_;
+    LinearizationAdaptive options_;
+    std::optional<Zonotope> U_;
+    Zonotope X0_;
+    double t_final_;
+    AdaptiveState st_;
 };
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-LinearizationAdaptive::Steps LinearizationAdaptive::start(const NonlinearSys &sys,
-                                                          const ReachProblem<> &problem) const {
+Steps<> LinearizationAdaptive::start(const NonlinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the state before the first step (linReachAdaptiveInit)
-    return Steps(std::make_shared<Steps::Impl>(sys, problem, *this));
-}
-
-Zonotope LinearizationAdaptive::Steps::initial() const {
-    // 1. the initial set
-    return impl_->X0;
-}
-
-std::optional<Step<>> LinearizationAdaptive::Steps::next() {
-    // 1. the state of the steps
-    Impl &s = *impl_;
-    // 2. the analysis ends at the horizon, or where the step sizes have not converged
-    if (!priv_adaptive_continues(s.st.steps, s.st.t, s.t_final)) {
-        return std::nullopt;
-    }
-    // 3. the step of the tuned size
-    s.st = priv_lin_reach_adaptive(s.sys, s.U, s.alg, s.t_final, s.st);
-    // 4. both sets reduced for the next step
-    s.st.R = s.st.R.reduce_adaptive(s.alg.zeta_z);
-    s.st.Rti = s.st.Rti.reduce_adaptive(s.alg.zeta_z * 5);
-    // 5. the step: its sets, its length and the exact time at its end
-    return Step<>{s.st.R, s.st.Rti, s.st.time_step, s.st.t.nearest()};
+    return Steps<>(LinearizationAdaptiveSteps(sys, problem, *this));
 }
 
 } // namespace cora::dynamics::alg

@@ -65,7 +65,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
 #include "cora/cont_dynamics/algorithms/steps.h"
@@ -234,7 +234,6 @@ void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
     aux_validate_problem(sys, problem, decomposition);
     validate_options(alg);
 }
-/// The reach set with the start set and the step size, before any step.
 } // namespace
 
 
@@ -293,8 +292,7 @@ DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, co
 
 // The reachable sets ------------------------------------------------------------------------------
 
-// The start set, the first step, then the step after each one.
-ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReachOf &alg,
                               const DaeDecomposition *decomposition) const {
     // check inputs
     InputChecks checks;
@@ -302,25 +300,7 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
         aux_check_inputs(*this, problem, decomposition, alg);
     }
 
-    // 1. the steps of the algorithm, collected
-    return alg::run_algorithm(std::get<alg::DaeLinearization>(alg), *this, problem, decomposition);
-}
-
-
-// An algorithm of one's own -----------------------------------------------------------------------
-
-ReachSet<>
-NonlinDASys::reach(const ReachProblem<> &problem,
-                   const alg::Custom<ReachSet<>(const NonlinDASys &, const ReachProblem<> &,
-                                                const DaeDecomposition *)> &alg,
-                   const DaeDecomposition *decomposition) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, decomposition, alg);
-    }
-
-    // 1. the reachable sets, computed by the algorithm of the user
+    // 1. the reachable sets, computed by the algorithm
     return alg.run(*this, problem, decomposition);
 }
 

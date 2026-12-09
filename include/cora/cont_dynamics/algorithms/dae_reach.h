@@ -18,13 +18,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
 
 #include <variant>
 
+namespace cora::dynamics {
+class NonlinDASys;
+struct DaeDecomposition;
+} // namespace cora::dynamics
+
 namespace cora::dynamics::alg {
-/// The algorithms of NonlinDASys::reach; the first is the default.
+/// The algorithms of NonlinDASys::reach by name; the first is the default.
 using DaeReach = std::variant<DaeLinearization>;
+
+/// An algorithm of NonlinDASys::reach: the system, the problem and the decomposition (or none).
+using DaeReachOf =
+    Algorithm<ReachSet<>(const NonlinDASys &, const ReachProblem<> &, const DaeDecomposition *)>;
 
 } // namespace cora::dynamics::alg
 

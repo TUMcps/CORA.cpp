@@ -50,7 +50,7 @@
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_general_output.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -136,10 +136,10 @@ ConformResult NonlinearSysDT::conform(const Trajectory &test_suite, const ReachP
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-ConformResult
-NonlinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                        const alg::Custom<ConformResult(const NonlinearSysDT &, const Trajectory &,
-                                                        const ReachProblem<> &)> &alg) const {
+ConformResult NonlinearSysDT::conform(
+    const Trajectory &test_suite, const ReachProblem<> &problem,
+    const alg::Algorithm<ConformResult(const NonlinearSysDT &, const Trajectory &,
+                                       const ReachProblem<> &)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

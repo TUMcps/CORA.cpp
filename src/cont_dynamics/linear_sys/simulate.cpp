@@ -43,7 +43,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/exact.h"
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -205,7 +205,7 @@ Trajectory LinearSys::simulate(const SimulationProblem &problem,
 
 Trajectory
 LinearSys::simulate(const SimulationProblem &problem,
-                    const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) const {
+                    const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

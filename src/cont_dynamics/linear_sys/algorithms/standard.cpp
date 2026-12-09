@@ -9,7 +9,7 @@
 //    R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
 //
 // Syntax:
-//           alg::Standard::Steps steps = alg.start(sys, problem);
+//           alg::Steps<> steps = alg.start(sys, problem);
 //           std::optional<alg::Step<>> step = steps.next();
 //
 // Inputs:
@@ -54,96 +54,86 @@ namespace cora::dynamics::alg {
 
 namespace {
 
-/// The initial set mapped by the identity: it broadcasts to a batch of systems.
-Zonotope aux_broadcast(const Zonotope &X0, const Tensor &e_adt) {
-    return X0.linear_map(e_adt.eye_like());
-}
-
-} // namespace
-
-
-// The state of the steps -------------------------------------------------------------------------
-
-/// What the steps keep: e^{A dt}, the curvature matrix, the input solution of one step, and the
-/// sets that the next step starts from.
-struct Standard::Steps::Impl {
-    Standard alg;
-    Tensor e_adt;
-    Interval F;
-    int steps;
-    std::optional<InputSolution> in;
-    int k = 0;
-    // the time-point set (without input), or the affine solutions and the input solution (with)
-    Zonotope X, Htp, Hti, PUnext, PU;
-
-    Impl(const LinearSys &sys, const ReachProblem<> &problem, const Standard &a)
-        : alg(a), e_adt((sys.A() * a.time_step).expm()),
-          F(sys.correction_matrix_state(a.time_step, a.taylor_terms)),
-          steps(priv_num_steps(problem.t_final, a.time_step)),
-          X(aux_broadcast(*problem.initial_set, e_adt)), Htp(X), Hti(X), PUnext(X), PU(X) {
+/// The steps of the algorithm: e^{A dt}, the curvature matrix, the input solution of one step, and
+/// the sets that the next step starts from.
+class StandardStepper {
+  public:
+    StandardStepper(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
+        : options_(options), e_adt_((sys.A() * options.time_step).expm()),
+          F_(sys.correction_matrix_state(options.time_step, options.taylor_terms)),
+          steps_(priv_num_steps(problem.t_final, options.time_step)),
+          // the identity map broadcasts the initial set to a batch of systems
+          X_(problem.initial_set->linear_map(e_adt_.eye_like())), Htp_(X_), Hti_(X_), PUnext_(X_),
+          PU_(X_) {
         if (problem.input_set) {
-            in = sys.input_solution(*problem.input_set, a.time_step, a.taylor_terms);
-            PUnext = in->PU;
-            PU = in->PU;
+            in_ = sys.input_solution(*problem.input_set, options.time_step, options.taylor_terms);
+            PUnext_ = in_->PU;
+            PU_ = in_->PU;
         }
     }
 
+    /// The initial set, broadcast to the batch of systems.
+    Zonotope initial() const { return X_; }
+
+    /// The step size.
+    double time_step() const { return options_.time_step; }
+
+    /// The next step, none after the last.
+    std::optional<Step<>> next() {
+        // 1. the horizon is reached: no step
+        if (k_ >= steps_) {
+            return std::nullopt;
+        }
+        // 2. the step, with the input solution if there is an input set
+        Step<> step = in_ ? with_input() : without_input();
+        // 3. the next call gives the following step
+        ++k_;
+        return step;
+    }
+
+  private:
     /// The step without input: propagate the set, enclose both, and enlarge by the curvature.
     Step<> without_input() {
-        const Zonotope Xnext = X.linear_map(e_adt);
-        const Zonotope H = X.linear_combination(Xnext);
-        const Zonotope C = X.linear_map(F);
-        Step<> step{Xnext, H.plus(C), alg.time_step};
-        X = Xnext;
-        return step;
+        Zonotope Xnext = X_.linear_map(e_adt_);
+        const Zonotope H = X_.linear_combination(Xnext);
+        const Zonotope C = X_.linear_map(F_);
+        X_ = Xnext;
+        return {std::move(Xnext), H.plus(C), options_.time_step};
     }
 
     /// The step with input: the affine solutions of the time point and of the interval, mapped on
     /// from the first step, and the time-varying input solution of one more step.
     Step<> with_input() {
-        if (k == 0) {
-            Htp = X.linear_map(e_adt) + in->Pu;
-            Hti = X.linear_combination(Htp).plus(X.linear_map(F));
+        if (k_ == 0) {
+            Htp_ = X_.linear_map(e_adt_) + in_->Pu;
+            Hti_ = X_.linear_combination(Htp_).plus(X_.linear_map(F_));
         } else {
-            Htp = (Htp.linear_map(e_adt) + in->Pu).reduce(alg.zonotope_order);
-            Hti = (Hti.linear_map(e_adt) + in->Pu).reduce(alg.zonotope_order);
-            PUnext = PUnext.linear_map(e_adt);
-            PU = PU.plus(PUnext).reduce(alg.zonotope_order);
+            Htp_ = (Htp_.linear_map(e_adt_) + in_->Pu).reduce(options_.zonotope_order);
+            Hti_ = (Hti_.linear_map(e_adt_) + in_->Pu).reduce(options_.zonotope_order);
+            PUnext_ = PUnext_.linear_map(e_adt_);
+            PU_ = PU_.plus(PUnext_).reduce(options_.zonotope_order);
         }
-        return {Htp.plus(PU), Hti.plus(PU).plus(in->Cinput), alg.time_step};
+        return {Htp_.plus(PU_), Hti_.plus(PU_).plus(in_->Cinput), options_.time_step};
     }
+
+    Standard options_;
+    Tensor e_adt_;
+    Interval F_;
+    int steps_;
+    std::optional<InputSolution> in_;
+    int k_ = 0;
+    // the time-point set (without input), or the affine solutions and the input solution (with)
+    Zonotope X_, Htp_, Hti_, PUnext_, PU_;
 };
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-Standard::Steps Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
+Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
     // 1. the matrices of the step and the input solution, once for every step
-    return Steps(std::make_shared<Steps::Impl>(sys, problem, *this));
-}
-
-Zonotope Standard::Steps::initial() const {
-    // 1. the initial set, broadcast to the batch of systems
-    return impl_->X;
-}
-
-double Standard::Steps::time_step() const {
-    // 1. the step size of the options
-    return impl_->alg.time_step;
-}
-
-std::optional<Step<>> Standard::Steps::next() {
-    // 1. the state of the steps
-    Impl &s = *impl_;
-    // 2. the horizon is reached: no step
-    if (s.k >= s.steps) {
-        return std::nullopt;
-    }
-    // 3. the step, with the input solution if there is an input set
-    const Step<> step = s.in ? s.with_input() : s.without_input();
-    // 4. the next call gives the following step
-    ++s.k;
-    return step;
+    return Steps<>(StandardStepper(sys, problem, *this));
 }
 
 } // namespace cora::dynamics::alg

@@ -4,8 +4,8 @@
 // sys.reach(problem, MyAlgorithm{...}), simulate, simulate_random, verify, identify, conform. The
 // problem and the options are checked as for a built-in algorithm: an unset or wrong option, an
 // option of its own out of its range and a wrong problem raise the errors of the built-in ones,
-// and the checks switch off. An algorithm that is not a C++ struct (a Python one) is a Custom made
-// from its own Concept; the last case does so.
+// and the checks switch off. An algorithm that is not a C++ struct (a Python one) is an Algorithm
+// made from its own Concept; the last case does so.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
@@ -17,8 +17,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/common_options.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
@@ -49,6 +49,7 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <concepts>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -258,9 +259,8 @@ struct Both {
     ReachSet<> run(const LinearSys &, const ReachProblem<> &) const { return {}; }
     Shrinking::Steps start(const LinearSys &, const ReachProblem<> &) const;
 };
-static_assert(!alg::CustomAlgorithm<Both, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
-static_assert(
-    alg::CustomAlgorithm<Shrinking, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
+static_assert(!alg::IsAlgorithm<Both, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
+static_assert(alg::IsAlgorithm<Shrinking, ReachSet<>, const LinearSys &, const ReachProblem<> &>);
 
 // the algorithm of one's own for the operations of LinearSimulate
 struct LinearSimulate : Options {
@@ -743,10 +743,10 @@ void hybrid_automaton() {
         [&](bool ok) { HybridAutomaton::identify(ok ? run : empty, alg::HybridIdentify{}); });
 }
 
-/// An algorithm that is not a C++ struct (one registered from Python) is a Custom of its own
+/// An algorithm that is not a C++ struct (one registered from Python) is an Algorithm of its own
 /// model: it is listed with its options, checked and run through the same entry.
 void algorithm_of_a_model() {
-    using Model = alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>>;
+    using Model = alg::AlgorithmOf<ReachSet<>, LinearSys, ReachProblem<>>;
     struct Dynamic final : Model::Concept {
         std::string name() const override { return "dynamic"; }
         void validate() const override {
@@ -767,7 +767,7 @@ void algorithm_of_a_model() {
 
 /// The options of an algorithm of one's own are read from its fields, as for a built-in one.
 void options_are_listed() {
-    const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> own = user<LinearReach>(0.1, 0.5);
+    const alg::AlgorithmOf<ReachSet<>, LinearSys, ReachProblem<>> own = user<LinearReach>(0.1, 0.5);
     const std::vector<OptionInfo> infos = own.options();
     check(own.name() == "mine" && infos.size() == 2, "the name and the options");
     check(infos[0].name == "time_step" && infos[0].requirement == "positive and finite" &&
@@ -776,6 +776,54 @@ void options_are_listed() {
     check(infos[1].name == "damping" && infos[1].requirement == "in [0, 1]" &&
               infos[1].default_value == "0.5",
           "damping: an option of its own, with its default");
+}
+
+/// Whether LinearSys::reach takes an algorithm of the type A.
+template <class A>
+concept ReachesLinearSys = requires(const LinearSys &sys, const ReachProblem<> &problem,
+                                    const A &alg) { sys.reach(problem, alg); };
+
+/// A struct with both run and start: no algorithm, whatever else it has.
+struct RunAndStart {
+    static constexpr const char *name = "both";
+    static constexpr auto fields() { return std::make_tuple(); }
+    ReachSet<> run(const LinearSys &, const ReachProblem<> &) const { return {}; }
+    alg::Steps<> start(const LinearSys &, const ReachProblem<> &) const;
+};
+
+/// Built-in algorithms are Algorithms like those of one's own: one entry takes both, an
+/// algorithm that does not fit the system does not compile, one with both run and start is no
+/// algorithm, and the steps of any algorithm with steps go to a callback.
+void one_type_for_all_algorithms() {
+    const LinearSys sys = aux_linear();
+    const ReachProblem<> good{.initial_set = aux_start(), .t_final = 1.0};
+    // 1. a built-in algorithm held as an Algorithm is the same algorithm
+    const alg::ReachOf<LinearSys> held = alg::Standard{.time_step = 0.1};
+    const ReachSet<> direct = sys.reach(good, alg::Standard{.time_step = 0.1});
+    const ReachSet<> through = sys.reach(good, held);
+    check(held.name() == "standard" && through.time_point.size() == direct.time_point.size() &&
+              test::close(through.time_point.back().center(), direct.time_point.back().center()),
+          "built-in: held as an Algorithm, it gives the same sets");
+    // 2. the steps of a held algorithm, and the refusal for one that has none
+    int seen = 0;
+    alg::for_each_step(held.start(sys, good), [&](const alg::Step<> &) { ++seen; });
+    check(seen == 10, "built-in: the steps of a held algorithm");
+    check(
+        test::raises([&] { alg::ReachOf<LinearSys>(user<LinearReach>(0.1, 0.5)).start(sys, good); },
+                     Error::not_supported),
+        "an algorithm with run only has no steps");
+    // 3. the callback overload takes every algorithm with steps
+    int sets_seen = 0;
+    const ReachSet<> none = sys.reach(good, held, [&](const Zonotope &) { ++sets_seen; });
+    check(sets_seen == 10 && none.time_point.empty(), "callback: one set per step, none stored");
+    // 4. what does not fit does not compile
+    static_assert(!ReachesLinearSys<alg::Linearization>,
+                  "a nonlinear algorithm is no algorithm of a linear system");
+    static_assert(
+        ReachesLinearSys<alg::Krylov> && ReachesLinearSys<alg::LinearReach>,
+        "Krylov and the variant of the linear algorithms are algorithms of a linear system");
+    static_assert(!std::convertible_to<RunAndStart, alg::ReachOf<LinearSys>>,
+                  "run and start together: no algorithm");
 }
 
 } // namespace
@@ -792,6 +840,7 @@ int main() {
     hybrid_automaton();
     algorithm_of_a_model();
     options_are_listed();
+    one_type_for_all_algorithms();
     return test::finish("custom algorithms");
 }
 

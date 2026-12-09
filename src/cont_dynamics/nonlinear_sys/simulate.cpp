@@ -40,7 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -184,7 +184,7 @@ Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
 
 Trajectory NonlinearSys::simulate(
     const SimulationProblem &problem,
-    const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const {
+    const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

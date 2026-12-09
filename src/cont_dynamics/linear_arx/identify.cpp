@@ -49,7 +49,7 @@
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
@@ -157,7 +157,7 @@ LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearI
 
 LinearARX LinearARX::identify(
     const Trajectory &trajectories,
-    const alg::Custom<LinearARX(const Trajectory &, int64_t, std::optional<double>)> &alg,
+    const alg::Algorithm<LinearARX(const Trajectory &, int64_t, std::optional<double>)> &alg,
     int64_t order, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;

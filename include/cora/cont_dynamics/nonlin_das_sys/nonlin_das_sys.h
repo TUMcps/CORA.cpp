@@ -39,7 +39,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -142,15 +142,13 @@ class NonlinDASys {
     /// The reachable sets from problem.initial_set with the piecewise constant inputs
     /// problem.input (a row per step), the input set and the guess y0_guess; the Lagrange remainder
     /// of a decomposition is that of its parts. `algebraic` is per step.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReachOf &alg,
                      const DaeDecomposition *decomposition = nullptr) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem, decomposition) computes the
-    /// reachable sets; the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::Custom<ReachSet<>(const NonlinDASys &, const ReachProblem<> &,
-                                                  const DaeDecomposition *)> &alg,
-                     const DaeDecomposition *decomposition = nullptr) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::DaeReachOf> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &, const AlgorithmThatDoesNotFitThisSystem &,
+                     const DaeDecomposition * = nullptr) const = delete;
 
     /// The first step of reach from R0; post continues from it.
     DaeStep init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
@@ -170,8 +168,8 @@ class NonlinDASys {
     /// The same for an algorithm of one's own, whose run(sys, x0, y_guess, u, t_final) simulates.
     Trajectory
     simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
-             const alg::Custom<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
-                                          const Tensor &, double)> &alg) const;
+             const alg::Algorithm<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
+                                             const Tensor &, double)> &alg) const;
 
 
     // The columns of CORA -------------------------------------------------------------------------

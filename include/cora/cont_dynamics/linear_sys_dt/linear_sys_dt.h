@@ -46,9 +46,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/linear_discrete_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
@@ -172,14 +172,14 @@ class LinearSysDT {
                               int64_t step = 0) const;
 
     /// The reachable states at the multiples of the sampling time: time_point, from
-    /// problem.initial_set under u_nom + U and W; the outputs, under V, are
-    /// output_set(R, problem).
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearDiscreteReach &alg) const;
+    /// problem.initial_set under u_nom + U and W, by the algorithm (alg::DiscreteStandard or one
+    /// of one's own); the outputs, under V, are output_set(R, problem).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSysDT> &alg) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
-    /// the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::CustomOf<ReachSet<>, LinearSysDT, ReachProblem<>> &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<LinearSysDT>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -190,9 +190,10 @@ class LinearSysDT {
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
-    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                          const alg::Custom<ConformResult(const LinearSysDT &, const Trajectory &,
-                                                          const ReachProblem<> &)> &alg) const;
+    ConformResult
+    conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+            const alg::Algorithm<ConformResult(const LinearSysDT &, const Trajectory &,
+                                               const ReachProblem<> &)> &alg) const;
 
     /// The general output matrices of `steps` time points and, given the nominal initial states x0
     /// (M, n) and inputs u (M, K_u, m), the nominal run.
@@ -208,7 +209,7 @@ class LinearSysDT {
     /// The same for an algorithm of one's own, whose run(trajectories, time_step) fits the system.
     static LinearSysDT
     identify(const Trajectory &trajectories,
-             const alg::Custom<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
+             const alg::Algorithm<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
              std::optional<double> time_step = std::nullopt);
 
     /// Reachset conformance checking: whether every measurement lies in

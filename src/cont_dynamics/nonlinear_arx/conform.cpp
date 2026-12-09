@@ -49,7 +49,7 @@
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
@@ -147,8 +147,8 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
 
 ConformResult
 NonlinearARX::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                      const alg::Custom<ConformResult(const NonlinearARX &, const Trajectory &,
-                                                      const ReachProblem<> &)> &alg) const {
+                      const alg::Algorithm<ConformResult(const NonlinearARX &, const Trajectory &,
+                                                         const ReachProblem<> &)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

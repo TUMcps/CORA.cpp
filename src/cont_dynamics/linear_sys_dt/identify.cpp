@@ -44,7 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -143,7 +143,7 @@ LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::Lin
 
 LinearSysDT LinearSysDT::identify(
     const Trajectory &trajectories,
-    const alg::Custom<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
+    const alg::Algorithm<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
     std::optional<double> time_step) {
     // check inputs
     InputChecks checks;

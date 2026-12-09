@@ -58,7 +58,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -116,7 +116,7 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
 
 NonlinearSys NonlinearSys::identify(
     const Trajectory &trajectories,
-    const alg::Custom<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
+    const alg::Algorithm<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
     const IdentifyBasis &basis) {
     // check inputs
     InputChecks checks;

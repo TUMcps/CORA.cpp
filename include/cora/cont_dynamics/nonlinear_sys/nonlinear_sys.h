@@ -39,7 +39,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/dmd.h"
 #include "cora/cont_dynamics/algorithms/linearization.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
@@ -211,7 +211,7 @@ class NonlinearSys {
     /// the problem and the options are checked as for a built-in algorithm.
     Trajectory
     simulate(const SimulationProblem &problem,
-             const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const;
+             const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const;
 
     /// simulate from `points` random points of initial_set (any set), each with a constant random
     /// input of input_set; rng makes them repeatable.
@@ -221,7 +221,7 @@ class NonlinearSys {
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory
     simulate_random(const RandomSimulationProblem &problem,
-                    const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
+                    const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
                     int64_t points, Rng &rng) const;
 
 
@@ -245,13 +245,15 @@ class NonlinearSys {
     Linearized linearize_impl(const Tensor &center, const std::optional<sets::Zonotope> &U,
                               double time_step) const;
 
-    /// The reachable sets from problem.initial_set with the input set problem.input_set.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
+    /// The reachable sets from problem.initial_set with the input set problem.input_set, by the
+    /// algorithm: a built-in one (alg::Linearization, alg::LinearizationAdaptive) or one of one's
+    /// own with run(sys, problem) or start(sys, problem).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearSys> &alg) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
-    /// the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::CustomOf<ReachSet<>, NonlinearSys, ReachProblem<>> &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<NonlinearSys>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
     /// The first step of reach from R0; post continues from it.
     NonlinearStep init_reach(const sets::Zonotope &R0, const std::optional<sets::Zonotope> &U,
@@ -261,23 +263,18 @@ class NonlinearSys {
     NonlinearStep post(const NonlinearStep &step, const std::optional<sets::Zonotope> &U,
                        const alg::NonlinearReach &alg) const;
 
-    /// The reachable sets from a polynomial zonotope with alg "poly": tensor order 3, the Hessian
-    /// at the expansion point as a polynomial zonotope; or with alg "lin", which keeps the
-    /// dependency through the linear part only.
-    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
-                                       const alg::PolyNonlinearReach &alg) const;
-
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the sets.
+    /// The reachable sets from a polynomial zonotope by the algorithm: alg::Polynomialization,
+    /// alg::Linearization (keeps the dependency through the linear part only),
+    /// alg::PolynomializationAdaptive (tunes the steps; their times are in `time`), or your own.
     ReachSet<sets::PolyZonotope>
     reach(const ReachProblem<sets::PolyZonotope> &problem,
-          const alg::CustomOf<ReachSet<sets::PolyZonotope>, NonlinearSys,
-                              ReachProblem<sets::PolyZonotope>> &alg) const;
+          const alg::ReachOf<NonlinearSys, sets::PolyZonotope> &alg) const;
 
-    /// The same with alg "poly-adaptive": the step size and
-    /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
-    /// in `time`.
-    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
-                                       const alg::PolynomializationAdaptive &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<NonlinearSys, sets::PolyZonotope>>
+                  AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
+                                       const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
     /// The first step of that reach; post continues from it.
     PolyNonlinearStep init_reach(const sets::PolyZonotope &R0,
@@ -336,7 +333,7 @@ class NonlinearSys {
     /// The same for an algorithm of one's own, whose run(trajectories, basis) fits the system.
     static NonlinearSys
     identify(const Trajectory &trajectories,
-             const alg::Custom<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
+             const alg::Algorithm<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
              const IdentifyBasis &basis = {});
 
 
