@@ -4,11 +4,11 @@
 // models/Cora/coupledVanDerPol/coupledVanDerPol_ARCH23.m, numbers copied: two van der Pol
 // oscillators (x1, x2) and (x3, x4) coupled by the parameter x5, a state with x5' = 0. The
 // hybrid automaton has three locations on both sides of the plane c'x = d (the dynamics are the
-// same in all of them, the plane only splits the analysis); the initial set is split into 13 boxes,
-// each a polynomial zonotope, and the specification is x2 < 2.75 and x4 < 2.75 for all of them.
-// Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA. The 13 runs are independent:
-// they run on up to 8 threads (one each, the pools inside an operation at one thread) and are
-// timed together, wall clock; MATLAB CORA runs them one after the other.
+// same in all of them, the plane only splits the analysis); the initial set is split into 13
+// intervals, each a polynomial zonotope, and the specification is x2 < 2.75 and x4 < 2.75 for all
+// of them. Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA. The 13 runs are
+// independent: they run on up to 8 threads (one each, the pools inside an operation at one thread)
+// and are timed together, wall clock; MATLAB CORA runs them one after the other.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol [CVDP23]
@@ -93,7 +93,7 @@ HybridAutomaton aux_automaton() {
     return HybridAutomaton("vanDerPol_hybrid", {loc1, loc2, loc3});
 }
 
-/// The 13 boxes of the initial set: (x1, x2) and (x3, x4) in I1 or I2, x5 in a part of [1, 3].
+/// The 13 intervals of the initial set: (x1, x2) and (x3, x4) in I1 or I2, x5 in a part of [1, 3].
 std::vector<Interval> aux_initial_sets() {
     const auto box = [](double lo1, double hi1, double lo2, double hi2, double x5_lo,
                         double x5_hi) {
@@ -136,7 +136,7 @@ alg::HybridStandard aux_alg() {
     return a;
 }
 
-/// Reaches one box of the initial set; with CORACPP_BENCHMARK_VERBOSE, each branch is listed.
+/// Reaches one interval of the initial set; with CORACPP_BENCHMARK_VERBOSE, each branch is listed.
 bool aux_reach_box(const HybridAutomaton &HA, const alg::HybridStandard &a,
                    const std::vector<HybridSpecification> &specs, const Interval &box) {
     HybridReachProblem problem;
@@ -154,8 +154,8 @@ bool aux_reach_box(const HybridAutomaton &HA, const alg::HybridStandard &a,
     return R.verified;
 }
 
-/// Runs the 13 boxes (they are independent, on up to 8 threads, the pools inside an operation at
-/// one thread) and prints the line of the script: the verdict is all of them.
+/// Runs the 13 intervals (they are independent, on up to 8 threads, the pools inside an operation
+/// at one thread) and prints the line of the script: the verdict is all of them.
 bool aux_run(const std::string &name) {
     if (name != "CVDP23") {
         CORA_FAIL(Error::wrong_value, "vanderpol: unknown instance " + name);
@@ -165,7 +165,7 @@ bool aux_run(const std::string &name) {
     const std::vector<HybridSpecification> specs = aux_specs();
     const std::vector<Interval> boxes = aux_initial_sets();
     const auto start = std::chrono::steady_clock::now();
-    // the threads take the next box until none is left (a failure is raised after the join)
+    // the threads take the next interval until none is left (a failure is raised after the join)
     std::vector<char> verified(boxes.size(), 0);
     std::atomic<std::size_t> next{0};
     std::exception_ptr failure;
@@ -182,7 +182,7 @@ bool aux_run(const std::string &name) {
             }
         }
     };
-    // one thread per box up to 8, the pools inside an operation at one thread meanwhile
+    // one thread per interval up to 8, the pools inside an operation at one thread meanwhile
     const int threads =
         int(std::min<std::size_t>({boxes.size(), std::size_t(max_threads()), std::size_t(8)}));
     const int previous = max_threads();

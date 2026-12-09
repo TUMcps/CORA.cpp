@@ -113,9 +113,9 @@ Cycle aux_cycle() {
                         column({0, 0, 0, 0, 0}), vec({0, 0, x0, T_sample * x0, -T_sample}))};
 }
 
-/// The options of both: conZonotope guards of order 5, enclosed by box and pca; the cuts are boxed
-/// by the dual certificates of linear programs (`CutBox::cert`, as tight as CORA's ranges): the
-/// Fourier-Motzkin boxes lose the verdict of BRKNC01.
+/// The options of both: conZonotope guards of order 5, enclosed by interval and pca; the cuts are
+/// boxed by the dual certificates of linear programs (`CutBox::cert`, as tight as CORA's ranges):
+/// the Fourier-Motzkin intervals lose the verdict of BRKNC01.
 alg::HybridStandard aux_options(int taylor_terms) {
     alg::HybridStandard a;
     a.time_step = {T_sample / 5};

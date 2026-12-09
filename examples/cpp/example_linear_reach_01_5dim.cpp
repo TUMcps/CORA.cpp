@@ -7,7 +7,7 @@
 //           build/examples/cpp/example_linear_reach_01_5dim
 //
 // Outputs:
-//           the run time, the box around the last enclosure, and the figure as an SVG file
+//           the run time, the interval of the last enclosure, and the figure as an SVG file
 //
 // See also: example_linear_reach_02_algorithms, the Python example of the same name (which plots)
 
@@ -94,7 +94,7 @@ int main() {
     const Interval box = R.time_interval.back().interval();
     std::cout << "steps: " << R.time_interval.size() << ", simulated time points: " << traj.size()
               << "\n"
-              << "the last enclosure lies in the box\n  lower " << box.inf() << "\n  upper "
+              << "the last enclosure lies in the interval\n  lower " << box.inf() << "\n  upper "
               << box.sup() << "\n";
 
 

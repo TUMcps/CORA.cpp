@@ -2,13 +2,13 @@
 //
 // The predator-prey system of lotkaVolterra.m with a clock x3 and a ring of radius 0.161 around
 // (1, 1) (invariant of 'inside', level set guard from 'outside'), x1 in [1.288, 1.312], x2 = 1 up
-// to t = 3.64. The ARCH-COMP report asks: the box of all final sets has an area below 1e-2, one
-// final set crossed the ring twice, one four times, none an odd number of times. LOVO25-script
-// follows CORA's script, which steers by hand and records the verdict 1 untested: it reproduces
-// CORA's area and decides nothing. LOVO25 decides: the automaton, with a jump back out of
-// 'inside', reaches pieces of the initial box (a jump is a crossing), the area is that of the sets
-// at x3 = 3.64, 'no odd count' that none is in 'inside'; where the tangential arc makes the
-// linearization error explode, the flow alone encloses the piece. Exactly 2 and 4 crossings are
+// to t = 3.64. The ARCH-COMP report asks: the interval enclosure of all final sets has an area
+// below 1e-2, one final set crossed the ring twice, one four times, none an odd number of times.
+// LOVO25-script follows CORA's script, which steers by hand and records the verdict 1 untested: it
+// reproduces CORA's area and decides nothing. LOVO25 decides: the automaton, with a jump back out
+// of 'inside', reaches pieces of the initial interval (a jump is a crossing), the area is that of
+// the sets at x3 = 3.64, 'no odd count' that none is in 'inside'; where the tangential arc makes
+// the linearization error explode, the flow alone encloses the piece. Exactly 2 and 4 crossings are
 // shown by simulated trajectories. The verdict is 1, 0 (a violating trajectory) or unknown.
 //
 // Syntax:
@@ -70,8 +70,8 @@ using cora::bench::vec;
 
 constexpr double kRadius = 0.161;
 constexpr double kFinal = 3.64;
-constexpr double kHalfWidth = 0.012; // of the initial box around x1 = 1.3
-constexpr int kPieces = 8;           // equal pieces of the initial box
+constexpr double kHalfWidth = 0.012; // of the initial interval around x1 = 1.3
+constexpr int kPieces = 8;           // equal pieces of the initial interval
 constexpr int kWitnesses = 241;      // start points of the simulation, 1e-4 apart
 
 /// (x1 - 1)^2 + (x2 - 1)^2 - r^2, the ring of the script's `fun` and of the model.
@@ -124,7 +124,8 @@ PolyZonotope aux_poly(const Set &S) {
 
 // The continuation of a branch --------------------------------------------------------------------
 
-/// aux_isIntersectingPCA: whether the ring may meet the set, by Taylor models over its PCA box.
+/// aux_isIntersectingPCA: whether the ring may meet the set, by Taylor models over its PCA
+/// interval.
 bool aux_meets_ring(const Expr &ring, const PolyZonotope &pZ) {
     const std::vector<Taylm> tay = Taylm::from_zonotope(pZ.zonotope().reduce_pca());
     const std::array<double, 2> range = Taylm::evaluate(ring, tay).bounds();
@@ -139,7 +140,7 @@ struct Remainder {
 };
 
 /// aux_reachRem: the sets of a branch in the ring (split along their longest generator where
-/// they meet it), their box beyond x1 = 1 (flow 'sup': before), contracted to the ring, the
+/// they meet it), their interval beyond x1 = 1 (flow 'sup': before), contracted to the ring, the
 /// intersection with the ring as the start set of the continuous flow up to the final time.
 Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t_shift, bool before,
                         double time_step) {
@@ -147,7 +148,7 @@ Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t
     const LevelSet guard(-ring, 3, CompOp::eq);
     const Tensor w = column({1, 1, 1.0 / 1000}), w_inv = column({1, 1, 1000});
     std::optional<Interval> box;
-    // the union of the boxes of the pieces that meet the ring
+    // the union of the intervals of the pieces that meet the ring
     for (const Set &S : branch) {
         const PolyZonotope pZ = aux_poly(S);
         if (!aux_meets_ring(ring, pZ)) {
@@ -169,7 +170,7 @@ Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t
     std::vector<double> lo = box->inf().data(), hi = box->sup().data();
     (before ? hi : lo)[0] = 1.0;
     const Interval cut(vec(lo), vec(hi));
-    // the box contracted to the ring, then the intersection with it
+    // the interval contracted to the ring, then the intersection with it
     const std::optional<Interval> tight = guard.tighten_domain(cut);
     if (!tight) {
         return {{}, 0, false};
@@ -195,7 +196,7 @@ Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t
     return out;
 }
 
-/// The box of the final set at the clock x3 = t_final: hp & conZonotope(zonotope(set)).
+/// The interval of the final set at the clock x3 = t_final: hp & conZonotope(zonotope(set)).
 Interval aux_final_box(const PolyZonotope &last) {
     return ConZonotope(last.zonotope())
         .intersect(cora::bench::hyperplane({0, 0, 1}, kFinal))
@@ -221,8 +222,9 @@ int aux_crossings(const std::vector<const ReachSet<Set> *> &chain) {
     return crossings;
 }
 
-/// The four properties of the report for the final sets: the box of x1 x x2 of all of them has an
-/// area below 1e-2, one crossed the ring twice, one four times, none an odd number of times.
+/// The four properties of the report for the final sets: the interval enclosure of x1 x x2 of all
+/// of them has an area below 1e-2, one crossed the ring twice, one four times, none an odd number
+/// of times.
 bool aux_verdict(const std::vector<Final> &finals, double &area) {
     Interval hull = finals.front().box;
     for (const Final &f : finals) {
@@ -239,13 +241,14 @@ bool aux_verdict(const std::vector<Final> &finals, double &area) {
     return area < 1e-2 && has(2) && has(4) && !odd;
 }
 
-/// R1 from the box, the continuations R2 (after the tangential crossing R1(2)), R3 (its re-entry
-/// into the ring) and R4 (after R3(2)), R5 (after the full crossing R1(3)): the final boxes.
+/// R1 from the interval, the continuations R2 (after the tangential crossing R1(2)), R3 (its
+/// re-entry into the ring) and R4 (after R3(2)), R5 (after the full crossing R1(3)): the final
+/// intervals.
 bool aux_run_script(const std::string &name) {
     const HybridAutomaton HA = aux_automaton();
     const alg::HybridStandard a = aux_hybrid_alg();
     const auto start = std::chrono::steady_clock::now();
-    // R1: the initial box through 'outside' and the crossings of the ring
+    // R1: the initial interval through 'outside' and the crossings of the ring
     HybridReachProblem problem;
     problem.initial_set =
         Interval(vec({1.3 - kHalfWidth, 1, 0}), vec({1.3 + kHalfWidth, 1, 0})).zonotope();
@@ -291,7 +294,7 @@ bool aux_run_script(const std::string &name) {
     verified = verified && aux_verdict(finals, area);
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     cora::bench::print_line("LotkaVolterra", name, verified, wall.count());
-    std::cerr << "  area of the final box: " << area;
+    std::cerr << "  area of the final interval: " << area;
     for (const Final &f : finals) {
         std::cerr << ", a final set with " << f.crossings << " crossings";
     }
@@ -303,7 +306,7 @@ bool aux_run_script(const std::string &name) {
 // The reachable set of the automaton --------------------------------------------------------------
 
 /// A final set: a branch of the automaton that is alive at the clock x3 = T, the number of jumps
-/// it took (each one a crossing of the ring) and the box of its sets at x3 = T. A piece that
+/// it took (each one a crossing of the ring) and the interval of its sets at x3 = T. A piece that
 /// the flow alone enclosed has no branch: jumps is -1.
 struct Alive {
     int64_t location;
@@ -311,7 +314,7 @@ struct Alive {
     Interval box;
 };
 
-/// The box of x1 x x2 x x3 of the set at the clock x3 = T, certified (the dual certificates of
+/// The interval of x1 x x2 x x3 of the set at the clock x3 = T, certified (the dual certificates of
 /// ConZonotope::Cut, ten Fourier-Motzkin passes); none if the set does not reach T.
 std::optional<Interval> aux_slice(const Set &S) {
     const Interval box = S->interval();
@@ -329,7 +332,8 @@ std::optional<Interval> aux_slice(const Set &S) {
     return slice;
 }
 
-/// Whether the box of x1 x x2 is certainly outside the ring: its distance to (1, 1) exceeds r.
+/// Whether the interval enclosure of x1 x x2 is certainly outside the ring: its distance to (1, 1)
+/// exceeds r.
 bool aux_outside_ring(const Interval &box) {
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
     const double dx = std::max({0.0, lo[0] - 1, 1 - hi[0]});
@@ -348,7 +352,7 @@ std::vector<int> aux_jump_counts(const HybridReachSet &R) {
     return jumps;
 }
 
-/// Every branch that has a set at x3 = T, with the hull of the boxes of its sets there.
+/// Every branch that has a set at x3 = T, with the hull of the intervals of its sets there.
 std::vector<Alive> aux_alive(const HybridReachSet &R) {
     const std::vector<int> jumps = aux_jump_counts(R);
     std::vector<Alive> out;
@@ -366,12 +370,12 @@ std::vector<Alive> aux_alive(const HybridReachSet &R) {
     return out;
 }
 
-/// The initial box x1 in [lo, hi], x2 = 1, x3 = 0.
+/// The initial interval x1 in [lo, hi], x2 = 1, x3 = 0.
 Zonotope aux_start(double lo, double hi) {
     return Interval(vec({lo, 1, 0}), vec({hi, 1, 0})).zonotope();
 }
 
-/// The box at x3 = T of the flow alone (no jumps) from the piece, with the options of the
+/// The interval at x3 = T of the flow alone (no jumps) from the piece, with the options of the
 /// automaton; none if it does not reach T. The ring is then a property of the position.
 std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStandard &a) {
     alg::Linearization lin;
@@ -393,9 +397,10 @@ std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStan
 }
 
 
-// The pieces of the initial box -------------------------------------------------------------------
+// The pieces of the initial interval --------------------------------------------------------------
 
-/// What the pieces of the initial box gave: the sets alive at T, and how each piece was reached.
+/// What the pieces of the initial interval gave: the sets alive at T, and how each piece was
+/// reached.
 struct Cover {
     std::vector<Alive> alive;
     std::size_t by_automaton = 0, by_flow = 0, branches = 0;
@@ -438,8 +443,8 @@ struct Trajectory {
     std::vector<double> end;
 };
 
-/// The trajectories from `count` points (x1, 1, 0) of the initial box, the ends and an even grid,
-/// in steps of 1e-4; the crossings are the sign changes of the ring between the steps.
+/// The trajectories from `count` points (x1, 1, 0) of the initial interval, the ends and an even
+/// grid, in steps of 1e-4; the crossings are the sign changes of the ring between the steps.
 std::vector<Trajectory> aux_witnesses(int count) {
     std::vector<double> starts;
     std::vector<Trajectory> out;
@@ -485,13 +490,13 @@ std::vector<Trajectory> aux_witnesses(int count) {
 
 // The verdict -------------------------------------------------------------------------------------
 
-/// LOVO25: the automaton from the pieces of the initial box, the sound checks on the sets alive at
-/// T, the witnesses by simulation, the verdict from both.
+/// LOVO25: the automaton from the pieces of the initial interval, the sound checks on the sets
+/// alive at T, the witnesses by simulation, the verdict from both.
 bool aux_run_verdict(const std::string &name) {
     const HybridAutomaton HA = aux_automaton(true);
     const alg::HybridStandard a = aux_hybrid_alg();
     const auto start = std::chrono::steady_clock::now();
-    // the initial box in equal pieces, those off the tangential arc reached with jumps
+    // the initial interval in equal pieces, those off the tangential arc reached with jumps
     Cover cover;
     for (int i = 0; i < kPieces; ++i) {
         aux_cover(HA, a, 1.3 - kHalfWidth + 2 * kHalfWidth * i / kPieces,
@@ -538,16 +543,17 @@ bool aux_run_verdict(const std::string &name) {
     // the line of the scripts, then the areas, the branches and the witnesses
     std::cout << "LotkaVolterra," << name << "," << verdict << "," << wall.count() << '\n'
               << std::flush;
-    std::cerr << "  area of the final box " << area << " (limit 1e-2): " << cover.by_automaton
+    std::cerr << "  area of the final interval " << area << " (limit 1e-2): " << cover.by_automaton
               << " pieces by the automaton (" << cover.branches << " branches), " << cover.by_flow
               << " by the flow alone\n";
     if (cover.by_flow > 0) {
         std::cerr << "  the automaton failed there: " << cover.error << '\n';
     }
-    // for comparison: the flow alone from the whole box (a sound bound of the same states)
+    // for comparison: the flow alone from the whole interval (a sound bound of the same states)
     if (const std::optional<Interval> whole = aux_flow_box(1.3 - kHalfWidth, 1.3 + kHalfWidth, a)) {
         const std::vector<double> l = whole->inf().data(), h = whole->sup().data();
-        std::cerr << "  the flow alone from the whole box: area " << (h[0] - l[0]) * (h[1] - l[1])
+        std::cerr << "  the flow alone from the whole interval: area "
+                  << (h[0] - l[0]) * (h[1] - l[1])
                   << ", outside the ring: " << aux_outside_ring(*whole) << '\n';
     }
     std::map<int, int> by_jumps;

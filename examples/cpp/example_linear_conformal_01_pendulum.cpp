@@ -5,9 +5,10 @@
 // Noisy trajectories of a damped pendulum start in a known set. The linearization at the origin is
 // the model, and its reachable set misses trajectories where the pendulum is nonlinear. Split
 // conformal prediction repairs that from held-out calibration trajectories: the score of a
-// trajectory is how far it leaves the reachable boxes at its worst time, and enlarging the boxes by
-// the (1 - alpha) quantile of the scores makes a new trajectory stay inside with probability at
-// least 1 - alpha, whatever the error of the model is, as long as trajectories are exchangeable.
+// trajectory is how far it leaves the reachable intervals at its worst time, and enlarging the
+// intervals by the (1 - alpha) quantile of the scores makes a new trajectory stay inside with
+// probability at least 1 - alpha, whatever the error of the model is, as long as trajectories are
+// exchangeable.
 //
 // Syntax:
 //           build/examples/cpp/example_linear_conformal_01_pendulum
@@ -93,7 +94,7 @@ int main() {
         return trajectories;
     };
 
-    // how far every trajectory leaves the reachable boxes at its worst time
+    // how far every trajectory leaves the reachable intervals at its worst time
     const auto scores = [&](const std::vector<Tensor> &trajectories) {
         const int64_t count = trajectories[0].shape()[0];
         std::vector<double> worst(count, 0.0);

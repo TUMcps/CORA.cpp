@@ -46,7 +46,7 @@ int main() {
 
     const double t_final = 3.0;
 
-    // Four initial sets: different centers, and boxes of different size.
+    // Four initial sets: different centers, and intervals of different size.
     const std::vector<Tensor> centers = {Tensor({1.0, 0.0}), Tensor({0.0, 1.0}),
                                          Tensor({-1.0, 0.0}), Tensor({0.0, -2.0})};
     const std::vector<double> scales = {0.05, 0.1, 0.2, 0.4};

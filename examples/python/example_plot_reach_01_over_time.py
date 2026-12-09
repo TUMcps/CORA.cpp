@@ -63,7 +63,7 @@ wall = Polytope(Tensor([[-1.0, 0.0]]), Tensor([0.5]))
 Specification.unsafe_set(wall).plot((0, 1), label="unsafe set")
 plt.legend()
 
-# The first state over time: boxes over the time intervals, and the simulations.
+# The first state over time: intervals over the time intervals, and the simulations.
 plt.figure()
 R.plot_over_time(0, label="reachable set")
 plot_over_time(x, 0, label="simulations")

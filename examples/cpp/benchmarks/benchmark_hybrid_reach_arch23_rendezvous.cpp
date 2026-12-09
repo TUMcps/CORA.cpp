@@ -47,7 +47,7 @@ using cora::bench::matrix;
 using cora::bench::vec;
 namespace rendezvous = cora::bench::rendezvous;
 
-/// ~any(supremum(interval(C x) - d) > 0): CORA's custom check by the box of C x.
+/// ~any(supremum(interval(C x) - d) > 0): CORA's custom check by the interval enclosure of C x.
 Specification aux_box_spec(const Tensor &C, const Tensor &d) {
     return Specification::custom([C, d](const ContSet &S) {
         const Interval I = S.linear_map(C)->interval();
@@ -66,12 +66,12 @@ Specification aux_safe(const Tensor &C, const std::vector<double> &d) {
     return Specification::safe_set(Polytope(C, vec(d)));
 }
 
-/// CORA's aux_checkSpaceStationHit: the projection onto (x, y) must miss the box [-0.1, 0.1]^2,
-/// first by its box, then reduced to order 3.
+/// CORA's aux_checkSpaceStationHit: the projection onto (x, y) must miss the interval [-0.1,
+/// 0.1]^2, first by its interval, then reduced to order 3.
 Specification aux_station() {
     return Specification::custom([](const ContSet &S) {
         const Interval station(vec({-0.1, -0.1}), vec({0.1, 0.1}));
-        // the box of the projection decides most sets, the order-3 zonotope the rest
+        // the interval enclosure of the projection decides most sets, the order-3 zonotope the rest
         const Set proj = S.project({0, 1});
         if (!is_intersecting(station, proj->interval())) {
             return true;
@@ -91,7 +91,7 @@ std::vector<HybridSpecification> aux_specs(const std::string &name) {
     const double s = std::tan(pi / 6);
     const Tensor Cl = matrix(2, 5, {s, -1, 0, 0, 0, s, 1, 0, 0, 0});
     const std::vector<double> dl = {0, 0};
-    // the scripts of SRA07/08 and SRU01/02 check the box of C x, the others the halfspaces
+    // SRA07/08 and SRU01/02 check the interval enclosure of C x, the others the halfspaces
     const bool custom = name == "SRA07" || name == "SRA08" || name == "SRU01" || name == "SRU02";
     std::vector<HybridSpecification> specs;
     if (custom) {
@@ -108,7 +108,7 @@ std::vector<HybridSpecification> aux_specs(const std::string &name) {
 }
 
 cora::bench::HybridInstance aux_instance(const std::string &name) {
-    // the box of the initial positions, and the options of the scripts
+    // the interval enclosure of the initial positions, and the options of the scripts
     const auto [problem, a] = rendezvous::options(name);
     // the unsafe instances SRU01 and SRU02 are not verified
     const bool expected = name.rfind("SRU", 0) != 0;

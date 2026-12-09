@@ -7,7 +7,7 @@
 //           build/examples/cpp/example_linear_reach_04_backends
 //
 // Outputs:
-//           the last enclosure's box on each backend, and how much the two differ
+//           the last enclosure's interval on each backend, and how much the two differ
 //
 // See also: example_linear_reach_06_gpu
 

@@ -116,7 +116,7 @@ Specification aux_safe(const Tensor &C, const std::vector<double> &d) {
 }
 
 /// CORA's aux_checkSpaceStationHit: the projection onto (x, y) must miss the box [-1, 1]^2, first
-/// by its box, then reduced to order 3.
+/// by its interval, then reduced to order 3.
 Specification aux_station() {
     return Specification::custom([](const ContSet &S) {
         const Interval station(vec({-1, -1}), vec({1, 1}));

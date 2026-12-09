@@ -2,9 +2,9 @@
 //
 // MATLAB CORA's benchmark_nonlinear_reach_ARCH23_laubLoomis.m with the model of
 // models/Cora/laubLoomis/laubLoomis.m, numbers copied: seven concentrations from
-// x0 = (1.2, 1.05, 1.5, 2.4, 1, 0.1, 0.45), boxes of the half-width W = 0.01, 0.05 and 0.1 around
-// it, up to t = 20. The script runs W001 and W005 with CORA's alg "lin-adaptive" and W01 with
-// "poly-adaptive". The specification of the ARCH-COMP report is x4 < 4.5 for W001 and W005 and
+// x0 = (1.2, 1.05, 1.5, 2.4, 1, 0.1, 0.45), intervals of the half-width W = 0.01, 0.05 and 0.1
+// around it, up to t = 20. The script runs W001 and W005 with CORA's alg "lin-adaptive" and W01
+// with "poly-adaptive". The specification of the ARCH-COMP report is x4 < 4.5 for W001 and W005 and
 // x4 < 5 for W01, over the whole horizon; the script prints the width of x4 at t = 20.
 // CORACPP_LALO20_W01_T_FINAL=2 shortens the horizon of W01 (the coverage build, several times
 // slower, would exceed the time of a test); the exit code then ignores the verdict.

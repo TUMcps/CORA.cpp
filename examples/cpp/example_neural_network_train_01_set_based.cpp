@@ -9,7 +9,7 @@
 // with the output zonotope Y = <c, G>. `train` with SetOptions is this loss: its gradients come
 // from autograd through the set propagation, or with `custom` from CORA's backpropZonotopeBatch
 // (the same network). Data and hyperparameters are those of the paper's Fig. 7 (Appendix C): the
-// decision boundary of the standard network cuts the eps-boxes around the points, the set-based
+// decision boundary of the standard network cuts the eps-intervals around the points, the set-based
 // not.
 //
 // Syntax:
@@ -69,7 +69,7 @@ NeuralNetwork new_network() {
                                   Activation::relu, Activation::identity});
 }
 
-/// Per point whether every input of the eps-box gets its class: the largest value of
+/// Per point whether every input of the eps-interval gets its class: the largest value of
 /// (logit of the other class - logit of the true class) over the output set is below 0.
 torch::Tensor certified(const NeuralNetwork &net, const torch::Tensor &points,
                         const torch::Tensor &targets, double eps) {
@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
     // the Python example trains 1500 epochs; 300 already show the effect and take seconds
     const int epochs = argc > 1 ? std::stoi(argv[1]) : 300;
     const bool custom = argc > 2 && std::string(argv[2]) == "custom"; // CORA's backward pass
-    const double eps_train = 0.05; // half-width of the input boxes during set-based training
+    const double eps_train = 0.05; // half-width of the input intervals during set-based training
     const double tau = 0.05;       // weight of the output-set size against the loss of the center
 
 
@@ -128,7 +128,8 @@ int main(int argc, char **argv) {
 
     // Evaluation ----------------------------------------------------------------------------------
 
-    std::cout << "method      accuracy   certified share of the 20 eps-boxes at eps = 0.02, 0.05\n";
+    std::cout
+        << "method      accuracy   certified share of the 20 eps-intervals at eps = 0.02, 0.05\n";
     for (const bool set_based : {false, true}) {
         const MethodOptions method =
             set_based ? MethodOptions(set) : MethodOptions(PointOptions{set.objective});

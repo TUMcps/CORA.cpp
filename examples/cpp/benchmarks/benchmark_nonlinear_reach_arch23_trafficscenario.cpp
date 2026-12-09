@@ -180,7 +180,7 @@ std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zo
     const std::vector<double> q = aux_values(body.Q, p);
     std::vector<Tensor> Q = {matrix(5, 5, {q.begin(), q.begin() + 25}),
                              matrix(5, 5, {q.begin() + 25, q.end()})};
-    // the remainder 1/6 sum_j d_j (d' T_ij d) over the box d of X - p
+    // the remainder 1/6 sum_j d_j (d' T_ij d) over the interval d of X - p
     const Interval box = X.interval();
     std::vector<Range> z, d;
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -188,7 +188,7 @@ std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zo
         z.emplace_back(column({lo[j]}), column({hi[j]}));
         d.emplace_back(column({lo[j] - p[j]}), column({hi[j] - p[j]}));
     }
-    // the third derivatives over the box, summed against d three times
+    // the third derivatives over the interval, summed against d three times
     const std::vector<Range> T = Expr::enclose(body.T, z);
     std::vector<double> rlo, rhi;
     for (std::size_t i = 0; i < 2; ++i) {

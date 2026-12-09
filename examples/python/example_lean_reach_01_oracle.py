@@ -1,16 +1,16 @@
 """example_lean_reach_01_oracle - reachable sets with CORALean as the oracle, in floating point
 
 CORALean computes zonotopes whose float operations are sound: a nominal zonotope plus an error
-box that encloses every rounding error. A damped oscillator is propagated in binary64 and in
-binary32, the nominal part and the error box are taken apart, and both are compared with CORA.cpp's
-own reachable set. A value crosses back into CORA.cpp only when it is exact. Without an oracle
-the example prints a note and exits with code 0.
+interval that encloses every rounding error. A damped oscillator is propagated in binary64 and in
+binary32, the nominal part and the error interval are taken apart, and both are compared with
+CORA.cpp's own reachable set. A value crosses back into CORA.cpp only when it is exact. Without an
+oracle the example prints a note and exits with code 0.
 
 Syntax:
           CORACPP_ORACLE="cd CORALean && lake exe oracle" PYTHONPATH=build python examples/python/example_lean_reach_01_oracle.py
 
 Outputs:
-          per dtype the final interval of the nominal part, the error box and whether lean encloses
+          per dtype the final interval of the nominal part, the error interval, whether lean encloses
 
 See also: example_linear_reach_01_5dim, example_lean_reach_01_oracle of the C++ examples
 """
@@ -57,11 +57,11 @@ for dtype in ("binary64", "ieee:binary32"):
     with lean.dtype(dtype):  # the lean objects in the block are created in this dtype
         R = lean.LinearSys(A).reach(lean.Zonotope(c, G), t_final, time_step=time_step, taylor_terms=taylor_terms, zonotope_order=zonotope_order)
 
-    # the nominal zonotope and the error box that the sound float operations added
+    # the nominal zonotope and the error interval that the sound float operations added
     nominal, error = R.time_point[-1].gather()
     hull = nominal.interval()
     print(f"{dtype}: x1 in [{float(hull.inf[0]):.6f}, {float(hull.sup[0]):.6f}], "
-          f"error box radius {float(error.sup[0]):.3g}")
+          f"error interval radius {float(error.sup[0]):.3g}")
 
     # the enclosure (nominal plus error) must contain CORA.cpp's interval at every time
     encloses = True

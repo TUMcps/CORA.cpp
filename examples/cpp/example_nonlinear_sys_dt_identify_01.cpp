@@ -49,7 +49,7 @@ using namespace cora::tensor;
 
 int main(int argc, char **argv) {
     const bool long_run = argc > 1 && std::string(argv[1]) == "--long";
-    // many short runs cover the box; long runs would settle on the slow manifold
+    // many short runs cover the interval; long runs would settle on the slow manifold
     const int64_t M = long_run ? 400 : 100, K = long_run ? 6 : 4;
     Rng rng(0);
 
@@ -78,7 +78,7 @@ int main(int argc, char **argv) {
 
     // Identification and Evaluation -----------------------------------------------------------
 
-    // the states of fresh runs from the same box
+    // the states of fresh runs from the same interval
     const Trajectory fresh =
         truth.simulate({.initial_state = box.rand_point(20, rng), .t_final = double(K - 1)});
     const Tensor points = fresh.x()->reshape(Shape{20 * K, 2});

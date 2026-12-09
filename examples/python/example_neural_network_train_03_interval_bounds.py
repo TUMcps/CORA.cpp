@@ -82,7 +82,7 @@ W = net.layers[0][0].clone().requires_grad_()
 layers = [(W, net.layers[0][1])] + [tuple(layer) for layer in net.layers[1:]]
 lo, hi = evaluate_interval_batch_custom(NeuralNetwork(layers, net.activations), x - 0.03, x + 0.03)
 (hi - lo).sum().backward()
-print(f"d(width of the output boxes) / dW1 has the norm {W.grad.norm().item():.3f}")
+print(f"d(width of the output intervals) / dW1 has the norm {W.grad.norm().item():.3f}")
 
 # example completed
 
