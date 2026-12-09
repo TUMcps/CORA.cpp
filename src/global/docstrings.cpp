@@ -121,13 +121,13 @@ const char *const Capsule_Capsule_3 =
 
 // Capsule_Capsule_5
 const char *const Capsule_Capsule_5 =
-    "The capsule that holds a box: the segment runs along a widest edge through the center "
-    "and the ball covers the half-widths of the other edges.";
+    "The capsule that holds an interval: the segment runs along a widest edge through the "
+    "center and the ball covers the half-widths of the other edges.";
 
 // Capsule_Capsule_6
 const char *const Capsule_Capsule_6 =
-    "The capsule that holds a zonotope: the box of the zonotope in the basis of the left "
-    "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
+    "The capsule that holds a zonotope: the interval enclosure of the zonotope in the basis "
+    "of the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Capsule_ball_radius
 const char *const Capsule_ball_radius =
@@ -193,16 +193,16 @@ const char *const Capsule_origin = "The capsule that is the origin of R^n, n >= 
 
 // Capsule_plus
 const char *const Capsule_plus =
-    "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
-    "and the length of the shorter one joins the radius; with a vector the center shifts; "
-    "with a box or a zonotope the center shifts by that of its box and the radius grows by "
-    "the box's.";
+    "Minkowski sum with a capsule, enclosed: centers add, the longer generator stays, the "
+    "shorter one's length joins the radius; a vector shifts the center, an interval or "
+    "zonotope shifts it by its interval enclosure's center, the radius by the 2-norm of the "
+    "enclosure's half-widths.";
 
 // Capsule_polytope
 const char *const Capsule_polytope =
     "The polytope of the capsule: exact for a segment or a point, in one dimension, else "
-    "method \"outer\" encloses it by the box in the basis of the generator (\"exact\": "
-    "Error::no_exact_alg, \"inner\": Error::not_supported).";
+    "method \"outer\" encloses it by the interval enclosure in the basis of the generator "
+    "(\"exact\": Error::no_exact_alg, \"inner\": Error::not_supported).";
 
 // Capsule_r
 const char *const Capsule_r = "The radius r (...) of the ball.";
@@ -225,8 +225,9 @@ const char *const Capsule_volume =
 
 // Capsule_zonotope
 const char *const Capsule_zonotope =
-    "A zonotope that contains the capsule: the segment plus the box around the ball, with n "
-    "axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).";
+    "A zonotope that contains the capsule: the segment plus the interval enclosure of the "
+    "ball, with n axis generators (docs/cora-differences.md has the tighter enclosure by 5 n "
+    "- 1).";
 
 // Choice
 const char *const Choice =
@@ -310,7 +311,7 @@ const char *const ConPolyZono_ConPolyZono_5 =
 
 // ConPolyZono_ConPolyZono_6
 const char *const ConPolyZono_ConPolyZono_6 =
-    "The set of a box: its zonotope with a generator per side, no constraint.";
+    "The set of an interval: its zonotope with a generator per side, no constraint.";
 
 // ConPolyZono_b
 const char *const ConPolyZono_b = "The offset b of the constraints A x^R = b.";
@@ -348,8 +349,8 @@ const char *const ConPolyZono_exact_plus =
 
 // ConPolyZono_get_subset
 const char *const ConPolyZono_get_subset =
-    "The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes "
-    "center + radius * a in the generators and in the rows.";
+    "The set at the factor id restricted to val, a sub-interval of [-1, 1]: the factor "
+    "becomes center + radius * a in the generators and in the rows.";
 
 // ConPolyZono_intersect
 const char *const ConPolyZono_intersect =
@@ -394,8 +395,8 @@ const char *const ConPolyZono_representsa =
 
 // ConPolyZono_split
 const char *const ConPolyZono_split =
-    "The halves of the box I (default: interval()) along coordinate dim, each intersected "
-    "with the set.";
+    "The halves of the interval I (default: interval()) along coordinate dim, each "
+    "intersected with the set.";
 
 // ConPolyZono_split_dep_factor
 const char *const ConPolyZono_split_dep_factor =
@@ -437,7 +438,7 @@ const char *const ConZonotope_ConZonotope_6 =
     "The constrained zonotope that holds a zonotope bundle.";
 
 // ConZonotope_ConZonotope_7
-const char *const ConZonotope_ConZonotope_7 = "The constrained zonotope of a box.";
+const char *const ConZonotope_ConZonotope_7 = "The constrained zonotope of an interval.";
 
 // ConZonotope_approximate_bounds
 const char *const ConZonotope_approximate_bounds =
@@ -455,8 +456,8 @@ const char *const ConZonotope_c =
 
 // ConZonotope_cart_prod
 const char *const ConZonotope_cart_prod =
-    "The Cartesian product with a constrained zonotope, a zonotope, a box or a point (n2): "
-    "exact; centers stack, generators and constraints sit on the block diagonal.";
+    "The Cartesian product with a constrained zonotope, a zonotope, an interval or a point "
+    "(n2): exact; centers stack, generators and constraints sit on the block diagonal.";
 
 // ConZonotope_compact
 const char *const ConZonotope_compact =
@@ -481,8 +482,8 @@ const char *const ConZonotope_contains =
 
 // ConZonotope_convex_hull
 const char *const ConZonotope_convex_hull =
-    "The convex hull with a constrained zonotope, a zonotope, a box or a point (n): exact. "
-    "method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".";
+    "The convex hull with a constrained zonotope, a zonotope, an interval or a point (n): "
+    "exact. method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".";
 
 // ConZonotope_cubic_map
 const char *const ConZonotope_cubic_map =
@@ -506,17 +507,17 @@ const char *const ConZonotope_enclose_2 =
 // ConZonotope_generate_random
 const char *const ConZonotope_generate_random =
     "A random set: dimension (default that of center, else 1..10), center, nr_generators "
-    "(default 2 n) and nr_constraints (default random); a random point of the box satisfies "
-    "the constraints.";
+    "(default 2 n) and nr_constraints (default random); a random point of the unit box of the "
+    "factors satisfies the constraints.";
 
 // ConZonotope_generators
 const char *const ConZonotope_generators = "The generators G (batch..., h, n), one per row.";
 
 // ConZonotope_intersect
 const char *const ConZonotope_intersect =
-    "The intersection with a constrained zonotope, a zonotope or a box: exact; the factors of "
-    "both stay and one equality per dimension makes the points agree. Without zero rows and "
-    "generators (compact).";
+    "The intersection with a constrained zonotope, a zonotope or an interval: exact; the "
+    "factors of both stay and one equality per dimension makes the points agree. Without zero "
+    "rows and generators (compact).";
 
 // ConZonotope_intersect_strip
 const char *const ConZonotope_intersect_strip =
@@ -531,8 +532,8 @@ const char *const ConZonotope_is_bounded =
 // ConZonotope_is_full_dim
 const char *const ConZonotope_is_full_dim =
     "Whether the set has a nonempty interior: the generators, restricted to the directions "
-    "the constraints and the box leave free, span the space (up to tol). The second form also "
-    "gives a basis of the span.";
+    "the constraints and the unit box leave free, span the space (up to tol). The second form "
+    "also gives a basis of the span.";
 
 // ConZonotope_is_full_dim_subspace
 const char *const ConZonotope_is_full_dim_subspace =
@@ -540,15 +541,15 @@ const char *const ConZonotope_is_full_dim_subspace =
 
 // ConZonotope_is_intersecting
 const char *const ConZonotope_is_intersecting =
-    "Whether the set and a constrained zonotope, a zonotope, a box or points (..., n) "
-    "intersect: method \"exact\" (a linear program) or \"approx\" (the boxes overlap). Not a "
-    "batch.";
+    "Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n) "
+    "intersect: method \"exact\" (a linear program) or \"approx\" (the interval enclosures "
+    "overlap). Not a batch.";
 
 // ConZonotope_isequal
 const char *const ConZonotope_isequal =
-    "Whether the set equals a constrained zonotope, a zonotope or a box: the same data up to "
-    "the order of the factors, else the vertices of each lie in the other. Not a batch. tol "
-    "default: the repository tolerance.";
+    "Whether the set equals a constrained zonotope, a zonotope or an interval: the same data "
+    "up to the order of the factors, else the vertices of each lie in the other. Not a batch. "
+    "tol default: the repository tolerance.";
 
 // ConZonotope_mink_diff
 const char *const ConZonotope_mink_diff =
@@ -560,8 +561,8 @@ const char *const ConZonotope_origin =
 
 // ConZonotope_plus
 const char *const ConZonotope_plus =
-    "The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n): "
-    "exact; centers add, generators join, constraints on the block diagonal.";
+    "The Minkowski sum with a constrained zonotope, a zonotope, an interval or a point v "
+    "(..., n): exact; centers add, generators join, constraints on the block diagonal.";
 
 // ConZonotope_polytope
 const char *const ConZonotope_polytope =
@@ -601,9 +602,9 @@ const char *const ConZonotope_rescale =
 
 // ConZonotope_split
 const char *const ConZonotope_split =
-    "The two halves of the set cut at the center of coordinate N (0-based) of its box: the "
-    "intersections with the halves of the box; and the list for every coordinate (split(cZ)). "
-    "They cover the set. Not a batch.";
+    "The two halves of the set cut at the center of coordinate N (0-based) of its interval "
+    "enclosure: the intersections with the halves of that enclosure; and the list for every "
+    "coordinate (split(cZ)). They cover the set. Not a batch.";
 
 // ConZonotope_split_2
 const char *const ConZonotope_split_2 =
@@ -617,7 +618,7 @@ const char *const ConZonotope_unite =
 // ConZonotope_zono_bundle
 const char *const ConZonotope_zono_bundle =
     "The same set as a bundle of zonotopes: the factors solved from the constraints are "
-    "bounded by the slabs of the box, one zonotope per factor. Not a batch.";
+    "bounded by the slabs of the unit box, one zonotope per factor. Not a batch.";
 
 // ConZonotope_zonotope
 const char *const ConZonotope_zonotope =
@@ -710,7 +711,7 @@ const char *const ContSet_display =
 // ContSet_enclose
 const char *const ContSet_enclose =
     "A set that encloses this one and S2: the class of this set, which takes the operand it "
-    "can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.";
+    "can (an interval and an interval, a zonotope and a zonotope); Error::noops otherwise.";
 
 // ContSet_enlarge
 const char *const ContSet_enlarge =
@@ -718,7 +719,8 @@ const char *const ContSet_enlarge =
     "subtracted, the set scaled coordinate by coordinate and the center added back.";
 
 // ContSet_interval
-const char *const ContSet_interval = "The smallest axis-aligned box containing the set.";
+const char *const ContSet_interval =
+    "The interval enclosure of the set, the tightest one where the class can compute it.";
 
 // ContSet_is_bounded
 const char *const ContSet_is_bounded =
@@ -733,8 +735,8 @@ const char *const ContSet_is_full_dim =
 // ContSet_lift
 const char *const ContSet_lift =
     "The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default "
-    "0..n-1). A class defines what the other coordinates are: unbounded for a box, absent for "
-    "a zonotope, which therefore needs N = n and a permutation.";
+    "0..n-1). A class defines what the other coordinates are: unbounded for an interval, "
+    "absent for a zonotope, which therefore needs N = n and a permutation.";
 
 // ContSet_linear_map
 const char *const ContSet_linear_map =
@@ -809,7 +811,8 @@ const char *const CtrlEnvironment_CtrlEnvironment =
 
 // CtrlEnvironment_initial_set
 const char *const CtrlEnvironment_initial_set =
-    "The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.";
+    "The set of the initial states: the interval of x0 as a zonotope, or its center/inf/sup "
+    "point.";
 
 // CtrlEnvironment_state
 const char *const CtrlEnvironment_state = "The states now (N, n).";
@@ -861,8 +864,8 @@ const char *const Ellipsoid_Ellipsoid_2 =
 
 // Ellipsoid_Ellipsoid_3
 const char *const Ellipsoid_Ellipsoid_3 =
-    "The ellipsoid of Interval::ellipsoid: it holds the box, radii widened to 5e-3; \"inner\" "
-    "and a box with a flat edge need an SDP, Error::not_supported.";
+    "The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "
+    "\"inner\" and an interval with a flat edge need an SDP, Error::not_supported.";
 
 // Ellipsoid_Q
 const char *const Ellipsoid_Q = "The stored shape matrix Q, center q and tolerance.";
@@ -875,12 +878,13 @@ const char *const Ellipsoid_ball_radius =
 // Ellipsoid_cart_prod
 const char *const Ellipsoid_cart_prod =
     "The Cartesian product with an ellipsoid or a point (..., n2), method \"outer\": exact for "
-    "a point, else the ellipsoid of the product of the two bounding boxes.";
+    "a point, else the ellipsoid of the product of the two interval enclosures.";
 
 // Ellipsoid_contains
 const char *const Ellipsoid_contains =
-    "Whether the ellipsoid contains the points p (..., n), a zonotope or a box, up to tol in "
-    "the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.";
+    "Whether the ellipsoid contains the points p (..., n), a zonotope or an interval, up to "
+    "tol in the norm of the ellipsoid. The points answer a mask, one flag per point. Not a "
+    "batch.";
 
 // Ellipsoid_convex_hull
 const char *const Ellipsoid_convex_hull =
@@ -1203,6 +1207,18 @@ const char *const FigureGrid_cols = "The number of columns.";
 // FigureGrid_height
 const char *const FigureGrid_height = "The size of the whole drawing in pixels.";
 
+// FigureGrid_joint_legend
+const char *const FigureGrid_joint_legend =
+    "With `joint_legend` (the default) the cells whose legend is on share one legend, centred "
+    "below the grid in TikZ and in the Python plot: the labels of all cells, each once, in "
+    "the order they appear. Without it every cell has its own legend. (SVG: always per cell.)";
+
+// FigureGrid_legend_columns
+const char *const FigureGrid_legend_columns =
+    "The columns of a joint legend of `labels` in a group `width_cm` wide: as many as fit, 1 "
+    "to 4 (an entry takes about 1.2 cm and 0.17 cm per character); TikZ, SVG and Python use "
+    "it.";
+
 // FigureGrid_rows
 const char *const FigureGrid_rows = "The number of rows.";
 
@@ -1236,11 +1252,6 @@ const char *const FigureGrid_width = "The size of the whole drawing in pixels.";
 const char *const Figure_azimuth =
     "The view of a three-dimensional figure in degrees, as MATLAB's view(azimuth, elevation).";
 
-// Figure_clip_region
-const char *const Figure_clip_region =
-    "The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region is "
-    "limited to the axes.";
-
 // Figure_dimension
 const char *const Figure_dimension =
     "2, or 3 once a surface is drawn (plot of three dimensions); the two cannot be mixed.";
@@ -1263,6 +1274,11 @@ const char *const Figure_legend_on =
 
 // Figure_limits
 const char *const Figure_limits = "The limits of the axes, with the padding pw and ph of the plot.";
+
+// Figure_region_shape
+const char *const Figure_region_shape =
+    "The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the "
+    "boundary of the set that lies on a row; where the set only meets the box there is none.";
 
 // Figure_save
 const char *const Figure_save = "Writes the figure as SVG to a file.";
@@ -1498,11 +1514,11 @@ const char *const HybridReachSet_verified = "Whether the specification holds on 
 
 // Interval
 const char *const Interval =
-    "The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of "
-    "matrices.";
+    "The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an "
+    "interval matrix.";
 
 // Interval_Interval
-const char *const Interval_Interval = "The box of the bounds inf <= sup, (batch..., n).";
+const char *const Interval_Interval = "The interval of the bounds inf <= sup, (batch..., n).";
 
 // Interval_abs
 const char *const Interval_abs =
@@ -1515,64 +1531,67 @@ const char *const Interval_acos =
     "Error::out_of_domain.";
 
 // Interval_acosh
-const char *const Interval_acosh = "The inverse hyperbolic cosine of the box, as an enclosing box.";
+const char *const Interval_acosh =
+    "The inverse hyperbolic cosine of the interval, as an enclosing interval.";
 
 // Interval_asin
-const char *const Interval_asin = "The arcsine of the box, as an enclosing box.";
+const char *const Interval_asin = "The arcsine of the interval, as an enclosing interval.";
 
 // Interval_asinh
-const char *const Interval_asinh = "The inverse hyperbolic sine of the box, as an enclosing box.";
+const char *const Interval_asinh =
+    "The inverse hyperbolic sine of the interval, as an enclosing interval.";
 
 // Interval_atan
-const char *const Interval_atan = "The arctangent of the box, as an enclosing box.";
+const char *const Interval_atan = "The arctangent of the interval, as an enclosing interval.";
 
 // Interval_atan2
 const char *const Interval_atan2 =
     "The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where "
-    "the box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.";
+    "the interval misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.";
 
 // Interval_atanh
 const char *const Interval_atanh =
-    "The inverse hyperbolic tangent of the box, as an enclosing box.";
+    "The inverse hyperbolic tangent of the interval, as an enclosing interval.";
 
 // Interval_ball_radius
 const char *const Interval_ball_radius =
-    "The radius of the ball around the center that encloses the box: the 2-norm of the "
+    "The radius of the ball around the center that encloses the interval: the 2-norm of the "
     "half-widths over all entries, (batch...).";
 
 // Interval_boundary_point
 const char *const Interval_boundary_point =
-    "The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start "
-    "are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
+    "The point (..., n) where the ray start + s dir, s >= 0, leaves the interval; dir and "
+    "start are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
     "coordinates of dir.";
 
 // Interval_capsule
 const char *const Interval_capsule =
-    "The capsule that holds the box: the segment runs along a widest edge through the center "
-    "and the ball covers the half-widths of the other edges. Not empty, not an interval "
-    "matrix.";
+    "The capsule that holds the interval: the segment runs along a widest edge through the "
+    "center and the ball covers the half-widths of the other edges. Not empty, not an "
+    "interval matrix.";
 
 // Interval_cart_prod
 const char *const Interval_cart_prod =
-    "The Cartesian product: the coordinates of two boxes joined, or the rows of two interval "
-    "matrices of one row side by side; an empty operand returns the other. A point p (..., m) "
-    "is the box [p, p].";
+    "The Cartesian product: the coordinates of two intervals joined, or the rows of two "
+    "interval matrices of one row side by side; an empty operand returns the other. A point p "
+    "(..., m) is the interval [p, p].";
 
 // Interval_cat
 const char *const Interval_cat =
-    "The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim "
-    "1 joins boxes into a box.";
+    "The intervals joined along dim (1: stacked, 2: side by side); intervals are columns, so "
+    "dim 1 joins intervals into an interval.";
 
 // Interval_con_poly_zono
 const char *const Interval_con_poly_zono =
-    "The box as a constrained polynomial zonotope: the zonotope of the box with one generator "
-    "per side, each on a factor of its own, no constraint. Not empty, not an interval matrix.";
+    "The interval as a constrained polynomial zonotope: the zonotope of the interval with one "
+    "generator per side, each on a factor of its own, no constraint. Not empty, not an "
+    "interval matrix.";
 
 // Interval_contains
 const char *const Interval_contains =
     "Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in "
-    "the box enlarged by tol in every entry (as within_tol): a mask of the batch shape, false "
-    "for an empty member. tol default: the repository tolerance (docs/architecture.md).";
+    "the interval enlarged by tol in every entry (as within_tol): a mask of the batch shape, "
+    "false for an empty member. tol default: the repository tolerance (docs/architecture.md).";
 
 // Interval_contains_2
 const char *const Interval_contains_2 =
@@ -1580,7 +1599,7 @@ const char *const Interval_contains_2 =
 
 // Interval_convex_hull
 const char *const Interval_convex_hull =
-    "The hull of the two boxes; an empty operand returns the other.";
+    "The hull of the two intervals; an empty operand returns the other.";
 
 // Interval_cos
 const char *const Interval_cos =
@@ -1588,52 +1607,53 @@ const char *const Interval_cos =
     "cos at the bounds), elementwise.";
 
 // Interval_cosh
-const char *const Interval_cosh = "The hyperbolic cosine of the box, as an enclosing box.";
+const char *const Interval_cosh =
+    "The hyperbolic cosine of the interval, as an enclosing interval.";
 
 // Interval_ctranspose
 const char *const Interval_ctranspose = "The matrix of bounds transposed (the bounds are real).";
 
 // Interval_diag
 const char *const Interval_diag =
-    "A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the "
-    "box of its k-th diagonal; off the diagonal the matrix is [0, 0].";
+    "An interval (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as "
+    "the interval of its k-th diagonal; off the diagonal the matrix is [0, 0].";
 
 // Interval_dirac
 const char *const Interval_dirac =
-    "The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is "
-    "not in the box, else infinite bounds as dirac.cpp lists them.";
+    "The derivative of order n of the Dirac delta on the interval, elementwise: [0, 0] where "
+    "0 is not in the interval, else infinite bounds as dirac.cpp lists them.";
 
 // Interval_divide
 const char *const Interval_divide =
-    "The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
+    "The interval divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
     "(-Inf, Inf); Error::out_of_domain if a quotient is NaN.";
 
 // Interval_ellipsoid
 const char *const Interval_ellipsoid =
-    "The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the "
-    "radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "
-    "\"inner\" and a box with a flat edge need an SDP: Error::not_supported.";
+    "The ellipsoid that holds the interval: the center of the interval and Q = k diag(r^2) "
+    "for the radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. "
+    "Method \"inner\" and an interval with a flat edge need an SDP: Error::not_supported.";
 
 // Interval_empty
 const char *const Interval_empty = "The empty interval of n dimensions: bounds (n), flagged empty.";
 
 // Interval_enclose_points
 const char *const Interval_enclose_points =
-    "The smallest box around the points (..., N, n): the minimum and maximum over the N "
-    "points.";
+    "The tightest interval enclosure of the points (..., N, n): the minimum and maximum over "
+    "the N points.";
 
 // Interval_enlarge
 const char *const Interval_enlarge =
-    "The box scaled by factor about its center: [c - r f, c + r f]. factor is a number or of "
-    "the shape of the elements, nonnegative. An unbounded half-width stays unbounded for "
-    "factor > 1 and is refused (Error::not_supported) for factor < 1.";
+    "The interval scaled by factor about its center: [c - r f, c + r f]. factor is a number "
+    "or of the shape of the elements, nonnegative. An unbounded half-width stays unbounded "
+    "for factor > 1 and is refused (Error::not_supported) for factor < 1.";
 
 // Interval_exact_square
 const char *const Interval_exact_square =
     "The interval matrix of the entrywise range of M M, M in the set: the exact square.";
 
 // Interval_exp
-const char *const Interval_exp = "The exponential of the box, as an enclosing box.";
+const char *const Interval_exp = "The exponential of the interval, as an enclosing interval.";
 
 // Interval_from_center_delta
 const char *const Interval_from_center_delta =
@@ -1642,7 +1662,7 @@ const char *const Interval_from_center_delta =
 
 // Interval_generate_random
 const char *const Interval_generate_random =
-    "A random box: dimension (default that of center or max_radius, else 1..10), center "
+    "A random interval: dimension (default that of center or max_radius, else 1..10), center "
     "(default U[-2, 2]), max_radius (default U[0, 10]).";
 
 // Interval_generate_random_matrix
@@ -1668,12 +1688,12 @@ const char *const Interval_infinity_norm =
 
 // Interval_intersect
 const char *const Interval_intersect =
-    "The intersection with I2: empty if the boxes are disjoint by more than eps.";
+    "The intersection with I2: empty if the intervals are disjoint by more than eps.";
 
 // Interval_interval_matrix
 const char *const Interval_interval_matrix =
     "The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, "
-    "a box as its one column.";
+    "an interval as its one column.";
 
 // Interval_is_bounded
 const char *const Interval_is_bounded =
@@ -1691,25 +1711,25 @@ const char *const Interval_is_full_dim =
 
 // Interval_is_intersecting_2
 const char *const Interval_is_intersecting_2 =
-    "Whether each member intersects the box I2, by the method.";
+    "Whether each member intersects the interval I2, by the method.";
 
 // Interval_isequal
 const char *const Interval_isequal =
-    "Whether the boxes have the same bounds, up to tol as within_tol; infinite bounds must "
-    "agree exactly. Boxes of different shape are not equal. A point p is the box [p, p]. A "
-    "mask of the batch shape (two empty members are equal). tol default: the repository "
-    "tolerance.";
+    "Whether the intervals have the same bounds, up to tol as within_tol; infinite bounds "
+    "must agree exactly. Intervals of different shape are not equal. A point p is the "
+    "interval [p, p]. A mask of the batch shape (two empty members are equal). tol default: "
+    "repository tolerance.";
 
 // Interval_kron_3
-const char *const Interval_kron_3 = "The Kronecker product of a matrix A and a box.";
+const char *const Interval_kron_3 = "The Kronecker product of a matrix A and an interval.";
 
 // Interval_less
 const char *const Interval_less =
-    "Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.";
+    "Whether this interval lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.";
 
 // Interval_less_equal
 const char *const Interval_less_equal =
-    "Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.";
+    "Whether this interval lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.";
 
 // Interval_linear_map
 const char *const Interval_linear_map =
@@ -1723,7 +1743,8 @@ const char *const Interval_log =
 // Interval_matmul
 const char *const Interval_matmul =
     "[A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of "
-    "numbers (M [A] is linear_map). A box is the column (n, 1); a box B gives a box.";
+    "numbers (M [A] is linear_map). An interval is the column (n, 1); an interval B gives an "
+    "interval.";
 
 // Interval_matrix
 const char *const Interval_matrix =
@@ -1737,28 +1758,29 @@ const char *const Interval_matrix_power =
 
 // Interval_max
 const char *const Interval_max =
-    "The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a "
-    "box or any set (its interval hull), or a number or array of the shape of the bounds. "
-    "Without an argument, the upper (lower) bound.";
+    "The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y "
+    "is an interval or any set (its interval enclosure), or a number or array of the shape of "
+    "the bounds. Without an argument, the upper (lower) bound.";
 
 // Interval_min
-const char *const Interval_min = "The elementwise minimum with a set Y, as a box.";
+const char *const Interval_min = "The elementwise minimum with a set Y, as an interval.";
 
 // Interval_mink_diff_3
 const char *const Interval_mink_diff_3 = "The Minkowski difference with a set S, by the method.";
 
 // Interval_minus
 const char *const Interval_minus =
-    "The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted "
-    "by -v, and v - I the box [v - sup, v - inf].";
+    "The difference of two intervals, [inf - sup2, sup - inf2]; with a point v, the interval "
+    "shifted by -v, and v - I the interval [v - sup, v - inf].";
 
 // Interval_origin
 const char *const Interval_origin = "The origin {0} in n dimensions, n >= 1, bounds (n).";
 
 // Interval_partition
 const char *const Interval_partition =
-    "The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of "
-    "nested loops (the first coordinate slowest), neighbours touching or overlapping.";
+    "The intervals of the equal grid cut: splits per coordinate, splits^n intervals in the "
+    "order of nested loops (the first coordinate slowest), neighbours touching or "
+    "overlapping.";
 
 // Interval_plus
 const char *const Interval_plus = "The Minkowski sum: the bounds add.";
@@ -1766,13 +1788,13 @@ const char *const Interval_plus = "The Minkowski sum: the bounds add.";
 // Interval_polytope
 const char *const Interval_polytope =
     "The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite "
-    "offset; the empty box gives the empty polytope. An interval matrix is "
+    "offset; the empty interval gives the empty polytope. An interval matrix is "
     "Error::wrong_value.";
 
 // Interval_power
 const char *const Interval_power =
-    "The elementwise power: the exponent is a number, numbers of the shape of the bounds or a "
-    "box; integer exponents take the hull of the end powers.";
+    "The elementwise power: the exponent is a number, numbers of the shape of the bounds or "
+    "an interval; integer exponents take the hull of the end powers.";
 
 // Interval_prod
 const char *const Interval_prod =
@@ -1781,32 +1803,32 @@ const char *const Interval_prod =
 
 // Interval_project_high_dim
 const char *const Interval_project_high_dim =
-    "The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this "
-    "box and [0, 0] elsewhere; the empty interval stays empty.";
+    "The interval in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of "
+    "this interval and [0, 0] elsewhere; the empty interval stays empty.";
 
 // Interval_quad_map
 const char *const Interval_quad_map =
-    "The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2, "
-    "x1' Q_i x2 for x1 in this box and x2 in I2.";
+    "The interval enclosure of the image of the quadratic map x -> (x' Q_i x)_i over this "
+    "interval; with I2, x1' Q_i x2 for x1 in this interval and x2 in I2.";
 
 // Interval_quad_map_2
 const char *const Interval_quad_map_2 =
-    "The image under the quadratic map with the matrices Q and a second box I2.";
+    "The image under the quadratic map with the matrices Q and a second interval I2.";
 
 // Interval_rdivide
 const char *const Interval_rdivide =
-    "The entrywise quotient: a box over numbers, numbers over a box, or a box over a box (I "
-    ".* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.";
+    "The entrywise quotient: an interval over numbers, numbers over an interval, or an "
+    "interval over an interval (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN "
+    "quotient.";
 
 // Interval_reduce
-const char *const Interval_reduce = "The box itself, for any order of at least 1.";
+const char *const Interval_reduce = "The interval itself, for any order of at least 1.";
 
 // Interval_representsa
 const char *const Interval_representsa =
-    "Whether the box is also a set of the type: \"origin\", \"point\", \"emptySet\", "
-    "\"fullspace\", "
-    "\"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members are. tol "
-    "default: the repository tolerance. Not a returned set: convert instead.";
+    "Whether the interval is also a set of the type: \"origin\", \"point\", \"emptySet\", "
+    "\"fullspace\", \"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members "
+    "are. tol default: the repository tolerance. Not a returned set: convert instead.";
 
 // Interval_round
 const char *const Interval_round =
@@ -1822,12 +1844,12 @@ const char *const Interval_sin =
     "sinh(sup)].";
 
 // Interval_sinh
-const char *const Interval_sinh = "The hyperbolic sine of the box, as an enclosing box.";
+const char *const Interval_sinh = "The hyperbolic sine of the interval, as an enclosing interval.";
 
 // Interval_split
 const char *const Interval_split =
-    "The two halves of the box cut at the center of coordinate n (0-based): the lower half "
-    "has the center as upper bound there, the upper half as lower bound.";
+    "The two halves of the interval cut at the center of coordinate n (0-based): the lower "
+    "half has the center as upper bound there, the upper half as lower bound.";
 
 // Interval_sqrt
 const char *const Interval_sqrt =
@@ -1851,15 +1873,16 @@ const char *const Interval_supremum = "The upper bound.";
 
 // Interval_tan
 const char *const Interval_tan =
-    "The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not "
-    "reach past a pole, else (-Inf, Inf).";
+    "The image under tan: [tan(inf), tan(sup)] where the interval is narrower than pi and "
+    "does not reach past a pole, else (-Inf, Inf).";
 
 // Interval_tanh
-const char *const Interval_tanh = "The hyperbolic tangent of the box, as an enclosing box.";
+const char *const Interval_tanh =
+    "The hyperbolic tangent of the interval, as an enclosing interval.";
 
 // Interval_times
 const char *const Interval_times =
-    "The entrywise product with a box or with numbers (I .* F): the hull of the corner "
+    "The entrywise product with an interval or with numbers (I .* F): the hull of the corner "
     "products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a "
     "scalar).";
 
@@ -1874,15 +1897,15 @@ const char *const Interval_tril =
 
 // Interval_triu
 const char *const Interval_triu =
-    "The upper triangular part of the box of matrices from the K-th diagonal.";
+    "The upper triangular part of an interval matrix from the K-th diagonal.";
 
 // Interval_unbounded
-const char *const Interval_unbounded = "The box (-Inf, Inf)^n of n dimensions.";
+const char *const Interval_unbounded = "The interval (-Inf, Inf)^n of n dimensions.";
 
 // Interval_unite
 const char *const Interval_unite =
-    "The smallest box around this and I2; an empty operand returns the other. With a point p, "
-    "the box grown to contain p.";
+    "The tightest interval enclosure of this and I2; an empty operand returns the other. With "
+    "a point p, the interval grown to contain p.";
 
 // Interval_vertcat
 const char *const Interval_vertcat = "The intervals stacked; they agree in the columns.";
@@ -1894,8 +1917,8 @@ const char *const Interval_vertex_matrices =
 
 // Interval_volume
 const char *const Interval_volume =
-    "The volume of the box, (batch...): the product of the widths, 0 for an empty or a "
-    "degenerate box.";
+    "The volume of the interval, (batch...): the product of the widths, 0 for an empty or a "
+    "degenerate interval.";
 
 // Interval_zonotope
 const char *const Interval_zonotope =
@@ -1938,8 +1961,8 @@ const char *const LevelSet_inf = "The whole space R^n: the constraint -1 <= 0.";
 // LevelSet_intersect
 const char *const LevelSet_intersect =
     "A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020): "
-    "f == 0 expanded to second order and solved for one state; the box if that is no tighter, "
-    "none if empty. One '==' constraint only (see intersect.cpp).";
+    "f == 0 expanded to second order and solved for one state; the interval enclosure of S if "
+    "that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).";
 
 // LevelSet_is_intersecting_2
 const char *const LevelSet_is_intersecting_2 =
@@ -1955,7 +1978,7 @@ const char *const LevelSet_split_equality =
 
 // LevelSet_tighten_domain
 const char *const LevelSet_tighten_domain =
-    "The box I contracted to the points that can satisfy every constraint f_i = 0 (type "
+    "The interval I contracted to the points that can satisfy every constraint f_i = 0 (type "
     "\"forwardBackward\"): all constraints must be '=='. None if the contraction shows that no "
     "point of I satisfies them.";
 
@@ -2792,7 +2815,7 @@ const char *const PolyZonotope_PolyZonotope_4 =
 
 // PolyZonotope_PolyZonotope_5
 const char *const PolyZonotope_PolyZonotope_5 =
-    "The box as a polynomial zonotope: the one of its zonotope.";
+    "The interval as a polynomial zonotope: the one of its zonotope.";
 
 // PolyZonotope_PolyZonotope_6
 const char *const PolyZonotope_PolyZonotope_6 =
@@ -2833,7 +2856,7 @@ const char *const PolyZonotope_convex_hull_2 =
 const char *const PolyZonotope_convex_hull_3 = "The convex hull with a zonotope.";
 
 // PolyZonotope_convex_hull_4
-const char *const PolyZonotope_convex_hull_4 = "The convex hull with a box.";
+const char *const PolyZonotope_convex_hull_4 = "The convex hull with an interval.";
 
 // PolyZonotope_cubic_map
 const char *const PolyZonotope_cubic_map =
@@ -2899,7 +2922,7 @@ const char *const PolyZonotope_linear_combination_2 =
 
 // PolyZonotope_linear_combination_3
 const char *const PolyZonotope_linear_combination_3 =
-    "The linear combination of the set and a box.";
+    "The linear combination of the set and an interval.";
 
 // PolyZonotope_linear_map
 const char *const PolyZonotope_linear_map =
@@ -2940,7 +2963,8 @@ const char *const PolyZonotope_part_zonotope =
 
 // PolyZonotope_plus
 const char *const PolyZonotope_plus =
-    "The Minkowski sum with a zonotope, a box or a point (n): they join the independent part.";
+    "The Minkowski sum with a zonotope, an interval or a point (n): they join the independent "
+    "part.";
 
 // PolyZonotope_polynomial_map
 const char *const PolyZonotope_polynomial_map =
@@ -3128,8 +3152,8 @@ const char *const Polytope_Polytope_3 =
 
 // Polytope_Polytope_4
 const char *const Polytope_Polytope_4 =
-    "A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. A box of "
-    "matrix bounds or without a point is refused.";
+    "An interval as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. An "
+    "interval of matrix bounds or without a point is refused.";
 
 // Polytope_Polytope_8
 const char *const Polytope_Polytope_8 =
@@ -3156,9 +3180,10 @@ const char *const Polytope_box =
 
 // Polytope_cart_prod
 const char *const Polytope_cart_prod =
-    "The Cartesian product with a polytope, a box or a point (n2), exact: halfspaces on the "
-    "block diagonal, or all pairs of vertices if both are in vertex form. R^n times a point "
-    "is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex form.";
+    "The Cartesian product with a polytope, an interval or a point (n2), exact: halfspaces on "
+    "the block diagonal, or all pairs of vertices if both are in vertex form. R^n times a "
+    "point is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex "
+    "form.";
 
 // Polytope_compact
 const char *const Polytope_compact =
@@ -3189,7 +3214,7 @@ const char *const Polytope_contains =
 
 // Polytope_convex_hull
 const char *const Polytope_convex_hull =
-    "The convex hull with a polytope, a box or a point (n), as a vertex polytope of the "
+    "The convex hull with a polytope, an interval or a point (n), as a vertex polytope of the "
     "extreme vertices. The hull with R^n is R^n. Not a batch.";
 
 // Polytope_distance
@@ -3225,8 +3250,8 @@ const char *const Polytope_generate_random =
 
 // Polytope_hausdorff_distance
 const char *const Polytope_hausdorff_distance =
-    "The Hausdorff distance to a polytope, a box or the points (N, n): the largest distance "
-    "of a vertex of one set to the other, by quadratic programs. Not a batch.";
+    "The Hausdorff distance to a polytope, an interval or the points (N, n): the largest "
+    "distance of a vertex of one set to the other, by quadratic programs. Not a batch.";
 
 // Polytope_inf
 const char *const Polytope_inf =
@@ -3247,9 +3272,9 @@ const char *const Polytope_is_h_rep =
 
 // Polytope_is_intersecting
 const char *const Polytope_is_intersecting =
-    "Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or "
-    "points (..., n): method \"exact\" (default; a linear program) or \"approx\" (support "
-    "functions along the rows; not for a polytope). Not a batch.";
+    "Whether the set meets a polytope, an interval, a zonotope, a constrained zonotope, a "
+    "bundle or points (..., n): method \"exact\" (default; a linear program) or \"approx\" "
+    "(support functions along the rows; not for a polytope). Not a batch.";
 
 // Polytope_is_v_rep
 const char *const Polytope_is_v_rep = "Whether the polytope is stored by its vertices.";
@@ -3284,7 +3309,7 @@ const char *const Polytope_reduce =
 // Polytope_reduce_over_domain
 const char *const Polytope_reduce_over_domain =
     "One halfspace that encloses (type \"outer\", default) or lies inside (\"inner\") the set "
-    "over the box dom: the average of the normalized rows against the offsets over dom.";
+    "over the interval dom: the average of the normalized rows against the offsets over dom.";
 
 // Polytope_representsa
 const char *const Polytope_representsa =
@@ -3313,8 +3338,9 @@ const char *const Polytope_zono_bundle =
 
 // Polytope_zonotope
 const char *const Polytope_zonotope =
-    "A zonotope around the bounded set: \"outer\" (default) is the box of the covariance "
-    "ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not a batch.";
+    "A zonotope around the bounded set: \"outer\" (default) is the box around the set in the "
+    "axes of the covariance ellipsoid of the vertices, \"inner\" and \"exact\" are "
+    "Error::not_supported. Not a batch.";
 
 // ReachState
 const char *const ReachState =
@@ -3696,7 +3722,8 @@ const char *const Stl_until = "The formula that holds until another formula, ove
 
 // Taylm
 const char *const Taylm =
-    "A Taylor model: a polynomial in variables on a box, plus a remainder interval.";
+    "A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder "
+    "interval.";
 
 // Taylm_bounds
 const char *const Taylm_bounds =
@@ -3713,13 +3740,13 @@ const char *const Taylm_evaluate =
 
 // Taylm_from_interval
 const char *const Taylm_from_interval =
-    "The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one "
+    "The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one "
     "variable per coordinate).";
 
 // Taylm_from_range
 const char *const Taylm_from_range =
-    "A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as "
-    "the constant, the half-width as the remainder.";
+    "A model with no dependency on the variables that holds the interval [lo, hi]: the "
+    "midpoint as the constant, the half-width as the remainder.";
 
 // Taylm_from_zonotope
 const char *const Taylm_from_zonotope =
@@ -3727,7 +3754,7 @@ const char *const Taylm_from_zonotope =
     "generator).";
 
 // Taylm_interval
-const char *const Taylm_interval = "The same bounds as a box of one dimension.";
+const char *const Taylm_interval = "The same bounds as an interval of one dimension.";
 
 // Taylm_max_order
 const char *const Taylm_max_order = "The largest order of a term.";
@@ -3922,8 +3949,8 @@ const char *const ZonoBundle_ZonoBundle_3 =
 
 // ZonoBundle_cart_prod
 const char *const ZonoBundle_cart_prod =
-    "The Cartesian product with a bundle (every pair of members), a zonotope, a box or a "
-    "point (n2), member by member: exact.";
+    "The Cartesian product with a bundle (every pair of members), a zonotope, an interval or "
+    "a point (n2), member by member: exact.";
 
 // ZonoBundle_con_zonotope
 const char *const ZonoBundle_con_zonotope =
@@ -3947,7 +3974,7 @@ const char *const ZonoBundle_enclose =
 // ZonoBundle_enclose_3
 const char *const ZonoBundle_enclose_3 =
     "The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and "
-    "M Z_i + the zonotope of the box around S for a bundle S.";
+    "M Z_i + the zonotope of the interval enclosure of S for a bundle S.";
 
 // ZonoBundle_generate_random
 const char *const ZonoBundle_generate_random =
@@ -3961,7 +3988,7 @@ const char *const ZonoBundle_intersect =
 // ZonoBundle_is_intersecting
 const char *const ZonoBundle_is_intersecting =
     "Whether the bundle meets a bundle. Method \"exact\" asks whether the bundle of both is "
-    "empty; \"approx\" tests the boxes, S's enlarged by tol. Not a batch.";
+    "empty; \"approx\" tests the interval enclosures, S's enlarged by tol. Not a batch.";
 
 // ZonoBundle_isequal
 const char *const ZonoBundle_isequal =
@@ -4010,8 +4037,8 @@ const char *const ZonoBundle_representsa =
 
 // ZonoBundle_split
 const char *const ZonoBundle_split =
-    "The two sets cut at the middle of coordinate N (0-based) of the box around the bundle: "
-    "the intersections with the two halves of the box. Not a batch.";
+    "The two sets cut at the middle of coordinate N (0-based) of the interval enclosure of "
+    "the bundle: the intersections with the two halves of the interval. Not a batch.";
 
 // ZonoBundle_split_2
 const char *const ZonoBundle_split_2 = "The pair of halves for every coordinate.";
@@ -4083,7 +4110,8 @@ const char *const Zonotope_abs = "|c| and |G| entrywise, not the image of the se
 // Zonotope_ball_radius
 const char *const Zonotope_ball_radius =
     "An upper bound (...) of the distance from the center: the smaller of the sum of the "
-    "generator lengths and the 2-norm of the radius of the box around the zonotope.";
+    "generator lengths and the 2-norm of the radius of the interval enclosure of the "
+    "zonotope.";
 
 // Zonotope_batch_shape
 const char *const Zonotope_batch_shape = "The shape of the batch of sets, () for one set.";
@@ -4100,13 +4128,13 @@ const char *const Zonotope_box =
 
 // Zonotope_capsule
 const char *const Zonotope_capsule =
-    "The capsule that holds the zonotope: its box in the basis of the left singular vectors "
-    "of [-G, G], as a capsule, rotated back. Not a batch.";
+    "The capsule that holds the zonotope: its interval enclosure in the basis of the left "
+    "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Zonotope_cart_prod
 const char *const Zonotope_cart_prod =
-    "The Cartesian product with a zonotope, a box or a point (n2): centers stack, generators "
-    "go on the block diagonal.";
+    "The Cartesian product with a zonotope, an interval or a point (n2): centers stack, "
+    "generators go on the block diagonal.";
 
 // Zonotope_center
 const char *const Zonotope_center =
@@ -4130,14 +4158,15 @@ const char *const Zonotope_constraints_satisfied =
 
 // Zonotope_contains
 const char *const Zonotope_contains =
-    "Whether the zonotope contains the points p (..., n), a zonotope or a box, up to tol; "
-    "method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a mask, one "
-    "flag per point (..., a 0-d mask for one point). Not a batch.";
+    "Whether the zonotope contains the points p (..., n), a zonotope or an interval, up to "
+    "tol; method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a "
+    "mask, "
+    "one flag per point (..., a 0-d mask for one point). Not a batch.";
 
 // Zonotope_convex_hull
 const char *const Zonotope_convex_hull =
-    "A zonotope that encloses the convex hull of the zonotope and a zonotope, a box or a "
-    "point.";
+    "A zonotope that encloses the convex hull of the zonotope and a zonotope, an interval or "
+    "a point.";
 
 // Zonotope_corners
 const char *const Zonotope_corners =
@@ -4193,7 +4222,7 @@ const char *const Zonotope_enclose_many =
 // Zonotope_enclose_points
 const char *const Zonotope_enclose_points =
     "A zonotope that contains the points (N, n): method \"maiga\" (default) or \"stursberg\"; "
-    "with a frame U (n, n) (orthogonal) the box around the points in that frame.";
+    "with a frame U (n, n) (orthogonal) the interval enclosure of the points in that frame.";
 
 // Zonotope_exact_plus
 const char *const Zonotope_exact_plus =
@@ -4256,16 +4285,16 @@ const char *const Zonotope_is_full_dim_subspace =
 
 // Zonotope_is_intersecting
 const char *const Zonotope_is_intersecting =
-    "Whether the zonotope and a zonotope, a box or points (..., n) (a mask, one flag per "
-    "point) intersect, with S enlarged by tol (default: the repository tolerance). method "
-    "\"exact\" decides by a linear program, \"approx\" tests the boxes around the sets. Not a "
+    "Whether the zonotope and a zonotope, an interval or points (..., n) (a mask, one flag "
+    "per point) intersect, with S enlarged by tol (default: the repository tolerance). method "
+    "\"exact\" decides by a linear program, \"approx\" tests the interval enclosures. Not a "
     "batch.";
 
 // Zonotope_isequal
 const char *const Zonotope_isequal =
-    "Whether the zonotope equals a zonotope, a box or a point (n): the centers agree (as "
-    "within_tol) and so do the generators after compact \"all\", up to order and sign. Not a "
-    "batch. tol default: the repository tolerance.";
+    "Whether the zonotope equals a zonotope, an interval or a point (n): the centers agree "
+    "(as within_tol) and so do the generators after compact \"all\", up to order and sign. Not "
+    "a batch. tol default: the repository tolerance.";
 
 // Zonotope_linear_combination
 const char *const Zonotope_linear_combination =
@@ -4305,7 +4334,8 @@ const char *const Zonotope_plus = "The Minkowski sum: the centers add, the gener
 
 // Zonotope_plus_2
 const char *const Zonotope_plus_2 =
-    "The Minkowski sum with a box: its center adds, its radius becomes n axis generators.";
+    "The Minkowski sum with an interval: its center adds, its radius becomes n axis "
+    "generators.";
 
 // Zonotope_poly_zonotope
 const char *const Zonotope_poly_zonotope =
@@ -4636,8 +4666,8 @@ const char *const exponential_remainder =
 
 // fourier_motzkin_bounds
 const char *const fourier_motzkin_bounds =
-    "The factor box of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes of "
-    "Koller et al., ICLR 2026, Prop. 3 from the unit box "
+    "The factor interval of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes "
+    "of Koller et al., ICLR 2026, Prop. 3 from the unit box "
     "(`conZonotope.fourierMotzkinBounds`).";
 
 // generate_random
@@ -4647,9 +4677,9 @@ const char *const generate_random =
 
 // init_weights
 const char *const init_weights =
-    "neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which "
-    "(all if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, "
-    "with normals, shi's m n standard normals, which the oracle only scales.";
+    "neuralNetwork.initWeights on CORA.cpp's draws: the new W (an interval) of every layer in "
+    "which (all if empty), none for a layer kept; per layer drawn again the units (glorot m "
+    "n) or, with normals, shi's m n standard normals, which the oracle only scales.";
 
 // input_neuron_order
 const char *const input_neuron_order =
@@ -4707,8 +4737,8 @@ const char *const lean_Fullspace_complement = "The complement of the whole space
 
 // lean_Fullspace_contains
 const char *const lean_Fullspace_contains =
-    "Whether the set contains / meets a box: contains proves the containment, is_intersecting "
-    "the disjointness.";
+    "Whether the set contains / meets an interval: contains proves the containment, "
+    "is_intersecting the disjointness.";
 
 // lean_Fullspace_convex_hull
 const char *const lean_Fullspace_convex_hull =
@@ -4722,7 +4752,7 @@ const char *const lean_Fullspace_enclose_points =
     "R^n of the dimension of the points (n, N), and R^N.";
 
 // lean_Fullspace_inf
-const char *const lean_Fullspace_inf = "R^n, and the oracle's box of it.";
+const char *const lean_Fullspace_inf = "R^n, and the oracle's interval enclosure of it.";
 
 // lean_Fullspace_intersect
 const char *const lean_Fullspace_intersect =
@@ -4778,7 +4808,7 @@ const char *const lean_LinearSys_reach =
 
 // lean_MatrixVertices
 const char *const lean_MatrixVertices =
-    "The result of vertices: the corner matrices and a box E that encloses the rounding "
+    "The result of vertices: the corner matrices and an interval E that encloses the rounding "
     "errors.";
 
 // lean_MatrixVertices_E
@@ -4799,13 +4829,14 @@ const char *const lean_ReachSet_time_point = "The sets at the end of the steps."
 
 // lean_Vertices
 const char *const lean_Vertices =
-    "The vertices of a set as columns of V, and a box E that encloses the rounding errors.";
+    "The vertices of a set as columns of V, and an interval E that encloses the rounding "
+    "errors.";
 
 // lean_Vertices_E
 const char *const lean_Vertices_E = "The error of the vertices.";
 
 // lean_Vertices_V
-const char *const lean_Vertices_V = "The vertices of the box.";
+const char *const lean_Vertices_V = "The vertices of the interval.";
 
 // log
 const char *const log = "The natural logarithm of an expression.";
@@ -5329,24 +5360,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -5357,7 +5388,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -5373,10 +5404,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -5412,24 +5444,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -5440,7 +5472,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -5456,10 +5488,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -5733,24 +5766,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -5761,7 +5794,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -5777,10 +5810,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -5871,7 +5905,7 @@ const DocRecord doc_records[] = {
      "          c - center (batch..., n)\n"
      "          g - generator (batch..., n); default 0\n"
      "          r - radius (batch...), nonnegative, or one number for every member; default 0\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          n - the dimension\n"
      "\n"
@@ -5907,7 +5941,7 @@ const DocRecord doc_records[] = {
      "          c - center (batch..., n)\n"
      "          g - generator (batch..., n); default 0\n"
      "          r - radius (batch...), nonnegative, or one number for every member; default 0\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          n - the dimension\n"
      "\n"
@@ -5932,13 +5966,13 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, double)", false},
     // Capsule.Capsule (constructor)
     {"Capsule.Capsule", "Capsule", "constructor", "sets", "", "",
-     "The capsule that holds a box: the segment runs along a widest edge through the center "
-     "and the ball covers the half-widths of the other edges.",
+     "The capsule that holds an interval: the segment runs along a widest edge through the "
+     "center and the ball covers the half-widths of the other edges.",
      "", "(Interval)", false},
     // Capsule.Capsule (constructor)
     {"Capsule.Capsule", "Capsule", "constructor", "sets", "", "",
-     "The capsule that holds a zonotope: the box of the zonotope in the basis of the left "
-     "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.",
+     "The capsule that holds a zonotope: the interval enclosure of the zonotope in the basis "
+     "of the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.",
      "", "(Zonotope)", false},
     // Capsule.ball_radius (method)
     {"Capsule.ball_radius", "Capsule", "method", "sets", "", "",
@@ -5965,18 +5999,17 @@ const DocRecord doc_records[] = {
      "", "()", true},
     // Capsule.contains (method)
     {"Capsule.contains", "Capsule", "method", "sets", "", "",
-     "Whether the capsule contains the points p (..., N, n), a capsule, a zonotope or a box, "
-     "up to tol in the distance to the axis; the points answer a mask, one flag per point (a "
-     "point (n) a flag per member); a set, for a batch, every member.",
-     "contains - whether a capsule contains points, a capsule, a zonotope or a box\n"
+     "Whether the capsule contains the points p (..., N, n), a capsule, a zonotope or an "
+     "interval, up to tol in the distance to the axis; the points answer a mask, one flag per "
+     "point (a point (n) a flag per member); a set, for a batch, every member.",
+     "contains - whether a capsule contains points, a capsule, a zonotope or an interval\n"
      "\n"
      "A point is inside if its distance to the segment c - g to c + g is at most r. A capsule is "
      "inside\n"
-     "if both ends of its segment, each with its radius, are. A zonotope or a box is inside "
-     "exactly if\n"
-     "its corners are. The empty capsule contains only the empty set, and every capsule contains "
-     "the\n"
-     "empty one. Of a batch of capsules, every member must contain.\n"
+     "if both ends of its segment, each with its radius, are. A zonotope or an interval is inside\n"
+     "exactly if its corners are. The empty capsule contains only the empty set, and every "
+     "capsule\n"
+     "contains the empty one. Of a batch of capsules, every member must contain.\n"
      "\n"
      "Syntax:\n"
      "          mask = C.contains(p);\n"
@@ -5992,7 +6025,7 @@ const DocRecord doc_records[] = {
      "          p - points (..., N, n), or one point (n)\n"
      "          S - a capsule of dimension n\n"
      "          Z - a zonotope of dimension n, at most 12 generators after compact\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   decided exactly\n"
      "            \"approx\"            the same as \"exact\": the capsule has one algorithm\n"
@@ -6026,11 +6059,11 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // Capsule.contains (method)
     {"Capsule.contains", "Capsule", "method", "sets", "", "",
-     "Whether the capsule contains the box I.", "", "(Interval, Tol)", true},
+     "Whether the capsule contains the interval I.", "", "(Interval, Tol)", true},
     // Capsule.contains (method)
     {"Capsule.contains", "Capsule", "method", "sets", "", "",
-     "Whether the capsule contains the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the capsule contains the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // Capsule.convex_hull (method)
     {"Capsule.convex_hull", "Capsule", "method", "sets", "", "",
      "A capsule that contains this one and S: the axis runs between the two centers, and the "
@@ -6362,18 +6395,19 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Capsule.plus (method)
     {"Capsule.plus", "Capsule", "method", "sets", "", "",
-     "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
-     "and the length of the shorter one joins the radius; with a vector the center shifts; "
-     "with a box or a zonotope the center shifts by that of its box and the radius grows by "
-     "the box's.",
-     "plus - the Minkowski sum of a capsule with a capsule, a point, a box or a zonotope\n"
+     "Minkowski sum with a capsule, enclosed: centers add, the longer generator stays, the "
+     "shorter one's length joins the radius; a vector shifts the center, an interval or "
+     "zonotope shifts it by its interval enclosure's center, the radius by the 2-norm of the "
+     "enclosure's half-widths.",
+     "plus - the Minkowski sum of a capsule with a capsule, a point, an interval or a zonotope\n"
      "\n"
      "The sum of two capsules is enclosed: the centers add, the longer generator stays (ours on a "
      "tie)\n"
-     "and the length of the shorter one joins the radius. A point shifts the center. A box or a\n"
-     "zonotope shifts it by the center of its box and widens the radius by the Euclidean norm of "
-     "the\n"
-     "box's half-widths. An empty operand gives the empty capsule.\n"
+     "and the length of the shorter one joins the radius. A point shifts the center. An interval "
+     "or a\n"
+     "zonotope shifts it by the center of its interval enclosure and widens the radius by the "
+     "Euclidean\n"
+     "norm of the half-widths of that enclosure. An empty operand gives the empty capsule.\n"
      "\n"
      "Syntax:\n"
      "          Cres = C.plus(S);\n"
@@ -6385,7 +6419,7 @@ const DocRecord doc_records[] = {
      "          C - a capsule of dimension n\n"
      "          S - a capsule of dimension n\n"
      "          v - a point (..., n)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          Z - a zonotope of dimension n\n"
      "\n"
      "Outputs:\n"
@@ -6397,16 +6431,16 @@ const DocRecord doc_records[] = {
     {"Capsule.plus", "Capsule", "method", "sets", "", "", "The capsule shifted by the point v.", "",
      "(Tensor)", true},
     // Capsule.plus (method)
-    {"Capsule.plus", "Capsule", "method", "sets", "", "", "The sum with a box, as a capsule.", "",
-     "(Interval)", true},
+    {"Capsule.plus", "Capsule", "method", "sets", "", "", "The sum with an interval, as a capsule.",
+     "", "(Interval)", true},
     // Capsule.plus (method)
     {"Capsule.plus", "Capsule", "method", "sets", "", "", "The sum with a zonotope, as a capsule.",
      "", "(Zonotope)", true},
     // Capsule.polytope (method)
     {"Capsule.polytope", "Capsule", "method", "sets", "", "",
      "The polytope of the capsule: exact for a segment or a point, in one dimension, else "
-     "method \"outer\" encloses it by the box in the basis of the generator (\"exact\": "
-     "Error::no_exact_alg, \"inner\": Error::not_supported).",
+     "method \"outer\" encloses it by the interval enclosure in the basis of the generator "
+     "(\"exact\": Error::no_exact_alg, \"inner\": Error::not_supported).",
      "polytope - a polytope that is the capsule, or contains it\n"
      "\n"
      "A point, a segment, a capsule in one dimension and the empty capsule are polytopes. "
@@ -6547,8 +6581,9 @@ const DocRecord doc_records[] = {
      "()", true},
     // Capsule.zonotope (method)
     {"Capsule.zonotope", "Capsule", "method", "sets", "", "",
-     "A zonotope that contains the capsule: the segment plus the box around the ball, with n "
-     "axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).",
+     "A zonotope that contains the capsule: the segment plus the interval enclosure of the "
+     "ball, with n axis generators (docs/cora-differences.md has the tighter enclosure by 5 n "
+     "- 1).",
      "zonotope - a zonotope that contains a capsule\n"
      "\n"
      "The segment is the zonotope with center c and generator g; the ball adds its box, n axis\n"
@@ -6931,14 +6966,18 @@ const DocRecord doc_records[] = {
      "number\n"
      "cidx, cycling through the seven), one of the special colors initialSet, finalSet, "
      "simulations,\n"
-     "unsafe, unsafeLight, safe, invariant, highlight1, highlight2, or \"reachSet\", the blue of "
-     "a\n"
-     "reachable set. The variant \":light\" mixes the color with white, \":dark\" with black, "
-     "alpha being\n"
-     "the share of the color. Raises Error::wrong_value if the identifier is no such name, the "
-     "variant\n"
-     "is unknown, cidx is below 1 for \"reachSet\" and \"next\", num_colors is\n"
-     "below 1 for \"reachSet\", or cidx exceeds num_colors for \"reachSet\".\n"
+     "unsafe, unsafeLight, safe, safeLight, invariant, highlight1, highlight2, or \"reachSet\", "
+     "the blue\n"
+     "of a reachable set. unsafeLight is the light red of cora-macs (unsafe mixed 20% with "
+     "white);\n"
+     "safeLight is safe mixed 20% with white, 0.2 safe + 0.8 per channel. The variant \":light\" "
+     "mixes\n"
+     "the color with white, \":dark\" with black, alpha being the share of the color. Raises\n"
+     "Error::wrong_value if the identifier is no such name, the variant is unknown, cidx is below "
+     "1\n"
+     "for \"reachSet\" and \"next\", num_colors is below 1 for \"reachSet\", or cidx exceeds "
+     "num_colors for\n"
+     "\"reachSet\".\n"
      "\n"
      "Syntax:\n"
      "          c = cora_color(identifier);\n"
@@ -6973,14 +7012,18 @@ const DocRecord doc_records[] = {
      "number\n"
      "cidx, cycling through the seven), one of the special colors initialSet, finalSet, "
      "simulations,\n"
-     "unsafe, unsafeLight, safe, invariant, highlight1, highlight2, or \"reachSet\", the blue of "
-     "a\n"
-     "reachable set. The variant \":light\" mixes the color with white, \":dark\" with black, "
-     "alpha being\n"
-     "the share of the color. Raises Error::wrong_value if the identifier is no such name, the "
-     "variant\n"
-     "is unknown, cidx is below 1 for \"reachSet\" and \"next\", num_colors is\n"
-     "below 1 for \"reachSet\", or cidx exceeds num_colors for \"reachSet\".\n"
+     "unsafe, unsafeLight, safe, safeLight, invariant, highlight1, highlight2, or \"reachSet\", "
+     "the blue\n"
+     "of a reachable set. unsafeLight is the light red of cora-macs (unsafe mixed 20% with "
+     "white);\n"
+     "safeLight is safe mixed 20% with white, 0.2 safe + 0.8 per channel. The variant \":light\" "
+     "mixes\n"
+     "the color with white, \":dark\" with black, alpha being the share of the color. Raises\n"
+     "Error::wrong_value if the identifier is no such name, the variant is unknown, cidx is below "
+     "1\n"
+     "for \"reachSet\" and \"next\", num_colors is below 1 for \"reachSet\", or cidx exceeds "
+     "num_colors for\n"
+     "\"reachSet\".\n"
      "\n"
      "Syntax:\n"
      "          c = cora_color(identifier);\n"
@@ -7036,11 +7079,11 @@ const DocRecord doc_records[] = {
      "constraints\n"
      "must hold. The partial derivatives are formed once, for the contractors and the guard "
      "methods. An\n"
-     "operation that needs the range of f_i over a box evaluates the expression over it, so the "
-     "range\n"
-     "is an enclosure. The set has no interval, center, support function, vertices or random "
-     "points\n"
-     "(Error::noops). What is not available is listed in docs/cora-differences.md.\n"
+     "operation that needs the range of f_i over an interval evaluates the expression over it, so "
+     "the\n"
+     "range is an enclosure. The set has no interval, center, support function, vertices or "
+     "random\n"
+     "points (Error::noops). What is not available is listed in docs/cora-differences.md.\n"
      "\n"
      "Syntax:\n"
      "          LevelSet L(eq, n, ops);\n"
@@ -7123,7 +7166,7 @@ const DocRecord doc_records[] = {
      "            (Error::wrong_input_in_constructor if their number differs)\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          cz - a constrained zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty and not an interval matrix\n"
+     "          I - an interval of dimension n, not empty and not an interval matrix\n"
      "          n - the dimension\n"
      "\n"
      "Outputs:\n"
@@ -7176,7 +7219,7 @@ const DocRecord doc_records[] = {
      "            (Error::wrong_input_in_constructor if their number differs)\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          cz - a constrained zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty and not an interval matrix\n"
+     "          I - an interval of dimension n, not empty and not an interval matrix\n"
      "          n - the dimension\n"
      "\n"
      "Outputs:\n"
@@ -7205,8 +7248,8 @@ const DocRecord doc_records[] = {
      "(ConZonotope)", false},
     // ConPolyZono.ConPolyZono (constructor)
     {"ConPolyZono.ConPolyZono", "ConPolyZono", "constructor", "sets", "", "",
-     "The set of a box: its zonotope with a generator per side, no constraint.", "", "(Interval)",
-     false},
+     "The set of an interval: its zonotope with a generator per side, no constraint.", "",
+     "(Interval)", false},
     // ConPolyZono.b (method)
     {"ConPolyZono.b", "ConPolyZono", "method", "sets", "", "",
      "The offset b of the constraints A x^R = b.", "", "()", true},
@@ -7362,9 +7405,9 @@ const DocRecord doc_records[] = {
      "The dependent generators G (h, n), one per row.", "", "()", false},
     // ConPolyZono.get_subset (method)
     {"ConPolyZono.get_subset", "ConPolyZono", "method", "sets", "", "",
-     "The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes "
-     "center + radius * a in the generators and in the rows.",
-     "get_subset - a constrained polynomial zonotope with one factor restricted to a sub-box\n"
+     "The set at the factor id restricted to val, a sub-interval of [-1, 1]: the factor "
+     "becomes center + radius * a in the generators and in the rows.",
+     "get_subset - a constrained polynomial zonotope with one factor restricted to a sub-interval\n"
      "\n"
      "The factor id becomes cen + rad a, a in [-1, 1], for the center cen and the half-width rad "
      "of\n"
@@ -7581,9 +7624,8 @@ const DocRecord doc_records[] = {
      "returned. Otherwise the generators of both blocks are ranked by Girard's measure ||g||_1 -\n"
      "||g||_inf, the larger first, ties in order. The (order - 1) n best stay, each block in its "
      "own\n"
-     "ranking, and the rest becomes a box of n independent generators, the sums of |g| over the "
-     "dropped\n"
-     "ones. The constraint stays.\n"
+     "ranking, and the rest becomes a box of n independent generators, the sums of |g| over the\n"
+     "dropped ones. The constraint stays.\n"
      "\n"
      "Syntax:\n"
      "          S = cPZ.reduce();\n"
@@ -7630,15 +7672,15 @@ const DocRecord doc_records[] = {
      "(std::string, Tol)", true},
     // ConPolyZono.split (method)
     {"ConPolyZono.split", "ConPolyZono", "method", "sets", "", "",
-     "The halves of the box I (default: interval()) along coordinate dim, each intersected "
-     "with the set.",
+     "The halves of the interval I (default: interval()) along coordinate dim, each "
+     "intersected with the set.",
      "split - the two halves of a constrained polynomial zonotope along a coordinate\n"
      "\n"
-     "The box I (default: the box of the set) is cut at the middle of its side dim. Each half is "
-     "the\n"
-     "zonotope of the part of the box, one generator per side, made a constrained polynomial "
-     "zonotope\n"
-     "and intersected with the set.\n"
+     "The interval I (default: the interval enclosure of the set) is cut at the middle of its side "
+     "dim.\n"
+     "Each half is the zonotope of the part of the interval, one generator per side, made a "
+     "constrained\n"
+     "polynomial zonotope and intersected with the set.\n"
      "\n"
      "Syntax:\n"
      "          [S1, S2] = cPZ.split(dim);\n"
@@ -7647,8 +7689,9 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          cPZ - a constrained polynomial zonotope of dimension n\n"
      "          dim - the coordinate to cut, 0-based, in 0..n-1 (Error::wrong_value otherwise)\n"
-     "          I - a box of dimension n that contains the set; optional, default: the box of the "
-     "set\n"
+     "          I - an interval of dimension n that contains the set; optional, default: the "
+     "interval\n"
+     "            enclosure of the set\n"
      "\n"
      "Outputs:\n"
      "          S1 - the lower half\n"
@@ -7756,7 +7799,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -7780,8 +7823,8 @@ const DocRecord doc_records[] = {
      "The equality matrix A of the constraints A x = b.", "", "()", true},
     // ConZonotope.Bounds (class)
     {"ConZonotope.Bounds", "", "class", "sets", "", "",
-     "The bounds of a batch of constrained zonotopes: the box (l, u) (..., n) and the bounds "
-     "(bl, bu) (..., q) of the factors; NaN and 0 for an empty member.",
+     "The bounds of a batch of constrained zonotopes: the interval (l, u) (..., n) and the "
+     "bounds (bl, bu) (..., q) of the factors; NaN and 0 for an empty member.",
      "con_zonotope - the constructors of a constrained zonotope, checked\n"
      "\n"
      "          cz = {c + G x | |x|_inf <= 1, A x = b}\n"
@@ -7810,7 +7853,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -7871,7 +7914,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -7935,7 +7978,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -7995,7 +8038,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -8053,7 +8096,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -8094,7 +8137,7 @@ const DocRecord doc_records[] = {
      "The constrained zonotope that holds a zonotope bundle.", "", "(ZonoBundle)", false},
     // ConZonotope.ConZonotope (constructor)
     {"ConZonotope.ConZonotope", "ConZonotope", "constructor", "sets", "", "",
-     "The constrained zonotope of a box.", "", "(Interval)", false},
+     "The constrained zonotope of an interval.", "", "(Interval)", false},
     // ConZonotope.Cut (class)
     {"ConZonotope.Cut", "", "class", "sets", "", "",
      "c + G x with A x = b and C x <= d on the factors x in [-1, 1], a single set: c (n), G "
@@ -8128,7 +8171,7 @@ const DocRecord doc_records[] = {
      "          b - constraint offset (batch..., p)\n"
      "          F - factor polytope {x | A x = b}, equalities only, of the batch shape of c\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          P - a bounded polytope of dimension n; with a method: conversions.cpp\n"
      "          bundle - a zonotope bundle of dimension n\n"
      "          n - the dimension\n"
@@ -8172,9 +8215,11 @@ const DocRecord doc_records[] = {
      "The inequality offset d (q).", "", "", false},
     // ConZonotope.Cut.interval_cert (method)
     {"ConZonotope.Cut.interval_cert", "ConZonotope.Cut", "method", "sets", "", "",
-     "The box of the weak-duality bounds at the multipliers (see ConZonotope::interval_cert); "
-     "the second form takes them from the linear programs, empty if there are none.",
-     "interval_cert - the box of a constrained zonotope from dual certificates, in floating point\n"
+     "The interval of the weak-duality bounds at the multipliers (see "
+     "ConZonotope::interval_cert); the second form takes them from the linear programs, empty "
+     "if there are none.",
+     "interval_cert - the interval of a constrained zonotope from dual certificates, in floating "
+     "point\n"
      "\n"
      "The bound along e_i and -e_i of c + G x over the rows C x <= d, the equalities A x = b and "
      "the\n"
@@ -8182,15 +8227,15 @@ const DocRecord doc_records[] = {
      "halves of\n"
      "A x = b. The weights are clamped at 0, the residual of each factor's column is paid by the "
      "unit\n"
-     "box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward. "
-     "The\n"
-     "bound is outer for every multiplier, so a poor or wrong multiplier loosens the box and "
-     "never\n"
-     "makes it unsound; all zero is the box of the zonotope. The form without w takes the "
-     "multipliers\n"
-     "from the dual solutions of the linear programs of every coordinate (the programs only "
-     "propose),\n"
-     "and the box is empty if a program has no solution. Not a batch.\n"
+     "box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward.\n"
+     "The bound is outer for every multiplier, so a poor or wrong multiplier loosens the interval "
+     "and\n"
+     "never makes it unsound; all zero is the interval enclosure of the zonotope. The form without "
+     "w\n"
+     "takes the multipliers from the dual solutions of the linear programs of every coordinate "
+     "(the\n"
+     "programs only propose), and the interval is empty if a program has no solution. Not a "
+     "batch.\n"
      "\n"
      "Syntax:\n"
      "          Interval I = cut.interval_cert();\n"
@@ -8203,17 +8248,18 @@ const DocRecord doc_records[] = {
      "          cut - the set as a ConZonotope::Cut (single set)\n"
      "          cz - constrained zonotope (single set)\n"
      "          w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)\n"
-     "          passes - number of Fourier-Motzkin passes of the box that is intersected with it\n"
+     "          passes - number of Fourier-Motzkin passes of the interval that is intersected with "
+     "it\n"
      "\n"
      "Outputs:\n"
-     "          I - a box that holds the set; empty if a program has no solution\n"
-     "          J - the same box, for the set without rows from the cut\n"
+     "          I - an interval that holds the set; empty if a program has no solution\n"
+     "          J - the same interval, for the set without rows from the cut\n"
      "\n"
      "See also: interval, interval_tight, cut",
      "(Certificate)", false},
     // ConZonotope.Cut.interval_cert (method)
     {"ConZonotope.Cut.interval_cert", "ConZonotope.Cut", "method", "sets", "", "",
-     "The box around the set from its certificates.", "", "()", false},
+     "The interval enclosure of the set from its certificates.", "", "()", false},
     // ConZonotope.Cut.interval_cert_tight (method)
     {"ConZonotope.Cut.interval_cert_tight", "ConZonotope.Cut", "method", "sets", "", "",
      "The coordinatewise cut of interval_cert() and interval_tight(passes); empty if either is "
@@ -8221,30 +8267,33 @@ const DocRecord doc_records[] = {
      "", "(int)", false},
     // ConZonotope.Cut.interval_tight (method)
     {"ConZonotope.Cut.interval_tight", "ConZonotope.Cut", "method", "sets", "", "",
-     "A box that holds the set, from `passes` Fourier-Motzkin passes on the rows (see "
+     "An interval that holds the set, from `passes` Fourier-Motzkin passes on the rows (see "
      "ConZonotope::interval_tight); empty if a pass proves the rows infeasible.",
-     "interval_tight - the box of a constrained zonotope that keeps the constraints, in floating "
-     "point\n"
+     "interval_tight - the interval of a constrained zonotope that keeps the constraints, in "
+     "floats\n"
      "\n"
      "interval solves two linear programs per coordinate. Here the factors are bounded by\n"
      "`passes` passes of Fourier-Motzkin contraction (Koller et al., ICLR 2026, Prop. 3) on the "
      "rows of\n"
      "the constraints from the unit box: each row contracts the box of the previous pass alone, "
-     "and the\n"
-     "contractions intersect. The box is c + G J, with J the bounds of the factors, plus the "
-     "rounding\n"
-     "error. Every operation is one rounded step in a fixed order, so the result is bit-identical\n"
-     "to the formalized definition; it is never tighter than the exact ranges of interval.\n"
+     "and\n"
+     "the contractions intersect. The interval is c + G J, with J the bounds of the factors,\n"
+     "plus the rounding error. Every operation is one rounded step in a fixed order, so the result "
+     "is\n"
+     "bit-identical to the formalized definition; it is never tighter than the exact ranges of\n"
+     "interval.\n"
      "\n"
      "Syntax:\n"
      "          Interval I = cz.interval_tight(passes);\n"
      "          Interval I = cut.interval_tight(passes);\n"
      "\n"
      "Inputs:\n"
-     "          passes - the number of contraction passes (0: the box of the zonotope)\n"
+     "          passes - the number of contraction passes (0: the interval enclosure of the "
+     "zonotope)\n"
      "\n"
      "Outputs:\n"
-     "          I - a box that holds the set; empty if a pass proves the constraints infeasible\n"
+     "          I - an interval that holds the set; empty if a pass proves the constraints "
+     "infeasible\n"
      "\n"
      "See also: interval, cut, approximate_bounds",
      "(int)", false},
@@ -8284,13 +8333,13 @@ const DocRecord doc_records[] = {
      "The sets of the batch are given by their parts; q >= m, the factors without generators are\n"
      "padded. Method \"fourier-motzkin\" tightens the bounds of the factors row by row, at most "
      "max_iter\n"
-     "times, and the box follows from them; \"exact\" solves a linear program per bound on the "
-     "host. The\n"
-     "first num_union_const rows of A x <= b are a union: the bounds are the least and the largest "
-     "of\n"
-     "the bounds of each of these rows with the other rows. A member without a point has NaN "
-     "bounds (0\n"
-     "for bl and bu). Any batch shape works, the result has it too. The union rows are treated\n"
+     "times, and the interval follows from them; \"exact\" solves a linear program per bound on "
+     "the host.\n"
+     "The first num_union_const rows of A x <= b are a union: the bounds are the least and the "
+     "largest\n"
+     "of the bounds of each of these rows with the other rows. A member without a point has NaN "
+     "bounds\n"
+     "(0 for bl and bu). Any batch shape works, the result has it too. The union rows are treated\n"
      "differently from the MATLAB implementation (docs/cora-differences.md).\n"
      "\n"
      "Syntax:\n"
@@ -8323,7 +8372,8 @@ const DocRecord doc_records[] = {
      "oracle\n"
      "\n"
      "Outputs:\n"
-     "          r - the bounds: l, u box of the sets (batch..., n); bl, bu bounds of the factors\n"
+     "          r - the bounds: l, u interval of the sets (batch..., n); bl, bu bounds of the "
+     "factors\n"
      "            (batch..., q)\n"
      "\n"
      "See also: ConZonotope::interval, ConZonotope::interval_tight\n"
@@ -8344,8 +8394,8 @@ const DocRecord doc_records[] = {
      "", "()", true},
     // ConZonotope.cart_prod (method)
     {"ConZonotope.cart_prod", "ConZonotope", "method", "sets", "", "",
-     "The Cartesian product with a constrained zonotope, a zonotope, a box or a point (n2): "
-     "exact; centers stack, generators and constraints sit on the block diagonal.",
+     "The Cartesian product with a constrained zonotope, a zonotope, an interval or a point "
+     "(n2): exact; centers stack, generators and constraints sit on the block diagonal.",
      "cart_prod - the Cartesian product of a constrained zonotope with a set or a point\n"
      "\n"
      "The product is exact: the centers stack, the generators and the constraints sit on the "
@@ -8365,7 +8415,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          S - constrained zonotope of dimension n2\n"
      "          Z - zonotope of dimension n2\n"
-     "          I - box of dimension n2\n"
+     "          I - interval of dimension n2\n"
      "          p - point (batch..., n2), (batch..., n1) as the first operand\n"
      "\n"
      "Outputs:\n"
@@ -8380,7 +8430,7 @@ const DocRecord doc_records[] = {
      "The Cartesian product with a zonotope.", "", "(Zonotope)", true},
     // ConZonotope.cart_prod (method)
     {"ConZonotope.cart_prod", "ConZonotope", "method", "sets", "", "",
-     "The Cartesian product with a box.", "", "(Interval)", true},
+     "The Cartesian product with an interval.", "", "(Interval)", true},
     // ConZonotope.cart_prod (method)
     {"ConZonotope.cart_prod", "ConZonotope", "method", "sets", "", "",
      "The Cartesian product with a point.", "", "(Tensor)", true},
@@ -8488,11 +8538,12 @@ const DocRecord doc_records[] = {
     {"ConZonotope.contains", "ConZonotope", "method", "sets", "", "",
      "Whether the set contains each point of p (..., N, n), or the one point (n), up to tol in "
      "the norm of the set (a linear program per point): a mask (..., N). Not a batch.",
-     "contains - whether a constrained zonotope contains points, a zonotope or a box\n"
+     "contains - whether a constrained zonotope contains points, a zonotope or an interval\n"
      "\n"
      "A point p lies in the set if (p; b) lies in the zonotope with center (c; 0) and generators "
      "(G;\n"
-     "A), a linear program per point. A zonotope or a box lies in it if its corners (the sign\n"
+     "A), a linear program per point. A zonotope or an interval lies in it if its corners (the "
+     "sign\n"
      "combinations of its generators) do, which limits the generators to at most 12. An empty set\n"
      "contains no point. tol also decides whether a set that is a single point holds a point. Not "
      "a\n"
@@ -8509,7 +8560,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          p - points (..., N, n), or one point (n)\n"
      "          S - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   a linear program per point\n"
      "            \"exact:venum\"       the same as \"exact\"\n"
@@ -8522,7 +8573,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Outputs:\n"
      "          mask - one flag per point (..., N), or one flag (...) for a point (n)\n"
-     "          res - true if the whole zonotope or box is in the set\n"
+     "          res - true if the whole zonotope or interval is in the set\n"
      "\n"
      "See also: is_full_dim, Zonotope::contains\n"
      "\n"
@@ -8544,18 +8595,19 @@ const DocRecord doc_records[] = {
      true},
     // ConZonotope.contains (method)
     {"ConZonotope.contains", "ConZonotope", "method", "sets", "", "",
-     "Whether the set contains the box I, by the method.", "", "(Interval, std::string, Tol)",
+     "Whether the set contains the interval I, by the method.", "", "(Interval, std::string, Tol)",
      true},
     // ConZonotope.convex_hull (method)
     {"ConZonotope.convex_hull", "ConZonotope", "method", "sets", "", "",
-     "The convex hull with a constrained zonotope, a zonotope, a box or a point (n): exact. "
-     "method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".",
+     "The convex hull with a constrained zonotope, a zonotope, an interval or a point (n): "
+     "exact. method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".",
      "convex_hull - the convex hull of a constrained zonotope and other sets\n"
      "\n"
      "The hull is exact. It has one more generator for the weight of the two sets and one slack "
      "factor\n"
      "per bound of the scaled factors. For a list of sets the weights of all sets add to one. A\n"
-     "zonotope, a box and a point are constrained zonotopes without constraints (a point has no\n"
+     "zonotope, an interval and a point are constrained zonotopes without constraints (a point has "
+     "no\n"
      "generators).\n"
      "\n"
      "Syntax:\n"
@@ -8570,7 +8622,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          S - constrained zonotope of dimension n\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          p - point (n)\n"
      "          others - list of constrained zonotopes of dimension n; the hull of all of them and "
      "cz\n"
@@ -8590,7 +8642,7 @@ const DocRecord doc_records[] = {
      "The convex hull with a zonotope, by the method.", "", "(Zonotope, std::string)", true},
     // ConZonotope.convex_hull (method)
     {"ConZonotope.convex_hull", "ConZonotope", "method", "sets", "", "",
-     "The convex hull with a box, by the method.", "", "(Interval, std::string)", true},
+     "The convex hull with an interval, by the method.", "", "(Interval, std::string)", true},
     // ConZonotope.convex_hull (method)
     {"ConZonotope.convex_hull", "ConZonotope", "method", "sets", "", "",
      "The convex hull with a point, by the method.", "", "(Tensor, std::string)", true},
@@ -8653,11 +8705,11 @@ const DocRecord doc_records[] = {
      "one:\n"
      "a'G x <= b - a'c, widened by what carrying the row onto the factors rounds off (zero when up "
      "and\n"
-     "down agree) and by the error box of the set (zero). An equality is its two halves, and no "
-     "row is\n"
-     "skipped for being redundant. The result is bit-exact with the formalized float definition; "
-     "boxing\n"
-     "it by interval_tight keeps the rows, as the linear programs of interval do.\n"
+     "down agree) and by the error interval of the set (zero). An equality is its two halves, and "
+     "no\n"
+     "row is skipped for being redundant. The result is bit-exact with the formalized float "
+     "definition;\n"
+     "boxing it by interval_tight keeps the rows, as the linear programs of interval do.\n"
      "\n"
      "Syntax:\n"
      "          ConZonotope::Cut K = cz.cut(P);\n"
@@ -8767,8 +8819,8 @@ const DocRecord doc_records[] = {
     // ConZonotope.generate_random (method)
     {"ConZonotope.generate_random", "ConZonotope", "method", "sets", "", "",
      "A random set: dimension (default that of center, else 1..10), center, nr_generators "
-     "(default 2 n) and nr_constraints (default random); a random point of the box satisfies "
-     "the constraints.",
+     "(default 2 n) and nr_constraints (default random); a random point of the unit box of the "
+     "factors satisfies the constraints.",
      "generate_random - a random constrained zonotope\n"
      "\n"
      "A random zonotope gives the center and the generators. The constraints are satisfied by a "
@@ -8808,22 +8860,22 @@ const DocRecord doc_records[] = {
      "The generators G (batch..., h, n), one per row.", "", "()", true},
     // ConZonotope.intersect (method)
     {"ConZonotope.intersect", "ConZonotope", "method", "sets", "", "",
-     "The intersection with a constrained zonotope, a zonotope or a box: exact; the factors of "
-     "both stay and one equality per dimension makes the points agree. Without zero rows and "
-     "generators (compact).",
+     "The intersection with a constrained zonotope, a zonotope or an interval: exact; the "
+     "factors of both stay and one equality per dimension makes the points agree. Without zero "
+     "rows and generators (compact).",
      "intersect - the intersection of a constrained zonotope with a set\n"
      "\n"
-     "The intersection is exact. For a constrained zonotope, a zonotope and a box one equality "
-     "per\n"
-     "dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, each "
-     "with\n"
-     "its constraints, and the result has no zero rows and generators (compact). A polytope adds "
-     "its\n"
-     "equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r = m "
-     "with\n"
-     "a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is "
-     "skipped\n"
-     "for a constrained hyperplane. The result keeps the new factors. Not a batch for a polytope.\n"
+     "The intersection is exact. For a constrained zonotope, a zonotope and an interval one "
+     "equality\n"
+     "per dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, "
+     "each\n"
+     "with its constraints, and the result has no zero rows and generators (compact). A polytope "
+     "adds\n"
+     "its equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r "
+     "= m\n"
+     "with a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is\n"
+     "skipped for a constrained hyperplane. The result keeps the new factors. Not a batch for a\n"
+     "polytope.\n"
      "\n"
      "Syntax:\n"
      "          cZres = cz.intersect(S);\n"
@@ -8835,7 +8887,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          S - constrained zonotope of dimension n\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          P - polytope of dimension n\n"
      "\n"
      "Outputs:\n"
@@ -8854,7 +8906,7 @@ const DocRecord doc_records[] = {
      "The intersection with a zonotope.", "", "(Zonotope)", true},
     // ConZonotope.intersect (method)
     {"ConZonotope.intersect", "ConZonotope", "method", "sets", "", "",
-     "The intersection with a box.", "", "(Interval)", true},
+     "The intersection with an interval.", "", "(Interval)", true},
     // ConZonotope.intersect (method)
     {"ConZonotope.intersect", "ConZonotope", "method", "sets", "", "",
      "With a polytope: exact; its equalities become constraints, and every inequality the set "
@@ -8919,10 +8971,11 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, Tensor, StripObserver)", true},
     // ConZonotope.interval_cert (method)
     {"ConZonotope.interval_cert", "ConZonotope", "method", "sets", "", "",
-     "The box of the weak-duality bounds along +e_i and -e_i, each at the multipliers w (see "
-     "CertWeights) in a fixed directed order: outer for every w. Pure float arithmetic, "
-     "bit-exact with the formalized box at the same multipliers.",
-     "interval_cert - the box of a constrained zonotope from dual certificates, in floating point\n"
+     "The interval of the weak-duality bounds along +e_i and -e_i, each at the multipliers w "
+     "(see CertWeights) in a fixed directed order: outer for every w. Pure float arithmetic, "
+     "bit-exact with the formalized interval at the same multipliers.",
+     "interval_cert - the interval of a constrained zonotope from dual certificates, in floating "
+     "point\n"
      "\n"
      "The bound along e_i and -e_i of c + G x over the rows C x <= d, the equalities A x = b and "
      "the\n"
@@ -8930,15 +8983,15 @@ const DocRecord doc_records[] = {
      "halves of\n"
      "A x = b. The weights are clamped at 0, the residual of each factor's column is paid by the "
      "unit\n"
-     "box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward. "
-     "The\n"
-     "bound is outer for every multiplier, so a poor or wrong multiplier loosens the box and "
-     "never\n"
-     "makes it unsound; all zero is the box of the zonotope. The form without w takes the "
-     "multipliers\n"
-     "from the dual solutions of the linear programs of every coordinate (the programs only "
-     "propose),\n"
-     "and the box is empty if a program has no solution. Not a batch.\n"
+     "box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward.\n"
+     "The bound is outer for every multiplier, so a poor or wrong multiplier loosens the interval "
+     "and\n"
+     "never makes it unsound; all zero is the interval enclosure of the zonotope. The form without "
+     "w\n"
+     "takes the multipliers from the dual solutions of the linear programs of every coordinate "
+     "(the\n"
+     "programs only propose), and the interval is empty if a program has no solution. Not a "
+     "batch.\n"
      "\n"
      "Syntax:\n"
      "          Interval I = cut.interval_cert();\n"
@@ -8951,47 +9004,52 @@ const DocRecord doc_records[] = {
      "          cut - the set as a ConZonotope::Cut (single set)\n"
      "          cz - constrained zonotope (single set)\n"
      "          w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)\n"
-     "          passes - number of Fourier-Motzkin passes of the box that is intersected with it\n"
+     "          passes - number of Fourier-Motzkin passes of the interval that is intersected with "
+     "it\n"
      "\n"
      "Outputs:\n"
-     "          I - a box that holds the set; empty if a program has no solution\n"
-     "          J - the same box, for the set without rows from the cut\n"
+     "          I - an interval that holds the set; empty if a program has no solution\n"
+     "          J - the same interval, for the set without rows from the cut\n"
      "\n"
      "See also: interval, interval_tight, cut",
      "(Certificate)", false},
     // ConZonotope.interval_cert (method)
     {"ConZonotope.interval_cert", "ConZonotope", "method", "sets", "", "",
      "The same at the dual solutions of the linear programs of interval (the solver proposes, "
-     "the bound checks): outer whatever the solver says, the empty box if a program has no "
-     "solution. Not a batch.",
+     "the bound checks): outer whatever the solver says, the empty interval if a program has "
+     "no solution. Not a batch.",
      "", "()", false},
     // ConZonotope.interval_tight (method)
     {"ConZonotope.interval_tight", "ConZonotope", "method", "sets", "", "",
-     "A box that holds the set and keeps the constraints, from `passes` Fourier-Motzkin passes "
-     "(Koller et al., ICLR 2026) from the unit box on the factors; pure float arithmetic, the "
-     "bits of the formalized box. Never tighter than interval (a program per bound).",
-     "interval_tight - the box of a constrained zonotope that keeps the constraints, in floating "
-     "point\n"
+     "An interval that holds the set and keeps the constraints, from `passes` Fourier-Motzkin "
+     "passes (Koller et al., ICLR 2026) from the unit box on the factors; pure float "
+     "arithmetic, the bits of the formalized interval. Never tighter than interval (a program "
+     "per bound).",
+     "interval_tight - the interval of a constrained zonotope that keeps the constraints, in "
+     "floats\n"
      "\n"
      "interval solves two linear programs per coordinate. Here the factors are bounded by\n"
      "`passes` passes of Fourier-Motzkin contraction (Koller et al., ICLR 2026, Prop. 3) on the "
      "rows of\n"
      "the constraints from the unit box: each row contracts the box of the previous pass alone, "
-     "and the\n"
-     "contractions intersect. The box is c + G J, with J the bounds of the factors, plus the "
-     "rounding\n"
-     "error. Every operation is one rounded step in a fixed order, so the result is bit-identical\n"
-     "to the formalized definition; it is never tighter than the exact ranges of interval.\n"
+     "and\n"
+     "the contractions intersect. The interval is c + G J, with J the bounds of the factors,\n"
+     "plus the rounding error. Every operation is one rounded step in a fixed order, so the result "
+     "is\n"
+     "bit-identical to the formalized definition; it is never tighter than the exact ranges of\n"
+     "interval.\n"
      "\n"
      "Syntax:\n"
      "          Interval I = cz.interval_tight(passes);\n"
      "          Interval I = cut.interval_tight(passes);\n"
      "\n"
      "Inputs:\n"
-     "          passes - the number of contraction passes (0: the box of the zonotope)\n"
+     "          passes - the number of contraction passes (0: the interval enclosure of the "
+     "zonotope)\n"
      "\n"
      "Outputs:\n"
-     "          I - a box that holds the set; empty if a pass proves the constraints infeasible\n"
+     "          I - an interval that holds the set; empty if a pass proves the constraints "
+     "infeasible\n"
      "\n"
      "See also: interval, cut, approximate_bounds",
      "(int)", false},
@@ -9014,16 +9072,17 @@ const DocRecord doc_records[] = {
     // ConZonotope.is_full_dim (method)
     {"ConZonotope.is_full_dim", "ConZonotope", "method", "sets", "", "",
      "Whether the set has a nonempty interior: the generators, restricted to the directions "
-     "the constraints and the box leave free, span the space (up to tol). The second form also "
-     "gives a basis of the span.",
+     "the constraints and the unit box leave free, span the space (up to tol). The second form "
+     "also gives a basis of the span.",
      "is_full_dim - whether a constrained zonotope has a nonempty interior, and the subspace it "
      "spans\n"
      "\n"
      "The free directions are those that the equalities and the unit box leave to the factors. "
      "CORA\n"
-     "tests rank(G null(A)) = n, which holds for a set that the box pins to a point and for an "
-     "empty\n"
-     "one; the factors that the programs fix are left out here (docs/cora-differences.md). Not a\n"
+     "tests rank(G null(A)) = n, which holds for a set that the unit box pins to a point and for "
+     "an\n"
+     "empty one; the factors that the programs fix are left out here (docs/cora-differences.md). "
+     "Not a\n"
      "batch.\n"
      "\n"
      "Syntax:\n"
@@ -9047,17 +9106,17 @@ const DocRecord doc_records[] = {
      "(Tol)", true},
     // ConZonotope.is_intersecting (method)
     {"ConZonotope.is_intersecting", "ConZonotope", "method", "sets", "", "",
-     "Whether the set and a constrained zonotope, a zonotope, a box or points (..., n) "
-     "intersect: method \"exact\" (a linear program) or \"approx\" (the boxes overlap). Not a "
-     "batch.",
+     "Whether the set and a constrained zonotope, a zonotope, an interval or points (..., n) "
+     "intersect: method \"exact\" (a linear program) or \"approx\" (the interval enclosures "
+     "overlap). Not a batch.",
      "is_intersecting - whether a constrained zonotope and a set or points intersect\n"
      "\n"
      "Two sets intersect if the intersection has a point (a linear program), or, for \"approx\", "
      "if their\n"
-     "boxes overlap, which can say true for disjoint sets. The sets are compared without "
-     "tolerance. A\n"
-     "point intersects if it lies in the set (a flag per point). A box without points intersects\n"
-     "nothing. Not a batch.\n"
+     "interval enclosures overlap, which can say true for disjoint sets. The sets are compared "
+     "without\n"
+     "tolerance. A point intersects if it lies in the set (a flag per point). An interval without\n"
+     "points intersects nothing. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          res = cz.is_intersecting(S);\n"
@@ -9071,11 +9130,11 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          S - constrained zonotope of dimension n\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          p - points (..., n), one per row\n"
      "          method - how the sets are compared (optional):\n"
      "            \"exact\" (default)   a linear program\n"
-     "            \"approx\"            the boxes overlap\n"
+     "            \"approx\"            the interval enclosures overlap\n"
      "          tol - for points, the tolerance of contains; for sets only checked; optional, "
      "default:\n"
      "            the repository tolerance\n"
@@ -9092,17 +9151,17 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // ConZonotope.is_intersecting (method)
     {"ConZonotope.is_intersecting", "ConZonotope", "method", "sets", "", "",
-     "Whether the set intersects the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the set intersects the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // ConZonotope.is_intersecting (method)
     {"ConZonotope.is_intersecting", "ConZonotope", "method", "sets", "", "",
      "Whether the set intersects each point p (..., n), by the method: a flag per point.", "",
      "(Tensor, std::string, Tol)", true},
     // ConZonotope.isequal (method)
     {"ConZonotope.isequal", "ConZonotope", "method", "sets", "", "",
-     "Whether the set equals a constrained zonotope, a zonotope or a box: the same data up to "
-     "the order of the factors, else the vertices of each lie in the other. Not a batch. tol "
-     "default: the repository tolerance.",
+     "Whether the set equals a constrained zonotope, a zonotope or an interval: the same data "
+     "up to the order of the factors, else the vertices of each lie in the other. Not a batch. "
+     "tol default: the repository tolerance.",
      "isequal - whether a constrained zonotope equals a set\n"
      "\n"
      "Two empty sets are equal and an empty and a nonempty set are not. Two points are equal if "
@@ -9111,7 +9170,8 @@ const DocRecord doc_records[] = {
      "agree up\n"
      "to their order, else if each contains the vertex candidates of the other (points of the set "
      "that\n"
-     "include its vertices). A zonotope or a box equals a set without constraints that is that\n"
+     "include its vertices). A zonotope or an interval equals a set without constraints that is "
+     "that\n"
      "zonotope. A different dimension is false. Not a batch.\n"
      "\n"
      "Syntax:\n"
@@ -9124,7 +9184,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope\n"
      "          S - constrained zonotope\n"
      "          Z - zonotope\n"
-     "          I - box\n"
+     "          I - interval\n"
      "          tol - what counts as equal (as within_tol); optional, default: the repository "
      "tolerance\n"
      "\n"
@@ -9138,7 +9198,7 @@ const DocRecord doc_records[] = {
      "Whether the set equals the zonotope Z.", "", "(Zonotope, Tol)", true},
     // ConZonotope.isequal (method)
     {"ConZonotope.isequal", "ConZonotope", "method", "sets", "", "",
-     "Whether the set equals the box I.", "", "(Interval, Tol)", true},
+     "Whether the set equals the interval I.", "", "(Interval, Tol)", true},
     // ConZonotope.lift (method)
     {"ConZonotope.lift", "ConZonotope", "method", "sets", "", "",
      "The set in N dimensions whose state dims[i] is state i (a permutation: new dimensions "
@@ -9202,9 +9262,9 @@ const DocRecord doc_records[] = {
      "the\n"
      "support of S along the directions that the constraints give them, a subset, and gives the "
      "empty\n"
-     "set if that exceeds 1. The inner methods take a zonotope or a box. A point translates the "
-     "set.\n"
-     "Not a batch.\n"
+     "set if that exceeds 1. The inner methods take a zonotope or an interval. A point translates "
+     "the\n"
+     "set. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          cZres = cz.mink_diff(S);\n"
@@ -9213,7 +9273,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          cz - constrained zonotope of dimension n\n"
-     "          S - zonotope or box of dimension n\n"
+     "          S - zonotope or interval of dimension n\n"
      "          p - point (n)\n"
      "          method - how the difference is computed:\n"
      "            \"exact\" (default)   intersection of translates\n"
@@ -9241,7 +9301,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, ConZonotope)", false},
     // ConZonotope.operator+ (operator)
     {"ConZonotope.operator+", "ConZonotope", "operator", "sets", "", "",
-     "The sum of a box and a constrained zonotope.", "", "(Interval, ConZonotope)", false},
+     "The sum of an interval and a constrained zonotope.", "", "(Interval, ConZonotope)", false},
     // ConZonotope.origin (method)
     {"ConZonotope.origin", "ConZonotope", "method", "sets", "", "",
      "The origin {0} in n dimensions (no generators, no constraints), n >= 1.",
@@ -9260,8 +9320,8 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // ConZonotope.plus (method)
     {"ConZonotope.plus", "ConZonotope", "method", "sets", "", "",
-     "The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n): "
-     "exact; centers add, generators join, constraints on the block diagonal.",
+     "The Minkowski sum with a constrained zonotope, a zonotope, an interval or a point v "
+     "(..., n): exact; centers add, generators join, constraints on the block diagonal.",
      "plus - the Minkowski sum of a constrained zonotope with a set or a point\n"
      "\n"
      "The sum is exact: the centers add, the generators of both join and the constraints sit on "
@@ -9279,7 +9339,7 @@ const DocRecord doc_records[] = {
      "          cz - constrained zonotope of dimension n\n"
      "          S - constrained zonotope of dimension n\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          v - point (batch..., n)\n"
      "\n"
      "Outputs:\n"
@@ -9298,7 +9358,7 @@ const DocRecord doc_records[] = {
      "The sum with a zonotope, as a constrained zonotope.", "", "(Zonotope)", true},
     // ConZonotope.plus (method)
     {"ConZonotope.plus", "ConZonotope", "method", "sets", "", "",
-     "The sum with a box, as a constrained zonotope.", "", "(Interval)", true},
+     "The sum with an interval, as a constrained zonotope.", "", "(Interval)", true},
     // ConZonotope.plus (method)
     {"ConZonotope.plus", "ConZonotope", "method", "sets", "", "", "The set shifted by the point v.",
      "", "(Tensor)", true},
@@ -9457,8 +9517,8 @@ const DocRecord doc_records[] = {
      "          type - the type to compare with:\n"
      "            \"emptySet\"       no factor vector satisfies the constraints (a linear "
      "program)\n"
-     "            \"origin\"         the box around the set is the origin\n"
-     "            \"point\"          the box around the set is a point\n"
+     "            \"origin\"         the interval enclosure of the set is the origin\n"
+     "            \"point\"          the interval enclosure of the set is a point\n"
      "            \"interval\"       no constraints and the generators lie on the axes\n"
      "            \"zonotope\"       no constraints\n"
      "            \"hyperplane\"     dimension 1 and a point\n"
@@ -9525,18 +9585,18 @@ const DocRecord doc_records[] = {
      "(std::string)", true},
     // ConZonotope.split (method)
     {"ConZonotope.split", "ConZonotope", "method", "sets", "", "",
-     "The two halves of the set cut at the center of coordinate N (0-based) of its box: the "
-     "intersections with the halves of the box; and the list for every coordinate (split(cZ)). "
-     "They cover the set. Not a batch.",
+     "The two halves of the set cut at the center of coordinate N (0-based) of its interval "
+     "enclosure: the intersections with the halves of that enclosure; and the list for every "
+     "coordinate (split(cZ)). They cover the set. Not a batch.",
      "split - a constrained zonotope cut into two that cover it\n"
      "\n"
-     "The pieces are the intersections of the set with the two halves of its box cut at the middle "
-     "(inf\n"
-     "+ sup) / 2 of coordinate N. Without N the result has one pair per coordinate. The pieces "
-     "cover\n"
-     "the set and are exact up to the linear programs of the box. An empty set is "
-     "Error::empty_set. Not\n"
-     "a batch.\n"
+     "The pieces are the intersections of the set with the two halves of its interval enclosure "
+     "cut at\n"
+     "the middle (inf + sup) / 2 of coordinate N. Without N the result has one pair per "
+     "coordinate. The\n"
+     "pieces cover the set and are exact up to the linear programs of the interval enclosure. An "
+     "empty\n"
+     "set is Error::empty_set. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          [cZ1, cZ2] = cz.split(N);\n"
@@ -9544,7 +9604,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          cz - constrained zonotope of dimension n, not empty\n"
-     "          N - a coordinate of the box around the set, 0-based\n"
+     "          N - a coordinate of the interval enclosure of the set, 0-based\n"
      "\n"
      "Outputs:\n"
      "          cZ1 - the piece below the middle of coordinate N\n"
@@ -9560,7 +9620,7 @@ const DocRecord doc_records[] = {
     // ConZonotope.support_function_range (method)
     {"ConZonotope.support_function_range", "ConZonotope", "method", "sets", "", "",
      "The least and the largest value of d'x over the set for a direction d (n): two linear "
-     "programs over the factors, with or without constraints; the empty box if the set is "
+     "programs over the factors, with or without constraints; the empty interval if the set is "
      "empty. Not a batch.",
      "", "(Tensor)", false},
     // ConZonotope.unite (method)
@@ -9592,7 +9652,7 @@ const DocRecord doc_records[] = {
      "          others - list of constrained zonotopes of dimension n\n"
      "          S - constrained zonotope of dimension n\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          p - point (n)\n"
      "          method - how the union is enclosed (optional):\n"
      "            \"linprog\" (default)   the iterative union, rescaled by a linear program\n"
@@ -9621,7 +9681,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, std::optional<int>)", true},
     // ConZonotope.unite (method)
     {"ConZonotope.unite", "ConZonotope", "method", "sets", "", "",
-     "The union with a box, enclosed by a constrained zonotope, by the method.", "",
+     "The union with an interval, enclosed by a constrained zonotope, by the method.", "",
      "(Interval, std::string, std::optional<int>)", true},
     // ConZonotope.unite (method)
     {"ConZonotope.unite", "ConZonotope", "method", "sets", "", "",
@@ -9630,7 +9690,7 @@ const DocRecord doc_records[] = {
     // ConZonotope.zono_bundle (method)
     {"ConZonotope.zono_bundle", "ConZonotope", "method", "sets", "", "",
      "The same set as a bundle of zonotopes: the factors solved from the constraints are "
-     "bounded by the slabs of the box, one zonotope per factor. Not a batch.",
+     "bounded by the slabs of the unit box, one zonotope per factor. Not a batch.",
      "zono_bundle - a constrained zonotope as a zonotope bundle\n"
      "\n"
      "The factors are p + T y for a particular solution p of A x = b and a basis T of the null "
@@ -9662,13 +9722,12 @@ const DocRecord doc_records[] = {
      "\n"
      "Method \"nullSpace\" solves the constraints for a particular solution p and a basis T of the "
      "null\n"
-     "space of A: the factors are p + T y, y ranges over a box found by a linear program per "
-     "bound, and\n"
-     "the zonotope is the image of that box. Method \"reduce\" reduces the set to about n + 1 "
-     "generators\n"
-     "per dimension (Girard) and drops the constraints. A set without constraints is its zonotope. "
-     "An\n"
-     "empty set is Error::empty_set, there is no empty zonotope. Not a batch.\n"
+     "space of A: the factors are p + T y, y ranges over a box found by a linear program per\n"
+     "bound, and the zonotope is the image of that box. Method \"reduce\" reduces the set to about "
+     "n\n"
+     "+ 1 generators per dimension (Girard) and drops the constraints. A set without constraints "
+     "is its\n"
+     "zonotope. An empty set is Error::empty_set, there is no empty zonotope. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          Z = cz.zonotope();\n"
@@ -9927,7 +9986,7 @@ const DocRecord doc_records[] = {
     // ContSet.enclose (method)
     {"ContSet.enclose", "ContSet", "method", "sets", "", "",
      "A set that encloses this one and S2: the class of this set, which takes the operand it "
-     "can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.",
+     "can (an interval and an interval, a zonotope and a zonotope); Error::noops otherwise.",
      "", "(ContSet)", true},
     // ContSet.enlarge (method)
     {"ContSet.enlarge", "ContSet", "method", "sets", "", "",
@@ -9944,7 +10003,8 @@ const DocRecord doc_records[] = {
      "", "(Rng, std::optional<int64_t>, std::vector<std::string>)", false},
     // ContSet.interval (method)
     {"ContSet.interval", "ContSet", "method", "sets", "", "",
-     "The smallest axis-aligned box containing the set.", "", "()", true},
+     "The interval enclosure of the set, the tightest one where the class can compute it.", "",
+     "()", true},
     // ContSet.is_bounded (method)
     {"ContSet.is_bounded", "ContSet", "method", "sets", "", "",
      "Whether the set is bounded; for a batch, whether every member is.", "", "()", true},
@@ -9957,8 +10017,8 @@ const DocRecord doc_records[] = {
     // ContSet.lift (method)
     {"ContSet.lift", "ContSet", "method", "sets", "", "",
      "The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default "
-     "0..n-1). A class defines what the other coordinates are: unbounded for a box, absent for "
-     "a zonotope, which therefore needs N = n and a permutation.",
+     "0..n-1). A class defines what the other coordinates are: unbounded for an interval, "
+     "absent for a zonotope, which therefore needs N = n and a permutation.",
      "", "(int64_t, std::optional<std::vector<int64_t>>)", true},
     // ContSet.linear_map (method)
     {"ContSet.linear_map", "ContSet", "method", "sets", "", "",
@@ -10109,8 +10169,9 @@ const DocRecord doc_records[] = {
      "The number of actions: the inputs of the plant.", "", "()", false},
     // CtrlEnvironment.initial_set (method)
     {"CtrlEnvironment.initial_set", "CtrlEnvironment", "method", "nn.rl", "", "",
-     "The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.", "",
-     "(EnvOptions::Initial)", true},
+     "The set of the initial states: the interval of x0 as a zonotope, or its center/inf/sup "
+     "point.",
+     "", "(EnvOptions::Initial)", true},
     // CtrlEnvironment.num_envs (method)
     {"CtrlEnvironment.num_envs", "CtrlEnvironment", "method", "nn.rl", "", "",
      "The number of environments.", "", "()", false},
@@ -10782,7 +10843,7 @@ const DocRecord doc_records[] = {
      "          tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, "
      "default:\n"
      "            the repository tolerance\n"
-     "          I - a box of dimension n, with a method: conversions.cpp\n"
+     "          I - an interval of dimension n, with a method: conversions.cpp\n"
      "          Z - a zonotope of dimension n, with a method: conversions.cpp\n"
      "          P - a bounded polytope of dimension n, with a method: conversions.cpp\n"
      "          C - a capsule of dimension n, with a method: conversions.cpp\n"
@@ -10840,7 +10901,7 @@ const DocRecord doc_records[] = {
      "          tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, "
      "default:\n"
      "            the repository tolerance\n"
-     "          I - a box of dimension n, with a method: conversions.cpp\n"
+     "          I - an interval of dimension n, with a method: conversions.cpp\n"
      "          Z - a zonotope of dimension n, with a method: conversions.cpp\n"
      "          P - a bounded polytope of dimension n, with a method: conversions.cpp\n"
      "          C - a capsule of dimension n, with a method: conversions.cpp\n"
@@ -10867,8 +10928,8 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, Tol)", false},
     // Ellipsoid.Ellipsoid (constructor)
     {"Ellipsoid.Ellipsoid", "Ellipsoid", "constructor", "sets", "", "",
-     "The ellipsoid of Interval::ellipsoid: it holds the box, radii widened to 5e-3; \"inner\" "
-     "and a box with a flat edge need an SDP, Error::not_supported.",
+     "The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "
+     "\"inner\" and an interval with a flat edge need an SDP, Error::not_supported.",
      "", "(Interval, std::string)", false},
     // Ellipsoid.Ellipsoid (constructor)
     {"Ellipsoid.Ellipsoid", "Ellipsoid", "constructor", "sets", "", "",
@@ -10928,7 +10989,7 @@ const DocRecord doc_records[] = {
      "          tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, "
      "default:\n"
      "            the repository tolerance\n"
-     "          I - a box of dimension n, with a method: conversions.cpp\n"
+     "          I - an interval of dimension n, with a method: conversions.cpp\n"
      "          Z - a zonotope of dimension n, with a method: conversions.cpp\n"
      "          P - a bounded polytope of dimension n, with a method: conversions.cpp\n"
      "          C - a capsule of dimension n, with a method: conversions.cpp\n"
@@ -10981,16 +11042,16 @@ const DocRecord doc_records[] = {
     // Ellipsoid.cart_prod (method)
     {"Ellipsoid.cart_prod", "Ellipsoid", "method", "sets", "", "",
      "The Cartesian product with an ellipsoid or a point (..., n2), method \"outer\": exact for "
-     "a point, else the ellipsoid of the product of the two bounding boxes.",
+     "a point, else the ellipsoid of the product of the two interval enclosures.",
      "cart_prod - the Cartesian product of an ellipsoid with an ellipsoid or a point\n"
      "\n"
      "With a point the product is exact: the centers stack and Q is padded with zeros. With an\n"
-     "ellipsoid the result is the ellipsoid of the product of the two bounding boxes: each box is\n"
-     "widened to radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) around the "
-     "center\n"
-     "of the box, r the radii and k the number of nonzero radii. Both operands have one batch "
-     "shape and\n"
-     "are not empty.\n"
+     "ellipsoid the result is the ellipsoid of the product of the two interval enclosures: each\n"
+     "interval is widened to radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) "
+     "around\n"
+     "the center of the interval, r the radii and k the number of nonzero radii. Both operands "
+     "have one\n"
+     "batch shape and are not empty.\n"
      "\n"
      "Syntax:\n"
      "          R = E.cart_prod(S);\n"
@@ -11021,16 +11082,19 @@ const DocRecord doc_records[] = {
      "(Tensor, Ellipsoid, std::string)", true},
     // Ellipsoid.contains (method)
     {"Ellipsoid.contains", "Ellipsoid", "method", "sets", "", "",
-     "Whether the ellipsoid contains the points p (..., n), a zonotope or a box, up to tol in "
-     "the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.",
-     "contains - whether an ellipsoid contains points, a zonotope, a box or an ellipsoid\n"
+     "Whether the ellipsoid contains the points p (..., n), a zonotope or an interval, up to "
+     "tol in the norm of the ellipsoid. The points answer a mask, one flag per point. Not a "
+     "batch.",
+     "contains - whether an ellipsoid contains points, a zonotope, an interval or an ellipsoid\n"
      "\n"
      "A point x is contained if its ellipsoid norm (x - q)' Q^+ (x - q) is at most 1 + tol. A "
      "zonotope\n"
-     "(a box is its zonotope) is contained if all its vertices are, found by a search over the "
-     "signs of\n"
-     "the generators, longest first, that cuts a branch when no completion can exceed 1 + tol. An\n"
-     "unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only\n"
+     "(an interval is its zonotope) is contained if all its vertices are, found by a search over "
+     "the\n"
+     "signs of the generators, longest first, that cuts a branch when no completion can exceed 1 + "
+     "tol.\n"
+     "An unbounded set is not contained, an empty one is. An ellipsoid that is a point contains "
+     "only\n"
      "points within tol of it, an empty one only the empty set. A contained set that is a point "
      "is\n"
      "compared with the tolerance (docs/cora-differences.md). An ellipsoid is contained only if it "
@@ -11049,7 +11113,7 @@ const DocRecord doc_records[] = {
      "          E - ellipsoid of dimension n, not a batch\n"
      "          p - points (..., n), one per row\n"
      "          Z - zonotope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          S - ellipsoid of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   decided exactly\n"
@@ -11079,8 +11143,8 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // Ellipsoid.contains (method)
     {"Ellipsoid.contains", "Ellipsoid", "method", "sets", "", "",
-     "Whether the ellipsoid contains the box S, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the ellipsoid contains the interval S, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // Ellipsoid.contains (method)
     {"Ellipsoid.contains", "Ellipsoid", "method", "sets", "", "",
      "Whether the ellipsoid contains the ellipsoid S, by the method.", "",
@@ -11930,9 +11994,9 @@ const DocRecord doc_records[] = {
      "\n"
      "A set without points: its only data is the dimension n. Immutable: every operation returns a "
      "new\n"
-     "set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty box's, and it "
-     "has\n"
-     "no random points: the shape is (0, n).\n"
+     "set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty interval's, "
+     "and it\n"
+     "has no random points: the shape is (0, n).\n"
      "\n"
      "Syntax:\n"
      "          EmptySet E(n);\n"
@@ -11962,9 +12026,9 @@ const DocRecord doc_records[] = {
      "\n"
      "A set without points: its only data is the dimension n. Immutable: every operation returns a "
      "new\n"
-     "set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty box's, and it "
-     "has\n"
-     "no random points: the shape is (0, n).\n"
+     "set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty interval's, "
+     "and it\n"
+     "has no random points: the shape is (0, n).\n"
      "\n"
      "Syntax:\n"
      "          EmptySet E(n);\n"
@@ -12452,12 +12516,14 @@ const DocRecord doc_records[] = {
      "Refuses invalid options for a state dimension n.", "", "(int64_t)", false},
     // EnvOptions.x0_inf (property)
     {"EnvOptions.x0_inf", "EnvOptions", "property", "nn.rl", "", "",
-     "The box of the initial states and how a state is drawn from it ('symmetric': a corner).", "",
-     "", false},
+     "The interval of the initial states and how a state is drawn from it ('symmetric': a "
+     "corner).",
+     "", "", false},
     // EnvOptions.x0_sup (property)
     {"EnvOptions.x0_sup", "EnvOptions", "property", "nn.rl", "", "",
-     "The box of the initial states and how a state is drawn from it ('symmetric': a corner).", "",
-     "", false},
+     "The interval of the initial states and how a state is drawn from it ('symmetric': a "
+     "corner).",
+     "", "", false},
     // Environment (class)
     {"Environment", "", "class", "nn.rl", "", "",
      "What an agent acts in: batched environments on a device.", "", "", true},
@@ -12545,9 +12611,9 @@ const DocRecord doc_records[] = {
      "the sampling step, required", "", "", false},
     // ExplainOptions (class)
     {"ExplainOptions", "", "class", "nn", "", "",
-     "The options of explain (no verbose output, no plots). A set of freed features keeps the "
-     "class if the network on their box as a zonotope (poly_method regression, the default) "
-     "has every logit difference at most 0; a regression network: output radius <= "
+     "explain's options (no verbose output, no plots). Freed features keep the class if the "
+     "network on the input's interval with them moved, as a zonotope (poly_method regression "
+     "by default), has every logit difference <= 0; a regression network: output radius <= "
      "output_threshold.",
      "neural_network - the constructors of NeuralNetwork, checked\n"
      "\n"
@@ -12606,8 +12672,8 @@ const DocRecord doc_records[] = {
      "", "", false},
     // ExplainOptions.output_threshold (property)
     {"ExplainOptions.output_threshold", "ExplainOptions", "property", "nn", "", "",
-     "A regression network is verified if the radius of its output box is at most this.", "", "",
-     false},
+     "A regression network is verified if the radius of its output interval is at most this.", "",
+     "", false},
     // ExplainOptions.refine_method (property)
     {"ExplainOptions.refine_method", "ExplainOptions", "property", "nn", "", "",
      "\"all\" (the next reduction rate of refine_steps) or \"rand\" (a random rate); "
@@ -12759,13 +12825,14 @@ const DocRecord doc_records[] = {
      "The derivative with respect to the i-th variable.", "", "(int)", true},
     // Expr.enclose (method)
     {"Expr.enclose", "Expr", "method", "cora", "expr", "",
-     "A range that contains every value of the expression over the box x (one Range per "
+     "A range that contains every value of the expression over the interval x (one Range per "
      "variable, all of one shape); it is exact for a variable that occurs once.",
      "", "(std::vector<Range>)", false},
     // Expr.enclose (method)
     {"Expr.enclose", "Expr", "method", "cora", "expr", "",
-     "The ranges of all expressions over the box x; a shared subexpression is enclosed once.", "",
-     "(std::vector<Expr>, std::vector<Range>)", false},
+     "The ranges of all expressions over the interval x; a shared subexpression is enclosed "
+     "once.",
+     "", "(std::vector<Expr>, std::vector<Range>)", false},
     // Expr.enclose_nonzero (method)
     {"Expr.enclose_nonzero", "Expr", "method", "cora", "expr", "",
      "As enclose, one entry per expression, in one pass over the nonzero ones; a zero is "
@@ -12956,12 +13023,6 @@ const DocRecord doc_records[] = {
      "\n"
      "See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp",
      "", false},
-    // Figure.Layer.a (property)
-    {"Figure.Layer.a", "Figure.Layer", "property", "plotting", "", "",
-     "The point a of the halfspace.", "", "", false},
-    // Figure.Layer.b (property)
-    {"Figure.Layer.b", "Figure.Layer", "property", "plotting", "", "",
-     "The offset b of the halfspace.", "", "", false},
     // Figure.Layer.dashed (property)
     {"Figure.Layer.dashed", "Figure.Layer", "property", "plotting", "", "",
      "Whether the line is dashed.", "", "", false},
@@ -12995,9 +13056,13 @@ const DocRecord doc_records[] = {
     // Figure.Layer.radius (property)
     {"Figure.Layer.radius", "Figure.Layer", "property", "plotting", "", "",
      "The radius of a point.", "", "", false},
-    // Figure.Layer.sign (property)
-    {"Figure.Layer.sign", "Figure.Layer", "property", "plotting", "", "",
-     "The sign of the halfspace.", "", "", false},
+    // Figure.Layer.rows (property)
+    {"Figure.Layer.rows", "Figure.Layer", "property", "plotting", "", "",
+     "A region: the rows a'x <= b of the set that it shades.", "", "", false},
+    // Figure.Layer.style (property)
+    {"Figure.Layer.style", "Figure.Layer", "property", "plotting", "", "",
+     "The name of the style of a region in TikZ, to which a number is appended (\"unsafe\").", "",
+     "", false},
     // Figure.Layer.unify (property)
     {"Figure.Layer.unify", "Figure.Layer", "property", "plotting", "", "",
      "Whether the polygons are united into one.", "", "", false},
@@ -13041,6 +13106,57 @@ const DocRecord doc_records[] = {
     // Figure.Limits.z1 (property)
     {"Figure.Limits.z1", "Figure.Limits", "property", "plotting", "", "",
      "The upper bound of the z axis.", "", "", false},
+    // Figure.RegionShape (class)
+    {"Figure.RegionShape", "", "class", "plotting", "", "",
+     "What a region draws in a box: the face, and the edge, which lies on the rows only.",
+     "figure - the layers of one pair of axes and the limits they give\n"
+     "\n"
+     "Syntax:\n"
+     "          figure().add_polygons(...);\n"
+     "          Figure::Limits l = figure().limits();\n"
+     "\n"
+     "Inputs:\n"
+     "          layers - in the order they are drawn: regions first, then sets, lines, points\n"
+     "\n"
+     "Outputs:\n"
+     "          fig - the layers, the limits and the view of the axes\n"
+     "\n"
+     "See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp",
+     "", false},
+    // Figure.RegionShape.faces (property)
+    {"Figure.RegionShape.faces", "Figure.RegionShape", "property", "plotting", "", "",
+     "The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.", "", "",
+     false},
+    // Figure.RegionShape.lines (property)
+    {"Figure.RegionShape.lines", "Figure.RegionShape", "property", "plotting", "", "",
+     "The pieces of the edge that are open: parts of the rows' lines within the box.", "", "",
+     false},
+    // Figure.RegionShape.loops (property)
+    {"Figure.RegionShape.loops", "Figure.RegionShape", "property", "plotting", "", "",
+     "The pieces of the edge that are closed (the set lies inside the box); the first point is "
+     "not repeated.",
+     "", "", false},
+    // Figure.Row (class)
+    {"Figure.Row", "", "class", "plotting", "", "",
+     "A row a'x <= b of a region: the halfspace on the side of -a.",
+     "figure - the layers of one pair of axes and the limits they give\n"
+     "\n"
+     "Syntax:\n"
+     "          figure().add_polygons(...);\n"
+     "          Figure::Limits l = figure().limits();\n"
+     "\n"
+     "Inputs:\n"
+     "          layers - in the order they are drawn: regions first, then sets, lines, points\n"
+     "\n"
+     "Outputs:\n"
+     "          fig - the layers, the limits and the view of the axes\n"
+     "\n"
+     "See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp",
+     "", false},
+    // Figure.Row.a (property)
+    {"Figure.Row.a", "Figure.Row", "property", "plotting", "", "", "The normal a.", "", "", false},
+    // Figure.Row.b (property)
+    {"Figure.Row.b", "Figure.Row", "property", "plotting", "", "", "The offset b.", "", "", false},
     // Figure.add_points (method)
     {"Figure.add_points", "Figure", "method", "plotting", "", "", "Dots at the points.", "",
      "(std::vector<sets::Point>, Color, double, std::string)", false},
@@ -13055,8 +13171,9 @@ const DocRecord doc_records[] = {
      "", "(std::vector<sets::Point>, Color, double, std::string)", false},
     // Figure.add_region (method)
     {"Figure.add_region", "Figure", "method", "plotting", "", "",
-     "The region {x | sign * (a'x - b) >= 0}, shaded up to the limits of the figure.", "",
-     "(sets::Point, double, double, Color, Color, std::string)", false},
+     "The region {x | a'x <= b for all rows}, shaded up to the limits of the figure. Its edge "
+     "lies on the rows; `style` names it in TikZ.",
+     "", "(std::vector<Row>, Color, Color, std::string, std::string)", false},
     // Figure.add_surface (method)
     {"Figure.add_surface", "Figure", "method", "plotting", "", "",
      "The faces of a polytope in space, filled if `face` is set.", "",
@@ -13074,7 +13191,7 @@ const DocRecord doc_records[] = {
     {"Figure.clip_region", "Figure", "method", "plotting", "", "",
      "The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region is "
      "limited to the axes.",
-     "", "(sets::Outline, sets::Point, double, double)", true},
+     "", "(sets::Outline, sets::Point, double, double)", false},
     // Figure.dimension (property)
     {"Figure.dimension", "Figure", "property", "plotting", "", "",
      "2, or 3 once a surface is drawn (plot of three dimensions); the two cannot be mixed.", "", "",
@@ -13110,6 +13227,11 @@ const DocRecord doc_records[] = {
      "The next color of the default order (blue, red, yellow, ...): each call gives the next "
      "one, so successive plots differ. clear() starts again with the first.",
      "", "()", false},
+    // Figure.region_shape (method)
+    {"Figure.region_shape", "Figure", "method", "plotting", "", "",
+     "The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the "
+     "boundary of the set that lies on a row; where the set only meets the box there is none.",
+     "", "(Layer, double, double, double, double)", true},
     // Figure.save (method)
     {"Figure.save", "Figure", "method", "plotting", "", "", "Writes the figure as SVG to a file.",
      "", "(std::string)", true},
@@ -13141,7 +13263,15 @@ const DocRecord doc_records[] = {
      "The figure as pgfplots code (see TikzOptions), and written to `path`.",
      "tikz - a figure, or a grid of figures, written as pgfplots code\n"
      "\n"
-     "A grid gives a groupplot; with external_data the tables of the coordinates are written.\n"
+     "A grid gives a groupplot. The styles of the regions (specifications) come right after\n"
+     "\\begin{tikzpicture}, one named style per region, which its face and its edge both use; the "
+     "face\n"
+     "is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. "
+     "With\n"
+     "external_data a single figure writes tables of its coordinates, and a grid one file per "
+     "cell\n"
+     "with the \\addplot commands, which the groupplot \\inputs; its legend entries follow the "
+     "\\input.\n"
      "\n"
      "Syntax:\n"
      "          std::string text = figure().tikz({.standalone = true});\n"
@@ -13240,6 +13370,24 @@ const DocRecord doc_records[] = {
     // FigureGrid.height (property)
     {"FigureGrid.height", "FigureGrid", "property", "plotting", "", "",
      "The size of the whole drawing in pixels.", "", "", true},
+    // FigureGrid.joint_legend (property)
+    {"FigureGrid.joint_legend", "FigureGrid", "property", "plotting", "", "",
+     "With `joint_legend` (the default) the cells whose legend is on share one legend, centred "
+     "below the grid in TikZ and in the Python plot: the labels of all cells, each once, in "
+     "the order they appear. Without it every cell has its own legend. (SVG: always per cell.)",
+     "", "", true},
+    // FigureGrid.joint_legend_layers (method)
+    {"FigureGrid.joint_legend_layers", "FigureGrid", "method", "plotting", "", "",
+     "The labelled layers of the joint legend, none unless it is shown (`joint_legend`, "
+     "several cells, a legend on). Cell by cell, by zorder, one per label and look; a label "
+     "with two looks is warned about once. TikZ, SVG and the Python plot list the same.",
+     "", "()", false},
+    // FigureGrid.legend_columns (method)
+    {"FigureGrid.legend_columns", "FigureGrid", "method", "plotting", "", "",
+     "The columns of a joint legend of `labels` in a group `width_cm` wide: as many as fit, 1 "
+     "to 4 (an entry takes about 1.2 cm and 0.17 cm per character); TikZ, SVG and Python use "
+     "it.",
+     "", "(std::vector<std::string>, double)", true},
     // FigureGrid.rows (method)
     {"FigureGrid.rows", "FigureGrid", "method", "plotting", "", "", "The number of rows.", "", "()",
      true},
@@ -13280,7 +13428,15 @@ const DocRecord doc_records[] = {
     {"FigureGrid.tikz", "FigureGrid", "method", "plotting", "", "", "The grid as TikZ.",
      "tikz - a figure, or a grid of figures, written as pgfplots code\n"
      "\n"
-     "A grid gives a groupplot; with external_data the tables of the coordinates are written.\n"
+     "A grid gives a groupplot. The styles of the regions (specifications) come right after\n"
+     "\\begin{tikzpicture}, one named style per region, which its face and its edge both use; the "
+     "face\n"
+     "is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. "
+     "With\n"
+     "external_data a single figure writes tables of its coordinates, and a grid one file per "
+     "cell\n"
+     "with the \\addplot commands, which the groupplot \\inputs; its legend entries follow the "
+     "\\input.\n"
      "\n"
      "Syntax:\n"
      "          std::string text = figure().tikz({.standalone = true});\n"
@@ -13454,8 +13610,8 @@ const DocRecord doc_records[] = {
      "box - the smallest box around the whole space\n"
      "\n"
      "The whole space is its own box: the result is the set itself, and interval() gives the same "
-     "box\n"
-     "with its bounds.\n"
+     "set\n"
+     "as the interval (-Inf, Inf)^n.\n"
      "\n"
      "Syntax:\n"
      "          B = F.box();\n"
@@ -13746,7 +13902,8 @@ const DocRecord doc_records[] = {
      "\n"
      "A number (a 1 x 1 matrix) gives the whole space, or the origin {0} for 0. A matrix M (m, n) "
      "with\n"
-     "a row of zeros gives the box that holds 0 at the zero rows and is unbounded elsewhere; one\n"
+     "a row of zeros gives the interval that holds 0 at the zero rows and is unbounded elsewhere; "
+     "one\n"
      "without gives the whole space of m dimensions. This is the image if M has full row rank, "
      "else an\n"
      "enclosure. Raises Error::dimension_mismatch if M is not a matrix with n columns,\n"
@@ -13766,7 +13923,7 @@ const DocRecord doc_records[] = {
      "          s - the factor, a number\n"
      "\n"
      "Outputs:\n"
-     "          R - the whole space, or a box, or the origin\n"
+     "          R - the whole space, or an interval, or the origin\n"
      "\n"
      "See also: Interval::linear_map",
      "(Tensor)", true},
@@ -14051,24 +14208,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -14079,7 +14236,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -14095,10 +14252,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -14128,24 +14286,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -14156,7 +14314,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -14172,10 +14330,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -14949,16 +15108,18 @@ const DocRecord doc_records[] = {
      "constant-input solution at t = time_step (n)", "", "", false},
     // Interval (class)
     {"Interval", "", "class", "sets", "", "ContSet",
-     "The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of "
-     "matrices.",
+     "The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an "
+     "interval matrix.",
      "interval - the constructors of an interval, checked\n"
      "\n"
      "          I = {x | inf <= x <= sup}\n"
      "\n"
-     "Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix\n"
+     "Batch first, as PyTorch (#163): an interval has the bounds (batch..., n), an interval "
+     "matrix\n"
      "(Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods "
      "here,\n"
-     "its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).\n"
+     "its exponential is in linear_sys/mat_exp. In a matrix operation an interval is the column "
+     "(n, 1).\n"
      "Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), "
      "its\n"
      "bounds keep n. Immutable: every operation returns a new interval.\n"
@@ -14974,7 +15135,8 @@ const DocRecord doc_records[] = {
      "          Interval I = S.interval();\n"
      "\n"
      "Inputs:\n"
-     "          inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix\n"
+     "          inf - lower bounds (batch..., n) of an interval, (batch..., r, c) of an interval "
+     "matrix\n"
      "          sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with "
      "inf <=\n"
      "            sup\n"
@@ -14987,10 +15149,11 @@ const DocRecord doc_records[] = {
      "          S - a set of dimension n, of any class\n"
      "\n"
      "Outputs:\n"
-     "          I - the box with the bounds inf and sup; the empty box of dimension n; the box "
-     "{0}; the\n"
-     "            box (-Inf, Inf)^n; the smallest box around the points; the smallest box around "
-     "S\n"
+     "          I - the interval with the bounds inf and sup; the empty interval of dimension n; "
+     "the\n"
+     "            interval {0}; the interval (-Inf, Inf)^n; the tightest interval enclosure of "
+     "the\n"
+     "            points; the tightest interval enclosure of S\n"
      "          A - the interval matrix with the bounds inf and sup; the one with the bounds "
      "center -\n"
      "            |delta| and center + |delta|\n"
@@ -14999,15 +15162,17 @@ const DocRecord doc_records[] = {
      "", true},
     // Interval.Interval (constructor)
     {"Interval.Interval", "Interval", "constructor", "sets", "", "",
-     "The box of the bounds inf <= sup, (batch..., n).",
+     "The interval of the bounds inf <= sup, (batch..., n).",
      "interval - the constructors of an interval, checked\n"
      "\n"
      "          I = {x | inf <= x <= sup}\n"
      "\n"
-     "Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix\n"
+     "Batch first, as PyTorch (#163): an interval has the bounds (batch..., n), an interval "
+     "matrix\n"
      "(Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods "
      "here,\n"
-     "its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).\n"
+     "its exponential is in linear_sys/mat_exp. In a matrix operation an interval is the column "
+     "(n, 1).\n"
      "Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), "
      "its\n"
      "bounds keep n. Immutable: every operation returns a new interval.\n"
@@ -15023,7 +15188,8 @@ const DocRecord doc_records[] = {
      "          Interval I = S.interval();\n"
      "\n"
      "Inputs:\n"
-     "          inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix\n"
+     "          inf - lower bounds (batch..., n) of an interval, (batch..., r, c) of an interval "
+     "matrix\n"
      "          sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with "
      "inf <=\n"
      "            sup\n"
@@ -15036,10 +15202,11 @@ const DocRecord doc_records[] = {
      "          S - a set of dimension n, of any class\n"
      "\n"
      "Outputs:\n"
-     "          I - the box with the bounds inf and sup; the empty box of dimension n; the box "
-     "{0}; the\n"
-     "            box (-Inf, Inf)^n; the smallest box around the points; the smallest box around "
-     "S\n"
+     "          I - the interval with the bounds inf and sup; the empty interval of dimension n; "
+     "the\n"
+     "            interval {0}; the interval (-Inf, Inf)^n; the tightest interval enclosure of "
+     "the\n"
+     "            points; the tightest interval enclosure of S\n"
      "          A - the interval matrix with the bounds inf and sup; the one with the bounds "
      "center -\n"
      "            |delta| and center + |delta|\n"
@@ -15059,9 +15226,9 @@ const DocRecord doc_records[] = {
      "          A = I.abs();\n"
      "\n"
      "Inputs:\n"
-     "          I - an interval with bounds inf, sup (batch..., elem...): a box (batch..., n) or "
-     "an\n"
-     "            interval matrix (batch..., r, c)\n"
+     "          I - an interval with bounds inf, sup (batch..., elem...): an interval (batch..., "
+     "n) or\n"
+     "            an interval matrix (batch..., r, c)\n"
      "\n"
      "Outputs:\n"
      "          A - the interval of |x| over I, with bounds (batch..., elem...)\n"
@@ -15091,7 +15258,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.acosh (method)
     {"Interval.acosh", "Interval", "method", "sets", "", "",
-     "The inverse hyperbolic cosine of the box, as an enclosing box.",
+     "The inverse hyperbolic cosine of the interval, as an enclosing interval.",
      "acosh - the inverse hyperbolic cosine of an interval, elementwise\n"
      "\n"
      "acosh increases: [acosh(inf), acosh(sup)]. The lower bound must be at least 1 (an empty "
@@ -15111,7 +15278,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.asin (method)
     {"Interval.asin", "Interval", "method", "sets", "", "",
-     "The arcsine of the box, as an enclosing box.",
+     "The arcsine of the interval, as an enclosing interval.",
      "asin - the arcsine of an interval, elementwise\n"
      "\n"
      "asin increases: [asin(inf), asin(sup)]. The bounds must lie in [-1, 1] (an empty member is "
@@ -15131,7 +15298,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.asinh (method)
     {"Interval.asinh", "Interval", "method", "sets", "", "",
-     "The inverse hyperbolic sine of the box, as an enclosing box.",
+     "The inverse hyperbolic sine of the interval, as an enclosing interval.",
      "asinh - the inverse hyperbolic sine of an interval, elementwise\n"
      "\n"
      "asinh increases and is defined on the whole line: [asinh(inf), asinh(sup)].\n"
@@ -15149,7 +15316,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.atan (method)
     {"Interval.atan", "Interval", "method", "sets", "", "",
-     "The arctangent of the box, as an enclosing box.",
+     "The arctangent of the interval, as an enclosing interval.",
      "atan - the arctangent of an interval, elementwise\n"
      "\n"
      "atan increases and is defined on the whole line: [atan(inf), atan(sup)].\n"
@@ -15168,7 +15335,7 @@ const DocRecord doc_records[] = {
     // Interval.atan2 (method)
     {"Interval.atan2", "Interval", "method", "sets", "", "",
      "The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where "
-     "the box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.",
+     "the interval misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.",
      "atan2 - the four-quadrant arctangent of two intervals, elementwise\n"
      "\n"
      "I holds the ordinates y and I2 the abscissae x. Where the rectangle y in I, x in I2 does not "
@@ -15194,7 +15361,7 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.atanh (method)
     {"Interval.atanh", "Interval", "method", "sets", "", "",
-     "The inverse hyperbolic tangent of the box, as an enclosing box.",
+     "The inverse hyperbolic tangent of the interval, as an enclosing interval.",
      "atanh - the inverse hyperbolic tangent of an interval, elementwise\n"
      "\n"
      "atanh increases: [atanh(inf), atanh(sup)]. The bounds must lie in [-1, 1] (an empty member "
@@ -15216,13 +15383,13 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.ball_radius (method)
     {"Interval.ball_radius", "Interval", "method", "sets", "", "",
-     "The radius of the ball around the center that encloses the box: the 2-norm of the "
+     "The radius of the ball around the center that encloses the interval: the 2-norm of the "
      "half-widths over all entries, (batch...).",
      "ball_radius - the radius of the smallest ball around the center that holds an interval\n"
      "\n"
-     "The radius is the 2-norm of the half-widths (sup - inf) / 2 over all entries of the box, or "
-     "of\n"
-     "the matrix.\n"
+     "The radius is the 2-norm of the half-widths (sup - inf) / 2 over all entries of the "
+     "interval, or\n"
+     "of the matrix.\n"
      "\n"
      "Syntax:\n"
      "          r = I.ball_radius();\n"
@@ -15237,32 +15404,34 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.batch_shape (method)
     {"Interval.batch_shape", "Interval", "method", "sets", "", "",
-     "The shape of the batch of boxes, () for one box.", "", "()", false},
+     "The shape of the batch of intervals, () for one interval.", "", "()", false},
     // Interval.boundary_point (method)
     {"Interval.boundary_point", "Interval", "method", "sets", "", "",
-     "The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start "
-     "are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
+     "The point (..., n) where the ray start + s dir, s >= 0, leaves the interval; dir and "
+     "start are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
      "coordinates of dir.",
-     "boundary_point - the point where a ray leaves a box\n"
+     "boundary_point - the point where a ray leaves an interval\n"
      "\n"
-     "The ray start + s dir, s >= 0, leaves the box at the largest s with start + s dir in the "
-     "box. For\n"
-     "each coordinate with dir > 0 the step is (sup - start) / dir, for dir < 0 it is (start - "
-     "inf) /\n"
-     "-dir, and the smallest of them is s. If no bound is finite along the ray, the point is +-Inf "
-     "in\n"
-     "the coordinates of dir and start where dir is 0. An empty box gives NaN.\n"
+     "The ray start + s dir, s >= 0, leaves the interval at the largest s with start + s dir in "
+     "the\n"
+     "interval. For each coordinate with dir > 0 the step is (sup - start) / dir, for dir < 0 it "
+     "is\n"
+     "(start - inf) / -dir, and the smallest of them is s. If no bound is finite along the ray, "
+     "the\n"
+     "point is +-Inf in the coordinates of dir and start where dir is 0. An empty interval gives "
+     "NaN.\n"
      "\n"
      "Syntax:\n"
      "          x = I.boundary_point(dir);\n"
      "          x = I.boundary_point(dir, start);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n (not an interval matrix: Error::dimension_mismatch)\n"
+     "          I - an interval of dimension n (not an interval matrix: "
+     "Error::dimension_mismatch)\n"
      "          dir - direction (..., n), not zero (Error::wrong_value)\n"
      "          start - a point of I, (..., n); optional, default: the center of I, which must "
      "then not\n"
-     "            be NaN (Error::wrong_value for an unbounded box); a point outside I is\n"
+     "            be NaN (Error::wrong_value for an unbounded interval); a point outside I is\n"
      "            Error::wrong_value\n"
      "\n"
      "Outputs:\n"
@@ -15272,10 +15441,10 @@ const DocRecord doc_records[] = {
      "(Tensor, std::optional<Tensor>)", true},
     // Interval.capsule (method)
     {"Interval.capsule", "Interval", "method", "sets", "", "",
-     "The capsule that holds the box: the segment runs along a widest edge through the center "
-     "and the ball covers the half-widths of the other edges. Not empty, not an interval "
-     "matrix.",
-     "capsule - a capsule that contains a box\n"
+     "The capsule that holds the interval: the segment runs along a widest edge through the "
+     "center and the ball covers the half-widths of the other edges. Not empty, not an "
+     "interval matrix.",
+     "capsule - a capsule that contains an interval\n"
      "\n"
      "The segment runs along a widest edge through the center; the ball covers the half-widths of "
      "the\n"
@@ -15285,11 +15454,10 @@ const DocRecord doc_records[] = {
      "          C = I.capsule();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n); empty (Error::empty_set) or "
-     "an\n"
-     "            interval matrix (Error::not_supported) or with an infinite bound "
-     "(Error::wrong_value)\n"
-     "            is refused\n"
+     "          I - an interval of dimension n with bounds (batch..., n); empty (Error::empty_set) "
+     "or\n"
+     "            an interval matrix (Error::not_supported) or with an infinite bound\n"
+     "            (Error::wrong_value) is refused\n"
      "\n"
      "Outputs:\n"
      "          C - the capsule with the center of I, the half-width of the first widest edge as\n"
@@ -15301,16 +15469,15 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.cart_prod (method)
     {"Interval.cart_prod", "Interval", "method", "sets", "", "",
-     "The Cartesian product: the coordinates of two boxes joined, or the rows of two interval "
-     "matrices of one row side by side; an empty operand returns the other. A point p (..., m) "
-     "is the box [p, p].",
+     "The Cartesian product: the coordinates of two intervals joined, or the rows of two "
+     "interval matrices of one row side by side; an empty operand returns the other. A point p "
+     "(..., m) is the interval [p, p].",
      "cart_prod - the Cartesian product of an interval with an interval or a point\n"
      "\n"
-     "Two boxes give the box of their coordinates joined, the first one first. Two interval "
-     "matrices\n"
-     "that both have one row give the matrix of the two rows side by side. An empty operand "
-     "returns the\n"
-     "other operand. A point p is the degenerate box [p, p].\n"
+     "Two intervals give the interval of their coordinates joined, the first one first. Two\n"
+     "interval matrices that both have one row give the matrix of the two rows side by side. An "
+     "empty\n"
+     "operand returns the other operand. A point p is the degenerate interval [p, p].\n"
      "\n"
      "Syntax:\n"
      "          P = I.cart_prod(I2);\n"
@@ -15318,35 +15485,35 @@ const DocRecord doc_records[] = {
      "          P = Interval::cart_prod(p, I);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n (batch..., n), or an interval matrix of one row\n"
-     "          I2 - a box of dimension m, or an interval matrix of one row; of the same batch "
-     "shape as\n"
-     "            I, and of the same kind (otherwise Error::dimension_mismatch)\n"
+     "          I - an interval of dimension n (batch..., n), or an interval matrix of one row\n"
+     "          I2 - an interval of dimension m, or an interval matrix of one row; of the same "
+     "batch\n"
+     "            shape as I, and of the same kind (otherwise Error::dimension_mismatch)\n"
      "          p - a point (batch..., m), at least one-dimensional (otherwise\n"
      "            Error::dimension_mismatch)\n"
      "\n"
      "Outputs:\n"
-     "          P - the product, a box of dimension n + m (batch..., n + m), or the interval "
-     "matrix of\n"
-     "            the rows side by side\n"
+     "          P - the product, an interval of dimension n + m (batch..., n + m), or the "
+     "interval\n"
+     "            matrix of the rows side by side\n"
      "\n"
      "See also: cat",
      "(Interval)", true},
     // Interval.cart_prod (method)
     {"Interval.cart_prod", "Interval", "method", "sets", "", "",
-     "The Cartesian product with a point, as a box.", "", "(Tensor)", true},
+     "The Cartesian product with a point, as an interval.", "", "(Tensor)", true},
     // Interval.cart_prod (method)
     {"Interval.cart_prod", "Interval", "method", "sets", "", "",
-     "The Cartesian product of a point and a box, as a box.", "", "(Tensor, Interval)", true},
+     "The Cartesian product of a point and an interval, as an interval.", "", "(Tensor, Interval)",
+     true},
     // Interval.cat (method)
     {"Interval.cat", "Interval", "method", "sets", "", "",
-     "The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim "
-     "1 joins boxes into a box.",
+     "The intervals joined along dim (1: stacked, 2: side by side); intervals are columns, so "
+     "dim 1 joins intervals into an interval.",
      "cat - intervals joined along a dimension\n"
      "\n"
-     "dim 1 joins the rows, dim 2 the columns. A box is the column (n, 1), so dim 1 joins boxes "
-     "into a\n"
-     "box. The intervals must agree in the other dimensions.\n"
+     "dim 1 joins the rows, dim 2 the columns. An interval is the column (n, 1), so dim 1 joins\n"
+     "intervals into an interval. The intervals must agree in the other dimensions.\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::cat(dim, Is);\n"
@@ -15371,7 +15538,7 @@ const DocRecord doc_records[] = {
      "\n"
      "The center of each entry is (inf + sup) / 2; it is NaN where that is infinite or the member "
      "is\n"
-     "empty. The center of the whole space (every bound infinite) is the origin, for a box.\n"
+     "empty. The center of the whole space (every bound infinite) is the origin, for an interval.\n"
      "\n"
      "Syntax:\n"
      "          c = I.center();\n"
@@ -15386,11 +15553,13 @@ const DocRecord doc_records[] = {
      "()", false},
     // Interval.con_poly_zono (method)
     {"Interval.con_poly_zono", "Interval", "method", "sets", "", "",
-     "The box as a constrained polynomial zonotope: the zonotope of the box with one generator "
-     "per side, each on a factor of its own, no constraint. Not empty, not an interval matrix.",
-     "con_poly_zono - the constrained polynomial zonotope of a box\n"
+     "The interval as a constrained polynomial zonotope: the zonotope of the interval with one "
+     "generator per side, each on a factor of its own, no constraint. Not empty, not an "
+     "interval matrix.",
+     "con_poly_zono - the constrained polynomial zonotope of an interval\n"
      "\n"
-     "The zonotope of the box has the center c = (inf + sup)/2 and one generator per side, of the\n"
+     "The zonotope of the interval has the center c = (inf + sup)/2 and one generator per side, of "
+     "the\n"
      "radius max(sup - c, c - inf); none is dropped, also not a generator of radius 0. Every "
      "generator\n"
      "is a dependent generator of its own factor, as Zonotope::con_poly_zono makes it: the "
@@ -15401,10 +15570,12 @@ const DocRecord doc_records[] = {
      "          ConPolyZono cPZ = I.con_poly_zono();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n, not empty; an interval matrix is Error::wrong_value\n"
+     "          I - an interval of dimension n, not empty; an interval matrix is "
+     "Error::wrong_value\n"
      "\n"
      "Outputs:\n"
-     "          cPZ - the constrained polynomial zonotope of the box: center c (n), dependent\n"
+     "          cPZ - the constrained polynomial zonotope of the interval: center c (n), "
+     "dependent\n"
      "            generators diag(r) (n, n), exponents I (n, n), identifiers 1, ..., n\n"
      "\n"
      "See also: zonotope, ConPolyZono::ConPolyZono",
@@ -15412,8 +15583,8 @@ const DocRecord doc_records[] = {
     // Interval.contains (method)
     {"Interval.contains", "Interval", "method", "sets", "", "",
      "Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in "
-     "the box enlarged by tol in every entry (as within_tol): a mask of the batch shape, false "
-     "for an empty member. tol default: the repository tolerance (docs/architecture.md).",
+     "the interval enlarged by tol in every entry (as within_tol): a mask of the batch shape, "
+     "false for an empty member. tol default: the repository tolerance (docs/architecture.md).",
      "contains - whether points lie in an interval\n"
      "\n"
      "A point is contained if every coordinate lies between the bounds, enlarged by the "
@@ -15429,9 +15600,9 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          I - an interval with bounds (batch..., elem...)\n"
-     "          p - the points, of the shape of the elements: (..., n) for a box, (..., r, c) for "
-     "an\n"
-     "            interval matrix; another element shape is Error::dimension_mismatch\n"
+     "          p - the points, of the shape of the elements: (..., n) for an interval, (..., r, "
+     "c) for\n"
+     "            an interval matrix; another element shape is Error::dimension_mismatch\n"
      "          method - how containment is decided; any other string is Error::wrong_value:\n"
      "            \"exact\" (default)   decided exactly\n"
      "            \"approx\"            the same as \"exact\": the interval has one algorithm\n"
@@ -15439,7 +15610,7 @@ const DocRecord doc_records[] = {
      "            repository tolerance (docs/architecture.md)\n"
      "\n"
      "Outputs:\n"
-     "          mask - one flag per member of the batch of boxes and points (batch...)\n"
+     "          mask - one flag per member of the batch of intervals and points (batch...)\n"
      "\n"
      "See also: is_intersecting, Specification::check",
      "(Tensor, Tol)", true},
@@ -15449,12 +15620,12 @@ const DocRecord doc_records[] = {
      "(Tensor, std::string, Tol)", true},
     // Interval.convex_hull (method)
     {"Interval.convex_hull", "Interval", "method", "sets", "", "",
-     "The hull of the two boxes; an empty operand returns the other.",
+     "The hull of the two intervals; an empty operand returns the other.",
      "convex_hull - the convex hull of two intervals\n"
      "\n"
-     "The smallest box that contains both: [min(inf, inf2), max(sup, sup2)]. An empty operand "
-     "returns\n"
-     "the other. The operands must have the same dimension (Error::dimension_mismatch).\n"
+     "The smallest interval that contains both: [min(inf, inf2), max(sup, sup2)]. An empty "
+     "operand\n"
+     "returns the other. The operands must have the same dimension (Error::dimension_mismatch).\n"
      "\n"
      "Syntax:\n"
      "          R = I.convex_hull(I2);\n"
@@ -15498,7 +15669,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.cosh (method)
     {"Interval.cosh", "Interval", "method", "sets", "", "",
-     "The hyperbolic cosine of the box, as an enclosing box.",
+     "The hyperbolic cosine of the interval, as an enclosing interval.",
      "cosh - the hyperbolic cosine of an interval, elementwise\n"
      "\n"
      "cosh decreases left of 0 and increases right of it: [cosh(sup), cosh(inf)] if sup <= 0,\n"
@@ -15526,8 +15697,9 @@ const DocRecord doc_records[] = {
      "          R = I.ctranspose();\n"
      "\n"
      "Inputs:\n"
-     "          I - an interval with bounds (batch..., r, c); a box (batch..., n) is the column "
-     "(n, 1)\n"
+     "          I - an interval with bounds (batch..., r, c); an interval (batch..., n) is the "
+     "column\n"
+     "            (n, 1)\n"
      "\n"
      "Outputs:\n"
      "          R - the interval with the bounds transposed (batch..., c, r)\n"
@@ -15536,15 +15708,16 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.diag (method)
     {"Interval.diag", "Interval", "method", "sets", "", "",
-     "A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the "
-     "box of its k-th diagonal; off the diagonal the matrix is [0, 0].",
+     "An interval (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as "
+     "the interval of its k-th diagonal; off the diagonal the matrix is [0, 0].",
      "diag - the diagonal matrix of a vector interval, or the diagonal of an interval matrix\n"
      "\n"
-     "A box, or a matrix with one row or one column, is placed on the k-th diagonal of a square "
-     "matrix\n"
-     "of size n + |k|; the other entries are [0, 0]. A matrix with more than one row and column "
-     "gives\n"
-     "the box of its k-th diagonal. If that diagonal does not exist the function raises\n"
+     "An interval, or a matrix with one row or one column, is placed on the k-th diagonal of a "
+     "square\n"
+     "matrix of size n + |k|; the other entries are [0, 0]. A matrix with more than one row and "
+     "column\n"
+     "gives the interval of its k-th diagonal. If that diagonal does not exist the function "
+     "raises\n"
      "Error::not_supported.\n"
      "\n"
      "Syntax:\n"
@@ -15552,30 +15725,31 @@ const DocRecord doc_records[] = {
      "          R = I.diag(k);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box (batch..., n), or an interval matrix with bounds (batch..., r, c)\n"
+     "          I - an interval (batch..., n), or an interval matrix with bounds (batch..., r, c)\n"
      "          k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it; "
      "optional\n"
      "\n"
      "Outputs:\n"
-     "          R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the box of the\n"
+     "          R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the interval of "
+     "the\n"
      "            diagonal (batch..., d) for a matrix\n"
      "\n"
      "See also: ctranspose",
      "(int64_t)", true},
     // Interval.dim (method)
     {"Interval.dim", "Interval", "method", "sets", "", "",
-     "The rows (rc = 1) or the columns (rc = 2) of the elements; dim() is the rows, a box has "
-     "one column.",
+     "The rows (rc = 1) or the columns (rc = 2) of the elements; dim() is the rows, an "
+     "interval has one column.",
      "dim - the number of rows or columns of an interval matrix\n"
      "\n"
-     "A box of dimension n is the column (n, 1). Every member of a batch has the same size.\n"
+     "An interval of dimension n is the column (n, 1). Every member of a batch has the same size.\n"
      "\n"
      "Syntax:\n"
      "          rows = A.dim(1);\n"
      "          cols = A.dim(2);\n"
      "\n"
      "Inputs:\n"
-     "          A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)\n"
+     "          A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)\n"
      "          rc - the dimension asked for: 1 the rows, 2 the columns; any other value is\n"
      "            Error::wrong_value\n"
      "\n"
@@ -15586,8 +15760,8 @@ const DocRecord doc_records[] = {
      "(int)", false},
     // Interval.dirac (method)
     {"Interval.dirac", "Interval", "method", "sets", "", "",
-     "The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is "
-     "not in the box, else infinite bounds as dirac.cpp lists them.",
+     "The derivative of order n of the Dirac delta on the interval, elementwise: [0, 0] where "
+     "0 is not in the interval, else infinite bounds as dirac.cpp lists them.",
      "dirac - the Dirac delta, or one of its derivatives, of an interval, elementwise\n"
      "\n"
      "An entry that does not contain 0 gives [0, 0]. For an entry that does, let s = sign(inf) +\n"
@@ -15611,7 +15785,7 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Interval.divide (method)
     {"Interval.divide", "Interval", "method", "sets", "", "",
-     "The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
+     "The interval divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
      "(-Inf, Inf); Error::out_of_domain if a quotient is NaN.",
      "divide - an interval divided by a number\n"
      "\n"
@@ -15637,26 +15811,26 @@ const DocRecord doc_records[] = {
      "(double)", true},
     // Interval.elem_rank (method)
     {"Interval.elem_rank", "Interval", "method", "sets", "", "",
-     "The rank of the elements (1 for a box, 2 for an interval matrix), their shape and the "
-     "batch shape.",
+     "The rank of the elements (1 for an interval, 2 for an interval matrix), their shape and "
+     "the batch shape.",
      "", "()", false},
     // Interval.elem_shape (method)
     {"Interval.elem_shape", "Interval", "method", "sets", "", "",
      "The shape of one element: (n) for vectors, (r, c) for matrices.", "", "()", false},
     // Interval.ellipsoid (method)
     {"Interval.ellipsoid", "Interval", "method", "sets", "", "",
-     "The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the "
-     "radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "
-     "\"inner\" and a box with a flat edge need an SDP: Error::not_supported.",
-     "ellipsoid - an ellipsoid that contains a box\n"
+     "The ellipsoid that holds the interval: the center of the interval and Q = k diag(r^2) "
+     "for the radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. "
+     "Method \"inner\" and an interval with a flat edge need an SDP: Error::not_supported.",
+     "ellipsoid - an ellipsoid that contains an interval\n"
      "\n"
-     "The center is the center of the box, and the shape matrix of the radii r is\n"
+     "The center is the center of the interval, and the shape matrix of the radii r is\n"
      "\n"
      "          Q = n diag(r^2)\n"
      "\n"
-     "the ellipsoid through the corners of the box. Radii below 5e-3 are widened to it, unless "
-     "they are\n"
-     "0: a box that is a point gives Q = 0.\n"
+     "the ellipsoid through the corners of the interval. Radii below 5e-3 are widened to it, "
+     "unless\n"
+     "they are 0: an interval that is a point gives Q = 0.\n"
      "\n"
      "Syntax:\n"
      "          E = I.ellipsoid();\n"
@@ -15667,7 +15841,7 @@ const DocRecord doc_records[] = {
      "is\n"
      "            zero unless all of them are\n"
      "          method - which enclosure is returned (optional):\n"
-     "            \"outer\" (default)   an ellipsoid that contains the box\n"
+     "            \"outer\" (default)   an ellipsoid that contains the interval\n"
      "            \"inner\"             Error::not_supported (a semidefinite program)\n"
      "\n"
      "Outputs:\n"
@@ -15695,8 +15869,9 @@ const DocRecord doc_records[] = {
      "See also: unbounded, Interval::is_empty",
      "(int64_t)", true},
     // Interval.enclose (method)
-    {"Interval.enclose", "Interval", "method", "sets", "", "", "The convex hull of the two boxes.",
-     "enclose - a box that contains two boxes\n"
+    {"Interval.enclose", "Interval", "method", "sets", "", "",
+     "The convex hull of the two intervals.",
+     "enclose - an interval that contains two intervals\n"
      "\n"
      "The same as the convex hull of the two. Through the generic ContSet::enclose, the other set "
      "must\n"
@@ -15710,15 +15885,15 @@ const DocRecord doc_records[] = {
      "          I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
-     "          R - the smallest box that contains I and I2, as convex_hull\n"
+     "          R - the smallest interval that contains I and I2, as convex_hull\n"
      "\n"
      "See also: convex_hull",
      "(Interval)", false},
     // Interval.enclose_points (method)
     {"Interval.enclose_points", "Interval", "method", "sets", "", "",
-     "The smallest box around the points (..., N, n): the minimum and maximum over the N "
-     "points.",
-     "enclose_points - the smallest box around points\n"
+     "The tightest interval enclosure of the points (..., N, n): the minimum and maximum over "
+     "the N points.",
+     "enclose_points - the tightest interval enclosure of points\n"
      "\n"
      "The bounds are the minimum and the maximum of each coordinate over the N points.\n"
      "\n"
@@ -15730,15 +15905,16 @@ const DocRecord doc_records[] = {
      "            Error::wrong_value)\n"
      "\n"
      "Outputs:\n"
-     "          I - the box with the smallest and the largest coordinates, bounds (batch..., n)\n"
+     "          I - the interval with the smallest and the largest coordinates, bounds (batch..., "
+     "n)\n"
      "\n"
      "See also: convex_hull",
      "(Tensor)", true},
     // Interval.enlarge (method)
     {"Interval.enlarge", "Interval", "method", "sets", "", "",
-     "The box scaled by factor about its center: [c - r f, c + r f]. factor is a number or of "
-     "the shape of the elements, nonnegative. An unbounded half-width stays unbounded for "
-     "factor > 1 and is refused (Error::not_supported) for factor < 1.",
+     "The interval scaled by factor about its center: [c - r f, c + r f]. factor is a number "
+     "or of the shape of the elements, nonnegative. An unbounded half-width stays unbounded "
+     "for factor > 1 and is refused (Error::not_supported) for factor < 1.",
      "enlarge - an interval scaled about its center\n"
      "\n"
      "Each entry [c - r, c + r] of center c and radius r becomes [c - f r, c + f r] with a "
@@ -15755,7 +15931,8 @@ const DocRecord doc_records[] = {
      "          I - an interval with bounds (batch..., elem...)\n"
      "          factor - the factor per entry: a number, or a tensor of the shape of the elements, "
      "(n)\n"
-     "            for a box and (r, c) for an interval matrix; nonnegative (Error::wrong_value),\n"
+     "            for an interval and (r, c) for an interval matrix; nonnegative "
+     "(Error::wrong_value),\n"
      "            another shape is Error::dimension_mismatch\n"
      "          f - the factor, a number, nonnegative (Error::wrong_value)\n"
      "\n"
@@ -15766,7 +15943,8 @@ const DocRecord doc_records[] = {
      "(Tensor)", true},
     // Interval.enlarge (method)
     {"Interval.enlarge", "Interval", "method", "sets", "", "",
-     "The box scaled about its center by one number for every coordinate.", "", "(double)", true},
+     "The interval scaled about its center by one number for every coordinate.", "", "(double)",
+     true},
     // Interval.exact_square (method)
     {"Interval.exact_square", "Interval", "method", "sets", "", "",
      "The interval matrix of the entrywise range of M M, M in the set: the exact square.",
@@ -15778,9 +15956,9 @@ const DocRecord doc_records[] = {
      "that\n"
      "occurs twice in a product is squared as a number, so its square has the lower end 0 only "
      "where it\n"
-     "straddles 0. The matrix must be square (Error::dimension_mismatch); a box of one coordinate "
-     "is\n"
-     "the 1 x 1 matrix.\n"
+     "straddles 0. The matrix must be square (Error::dimension_mismatch); an interval of one "
+     "coordinate\n"
+     "is the 1 x 1 matrix.\n"
      "\n"
      "Syntax:\n"
      "          S = A.exact_square();\n"
@@ -15802,7 +15980,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.exp (method)
     {"Interval.exp", "Interval", "method", "sets", "", "",
-     "The exponential of the box, as an enclosing box.",
+     "The exponential of the interval, as an enclosing interval.",
      "exp - the exponential of an interval, elementwise\n"
      "\n"
      "exp increases: [exp(inf), exp(sup)].\n"
@@ -15849,15 +16027,15 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor)", true},
     // Interval.generate_random (method)
     {"Interval.generate_random", "Interval", "method", "sets", "", "",
-     "A random box: dimension (default that of center or max_radius, else 1..10), center "
+     "A random interval: dimension (default that of center or max_radius, else 1..10), center "
      "(default U[-2, 2]), max_radius (default U[0, 10]).",
-     "generate_random - a random box\n"
+     "generate_random - a random interval\n"
      "\n"
-     "The center c and the radii r are given or drawn; the box is [c - u r / 2, c + u r / 2], "
-     "where u\n"
-     "is uniform in [0, 1] per entry. The dimension is the given one, else that of the center or "
-     "of the\n"
-     "radii, else random in 1..10.\n"
+     "The center c and the radii r are given or drawn; the interval is [c - u r / 2, c + u r / "
+     "2],\n"
+     "where u is uniform in [0, 1] per entry. The dimension is the given one, else that of the "
+     "center\n"
+     "or of the radii, else random in 1..10.\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::generate_random(rng);\n"
@@ -15875,7 +16053,8 @@ const DocRecord doc_records[] = {
      "            (Error::wrong_value); optional, default: uniform in [0, 10] per entry\n"
      "\n"
      "Outputs:\n"
-     "          I - the box with bounds (n); of the backend of center or max_radius, if given\n"
+     "          I - the interval with bounds (n); of the backend of center or max_radius, if "
+     "given\n"
      "\n"
      "See also: Zonotope::generate_random",
      "(Rng, std::optional<int64_t>, std::optional<Tensor>, std::optional<Tensor>)", true},
@@ -15941,16 +16120,18 @@ const DocRecord doc_records[] = {
     {"Interval.horzcat", "Interval", "method", "sets", "", "", "The intervals joined side by side.",
      "horzcat - intervals joined side by side\n"
      "\n"
-     "The columns of the interval matrices follow each other. A box is the column (n, 1). The "
-     "intervals\n"
-     "must have the same number of rows (Error::dimension_mismatch), and at least one is needed\n"
-     "(Error::wrong_value).\n"
+     "The columns of the interval matrices follow each other. An interval is the column (n, 1). "
+     "The\n"
+     "intervals must have the same number of rows (Error::dimension_mismatch), and at least one "
+     "is\n"
+     "needed (Error::wrong_value).\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::horzcat(Is);\n"
      "\n"
      "Inputs:\n"
-     "          Is - the intervals to join, a list of boxes (batch..., n) or interval matrices\n"
+     "          Is - the intervals to join, a list of intervals (batch..., n) or interval "
+     "matrices\n"
      "            (batch..., r, c_i)\n"
      "\n"
      "Outputs:\n"
@@ -15999,14 +16180,14 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.intersect (method)
     {"Interval.intersect", "Interval", "method", "sets", "", "",
-     "The intersection with I2: empty if the boxes are disjoint by more than eps.",
+     "The intersection with I2: empty if the intervals are disjoint by more than eps.",
      "intersect - the intersection of two intervals\n"
      "\n"
-     "The bounds are [max(inf, inf2), min(sup, sup2)]. Boxes whose gap is at most the machine "
-     "epsilon\n"
-     "of the data type still meet, and the bounds are ordered. Otherwise the intersection is the "
-     "empty\n"
-     "interval; so it is if an operand is empty. In a batch every member must meet or none\n"
+     "The bounds are [max(inf, inf2), min(sup, sup2)]. Intervals whose gap is at most the machine\n"
+     "epsilon of the data type still meet, and the bounds are ordered. Otherwise the intersection "
+     "is\n"
+     "the empty interval; so it is if an operand is empty. In a batch every member must meet or "
+     "none\n"
      "(Error::not_supported).\n"
      "\n"
      "Syntax:\n"
@@ -16025,23 +16206,24 @@ const DocRecord doc_records[] = {
     // Interval.interval_matrix (method)
     {"Interval.interval_matrix", "Interval", "method", "sets", "", "",
      "The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, "
-     "a box as its one column.",
+     "an interval as its one column.",
      "interval_matrix - the interval matrix [c - r, c + r] of the center and the radius of an "
      "interval\n"
      "\n"
-     "Equal to the interval itself up to rounding in the computation of c and r. A box gives the\n"
+     "Equal to the interval itself up to rounding in the computation of c and r. An interval gives "
+     "the\n"
      "interval matrix of one column.\n"
      "\n"
      "Syntax:\n"
      "          M = I.interval_matrix();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box (batch..., n) or an interval matrix with bounds (batch..., r, c)\n"
+     "          I - an interval (batch..., n) or an interval matrix with bounds (batch..., r, c)\n"
      "\n"
      "Outputs:\n"
-     "          M - the interval matrix with bounds c - r and c + r, (batch..., n, 1) for a box, "
-     "else\n"
-     "            (batch..., r, c), with the center c and the half-width r of I\n"
+     "          M - the interval matrix with bounds c - r and c + r, (batch..., n, 1) for an "
+     "interval,\n"
+     "            else (batch..., r, c), with the center c and the half-width r of I\n"
      "\n"
      "See also: center, half_width, from_center_delta",
      "()", true},
@@ -16095,15 +16277,15 @@ const DocRecord doc_records[] = {
      "(Tol)", true},
     // Interval.is_intersecting (method)
     {"Interval.is_intersecting", "Interval", "method", "sets", "", "",
-     "Whether the boxes meet: per coordinate the bounds overlap, up to tol as within_tol; "
-     "false if one is empty. With a point p, whether p is in the box. A mask of the batch "
+     "Whether the intervals meet: per coordinate the bounds overlap, up to tol as within_tol; "
+     "false if one is empty. With a point p, whether p is in the interval. A mask of the batch "
      "shape. tol default: the repository tolerance.",
      "is_intersecting - whether an interval meets another interval or a point\n"
      "\n"
-     "Two boxes meet if in every coordinate the bounds overlap, up to the tolerance (within_tol). "
-     "An\n"
-     "empty member meets nothing. A point meets a box if it is inside. Every entry of an interval\n"
-     "matrix counts. Both methods decide exactly.\n"
+     "Two intervals meet if in every coordinate the bounds overlap, up to the tolerance "
+     "(within_tol).\n"
+     "An empty member meets nothing. A point meets an interval if it is inside. Every entry of an\n"
+     "interval matrix counts. Both methods decide exactly.\n"
      "\n"
      "Syntax:\n"
      "          mask = I.is_intersecting(I2);\n"
@@ -16115,8 +16297,8 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          I - an interval with bounds (batch..., elem...)\n"
      "          I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)\n"
-     "          p - a point (..., n) of the dimension of I, a box only "
-     "(Error::dimension_mismatch)\n"
+     "          p - a point (..., n) of the dimension of I, an interval only\n"
+     "            (Error::dimension_mismatch)\n"
      "          method - how the test is decided (optional); any other string is "
      "Error::wrong_value:\n"
      "            \"exact\" (default)   decided exactly\n"
@@ -16132,7 +16314,7 @@ const DocRecord doc_records[] = {
      "(Interval, Tol)", true},
     // Interval.is_intersecting (method)
     {"Interval.is_intersecting", "Interval", "method", "sets", "", "",
-     "Whether each member intersects the box I2, by the method.", "",
+     "Whether each member intersects the interval I2, by the method.", "",
      "(Interval, std::string, Tol)", true},
     // Interval.is_intersecting (method)
     {"Interval.is_intersecting", "Interval", "method", "sets", "", "",
@@ -16143,17 +16325,17 @@ const DocRecord doc_records[] = {
      true},
     // Interval.isequal (method)
     {"Interval.isequal", "Interval", "method", "sets", "", "",
-     "Whether the boxes have the same bounds, up to tol as within_tol; infinite bounds must "
-     "agree exactly. Boxes of different shape are not equal. A point p is the box [p, p]. A "
-     "mask of the batch shape (two empty members are equal). tol default: the repository "
-     "tolerance.",
+     "Whether the intervals have the same bounds, up to tol as within_tol; infinite bounds "
+     "must agree exactly. Intervals of different shape are not equal. A point p is the "
+     "interval [p, p]. A mask of the batch shape (two empty members are equal). tol default: "
+     "repository tolerance.",
      "isequal - whether two intervals are equal\n"
      "\n"
      "The bounds agree up to the tolerance (within_tol); infinite bounds must be the same. Two "
      "empty\n"
      "members are equal, an empty and a nonempty one are not. Intervals of different shape or kind "
      "are\n"
-     "not equal. A point p is the box [p, p].\n"
+     "not equal. A point p is the interval [p, p].\n"
      "\n"
      "Syntax:\n"
      "          mask = I.isequal(I2);\n"
@@ -16163,9 +16345,9 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          I - an interval with bounds (batch..., elem...)\n"
      "          I2 - an interval\n"
-     "          p - a point, with the shape of the elements: (..., n) for a box, (..., r, c) for "
-     "an\n"
-     "            interval matrix; fewer dimensions are Error::dimension_mismatch\n"
+     "          p - a point, with the shape of the elements: (..., n) for an interval, (..., r, c) "
+     "for\n"
+     "            an interval matrix; fewer dimensions are Error::dimension_mismatch\n"
      "          tol - how far finite bounds may differ; optional, default: the repository "
      "tolerance\n"
      "            (docs/architecture.md)\n"
@@ -16189,9 +16371,9 @@ const DocRecord doc_records[] = {
      "The\n"
      "bounds are the hull of the products of the bounds at the two or four corners. A numeric "
      "matrix\n"
-     "has one corner. The product of two boxes, read as columns, is a box; any other is an "
-     "interval\n"
-     "matrix.\n"
+     "has one corner. The product of two intervals, read as columns, is an interval; any other is "
+     "an\n"
+     "interval matrix.\n"
      "\n"
      "Syntax:\n"
      "          P = I.kron(I2);\n"
@@ -16199,8 +16381,8 @@ const DocRecord doc_records[] = {
      "          P = Interval::kron(A, I);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box or an interval matrix with bounds (batch..., elem...)\n"
-     "          I2 - an interval, a box or an interval matrix\n"
+     "          I - an interval or an interval matrix with bounds (batch..., elem...)\n"
+     "          I2 - an interval or an interval matrix\n"
      "          B - a numeric matrix (..., p, q); fewer than two dimensions are\n"
      "            Error::dimension_mismatch\n"
      "          A - a numeric matrix (..., p, q); fewer than two dimensions are\n"
@@ -16214,13 +16396,13 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.kron (method)
     {"Interval.kron", "Interval", "method", "sets", "", "",
-     "The Kronecker product of the box and a matrix B.", "", "(Tensor)", true},
+     "The Kronecker product of the interval and a matrix B.", "", "(Tensor)", true},
     // Interval.kron (method)
     {"Interval.kron", "Interval", "method", "sets", "", "",
-     "The Kronecker product of a matrix A and a box.", "", "(Tensor, Interval)", true},
+     "The Kronecker product of a matrix A and an interval.", "", "(Tensor, Interval)", true},
     // Interval.less (method)
     {"Interval.less", "Interval", "method", "sets", "", "",
-     "Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.",
+     "Whether this interval lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.",
      "less - whether an interval lies strictly inside another\n"
      "\n"
      "True if inf2 < inf and sup < sup2 in every coordinate. An empty interval lies in every "
@@ -16243,7 +16425,7 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.less_equal (method)
     {"Interval.less_equal", "Interval", "method", "sets", "", "",
-     "Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.",
+     "Whether this interval lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.",
      "less_equal - whether an interval lies inside another\n"
      "\n"
      "True if inf2 <= inf and sup <= sup2 in every coordinate. An empty interval lies in every\n"
@@ -16265,10 +16447,10 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.lift (method)
     {"Interval.lift", "Interval", "method", "sets", "", "",
-     "The box in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of this "
-     "box and (-Inf, Inf) elsewhere; a repeated entry of dims keeps the last. An empty "
-     "interval is Error::not_supported.",
-     "lift - a box placed into a higher-dimensional space\n"
+     "The interval in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of "
+     "this interval and (-Inf, Inf) elsewhere; a repeated entry of dims keeps the last. An "
+     "empty interval is Error::not_supported.",
+     "lift - an interval placed into a higher-dimensional space\n"
      "\n"
      "Coordinate j of I becomes coordinate dims[j] of the result; all other coordinates are free,\n"
      "(-Inf, Inf). For a repeated entry of dims the last one counts. An empty interval is refused\n"
@@ -16280,36 +16462,38 @@ const DocRecord doc_records[] = {
      "          R = I.lift(N, dims);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n)\n"
+     "          I - an interval of dimension n with bounds (batch..., n)\n"
      "          N - the dimension of the space, N >= n\n"
      "          dims - the coordinates (0-based) in the new space of the n coordinates of I\n"
      "\n"
      "Outputs:\n"
-     "          R - the box of dimension N with bounds (batch..., N)\n"
+     "          R - the interval of dimension N with bounds (batch..., N)\n"
      "\n"
      "See also: project, project_high_dim",
      "(int64_t, std::vector<int64_t>)", false},
     // Interval.linear_map (method)
     {"Interval.linear_map", "Interval", "method", "sets", "", "",
      "M * I enclosed by its interval hull: the center maps by M, the radius by |M|.",
-     "linear_map - the image of a box under a matrix, enclosed by its interval hull\n"
+     "linear_map - the image of an interval under a matrix, enclosed by its interval hull\n"
      "\n"
      "Row i of the result has the bounds that sum, over k, the smaller (larger) of M(i, k) inf_k "
      "and\n"
-     "M(i, k) sup_k. The result is the smallest box that contains M x for all x in the box. For "
-     "an\n"
-     "interval matrix the product M * A.\n"
+     "M(i, k) sup_k. The result is the smallest interval that contains M x for all x in the "
+     "interval.\n"
+     "For an interval matrix the product M * A.\n"
      "\n"
      "Syntax:\n"
      "          R = I.linear_map(M);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n), or an interval matrix with n "
-     "rows\n"
+     "          I - an interval of dimension n with bounds (batch..., n), or an interval matrix "
+     "with n\n"
+     "            rows\n"
      "          M - the matrix (..., m, n), with n columns (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
-     "          R - the box of dimension m with bounds (batch..., m); for an interval matrix the\n"
+     "          R - the interval of dimension m with bounds (batch..., m); for an interval matrix "
+     "the\n"
      "            interval matrix of the product\n"
      "\n"
      "See also: Zonotope::linear_map, matmul\n"
@@ -16341,12 +16525,14 @@ const DocRecord doc_records[] = {
     // Interval.matmul (method)
     {"Interval.matmul", "Interval", "method", "sets", "", "",
      "[A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of "
-     "numbers (M [A] is linear_map). A box is the column (n, 1); a box B gives a box.",
+     "numbers (M [A] is linear_map). An interval is the column (n, 1); an interval B gives an "
+     "interval.",
      "matmul - the product of an interval matrix with an interval matrix or a matrix of numbers\n"
      "\n"
      "Entry (i, j) of A B is the sum over k of the hull of the products of the bounds of A(i, k) "
      "and\n"
-     "B(k, j), taken at the corners. A box is the column (n, 1). A matrix M times an interval is\n"
+     "B(k, j), taken at the corners. An interval is the column (n, 1). A matrix M times an "
+     "interval is\n"
      "linear_map, a number times an interval is the operator s * I.\n"
      "\n"
      "Syntax:\n"
@@ -16356,14 +16542,15 @@ const DocRecord doc_records[] = {
      "          C = A * M;\n"
      "\n"
      "Inputs:\n"
-     "          A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)\n"
+     "          A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)\n"
      "          B - an interval matrix (batch..., c, p) whose rows are the columns of A\n"
      "            (Error::dimension_mismatch otherwise)\n"
      "          M - a matrix of numbers (..., c, p), whose rows are the columns of A\n"
      "            (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
-     "          C - the interval matrix (batch..., r, p); a box if A is a box and p is 1\n"
+     "          C - the interval matrix (batch..., r, p); an interval if A is an interval and p is "
+     "1\n"
      "\n"
      "See also: linear_map, matrix_power, Zonotope::linear_map\n"
      "\n"
@@ -16371,7 +16558,7 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.matmul (method)
     {"Interval.matmul", "Interval", "method", "sets", "", "",
-     "The matrix product of the box of matrices and a matrix M.", "", "(Tensor)", true},
+     "The matrix product of an interval matrix and a matrix M.", "", "(Tensor)", true},
     // Interval.matrix (method)
     {"Interval.matrix", "Interval", "method", "sets", "", "",
      "The interval matrix of the bounds inf <= sup, (batch..., r, c).", "", "(Tensor, Tensor)",
@@ -16404,9 +16591,9 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Interval.max (method)
     {"Interval.max", "Interval", "method", "sets", "", "",
-     "The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a "
-     "box or any set (its interval hull), or a number or array of the shape of the bounds. "
-     "Without an argument, the upper (lower) bound.",
+     "The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y "
+     "is an interval or any set (its interval enclosure), or a number or array of the shape of "
+     "the bounds. Without an argument, the upper (lower) bound.",
      "max - the elementwise larger of an interval and a set or a point, or the upper bound\n"
      "\n"
      "For an interval Y the result is [max(inf, inf_Y), max(sup, sup_Y)], the entrywise maxima of "
@@ -16425,9 +16612,9 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          I - an interval with bounds inf, sup (batch..., elem...)\n"
      "          S - a set of the dimension of I (Error::dimension_mismatch otherwise)\n"
-     "          Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) "
-     "for\n"
-     "            an interval matrix (Error::dimension_mismatch otherwise)\n"
+     "          Y - a number, or a point with the shape of the elements, (n) for an interval and "
+     "(r, c)\n"
+     "            for an interval matrix (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
      "          R - the interval with bounds (batch..., elem...)\n"
@@ -16437,13 +16624,13 @@ const DocRecord doc_records[] = {
      "(ContSet)", true},
     // Interval.max (method)
     {"Interval.max", "Interval", "method", "sets", "", "",
-     "The elementwise maximum with a point Y, as a box.", "", "(Tensor)", true},
+     "The elementwise maximum with a point Y, as an interval.", "", "(Tensor)", true},
     // Interval.max (method)
     {"Interval.max", "Interval", "method", "sets", "", "",
-     "The largest value of the box in each coordinate.", "", "()", true},
+     "The largest value of the interval in each coordinate.", "", "()", true},
     // Interval.min (method)
     {"Interval.min", "Interval", "method", "sets", "", "",
-     "The elementwise minimum with a set Y, as a box.",
+     "The elementwise minimum with a set Y, as an interval.",
      "min - the elementwise smaller of an interval and a set or a point, or the lower bound\n"
      "\n"
      "For an interval Y the result is [min(inf, inf_Y), min(sup, sup_Y)], the entrywise minima of "
@@ -16462,9 +16649,9 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          I - an interval with bounds inf, sup (batch..., elem...)\n"
      "          S - a set of the dimension of I (Error::dimension_mismatch otherwise)\n"
-     "          Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) "
-     "for\n"
-     "            an interval matrix (Error::dimension_mismatch otherwise)\n"
+     "          Y - a number, or a point with the shape of the elements, (n) for an interval and "
+     "(r, c)\n"
+     "            for an interval matrix (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
      "          R - the interval with bounds (batch..., elem...)\n"
@@ -16474,25 +16661,25 @@ const DocRecord doc_records[] = {
      "(ContSet)", true},
     // Interval.min (method)
     {"Interval.min", "Interval", "method", "sets", "", "",
-     "The elementwise minimum with a point Y, as a box.", "", "(Tensor)", true},
+     "The elementwise minimum with a point Y, as an interval.", "", "(Tensor)", true},
     // Interval.min (method)
     {"Interval.min", "Interval", "method", "sets", "", "",
-     "The smallest value of the box in each coordinate.", "", "()", true},
+     "The smallest value of the interval in each coordinate.", "", "()", true},
     // Interval.mink_diff (method)
     {"Interval.mink_diff", "Interval", "method", "sets", "", "",
-     "The Minkowski difference {x | x + S in I}: [inf - inf2, sup - sup2] for a box S, a shift "
-     "for a point, the support function for another set. An empty difference is the empty "
-     "interval.",
+     "The Minkowski difference {x | x + S in I}: [inf - inf2, sup - sup2] for an interval S, a "
+     "shift for a point, the support function for another set. An empty difference is the "
+     "empty interval.",
      "mink_diff - the Minkowski difference of an interval and a set\n"
      "\n"
-     "The set {x | x + S in I}. For a box S it is [inf - inf_S, sup - sup_S], for a point p it is "
-     "[inf\n"
-     "- p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per "
-     "coordinate i,\n"
-     "where h_S is the support function of S and e_i the i-th unit vector. If a lower bound then\n"
-     "exceeds the upper one the difference is empty and the result is the empty interval; in a "
-     "batch\n"
-     "all members must agree on that (Error::not_supported).\n"
+     "The set {x | x + S in I}. For an interval S it is [inf - inf_S, sup - sup_S], for a point p "
+     "it\n"
+     "is [inf - p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per\n"
+     "coordinate i, where h_S is the support function of S and e_i the i-th unit vector. If a "
+     "lower\n"
+     "bound then exceeds the upper one the difference is empty and the result is the empty "
+     "interval;\n"
+     "in a batch all members must agree on that (Error::not_supported).\n"
      "\n"
      "Syntax:\n"
      "          R = I.mink_diff(I2);\n"
@@ -16501,11 +16688,12 @@ const DocRecord doc_records[] = {
      "          R = I.mink_diff(S, method);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n)\n"
-     "          I2 - a box of dimension n (Error::dimension_mismatch otherwise)\n"
+     "          I - an interval of dimension n with bounds (batch..., n)\n"
+     "          I2 - an interval of dimension n (Error::dimension_mismatch otherwise)\n"
      "          p - a point (n), of the dimension of I (Error::dimension_mismatch otherwise)\n"
-     "          S - a set of dimension n, not a box\n"
-     "          method - how the difference is found, for a set S other than a box (optional):\n"
+     "          S - a set of dimension n, not an interval\n"
+     "          method - how the difference is found, for a set S other than an interval "
+     "(optional):\n"
      "            \"inner\" (default)   from the support function of S\n"
      "            \"exact\"             Error::no_exact_alg: there is no exact algorithm for a "
      "set\n"
@@ -16524,8 +16712,8 @@ const DocRecord doc_records[] = {
      "(ContSet, std::optional<std::string>)", true},
     // Interval.minus (method)
     {"Interval.minus", "Interval", "method", "sets", "", "",
-     "The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted "
-     "by -v, and v - I the box [v - sup, v - inf].",
+     "The difference of two intervals, [inf - sup2, sup - inf2]; with a point v, the interval "
+     "shifted by -v, and v - I the interval [v - sup, v - inf].",
      "minus - the difference of an interval and an interval or a point\n"
      "\n"
      "[inf - sup2, sup - inf2] for an interval, [inf - v, sup - v] for a point v, and [v - sup, v "
@@ -16553,27 +16741,24 @@ const DocRecord doc_records[] = {
      "See also: plus, mink_diff",
      "(Interval)", true},
     // Interval.minus (method)
-    {"Interval.minus", "Interval", "method", "sets", "", "", "The box shifted by -v.", "",
+    {"Interval.minus", "Interval", "method", "sets", "", "", "The interval shifted by -v.", "",
      "(Tensor)", true},
     // Interval.minus (method)
-    {"Interval.minus", "Interval", "method", "sets", "", "", "The box -I + v for a point v.", "",
-     "(Tensor, Interval)", true},
+    {"Interval.minus", "Interval", "method", "sets", "", "", "The interval -I + v for a point v.",
+     "", "(Tensor, Interval)", true},
     // Interval.norm (method)
     {"Interval.norm", "Interval", "method", "sets", "", "",
      "The norm (batch...) of the largest member: type two is the 2-norm of max(|inf|, |sup|) "
-     "of a box (Error::wrong_value for a matrix), else the norm of |center| + half_width (one, "
-     "inf, fro); -Inf for an empty interval.",
+     "of an interval (Error::wrong_value for a matrix), else the norm of |center| + half_width "
+     "(one, inf, fro); -Inf for an empty interval.",
      "norm - the largest norm of the members of an interval\n"
      "\n"
-     "For type two (the default) the 2-norm of max(|inf|, |sup|), for a box or a column of bounds. "
-     "An\n"
-     "interval matrix with more than one column and type two is refused with Error::wrong_value. "
-     "For\n"
-     "another norm type the matrix norm of |center| + half_width, with a box taken as the column "
-     "(n,\n"
-     "1). Every method gives the same answer, so the method is only checked. An empty interval has "
-     "the\n"
-     "norm -Inf.\n"
+     "For type two (the default) the 2-norm of max(|inf|, |sup|), for an interval or a column of\n"
+     "bounds. An interval matrix with more than one column and type two is refused with\n"
+     "Error::wrong_value. For another norm type the matrix norm of |center| + half_width, with an\n"
+     "interval taken as the column (n, 1). Every method gives the same answer, so the method is "
+     "only\n"
+     "checked. An empty interval has the norm -Inf.\n"
      "\n"
      "Syntax:\n"
      "          v = I.norm();\n"
@@ -16581,7 +16766,7 @@ const DocRecord doc_records[] = {
      "          v = I.norm(type, method);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box with bounds (batch..., n) or an interval matrix (batch..., r, c)\n"
+     "          I - an interval with bounds (batch..., n) or an interval matrix (batch..., r, c)\n"
      "          type - which norm (optional):\n"
      "            Tensor::Norm::one             the largest absolute column sum\n"
      "            Tensor::Norm::two (default)   the 2-norm\n"
@@ -16605,69 +16790,70 @@ const DocRecord doc_records[] = {
      "(Tensor::Norm, std::string)", false},
     // Interval.operator* (operator)
     {"Interval.operator*", "Interval", "operator", "sets", "", "",
-     "The box scaled by the number s.", "", "(double, Interval)", false},
+     "The interval scaled by the number s.", "", "(double, Interval)", false},
     // Interval.operator* (operator)
     {"Interval.operator*", "Interval", "operator", "sets", "", "",
-     "The box scaled by the number s, from the right.", "", "(Interval, double)", false},
+     "The interval scaled by the number s, from the right.", "", "(Interval, double)", false},
     // Interval.operator* (operator)
     {"Interval.operator*", "Interval", "operator", "sets", "", "",
-     "The product of a matrix and a box.", "", "(Tensor, Interval)", false},
+     "The product of a matrix and an interval.", "", "(Tensor, Interval)", false},
     // Interval.operator* (operator)
     {"Interval.operator*", "Interval", "operator", "sets", "", "",
-     "The product of a box and a matrix.", "", "(Interval, Tensor)", false},
+     "The product of an interval and a matrix.", "", "(Interval, Tensor)", false},
     // Interval.operator* (operator)
-    {"Interval.operator*", "Interval", "operator", "sets", "", "", "The product of two boxes.", "",
-     "(Interval, Interval)", false},
+    {"Interval.operator*", "Interval", "operator", "sets", "", "", "The product of two intervals.",
+     "", "(Interval, Interval)", false},
     // Interval.operator+ (operator)
     {"Interval.operator+", "Interval", "operator", "sets", "", "",
      "Operators: add, translate, scale, map (M * I) and multiply interval matrices (matmul).", "",
      "(Interval, Interval)", false},
     // Interval.operator+ (operator)
-    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The sum of a box and a point.",
-     "", "(Interval, Tensor)", false},
+    {"Interval.operator+", "Interval", "operator", "sets", "", "",
+     "The sum of an interval and a point.", "", "(Interval, Tensor)", false},
     // Interval.operator+ (operator)
-    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The sum of a point and a box.",
-     "", "(Tensor, Interval)", false},
+    {"Interval.operator+", "Interval", "operator", "sets", "", "",
+     "The sum of a point and an interval.", "", "(Tensor, Interval)", false},
     // Interval.operator+ (operator)
-    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The sum of a box and a number.",
-     "", "(Interval, double)", false},
+    {"Interval.operator+", "Interval", "operator", "sets", "", "",
+     "The sum of an interval and a number.", "", "(Interval, double)", false},
     // Interval.operator+ (operator)
-    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The sum of a number and a box.",
-     "", "(double, Interval)", false},
+    {"Interval.operator+", "Interval", "operator", "sets", "", "",
+     "The sum of a number and an interval.", "", "(double, Interval)", false},
     // Interval.operator+ (operator)
-    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The box itself.", "",
+    {"Interval.operator+", "Interval", "operator", "sets", "", "", "The interval itself.", "",
      "(Interval)", false},
     // Interval.operator- (operator)
-    {"Interval.operator-", "Interval", "operator", "sets", "", "", "The difference of two boxes.",
-     "", "(Interval, Interval)", false},
+    {"Interval.operator-", "Interval", "operator", "sets", "", "",
+     "The difference of two intervals.", "", "(Interval, Interval)", false},
     // Interval.operator- (operator)
     {"Interval.operator-", "Interval", "operator", "sets", "", "",
-     "The difference of a box and a point.", "", "(Interval, Tensor)", false},
+     "The difference of an interval and a point.", "", "(Interval, Tensor)", false},
     // Interval.operator- (operator)
     {"Interval.operator-", "Interval", "operator", "sets", "", "",
-     "The difference of a box and a number.", "", "(Interval, double)", false},
+     "The difference of an interval and a number.", "", "(Interval, double)", false},
     // Interval.operator- (operator)
     {"Interval.operator-", "Interval", "operator", "sets", "", "",
-     "The difference of a number and a box.", "", "(double, Interval)", false},
+     "The difference of a number and an interval.", "", "(double, Interval)", false},
     // Interval.operator- (operator)
     {"Interval.operator-", "Interval", "operator", "sets", "", "",
-     "The difference of a point and a box.", "", "(Tensor, Interval)", false},
+     "The difference of a point and an interval.", "", "(Tensor, Interval)", false},
     // Interval.operator- (operator)
-    {"Interval.operator-", "Interval", "operator", "sets", "", "", "The negated box.", "",
+    {"Interval.operator-", "Interval", "operator", "sets", "", "", "The negated interval.", "",
      "(Interval)", false},
     // Interval.operator/ (operator)
-    {"Interval.operator/", "Interval", "operator", "sets", "", "", "The box divided by a number.",
-     "", "(Interval, double)", false},
+    {"Interval.operator/", "Interval", "operator", "sets", "", "",
+     "The interval divided by a number.", "", "(Interval, double)", false},
     // Interval.operator< (operator)
     {"Interval.operator<", "Interval", "operator", "sets", "", "",
-     "Whether the box I lies in the interior of the box I2.", "", "(Interval, Interval)", false},
+     "Whether the interval I lies in the interior of the interval I2.", "", "(Interval, Interval)",
+     false},
     // Interval.operator<= (operator)
     {"Interval.operator<=", "Interval", "operator", "sets", "", "",
-     "Whether the box I lies in the box I2.", "", "(Interval, Interval)", false},
+     "Whether the interval I lies in the interval I2.", "", "(Interval, Interval)", false},
     // Interval.origin (method)
     {"Interval.origin", "Interval", "method", "sets", "", "",
      "The origin {0} in n dimensions, n >= 1, bounds (n).",
-     "origin - the box that holds only the origin\n"
+     "origin - the interval that holds only the origin\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::origin(n);\n"
@@ -16682,32 +16868,34 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Interval.partition (method)
     {"Interval.partition", "Interval", "method", "sets", "", "",
-     "The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of "
-     "nested loops (the first coordinate slowest), neighbours touching or overlapping.",
-     "partition - a box cut into boxes of an equal grid\n"
+     "The intervals of the equal grid cut: splits per coordinate, splits^n intervals in the "
+     "order of nested loops (the first coordinate slowest), neighbours touching or "
+     "overlapping.",
+     "partition - an interval cut into intervals of an equal grid\n"
      "\n"
-     "Each coordinate is cut into `splits` pieces, which gives splits^n boxes in the order of "
-     "nested\n"
-     "loops over the coordinates, the first coordinate slowest. Piece k of a coordinate runs from "
-     "inf +\n"
-     "f_lo(k) w to inf + f_hi(k + 1) w for the width w = sup - inf. The fractions at the cut k are "
-     "the\n"
-     "smaller (f_lo) and the larger (f_hi) of k / splits and 1 - (splits - k) / splits, so that\n"
-     "neighbouring pieces overlap or touch and the pieces cover the box whatever the rounding.\n"
+     "Each coordinate is cut into `splits` pieces, which gives splits^n intervals in the order of\n"
+     "nested loops over the coordinates, the first coordinate slowest. Piece k of a coordinate "
+     "runs\n"
+     "from inf + f_lo(k) w to inf + f_hi(k + 1) w for the width w = sup - inf. The fractions at "
+     "the cut\n"
+     "k are the smaller (f_lo) and the larger (f_hi) of k / splits and 1 - (splits - k) / splits, "
+     "so\n"
+     "that neighbouring pieces overlap or touch and the pieces cover the interval whatever the\n"
+     "rounding.\n"
      "\n"
      "Syntax:\n"
      "          P = I.partition(splits);\n"
      "\n"
      "Inputs:\n"
-     "          I - a nonempty box of dimension n (Error::not_supported for an empty box or an "
-     "interval\n"
-     "            matrix)\n"
+     "          I - a nonempty interval of dimension n (Error::not_supported for an empty interval "
+     "or\n"
+     "            an interval matrix)\n"
      "          splits - the number of pieces per coordinate, at least 1 (Error::wrong_value); "
      "splits^n\n"
      "            above numerics::kMaxPieces is Error::out_of_memory\n"
      "\n"
      "Outputs:\n"
-     "          P - the splits^n boxes, each with bounds (batch..., n)\n"
+     "          P - the splits^n intervals, each with bounds (batch..., n)\n"
      "\n"
      "See also: split, enclose_points",
      "(int64_t)", true},
@@ -16733,26 +16921,26 @@ const DocRecord doc_records[] = {
     // Interval.polytope (method)
     {"Interval.polytope", "Interval", "method", "sets", "", "",
      "The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite "
-     "offset; the empty box gives the empty polytope. An interval matrix is "
+     "offset; the empty interval gives the empty polytope. An interval matrix is "
      "Error::wrong_value.",
-     "polytope - the polytope of a box\n"
+     "polytope - the polytope of an interval\n"
      "\n"
-     "The halfspace form of the box: x <= sup and -x <= -inf, the rows of the identity above those "
-     "of\n"
-     "its negative,\n"
+     "The halfspace form of the interval: x <= sup and -x <= -inf, the rows of the identity above "
+     "those\n"
+     "of its negative,\n"
      "\n"
      "          [ I ]       [  sup ]\n"
      "          [-I ] x <=  [ -inf ]\n"
      "\n"
      "The constructor of the polytope drops the rows with an infinite offset, so an unbounded "
      "side\n"
-     "gives no row. The empty box gives the empty polytope.\n"
+     "gives no row. The empty interval gives the empty polytope.\n"
      "\n"
      "Syntax:\n"
      "          P = I.polytope();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n); an interval matrix is\n"
+     "          I - an interval of dimension n with bounds (batch..., n); an interval matrix is\n"
      "            Error::wrong_value\n"
      "\n"
      "Outputs:\n"
@@ -16763,8 +16951,8 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.power (method)
     {"Interval.power", "Interval", "method", "sets", "", "",
-     "The elementwise power: the exponent is a number, numbers of the shape of the bounds or a "
-     "box; integer exponents take the hull of the end powers.",
+     "The elementwise power: the exponent is a number, numbers of the shape of the bounds or "
+     "an interval; integer exponents take the hull of the end powers.",
      "power - the elementwise power of an interval\n"
      "\n"
      "For an integer exponent e >= 0 the bounds are the hull of inf^e and sup^e, with the lower "
@@ -16790,8 +16978,8 @@ const DocRecord doc_records[] = {
      "          e - the exponent, a number\n"
      "          exponent - the exponents: one number, or numbers of the shape of the elements, (n) "
      "for\n"
-     "            a box and (r, c) for an interval matrix; another shape is "
-     "Error::dimension_mismatch\n"
+     "            an interval and (r, c) for an interval matrix; another shape is\n"
+     "            Error::dimension_mismatch\n"
      "          E2 - the exponents, an interval whose bounds broadcast with those of I\n"
      "          base - the bases: one number, or numbers (batch..., elem...) of the shape of the "
      "bounds\n"
@@ -16804,13 +16992,16 @@ const DocRecord doc_records[] = {
      "(double)", true},
     // Interval.power (method)
     {"Interval.power", "Interval", "method", "sets", "", "",
-     "The box raised to the power of a number, as an enclosing box.", "", "(Tensor)", true},
+     "The interval raised to the power of a number, as an enclosing interval.", "", "(Tensor)",
+     true},
     // Interval.power (method)
     {"Interval.power", "Interval", "method", "sets", "", "",
-     "The box raised to the power of a box, as an enclosing box.", "", "(Interval)", true},
+     "The interval raised to the power of an interval, as an enclosing interval.", "", "(Interval)",
+     true},
     // Interval.power (method)
     {"Interval.power", "Interval", "method", "sets", "", "",
-     "A point raised to the power of a box, as an enclosing box.", "", "(Tensor, Interval)", true},
+     "A point raised to the power of an interval, as an enclosing interval.", "",
+     "(Tensor, Interval)", true},
     // Interval.prod (method)
     {"Interval.prod", "Interval", "method", "sets", "", "",
      "The product of the rows (dim 1, a row result) or the columns (dim 2, a column) of an "
@@ -16829,24 +17020,24 @@ const DocRecord doc_records[] = {
      "          R = I.prod(dim);\n"
      "\n"
      "Inputs:\n"
-     "          I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a "
-     "column\n"
+     "          I - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n) "
+     "as a\n"
+     "            column\n"
      "          dim - the dimension to multiply along: 1 or 2 (Error::wrong_value otherwise); "
      "optional,\n"
      "            default: 1, or 2 for a single row\n"
      "\n"
      "Outputs:\n"
-     "          R - the interval matrix of the products (batch..., 1, c) or (batch..., r, 1); a "
-     "box if\n"
-     "            the operand is a box and the result a column\n"
+     "          R - the interval matrix of the products (batch..., 1, c) or (batch..., r, 1); an\n"
+     "            interval if the operand is an interval and the result a column\n"
      "\n"
      "See also: times, sum",
      "(std::optional<int>)", true},
     // Interval.project_high_dim (method)
     {"Interval.project_high_dim", "Interval", "method", "sets", "", "",
-     "The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this "
-     "box and [0, 0] elsewhere; the empty interval stays empty.",
-     "project_high_dim - a box placed into a larger space, with the other coordinates at 0\n"
+     "The interval in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of "
+     "this interval and [0, 0] elsewhere; the empty interval stays empty.",
+     "project_high_dim - an interval placed into a larger space, with the other coordinates at 0\n"
      "\n"
      "Coordinate j of I becomes coordinate proj[j] of the result, all other coordinates are [0, "
      "0]. For\n"
@@ -16860,52 +17051,53 @@ const DocRecord doc_records[] = {
      "          R = I.project_high_dim(N, proj);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n)\n"
+     "          I - an interval of dimension n with bounds (batch..., n)\n"
      "          N - the dimension of the space, N >= n\n"
      "          proj - the coordinates (0-based) in the new space of the n coordinates of I\n"
      "\n"
      "Outputs:\n"
-     "          R - the box of dimension N with bounds (batch..., N)\n"
+     "          R - the interval of dimension N with bounds (batch..., N)\n"
      "\n"
      "See also: lift, project",
      "(int64_t, std::vector<int64_t>)", true},
     // Interval.quad_map (method)
     {"Interval.quad_map", "Interval", "method", "sets", "", "",
-     "The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2, "
-     "x1' Q_i x2 for x1 in this box and x2 in I2.",
-     "quad_map - the box around the image of a box under a quadratic map\n"
+     "The interval enclosure of the image of the quadratic map x -> (x' Q_i x)_i over this "
+     "interval; with I2, x1' Q_i x2 for x1 in this interval and x2 in I2.",
+     "quad_map - the interval enclosure of the image of an interval under a quadratic map\n"
      "\n"
-     "The map is x -> (x' Q[i] x)_i for one box, and (x1' Q[i] x2)_i for x1 in I and x2 in I2. It "
-     "is\n"
-     "computed on the zonotopes of the boxes (Zonotope::quad_map), and the result is the interval "
-     "hull\n"
-     "of that image. The boxes must be bounded vectors (Error::wrong_value); the matrices must fit "
+     "The map is x -> (x' Q[i] x)_i for one interval, and (x1' Q[i] x2)_i for x1 in I and x2 in "
+     "I2. It\n"
+     "is computed on the zonotopes of the intervals (Zonotope::quad_map), and the result is the\n"
+     "interval hull of that image. The intervals must be bounded vectors (Error::wrong_value); "
      "the\n"
-     "dimension, and the boxes have one dimension (Error::dimension_mismatch).\n"
+     "matrices must fit the dimension, and the intervals have one dimension\n"
+     "(Error::dimension_mismatch).\n"
      "\n"
      "Syntax:\n"
      "          Ires = I.quad_map(Q);\n"
      "          Ires = I.quad_map(I2, Q);\n"
      "\n"
      "Inputs:\n"
-     "          I - a bounded box of dimension n, bounds (n)\n"
-     "          I2 - a bounded box of dimension n, bounds (n)\n"
+     "          I - a bounded interval of dimension n, bounds (n)\n"
+     "          I2 - a bounded interval of dimension n, bounds (n)\n"
      "          Q - the matrices of the outputs, a list of n x n matrices (n, n), one per output "
      "i\n"
      "\n"
      "Outputs:\n"
-     "          Ires - the box with one coordinate per matrix, bounds (|Q|)\n"
+     "          Ires - the interval with one coordinate per matrix, bounds (|Q|)\n"
      "\n"
      "See also: Zonotope::quad_map",
      "(std::vector<Tensor>)", true},
     // Interval.quad_map (method)
     {"Interval.quad_map", "Interval", "method", "sets", "", "",
-     "The image under the quadratic map with the matrices Q and a second box I2.", "",
+     "The image under the quadratic map with the matrices Q and a second interval I2.", "",
      "(Interval, std::vector<Tensor>)", true},
     // Interval.rdivide (method)
     {"Interval.rdivide", "Interval", "method", "sets", "", "",
-     "The entrywise quotient: a box over numbers, numbers over a box, or a box over a box (I "
-     ".* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.",
+     "The entrywise quotient: an interval over numbers, numbers over an interval, or an "
+     "interval over an interval (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN "
+     "quotient.",
      "rdivide - the entrywise quotient with an interval or a number\n"
      "\n"
      "Three forms, each the hull of the quotients. I ./ d divides the bounds by the numbers d,\n"
@@ -16939,17 +17131,17 @@ const DocRecord doc_records[] = {
      "See also: divide, times",
      "(Tensor)", true},
     // Interval.rdivide (method)
-    {"Interval.rdivide", "Interval", "method", "sets", "", "", "The elementwise quotient by a box.",
-     "", "(Interval)", true},
+    {"Interval.rdivide", "Interval", "method", "sets", "", "",
+     "The elementwise quotient by an interval.", "", "(Interval)", true},
     // Interval.rdivide (method)
     {"Interval.rdivide", "Interval", "method", "sets", "", "",
-     "The elementwise quotient of a point by a box.", "", "(Tensor, Interval)", true},
+     "The elementwise quotient of a point by an interval.", "", "(Tensor, Interval)", true},
     // Interval.reduce (method)
     {"Interval.reduce", "Interval", "method", "sets", "", "",
-     "The box itself, for any order of at least 1.",
+     "The interval itself, for any order of at least 1.",
      "reduce - the order reduction of an interval, which is the interval itself\n"
      "\n"
-     "A box has nothing to reduce. The order is only checked.\n"
+     "An interval has nothing to reduce. The order is only checked.\n"
      "\n"
      "Syntax:\n"
      "          R = I.reduce();\n"
@@ -16968,20 +17160,21 @@ const DocRecord doc_records[] = {
      "(int)", true},
     // Interval.representsa (method)
     {"Interval.representsa", "Interval", "method", "sets", "", "",
-     "Whether the box is also a set of the type: \"origin\", \"point\", \"emptySet\", "
-     "\"fullspace\", "
-     "\"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members are. tol "
-     "default: the repository tolerance. Not a returned set: convert instead.",
+     "Whether the interval is also a set of the type: \"origin\", \"point\", \"emptySet\", "
+     "\"fullspace\", \"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all "
+     "members "
+     "are. tol default: the repository tolerance. Not a returned set: convert instead.",
      "representsa - whether an interval is also a set of another type\n"
      "\n"
-     "The answer is exact for the types whose box shape is decided by the widths and the infinite\n"
+     "The answer is exact for the types whose interval shape is decided by the widths and the "
+     "infinite\n"
      "bounds. A coordinate counts as flat if its half-width is within the tolerance of 0. An "
      "empty\n"
      "interval represents every type except \"origin\", \"point\", \"parallelotope\" and "
      "\"fullspace\". An\n"
-     "interval matrix is decided as the box of its entries stacked into a column. The converted "
-     "set is\n"
-     "not returned: use the conversions. For \"capsule\" and \"ellipsoid\" CORA differs:\n"
+     "interval matrix is decided as the interval of its entries stacked into a column. The "
+     "converted\n"
+     "set is not returned: use the conversions. For \"capsule\" and \"ellipsoid\" CORA differs:\n"
      "docs/cora-differences.md.\n"
      "\n"
      "Syntax:\n"
@@ -17092,7 +17285,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.sinh (method)
     {"Interval.sinh", "Interval", "method", "sets", "", "",
-     "The hyperbolic sine of the box, as an enclosing box.",
+     "The hyperbolic sine of the interval, as an enclosing interval.",
      "sinh - the hyperbolic sine of an interval, elementwise\n"
      "\n"
      "sinh increases: [sinh(inf), sinh(sup)]. Nothing rounds outward.\n"
@@ -17110,23 +17303,22 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.split (method)
     {"Interval.split", "Interval", "method", "sets", "", "",
-     "The two halves of the box cut at the center of coordinate n (0-based): the lower half "
-     "has the center as upper bound there, the upper half as lower bound.",
-     "split - a box cut into two halves at the center of one coordinate\n"
+     "The two halves of the interval cut at the center of coordinate n (0-based): the lower "
+     "half has the center as upper bound there, the upper half as lower bound.",
+     "split - an interval cut into two halves at the center of one coordinate\n"
      "\n"
      "The coordinate n is cut at its center (inf + sup) / 2: the lower half has the center as "
      "upper\n"
-     "bound there, the upper half as lower bound. The other coordinates stay. The interval must be "
-     "a\n"
-     "box, not an interval matrix (Error::wrong_value), and n a coordinate of it "
-     "(Error::wrong_value)\n"
-     "with finite bounds (Error::wrong_value): a coordinate with an infinite bound has no center.\n"
+     "bound there, the upper half as lower bound. The other coordinates stay. The interval must "
+     "not be\n"
+     "an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value) with\n"
+     "finite bounds (Error::wrong_value): a coordinate with an infinite bound has no center.\n"
      "\n"
      "Syntax:\n"
      "          [I1, I2] = I.split(n);\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension d with bounds (batch..., d)\n"
+     "          I - an interval of dimension d with bounds (batch..., d)\n"
      "          n - the coordinate to cut, 0-based, in 0..d-1\n"
      "\n"
      "Outputs:\n"
@@ -17171,7 +17363,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Is - the intervals, a list of at least one (Error::wrong_value) of one bound shape "
      "and\n"
-     "            one kind, box or interval matrix (Error::dimension_mismatch otherwise)\n"
+     "            one kind, interval or interval matrix (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
      "          I - the interval with bounds (|Is|, batch..., elem...), whose first axis indexes "
@@ -17194,16 +17386,17 @@ const DocRecord doc_records[] = {
      "          R = I.sum(dim);\n"
      "\n"
      "Inputs:\n"
-     "          I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a "
-     "column\n"
+     "          I - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n) "
+     "as a\n"
+     "            column\n"
      "          dim - the dimension to add along: 1 or 2 (Error::wrong_value otherwise); "
      "optional,\n"
      "            default: 1, or 2 for a single row\n"
      "\n"
      "Outputs:\n"
-     "          R - the interval matrix of the sums (batch..., 1, c) or (batch..., r, 1); a box if "
-     "the\n"
-     "            operand is a box and the result a column\n"
+     "          R - the interval matrix of the sums (batch..., 1, c) or (batch..., r, 1); an "
+     "interval\n"
+     "            if the operand is an interval and the result a column\n"
      "\n"
      "See also: prod, plus",
      "(std::optional<int>)", true},
@@ -17227,8 +17420,8 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.tan (method)
     {"Interval.tan", "Interval", "method", "sets", "", "",
-     "The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not "
-     "reach past a pole, else (-Inf, Inf).",
+     "The image under tan: [tan(inf), tan(sup)] where the interval is narrower than pi and "
+     "does not reach past a pole, else (-Inf, Inf).",
      "tan - the tangent of an interval, elementwise\n"
      "\n"
      "[tan(inf), tan(sup)] where the entry is narrower than pi and tan(inf) <= tan(sup), so that "
@@ -17252,7 +17445,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.tanh (method)
     {"Interval.tanh", "Interval", "method", "sets", "", "",
-     "The hyperbolic tangent of the box, as an enclosing box.",
+     "The hyperbolic tangent of the interval, as an enclosing interval.",
      "tanh - the hyperbolic tangent of an interval, elementwise\n"
      "\n"
      "tanh increases: [tanh(inf), tanh(sup)]. Nothing rounds outward.\n"
@@ -17270,7 +17463,7 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.times (method)
     {"Interval.times", "Interval", "method", "sets", "", "",
-     "The entrywise product with a box or with numbers (I .* F): the hull of the corner "
+     "The entrywise product with an interval or with numbers (I .* F): the hull of the corner "
      "products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a "
      "scalar).",
      "times - the entrywise product of an interval with an interval or with numbers\n"
@@ -17298,20 +17491,20 @@ const DocRecord doc_records[] = {
      "(Interval)", true},
     // Interval.times (method)
     {"Interval.times", "Interval", "method", "sets", "", "",
-     "The box scaled coordinate by coordinate by the factor.", "", "(Tensor)", true},
+     "The interval scaled coordinate by coordinate by the factor.", "", "(Tensor)", true},
     // Interval.transpose (method)
     {"Interval.transpose", "Interval", "method", "sets", "", "",
      "The matrix of bounds transposed (the same as ctranspose for real bounds).",
      "transpose - the transpose of an interval matrix\n"
      "\n"
-     "A box is the column (n, 1), so its transpose is the row, an interval matrix. Nothing "
+     "An interval is the column (n, 1), so its transpose is the row, an interval matrix. Nothing\n"
      "rounds.\n"
      "\n"
      "Syntax:\n"
      "          R = I.transpose();\n"
      "\n"
      "Inputs:\n"
-     "          I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)\n"
+     "          I - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)\n"
      "\n"
      "Outputs:\n"
      "          R - the interval matrix with the bounds transposed (batch..., c, r)\n"
@@ -17343,7 +17536,7 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Interval.triu (method)
     {"Interval.triu", "Interval", "method", "sets", "", "",
-     "The upper triangular part of the box of matrices from the K-th diagonal.",
+     "The upper triangular part of an interval matrix from the K-th diagonal.",
      "triu - the upper triangular part of an interval matrix\n"
      "\n"
      "The entries on and above the K-th diagonal are kept, the others are [0, 0].\n"
@@ -17363,7 +17556,7 @@ const DocRecord doc_records[] = {
      "See also: tril, Tensor::triu",
      "(int64_t)", true},
     // Interval.uminus (method)
-    {"Interval.uminus", "Interval", "method", "sets", "", "", "The negated box [-sup, -inf].",
+    {"Interval.uminus", "Interval", "method", "sets", "", "", "The negated interval [-sup, -inf].",
      "uminus - the negated interval\n"
      "\n"
      "The bounds swap their roles: [-sup, -inf].\n"
@@ -17382,8 +17575,8 @@ const DocRecord doc_records[] = {
      "()", false},
     // Interval.unbounded (method)
     {"Interval.unbounded", "Interval", "method", "sets", "", "",
-     "The box (-Inf, Inf)^n of n dimensions.",
-     "unbounded - the box that holds every vector\n"
+     "The interval (-Inf, Inf)^n of n dimensions.",
+     "unbounded - the interval that holds every vector\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::unbounded(n);\n"
@@ -17398,13 +17591,13 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Interval.unite (method)
     {"Interval.unite", "Interval", "method", "sets", "", "",
-     "The smallest box around this and I2; an empty operand returns the other. With a point p, "
-     "the box grown to contain p.",
-     "unite - the smallest box around an interval and an interval or a point\n"
+     "The tightest interval enclosure of this and I2; an empty operand returns the other. With "
+     "a point p, the interval grown to contain p.",
+     "unite - the tightest interval enclosure of an interval and an interval or a point\n"
      "\n"
      "The union is [min(inf, inf2), max(sup, sup2)], the convex hull; an empty operand returns "
      "the\n"
-     "other. A point p is the box [p, p].\n"
+     "other. A point p is the interval [p, p].\n"
      "\n"
      "Syntax:\n"
      "          R = I.unite(I2);\n"
@@ -17413,9 +17606,8 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          I - an interval with bounds (batch..., elem...)\n"
      "          I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)\n"
-     "          p - a point of the shape of the elements, (n) for a box and (r, c) for an "
-     "interval\n"
-     "            matrix (Error::dimension_mismatch otherwise)\n"
+     "          p - a point of the shape of the elements, (n) for an interval and (r, c) for an\n"
+     "            interval matrix (Error::dimension_mismatch otherwise)\n"
      "\n"
      "Outputs:\n"
      "          R - the interval with bounds (batch..., elem...)\n"
@@ -17423,10 +17615,10 @@ const DocRecord doc_records[] = {
      "See also: convex_hull, max",
      "(Interval)", true},
     // Interval.unite (method)
-    {"Interval.unite", "Interval", "method", "sets", "", "", "The union with a point, as a box.",
-     "", "(Tensor)", true},
+    {"Interval.unite", "Interval", "method", "sets", "", "",
+     "The union with a point, as an interval.", "", "(Tensor)", true},
     // Interval.uplus (method)
-    {"Interval.uplus", "Interval", "method", "sets", "", "", "The box itself.",
+    {"Interval.uplus", "Interval", "method", "sets", "", "", "The interval itself.",
      "uplus - the unary plus of an interval, which is the interval itself\n"
      "\n"
      "Syntax:\n"
@@ -17446,23 +17638,23 @@ const DocRecord doc_records[] = {
      "The intervals stacked; they agree in the columns.",
      "vertcat - intervals stacked on top of each other\n"
      "\n"
-     "The rows of the interval matrices follow each other. A box is the column (n, 1). The "
-     "intervals\n"
-     "must have the same number of columns (Error::dimension_mismatch), and at least one is "
-     "needed\n"
-     "(Error::wrong_value).\n"
+     "The rows of the interval matrices follow each other. An interval is the column (n, 1). The\n"
+     "intervals must have the same number of columns (Error::dimension_mismatch), and at least one "
+     "is\n"
+     "needed (Error::wrong_value).\n"
      "\n"
      "Syntax:\n"
      "          I = Interval::vertcat(Is);\n"
      "\n"
      "Inputs:\n"
-     "          Is - the intervals to stack, a list of boxes (batch..., n) or interval matrices\n"
+     "          Is - the intervals to stack, a list of intervals (batch..., n) or interval "
+     "matrices\n"
      "            (batch..., r_i, c)\n"
      "\n"
      "Outputs:\n"
-     "          I - the interval of the bounds stacked as rows, (batch..., r_1 + r_2 + ..., c); a "
-     "box\n"
-     "            if all operands are boxes\n"
+     "          I - the interval of the bounds stacked as rows, (batch..., r_1 + r_2 + ..., c); "
+     "an\n"
+     "            interval if all operands are intervals\n"
      "\n"
      "See also: horzcat, cat",
      "(std::vector<Interval>)", true},
@@ -17482,8 +17674,9 @@ const DocRecord doc_records[] = {
      "          V = A.vertex_matrices();\n"
      "\n"
      "Inputs:\n"
-     "          A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a "
-     "column\n"
+     "          A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n) "
+     "as a\n"
+     "            column\n"
      "\n"
      "Outputs:\n"
      "          V - one tensor (K, r, c) per member of the batch, K the number of distinct "
@@ -17493,12 +17686,12 @@ const DocRecord doc_records[] = {
      "()", true},
     // Interval.volume (method)
     {"Interval.volume", "Interval", "method", "sets", "", "",
-     "The volume of the box, (batch...): the product of the widths, 0 for an empty or a "
-     "degenerate box.",
-     "volume - the volume of a box\n"
+     "The volume of the interval, (batch...): the product of the widths, 0 for an empty or a "
+     "degenerate interval.",
+     "volume - the volume of an interval\n"
      "\n"
-     "The product of the widths sup - inf. It is 0 if the box is empty or some width is 0, also "
-     "if\n"
+     "The product of the widths sup - inf. It is 0 if the interval is empty or some width is 0, "
+     "also if\n"
      "another is infinite. An interval matrix multiplies the widths of its entries stacked column "
      "by\n"
      "column; one without rows has the volume 0. The widths multiply nested to the right.\n"
@@ -17507,7 +17700,7 @@ const DocRecord doc_records[] = {
      "          v = I.volume();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box with bounds (batch..., n), or an interval matrix (batch..., r, c)\n"
+     "          I - an interval with bounds (batch..., n), or an interval matrix (batch..., r, c)\n"
      "\n"
      "Outputs:\n"
      "          v - the volume (batch...)\n"
@@ -17519,11 +17712,11 @@ const DocRecord doc_records[] = {
      "The zonotope with the center c and the generators diag(r), r the radius reaching both "
      "ends from c; the generators of zero radius are dropped (those of zero radius in every "
      "member of a batch).",
-     "zonotope - the zonotope of a box\n"
+     "zonotope - the zonotope of an interval\n"
      "\n"
-     "The center is the center c of the box and the generators are diag(r) with r = max(sup - c, c "
-     "-\n"
-     "inf), the radius that reaches both ends from the rounded center. The generators of zero "
+     "The center is the center c of the interval and the generators are diag(r) with r = max(sup - "
+     "c, c\n"
+     "- inf), the radius that reaches both ends from the rounded center. The generators of zero "
      "radius\n"
      "are dropped; for a batch, those of zero radius in every member. An empty interval is\n"
      "Error::not_supported, an interval matrix is Error::wrong_value.\n"
@@ -17532,7 +17725,7 @@ const DocRecord doc_records[] = {
      "          Z = I.zonotope();\n"
      "\n"
      "Inputs:\n"
-     "          I - a box of dimension n with bounds (batch..., n), with finite bounds\n"
+     "          I - an interval of dimension n with bounds (batch..., n), with finite bounds\n"
      "            (Error::wrong_value)\n"
      "\n"
      "Outputs:\n"
@@ -17716,11 +17909,11 @@ const DocRecord doc_records[] = {
      "constraints\n"
      "must hold. The partial derivatives are formed once, for the contractors and the guard "
      "methods. An\n"
-     "operation that needs the range of f_i over a box evaluates the expression over it, so the "
-     "range\n"
-     "is an enclosure. The set has no interval, center, support function, vertices or random "
-     "points\n"
-     "(Error::noops). What is not available is listed in docs/cora-differences.md.\n"
+     "operation that needs the range of f_i over an interval evaluates the expression over it, so "
+     "the\n"
+     "range is an enclosure. The set has no interval, center, support function, vertices or "
+     "random\n"
+     "points (Error::noops). What is not available is listed in docs/cora-differences.md.\n"
      "\n"
      "Syntax:\n"
      "          LevelSet L(eq, n, ops);\n"
@@ -17753,11 +17946,11 @@ const DocRecord doc_records[] = {
      "constraints\n"
      "must hold. The partial derivatives are formed once, for the contractors and the guard "
      "methods. An\n"
-     "operation that needs the range of f_i over a box evaluates the expression over it, so the "
-     "range\n"
-     "is an enclosure. The set has no interval, center, support function, vertices or random "
-     "points\n"
-     "(Error::noops). What is not available is listed in docs/cora-differences.md.\n"
+     "operation that needs the range of f_i over an interval evaluates the expression over it, so "
+     "the\n"
+     "range is an enclosure. The set has no interval, center, support function, vertices or "
+     "random\n"
+     "points (Error::noops). What is not available is listed in docs/cora-differences.md.\n"
      "\n"
      "Syntax:\n"
      "          LevelSet L(eq, n, ops);\n"
@@ -17810,20 +18003,21 @@ const DocRecord doc_records[] = {
      "Whether each point of points (..., N, n), or the one point (n), satisfies every "
      "constraint: f_i < tol for '<' and '<=' (up to within_tol), |f_i| <= tol for '=='. A mask "
      "(..., N).",
-     "contains - whether a level set contains points or a box\n"
+     "contains - whether a level set contains points or an interval\n"
      "\n"
      "Points: every point must satisfy every constraint, the value v of f_i being compared with "
      "tol:\n"
      "'<' needs v < tol, '<=' needs v < tol or v within the repository tolerance of tol, '==' "
      "needs |v|\n"
-     "< tol or |v| within that tolerance of tol. A box: f_i is evaluated over it, so true is "
-     "certain\n"
-     "and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to tol, "
-     "'=='\n"
-     "needs both bounds within tol of 0 (docs/cora-differences.md). The empty box is contained. "
-     "Each\n"
-     "point has a flag of its own. Raises Error::dimension_mismatch if the last dimension of the\n"
-     "points is not n, or if the box is not a single box of dimension n.\n"
+     "< tol or |v| within that tolerance of tol. An interval: f_i is evaluated over it, so true "
+     "is\n"
+     "certain and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up "
+     "to\n"
+     "tol, '==' needs both bounds within tol of 0 (docs/cora-differences.md). The empty interval "
+     "is\n"
+     "contained. Each point has a flag of its own. Raises Error::dimension_mismatch if the last\n"
+     "dimension of the points is not n, or if the interval is not a single interval of dimension "
+     "n.\n"
      "\n"
      "Syntax:\n"
      "          mask = L.contains(points);\n"
@@ -17835,7 +18029,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          L - a level set of dimension n\n"
      "          points - points (..., N, n), or one point (n)\n"
-     "          I - a single box of dimension n\n"
+     "          I - a single interval of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   decided exactly\n"
      "            \"approx\"            the same as \"exact\": the level set has one algorithm\n"
@@ -17846,7 +18040,7 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          mask - one flag per point (..., N), or one flag (...) for a point (n): whether it\n"
      "            satisfies every constraint\n"
-     "          b - whether the box satisfies every constraint\n"
+     "          b - whether the interval satisfies every constraint\n"
      "\n"
      "See also: is_intersecting, fun_han",
      "(Tensor, Tol)", true},
@@ -17856,14 +18050,14 @@ const DocRecord doc_records[] = {
      "(Tensor, std::string, Tol)", true},
     // LevelSet.contains (method)
     {"LevelSet.contains", "LevelSet", "method", "sets", "", "",
-     "Whether the box I is in the set by the interval evaluation of f over it: the upper bound "
-     "of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says "
+     "Whether the interval I is in the set by the interval evaluation of f over it: the upper "
+     "bound of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says "
      "nothing.",
      "", "(Interval, Tol)", true},
     // LevelSet.contains (method)
     {"LevelSet.contains", "LevelSet", "method", "sets", "", "",
-     "Whether the level set contains the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the level set contains the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // LevelSet.empty (method)
     {"LevelSet.empty", "LevelSet", "method", "sets", "", "",
      "The empty set of n dimensions: the constraint 1 <= 0.", "", "(int64_t)", true},
@@ -17873,15 +18067,16 @@ const DocRecord doc_records[] = {
     // LevelSet.fun_han (method)
     {"LevelSet.fun_han", "LevelSet", "method", "sets", "", "",
      "The constraints at the points x (..., n), one per row: the values (..., m) .",
-     "fun_han - the values of the constraints at points or over a box\n"
+     "fun_han - the values of the constraints at points or over an interval\n"
      "\n"
      "          y_i = f_i(x),  i = 1..m\n"
      "\n"
-     "For points the values are exact evaluations of the expressions; for a box they are the "
+     "For points the values are exact evaluations of the expressions; for an interval they are "
+     "the\n"
+     "interval evaluation of each f_i over it, so each value is an enclosure of the range. Raises\n"
+     "Error::dimension_mismatch if the points are not (..., n) or the interval is not a single "
      "interval\n"
-     "evaluation of each f_i over it, so each value is an enclosure of the range. Raises\n"
-     "Error::dimension_mismatch if the points are not (..., n) or the box is not a single box of\n"
-     "dimension n.\n"
+     "of dimension n.\n"
      "\n"
      "Syntax:\n"
      "          y = L.fun_han(x);\n"
@@ -17890,18 +18085,18 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          L - a level set of dimension n with m constraints\n"
      "          x - points (..., n)\n"
-     "          I - a single box of dimension n\n"
+     "          I - a single interval of dimension n\n"
      "\n"
      "Outputs:\n"
      "          y - the values of the m constraints at each point (..., m)\n"
-     "          J - a box of dimension m that holds the values of the constraints over I\n"
+     "          J - an interval of dimension m that holds the values of the constraints over I\n"
      "\n"
      "See also: contains, is_intersecting",
      "(Tensor)", true},
     // LevelSet.fun_han (method)
     {"LevelSet.fun_han", "LevelSet", "method", "sets", "", "",
-     "A box (m) that holds the values of the constraints over the box I (n).", "", "(Interval)",
-     true},
+     "An interval (m) that holds the values of the constraints over the interval I (n).", "",
+     "(Interval)", true},
     // LevelSet.gradient (method)
     {"LevelSet.gradient", "LevelSet", "method", "sets", "", "",
      "The derivative of constraint i with respect to state j.",
@@ -17932,27 +18127,26 @@ const DocRecord doc_records[] = {
     // LevelSet.intersect (method)
     {"LevelSet.intersect", "LevelSet", "method", "sets", "", "",
      "A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020): "
-     "f == 0 expanded to second order and solved for one state; the box if that is no tighter, "
-     "none if empty. One '==' constraint only (see intersect.cpp).",
+     "f == 0 expanded to second order and solved for one state; the interval enclosure of S if "
+     "that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).",
      "intersect - the intersection of a level set f(x) = 0 with a polynomial zonotope\n"
      "\n"
-     "The box of the polynomial zonotope is contracted to the level set (tighten_domain). Then f "
+     "The interval enclosure of the polynomial zonotope is contracted to the level set\n"
+     "(tighten_domain). Then f is expanded to second order at the center m of the interval, with "
+     "the\n"
+     "Lagrange remainder rem of the third derivatives over the interval, and solved for the state "
+     "var\n"
+     "with the largest partial derivative: x_var = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - "
+     "1/2\n"
+     "d' H d) / f_var, for the deviations d_i = r_i alpha_i, alpha in [-1, 1]. The result is a\n"
+     "polynomial zonotope in the factors alpha_i that holds the intersection. If f_var is 0, or "
+     "the\n"
+     "error 2 rad(rem + 1/2 d' H d) exceeds twice the radius of the interval in var, the interval "
      "is\n"
-     "expanded to second order at the center m of the box, with the Lagrange remainder rem of the "
-     "third\n"
-     "derivatives over the box, and solved for the state var with the largest partial derivative: "
-     "x_var\n"
-     "= m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var, for the deviations "
-     "d_i =\n"
-     "r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope in the factors alpha_i "
-     "that\n"
-     "holds the intersection. If f_var is 0, or the error 2 rad(rem + 1/2 d' H d) exceeds twice "
-     "the\n"
-     "radius of the box in var, the box is returned. A set without extent (a point) is kept if f "
-     "of the\n"
-     "point is below 0 or within the repository tolerance of 0. Raises Error::not_supported unless "
-     "the\n"
-     "level set has one constraint with '=='; Error::dimension_mismatch if the dimensions differ.\n"
+     "returned. A set without extent (a point) is kept if f of the point is below 0 or within the\n"
+     "repository tolerance of 0. Raises Error::not_supported unless the level set has one "
+     "constraint\n"
+     "with '=='; Error::dimension_mismatch if the dimensions differ.\n"
      "\n"
      "Syntax:\n"
      "          R = L.intersect(S);\n"
@@ -17973,19 +18167,19 @@ const DocRecord doc_records[] = {
      "(PolyZonotope)", true},
     // LevelSet.is_intersecting (method)
     {"LevelSet.is_intersecting", "LevelSet", "method", "sets", "", "",
-     "Whether the set may meet S: the interval evaluation of f over the box of S. False is "
-     "certain, true says nothing.",
+     "Whether the set may meet S: the interval evaluation of f over the interval enclosure of "
+     "S. False is certain, true says nothing.",
      "is_intersecting - whether a level set may meet a set\n"
      "\n"
-     "The set is replaced by its box and the constraints are evaluated over it; every constraint "
-     "must\n"
-     "pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol, '==' needs "
-     "the\n"
-     "lower bound below 0 and the upper bound above 0, each up to tol (docs/cora-differences.md). "
-     "False\n"
-     "is certain, true says nothing (the box can be larger than the set). An empty set meets "
-     "nothing.\n"
-     "Raises Error::dimension_mismatch if the dimensions differ.\n"
+     "The set is replaced by its interval enclosure and the constraints are evaluated over it; "
+     "every\n"
+     "constraint must pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to "
+     "tol,\n"
+     "'==' needs the lower bound below 0 and the upper bound above 0, each up to tol\n"
+     "(docs/cora-differences.md). False is certain, true says nothing (the enclosure can be larger "
+     "than\n"
+     "the set). An empty set meets nothing. Raises Error::dimension_mismatch if the dimensions "
+     "differ.\n"
      "\n"
      "Syntax:\n"
      "          b = L.is_intersecting(S);\n"
@@ -17997,13 +18191,14 @@ const DocRecord doc_records[] = {
      "          L - a level set of dimension n\n"
      "          S - a set of dimension n\n"
      "          method - how the test is decided:\n"
-     "            \"exact\" (default)   by the box of S\n"
+     "            \"exact\" (default)   by the interval enclosure of S\n"
      "            \"approx\"            the same as \"exact\": the level set has one algorithm\n"
      "          tol - the tolerance of the comparisons with 0; optional, default: the repository\n"
      "            tolerance (docs/architecture.md)\n"
      "\n"
      "Outputs:\n"
-     "          b - false if the box of S and the level set are disjoint by this test\n"
+     "          b - false if the interval enclosure of S and the level set are disjoint by this "
+     "test\n"
      "\n"
      "See also: contains, fun_han\n"
      "\n"
@@ -18043,30 +18238,30 @@ const DocRecord doc_records[] = {
      "()", true},
     // LevelSet.tighten_domain (method)
     {"LevelSet.tighten_domain", "LevelSet", "method", "sets", "", "",
-     "The box I contracted to the points that can satisfy every constraint f_i = 0 (type "
+     "The interval I contracted to the points that can satisfy every constraint f_i = 0 (type "
      "\"forwardBackward\"): all constraints must be '=='. None if the contraction shows that no "
      "point of I satisfies them.",
-     "tighten_domain - a box cut to the points that can solve f = 0\n"
+     "tighten_domain - an interval cut to the points that can solve f = 0\n"
      "\n"
-     "The forward-backward contractor. The expression is evaluated over the box (forward), then "
-     "the\n"
-     "value 0 is pushed back through every operation (backward): a + b = t gives a in t - "
-     "range(b), a *\n"
-     "b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the "
+     "The forward-backward contractor. The expression is evaluated over the interval (forward), "
+     "then\n"
+     "the value 0 is pushed back through every operation (backward): a + b = t gives a in t - "
+     "range(b),\n"
+     "a * b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the "
      "two\n"
-     "roots, and so on down to the variables, whose boxes are cut. An operation narrows only where "
-     "its\n"
-     "inverse is sound: a real power other than the square root and a divisor are left as they "
+     "roots, and so on down to the variables, whose intervals are cut. An operation narrows only "
+     "where\n"
+     "its inverse is sound: a real power other than the square root and a divisor are left as they "
      "are.\n"
      "sin, cos and tan invert on their two branches shifted by whole periods of 2 pi; a root is "
      "widened\n"
-     "by one ulp against rounding. With several constraints, each cuts the box that the previous "
-     "ones\n"
-     "left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other "
-     "than\n"
-     "\"forwardBackward\", Error::noops if a constraint is not '==' and Error::dimension_mismatch "
-     "if the\n"
-     "box is not a single nonempty box of dimension n.\n"
+     "by one ulp against rounding. With several constraints, each cuts the interval that the "
+     "previous\n"
+     "ones left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type "
+     "other\n"
+     "than \"forwardBackward\", Error::noops if a constraint is not '==' and "
+     "Error::dimension_mismatch if\n"
+     "the interval is not a single nonempty interval of dimension n.\n"
      "\n"
      "Syntax:\n"
      "          J = L.tighten_domain(I);\n"
@@ -18074,7 +18269,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          L - a level set of dimension n whose constraints are all '=='\n"
-     "          I - a single nonempty box of dimension n\n"
+     "          I - a single nonempty interval of dimension n\n"
      "          type - the contractor (optional):\n"
      "            \"forwardBackward\" (default)   the forward-backward contractor\n"
      "            \"split\"                       Error::not_supported\n"
@@ -18082,8 +18277,9 @@ const DocRecord doc_records[] = {
      "            \"linear\"                      Error::not_supported\n"
      "\n"
      "Outputs:\n"
-     "          J - a box in I that holds every solution in I of all f_i = 0; none if there is "
-     "none\n"
+     "          J - an interval in I that holds every solution in I of all f_i = 0; none if there "
+     "is\n"
+     "            none\n"
      "\n"
      "See also: contains, is_intersecting\n"
      "\n"
@@ -22160,27 +22356,27 @@ const DocRecord doc_records[] = {
      "The gradient of the loss at the input (B, in) for the loss's gradient grad_out (B, out) "
      "at the output of the network at the points x (B, in); the weights are not updated. A "
      "chain of any layers but a product.",
-     "backprop - the gradient of a network at its input, at points and over boxes\n"
+     "backprop - the gradient of a network at its input, at points and over intervals\n"
      "\n"
      "The reverse pass of the chain rule through the layers: an activation scales the gradient by "
      "its\n"
      "derivative at its input, an affine layer maps it by W^T. At points the input of each layer "
      "is\n"
-     "the value of the forward pass; over a box the gradient's bounds [gl, gu] go back with the\n"
-     "interval arithmetic's boxes as the layers' inputs (Gowal et al. 2019: an affine layer maps "
+     "the value of the forward pass; over an interval the gradient's bounds [gl, gu] go back with "
      "the\n"
-     "midpoint of the gradient by W^T and its radius by |W|^T). The weights are not updated (the\n"
+     "interval arithmetic's intervals as the layers' inputs (Gowal et al. 2019: an affine layer "
+     "maps\n"
+     "the midpoint of the gradient by W^T and its radius by |W|^T). The weights are not updated "
+     "(the\n"
      "network is immutable here). propagate_bounds carries the bounds of one activation layer's "
      "input\n"
      "through the layers to the next activation layer, where they meet the bounds stored there. "
      "Raises\n"
-     "Error::dimension_mismatch if the points, the box or the gradients are not rows of the "
-     "network's\n"
-     "sizes, Error::not_supported if the layers are no chain (residuals or skips; the gradients in "
-     "the\n"
-     "weights need dense layers), and Error::wrong_value if propagate_bounds has no layer i or not "
-     "one\n"
-     "bound per layer.\n"
+     "Error::dimension_mismatch if the points, the interval or the gradients are not rows of the\n"
+     "network's sizes, Error::not_supported if the layers are no chain (residuals or skips; the\n"
+     "gradients in the weights need dense layers), and Error::wrong_value if propagate_bounds has "
+     "no\n"
+     "layer i or not one bound per layer.\n"
      "\n"
      "Syntax:\n"
      "          Tensor g = nn.backprop(x, grad_out);\n"
@@ -22191,8 +22387,8 @@ const DocRecord doc_records[] = {
      "          nn - the network, a chain\n"
      "          x - the points (B, in)\n"
      "          grad_out - the gradient of the loss at the output of the network at x (B, out)\n"
-     "          l - the lower ends of the input boxes (B, in)\n"
-     "          u - the upper ends of the input boxes (B, in)\n"
+     "          l - the lower ends of the input intervals (B, in)\n"
+     "          u - the upper ends of the input intervals (B, in)\n"
      "          gl_out - the lower bounds of the gradient at the output (B, out)\n"
      "          gu_out - the upper bounds of the gradient at the output (B, out)\n"
      "          bounds - the bounds of the inputs of the activation layers, one per layer\n"
@@ -22213,14 +22409,14 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor)", false},
     // NeuralNetwork.backprop_interval_batch (method)
     {"NeuralNetwork.backprop_interval_batch", "NeuralNetwork", "method", "nn", "", "",
-     "The bounds [gl, gu] (B, in) of the gradients at the input over the box [l, u] (B, in) "
-     "from the bounds (B, out) at the output (Gowal et al. 2019): each layer's input box is "
-     "that of interval arithmetic.",
+     "The bounds [gl, gu] (B, in) of the gradients at the input over the interval [l, u] (B, "
+     "in) from the bounds (B, out) at the output (Gowal et al. 2019): each layer's input "
+     "interval is that of interval arithmetic.",
      "", "(Tensor, Tensor, Tensor, Tensor)", false},
     // NeuralNetwork.backprop_interval_batch (method)
     {"NeuralNetwork.backprop_interval_batch", "NeuralNetwork", "method", "nn", "", "",
      "The same with the gradients in the weights: dW = (gu + gl) mu^T + (gu - gl) r^T .* "
-     "sign(W), db = sum (gu + gl) of the layer's input box).",
+     "sign(W), db = sum (gu + gl) of the layer's input interval).",
      "", "(Tensor, Tensor, Tensor, Tensor, WeightGradients)", false},
     // NeuralNetwork.backprop_zonotope_batch (method)
     {"NeuralNetwork.backprop_zonotope_batch", "NeuralNetwork", "method", "nn", "", "",
@@ -22475,35 +22671,34 @@ const DocRecord doc_records[] = {
      "(sets::ConZonotope, NnOptions)", false},
     // NeuralNetwork.evaluate_interval_batch (method)
     {"NeuralNetwork.evaluate_interval_batch", "NeuralNetwork", "method", "nn", "", "",
-     "The box [yl, yu] (B, out) of the outputs over the box [l, u] (B, in) by interval "
-     "arithmetic (Gowal et al. 2019): a layer's midpoint through W, its radius through |W|. "
-     "Differentiable on the torch backend, in the weights too.",
-     "evaluate_interval_batch - the outputs of a network over a batch of boxes, by interval "
-     "arithmetic\n"
+     "The interval [yl, yu] (B, out) of the outputs over the interval [l, u] (B, in) by "
+     "interval arithmetic (Gowal et al. 2019): a layer's midpoint through W, its radius "
+     "through |W|. Differentiable on the torch backend, in the weights too.",
+     "evaluate_interval_batch - the outputs of a network over intervals, by interval arithmetic\n"
      "\n"
-     "Gowal et al.'s interval bound propagation: the box of\n"
+     "Gowal et al.'s interval bound propagation: the interval of\n"
      "each layer's pre-activation is its image under the layer (the midpoint through W and b, the\n"
-     "radius through |W|), and an activation maps the box neuron by neuron (priv_activation_box). "
-     "The\n"
-     "result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), which "
-     "is\n"
+     "radius through |W|), and an activation maps the interval neuron by neuron "
+     "(priv_activation_box).\n"
+     "The result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), "
+     "which is\n"
      "what the interval-bound training (gowal, sabr) back-propagates. Raises "
      "Error::dimension_mismatch\n"
-     "unless the boxes are rows (B, in) of the network's input size, and Error::not_supported if "
-     "the\n"
-     "layers are no chain (residuals or skips).\n"
+     "unless the intervals are rows (B, in) of the network's input size, and Error::not_supported "
+     "if\n"
+     "the layers are no chain (residuals or skips).\n"
      "\n"
      "Syntax:\n"
      "          [yl, yu] = nn.evaluate_interval_batch(l, u);\n"
      "\n"
      "Inputs:\n"
      "          nn - the network\n"
-     "          l - the lower ends of the boxes (B, in)\n"
-     "          u - the upper ends of the boxes (B, in)\n"
+     "          l - the lower ends of the intervals (B, in)\n"
+     "          u - the upper ends of the intervals (B, in)\n"
      "\n"
      "Outputs:\n"
-     "          yl - the lower ends of the output boxes (B, out)\n"
-     "          yu - the upper ends of the output boxes (B, out)\n"
+     "          yl - the lower ends of the output intervals (B, out)\n"
+     "          yu - the upper ends of the output intervals (B, out)\n"
      "\n"
      "See also: cora/nn/neural_network/neural_network.h, backprop.cpp\n"
      "\n"
@@ -22588,20 +22783,18 @@ const DocRecord doc_records[] = {
      "normal\n"
      "form; the inputs are tried in an order (the least sensitive first); a feature is freed for "
      "good\n"
-     "if the network on the box of the freed features (as a zonotope) has every logit difference "
-     "at\n"
-     "most 0 (a regression network: an output box of radius at most the threshold). "
-     "\"abstract+refine\"\n"
-     "first tries reduced networks (compute_reduced_network at the rates of refine_steps, then "
-     "the\n"
-     "original network) and refines them while no counterexample of the fast gradient sign method "
-     "is\n"
-     "found. A feature is a pixel (freed in all channels at once) if the input size is given. The\n"
-     "attack moves only the freed features and uses the one-hot label (docs/cora-differences.md).\n"
-     "Raises Error::dimension_mismatch for sizes that do not fit the network, Error::wrong_value "
-     "for a\n"
-     "label, method or option out of its range, and Error::not_supported for refinement by "
-     "sensitivity.\n"
+     "if the network on the input's interval with the freed features moved (as a zonotope) has "
+     "every\n"
+     "logit difference at most 0 (a regression network: an output radius at most the threshold).\n"
+     "\"abstract+refine\" first tries reduced networks (compute_reduced_network at the rates of\n"
+     "refine_steps, then the original network) and refines them while no counterexample of the "
+     "fast\n"
+     "gradient sign method is found. A feature is a pixel (freed in all channels at once) if the "
+     "input\n"
+     "size is given. The attack moves only the freed features and uses the one-hot label\n"
+     "(docs/cora-differences.md). Raises Error::dimension_mismatch for sizes that do not fit the\n"
+     "network, Error::wrong_value for a label, method or option out of its range, and\n"
+     "Error::not_supported for refinement by sensitivity.\n"
      "\n"
      "Syntax:\n"
      "          e = nn.explain(x, label, epsilon);\n"
@@ -22844,24 +23037,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -22872,7 +23065,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -22888,10 +23081,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -22918,7 +23112,8 @@ const DocRecord doc_records[] = {
      "(std::string)", false},
     // NnBounds (class)
     {"NnBounds", "", "class", "nn", "", "",
-     "The input boxes of an activation layer's neurons: undefined, or with a NaN, for none.",
+     "The input intervals of an activation layer's neurons: undefined, or with a NaN, for "
+     "none.",
      "neural_network - the constructors of NeuralNetwork, checked\n"
      "\n"
      "          N(x) = h_K  with  h_0 = x,  h_k = a_k(W_k h_(k-1) + b_k)  for k = 1, ..., K\n"
@@ -22954,11 +23149,11 @@ const DocRecord doc_records[] = {
      "See also: neural_network.h, evaluate",
      "", false},
     // NnBounds.l (property)
-    {"NnBounds.l", "NnBounds", "property", "nn", "", "", "The lower bounds of the box.", "", "",
-     false},
+    {"NnBounds.l", "NnBounds", "property", "nn", "", "", "The lower bounds of the interval.", "",
+     "", false},
     // NnBounds.u (property)
-    {"NnBounds.u", "NnBounds", "property", "nn", "", "", "The upper bounds of the box.", "", "",
-     false},
+    {"NnBounds.u", "NnBounds", "property", "nn", "", "", "The upper bounds of the interval.", "",
+     "", false},
     // NnOptions (class)
     {"NnOptions", "", "class", "nn", "", "",
      "What evaluate_with_input does with the error of the activations.",
@@ -23041,29 +23236,29 @@ const DocRecord doc_records[] = {
     // NnProblem (class)
     {"NnProblem", "", "class", "nn", "", "",
      "An instance prepared once for the strategies: the network in the search dtype and in "
-     "float64, the boxes (float32 inside the property's, float64 around them) and the "
+     "float64, the intervals (float32 inside the property's, float64 around them) and the "
      "polytopes as tensors.",
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -23074,7 +23269,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -23090,10 +23285,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -23110,24 +23306,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -23138,7 +23334,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -23154,10 +23350,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -23173,10 +23370,10 @@ const DocRecord doc_records[] = {
      false},
     // NnProblem.batch_memory_budget (property)
     {"NnProblem.batch_memory_budget", "NnProblem", "property", "nn", "", "",
-     "the boxes of one batch (options, else memory_budget)", "", "", false},
+     "the intervals of one batch (options, else memory_budget)", "", "", false},
     // NnProblem.box_case (property)
     {"NnProblem.box_case", "NnProblem", "property", "nn", "", "",
-     "(C): 0, 1, ..., the case of each box, float64", "", "", false},
+     "(C): 0, 1, ..., the case of each interval, float64", "", "", false},
     // NnProblem.case_chunks (method)
     {"NnProblem.case_chunks", "NnProblem", "method", "nn", "", "",
      "Many cases of few polytopes each (nn4sys' lindex): the cases in chunks of at most "
@@ -23196,12 +23393,12 @@ const DocRecord doc_records[] = {
      "", "", false},
     // NnProblem.hi (property)
     {"NnProblem.hi", "NnProblem", "property", "nn", "", "",
-     "The search boxes (float32 inside the property's) and the outer float64 ones (C, n).", "", "",
-     false},
+     "The search intervals (float32 inside the property's) and the outer float64 ones (C, n).", "",
+     "", false},
     // NnProblem.lo (property)
     {"NnProblem.lo", "NnProblem", "property", "nn", "", "",
-     "The search boxes (float32 inside the property's) and the outer float64 ones (C, n).", "", "",
-     false},
+     "The search intervals (float32 inside the property's) and the outer float64 ones (C, n).", "",
+     "", false},
     // NnProblem.loss (method)
     {"NnProblem.loss", "NnProblem", "method", "nn", "", "",
      "Per row of y (S, m): the least over the polytopes of its case (case (S)) of the largest "
@@ -23215,7 +23412,7 @@ const DocRecord doc_records[] = {
      "()", false},
     // NnProblem.num_boxes (method)
     {"NnProblem.num_boxes", "NnProblem", "method", "nn", "", "",
-     "The number of boxes of the problem.", "", "()", false},
+     "The number of intervals of the problem.", "", "()", false},
     // NnProblem.objective_gradient (method)
     {"NnProblem.objective_gradient", "NnProblem", "method", "nn", "", "",
      "The gradient at x (S, n) of the attack's objective: per polytope the violated rows' "
@@ -23227,12 +23424,12 @@ const DocRecord doc_records[] = {
      "", "()", false},
     // NnProblem.outer_hi (property)
     {"NnProblem.outer_hi", "NnProblem", "property", "nn", "", "",
-     "The search boxes (float32 inside the property's) and the outer float64 ones (C, n).", "", "",
-     false},
+     "The search intervals (float32 inside the property's) and the outer float64 ones (C, n).", "",
+     "", false},
     // NnProblem.outer_lo (property)
     {"NnProblem.outer_lo", "NnProblem", "property", "nn", "", "",
-     "The search boxes (float32 inside the property's) and the outer float64 ones (C, n).", "", "",
-     false},
+     "The search intervals (float32 inside the property's) and the outer float64 ones (C, n).", "",
+     "", false},
     // NnProblem.poly_case (property)
     {"NnProblem.poly_case", "NnProblem", "property", "nn", "", "", "(P), float64", "", "", false},
     // NnProblem.property (method)
@@ -23246,34 +23443,35 @@ const DocRecord doc_records[] = {
      "The network in the precision of the search.", "", "()", false},
     // NnProblem.subproblem (method)
     {"NnProblem.subproblem", "NnProblem", "method", "nn", "", "",
-     "The problem of some cases only: their boxes and polytopes, the same networks and check.", "",
-     "(std::vector<int64_t>)", false},
+     "The problem of some cases only: their intervals and polytopes, the same networks and "
+     "check.",
+     "", "(std::vector<int64_t>)", false},
     // NnProperty (class)
     {"NnProperty", "", "class", "nn", "", "",
-     "The property of an instance, its polytopes stacked: case k has the input box [lo_k, "
+     "The property of an instance, its polytopes stacked: case k has the input interval [lo_k, "
      "hi_k], and polytope p (of case poly_case[p]) is the unsafe set A_p y <= b_p; a padding "
      "row is 0 <= +inf.",
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -23284,7 +23482,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -23300,10 +23498,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -23329,24 +23528,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -23357,7 +23556,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -23373,10 +23572,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -23578,8 +23778,8 @@ const DocRecord doc_records[] = {
      "The heuristic that splits the input.", "", "", false},
     // NnVerifyOptions.lean_root_check (property)
     {"NnVerifyOptions.lean_root_check", "NnVerifyOptions", "property", "nn", "", "",
-     "Before the branch and bound, every box by one unrecorded zonotope with a generator per "
-     "moved input and a slot per neuron with an error (few moved inputs of a large net).",
+     "Before the branch and bound, every interval by one unrecorded zonotope with a generator "
+     "per moved input and a slot per neuron with an error (few moved inputs of a large net).",
      "", "", false},
     // NnVerifyOptions.look_ahead_candidates (property)
     {"NnVerifyOptions.look_ahead_candidates", "NnVerifyOptions", "property", "nn", "", "",
@@ -23698,19 +23898,19 @@ const DocRecord doc_records[] = {
      "", "", false},
     // NnVerifyOptions.pgd_step_size (property)
     {"NnVerifyOptions.pgd_step_size", "NnVerifyOptions", "property", "nn", "", "",
-     "times the box radius", "", "", false},
+     "times the interval radius", "", "", false},
     // NnVerifyOptions.pgd_step_sizes (property)
     {"NnVerifyOptions.pgd_step_sizes", "NnVerifyOptions", "property", "nn", "", "",
-     "The step of each restart as a share of the box radius, cycled over a box's restarts (a "
-     "basin only a certain step reaches, alpha-beta-CROWN's multi-alpha PGD); empty: "
-     "pgd_step_size.",
+     "The step of each restart as a share of the interval radius, cycled over an interval's "
+     "restarts (a basin only a certain step reaches, alpha-beta-CROWN's multi-alpha PGD); "
+     "empty: pgd_step_size.",
      "", "", false},
     // NnVerifyOptions.pgd_steps (property)
     {"NnVerifyOptions.pgd_steps", "NnVerifyOptions", "property", "nn", "", "",
      "The number of steps of the gradient attack.", "", "", false},
     // NnVerifyOptions.pgd_targeted (property)
     {"NnVerifyOptions.pgd_targeted", "NnVerifyOptions", "property", "nn", "", "",
-     "restarts per polytope of a box's case, each toward its own one", "", "", false},
+     "restarts per polytope of the case, each toward its own one", "", "", false},
     // NnVerifyOptions.poly_method (property)
     {"NnVerifyOptions.poly_method", "NnVerifyOptions", "property", "nn", "", "", "or \"singh\"", "",
      "", false},
@@ -23728,8 +23928,8 @@ const DocRecord doc_records[] = {
      "or \"naive\"", "", "", false},
     // NnVerifyOptions.refinement_min_move (property)
     {"NnVerifyOptions.refinement_min_move", "NnVerifyOptions", "property", "nn", "", "",
-     "A child leaves Prop. 2's passes once its input box moves by at most this much in a pass, "
-     "in the factors' [-1, 1] (0: only a box that did not move).",
+     "A child leaves Prop. 2's passes once its input interval moves by at most this much in a "
+     "pass, in the factors' [-1, 1] (0: only an interval that did not move).",
      "", "", false},
     // NnVerifyOptions.relu_bab_alpha_iterations (property)
     {"NnVerifyOptions.relu_bab_alpha_iterations", "NnVerifyOptions", "property", "nn", "", "",
@@ -23793,8 +23993,8 @@ const DocRecord doc_records[] = {
      "a split bound is remembered at a point center only", "", "", false},
     // NnVerifyOptions.root_check_first (property)
     {"NnVerifyOptions.root_check_first", "NnVerifyOptions", "property", "nn", "", "",
-     "attack-first: the bounding's first batch over the root boxes comes before the attack (an "
-     "unsat the bounds decide at once is not left to a long attack).",
+     "attack-first: the bounding's first batch over the root intervals comes before the attack "
+     "(an unsat the bounds decide at once is not left to a long attack).",
      "", "", false},
     // NnVerifyOptions.seed (property)
     {"NnVerifyOptions.seed", "NnVerifyOptions", "property", "nn", "", "",
@@ -23819,24 +24019,24 @@ const DocRecord doc_records[] = {
      "verify - the verdict of a network on a VNN-COMP property: falsification and branch and "
      "bound\n"
      "\n"
-     "verify decides whether the network's output can reach an unsafe polytope for an input in a "
-     "box.\n"
-     "Two methods work on it: a falsification method (options.falsification_method: \"pgd\", "
-     "\"fgsm\",\n"
-     "\"center\" or \"zonotack\") that searches for a counterexample, and the branch and bound of "
-     "the\n"
-     "bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
-     "\"zonotope-alpha\"), which\n"
-     "splits the input boxes until the bounds prove the output safe. options.falsification_order\n"
-     "sets which comes first. With \"attack-first\" the attack runs for at most attack_time_share "
-     "of\n"
-     "the timeout (at most attack_first_rounds rounds) before the branch and bound; with\n"
-     "\"bound-first\" the branch and bound starts at once. In both an open verdict gets the "
-     "attack\n"
-     "again until the deadline. A network that the bounding cannot take gets the attack alone, "
+     "verify decides whether the network's output can reach an unsafe polytope for an input in an\n"
+     "interval. Two methods work on it: a falsification method (options.falsification_method: "
+     "\"pgd\",\n"
+     "\"fgsm\", \"center\" or \"zonotack\") that searches for a counterexample, and the branch and "
+     "bound of\n"
+     "the bounding method (options.bounding_method: \"zonotope\", \"conzonotope\" or "
+     "\"zonotope-alpha\"),\n"
+     "which splits the input intervals until the bounds prove the output safe.\n"
+     "options.falsification_order sets which comes first. With \"attack-first\" the attack runs "
+     "for at\n"
+     "most attack_time_share of the timeout (at most attack_first_rounds rounds) before the branch "
      "and\n"
-     "result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. Out "
-     "of\n"
+     "bound; with \"bound-first\" the branch and bound starts at once. In both an open verdict "
+     "gets the\n"
+     "attack again until the deadline. A network that the bounding cannot take gets the attack "
+     "alone,\n"
+     "and result.note says why. The verdict \"sat\" needs the confirm check of the counterexample. "
+     "Out of\n"
      "memory ends a step without a verdict, so the verdict stays open.\n"
      "\n"
      "Syntax:\n"
@@ -23847,7 +24047,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          nn - the network to verify\n"
-     "          property - the input boxes and the unsafe polytopes (NnProperty)\n"
+     "          property - the input intervals and the unsafe polytopes (NnProperty)\n"
      "          timeout - seconds of wall time from the call\n"
      "          options - the strategies and their options (NnVerifyOptions): the methods and "
      "their\n"
@@ -23863,10 +24063,11 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          r - r.status is \"sat\" (a counterexample is found: r.x its input, r.y its "
      "output),\n"
-     "            \"unsat\" (no input of any box reaches an unsafe polytope) or \"unknown\" (the "
-     "deadline\n"
-     "            or an error ended the search); r.stats holds the counts, r.note the reason that\n"
-     "            the bounding was not used\n"
+     "            \"unsat\" (no input of any interval reaches an unsafe polytope) or \"unknown\" "
+     "(the\n"
+     "            deadline or an error ended the search); r.stats holds the counts, r.note the "
+     "reason\n"
+     "            that the bounding was not used\n"
      "\n"
      "See also: cora/nn/neural_network/verify.h, docs/nn_verification.md\n"
      "\n"
@@ -23891,8 +24092,8 @@ const DocRecord doc_records[] = {
      "The output of the counterexample.", "", "", false},
     // Noise (class)
     {"Noise", "", "class", "nn.rl", "", "",
-     "The radius of the perturbation of an observation: a box of the half-width `radius` (a "
-     "scalar), or the generators (n, q) of a zonotope.",
+     "The radius of the perturbation of an observation: an interval of the half-width `radius` "
+     "(a scalar), or the generators (n, q) of a zonotope.",
      "", "", false},
     // Noise.generators (property)
     {"Noise.generators", "Noise", "property", "nn.rl", "", "",
@@ -26027,9 +26228,9 @@ const DocRecord doc_records[] = {
      "generators that are zero (also the zero independent ones). The constructor with the tag\n"
      "detail::Normalized takes exponents that are distinct already and drops the zero generators "
      "only;\n"
-     "the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives "
-     "dependent\n"
-     "generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
+     "the one with detail::Verbatim keeps every generator as given. A zonotope or an interval "
+     "gives\n"
+     "dependent generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
      "\n"
      "Syntax:\n"
      "          PolyZonotope pZ(c, G, GI, E, id);\n"
@@ -26053,7 +26254,7 @@ const DocRecord doc_records[] = {
      "            nonnegative integers\n"
      "          id - identifiers of the p factors (p), integers\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          cz - a constrained zonotope: Error::not_supported\n"
      "          C - a capsule: Error::not_supported\n"
      "          ell - an ellipsoid: Error::not_supported\n"
@@ -26493,16 +26694,18 @@ const DocRecord doc_records[] = {
      "else from the scheme of use_cora_colors. A reachable set draws its time-interval sets "
      "(\"ti\") or\n"
      "time-point sets (\"tp\"), every step-th one; plot_over_time draws a dimension against time "
-     "(a box\n"
-     "per time-interval set, a line per trajectory). A specification shades the region its "
-     "halfspaces\n"
-     "forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one "
-     "the\n"
-     "data lack, if the figure has the other dimension (2 or 3), if options.set is neither \"ti\" "
-     "nor\n"
-     "\"tp\", if options.step is below 1, or if the reachable set has no sets or no time step "
-     "where the\n"
-     "plot needs one.\n"
+     "(a\n"
+     "rectangle per time-interval set, a line per trajectory). A specification is drawn in one "
+     "style:\n"
+     "red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as "
+     "a\n"
+     "region whose edge lies on its rows only and whose fill is lighter where it is unbounded, "
+     "any\n"
+     "other set with its own plot. Raises Error::wrong_value if dims has too few or too many\n"
+     "dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if\n"
+     "options.set is neither \"ti\" nor \"tp\", if options.step is below 1, or if the reachable "
+     "set has no\n"
+     "sets or no time step where the plot needs one.\n"
      "\n"
      "Syntax:\n"
      "          plot(fig, S, dims, options);\n"
@@ -26675,16 +26878,18 @@ const DocRecord doc_records[] = {
      "else from the scheme of use_cora_colors. A reachable set draws its time-interval sets "
      "(\"ti\") or\n"
      "time-point sets (\"tp\"), every step-th one; plot_over_time draws a dimension against time "
-     "(a box\n"
-     "per time-interval set, a line per trajectory). A specification shades the region its "
-     "halfspaces\n"
-     "forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one "
-     "the\n"
-     "data lack, if the figure has the other dimension (2 or 3), if options.set is neither \"ti\" "
-     "nor\n"
-     "\"tp\", if options.step is below 1, or if the reachable set has no sets or no time step "
-     "where the\n"
-     "plot needs one.\n"
+     "(a\n"
+     "rectangle per time-interval set, a line per trajectory). A specification is drawn in one "
+     "style:\n"
+     "red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as "
+     "a\n"
+     "region whose edge lies on its rows only and whose fill is lighter where it is unbounded, "
+     "any\n"
+     "other set with its own plot. Raises Error::wrong_value if dims has too few or too many\n"
+     "dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if\n"
+     "options.set is neither \"ti\" nor \"tp\", if options.step is below 1, or if the reachable "
+     "set has no\n"
+     "sets or no time step where the plot needs one.\n"
      "\n"
      "Syntax:\n"
      "          plot(fig, S, dims, options);\n"
@@ -26730,16 +26935,18 @@ const DocRecord doc_records[] = {
      "else from the scheme of use_cora_colors. A reachable set draws its time-interval sets "
      "(\"ti\") or\n"
      "time-point sets (\"tp\"), every step-th one; plot_over_time draws a dimension against time "
-     "(a box\n"
-     "per time-interval set, a line per trajectory). A specification shades the region its "
-     "halfspaces\n"
-     "forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one "
-     "the\n"
-     "data lack, if the figure has the other dimension (2 or 3), if options.set is neither \"ti\" "
-     "nor\n"
-     "\"tp\", if options.step is below 1, or if the reachable set has no sets or no time step "
-     "where the\n"
-     "plot needs one.\n"
+     "(a\n"
+     "rectangle per time-interval set, a line per trajectory). A specification is drawn in one "
+     "style:\n"
+     "red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as "
+     "a\n"
+     "region whose edge lies on its rows only and whose fill is lighter where it is unbounded, "
+     "any\n"
+     "other set with its own plot. Raises Error::wrong_value if dims has too few or too many\n"
+     "dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if\n"
+     "options.set is neither \"ti\" nor \"tp\", if options.step is below 1, or if the reachable "
+     "set has no\n"
+     "sets or no time step where the plot needs one.\n"
      "\n"
      "Syntax:\n"
      "          plot(fig, S, dims, options);\n"
@@ -26802,16 +27009,18 @@ const DocRecord doc_records[] = {
      "else from the scheme of use_cora_colors. A reachable set draws its time-interval sets "
      "(\"ti\") or\n"
      "time-point sets (\"tp\"), every step-th one; plot_over_time draws a dimension against time "
-     "(a box\n"
-     "per time-interval set, a line per trajectory). A specification shades the region its "
-     "halfspaces\n"
-     "forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one "
-     "the\n"
-     "data lack, if the figure has the other dimension (2 or 3), if options.set is neither \"ti\" "
-     "nor\n"
-     "\"tp\", if options.step is below 1, or if the reachable set has no sets or no time step "
-     "where the\n"
-     "plot needs one.\n"
+     "(a\n"
+     "rectangle per time-interval set, a line per trajectory). A specification is drawn in one "
+     "style:\n"
+     "red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as "
+     "a\n"
+     "region whose edge lies on its rows only and whose fill is lighter where it is unbounded, "
+     "any\n"
+     "other set with its own plot. Raises Error::wrong_value if dims has too few or too many\n"
+     "dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if\n"
+     "options.set is neither \"ti\" nor \"tp\", if options.step is below 1, or if the reachable "
+     "set has no\n"
+     "sets or no time step where the plot needs one.\n"
      "\n"
      "Syntax:\n"
      "          plot(fig, S, dims, options);\n"
@@ -27351,9 +27560,9 @@ const DocRecord doc_records[] = {
      "generators that are zero (also the zero independent ones). The constructor with the tag\n"
      "detail::Normalized takes exponents that are distinct already and drops the zero generators "
      "only;\n"
-     "the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives "
-     "dependent\n"
-     "generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
+     "the one with detail::Verbatim keeps every generator as given. A zonotope or an interval "
+     "gives\n"
+     "dependent generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
      "\n"
      "Syntax:\n"
      "          PolyZonotope pZ(c, G, GI, E, id);\n"
@@ -27377,7 +27586,7 @@ const DocRecord doc_records[] = {
      "            nonnegative integers\n"
      "          id - identifiers of the p factors (p), integers\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          cz - a constrained zonotope: Error::not_supported\n"
      "          C - a capsule: Error::not_supported\n"
      "          ell - an ellipsoid: Error::not_supported\n"
@@ -27413,9 +27622,9 @@ const DocRecord doc_records[] = {
      "generators that are zero (also the zero independent ones). The constructor with the tag\n"
      "detail::Normalized takes exponents that are distinct already and drops the zero generators "
      "only;\n"
-     "the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives "
-     "dependent\n"
-     "generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
+     "the one with detail::Verbatim keeps every generator as given. A zonotope or an interval "
+     "gives\n"
+     "dependent generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
      "\n"
      "Syntax:\n"
      "          PolyZonotope pZ(c, G, GI, E, id);\n"
@@ -27439,7 +27648,7 @@ const DocRecord doc_records[] = {
      "            nonnegative integers\n"
      "          id - identifiers of the p factors (p), integers\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          cz - a constrained zonotope: Error::not_supported\n"
      "          C - a capsule: Error::not_supported\n"
      "          ell - an ellipsoid: Error::not_supported\n"
@@ -27479,7 +27688,7 @@ const DocRecord doc_records[] = {
      "", "(Zonotope)", false},
     // PolyZonotope.PolyZonotope (constructor)
     {"PolyZonotope.PolyZonotope", "PolyZonotope", "constructor", "sets", "", "",
-     "The box as a polynomial zonotope: the one of its zonotope.", "", "(Interval)", false},
+     "The interval as a polynomial zonotope: the one of its zonotope.", "", "(Interval)", false},
     // PolyZonotope.PolyZonotope (constructor)
     {"PolyZonotope.PolyZonotope", "PolyZonotope", "constructor", "sets", "", "",
      "Refused with Error::not_supported: the conversion goes through the vertices.", "",
@@ -27622,7 +27831,8 @@ const DocRecord doc_records[] = {
      "combined as such chords of themselves and then with each other (linear_combination). The\n"
      "independent generators are the pairings (half sums, half differences) of the two "
      "independent\n"
-     "blocks and one zero generator. A zonotope or a box is converted to a polynomial zonotope "
+     "blocks and one zero generator. A zonotope or an interval is converted to a polynomial "
+     "zonotope\n"
      "first.\n"
      "\n"
      "Syntax:\n"
@@ -27635,7 +27845,7 @@ const DocRecord doc_records[] = {
      "          pZ - a polynomial zonotope of dimension n\n"
      "          S - a polynomial zonotope of dimension n\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "\n"
      "Outputs:\n"
      "          hull - a polynomial zonotope that contains both sets; Error::dimension_mismatch if "
@@ -27654,7 +27864,7 @@ const DocRecord doc_records[] = {
      "The convex hull with a zonotope.", "", "(Zonotope)", true},
     // PolyZonotope.convex_hull (method)
     {"PolyZonotope.convex_hull", "PolyZonotope", "method", "sets", "", "",
-     "The convex hull with a box.", "", "(Interval)", true},
+     "The convex hull with an interval.", "", "(Interval)", true},
     // PolyZonotope.cubic_map (method)
     {"PolyZonotope.cubic_map", "PolyZonotope", "method", "sets", "", "",
      "The image of z_i = sum_k x_k (x' T[i][k] x), exact over the factors: one generator per "
@@ -27667,16 +27877,15 @@ const DocRecord doc_records[] = {
      "\n"
      "The independent generators become dependent first, each on a factor of its own, and one "
      "zero\n"
-     "generator per coordinate is added (the error box of the rounding). Then every ordered triple "
-     "(a,\n"
-     "b, c) of the N generators of [c, G], the center first, is a generator of the image, the "
-     "first the\n"
-     "slowest index, with the sum of the three exponent vectors: its entry i is sum_k a_k (b' "
-     "T[i][k]\n"
-     "c). The center of the image is 0 and the image has N^3 generators and no independent "
-     "generators.\n"
-     "The result is exact in the factors; the way CORA keeps the independent part independent and\n"
-     "encloses its cubic terms differs (docs/cora-differences.md).\n"
+     "generator per coordinate is added (the error box of the rounding). Then every ordered "
+     "triple\n"
+     "(a, b, c) of the N generators of [c, G], the center first, is a generator of the image, the "
+     "first\n"
+     "the slowest index, with the sum of the three exponent vectors: its entry i is sum_k a_k (b'\n"
+     "T[i][k] c). The center of the image is 0 and the image has N^3 generators and no "
+     "independent\n"
+     "generators. The result is exact in the factors; the way CORA keeps the independent part\n"
+     "independent and encloses its cubic terms differs (docs/cora-differences.md).\n"
      "\n"
      "Syntax:\n"
      "          S = pZ.cubic_map(T);\n"
@@ -27791,21 +28000,21 @@ const DocRecord doc_records[] = {
      "The subset in which the factors ids take the values val: the factors leave the set; a "
      "set without generators is the point, as a PolyZonotope. A missing identifier is "
      "Error::wrong_value.",
-     "get_subset - a polynomial zonotope with factors fixed to values or restricted to boxes\n"
+     "get_subset - a polynomial zonotope with factors fixed to values or restricted to intervals\n"
      "\n"
      "A factor given a value v is substituted: each generator that uses it is scaled by the power "
      "v^e\n"
-     "of its exponent e. A factor given a box [c - r, c + r] of [-1, 1] is replaced by c + r a, a "
-     "in\n"
-     "[-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c + "
-     "r\n"
-     "a)^e, and a box that is [-1, 1] changes nothing. The factors are treated one after the "
-     "other.\n"
-     "Afterwards equal exponents add up, the generators without exponents move to the center and "
+     "of its exponent e. A factor given an interval [c - r, c + r] of [-1, 1] is replaced by c + r "
+     "a, a\n"
+     "in [-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c "
+     "+ r\n"
+     "a)^e, and an interval that is [-1, 1] changes nothing. The factors are treated one after "
      "the\n"
-     "factors that no generator uses go. A set that is left without generators is a point, "
-     "returned as\n"
-     "a polynomial zonotope.\n"
+     "other. Afterwards equal exponents add up, the generators without exponents move to the "
+     "center and\n"
+     "the factors that no generator uses go. A set that is left without generators is a point, "
+     "returned\n"
+     "as a polynomial zonotope.\n"
      "\n"
      "Syntax:\n"
      "          S = pZ.get_subset(ids, val);\n"
@@ -27818,9 +28027,8 @@ const DocRecord doc_records[] = {
      "            one\n"
      "          val - the value of each factor (k), one per identifier, k at least the number of "
      "ids\n"
-     "          I - the box of each factor, one per identifier, not empty; the factor i is "
-     "replaced by\n"
-     "            center(I)_i + radius(I)_i a\n"
+     "          I - the interval of each factor, one per identifier, not empty; the factor i is\n"
+     "            replaced by center(I)_i + radius(I)_i a\n"
      "\n"
      "Outputs:\n"
      "          S - the subset, without the factors ids when they were fixed\n"
@@ -27829,9 +28037,9 @@ const DocRecord doc_records[] = {
      "(std::vector<int64_t>, Tensor)", true},
     // PolyZonotope.get_subset (method)
     {"PolyZonotope.get_subset", "PolyZonotope", "method", "sets", "", "",
-     "The same for a factor restricted to the box val[i] of [-1, 1]: the generators are "
-     "expanded binomially in the factor (the box [-1, 1] changes nothing). An empty box is "
-     "Error::wrong_value.",
+     "The same for a factor restricted to the interval val[i] of [-1, 1]: the generators are "
+     "expanded binomially in the factor (the box [-1, 1] changes nothing). An empty interval "
+     "is Error::wrong_value.",
      "", "(std::vector<int64_t>, Interval)", true},
     // PolyZonotope.ids (method)
     {"PolyZonotope.ids", "PolyZonotope", "method", "sets", "", "",
@@ -27850,9 +28058,8 @@ const DocRecord doc_records[] = {
      "So the independent generators GI (n x q after the transpose) must have a right inverse H, "
      "the\n"
      "candidate GI' (GI GI')^-1 by Gauss-Jordan elimination without pivoting, for which a ball\n"
-     "certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a "
-     "proof.\n"
-     "A set that is full dimensional through its dependent generators alone gives false\n"
+     "certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a\n"
+     "proof. A set that is full dimensional through its dependent generators alone gives false\n"
      "(docs/cora-differences.md). Dimension 0 gives true, a set without independent generators "
      "false.\n"
      "\n"
@@ -27925,9 +28132,9 @@ const DocRecord doc_records[] = {
      "generators with their exponents (over the common identifiers) agree up to order, and if the\n"
      "independent generators agree up to order and sign, every entry within tol. Equal data denote "
      "one\n"
-     "set; the converse need not hold. A zonotope or a box is compared as a polynomial zonotope; "
-     "an\n"
-     "empty box is not equal to anything.\n"
+     "set; the converse need not hold. A zonotope or an interval is compared as a polynomial "
+     "zonotope;\n"
+     "an empty interval is not equal to anything.\n"
      "\n"
      "Syntax:\n"
      "          res = pZ.isequal(S);\n"
@@ -27939,7 +28146,7 @@ const DocRecord doc_records[] = {
      "          pZ - a polynomial zonotope of dimension n\n"
      "          S - a polynomial zonotope\n"
      "          Z - a zonotope, not a batch\n"
-     "          I - a box\n"
+     "          I - an interval\n"
      "          tol - how far two entries may differ; optional, default: the repository tolerance\n"
      "            (docs/architecture.md)\n"
      "\n"
@@ -27954,7 +28161,8 @@ const DocRecord doc_records[] = {
      true},
     // PolyZonotope.isequal (method)
     {"PolyZonotope.isequal", "PolyZonotope", "method", "sets", "", "",
-     "Whether the set equals the box I, as a polynomial zonotope.", "", "(Interval, Tol)", true},
+     "Whether the set equals the interval I, as a polynomial zonotope.", "", "(Interval, Tol)",
+     true},
     // PolyZonotope.jacobian (method)
     {"PolyZonotope.jacobian", "PolyZonotope", "method", "sets", "", "",
      "The derivative of the dependent part along each factor in ids (default: all), as a "
@@ -28035,7 +28243,7 @@ const DocRecord doc_records[] = {
      "generator\n"
      "is dropped, which changes the generators but not the set (docs/cora-differences.md). A "
      "zonotope\n"
-     "or a box is converted to a polynomial zonotope first.\n"
+     "or an interval is converted to a polynomial zonotope first.\n"
      "\n"
      "Syntax:\n"
      "          lc = pZ.linear_combination(S2);\n"
@@ -28046,7 +28254,7 @@ const DocRecord doc_records[] = {
      "          pZ - a polynomial zonotope of dimension n\n"
      "          S2 - a polynomial zonotope of dimension n\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "\n"
      "Outputs:\n"
      "          lc - the combination, with p1 + p2 + 1 factors for the p1 of pZ and the p2 of the "
@@ -28060,7 +28268,7 @@ const DocRecord doc_records[] = {
      "The linear combination of the set and a zonotope.", "", "(Zonotope)", true},
     // PolyZonotope.linear_combination (method)
     {"PolyZonotope.linear_combination", "PolyZonotope", "method", "sets", "", "",
-     "The linear combination of the set and a box.", "", "(Interval)", true},
+     "The linear combination of the set and an interval.", "", "(Interval)", true},
     // PolyZonotope.linear_map (method)
     {"PolyZonotope.linear_map", "PolyZonotope", "method", "sets", "", "",
      "M * pZ for a matrix M (k, n): exact, the factors stay.",
@@ -28071,7 +28279,8 @@ const DocRecord doc_records[] = {
      "its\n"
      "bounds (an infinite bound stays infinite), and adds the independent generators diag(R s), "
      "where s\n"
-     "is |center| + radius of the box of the set per coordinate: the image is an enclosure.\n"
+     "is |center| + radius of the interval enclosure of the set per coordinate: the image is an\n"
+     "enclosure.\n"
      "\n"
      "Syntax:\n"
      "          S = pZ.linear_map(M);\n"
@@ -28090,7 +28299,7 @@ const DocRecord doc_records[] = {
     // PolyZonotope.linear_map (method)
     {"PolyZonotope.linear_map", "PolyZonotope", "method", "sets", "", "",
      "[M] * pZ for an interval matrix (with (k, n) bounds): an enclosure, the width of the "
-     "matrix times the box of the set is added as independent generators.",
+     "matrix times the interval enclosure of the set is added as independent generators.",
      "", "(Interval)", true},
     // PolyZonotope.matrix_map (method)
     {"PolyZonotope.matrix_map", "PolyZonotope", "method", "sets", "", "",
@@ -28286,17 +28495,17 @@ const DocRecord doc_records[] = {
      "(std::vector<int64_t>)", true},
     // PolyZonotope.plus (method)
     {"PolyZonotope.plus", "PolyZonotope", "method", "sets", "", "",
-     "The Minkowski sum with a zonotope, a box or a point (n): they join the independent part.",
-     "plus - the Minkowski sum of a polynomial zonotope with a zonotope, a box, a point or another "
+     "The Minkowski sum with a zonotope, an interval or a point (n): they join the independent "
+     "part.",
+     "plus - the Minkowski sum of a polynomial zonotope with a zonotope, an interval, a point or a "
      "set\n"
      "\n"
-     "A zonotope, a box or a point joins the independent part (a point moves the center). A "
-     "polynomial\n"
-     "zonotope adds its dependent generators on new factors: its identifiers are shifted above "
-     "those of\n"
-     "this set, so the exponents are block diagonal and the factors of the two sets are "
-     "independent.\n"
-     "exact_plus shares equal identifiers instead.\n"
+     "A zonotope, an interval or a point joins the independent part (a point moves the center). A\n"
+     "polynomial zonotope adds its dependent generators on new factors: its identifiers are "
+     "shifted\n"
+     "above those of this set, so the exponents are block diagonal and the factors of the two sets "
+     "are\n"
+     "independent. exact_plus shares equal identifiers instead.\n"
      "\n"
      "Syntax:\n"
      "          S = pZ.plus(Z);\n"
@@ -28307,7 +28516,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          pZ - a polynomial zonotope of dimension n\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          v - a point (n)\n"
      "          S2 - a polynomial zonotope of dimension n\n"
      "\n"
@@ -28317,7 +28526,7 @@ const DocRecord doc_records[] = {
      "See also: exact_plus",
      "(Zonotope)", true},
     // PolyZonotope.plus (method)
-    {"PolyZonotope.plus", "PolyZonotope", "method", "sets", "", "", "The sum with a box.", "",
+    {"PolyZonotope.plus", "PolyZonotope", "method", "sets", "", "", "The sum with an interval.", "",
      "(Interval)", true},
     // PolyZonotope.plus (method)
     {"PolyZonotope.plus", "PolyZonotope", "method", "sets", "", "",
@@ -28585,11 +28794,10 @@ const DocRecord doc_records[] = {
      "The independent generators are boxed into one generator per coordinate, the sum of their\n"
      "magnitudes added from the last generator to the first. Every dependent generator is kept. "
      "The\n"
-     "boxes are made dependent: each gets a factor of its own with a fresh identifier above those "
-     "of\n"
-     "the set, as does a zero generator per coordinate (the empty error box of the rounding). So "
-     "the\n"
-     "result has the h dependent generators and 2 n new ones, no independent generators, and the\n"
+     "boxes are made dependent: each gets a factor of its own with a fresh identifier above those\n"
+     "of the set, as does a zero generator per coordinate (the empty error box of the rounding).\n"
+     "So the result has the h dependent generators and 2 n new ones, no independent generators, "
+     "and the\n"
      "dependency of the kept generators stays. A restructuring by a zonotope enclosure reduced by "
      "a\n"
      "method of the caller's choice is not available (docs/cora-differences.md).\n"
@@ -29390,7 +29598,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29453,7 +29661,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29522,7 +29730,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29577,7 +29785,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29632,7 +29840,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29723,7 +29931,7 @@ const DocRecord doc_records[] = {
      "          b - inequality offset (batch..., m)\n"
      "          Ae - equality matrix (batch..., k, n)\n"
      "          be - equality offset (batch..., k)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          E - the empty set of dimension n\n"
      "          F - the whole space of dimension n\n"
      "          Z - a zonotope of dimension n\n"
@@ -29753,8 +29961,8 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, Tensor, Tensor)", false},
     // Polytope.Polytope (constructor)
     {"Polytope.Polytope", "Polytope", "constructor", "sets", "", "",
-     "A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. A box of "
-     "matrix bounds or without a point is refused.",
+     "An interval as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. An "
+     "interval of matrix bounds or without a point is refused.",
      "", "(Interval)", false},
     // Polytope.Polytope (constructor)
     {"Polytope.Polytope", "Polytope", "constructor", "sets", "", "",
@@ -29813,10 +30021,11 @@ const DocRecord doc_records[] = {
      "()", true},
     // Polytope.cart_prod (method)
     {"Polytope.cart_prod", "Polytope", "method", "sets", "", "",
-     "The Cartesian product with a polytope, a box or a point (n2), exact: halfspaces on the "
-     "block diagonal, or all pairs of vertices if both are in vertex form. R^n times a point "
-     "is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex form.",
-     "cart_prod - the Cartesian product of a polytope with a polytope, a box or a point\n"
+     "The Cartesian product with a polytope, an interval or a point (n2), exact: halfspaces on "
+     "the block diagonal, or all pairs of vertices if both are in vertex form. R^n times a "
+     "point is not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex "
+     "form.",
+     "cart_prod - the Cartesian product of a polytope with a polytope, an interval or a point\n"
      "\n"
      "The product is exact. The halfspaces sit on the block diagonal (a vertex polytope is "
      "converted to\n"
@@ -29834,7 +30043,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n\n"
      "          P2 - polytope of dimension n2\n"
-     "          I - box of dimension n2\n"
+     "          I - interval of dimension n2\n"
      "          p - point (..., n2); as the first operand (n1), a single point\n"
      "\n"
      "Outputs:\n"
@@ -29844,7 +30053,7 @@ const DocRecord doc_records[] = {
      "(Polytope)", true},
     // Polytope.cart_prod (method)
     {"Polytope.cart_prod", "Polytope", "method", "sets", "", "",
-     "The Cartesian product with a box.", "", "(Interval)", true},
+     "The Cartesian product with an interval.", "", "(Interval)", true},
     // Polytope.cart_prod (method)
     {"Polytope.cart_prod", "Polytope", "method", "sets", "", "",
      "The Cartesian product with a point.", "", "(Tensor)", true},
@@ -29950,14 +30159,14 @@ const DocRecord doc_records[] = {
      "An unbounded set is Error::special_error.",
      "con_zonotope - the constrained zonotope of a polytope\n"
      "\n"
-     "Method \"exact:supportFunc\" takes the box around the set (box, else the interval hull) as "
+     "Method \"exact:supportFunc\" takes the interval enclosure of the set (the argument box, else "
      "the\n"
-     "zonotope and the rows as constraints with slack factors. Method \"exact:vertices\" does so "
-     "around\n"
-     "the box of the vertices, the slack from their extremes (Theorem 1 of Scott et al.). The "
-     "empty set\n"
-     "gives ConZonotope::empty(n); R^n and any unbounded set are Error::special_error. Not a "
-     "batch.\n"
+     "interval hull) as the zonotope and the rows as constraints with slack factors. Method\n"
+     "\"exact:vertices\" does so around the interval enclosure of the vertices, the slack from "
+     "their\n"
+     "extremes (Theorem 1 of Scott et al.). The empty set gives ConZonotope::empty(n); R^n and "
+     "any\n"
+     "unbounded set are Error::special_error. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          cz = P.con_zonotope();\n"
@@ -29967,12 +30176,14 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - bounded polytope of dimension n\n"
      "          method - how the constrained zonotope is built (optional):\n"
-     "            \"exact:supportFunc\" (default)   the box around the set, the rows as "
-     "constraints\n"
-     "            \"exact:vertices\"                the box of the vertices, the slack from them\n"
-     "          box - a box of dimension n that contains P, used by \"exact:supportFunc\"; "
-     "optional,\n"
-     "            default: the interval hull of P\n"
+     "            \"exact:supportFunc\" (default)   the interval enclosure of the set, the rows "
+     "as\n"
+     "                                            constraints\n"
+     "            \"exact:vertices\"                the interval enclosure of the vertices, the "
+     "slack\n"
+     "                                            from them\n"
+     "          box - an interval of dimension n that contains P, used by \"exact:supportFunc\";\n"
+     "            optional, default: the interval hull of P\n"
      "\n"
      "Outputs:\n"
      "          cz - the same set as a constrained zonotope\n"
@@ -30043,14 +30254,14 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
      "          p - points (..., N, n), or one point (n)\n"
-     "          S - a set of dimension n with a support function: a box, a zonotope, a polytope, "
-     "...\n"
+     "          S - a set of dimension n with a support function: an interval, a zonotope, a\n"
+     "            polytope, ...\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   by the form of the polytope\n"
      "            \"exact:venum\"       with the vertices of P\n"
      "            \"exact:polymax\"     with the halfspaces of P\n"
-     "            \"approx\"            as \"exact\" for a box or a zonotope, else "
-     "Error::not_supported\n"
+     "            \"approx\"            as \"exact\" for an interval or a zonotope, else\n"
+     "                                Error::not_supported\n"
      "          tol - how far a point or a set may lie outside, absolute; optional, default: the\n"
      "            repository tolerance\n"
      "\n"
@@ -30066,9 +30277,9 @@ const DocRecord doc_records[] = {
      true},
     // Polytope.convex_hull (method)
     {"Polytope.convex_hull", "Polytope", "method", "sets", "", "",
-     "The convex hull with a polytope, a box or a point (n), as a vertex polytope of the "
+     "The convex hull with a polytope, an interval or a point (n), as a vertex polytope of the "
      "extreme vertices. The hull with R^n is R^n. Not a batch.",
-     "convex_hull - the convex hull of a polytope and a polytope, a box or a point\n"
+     "convex_hull - the convex hull of a polytope and a polytope, an interval or a point\n"
      "\n"
      "The hull is exact. In one dimension it is the least and the greatest value. The vertices of "
      "a\n"
@@ -30084,7 +30295,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n, bounded unless n = 1\n"
      "          P2 - polytope of dimension n, bounded unless n = 1\n"
-     "          I - box of dimension n, bounded unless n = 1\n"
+     "          I - interval of dimension n, bounded unless n = 1\n"
      "          p - point (n)\n"
      "\n"
      "Outputs:\n"
@@ -30093,8 +30304,8 @@ const DocRecord doc_records[] = {
      "See also: enclose, Polytope::compact",
      "(Polytope)", true},
     // Polytope.convex_hull (method)
-    {"Polytope.convex_hull", "Polytope", "method", "sets", "", "", "The convex hull with a box.",
-     "", "(Interval)", true},
+    {"Polytope.convex_hull", "Polytope", "method", "sets", "", "",
+     "The convex hull with an interval.", "", "(Interval)", true},
     // Polytope.convex_hull (method)
     {"Polytope.convex_hull", "Polytope", "method", "sets", "", "", "The convex hull with a point.",
      "", "(Tensor)", true},
@@ -30341,9 +30552,10 @@ const DocRecord doc_records[] = {
      "(int64_t)", false},
     // Polytope.hausdorff_distance (method)
     {"Polytope.hausdorff_distance", "Polytope", "method", "sets", "", "",
-     "The Hausdorff distance to a polytope, a box or the points (N, n): the largest distance "
-     "of a vertex of one set to the other, by quadratic programs. Not a batch.",
-     "hausdorff_distance - the Hausdorff distance of a polytope to a polytope, a box or points\n"
+     "The Hausdorff distance to a polytope, an interval or the points (N, n): the largest "
+     "distance of a vertex of one set to the other, by quadratic programs. Not a batch.",
+     "hausdorff_distance - the Hausdorff distance of a polytope to a polytope, an interval or "
+     "points\n"
      "\n"
      "The distance is the largest distance of a vertex of one set to the other set, each a "
      "quadratic\n"
@@ -30363,7 +30575,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
      "          P2 - polytope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          points - points (N, n), one per row\n"
      "\n"
      "Outputs:\n"
@@ -30375,7 +30587,7 @@ const DocRecord doc_records[] = {
      "(Polytope)", true},
     // Polytope.hausdorff_distance (method)
     {"Polytope.hausdorff_distance", "Polytope", "method", "sets", "", "",
-     "The Hausdorff distance to a box.", "", "(Interval)", true},
+     "The Hausdorff distance to an interval.", "", "(Interval)", true},
     // Polytope.hausdorff_distance (method)
     {"Polytope.hausdorff_distance", "Polytope", "method", "sets", "", "",
      "The Hausdorff distance to the points.", "", "(Tensor)", true},
@@ -30400,10 +30612,10 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Polytope.intersect (method)
     {"Polytope.intersect", "Polytope", "method", "sets", "", "",
-     "The intersection with a polytope, a box or a point (n): the rows of both stack, exactly, "
-     "as halfspaces; a point gives itself if it is contained, else the empty set. R^n is "
-     "neutral. A polytope in vertex form is converted by constraints (not a batch).",
-     "intersect - the intersection of a polytope with a polytope, a box or a point\n"
+     "The intersection with a polytope, an interval or a point (n): the rows of both stack, "
+     "exactly, as halfspaces; a point gives itself if it is contained, else the empty set. R^n "
+     "is neutral. A polytope in vertex form is converted by constraints (not a batch).",
+     "intersect - the intersection of a polytope with a polytope, an interval or a point\n"
      "\n"
      "The intersection is exact, as halfspaces: the inequalities of both sets stacked, and the\n"
      "equalities. A vertex polytope is converted to halfspaces first, which is not possible in a "
@@ -30420,7 +30632,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n\n"
      "          P2 - polytope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          p - point (n)\n"
      "          tol - how far the point may lie outside P; optional, default: the repository "
      "tolerance\n"
@@ -30431,8 +30643,8 @@ const DocRecord doc_records[] = {
      "See also: cart_prod, Polytope::contains",
      "(Polytope)", true},
     // Polytope.intersect (method)
-    {"Polytope.intersect", "Polytope", "method", "sets", "", "", "The intersection with a box.", "",
-     "(Interval)", true},
+    {"Polytope.intersect", "Polytope", "method", "sets", "", "",
+     "The intersection with an interval.", "", "(Interval)", true},
     // Polytope.intersect (method)
     {"Polytope.intersect", "Polytope", "method", "sets", "", "",
      "The intersection with a point, as a polytope.", "", "(Tensor, Tol)", true},
@@ -30479,23 +30691,24 @@ const DocRecord doc_records[] = {
      "Whether the halfspace form (A, b, Ae, be) or the vertex form V is held.", "", "()", true},
     // Polytope.is_intersecting (method)
     {"Polytope.is_intersecting", "Polytope", "method", "sets", "", "",
-     "Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or "
-     "points (..., n): method \"exact\" (default; a linear program) or \"approx\" (support "
-     "functions along the rows; not for a polytope). Not a batch.",
+     "Whether the set meets a polytope, an interval, a zonotope, a constrained zonotope, a "
+     "bundle or points (..., n): method \"exact\" (default; a linear program) or \"approx\" "
+     "(support functions along the rows; not for a polytope). Not a batch.",
      "is_intersecting - whether a polytope meets a set or points\n"
      "\n"
      "Method \"exact\" decides by a linear program: two halfspace sets by the emptiness of their "
      "rows, a\n"
      "halfspace set and a vertex set by a convex combination, two vertex sets likewise; a "
      "constrained\n"
-     "zonotope (a zonotope and a box are one) by the least violation of the rows over its points, "
-     "which\n"
-     "meets if it is below 1e-6; a bundle by the sum of the slacks. Method \"approx\" says false "
-     "if the\n"
-     "set lies beyond a row and can say true for disjoint sets; two polytopes are always decided\n"
+     "zonotope (a zonotope and an interval are one) by the least violation of the rows over its "
+     "points,\n"
+     "which meets if it is below 1e-6; a bundle by the sum of the slacks. Method \"approx\" says "
+     "false if\n"
+     "the set lies beyond a row and can say true for disjoint sets; two polytopes are always "
+     "decided\n"
      "exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they "
      "face\n"
-     "each other. In one dimension the boxes decide. Not a batch.\n"
+     "each other. In one dimension the interval enclosures decide. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          res = P.is_intersecting(S);\n"
@@ -30510,7 +30723,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
      "          S - polytope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          Z - zonotope of dimension n\n"
      "          cz - constrained zonotope of dimension n\n"
      "          bundle - zonotope bundle of dimension n\n"
@@ -30530,7 +30743,7 @@ const DocRecord doc_records[] = {
      "(Polytope, std::string, Tol)", true},
     // Polytope.is_intersecting (method)
     {"Polytope.is_intersecting", "Polytope", "method", "sets", "", "",
-     "Whether the polytope intersects the box I, by the method.", "",
+     "Whether the polytope intersects the interval I, by the method.", "",
      "(Interval, std::string, Tol)", true},
     // Polytope.is_intersecting (method)
     {"Polytope.is_intersecting", "Polytope", "method", "sets", "", "",
@@ -30575,9 +30788,9 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
      "          S - polytope of dimension n\n"
-     "          C - any other set of dimension n: a box, a zonotope, a constrained zonotope, a "
-     "bundle,\n"
-     "            the empty set, R^n\n"
+     "          C - any other set of dimension n: an interval, a zonotope, a constrained zonotope, "
+     "a\n"
+     "            bundle, the empty set, R^n\n"
      "          p - point (n)\n"
      "          tol - what counts as equal (as within_tol); optional, default: the repository "
      "tolerance\n"
@@ -30599,9 +30812,8 @@ const DocRecord doc_records[] = {
      "less_equal - whether a polytope is contained in a set\n"
      "\n"
      "P <= S is S.contains(P). The polytope is tested by its vertices (an unbounded one is in no\n"
-     "bounded set, the empty set is in every set), so S is a polytope, a box, a zonotope, a "
-     "constrained\n"
-     "zonotope, a bundle, the whole space or the empty set; any other set is "
+     "bounded set, the empty set is in every set), so S is a polytope, an interval, a zonotope, a\n"
+     "constrained zonotope, a bundle, the whole space or the empty set; any other set is\n"
      "Error::not_supported.\n"
      "\n"
      "Syntax:\n"
@@ -30743,9 +30955,9 @@ const DocRecord doc_records[] = {
      "must\n"
      "equal the largest. Method \"exact:vertices\" intersects the translates P - v of a vertex v "
      "of S (a\n"
-     "polytope) or, for a zonotope or a box, shifts by -center and intersects the pairs P + g and "
-     "P - g\n"
-     "of its generators. R^n stays R^n. A point p gives P - p. Not a batch.\n"
+     "polytope) or, for a zonotope or an interval, shifts by -center and intersects the pairs P + "
+     "g and\n"
+     "P - g of its generators. R^n stays R^n. A point p gives P - p. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          Pres = P.mink_diff(S);\n"
@@ -30852,10 +31064,10 @@ const DocRecord doc_records[] = {
      "(int64_t)", true},
     // Polytope.plus (method)
     {"Polytope.plus", "Polytope", "method", "sets", "", "",
-     "The Minkowski sum with a polytope, a box or a vector v (..., n): exact; R^n absorbs, the "
-     "empty set annihilates, the sum of two halfspace sets is the projection of their block "
-     "product, of two vertex sets all pairs of vertices.",
-     "plus - the Minkowski sum of a polytope with a polytope, a box or a point\n"
+     "The Minkowski sum with a polytope, an interval or a vector v (..., n): exact; R^n "
+     "absorbs, the empty set annihilates, the sum of two halfspace sets is the projection of "
+     "their block product, of two vertex sets all pairs of vertices.",
+     "plus - the Minkowski sum of a polytope with a polytope, an interval or a point\n"
      "\n"
      "The sum is exact. R^n absorbs, the empty set annihilates (up to 1e-10) and the origin is "
      "neutral.\n"
@@ -30873,7 +31085,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n\n"
      "          S - polytope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          v - vector (..., n)\n"
      "\n"
      "Outputs:\n"
@@ -30887,8 +31099,8 @@ const DocRecord doc_records[] = {
      "See also: Polytope::minus, Polytope::linear_map",
      "(Polytope)", false},
     // Polytope.plus (method)
-    {"Polytope.plus", "Polytope", "method", "sets", "", "", "The sum with a box, as a polytope.",
-     "", "(Interval)", false},
+    {"Polytope.plus", "Polytope", "method", "sets", "", "",
+     "The sum with an interval, as a polytope.", "", "(Interval)", false},
     // Polytope.plus (method)
     {"Polytope.plus", "Polytope", "method", "sets", "", "", "The polytope shifted by the point v.",
      "", "(Tensor)", false},
@@ -31009,8 +31221,8 @@ const DocRecord doc_records[] = {
     // Polytope.reduce_over_domain (method)
     {"Polytope.reduce_over_domain", "Polytope", "method", "sets", "", "",
      "One halfspace that encloses (type \"outer\", default) or lies inside (\"inner\") the set "
-     "over the box dom: the average of the normalized rows against the offsets over dom.",
-     "reduce_over_domain - one halfspace for all rows over a box\n"
+     "over the interval dom: the average of the normalized rows against the offsets over dom.",
+     "reduce_over_domain - one halfspace for all rows over an interval\n"
      "\n"
      "The rows are normalized to unit length. The interval A holds the least and the largest entry "
      "of\n"
@@ -31027,7 +31239,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          P - polytope of dimension n in halfspace form\n"
-     "          dom - a box of dimension n\n"
+     "          dom - an interval of dimension n\n"
      "          type - which halfspace is returned (optional):\n"
      "            \"outer\" (default)   a halfspace that contains the set over dom\n"
      "            \"inner\"             a halfspace that the set contains over dom\n"
@@ -31070,7 +31282,8 @@ const DocRecord doc_records[] = {
      "            \"halfspace\"      one halfspace\n"
      "            \"hyperplane\"     one equality and no inequality\n"
      "            \"conHyperplane\"  a hyperplane cut by inequalities\n"
-     "            \"interval\"       the rows with one nonzero entry are the bounds of a box\n"
+     "            \"interval\"       the rows with one nonzero entry are the bounds of an "
+     "interval\n"
      "            \"ellipsoid\"      a bounded one-dimensional set, or a point\n"
      "            \"capsule\"        a bounded one-dimensional set\n"
      "            \"zonotope\"       Error::not_supported\n"
@@ -31087,7 +31300,7 @@ const DocRecord doc_records[] = {
     {"Polytope.rescale_cols", "Polytope", "method", "sets", "", "",
      "{y | mid + diag(rad) y in P} for mid, rad (..., n): the rows A diag(rad) (scale_cols) "
      "and the offsets b - A mid.",
-     "rescale_cols - the polytope in the coordinates of a box\n"
+     "rescale_cols - the polytope in the coordinates of an interval\n"
      "\n"
      "The coordinates are x = mid + diag(rad) y: the rows become A diag(rad) (scale_cols) and the\n"
      "offsets b - A mid, the equalities likewise. A polytope in vertex form is converted to "
@@ -31100,8 +31313,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          P - polytope of dimension n\n"
-     "          mid - center of the box (..., n)\n"
-     "          rad - radius of the box (..., n)\n"
+     "          mid - center of the interval (..., n)\n"
+     "          rad - radius of the interval (..., n)\n"
      "\n"
      "Outputs:\n"
      "          Pres - {y | mid + diag(rad) y in P}, in halfspace form\n"
@@ -31245,7 +31458,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          P - polytope of dimension n\n"
      "          S - polytope of dimension n\n"
-     "          I - box of dimension n\n"
+     "          I - interval of dimension n\n"
      "          p - point (n)\n"
      "\n"
      "Outputs:\n"
@@ -31254,8 +31467,8 @@ const DocRecord doc_records[] = {
      "See also: Polytope::convex_hull, Polytope::enclose",
      "(Polytope)", true},
     // Polytope.unite (method)
-    {"Polytope.unite", "Polytope", "method", "sets", "", "", "The union with a box, as a polytope.",
-     "", "(Interval)", true},
+    {"Polytope.unite", "Polytope", "method", "sets", "", "",
+     "The union with an interval, as a polytope.", "", "(Interval)", true},
     // Polytope.unite (method)
     {"Polytope.unite", "Polytope", "method", "sets", "", "",
      "The union with a point, as a polytope.", "", "(Tensor)", true},
@@ -31293,11 +31506,10 @@ const DocRecord doc_records[] = {
      "\n"
      "For every row a of [A; Ae; -Ae] an orthonormal basis B with first vector a / |a| "
      "(Gram-Schmidt)\n"
-     "gives the box of the vertices in the coordinates B; B times that box is a zonotope with the "
-     "strip\n"
-     "along a, and the intersection of all of them is the polytope. R^n, an unbounded set and the "
-     "empty\n"
-     "set are Error::special_error. Not a batch.\n"
+     "gives the box around the vertices in the coordinates B; B times that box is a\n"
+     "zonotope with the strip along a, and the intersection of all of them is the polytope. R^n, "
+     "an\n"
+     "unbounded set and the empty set are Error::special_error. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          zB = P.zono_bundle();\n"
@@ -31312,16 +31524,19 @@ const DocRecord doc_records[] = {
      "()", true},
     // Polytope.zonotope (method)
     {"Polytope.zonotope", "Polytope", "method", "sets", "", "",
-     "A zonotope around the bounded set: \"outer\" (default) is the box of the covariance "
-     "ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not a batch.",
+     "A zonotope around the bounded set: \"outer\" (default) is the box around the set in the "
+     "axes of the covariance ellipsoid of the vertices, \"inner\" and \"exact\" are "
+     "Error::not_supported. Not a batch.",
      "zonotope - a zonotope that contains a bounded polytope\n"
      "\n"
      "Method \"outer\" is the parallelotope along the axes of an ellipsoid E = (c, Q): with R = "
      "sqrt(Q)\n"
-     "the box of R^+ (P - c) is exact from the vertices, and the zonotope is c + R box. E is the\n"
-     "covariance ellipsoid of the vertices (docs/cora-differences.md has the largest inscribed\n"
-     "ellipsoid, a semidefinite program); every E gives an enclosure. R^n and unbounded sets are\n"
-     "Error::special_error; the empty set has no zonotope. Not a batch.\n"
+     "the box around R^+ (P - c) is exact from the vertices, and the zonotope is c + R times that "
+     "box.\n"
+     "E is the covariance ellipsoid of the vertices (docs/cora-differences.md has the largest\n"
+     "inscribed ellipsoid, a semidefinite program); every E gives an enclosure. R^n and unbounded "
+     "sets\n"
+     "are Error::special_error; the empty set has no zonotope. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          Z = P.zonotope();\n"
@@ -32467,8 +32682,8 @@ const DocRecord doc_records[] = {
      "the sampling step, required", "", "", false},
     // SabrOptions (class)
     {"SabrOptions", "", "class", "nn", "", "",
-     "SABR ('sabr'): interval bounds of a box of the fraction lambda of the ball around an "
-     "attack.",
+     "SABR ('sabr'): interval bounds over an interval around an attack, the fraction lambda of "
+     "the ball.",
      "", "", false},
     // SabrOptions.custom_backward (property)
     {"SabrOptions.custom_backward", "SabrOptions", "property", "nn", "", "",
@@ -33258,6 +33473,9 @@ const DocRecord doc_records[] = {
     {"Steps.operator=", "Steps", "operator", "dynamics.alg", "algorithms", "",
      "The steps are moved, not copied: they own the state of the algorithm.", "", "(Steps<S> &)",
      false},
+    // Steps.step_count (method)
+    {"Steps.step_count", "Steps", "method", "dynamics.alg", "algorithms", "",
+     "The number of steps, if the algorithm knows it beforehand; else 0.", "", "()", false},
     // Steps.time_step (method)
     {"Steps.time_step", "Steps", "method", "dynamics.alg", "algorithms", "",
      "The step size; 0 if the algorithm has steps of different lengths or does not say.", "", "()",
@@ -33839,14 +34057,16 @@ const DocRecord doc_records[] = {
      "", "", false},
     // Taylm (class)
     {"Taylm", "", "class", "sets", "", "",
-     "A Taylor model: a polynomial in variables on a box, plus a remainder interval.",
+     "A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder "
+     "interval.",
      "taylm - the constructors of a Taylor model, checked\n"
      "\n"
      "          T = {sum_m c_m a^m + r | a_i in [-1, 1], r in [rl, ru]}\n"
      "\n"
-     "The constant and the range models have no dependency on the variables; the models of a box "
-     "or a\n"
-     "zonotope make the variables of their coordinates, which the models of one call share, so "
+     "The constant and the range models have no dependency on the variables; the models of an "
+     "interval\n"
+     "or a zonotope make the variables of their coordinates, which the models of one call share, "
+     "so\n"
      "that\n"
      "x - x is 0 and not an interval. The remainder is zero unless a range gives one.\n"
      "\n"
@@ -33867,9 +34087,10 @@ const DocRecord doc_records[] = {
      "          lo - the lower end of the range of from_range\n"
      "          hi - the upper end of the range of from_range, not below lo (Error::wrong_value)\n"
      "          vars - the number of variables a_1, ..., a_vars, nonnegative (Error::wrong_value)\n"
-     "          I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value)\n"
+     "          I - a bounded interval of dimension n, not empty and not a batch "
+     "(Error::wrong_value)\n"
      "          Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value)\n"
-     "          U - a bounded box of dimension m, as I\n"
+     "          U - a bounded interval of dimension m, as I\n"
      "          max_order - the highest degree of the polynomial part, at least 1 "
      "(Error::wrong_value);\n"
      "            default 6\n"
@@ -33879,13 +34100,11 @@ const DocRecord doc_records[] = {
      "as\n"
      "            the constant and the half-width as the remainder, without dependency on the "
      "variables\n"
-     "          x - one model per coordinate: the center and the radius times a variable for a "
-     "box\n"
-     "            (one variable per coordinate), the center and the generators times their "
-     "variables\n"
-     "            for a zonotope (one variable per generator); with U, the models of Z followed "
-     "by\n"
-     "            those of U over the p + m variables\n"
+     "          x - one model per coordinate: the center and the radius times a variable for an\n"
+     "            interval (one variable per coordinate), the center and the generators times "
+     "their\n"
+     "            variables for a zonotope (one variable per generator); with U, the models of Z\n"
+     "            followed by those of U over the p + m variables\n"
      "\n"
      "See also: evaluate, interval\n"
      "\n"
@@ -33941,9 +34160,9 @@ const DocRecord doc_records[] = {
      "(tensor::Expr, std::vector<Taylm>)", true},
     // Taylm.from_interval (method)
     {"Taylm.from_interval", "Taylm", "method", "sets", "", "",
-     "The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one "
+     "The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one "
      "variable per coordinate).",
-     "from_interval - the Taylor models of the coordinates of a box\n"
+     "from_interval - the Taylor models of the coordinates of an interval\n"
      "\n"
      "Coordinate i is the model mid_i + rad_i a_i of its center and its radius: one variable per\n"
      "coordinate. A zero center or radius adds no term.\n"
@@ -33953,7 +34172,8 @@ const DocRecord doc_records[] = {
      "          x = Taylm::from_interval(I, max_order);\n"
      "\n"
      "Inputs:\n"
-     "          I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value\n"
+     "          I - a bounded interval of dimension n, not empty and not a batch "
+     "(Error::wrong_value\n"
      "            otherwise)\n"
      "          max_order - the highest degree of the polynomial part, at least 1 "
      "(Error::wrong_value\n"
@@ -33966,8 +34186,8 @@ const DocRecord doc_records[] = {
      "(Interval, int)", true},
     // Taylm.from_range (method)
     {"Taylm.from_range", "Taylm", "method", "sets", "", "",
-     "A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as "
-     "the constant, the half-width as the remainder.",
+     "A model with no dependency on the variables that holds the interval [lo, hi]: the "
+     "midpoint as the constant, the half-width as the remainder.",
      "", "(double, double, int64_t, int)", true},
     // Taylm.from_zonotope (method)
     {"Taylm.from_zonotope", "Taylm", "method", "sets", "", "",
@@ -33997,10 +34217,10 @@ const DocRecord doc_records[] = {
      "(Zonotope, int)", true},
     // Taylm.from_zonotope_and_box (method)
     {"Taylm.from_zonotope_and_box", "Taylm", "method", "sets", "", "",
-     "The models of the coordinates of Z followed by those of the box U (one variable per "
+     "The models of the coordinates of Z followed by those of the interval U (one variable per "
      "generator, then one per coordinate of U), all over the same variables: the state and the "
      "input of a flow f(x, u).",
-     "from_zonotope_and_box - the Taylor models of a state zonotope and an input box\n"
+     "from_zonotope_and_box - the Taylor models of a state zonotope and an input interval\n"
      "\n"
      "The models of the coordinates of Z followed by those of the coordinates of U, all over the "
      "same\n"
@@ -34014,7 +34234,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          Z - a zonotope of dimension n with p generators, not a batch\n"
-     "          U - a bounded box of dimension m, not empty and not a batch\n"
+     "          U - a bounded interval of dimension m, not empty and not a batch\n"
      "          max_order - the highest degree of the polynomial part, at least 1 "
      "(Error::wrong_value\n"
      "            otherwise); optional, default 6\n"
@@ -34026,7 +34246,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, Interval, int)", false},
     // Taylm.interval (method)
     {"Taylm.interval", "Taylm", "method", "sets", "", "",
-     "The same bounds as a box of one dimension.",
+     "The same bounds as an interval of one dimension.",
      "interval - the range of a Taylor model\n"
      "\n"
      "The remainder plus, monomial by monomial, the coefficient times the bound of the monomial "
@@ -34044,7 +34264,7 @@ const DocRecord doc_records[] = {
      "Outputs:\n"
      "          lo - the lower bound of the range\n"
      "          hi - the upper bound of the range\n"
-     "          I - the box [lo, hi], of dimension 1\n"
+     "          I - the interval [lo, hi], of dimension 1\n"
      "\n"
      "See also: evaluate\n"
      "\n"
@@ -36781,7 +37001,15 @@ const DocRecord doc_records[] = {
      "machine.",
      "tikz - a figure, or a grid of figures, written as pgfplots code\n"
      "\n"
-     "A grid gives a groupplot; with external_data the tables of the coordinates are written.\n"
+     "A grid gives a groupplot. The styles of the regions (specifications) come right after\n"
+     "\\begin{tikzpicture}, one named style per region, which its face and its edge both use; the "
+     "face\n"
+     "is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. "
+     "With\n"
+     "external_data a single figure writes tables of its coordinates, and a grid one file per "
+     "cell\n"
+     "with the \\addplot commands, which the groupplot \\inputs; its legend entries follow the "
+     "\\input.\n"
      "\n"
      "Syntax:\n"
      "          std::string text = figure().tikz({.standalone = true});\n"
@@ -36804,9 +37032,10 @@ const DocRecord doc_records[] = {
      "", "", false},
     // TikzOptions.external_data (property)
     {"TikzOptions.external_data", "TikzOptions", "property", "plotting", "", "",
-     "Whether the coordinates of every layer go to a table next to the .tikz file, `<path "
-     "without extension>_<k>.dat`, which the .tikz file reads (by the path given to save_tikz, "
-     "so compile from where it is valid). Only save_tikz can write tables.",
+     "Whether the coordinates go to files that the .tikz file reads: tables `<stem>_<k>.dat` "
+     "for a figure, one `<stem>_<row>_<col>.tex` of \\addplot commands per cell of a grid, "
+     "which the group \\inputs; styles, axes and legend stay in the .tikz file. Only save_tikz "
+     "writes them.",
      "", "", false},
     // TikzOptions.height (property)
     {"TikzOptions.height", "TikzOptions", "property", "plotting", "", "",
@@ -37464,9 +37693,9 @@ const DocRecord doc_records[] = {
      "\n"
      "          x in guard  =>  x+ = A x + B u + c, to the location target\n"
      "\n"
-     "A box guard becomes the polytope of its sides. Raises Error::wrong_input_in_constructor if "
-     "the\n"
-     "guard has another dimension than the state before the reset, or the target is negative.\n"
+     "An interval guard becomes the polytope of its sides. Raises "
+     "Error::wrong_input_in_constructor if\n"
+     "the guard has another dimension than the state before the reset, or the target is negative.\n"
      "\n"
      "Syntax:\n"
      "          Transition trans(guard, reset, target);\n"
@@ -37476,7 +37705,7 @@ const DocRecord doc_records[] = {
      "          guard - the region in which the transition may fire: a polytope or a level set, of "
      "the\n"
      "            dimension of the state before the jump\n"
-     "          box - a box as the guard; it is held as the polytope of its sides\n"
+     "          box - an interval as the guard; it is held as the polytope of its sides\n"
      "          reset - the linear reset of the jump\n"
      "          target - the location after the jump, numbered from 0\n"
      "\n"
@@ -37495,9 +37724,9 @@ const DocRecord doc_records[] = {
      "\n"
      "          x in guard  =>  x+ = A x + B u + c, to the location target\n"
      "\n"
-     "A box guard becomes the polytope of its sides. Raises Error::wrong_input_in_constructor if "
-     "the\n"
-     "guard has another dimension than the state before the reset, or the target is negative.\n"
+     "An interval guard becomes the polytope of its sides. Raises "
+     "Error::wrong_input_in_constructor if\n"
+     "the guard has another dimension than the state before the reset, or the target is negative.\n"
      "\n"
      "Syntax:\n"
      "          Transition trans(guard, reset, target);\n"
@@ -37507,7 +37736,7 @@ const DocRecord doc_records[] = {
      "          guard - the region in which the transition may fire: a polytope or a level set, of "
      "the\n"
      "            dimension of the state before the jump\n"
-     "          box - a box as the guard; it is held as the polytope of its sides\n"
+     "          box - an interval as the guard; it is held as the polytope of its sides\n"
      "          reset - the linear reset of the jump\n"
      "          target - the location after the jump, numbered from 0\n"
      "\n"
@@ -37585,9 +37814,9 @@ const DocRecord doc_records[] = {
      "generators that are zero (also the zero independent ones). The constructor with the tag\n"
      "detail::Normalized takes exponents that are distinct already and drops the zero generators "
      "only;\n"
-     "the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives "
-     "dependent\n"
-     "generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
+     "the one with detail::Verbatim keeps every generator as given. A zonotope or an interval "
+     "gives\n"
+     "dependent generators with E = I. The sets of other classes are refused: conversions.cpp.\n"
      "\n"
      "Syntax:\n"
      "          PolyZonotope pZ(c, G, GI, E, id);\n"
@@ -37611,7 +37840,7 @@ const DocRecord doc_records[] = {
      "            nonnegative integers\n"
      "          id - identifiers of the p factors (p), integers\n"
      "          Z - a zonotope of dimension n, not a batch\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          cz - a constrained zonotope: Error::not_supported\n"
      "          C - a capsule: Error::not_supported\n"
      "          ell - an ellipsoid: Error::not_supported\n"
@@ -37899,7 +38128,7 @@ const DocRecord doc_records[] = {
      "          cz - a constrained zonotope of dimension n\n"
      "          P - a bounded polytope of dimension n\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          n - the dimension, at least 1 for empty and origin\n"
      "\n"
      "Outputs:\n"
@@ -37942,7 +38171,7 @@ const DocRecord doc_records[] = {
      "          cz - a constrained zonotope of dimension n\n"
      "          P - a bounded polytope of dimension n\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n, not empty\n"
+     "          I - an interval of dimension n, not empty\n"
      "          n - the dimension, at least 1 for empty and origin\n"
      "\n"
      "Outputs:\n"
@@ -37966,17 +38195,17 @@ const DocRecord doc_records[] = {
      false},
     // ZonoBundle.cart_prod (method)
     {"ZonoBundle.cart_prod", "ZonoBundle", "method", "sets", "", "",
-     "The Cartesian product with a bundle (every pair of members), a zonotope, a box or a "
-     "point (n2), member by member: exact.",
+     "The Cartesian product with a bundle (every pair of members), a zonotope, an interval or "
+     "a point (n2), member by member: exact.",
      "cart_prod - the Cartesian product of a zonotope bundle with a set or a point\n"
      "\n"
      "The product is exact. With a bundle, every member of this bundle is multiplied with every "
      "member\n"
-     "of the other, this bundle's index the outer one. With a zonotope, a box or a point it is "
-     "member\n"
-     "by member: the second set goes behind every member, a point adds rows of zeros to the "
-     "generators.\n"
-     "The static form puts the point in front.\n"
+     "of the other, this bundle's index the outer one. With a zonotope, an interval or a point it "
+     "is\n"
+     "member by member: the second set goes behind every member, a point adds rows of zeros to "
+     "the\n"
+     "generators. The static form puts the point in front.\n"
      "\n"
      "Syntax:\n"
      "          R = bundle.cart_prod(S);\n"
@@ -37989,7 +38218,7 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n\n"
      "          S - a zonotope bundle of dimension n2\n"
      "          Z - a zonotope of dimension n2\n"
-     "          I - a box of dimension n2, not empty (Error::not_supported)\n"
+     "          I - an interval of dimension n2, not empty (Error::not_supported)\n"
      "          p - a point (n2); (n1) in the static form\n"
      "\n"
      "Outputs:\n"
@@ -38003,7 +38232,7 @@ const DocRecord doc_records[] = {
      "The Cartesian product with a zonotope.", "", "(Zonotope)", true},
     // ZonoBundle.cart_prod (method)
     {"ZonoBundle.cart_prod", "ZonoBundle", "method", "sets", "", "",
-     "The Cartesian product with a box.", "", "(Interval)", true},
+     "The Cartesian product with an interval.", "", "(Interval)", true},
     // ZonoBundle.cart_prod (method)
     {"ZonoBundle.cart_prod", "ZonoBundle", "method", "sets", "", "",
      "The Cartesian product with a point.", "", "(Tensor)", true},
@@ -38036,15 +38265,15 @@ const DocRecord doc_records[] = {
      "Whether the bundle contains each point of p (..., N, n), or the one point (n), up to "
      "tol: a mask (..., N). The method is \"exact\", \"exact:zonotope\", \"exact:polytope\" (the "
      "polytope of the bundle) or \"approx\" (as \"exact\"); not a batch.",
-     "contains - whether a zonotope bundle contains points, a zonotope, a box or a bundle\n"
+     "contains - whether a zonotope bundle contains points, a zonotope, an interval or a bundle\n"
      "\n"
      "A point is inside if every member holds it, each point has a flag of its own. A zonotope or "
-     "a box\n"
-     "is inside if every member holds it, a bundle if every member holds it by its facets, which "
-     "is\n"
-     "decided on the constrained zonotope of the other bundle. The empty box is in every set. Not "
-     "a\n"
-     "batch.\n"
+     "an\n"
+     "interval is inside if every member holds it, a bundle if every member holds it by its "
+     "facets,\n"
+     "which is decided on the constrained zonotope of the other bundle. The empty interval is in "
+     "every\n"
+     "set. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          mask = bundle.contains(p);\n"
@@ -38058,7 +38287,7 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n, not a batch\n"
      "          p - points (..., N, n), or one point (n)\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          S - a zonotope bundle of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)   points: a linear program on the constrained zonotope; "
@@ -38084,8 +38313,8 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // ZonoBundle.contains (method)
     {"ZonoBundle.contains", "ZonoBundle", "method", "sets", "", "",
-     "Whether the bundle contains the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the bundle contains the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // ZonoBundle.contains (method)
     {"ZonoBundle.contains", "ZonoBundle", "method", "sets", "", "",
      "Whether the bundle contains the zonotope bundle S, by the method.", "",
@@ -38119,8 +38348,9 @@ const DocRecord doc_records[] = {
      "bundle and\n"
      "member i of the second set. With a matrix M the second set is the image M bundle + S: member "
      "i of\n"
-     "it is M Z_i + S for a zonotope S, and M Z_i + the zonotope of the box around S for a bundle "
-     "S.\n"
+     "it is M Z_i + S for a zonotope S, and M Z_i + the zonotope of the interval enclosure of S "
+     "for a\n"
+     "bundle S.\n"
      "\n"
      "Syntax:\n"
      "          R = bundle.enclose(S);\n"
@@ -38155,7 +38385,7 @@ const DocRecord doc_records[] = {
     // ZonoBundle.enclose (method)
     {"ZonoBundle.enclose", "ZonoBundle", "method", "sets", "", "",
      "The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and "
-     "M Z_i + the zonotope of the box around S for a bundle S.",
+     "M Z_i + the zonotope of the interval enclosure of S for a bundle S.",
      "", "(Tensor, ZonoBundle)", true},
     // ZonoBundle.enclose (method)
     {"ZonoBundle.enclose", "ZonoBundle", "method", "sets", "", "",
@@ -38165,9 +38395,9 @@ const DocRecord doc_records[] = {
     {"ZonoBundle.from", "ZonoBundle", "method", "sets", "", "",
      "A zonotope as a bundle of one member; static, because a one-element list is also a list "
      "of members.",
-     "from - a zonotope or a box as a zonotope bundle\n"
+     "from - a zonotope or an interval as a zonotope bundle\n"
      "\n"
-     "A bundle of one member. A member is a zonotope, so a box goes through its zonotope.\n"
+     "A bundle of one member. A member is a zonotope, so an interval goes through its zonotope.\n"
      "\n"
      "Syntax:\n"
      "          bundle = ZonoBundle::from(Z);\n"
@@ -38175,7 +38405,7 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n, not empty (Error::not_supported otherwise)\n"
+     "          I - an interval of dimension n, not empty (Error::not_supported otherwise)\n"
      "\n"
      "Outputs:\n"
      "          bundle - the same set, one member\n"
@@ -38184,7 +38414,7 @@ const DocRecord doc_records[] = {
      "(Zonotope)", false},
     // ZonoBundle.from (method)
     {"ZonoBundle.from", "ZonoBundle", "method", "sets", "", "",
-     "The bundle of a single box: its zonotope as the one member.", "", "(Interval)", false},
+     "The bundle of a single interval: its zonotope as the one member.", "", "(Interval)", false},
     // ZonoBundle.generate_random (method)
     {"ZonoBundle.generate_random", "ZonoBundle", "method", "sets", "", "",
      "A random bundle: dimension (default 1..10) and nr_zonotopes (default 2..5), all members "
@@ -38216,11 +38446,11 @@ const DocRecord doc_records[] = {
     // ZonoBundle.intersect (method)
     {"ZonoBundle.intersect", "ZonoBundle", "method", "sets", "", "",
      "The intersection with a bundle: exact, the members of both.",
-     "intersect - the intersection of a zonotope bundle with a bundle, a zonotope or a box\n"
+     "intersect - the intersection of a zonotope bundle with a bundle, a zonotope or an interval\n"
      "\n"
-     "Exact: the result lists the members of both, which is what a bundle denotes. A box joins as "
-     "its\n"
-     "zonotope.\n"
+     "Exact: the result lists the members of both, which is what a bundle denotes. An interval "
+     "joins as\n"
+     "its zonotope.\n"
      "\n"
      "Syntax:\n"
      "          R = bundle.intersect(S);\n"
@@ -38231,7 +38461,7 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n\n"
      "          S - a zonotope bundle of dimension n\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n, not empty (Error::not_supported)\n"
+     "          I - an interval of dimension n, not empty (Error::not_supported)\n"
      "\n"
      "Outputs:\n"
      "          R - the bundle of the members of bundle and of the other set; "
@@ -38244,8 +38474,8 @@ const DocRecord doc_records[] = {
     {"ZonoBundle.intersect", "ZonoBundle", "method", "sets", "", "",
      "The intersection with a zonotope.", "", "(Zonotope)", true},
     // ZonoBundle.intersect (method)
-    {"ZonoBundle.intersect", "ZonoBundle", "method", "sets", "", "", "The intersection with a box.",
-     "", "(Interval)", true},
+    {"ZonoBundle.intersect", "ZonoBundle", "method", "sets", "", "",
+     "The intersection with an interval.", "", "(Interval)", true},
     // ZonoBundle.is_bounded (method)
     {"ZonoBundle.is_bounded", "ZonoBundle", "method", "sets", "", "",
      "Always true: a bundle is an intersection of bounded sets.",
@@ -38289,15 +38519,16 @@ const DocRecord doc_records[] = {
     // ZonoBundle.is_intersecting (method)
     {"ZonoBundle.is_intersecting", "ZonoBundle", "method", "sets", "", "",
      "Whether the bundle meets a bundle. Method \"exact\" asks whether the bundle of both is "
-     "empty; \"approx\" tests the boxes, S's enlarged by tol. Not a batch.",
+     "empty; \"approx\" tests the interval enclosures, S's enlarged by tol. Not a batch.",
      "is_intersecting - whether a zonotope bundle and a set or points intersect\n"
      "\n"
      "\"exact\" asks whether the bundle of both is empty, which is a linear program on its "
      "constrained\n"
-     "zonotope; \"approx\" tests the boxes around the two sets, so it can say true for disjoint "
-     "sets.\n"
-     "Points are tested by contains, whatever the method, a flag per point. The empty box meets\n"
-     "nothing. Not a batch.\n"
+     "zonotope; \"approx\" tests the interval enclosures of the two sets, so it can say true for "
+     "disjoint\n"
+     "sets. Points are tested by contains, whatever the method, a flag per point. The empty "
+     "interval\n"
+     "meets nothing. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          res = bundle.is_intersecting(S);\n"
@@ -38311,14 +38542,15 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n, not a batch\n"
      "          S - a zonotope bundle of dimension n\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          p - points (..., n), one per row\n"
      "          method - how the intersection is decided (optional):\n"
      "            \"exact\" (default)   a linear program\n"
-     "            \"approx\"            the boxes only; for points as \"exact\"\n"
-     "          tol - for points the tolerance of contains, for \"approx\" how far the box of the "
-     "set is\n"
-     "            enlarged; optional, default: the repository tolerance (docs/architecture.md)\n"
+     "            \"approx\"            the interval enclosures only; for points as \"exact\"\n"
+     "          tol - for points the tolerance of contains, for \"approx\" how far the interval "
+     "enclosure\n"
+     "            of the set is enlarged; optional, default: the repository tolerance\n"
+     "            (docs/architecture.md)\n"
      "\n"
      "Outputs:\n"
      "          res - whether the sets intersect\n"
@@ -38332,8 +38564,8 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // ZonoBundle.is_intersecting (method)
     {"ZonoBundle.is_intersecting", "ZonoBundle", "method", "sets", "", "",
-     "Whether the bundle intersects the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the bundle intersects the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // ZonoBundle.is_intersecting (method)
     {"ZonoBundle.is_intersecting", "ZonoBundle", "method", "sets", "", "",
      "Whether the bundle intersects each point p (..., n): a flag per point; tol is as in "
@@ -38440,9 +38672,9 @@ const DocRecord doc_records[] = {
      "pair\n"
      "of members, those of this bundle varying slowest, which gives k1 k2 members and an enclosure "
      "of\n"
-     "the sum. A box is added as its zonotope; the empty box makes the sum empty. Adding the box "
-     "of S\n"
-     "to every member instead is coarser (docs/cora-differences.md).\n"
+     "the sum. An interval is added as its zonotope; the empty interval makes the sum empty. "
+     "Adding the\n"
+     "interval enclosure of S to every member instead is coarser (docs/cora-differences.md).\n"
      "\n"
      "Syntax:\n"
      "          R = bundle.plus(v);\n"
@@ -38454,7 +38686,7 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n\n"
      "          v - a point (..., n)\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          S - a zonotope bundle of dimension n\n"
      "\n"
      "Outputs:\n"
@@ -38474,7 +38706,7 @@ const DocRecord doc_records[] = {
      "The sum with a zonotope, added to every member.", "", "(Zonotope)", true},
     // ZonoBundle.plus (method)
     {"ZonoBundle.plus", "ZonoBundle", "method", "sets", "", "",
-     "The sum with a box, added to every member as its zonotope.", "", "(Interval)", true},
+     "The sum with an interval, added to every member as its zonotope.", "", "(Interval)", true},
     // ZonoBundle.plus (method)
     {"ZonoBundle.plus", "ZonoBundle", "method", "sets", "", "",
      "The sum with a zonotope bundle: every member plus every member of S (k1 k2 members), an "
@@ -38600,11 +38832,9 @@ const DocRecord doc_records[] = {
      "\n"
      "\"origin\" and \"emptySet\" are decided on the constrained zonotope by a linear program. "
      "\"interval\"\n"
-     "is true if every member is a box, if the bundle is empty or if the dimension is 1. The types "
-     "that\n"
-     "every bundle is give true, the types that none is give false, and the types that cannot be "
-     "judged\n"
-     "are refused. The converted set is not returned. Not a batch.\n"
+     "is true if every member is a box, if the bundle is empty or if the dimension is 1. The\n"
+     "types that every bundle is give true, the types that none is give false, and the types that\n"
+     "cannot be judged are refused. The converted set is not returned. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          res = bundle.representsa(type);\n"
@@ -38645,15 +38875,14 @@ const DocRecord doc_records[] = {
      "(std::string, Tol)", true},
     // ZonoBundle.split (method)
     {"ZonoBundle.split", "ZonoBundle", "method", "sets", "", "",
-     "The two sets cut at the middle of coordinate N (0-based) of the box around the bundle: "
-     "the intersections with the two halves of the box. Not a batch.",
+     "The two sets cut at the middle of coordinate N (0-based) of the interval enclosure of "
+     "the bundle: the intersections with the two halves of the interval. Not a batch.",
      "split - the two halves of a zonotope bundle cut at a coordinate\n"
      "\n"
-     "The box around the bundle is cut at the middle of the coordinate, and each half of the box "
-     "is\n"
-     "intersected with the bundle, which adds a member. Without a coordinate every coordinate is "
-     "cut.\n"
-     "Directional cuts by a halfspace are not available. Not a batch.\n"
+     "The interval enclosure of the bundle is cut at the middle of the coordinate, and each half "
+     "of the\n"
+     "interval is intersected with the bundle, which adds a member. Without a coordinate every\n"
+     "coordinate is cut. Directional cuts by a halfspace are not available. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          [left, right] = bundle.split(N);\n"
@@ -38665,8 +38894,8 @@ const DocRecord doc_records[] = {
      "          N - the coordinate to cut, 0-based, in 0..n-1\n"
      "\n"
      "Outputs:\n"
-     "          left - the part below the middle of the box along N\n"
-     "          right - the part above the middle of the box along N\n"
+     "          left - the part below the middle of the interval along N\n"
+     "          right - the part above the middle of the interval along N\n"
      "          pieces - the pair (left, right) of every coordinate, a list of n pairs\n"
      "\n"
      "See also: intersect, ConZonotope::split",
@@ -38693,7 +38922,7 @@ const DocRecord doc_records[] = {
      "          bundle - a zonotope bundle of dimension n\n"
      "          S - a zonotope bundle of dimension n\n"
      "          Z - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "\n"
      "Outputs:\n"
      "          R - a bundle that contains both sets; Error::dimension_mismatch if the dimensions\n"
@@ -38706,7 +38935,7 @@ const DocRecord doc_records[] = {
      "The union with a zonotope, enclosed by a bundle.", "", "(Zonotope)", true},
     // ZonoBundle.unite (method)
     {"ZonoBundle.unite", "ZonoBundle", "method", "sets", "", "",
-     "The union with a box, enclosed by a bundle.", "", "(Interval)", true},
+     "The union with an interval, enclosed by a bundle.", "", "(Interval)", true},
     // ZonoBundle.zonotope (method)
     {"ZonoBundle.zonotope", "ZonoBundle", "method", "sets", "", "",
      "The member of least volume, the product of the sums of |G| per row: an enclosure of the "
@@ -38715,7 +38944,8 @@ const DocRecord doc_records[] = {
      "\n"
      "The member of least volume, the volume being the product over the rows of the sum of |G| "
      "along\n"
-     "the row (the volume of the box around the member). The first such member wins a tie.\n"
+     "the row (the volume of the interval enclosure of the member). The first such member wins a "
+     "tie.\n"
      "\n"
      "Syntax:\n"
      "          Z = bundle.zonotope();\n"
@@ -38772,7 +39002,7 @@ const DocRecord doc_records[] = {
      "          G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, "
      "r, c)\n"
      "          M - center of a matrix zonotope (batch..., r, c)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          C - a capsule of dimension n\n"
      "          cZ - a constrained zonotope of dimension n; with a method: conversions.cpp\n"
      "          E - an ellipsoid of dimension n; with a method: conversions.cpp\n"
@@ -38816,7 +39046,7 @@ const DocRecord doc_records[] = {
      "          G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, "
      "r, c)\n"
      "          M - center of a matrix zonotope (batch..., r, c)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          C - a capsule of dimension n\n"
      "          cZ - a constrained zonotope of dimension n; with a method: conversions.cpp\n"
      "          E - an ellipsoid of dimension n; with a method: conversions.cpp\n"
@@ -38874,7 +39104,7 @@ const DocRecord doc_records[] = {
      "          G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, "
      "r, c)\n"
      "          M - center of a matrix zonotope (batch..., r, c)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          C - a capsule of dimension n\n"
      "          cZ - a constrained zonotope of dimension n; with a method: conversions.cpp\n"
      "          E - an ellipsoid of dimension n; with a method: conversions.cpp\n"
@@ -38928,7 +39158,7 @@ const DocRecord doc_records[] = {
      "          G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, "
      "r, c)\n"
      "          M - center of a matrix zonotope (batch..., r, c)\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          C - a capsule of dimension n\n"
      "          cZ - a constrained zonotope of dimension n; with a method: conversions.cpp\n"
      "          E - an ellipsoid of dimension n; with a method: conversions.cpp\n"
@@ -38992,11 +39222,12 @@ const DocRecord doc_records[] = {
     // Zonotope.ball_radius (method)
     {"Zonotope.ball_radius", "Zonotope", "method", "sets", "", "",
      "An upper bound (...) of the distance from the center: the smaller of the sum of the "
-     "generator lengths and the 2-norm of the radius of the box around the zonotope.",
+     "generator lengths and the 2-norm of the radius of the interval enclosure of the "
+     "zonotope.",
      "ball_radius - a bound on the distance of the points of a zonotope from its center\n"
      "\n"
      "The bound is the smaller of the sum of the lengths of the generators and the 2-norm of the\n"
-     "half-widths of the box around the zonotope.\n"
+     "half-widths of the interval enclosure of the zonotope.\n"
      "\n"
      "Syntax:\n"
      "          r = Z.ball_radius();\n"
@@ -39064,13 +39295,14 @@ const DocRecord doc_records[] = {
      "()", true},
     // Zonotope.capsule (method)
     {"Zonotope.capsule", "Zonotope", "method", "sets", "", "",
-     "The capsule that holds the zonotope: its box in the basis of the left singular vectors "
-     "of [-G, G], as a capsule, rotated back. Not a batch.",
+     "The capsule that holds the zonotope: its interval enclosure in the basis of the left "
+     "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.",
      "capsule - a capsule that contains a zonotope\n"
      "\n"
-     "The zonotope is rotated into the basis B of the left singular vectors of [-G, G], where its "
-     "box\n"
-     "is tight; the capsule of that box is rotated back. B is orthogonal, so the radius stays.\n"
+     "The zonotope is rotated into the basis B of the left singular vectors of [-G, G], where its\n"
+     "interval enclosure is tight; the capsule of that enclosure is rotated back. B is orthogonal, "
+     "so\n"
+     "the radius stays.\n"
      "\n"
      "Syntax:\n"
      "          Capsule C = Z.capsule();\n"
@@ -39079,17 +39311,17 @@ const DocRecord doc_records[] = {
      "          Z - a zonotope of dimension n, not a batch\n"
      "\n"
      "Outputs:\n"
-     "          C - a capsule that contains Z: center and generator are those of the box in the "
-     "basis B\n"
-     "            rotated back (n), the radius is that of the capsule of the box ()\n"
+     "          C - a capsule that contains Z: center and generator are those of the interval "
+     "enclosure\n"
+     "            in the basis B rotated back (n), the radius is that of its capsule ()\n"
      "\n"
      "See also: interval, Interval::capsule, Capsule::Capsule",
      "()", true},
     // Zonotope.cart_prod (method)
     {"Zonotope.cart_prod", "Zonotope", "method", "sets", "", "",
-     "The Cartesian product with a zonotope, a box or a point (n2): centers stack, generators "
-     "go on the block diagonal.",
-     "cart_prod - the Cartesian product of a zonotope with a zonotope, a box or a point\n"
+     "The Cartesian product with a zonotope, an interval or a point (n2): centers stack, "
+     "generators go on the block diagonal.",
+     "cart_prod - the Cartesian product of a zonotope with a zonotope, an interval or a point\n"
      "\n"
      "The centers stack and the generators sit on the block diagonal; a point adds zero entries "
      "to\n"
@@ -39104,7 +39336,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n\n"
      "          Z2 - a zonotope of dimension n2\n"
-     "          I - a box of dimension n2\n"
+     "          I - an interval of dimension n2\n"
      "          p - a point (n2); (n1) as the first operand\n"
      "\n"
      "Outputs:\n"
@@ -39114,7 +39346,7 @@ const DocRecord doc_records[] = {
      "(Zonotope)", true},
     // Zonotope.cart_prod (method)
     {"Zonotope.cart_prod", "Zonotope", "method", "sets", "", "",
-     "The Cartesian product with a box, as a zonotope.", "", "(Interval)", true},
+     "The Cartesian product with an interval, as a zonotope.", "", "(Interval)", true},
     // Zonotope.cart_prod (method)
     {"Zonotope.cart_prod", "Zonotope", "method", "sets", "", "",
      "The Cartesian product with a point, as a zonotope.", "", "(Tensor)", true},
@@ -39199,9 +39431,9 @@ const DocRecord doc_records[] = {
      "and d (..., k). For a batch, whether it holds for every member.",
      "constraints_satisfied - a sufficient test that all of a zonotope satisfies C x < d\n"
      "\n"
-     "The test bounds each row: the upper bound of the box around C Z must be below d. For a batch "
-     "it\n"
-     "must hold for every member.\n"
+     "The test bounds each row: the upper bound of the interval enclosure of C Z must be below d. "
+     "For a\n"
+     "batch it must hold for every member.\n"
      "\n"
      "Syntax:\n"
      "          res = Z.constraints_satisfied(C, d);\n"
@@ -39218,13 +39450,17 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor)", true},
     // Zonotope.contains (method)
     {"Zonotope.contains", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope contains the points p (..., n), a zonotope or a box, up to tol; "
-     "method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a mask, "
-     "one "
-     "flag per point (..., a 0-d mask for one point). Not a batch.",
-     "contains - whether a zonotope contains points, a zonotope or a box\n"
+     "Whether the zonotope contains the points p (..., n), a zonotope or an interval, up to "
+     "tol; method \"exact\", \"exact:venum\", \"approx\" or \"approx:st\". The points answer a "
+     "mask, "
+     "one flag per point (..., a 0-d mask for one point). Not a batch.",
+     "contains - whether a zonotope contains points, a zonotope or an interval\n"
      "\n"
-     "Exact containment solves a linear program per point; for a set it searches the vertices\n"
+     "Exact containment of a point is the norm of the point relative to the center at most 1 + "
+     "tol,\n"
+     "a linear program; only the points that a certificate does not settle (inside or outside by "
+     "a\n"
+     "margin of 1e-6, priv_contains_points) go to it. For a set it searches the vertices\n"
      "(\"exact:venum\") or compares support values along the facet normals of Z "
      "(\"exact:polymax\"), and\n"
      "\"exact\" picks polymax below dimension 4. \"approx\" is a sufficient test [1]. A zonotope "
@@ -39242,7 +39478,7 @@ const DocRecord doc_records[] = {
      "          Z - a zonotope of dimension n, not a batch\n"
      "          p - points (..., n), one per row\n"
      "          S - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          method - how containment is decided (optional):\n"
      "            \"exact\" (default)    exact\n"
      "            \"exact:venum\"        exact, by the vertices of S\n"
@@ -39284,12 +39520,12 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // Zonotope.contains (method)
     {"Zonotope.contains", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope contains the box I, by the method.", "", "(Interval, std::string, Tol)",
-     true},
+     "Whether the zonotope contains the interval I, by the method.", "",
+     "(Interval, std::string, Tol)", true},
     // Zonotope.convex_hull (method)
     {"Zonotope.convex_hull", "Zonotope", "method", "sets", "", "",
-     "A zonotope that encloses the convex hull of the zonotope and a zonotope, a box or a "
-     "point.",
+     "A zonotope that encloses the convex hull of the zonotope and a zonotope, an interval or "
+     "a point.",
      "convex_hull - a zonotope that contains the convex hull of a zonotope and another set\n"
      "\n"
      "The result is the enclosure of the two zonotopes, which is coarser than the hull.\n"
@@ -39302,7 +39538,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n\n"
      "          Z2 - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          p - a point (n)\n"
      "\n"
      "Outputs:\n"
@@ -39312,7 +39548,7 @@ const DocRecord doc_records[] = {
      "(Zonotope)", true},
     // Zonotope.convex_hull (method)
     {"Zonotope.convex_hull", "Zonotope", "method", "sets", "", "",
-     "The convex hull with a box, as a zonotope.", "", "(Interval)", true},
+     "The convex hull with an interval, as a zonotope.", "", "(Interval)", true},
     // Zonotope.convex_hull (method)
     {"Zonotope.convex_hull", "Zonotope", "method", "sets", "", "",
      "The convex hull with a point, as a zonotope.", "", "(Tensor)", true},
@@ -39511,7 +39747,7 @@ const DocRecord doc_records[] = {
     // Zonotope.enclose_points (method)
     {"Zonotope.enclose_points", "Zonotope", "method", "sets", "", "",
      "A zonotope that contains the points (N, n): method \"maiga\" (default) or \"stursberg\"; "
-     "with a frame U (n, n) (orthogonal) the box around the points in that frame.",
+     "with a frame U (n, n) (orthogonal) the interval enclosure of the points in that frame.",
      "enclose_points - a zonotope that contains a cloud of points\n"
      "\n"
      "\"maiga\" takes the best of 100 compressions of the cloud along its principal direction, the "
@@ -39734,7 +39970,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n\n"
      "          Z2 - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          method - how the intersection is enclosed (optional):\n"
      "            \"conZonotope\" (default)   through a constrained zonotope\n"
      "            \"averaging\"               the weighted average of the zonotopes [1]\n"
@@ -39750,7 +39986,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string)", true},
     // Zonotope.intersect (method)
     {"Zonotope.intersect", "Zonotope", "method", "sets", "", "",
-     "The intersection with a box, by the method.", "", "(Interval, std::string)", true},
+     "The intersection with an interval, by the method.", "", "(Interval, std::string)", true},
     // Zonotope.intersect_strip (method)
     {"Zonotope.intersect_strip", "Zonotope", "method", "sets", "", "",
      "A zonotope that encloses the intersection with the strips |C x - y| <= phi (C (k, n), "
@@ -39866,11 +40102,11 @@ const DocRecord doc_records[] = {
      "", "(Tol)", true},
     // Zonotope.is_intersecting (method)
     {"Zonotope.is_intersecting", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope and a zonotope, a box or points (..., n) (a mask, one flag per "
-     "point) intersect, with S enlarged by tol (default: the repository tolerance). method "
-     "\"exact\" decides by a linear program, \"approx\" tests the boxes around the sets. Not a "
+     "Whether the zonotope and a zonotope, an interval or points (..., n) (a mask, one flag "
+     "per point) intersect, with S enlarged by tol (default: the repository tolerance). method "
+     "\"exact\" decides by a linear program, \"approx\" tests the interval enclosures. Not a "
      "batch.",
-     "is_intersecting - whether a zonotope and a zonotope, a box or points intersect\n"
+     "is_intersecting - whether a zonotope and a zonotope, an interval or points intersect\n"
      "\n"
      "\"approx\" can say true for disjoint sets. A point meets Z if it lies in Z, as decided by an "
      "exact\n"
@@ -39886,11 +40122,11 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          S - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          p - points (..., n), one per row\n"
      "          method - how the intersection is decided (optional):\n"
      "            \"exact\" (default)   a linear program\n"
-     "            \"approx\"            the boxes only\n"
+     "            \"approx\"            the interval enclosures only\n"
      "          tol - how far S is enlarged in every coordinate; optional, default: the "
      "repository\n"
      "            tolerance (docs/architecture.md)\n"
@@ -39903,7 +40139,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, Tol)", true},
     // Zonotope.is_intersecting (method)
     {"Zonotope.is_intersecting", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope intersects the box I, by the method.", "",
+     "Whether the zonotope intersects the interval I, by the method.", "",
      "(Interval, std::string, Tol)", true},
     // Zonotope.is_intersecting (method)
     {"Zonotope.is_intersecting", "Zonotope", "method", "sets", "", "",
@@ -39911,10 +40147,10 @@ const DocRecord doc_records[] = {
      "(Tensor, std::string, Tol)", true},
     // Zonotope.isequal (method)
     {"Zonotope.isequal", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope equals a zonotope, a box or a point (n): the centers agree (as "
-     "within_tol) and so do the generators after compact \"all\", up to order and sign. Not a "
-     "batch. tol default: the repository tolerance.",
-     "isequal - whether a zonotope equals a zonotope, a box or a point, up to a tolerance\n"
+     "Whether the zonotope equals a zonotope, an interval or a point (n): the centers agree "
+     "(as within_tol) and so do the generators after compact \"all\", up to order and sign. Not "
+     "a batch. tol default: the repository tolerance.",
+     "isequal - whether a zonotope equals a zonotope, an interval or a point, up to a tolerance\n"
      "\n"
      "The centers agree as within_tol, and so do the generators after compact \"all\" (up to order "
      "and\n"
@@ -39929,7 +40165,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          S - a zonotope\n"
-     "          I - a box\n"
+     "          I - an interval\n"
      "          p - a point (n)\n"
      "          tol - how far the entries may differ; optional, default: the repository tolerance\n"
      "            (docs/architecture.md)\n"
@@ -39941,7 +40177,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, Tol)", true},
     // Zonotope.isequal (method)
     {"Zonotope.isequal", "Zonotope", "method", "sets", "", "",
-     "Whether the zonotope equals the box I.", "", "(Interval, Tol)", true},
+     "Whether the zonotope equals the interval I.", "", "(Interval, Tol)", true},
     // Zonotope.isequal (method)
     {"Zonotope.isequal", "Zonotope", "method", "sets", "", "",
      "Whether the zonotope equals the point p.", "", "(Tensor, Tol)", true},
@@ -40087,15 +40323,14 @@ const DocRecord doc_records[] = {
     // Zonotope.mink_diff (method)
     {"Zonotope.mink_diff", "Zonotope", "method", "sets", "", "",
      "The Minkowski difference with a zonotope, by the method.",
-     "mink_diff - the Minkowski difference of a zonotope and a zonotope, a box or a point\n"
+     "mink_diff - the Minkowski difference of a zonotope and a zonotope, an interval or a point\n"
      "\n"
      "\"approx\" is the least squares on the facets; \"inner\" and \"exact\" (linear programs; "
      "exact for two\n"
      "dimensions or when the generators of both are aligned) give Zres + S in Z; \"outer\" "
      "contains the\n"
-     "difference. A box is enclosed by a zonotope. A difference that is empty raises "
-     "Error::empty_set,\n"
-     "and so does a minuend that is not full-dimensional. Not a batch.\n"
+     "difference. An interval is enclosed by a zonotope. A difference that is empty raises\n"
+     "Error::empty_set, and so does a minuend that is not full-dimensional. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          Zres = Z.mink_diff(S);\n"
@@ -40106,7 +40341,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n, not a batch\n"
      "          S - the subtrahend: a zonotope of dimension n\n"
-     "          I - the subtrahend: a box of dimension n, with a warning\n"
+     "          I - the subtrahend: an interval of dimension n, with a warning\n"
      "          p - the subtrahend: a point (n)\n"
      "          method - how the difference is computed (optional):\n"
      "            \"approx\" (default)         the least squares on the facets\n"
@@ -40131,7 +40366,8 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string)", true},
     // Zonotope.mink_diff (method)
     {"Zonotope.mink_diff", "Zonotope", "method", "sets", "", "",
-     "The Minkowski difference with a box, by the method.", "", "(Interval, std::string)", true},
+     "The Minkowski difference with an interval, by the method.", "", "(Interval, std::string)",
+     true},
     // Zonotope.mink_diff (method)
     {"Zonotope.mink_diff", "Zonotope", "method", "sets", "", "",
      "The Minkowski difference with a point, by the method.", "", "(Tensor, std::string)", true},
@@ -40178,7 +40414,7 @@ const DocRecord doc_records[] = {
      "The zonotope Z scaled by the number s, from the right.", "", "(Zonotope, double)", false},
     // Zonotope.operator+ (operator)
     {"Zonotope.operator+", "Zonotope", "operator", "sets", "", "",
-     "The sum of a box and a zonotope, as a zonotope.", "", "(Interval, Zonotope)", false},
+     "The sum of an interval and a zonotope, as a zonotope.", "", "(Interval, Zonotope)", false},
     // Zonotope.operator- (operator)
     {"Zonotope.operator-", "Zonotope", "operator", "sets", "", "",
      "-Z: centre and generators negated, like ContSet::uminus.", "", "(Zonotope)", false},
@@ -40201,7 +40437,7 @@ const DocRecord doc_records[] = {
     // Zonotope.plus (method)
     {"Zonotope.plus", "Zonotope", "method", "sets", "", "",
      "The Minkowski sum: the centers add, the generators are joined.",
-     "plus - the Minkowski sum of a zonotope with a zonotope, a box or a point\n"
+     "plus - the Minkowski sum of a zonotope with a zonotope, an interval or a point\n"
      "\n"
      "Syntax:\n"
      "          Zres = Z.plus(Z2);\n"
@@ -40211,7 +40447,7 @@ const DocRecord doc_records[] = {
      "Inputs:\n"
      "          Z - a zonotope of dimension n\n"
      "          Z2 - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          v - a point (..., n)\n"
      "\n"
      "Outputs:\n"
@@ -40226,8 +40462,9 @@ const DocRecord doc_records[] = {
      "(Zonotope)", true},
     // Zonotope.plus (method)
     {"Zonotope.plus", "Zonotope", "method", "sets", "", "",
-     "The Minkowski sum with a box: its center adds, its radius becomes n axis generators.", "",
-     "(Interval)", true},
+     "The Minkowski sum with an interval: its center adds, its radius becomes n axis "
+     "generators.",
+     "", "(Interval)", true},
     // Zonotope.plus (method)
     {"Zonotope.plus", "Zonotope", "method", "sets", "", "",
      "The zonotope shifted by the point v (..., elem...), one number for every entry: Z + v "
@@ -40266,9 +40503,8 @@ const DocRecord doc_records[] = {
      "signs\n"
      "and the support values as offsets, in a fixed order and arithmetic. A zonotope without "
      "generators\n"
-     "is its box; a degenerate one gives the facets of its projection onto the span of the "
-     "generators\n"
-     "and two halfspaces per flat direction. Not a batch.\n"
+     "is its box; a degenerate one gives the facets of its projection onto the span of the\n"
+     "generators and two halfspaces per flat direction. Not a batch.\n"
      "\n"
      "Syntax:\n"
      "          Polytope P = Z.polytope();\n"
@@ -40725,9 +40961,8 @@ const DocRecord doc_records[] = {
      "\n"
      "Inputs:\n"
      "          Z - a zonotope of dimension n, not a batch except for N\n"
-     "          N - a coordinate of the box around Z, 0-based; with max_order a generator of Z "
-     "reduced\n"
-     "            to that order\n"
+     "          N - a coordinate of the box around Z, 0-based; with max_order a generator of Z\n"
+     "            reduced to that order\n"
      "          max_order - the order Z is reduced to first, at least 1\n"
      "          dir - the normal of the cutting plane through the center (n)\n"
      "          orig_dir - the direction that the plane is cut along (n)\n"
@@ -40948,10 +41183,10 @@ const DocRecord doc_records[] = {
      "by a\n"
      "linear program, to the least that still covers every set along its facet normals. "
      "\"iterative\" is\n"
-     "the pairwise enclosure alone. \"parallelotope\" is the box around all of them in the frame "
-     "of the\n"
-     "principal axes of their generators. An order reduction (order) is not supported. Not a "
-     "batch.\n"
+     "the pairwise enclosure alone. \"parallelotope\" is the box around all of them in the\n"
+     "frame of the principal axes of their generators. An order reduction (order) is not "
+     "supported. Not\n"
+     "a batch.\n"
      "\n"
      "Syntax:\n"
      "          Zu = Z.unite({Z2, Z3});\n"
@@ -40965,7 +41200,7 @@ const DocRecord doc_records[] = {
      "          Z - a zonotope of dimension n, not a batch\n"
      "          Z2 - a zonotope of dimension n\n"
      "          Z3 - a zonotope of dimension n\n"
-     "          I - a box of dimension n\n"
+     "          I - an interval of dimension n\n"
      "          p - a point (n)\n"
      "          method - how the union is enclosed (optional):\n"
      "            \"linprog\" (default)   the pairwise enclosure, tightened by a linear program\n"
@@ -40991,7 +41226,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, std::string, std::optional<int>)", true},
     // Zonotope.unite (method)
     {"Zonotope.unite", "Zonotope", "method", "sets", "", "",
-     "The union with a box, enclosed by a zonotope, by the method.", "",
+     "The union with an interval, enclosed by a zonotope, by the method.", "",
      "(Interval, std::string, std::optional<int>)", true},
     // Zonotope.unite (method)
     {"Zonotope.unite", "Zonotope", "method", "sets", "", "",
@@ -41452,8 +41687,8 @@ const DocRecord doc_records[] = {
      "", "(nn::NeuralNetwork, Tensor, Tensor)", true},
     // backprop_interval (function)
     {"backprop_interval", "", "function", "lean", "", "",
-     "neuralNetwork.backpropIntervalBatch: the boxes of the input gradient's lower and upper "
-     "bound over the box [l, u] (in) from the bounds [gl, gu] (out) at the output.",
+     "neuralNetwork.backpropIntervalBatch: the intervals of the input gradient's lower and "
+     "upper bound over the interval [l, u] (in) from the bounds [gl, gu] (out) at the output.",
      "", "(nn::NeuralNetwork, Tensor, Tensor, Tensor, Tensor)", false},
     // backprop_zonotope_batch (function)
     {"backprop_zonotope_batch", "", "function", "lean", "", "",
@@ -41470,7 +41705,7 @@ const DocRecord doc_records[] = {
     // backward_bound (function)
     {"backward_bound", "", "function", "lean", "", "",
      "neuralNetwork.backwardBound: CROWN's lower bound (q, 1) of every row of C (q, m) on the "
-     "outputs over the box |x' - x| <= r (columns), CORA.cpp's priv_backward_lower.",
+     "outputs over the interval |x' - x| <= r (columns), CORA.cpp's priv_backward_lower.",
      "", "(std::vector<CrownLayer>, Tensor, Tensor, Tensor)", false},
     // benchmark (function)
     {"benchmark", "", "function", "nn.rl", "", "",
@@ -41591,13 +41826,13 @@ const DocRecord doc_records[] = {
      "", "(std::string, std::vector<Given>)", false},
     // check_specification (function)
     {"check_specification", "", "function", "lean", "", "",
-     "Whether the oracle proves that the box / zonotope satisfies the specification of the "
-     "polytope A x <= b (A is (p, n), b is (p, 1)).",
+     "Whether the oracle proves that the interval / zonotope satisfies the specification of "
+     "the polytope A x <= b (A is (p, n), b is (p, 1)).",
      "", "(std::string, Tensor, Tensor, Interval)", false},
     // check_specification (function)
     {"check_specification", "", "function", "lean", "", "",
-     "Whether a box or zonotope satisfies a specification of the given kind, as the oracle "
-     "checks it.",
+     "Whether an interval or zonotope satisfies a specification of the given kind, as the "
+     "oracle checks it.",
      "", "(std::string, Tensor, Tensor, Zonotope)", false},
     // check_tol (function)
     {"check_tol", "", "function", "cora", "tolerance", "",
@@ -41901,7 +42136,7 @@ const DocRecord doc_records[] = {
     // evaluate_graph (function)
     {"evaluate_graph", "", "function", "lean", "", "",
      "The graph network on the zonotope (neuralNetwork.evaluateGraph): the last layer's "
-     "output, the radii of its interval center in the error box.",
+     "output, the radii of its interval center in the error interval.",
      "", "(std::vector<NnGraphLayer>, Zonotope)", false},
     // evaluate_interval_batch_custom (function)
     {"evaluate_interval_batch_custom", "", "function", "nn", "", "",
@@ -42396,8 +42631,8 @@ const DocRecord doc_records[] = {
      "Calls f with each step of the algorithm, one at a time, and keeps none.", "", "()", false},
     // fourier_motzkin_bounds (function)
     {"fourier_motzkin_bounds", "", "function", "lean", "", "",
-     "The factor box of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes of "
-     "Koller et al., ICLR 2026, Prop. 3 from the unit box "
+     "The factor interval of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes "
+     "of Koller et al., ICLR 2026, Prop. 3 from the unit box "
      "(`conZonotope.fourierMotzkinBounds`).",
      "", "(Tensor, Tensor, int64_t)", true},
     // from_eigen (function)
@@ -42525,9 +42760,9 @@ const DocRecord doc_records[] = {
      "The way of choosing initial generators of a name.", "", "(std::string)", false},
     // init_weights (function)
     {"init_weights", "", "function", "lean", "", "",
-     "neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which "
-     "(all if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, "
-     "with normals, shi's m n standard normals, which the oracle only scales.",
+     "neuralNetwork.initWeights on CORA.cpp's draws: the new W (an interval) of every layer in "
+     "which (all if empty), none for a layer kept; per layer drawn again the units (glorot m "
+     "n) or, with normals, shi's m n standard normals, which the oracle only scales.",
      "", "(nn::NeuralNetwork, std::string, std::vector<int64_t>, std::vector<Tensor>, bool)", true},
     // input_neuron_order (function)
     {"input_neuron_order", "", "function", "lean", "", "",
@@ -42673,7 +42908,7 @@ const DocRecord doc_records[] = {
      "(std::vector<NnLayer>, std::string)", false},
     // lean.AbstrErrResult (class)
     {"lean.AbstrErrResult", "", "class", "lean", "", "",
-     "VerrorDyn and its true error (the largest magnitude of its box).",
+     "VerrorDyn and its true error (the largest magnitude of its interval).",
      "nonlinear_sys - lean::NonlinearSys, lin-adaptive reachability of x' = f(x, u) by "
      "CORALean\n\n"
      "See also: lean/linear_sys.h",
@@ -42817,8 +43052,8 @@ const DocRecord doc_records[] = {
      "The dimensions whose width is zero.", "", "", false},
     // lean.CanonicalForm (class)
     {"lean.CanonicalForm", "", "class", "lean", "", "",
-     "canonical_form: the centered input set in the state space and the constant input as a "
-     "box.",
+     "canonical_form: the centered input set in the state space and the constant input as an "
+     "interval.",
      "linear_sys - lean::LinearSys, the reachability of x' = A x + B u computed by CORALean\n\n"
      "See also: lean/zonotope.h",
      "", false},
@@ -42826,8 +43061,8 @@ const DocRecord doc_records[] = {
     {"lean.CanonicalForm.U", "lean.CanonicalForm", "property", "lean", "", "", "The input set U.",
      "", "", false},
     // lean.CanonicalForm.u (property)
-    {"lean.CanonicalForm.u", "lean.CanonicalForm", "property", "lean", "", "", "The input box u.",
-     "", "", false},
+    {"lean.CanonicalForm.u", "lean.CanonicalForm", "property", "lean", "", "",
+     "The input interval u.", "", "", false},
     // lean.Capsule (class)
     {"lean.Capsule", "", "class", "lean", "", "",
      "A capsule of exact values, computed by CORALean.",
@@ -42836,14 +43071,15 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.Capsule.Capsule (constructor)
     {"lean.Capsule.Capsule", "lean.Capsule", "constructor", "lean", "", "",
-     "An exact capsule (empty error box) in the current dtype.",
+     "An exact capsule (empty error interval) in the current dtype.",
      "capsule - lean::Capsule, a capsule of exact values, computed by CORALean\n\n"
      "See also: lean/con_zonotope.h, lean/request.h",
      "(Capsule)", false},
     // lean.Capsule.center (method)
     {"lean.Capsule.center", "lean.Capsule", "method", "lean", "", "",
-     "The stored center (`capsule.center`) and the box that encloses the capsule (`interval`).", "",
-     "()", false},
+     "The stored center (`capsule.center`) and the interval that encloses the capsule "
+     "(`interval`).",
+     "", "()", false},
     // lean.Capsule.contains (method)
     {"lean.Capsule.contains", "lean.Capsule", "method", "lean", "", "",
      "Whether the point p (n, 1) is in the capsule; a proof when true (`capsule.contains`).", "",
@@ -42866,18 +43102,18 @@ const DocRecord doc_records[] = {
      "The smallest capsule around the points.", "", "(Tensor, int)", false},
     // lean.Capsule.exact (method)
     {"lean.Capsule.exact", "lean.Capsule", "method", "lean", "", "",
-     "Whether the error box is empty (all zero).", "", "()", false},
+     "Whether the error interval is empty (all zero).", "", "()", false},
     // lean.Capsule.from_json (method)
     {"lean.Capsule.from_json", "lean.Capsule", "method", "lean", "", "",
      "The capsule of a JSON value of the wire format of the oracle.", "", "(std::string, Json)",
      false},
     // lean.Capsule.gather (method)
     {"lean.Capsule.gather", "lean.Capsule", "method", "lean", "", "",
-     "nominal() when the error box is empty, else it throws.", "", "()", false},
+     "nominal() when the error interval is empty, else it throws.", "", "()", false},
     // lean.Capsule.interval (method)
     {"lean.Capsule.interval", "lean.Capsule", "method", "lean", "", "",
-     "The box around the capsule.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval enclosure of the capsule.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -42904,8 +43140,8 @@ const DocRecord doc_records[] = {
      "The image of the capsule under a matrix M.", "", "(Tensor, int)", false},
     // lean.Capsule.nominal (method)
     {"lean.Capsule.nominal", "lean.Capsule", "method", "lean", "", "",
-     "The nominal part c, g and r as the oracle returns them; the error box is not looked at. "
-     "Throws if a value is not a double.",
+     "The nominal part c, g and r as the oracle returns them; the error interval is not looked "
+     "at. Throws if a value is not a double.",
      "", "()", false},
     // lean.Capsule.origin (method)
     {"lean.Capsule.origin", "lean.Capsule", "method", "lean", "", "",
@@ -42950,8 +43186,8 @@ const DocRecord doc_records[] = {
      "", "(int, int)", false},
     // lean.Capsule.zonotope (method)
     {"lean.Capsule.zonotope", "lean.Capsule", "method", "lean", "", "",
-     "The zonotope of the segment and the box of the ball (`capsule.zonotope`).",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "The zonotope of the segment and the interval enclosure of the ball (`capsule.zonotope`).",
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
@@ -42959,7 +43195,7 @@ const DocRecord doc_records[] = {
     {"lean.Certified", "", "class", "lean", "", "",
      "An answer of the oracle: `value` as CORA's operation would answer, a proof when `proved` "
      "(otherwise the oracle found none, which says nothing).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "", true},
@@ -42988,7 +43224,8 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.ConPolyZono.ConPolyZono (constructor)
     {"lean.ConPolyZono.ConPolyZono", "lean.ConPolyZono", "constructor", "lean", "", "",
-     "An exact set (empty error box, no slack) in the current dtype, with its identifiers.",
+     "An exact set (empty error interval, no slack) in the current dtype, with its "
+     "identifiers.",
      "con_poly_zono - lean::ConPolyZono: the `conPolyZono.*` ops of the CORALean oracle\n"
      "\n"
      "The wire form is lean::PolyZonotope's {c, G, GI, Exp, E, id} with the rows {A, b, EC}: the\n"
@@ -43019,7 +43256,8 @@ const DocRecord doc_records[] = {
      false},
     // lean.ConPolyZono.dim (method)
     {"lean.ConPolyZono.dim", "lean.ConPolyZono", "method", "lean", "", "",
-     "The dimension, the center, the box, the zonotope and the polynomial part.", "", "()", false},
+     "The dimension, the center, the interval, the zonotope and the polynomial part.", "", "()",
+     false},
     // lean.ConPolyZono.dtype (method)
     {"lean.ConPolyZono.dtype", "lean.ConPolyZono", "method", "lean", "", "",
      "The element type of the values.", "", "()", false},
@@ -43042,8 +43280,8 @@ const DocRecord doc_records[] = {
      "", "(Zonotope)", false},
     // lean.ConPolyZono.gather (method)
     {"lean.ConPolyZono.gather", "lean.ConPolyZono", "method", "lean", "", "",
-     "The set as CORA.cpp's, the identifiers 1..p; throws if the error box or a slack is not "
-     "0.",
+     "The set as CORA.cpp's, the identifiers 1..p; throws if the error interval or a slack is "
+     "not 0.",
      "", "()", false},
     // lean.ConPolyZono.get_subset (method)
     {"lean.ConPolyZono.get_subset", "lean.ConPolyZono", "method", "lean", "", "",
@@ -43056,8 +43294,8 @@ const DocRecord doc_records[] = {
      "(ConPolyZono)", false},
     // lean.ConPolyZono.interval (method)
     {"lean.ConPolyZono.interval", "lean.ConPolyZono", "method", "lean", "", "",
-     "The box around the constrained polynomial zonotope.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval enclosure of the constrained polynomial zonotope.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -43102,7 +43340,7 @@ const DocRecord doc_records[] = {
      "Whether the set represents a single point.", "", "()", false},
     // lean.ConPolyZono.split (method)
     {"lean.ConPolyZono.split", "lean.ConPolyZono", "method", "lean", "", "",
-     "The halves of the box I along coordinate dim, intersected with the set (splitWith).", "",
+     "The halves of the interval I along coordinate dim, intersected with the set (splitWith).", "",
      "(int64_t, Interval)", false},
     // lean.ConPolyZono.split_dep_factor (method)
     {"lean.ConPolyZono.split_dep_factor", "lean.ConPolyZono", "method", "lean", "", "",
@@ -43117,7 +43355,7 @@ const DocRecord doc_records[] = {
     // lean.ConPolyZono.zonotope (method)
     {"lean.ConPolyZono.zonotope", "lean.ConPolyZono", "method", "lean", "", "",
      "The constrained polynomial zonotope as a zonotope.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
@@ -43130,7 +43368,7 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.ConZonotope.Cert (class)
     {"lean.ConZonotope.Cert", "", "class", "lean", "", "",
-     "A box from dual certificates and the multipliers it was made from "
+     "An interval from dual certificates and the multipliers it was made from "
      "(`conZonotope.intervalCert`).",
      "con_zonotope - lean::ConZonotope, a constrained zonotope of exact values, computed by "
      "CORALean\n\n"
@@ -43138,13 +43376,13 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.ConZonotope.Cert.I (property)
     {"lean.ConZonotope.Cert.I", "lean.ConZonotope.Cert", "property", "lean", "", "",
-     "The box around the set.", "", "", false},
+     "The interval enclosure of the set.", "", "", false},
     // lean.ConZonotope.Cert.weights (property)
     {"lean.ConZonotope.Cert.weights", "lean.ConZonotope.Cert", "property", "lean", "", "",
-     "The certificate weights of the box.", "", "", false},
+     "The certificate weights of the interval.", "", "", false},
     // lean.ConZonotope.ConZonotope (constructor)
     {"lean.ConZonotope.ConZonotope", "lean.ConZonotope", "constructor", "lean", "", "",
-     "An exact constrained zonotope (empty error boxes) in the current dtype.",
+     "An exact constrained zonotope (empty error intervals) in the current dtype.",
      "con_zonotope - lean::ConZonotope, a constrained zonotope of exact values, computed by "
      "CORALean\n\n"
      "See also: lean/zonotope.h, lean/request.h",
@@ -43194,20 +43432,21 @@ const DocRecord doc_records[] = {
      "(Tensor, ConZonotope)", false},
     // lean.ConZonotope.exact (method)
     {"lean.ConZonotope.exact", "lean.ConZonotope", "method", "lean", "", "",
-     "Whether every error box is empty and there are no inequality rows.", "", "()", false},
+     "Whether every error interval is empty and there are no inequality rows.", "", "()", false},
     // lean.ConZonotope.from_interval (method)
     {"lean.ConZonotope.from_interval", "lean.ConZonotope", "method", "lean", "", "",
-     "The constrained zonotope of a box.", "", "(Interval)", false},
+     "The constrained zonotope of an interval.", "", "(Interval)", false},
     // lean.ConZonotope.from_json (method)
     {"lean.ConZonotope.from_json", "lean.ConZonotope", "method", "lean", "", "",
      "The constrained zonotope of a JSON value of the wire format of the oracle.", "",
      "(std::string, Json)", false},
     // lean.ConZonotope.from_zonotope (method)
     {"lean.ConZonotope.from_zonotope", "lean.ConZonotope", "method", "lean", "", "",
-     "A zonotope or a box as a constrained zonotope without constraints.", "", "(Zonotope)", false},
+     "A zonotope or an interval as a constrained zonotope without constraints.", "", "(Zonotope)",
+     false},
     // lean.ConZonotope.gather (method)
     {"lean.ConZonotope.gather", "lean.ConZonotope", "method", "lean", "", "",
-     "nominal() when there are no inequality rows and every error box is empty, else it "
+     "nominal() when there are no inequality rows and every error interval is empty, else it "
      "throws.",
      "", "()", false},
     // lean.ConZonotope.inequalities (method)
@@ -43223,22 +43462,22 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, Tensor, Tensor)", false},
     // lean.ConZonotope.interval (method)
     {"lean.ConZonotope.interval", "lean.ConZonotope", "method", "lean", "", "",
-     "The box the oracle proves to enclose the set (`conZonotope.interval`).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval the oracle proves to enclose the set (`conZonotope.interval`).",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
     // lean.ConZonotope.interval_cert (method)
     {"lean.ConZonotope.interval_cert", "lean.ConZonotope", "method", "lean", "", "",
-     "The box at the multipliers w, bit for bit; the multipliers are the ones sent.", "",
+     "The interval at the multipliers w, bit for bit; the multipliers are the ones sent.", "",
      "(Certificate)", false},
     // lean.ConZonotope.interval_cert (method)
     {"lean.ConZonotope.interval_cert", "lean.ConZonotope", "method", "lean", "", "",
-     "The box at the multipliers of the oracle's own exact simplex, which it returns.", "", "()",
-     false},
+     "The interval at the multipliers of the oracle's own exact simplex, which it returns.", "",
+     "()", false},
     // lean.ConZonotope.interval_tight (method)
     {"lean.ConZonotope.interval_tight", "lean.ConZonotope", "method", "lean", "", "",
-     "The box of c + G J with J the factor bounds after k Fourier-Motzkin passes on the "
+     "The interval of c + G J with J the factor bounds after k Fourier-Motzkin passes on the "
      "constraint (`conZonotope.intervalTight`).",
      "", "(int64_t)", false},
     // lean.ConZonotope.is_bounded (method)
@@ -43266,7 +43505,7 @@ const DocRecord doc_records[] = {
     // lean.ConZonotope.nominal (method)
     {"lean.ConZonotope.nominal", "lean.ConZonotope", "method", "lean", "", "",
      "The nominal part c, G and the equalities (Ae, be) as the oracle returns them; throws if "
-     "a value is not a double. The inequality rows and the error boxes are not looked at.",
+     "a value is not a double. The inequality rows and the error intervals are not looked at.",
      "", "()", false},
     // lean.ConZonotope.origin (method)
     {"lean.ConZonotope.origin", "lean.ConZonotope", "method", "lean", "", "",
@@ -43294,11 +43533,11 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor)", false},
     // lean.ConZonotope.split (method)
     {"lean.ConZonotope.split", "lean.ConZonotope", "method", "lean", "", "",
-     "The halves of the set cut at the center of the box in coordinate dim.", "", "(int64_t)",
+     "The halves of the set cut at the center of the interval in coordinate dim.", "", "(int64_t)",
      false},
     // lean.ConZonotope.split (method)
     {"lean.ConZonotope.split", "lean.ConZonotope", "method", "lean", "", "",
-     "The halves cut at the middle (inf + sup) / 2 of coordinate dim of the given box I.", "",
+     "The halves cut at the middle (inf + sup) / 2 of coordinate dim of the given interval I.", "",
      "(int64_t, Interval)", false},
     // lean.ConZonotope.support_function (method)
     {"lean.ConZonotope.support_function", "lean.ConZonotope", "method", "lean", "", "",
@@ -43309,8 +43548,8 @@ const DocRecord doc_records[] = {
      "The constrained zonotope as JSON, the wire format of the oracle.", "", "()", false},
     // lean.CrownLayer (class)
     {"lean.CrownLayer", "", "class", "lean", "", "",
-     "A layer of neuralNetwork.backwardBound: an affine map, or a ReLU with the box [l, u] of "
-     "its inputs and optionally the slopes alpha of its crossing neurons.",
+     "A layer of neuralNetwork.backwardBound: an affine map, or a ReLU with the interval [l, "
+     "u] of its inputs and optionally the slopes alpha of its crossing neurons.",
      "neural_network - the oracle's layers and networks on a zonotope (CORALean)\n\n"
      "See also: lean/request.h",
      "", false},
@@ -43365,7 +43604,7 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.Ellipsoid.Ellipsoid (constructor)
     {"lean.Ellipsoid.Ellipsoid", "lean.Ellipsoid", "constructor", "lean", "", "",
-     "An exact ellipsoid (empty error box) in the current dtype.",
+     "An exact ellipsoid (empty error interval) in the current dtype.",
      "ellipsoid - lean::Ellipsoid, an ellipsoid of exact values, computed by CORALean\n\n"
      "See also: lean/con_zonotope.h, lean/request.h",
      "(Ellipsoid)", false},
@@ -43390,15 +43629,16 @@ const DocRecord doc_records[] = {
      "", "(Tensor, Tensor, Tensor, int)", false},
     // lean.Ellipsoid.exact (method)
     {"lean.Ellipsoid.exact", "lean.Ellipsoid", "method", "lean", "", "",
-     "Whether the error box is empty (all zero).", "", "()", false},
+     "Whether the error interval is empty (all zero).", "", "()", false},
     // lean.Ellipsoid.from_json (method)
     {"lean.Ellipsoid.from_json", "lean.Ellipsoid", "method", "lean", "", "",
      "The ellipsoid of a JSON value of the wire format of the oracle.", "", "(std::string, Json)",
      false},
     // lean.Ellipsoid.interval (method)
     {"lean.Ellipsoid.interval", "lean.Ellipsoid", "method", "lean", "", "",
-     "The box q +- sqrt(diag Q), a column box (`ellipsoid.interval`, k Newton steps).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval q +- sqrt(diag Q), a column interval (`ellipsoid.interval`, k Newton "
+     "steps).",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "(int)", false},
@@ -43441,7 +43681,7 @@ const DocRecord doc_records[] = {
     {"lean.Ellipsoid.nominal", "lean.Ellipsoid", "method", "lean", "", "",
      "The ellipsoid of the center q and the shape matrix Q the oracle returns, in CORA.cpp's "
      "layout (a vector center, CORA's empty one as the empty mask); throws if a value is not a "
-     "double. The error box is not looked at.",
+     "double. The error interval is not looked at.",
      "", "()", false},
     // lean.Ellipsoid.norm (method)
     {"lean.Ellipsoid.norm", "lean.Ellipsoid", "method", "lean", "", "",
@@ -43472,7 +43712,7 @@ const DocRecord doc_records[] = {
     // lean.Ellipsoid.zonotope (method)
     {"lean.Ellipsoid.zonotope", "lean.Ellipsoid", "method", "lean", "", "",
      "The parallelotope that holds the ellipsoid (`ellipsoid.zonotope`).",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
@@ -43501,7 +43741,7 @@ const DocRecord doc_records[] = {
      "", "(ContSet, double)", false},
     // lean.EmptySet.convex_hull (method)
     {"lean.EmptySet.convex_hull", "lean.EmptySet", "method", "lean", "", "",
-     "The convex hull with a box or a zonotope: that set itself.", "", "(Interval)", false},
+     "The convex hull with an interval or a zonotope: that set itself.", "", "(Interval)", false},
     // lean.EmptySet.convex_hull (method)
     {"lean.EmptySet.convex_hull", "lean.EmptySet", "method", "lean", "", "",
      "The convex hull of the empty set and another one.", "", "(Zonotope)", false},
@@ -43517,9 +43757,9 @@ const DocRecord doc_records[] = {
      "(ContSet)", false},
     // lean.EmptySet.interval (method)
     {"lean.EmptySet.interval", "lean.EmptySet", "method", "lean", "", "",
-     "The interval hull (the crossed box of CORALean's Interval.empty), and the vertices (n, "
-     "0).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval hull (the crossed interval of CORALean's Interval.empty), and the vertices "
+     "(n, 0).",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -43639,8 +43879,8 @@ const DocRecord doc_records[] = {
      "The complement of the whole space.", "", "()", true},
     // lean.Fullspace.contains (method)
     {"lean.Fullspace.contains", "lean.Fullspace", "method", "lean", "", "",
-     "Whether the set contains / meets a box: contains proves the containment, is_intersecting "
-     "the disjointness.",
+     "Whether the set contains / meets an interval: contains proves the containment, "
+     "is_intersecting the disjointness.",
      "", "(Interval)", true},
     // lean.Fullspace.convex_hull (method)
     {"lean.Fullspace.convex_hull", "lean.Fullspace", "method", "lean", "", "",
@@ -43657,7 +43897,7 @@ const DocRecord doc_records[] = {
      false},
     // lean.Fullspace.inf (method)
     {"lean.Fullspace.inf", "lean.Fullspace", "method", "lean", "", "",
-     "R^n, and the oracle's box of it.", "", "(int64_t)", true},
+     "R^n, and the oracle's interval enclosure of it.", "", "(int64_t)", true},
     // lean.Fullspace.intersect (method)
     {"lean.Fullspace.intersect", "lean.Fullspace", "method", "lean", "", "",
      "The intersection with a set: that set. The Minkowski sum, the convex hull: R^n.", "",
@@ -43668,7 +43908,7 @@ const DocRecord doc_records[] = {
     // lean.Fullspace.interval (method)
     {"lean.Fullspace.interval", "lean.Fullspace", "method", "lean", "", "",
      "The set and its interval hull (-Inf, Inf)^n; the empty interval at n = 0.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", true},
@@ -43898,52 +44138,52 @@ const DocRecord doc_records[] = {
     {"lean.HybridTransition.w", "lean.HybridTransition", "property", "lean", "", "",
      "The offset w of the reset.", "", "", false},
     // lean.Interval (class)
-    {"lean.Interval", "", "class", "lean", "", "", "A box of lean values: inf <= x <= sup.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+    {"lean.Interval", "", "class", "lean", "", "", "An interval of lean values: inf <= x <= sup.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "", false},
     // lean.Interval.Interval (constructor)
     {"lean.Interval.Interval", "lean.Interval", "constructor", "lean", "", "",
-     "The box of the lower bound inf and the upper bound sup.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval of the lower bound inf and the upper bound sup.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "(Tensor, Tensor)", false},
     // lean.Interval.Interval (constructor)
     {"lean.Interval.Interval", "lean.Interval", "constructor", "lean", "", "",
-     "The exact box of a cora::sets::Interval (values in the current dtype).", "", "(Interval)",
-     false},
+     "The exact interval of a cora::sets::Interval (values in the current dtype).", "",
+     "(Interval)", false},
     // lean.Interval.abs (method)
     {"lean.Interval.abs", "lean.Interval", "method", "lean", "", "",
-     "The absolute value of the box.", "", "()", false},
+     "The absolute value of the interval.", "", "()", false},
     // lean.Interval.acos (method)
     {"lean.Interval.acos", "lean.Interval", "method", "lean", "", "",
-     "The arccosine of the box, enclosed with orders p and k.", "", "(int, int)", false},
+     "The arccosine of the interval, enclosed with orders p and k.", "", "(int, int)", false},
     // lean.Interval.acosh (method)
     {"lean.Interval.acosh", "lean.Interval", "method", "lean", "", "",
-     "The inverse hyperbolic cosine of the box, enclosed with orders p and k.", "", "(int, int)",
-     false},
+     "The inverse hyperbolic cosine of the interval, enclosed with orders p and k.", "",
+     "(int, int)", false},
     // lean.Interval.asin (method)
     {"lean.Interval.asin", "lean.Interval", "method", "lean", "", "",
-     "The arcsine of the box, enclosed with orders p and k.", "", "(int, int)", false},
+     "The arcsine of the interval, enclosed with orders p and k.", "", "(int, int)", false},
     // lean.Interval.asinh (method)
     {"lean.Interval.asinh", "lean.Interval", "method", "lean", "", "",
-     "The inverse hyperbolic sine of the box, enclosed with orders p and k.", "", "(int, int)",
+     "The inverse hyperbolic sine of the interval, enclosed with orders p and k.", "", "(int, int)",
      false},
     // lean.Interval.atan (method)
     {"lean.Interval.atan", "lean.Interval", "method", "lean", "", "",
-     "The arctangent of the box, enclosed with orders p and k.", "", "(int, int)", false},
+     "The arctangent of the interval, enclosed with orders p and k.", "", "(int, int)", false},
     // lean.Interval.atan2 (method)
     {"lean.Interval.atan2", "lean.Interval", "method", "lean", "", "", "atan2 of two intervals", "",
      "(Interval, int, int)", false},
     // lean.Interval.atanh (method)
     {"lean.Interval.atanh", "lean.Interval", "method", "lean", "", "",
-     "The inverse hyperbolic tangent of the box, enclosed with orders p and k.", "", "(int, int)",
-     false},
+     "The inverse hyperbolic tangent of the interval, enclosed with orders p and k.", "",
+     "(int, int)", false},
     // lean.Interval.boundary_point (method)
     {"lean.Interval.boundary_point", "lean.Interval", "method", "lean", "", "",
-     "Where the ray from `start` along `dir` leaves the box, nothing if it stays inside.", "",
+     "Where the ray from `start` along `dir` leaves the interval, nothing if it stays inside.", "",
      "(Tensor, Tensor)", false},
     // lean.Interval.cart_prod (method)
     {"lean.Interval.cart_prod", "lean.Interval", "method", "lean", "", "",
@@ -43953,11 +44193,12 @@ const DocRecord doc_records[] = {
      "The concatenation with another interval matrix along a dimension.", "", "(Interval, int)",
      false},
     // lean.Interval.center (method)
-    {"lean.Interval.center", "lean.Interval", "method", "lean", "", "", "The center of the box.",
-     "", "()", false},
+    {"lean.Interval.center", "lean.Interval", "method", "lean", "", "",
+     "The center of the interval.", "", "()", false},
     // lean.Interval.contains (method)
     {"lean.Interval.contains", "lean.Interval", "method", "lean", "", "",
-     "Whether the box contains another box, with a certificate.", "", "(Interval, double)", false},
+     "Whether the interval contains another interval, with a certificate.", "",
+     "(Interval, double)", false},
     // lean.Interval.contains (method)
     {"lean.Interval.contains", "lean.Interval", "method", "lean", "", "",
      "Whether the interval contains another set.", "", "(Zonotope, double)", false},
@@ -43966,10 +44207,10 @@ const DocRecord doc_records[] = {
      "The convex hull of the interval and another one.", "", "(Interval)", false},
     // lean.Interval.cos (method)
     {"lean.Interval.cos", "lean.Interval", "method", "lean", "", "",
-     "The cosine of the box, enclosed with order p.", "", "(int)", false},
+     "The cosine of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.cosh (method)
     {"lean.Interval.cosh", "lean.Interval", "method", "lean", "", "",
-     "The hyperbolic cosine of the box, enclosed with order p.", "", "(int)", false},
+     "The hyperbolic cosine of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.ctranspose (method)
     {"lean.Interval.ctranspose", "lean.Interval", "method", "lean", "", "",
      "The conjugate transpose of the interval matrix.", "", "()", false},
@@ -43978,24 +44219,24 @@ const DocRecord doc_records[] = {
      "The diagonal of the interval matrix.", "", "()", false},
     // lean.Interval.dirac (method)
     {"lean.Interval.dirac", "lean.Interval", "method", "lean", "", "",
-     "The Dirac box of n dimensions.", "", "(int64_t)", false},
+     "The Dirac interval of n dimensions.", "", "(int64_t)", false},
     // lean.Interval.empty (method)
     {"lean.Interval.empty", "lean.Interval", "method", "lean", "", "",
-     "The empty set, the origin and the unbounded box (CORA's Inf) in n dimensions.", "",
+     "The empty set, the origin and the unbounded interval (CORA's Inf) in n dimensions.", "",
      "(int64_t)", false},
     // lean.Interval.enclose (method)
     {"lean.Interval.enclose", "lean.Interval", "method", "lean", "", "",
      "The interval that encloses this one and another one.", "", "(Interval)", false},
     // lean.Interval.enclose_points (method)
     {"lean.Interval.enclose_points", "lean.Interval", "method", "lean", "", "",
-     "The box enclosing the columns of `points`; the interval matrix [c - r, c + r].", "",
+     "The interval enclosing the columns of `points`; the interval matrix [c - r, c + r].", "",
      "(Tensor)", false},
     // lean.Interval.enlarge (method)
     {"lean.Interval.enlarge", "lean.Interval", "method", "lean", "", "",
      "Scaling, powers and quotients.", "", "(double)", false},
     // lean.Interval.exp (method)
     {"lean.Interval.exp", "lean.Interval", "method", "lean", "", "",
-     "The exponential of the box, enclosed with order p.", "", "(int)", false},
+     "The exponential of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.from (method)
     {"lean.Interval.from", "lean.Interval", "method", "lean", "", "",
      "The exact interval of double bounds (values in the current dtype).", "", "(Tensor, Tensor)",
@@ -44009,12 +44250,12 @@ const DocRecord doc_records[] = {
      "Back to double bounds; throws if a bound is not a double.", "", "()", false},
     // lean.Interval.gather_box (method)
     {"lean.Interval.gather_box", "lean.Interval", "method", "lean", "", "",
-     "The box (the bounds a column (n, 1) here) as a cora::sets::Interval of vector bounds "
-     "(n), and an interval matrix as a cora::sets::Interval::matrix (#163).",
+     "The interval (the bounds a column (n, 1) here) as a cora::sets::Interval of vector "
+     "bounds (n), and an interval matrix as a cora::sets::Interval::matrix (#163).",
      "", "()", false},
     // lean.Interval.gather_matrix (method)
     {"lean.Interval.gather_matrix", "lean.Interval", "method", "lean", "", "",
-     "The box as an interval matrix of CORA.cpp.", "", "()", false},
+     "The interval as an interval matrix of CORA.cpp.", "", "()", false},
     // lean.Interval.horzcat (method)
     {"lean.Interval.horzcat", "lean.Interval", "method", "lean", "", "",
      "The horizontal concatenation with another interval matrix.", "", "(Interval)", false},
@@ -44053,30 +44294,33 @@ const DocRecord doc_records[] = {
      "The Kronecker product with another interval matrix.", "", "(Interval)", false},
     // lean.Interval.le (method)
     {"lean.Interval.le", "lean.Interval", "method", "lean", "", "",
-     "Whether the box is less than or equal to another box.", "", "(Interval, double)", false},
+     "Whether the interval is less than or equal to another interval.", "", "(Interval, double)",
+     false},
     // lean.Interval.lift (method)
     {"lean.Interval.lift", "lean.Interval", "method", "lean", "", "",
      "The interval lifted to N dimensions, its coordinates at the positions dims.", "",
      "(int64_t, std::vector<int64_t>)", false},
     // lean.Interval.linear_map (method)
     {"lean.Interval.linear_map", "lean.Interval", "method", "lean", "", "",
-     "M * I for a matrix M, or for an interval matrix [M]; I is a box or an interval matrix.", "",
-     "(Tensor)", false},
+     "M * I for a matrix M, or for an interval matrix [M]; I is an interval or an interval "
+     "matrix.",
+     "", "(Tensor)", false},
     // lean.Interval.linear_map (method)
     {"lean.Interval.linear_map", "lean.Interval", "method", "lean", "", "",
      "The image of the interval under a matrix M.", "", "(Interval)", false},
     // lean.Interval.log (method)
     {"lean.Interval.log", "lean.Interval", "method", "lean", "", "",
-     "The natural logarithm of the box, enclosed with orders p and k.", "", "(int, int)", false},
+     "The natural logarithm of the interval, enclosed with orders p and k.", "", "(int, int)",
+     false},
     // lean.Interval.lt (method)
     {"lean.Interval.lt", "lean.Interval", "method", "lean", "", "",
-     "Whether the box is less than another box.", "", "(Interval, double)", false},
+     "Whether the interval is less than another interval.", "", "(Interval, double)", false},
     // lean.Interval.max (method)
     {"lean.Interval.max", "lean.Interval", "method", "lean", "", "",
-     "The elementwise maximum with another box.", "", "(Interval)", false},
+     "The elementwise maximum with another interval.", "", "(Interval)", false},
     // lean.Interval.min (method)
     {"lean.Interval.min", "lean.Interval", "method", "lean", "", "",
-     "The elementwise minimum with another box.", "", "(Interval)", false},
+     "The elementwise minimum with another interval.", "", "(Interval)", false},
     // lean.Interval.mink_diff (method)
     {"lean.Interval.mink_diff", "lean.Interval", "method", "lean", "", "",
      "The Minkowski difference of the interval and another one.", "", "(Interval)", false},
@@ -44088,7 +44332,7 @@ const DocRecord doc_records[] = {
      "The power of a square interval matrix.", "", "(int64_t)", false},
     // lean.Interval.mrdivide (method)
     {"lean.Interval.mrdivide", "lean.Interval", "method", "lean", "", "",
-     "The box divided by a number.", "", "(double)", false},
+     "The interval divided by a number.", "", "(double)", false},
     // lean.Interval.norm (method)
     {"lean.Interval.norm", "lean.Interval", "method", "lean", "", "",
      "A bound of the norm of the interval.", "", "(int, std::string)", false},
@@ -44097,36 +44341,37 @@ const DocRecord doc_records[] = {
      "The interval that holds only the origin.", "", "(int64_t)", false},
     // lean.Interval.partition (method)
     {"lean.Interval.partition", "lean.Interval", "method", "lean", "", "",
-     "The box partitioned into the given number of splits along the dimensions ind.", "",
+     "The interval partitioned into the given number of splits along the dimensions ind.", "",
      "(int64_t, std::vector<int64_t>)", false},
     // lean.Interval.plus (method)
     {"lean.Interval.plus", "lean.Interval", "method", "lean", "", "",
-     "The Minkowski sum with another box.", "", "(Interval)", false},
+     "The Minkowski sum with another interval.", "", "(Interval)", false},
     // lean.Interval.power (method)
     {"lean.Interval.power", "lean.Interval", "method", "lean", "", "",
-     "The box raised to an integer power.", "", "(int64_t)", false},
+     "The interval raised to an integer power.", "", "(int64_t)", false},
     // lean.Interval.prod (method)
     {"lean.Interval.prod", "lean.Interval", "method", "lean", "", "",
-     "The product of the entries of the box.", "", "()", false},
+     "The product of the entries of the interval.", "", "()", false},
     // lean.Interval.project (method)
     {"lean.Interval.project", "lean.Interval", "method", "lean", "", "",
-     "The projection of the box onto the dimensions dims.", "", "(std::vector<int64_t>)", false},
+     "The projection of the interval onto the dimensions dims.", "", "(std::vector<int64_t>)",
+     false},
     // lean.Interval.project_high_dim (method)
     {"lean.Interval.project_high_dim", "lean.Interval", "method", "lean", "", "",
      "The interval in N dimensions with its coordinates at the positions dims.", "",
      "(int64_t, std::vector<int64_t>)", false},
     // lean.Interval.project_on_hyperplane (method)
     {"lean.Interval.project_on_hyperplane", "lean.Interval", "method", "lean", "", "",
-     "The box of the projection onto the hyperplane {x | c'x = d} for a unit normal c.", "",
+     "The interval of the projection onto the hyperplane {x | c'x = d} for a unit normal c.", "",
      "(Tensor, double)", false},
     // lean.Interval.quad_map (method)
     {"lean.Interval.quad_map", "lean.Interval", "method", "lean", "", "",
-     "The enclosure of x' Q_i x over the box, one row per matrix of Q.", "",
+     "The enclosure of x' Q_i x over the interval, one row per matrix of Q.", "",
      "(std::vector<Tensor>)", false},
     // lean.Interval.quad_map_cora (method)
     {"lean.Interval.quad_map_cora", "lean.Interval", "method", "lean", "", "",
-     "The same in CORA.cpp's order (`interval.quadMapCora`): the box of the quadratic map of "
-     "the box's zonotope.",
+     "The same in CORA.cpp's order (`interval.quadMapCora`): the interval enclosure of the "
+     "quadratic map of the interval's zonotope.",
      "", "(std::vector<Tensor>)", false},
     // lean.Interval.rad (method)
     {"lean.Interval.rad", "lean.Interval", "method", "lean", "", "", "The radius of the interval.",
@@ -44138,39 +44383,39 @@ const DocRecord doc_records[] = {
      "", "(int, std::string)", false},
     // lean.Interval.rdivide (method)
     {"lean.Interval.rdivide", "lean.Interval", "method", "lean", "", "",
-     "The elementwise quotient by another box.", "", "(Interval)", false},
+     "The elementwise quotient by another interval.", "", "(Interval)", false},
     // lean.Interval.reduce (method)
     {"lean.Interval.reduce", "lean.Interval", "method", "lean", "", "",
-     "Order reduction to `order` with method \"girard\" (a box stays a box).", "",
+     "Order reduction to `order` with method \"girard\" (an interval stays an interval).", "",
      "(int, std::string)", false},
     // lean.Interval.representsa (method)
     {"lean.Interval.representsa", "lean.Interval", "method", "lean", "", "",
      "type \"emptySet\", \"point\" or \"origin\".", "", "(std::string, double)", false},
     // lean.Interval.round (method)
     {"lean.Interval.round", "lean.Interval", "method", "lean", "", "",
-     "The box rounded to integers.", "", "()", false},
+     "The interval rounded to integers.", "", "()", false},
     // lean.Interval.sign (method)
-    {"lean.Interval.sign", "lean.Interval", "method", "lean", "", "", "The sign of the box.", "",
-     "()", false},
+    {"lean.Interval.sign", "lean.Interval", "method", "lean", "", "", "The sign of the interval.",
+     "", "()", false},
     // lean.Interval.sign_cora (method)
     {"lean.Interval.sign_cora", "lean.Interval", "method", "lean", "", "",
      "CORA's sign, [sign inf, sign sup] (`interval.signCora`); `sign` is the oracle's own.", "",
      "()", false},
     // lean.Interval.sin (method)
     {"lean.Interval.sin", "lean.Interval", "method", "lean", "", "",
-     "The sine of the box, enclosed with order p.", "", "(int)", false},
+     "The sine of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.sinh (method)
     {"lean.Interval.sinh", "lean.Interval", "method", "lean", "", "",
-     "The hyperbolic sine of the box, enclosed with order p.", "", "(int)", false},
+     "The hyperbolic sine of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.split (method)
     {"lean.Interval.split", "lean.Interval", "method", "lean", "", "",
      "The two halves of the interval.", "", "(int64_t)", false},
     // lean.Interval.sqrt (method)
     {"lean.Interval.sqrt", "lean.Interval", "method", "lean", "", "",
-     "The square root of the box, enclosed with order p.", "", "(int)", false},
+     "The square root of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.sqrt_cora (method)
     {"lean.Interval.sqrt_cora", "lean.Interval", "method", "lean", "", "",
-     "CORA's sqrt of a nonnegative box (`interval.sqrtCora`, p halvings); `sqrt` is the "
+     "CORA's sqrt of a nonnegative interval (`interval.sqrtCora`, p halvings); `sqrt` is the "
      "oracle's own.",
      "", "(int)", false},
     // lean.Interval.sum (method)
@@ -44192,10 +44437,10 @@ const DocRecord doc_records[] = {
      "The upper bound as a tensor.", "", "()", false},
     // lean.Interval.tan (method)
     {"lean.Interval.tan", "lean.Interval", "method", "lean", "", "",
-     "The tangent of the box, enclosed with order p.", "", "(int)", false},
+     "The tangent of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.tanh (method)
     {"lean.Interval.tanh", "lean.Interval", "method", "lean", "", "",
-     "The hyperbolic tangent of the box, enclosed with order p.", "", "(int)", false},
+     "The hyperbolic tangent of the interval, enclosed with order p.", "", "(int)", false},
     // lean.Interval.times (method)
     {"lean.Interval.times", "lean.Interval", "method", "lean", "", "",
      "The product of the interval and another one.", "", "(Interval)", false},
@@ -44214,17 +44459,17 @@ const DocRecord doc_records[] = {
      "The upper triangular part of the interval matrix from the K-th diagonal.", "", "(int64_t)",
      false},
     // lean.Interval.uminus (method)
-    {"lean.Interval.uminus", "lean.Interval", "method", "lean", "", "", "The negated box.", "",
+    {"lean.Interval.uminus", "lean.Interval", "method", "lean", "", "", "The negated interval.", "",
      "()", false},
     // lean.Interval.unbounded (method)
     {"lean.Interval.unbounded", "lean.Interval", "method", "lean", "", "",
-     "The box of n dimensions that is unbounded.", "", "(int64_t)", false},
+     "The interval of n dimensions that is unbounded.", "", "(int64_t)", false},
     // lean.Interval.unite (method)
     {"lean.Interval.unite", "lean.Interval", "method", "lean", "", "",
      "The union of the interval and another one, enclosed.", "", "(Interval)", false},
     // lean.Interval.uplus (method)
     {"lean.Interval.uplus", "lean.Interval", "method", "lean", "", "",
-     "The box itself, CORA's uplus.", "", "()", false},
+     "The interval itself, CORA's uplus.", "", "()", false},
     // lean.Interval.vertcat (method)
     {"lean.Interval.vertcat", "lean.Interval", "method", "lean", "", "",
      "The vertical concatenation with another interval matrix.", "", "(Interval)", false},
@@ -44236,8 +44481,8 @@ const DocRecord doc_records[] = {
      "The volume of the interval.", "", "()", false},
     // lean.Interval.zonotope (method)
     {"lean.Interval.zonotope", "lean.Interval", "method", "lean", "", "",
-     "The box as a zonotope, and its 2^n corners with an error box.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "The interval as a zonotope, and its 2^n corners with an error interval.",
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
@@ -44249,7 +44494,7 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.IntervalMatrix.IntervalMatrix (constructor)
     {"lean.IntervalMatrix.IntervalMatrix", "lean.IntervalMatrix", "constructor", "lean", "", "",
-     "The interval matrix of a box of matrices.",
+     "The interval matrix of the bounds, an Interval of shape (r, c).",
      "interval_matrix - lean::IntervalMatrix and its oracle operations\n\n"
      "See also: lean/interval_matrix.h, lean/request.h",
      "(Interval)", false},
@@ -44292,16 +44537,16 @@ const DocRecord doc_records[] = {
      "()", false},
     // lean.IntervalMatrix.interval (method)
     {"lean.IntervalMatrix.interval", "lean.IntervalMatrix", "method", "lean", "", "",
-     "The box around the interval matrix.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The bounds of the interval matrix, as an Interval.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
     // lean.IntervalMatrix.mat_zonotope (method)
     {"lean.IntervalMatrix.mat_zonotope", "lean.IntervalMatrix", "method", "lean", "", "",
      "The same set as a matrix zonotope (CORALean's Zonotope.ofIntervalMat).",
-     "mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box "
-     "(CORALean)\n\n"
+     "mat_zonotope - lean::MatZonotope: a matrix zonotope of exact values plus an error "
+     "interval\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
     // lean.IntervalMatrix.matmul (method)
@@ -44334,12 +44579,13 @@ const DocRecord doc_records[] = {
      "The upper bound of the interval matrix.", "", "()", false},
     // lean.IntervalMatrix.vertices (method)
     {"lean.IntervalMatrix.vertices", "lean.IntervalMatrix", "method", "lean", "", "",
-     "The corner matrices (2^(m n), at most 2^20, repetitions kept) and a box E that encloses "
-     "the rounding errors.",
+     "The corner matrices (2^(m n), at most 2^20, repetitions kept) and an interval E that "
+     "encloses the rounding errors.",
      "", "()", false},
     // lean.IntervalMatrix.volume (method)
     {"lean.IntervalMatrix.volume", "lean.IntervalMatrix", "method", "lean", "", "",
-     "An upper bound of the volume of the box of the entries.", "", "()", false},
+     "An upper bound of the volume of the interval matrix as a set of its entries.", "", "()",
+     false},
     // lean.Json (class)
     {"lean.Json", "", "class", "lean", "", "",
      "A JSON value, the wire format of the CORALean oracle.",
@@ -44766,42 +45012,45 @@ const DocRecord doc_records[] = {
      "", "(std::vector<Polytope>, std::vector<int64_t>, int64_t, std::vector<Zonotope>)", false},
     // lean.MatZonotope (class)
     {"lean.MatZonotope", "", "class", "lean", "", "",
-     "A matrix zonotope of exact values plus an error box, computed by CORALean.",
-     "mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box "
-     "(CORALean)\n\n"
+     "A matrix zonotope of exact values plus an error interval, computed by CORALean.",
+     "mat_zonotope - lean::MatZonotope: a matrix zonotope of exact values plus an error "
+     "interval\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "", false},
     // lean.MatZonotope.MatZonotope (constructor)
     {"lean.MatZonotope.MatZonotope", "lean.MatZonotope", "constructor", "lean", "", "",
-     "An exact matrix zonotope (empty error box) in the current dtype, of a Zonotope::matrix.",
-     "mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box "
-     "(CORALean)\n\n"
+     "An exact matrix zonotope (empty error interval) in the current dtype, of a "
+     "Zonotope::matrix.",
+     "mat_zonotope - lean::MatZonotope: a matrix zonotope of exact values plus an error "
+     "interval\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "(Zonotope)", false},
     // lean.MatZonotope.MatZonotope (constructor)
     {"lean.MatZonotope.MatZonotope", "lean.MatZonotope", "constructor", "lean", "", "",
-     "The matrix zonotope of the center c, the generators G and the error box E.", "",
+     "The matrix zonotope of the center c, the generators G and the error interval E.", "",
      "(Tensor, std::vector<Tensor>, Interval)", false},
     // lean.MatZonotope.center (method)
     {"lean.MatZonotope.center", "lean.MatZonotope", "method", "lean", "", "",
-     "The center (rows, cols), the generators (rows, cols each), the error box (rows, cols).", "",
-     "()", false},
+     "The center (rows, cols), the generators (rows, cols each), the error interval (rows, "
+     "cols).",
+     "", "()", false},
     // lean.MatZonotope.center_value (method)
     {"lean.MatZonotope.center_value", "lean.MatZonotope", "method", "lean", "", "",
-     "The center as the oracle returns it, and the box of the set (the error box included).", "",
-     "()", false},
+     "The center as the oracle returns it, and the interval enclosure of the set (the error "
+     "interval included).",
+     "", "()", false},
     // lean.MatZonotope.contains (method)
     {"lean.MatZonotope.contains", "lean.MatZonotope", "method", "lean", "", "",
      "Whether every matrix of M is in the set, as the oracle certifies it: true is certain, "
      "false refutes nothing (a set that is not full-dimensional is never certified).",
      "", "(std::vector<Tensor>)", false},
     // lean.MatZonotope.error (method)
-    {"lean.MatZonotope.error", "lean.MatZonotope", "method", "lean", "", "", "The error box.", "",
-     "()", false},
+    {"lean.MatZonotope.error", "lean.MatZonotope", "method", "lean", "", "", "The error interval.",
+     "", "()", false},
     // lean.MatZonotope.expm (method)
     {"lean.MatZonotope.expm", "lean.MatZonotope", "method", "lean", "", "",
      "The enclosure of exp(A) of a square set (CORA's expm calls expmInd): the Taylor series "
-     "to max_order and a remainder box from a bound of the norm, coarser than CORA's.",
+     "to max_order and a remainder interval from a bound of the norm, coarser than CORA's.",
      "", "(int64_t)", false},
     // lean.MatZonotope.expm_independent (method)
     {"lean.MatZonotope.expm_independent", "lean.MatZonotope", "method", "lean", "", "",
@@ -44865,19 +45114,19 @@ const DocRecord doc_records[] = {
      "The transpose, and the power A^k of a square set (the identity for 0).", "", "()", false},
     // lean.MatZonotope.vertices (method)
     {"lean.MatZonotope.vertices", "lean.MatZonotope", "method", "lean", "", "",
-     "The corner matrices (2^h of them, with repeats) and the box that encloses their "
+     "The corner matrices (2^h of them, with repeats) and the interval that encloses their "
      "rounding.",
      "", "()", false},
     // lean.MatZonotope.zonotope (method)
     {"lean.MatZonotope.zonotope", "lean.MatZonotope", "method", "lean", "", "",
      "The set of the stacked matrices (column by column) as a zonotope.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
     // lean.MatrixVertices (class)
     {"lean.MatrixVertices", "", "class", "lean", "", "",
-     "The result of vertices: the corner matrices and a box E that encloses the rounding "
+     "The result of vertices: the corner matrices and an interval E that encloses the rounding "
      "errors.",
      "interval_matrix - lean::IntervalMatrix and its oracle operations\n\n"
      "See also: lean/interval_matrix.h, lean/request.h",
@@ -44982,7 +45231,8 @@ const DocRecord doc_records[] = {
      "Whether the set is empty.", "", "", false},
     // lean.NnDense (class)
     {"lean.NnDense", "", "class", "lean", "", "",
-     "A layer of the oracle's normal form: W and b as boxes, and the name of its activation.",
+     "A layer of the oracle's normal form: W and b as intervals, and the name of its "
+     "activation.",
      "neural_network - the oracle's layers and networks on a zonotope (CORALean)\n\n"
      "See also: lean/request.h",
      "", false},
@@ -44999,9 +45249,9 @@ const DocRecord doc_records[] = {
     {"lean.NnGraphLayer", "", "class", "lean", "", "",
      "A graph layer: W times the output `source` (-1: the input, kPrevious: the one before), "
      "plus b and the residuals, then the activation; its errors as generators (\"all\") or in "
-     "the error box. activation: \"identity\", \"relu\", \"sign\", \"square\" or \"product\" (of "
-     "the "
-     "halves).",
+     "the error interval. activation: \"identity\", \"relu\", \"sign\", \"square\" or \"product\" "
+     "(of "
+     "the halves).",
      "neural_network - the oracle's layers and networks on a zonotope (CORALean)\n\n"
      "See also: lean/request.h",
      "", false},
@@ -45093,8 +45343,8 @@ const DocRecord doc_records[] = {
     // lean.NnLayer.line (method)
     {"lean.NnLayer.line", "lean.NnLayer", "method", "lean", "", "",
      "CORA.cpp's activation with a line of its own, the relaxation of nnLayer.relaxation at "
-     "every neuron's box: \"exp\", \"reciprocal\", \"cube\", \"inverse\", \"softplus\", \"root\" "
-     "or "
+     "every neuron's interval: \"exp\", \"reciprocal\", \"cube\", \"inverse\", \"softplus\", "
+     "\"root\" or "
      "\"invSqrt\"; the monotone lines take the regression slope at poly_method \"regression\", "
      "else Singh's.",
      "", "(std::string)", false},
@@ -45159,7 +45409,8 @@ const DocRecord doc_records[] = {
      "The center c of the zonotope.", "", "", false},
     // lean.NnRandom (class)
     {"lean.NnRandom", "", "class", "lean", "", "",
-     "The sizes (inputs, outputs, layers, hidden) and the weights (boxes) of generateRandom.",
+     "The sizes (inputs, outputs, layers, hidden) and the weights (intervals) of "
+     "generateRandom.",
      "neural_network - the oracle's layers and networks on a zonotope (CORALean)\n\n"
      "See also: lean/request.h",
      "", false},
@@ -45205,7 +45456,7 @@ const DocRecord doc_records[] = {
      "The sets of each batch.", "", "", false},
     // lean.NnVerifyRun.counts (property)
     {"lean.NnVerifyRun.counts", "lean.NnVerifyRun", "property", "lean", "", "",
-     "iterations, boxes, check_verified, empty_children, point_children, refined_children, "
+     "iterations, intervals, check_verified, empty_children, point_children, refined_children, "
      "queue_peak and relu_rows (CORA's ReLU rows, counted only).",
      "", "", false},
     // lean.NnVerifyRun.status (property)
@@ -45227,16 +45478,16 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.NnVerifySet.box_case (property)
     {"lean.NnVerifySet.box_case", "lean.NnVerifySet", "property", "lean", "", "",
-     "The case of the box.", "", "", false},
+     "The case of the interval.", "", "", false},
     // lean.NnVerifySet.lower (property)
     {"lean.NnVerifySet.lower", "lean.NnVerifySet", "property", "lean", "", "",
      "The lower bounds of the rows, polytope by polytope.", "", "", false},
     // lean.NnVerifySet.r (property)
-    {"lean.NnVerifySet.r", "lean.NnVerifySet", "property", "lean", "", "", "The radius of the box.",
-     "", "", false},
+    {"lean.NnVerifySet.r", "lean.NnVerifySet", "property", "lean", "", "",
+     "The radius of the interval.", "", "", false},
     // lean.NnVerifySet.x (property)
-    {"lean.NnVerifySet.x", "lean.NnVerifySet", "property", "lean", "", "", "The center of the box.",
-     "", "", false},
+    {"lean.NnVerifySet.x", "lean.NnVerifySet", "property", "lean", "", "",
+     "The center of the interval.", "", "", false},
     // lean.NnZonoGrad (class)
     {"lean.NnZonoGrad", "", "class", "lean", "", "",
      "The gradients at an input zonotope's center (n) and generators (n, h), and the slopes of "
@@ -45362,7 +45613,8 @@ const DocRecord doc_records[] = {
      false},
     // lean.PolyAdaptivePassResult (class)
     {"lean.PolyAdaptivePassResult", "", "class", "lean", "", "",
-     "One pass of poly-adaptive: the boxes of its sets and what the tuning reads of them.",
+     "One pass of poly-adaptive: the interval enclosures of its sets and what the tuning reads "
+     "of them.",
      "nonlinear_sys - lean::NonlinearSys, lin-adaptive reachability of x' = f(x, u) by "
      "CORALean\n\n"
      "See also: lean/linear_sys.h",
@@ -45378,10 +45630,10 @@ const DocRecord doc_records[] = {
      "", "The dimensions where g is zero.", "", "", false},
     // lean.PolyAdaptivePassResult.time_interval (property)
     {"lean.PolyAdaptivePassResult.time_interval", "lean.PolyAdaptivePassResult", "property", "lean",
-     "", "", "The box over the step.", "", "", false},
+     "", "", "The interval over the step.", "", "", false},
     // lean.PolyAdaptivePassResult.time_point (property)
     {"lean.PolyAdaptivePassResult.time_point", "lean.PolyAdaptivePassResult", "property", "lean",
-     "", "", "The box at the end of the step.", "", "", false},
+     "", "", "The interval at the end of the step.", "", "", false},
     // lean.PolyAdaptivePassResult.true_error (property)
     {"lean.PolyAdaptivePassResult.true_error", "lean.PolyAdaptivePassResult", "property", "lean",
      "", "", "The true linearization error.", "", "", false},
@@ -45390,9 +45642,9 @@ const DocRecord doc_records[] = {
      "The linearization point xs.", "", "", false},
     // lean.PolyAdaptiveRun (class)
     {"lean.PolyAdaptiveRun", "", "class", "lean", "", "",
-     "The run of reach_poly_adaptive: the step sizes, the time reached, the box of the set at "
-     "the end and of the set over every step (the boxes of the polynomial zonotopes, free in "
-     "every generator).",
+     "The run of reach_poly_adaptive: the step sizes, the time reached, the interval enclosure "
+     "of the set at the end and of the set over every step (the interval enclosures of the "
+     "polynomial zonotopes, free in every generator).",
      "nonlinear_sys - lean::NonlinearSys, lin-adaptive reachability of x' = f(x, u) by "
      "CORALean\n\n"
      "See also: lean/linear_sys.h",
@@ -45405,10 +45657,10 @@ const DocRecord doc_records[] = {
      "The time reached.", "", "", false},
     // lean.PolyAdaptiveRun.time_interval (property)
     {"lean.PolyAdaptiveRun.time_interval", "lean.PolyAdaptiveRun", "property", "lean", "", "",
-     "The boxes over the steps.", "", "", false},
+     "The intervals over the steps.", "", "", false},
     // lean.PolyAdaptiveRun.time_point (property)
     {"lean.PolyAdaptiveRun.time_point", "lean.PolyAdaptiveRun", "property", "lean", "", "",
-     "The box at the end of the last step.", "", "", false},
+     "The interval at the end of the last step.", "", "", false},
     // lean.PolyLinReachResult (class)
     {"lean.PolyLinReachResult", "", "class", "lean", "", "",
      "One step of alg lin from a polynomial zonotope: the sets over the step and at its end, "
@@ -45433,14 +45685,15 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.PolyZonotope.PolyZonotope (constructor)
     {"lean.PolyZonotope.PolyZonotope", "lean.PolyZonotope", "constructor", "lean", "", "",
-     "The exact set (empty error box) of a cora::sets::PolyZonotope, in the current dtype.",
+     "The exact set (empty error interval) of a cora::sets::PolyZonotope, in the current "
+     "dtype.",
      "poly_zonotope - lean::PolyZonotope, a polynomial zonotope computed by CORALean\n\n"
      "See also: lean/request.h",
      "(PolyZonotope)", false},
     // lean.PolyZonotope.PolyZonotope (constructor)
     {"lean.PolyZonotope.PolyZonotope", "lean.PolyZonotope", "constructor", "lean", "", "",
-     "The polynomial zonotope of a center, generators, independent generators, an error box "
-     "and exponents.",
+     "The polynomial zonotope of a center, generators, independent generators, an error "
+     "interval and exponents.",
      "", "(Tensor, Tensor, Tensor, Interval, Exponents, std::vector<int64_t>)", false},
     // lean.PolyZonotope.cart_prod (method)
     {"lean.PolyZonotope.cart_prod", "lean.PolyZonotope", "method", "lean", "", "",
@@ -45478,8 +45731,8 @@ const DocRecord doc_records[] = {
      "The polynomial zonotope that encloses this one and another one.", "", "(PolyZonotope)",
      false},
     // lean.PolyZonotope.error (method)
-    {"lean.PolyZonotope.error", "lean.PolyZonotope", "method", "lean", "", "", "The error box.", "",
-     "()", false},
+    {"lean.PolyZonotope.error", "lean.PolyZonotope", "method", "lean", "", "",
+     "The error interval.", "", "()", false},
     // lean.PolyZonotope.eval_powers (method)
     {"lean.PolyZonotope.eval_powers", "lean.PolyZonotope", "method", "lean", "", "",
      "The polynomial of each coordinate by the powers of its row (CORA's "
@@ -45493,20 +45746,20 @@ const DocRecord doc_records[] = {
      "The exponent matrix.", "", "()", false},
     // lean.PolyZonotope.from_interval (method)
     {"lean.PolyZonotope.from_interval", "lean.PolyZonotope", "method", "lean", "", "",
-     "The polynomial zonotope of a box.", "", "(Interval)", false},
+     "The polynomial zonotope of an interval.", "", "(Interval)", false},
     // lean.PolyZonotope.from_json (method)
     {"lean.PolyZonotope.from_json", "lean.PolyZonotope", "method", "lean", "", "",
      "The polynomial zonotope of a JSON value of the wire format of the oracle.", "",
      "(std::string, Json)", false},
     // lean.PolyZonotope.from_zonotope (method)
     {"lean.PolyZonotope.from_zonotope", "lean.PolyZonotope", "method", "lean", "", "",
-     "The polynomial zonotope of a zonotope or a box (identity exponents, then the "
+     "The polynomial zonotope of a zonotope or an interval (identity exponents, then the "
      "constructor).",
      "", "(Zonotope)", false},
     // lean.PolyZonotope.gather (method)
     {"lean.PolyZonotope.gather", "lean.PolyZonotope", "method", "lean", "", "",
      "The exact part as a cora::sets::PolyZonotope, every column kept as it is; throws if the "
-     "error box is not empty.",
+     "error interval is not empty.",
      "", "()", false},
     // lean.PolyZonotope.generators (method)
     {"lean.PolyZonotope.generators", "lean.PolyZonotope", "method", "lean", "", "",
@@ -45524,8 +45777,8 @@ const DocRecord doc_records[] = {
      "The independent generators.", "", "()", false},
     // lean.PolyZonotope.interval (method)
     {"lean.PolyZonotope.interval", "lean.PolyZonotope", "method", "lean", "", "",
-     "The box around the polynomial zonotope.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval enclosure of the polynomial zonotope.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -45540,7 +45793,8 @@ const DocRecord doc_records[] = {
     // lean.PolyZonotope.is_intersecting (method)
     {"lean.PolyZonotope.is_intersecting", "lean.PolyZonotope", "method", "lean", "", "",
      "CORA's isIntersecting_(P, S, 'approx') with a polytope: false (certain) if a row of S is "
-     "violated by the box of its image of zonotope(P), the equalities within tol.",
+     "violated by the interval enclosure of its image of zonotope(P), the equalities within "
+     "tol.",
      "", "(Polytope, double)", false},
     // lean.PolyZonotope.isequal (method)
     {"lean.PolyZonotope.isequal", "lean.PolyZonotope", "method", "lean", "", "",
@@ -45580,8 +45834,8 @@ const DocRecord doc_records[] = {
      "The part of the set that depends on the given factors.", "", "(std::vector<int64_t>)", false},
     // lean.PolyZonotope.plus (method)
     {"lean.PolyZonotope.plus", "lean.PolyZonotope", "method", "lean", "", "",
-     "The sum with a polynomial zonotope (its factors independent), a zonotope, a box or a "
-     "point.",
+     "The sum with a polynomial zonotope (its factors independent), a zonotope, an interval or "
+     "a point.",
      "", "(PolyZonotope)", false},
     // lean.PolyZonotope.plus (method)
     {"lean.PolyZonotope.plus", "lean.PolyZonotope", "method", "lean", "", "",
@@ -45647,7 +45901,7 @@ const DocRecord doc_records[] = {
     // lean.PolyZonotope.zonotope (method)
     {"lean.PolyZonotope.zonotope", "lean.PolyZonotope", "method", "lean", "", "",
      "CORA's zonotope(P) and interval(P), and the dimension.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
@@ -45667,14 +45921,14 @@ const DocRecord doc_records[] = {
      "          other - the second operand of the operation, a lean polygon\n"
      "\n"
      "Outputs:\n"
-     "          r - the oracle's result: a polygon, a polytope, a box, a Boolean or a bound\n"
+     "          r - the oracle's result: a polygon, a polytope, an interval, a Boolean or a bound\n"
      "          p - the nominal polygon of r\n"
      "\n"
      "See also: lean/polygon.h, lean/polytope.cpp, lean/request.h",
      "", false},
     // lean.Polygon.Polygon (constructor)
     {"lean.Polygon.Polygon", "lean.Polygon", "constructor", "lean", "", "",
-     "An exact polygon (empty error boxes) in the current dtype, piece by piece.",
+     "An exact polygon (empty error intervals) in the current dtype, piece by piece.",
      "polygon - lean::Polygon: the `polygon.*` ops of the oracle on a list of vertex polytopes\n"
      "\n"
      "The wire form is {\"pieces\": [{V, E}, ...]}, every piece a lean vertex polytope.\n"
@@ -45688,7 +45942,7 @@ const DocRecord doc_records[] = {
      "          other - the second operand of the operation, a lean polygon\n"
      "\n"
      "Outputs:\n"
-     "          r - the oracle's result: a polygon, a polytope, a box, a Boolean or a bound\n"
+     "          r - the oracle's result: a polygon, a polytope, an interval, a Boolean or a bound\n"
      "          p - the nominal polygon of r\n"
      "\n"
      "See also: lean/polygon.h, lean/polytope.cpp, lean/request.h",
@@ -45703,8 +45957,8 @@ const DocRecord doc_records[] = {
      "", "(Tensor)", false},
     // lean.Polygon.convex_hull (method)
     {"lean.Polygon.convex_hull", "lean.Polygon", "method", "lean", "", "",
-     "The hull of the pieces, their box, the stored pieces and vertices (2, k), the support "
-     "bound.",
+     "The hull of the pieces, their interval enclosure, the stored pieces and vertices (2, k), "
+     "the support bound.",
      "", "()", false},
     // lean.Polygon.dtype (method)
     {"lean.Polygon.dtype", "lean.Polygon", "method", "lean", "", "",
@@ -45718,8 +45972,8 @@ const DocRecord doc_records[] = {
      false},
     // lean.Polygon.interval (method)
     {"lean.Polygon.interval", "lean.Polygon", "method", "lean", "", "",
-     "The box around the polygon.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval enclosure of the polygon.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -45752,8 +46006,8 @@ const DocRecord doc_records[] = {
      "The difference of the polygon and another one.", "", "(Tensor)", false},
     // lean.Polygon.nominal (method)
     {"lean.Polygon.nominal", "lean.Polygon", "method", "lean", "", "",
-     "The pieces as a cora::sets::Polygon; throws if an error box is not empty or a value no "
-     "double.",
+     "The pieces as a cora::sets::Polygon; throws if an error interval is not empty or a value "
+     "no double.",
      "", "()", false},
     // lean.Polygon.pieces (method)
     {"lean.Polygon.pieces", "lean.Polygon", "method", "lean", "", "",
@@ -45795,7 +46049,7 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.Polytope.Polytope (constructor)
     {"lean.Polytope.Polytope", "lean.Polytope", "constructor", "lean", "", "",
-     "An exact polytope (empty error boxes) in the current dtype: its halfspaces if it has "
+     "An exact polytope (empty error intervals) in the current dtype: its halfspaces if it has "
      "them, else its vertices.",
      "polytope - lean::Polytope, a polytope of exact values in either form, computed by "
      "CORALean\n\n"
@@ -45806,7 +46060,7 @@ const DocRecord doc_records[] = {
      "The Cartesian product of the polytope and another one.", "", "(Polytope)", false},
     // lean.Polytope.center (method)
     {"lean.Polytope.center", "lean.Polytope", "method", "lean", "", "",
-     "The box that holds the mean of the vertices (`center`).", "", "()", false},
+     "The interval that holds the mean of the vertices (`center`).", "", "()", false},
     // lean.Polytope.complement (method)
     {"lean.Polytope.complement", "lean.Polytope", "method", "lean", "", "",
      "CORA's not: the opposite halfspace shifted by eps (`polytope.not`); CORA.cpp's eps is "
@@ -45821,8 +46075,9 @@ const DocRecord doc_records[] = {
      "()", false},
     // lean.Polytope.contains (method)
     {"lean.Polytope.contains", "lean.Polytope", "method", "lean", "", "",
-     "The box I or the zonotope Z inside the halfspaces (the oracle's `contains`, a proof).", "",
-     "(Interval, double)", false},
+     "The interval I or the zonotope Z inside the halfspaces (the oracle's `contains`, a "
+     "proof).",
+     "", "(Interval, double)", false},
     // lean.Polytope.contains (method)
     {"lean.Polytope.contains", "lean.Polytope", "method", "lean", "", "",
      "Whether the polytope contains another set.", "", "(Zonotope, double)", false},
@@ -45840,7 +46095,7 @@ const DocRecord doc_records[] = {
      "The smallest polytope around the points.", "", "(Tensor)", false},
     // lean.Polytope.exact (method)
     {"lean.Polytope.exact", "lean.Polytope", "method", "lean", "", "",
-     "Whether every error box is empty.", "", "()", false},
+     "Whether every error interval is empty.", "", "()", false},
     // lean.Polytope.from_empty_set (method)
     {"lean.Polytope.from_empty_set", "lean.Polytope", "method", "lean", "", "",
      "The empty set and the full space of R^n as polytopes (`emptySet.polytope`, "
@@ -45851,7 +46106,7 @@ const DocRecord doc_records[] = {
      "The whole space of n dimensions, as a polytope.", "", "(int64_t)", false},
     // lean.Polytope.from_interval (method)
     {"lean.Polytope.from_interval", "lean.Polytope", "method", "lean", "", "",
-     "A box as a polytope (`interval.polytope`).", "", "(Interval)", false},
+     "An interval as a polytope (`interval.polytope`).", "", "(Interval)", false},
     // lean.Polytope.from_json (method)
     {"lean.Polytope.from_json", "lean.Polytope", "method", "lean", "", "",
      "The polytope of a JSON value of the wire format of the oracle.", "", "(std::string, Json)",
@@ -45862,7 +46117,7 @@ const DocRecord doc_records[] = {
      "(Zonotope, int)", false},
     // lean.Polytope.gather (method)
     {"lean.Polytope.gather", "lean.Polytope", "method", "lean", "", "",
-     "nominal() when every error box is empty, else it throws.", "", "()", false},
+     "nominal() when every error interval is empty, else it throws.", "", "()", false},
     // lean.Polytope.inf (method)
     {"lean.Polytope.inf", "lean.Polytope", "method", "lean", "", "",
      "The whole space of n dimensions, as a polytope.", "", "(int64_t)", false},
@@ -45871,8 +46126,8 @@ const DocRecord doc_records[] = {
      "The intersection with another polytope.", "", "(Polytope)", false},
     // lean.Polytope.interval (method)
     {"lean.Polytope.interval", "lean.Polytope", "method", "lean", "", "",
-     "The box of the vertices (`interval`; `box` is the same).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval enclosure of the vertices (`interval`; `box` is the same).",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -45883,8 +46138,9 @@ const DocRecord doc_records[] = {
      "", "()", false},
     // lean.Polytope.is_disjoint (method)
     {"lean.Polytope.is_disjoint", "lean.Polytope", "method", "lean", "", "",
-     "Whether the set misses the box or the zonotope: a proof when true (`isIntersecting`).", "",
-     "(Interval)", false},
+     "Whether the set misses the interval or the zonotope: a proof when true "
+     "(`isIntersecting`).",
+     "", "(Interval)", false},
     // lean.Polytope.is_disjoint (method)
     {"lean.Polytope.is_disjoint", "lean.Polytope", "method", "lean", "", "",
      "Whether the polytope is disjoint from a zonotope.", "", "(Zonotope)", false},
@@ -45904,7 +46160,7 @@ const DocRecord doc_records[] = {
      "(Tensor)", false},
     // lean.Polytope.mink_diff_cora (method)
     {"lean.Polytope.mink_diff_cora", "lean.Polytope", "method", "lean", "", "",
-     "CORA's minkDiff of a box, offsets lowered by its support function "
+     "CORA's minkDiff of an interval, offsets lowered by its support function "
      "(`polytope.minkDiffCora`).",
      "", "(Interval)", false},
     // lean.Polytope.minus (method)
@@ -45918,8 +46174,8 @@ const DocRecord doc_records[] = {
     // lean.Polytope.normalize_constraints_cora (method)
     {"lean.Polytope.normalize_constraints_cora", "lean.Polytope", "method", "lean", "", "",
      "CORA.cpp's normalizeConstraints of type \"b\": every row divided by its offset's "
-     "magnitude, an equality by the offset, the rounding paid in the offsets over the box dom "
-     "(`polytope.normalizeConstraintsCora`).",
+     "magnitude, an equality by the offset, the rounding paid in the offsets over the interval "
+     "dom (`polytope.normalizeConstraintsCora`).",
      "", "(Interval)", false},
     // lean.Polytope.origin (method)
     {"lean.Polytope.origin", "lean.Polytope", "method", "lean", "", "",
@@ -46000,7 +46256,7 @@ const DocRecord doc_records[] = {
     // lean.Rounded (class)
     {"lean.Rounded", "", "class", "lean", "", "",
      "The result of round_to: the rounded values and an interval enclosing x - value.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "", false},
@@ -46028,7 +46284,8 @@ const DocRecord doc_records[] = {
      "\n"
      "A model goes as {\"vars\", \"maxOrder\", \"terms\": [{\"c\", \"e\"}], \"rem\": {\"inf\", "
      "\"sup\"}}, the\n"
-     "coefficients and the remainder as exact texts; the response has the error box \"Ierr\" as "
+     "coefficients and the remainder as exact texts; the response has the error interval \"Ierr\" "
+     "as\n"
      "well.\n"
      "\n"
      "Syntax:\n"
@@ -46038,13 +46295,14 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.Taylm.Taylm (constructor)
     {"lean.Taylm.Taylm", "lean.Taylm", "constructor", "lean", "", "",
-     "The model of a cora::sets::Taylm, its terms in the order of its map, no error box.",
+     "The model of a cora::sets::Taylm, its terms in the order of its map, no error interval.",
      "taylm - lean::Taylm: each op sends the model (and its second operand) and reads the model "
      "back\n"
      "\n"
      "A model goes as {\"vars\", \"maxOrder\", \"terms\": [{\"c\", \"e\"}], \"rem\": {\"inf\", "
      "\"sup\"}}, the\n"
-     "coefficients and the remainder as exact texts; the response has the error box \"Ierr\" as "
+     "coefficients and the remainder as exact texts; the response has the error interval \"Ierr\" "
+     "as\n"
      "well.\n"
      "\n"
      "Syntax:\n"
@@ -46057,7 +46315,7 @@ const DocRecord doc_records[] = {
      "The range over the variables' box (CORA's interval, method \"int\").", "", "()", false},
     // lean.Taylm.error (method)
     {"lean.Taylm.error", "lean.Taylm", "method", "lean", "", "",
-     "The error box: what the roundings of the sound operations cost.", "", "()", false},
+     "The error interval: what the roundings of the sound operations cost.", "", "()", false},
     // lean.Taylm.from_model (method)
     {"lean.Taylm.from_model", "lean.Taylm", "method", "lean", "", "",
      "The model of a reply's model object (the `T` form with `Ierr`).", "", "(Reply)", false},
@@ -46115,10 +46373,10 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.TaylorMatrices.F (property)
     {"lean.TaylorMatrices.F", "lean.TaylorMatrices", "property", "lean", "", "",
-     "The box F of the error of the state.", "", "", false},
+     "The interval F of the error of the state.", "", "", false},
     // lean.TaylorMatrices.G (property)
     {"lean.TaylorMatrices.G", "lean.TaylorMatrices", "property", "lean", "", "",
-     "The box G of the error of the input.", "", "", false},
+     "The interval G of the error of the input.", "", "", false},
     // lean.TaylorMatrices.W (property)
     {"lean.TaylorMatrices.W", "lean.TaylorMatrices", "property", "lean", "", "",
      "The matrix W of the window.", "", "", false},
@@ -46216,10 +46474,10 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.VerifyCorrection.F (property)
     {"lean.VerifyCorrection.F", "lean.VerifyCorrection", "property", "lean", "", "",
-     "The order and box of the error F, if there is one.", "", "", false},
+     "The order and interval of the error F, if there is one.", "", "", false},
     // lean.VerifyCorrection.G (property)
     {"lean.VerifyCorrection.G", "lean.VerifyCorrection", "property", "lean", "", "",
-     "The order and box of the error G, if there is one.", "", "", false},
+     "The order and interval of the error G, if there is one.", "", "", false},
     // lean.VerifyCorrection.scales (property)
     {"lean.VerifyCorrection.scales", "lean.VerifyCorrection", "property", "lean", "", "",
      "The scales of the windows.", "", "", false},
@@ -46391,7 +46649,7 @@ const DocRecord doc_records[] = {
      "Whether the specification is a safe set, not an unsafe set.", "", "", false},
     // lean.VerifyZonotopeStep (class)
     {"lean.VerifyZonotopeStep", "", "class", "lean", "", "",
-     "A full step of verify_zonotope_pass: the output set <c, G> plus the box r, and the "
+     "A full step of verify_zonotope_pass: the output set <c, G> plus the interval r, and the "
      "flags.",
      "linear_sys - lean::LinearSys, the reachability of x' = A x + B u computed by CORALean\n\n"
      "See also: lean/zonotope.h",
@@ -46407,7 +46665,7 @@ const DocRecord doc_records[] = {
      "The flags that mark the generators that are used.", "", "", false},
     // lean.VerifyZonotopeStep.r (property)
     {"lean.VerifyZonotopeStep.r", "lean.VerifyZonotopeStep", "property", "lean", "", "",
-     "The radius r of the box.", "", "", false},
+     "The radius r of the interval.", "", "", false},
     // lean.VerifyZonotopeWitness (class)
     {"lean.VerifyZonotopeWitness", "", "class", "lean", "", "",
      "A witness of verify_zonotope_run: the specification, the time, the coefficients b (m, 1) "
@@ -46429,8 +46687,9 @@ const DocRecord doc_records[] = {
      "The time of the direction.", "", "", false},
     // lean.Vertices (class)
     {"lean.Vertices", "", "class", "lean", "", "",
-     "The vertices of a set as columns of V, and a box E that encloses the rounding errors.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The vertices of a set as columns of V, and an interval E that encloses the rounding "
+     "errors.",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "", true},
@@ -46438,8 +46697,8 @@ const DocRecord doc_records[] = {
     {"lean.Vertices.E", "lean.Vertices", "property", "lean", "", "", "The error of the vertices.",
      "", "", true},
     // lean.Vertices.V (property)
-    {"lean.Vertices.V", "lean.Vertices", "property", "lean", "", "", "The vertices of the box.", "",
-     "", true},
+    {"lean.Vertices.V", "lean.Vertices", "property", "lean", "", "",
+     "The vertices of the interval.", "", "", true},
     // lean.Wire (class)
     {"lean.Wire", "", "class", "lean", "", "",
      "A request operand in wire form, built implicitly from the types an op takes.",
@@ -46557,7 +46816,7 @@ const DocRecord doc_records[] = {
      "", false},
     // lean.ZonoBundle.ZonoBundle (constructor)
     {"lean.ZonoBundle.ZonoBundle", "lean.ZonoBundle", "constructor", "lean", "", "",
-     "An exact bundle (empty error boxes) in the current dtype.",
+     "An exact bundle (empty error intervals) in the current dtype.",
      "zono_bundle - lean::ZonoBundle, a zonotope bundle of exact values, computed by CORALean\n\n"
      "See also: lean/zonotope.h, lean/request.h",
      "(ZonoBundle)", false},
@@ -46591,14 +46850,14 @@ const DocRecord doc_records[] = {
      "Every member scaled about its center by factor (n, 1).", "", "(Tensor)", false},
     // lean.ZonoBundle.from_interval (method)
     {"lean.ZonoBundle.from_interval", "lean.ZonoBundle", "method", "lean", "", "",
-     "The bundle of a single box.", "", "(Interval)", false},
+     "The bundle of a single interval.", "", "(Interval)", false},
     // lean.ZonoBundle.from_json (method)
     {"lean.ZonoBundle.from_json", "lean.ZonoBundle", "method", "lean", "", "",
      "The zonotope bundle of a JSON value of the wire format of the oracle.", "",
      "(std::string, Json)", false},
     // lean.ZonoBundle.from_zonotope (method)
     {"lean.ZonoBundle.from_zonotope", "lean.ZonoBundle", "method", "lean", "", "",
-     "A zonotope and a box as a bundle of one member (`zonotope.zonoBundle`, "
+     "A zonotope and an interval as a bundle of one member (`zonotope.zonoBundle`, "
      "`interval.zonoBundle`).",
      "", "(Zonotope)", false},
     // lean.ZonoBundle.intersect (method)
@@ -46606,8 +46865,8 @@ const DocRecord doc_records[] = {
      "The intersection of the zonotope bundle and another one.", "", "(ZonoBundle)", false},
     // lean.ZonoBundle.interval (method)
     {"lean.ZonoBundle.interval", "lean.ZonoBundle", "method", "lean", "", "",
-     "The box the oracle proves to enclose the bundle (`zonoBundle.interval`).",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "The interval the oracle proves to enclose the bundle (`zonoBundle.interval`).",
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -46616,8 +46875,9 @@ const DocRecord doc_records[] = {
      "Whether the zonotope bundle is bounded.", "", "()", false},
     // lean.ZonoBundle.is_intersecting (method)
     {"lean.ZonoBundle.is_intersecting", "lean.ZonoBundle", "method", "lean", "", "",
-     "A true `disjoint` proves the boxes around the two bundles are apart (the answer of "
-     "CORA's \"approx\"): the result is certified, true (intersecting) unproved, false proved.",
+     "A true `disjoint` proves the interval enclosures of the two bundles are apart (the "
+     "answer of CORA's \"approx\"): the result is certified, true (intersecting) unproved, false "
+     "proved.",
      "", "(ZonoBundle, double)", false},
     // lean.ZonoBundle.isequal (method)
     {"lean.ZonoBundle.isequal", "lean.ZonoBundle", "method", "lean", "", "",
@@ -46670,17 +46930,17 @@ const DocRecord doc_records[] = {
     {"lean.ZonoBundle.zonotope", "lean.ZonoBundle", "method", "lean", "", "",
      "The member of least volume, and an upper bound of the support function along dir (a "
      "linear program's bound, summed in the oracle's own order).",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "()", false},
     // lean.ZonoBundle.zonotopes (method)
     {"lean.ZonoBundle.zonotopes", "lean.ZonoBundle", "method", "lean", "", "",
-     "The members, each a lean zonotope with its error box.", "", "()", false},
+     "The members, each a lean zonotope with its error interval.", "", "()", false},
     // lean.Zonotope (class)
     {"lean.Zonotope", "", "class", "lean", "", "",
-     "A zonotope of exact values plus an error box, computed by CORALean.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "A zonotope of exact values plus an error interval, computed by CORALean.",
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "", false},
@@ -46689,7 +46949,7 @@ const DocRecord doc_records[] = {
      "The lists of CORA's options.list: perm (rows of generator indices), map (the combination "
      "each row adds to, 0-based) and C, the number of combinations. M is the third-order "
      "tensor: n blocks, each n matrices (n, n).",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "", false},
@@ -46706,7 +46966,7 @@ const DocRecord doc_records[] = {
     {"lean.Zonotope.VertexPair", "", "class", "lean", "", "",
      "The vertices c +- sum_j sign(s_i' g_j) g_j per direction s_i: nothing for the one that "
      "rounds, as the oracle certifies only a vertex it can contain.",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "", false},
@@ -46718,10 +46978,10 @@ const DocRecord doc_records[] = {
      "The vertex of the larger corner.", "", "", false},
     // lean.Zonotope.Zonotope (constructor)
     {"lean.Zonotope.Zonotope", "lean.Zonotope", "constructor", "lean", "", "",
-     "An exact zonotope (empty error box) in the current dtype, of CORA's center column (n, 1) "
-     "and generator columns (n, m), or of a cora::sets::Zonotope (batch first, one generator "
-     "per row).",
-     "zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by "
+     "An exact zonotope (empty error interval) in the current dtype, of CORA's center column "
+     "(n, 1) and generator columns (n, m), or of a cora::sets::Zonotope (batch first, one "
+     "generator per row).",
+     "zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from "
      "CORALean\n\n"
      "See also: lean/tensor.h, lean/oracle.h",
      "(Tensor, Tensor)", false},
@@ -46730,14 +46990,14 @@ const DocRecord doc_records[] = {
      "The zonotope of a zonotope of CORA.cpp.", "", "(Zonotope)", false},
     // lean.Zonotope.Zonotope (constructor)
     {"lean.Zonotope.Zonotope", "lean.Zonotope", "constructor", "lean", "", "",
-     "The zonotope of a center c, generators G and an error box E.", "",
+     "The zonotope of a center c, generators G and an error interval E.", "",
      "(Tensor, Tensor, Interval)", false},
     // lean.Zonotope.abs (method)
     {"lean.Zonotope.abs", "lean.Zonotope", "method", "lean", "", "",
      "The absolute value of the zonotope.", "", "()", false},
     // lean.Zonotope.boundary_point (method)
     {"lean.Zonotope.boundary_point", "lean.Zonotope", "method", "lean", "", "",
-     "The box that holds the point where the ray from `start` (default: the center) along "
+     "The interval that holds the point where the ray from `start` (default: the center) along "
      "`dir` leaves the zonotope; nothing if no facet bounds the ray.",
      "", "(Tensor)", false},
     // lean.Zonotope.boundary_point (method)
@@ -46749,8 +47009,8 @@ const DocRecord doc_records[] = {
      "The Cartesian product of the zonotope and another one.", "", "(Zonotope)", false},
     // lean.Zonotope.center (method)
     {"lean.Zonotope.center", "lean.Zonotope", "method", "lean", "", "",
-     "The center (n, 1), the generators (n, h), exact, and the error box (n, 1) alone.", "", "()",
-     false},
+     "The center (n, 1), the generators (n, h), exact, and the error interval (n, 1) alone.", "",
+     "()", false},
     // lean.Zonotope.center_value (method)
     {"lean.Zonotope.center_value", "lean.Zonotope", "method", "lean", "", "",
      "The center as the oracle returns it (`zonotope.center`); center() is the stored one.", "",
@@ -46795,8 +47055,8 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, std::string)", false},
     // lean.Zonotope.enclosure (method)
     {"lean.Zonotope.enclosure", "lean.Zonotope", "method", "lean", "", "",
-     "nominal() + error(): a lean zonotope with an empty error box enclosing this one.", "", "()",
-     false},
+     "nominal() + error(): a lean zonotope with an empty error interval enclosing this one.", "",
+     "()", false},
     // lean.Zonotope.enlarge (method)
     {"lean.Zonotope.enlarge", "lean.Zonotope", "method", "lean", "", "",
      "The zonotope scaled about its center by a number or a column, and shifted by -v.", "",
@@ -46805,8 +47065,8 @@ const DocRecord doc_records[] = {
     {"lean.Zonotope.enlarge", "lean.Zonotope", "method", "lean", "", "",
      "The zonotope scaled about its center by the factor.", "", "(Tensor)", false},
     // lean.Zonotope.error (method)
-    {"lean.Zonotope.error", "lean.Zonotope", "method", "lean", "", "", "The error box.", "", "()",
-     false},
+    {"lean.Zonotope.error", "lean.Zonotope", "method", "lean", "", "", "The error interval.", "",
+     "()", false},
     // lean.Zonotope.exact_plus (method)
     {"lean.Zonotope.exact_plus", "lean.Zonotope", "method", "lean", "", "",
      "The sum with the first k generator pairs added (CORA's exactPlus).", "", "(Zonotope, int)",
@@ -46845,7 +47105,7 @@ const DocRecord doc_records[] = {
     // lean.Zonotope.interval (method)
     {"lean.Zonotope.interval", "lean.Zonotope", "method", "lean", "", "",
      "The interval hull of the enclosure.",
-     "interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle "
+     "interval - lean::Interval: an interval or interval matrix of exact values, with oracle "
      "operations\n\n"
      "See also: lean/request.h, lean/zonotope.h",
      "()", false},
@@ -46860,12 +47120,13 @@ const DocRecord doc_records[] = {
      "Whether the zonotope intersects another set.", "", "(Zonotope, double)", false},
     // lean.Zonotope.is_intersecting_approx (method)
     {"lean.Zonotope.is_intersecting_approx", "lean.Zonotope", "method", "lean", "", "",
-     "CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the boxes are apart.", "",
-     "(Zonotope, double)", false},
+     "CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures "
+     "are apart.",
+     "", "(Zonotope, double)", false},
     // lean.Zonotope.is_intersecting_approx (method)
     {"lean.Zonotope.is_intersecting_approx", "lean.Zonotope", "method", "lean", "", "",
-     "Whether the zonotope intersects the box I, by the box test.", "", "(Interval, double)",
-     false},
+     "Whether the zonotope intersects the interval I, by its interval enclosure.", "",
+     "(Interval, double)", false},
     // lean.Zonotope.isequal (method)
     {"lean.Zonotope.isequal", "lean.Zonotope", "method", "lean", "", "",
      "Whether the zonotope equals another one.", "", "(Zonotope, double)", false},
@@ -46897,7 +47158,7 @@ const DocRecord doc_records[] = {
      "The difference of the zonotope and another one.", "", "(Tensor)", false},
     // lean.Zonotope.nominal (method)
     {"lean.Zonotope.nominal", "lean.Zonotope", "method", "lean", "", "",
-     "The exact part: c and G with an empty error box.", "", "()", false},
+     "The exact part: c and G with an empty error interval.", "", "()", false},
     // lean.Zonotope.norm (method)
     {"lean.Zonotope.norm", "lean.Zonotope", "method", "lean", "", "",
      "An upper bound (type 2, mode \"ub\") of the norm; the support function along `dir` (type "
@@ -46909,7 +47170,7 @@ const DocRecord doc_records[] = {
      "The zonotope that holds only the origin.", "", "(int64_t)", false},
     // lean.Zonotope.plus (method)
     {"lean.Zonotope.plus", "lean.Zonotope", "method", "lean", "", "",
-     "The Minkowski sum with a zonotope or with a box.", "", "(Zonotope)", false},
+     "The Minkowski sum with a zonotope or with an interval.", "", "(Zonotope)", false},
     // lean.Zonotope.plus (method)
     {"lean.Zonotope.plus", "lean.Zonotope", "method", "lean", "", "",
      "The Minkowski sum of the zonotope and another set.", "", "(Interval)", false},
@@ -46940,7 +47201,7 @@ const DocRecord doc_records[] = {
     // lean.Zonotope.radius_cora (method)
     {"lean.Zonotope.radius_cora", "lean.Zonotope", "method", "lean", "", "",
      "CORA's radius, from the column sums of |G| (`zonotope.radiusCora`; send a nonzero error "
-     "box).",
+     "interval).",
      "", "(int)", false},
     // lean.Zonotope.reduce (method)
     {"lean.Zonotope.reduce", "lean.Zonotope", "method", "lean", "", "",
@@ -46959,7 +47220,7 @@ const DocRecord doc_records[] = {
      "(int, int, int, double)", false},
     // lean.Zonotope.round_to (method)
     {"lean.Zonotope.round_to", "lean.Zonotope", "method", "lean", "", "",
-     "c and G rounded into `dtype`; the rounding errors are added to the error box.", "",
+     "c and G rounded into `dtype`; the rounding errors are added to the error interval.", "",
      "(std::string, std::string)", false},
     // lean.Zonotope.split (method)
     {"lean.Zonotope.split", "lean.Zonotope", "method", "lean", "", "",
@@ -46991,8 +47252,8 @@ const DocRecord doc_records[] = {
      "The underapproximation by the zonotope with the rows S.", "", "(std::vector<Tensor>)", false},
     // lean.Zonotope.vertices (method)
     {"lean.Zonotope.vertices", "lean.Zonotope", "method", "lean", "", "",
-     "The corners (up to 2^20) as columns of V, and a box E for the rounding errors.", "", "()",
-     false},
+     "The corners (up to 2^20) as columns of V, and an interval E for the rounding errors.", "",
+     "()", false},
     // lean.Zonotope.zonotope_norm (method)
     {"lean.Zonotope.zonotope_norm", "lean.Zonotope", "method", "lean", "", "",
      "A lower bound on the norm of the point p w.r.t. the zonotope centered at the origin (the "
@@ -47268,16 +47529,18 @@ const DocRecord doc_records[] = {
      "else from the scheme of use_cora_colors. A reachable set draws its time-interval sets "
      "(\"ti\") or\n"
      "time-point sets (\"tp\"), every step-th one; plot_over_time draws a dimension against time "
-     "(a box\n"
-     "per time-interval set, a line per trajectory). A specification shades the region its "
-     "halfspaces\n"
-     "forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one "
-     "the\n"
-     "data lack, if the figure has the other dimension (2 or 3), if options.set is neither \"ti\" "
-     "nor\n"
-     "\"tp\", if options.step is below 1, or if the reachable set has no sets or no time step "
-     "where the\n"
-     "plot needs one.\n"
+     "(a\n"
+     "rectangle per time-interval set, a line per trajectory). A specification is drawn in one "
+     "style:\n"
+     "red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as "
+     "a\n"
+     "region whose edge lies on its rows only and whose fill is lighter where it is unbounded, "
+     "any\n"
+     "other set with its own plot. Raises Error::wrong_value if dims has too few or too many\n"
+     "dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if\n"
+     "options.set is neither \"ti\" nor \"tp\", if options.step is below 1, or if the reachable "
+     "set has no\n"
+     "sets or no time step where the plot needs one.\n"
      "\n"
      "Syntax:\n"
      "          plot(fig, S, dims, options);\n"
@@ -47397,8 +47660,8 @@ const DocRecord doc_records[] = {
      "(dynamics::Trajectory, PlotOptions)", false},
     // plot_over_time (function)
     {"plot_over_time", "", "function", "plotting", "", "",
-     "The dimension `dim` of R over time: each set is a box from its time interval and its "
-     "range, the time-point sets are vertical lines. Needs R.time_step.",
+     "The dimension `dim` of R over time: each set is drawn as a rectangle from its time "
+     "interval and its range, the time-point sets are vertical lines. Needs R.time_step.",
      "", "()", false},
     // plot_over_time (function)
     {"plot_over_time", "", "function", "plotting", "", "",
@@ -47682,7 +47945,7 @@ const DocRecord doc_records[] = {
     // relaxation (function)
     {"relaxation", "", "function", "lean", "", "",
      "nnLayer.relaxation: the line of `kind` (\"sign\", \"square\", \"relu\", \"sin\", \"cos\", an "
-     "NnLayer::line kind) over each box [l_i, u_i] (columns); relu: alpha the crossing "
+     "NnLayer::line kind) over each interval [l_i, u_i] (columns); relu: alpha the crossing "
      "neurons' slopes; softplus, root, invSqrt: method \"regression\" or \"singh\" (empty: the "
      "oracle's default).",
      "", "(std::string, Tensor, Tensor, Tensor, std::string)", false},
@@ -47770,8 +48033,9 @@ const DocRecord doc_records[] = {
      "Multiplies the learning rate of every group by `factor`.", "", "(int, double)", false},
     // sensitivity (function)
     {"sensitivity", "", "function", "lean", "", "",
-     "neuralNetwork.sensitivity: the box of the Jacobian (out, in) at the point x (in).", "",
-     "(nn::NeuralNetwork, Tensor)", false},
+     "neuralNetwork.sensitivity: the interval enclosure of the Jacobian (out, in) at the point "
+     "x (in).",
+     "", "(nn::NeuralNetwork, Tensor)", false},
     // serves (function)
     {"serves", "", "function", "lean", "", "",
      "Whether the running oracle serves the op (`ping` lists it), e.g. \"zonotope.enlarge\"; an "
@@ -47840,8 +48104,9 @@ const DocRecord doc_records[] = {
      "(Expr)", true},
     // softmax_sum_bounds (function)
     {"softmax_sum_bounds", "", "function", "lean", "", "",
-     "nnLayer.softmaxSumBounds: the box (inf, sup) of W exp(d) + b for l <= d <= u (columns).", "",
-     "(Tensor, Tensor, Tensor, Tensor)", false},
+     "nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u "
+     "(columns).",
+     "", "(Tensor, Tensor, Tensor, Tensor)", false},
     // source_of (function)
     {"source_of", "", "function", "dynamics.alg", "algorithms", "",
      "\"file.cpp:12\": where a registration stands, without the folders of the build machine.", "",
@@ -48125,7 +48390,7 @@ const DocRecord doc_records[] = {
     {"verify_zonotack", "", "function", "lean", "", "",
      "neuralNetwork.verifyZonotack (nearest only): CORALean's Float.SetBasedNet.verify, "
      "CORA.cpp's verify at the bounding \"conzonotope\" with the attack \"zonotack\", on a dense "
-     "ReLU chain, the property's boxes binary32 values and its rows finite, at the options "
+     "ReLU chain, the property's intervals binary32 values and its rows finite, at the options "
      "CORA.cpp reads there.",
      "", "(nn::NeuralNetwork, nn::NnProperty, nn::NnVerifyOptions)", false},
     // version (function)
@@ -48220,12 +48485,13 @@ const DocRecord doc_records[] = {
      "(Tensor, Tensor, Tol)", false},
     // zero_valued (function)
     {"zero_valued", "", "function", "lean", "", "",
-     "Whether a wire-form tensor or box has only zero entries (\"0*2^0\" is the text of zero).", "",
-     "(Json)", false},
+     "Whether a wire-form tensor or interval has only zero entries (\"0*2^0\" is the text of "
+     "zero).",
+     "", "(Json)", false},
 };
 
 // the number of records
-const std::size_t doc_record_count = 4710;
+const std::size_t doc_record_count = 4721;
 
 } // namespace cora::detail
 
