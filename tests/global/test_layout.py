@@ -1129,6 +1129,72 @@ def check(text, name="test_plus.cpp"):
     return layout.check_file(name, text.split("\n"))
 
 
+class IntervalWording(unittest.TestCase):
+    """An object of the class Interval is an interval, never a box (#380): the check of docstring_rules.py."""
+
+    PATH = "src/cont_set/capsule/contains.cpp"
+
+    def lines(self, entry):
+        """The real file of the capsule's contains, its docstring with an entry for the interval I."""
+        # the file of the capsule's contains, its docstring replaced by the good one with the entry
+        real = docstring_rules.read_lines(self.PATH)
+        doc = DocstringRules.GOOD.split("\n")[:-3]
+        doc.insert(doc.index("//           tol - how far a point may lie outside; optional"), entry)
+        return doc + real[layout.read_header(real, "//")[0].end:]
+
+    def test_an_interval_entry_that_says_box_fails(self):
+        # the entry of an Interval input says box in three ways
+        for entry in ("//           I - a box of dimension n", "//           I - the box that the set holds",
+                      "//           I - two boxes"):
+            found = docstring_rules.interval_wording(self.PATH, self.lines(entry))
+            self.assertTrue(any("not a box" in issue for issue in found), (entry, found))
+
+    def test_an_interval_entry_that_says_interval_passes(self):
+        lines = self.lines("//           I - an interval of dimension n")
+        self.assertEqual(docstring_rules.interval_wording(self.PATH, lines), [])
+
+    def test_a_box_stays_where_the_shape_is_meant(self):
+        for entry in ("//           I - an interval in the unit box", "//           I - the box generators",
+                      "//           I - the interval, `box` of the set"):
+            self.assertEqual(docstring_rules.interval_wording(self.PATH, self.lines(entry)), [], entry)
+
+    def test_an_entry_of_another_type_may_say_box(self):
+        # the entry of the Tensor p says box: the rule is about the type Interval only
+        lines = self.lines("//           I - an interval").copy()
+        lines = [line.replace("p - points (..., N, n)", "p - points in a box (..., N, n)") for line in lines]
+        self.assertEqual(docstring_rules.interval_wording(self.PATH, lines), [])
+
+    def test_the_comment_of_a_function_that_returns_an_interval_fails(self):
+        # a `///` comment above an Interval function says box
+        header = ["/// The smallest box around the set.", "    Interval interval() const;"]
+        found = docstring_rules.interval_wording("include/cora/cont_set/zonotope/zonotope.h", header)
+        self.assertTrue(any("returns one" in issue for issue in found), found)
+        # another type may be a box
+        other = ["/// The box around the zonotope as a zonotope.", "    Zonotope box() const;"]
+        self.assertEqual(docstring_rules.interval_wording("include/cora/cont_set/zonotope/zonotope.h", other), [])
+
+    def test_the_folders_of_the_dynamics_are_exempt(self):
+        header = ["/// The smallest box around the set.", "    Interval interval() const;"]
+        self.assertEqual(docstring_rules.interval_wording("include/cora/cont_dynamics/x/x.h", header), [])
+        self.assertEqual(docstring_rules.interval_wording("src/cont_dynamics/x/x.cpp", header), [])
+
+    def test_a_listed_file_keeps_the_wording(self):
+        # the rules of a listed file are exempt, the wording is not
+        header = ["/// The smallest box around the set.", "    Interval interval() const;"]
+        path = "include/cora/cont_set/zonotope/zonotope.h"
+        listed = docstring_rules.unconverted
+        try:
+            docstring_rules.unconverted = lambda: {path}
+            self.assertTrue(any("not a box" in issue for issue in docstring_rules.check(path, header)))
+        finally:
+            docstring_rules.unconverted = listed
+
+    def test_the_tree_follows_the_wording(self):
+        found = [f"{path}: {issue}" for path in docstring_rules.library_files()
+                 for issue in docstring_rules.interval_wording(path, docstring_rules.read_lines(path))]
+        self.assertEqual(found, [])
+
+
 if __name__ == "__main__":
     unittest.main()
 
