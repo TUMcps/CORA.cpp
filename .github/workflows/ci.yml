@@ -1,18 +1,16 @@
-# CI, tier 1: every push to a pull request and every merge-queue group (target: under 10 minutes)
+# CI, tier 1: the full run once per merge, in the merge queue; on a pull request only `checks` blocks
 #
-# `checks` needs no build (it includes clang-format and ruff on the changed files); `tidy` configures the
-# python preset and runs clang-tidy on the changed translation units. linux-core runs the labels unit, oracle,
-# backend-eigen and example, linux-python the label python, both against the CORALean oracle, one step per label:
-# every test (a documentation-only change skips them, scripts/ci/affected_tests.py). In the merge queue a group
-# whose tree is the tree of its pull request's head, which passed `ci-gate`, is not built again: that run tested
-# this very tree (the usual case, a pull request rebased onto main right before it is queued). Any other group
-# (several pull requests, or one based on an older main) runs every test of the group on the main it lands on.
-# `torch-syntax` parses every test against libtorch's headers; `torch-tests` (backend-torch, gradcheck and the
-# examples, the ones that need libtorch included),
-# `python-torch-tests` (the Python tests on libtorch), each about an hour, run on every change but documentation,
-# benchmarks and scripts, and the Windows build (`windows-core`, as linux-core) run beside the gate.
-# `instructions` compares the micro-benchmarks with the
-# base commit's (pull requests only). The whole matrix (every preset, Windows, macOS, sanitizers) is tier 3
+# Pull request: `checks` (no build: format, clang-format and ruff on the changed files, conventions, the
+# generated tables) is all that `ci-gate` waits for, so a pull request can be queued at once. Beside it, as
+# feedback that blocks nothing, `feedback-core` and `feedback-python` build and run the tests the change can
+# affect (scripts/ci/affected_tests.py) against the CORALean oracle.
+# Merge queue: every job below on the tree that lands, every test (a documentation-only change skips the
+# builds). `ci-gate` waits for `checks`, `tidy` (clang-tidy on the changed translation units), `linux-core`
+# (labels unit, oracle, backend-eigen, example), `linux-python` (python), `torch-syntax` (every test parsed
+# against libtorch's headers), `line-coverage` (the lines the change adds) and `instructions` (the
+# micro-benchmarks against the base commit). Beside the gate, not in it: `torch-tests` (backend-torch,
+# gradcheck and the examples on libtorch), `python-torch-tests` (the Python tests on libtorch) and
+# `windows-core` (core with MSVC). The whole matrix (every preset, Windows, macOS, sanitizers) is tier 3
 # (nightly.yml), which opens an issue when it fails; merge.yml runs it on demand. Require `ci-gate`.
 
 name: CI
@@ -38,34 +36,11 @@ jobs:
       perf: ${{ steps.select.outputs.perf }}
       build: ${{ steps.select.outputs.build }}
       torch: ${{ steps.select.outputs.torch }}
-      tested: ${{ steps.tested.outputs.tested }}
+      affected: ${{ steps.select.outputs.affected }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # Merge queue only: is this group's tree the tree of a pull request head that passed `ci-gate`?
-      # Then that run tested exactly this tree, and the builds below are skipped.
-      - name: already tested
-        id: tested
-        if: github.event_name == 'merge_group'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD: ${{ github.event.merge_group.head_sha }}
-          REF: ${{ github.event.merge_group.head_ref }}
-        run: |
-          tested=false
-          pr=$(printf '%s' "$REF" | sed -nE 's#^(refs/heads/)?gh-readonly-queue/[^/]+/pr-([0-9]+)-[0-9a-f]+$#\2#p')
-          if [ -n "$pr" ]; then
-            prhead=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.sha)
-            git fetch --quiet origin "refs/pull/$pr/head"
-            gate=$(gh api "repos/$GITHUB_REPOSITORY/commits/$prhead/check-runs?check_name=ci-gate" \
-              --jq '[.check_runs[] | select(.conclusion == "success")] | length')
-            if [ "$(git rev-parse "$HEAD^{tree}")" = "$(git rev-parse "$prhead^{tree}")" ] && [ "$gate" -gt 0 ]; then
-              tested=true
-            fi
-            echo "pull request #$pr, head $prhead, ci-gate successes: $gate, same tree: $tested"
-          fi
-          echo "tested=$tested" >> "$GITHUB_OUTPUT"
       - run: python3 -m pip install --quiet pyyaml -r scripts/requirements-quality.txt
       - name: format
         run: python3 scripts/ci/check_format.py
@@ -103,7 +78,6 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-          TESTED: ${{ steps.tested.outputs.tested }}
         run: |
           affected=$(python3 scripts/ci/affected_tests.py "$BASE" "$HEAD")
           # the micro-benchmarks run when the library, the build or the benchmarks changed
@@ -122,15 +96,17 @@ jobs:
           # the runs of the libtorch tests (an hour each): whenever the library, the tests, the Python package or the
           # build changed, i.e. unless the change is documentation, benchmarks or scripts only (NO_TORCH_PATTERNS)
           echo "torch=$(python3 scripts/ci/affected_tests.py --torch "$BASE" "$HEAD")" >> "$GITHUB_OUTPUT"
-          # every test unless the change is documentation only; none for a tree a pull request run tested
+          # the merge queue runs every test unless the change is documentation only; the feedback jobs of a
+          # pull request run the affected ones
           tests=ALL
-          if [ "$affected" = NONE ] || [ "$TESTED" = true ]; then tests=NONE; fi
+          if [ "$affected" = NONE ]; then tests=NONE; fi
           echo "affected: $affected, selected: $tests"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
+          echo "affected=$affected" >> "$GITHUB_OUTPUT"
 
   tidy:
     needs: checks
-    if: needs.checks.outputs.tested != 'true'
+    if: github.event_name == 'merge_group'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -151,7 +127,7 @@ jobs:
 
   linux-core:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
     uses: ./.github/workflows/build.yml
     with:
       preset: core
@@ -161,11 +137,33 @@ jobs:
 
   linux-python:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
     uses: ./.github/workflows/build.yml
     with:
       preset: python
       tests: ${{ needs.checks.outputs.tests }}
+      oracle: true
+      labels: python
+
+  # Feedback on a pull request, not in `ci-gate`: the tests that the change can affect, on core and python.
+  # The merge queue runs every test (linux-core, linux-python above).
+  feedback-core:
+    needs: checks
+    if: github.event_name == 'pull_request' && needs.checks.outputs.affected != 'NONE'
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: core
+      tests: ${{ needs.checks.outputs.affected }}
+      oracle: true
+      labels: unit oracle backend-eigen example
+
+  feedback-python:
+    needs: checks
+    if: github.event_name == 'pull_request' && needs.checks.outputs.affected != 'NONE'
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: python
+      tests: ${{ needs.checks.outputs.affected }}
       oracle: true
       labels: python
 
@@ -175,7 +173,7 @@ jobs:
   # help, so the time is the same warm or cold. In `ci-gate`.
   torch-syntax:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.build == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.build == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -196,7 +194,7 @@ jobs:
   # tests that only a libtorch run shows; the nightly runs the same tests.
   torch-tests:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
     uses: ./.github/workflows/build.yml
     with:
       preset: torch
@@ -208,7 +206,7 @@ jobs:
   # python-torch preset, built and run against the oracle, in parallel to torch-tests. Not in `ci-gate`.
   python-torch-tests:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
     uses: ./.github/workflows/build.yml
     with:
       preset: python-torch
@@ -221,7 +219,7 @@ jobs:
   # `ci-gate`: the build took 17 to 31 minutes.
   windows-core:
     needs: checks
-    if: needs.checks.outputs.tests != 'NONE'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
     uses: ./.github/workflows/build.yml
     with:
       os: windows-latest
@@ -232,14 +230,14 @@ jobs:
   # the lines that the pull request adds must be covered by the unit and the oracle tests (90%)
   line-coverage:
     needs: checks
-    if: github.event_name == 'pull_request' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.perf == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.perf == 'true'
     uses: ./.github/workflows/line-coverage.yml
     with:
-      base: ${{ github.event.pull_request.base.sha }}
+      base: ${{ github.event.merge_group.base_sha }}
 
   instructions:
     needs: checks
-    if: github.event_name == 'pull_request' && needs.checks.outputs.perf == 'true'
+    if: github.event_name == 'merge_group' && needs.checks.outputs.perf == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -261,11 +259,13 @@ jobs:
           fi
       - name: compare with the base commit
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.merge_group.base_sha }}
         run: scripts/ci/instruction_counts.sh "$BASE"
 
-  # The one check to require: success when every job above succeeded or was skipped (a
-  # documentation-only change skips the builds), a failure otherwise.
+  # The one check to require: success when every job it needs succeeded or was skipped, a failure
+  # otherwise. On a pull request every job but `checks` is skipped (the feedback jobs are not needed), so
+  # the gate reports as soon as `checks` has; in the merge queue it waits for the full set (a
+  # documentation-only change skips the builds).
   ci-gate:
     if: always()
     needs: [checks, tidy, linux-core, linux-python, line-coverage, instructions, torch-syntax]
