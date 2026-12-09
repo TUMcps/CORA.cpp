@@ -60,8 +60,7 @@ int main() {
         oracle::check(Z.is_bounded(), lean::Zonotope(Z).is_bounded());
     });
 
-    // the interval test: a zonotope or an interval below the set's interval enclosure in coordinate
-    // 0, apart by gap
+    // approx: a zonotope or an interval below the set's interval enclosure in x0, apart by gap
     oracle::run("zonotope.isIntersectingApprox", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}, {5, 8}}) {
             const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m);

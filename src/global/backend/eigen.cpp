@@ -409,8 +409,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> interval_matmul(const HostTensor<T> &inf,
     return {lo, hi};
 }
 
-// T = (inf + sup) / 2, S = max(|inf - T|, |sup - T|) in scratch memory, then c T', G T', the
-// interval enclosure.
+// T = (inf + sup) / 2, S = max(|inf - T|, |sup - T|) in scratch memory, then c T', G T', the box.
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const HostTensor<T> &c,

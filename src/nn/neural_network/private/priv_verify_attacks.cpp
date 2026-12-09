@@ -138,8 +138,7 @@ class PgdAttack : public Attack {
     /// into result.
     void aux_search(NnProblem &problem, double deadline, int64_t rounds, AttackResult &result) {
         Rng rng(seed_);
-        // restarts samples per group (an interval, or an interval and a polytope) per round, as
-        // memory allows
+        // restarts samples per group (an interval, or it and a polytope) a round, as memory allows
         const std::vector<Group> groups = aux_groups(problem);
         const int64_t boxes = int64_t(groups.size());
         int64_t per_box = std::max<int64_t>(

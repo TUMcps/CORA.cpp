@@ -91,8 +91,7 @@ std::vector<HybridSpecification> aux_specs(const std::string &name) {
     const double s = std::tan(pi / 6);
     const Tensor Cl = matrix(2, 5, {s, -1, 0, 0, 0, s, 1, 0, 0, 0});
     const std::vector<double> dl = {0, 0};
-    // the scripts of SRA07/08 and SRU01/02 check the interval enclosure of C x, the others the
-    // halfspaces
+    // SRA07/08 and SRU01/02's scripts check C x's interval enclosure, the others the halfspaces
     const bool custom = name == "SRA07" || name == "SRA08" || name == "SRU01" || name == "SRU02";
     std::vector<HybridSpecification> specs;
     if (custom) {

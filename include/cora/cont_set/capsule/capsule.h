@@ -251,10 +251,9 @@ class Capsule : public ContSet {
     /// The capsule that is the origin of R^n, n >= 1.
     static Capsule origin(int64_t n);
 
-    /// The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays
-    /// and the length of the shorter one joins the radius; a vector shifts the center; an interval
-    /// or zonotope shifts it by the center of its interval enclosure, the radius by the 2-norm of
-    /// the half-widths of that enclosure.
+    /// Minkowski sum with a capsule, enclosed: centers add, the longer generator stays, the shorter
+    /// one's length joins the radius; a vector shifts the center, an interval or zonotope shifts it
+    /// by its interval enclosure's center, the radius by the 2-norm of the enclosure's half-widths.
     Capsule plus(const Capsule &S) const;
 
     /// The capsule shifted by the point v.

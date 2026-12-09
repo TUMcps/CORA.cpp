@@ -332,8 +332,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
                    g_lo.multiply(open).multiply(left).multiply(d_hi);
             g_lo = g_l;
         } else if (net.activations[k] == Activation::product) {
-            // the interval's middle a_m b_m and radius |a_m| r_b + |b_m| r_a + r_a r_b,
-            // differentiated
+            // differentiated: the interval's middle a_m b_m, radius |a_m| r_b + |b_m| r_a + r_a r_b
             const Tensor pm = (plo[k] + phi[k]) * 0.5, pr = (phi[k] - plo[k]) * 0.5;
             const Activation p = Activation::product;
             const Tensor g_pm = priv_slope_times_t(p, priv_derivative(p, pm), g_lo + g_hi);

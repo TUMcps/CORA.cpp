@@ -70,8 +70,7 @@ bool aux_boxes_overlap(const Interval &a, const Interval &b) {
 
 /// Whether a constrained zonotope and a set meet, by the method (the checks are the caller's).
 bool aux_meets(const ConZonotope &cz, const ConZonotope &S, const std::string &method) {
-    // the exact test: the intersection has a point; the approximate one: the interval enclosures
-    // overlap
+    // exact: the intersection has a point; approx: the interval enclosures overlap
     if (method == "approx") {
         return aux_boxes_overlap(cz.interval(), S.interval());
     }

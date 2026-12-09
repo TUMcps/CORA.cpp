@@ -333,8 +333,7 @@ int main() {
         }
     });
 
-    // CORA.cpp's interval contains points; the oracle is asked whether it contains the point as an
-    // interval
+    // CORA.cpp's interval contains points; the oracle is asked for the point as an interval
     oracle::run("interval.contains", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);

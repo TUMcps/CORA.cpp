@@ -340,10 +340,9 @@ struct ReduceOptions {
     uint64_t seed = 1;
 };
 
-/// The options of explain (no verbose output, no plots). A set of freed features keeps the class
-/// if the network on the interval of the input with them moved, as a zonotope (poly_method
-/// regression, the default), has every logit difference at most 0; a regression network: output
-/// radius <= output_threshold.
+/// explain's options (no verbose output, no plots). Freed features keep the class if the network
+/// on the input's interval with them moved, as a zonotope (poly_method regression by default), has
+/// every logit difference <= 0; a regression network: output radius <= output_threshold.
 struct ExplainOptions {
     /// "standard" (the network itself) or "abstract+refine" (reduced networks, refined on failure).
     std::string method = "standard";
