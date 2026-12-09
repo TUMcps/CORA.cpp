@@ -711,12 +711,11 @@ Three tiers (`.github/workflows/`); the one check to require in the ruleset is `
   `instructions` (fails when a micro-benchmark of `tests/performance/micro` runs more than 3% more instructions than
   at the base commit); `ci-gate` waits for all of them, and a failure takes the pull request out of the queue. A
   documentation-only change skips the builds. `backend-torch` and `gradcheck` (job `torch-tests`), the Python tests on
-  libtorch (job `python-torch-tests`, preset `python-torch`) and `windows-core` (MSVC) run beside `ci-gate` (not in it),
+  libtorch (job `python-torch-tests`, preset `python-torch`) and `windows-core` (MSVC) are in `ci-gate` as well (a Windows-only break once reached main, #170),
   the libtorch ones on every change but documentation, `tests/performance/`, `scripts/ci/`,
   `scripts/coverage/`, `tests/global/test_*.py` or the MATLAB examples (`python3 scripts/ci/affected_tests.py
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
-  Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at them after
-  the merge; the nightly runs the same tests.
+  Python layer or of a test helper can break them without any other job noticing (#196, #203).
 - **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the long tier
   (job `oracle`), clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
   night opens an issue labelled `nightly`. A breakage that only another platform or preset shows

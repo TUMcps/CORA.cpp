@@ -276,10 +276,12 @@ jobs:
   # The one check to require: success when every job it needs succeeded or was skipped, a failure
   # otherwise. On a pull request every job but `checks` is skipped (the feedback jobs are not needed), so
   # the gate reports as soon as `checks` has; in the merge queue it waits for the full set (a
-  # documentation-only change skips the builds).
+  # documentation-only change skips the builds). Windows and the torch tests block as well: a
+  # Windows-only break once reached main because nothing checked it before the merge (#170).
   ci-gate:
     if: always()
-    needs: [checks, tidy, linux-core, linux-python, line-coverage, instructions, torch-syntax]
+    needs: [checks, tidy, linux-core, linux-python, line-coverage, instructions, torch-syntax,
+            windows-core, torch-tests, python-torch-tests]
     runs-on: ubuntu-24.04
     steps:
       - env:
