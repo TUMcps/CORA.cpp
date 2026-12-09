@@ -928,7 +928,7 @@ per variable, one value per line). Every value is the shortest decimal that pars
 **Rule:** all development and tuning use our own dev sets. The official 2026 instances and their score
 come only at the very end.
 
-- **Generation:** `scripts/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR` runs the benchmark's
+- **Generation:** `examples/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR` runs the benchmark's
   own `generate_properties.py`, from the source commit that the 2026 benchmark repository names, with
   our seed. It writes VNN-COMP's layout in 1.0 and in 2.0 (`to_vnnlib2`), a `manifest.json` (seed,
   source, method, the number of instances identical to official ones) and, where the generator knows
@@ -975,7 +975,7 @@ come only at the very end.
   nn4sys runs its three generators (video streaming, learned index, cardinality) with the seed.
   ml4acopf's generator perturbs each bus' loads with the seed (69 instances per seed).
 - **Data:** networks and instances stay outside the repository (e.g. `~/vnncomp/dev_sets`).
-- **Releases:** `scripts/vnncomp/freeze_dev_sets.py DIR --write --release v1` writes the release's
+- **Releases:** `examples/vnncomp/freeze_dev_sets.py DIR --write --release v1` writes the release's
   `MANIFEST.json`: per benchmark and seed the instances, the official ones left out, the source
   commit, the method, the known nondeterminism and the sha256 of every file; `--verify` checks a copy
   against it. Both refuse absolute, dangling or escaping links, work folders and logs. A release is
@@ -984,11 +984,12 @@ come only at the very end.
 
 ## Running
 
-- **Harness:** `scripts/vnncomp/prepare_instance.sh` and `run_instance.sh` are VNN-COMP's tool interface.
-  `run_instance.py` writes the result file and `RESULT.stats.json`.
-- **Runner:** `scripts/vnncomp/run_dev_set.py DIR --out results.csv` runs a dev set as
+- **Harness:** `examples/vnncomp/install_tool.sh`, `prepare_instance.sh` and `run_instance.sh` are VNN-COMP's
+  tool interface (`examples/vnncomp/README.md` shows the steps). `run_instance.py` writes the result file and
+  `RESULT.stats.json`.
+- **Runner:** `examples/vnncomp/run_dev_set.py DIR --out results.csv` runs a dev set as
   `run_single_instance.sh` does. Its CSV has the scoring's six columns, then ours.
-- **Scoring:** `scripts/vnncomp/score.py results.csv --expected DIR/expected.csv` scores the CSV with the
+- **Scoring:** `examples/vnncomp/score.py results.csv --expected DIR/expected.csv` scores the CSV with the
   2026 rules for one tool:
   - +10 for a correct `holds` or `violated`;
   - −150 for an incorrect one, or for a missing or failing counterexample;

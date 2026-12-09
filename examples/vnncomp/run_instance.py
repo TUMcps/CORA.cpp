@@ -11,10 +11,10 @@ branch and bound. --prepare only checks that the files load. The timeout counts 
 VNNCOMP_START (seconds since the epoch, set by run_instance.sh), else from the start of Python.
 
 Syntax:
-          python scripts/vnncomp/run_instance.py CATEGORY ONNX VNNLIB RESULT TIMEOUT [--device D]
-          python scripts/vnncomp/run_instance.py --prepare CATEGORY ONNX VNNLIB
+          python examples/vnncomp/run_instance.py CATEGORY ONNX VNNLIB RESULT TIMEOUT [--device D]
+          python examples/vnncomp/run_instance.py --prepare CATEGORY ONNX VNNLIB
 
-See also: scripts/vnncomp/run_instance.sh, scripts/vnncomp/run_dev_set.py, cora.nn.verify
+See also: examples/vnncomp/run_instance.sh, examples/vnncomp/run_dev_set.py, cora.nn.verify
 """
 
 # Authors:       Claude Opus 5.5

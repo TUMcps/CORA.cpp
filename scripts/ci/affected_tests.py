@@ -199,7 +199,7 @@ def select(changed, files, read):
     deps = dependencies(files, read)
     chosen = set()
     for c in changed:
-        if c.startswith(("tests/python/", "examples/python/")) or c == "scripts/run_example.py":
+        if c.startswith(("tests/python/", "examples/python/", "examples/vnncomp/")) or c == "scripts/run_example.py":
             chosen.add("python")
         elif c not in known:
             return "ALL"  # deleted, renamed or unknown: be safe

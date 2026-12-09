@@ -9,12 +9,12 @@ seconds, the boxes bounded and the bounding method. Result files go to OUT_DIR/r
 --one-per-network runs the first instance of each network only: a memory sweep of a dev set.
 
 Syntax:
-          python scripts/vnncomp/run_dev_set.py DIR --out results.csv [--version 2.0] [--jobs 3]
+          python examples/vnncomp/run_dev_set.py DIR --out results.csv [--version 2.0] [--jobs 3]
 
 Inputs:
           --max-timeout T (caps the timeouts), --limit N, --threads K, --tool DIR, --one-per-network
 
-See also: scripts/vnncomp/score.py, scripts/vnncomp/make_dev_set.py
+See also: examples/vnncomp/score.py, examples/vnncomp/make_dev_set.py
 """
 
 # Authors:       Claude Opus 5.5

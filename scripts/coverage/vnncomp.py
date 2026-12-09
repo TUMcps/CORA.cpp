@@ -1,7 +1,7 @@
 """vnncomp - which source lines a VNN-COMP instance of each benchmark executes, as benchmarks.py for ARCH
 
 The coverage build of the Python package (GCC --coverage, -O0, the C++ on Eigen, the CPU) runs one
-instance per benchmark through scripts/vnncomp/run_instance.py, each on its own, and gcov says which
+instance per benchmark through examples/vnncomp/run_instance.py, each on its own, and gcov says which
 library lines (src/, include/) it executed. The rows and their status follow benchmarks.py: the
 `// CORA:` tags of the files, the status of docs/coverage/status.json. The instance of a benchmark is the
 first row of its instances.csv (VNN-LIB 1.0, else 2.0), its timeout at most --timeout seconds.
@@ -113,7 +113,7 @@ def measure(build, name, base, onnx, vnnlib, timeout, cap):
     # the paths of the instance relative to its version directory, as run_dev_set.py prefixes them
     with tempfile.TemporaryDirectory() as tmp:
         result = Path(tmp) / "result.txt"
-        command = [str(REPO / ".venv" / "bin" / "python"), str(REPO / "scripts/vnncomp/run_instance.py"),
+        command = [str(REPO / ".venv" / "bin" / "python"), str(REPO / "examples/vnncomp/run_instance.py"),
                    name, network_field(base, onnx), str(base / vnnlib.removeprefix("./")), str(result),
                    str(limit), "--device", "cpu"]
         # its own process group, so that the time limit stops the whole run

@@ -67,6 +67,9 @@ class SelectionTest(unittest.TestCase):
     def test_python_tests_select_python(self):
         self.assertEqual(pick("tests/python/test_zonotope.py"), {"python", "conventions"})
 
+    def test_the_vnncomp_scripts_select_python(self):
+        self.assertEqual(pick("examples/vnncomp/score.py"), {"python", "conventions"})
+
     def test_shared_code_build_and_ci_select_all(self):
         for path in ("src/global/tensor/tensor.cpp", "src/global/backend/eigen.cpp", "CMakeLists.txt",
                      "scripts/cmake/python.cmake", "CMakePresets.json", ".github/workflows/ci.yml",
@@ -134,6 +137,7 @@ TREE = {
     "tests/global/test_coding_conventions.py": "",
     "tests/global/test_other.py": "",
     "tests/python/test_zonotope.py": "",
+    "examples/vnncomp/score.py": "",
     "examples/cpp/example_zonotope_01.cpp": '#include "cora/cont_set/zonotope/zonotope.h"\n',
 }
 

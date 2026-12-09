@@ -34,6 +34,6 @@ it from a checkout of the benchmarks.
 
 - All development and tuning used our own two dev sets, seeds 1001 and 1002 of every benchmark, never the
   official instances.
-- `scripts/vnncomp/make_dev_set.py` generates them. `freeze_dev_sets.py` writes and verifies a release's
+- `examples/vnncomp/make_dev_set.py` generates them. `freeze_dev_sets.py` writes and verifies a release's
   `MANIFEST.json`, and `run_dev_set.py` runs a tool on them.
 - The instances themselves stay outside the repository. See "Instances" in `docs/nn_verification.md`.

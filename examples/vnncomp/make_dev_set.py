@@ -12,7 +12,7 @@ source commit, the instances identical to official ones, which are left out unle
 the same instances.
 
 Syntax:
-          python scripts/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR
+          python examples/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR
 
 Inputs:
           --sources, --official, --python, --cache: clones, benchmarks, Python, datasets
@@ -20,7 +20,7 @@ Inputs:
 Outputs:
           DIR/<benchmark>/{1.0,2.0}/{instances.csv,onnx/,vnnlib/}, manifest.json, expected.csv
 
-See also: scripts/vnncomp/run_dev_set.py, docs/nn_verification.md
+See also: examples/vnncomp/run_dev_set.py, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5

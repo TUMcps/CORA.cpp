@@ -96,7 +96,7 @@ def tracked_python_files():
 
 
 def is_example(path):
-    return path.replace(os.sep, "/").startswith("examples/")
+    return path.replace(os.sep, "/").startswith("examples/") and not path.startswith("examples/vnncomp/")
 
 
 def convert(path, old):

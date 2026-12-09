@@ -661,11 +661,19 @@ def has_code(lines, first, last, skip=()):
                for k, line in enumerate(lines[first:last]))
 
 
+def is_example(path):
+    """Whether a file is an example: under examples/, except the scripts of VNN-COMP (examples/vnncomp/),
+    which are tools and follow the rules of scripts/."""
+    path = path.replace(os.sep, "/")
+    return path.startswith("examples/") and not path.startswith("examples/vnncomp/")
+
+
 def check_imports(path, lines, issues):
-    """Examples and docs import the names of their modules (README.md, "Imports"); tests, scripts and
-    the library write `import cora`, so that `cora.plotting.plot` stays apart from matplotlib's `plot`."""
+    """Examples and docs import the names of their modules (README.md, "Imports"); tests, scripts, the
+    library and the VNN-COMP scripts write `import cora`, so that `cora.plotting.plot` stays apart from
+    matplotlib's `plot`."""
     top = [line for line in lines if not line.startswith((" ", "\t"))]
-    if path.replace(os.sep, "/").startswith("examples/"):
+    if is_example(path):
         if any(re.match(r"import cora\b", line) for line in top):
             issues.append("an example writes `from cora import <names>` and `from cora.<module> import <names>`, "
                           "not `import cora`")

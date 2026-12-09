@@ -412,7 +412,7 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   runs `--check`, which renders the committed measurement (no build) and fails on a stale report or a
   measured file that is gone. `--check --remeasure` runs every instance again (hours; on demand).
 - `scripts/coverage/vnncomp.py` does the same for VNN-COMP: one instance per benchmark (the first of its
-  `instances.csv`) runs through `scripts/vnncomp/run_instance.py` on a coverage build of the Python package
+  `instances.csv`) runs through `examples/vnncomp/run_instance.py` on a coverage build of the Python package
   (`--coverage`, `-O0`, CPU), into `docs/coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
   the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
   the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
