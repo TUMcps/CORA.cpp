@@ -60,7 +60,7 @@ bool aux_contains(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y)
     const int64_t m = nn.output_dim();
     // the support of the set in each direction bounds the outputs
     for (const std::string type : {"standard", "extreme"}) {
-        const std::vector<double> y = nn.evaluate(X.rand_point(50, rng, type)).data();
+        const std::vector<double> y = nn.evaluate(X.rand_point(50, type, rng)).data();
         for (int k = 0; k < 10; ++k) {
             const std::vector<double> d = test::random_direction(rng, int(m));
             const double bound = test::support(Y, d);

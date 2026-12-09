@@ -35,7 +35,7 @@ void rand_point_property(const std::string &b) {
     for (int k = 0; k < 3; ++k) {
         const ZonoBundle zono_bundle = test::random_zono_bundle(rng, 3, 2, 4);
         for (const char *type : {"standard", "extreme"}) {
-            const Tensor points = zono_bundle.rand_point(6, rng, type);
+            const Tensor points = zono_bundle.rand_point(6, type, rng);
             check(points.shape() == Shape{6, 3} && zono_bundle.contains(points).all(),
                   b + ": " + type + " points are inside");
         }
@@ -53,12 +53,12 @@ int main() {
     test::for_each_backend(rand_point_property);
     Rng rng(1);
     const ZonoBundle zono_bundle = test::two_zonotopes();
-    check(test::raises([&] { zono_bundle.rand_point(-1, rng, "standard"); }, Error::wrong_value),
+    check(test::raises([&] { zono_bundle.rand_point(-1, "standard", rng); }, Error::wrong_value),
           "rand_point: a negative number");
-    check(test::raises([&] { zono_bundle.rand_point(2, rng, "uniform"); }, Error::wrong_value),
+    check(test::raises([&] { zono_bundle.rand_point(2, "uniform", rng); }, Error::wrong_value),
           "rand_point: another type");
     ChecksScope off(false);
-    check(zono_bundle.rand_point(2, rng, "standard").shape() == Shape{2, 2},
+    check(zono_bundle.rand_point(2, "standard", rng).shape() == Shape{2, 2},
           "rand_point: the same with the checks off");
     return test::finish("zono_bundle rand_point");
 }

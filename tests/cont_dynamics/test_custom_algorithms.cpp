@@ -462,8 +462,8 @@ void linear_sys() {
     check(sys.simulate(sim, user<LinearSimulate>(0.1, 0.5)).points().size() == 6,
           "LinearSys::simulate: the points of the algorithm of the user");
 
-    const RandomSimulationProblem rnd{.initial_set = Set(aux_start()), .t_final = 0.5};
-    RandomSimulationProblem rnd_wrong = rnd;
+    const ReachProblem<sets::Set> rnd{.initial_set = Set(aux_start()), .t_final = 0.5};
+    ReachProblem<sets::Set> rnd_wrong = rnd;
     rnd_wrong.initial_set.reset();
     // LinearSys::simulate_random
     aux_checks(
@@ -541,8 +541,8 @@ void nonlinear_sys() {
         },
         [&](bool ok) { sys.simulate(ok ? sim : sim_wrong, alg::RungeKutta4{.time_step = 0.1}); });
 
-    const RandomSimulationProblem rnd{.initial_set = Set(aux_start_1d()), .t_final = 0.5};
-    RandomSimulationProblem rnd_wrong = rnd;
+    const ReachProblem<sets::Set> rnd{.initial_set = Set(aux_start_1d()), .t_final = 0.5};
+    ReachProblem<sets::Set> rnd_wrong = rnd;
     rnd_wrong.initial_set.reset();
     // NonlinearSys::simulate_random
     aux_checks(

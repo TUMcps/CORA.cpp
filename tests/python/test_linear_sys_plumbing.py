@@ -71,8 +71,8 @@ class Plumbing(unittest.TestCase):
         # simulations every half step: the even samples are time points, the odd ones inside a step
         sys = cora.dynamics.LinearSys(A, np.eye(3))
         rng = cora.Rng(11)
-        points = X0.rand_point(30, rng, "standard")
-        inputs = U.rand_point(30, rng, "standard")
+        points = X0.rand_point(30, "standard", rng=rng)
+        inputs = U.rand_point(30, "standard", rng=rng)
         x = np.asarray(sys.simulate(points, time_step=0.25, t_final=3.0, input=inputs).points())
         for alg, options in (("from_start", {}), ("decomposition", {"partition": [[0, 1], [2, 2]]})):
             R = sys.reach(X0, t_final=3.0, input_set=U, alg=alg, time_step=0.5, taylor_terms=8, **options)

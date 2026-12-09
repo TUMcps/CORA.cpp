@@ -106,7 +106,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
 
     cora::Rng rng(1);
     for (const std::string type : {"standard", "extreme"}) {
-        const Tensor x0 = X0.rand_point(30, rng, type); // rows (N, n)
+        const Tensor x0 = X0.rand_point(30, type, rng); // rows (N, n)
         const std::vector<Tensor> x = sys.simulate({.initial_state = x0, .t_final = 2.0},
                                                    alg::RungeKutta4{.time_step = dt / 5})
                                           .points();
@@ -174,7 +174,7 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
         // random runs under constant inputs
         cora::Rng rng(7);
         const std::vector<Tensor> x =
-            sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = 1.0},
+            sys.simulate_random({.initial_set = Set(X0), .input_set = U, .t_final = 1.0},
                                 alg::RungeKutta4{.time_step = 0.01}, 20, rng)
                 .points();
         int outside = 0;

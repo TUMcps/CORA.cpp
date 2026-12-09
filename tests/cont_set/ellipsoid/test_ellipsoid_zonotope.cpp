@@ -65,7 +65,7 @@ void zonotope_property(const std::string &b) {
         check(E.zonotope().contains(test::ellipsoid_points(E, rng, 12, true), "exact", 1e-8).all(),
               b + ": outer holds the points");
         const Zonotope inner = E.zonotope("inner:box");
-        check(test::all_inside(E, inner.rand_point(30, rng, "extreme"), 1e-8),
+        check(test::all_inside(E, inner.rand_point(30, "extreme", rng), 1e-8),
               b + ": inner corners are inside");
     }
 }

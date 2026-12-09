@@ -48,7 +48,7 @@ sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
 # Reachability Analysis ---------------------------------------------------------------------
 
 R = sys.reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
-x = sys.simulate_random(X0, points=10, time_step=time_step, t_final=t_final, rng=Rng(0))
+x = sys.simulate_random(X0, num_samples=10, time_step=time_step, t_final=t_final, rng=Rng(0))
 
 
 # Visualization -----------------------------------------------------------------------------

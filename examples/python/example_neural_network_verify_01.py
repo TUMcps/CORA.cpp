@@ -125,7 +125,7 @@ for label, mask in (("certified", certified), ("not certified", ~certified)):
     X = Zonotope(points[index], plot_eps * torch.eye(2, dtype=dtype))
     Y = net.evaluate(X)
     plot(Y, label=f"Output set ({label})")
-    y = net.evaluate(X.rand_point(300, Rng(0)))  # one output per row
+    y = net.evaluate(X.rand_point(300, rng=Rng(0)))  # one output per row
     right.scatter(y[:, 0], y[:, 1], s=4, label=f"Sampled outputs ({label})")
     box = Y.interval()
     lo, hi = torch.minimum(lo, box.inf), torch.maximum(hi, box.sup)

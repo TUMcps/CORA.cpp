@@ -100,9 +100,7 @@ int aux_outside(const NonlinearSys &sys, const Zonotope &X0, const std::optional
     const double h = 1e-3;
     cora::Rng rng(3);
     const std::vector<Tensor> x =
-        sys.simulate_random({.initial_set = Set(X0),
-                             .input_set = U ? std::optional<Set>(Set(*U)) : std::nullopt,
-                             .t_final = T},
+        sys.simulate_random({.initial_set = Set(X0), .input_set = U, .t_final = T},
                             alg::RungeKutta4{.time_step = h}, 20, rng)
             .points();
     int outside = 0;

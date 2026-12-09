@@ -9,7 +9,7 @@
 //           c = L.center();
 //           rho = L.support_function(d);
 //           I = L.interval();
-//           p = L.rand_point(N, rng);
+//           p = L.rand_point(num_samples, rng);
 //           R = L.project(dims);
 //           V = L.vertices();
 //           V = L.vertices_3d();

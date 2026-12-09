@@ -5,20 +5,24 @@
 // center. The empty ellipsoid is Error::empty_set. Not a batch.
 //
 // Syntax:
-//           p = E.rand_point(N, rng);
-//           p = E.rand_point(N, rng, type);
+//           p = E.rand_point();
+//           p = E.rand_point(num_samples);
+//           p = E.rand_point(num_samples, rng);
+//           p = E.rand_point(num_samples, type);
+//           p = E.rand_point(num_samples, type, rng);
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
-//           N - the number of points
-//           rng - the generator of the random numbers
+//           num_samples - the number of points, optional (default 1)
+//           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
+//             seed makes the points repeatable
 //           type - which points are drawn:
 //             "standard" (default)   uniform in the volume of the ellipsoid
 //             "uniform"              the same as "standard"
 //             "extreme"              on the boundary
 //
 // Outputs:
-//           p - the points (N, n)
+//           p - the points (N, n), N = num_samples
 //
 // See also: Zonotope::rand_point
 
@@ -37,6 +41,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -48,14 +53,22 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The points of a fresh generator Rng(kSeed): the same at each call.
+Tensor aux_fresh_points(const Ellipsoid &S, int64_t num_samples, const std::string &type) {
+    Rng rng(kSeed);
+    return S.rand_point(num_samples, type, rng);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::rand_point are wrong.
-void aux_check_inputs(int64_t N, const std::string &type) {
+void aux_check_inputs(int64_t num_samples, const std::string &type) {
     // the count and the type are checked here, the sampling is rand_point_impl
-    if (!(N >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
+    if (!(num_samples >= 0)) {
+        CORA_FAIL(Error::wrong_value, "rand_point: the number of points must be nonnegative, got " +
+                                          std::to_string(num_samples));
     }
     if (!(type == "standard" || type == "uniform" || type == "extreme")) {
         CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type +
@@ -76,20 +89,22 @@ void aux_require_single(const Ellipsoid &E) {
     }
 }
 
-/// N points (N, n) of the ellipsoid with the center q (n, 1) and the range factor G (n, rank):
-/// Gaussian directions of unit length, scaled to uniform radii in the volume (not for "extreme").
-Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t N, Rng &rng,
+/// num_samples points (num_samples, n) of the ellipsoid with the center q (n, 1) and the range
+/// factor G (n, rank): Gaussian directions of unit length, scaled to uniform radii in the volume
+/// (not for "extreme").
+Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t num_samples, Rng &rng,
                        const std::string &type) {
     const int64_t rank = G.shape().back();
-    std::vector<double> x(static_cast<std::size_t>(rank * N));
+    std::vector<double> x(static_cast<std::size_t>(rank * num_samples));
     rng.normal(x.data(), x.size(), 1.0);
-    Tensor u = Tensor::like(q, x, {rank, N});
+    Tensor u = Tensor::like(q, x, {rank, num_samples});
     u = u.divide(u.square().sum(0, true).sqrt());
     if (type != "extreme") {
         // radii r^(1/rank) for r uniform: uniform in the volume of the ball
-        std::vector<double> radius(static_cast<std::size_t>(N));
+        std::vector<double> radius(static_cast<std::size_t>(num_samples));
         rng.uniform(radius.data(), radius.size(), 0.0, 1.0);
-        u = u.multiply(Tensor::like(q, radius, {1, N}).pow(1.0 / static_cast<double>(rank)));
+        u = u.multiply(
+            Tensor::like(q, radius, {1, num_samples}).pow(1.0 / static_cast<double>(rank)));
     }
     return q.add(G.matmul(u)).matrix_transpose();
 }
@@ -99,39 +114,44 @@ Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t N, Rng &rng,
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const {
+Tensor Ellipsoid::rand_point(int64_t num_samples, const std::string &type, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(N, type);
+        aux_check_inputs(num_samples, type);
     }
 
     // 1. the points
-    return rand_point_impl(N, rng, type);
+    return rand_point_impl(num_samples, rng, type);
 }
 
-Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng) const {
+Tensor Ellipsoid::rand_point(int64_t num_samples, const std::string &type) const {
+    // 1. the points of a fresh generator
+    return aux_fresh_points(*this, num_samples, type);
+}
+
+Tensor Ellipsoid::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. standard points
-    return rand_point_impl(N, rng, "standard");
+    return rand_point_impl(num_samples, rng, "standard");
 }
 
-Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
+Tensor Ellipsoid::rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const {
     // 1. only a single, nonempty ellipsoid has points
     aux_require_single(*this);
-    // 2. columns (n, N), as rows (N, n)
+    // 2. columns (n, num_samples), as rows (num_samples, n)
     const Tensor q = q_.expand_dims(-1);
     // 3. a point
     if (priv_is_point(*this)) {
-        return q.tile({1, N}).matrix_transpose();
+        return q.tile({1, num_samples}).matrix_transpose();
     }
     // 4. the range factor
     const Tensor G = priv_range_factor(*this);
     // 5. no extent
     if (G.shape().back() == 0) {
-        return q.tile({1, N}).matrix_transpose();
+        return q.tile({1, num_samples}).matrix_transpose();
     }
     // 6. the points
-    return aux_ball_points(q, G, N, rng, type);
+    return aux_ball_points(q, G, num_samples, rng, type);
 }
 
 } // namespace cora::sets

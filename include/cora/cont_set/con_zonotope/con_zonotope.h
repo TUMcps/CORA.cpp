@@ -487,10 +487,12 @@ class ConZonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// N random points as rows (N, n): type "standard" is a random convex combination of the
-    /// candidate vertices (the set's zonotope formula without constraints), "extreme" the support
-    /// point in a random direction. Not a batch with constraints.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    /// num_samples random points as rows (num_samples, n): type "standard" is a random convex
+    /// combination of the candidate vertices (the set's zonotope formula without constraints),
+    /// "extreme" the support point in a random direction. Not a batch with constraints.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// A set that encloses this one with at most about order * n generators (method
     /// "girard") by Girard's rule on the lifted zonotope [G; A]. Not a batch.
@@ -545,8 +547,8 @@ class ConZonotope : public ContSet {
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;

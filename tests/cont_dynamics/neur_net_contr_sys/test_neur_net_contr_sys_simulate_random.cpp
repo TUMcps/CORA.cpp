@@ -55,6 +55,17 @@ void the_runs_start_in_the_initial_set(const std::string &b) {
     check(corners >= 5, b + ": half of the starts are corners");
 }
 
+/// Without a generator the runs are those of a fresh Rng(kSeed).
+void no_generator_is_a_fresh_one(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng fresh(kSeed);
+    const Trajectory given = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5, fresh);
+    const Trajectory by_default = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5);
+    check(test::close(given.points_at(given.num_steps() - 1),
+                      by_default.points_at(by_default.num_steps() - 1), 0),
+          b + ": no generator, a fresh Rng(kSeed)");
+}
+
 /// The same seed gives the same runs.
 void a_seed_repeats_the_runs(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
@@ -74,6 +85,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         the_runs_start_in_the_initial_set(b);
         a_seed_repeats_the_runs(b);
+        no_generator_is_a_fresh_one(b);
     });
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng rng(1);

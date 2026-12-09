@@ -53,8 +53,8 @@ void reach_encloses_runs(const std::string &b) {
     const ReachSet<> R = sys.reach(problem, alg::DiscreteLinearization{});
     Rng rng(8);
     const int64_t M = 100;
-    const Tensor y0 = problem.initial_set->rand_point(M, rng, "extreme").reshape(Shape{M, 2, 3});
-    const Tensor u = problem.input_set->rand_point(M * 6, rng, "extreme").reshape(Shape{M, 6, 2}) +
+    const Tensor y0 = problem.initial_set->rand_point(M, "extreme", rng).reshape(Shape{M, 2, 3});
+    const Tensor u = problem.input_set->rand_point(M * 6, "extreme", rng).reshape(Shape{M, 6, 2}) +
                      test::arx::nonlinear_inputs().expand_dims(0);
     const Tensor y = sys.simulate(y0, 1.25, u).y()->squeeze(1);
     bool inside = R.time_point.size() == 6;

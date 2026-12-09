@@ -484,8 +484,10 @@ class Polytope : public ContSet {
     /// the other uniform walks are Error::not_supported. Not a batch.
     using ContSet::rand_point;
 
-    /// N random points of the polytope as rows, of the given type.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    /// num_samples random points of the polytope as rows, of the given type.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// An enclosure by 2 * order * n random supporting halfspaces,
     /// directions drawn with rng. Not a batch.
@@ -552,7 +554,7 @@ class Polytope : public ContSet {
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;

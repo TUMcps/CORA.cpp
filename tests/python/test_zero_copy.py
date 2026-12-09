@@ -47,7 +47,7 @@ class ZeroCopy(unittest.TestCase):
         self.assertTrue(np.shares_memory(W.generators, W.generators))
         self.assertFalse(np.shares_memory(W.generators, Z.generators))
         # a fresh result that nothing else holds is the caller's
-        points = Z.rand_point(5, cora.Rng(1))
+        points = Z.rand_point(5, rng=cora.Rng(1))
         self.assertTrue(points.flags.writeable)
 
     def test_only_a_strided_or_foreign_array_is_copied(self):

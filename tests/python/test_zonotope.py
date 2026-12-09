@@ -150,7 +150,7 @@ class RandomSets(unittest.TestCase):
     def test_rand_point_lies_in_the_set(self):
         c, G = random_zonotope()
         Z = cora.sets.Zonotope(c, G)
-        P = Z.rand_point(1000, cora.Rng(3))
+        P = Z.rand_point(1000, rng=cora.Rng(3))
         self.assertEqual(tuple(P.shape), (1000, 3))
         for _ in range(20):
             d = torch.randn(3, **F64)
@@ -159,7 +159,7 @@ class RandomSets(unittest.TestCase):
     def test_extreme_points_are_corners(self):
         c, G = random_zonotope(3, 3)
         # extreme points are corners
-        P = cora.sets.Zonotope(c, G).rand_point(30, cora.Rng(0), type="extreme")
+        P = cora.sets.Zonotope(c, G).rand_point(30, "extreme", rng=cora.Rng(0))
         signs = itertools.product([-1.0, 1.0], repeat=3)
         corners = torch.stack([c + torch.tensor(b, **F64) @ G for b in signs])
         nearest = (P[:, None, :] - corners[None]).norm(dim=-1).min(dim=1).values
@@ -168,20 +168,30 @@ class RandomSets(unittest.TestCase):
     def test_a_seed_repeats_a_draw(self):
         c, G = random_zonotope()
         Z = cora.sets.Zonotope(c, G)
-        self.assertTrue(torch.equal(Z.rand_point(10, cora.Rng(1)), Z.rand_point(10, cora.Rng(1))))
-        self.assertFalse(torch.equal(Z.rand_point(10, cora.Rng(1)), Z.rand_point(10, cora.Rng(2))))
+        self.assertTrue(torch.equal(Z.rand_point(10, rng=cora.Rng(1)), Z.rand_point(10, rng=cora.Rng(1))))
+        self.assertFalse(torch.equal(Z.rand_point(10, rng=cora.Rng(1)), Z.rand_point(10, rng=cora.Rng(2))))
+
+    def test_the_count_and_the_generator_are_optional(self):
+        c, G = random_zonotope()
+        Z = cora.sets.Zonotope(c, G)
+        # one point by default; a fresh Rng(0) each call draws the same points
+        self.assertEqual(tuple(Z.rand_point().shape), (1, 3))
+        self.assertTrue(torch.equal(Z.rand_point(5), Z.rand_point(5)))
+        self.assertTrue(torch.equal(Z.rand_point(5), Z.rand_point(5, rng=cora.Rng(0))))
+        self.assertTrue(torch.equal(Z.rand_point(5, "extreme"), Z.rand_point(5, "extreme", rng=cora.Rng(0))))
+        self.assertTrue(torch.equal(Z.rand_point(num_samples=5), Z.rand_point(5)))
 
     def test_an_unknown_type_is_described(self):
         Z = cora.sets.Zonotope(*random_zonotope())
         with self.assertRaises(ValueError) as caught:
-            Z.rand_point(3, cora.Rng(0), type="corner")
+            Z.rand_point(3, "corner", rng=cora.Rng(0))
         self.assertIn("standard", str(caught.exception))
         self.assertIn("extreme", str(caught.exception))
 
     def test_a_batch_draws_in_each_set(self):
         c, G = torch.randn(3, 2, **F64), torch.randn(3, 2, 2, **F64)  # (batch, m, n)
         Z = cora.sets.Zonotope(c, G)
-        P = Z.rand_point(200, cora.Rng(0))
+        P = Z.rand_point(200, rng=cora.Rng(0))
         # the best of many points
         self.assertEqual(tuple(P.shape), (3, 200, 2))
         d = torch.randn(2, **F64)

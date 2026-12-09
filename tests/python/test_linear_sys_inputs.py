@@ -48,9 +48,9 @@ class ReachWithInputs(unittest.TestCase):
         for lin_alg in ("standard", "wrapping_free"):
             order = {"zonotope_order": 2} if lin_alg == "standard" else {}  # wrapping_free has none
             R = sys.reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg=lin_alg, input_set=U, **order)
-            x = X0.rand_point(30, rng, "extreme")
+            x = X0.rand_point(30, "extreme", rng=rng)
             for k in range(5):
-                run = sys.simulate(x, time_step=0.2, t_final=0.2, input=U.rand_point(30, rng, "extreme"))
+                run = sys.simulate(x, time_step=0.2, t_final=0.2, input=U.rand_point(30, "extreme", rng=rng))
                 x = run.points_at(1)
                 for d in np.random.default_rng(k).normal(size=(10, 3)):
                     self.assertLessEqual((x @ d).max(), R.time_point[k + 1].support_function(d) + 1e-9)
@@ -89,7 +89,7 @@ class ReachWithInputs(unittest.TestCase):
 
     def test_simulate_random_draws_the_inputs_from_the_set(self):
         x = cora.dynamics.LinearSys(A, B).simulate_random(
-            X0, points=6, time_step=0.1, t_final=0.5, rng=cora.Rng(4), input_set=U
+            X0, num_samples=6, time_step=0.1, t_final=0.5, rng=cora.Rng(4), input_set=U
         )
         self.assertEqual((x.num_trajectories, x.num_steps), (6, 6))
 

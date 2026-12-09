@@ -243,9 +243,11 @@ class ZonoBundle : public ContSet {
 
     using ContSet::rand_point;
 
-    /// N random points as rows (N, n): type "standard" or "extreme", as ConZonotope::rand_point
-    /// of the constrained zonotope. Not a batch.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    /// num_samples random points as rows (num_samples, n): type "standard" or "extreme", as
+    /// ConZonotope::rand_point of the constrained zonotope. Not a batch.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// Every member reduced to at most order * n generators, method "girard".
     ZonoBundle reduce(int order = 1, const std::string &method = "girard") const;
@@ -285,7 +287,7 @@ class ZonoBundle : public ContSet {
     Set translate_impl(const Tensor &v) const override;
     Set reduce_impl(int order) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;

@@ -99,7 +99,7 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
     const Zonotope X = Zonotope::generate_random(rng, 3, std::nullopt, 4);
     const Zonotope Y = nn.evaluate(X);
     const std::vector<double> y =
-        nn.evaluate(X.rand_point(300, rng, "extreme")).matrix_transpose().data();
+        nn.evaluate(X.rand_point(300, "extreme", rng)).matrix_transpose().data();
     int violations = 0;
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> d = test::random_direction(rng, 2);

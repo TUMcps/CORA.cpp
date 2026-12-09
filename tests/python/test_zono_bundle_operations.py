@@ -169,10 +169,10 @@ class QueriesAndSampling(unittest.TestCase):
         rng = cora.Rng(93)
         zB = two_zonotopes()
         for kind in ("standard", "extreme"):
-            points = zB.rand_point(6, rng, kind)
+            points = zB.rand_point(6, kind, rng=rng)
             self.assertEqual(points.shape, (6, 2))
             self.assertTrue(np.all(zB.contains(points)))
-        self.assertTrue(np.all(zB.contains(zB.rand_point(3, rng))))
+        self.assertTrue(np.all(zB.contains(zB.rand_point(3, rng=rng))))
         # the pieces are cut at the middle of the interval [-1, 2] x [-1, 1]
         low, high = zB.split(0)
         self.assertEqual((low.parallel_sets, high.parallel_sets), (3, 3))
@@ -189,7 +189,7 @@ class QueriesAndSampling(unittest.TestCase):
         self.assertEqual((random.dim, random.parallel_sets), (3, 4))
         self.assertFalse(random.representsa("emptySet"))
         with self.assertRaises(cora.errors.WrongValue):
-            zB.rand_point(-1, rng)
+            zB.rand_point(-1, rng=rng)
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.unite(zonotope([0.0], [[1.0]]))
         with self.assertRaises(cora.errors.EmptySet):

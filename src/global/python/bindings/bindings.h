@@ -507,6 +507,72 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
     return run(problem, *chosen);
 }
 
+/// The keywords of an operation that takes a problem P, with the problem given as a first
+/// positional argument (a ReachProblem or a dict of its fields) spread into them; a dict with an
+/// unknown key, or a problem next to keywords of its fields, is refused with where they belong.
+template <class P>
+inline py::kwargs problem_keywords(const char *operation, const py::args &args,
+                                   const py::kwargs &kwargs) {
+    const bool object = args.size() == 1 && py::isinstance<dynamics::ReachProblem<>>(args[0]);
+    const bool dict = args.size() == 1 && py::isinstance<py::dict>(args[0]);
+    py::kwargs out;
+    for (const auto &item : kwargs) {
+        out[item.first] = item.second;
+    }
+    if (!object && !dict) {
+        if (args.size() == 1) {
+            out[std::get<0>(P::fields()).name] = args[0];
+        }
+        return out;
+    }
+    // the problem and the keywords of its fields do not mix
+    const std::vector<std::string> names = field_names<P>();
+    for (const std::string &name : names) {
+        if (kwargs.contains(name.c_str())) {
+            CORA_FAIL(Error::wrong_value, std::string(operation) + ": '" + name +
+                                              "' belongs in the problem; give it there, not as a "
+                                              "keyword next to the problem");
+        }
+    }
+    // the fields the problem sets
+    if (object) {
+        for (const std::string &name : names) {
+            const py::object value = args[0].attr(name.c_str());
+            if (!value.is_none() && !(name == "t_start" && py::cast<double>(value) == 0)) {
+                out[name.c_str()] = value;
+            }
+        }
+        return out;
+    }
+    for (const auto &item : py::reinterpret_borrow<py::dict>(args[0])) {
+        const std::string key = py::str(item.first);
+        if (std::find(names.begin(), names.end(), key) == names.end()) {
+            CORA_FAIL(Error::redundant_name_value_pair, std::string(operation) + ": unknown key '" +
+                                                            key + "' in the problem" +
+                                                            did_you_mean(key, names));
+        }
+        out[item.first] = item.second;
+    }
+    return out;
+}
+
+/// simulate_random of a system: the problem of reach as an object, a dict or keywords, with
+/// num_samples required and rng optional (None: a fresh Rng(kSeed)); run gets both.
+template <class V, class Run>
+inline py::object run_simulate_random(const py::object &self, const py::args &args,
+                                      const py::kwargs &kwargs, Run run) {
+    const py::kwargs flat =
+        problem_keywords<dynamics::ReachProblem<sets::Set>>("simulate_random", args, kwargs);
+    const int64_t num_samples = py::cast<int64_t>(required(flat, "num_samples", "simulate_random"));
+    const py::object rng_arg = flat.contains("rng") ? py::object(flat["rng"]) : py::none();
+    cora::Rng *rng = rng_arg.is_none() ? nullptr : &py::cast<cora::Rng &>(rng_arg);
+    return run_with_kwargs<dynamics::ReachProblem<sets::Set>, V>(
+        self, "simulate_random", py::args(), flat, {"num_samples", "rng"},
+        [&](const dynamics::ReachProblem<sets::Set> &p, const V &a) {
+            return run(p, a, num_samples, rng);
+        });
+}
+
 /// The algorithm of the variant named `name`, filled from kwargs; refuses what is left over.
 template <class Variant>
 inline Variant step_algorithm(const std::string &name, py::dict kwargs, const std::string &where) {

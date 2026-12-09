@@ -78,7 +78,7 @@ class EmptySet(unittest.TestCase):
         # the center is NaN, there are no points
         self.assertEqual(self.E.center.shape, (2,))
         self.assertTrue(np.isnan(self.E.center).all())
-        self.assertEqual(self.E.rand_point(3, cora.Rng(1)).shape, (0, 2))
+        self.assertEqual(self.E.rand_point(3, rng=cora.Rng(1)).shape, (0, 2))
         self.assertEqual(self.E.support_function(np.array([1.0, 2.0])), -INF)
         # the interval of the empty set
         self.assertTrue(self.E.interval().is_bounded())

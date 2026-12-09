@@ -172,7 +172,7 @@ class Operations(unittest.TestCase):
     def test_points_and_polytope(self):
         P = known()
         rng = cora.Rng(1)
-        points = P.rand_point(30, rng)
+        points = P.rand_point(30, rng=rng)
         self.assertEqual(points.shape, (30, 2))
         self.assertTrue(np.all(P.zonotope().contains(points)))
         miss = cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([-1.0]))

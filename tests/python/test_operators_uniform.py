@@ -141,9 +141,9 @@ class RandPoint(unittest.TestCase):
     # every class takes the sampler type; the ones with one sampler answer 'standard' only
     def test_the_type_argument(self):
         I = cora.sets.Interval(np.zeros(2), np.ones(2))
-        self.assertEqual(I.rand_point(3, cora.Rng(1), "standard").shape, (3, 2))
+        self.assertEqual(I.rand_point(3, "standard", rng=cora.Rng(1)).shape, (3, 2))
         with self.assertRaises(cora.errors.NotSupported):
-            I.rand_point(3, cora.Rng(1), "extreme")
+            I.rand_point(3, "extreme", rng=cora.Rng(1))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

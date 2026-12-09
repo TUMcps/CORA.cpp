@@ -119,7 +119,7 @@ class PolytopeMaps(unittest.TestCase):
         rng = cora.Rng(4)
         P = cora.sets.Polytope.generate_random(rng, dimension=2, is_bounded=True)
         self.assertEqual(P.dim, 2)
-        points = P.rand_point(5, rng)
+        points = P.rand_point(5, rng=rng)
         for k in range(5):
             self.assertTrue(np.all(P.contains(points[k], tol=1e-9)))
         self.assertTrue(np.all(P.zonotope().contains(points)))

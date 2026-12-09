@@ -39,7 +39,7 @@ void samples(const std::string &b) {
     for (const char *type : {"standard", "extreme", "uniform:hitAndRun"}) {
         for (const Polytope &P :
              {test::random_polytope(rng, 3, 5), test::triangle_h(), test::square_v()}) {
-            const Tensor p = P.rand_point(20, rng, type);
+            const Tensor p = P.rand_point(20, type, rng);
             check(p.shape() == Shape{20, P.dim()} && P.contains(p, "exact", 1e-7).all(),
                   b + ": inside the set, " + type);
         }
@@ -49,7 +49,7 @@ void samples(const std::string &b) {
     check(q.shape() == Shape{5, 2} && test::square_h().contains(q, "exact", 1e-7).all(),
           b + ": the generic entry");
     // the extreme points of a square are corners
-    const Tensor e = test::square_v().rand_point(10, rng, "extreme");
+    const Tensor e = test::square_v().rand_point(10, "extreme", rng);
     bool corners = true;
     for (const double x : e.data()) {
         corners = corners && (std::abs(x) < 1e-9 || std::abs(x - 1.0) < 1e-9);
@@ -63,7 +63,7 @@ void special(const std::string &b) {
     check(Polytope::inf(3).rand_point(4, rng).shape() == Shape{4, 3}, b + ": R^n");
     check(Polytope::empty(3).rand_point(4, rng).shape() == Shape{0, 3}, b + ": the empty set");
     const Polytope halfspace(Tensor({{1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}), vec({1.0, 1.0, 0.0}));
-    check(halfspace.contains(halfspace.rand_point(10, rng, "extreme"), "exact", 1e-7).all(),
+    check(halfspace.contains(halfspace.rand_point(10, "extreme", rng), "exact", 1e-7).all(),
           b + ": unbounded: extreme");
 }
 
@@ -79,16 +79,16 @@ int main() {
     });
     Rng rng(4);
     check(
-        test::raises([&] { test::square_h().rand_point(0, rng, "standard"); }, Error::wrong_value),
+        test::raises([&] { test::square_h().rand_point(0, "standard", rng); }, Error::wrong_value),
         "rand_point: N >= 1");
     check(
-        test::raises([&] { test::square_h().rand_point(3, rng, "gauss"); }, Error::no_specific_alg),
+        test::raises([&] { test::square_h().rand_point(3, "gauss", rng); }, Error::no_specific_alg),
         "rand_point: an unknown type");
-    check(test::raises([&] { test::square_h().rand_point(3, rng, "uniform:ballWalk"); },
+    check(test::raises([&] { test::square_h().rand_point(3, "uniform:ballWalk", rng); },
                        Error::not_supported),
           "rand_point: the ball walk is not ported");
     ChecksScope off(false);
-    check(test::square_h().rand_point(2, rng, "standard").shape() == Shape{2, 2},
+    check(test::square_h().rand_point(2, "standard", rng).shape() == Shape{2, 2},
           "rand_point: the same with the checks off");
     return test::finish("polytope rand_point");
 }

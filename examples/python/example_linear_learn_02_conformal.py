@@ -65,7 +65,7 @@ pendulum = NonlinearSys(lambda x: [x[1], -sin(x[0]) - 0.2 * x[1]], 2)
 
 def measure(count, seed):
     """Noisy trajectories from `count` random points of X0; x is (count, 1, steps + 1, 2)."""
-    x0 = X0.rand_point(count, Rng(seed))  # the points as rows
+    x0 = X0.rand_point(count, rng=Rng(seed))  # the points as rows
     truth = pendulum.simulate(x0, time_step=time_step, t_final=t_final)
     generator = torch.Generator().manual_seed(seed)
     # drawn on the CPU, so the data are the same on every device, then moved to the trajectory's

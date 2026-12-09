@@ -38,9 +38,9 @@ void rand_point_property(const std::string &b) {
     for (int k = 0; k < 4; ++k) {
         const Ellipsoid E = test::random_ellipsoid(rng, 3, k == 3 ? 2 : -1);
         check(test::all_inside(E, E.rand_point(30, rng), 1e-6), b + ": standard points are inside");
-        check(test::all_inside(E, E.rand_point(30, rng, "uniform"), 1e-6),
+        check(test::all_inside(E, E.rand_point(30, "uniform", rng), 1e-6),
               b + ": uniform points are inside");
-        const Tensor P = E.rand_point(30, rng, "extreme");
+        const Tensor P = E.rand_point(30, "extreme", rng);
         bool boundary = true;
         for (const double x : test::norms_of(E, P)) {
             boundary = boundary && std::abs(x - 1.0) < 1e-6;
@@ -70,7 +70,7 @@ void rand_point_uniform(const std::string &b) {
 void checks_and_their_switch() {
     Rng rng(3);
     const Ellipsoid E(Tensor::eye(2));
-    check(test::raises([&] { E.rand_point(3, rng, "gaussian"); }, Error::no_specific_alg),
+    check(test::raises([&] { E.rand_point(3, "gaussian", rng); }, Error::no_specific_alg),
           "rand_point: type");
     check(test::raises([&] { E.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N");
     check(test::raises([&] { Ellipsoid::empty(2).rand_point(1, rng); }, Error::empty_set),

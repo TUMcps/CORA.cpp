@@ -35,7 +35,7 @@ changed, and the reasons are listed below.
   `mode`, `alg`, `method`): `contains`, `is_intersecting`, `mink_diff`, `compact`,
   `reduce`, `rescale`, the conversions, and every Ellipsoid operation. `type` stays only where
   CORA names the kind of question: `representsa(type)`, the order of `norm(type, method)`,
-  `rand_point(N, rng, type)` and `round(type)`. The option values are CORA's strings.
+  `rand_point(num_samples, type, rng)` and `round(type)`. The option values are CORA's strings.
 - **One predicate signature:** `contains` and `is_intersecting` take `(S, method, tol)` on every
   class, with `method` "exact" or "approx" (CORA's types). A class with one algorithm validates
   the method and ignores it. Where `method` has a default it is "exact"; the older `(S, tol)` form
@@ -105,7 +105,7 @@ changed, and the reasons are listed below.
 | `dim(S)` | `S.dim()` | `S.dim` |
 | `I.inf`, `I.sup`, `rad(I)`, `radius(I)` | `I.inf()`, `I.sup()`, `I.half_width()`, `I.ball_radius()` | `I.inf`, `I.sup`, `I.half_width`, `I.ball_radius()` |
 | `supportFunc(S, d)` | `S.support_function(d)` | `S.support_function(d)` |
-| `randPoint(S, N, type)` | `S.rand_point(N, rng)`, `Z.rand_point(N, rng, type)` | `S.rand_point(N, rng, type)` |
+| `randPoint(S, N, type)` | `S.rand_point(num_samples, rng)`, `Z.rand_point(num_samples, type, rng)`; `S.rand_point()` is one point of a fresh `Rng(kSeed)` | `S.rand_point(num_samples, type, rng=rng)`, `S.rand_point()` |
 | `interval(S)` | `S.interval()` | `S.interval()` |
 | `project(S, dims)` | `S.project(dims)` | `S.project(dims)` |
 | `vertices(S)` | `S.vertices()` | `S.vertices()` |
@@ -234,7 +234,7 @@ changed, and the reasons are listed below.
 | `reach(sys, params, options)` (neurNetContrSys), `options.nn.add_approx_error_to_GI` | `sys.reach(X0, U, t_final, {.plant = alg::Linearization{...}, .nn = NnOptions{...}}, spec)` | `sys.reach(X0, t_final, time_step=..., input_set=..., add_approx_error_to_gi=...)` |
 | `reach(sys, params, options)` | `sys.reach(problem, alg)` | `sys.reach(X0, t_final=..., alg=..., ...)` |
 | `simulate(sys, params)` | `sys.simulate(problem, alg)` | `sys.simulate(x0, t_final=..., time_step=...)` |
-| `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, points, rng)` | `sys.simulate_random(X0, points=..., rng=..., ...)` |
+| `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, num_samples, rng)`, with the `ReachProblem` of `reach` | `sys.simulate_random(problem, num_samples=..., rng=...)`, or `sys.simulate_random(X0, num_samples=..., t_final=..., ...)` |
 | `verify(sys, params, options, spec)` | `sys.verify(problem, specs, alg)` | `sys.verify(R0, specs=..., alg=..., ...)` |
 | `outputSet(sys, R)` | `sys.output_set(R)` | `sys.output_set(R)` |
 | `computeGO(sys, ...)` (the general output model, `p_GO`) | `sys.general_output_model(steps, x0, u)`, a `GeneralOutputModel` | `sys.general_output_model(steps, x0, u)`, a `cora.dynamics.GeneralOutputModel` with the fields `A`, `B`, `C`, `D`, `x`, `y`, `E`, `F` |

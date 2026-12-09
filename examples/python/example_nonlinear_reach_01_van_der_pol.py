@@ -70,7 +70,7 @@ print(f"computation time of reachable set: {computation_time:.3f} s")
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
-traj = vdp.simulate_random(R0, points=10, time_step=time_step, t_final=t_final, rng=rng)
+traj = vdp.simulate_random(R0, num_samples=10, time_step=time_step, t_final=t_final, rng=rng)
 
 
 # Visualization -----------------------------------------------------------------------------

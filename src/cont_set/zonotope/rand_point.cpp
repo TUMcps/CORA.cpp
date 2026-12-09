@@ -1,19 +1,23 @@
 // rand_point - random points of a zonotope
 //
 // Syntax:
-//           P = Z.rand_point(N, rng);
-//           P = Z.rand_point(N, rng, type);
+//           P = Z.rand_point();
+//           P = Z.rand_point(num_samples);
+//           P = Z.rand_point(num_samples, rng);
+//           P = Z.rand_point(num_samples, type);
+//           P = Z.rand_point(num_samples, type, rng);
 //
 // Inputs:
 //           Z - a zonotope with center c (..., n) and m generators G
-//           N - the number of points
-//           rng - the generator of the random numbers (a seed makes them repeatable)
+//           num_samples - the number of points, optional (default 1)
+//           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
+//             seed makes the points repeatable
 //           type - which points are drawn:
 //             "standard" (default)   c + G b with b ~ U[-1, 1]^m
 //             "extreme"              c + G b with b in {-1, 1}^m
 //
 // Outputs:
-//           P - the points as rows (..., N, n)
+//           P - the points as rows (..., N, n), N = num_samples
 //
 // See also: Interval::rand_point, LinearSys::simulate_random
 //
@@ -51,11 +55,18 @@ namespace cora::sets {
 
 namespace {
 
-/// The factors b, one column per point, (..., m, N); the batch dimensions are those of G.
-Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, bool extreme) {
+/// The points of a fresh generator Rng(kSeed): the same at each call.
+Tensor aux_fresh_points(const Zonotope &S, int64_t num_samples, const std::string &type) {
+    Rng rng(kSeed);
+    return S.rand_point(num_samples, type, rng);
+}
+
+/// The factors b, one column per point, (..., m, num_samples); the batch dimensions are those of G.
+Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t num_samples, Rng &rng,
+                   bool extreme) {
     std::vector<int64_t> shape = G.shape();
     shape[shape.size() - 2] = shape.back();
-    shape.back() = N;
+    shape.back() = num_samples;
     int64_t count = 1;
     for (const int64_t d : shape) {
         count *= d;
@@ -76,32 +87,37 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor Zonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
+Tensor Zonotope::rand_point(int64_t num_samples, const std::string &type, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_rand_point(N, type);
+        priv_check_rand_point(num_samples, type);
     }
 
     // 1. random points
-    return rand_point_impl(N, rng, type);
+    return rand_point_impl(num_samples, rng, type);
 }
 
-Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng) const {
+Tensor Zonotope::rand_point(int64_t num_samples, const std::string &type) const {
+    // 1. the points of a fresh generator
+    return aux_fresh_points(*this, num_samples, type);
+}
+
+Tensor Zonotope::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. standard points
-    return rand_point_impl(N, rng, "standard");
+    return rand_point_impl(num_samples, rng, "standard");
 }
 
-Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
+Tensor Zonotope::rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const {
     // 1. columns: center and generators, drawn in this order
     const Tensor c = c_.expand_dims(-1), G = G_.matrix_transpose();
-    // 2. standard: c + G b with factors in [-1, 1], as rows (..., N, n)
+    // 2. standard: c + G b with factors in [-1, 1], as rows (..., num_samples, n)
     if (type == "standard") {
-        return (c + G.matmul(aux_factors(c, G, N, rng, false))).matrix_transpose();
+        return (c + G.matmul(aux_factors(c, G, num_samples, rng, false))).matrix_transpose();
     }
-    // 3. extreme: c + G b with factors at the ends, as rows (..., N, n)
+    // 3. extreme: c + G b with factors at the ends, as rows (..., num_samples, n)
     if (type == "extreme") {
-        return (c + G.matmul(aux_factors(c, G, N, rng, true))).matrix_transpose();
+        return (c + G.matmul(aux_factors(c, G, num_samples, rng, true))).matrix_transpose();
     }
     // 4. other types are not known
     CORA_FAIL(Error::wrong_value,

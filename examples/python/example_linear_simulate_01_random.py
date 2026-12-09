@@ -45,10 +45,10 @@ R = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=8)
 # Simulation --------------------------------------------------------------------------------
 
 # traj.points_at(k) holds the 20 points at time k * time_step / 2.
-traj = sys.simulate_random(R0, points=20, time_step=time_step / 2, t_final=t_final, rng=rng)
+traj = sys.simulate_random(R0, num_samples=20, time_step=time_step / 2, t_final=t_final, rng=rng)
 
 # The corners of the generator cube as start points, and their trajectories.
-corners = R0.rand_point(20, rng, type="extreme")  # as the rows of the simulation
+corners = R0.rand_point(20, "extreme", rng=rng)  # as the rows of the simulation
 traj_extreme = sys.simulate(corners, time_step=time_step / 2, t_final=t_final)
 
 

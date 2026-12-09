@@ -127,7 +127,7 @@ void simulations_stay_inside(const std::string &b) {
         cora::Rng rng(11);
         // samples every dt / 2: the even ones are time points, the odd ones lie inside a step
         const std::vector<Tensor> x =
-            sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = 3.0},
+            sys.simulate_random({.initial_set = Set(X0), .input_set = U, .t_final = 3.0},
                                 alg::Exact{.time_step = dt / 2}, 40, rng)
                 .points();
         for (std::size_t k = 0; k < x.size(); ++k) {

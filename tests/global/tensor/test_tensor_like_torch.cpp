@@ -22,7 +22,6 @@ using namespace cora::sets;
 using namespace cora::dynamics;
 using namespace cora::specification;
 using test::check;
-using test::close;
 using test::throws;
 using test::vec;
 
@@ -40,7 +39,7 @@ void tensors_stay_on_their_own_backend() {
     set_default_backend("torch");
     cora::Rng rng(1);
     check(!throws([&] { Z.rand_point(5, rng); }), "rand_point of an eigen zonotope, torch current");
-    check(!throws([&] { Z.rand_point(5, rng, "extreme"); }), "extreme points of an eigen zonotope");
+    check(!throws([&] { Z.rand_point(5, "extreme", rng); }), "extreme points of an eigen zonotope");
     check(!throws([&] { I.rand_point(5, rng); }), "rand_point of an eigen interval, torch current");
     check(!throws([&] {
         sys.simulate({.initial_state = Z.rand_point(5, rng), .t_final = 0.5},

@@ -69,7 +69,7 @@ print(f"computation time of reachable set: {computation_time:.3f} s")
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
-traj = five_dim_sys.simulate_random(R0, points=25, time_step=time_step, t_final=t_final, rng=rng)
+traj = five_dim_sys.simulate_random(R0, num_samples=25, time_step=time_step, t_final=t_final, rng=rng)
 
 
 # Visualization -----------------------------------------------------------------------------

@@ -888,8 +888,12 @@ void bind_neural_network(py::module_ &m) {
         // CORA's verify: random runs, then the reach, and the verdict as a string
         .def(
             "verify",
-            [](const NeurNetContrSys &sys, const py::object &X0, double t_final, int64_t points,
-               cora::Rng &rng, const py::kwargs &kwargs) {
+            [](const NeurNetContrSys &sys, const py::object &X0, double t_final,
+               int64_t num_samples, std::optional<std::reference_wrapper<cora::Rng>> rng_arg,
+               const py::kwargs &kwargs) {
+                // without a generator the runs are those of a fresh Rng(kSeed)
+                cora::Rng fresh(cora::kSeed);
+                cora::Rng &rng = rng_arg ? rng_arg->get() : fresh;
                 const std::optional<Zonotope> U =
                     kwargs.contains("input_set") && !kwargs["input_set"].is_none()
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
@@ -912,17 +916,18 @@ void bind_neural_network(py::module_ &m) {
                     split.max_threads = py::cast<int>(kwargs["split_threads"]);
                 }
                 // the sets of the closed loop are reached from the start set
-                const ClosedLoopVerdict v = py::isinstance<PolyZonotope>(X0)
-                                                ? sys.verify(py::cast<PolyZonotope>(X0), U, t_final,
-                                                             options, specs, points, rng, split)
-                                                : sys.verify(py::cast<Zonotope>(X0), U, t_final,
-                                                             options, specs, points, rng, split);
+                const ClosedLoopVerdict v =
+                    py::isinstance<PolyZonotope>(X0)
+                        ? sys.verify(py::cast<PolyZonotope>(X0), U, t_final, options, specs,
+                                     num_samples, rng, split)
+                        : sys.verify(py::cast<Zonotope>(X0), U, t_final, options, specs,
+                                     num_samples, rng, split);
                 return v.verdict == Verdict::verified    ? "VERIFIED"
                        : v.verdict == Verdict::falsified ? "FALSIFIED"
                                                          : "UNKNOWN";
             },
-            py::arg("initial_set"), py::arg("t_final"), py::arg("points"), py::arg("rng"),
-            docs::NeurNetContrSys_verify);
+            py::arg("initial_set"), py::arg("t_final"), py::arg("num_samples"),
+            py::arg("rng") = py::none(), docs::NeurNetContrSys_verify);
 }
 
 // NOLINTEND(backend,clones)

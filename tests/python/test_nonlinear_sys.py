@@ -80,9 +80,9 @@ class Simulate(unittest.TestCase):
         np.testing.assert_allclose(np.asarray(on_eigen), torch.stack(on_torch).numpy(), atol=1e-12)
 
     def test_random_points_are_repeatable(self):
-        a = np.asarray(van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5,
+        a = np.asarray(van_der_pol().simulate_random(start(), num_samples=4, time_step=0.05, t_final=0.5,
                                                      rng=cora.Rng(2)).points())
-        b = np.asarray(van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5,
+        b = np.asarray(van_der_pol().simulate_random(start(), num_samples=4, time_step=0.05, t_final=0.5,
                                                      rng=cora.Rng(2)).points())
         self.assertEqual(tuple(a.shape), (11, 4, 2))
         np.testing.assert_array_equal(np.asarray(a), np.asarray(b))
@@ -95,7 +95,9 @@ class ReachSet(unittest.TestCase):
     def test_simulations_stay_in_the_enclosures(self):
         R = van_der_pol().reach(start(), time_step=0.005, t_final=1.0)
         # random simulations stay in the reachable sets
-        run = van_der_pol().simulate_random(start(), points=20, time_step=0.005, t_final=1.0, rng=cora.Rng(3))
+        run = van_der_pol().simulate_random(
+            start(), num_samples=20, time_step=0.005, t_final=1.0, rng=cora.Rng(3)
+        )
         x = np.asarray(torch.stack(run.points()))
         self.assertEqual(len(R.time_point), len(R.time_interval) + 1)
         for k, Z in enumerate(R.time_point):

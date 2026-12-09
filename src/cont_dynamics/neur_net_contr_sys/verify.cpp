@@ -10,15 +10,15 @@
 // depth - 1 splits. split_pieces and split_dimension, also in this file, give the pieces of the
 // first levels and the dimension a box is cut at.
 //
-// Raises Error::wrong_value if points < 1; Error::dimension_mismatch if a box passed to the
+// Raises Error::wrong_value if num_samples < 1; Error::dimension_mismatch if a box passed to the
 // splitting is no single box of dimension n; the errors of reach otherwise.
 //
 // Syntax:
-//           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);
-//           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng, split);
-//           v = sys.verify(X0, U, t_final, options, specs, points, rng, split);
-//           v = sys.verify(X0_poly, U, t_final, options, spec, points, rng, split);
-//           v = sys.verify(X0, U, t_final, options, spec, points, rng, split);
+//           v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng);
+//           v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng, split);
+//           v = sys.verify(X0, U, t_final, options, specs, num_samples, rng, split);
+//           v = sys.verify(X0_poly, U, t_final, options, spec, num_samples, rng, split);
+//           v = sys.verify(X0, U, t_final, options, spec, num_samples, rng, split);
 //
 // Inputs:
 //           sys - a plant with n states controlled by a neural network, with e external inputs
@@ -29,7 +29,7 @@
 //           options - the plant's algorithm and the network's options, as for reach
 //           specs - a list of specifications, each on its own time window, all of which must hold
 //           spec - one such specification
-//           points - the number of random runs that are simulated first, at least 1
+//           num_samples - the number of random runs that are simulated first, at least 1
 //           rng - the random number generator of the simulated runs
 //           split - how a failing set is split (optional): depth is the number of levels (default
 //             0: none), max_threads the number of threads (default 8), rule the dimension of a cut:
@@ -45,7 +45,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -272,12 +272,12 @@ template <class S>
 ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zonotope &sim_set,
                              const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options, const TimedSpecifications &specs,
-                             int64_t points, Rng &rng, const VerifySplit &split) {
+                             int64_t num_samples, Rng &rng, const VerifySplit &split) {
     ClosedLoopVerdict out;
-    out.simulations = static_cast<int>(points);
+    out.simulations = static_cast<int>(num_samples);
     // random runs, sampled at the steps of the reach
     const Trajectory traj = sys.simulate_random(
-        sim_set, U, t_final, std::min(sys.dt(), options.plant.time_step), points, 0.5, rng);
+        sim_set, U, t_final, std::min(sys.dt(), options.plant.time_step), num_samples, 0.5, rng);
     const auto [violating, sample] = aux_violating_run(specs, traj);
     if (violating >= 0) {
         // the reach from the start of the violating run, without the specification, confirms it
@@ -328,16 +328,16 @@ void aux_check_inputs(const NeurNetContrSys &self, const Interval &box) {
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
-void aux_check_inputs(int64_t points) {
-    if (!(points >= 1)) {
+void aux_check_inputs(int64_t num_samples) {
+    if (!(num_samples >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
     }
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
-void aux_check_verify_points(int64_t points) {
+void aux_check_verify_points(int64_t num_samples) {
     // the same for a zonotope, which is its own set of start points
-    if (!(points >= 1)) {
+    if (!(num_samples >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
     }
 }
@@ -393,52 +393,53 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
 
 ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                                           double t_final, const ClosedLoopOptions &options,
-                                          const TimedSpecifications &specs, int64_t points,
+                                          const TimedSpecifications &specs, int64_t num_samples,
                                           Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(points);
+        aux_check_inputs(num_samples);
     }
 
     // 1. the verdict of the random runs and the splitting
-    return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, points, rng, split);
+    return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, num_samples, rng,
+                      split);
 }
 
 ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
                                           double t_final, const ClosedLoopOptions &options,
-                                          const TimedSpecifications &specs, int64_t points,
+                                          const TimedSpecifications &specs, int64_t num_samples,
                                           Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_verify_points(points);
+        aux_check_verify_points(num_samples);
     }
 
     // 1. the verdict of the random runs and the splitting
-    return aux_verify(*this, X0, X0, U, t_final, options, specs, points, rng, split);
+    return aux_verify(*this, X0, X0, U, t_final, options, specs, num_samples, rng, split);
 }
 
 ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                                           double t_final, const ClosedLoopOptions &options,
-                                          const TimedSpecification &spec, int64_t points, Rng &rng,
-                                          const VerifySplit &split) const {
+                                          const TimedSpecification &spec, int64_t num_samples,
+                                          Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
 
     // 1. one specification is a list of one
-    return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);
+    return verify(X0, U, t_final, options, TimedSpecifications{spec}, num_samples, rng, split);
 }
 
 ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
                                           double t_final, const ClosedLoopOptions &options,
-                                          const TimedSpecification &spec, int64_t points, Rng &rng,
-                                          const VerifySplit &split) const {
+                                          const TimedSpecification &spec, int64_t num_samples,
+                                          Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
 
     // 1. one specification is a list of one
-    return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);
+    return verify(X0, U, t_final, options, TimedSpecifications{spec}, num_samples, rng, split);
 }
 
 } // namespace cora::dynamics

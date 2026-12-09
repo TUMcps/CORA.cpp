@@ -5,15 +5,18 @@
 // Error::empty_set for a polygon without area.
 //
 // Syntax:
-//           X = pgon.rand_point(N, rng);
+//           X = pgon.rand_point();
+//           X = pgon.rand_point(num_samples);
+//           X = pgon.rand_point(num_samples, rng);
 //
 // Inputs:
 //           pgon - a polygon with an area
-//           N - the number of points
-//           rng - the generator of the random numbers
+//           num_samples - the number of points, optional (default 1)
+//           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
+//             seed makes the points repeatable
 //
 // Outputs:
-//           X - the points (N, 2)
+//           X - the points (N, 2), N = num_samples
 //
 // See also: contains, triangulation
 
@@ -71,9 +74,9 @@ Triangles aux_triangles(const Polygon &P) {
 /// The points (x, y per point) from the uniform draws u: a triangle by its area, then a point of
 /// the unit square folded into it.
 std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vector<double> &u,
-                                            int64_t N) {
+                                            int64_t num_samples) {
     std::vector<double> out;
-    for (int64_t k = 0; k < N; ++k) {
+    for (int64_t k = 0; k < num_samples; ++k) {
         const double pick = u[3 * k] * T.total;
         std::size_t t = 0;
         while (t + 1 < T.cumulative.size() && T.cumulative[t] < pick) {
@@ -95,17 +98,17 @@ std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vecto
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor Polygon::rand_point_impl(int64_t N, Rng &rng) const {
+Tensor Polygon::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. the triangles that cover the polygon
     const Triangles triangles = aux_triangles(*this);
     // 2. the draws
-    std::vector<double> u(3 * std::size_t(N));
+    std::vector<double> u(3 * std::size_t(num_samples));
     // 3. uniform
     rng.uniform(u.data(), u.size(), 0, 1);
     // 4. the points
-    const std::vector<double> out = aux_fold_into_triangles(triangles, u, N);
+    const std::vector<double> out = aux_fold_into_triangles(triangles, u, num_samples);
     // 5. as a tensor
-    return Tensor::like(like_, out, {N, 2});
+    return Tensor::like(like_, out, {num_samples, 2});
 }
 
 } // namespace cora::sets

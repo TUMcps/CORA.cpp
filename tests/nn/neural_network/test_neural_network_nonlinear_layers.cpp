@@ -165,7 +165,7 @@ int aux_violations(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y
     cora::Rng rng(9);
     int violations = 0;
     const std::vector<double> y =
-        nn.evaluate(X.rand_point(100, rng, "extreme")).matrix_transpose().data();
+        nn.evaluate(X.rand_point(100, "extreme", rng)).matrix_transpose().data();
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> d = test::random_direction(rng, out);
         const double bound = test::support(Y, d);

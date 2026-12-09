@@ -84,13 +84,13 @@ class Operations(unittest.TestCase):
         self.assertAlmostEqual(self.C.support_function(np.array([0.0, 2.0])), 13.0)
         # random points: standard ones inside, extreme ones on the boundary
         rng = cora.Rng(5)
-        points = self.C.rand_point(30, rng)
+        points = self.C.rand_point(30, rng=rng)
         self.assertTrue(np.all(self.C.contains(points)))
-        extreme = self.C.rand_point(10, rng, type="extreme")
+        extreme = self.C.rand_point(10, "extreme", rng=rng)
         self.assertEqual(extreme.shape, (10, 2))
         self.assertTrue(np.all(self.C.contains(extreme)))
         with self.assertRaises(cora.errors.NoSpecificAlg):
-            self.C.rand_point(3, rng, type="gaussian")
+            self.C.rand_point(3, "gaussian", rng=rng)
 
     def test_representsa(self):
         # the types CORA answers without a conversion

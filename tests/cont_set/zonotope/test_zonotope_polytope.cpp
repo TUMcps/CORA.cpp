@@ -39,7 +39,7 @@ void facets_bound_the_zonotope(const std::string &b) {
         check(P.A().shape()[1] == n && P.A().shape()[0] % 2 == 0,
               b + ": halfspaces in " + std::to_string(n) + "D");
         check(
-            P.contains(Z.rand_point(30, rng, "extreme"), "exact", numerics::kPolytopeFacet).all() &&
+            P.contains(Z.rand_point(30, "extreme", rng), "exact", numerics::kPolytopeFacet).all() &&
                 P.contains(Z.center()),
             b + ": the zonotope is inside, " + std::to_string(n) + "D");
         const Tensor outside = Z.center() + Z.generators().abs().sum(-2) * 1.1 + 1.0;

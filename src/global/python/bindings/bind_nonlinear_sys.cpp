@@ -182,15 +182,14 @@ void bind_nonlinear_sys(py::module_ &m) {
         .def(
             "simulate_random",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                // random simulations of the nonlinear system
+                // random simulations from points of the sets of the problem of reach
                 const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
-                const int64_t points =
-                    py::cast<int64_t>(required(kwargs, "points", "simulate_random"));
-                cora::Rng &rng = py::cast<cora::Rng &>(required(kwargs, "rng", "simulate_random"));
-                return run_with_kwargs<RandomSimulationProblem, alg::NonlinearSimulate>(
-                    self, "simulate_random", args, kwargs, {"points", "rng"},
-                    [&](const RandomSimulationProblem &p, const alg::NonlinearSimulate &a) {
-                        return py::cast(sys.simulate_random(p, a, points, rng));
+                return run_simulate_random<alg::NonlinearSimulate>(
+                    self, args, kwargs,
+                    [&](const ReachProblem<Set> &p, const alg::NonlinearSimulate &a,
+                        int64_t num_samples, cora::Rng *rng) {
+                        return py::cast(rng ? sys.simulate_random(p, a, num_samples, *rng)
+                                            : sys.simulate_random(p, a, num_samples));
                     });
             },
             docs::NonlinearSys_simulate_random);
