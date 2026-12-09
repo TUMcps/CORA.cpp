@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -93,6 +93,10 @@ void checks_and_their_switch() {
     check(test::raises([&] { I.quad_map({Tensor({{1.0, 0.0}, {0.0, 1.0}})}); },
                        Error::dimension_mismatch),
           "quad_map: a matrix of the wrong size");
+    check(test::raises(
+              [&] { I.quad_map(Interval(vec({0.0, 0.0}), vec({1.0, 1.0})), {Tensor({{1.0}})}); },
+              Error::dimension_mismatch, "quad_map: the intervals differ"),
+          "quad_map: a second interval of another dimension");
     ChecksScope off(false);
     check(close(I.quad_map({Tensor({{1.0}})}).sup(), std::vector<double>{1}, 1e-14),
           "quad_map: checks off");

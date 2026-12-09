@@ -8,7 +8,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -147,6 +147,25 @@ bool raises(F f, cora::Error::Id id) {
                       << cora::Error::identifier(id) << ": " << e.what() << "\n";
         }
         return e.id() == id;
+    } catch (const std::exception &e) {
+        std::cerr << "  raised a non-CORA error: " << e.what() << "\n";
+        return false;
+    }
+    return false;
+}
+
+/// Whether calling f raises a cora::Error with the identifier `id` and a message with `text`.
+template <class F>
+bool raises(F f, cora::Error::Id id, const std::string &text) {
+    try {
+        f();
+    } catch (const cora::Error &e) {
+        const bool named = std::string(e.what()).find(text) != std::string::npos;
+        if (e.id() != id || !named) {
+            std::cerr << "  raised " << e.identifier() << ": " << e.what() << ", not " << text
+                      << "\n";
+        }
+        return e.id() == id && named;
     } catch (const std::exception &e) {
         std::cerr << "  raised a non-CORA error: " << e.what() << "\n";
         return false;

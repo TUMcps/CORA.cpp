@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -87,6 +87,9 @@ int main() {
     check(test::raises([&] { Q.get_subset({9}, Interval(vec({0.0}), vec({0.5}))); },
                        Error::wrong_value),
           "get_subset: an unknown identifier in an interval");
+    check(test::raises([&] { Q.get_subset({1, 2}, Interval(vec({0.0}), vec({0.5}))); },
+                       Error::wrong_value, "get_subset: val needs one interval"),
+          "get_subset: too few intervals");
     ChecksScope off(false);
     check(Q.get_subset({1}, vec({0.5})).dim() == 2, "get_subset: valid with the checks off");
     return test::finish("poly_zonotope get_subset");

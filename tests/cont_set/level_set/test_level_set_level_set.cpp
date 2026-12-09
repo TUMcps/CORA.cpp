@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -60,9 +60,13 @@ int main() {
     check(test::raises([] { LevelSet(Expr::var(2), 2, CompOp::le); },
                        Error::wrong_input_in_constructor),
           "LevelSet: a state beyond the dimension");
+    // wrong inputs are refused
     const LevelSet ls(test::circle(0, 0, 1), 2, CompOp::eq);
     check(test::raises([&] { ls.fun_han(Tensor::zeros({1, 3})); }, Error::dimension_mismatch),
           "fun_han: rows");
+    check(test::raises([&] { ls.fun_han(test::box({0, 0, 0}, {1, 1, 1})); },
+                       Error::dimension_mismatch, "fun_han: the interval"),
+          "fun_han: an interval of another dimension");
     check(test::raises([&] { ls.gradient(1, 0); }, Error::wrong_value), "gradient: index");
     ChecksScope off(false);
     check(ls.fun_han(Tensor::zeros({1, 2})).data()[0] == -1.0, "fun_han: valid with checks off");

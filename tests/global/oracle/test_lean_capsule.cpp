@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@capsule/center.m
@@ -39,7 +39,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 #include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "testing.h"
@@ -47,6 +51,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -74,14 +79,32 @@ Tensor aux_point(oracle::Random &rnd, const Capsule &C, double offset) {
     return Tensor::from_data(p, {int64_t(p.size())});
 }
 
+/// An answer with a nonempty error interval is not a capsule of doubles: gather refuses it, and
+/// takes the same answer without the error. The answer is made by hand, no oracle is asked.
+void aux_inexact_answer() {
+    const Capsule C(test::vec({0.0, 1.0}), test::vec({1.0, 2.0}), 0.5);
+    const lean::Capsule sent(C);
+    lean::Json answer = sent.to_json();
+    const std::string &dtype = sent.dtype();
+    const Capsule back = lean::Capsule::from_json(dtype, answer).gather();
+    test::check(test::close(back.c(), C.c(), 0) && test::close(back.r(), C.r(), 0),
+                "gather: an exact answer");
+    answer.set("E", lean::Interval(Interval(test::vec({0.0}), test::vec({1.0}))).to_json());
+    test::check(!lean::Capsule::from_json(dtype, answer).exact(), "an answer with an error");
+    test::check(test::raises([&] { lean::Capsule::from_json(dtype, answer).gather(); },
+                             Error::wrong_value, "lean: the oracle's capsule"),
+                "gather: a nonempty error interval");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    aux_inexact_answer();
     if (!oracle::available()) {
-        return 0;
+        return test::finish("lean capsule");
     }
     oracle::run("capsule.center", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);

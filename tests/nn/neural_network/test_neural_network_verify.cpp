@@ -8,9 +8,9 @@
 // every switch of CORA's verify run. exact_backprop's F-radius gradient is the difference quotient.
 // Many cases of few polytopes (lindex) decide chunk by chunk.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -1111,6 +1111,41 @@ void crown_windows(const std::string &b) {
     check(backed, b + ": the windows out of memory back off to the whole layers' bounds");
     check(same, b + ": CROWN's bounds on the windows are the whole layers' bounds");
     check(holds && narrower, b + ": the windows' bounds hold the sampled inputs and narrow some");
+}
+
+/// The branch and bound bounds one interval: a batch of two is refused by the table of affine-bab
+/// and by each entry of crown-bab, before anything else is read.
+void bab_one_interval(const std::string &b) {
+    Rng rng(71);
+    const NeuralNetwork nn = aux_network(rng, {3, 6, 2}, Activation::relu);
+    const ZonoNet net(nn, 3, 2, "bounds", "length");
+    // two intervals in one call
+    const Tensor x = Tensor({{0.1, -0.2, 0.3}, {0.0, 0.1, -0.1}}),
+                 r = Tensor({{0.5, 0.4, 0.5}, {0.3, 0.3, 0.3}});
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, x.zeros_like({2, 0}), nullptr, true);
+    // the rows of a polytope and the options, nothing of which is read before the refusal
+    const ZonoBounds bounds;
+    const Tensor rows = Tensor({{1.0, 0.0}}), offsets = Tensor({0.0});
+    const CrownBabOptions o;
+    std::map<std::string, double> stats;
+    const auto confirmed = [](const Tensor &) { return false; };
+    // each entry of the branch and bound refuses with its own name
+    check(test::raises([&] { priv_affine_table(out, net, bounds, x, r, {}, 1 << 20); },
+                       Error::wrong_value, "affine-bab bounds one interval"),
+          b + ": affine-bab: a batch of two intervals");
+    check(test::raises(
+              [&] { priv_crown_bab(out, net, bounds, x, r, rows, offsets, o, confirmed, stats); },
+              Error::wrong_value, "crown-bab bounds one interval"),
+          b + ": crown-bab: a batch of two intervals");
+    check(
+        test::raises([&] { priv_crown_bab_roots(out, net, bounds, x, r, rows, offsets, o, stats); },
+                     Error::wrong_value, "crown-bab bounds one interval"),
+        b + ": crown-bab roots: a batch of two intervals");
+    check(test::raises(
+              [&] { priv_crown_bab_slopes(out, net, bounds, x, r, rows, offsets, o, stats); },
+              Error::wrong_value, "crown-bab bounds one interval"),
+          b + ": crown-bab slopes: a batch of two intervals");
 }
 
 /// priv_crown_bab on nets of other activations (a product, a softmax's exp and reciprocal): its
@@ -2408,6 +2443,7 @@ int main() {
         affine_forms(b);
         affine_bab_verdicts(b);
         crown_bab_other_layers(b);
+        bab_one_interval(b);
         crown_bounds(b);
         softmax_lse(b);
         // the dual certificates, on rows of very different norms too

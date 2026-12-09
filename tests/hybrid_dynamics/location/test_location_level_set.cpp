@@ -3,11 +3,12 @@
 // A particle moves right at speed 1 (x' = (1 + u, 0)); the invariant is the unit disc, a guard is
 // the unit circle. The reach stops when the sets have left the disc, the circle is hit by the
 // sets that cross it, a set moving inward is dropped by the flow check, and a set that reaches the
-// guard is enclosed around the circle (guardIntersect_levelSet).
+// guard is enclosed around the circle (guardIntersect_levelSet), and a guard of inequalities is
+// refused by the intersection, not by the tightening of the interval.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -163,6 +164,15 @@ void the_enclosure_is_around_the_circle(const std::string &b) {
           b + ": the jump set is around x = 1");
 }
 
+/// A guard of inequalities cannot tighten the interval of a set (equalities only): that refusal is
+/// caught and the interval stays as it is, so the error is the intersection's own.
+void an_inequality_guard_is_refused_by_the_intersection(const std::string &b) {
+    const LevelSet disc(circle(), 2, CompOp::le);
+    check(test::raises([&] { priv_guard_intersect_level_set({box_at(0.5, 0.0)}, disc); },
+                       Error::not_supported, "LevelSet::intersect"),
+          b + ": the intersection refuses an inequality, not the tightening");
+}
+
 /// The constructors take level sets and check their dimension.
 void construction() {
     const LinearReset id(Tensor::eye(2));
@@ -187,6 +197,7 @@ int main() {
         the_flow_decides(b);
         the_flow_bound_on_a_hyperplane(b);
         the_enclosure_is_around_the_circle(b);
+        an_inequality_guard_is_refused_by_the_intersection(b);
     });
     construction();
     ChecksScope off(false);

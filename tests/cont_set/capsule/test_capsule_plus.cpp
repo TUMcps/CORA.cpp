@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -74,6 +74,9 @@ void checks_and_their_switch() {
           "plus: dimension");
     check(test::raises([&] { A.plus(vec({1.0, 2.0, 3.0})); }, Error::dimension_mismatch),
           "plus: vector");
+    const Interval I3(vec({0.0, 0.0, 0.0}), vec({1.0, 1.0, 1.0}));
+    check(test::raises([&] { A.plus(I3); }, Error::dimension_mismatch, "plus: the interval"),
+          "plus: an interval of another dimension");
     const Tensor on = A.plus(A).r();
     ChecksScope off(false);
     check(close(A.plus(A).r(), on, 0), "plus: the same with the checks off");
