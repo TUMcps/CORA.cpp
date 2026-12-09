@@ -118,8 +118,9 @@ inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below th
 inline constexpr double kKrylovError = 1e-10;       ///< Krylov: default tolerance of the bound
 inline constexpr double kTaylorStepMatch = 1e-10;   ///< step sizes this close share a cache entry
 inline constexpr double kBatchNormEpsilon = 1e-5;   ///< nnBatchNormLayer: the variance's offset
-inline constexpr double kBoxMargin = 1e-10;  ///< the absolute margin of an inflated enclosure
-inline constexpr double kNewtonStep = 1e-10; ///< a Newton step of this 2-norm ends the iteration
+inline constexpr double kBoxMargin = 1e-10;     ///< the absolute margin of an inflated enclosure
+inline constexpr double kContractSlope = 1e-10; ///< a contractor solves for a factor only above it
+inline constexpr double kNewtonStep = 1e-10;    ///< a Newton step of this 2-norm ends the iteration
 inline constexpr double kInternalConsistency = 1e-9; ///< recomputed bounds agree up to this
 /// Nonlinear adaptive: a horizon this close to the step counts as equal.
 inline constexpr double kHorizonMatch = 1e-3;

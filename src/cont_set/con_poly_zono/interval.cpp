@@ -52,7 +52,7 @@ Interval ConPolyZono::interval_impl() const {
 
 Tensor ConPolyZono::support_function_impl(const Tensor &d) const {
     // 1. the support function of the zonotope
-    return zonotope().support_function(d);
+    return zonotope("drop").support_function(d);
 }
 
 } // namespace cora::sets

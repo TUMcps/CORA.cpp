@@ -87,7 +87,7 @@
   "contSet/conPolyZono/splitLongestGen": "oracle",
   "contSet/conPolyZono/supportFunc_": "property",
   "contSet/conPolyZono/vertices_": "property",
-  "contSet/conPolyZono/zonotope": "oracle",
+  "contSet/conPolyZono/zonotope": "property",
   "contSet/conZonotope/and_": "oracle",
   "contSet/conZonotope/approximateBoundsWithGPU": "oracle",
   "contSet/conZonotope/cartProd_": "oracle",

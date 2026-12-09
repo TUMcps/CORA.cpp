@@ -956,7 +956,9 @@ backend (`test_lean_con_poly_zono`, `test_lean_con_poly_zono_split`):
 | `project`, `lift_` | `project`, `lift` | the coordinates taken |
 | `compact_`, `reduce` | `compact`, `reduce` (girard) | `PolyZonotope::compact_gens` and `PolyLevelSet::compact`; the stable ranking of `[G; GI]` |
 | `split`, `getSubset`, `splitDepFactor`, `splitLongestGen` | `split` with the interval `I` (`ConPolyZono.splitWith`), `getSubset`, `splitDepFactor`, `splitLongestGen` | CORA.cpp's interval cut at `(inf + sup) / 2`, each half's zonotope; the binomial terms of CORALean's `getSubset`, unmerged, a zero term `+0` |
-| `interval`, `zonotope`, `polyZonotope`, `isequal`, `representsa_` (point) | the same names | `c -+ sum |G| -+ sum |GI|`; both blocks side by side |
+| `interval`, `zonotope`, `polyZonotope`, `isequal`, `representsa_` (point) | the same names | `c -+ sum |G| -+ sum |GI|`; `zonotope("drop")`: both blocks side by side |
+
+The op `zonotope` is CORALean's `ConPolyZono.zonotope`, which ignores the exponents and the constraints; CORA's `zonotope(cPZ, method)` contracts the factor domain first and is `property` (MATLAB values, `test_con_poly_zono_zonotope`) until CORALean defines it.
 
 Not served, and so `property` or not ported: `supportFunc_` (CORALean's bound takes a bound of the
 dependent part as an argument; CORA.cpp's is the zonotope's), `vertices_`/plot (split pieces drawn as

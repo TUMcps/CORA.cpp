@@ -60,6 +60,13 @@ class Bindings(unittest.TestCase):
         self.assertTrue(S.constraints.contains(np.array([[0.5, -0.4]]), tol=1e-12))
         self.assertIsInstance(S.poly_zonotope(), cora.sets.PolyZonotope)
         self.assertIsInstance(S.zonotope(), cora.sets.Zonotope)
+        # the constraint cuts the factor domain: the default 'linearize' against 'drop' and 'none'
+        self.assertEqual(S.zonotope("drop").nr_generators, 3)
+        self.assertEqual(S.zonotope("none").nr_generators, 3)
+        self.assertEqual(S.zonotope("forwardBackward").nr_generators, 6)
+        np.testing.assert_allclose(S.zonotope().center, S.zonotope("linearize").center)
+        with self.assertRaises(cora.errors.WrongValue):
+            S.zonotope("fixpoint")
         Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2))
         self.assertEqual(cora.sets.ConPolyZono(Z).G.shape, (2, 2))
         self.assertEqual(cora.sets.ConPolyZono.origin(2).dim, 2)

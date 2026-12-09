@@ -2,8 +2,8 @@
 //
 // The set is split along its longest generators (split_longest_gen) four times; a piece whose
 // constraint cannot hold (the interval enclosure of the rows' polynomial, PolyLevelSet::lhs, misses
-// 0) is dropped, and each other piece is drawn as its zonotope (zonotope()). CORA plots the union
-// of the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
+// 0) is dropped, and each other piece is drawn as its zonotope (zonotope("drop")). CORA plots the
+// union of the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
 //
 // Syntax:
 //           V = cPZ.vertices();
@@ -93,7 +93,7 @@ std::vector<Outline> ConPolyZono::vertices_impl() const {
     std::vector<Outline> out;
     // 4. each piece drawn as its zonotope
     for (const ConPolyZono &S : pieces) {
-        for (Outline &P : S.zonotope().vertices()) {
+        for (Outline &P : S.zonotope("drop").vertices()) {
             out.push_back(std::move(P));
         }
     }
