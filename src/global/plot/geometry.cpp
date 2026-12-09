@@ -24,7 +24,7 @@
 //           x1 - the upper limit of the x axis
 //           y0 - the lower limit of the y axis
 //           y1 - the upper limit of the y axis
-//           boxes - the intervals {x0, x1, y0, y1} of the drawn polygons in the unit square of the
+//           boxes - the boxes {x0, x1, y0, y1} of the drawn polygons in the unit square of the
 //             axes
 //           w - the width of the legend in the unit square
 //           h - the height of the legend in the unit square
@@ -32,7 +32,7 @@
 // Outputs:
 //           p - the polygon without the dropped vertices
 //           faces - the faces of the hull, each a polygon seen counter-clockwise from outside
-//           boxes - the interval {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
+//           boxes - the box {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
 //           corner - 0 upper right, 1 upper left, 2 lower left, 3 lower right
 //
 // See also: cora/global/plot/geometry.h, cora/global/plot/figure.h

@@ -189,7 +189,7 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
         aux_check_inputs(*this, S, M);
     }
 
-    // 1. the second bundle is replaced by the zonotope of its interval
+    // 1. the second bundle is replaced by the zonotope of its interval enclosure
     const Zonotope around = aux_box_zonotope(S);
     // 2. then it is a zonotope shift
     std::vector<Zonotope> hulls;

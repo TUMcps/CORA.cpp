@@ -246,7 +246,7 @@ int64_t aux_batch_size(const std::vector<int64_t> &lead) {
     return B;
 }
 
-/// The bounds of a batch without constraints: the zonotope's interval and the unit box.
+/// The bounds of a batch without constraints: the zonotope's interval enclosure and the unit box.
 Bounds aux_unconstrained(const Tensor &c, const Tensor &G, const Tensor &dr) {
     const int64_t B = c.shape()[0], m = G.shape()[2];
     const Tensor radius = dr + G.abs_sum();

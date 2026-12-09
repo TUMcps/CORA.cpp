@@ -96,7 +96,7 @@ ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t m
     const Tensor sorted = Z.G.take_along_axis(rows, 1);
     // 7. the interval enclosure of the rest
     const Tensor box = sorted.slice(1, keep, q).abs().sum(1);
-    // 8. the interval as diagonal generators
+    // 8. the box as diagonal generators
     const Tensor diagonal = box.expand_dims(-1).multiply(box.eye_like(n).expand_dims(0));
     // 9. the reduced batch
     return {Z.c, Tensor::concat({sorted.slice(1, 0, keep), diagonal}, 1), Z.dr};

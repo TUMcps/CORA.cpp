@@ -1,8 +1,8 @@
 // capsule - a capsule that contains a zonotope
 //
 // The zonotope is rotated into the basis B of the left singular vectors of [-G, G], where its
-// interval is tight; the capsule of that interval is rotated back. B is orthogonal, so the radius
-// stays.
+// interval enclosure is tight; the capsule of that enclosure is rotated back. B is orthogonal, so
+// the radius stays.
 //
 // Syntax:
 //           Capsule C = Z.capsule();
@@ -11,8 +11,8 @@
 //           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           C - a capsule that contains Z: center and generator are those of the interval in the
-//             basis B rotated back (n), the radius is that of the capsule of the interval ()
+//           C - a capsule that contains Z: center and generator are those of the interval enclosure
+//             in the basis B rotated back (n), the radius is that of its capsule ()
 //
 // See also: interval, Interval::capsule, Capsule::Capsule
 

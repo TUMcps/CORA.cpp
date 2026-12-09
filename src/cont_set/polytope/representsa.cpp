@@ -221,7 +221,8 @@ bool aux_is_point(const Polytope &P, Tol tol) {
     return !full && subspace.shape().back() == 0;
 }
 
-/// Whether the origin is the set: it contains the origin and its interval is smaller than tol.
+/// Whether the origin is the set: it contains the origin and its interval enclosure is smaller than
+/// tol.
 bool aux_is_origin(const Polytope &P, double tol) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol).all()) {

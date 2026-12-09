@@ -252,7 +252,7 @@ double aux_level_flow_at(const NonlinearSys &sys, const LevelSet &guard, double 
 }
 
 /// Whether the flow may point out along the gradient at some point of the set S: the fast test at
-/// the center, then the upper bound of outside * grad g' f over the PCA interval of S by Taylor
+/// the center, then the upper bound of outside * grad g' f over the PCA box of S by Taylor
 /// models.
 bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double outside, const Set &S,
                           const Zonotope &U_state) {

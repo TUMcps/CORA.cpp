@@ -90,7 +90,7 @@ PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
         aux_check_inputs(*this, M);
     }
 
-    // 1. center and radius of the matrix; largest |x| of the set, |center| + rad of its interval
+    // 1. center and radius of the matrix; largest |x| of the set, |center| + rad of its enclosure
     const Tensor Mc = (M.sup() + M.inf()) * 0.5, R = M.half_width();
     // 2. the interval enclosure of the set
     const Interval box = interval();

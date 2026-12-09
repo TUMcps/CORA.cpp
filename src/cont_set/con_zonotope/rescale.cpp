@@ -146,7 +146,7 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
                  std::vector<double> &hi) {
     constexpr double kInf = std::numeric_limits<double>::infinity();
     const int64_t w = m + 1;
-    // the ranges start unbounded; the factors start in the interval
+    // the ranges start unbounded; the factors start in the unit box
     std::vector<double> range_lo(std::size_t(m), -kInf), range_hi(std::size_t(m), kInf);
     lo.assign(std::size_t(m), -1.0);
     hi.assign(std::size_t(m), 1.0);

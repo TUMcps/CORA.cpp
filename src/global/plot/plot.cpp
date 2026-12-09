@@ -363,7 +363,7 @@ void aux_add_time_points(Figure &fig, const ReachSet<S> &R, const PlotDims &dims
     layer.dashed = true;
 }
 
-// Over its time interval a set is an interval; a time-point set is a vertical line.
+// Over its time interval a set is a rectangle; a time-point set is a vertical line.
 template <class S>
 std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim, double dt,
                                      bool intervals, int64_t step) {

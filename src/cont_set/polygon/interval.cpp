@@ -1,7 +1,7 @@
 // interval - the interval enclosure of a polygon
 //
-// The union of the intervals of the pieces, each by Polytope::interval, combined from the last
-// piece to the first; a polygon without piece gives the empty interval.
+// The union of the interval enclosures of the pieces, each by Polytope::interval, combined from the
+// last piece to the first; a polygon without piece gives the empty interval.
 //
 // Syntax:
 //           I = pgon.interval();

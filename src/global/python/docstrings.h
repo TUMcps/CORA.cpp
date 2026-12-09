@@ -190,15 +190,15 @@ inline constexpr const char *Capsule_origin = "The capsule that is the origin of
 // Capsule_plus
 inline constexpr const char *Capsule_plus =
     "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
-    "and the length of the shorter one joins the radius; with a vector the center shifts; "
-    "with an interval or a zonotope the center shifts by the interval's, the radius grows by "
-    "its radius.";
+    "and the length of the shorter one joins the radius; a vector shifts the center; an "
+    "interval or zonotope shifts it by the center of its interval enclosure, the radius grows "
+    "by its own.";
 
 // Capsule_polytope
 inline constexpr const char *Capsule_polytope =
     "The polytope of the capsule: exact for a segment or a point, in one dimension, else "
-    "method \"outer\" encloses it by the interval in the basis of the generator (\"exact\": "
-    "Error::no_exact_alg, \"inner\": Error::not_supported).";
+    "method \"outer\" encloses it by the interval enclosure in the basis of the generator "
+    "(\"exact\": Error::no_exact_alg, \"inner\": Error::not_supported).";
 
 // Capsule_r
 inline constexpr const char *Capsule_r = "The radius r (...) of the ball.";
@@ -555,9 +555,9 @@ inline constexpr const char *ConZonotope_rescale =
 
 // ConZonotope_split
 inline constexpr const char *ConZonotope_split =
-    "The two halves of the set cut at the center of coordinate N (0-based) of its interval: "
-    "the intersections with the halves of the interval; and the list for every coordinate "
-    "(split(cZ)). They cover the set. Not a batch.";
+    "The two halves of the set cut at the center of coordinate N (0-based) of its interval "
+    "enclosure: the intersections with the halves of that enclosure; and the list for every "
+    "coordinate (split(cZ)). They cover the set. Not a batch.";
 
 // ConZonotope_split_2
 inline constexpr const char *ConZonotope_split_2 =
@@ -675,7 +675,7 @@ inline constexpr const char *ContSet_enlarge =
 
 // ContSet_interval
 inline constexpr const char *ContSet_interval =
-    "The smallest axis-aligned interval containing the set.";
+    "The tightest axis-aligned interval enclosure of the set.";
 
 // ContSet_is_bounded
 inline constexpr const char *ContSet_is_bounded =
@@ -2458,8 +2458,8 @@ inline constexpr const char *NeuralNetwork_output_dim = "The number of outputs."
 // NeuralNetwork_reduce_generators
 inline constexpr const char *NeuralNetwork_reduce_generators =
     "The generator reduction of a batch: of the batch's generators keep the max_gens - n "
-    "first of the ascending lengths, the others become the interval diag(sum |g|); (B, "
-    "max_gens, n). A batch with at most max_gens - n generators is kept.";
+    "first of the ascending lengths, the others become the box diag(sum |g|); (B, max_gens, "
+    "n). A batch with at most max_gens - n generators is kept.";
 
 // NeuralNetwork_root_layer
 inline constexpr const char *NeuralNetwork_root_layer =
@@ -4157,8 +4157,8 @@ inline constexpr const char *Zonotope_box =
 
 // Zonotope_capsule
 inline constexpr const char *Zonotope_capsule =
-    "The capsule that holds the zonotope: its interval in the basis of the left singular "
-    "vectors of [-G, G], as a capsule, rotated back. Not a batch.";
+    "The capsule that holds the zonotope: its interval enclosure in the basis of the left "
+    "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Zonotope_cart_prod
 inline constexpr const char *Zonotope_cart_prod =
@@ -4791,7 +4791,7 @@ inline constexpr const char *lean_Fullspace_enclose_points =
     "R^n of the dimension of the points (n, N), and R^N.";
 
 // lean_Fullspace_inf
-inline constexpr const char *lean_Fullspace_inf = "R^n, and the oracle's interval of it.";
+inline constexpr const char *lean_Fullspace_inf = "R^n, and the oracle's interval enclosure of it.";
 
 // lean_Fullspace_intersect
 inline constexpr const char *lean_Fullspace_intersect =

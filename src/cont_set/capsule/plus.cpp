@@ -2,8 +2,8 @@
 //
 // The sum of two capsules is enclosed: the centers add, the longer generator stays (ours on a tie)
 // and the length of the shorter one joins the radius. A point shifts the center. An interval or a
-// zonotope shifts it by the center of its interval and widens the radius by the Euclidean norm of
-// the interval's half-widths. An empty operand gives the empty capsule.
+// zonotope shifts it by the center of its interval enclosure and widens the radius by the Euclidean
+// norm of the half-widths of that enclosure. An empty operand gives the empty capsule.
 //
 // Syntax:
 //           Cres = C.plus(S);

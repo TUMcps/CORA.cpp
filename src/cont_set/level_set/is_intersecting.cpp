@@ -1,10 +1,10 @@
 // is_intersecting - whether a level set may meet a set
 //
-// The set is replaced by its interval and the constraints are evaluated over it; every constraint
-// must pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol, '==' needs
-// the lower bound below 0 and the upper bound above 0, each up to tol (docs/cora-differences.md).
-// False is certain, true says nothing (the interval can be larger than the set). An empty set meets
-// nothing. Raises Error::dimension_mismatch if the dimensions differ.
+// The set is replaced by its interval enclosure and the constraints are evaluated over it; every
+// constraint must pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol,
+// '==' needs the lower bound below 0 and the upper bound above 0, each up to tol
+// (docs/cora-differences.md). False is certain, true says nothing (the enclosure can be larger than
+// the set). An empty set meets nothing. Raises Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
 //           b = L.is_intersecting(S);

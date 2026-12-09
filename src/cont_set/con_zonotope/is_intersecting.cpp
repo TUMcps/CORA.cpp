@@ -60,8 +60,8 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the intervals of two sets overlap in every coordinate (an empty interval overlaps
-/// nothing).
+/// Whether the interval enclosures of two sets overlap in every coordinate (an empty interval
+/// overlaps nothing).
 bool aux_boxes_overlap(const Interval &a, const Interval &b) {
     if (a.is_empty() || b.is_empty()) {
         return false;

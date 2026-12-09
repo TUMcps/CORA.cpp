@@ -51,8 +51,8 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The p-norm of the largest magnitudes of the coordinates of the interval: the sum for 1, the
-/// 2-norm for 2, the maximum else.
+/// The p-norm of the largest magnitudes of the coordinates of the interval enclosure: the sum for
+/// 1, the 2-norm for 2, the maximum else.
 Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
     const Tensor largest = box.inf().abs().maximum(box.sup().abs());
     if (type == Tensor::Norm::one) {
@@ -84,7 +84,7 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
         }
         return interval_impl().norm(type);
     }
-    // 3. the Frobenius norm of the interval
+    // 3. the Frobenius norm of the interval enclosure
     if (type == Tensor::Norm::fro) {
         return interval_impl().norm(type);
     }

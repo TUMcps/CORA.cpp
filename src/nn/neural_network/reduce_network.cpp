@@ -91,7 +91,7 @@ Tensor aux_times(const Tensor &W, const Tensor &x) {
     return W.matmul(x.expand_dims(-1)).squeeze(-1);
 }
 
-/// The interval of a zonotope: c -+ sum |g|.
+/// The interval enclosure of a zonotope: c -+ sum |g|.
 Box aux_box(const Zonotope &Z) {
     const Tensor reach = Z.generators().abs().sum(-2);
     return {Z.center() - reach, Z.center() + reach};
@@ -294,7 +294,7 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
             c.dc[j] = c.dc[j].take(keep, 0);
             c.dr[j] = c.dr[j].take(keep, 0);
         }
-        // the set through the reduced layer, and its interval for the next one
+        // the set through the reduced layer, and its interval enclosure for the next one
         S = aux_act_set(c.act[j], aux_affine_set(c, j, S));
         bounds = aux_box(S);
     }

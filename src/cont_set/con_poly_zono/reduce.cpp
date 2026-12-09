@@ -192,7 +192,7 @@ ConPolyZono ConPolyZono::reduce(int order) const {
     const Kept kept = aux_kept_generators(X, order);
     // 4. the interval enclosure of the dropped generators
     const std::vector<double> r = aux_dropped_box(X, kept);
-    // 5. the reduced set: the kept generators and the interval, the same constraints
+    // 5. the reduced set: the kept generators and the box, the same constraints
     return {aux_reduced_zonotope(X, kept, r), X.cons_};
 }
 

@@ -146,7 +146,7 @@ std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::Polytope
                                        const sets::Zonotope &U_state, bool certified = true);
 
 /// CORA's checkFlow for a level set guard: the sets whose flow along the outward gradient may be
-/// positive, by the flow at the center, else by Taylor models over the PCA interval of the set.
+/// positive, by the flow at the center, else by Taylor models over the PCA box of the set.
 /// The orientation of the guard is decided by the center of the first set (aux_getOutside).
 std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::LevelSet &guard,
                                        const std::vector<sets::Set> &R,

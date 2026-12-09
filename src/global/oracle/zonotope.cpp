@@ -368,7 +368,7 @@ double Zonotope::support_function(const Tensor &dir, const std::string &type) co
 double Zonotope::radius(int k) const {
     return ask("zonotope.radius", {{"Z", *this}, {"k", k}}).get<double>("value");
 }
-// CORA's radius, from the half-widths of the interval
+// CORA's radius, from the half-widths of the interval enclosure
 double Zonotope::radius_cora(int k) const {
     return ask("zonotope.radiusCora", {{"Z", *this}, {"k", k}}).get<double>("value");
 }

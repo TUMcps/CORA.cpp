@@ -2,7 +2,7 @@
 //
 // Per basis B, the sets are enclosed by the interval enclosure of their images B'R, united, and
 // mapped back; that zonotope is cut by the guard (its rows kept on the factors, ConZonotope::cut),
-// and the cut is enclosed by its interval in the same basis (priv_box_cut: Fourier-Motzkin passes,
+// and the cut is enclosed by its box in the same basis (priv_box_cut: Fourier-Motzkin passes,
 // the dual certificates of linear programs, or both). Several bases give a bundle. A basis that is
 // orthogonal only up to rounding widens the parallelotope and the member by the interval enclosure
 // of (I - B B') x (priv_defect).

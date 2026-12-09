@@ -42,7 +42,7 @@ namespace cora::sets {
 Interval ZonoBundle::interval_impl() const {
     // 1. the interval enclosure of the first member
     Interval I = Z_.front().interval();
-    // 2. intersect it with the interval of each further member
+    // 2. intersect it with the interval enclosure of each further member
     for (std::size_t i = 1; i < Z_.size(); ++i) {
         I = I.intersect(Z_[i].interval());
     }

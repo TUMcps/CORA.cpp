@@ -1,7 +1,7 @@
 // is_full_dim - whether a constrained zonotope has a nonempty interior, and the subspace it spans
 //
 // The free directions are those that the equalities and the unit box leave to the factors. CORA
-// tests rank(G null(A)) = n, which holds for a set that the interval pins to a point and for an
+// tests rank(G null(A)) = n, which holds for a set that the unit box pins to a point and for an
 // empty one; the factors that the programs fix are left out here (docs/cora-differences.md). Not a
 // batch.
 //
@@ -63,7 +63,7 @@ std::pair<bool, Tensor> aux_span(const Tensor &Gf, int64_t n, double tol) {
 }
 
 /// The generators G N of the directions in which the set can move: the factors that are not fixed
-/// by the constraints and the interval, restricted to the null space of their constraint columns.
+/// by the constraints and the unit box, restricted to the null space of their constraint columns.
 std::optional<Tensor> aux_free_generators(const ConZonotope &cz) {
     const HostConZonotope H = priv_host_con_zonotope(cz);
     if (priv_is_empty(H)) {

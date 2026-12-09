@@ -39,7 +39,7 @@ Tensor Zonotope::ball_radius() const {
 
     // 1. the generators' total length bounds the radius
     const Tensor lengths = G_.vector_norm(Tensor::Norm::two, -1).sum(-1);
-    // 2. so does the diagonal of the interval
+    // 2. so does the diagonal of the interval enclosure
     const Tensor box = interval().half_width().vector_norm(Tensor::Norm::two, -1);
     // 3. radius: the smaller bound
     return lengths.minimum(box);

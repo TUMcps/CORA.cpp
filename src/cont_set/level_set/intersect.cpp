@@ -1,15 +1,15 @@
 // intersect - the intersection of a level set f(x) = 0 with a polynomial zonotope
 //
-// The interval of the polynomial zonotope is contracted to the level set (tighten_domain). Then f
-// is expanded to second order at the center m of the interval, with the Lagrange remainder rem of
-// the third derivatives over the interval, and solved for the state var with the largest partial
-// derivative: x_var = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var, for the
-// deviations d_i = r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope in the
-// factors alpha_i that holds the intersection. If f_var is 0, or the error 2 rad(rem + 1/2 d' H d)
-// exceeds twice the radius of the interval in var, the interval is returned. A set without extent
-// (a point) is kept if f of the point is below 0 or within the repository tolerance of 0. Raises
-// Error::not_supported unless the level set has one constraint with '=='; Error::dimension_mismatch
-// if the dimensions differ.
+// The interval enclosure of the polynomial zonotope is contracted to the level set
+// (tighten_domain). Then f is expanded to second order at the center m of the interval, with the
+// Lagrange remainder rem of the third derivatives over the interval, and solved for the state var
+// with the largest partial derivative: x_var = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2
+// d' H d) / f_var, for the deviations d_i = r_i alpha_i, alpha in [-1, 1]. The result is a
+// polynomial zonotope in the factors alpha_i that holds the intersection. If f_var is 0, or the
+// error 2 rad(rem + 1/2 d' H d) exceeds twice the radius of the interval in var, the interval is
+// returned. A set without extent (a point) is kept if f of the point is below 0 or within the
+// repository tolerance of 0. Raises Error::not_supported unless the level set has one constraint
+// with '=='; Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
 //           R = L.intersect(S);

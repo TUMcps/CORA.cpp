@@ -103,7 +103,7 @@ Zonotope Polytope::zonotope(const std::string &method) const {
     const Tensor R = aux_sqrtm(E.Q()), q = E.q().expand_dims(-1);
     // 7. the vertices in them
     const Tensor Y = R.pinv().matmul(V - q);
-    // 8. their interval
+    // 8. their interval enclosure
     const Tensor lower = Y.min(-1, true), upper = Y.max(-1, true);
     // 9. center and radius
     const Tensor center = (upper + lower) * 0.5, radius = (upper - lower) * 0.5;
