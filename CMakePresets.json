@@ -15,6 +15,13 @@
       "cacheVariables": { "CORACPP_TORCH": "OFF", "CORACPP_PYTHON": "OFF" }
     },
     {
+      "name": "dev",
+      "displayName": "C++ only, for development: Ninja, the compiler cache, a shared library, a fast linker (if found)",
+      "inherits": "core",
+      "generator": "Ninja",
+      "cacheVariables": { "CORACPP_CCACHE": "ON", "CORACPP_SHARED": "ON", "CORACPP_LINKER": "auto" }
+    },
+    {
       "name": "coverage",
       "displayName": "C++ only, gcov counters, -O0 without -g, warnings not errors (linux-core gates them) (scripts/coverage/benchmarks.py)",
       "inherits": "base",
@@ -93,6 +100,7 @@
       "environment": { "NINJA_STATUS": "[%p %e s] " }
     },
     { "name": "core", "configurePreset": "core", "inherits": "base" },
+    { "name": "dev", "configurePreset": "dev", "inherits": "base" },
     { "name": "coverage", "configurePreset": "coverage", "inherits": "base", "configuration": "Release" },
     { "name": "torch", "configurePreset": "torch", "inherits": "base" },
     { "name": "python", "configurePreset": "python", "inherits": "base" },
@@ -110,6 +118,7 @@
       "execution": { "jobs": 4 }
     },
     { "name": "core", "configurePreset": "core", "inherits": "base" },
+    { "name": "dev", "configurePreset": "dev", "inherits": "base" },
     { "name": "coverage", "configurePreset": "coverage", "inherits": "base", "configuration": "Release" },
     { "name": "torch", "configurePreset": "torch", "inherits": "base" },
     { "name": "python", "configurePreset": "python", "inherits": "base" },

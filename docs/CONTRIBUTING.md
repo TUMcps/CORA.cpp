@@ -637,6 +637,15 @@ scripts/with_env.sh python -m unittest discover -s tests/python
 scripts/with_env.sh cmake --install build --prefix /tmp/cora   # the package of find_package(CORA)
 ```
 
+For the C++ alone, `cmake --preset dev && cmake --build --preset dev --target <test>` builds into `build/dev` with
+Ninja, the compiler cache (`CORACPP_CCACHE`: ccache or sccache when found), a shared `libcora`
+(`CORACPP_SHARED`; static everywhere else) and the fastest linker found (`CORACPP_LINKER=auto`: mold, lld, gold). A
+fresh worktree then compiles almost nothing (the cache is shared; with `base_dir=/` across worktrees), and linking
+dominates: measured on 115 test programs (2026-12-09, `-j5`), a warm fresh build took 22 s with the static library and
+GNU ld, 7 s shared; after a change of one library source, 13-15 s static (every program relinks), 9 s static with
+gold, 2 s shared (the library alone relinks). Over the about 1100 test programs a library change thus relinks for
+minutes with the static library and for about a second with the shared one.
+
 The suites are ctest labels (`ctest --preset core -L oracle`; docs/architecture.md, "Test suites"):
 `unit` (the C++ and script tests), `oracle` (lean bit for bit against CORALean), `backend-eigen`,
 `backend-torch` (an oracle test's body on that backend against lean, within tol), `gradcheck`, `python`
@@ -647,7 +656,7 @@ instance per family as an `example` test.
 
 `with_env.sh` enters the conda environment and puts the built `cora` package on `PYTHONPATH`.
 Options (`scripts/build.sh -D...`, see `CMakeLists.txt`): `CORACPP_CHECKS` (OFF compiles the input checks out), `CORACPP_TORCH`, `CORACPP_TORCH_DIR`, `CORACPP_NATIVE`,
-`CORACPP_BLAS`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
+`CORACPP_BLAS`, `CORACPP_SHARED`, `CORACPP_CCACHE`, `CORACPP_LINKER`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
 the `_torch` ones need libtorch.
 
 ## Code quality

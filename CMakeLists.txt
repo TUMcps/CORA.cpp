@@ -66,6 +66,7 @@ option(CORACPP_NATIVE "Compile for this CPU (-march=native; /arch:AVX2 with MSVC
 option(CORACPP_WERROR "Warnings are errors (the presets and CI set it; -DCORACPP_WERROR=OFF opts out locally)" OFF)
 option(CORACPP_BLAS "Let Eigen call an external BLAS (changes which library does the arithmetic)" OFF)
 option(CORACPP_CHECKS "Compile the input checks of the public entry points in (OFF: compiled out)" ON)
+option(CORACPP_SHARED "libcora as a shared library: a change relinks it alone, not every program (not MSVC; the dev preset)" OFF)
 set(CORACPP_TORCH AUTO CACHE STRING "libtorch: AUTO (if the Python has torch), ON, OFF, DOWNLOAD (fetch a CPU libtorch)")
 set(CORACPP_TORCH_VERSION "2.14.0" CACHE STRING "The libtorch that CORACPP_TORCH=DOWNLOAD fetches")
 set(CORACPP_TORCH_VARIANT "cpu" CACHE STRING "cpu, or a CUDA variant such as cu126 (Linux and Windows)")
@@ -76,6 +77,41 @@ set(CORACPP_PYTHON AUTO CACHE STRING "The Python package: AUTO (if Python.h and 
 set(CORACPP_TEST_BACKEND_SOURCES "" CACHE STRING "Sources of backends to test (docs/backend.md): compiled into the two tests that every backend must pass, which take the backends by name")
 set(CORACPP_TORCH_DIR "" CACHE PATH "The torch package directory (default: that of the Python found)")
 set(CORACPP_TORCH_ABI "" CACHE STRING "The C++11 ABI of that torch, 0 or 1 (default: asked of the Python)")
+
+# With the shared library a program is not relinked when only the library changed (its symbols resolve
+# when it starts).
+if(CORACPP_SHARED)
+  set(CMAKE_LINK_DEPENDS_NO_SHARED ON)
+endif()
+
+# The compiler cache (the dev preset): ccache, else sccache, when one is found and no launcher is given.
+option(CORACPP_CCACHE "Compile through ccache or sccache when one is found (the dev preset)" OFF)
+if(CORACPP_CCACHE AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
+  find_program(CORACPP_CCACHE_PROGRAM NAMES ccache sccache)
+  if(CORACPP_CCACHE_PROGRAM)
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CORACPP_CCACHE_PROGRAM}")
+  endif()
+endif()
+
+# The linker of the library and the programs: auto takes mold, else lld, else gold, the first that the
+# compiler accepts as -fuse-ld=; empty keeps the compiler's own (GNU ld links the test programs at half
+# gold's speed, docs/CONTRIBUTING.md).
+set(CORACPP_LINKER "" CACHE STRING "The linker: mold, lld, gold, auto (the first of them found) or empty (the compiler's)")
+if(CORACPP_LINKER AND NOT MSVC)
+  include(CheckLinkerFlag)
+  set(linkers "${CORACPP_LINKER}")
+  if(CORACPP_LINKER STREQUAL "auto")
+    set(linkers mold lld gold)
+  endif()
+  foreach(linker IN LISTS linkers)
+    check_linker_flag(CXX "-fuse-ld=${linker}" CORACPP_HAS_LINKER_${linker})
+    if(CORACPP_HAS_LINKER_${linker})
+      add_link_options("-fuse-ld=${linker}")
+      message(STATUS "CORA.cpp: linking with ${linker}")
+      break()
+    endif()
+  endforeach()
+endif()
 
 include(scripts/cmake/dependencies.cmake)
 include(scripts/cmake/oracle.cmake)
