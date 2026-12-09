@@ -57,13 +57,13 @@ def main():
     tests = listed_tests(args.build, args.labels.split(), args.tests)
     times = read_times()
     groups = {}
-    for name in tests:
-        groups.setdefault(program_of(name), []).append(name)
+    for name, program in tests.items():
+        groups.setdefault(program, []).append(name)
     # 2. The executables: shard 1 also builds those that no label runs (the benchmarks)
     executables = executable_targets(args.build)
     extra = set()
     if args.all_programs:
-        extra = executables - set(program_of(n) for n in listed_tests(args.build, [], "ALL"))
+        extra = executables - set(listed_tests(args.build, [], "ALL").values())
     # 3. Deal the programs to the shards, longest first (running and linking)
     shards = deal(groups, times, count, executables, len(extra) * LINK)
     mine = shards[index - 1]
@@ -90,23 +90,42 @@ LINK = 2.0  # seconds to link one test program against the static library (a war
 RESULT = re.compile(r"Test +#\d+: (\S+) \.+.*?(?:Passed|Failed|\*\*\*\w+)\s+([\d.]+) sec")
 
 
-def program_of(name):
-    """The program of a ctest name `folder/program[:backend]`."""
-    return name.rsplit("/", 1)[-1].split(":", 1)[0]
+def program_of(test, commands):
+    """The program a ctest test runs: the file name of its command (a benchmark instance such as
+    examples/benchmark_BRKDC01 runs benchmark_hybrid_reach_arch23_brake), else from its name
+    `folder/program[:backend]`."""
+    command = (test.get("command") or [None])[0] or commands.get(test["name"])
+    if command:
+        return Path(command).name.removesuffix(".exe")
+    return test["name"].rsplit("/", 1)[-1].split(":", 1)[0]
+
+
+ADD_TEST = re.compile(r'^add_test\("([^"]+)" "([^"]+)"', re.M)
+
+
+def test_commands(build):
+    """The command of each test as CMake wrote it (ctest's json leaves it out while the program is not
+    built yet)."""
+    commands = {}
+    for path in Path(build).rglob("CTestTestfile.cmake"):
+        commands.update(ADD_TEST.findall(path.read_text(encoding="utf-8", errors="replace")))
+    return commands
 
 
 def listed_tests(build, labels, tests):
-    """The ctest names of the build that carry one of `labels` (any label if empty) and match `tests`."""
+    """The ctest names of the build that carry one of `labels` (any label if empty) and match `tests`,
+    each with its program."""
     out = subprocess.run(["ctest", "--test-dir", build, "--show-only=json-v1"], text=True, capture_output=True,
                          check=True).stdout
     keep = None if tests in ("ALL", "") else re.compile(tests)
-    names = []
+    commands = test_commands(build)
+    names = {}
     for test in json.loads(out)["tests"]:
         found = [p["value"] for p in test.get("properties", []) if p["name"] == "LABELS"]
         if labels and not set(found[0] if found else []) & set(labels):
             continue
         if keep is None or keep.search(test["name"]):
-            names.append(test["name"])
+            names[test["name"]] = program_of(test, commands)
     return names
 
 
