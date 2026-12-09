@@ -51,14 +51,11 @@ namespace cora {
 
 namespace {
 
-/// The choices of an option, separated by '|'.
-std::vector<std::string> aux_choices(const char *text) {
+/// The choices of an option, with or without descriptions.
+std::vector<std::string> aux_choices(const option::Option &limits) {
     std::vector<std::string> out;
-    const std::string all = text != nullptr ? text : "";
-    for (std::size_t at = 0; at <= all.size() && !all.empty();) {
-        const std::size_t bar = std::min(all.find('|', at), all.size());
-        out.push_back(all.substr(at, bar - at));
-        at = bar + 1;
+    for (const auto &choice : option::choices_of(limits)) {
+        out.push_back(choice.first);
     }
     return out;
 }
@@ -95,7 +92,7 @@ void refuse_kind(const std::string &label, const std::string &name, const std::s
 std::size_t choice_index(const std::string &label, const std::string &name,
                          const option::Option &limits, const std::string &text) {
     // 1. the choices of the option
-    const std::vector<std::string> choices = aux_choices(limits.choices);
+    const std::vector<std::string> choices = aux_choices(limits);
     // 2. the position of the text among them
     const auto found = std::find(choices.begin(), choices.end(), text);
     // 3. result: its position, if it is one

@@ -22,13 +22,17 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <any>
+#include <array>
 #include <cstdio>
 #include <functional>
 #include <string>
 #include <tuple>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;
@@ -98,6 +102,27 @@ struct ByNameOnly {
     }
 };
 
+/// The kinds of members that options by name convert: each one of them.
+struct Mixed {
+    enum class Mode { fast, exact };
+    bool flag = false;
+    int count = 1;
+    double step = 0.5;
+    std::string text = "a";
+    Mode mode = Mode::fast;
+    std::vector<double> list;
+    std::array<double, 2> pair{};
+    Tensor tensor;
+    static constexpr auto fields() {
+        return std::make_tuple(
+            field("flag", &Mixed::flag), field("count", &Mixed::count), field("step", &Mixed::step),
+            field("text", &Mixed::text),
+            field("mode", &Mixed::mode, option::one_of({{"fast", "quick"}, {"exact", "slow"}})),
+            field("list", &Mixed::list), field("pair", &Mixed::pair),
+            field("tensor", &Mixed::tensor));
+    }
+};
+
 } // namespace
 
 
@@ -153,6 +178,64 @@ void a_string_choice() {
           "a string choice");
 }
 
+/// The options by name: each kind of member converted, and each wrong kind refused in full.
+void options_by_name_conversion_and_errors() {
+    const std::string label = "Test: alg 'mixed'";
+    // each kind of member set from its value; an integer is a number, a single value a list
+    const Mixed m = from_options<Mixed>({{"flag", true},
+                                         {"count", 3},
+                                         {"step", 2},
+                                         {"text", "b"},
+                                         {"mode", "exact"},
+                                         {"list", 7.0},
+                                         {"pair", std::vector<double>{1.0, 2.0}},
+                                         {"tensor", OptionValue::object(Tensor({1.0, 2.0}))}},
+                                        label);
+    check(m.flag && m.count == 3 && m.step == 2.0 && m.text == "b" && m.mode == Mixed::Mode::exact,
+          "scalars, text and choice set");
+    check(m.list == std::vector<double>{7.0} && m.pair[0] == 1.0 && m.pair[1] == 2.0,
+          "a single value is a list of one, a list sets an array");
+    check(test::close(m.tensor, {1.0, 2.0}), "an object of the member's type");
+    const Mixed d = from_options<Mixed>({}, label);
+    check(!d.flag && d.count == 1 && d.step == 0.5 && d.text == "a", "defaults without options");
+    // each wrong kind, with what the member needs and what was given
+    const auto says = [&](const Options &o, const std::string &expected) {
+        return aux_says([&] { (void)from_options<Mixed>(o, label); }, expected);
+    };
+    check(says({{"flag", 1}}, "Test: alg 'mixed': the option 'flag' needs a bool, got a int"),
+          "a bool");
+    check(says({{"count", 1.5}}, "Test: alg 'mixed': the option 'count' needs an int, got a float"),
+          "an int");
+    check(says({{"step", "x"}}, "Test: alg 'mixed': the option 'step' needs a float, got a str"),
+          "a float");
+    check(says({{"text", 1}}, "Test: alg 'mixed': the option 'text' needs a str, got a int"),
+          "a str");
+    check(says({{"mode", 1}}, "Test: alg 'mixed': the option 'mode' needs a str, got a int"),
+          "an enum by its text");
+    // a choice not among the choices, with the closest one; a list of the wrong size or entry
+    check(says({{"mode", "exakt"}},
+               "Test: alg 'mixed': the option 'mode' is not 'exakt' (did you mean 'exact'?); use "
+               "'fast', 'exact'"),
+          "an unknown choice");
+    check(says({{"pair", std::vector<double>{1.0}}},
+               "Test: alg 'mixed': the option 'pair' needs a list of 2, got a list"),
+          "an array of the wrong length");
+    check(says({{"list", OptionValue::List{1.0, "x"}}},
+               "Test: alg 'mixed': the option 'list' needs a float, got a str"),
+          "an entry of a list");
+    // an object of the library only of the member's own type
+    check(
+        says({{"tensor", 1.0}},
+             "Test: alg 'mixed': the option 'tensor' needs an object of its own type, got a float"),
+        "an object of another type");
+    check(says({{"tensor", OptionValue::object(std::string("x"))}},
+               "Test: alg 'mixed': the option 'tensor' needs an object of its own type, got a "
+               "object"),
+          "an object of the wrong type");
+    check(says({{"cont", 1}}, "Test: alg 'mixed': unknown option 'cont' (did you mean 'count'?)"),
+          "an unknown name");
+}
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -160,6 +243,7 @@ int main() {
     the_messages_of_linear_reach();
     the_rules_across_options();
     a_string_choice();
+    options_by_name_conversion_and_errors();
     return test::finish("option rules");
 }
 

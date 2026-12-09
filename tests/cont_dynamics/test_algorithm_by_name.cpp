@@ -18,18 +18,23 @@
 #include "cora/cont_dynamics/algorithms/register_algorithm.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/registry.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -172,6 +177,70 @@ void simulate_and_nonlinear_reach_by_name() {
           "linearization by name");
 }
 
+void discrete_systems_and_random_runs_by_name() {
+    // LinearSysDT.reach and LinearSysDT.identify: the name gives the struct's result
+    const LinearSysDT dt(Tensor({{0.9, 0.2}, {-0.2, 0.9}}), Tensor({{0.1}, {0.2}}), std::nullopt,
+                         std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, 0.1);
+    ReachProblem<> p = aux_problem();
+    p.t_final = 0.5;
+    check(aux_same(dt.reach(p, alg::DiscreteStandard{}), dt.reach(p, "standard")),
+          "LinearSysDT.reach by name");
+    check(raises([&] { (void)dt.reach(p, "krylov"); }, Error::wrong_value),
+          "an algorithm of another operation is refused");
+    Rng runs(3);
+    const Tensor x0 = sets::Zonotope(Tensor::zeros({2}), Tensor::eye(2)).rand_point(5, runs);
+    const Tensor u = sets::Zonotope(Tensor::zeros({1}), Tensor::eye(1))
+                         .rand_point(5 * 12, runs)
+                         .reshape(Shape{5, 12, 1});
+    const Trajectory T = dt.simulate(x0, 1.1, u);
+    const Trajectory data(u.slice(1, 0, 11), T.x(), std::nullopt, {}, 0.1);
+    const LinearSysDT fit = LinearSysDT::identify(data, alg::Dmd{});
+    const LinearSysDT byname = LinearSysDT::identify(data, "dmd", std::nullopt);
+    check(test::close(fit.A(), byname.A(), 0.0) && test::close(*fit.B(), *byname.B(), 0.0),
+          "LinearSysDT.identify by name");
+    check(test::close(byname.A(), dt.A(), 1e-8), "the fit recovers the system");
+    // simulate_random by name: the same seed gives the same runs
+    const LinearSys sys = aux_system();
+    const RandomSimulationProblem rp{.initial_set = sets::Set(*aux_problem().initial_set),
+                                     .t_final = 0.4};
+    Rng r1(5), r2(5);
+    const Trajectory a = sys.simulate_random(rp, alg::Exact{.time_step = 0.1}, 3, r1);
+    const Trajectory b = sys.simulate_random(rp, "exact", 3, r2, {{"time_step", 0.1}});
+    check(test::close(*a.x(), *b.x(), 0.0), "simulate_random by name");
+}
+
+void nonlinear_systems_by_name() {
+    const auto f = [](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &u) {
+        return std::vector<tensor::Expr>{x[1], -x[0] + u[0]};
+    };
+    // NonlinearSys.simulate and simulate_random: Runge-Kutta by name, bit for bit
+    const NonlinearSys sys(f, 2, 1);
+    SimulationProblem s;
+    s.initial_state = Tensor({{1.0, 0.0}});
+    s.input = Tensor({0.2});
+    s.t_final = 0.3;
+    const Trajectory a = sys.simulate(s, alg::RungeKutta4{.time_step = 0.05});
+    const Trajectory b = sys.simulate(s, "runge_kutta4", {{"time_step", 0.05}});
+    check(test::close(*a.x(), *b.x(), 0.0), "NonlinearSys.simulate by name");
+    const RandomSimulationProblem rp{.initial_set = sets::Set(*aux_problem().initial_set),
+                                     .input_set = sets::Set(*aux_problem().input_set),
+                                     .t_final = 0.3};
+    Rng r1(7), r2(7);
+    const Trajectory c = sys.simulate_random(rp, alg::RungeKutta4{.time_step = 0.05}, 2, r1);
+    const Trajectory d = sys.simulate_random(rp, "runge_kutta4", 2, r2, {{"time_step", 0.05}});
+    check(test::close(*c.x(), *d.x(), 0.0), "NonlinearSys.simulate_random by name");
+    // NonlinearSysDT.reach: linearization by name
+    const NonlinearSysDT dt(
+        [](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &u) {
+            return std::vector<tensor::Expr>{x[0] + 0.1 * x[1] + u[0], x[1] - 0.1 * x[0]};
+        },
+        2, 1, 0.1);
+    ReachProblem<> p = aux_problem();
+    p.t_final = 0.3;
+    check(aux_same(dt.reach(p, alg::DiscreteLinearization{}), dt.reach(p, "linearization")),
+          "NonlinearSysDT.reach by name");
+}
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -179,6 +248,8 @@ int main() {
     every_built_in_name_of_every_operation();
     the_overload_by_name_gives_the_same_sets();
     simulate_and_nonlinear_reach_by_name();
+    discrete_systems_and_random_runs_by_name();
+    nonlinear_systems_by_name();
     return test::finish("algorithm by name");
 }
 

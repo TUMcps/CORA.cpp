@@ -27,9 +27,11 @@
 #include "cora/global/version.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <functional>
+#include <iostream>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -318,6 +320,74 @@ void the_spellings_help_takes() {
           "an unknown spelling");
 }
 
+/// The tables of a module and a class, every table of the library, and what is refused.
+void tables_and_their_refusals() {
+    // every argument of every function, one table each; an entry printed is its text
+    const std::vector<Choices> every = all_choices();
+    bool found = false;
+    for (const Choices &t : every) {
+        found = found || (t.function() == "LinearSys.reach" && t.argument() == "alg" &&
+                          t.size() == choices("LinearSys.reach", "alg").size());
+    }
+    check(every.size() >= 10 && found, "all_choices has the table of LinearSys.reach");
+    const Choice standard = choices("LinearSys.reach", "alg").at("standard");
+    std::ostringstream printed;
+    printed << standard;
+    check(printed.str() == choice_text(standard, Language::cpp), "an entry prints");
+    // a module has classes and functions, a class its members, as groups
+    const Choices classes = choices("sets", "classes");
+    check(classes.group() && classes.size() > 5 && classes.at("Zonotope").name == "Zonotope",
+          "the classes of a module");
+    check(choices("sets", "functions").group(), "the functions of a module");
+    check(choices("Zonotope", "methods").at("reduce").name == "reduce", "the methods of a class");
+    // what has no choices, what is spelled another way, an unknown argument
+    check(aux_has(aux_message([] { (void)choices("Zonotope.reduce"); }),
+                  "Zonotope.reduce has no argument with choices"),
+          "a function without choices");
+    check(aux_has(aux_message([] { (void)choices("zonotope/reduce", "alg"); }),
+                  "is spelled Zonotope.reduce here; cora.help takes the other spellings"),
+          "another spelling is refused outside help");
+    check(aux_has(aux_message([] { (void)choices("LinearSys.reach", "algo"); }),
+                  "did you mean \"alg\"?"),
+          "an unknown argument");
+    check(aux_has(aux_message([] { (void)choices("Zonotope", "method"); }),
+                  "\"method\" is no group of Zonotope; did you mean \"methods\"?"),
+          "an unknown group");
+    // a Python default is written True or False
+    const Choice lin = choices("LinParamSys.reach", "alg").at("standard");
+    check(aux_has(choice_text(lin, Language::python, 100), "True") &&
+              aux_has(choice_text(lin, Language::cpp, 100), "true"),
+          "a flag in each language");
+}
+
+/// The pages of help: the width, what prints, the sentences and the names.
+void the_text_of_help() {
+    // a width of 0 is the terminal's: COLUMNS, else 100
+    test::set_env("COLUMNS", "60");
+    const std::string narrow = help_text("sets", "classes");
+    test::set_env("COLUMNS", "200");
+    const std::string wide = help_text("sets", "classes");
+    test::unset_env("COLUMNS");
+    check(narrow != wide && wide == help_text("sets", "classes", "", Language::cpp, 200),
+          "the width comes from COLUMNS");
+    check(help_text("sets", "classes") == help_text("sets", "classes", "", Language::cpp, 100),
+          "else 100 columns");
+    // help prints the page to the output
+    std::ostringstream out;
+    std::streambuf *const old = std::cout.rdbuf(out.rdbuf());
+    help("Zonotope.reduce");
+    std::cout.rdbuf(old);
+    check(out.str() == help_text("Zonotope.reduce", "", "", Language::cpp), "help prints its text");
+    // the sentences and the names
+    check(!first_sentence_of("Zonotope.reduce").empty() &&
+              first_sentence_of("Nonsense.none").empty(),
+          "the first sentence of a declaration, none of an unknown one");
+    const std::vector<std::string> names = help_names();
+    check(std::find(names.begin(), names.end(), "Zonotope.reduce") != names.end() &&
+              std::find(names.begin(), names.end(), "LinearSys.reach") != names.end(),
+          "the names help takes");
+}
+
 } // namespace
 
 
@@ -332,6 +402,8 @@ int main() {
     an_own_algorithm_is_listed();
     the_pages_of_help();
     the_spellings_help_takes();
+    tables_and_their_refusals();
+    the_text_of_help();
     return test::finish("registry");
 }
 
