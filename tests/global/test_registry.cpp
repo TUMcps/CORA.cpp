@@ -24,6 +24,7 @@
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"
+#include "cora/global/version.h"
 #include "testing.h"
 
 #include <atomic>
@@ -290,7 +291,7 @@ void the_pages_of_help() {
     check(aux_has(topic, "register_algorithm<") && aux_has(topic, "register_backend"),
           "the topic register names every registry");
     const std::string overview = help_text("", "", "", Language::cpp, 100);
-    check(overview.rfind("CORA++: what there is", 0) == 0, "the overview has its header");
+    check(overview.rfind("CORA++ " + version(), 0) == 0, "the overview starts with the version");
     check(aux_has(overview, "Sets (cora::sets)") && aux_has(overview, "Can be registered") &&
               aux_has(overview, "Next:"),
           "the overview groups the namespaces and says how to go on");

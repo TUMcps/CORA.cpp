@@ -114,6 +114,9 @@ std::string function_argument(Language language, const std::string &function);
 [[noreturn]] void refuse_name(const std::string &who, const std::string &name,
                               const std::string &what, const std::vector<std::string> &known);
 
+/// The version of the library, "v2027.0.0".
+std::string version_text();
+
 } // namespace cora::detail
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

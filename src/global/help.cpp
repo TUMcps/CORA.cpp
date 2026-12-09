@@ -140,7 +140,7 @@ std::vector<std::string> aux_algorithms() {
 std::string aux_overview(Language language, std::size_t width) {
     const bool py = language == Language::python;
     const std::string ns = py ? "cora." : "cora::";
-    std::string out = "CORA++: what there is\n\n";
+    std::string out = "CORA++ " + detail::version_text() + ": what there is\n\n";
     // the namespaces, dynamics by its groups
     out += "Sets (" + ns + "sets)\n" + aux_names_block(aux_classes("sets", ""), width);
     out += "\nDynamics (" + ns + "dynamics)\n";

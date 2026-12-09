@@ -5,13 +5,13 @@
 The examples contain no code for it. A script that ends on an exception prints no END block, as
 the C++ examples (cora/global/banner.h) do not either.
 
-    ==== CORA START ====   CORA.cpp | <example> | default backend: <name>
+    ==== CORA START ====   CORA.cpp <version> | <example> | default backend: <name>
     ==== CORA END ====     CORA.cpp | <example> | runtime: <seconds>
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -29,7 +29,7 @@ def block(title):
     return "=" * left + text + "=" * (WIDTH - left - len(text))
 
 
-def install(backend_name):
+def install(backend_name, version):
     """Prints the START block now and registers the END block, if an example is running."""
     main = getattr(sys.modules.get("__main__"), "__file__", None)
     program = os.path.basename(main) if main else ""
@@ -38,7 +38,7 @@ def install(backend_name):
     start = time.perf_counter()
     failed = []
     print(block("CORA START"))
-    print(f"CORA.cpp | {program} | default backend: {backend_name()}")
+    print(f"CORA.cpp {version()} | {program} | default backend: {backend_name()}")
     print("=" * WIDTH + "\n", flush=True)
 
     hook = sys.excepthook

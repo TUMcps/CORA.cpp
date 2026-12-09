@@ -42,6 +42,7 @@ class Objects(unittest.TestCase):
         exec("from cora import *", names)
         self.assertNotIn("help", names)
         self.assertNotIn("choices", names)
+        self.assertIn("version", names)
 
 
 # The tables of an argument ------------------------------------------------------------------------
@@ -107,13 +108,13 @@ class Pages(unittest.TestCase):
         self.assertTrue(text.startswith('"reduce" is a method of several classes:'))
         self.assertIn("Zonotope.reduce", text)
 
-    # cora.sets and sets are the same page; the overview has its header
+    # cora.sets and sets are the same page; the overview starts with the version
     def test_namespaces_topics_and_the_overview(self):
         self.assertEqual(printed("cora.sets"), printed("sets"))
         self.assertIn("Zonotope - ", printed("sets"))
         self.assertIn("@cora.dynamics.register_algorithm", printed("register"))
         overview = printed()
-        self.assertTrue(overview.startswith("CORA++: what there is"))
+        self.assertTrue(overview.startswith("CORA++ " + cora.version() + ":"))
         for part in ("Sets (cora.sets)", "Dynamics (cora.dynamics)", "Can be registered", "Next:"):
             self.assertIn(part, overview)
 

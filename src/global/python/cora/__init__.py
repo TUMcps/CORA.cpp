@@ -95,6 +95,7 @@ from ._cora import (
     set_num_threads,
     strict_gradients,
     tolerance,
+    version,
 )
 from ._dtypes import _dtype
 from ._help import help  # noqa: A004, F401  cora.help, not exported by `from cora import *`
@@ -110,12 +111,16 @@ def default_tol(dtype="float64"):
     return _default_tol(_dtype(dtype))
 
 
+# the version without the "v" (PEP 440), from the one source in CMakeLists.txt
+__version__ = version()[1:]
+
+
 # the submodules, after the names above, which they and the examples read from here
 from . import dynamics, nn, plotting, sets, specification, tensor  # isort: skip  # noqa: E402
 
 
 # An example prints its CORA START block here and its CORA END block on exit.
-banner.install(current_backend)
+banner.install(current_backend, version)
 
 __all__ = [
     "BACKEND_CORE",
@@ -148,6 +153,7 @@ __all__ = [
     "strict_gradients",
     "tensor",
     "tolerance",
+    "version",
 ]
 
 adopt(

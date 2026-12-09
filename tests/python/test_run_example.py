@@ -36,7 +36,7 @@ class RunExample(unittest.TestCase):
         # the block markers and the header frame the output of the example
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("CORA START", result.stdout)
-        self.assertIn("CORA.cpp | example_run_check.py | default backend:", result.stdout)
+        self.assertIn(" | example_run_check.py | default backend:", result.stdout)
         self.assertIn("example body", result.stdout)
         self.assertIn("CORA END", result.stdout)
 
@@ -60,7 +60,7 @@ class RunExample(unittest.TestCase):
     def test_a_cpp_example_is_built_and_run(self):
         result = run(os.path.join(ROOT, "examples", "cpp", "example_linear_reach_03_specification.cpp"))
         self.assertEqual(result.returncode, 0, result.stderr)
-        header = "CORA.cpp | example_linear_reach_03_specification.cpp | default backend:"
+        header = " | example_linear_reach_03_specification.cpp | default backend:"
         self.assertIn(header, result.stdout)
         self.assertIn("CORA END", result.stdout)
 

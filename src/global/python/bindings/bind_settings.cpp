@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -14,6 +14,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/global/version.h"
 #include "global/python/bindings/bindings.h"
 
 #include <optional>
@@ -54,6 +55,8 @@ void bind_settings(py::module_ &m) {
         },
         py::arg("dtype"), "The tolerance of a dtype ('float64' or 'float32') without any override");
     m.def("set_num_threads", &set_num_threads, py::arg("n"), docs::set_num_threads);
+    // the version of the library, vYEAR.MAJOR.MINOR
+    m.def("version", &version, docs::version);
     m.def("num_threads", &max_threads, "The width of the thread pools");
     m.def(
         "backend",

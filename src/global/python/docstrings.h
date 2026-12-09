@@ -1188,6 +1188,7 @@ extern const char *const unite;
 extern const char *const use_cora_colors;
 extern const char *const validate;
 extern const char *const verify;
+extern const char *const version;
 extern const char *const vnncomp_options;
 extern const char *const volume_loss;
 

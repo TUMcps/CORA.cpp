@@ -4958,6 +4958,9 @@ const char *const validate =
 // verify
 const char *const verify = "\"verify\", as the texts write it.";
 
+// version
+const char *const version = "The version of the library, \"v2027.0.0\" (vYEAR.MAJOR.MINOR).";
+
 // vnncomp_options
 const char *const vnncomp_options =
     "The VNN-COMP preset: the default options, with Phase 2's bounds chosen on the dev sets "
@@ -47772,6 +47775,25 @@ const DocRecord doc_records[] = {
      "ReLU chain, the property's boxes binary32 values and its rows finite, at the options "
      "CORA.cpp reads there.",
      "", "(nn::NeuralNetwork, nn::NnProperty, nn::NnVerifyOptions)", false},
+    // version (function)
+    {"version", "", "function", "cora", "version", "",
+     "The version of the library, \"v2027.0.0\" (vYEAR.MAJOR.MINOR).",
+     "version - the version of the library, vYEAR.MAJOR.MINOR\n"
+     "\n"
+     "CMake compiles this file, and only this one, with CORACPP_VERSION, the VERSION of project() "
+     "in\n"
+     "CMakeLists.txt (\"2027.0.0\"); the text adds the \"v\". A change of the version thus "
+     "rebuilds this\n"
+     "file alone.\n"
+     "\n"
+     "Syntax:\n"
+     "          text = version();\n"
+     "\n"
+     "Outputs:\n"
+     "          text - the version, \"v2027.0.0\"\n"
+     "\n"
+     "See also: cora/global/version.h",
+     "()", true},
     // violation_of_choice (function)
     {"violation_of_choice", "", "function", "cora", "options", "",
      "\"\" if `value` is one of the choices of `limits` (or there are none), else what is wrong.",
@@ -47843,7 +47865,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4650;
+const std::size_t doc_record_count = 4651;
 
 } // namespace cora::detail
 

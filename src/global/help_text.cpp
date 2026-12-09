@@ -27,6 +27,7 @@
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"
+#include "cora/global/version.h"
 #include "global/doc_index.h"
 
 #include <algorithm>
@@ -538,6 +539,11 @@ void refuse_name(const std::string &who, const std::string &name, const std::str
     const std::string tail = known.size() <= 30 ? ". Use one of: " + aux_joined(known) : "";
     // 3. the error
     CORA_FAIL(Error::wrong_value, who + ": \"" + name + "\" is no " + what + hint + tail);
+}
+
+std::string version_text() {
+    // 1. vYEAR.MAJOR.MINOR
+    return version();
 }
 
 } // namespace cora::detail
