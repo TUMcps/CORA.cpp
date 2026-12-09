@@ -94,8 +94,9 @@ jobs:
       - run: cmake --preset python -DCORACPP_NATIVE=OFF
       - run: python3 scripts/ci/check_quality.py tidy --all -j "$(nproc)"
 
-  # Every test, the Python ones included, against the CORALean oracle pinned in scripts/coralean.cmake, on
-  # libtorch: the only run of backend-torch (an oracle test's body on torch against lean) with the oracle.
+  # Every test, the Python ones and the long tier included, against the CORALean oracle pinned in
+  # scripts/coralean.cmake, on libtorch: the only run of backend-torch (an oracle test's body on torch
+  # against lean) with the oracle, and the only run of the label long (the extra cases of slow tests).
   oracle:
     needs: changed
     if: needs.changed.outputs.run == 'true'
@@ -104,6 +105,7 @@ jobs:
       preset: python-torch
       ccache_key: -oracle
       oracle: true
+      labels: unit oracle backend-eigen backend-torch gradcheck python example long
 
   # Line coverage of the library by the unit and the oracle tests, per suite: the totals must not fall (docs/coverage/lines.json).
   line-coverage:

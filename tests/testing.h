@@ -4,7 +4,8 @@
 // property is checked on Eigen, on libtorch, and on the GPU when there is one — the same
 // source, which is what "written once" promises. `raises(f, Error::dimension_mismatch)` checks
 // that a wrong input is refused with the right identifier; a `cora::ChecksScope off(false)`
-// block runs a valid call without the checks.
+// block runs a valid call without the checks. `test::long_tier()` guards the slow extra cases of a
+// test, which only the nightly runs (label `long`).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
@@ -38,6 +39,14 @@
 namespace test {
 
 inline int failures = 0;
+
+/// True in the long tier (ctest label `long`, the nightly; CORACPP_TEST_LONG set): a test runs its
+/// extra sizes, horizons and cases inside `if (test::long_tier()) { ... }`, and its main path
+/// always.
+inline bool long_tier() {
+    const char *value = std::getenv("CORACPP_TEST_LONG");
+    return value != nullptr && *value != '\0' && std::string(value) != "0";
+}
 
 inline void check(bool ok, const std::string &what) {
     if (!ok) {

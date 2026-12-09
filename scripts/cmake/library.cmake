@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   18-November-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -130,8 +130,14 @@ foreach(top IN LISTS tops)
 endforeach()
 add_custom_target(cora_progress DEPENDS ${previous})
 
-# the library is the union of the object libraries; it waits for the progress lines
-add_library(cora STATIC ${object_expressions})
+# the library is the union of the object libraries; it waits for the progress lines. Static, but shared
+# with CORACPP_SHARED (development and test builds, not MSVC): a change then relinks the library alone,
+# not each of the about 1100 programs that link it.
+if(CORACPP_SHARED AND NOT MSVC)
+  add_library(cora SHARED ${object_expressions})
+else()
+  add_library(cora STATIC ${object_expressions})
+endif()
 add_dependencies(cora cora_progress)
 target_include_directories(cora PUBLIC "$<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>"
                            "$<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>" "$<INSTALL_INTERFACE:include>")

@@ -6,14 +6,15 @@
 // max(x, 1), x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate
 // lowers it), then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones
 // by their first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
-// "extremum": hand-made layers on narrow, wide and one-point ranges, and the networks of QUAD, NAV,
-// CartPole and Docking. The polynomial zonotope in the GI form (add_approx_error_to_GI) is checked
-// on the same networks. The extremum is also checked on narrow intervals around 0 and on intervals
-// whose end lies at the stationary point, a few ulps inside and outside.
+// "extremum": hand-made layers on narrow, wide and one-point ranges, and (the long tier) the
+// networks of QUAD, NAV, CartPole and Docking. The polynomial zonotope in the GI form
+// (add_approx_error_to_GI) is checked on the same networks. The long tier also checks the extremum
+// on narrow intervals around 0 and on intervals whose end lies at the stationary point, a few ulps
+// inside and outside.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   24-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/evaluate.m
@@ -447,41 +448,44 @@ int main() {
         }
     });
 
-    // narrow intervals around 0 (4 m near 1) and the stationary point at an end, a few ulps off
-    oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &) {
-        for (const auto &[name, activation] : kinds) {
-            if (activation == Activation::relu) {
-                continue;
-            }
-            std::vector<double> lo, hi;
-            for (const double w : {1e-300, 1e-100, 1e-20, 1e-12, 1e-9, 1e-6, 1e-3, 0.1, 1.0}) {
-                for (const auto &[a, b] : std::vector<std::pair<double, double>>{
-                         {-w, w}, {0.0, w}, {-w, 0.0}, {w, 2 * w}, {-2 * w, -w}, {-w, 3 * w}}) {
-                    lo.push_back(a), hi.push_back(b);
-                }
-            }
-            // the interval [l, u] whose stationary point t0 is u, then at its neighbours
-            for (const double l : {-0.3, -1.0, -3.0, -8.0, -20.0}) {
-                const double u = aux_edge(l, activation == Activation::tanh);
-                if (u <= l) {
+    // the long tier: the sweeps of narrow intervals (the oracle takes 90 s for them)
+    if (test::long_tier()) {
+        // narrow intervals around 0 (4 m near 1) and the stationary point at an end, a few ulps off
+        oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &) {
+            for (const auto &[name, activation] : kinds) {
+                if (activation == Activation::relu) {
                     continue;
                 }
-                for (const int ulps : {0, 1, -1, 2, -2, 5, -5, 1000, -1000}) {
-                    double v = u;
-                    for (int i = 0; i < std::abs(ulps); ++i) {
-                        v = std::nextafter(v, ulps > 0 ? 1e300 : -1e300);
+                std::vector<double> lo, hi;
+                for (const double w : {1e-300, 1e-100, 1e-20, 1e-12, 1e-9, 1e-6, 1e-3, 0.1, 1.0}) {
+                    for (const auto &[a, b] : std::vector<std::pair<double, double>>{
+                             {-w, w}, {0.0, w}, {-w, 0.0}, {w, 2 * w}, {-2 * w, -w}, {-w, 3 * w}}) {
+                        lo.push_back(a), hi.push_back(b);
                     }
-                    lo.push_back(l), hi.push_back(v);
-                    // and the mirror image, where it is -t0 at the lower end
-                    lo.push_back(-v), hi.push_back(-l);
+                }
+                // the interval [l, u] whose stationary point t0 is u, then at its neighbours
+                for (const double l : {-0.3, -1.0, -3.0, -8.0, -20.0}) {
+                    const double u = aux_edge(l, activation == Activation::tanh);
+                    if (u <= l) {
+                        continue;
+                    }
+                    for (const int ulps : {0, 1, -1, 2, -2, 5, -5, 1000, -1000}) {
+                        double v = u;
+                        for (int i = 0; i < std::abs(ulps); ++i) {
+                            v = std::nextafter(v, ulps > 0 ? 1e300 : -1e300);
+                        }
+                        lo.push_back(l), hi.push_back(v);
+                        // and the mirror image, where it is -t0 at the lower end
+                        lo.push_back(-v), hi.push_back(-l);
+                    }
+                }
+                const Zonotope Z = cora::bench::box_zonotope(lo, hi);
+                for (const std::string &error : errors) {
+                    aux_check_layer(name, activation, Z, error);
                 }
             }
-            const Zonotope Z = cora::bench::box_zonotope(lo, hi);
-            for (const std::string &error : errors) {
-                aux_check_layer(name, activation, Z, error);
-            }
-        }
-    });
+        });
+    }
 
     // networks of several layers at regression, and in the GI form of a polynomial zonotope
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
@@ -507,40 +511,45 @@ int main() {
         }
     });
 
-    // the networks of QUAD, NAV, CartPole and Docking at regression, on the initial sets
-    oracle::run("neuralNetwork.evaluate", [&](oracle::Random &) {
-        // the folder of the instance data
-        const std::string folder = (std::filesystem::path(__FILE__).parent_path() / "../../.." /
-                                    "examples/data/benchmarks")
-                                       .lexically_normal()
-                                       .string();
-        test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());
-        using cora::bench::box_zonotope;
-        std::vector<double> lo(12, 0.0), hi(12, 0.0);
-        for (int i = 0; i < 6; ++i) {
-            lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
-        }
-        const Zonotope quad = box_zonotope(lo, hi);
-        const Zonotope nav = box_zonotope({2.9, 2.9, 0, 0}, {3.1, 3.1, 0, 0});
-        const Zonotope cart = box_zonotope({-0.04, -0.02, -0.04, -0.02}, {0.04, 0.02, 0.04, 0.02});
-        // the first three layers, cut to 32 neurons: the tanh of the third is the first activation
-        const Zonotope docking = box_zonotope({70, 70, -0.14, -0.14}, {106, 106, 0.14, 0.14});
-        for (const std::string &error : errors) {
-            aux_check_network(aux_prefix(bench::load_network("quad"), 2), quad, error);
-            aux_check_gi("quad " + error, aux_prefix(bench::load_network("quad"), 2),
-                         quad.center().expand_dims(-1), quad.generators().matrix_transpose(),
-                         Tensor::zeros({12, 1}), error);
-            aux_check_network(bench::load_network("nav_point"), nav, error);
-            aux_check_gi("nav " + error, bench::load_network("nav_set"),
-                         nav.center().expand_dims(-1), nav.generators().matrix_transpose(),
-                         Tensor::zeros({4, 1}), error);
-            aux_check_network(bench::load_network("cartpole"), cart, error);
-            aux_check_gi("cartpole " + error, bench::load_network("cartpole"),
-                         cart.center().expand_dims(-1), cart.generators().matrix_transpose(),
-                         Tensor::zeros({4, 1}), error);
-            aux_check_network(aux_narrow(bench::load_network("docking"), 3, 32), docking, error);
-        }
-    });
+    // the long tier: the benchmark networks at regression (the oracle takes 50 s for them)
+    if (test::long_tier()) {
+        // the networks of QUAD, NAV, CartPole and Docking at regression, on the initial sets
+        oracle::run("neuralNetwork.evaluate", [&](oracle::Random &) {
+            // the folder of the instance data
+            const std::string folder = (std::filesystem::path(__FILE__).parent_path() / "../../.." /
+                                        "examples/data/benchmarks")
+                                           .lexically_normal()
+                                           .string();
+            test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());
+            using cora::bench::box_zonotope;
+            std::vector<double> lo(12, 0.0), hi(12, 0.0);
+            for (int i = 0; i < 6; ++i) {
+                lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
+            }
+            const Zonotope quad = box_zonotope(lo, hi);
+            const Zonotope nav = box_zonotope({2.9, 2.9, 0, 0}, {3.1, 3.1, 0, 0});
+            const Zonotope cart =
+                box_zonotope({-0.04, -0.02, -0.04, -0.02}, {0.04, 0.02, 0.04, 0.02});
+            // the first three layers cut to 32 neurons: the third's tanh is the first activation
+            const Zonotope docking = box_zonotope({70, 70, -0.14, -0.14}, {106, 106, 0.14, 0.14});
+            for (const std::string &error : errors) {
+                aux_check_network(aux_prefix(bench::load_network("quad"), 2), quad, error);
+                aux_check_gi("quad " + error, aux_prefix(bench::load_network("quad"), 2),
+                             quad.center().expand_dims(-1), quad.generators().matrix_transpose(),
+                             Tensor::zeros({12, 1}), error);
+                aux_check_network(bench::load_network("nav_point"), nav, error);
+                aux_check_gi("nav " + error, bench::load_network("nav_set"),
+                             nav.center().expand_dims(-1), nav.generators().matrix_transpose(),
+                             Tensor::zeros({4, 1}), error);
+                aux_check_network(bench::load_network("cartpole"), cart, error);
+                aux_check_gi("cartpole " + error, bench::load_network("cartpole"),
+                             cart.center().expand_dims(-1), cart.generators().matrix_transpose(),
+                             Tensor::zeros({4, 1}), error);
+                aux_check_network(aux_narrow(bench::load_network("docking"), 3, 32), docking,
+                                  error);
+            }
+        });
+    }
     return test::finish("lean nn evaluate");
 }
 

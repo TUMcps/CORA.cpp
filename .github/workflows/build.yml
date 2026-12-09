@@ -3,6 +3,9 @@
 # The install commands of the README (the presets) with one addition: no -march=native, because the
 # runners differ in CPU and a build must run on the one that tests it. One build, then one step per
 # ctest label (`labels`), each with its own status; a label the preset has no tests of passes empty.
+# With `shard` (i/n) the job builds and runs only its share of the tests (scripts/ci/shard_tests.py,
+# balanced by the measured times); n jobs of one preset together run every test. Linux and macOS
+# build with Ninja and ccache, Windows with Ninja, MSVC and sccache; the caches are saved on main only.
 
 name: build
 
@@ -42,7 +45,7 @@ on:
         type: boolean
         default: false
       labels:
-        description: the ctest labels to run, one step each (CMakeLists.txt, "tests")
+        description: the ctest labels to run, one step each (CMakeLists.txt, "tests"); `long` only where asked (the nightly)
         type: string
         default: unit oracle backend-eigen backend-torch gradcheck python example
       free_disk:
@@ -58,10 +61,18 @@ on:
         description: build only these targets (and what they need), e.g. `python`; overrides build_labels
         type: string
         default: ""
+      shard:
+        description: i/n, build and run only the i-th of n shards of the tests (scripts/ci/shard_tests.py), empty for all
+        type: string
+        default: ""
+      all_programs:
+        description: with shard, shard 1 also builds the programs that no label runs (the benchmarks)
+        type: boolean
+        default: false
 
 jobs:
   build:
-    name: ${{ inputs.preset }} on ${{ inputs.os }}
+    name: ${{ inputs.preset }} on ${{ inputs.os }}${{ inputs.shard && format(' ({0})', inputs.shard) || '' }}
     runs-on: ${{ inputs.os }}
     defaults:
       run:
@@ -74,18 +85,23 @@ jobs:
         if: inputs.free_disk
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@v7
-      # the compiler cache is an optimisation: a failed install (e.g. a mirror outage) builds without it
+      # the compiler cache is an optimisation: a failed install (e.g. a mirror outage) builds without it.
+      # sccache on Windows: it caches MSVC's cl (CMake passes the launcher only to Ninja, not to Visual Studio)
       - uses: hendrikmuhs/ccache-action@v1.2.24
         id: ccache
-        if: runner.os != 'Windows'
         continue-on-error: true
         with:
           key: ${{ inputs.preset }}-${{ inputs.os }}${{ inputs.ccache_key }}
+          variant: ${{ runner.os == 'Windows' && 'sccache' || 'ccache' }}
           # a torch build's objects need about 1.5 GB; at the default 500 MB the cache held 2% of them
           max-size: 2G
-          # saved on main only (the nightly): every save is a new timestamped entry, and the PR entries
-          # had pushed the repository past GitHub's 10 GB cache limit; PRs restore main's newest entry
+          # saved on main only (cache.yml after every merge, the nightly): every save is a new timestamped
+          # entry, and the PR entries had pushed the repository past GitHub's 10 GB cache limit; pull
+          # requests and the merge queue restore main's newest entry
           save: ${{ github.ref == 'refs/heads/main' }}
+      # MSVC's environment (cl, and the Ninja and CMake of Visual Studio) for the Ninja build on Windows
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
       # the oracle archive (about 50 MB), fetched once per pinned version
       - uses: actions/cache@v4
         if: inputs.oracle
@@ -99,21 +115,31 @@ jobs:
         run: command -v ninja || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; } || brew install ninja
       - name: configure
         env:
-          GENERATOR: ${{ runner.os != 'Windows' && 'Ninja' || '' }}
-          CMAKE_CXX_COMPILER_LAUNCHER: ${{ steps.ccache.outcome == 'success' && 'ccache' || '' }}
+          GENERATOR: Ninja
+          COMPILERS: ${{ runner.os == 'Windows' && '-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl' || '' }}
+          CMAKE_CXX_COMPILER_LAUNCHER: ${{ steps.ccache.outcome == 'success' && (runner.os == 'Windows' && 'sccache' || 'ccache') || '' }}
           BUILD_TYPE: ${{ inputs.build_type }}
           CXX_FLAGS: ${{ inputs.cxx_flags }}
           CXX_FLAGS_DEBUG: ${{ inputs.cxx_flags_debug }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
-        run: cmake --preset ${{ inputs.preset }} ${GENERATOR:+-G $GENERATOR} -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE
+        run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE
       - name: build
         id: build
         env:
           BUILD_LABELS: ${{ inputs.build_labels }}
           BUILD_TARGETS: ${{ inputs.build_targets }}
+          SHARD: ${{ inputs.shard }}
+          ALL_PROGRAMS: ${{ inputs.all_programs && '--all-programs' || '' }}
+          LABELS: ${{ inputs.labels }}
+          TESTS: ${{ inputs.tests }}
         run: |
           if [ -n "$BUILD_TARGETS" ]; then
             cmake --build --preset ${{ inputs.preset }} --target $BUILD_TARGETS
+          elif [ -n "$SHARD" ]; then
+            # the shard's test programs (shard.txt: its ctest names, for the test steps)
+            python3 scripts/ci/shard_tests.py --build build/${{ inputs.preset }} --shard "$SHARD" --labels "$LABELS" \
+              --tests "$TESTS" --names shard.txt --programs programs.txt $ALL_PROGRAMS
+            if [ -s programs.txt ]; then cmake --build --preset ${{ inputs.preset }} --target $(tr '\n' ' ' < programs.txt); fi
           elif [ -z "$BUILD_LABELS" ]; then
             cmake --build --preset ${{ inputs.preset }}
           else
@@ -135,42 +161,42 @@ jobs:
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^unit$' "${filter[@]}"
       - name: test oracle
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' oracle ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^oracle$' "${filter[@]}"
       - name: test backend-eigen
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' backend-eigen ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^backend-eigen$' "${filter[@]}"
       - name: test backend-torch
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' backend-torch ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^backend-torch$' "${filter[@]}"
       - name: test gradcheck
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' gradcheck ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^gradcheck$' "${filter[@]}"
       - name: test python
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' python ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^python$' "${filter[@]}"
       - name: test example
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' example ') }}
@@ -178,14 +204,21 @@ jobs:
           TESTS: ${{ inputs.tests }}
           BUILD_LABELS: ${{ inputs.build_labels }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           # a build of some labels only (torch-tests) lacks the ARCH benchmark programs: plain examples
           case " $BUILD_LABELS " in "  " | *" benchmark "*) ;; *) filter+=(-E '^examples/benchmark_') ;; esac
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^example$' "${filter[@]}"
+      - name: test long
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' long ') }}
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
+          ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^long$' "${filter[@]}"
       - name: test benchmark
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' benchmark ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS")
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j2 --output-on-failure -L '^benchmark$' "${filter[@]}"

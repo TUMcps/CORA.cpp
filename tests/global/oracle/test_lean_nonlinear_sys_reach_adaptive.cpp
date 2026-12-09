@@ -7,12 +7,12 @@
 // CORA.cpp's state before it (nonlinearSys.linReachAdaptive). Short horizon: the run is the first
 // steps of its 26 and the last one (the oracle's closed form takes 40-60 s a step; the steps do
 // not depend on where the run stops); the tensor order stays 2 there, order 3 is the pass test's.
-// With linear_step = cora (CORA's oneStep with expm, on the eigen backend) the steps agree to 1e-6
-// (relative) and the sets lie in the oracle's, tighter by at most 2e-2.
+// With linear_step = cora (CORA's oneStep with expm, on the eigen backend; the long tier) the steps
+// agree to 1e-6 (relative) and the sets lie in the oracle's, tighter by at most 2e-2.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
@@ -192,11 +192,14 @@ int main() {
                       [](test::oracle::Random &) { aux_closed_form(); });
     test::oracle::run("nonlinearSys.linReachAdaptive",
                       [](test::oracle::Random &) { aux_last_step(); });
-    if (test::oracle::serves("nonlinearSys.reachAdaptive")) {
-        // CORA's oneStep evaluates expm, which the lean backend has not
-        const BackendScope eigen("eigen");
-        const lean::DTypeScope dtype("nearest");
-        aux_cora_step();
+    // the long tier: linear_step = cora (the oracle takes 40 s for its ten steps)
+    if (test::long_tier()) {
+        if (test::oracle::serves("nonlinearSys.reachAdaptive")) {
+            // CORA's oneStep evaluates expm, which the lean backend has not
+            const BackendScope eigen("eigen");
+            const lean::DTypeScope dtype("nearest");
+            aux_cora_step();
+        }
     }
     return test::finish("lean nonlinearSys reach adaptive");
 }

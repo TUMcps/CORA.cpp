@@ -33,7 +33,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlin_das_sys/private/priv_validate_points.h"
-#include "cont_dynamics/nonlin_das_sys/private/priv_is_matrix.h"
+#include "cont_dynamics/nonlinear_sys/private/priv_is_matrix.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"

@@ -7,11 +7,12 @@
 // of every step from the iterates of the ball of e^{H dt} with their carried error. Here against
 // the oracle, bit for bit at nearest, on systems of two to six states (a safe set that holds, one
 // that does not, an unsafe set, inputs, an output matrix, a non-normal matrix whose weight is in
-// use): the verdict of the last pass, every direction's windows (order, nu, error) and bounds.
+// use): the verdict of the last pass, every direction's windows (order, nu, error) and bounds. The
+// long tier adds twenty states at a tight tolerance (restart windows).
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
@@ -186,21 +187,23 @@ int main() {
                     {aux_half({1.0, 0.0}, 3.0, true), aux_half({0.0, 1.0}, -3.0, false)},
                     1.0,
                     0.02});
-        // twenty states and a tight tolerance: restart windows; a limit a finer step reaches
-        const Tensor A20 = rnd.matrix(20, 20) * 0.5 - Tensor::eye(20) * 2.0;
-        std::vector<double> c20(20, 0.1);
-        std::vector<double> l20(20, 0.0);
-        l20[0] = 1.0;
-        Problem W{A20,
-                  rnd.matrix(20, 1),
-                  Tensor::eye(20),
-                  aux_box(c20, 0.01),
-                  U1,
-                  {aux_half(l20, 0.3, true)},
-                  1.0,
-                  0.05,
-                  1e-14};
-        aux_verify("windows", W);
+        // the long tier: twenty states at a tight tolerance, restart windows (3 oracle minutes)
+        if (test::long_tier()) {
+            const Tensor A20 = rnd.matrix(20, 20) * 0.5 - Tensor::eye(20) * 2.0;
+            std::vector<double> c20(20, 0.1);
+            std::vector<double> l20(20, 0.0);
+            l20[0] = 1.0;
+            Problem W{A20,
+                      rnd.matrix(20, 1),
+                      Tensor::eye(20),
+                      aux_box(c20, 0.01),
+                      U1,
+                      {aux_half(l20, 0.3, true)},
+                      1.0,
+                      0.05,
+                      1e-14};
+            aux_verify("windows", W);
+        }
     });
     return test::finish("lean linearSys verify krylov");
 }

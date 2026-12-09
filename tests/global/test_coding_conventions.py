@@ -11,7 +11,8 @@ Checks:
           of every operation with an invalid input and with the checks off; one code path (no
           branch on the backend, no duplicated code); no tensor from raw numbers outside the
           marked entry points; no tolerance literal outside tolerance.h; every NOLINT with its
-          checks and reason; a gradcheck and a docs/tensor.md row for every ops.def operation.
+          checks and reason; a gradcheck and a docs/tensor.md row for every ops.def operation; a test
+          with a long tier (test::long_tier()) keeps a short test of its main path.
 
 Exit code:
           0 if all conventions hold, else 1, with the files and what is wrong.
@@ -21,6 +22,7 @@ Exit code:
 # Written:       02-November-2026
 # Last update:   01-December-2026
 #                07-December-2026 (the modules of the Python package)
+#                09-December-2026 (the long tier)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -82,6 +84,7 @@ def main():
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
+    check_long_tier(issues_by_file)
     for path in files("examples/**/example_*.cpp") + files("examples/**/example_*.py"):
         found = check_example(path)
         if found:
@@ -1309,6 +1312,37 @@ def check_oracle_tests_are_exact(issues_by_file):
                 issues_by_file.setdefault(rel(path), []).append(
                     f"line {i + 1}: a loose comparison in an oracle test; move it to a test "
                     "*_agreement, *_enclosure or *_bound")
+
+
+def check_long_tier(issues_by_file):
+    """A test with a long tier keeps a short one: `test::long_tier()` stands only as the condition of
+    `if (test::long_tier()) { ... }`, and the main function without those blocks still checks
+    something (a check or an aux_ function), so every operation keeps a short test of its main path."""
+    guard = re.compile(r"\bif\s*\(\s*test::long_tier\(\)\s*\)\s*\{")
+    for path in files("tests/**/test_*.cpp"):
+        code = code_only("\n".join(read_lines(path)))
+        if "long_tier()" not in code:
+            continue
+        found = issues_by_file.setdefault(rel(path), [])
+        # every use of the long tier is the condition of a block
+        if len(re.findall(r"\blong_tier\(\)", code)) != len(guard.findall(code)):
+            found.append("test::long_tier() only as `if (test::long_tier()) { ... }`, never negated or combined")
+        # the main function without the long blocks
+        start = code.find("int main(")
+        rest = code[start:] if start >= 0 else code
+        while (m := guard.search(rest)) is not None:
+            depth, j = 0, m.end() - 1
+            while j < len(rest):
+                depth += {"{": 1, "}": -1}.get(rest[j], 0)
+                if depth == 0:
+                    break
+                j += 1
+            rest = rest[:m.start()] + rest[j + 1:]
+        if not re.search(r"\b(check\w*|aux_\w+)\s*\(", rest):
+            found.append("every test of the file is long: keep a short test of the main path outside "
+                         "`if (test::long_tier())` (docs/CONTRIBUTING.md, the long tier)")
+        if not found:
+            del issues_by_file[rel(path)]
 
 
 if __name__ == "__main__":

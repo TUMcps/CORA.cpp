@@ -2,8 +2,9 @@
 //
 // The ops of `polyZonotope.`: replaceId, restoreId, rmId, onlyId, noIndep, lift, getSubset and
 // resolve (the factors at numbers, exponents up to 3), isBounded, isFullDim, isequal, representsa
-// (point). Random sets with equal and constant columns; every column of the result (generators,
-// exponents, identifiers) is compared in its order.
+// (point). Random sets with equal and constant columns (the largest of getSubset and resolve in the
+// long tier); every column of the result (generators, exponents, identifiers) is compared in its
+// order.
 //
 // isequal: the oracle's is structural and in order, a `true` is a proof, CORA.cpp's compacts the
 // sets and compares up to order. The test restricts to the sets where the two agree: a set with
@@ -11,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polyZonotope/replaceId.m
@@ -51,6 +52,15 @@ namespace {
 
 /// The shapes the ops are tried on.
 const std::vector<PolyDims> kDims = {{2, 3, 2, 0}, {2, 6, 3, 2}, {3, 9, 4, 3}, {4, 12, 4, 2}};
+
+/// The sizes of getSubset and resolve: the largest in the long tier (the oracle takes 55 s for it).
+std::vector<PolyDims> aux_dims() {
+    std::vector<PolyDims> dims(kDims.begin(), kDims.end() - 1);
+    if (test::long_tier()) {
+        dims = kDims;
+    }
+    return dims;
+}
 
 /// A vector (n) of n numbers in [-1, 1).
 Tensor aux_values(oracle::Random &rnd, std::size_t n) {
@@ -141,7 +151,7 @@ int main() {
 
     // the factors at numbers, one after the other: exponents up to 3 multiply the value up
     oracle::run("polyZonotope.getSubset", [](oracle::Random &rnd) {
-        for (const PolyDims &s : kDims) {
+        for (const PolyDims &s : aux_dims()) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             const lean::PolyZonotope L(P);
             const std::vector<int64_t> &id = P.ids();
@@ -155,7 +165,7 @@ int main() {
     });
 
     oracle::run("polyZonotope.resolve", [](oracle::Random &rnd) {
-        for (const PolyDims &s : kDims) {
+        for (const PolyDims &s : aux_dims()) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             const lean::PolyZonotope L(P);
             const std::vector<int64_t> &id = P.ids();

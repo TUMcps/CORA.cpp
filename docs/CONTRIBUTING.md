@@ -418,7 +418,8 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
   `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
   changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
-  ci.yml); the nightly compares the totals of the unit tests and of both suites with
+  ci.yml, in the merge queue: only the translation units that are or include a changed file get counters,
+  `affected_tests.py --units`, and only the affected tests run); the nightly measures everything and compares the totals of the unit tests and of both suites with
   `docs/coverage/lines.json`: the percentage of lines only rises, the share of files below 70% only falls
   (`lines.py ratchet --update` after a night that improved them). The oracle suite alone has no baseline,
   since its share falls with every feature that CORALean does not have.
@@ -636,6 +637,15 @@ scripts/with_env.sh python -m unittest discover -s tests/python
 scripts/with_env.sh cmake --install build --prefix /tmp/cora   # the package of find_package(CORA)
 ```
 
+For the C++ alone, `cmake --preset dev && cmake --build --preset dev --target <test>` builds into `build/dev` with
+Ninja, the compiler cache (`CORACPP_CCACHE`: ccache or sccache when found), a shared `libcora`
+(`CORACPP_SHARED`; static everywhere else) and the fastest linker found (`CORACPP_LINKER=auto`: mold, lld, gold). A
+fresh worktree then compiles almost nothing (the cache is shared; with `base_dir=/` across worktrees), and linking
+dominates: measured on 115 test programs (2026-12-09, `-j5`), a warm fresh build took 22 s with the static library and
+GNU ld, 7 s shared; after a change of one library source, 13-15 s static (every program relinks), 9 s static with
+gold, 2 s shared (the library alone relinks). Over the about 1100 test programs a library change thus relinks for
+minutes with the static library and for about a second with the shared one.
+
 The suites are ctest labels (`ctest --preset core -L oracle`; docs/architecture.md, "Test suites"):
 `unit` (the C++ and script tests), `oracle` (lean bit for bit against CORALean), `backend-eigen`,
 `backend-torch` (an oracle test's body on that backend against lean, within tol), `gradcheck`, `python`
@@ -644,9 +654,16 @@ The suites are ctest labels (`ctest --preset core -L oracle`; docs/architecture.
 verdict; it runs nightly only, so skip it locally with `ctest -LE benchmark`. Pull requests run one fast
 instance per family as an `example` test.
 
+**The long tier** (label `long`, as CORA's `testLong`): the extra sizes, horizons and cases of a slow test stand
+inside `if (test::long_tier()) { ... }` (tests/testing.h). CMake then adds the test a second time as `<name>:long`
+with `CORACPP_TEST_LONG=1`, which runs them too; only the nightly runs that label (`ctest -L long` locally). The
+main path of every operation stays short, with its oracle comparison where it has one: only further sizes,
+horizons and cases move, and the conventions test refuses a file in which every check is inside a long block. The
+changed-line coverage counts the short tier only, so a new line needs a short test.
+
 `with_env.sh` enters the conda environment and puts the built `cora` package on `PYTHONPATH`.
 Options (`scripts/build.sh -D...`, see `CMakeLists.txt`): `CORACPP_CHECKS` (OFF compiles the input checks out), `CORACPP_TORCH`, `CORACPP_TORCH_DIR`, `CORACPP_NATIVE`,
-`CORACPP_BLAS`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
+`CORACPP_BLAS`, `CORACPP_SHARED`, `CORACPP_CCACHE`, `CORACPP_LINKER`; `.coracpp-build` names another build directory. Tests run on every backend and the GPU;
 the `_torch` ones need libtorch.
 
 ## Code quality
@@ -681,22 +698,26 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 
 ## CI
 
-Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
-- **Every push to a pull request, and the merge queue** (`ci.yml`, under 10 minutes): `checks` (whitespace, clang-format,
-  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
-  (labels `unit`, `oracle`, `backend-eigen`, `example`) and `linux-python` (`python`), one step per label on one build,
-  with the CORALean oracle: on a pull request only the tests the change can affect, in the merge queue every test of
-  the group on the `main` it lands on. `instructions` (pull requests only) fails when a micro-benchmark of
-  `tests/performance/micro` runs more than 3% more instructions than at the base commit. A documentation-only change skips
-  the builds. A new push cancels the older run. `backend-torch` and `gradcheck` (job `torch-tests`) and the Python tests on libtorch (job
-  `python-torch-tests`, preset `python-torch`) need a libtorch build of about an hour each. They run beside `ci-gate`
-  (not in it) on every pull request that changes anything but documentation, `tests/performance/`, `scripts/ci/`,
+Three tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
+- **Every push to a pull request** (`ci.yml`, about 2 minutes to `ci-gate`): `checks` (whitespace, clang-format,
+  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current) is the only job `ci-gate` waits for,
+  so a pull request can be queued as soon as it is green. Beside it, as feedback that blocks nothing, `feedback-core`
+  (labels `unit`, `oracle`, `backend-eigen`, `example`) and `feedback-python` (`python`) build and run the tests the
+  change can affect, with the CORALean oracle. A new push cancels the older run.
+- **The merge queue** (`ci.yml` again, the full set, once per merge): on the tree that lands, `checks`, `tidy`
+  (clang-tidy on the changed sources), `linux-core` and `linux-python` (every test of those labels, one step per
+  label, with the CORALean oracle; `linux-core` in four shards balanced by `scripts/ci/test_times.txt`, which
+  `scripts/ci/shard_tests.py --update <ctest logs>` refreshes), `torch-syntax`, `line-coverage` (the lines the change adds) and
+  `instructions` (fails when a micro-benchmark of `tests/performance/micro` runs more than 3% more instructions than
+  at the base commit); `ci-gate` waits for all of them, and a failure takes the pull request out of the queue. A
+  documentation-only change skips the builds. `backend-torch` and `gradcheck` (job `torch-tests`), the Python tests on
+  libtorch (job `python-torch-tests`, preset `python-torch`) and `windows-core` (MSVC) are in `ci-gate` as well (a Windows-only break once reached main, #170),
+  the libtorch ones on every change but documentation, `tests/performance/`, `scripts/ci/`,
   `scripts/coverage/`, `tests/global/test_*.py` or the MATLAB examples (`python3 scripts/ci/affected_tests.py
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
-  Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at both before you merge;
-  the nightly runs the same tests.
-- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan,
-  clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
+  Python layer or of a test helper can break them without any other job noticing (#196, #203).
+- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the long tier
+  (job `oracle`), clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
   night opens an issue labelled `nightly`. A breakage that only another platform or preset shows
   lands on `main` and is fixed from that issue the next day.
 
@@ -810,8 +831,8 @@ coverage check requires the helper and the skip guard in every ORACLE test. An o
 
 ### The oracle in CI
 
-Pull requests run the affected `oracle` and `backend-eigen` tests on the core job, the merge queue all of
-them; the nightly runs every test against the oracle on python-torch, `backend-torch` included.
+Pull requests run the affected `oracle` and `backend-eigen` tests on the feedback job `feedback-core`, the merge
+queue all of them; the nightly runs every test against the oracle on python-torch, `backend-torch` included.
 `-DCORACPP_ORACLE=DOWNLOAD` fetches the pinned archive (about 50 MB) once per version into
 `build/<preset>/coralean/` and runs its `oracle-unsound`. CORALean's CI publishes it: its job
 `github-oracle` links and self-tests both executables on main and pushes them to the public mirror as

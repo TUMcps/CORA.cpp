@@ -9,7 +9,7 @@
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 name: cache
@@ -31,6 +31,22 @@ jobs:
     with:
       preset: core
       oracle: true
+      labels: ""
+
+  # the Python extension only, as linux-python builds it
+  python:
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: python
+      oracle: true
+      labels: ""
+      build_targets: python
+
+  windows-core:
+    uses: ./.github/workflows/build.yml
+    with:
+      os: windows-latest
+      preset: core
       labels: ""
 
   torch:
