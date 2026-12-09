@@ -1,7 +1,7 @@
-// interval - the box of a polygon
+// interval - the interval enclosure of a polygon
 //
-// The union of the boxes of the pieces, each by Polytope::interval, combined from the last piece to
-// the first; a polygon without piece gives the empty box.
+// The union of the interval enclosures of the pieces, each by Polytope::interval, combined from the
+// last piece to the first; a polygon without piece gives the empty interval.
 //
 // Syntax:
 //           I = pgon.interval();
@@ -10,7 +10,7 @@
 //           pgon - a polygon
 //
 // Outputs:
-//           I - the smallest box that holds the polygon, of dimension 2
+//           I - the smallest interval that holds the polygon, of dimension 2
 //
 // See also: Polytope::interval, center
 
@@ -40,8 +40,8 @@ namespace cora::sets {
 
 namespace {
 
-/// The bounds of the union of the pieces' boxes: box_0 or (box_1 or (... or box_last)), from the
-/// last piece.
+/// The bounds of the union of the pieces' intervals: box_0 or (box_1 or (... or box_last)), from
+/// the last piece.
 std::pair<std::vector<double>, std::vector<double>>
 aux_bounds(const std::vector<Polytope> &pieces) {
     const Interval last = pieces.back().interval();
@@ -67,9 +67,9 @@ Interval Polygon::interval_impl() const {
     if (pieces_.empty()) {
         return Interval::empty(2);
     }
-    // 2. the bounds of the pieces' boxes
+    // 2. the bounds of the pieces' intervals
     const auto [lo, hi] = aux_bounds(pieces_);
-    // 3. the box
+    // 3. the interval
     return Interval(Tensor::like(like_, lo, {2}), Tensor::like(like_, hi, {2}));
 }
 

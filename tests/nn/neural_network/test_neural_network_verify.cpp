@@ -8,9 +8,9 @@
 // every switch of CORA's verify run. exact_backprop's F-radius gradient is the difference quotient.
 // Many cases of few polytopes (lindex) decide chunk by chunk.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -101,7 +101,7 @@ NeuralNetwork aux_softmax_network(Rng &rng, double scale, bool softmax_out) {
     return {layers, acts};
 }
 
-/// The box [lo, hi]^n with the unsafe set y_0 <= t.
+/// The interval [lo, hi]^n with the unsafe set y_0 <= t.
 NnProperty aux_below(int64_t n, int64_t m, double lo, double hi, double t) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>(std::size_t(n), lo), {1, n});
@@ -114,7 +114,7 @@ NnProperty aux_below(int64_t n, int64_t m, double lo, double hi, double t) {
     return p;
 }
 
-/// The least sampled y_0 of the network over the box.
+/// The least sampled y_0 of the network over the interval.
 double aux_least_output(const NeuralNetwork &nn, Rng &rng, int64_t n, double lo, double hi) {
     std::vector<double> x(std::size_t(4000 * n));
     rng.uniform(x.data(), x.size(), lo, hi);
@@ -183,7 +183,7 @@ void verdicts(const std::string &b) {
         r = nn.verify(aux_below(3, 2, -0.2, 0.2, least + 0.01), 20, o);
         check(r.status == "sat", b + ": fsb splits falsify around the least output");
     }
-    // every attack finds an unsafe set that holds most of the box
+    // every attack finds an unsafe set that holds most of the interval
     const NeuralNetwork nn = aux_network(rng, {2, 6, 2}, Activation::relu);
     for (const std::string attack : {"pgd", "fgsm", "center", "zonotack"}) {
         NnVerifyOptions o = aux_options("conzonotope", b);
@@ -216,7 +216,7 @@ void batched_zonotopes(const std::string &b) {
         const ZonoPropagation fo = few.forward(fin.c, fin.dr, fin.G, Tensor(), &s.layer_sum, false);
         check(few.interval_center && fo.dr.defined() && fo.G.shape()[1] == 6,
               b + " " + order + ": 2 + 2 + 2 generators and an interval center");
-        // sampled outputs of the boxes lie in the zonotopes with their interval centers
+        // sampled outputs of the intervals lie in the zonotopes with their interval centers
         const Tensor lo = fo.c - fo.G.abs().sum(1) - fo.dr, hi = fo.c + fo.G.abs().sum(1) + fo.dr;
         std::vector<double> u(400 * 3);
         rng.uniform(u.data(), u.size(), -1.0, 1.0);
@@ -898,7 +898,7 @@ void product_planes(const std::string &b) {
           b + ": the gradients in a product's mix and side are the difference quotients");
 }
 
-/// The lean root check (lean_root_check): a box with few moved inputs is decided by one
+/// The lean root check (lean_root_check): an interval with few moved inputs is decided by one
 /// unrecorded zonotope with a generator per moved input and a slot per neuron with an error;
 /// that zonotope holds the sampled outputs, and no violated property is unsat.
 void lean_root(const std::string &b) {
@@ -915,7 +915,7 @@ void lean_root(const std::string &b) {
         hi[4] = 0.2;
         p.lo = Tensor::from_data(lo, {1, 6});
         p.hi = Tensor::from_data(hi, {1, 6});
-        // the samples of the box and their least y_0
+        // the samples of the interval and their least y_0
         std::vector<double> xs(std::size_t(4000 * 6));
         rng.uniform(xs.data(), xs.size(), 0.0, 1.0);
         for (std::size_t i = 0; i < xs.size(); ++i) {
@@ -1058,7 +1058,7 @@ void native_convolutions(const std::string &b) {
 void crown_windows(const std::string &b) {
     Rng rng(79);
     const NeuralNetwork nn = aux_conv_chain(rng);
-    // a box of different radii, the root's zonotope of few generators and slots
+    // an interval of different radii, the root's zonotope of few generators and slots
     std::vector<double> xv(72), rv(72);
     rng.uniform(xv.data(), xv.size(), -0.5, 0.5);
     rng.uniform(rv.data(), rv.size(), 0.05, 0.3);
@@ -1111,6 +1111,41 @@ void crown_windows(const std::string &b) {
     check(backed, b + ": the windows out of memory back off to the whole layers' bounds");
     check(same, b + ": CROWN's bounds on the windows are the whole layers' bounds");
     check(holds && narrower, b + ": the windows' bounds hold the sampled inputs and narrow some");
+}
+
+/// The branch and bound bounds one interval: a batch of two is refused by the table of affine-bab
+/// and by each entry of crown-bab, before anything else is read.
+void bab_one_interval(const std::string &b) {
+    Rng rng(71);
+    const NeuralNetwork nn = aux_network(rng, {3, 6, 2}, Activation::relu);
+    const ZonoNet net(nn, 3, 2, "bounds", "length");
+    // two intervals in one call
+    const Tensor x = Tensor({{0.1, -0.2, 0.3}, {0.0, 0.1, -0.1}}),
+                 r = Tensor({{0.5, 0.4, 0.5}, {0.3, 0.3, 0.3}});
+    const ZonoInput in = net.input_zonotope(x, r);
+    const ZonoPropagation out = net.forward(in.c, in.dr, in.G, x.zeros_like({2, 0}), nullptr, true);
+    // the rows of a polytope and the options, nothing of which is read before the refusal
+    const ZonoBounds bounds;
+    const Tensor rows = Tensor({{1.0, 0.0}}), offsets = Tensor({0.0});
+    const CrownBabOptions o;
+    std::map<std::string, double> stats;
+    const auto confirmed = [](const Tensor &) { return false; };
+    // each entry of the branch and bound refuses with its own name
+    check(test::raises([&] { priv_affine_table(out, net, bounds, x, r, {}, 1 << 20); },
+                       Error::wrong_value, "affine-bab bounds one interval"),
+          b + ": affine-bab: a batch of two intervals");
+    check(test::raises(
+              [&] { priv_crown_bab(out, net, bounds, x, r, rows, offsets, o, confirmed, stats); },
+              Error::wrong_value, "crown-bab bounds one interval"),
+          b + ": crown-bab: a batch of two intervals");
+    check(
+        test::raises([&] { priv_crown_bab_roots(out, net, bounds, x, r, rows, offsets, o, stats); },
+                     Error::wrong_value, "crown-bab bounds one interval"),
+        b + ": crown-bab roots: a batch of two intervals");
+    check(test::raises(
+              [&] { priv_crown_bab_slopes(out, net, bounds, x, r, rows, offsets, o, stats); },
+              Error::wrong_value, "crown-bab bounds one interval"),
+          b + ": crown-bab slopes: a batch of two intervals");
 }
 
 /// priv_crown_bab on nets of other activations (a product, a softmax's exp and reciprocal): its
@@ -1262,8 +1297,8 @@ void crown_bab_verdicts(const std::string &b) {
     check(affine > 0, b + ": crown-bab's polytopes are verified on their affine forms first");
 }
 
-/// CROWN's backward bound holds the sampled outputs of the boxes, with splits, for every
-/// activation and with given ReLU slopes; on a box around a point it is close to the output.
+/// CROWN's backward bound holds the sampled outputs of the intervals, with splits, for every
+/// activation and with given ReLU slopes; on an interval around a point it is close to the output.
 void backward_bounds(const std::string &b) {
     Rng rng(17);
     const Tensor x = Tensor({{0.1, -0.2, 0.3}, {0.0, 0.5, -0.1}}),
@@ -1954,7 +1989,7 @@ void switches(const std::string &b) {
         if (variant == 10) {
             o.refinement_min_move = 0.05;
         }
-        // close enough to the outputs that the first box needs the refinement
+        // close enough to the outputs that the first interval needs the refinement
         const NnVerifyResult r = nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), 20, o);
         check(r.status == "unsat" && r.stats.count("artifacts_seconds") == 1,
               b + ": the variant " + std::to_string(variant) + " verifies after a refinement");
@@ -2043,7 +2078,7 @@ void deadlines(const std::string &b) {
     if (b == "lean") {
         return; // the wide network is slow on lean
     }
-    // a wide network whose box is not decided quickly: back within a second of the timeout
+    // a wide network whose interval is not decided quickly: back within a second of the timeout
     const NeuralNetwork wide = aux_network(rng, {40, 400, 400, 400, 400, 2}, Activation::relu);
     const double least = aux_least_output(wide, rng, 40, -1.0, 1.0);
     NnVerifyOptions o = vnncomp_options("test");
@@ -2250,9 +2285,9 @@ void pgd_momentum_steps(const std::string &b) {
           b + ": the PGD step options must be in range");
 }
 
-/// relu-bab on random ReLU networks over a box: never unsat where a sampled point violates the
-/// property or zonotack confirms a counterexample; unsat where the margin is wide; nodes pruned as
-/// infeasible (Farkas) on some networks.
+/// relu-bab on random ReLU networks over an interval: never unsat where a sampled point violates
+/// the property or zonotack confirms a counterexample; unsat where the margin is wide; nodes pruned
+/// as infeasible (Farkas) on some networks.
 void relu_bab_verdicts(const std::string &b) {
     if (b == "lean") {
         return; // many small verifications: slow on lean
@@ -2331,7 +2366,7 @@ void checks_and_their_switch() {
     Rng rng(2);
     const NeuralNetwork nn = aux_network(rng, {2, 3, 2}, Activation::relu);
     check(test::raises([&] { nn.verify(aux_below(3, 2, 0, 1, 0), 1); }, Error::dimension_mismatch),
-          "verify: a box of another dimension");
+          "verify: an interval of another dimension");
     check(test::raises([&] { nn.verify(aux_below(2, 3, 0, 1, 0), 1); }, Error::dimension_mismatch),
           "verify: a polytope of another output dimension");
     NnProperty p = aux_below(2, 2, 0, 1, 0);
@@ -2346,7 +2381,7 @@ void checks_and_their_switch() {
           "verify: the same with the checks off");
 }
 
-/// nn4sys' lindex shape: C cases, each a small box [x_k, x_k + w] with its own two polytopes
+/// nn4sys' lindex shape: C cases, each a small interval [x_k, x_k + w] with its own two polytopes
 /// y <= f(x_k) - d and y >= f(x_k) + d; with sat_case >= 0 that case's first polytope holds f.
 NnProperty aux_many_cases(const NeuralNetwork &nn, int64_t C, double w, double d,
                           int64_t sat_case) {
@@ -2383,7 +2418,7 @@ void many_cases(const std::string &b) {
               b + " " + bounding + ": 300 cases of two polytopes are unsat, chunk by chunk");
         const NnVerifyResult sat = nn.verify(aux_many_cases(nn, 300, 1e-4, 0.5, 177), 60, o);
         check(sat.status == "sat" && std::abs(sat.x[0] - (-1.0 + 2.0 * 177 / 300.0)) < 2e-4,
-              b + " " + bounding + ": a violated case is sat, the point in its box");
+              b + " " + bounding + ": a violated case is sat, the point in its interval");
     }
 }
 
@@ -2408,6 +2443,7 @@ int main() {
         affine_forms(b);
         affine_bab_verdicts(b);
         crown_bab_other_layers(b);
+        bab_one_interval(b);
         crown_bounds(b);
         softmax_lse(b);
         // the dual certificates, on rows of very different norms too

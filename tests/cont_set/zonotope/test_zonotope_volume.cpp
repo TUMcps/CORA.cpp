@@ -41,8 +41,8 @@ void cora_unit_test(const std::string &b) {
     check(close(Z.volume(), std::vector<double>{80}, 1e-12), b + ": exact 80");
     check(close(Z.volume("alamo"), std::vector<double>{48.9897948556635612}, 1e-12),
           b + ": alamo 4 sqrt(150)");
-    // the box of Z is larger
-    check(Z.volume().item() < 8 * 12, b + ": less than the box");
+    // the interval enclosure of Z is larger
+    check(Z.volume().item() < 8 * 12, b + ": less than the interval");
 }
 
 /// A cube has volume 2^n; fewer generators than dimensions and a flat set have volume 0.

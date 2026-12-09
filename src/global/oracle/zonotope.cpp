@@ -1,4 +1,4 @@
-// zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by CORALean
+// zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from CORALean
 //
 // See also: lean/tensor.h, lean/oracle.h
 
@@ -123,7 +123,7 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     return aux_set("zonotope.mtimes", {{"Z", *this}, {"M", M}});
 }
 
-// An interval matrix maps the error box soundly, so the op is separate.
+// An interval matrix maps the error interval soundly, so the op is separate.
 Zonotope Zonotope::linear_map(const Interval &M) const {
     return aux_set("zonotope.mtimesInterval", {{"Z", *this}, {"M", M}});
 }
@@ -342,7 +342,7 @@ Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
                         {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
 }
 
-// the box test of the approx mode, against a zonotope or a box
+// the test of the interval enclosures in the approx mode, against a zonotope or an interval
 bool Zonotope::is_intersecting_approx(const Zonotope &Z2, double tol) const {
     return ask("zonotope.isIntersectingApprox", {{"Z", *this}, {"Z2", Z2}, {"tol", tol}})
         .get<bool>("value");
@@ -368,7 +368,7 @@ double Zonotope::support_function(const Tensor &dir, const std::string &type) co
 double Zonotope::radius(int k) const {
     return ask("zonotope.radius", {{"Z", *this}, {"k", k}}).get<double>("value");
 }
-// CORA's radius, from the half-widths of the box
+// CORA's radius, from the half-widths of the interval enclosure
 double Zonotope::radius_cora(int k) const {
     return ask("zonotope.radiusCora", {{"Z", *this}, {"k", k}}).get<double>("value");
 }

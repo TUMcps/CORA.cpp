@@ -1,18 +1,19 @@
-// linear_map - the image of a box under a matrix, enclosed by its interval hull
+// linear_map - the image of an interval under a matrix, enclosed by its interval hull
 //
 // Row i of the result has the bounds that sum, over k, the smaller (larger) of M(i, k) inf_k and
-// M(i, k) sup_k. The result is the smallest box that contains M x for all x in the box. For an
-// interval matrix the product M * A.
+// M(i, k) sup_k. The result is the smallest interval that contains M x for all x in the interval.
+// For an interval matrix the product M * A.
 //
 // Syntax:
 //           R = I.linear_map(M);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n), or an interval matrix with n rows
+//           I - an interval of dimension n with bounds (batch..., n), or an interval matrix with n
+//             rows
 //           M - the matrix (..., m, n), with n columns (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - the box of dimension m with bounds (batch..., m); for an interval matrix the
+//           R - the interval of dimension m with bounds (batch..., m); for an interval matrix the
 //             interval matrix of the product
 //
 // See also: Zonotope::linear_map, matmul
@@ -67,7 +68,7 @@ Interval Interval::linear_map(const Tensor &M) const {
         aux_check_inputs(*this, M);
     }
 
-    // 1. a box is the column (n, 1) of the product
+    // 1. an interval is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
     // 2. the image
     return from_matrix_bounds(std::move(lo), std::move(hi));

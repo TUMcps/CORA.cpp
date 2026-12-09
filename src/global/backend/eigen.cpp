@@ -437,7 +437,7 @@ zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const 
         }
         const auto Gz = MapC<T>(G.p + r * m * k, m, k);
         const auto cz = MapC<T>(c.p + r * k, 1, k);
-        // the box S |[c; G]|' 1, and c T', G T'; |c| + (|g_0| + (... + 0)), CORALean's order
+        // the interval S |[c; G]|' 1, and c T', G T'; |c| + (|g_0| + (... + 0)), CORALean's order
         aux_abs_rows(G.p + r * m * k, m, k, reach);
         for (int64_t j = 0; j < k; ++j) {
             reach[j] = std::abs(c.p[r * k + j]) + reach[j];

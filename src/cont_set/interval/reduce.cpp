@@ -1,6 +1,6 @@
 // reduce - the order reduction of an interval, which is the interval itself
 //
-// A box has nothing to reduce. The order is only checked.
+// An interval has nothing to reduce. The order is only checked.
 //
 // Syntax:
 //           R = I.reduce();

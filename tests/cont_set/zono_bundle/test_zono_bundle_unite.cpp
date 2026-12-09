@@ -47,7 +47,7 @@ void unite_property(const std::string &b) {
               zono_bundle.unite(Z).contains(Z.rand_point(8, rng)).all(),
           b + ": a zonotope");
     check(zono_bundle.unite(I).contains(x).all() && zono_bundle.unite(I).contains(vec({5.5, 6.0})),
-          b + ": a box");
+          b + ": an interval");
     check(zono_bundle.unite(second).contains(x).all() &&
               zono_bundle.unite(second).contains(y).all(),
           b + ": a bundle");

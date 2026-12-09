@@ -1,7 +1,7 @@
 // matmul - the product of an interval matrix with an interval matrix or a matrix of numbers
 //
 // Entry (i, j) of A B is the sum over k of the hull of the products of the bounds of A(i, k) and
-// B(k, j), taken at the corners. A box is the column (n, 1). A matrix M times an interval is
+// B(k, j), taken at the corners. An interval is the column (n, 1). A matrix M times an interval is
 // linear_map, a number times an interval is the operator s * I.
 //
 // Syntax:
@@ -11,14 +11,14 @@
 //           C = A * M;
 //
 // Inputs:
-//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
+//           A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)
 //           B - an interval matrix (batch..., c, p) whose rows are the columns of A
 //             (Error::dimension_mismatch otherwise)
 //           M - a matrix of numbers (..., c, p), whose rows are the columns of A
 //             (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           C - the interval matrix (batch..., r, p); a box if A is a box and p is 1
+//           C - the interval matrix (batch..., r, p); an interval if A is an interval and p is 1
 //
 // See also: linear_map, matrix_power, Zonotope::linear_map
 //
@@ -98,7 +98,7 @@ Interval Interval::matmul(const Tensor &M) const {
 
     // 1. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
-    // 2. the box
+    // 2. the interval
     return from_matrix_bounds(std::move(lo), std::move(hi));
 }
 

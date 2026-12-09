@@ -5,10 +5,11 @@
 // convHull as a hull with inequality rows on the multipliers, enclose with inequality rows,
 // interval as a bound from a program, quadMap with CORALean's layout of the new factors, and
 // intersectStrip, reduce and split as enclosures of the oracle's own construction (its split cuts
-// its own box): the center c matches bit for bit where kept and CORA.cpp's box lies inside the
-// oracle's. cubMap sums all N^3 terms in closed form: its hull lies inside the oracle's up to a
-// relative 1e-10. None of these is bit-exact, so there is no ORACLE tag; intersectStrip at a given
-// gain, reduce and split at CORA.cpp's box are, in test_lean_con_zonotope_rescale_split.
+// its own interval): the center c matches bit for bit where kept and CORA.cpp's interval lies
+// inside the oracle's. cubMap sums all N^3 terms in closed form: its hull lies inside the oracle's
+// up to a relative 1e-10. None of these is bit-exact, so there is no ORACLE tag; intersectStrip at
+// a given gain, reduce and split at CORA.cpp's interval are, in
+// test_lean_con_zonotope_rescale_split.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -47,8 +48,8 @@ namespace oracle = test::oracle;
 
 namespace {
 
-/// The result of an operation that builds another form of the set: its center agrees and its box
-/// lies in the oracle's box.
+/// The result of an operation that builds another form of the set: its center agrees and its
+/// interval lies in the oracle's interval.
 void aux_check_hull(const ConZonotope &mine, const lean::ConZonotope &theirs) {
     oracle::check(oracle::op_name() + ".c", mine.c().expand_dims(-1),
                   theirs.nominal().c().expand_dims(-1));

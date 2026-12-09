@@ -1,4 +1,4 @@
-// origin - the box that holds only the origin
+// origin - the interval that holds only the origin
 //
 // Syntax:
 //           I = Interval::origin(n);
@@ -58,7 +58,7 @@ CORA_FROM_NUMBERS Interval Interval::origin(int64_t n) {
 
     // 1. zero
     const Tensor zero = Tensor::zeros({n});
-    // 2. the box at the origin
+    // 2. the interval at the origin
     return {zero, zero};
 }
 

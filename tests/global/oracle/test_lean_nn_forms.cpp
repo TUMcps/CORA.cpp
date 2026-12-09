@@ -6,9 +6,9 @@
 // of its generators, with ties of the lengths (nnLayer.generatorReduction); normal_form of dense
 // chains with identity layers between and after the activations (neuralNetwork.normalForm);
 // propagate_bounds from a ReLU layer to the next one, without stored bounds there, met with them,
-// and from a layer without a ReLU after it; backprop at a point, backprop_interval_batch over a box
-// and sensitivity of ReLU and identity chains. A zero of a sum of zero products has the sign of
-// its order, so -0 and 0 are one value in the passes (x + 0).
+// and from a layer without a ReLU after it; backprop at a point, backprop_interval_batch over an
+// interval and sensitivity of ReLU and identity chains. A zero of a sum of zero products has the
+// sign of its order, so -0 and 0 are one value in the passes (x + 0).
 
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
@@ -66,14 +66,14 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
 /// The value with -0 as 0.
 Tensor aux_zero(const Tensor &x) { return x + 0.0; }
 
-/// A point result against both bounds of the oracle's box, -0 as 0.
+/// A point result against both bounds of the oracle's interval, -0 as 0.
 void aux_check_box(const std::string &what, const Tensor &mine, const lean::Interval &theirs) {
     const auto [lo, hi] = theirs.gather();
     oracle::check(what + " inf", aux_zero(mine), aux_zero(lo));
     oracle::check(what + " sup", aux_zero(mine), aux_zero(hi));
 }
 
-/// A box [c - |r|, c + |r|] of n values.
+/// An interval [c - |r|, c + |r|] of n values.
 NnBounds aux_box(oracle::Random &rnd, int64_t n) {
     const Tensor c = rnd.point(n), r = rnd.point(n).abs() * 0.5;
     return {c - r, c + r};
@@ -96,7 +96,7 @@ void aux_check_bounds(const std::string &what, const NeuralNetwork &nn,
     }
 }
 
-/// The pass `op` of the network ("backprop" at a point, "backpropIntervalBatch" over a box,
+/// The pass `op` of the network ("backprop" at a point, "backpropIntervalBatch" over an interval,
 /// "sensitivity" at a point) in CORA.cpp and in the oracle.
 void aux_check_pass(const std::string &op, const std::string &what, oracle::Random &rnd,
                     const NeuralNetwork &nn) {
@@ -108,7 +108,7 @@ void aux_check_pass(const std::string &op, const std::string &what, oracle::Rand
     } else if (op == "sensitivity") {
         aux_check_box(what, nn.sensitivity(x), lean::sensitivity(nn, x));
     } else {
-        // the bounds of the gradient over a box, from bounds at the output
+        // the bounds of the gradient over an interval, from bounds at the output
         const NnBounds box = aux_box(rnd, n), grad = aux_box(rnd, m);
         const auto [lo, hi] =
             nn.backprop_interval_batch(box.l.expand_dims(0), box.u.expand_dims(0),

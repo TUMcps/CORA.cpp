@@ -1,7 +1,7 @@
 // benchmark_neur_net - what the AINNCS benchmark programs share
 //
 // The network of a name (examples/data/benchmarks/networks/<name>.nn.json and .nn.bin, which
-// matlab/benchmarks/export_network_data.m writes from the example scripts), the boxes of a
+// matlab/benchmarks/export_network_data.m writes from the example scripts), the intervals of a
 // specification and of an initial set as the sets the scripts build, the algorithm options of the
 // scripts, and the names of the verdicts.
 //
@@ -66,7 +66,7 @@ inline nn::NeuralNetwork load_network(const std::string &name) {
     return {layers, activations};
 }
 
-/// The box [lo, hi] (bounds may be infinite) as the halfspaces of a polytope.
+/// The interval [lo, hi] (bounds may be infinite) as the halfspaces of a polytope.
 inline sets::Polytope box_polytope(const std::vector<double> &lo, const std::vector<double> &hi) {
     // one halfspace per finite bound
     const auto n = int64_t(lo.size());
@@ -90,7 +90,7 @@ inline sets::Polytope box_polytope(const std::vector<double> &lo, const std::vec
     return {Tensor::from_data(A, {rows, n}), Tensor::from_data(b, {rows})};
 }
 
-/// The zonotope of the box (CORA's zonotope(interval(lo, hi))).
+/// The zonotope of the interval (CORA's zonotope(interval(lo, hi))).
 inline sets::Zonotope box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi) {
     const auto n = int64_t(lo.size());
     std::vector<double> c, r;
@@ -101,7 +101,7 @@ inline sets::Zonotope box_zonotope(const std::vector<double> &lo, const std::vec
     return {Tensor::from_data(c, {n}), Tensor::from_data(r, {n, 1}).diag()};
 }
 
-/// The polynomial zonotope of the box (CORA's polyZonotope(interval(lo, hi))).
+/// The polynomial zonotope of the interval (CORA's polyZonotope(interval(lo, hi))).
 inline sets::PolyZonotope box_poly(const std::vector<double> &lo, const std::vector<double> &hi) {
     const auto n = int64_t(lo.size());
     return sets::PolyZonotope(
@@ -153,7 +153,7 @@ struct AinncsInstance {
 };
 
 /// verify of the closed loop of a plant and a network, with `points` random runs; the closure owns
-/// copies, as the instance outlives its arguments. CORACPP_BENCHMARK_VERBOSE prints the box of
+/// copies, as the instance outlives its arguments. CORACPP_BENCHMARK_VERBOSE prints the interval of
 /// every set of a reach without the specification.
 template <class S>
 std::function<dynamics::ClosedLoopVerdict(Rng &)>

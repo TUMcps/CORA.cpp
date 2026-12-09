@@ -35,7 +35,8 @@ void the_hull_is_the_other_set(const std::string &b) {
     const EmptySet E(2);
     const Interval I(test::vec({0.0, -1.0}), test::vec({1.0, 3.0}));
     const Set R = E.convex_hull(Set(I));
-    check(R.is<Interval>() && R.as<Interval>().isequal(I, 0), b + ": a box stays a box");
+    check(R.is<Interval>() && R.as<Interval>().isequal(I, 0),
+          b + ": an interval stays an interval");
     check(E.convex_hull(Set(E)).as<EmptySet>().dim() == 2, b + ": with itself");
     // random zonotopes come back with the same center and generators, through the registry too
     Rng rng(13);

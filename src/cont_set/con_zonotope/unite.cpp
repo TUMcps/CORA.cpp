@@ -20,7 +20,7 @@
 //           others - list of constrained zonotopes of dimension n
 //           S - constrained zonotope of dimension n
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           p - point (n)
 //           method - how the union is enclosed (optional):
 //             "linprog" (default)   the iterative union, rescaled by a linear program
@@ -188,7 +188,7 @@ ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
     return aux_unite(*this, {ConZonotope(Z)});
 }
 
-// and so is a box
+// and so is an interval
 ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
                                std::optional<int> order) const {
     // check inputs

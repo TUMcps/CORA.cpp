@@ -1,8 +1,8 @@
 // diag - the diagonal matrix of a vector interval, or the diagonal of an interval matrix
 //
-// A box, or a matrix with one row or one column, is placed on the k-th diagonal of a square matrix
-// of size n + |k|; the other entries are [0, 0]. A matrix with more than one row and column gives
-// the box of its k-th diagonal. If that diagonal does not exist the function raises
+// An interval, or a matrix with one row or one column, is placed on the k-th diagonal of a square
+// matrix of size n + |k|; the other entries are [0, 0]. A matrix with more than one row and column
+// gives the interval of its k-th diagonal. If that diagonal does not exist the function raises
 // Error::not_supported.
 //
 // Syntax:
@@ -10,11 +10,11 @@
 //           R = I.diag(k);
 //
 // Inputs:
-//           I - a box (batch..., n), or an interval matrix with bounds (batch..., r, c)
+//           I - an interval (batch..., n), or an interval matrix with bounds (batch..., r, c)
 //           k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it; optional
 //
 // Outputs:
-//           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the box of the
+//           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the interval of the
 //             diagonal (batch..., d) for a matrix
 //
 // See also: ctranspose
@@ -113,7 +113,7 @@ Interval Interval::diag(int64_t k) const {
     // 3. vector or matrix
     const bool vector = rows == 1 || cols == 1;
 
-    // 4. a vector gives the matrix, a matrix the box of its diagonal
+    // 4. a vector gives the matrix, a matrix the interval of its diagonal
     if (vector) {
         return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};
     }

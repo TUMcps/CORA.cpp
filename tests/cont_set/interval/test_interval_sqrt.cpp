@@ -1,4 +1,4 @@
-// test_interval_sqrt - interval sqrt: the square root of a box
+// test_interval_sqrt - interval sqrt: the square root of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -68,7 +68,7 @@ void checks_and_their_switch() {
     check(test::raises([] { Interval(vec({-1.0}), vec({1.0})).sqrt(); }, Error::out_of_domain),
           "sqrt: a negative lower bound");
     check(test::raises([] { Interval(vec({-2.0}), vec({-1.0})).sqrt(); }, Error::out_of_domain),
-          "sqrt: a negative box");
+          "sqrt: a negative interval");
     const Tensor on = I.sqrt().sup();
     ChecksScope off(false);
     check(close(I.sqrt().sup(), on, 0), "sqrt: the same with the checks off");

@@ -51,12 +51,12 @@ void isequal_known(const std::string &b) {
     check(!Z.isequal(Zonotope(vec({1.0 + 1e-9, 2.0}), Z.generators())), b + ": not within eps");
 }
 
-/// A box and a point are compared as zonotopes.
+/// An interval and a point are compared as zonotopes.
 void isequal_other_sets(const std::string &b) {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 1.5}));
     const Zonotope box(vec({1.0, 1.25}), Tensor({{1.0, 0.0}, {0.0, 0.25}}));
-    check(box.isequal(I), b + ": a box");
-    check(!box.isequal(Interval(vec({0.0, 1.0}), vec({2.0, 2.0}))), b + ": another box");
+    check(box.isequal(I), b + ": an interval");
+    check(!box.isequal(Interval(vec({0.0, 1.0}), vec({2.0, 2.0}))), b + ": another interval");
     const Zonotope point(vec({1.0, 2.0}), Tensor::zeros({0, 2}));
     check(point.isequal(vec({1.0, 2.0})), b + ": a point");
     check(!point.isequal(vec({1.0, 2.5})), b + ": another point");

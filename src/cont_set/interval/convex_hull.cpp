@@ -1,7 +1,7 @@
 // convex_hull - the convex hull of two intervals
 //
-// The smallest box that contains both: [min(inf, inf2), max(sup, sup2)]. An empty operand returns
-// the other. The operands must have the same dimension (Error::dimension_mismatch).
+// The smallest interval that contains both: [min(inf, inf2), max(sup, sup2)]. An empty operand
+// returns the other. The operands must have the same dimension (Error::dimension_mismatch).
 //
 // Syntax:
 //           R = I.convex_hull(I2);

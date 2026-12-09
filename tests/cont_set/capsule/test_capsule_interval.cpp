@@ -1,4 +1,4 @@
-// test_capsule_interval - Capsule interval: the smallest box around a capsule
+// test_capsule_interval - Capsule interval: the tightest interval enclosure of a capsule
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -50,20 +50,20 @@ void interval_known(const std::string &b) {
     check(close(batch.inf(), {-1.5, -1.5, -0.5, -0.5}, 0), b + ": a batch");
 }
 
-/// Stated property: the box contains random points of the capsule and the corners of the segment's
-/// ball reach it (it is the smallest box).
+/// Stated property: the interval contains random points of the capsule and the corners of the
+/// segment's ball reach it (it is the smallest interval).
 void interval_property(const std::string &b) {
     Rng rng(13);
     for (int k = 0; k < 8; ++k) {
         const Capsule C = test::random_capsule(rng, 3);
         const Interval I = C.interval();
-        check(I.contains(C.center()), b + ": the center is in the box");
+        check(I.contains(C.center()), b + ": the center is in the interval");
         const Tensor points = test::sample_points(C, rng, 20);
         for (int j = 0; j < 20; ++j) {
             check(I.contains(points.slice(-2, j, j + 1).squeeze(-2)),
-                  b + ": a sampled point is in the box");
+                  b + ": a sampled point is in the interval");
         }
-        // the point of the capsule furthest in direction i touches the box
+        // the point of the capsule furthest in direction i touches the interval
         const std::vector<double> c = C.c().data(), g = C.generator().data();
         const double r = C.r().data()[0];
         for (int i = 0; i < 3; ++i) {
@@ -73,12 +73,13 @@ void interval_property(const std::string &b) {
     }
 }
 
-/// A batch with an empty member has no box; with the checks off a valid call gives the same box.
+/// A batch with an empty member has no interval; with the checks off a valid call gives the same
+/// interval.
 void checks_and_their_switch() {
     const Capsule mixed =
         Capsule::stack({Capsule::empty(2), Capsule(vec({0.0, 0.0}), vec({0.0, 0.0}), 1.0)});
     check(test::raises([&] { mixed.interval(); }, Error::not_supported),
-          "interval: a batch with an empty member has no box");
+          "interval: a batch with an empty member has no interval");
     const Capsule C(vec({1.0, 2.0}), vec({1.0, -2.0}), 0.5);
     const Interval on = C.interval();
     ChecksScope off(false);

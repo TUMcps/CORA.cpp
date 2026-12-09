@@ -4,8 +4,9 @@
 //
 // CORA.cpp solves a linear program per matrix, the oracle checks a certificate
 // (Zonotope.containsMat: true is a proof, false refutes nothing): different algorithms, so this is
-// no bit-exactness. They agree on members near the center (inside the box the certificate reaches)
-// and on matrices outside the box of the set, and the oracle must certify the member.
+// no bit-exactness. They agree on members near the center (inside the interval the certificate
+// reaches) and on matrices outside the interval enclosure of the set, and the oracle must certify
+// the member.
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026

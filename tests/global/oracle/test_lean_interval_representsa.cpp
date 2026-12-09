@@ -1,11 +1,11 @@
 // test_lean_interval_representsa - Interval::representsa against the CORALean oracle
 //
-// The oracle covers the types "emptySet", "point" and "origin" at tolerance 0, for nonempty boxes:
-// it cannot take the empty one (bounds without columns), and its float "origin" and "point" are
-// vacuously true there, where CORA says an empty set is neither. "emptySet" is skipped with the
-// oracles before batch 5: at dtype nearest they report the point [0.3, 0.3] as empty (their strict
-// comparison has a margin there). From batch 5 it is the machine's `sup < inf`, compared bit for
-// bit.
+// The oracle covers the types "emptySet", "point" and "origin" at tolerance 0, for nonempty
+// intervals: it cannot take the empty one (bounds without columns), and its float "origin" and
+// "point" are vacuously true there, where CORA says an empty set is neither. "emptySet" is skipped
+// with the oracles before batch 5: at dtype nearest they report the point [0.3, 0.3] as empty
+// (their strict comparison has a margin there). From batch 5 it is the machine's `sup < inf`,
+// compared bit for bit.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

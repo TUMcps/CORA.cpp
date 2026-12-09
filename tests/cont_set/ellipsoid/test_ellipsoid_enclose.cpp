@@ -46,7 +46,7 @@ void enclose_known(const std::string &b) {
           b + ": ContSet::enclose");
     check(test::raises([&] { S->enclose(Set(Interval(vec({0.0, 0.0}), vec({1.0, 1.0})))); },
                        Error::noops),
-          b + ": an ellipsoid and a box have no enclose");
+          b + ": an ellipsoid and an interval have no enclose");
 }
 
 /// The dimensions, the empty ellipsoid, a batch and the shape of M are refused; with the checks

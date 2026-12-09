@@ -65,7 +65,7 @@ class NonlinearLayers(unittest.TestCase):
         c, G = np.array([[0.4, 0.9]]), 0.1 * np.eye(2)[None]
         out_c, out_G, dr = nn.evaluate_zonotope_batch(c, G)
         self.assertIsNone(dr)
-        # a point of the box lies in the enclosure
+        # a point of the interval lies in the enclosure
         y = np.asarray(nn.evaluate(np.array([0.45, 0.85])))
         radius = np.abs(out_G).sum(axis=1)[0]
         self.assertTrue(np.all(np.abs(y - out_c[0]) <= radius + 1e-12))
@@ -74,12 +74,12 @@ class NonlinearLayers(unittest.TestCase):
         self.assertIsNotNone(dr)
 
     def test_gradients_and_bounds(self):
-        # the gradient against the Jacobian, then the bounds on a point box
+        # the gradient against the Jacobian, then the bounds on a point interval
         nn = network()
         x, g = np.array([[0.4, 0.9]]), np.array([[2.0]])
         got = np.asarray(nn.backprop(x, g))
         np.testing.assert_allclose(got[0], 2.0 * np.asarray(nn.sensitivity(x[0]))[0], atol=1e-12)
-        # a point box gives the same gradient on both sides
+        # a point interval gives the same gradient on both sides
         lo, hi = nn.backprop_interval_batch(x, x, g, g)
         np.testing.assert_allclose(lo, got, atol=1e-12)
         np.testing.assert_allclose(hi, got, atol=1e-12)

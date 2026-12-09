@@ -33,7 +33,7 @@ using test::vec;
 
 namespace {
 
-/// +S equals S, down to the sign of a zero, for a zonotope and a box.
+/// +S equals S, down to the sign of a zero, for a zonotope and an interval.
 void uplus_is_the_identity(const std::string &b) {
     const Zonotope Z(vec({-0.0, 1.0}), Tensor::from_data({0.5, -0.0, 0.0, 0.5}, {2, 2}));
     const Interval I(vec({-0.0, 0.0}), vec({2.0, 3.0}));
@@ -46,7 +46,7 @@ void uplus_is_the_identity(const std::string &b) {
           b + ": the sign of -0");
     check(B.is<Interval>() && test::close(B.as<Interval>().inf(), I.inf(), 0) &&
               test::close(B.as<Interval>().sup(), I.sup(), 0),
-          b + ": a box");
+          b + ": an interval");
 }
 
 /// The empty set and the whole space stay what they are.

@@ -1,8 +1,8 @@
 // intersect - the intersection of two intervals
 //
-// The bounds are [max(inf, inf2), min(sup, sup2)]. Boxes whose gap is at most the machine epsilon
-// of the data type still meet, and the bounds are ordered. Otherwise the intersection is the empty
-// interval; so it is if an operand is empty. In a batch every member must meet or none
+// The bounds are [max(inf, inf2), min(sup, sup2)]. Intervals whose gap is at most the machine
+// epsilon of the data type still meet, and the bounds are ordered. Otherwise the intersection is
+// the empty interval; so it is if an operand is empty. In a batch every member must meet or none
 // (Error::not_supported).
 //
 // Syntax:
@@ -56,12 +56,12 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
     }
 }
 
-/// The bounds of the meet of two nonempty boxes, or nothing if they are apart (by more than eps);
-/// a batch whose members partly meet fails, checks or not, as the algorithm cannot go on.
+/// The bounds of the meet of two nonempty intervals, or nothing if they are apart (by more than
+/// eps); a batch whose members partly meet fails, checks or not, as the algorithm cannot go on.
 std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, const Interval &I2) {
     const Tensor lb = I1.inf().maximum(I2.inf()), ub = I1.sup().minimum(I2.sup());
     const double kEps = machine_eps(I1.inf().dtype());
-    // 1 where a member's boxes meet, 0 where they are apart by more than eps
+    // 1 where a member's intervals meet, 0 where they are apart by more than eps
     const Tensor close = (lb - ub).less_equal(lb.full_like(lb.shape(), kEps));
     const Tensor meet = I1.elem_rank() == 1 ? close.all(-1) : close.all(-1).all(-1);
     if (meet.max().item() == 0) {
@@ -91,7 +91,7 @@ Interval Interval::intersect(const Interval &I2) const {
     if (is_empty() || I2.is_empty()) {
         return priv_empty(is_empty() ? *this : I2);
     }
-    // 2. the bounds of the meet, if the boxes meet
+    // 2. the bounds of the meet, if the intervals meet
     const auto bounds = aux_meet_bounds(*this, I2);
     // 3. apart
     if (!bounds) {

@@ -31,7 +31,7 @@ Tensor aux_matrix(int64_t rows, int64_t cols, const std::vector<double> &v) {
     return Tensor::from_data(v, {rows, cols});
 }
 
-/// Whether the box has the given number of rows and columns.
+/// Whether the interval has the given number of rows and columns.
 bool aux_shape(const lean::Interval &I, int64_t rows, int64_t cols) {
     return I.inf().rows() == rows && I.inf().cols() == cols;
 }
@@ -63,7 +63,7 @@ int main() {
 
     const lean::Zonotope Zin(aux_matrix(2, 1, {1, 2}), aux_matrix(2, 2, {1, 0, 0, 1}));
 
-    // Interval: the same box out for the elementwise operations -------------------------------
+    // Interval: the same interval out for the elementwise operations --------------------------
     for (const lean::Interval &R :
          {I.abs(),        I.uminus(), I.uplus(),  I.sign(),       I.round(),    P.sqrt(),
           I.exp(),        I.sin(),    I.cos(),    U.tan(),        I.sinh(),     I.cosh(),
@@ -109,7 +109,7 @@ int main() {
                     aux_shape(A.mpower(3), 2, 2) && aux_shape(A.tril(), 2, 2) &&
                     aux_shape(A.triu(1), 2, 2),
                 "the matrix operations");
-    // the shapes of the box operations
+    // the shapes of the interval operations
     test::check(aux_shape(lean::Interval::empty(2), 2, 1) &&
                     aux_shape(lean::Interval::origin(3), 3, 1) &&
                     aux_shape(lean::Interval::unbounded(2), 2, 1) &&

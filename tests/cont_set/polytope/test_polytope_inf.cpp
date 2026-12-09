@@ -29,7 +29,7 @@ using test::close;
 
 namespace {
 
-/// No constraints; it holds every point and is its own box.
+/// No constraints; it holds every point and is its own interval.
 void whole_space(const std::string &b) {
     const Polytope P = Polytope::inf(3);
     check(P.dim() == 3 && P.is_h_rep() && P.A().shape() == Shape{0, 3} && P.b().shape() == Shape{0},
@@ -39,7 +39,7 @@ void whole_space(const std::string &b) {
     const Interval box = P.interval();
     check(box.inf().min().item() == -std::numeric_limits<double>::infinity() &&
               box.sup().max().item() == std::numeric_limits<double>::infinity(),
-          b + ": its box is unbounded");
+          b + ": its interval enclosure is unbounded");
 }
 
 /// A negative dimension is refused; with the checks off the dimension is still valid.

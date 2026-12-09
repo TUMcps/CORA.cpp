@@ -1,8 +1,9 @@
 // test_lean_zonotope_polytope - the halfspaces of a Zonotope against the CORALean oracle
 //
 // Bit for bit: the facet normals of the generators in general position (full-dimensional, so none
-// of CORA's degenerate branches runs) and the box of a zonotope without generators. The rows are
-// [C; -C] in the oracle's order of the generator subsets, the offsets at the support values.
+// of CORA's degenerate branches runs) and the box of a zonotope without generators.
+// The rows are [C; -C] in the oracle's order of the generator subsets, the offsets at the support
+// values.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026

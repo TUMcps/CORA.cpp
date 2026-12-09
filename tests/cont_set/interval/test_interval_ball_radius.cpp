@@ -1,4 +1,4 @@
-// test_interval_ball_radius - interval ball_radius: the radius of the smallest ball about the box
+// test_interval_ball_radius - interval ball_radius: the radius of the smallest ball about it
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -45,7 +45,8 @@ void radius_is_the_norm_of_rad(const std::string &b) {
           b + ": a batch member");
 }
 
-/// Every point of the box is within the radius of the center, and a vertex is at that distance.
+/// Every point of the interval is within the radius of the center, and a vertex is at that
+/// distance.
 void radius_bounds_the_distance(const std::string &b) {
     cora::Rng rng(12);
     for (int trial = 0; trial < 20; ++trial) {

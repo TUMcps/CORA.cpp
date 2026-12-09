@@ -1,4 +1,4 @@
-// test_zonotope_matrix_interval - matrix zonotope interval: the box around the set
+// test_zonotope_matrix_interval - matrix zonotope interval: the interval enclosure of the set
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
@@ -36,10 +36,11 @@ void box_of_the_example(const std::string &b) {
     check(close(box.interval().sup(), {2, 3, 4, 5}), b + ": the upper bound");
     const Interval point = test::point_set(test::matrix({1, -2}, 1, 2)).interval();
     check(close(point.infimum(), {1, -2}) && close(point.interval().sup(), {1, -2}),
-          b + ": a point matrix is its own box");
+          b + ": a point matrix is its own interval");
 }
 
-/// Every member is in the box, and the box is tight: each bound is reached at a corner of the cube.
+/// Every member is in the interval, and the interval is tight: each bound is reached at a corner of
+/// the cube.
 void box_encloses_and_is_tight(const std::string &b) {
     Rng rng(7);
     const Zonotope A = test::random_set(rng, 3, 4, 0.5);
@@ -48,7 +49,7 @@ void box_encloses_and_is_tight(const std::string &b) {
     for (int trial = 0; trial < 30; ++trial) {
         inside = inside && box.contains(test::member(A, test::coefficients(rng, 4)), 1e-12);
     }
-    check(inside, b + ": every member is in the box");
+    check(inside, b + ": every member is in the interval");
     // the corner b_i = sign(G_i[0, 0]) maximizes the entry (0, 0)
     std::vector<double> corner;
     for (const double g : A.generators().slice(-1, 0, 1).slice(-2, 0, 1).data()) {

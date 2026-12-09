@@ -1,14 +1,14 @@
 // priv_verify_zonotack - CORA's verify (ICLR 2026, Algorithm 1): latent-space zonotopes, batched
 //
-// The bounding "conzonotope". Per batch of input boxes: 1. the output zonotope excludes a polytope
+// The bounding "conzonotope". Per batch of intervals: 1. the output zonotope excludes a polytope
 // when a row's lower bound exceeds verified_margin (Eq. 8); 2. bab_falsification_method: per row
 // of each open polytope the input point of the output's vertex least in it, beta = -sign(A_i G_y)
 // on the input factors ("zonotack", Eq. 9), "center" or "fgsm"; 3. input splits, neuron splits and
 // the ReLU rows ReLU(x) >= 0, ReLU(x) >= x on the factors, chosen by the heuristics, every
 // combination of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as
 // factor constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled
-// to that box and propagated again (refinement_max_iter - 1 times). An empty child is verified.
-// The three repairs of CORA's unsound steps are options (on): project_stale_factors,
+// to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
+// verified. The three repairs of CORA's unsound steps are options (on): project_stale_factors,
 // drop_dummy_duplicates, remember_point_splits_only (docs/nn_verification.md). Out of memory:
 // fewer ReLU rows, then half the batch (CORA's catch); the ReLU splits' root net, a smaller one.
 // Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
@@ -189,10 +189,10 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
 
 // The interval gradient ---------------------------------------------------------------------------
 
-/// The gradient of the output box's F-radius with respect to the input radius r (B, n0), through
-/// the interval propagation of the network (CORA's aux_updateGradients of an interval).
+/// The gradient of the output interval's F-radius with respect to the input radius r (B, n0),
+/// through the interval propagation of the network (CORA's aux_updateGradients of an interval).
 Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &r) {
-    // the boxes' centers and radii of each output (mids[j + 1]; 0: the input)
+    // the intervals' centers and radii of each output (mids[j + 1]; 0: the input)
     std::vector<Tensor> lo{x - r}, hi{x + r}, plo, phi, mids, rads;
     for (std::size_t k = 0; k < net.W.size(); ++k) {
         check_deadline(net.deadline);
@@ -202,7 +202,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
         const Tensor rad = net.linear(k, rads, true);
         plo.push_back(mid - rad);
         phi.push_back(mid + rad);
-        // the box after the activation (x^2: 0 where the box crosses 0, else the nearer end's)
+        // the interval after the activation (x^2: 0 where it crosses 0, else the nearer end's)
         const Activation a = net.activations[k];
         if (a == Activation::square) {
             const Tensor sl = plo.back().square(), su = phi.back().square();
@@ -230,13 +230,13 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
             continue;
         }
         if (a == Activation::inverse) {
-            // 1 / x falls (a heuristic's box: an end below kInversePositive taken there)
+            // 1 / x falls (a heuristic's interval: an end below kInversePositive taken there)
             lo.push_back(phi.back().ones_like().divide(phi.back().maximum(kInversePositive)));
             hi.push_back(plo.back().ones_like().divide(plo.back().maximum(kInversePositive)));
             continue;
         }
         if (a == Activation::sin || a == Activation::cos) {
-            // the range of the box (a heuristic's: its gradient is the ends' derivatives)
+            // the range of the interval (a heuristic's: its gradient is the ends' derivatives)
             const auto [blo, bhi] = priv_trig_box(plo.back(), phi.back(), a == Activation::cos);
             lo.push_back(blo);
             hi.push_back(bhi);
@@ -263,7 +263,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
                      : a == Activation::sigmoid ? phi.back().sigmoid()
                                                 : phi.back().tanh());
     }
-    // the F-radius of the output box, back through the layers
+    // the F-radius of the output interval, back through the layers
     const Tensor width = hi.back() - lo.back();
     const Tensor frad = (width.square().sum(1, true) + numerics::kFradSmoothing).sqrt();
     Tensor g_hi = width.divide(frad), g_lo = g_hi.negative();
@@ -277,7 +277,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
             g_lo = g_mid - g_rad;
             g_hi = g_mid + g_rad;
         }
-        // the activation's derivative at the input box's ends
+        // the activation's derivative at the input interval's ends
         const auto slope = [&](const Tensor &z) {
             switch (net.activations[k]) {
             case Activation::identity:
@@ -332,7 +332,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
                    g_lo.multiply(open).multiply(left).multiply(d_hi);
             g_lo = g_l;
         } else if (net.activations[k] == Activation::product) {
-            // the box's middle a_m b_m and radius |a_m| r_b + |b_m| r_a + r_a r_b, differentiated
+            // differentiated: the interval's middle a_m b_m, radius |a_m| r_b + |b_m| r_a + r_a r_b
             const Tensor pm = (plo[k] + phi[k]) * 0.5, pr = (phi[k] - plo[k]) * 0.5;
             const Activation p = Activation::product;
             const Tensor g_pm = priv_slope_times_t(p, priv_derivative(p, pm), g_lo + g_hi);
@@ -352,7 +352,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
             g_hi = g_hi.multiply(slope(phi[k]));
             g_lo = g_lo.multiply(slope(plo[k]));
         }
-        // lo = mid - rad, hi = mid + rad, mid and rad of the layer's input box
+        // lo = mid - rad, hi = mid + rad, mid and rad of the layer's input interval
         net.linear_t(k, g_lo + g_hi, g_mids);
         net.linear_t(k, g_hi - g_lo, g_rads, true);
     }
@@ -1074,7 +1074,7 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
             return {};
         }
         const Tensor bc = (bu + bl) * 0.5, br = (bu - bl) * 0.5;
-        // the input set and the rows to the new box (aux_scaleAndOffsetZonotope)
+        // the input set and the rows to the new interval (aux_scaleAndOffsetZonotope)
         const Tensor bc0 = bc.slice(1, 0, q0), br0 = br.slice(1, 0, q0);
         cx = cx + bc0.expand_dims(1).matmul(Gx).squeeze(1);
         Gx = Gx.multiply(br0.expand_dims(-1));
@@ -1097,7 +1097,7 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
         if (it + 1 >= o_.refinement_max_iter) {
             break;
         }
-        // done: an empty child, or one whose box moved by at most refinement_min_move (0: not)
+        // done: an empty child, or one whose interval moved by at most refinement_min_move (0: not)
         const double tol = o_.refinement_min_move;
         const std::vector<double> same =
             tol > 0
@@ -1168,7 +1168,7 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
         Gx_all = priv_put_rows(Gx_all, act, Gx);
     }
     (*stats_)["refined_children"] += double(n_ch);
-    // the boxes of the refined input sets; an empty or crossed one is verified
+    // the intervals of the refined input sets; an empty or crossed one is verified
     Tensor rad = Gx_all.abs().sum(1);
     if (drx.defined()) {
         rad = rad + drx;
@@ -1223,7 +1223,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
         lows.push_back(Tensor::where(crossed, bl.full_like(bl.shape(), kInf), bl));
         ups.push_back(Tensor::where(crossed, bu.full_like(bu.shape(), -kInf), bu));
     }
-    // the hull of each child's members, an absent member as the empty box
+    // the hull of each child's members, an absent member as the empty interval
     const Tensor &like = cy;
     lows.push_back(like.full_like({1, q}, kInf));
     ups.push_back(like.full_like({1, q}, -kInf));
@@ -1245,7 +1245,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
 Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor &ri,
                                                  const Tensor &ci, const Tensor &si,
                                                  const Artifacts &art) const {
-    // CORA's 'naive': the boxes split along num_dimensions dimensions into num_splits pieces each
+    // CORA's 'naive': each interval split along num_dimensions dimensions into num_splits pieces
     Tensor x = xi, r = ri, cases = ci;
     Tensor sens = art.has_sens ? art.sens.input : Tensor(), grad;
     if (art.input_grad.defined()) {
@@ -1263,7 +1263,7 @@ Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor 
             xs.push_back(Tensor::where(hot, base + width * double(2 * p + 1), x));
             rs.push_back(Tensor::where(hot, width, r));
         }
-        // the pieces of each box next to each other
+        // the pieces of each interval next to each other
         const int64_t N = x.shape()[0];
         std::vector<int64_t> each;
         for (int64_t i = 0; i < N; ++i) {

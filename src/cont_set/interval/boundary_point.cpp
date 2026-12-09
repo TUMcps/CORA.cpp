@@ -1,19 +1,19 @@
-// boundary_point - the point where a ray leaves a box
+// boundary_point - the point where a ray leaves an interval
 //
-// The ray start + s dir, s >= 0, leaves the box at the largest s with start + s dir in the box. For
-// each coordinate with dir > 0 the step is (sup - start) / dir, for dir < 0 it is (start - inf) /
-// -dir, and the smallest of them is s. If no bound is finite along the ray, the point is +-Inf in
-// the coordinates of dir and start where dir is 0. An empty box gives NaN.
+// The ray start + s dir, s >= 0, leaves the interval at the largest s with start + s dir in the
+// interval. For each coordinate with dir > 0 the step is (sup - start) / dir, for dir < 0 it is
+// (start - inf) / -dir, and the smallest of them is s. If no bound is finite along the ray, the
+// point is +-Inf in the coordinates of dir and start where dir is 0. An empty interval gives NaN.
 //
 // Syntax:
 //           x = I.boundary_point(dir);
 //           x = I.boundary_point(dir, start);
 //
 // Inputs:
-//           I - a box of dimension n (not an interval matrix: Error::dimension_mismatch)
+//           I - an interval of dimension n (not an interval matrix: Error::dimension_mismatch)
 //           dir - direction (..., n), not zero (Error::wrong_value)
 //           start - a point of I, (..., n); optional, default: the center of I, which must then not
-//             be NaN (Error::wrong_value for an unbounded box); a point outside I is
+//             be NaN (Error::wrong_value for an unbounded interval); a point outside I is
 //             Error::wrong_value
 //
 // Outputs:
@@ -83,7 +83,7 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &dir,
     const Tensor start = start_point ? *start_point : self.center();
     if (!(start.isnan().max().item() == 0)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("boundary_point: an unbounded box needs a start point"));
+                  std::string("boundary_point: an unbounded interval needs a start point"));
     }
     if (!(is_vector(start, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,

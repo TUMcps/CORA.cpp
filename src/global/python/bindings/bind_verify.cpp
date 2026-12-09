@@ -78,9 +78,10 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(attack_time_share, "The share of the timeout of the first attack");
     CORA_VERIFY_FIELD(attack_first_rounds, "The rounds of the first attack at most");
     CORA_VERIFY_FIELD(pgd_steps, "PGD: the steps per round");
-    CORA_VERIFY_FIELD(pgd_restarts, "PGD: the restarts per box (per target with pgd_targeted)");
+    CORA_VERIFY_FIELD(pgd_restarts,
+                      "PGD: the restarts per interval (per target with pgd_targeted)");
     CORA_VERIFY_FIELD(pgd_targeted, "PGD: restarts per polytope of the case, each toward its own");
-    CORA_VERIFY_FIELD(pgd_step_size, "PGD: the step as a share of the box radius");
+    CORA_VERIFY_FIELD(pgd_step_size, "PGD: the step as a share of the interval radius");
     CORA_VERIFY_FIELD(pgd_decay, "PGD: the factor of the step at each decay point");
     CORA_VERIFY_FIELD(pgd_decay_at, "PGD: the decay points as shares of the steps");
     // the PGD steps, hops and polish
@@ -101,7 +102,7 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(pgd_sign_windows,
                       "PGD: the half-width of the sign's straight-through gradient, per round");
     CORA_VERIFY_FIELD(lean_root_check,
-                      "Each box first by one unrecorded zonotope of all its factors");
+                      "Each interval first by one unrecorded zonotope of all its factors");
     CORA_VERIFY_FIELD(native_conv, "The convolutions by the tensors' own operation (cuDNN)");
     CORA_VERIFY_FIELD(root_check_first, "The bounding's first batch before the first attack");
     CORA_VERIFY_FIELD(max_candidates, "The confirm checks per attack step at most");
@@ -137,7 +138,7 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(refinement_max_iter, "The propagations of Prop. 2 per set, plus one");
     CORA_VERIFY_FIELD(
         refinement_min_move,
-        "A child leaves Prop. 2's passes once its box moves by at most this; 0: none");
+        "A child leaves Prop. 2's passes once its interval moves by at most this; 0: none");
     CORA_VERIFY_FIELD(num_neuron_splits, "The neurons split per set");
     // the neuron splits, the ReLU rows, the batches and the repairs
     CORA_VERIFY_FIELD(neuron_split_position, "'zero' or 'middle'");
@@ -281,7 +282,7 @@ void bind_verify(py::module_ &m) {
         },
         py::arg("lo"), py::arg("hi"), py::arg("poly_case"), py::arg("A"), py::arg("b"),
         py::arg("timeout"), py::arg("options") = py::none(), py::arg("confirm") = py::none(),
-        "CORA's verify of the property: the input boxes lo, hi (C, n), the unsafe polytopes "
+        "CORA's verify of the property: the input intervals lo, hi (C, n), the unsafe polytopes "
         "A (P, K, m) y <= b (P, K) of the cases poly_case (P); confirm(x) returns the output of a "
         "counterexample or None (default: the network's float64 output). A dict: status ('sat', "
         "'unsat', 'unknown'), x, y, stats, note");

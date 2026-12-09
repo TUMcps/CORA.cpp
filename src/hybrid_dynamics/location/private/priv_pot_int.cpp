@@ -144,7 +144,7 @@ GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
         if (std::count(final_locations.begin(), final_locations.end(), trans.target()) > 0) {
             continue;
         }
-        // a level set meets a set if its constraints may hold on the box of the set
+        // a level set meets a set if its constraints may hold on the interval enclosure of the set
         const auto *level = std::get_if<LevelSet>(&trans.guard());
         const Polytope::Constraints guard =
             level ? Polytope::Constraints{} : std::get<Polytope>(trans.guard()).constraints();

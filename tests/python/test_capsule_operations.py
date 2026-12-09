@@ -58,10 +58,10 @@ class Operations(unittest.TestCase):
         np.testing.assert_array_equal(S.generator, [3, 4])
         self.assertAlmostEqual(S.r, 2.0)
         self.assertAlmostEqual(self.C.plus(B).r, S.r)
-        # a vector, a box and a zonotope
+        # a vector, an interval and a zonotope
         np.testing.assert_array_equal((self.C + np.array([1.0, 1.0])).c, [2, 3])
         np.testing.assert_array_equal((np.array([1.0, 1.0]) + self.C).c, [2, 3])
-        # the sums with a box and a zonotope widen the radius by that of the box
+        # the sums with an interval and a zonotope widen the radius by that of the interval
         box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0]))
         self.assertAlmostEqual((self.C + box).r, 0.5 + np.sqrt(5.0))
         Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
@@ -121,7 +121,7 @@ class Operations(unittest.TestCase):
         self.assertTrue(np.all(segment.polytope().contains(np.array([1.5, 1.5]))))
         self.assertFalse(np.all(segment.polytope().contains(np.array([1.0, 1.5]))))
         self.assertTrue(np.all(self.C.polytope("outer").contains(sample(self.C, rng, 10))))
-        # the capsules of a box and of a zonotope
+        # the capsules of an interval and of a zonotope
         box = cora.sets.Interval(np.array([0.0, 0.0, 0.0]), np.array([4.0, 2.0, 1.0]))
         from_box = cora.sets.Capsule(box)
         np.testing.assert_array_equal(from_box.c, [2, 1, 0.5])

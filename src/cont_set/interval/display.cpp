@@ -1,15 +1,15 @@
 // display - the text that describes an interval
 //
-// A box gives its dimension and one line [inf, sup] per coordinate. An interval matrix, and a batch
-// of boxes, give the matrices infimum and supremum. An empty interval gives its dimension and no
-// bounds.
+// An interval gives its dimension and one line [inf, sup] per coordinate. An interval matrix, and a
+// batch of intervals, give the matrices infimum and supremum. An empty interval gives its dimension
+// and no bounds.
 //
 // Syntax:
 //           text = I.display();
 //           std::cout << I;
 //
 // Inputs:
-//           I - an interval: a box (batch..., n) or an interval matrix (batch..., r, c)
+//           I - an interval: an interval (batch..., n) or an interval matrix (batch..., r, c)
 //
 // Outputs:
 //           text - the description: "interval", the dimension, and the bounds; "intervalMatrix" and
@@ -43,7 +43,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The bounds of a box as the lines [inf, sup] per coordinate.
+/// The bounds of an interval as the lines [inf, sup] per coordinate.
 std::string aux_bound_lines(const Tensor &inf, const Tensor &sup) {
     const std::vector<double> lo = inf.data(), hi = sup.data();
     std::string text = "- bounds:\n";
@@ -78,7 +78,7 @@ std::string Interval::display_impl() const {
         return text + "- infimum:\n" + format_matrix(inf_, "    ") + "- supremum:\n" +
                format_matrix(sup_, "    ");
     }
-    // 6. a box lists its bounds as [inf, sup] per dimension
+    // 6. an interval lists its bounds as [inf, sup] per dimension
     return text + aux_bound_lines(inf_, sup_);
 }
 

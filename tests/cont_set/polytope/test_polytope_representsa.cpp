@@ -46,7 +46,7 @@ void points_and_extremes(const std::string &b) {
           b + ": 1D point");
 }
 
-/// Boxes, halfspaces, hyperplanes and the types that ask for boundedness.
+/// Intervals, halfspaces, hyperplanes and the types that ask for boundedness.
 void shapes(const std::string &b) {
     check(test::square_h().representsa("interval") && !test::triangle_h().representsa("interval"),
           b + ": interval");

@@ -1,7 +1,7 @@
 // test_polytope_con_zonotope - Polytope::con_zonotope: the polytope as a constrained zonotope
 //
 // Property: the constrained zonotope holds the points of the polytope and no others; it is the
-//           same set whichever method and box are used
+//           same set whichever method and interval are used
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -51,7 +51,7 @@ bool same_set(const ConZonotope &cz, const Polytope &P, Rng &rng) {
     return true;
 }
 
-/// Both methods, and a given box, on a triangle given by halfspaces and one by vertices.
+/// Both methods, and a given interval, on a triangle given by halfspaces and one by vertices.
 void methods(const std::string &b) {
     Rng rng(3);
     const Polytope tri(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}), vec({0.0, 0.0, 2.0}));
@@ -59,7 +59,8 @@ void methods(const std::string &b) {
         check(same_set(tri.con_zonotope(method), tri, rng), b + ": " + method + ": the triangle");
     }
     const Interval wide(vec({-1.0, -1.0}), vec({3.0, 3.0}));
-    check(same_set(tri.con_zonotope("exact:supportFunc", wide), tri, rng), b + ": a wider box");
+    check(same_set(tri.con_zonotope("exact:supportFunc", wide), tri, rng),
+          b + ": a wider interval");
     const Polytope sq(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
     for (const char *method : {"exact:supportFunc", "exact:vertices"}) {
         check(same_set(sq.con_zonotope(method), sq, rng), b + ": " + method + ": vertices");
@@ -88,7 +89,7 @@ void refusals() {
           "con_zonotope: method");
     check(test::raises([&] { sq.con_zonotope("exact:supportFunc", Interval::unbounded(3)); },
                        Error::dimension_mismatch),
-          "con_zonotope: the box has the dimension of the set");
+          "con_zonotope: the interval has the dimension of the set");
     check(test::raises([&] { Polytope::inf(2).con_zonotope(); }, Error::special_error),
           "con_zonotope: R^n is unbounded");
     const Polytope open(Tensor({{1.0, 0.0}}), vec({1.0}));
@@ -101,17 +102,17 @@ void refusals() {
           "con_zonotope: the same with the checks off");
 }
 
-/// The constrained zonotope holds the probes the polytope holds, and has its box.
+/// The constrained zonotope holds the probes the polytope holds, and has its interval.
 void properties(const std::string &b) {
     Rng rng(4);
     for (const int n : {2, 3}) {
         const Polytope Q = test::random_polytope(rng, n, n + 2);
         for (const char *method : {"exact:supportFunc", "exact:vertices"}) {
             const ConZonotope cz = Q.con_zonotope(method);
-            // the same box, the same probes
+            // the same interval, the same probes
             const Interval box = Q.interval(), hull = cz.interval();
             check(close(hull.inf(), box.inf(), 1e-6) && close(hull.sup(), box.sup(), 1e-6),
-                  b + ": " + method + ": the same box, " + std::to_string(n) + "D");
+                  b + ": " + method + ": the same interval, " + std::to_string(n) + "D");
             bool same = true;
             for (int k = 0; k < 30; ++k) {
                 std::vector<double> x(static_cast<std::size_t>(n));

@@ -1,4 +1,4 @@
-"""test_cont_set_generic - the operations every set has (ContSet) on a box, a zonotope and a set
+"""test_cont_set_generic - the operations of every set (ContSet) on an interval, a zonotope, a set
 
 written in Python: center, dim, is_bounded, is_full_dim, reduce, linear_map, enlarge, minus,
 mink_diff, isequal, eq, ne, decompose, project_high_dim, project_on_hyperplane,

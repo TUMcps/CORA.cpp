@@ -56,7 +56,7 @@ class Constraints(unittest.TestCase):
 
 
 class Queries(unittest.TestCase):
-    # points, boxes, and the box of another set
+    # points, intervals, and the interval enclosure of another set
     def test_contains_and_intersecting(self):
         disc = cora.sets.LevelSet(circle(), 2, "<=")
         self.assertTrue(np.all(disc.contains(np.array([0.5, 0.0]))))
@@ -71,7 +71,7 @@ class Queries(unittest.TestCase):
 
 
 class Operations(unittest.TestCase):
-    # the contractor cuts to the solutions and reports an empty box as None
+    # the contractor cuts to the solutions and reports an empty interval as None
     def test_tighten_domain(self):
         line = cora.sets.LevelSet(cora.tensor.Expr.var(0) - 1.0, 1, "==")
         J = line.tighten_domain(box([0], [3]))

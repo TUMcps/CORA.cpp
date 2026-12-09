@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: the hull of [0, 1] and [2, 3] is [0, 3], by both methods; a point, a box, a
+/// Hand-computed: the hull of [0, 1] and [2, 3] is [0, 3], by both methods; a point, an interval, a
 /// zonotope.
 void convex_hull_known(const std::string &b) {
     const ConZonotope A(vec({0.5}), Tensor({{0.5}}));
@@ -53,7 +53,7 @@ void convex_hull_known(const std::string &b) {
     check(close(R.b(), {-0.5, -0.5, -0.5, -0.5}, 0), b + ": the offsets -1/2");
     check(close(A.convex_hull(test::vec({5.0})).interval().sup(), {5}, 1e-9), b + ": a point");
     check(close(A.convex_hull(Interval(vec({-2.0}), vec({-1.0}))).interval().inf(), {-2}, 1e-9),
-          b + ": a box");
+          b + ": an interval");
     // hull with a zonotope
     check(close(A.convex_hull(Zonotope(test::vec({3.0}), Tensor({{1.0}}))).interval().sup(), {4},
                 1e-9),
@@ -93,11 +93,11 @@ void convex_hull_property(const std::string &b) {
               b + ": Raghuraman holds both");
         check(K.contains(ra, "exact", 1e-7).all() && K.contains(rb, "exact", 1e-7).all(),
               b + ": Kochdumper holds both");
-        // a midpoint of two points is in the hull, and the two methods have the same box
+        // a midpoint of two points is in the hull, and the two methods have the same interval
         check(R.contains((ra + rb) * 0.5, "exact", 1e-7).all(), b + ": midpoints are in the hull");
         check(close(R.interval().inf(), K.interval().inf(), 1e-7) &&
                   close(R.interval().sup(), K.interval().sup(), 1e-7),
-              b + ": the same box by both methods");
+              b + ": the same interval by both methods");
     }
 }
 

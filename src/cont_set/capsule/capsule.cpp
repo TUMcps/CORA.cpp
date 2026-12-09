@@ -18,7 +18,7 @@
 //           c - center (batch..., n)
 //           g - generator (batch..., n); default 0
 //           r - radius (batch...), nonnegative, or one number for every member; default 0
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           Z - a zonotope of dimension n, not a batch
 //           n - the dimension
 //

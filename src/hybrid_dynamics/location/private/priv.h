@@ -91,7 +91,8 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const set
 bool priv_meets(const sets::Polytope &P, const sets::Set &S);
 
 /// The same for an invariant or a guard that is a polytope or a level set (CORA's isIntersecting_
-/// with 'approx' and 1e-8): the level set evaluates its constraints over the box of the set.
+/// with 'approx' and 1e-8): the level set evaluates its constraints over the interval enclosure of
+/// the set.
 bool priv_meets(const Region &R, const sets::Set &S);
 
 /// Whether the region is certainly empty (CORA's representsa(inv, 'emptySet')): a polytope by its
@@ -178,20 +179,21 @@ std::optional<sets::Set> priv_guard_intersect_con_zonotope(const std::vector<set
 std::optional<sets::Set> priv_guard_intersect_level_set(const std::vector<sets::Set> &R,
                                                         const sets::LevelSet &guard);
 
-/// The box of a cut of a set by a polytope guard by the method (see alg::CutBox); empty if the
+/// The interval of a cut of a set by a polytope guard by the method (see alg::CutBox); empty if the
 /// cut has no point.
 sets::Interval priv_box_cut(const sets::ConZonotope::Cut &cut, alg::CutBox box, int fm_passes);
 
-/// A box as the vectors of its lower and its upper ends.
+/// An interval as the vectors of its lower and its upper ends.
 using Box = std::pair<std::vector<double>, std::vector<double>>;
 
-/// The zonotope of a box, or of [lo, hi] (the vectors like `like`); dense keeps a generator per
-/// axis, a flat axis too, as CORALean's Interval.zonotope (CORA's drops the axes without a radius).
+/// The zonotope of an interval, or of [lo, hi] (the vectors like `like`); dense keeps a generator
+/// per axis, a flat axis too, as CORALean's Interval.zonotope (CORA's drops the axes without a
+/// radius).
 sets::Zonotope priv_box_zonotope(const sets::Interval &box, bool dense);
 sets::Zonotope priv_box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi,
                                  const Tensor &like, bool dense);
 
-/// The box [-r, r] of (I - B B') x over the states x of the sets R (CORALean's
+/// The interval [-r, r] of (I - B B') x over the states x of the sets R (CORALean's
 /// Location.orthDefectFloat), for a basis that is orthogonal only up to rounding; none where
 /// B B' = I exactly.
 std::optional<sets::Zonotope> priv_defect(const Tensor &basis, const std::vector<sets::Set> &R,

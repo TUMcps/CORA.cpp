@@ -106,7 +106,7 @@ int main() {
             test::close(nominal.center().expand_dims(-1), std::vector<double>{0.1, 0.0}, 1e-15),
             "nominal center");
         test::check(err.inf().data()[0] <= 0 && err.sup().data()[0] >= 0,
-                    "the error box contains 0");
+                    "the error interval contains 0");
 
         // rounding a zonotope into a coarser dtype keeps the exact set inside: [-0.2, 0.4] here
         const lean::Zonotope W(Tensor({{0.1}}), Tensor({{0.3}}));
@@ -115,7 +115,7 @@ int main() {
             test::check(lo.data()[0] <= 0.1 - 0.3 && hi.data()[0] >= 0.1 + 0.3, "roundTo " + mode);
         }
 
-        // the enclosure folds the error box into generators: its own error box is empty
+        // the enclosure folds the error interval into generators: its own error interval is empty
         const auto [fold, none] = Zm.enclosure().gather();
         test::check(none.inf().data()[0] == 0 && none.sup().data()[0] == 0,
                     "enclosure has no error");

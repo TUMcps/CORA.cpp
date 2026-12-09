@@ -1,10 +1,10 @@
 """test_counterexample - counterexamples written for VNN-COMP and checked as its scoring checks them
 
 A small network and a property, in VNN-LIB 1.0 and 2.0: a valid counterexample is CORRECT, one
-whose output misses the unsafe set is SPEC_NOT_VIOLATED, one 5e-5 outside the input box is
+whose output misses the unsafe set is SPEC_NOT_VIOLATED, one 5e-5 outside the input interval is
 CORRECT_UP_TO_TOLERANCE and 1e-2 outside SPEC_NOT_VIOLATED; a float32 input on the bound rounded
 to float32 passes (0.7 rounds down: the scoring compares in float32); malformed and empty texts;
-2.0 with box lines too. With VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its
+2.0 with interval lines too. With VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its
 requirements installed), every case is also checked by the official code, which must agree. The
 robust check (RobustWitness): a deep witness passes unchanged, one on the threshold (with
 rounding) is repaired deeper, one at the network's maximum is rejected, and rows without rounding
@@ -97,7 +97,7 @@ class Check(unittest.TestCase):
         self.check(x, float(output(x)[0]) + 0.125, ce.SPEC_NOT_VIOLATED)
 
     def test_input_tolerance(self):
-        # 5e-5 outside the box is within the scoring's 1e-4, 1e-2 is not
+        # 5e-5 outside the interval is within the scoring's 1e-4, 1e-2 is not
         self.check([1.0 + 5e-5, 0.25], 0.0, ce.CORRECT_UP_TO_TOLERANCE)
         self.check([1.0 + 1e-2, 0.25], 0.0, ce.SPEC_NOT_VIOLATED)
 
@@ -256,7 +256,7 @@ def prop_text(lo, hi, threshold):
 
 
 def box_lines(text):
-    """The 2.0 text with each input's two bounds in one box line (as smart_turn's files)."""
+    """The 2.0 text with each input's two bounds in one interval line (as smart_turn's files)."""
     return re.sub(r"\(assert \(<= (X\[[\d,]+\]) (\S+)\)\)\n\(assert \(>= \1 (\S+)\)\)",
                   r"(assert (and (>= \1 \3) (<= \1 \2)))", text)
 

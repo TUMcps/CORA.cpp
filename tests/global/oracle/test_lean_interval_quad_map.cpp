@@ -1,8 +1,8 @@
 // test_lean_interval_quad_map - Interval::quad_map against the CORALean oracle, bit for bit
 //
-// The oracle's `interval.quadMapCora` is the box of the quadratic map of the box's zonotope, the
-// map being CORA's own (`Zonotope.quadMapTri`), as CORA.cpp computes it. `interval.quadMap` goes
-// through a polynomial zonotope, a wider box, and is compared in
+// The oracle's `interval.quadMapCora` is the interval enclosure of the quadratic map of the
+// interval's zonotope, the map being CORA's own (`Zonotope.quadMapTri`), as CORA.cpp computes it.
+// `interval.quadMap` goes through a polynomial zonotope, a wider interval, and is compared in
 // test_lean_interval_quad_map_enclosure.
 
 // Authors:       Claude Sonnet 5.5

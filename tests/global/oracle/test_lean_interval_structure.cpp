@@ -140,7 +140,7 @@ int main() {
             }
         }
     });
-    // the box as a zonotope, up to n = 6
+    // the interval as a zonotope, up to n = 6
     test::oracle::run("interval.zonotope", [](test::oracle::Random &rnd) {
         for (const int n : {2, 3, 6}) {
             const Interval I = rnd.box(n);

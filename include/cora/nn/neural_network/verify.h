@@ -1,15 +1,15 @@
 // verify - the options, the property, the result and the strategies of NeuralNetwork::verify
 //
-// A VNN-COMP instance is a network and a property: per case an input box and an unsafe union of
-// polytopes A y <= b. verify answers "sat" (a counterexample the confirm check accepts), "unsat"
-// (every box verified) or "unknown" (the deadline). It runs a falsification method and a bounding
-// method in the order of falsification_order; every strategy is chosen by name from a registry
-// (the options of NnVerifyOptions), and a program may register its own: an Attack, a
-// Bounding (its own branch and bound), a neuron heuristic (a score per neuron) or an input
-// split heuristic. The search runs in NnVerifyOptions::dtype (float32) inside the float32 boxes,
-// the bounds in float64 over the outer boxes; a box is verified when, for every polytope of its
-// case, some row's lower bound exceeds verified_margin. One set fits memory_budget (bytes: fewer
-// error slots and input generators otherwise), and a batch of sets batch_memory_budget.
+// A VNN-COMP instance is a network and a property: per case an input interval and an unsafe union
+// of polytopes A y <= b. verify answers "sat" (a counterexample the confirm check accepts), "unsat"
+// (every interval verified) or "unknown" (the deadline). It runs a falsification method and a
+// bounding method in the order of falsification_order; every strategy is chosen by name from a
+// registry (the options of NnVerifyOptions), and a program may register its own: an Attack, a
+// Bounding (its own branch and bound), a neuron heuristic (a score per neuron) or an input split
+// heuristic. The search runs in NnVerifyOptions::dtype (float32) inside the float32 intervals, the
+// bounds in float64 over the outer intervals; an interval is verified when, for every polytope of
+// its case, some row's lower bound exceeds verified_margin. One set fits memory_budget (bytes:
+// fewer error slots and input generators otherwise), and a batch of sets batch_memory_budget.
 //
 // Syntax:
 //           NnVerifyResult r = nn.verify(property, timeout);
@@ -23,7 +23,8 @@
 //
 // Inputs:
 //           nn - the network to verify
-//           property - the cases of the property: per case an input box and the unsafe polytopes
+//           property - the cases of the property: per case an input interval and the unsafe
+//             polytopes
 //           timeout - the time budget in seconds
 //           options - the strategies and parameters, default NnVerifyOptions()
 //           confirm - the check that accepts a counterexample, x (in) to its output (out) or none;
@@ -76,8 +77,9 @@ class NeuralNetwork;
 
 // The property ------------------------------------------------------------------------------------
 
-/// The property of an instance, its polytopes stacked: case k has the input box [lo_k, hi_k], and
-/// polytope p (of case poly_case[p]) is the unsafe set A_p y <= b_p; a padding row is 0 <= +inf.
+/// The property of an instance, its polytopes stacked: case k has the input interval [lo_k, hi_k],
+/// and polytope p (of case poly_case[p]) is the unsafe set A_p y <= b_p; a padding row is 0 <=
+/// +inf.
 struct NnProperty {
     Tensor lo, hi;                  ///< (C, n), float64
     std::vector<int64_t> poly_case; ///< (P)
@@ -102,13 +104,13 @@ struct NnVerifyOptions {
     int64_t pgd_steps = 100;
     /// The number of restarts of the gradient attack.
     int64_t pgd_restarts = 64;
-    bool pgd_targeted = false;   ///< restarts per polytope of a box's case, each toward its own one
-    double pgd_step_size = 0.25; ///< times the box radius
+    bool pgd_targeted = false;   ///< restarts per polytope of the case, each toward its own one
+    double pgd_step_size = 0.25; ///< times the interval radius
     /// The decay of the step of the gradient attack.
     double pgd_decay = 0.5;
     std::vector<double> pgd_decay_at = {0.5, 0.75}; ///< fractions of the steps
-    /// The step of each restart as a share of the box radius, cycled over a box's restarts (a
-    /// basin only a certain step reaches, alpha-beta-CROWN's multi-alpha PGD); empty:
+    /// The step of each restart as a share of the interval radius, cycled over an interval's
+    /// restarts (a basin only a certain step reaches, alpha-beta-CROWN's multi-alpha PGD); empty:
     /// pgd_step_size.
     std::vector<double> pgd_step_sizes = {};
     /// The factor of the step at every step (alpha-beta-CROWN's pgd_lr_decay), besides pgd_decay.
@@ -140,14 +142,14 @@ struct NnVerifyOptions {
     /// round of restarts in turn (alpha-beta-CROWN's tight 0.1 and loose 5 SignMerge on
     /// traffic_signs); the candidates are always checked on the true network.
     std::vector<double> pgd_sign_windows = {1.0};
-    /// attack-first: the bounding's first batch over the root boxes comes before the attack (an
+    /// attack-first: the bounding's first batch over the root intervals comes before the attack (an
     /// unsat the bounds decide at once is not left to a long attack).
     bool root_check_first = false;
     /// The convolutions by the tensors' own operation (Tensor::conv2d, conv_transpose2d: torch's,
     /// cuDNN's on CUDA) instead of the patches' products: faster and lighter, other rounding
     /// (nn_verification.md, "Native convolutions").
     bool native_conv = false;
-    /// Before the branch and bound, every box by one unrecorded zonotope with a generator per
+    /// Before the branch and bound, every interval by one unrecorded zonotope with a generator per
     /// moved input and a slot per neuron with an error (few moved inputs of a large net).
     bool lean_root_check = false;
     int64_t max_candidates = 8; ///< confirm checks per attack step
@@ -189,8 +191,8 @@ struct NnVerifyOptions {
     std::string conzonotope_bounding_method = "fourier-motzkin"; ///< or "dual-iter" (the same)
     int64_t polytope_bound_approx_max_iter = 8;                  ///< Fourier-Motzkin passes
     int64_t refinement_max_iter = 8; ///< propagations of Prop. 2 per set, plus one
-    /// A child leaves Prop. 2's passes once its input box moves by at most this much in a pass, in
-    /// the factors' [-1, 1] (0: only a box that did not move).
+    /// A child leaves Prop. 2's passes once its input interval moves by at most this much in a
+    /// pass, in the factors' [-1, 1] (0: only an interval that did not move).
     double refinement_min_move = 0;
     /// The number of neurons that are split.
     int64_t num_neuron_splits = 0;
@@ -340,7 +342,7 @@ struct NnVerifyResult {
 // The problem -------------------------------------------------------------------------------------
 
 /// An instance prepared once for the strategies: the network in the search dtype and in float64,
-/// the boxes (float32 inside the property's, float64 around them) and the polytopes as tensors.
+/// the intervals (float32 inside the property's, float64 around them) and the polytopes as tensors.
 class NnProblem {
   public:
     /// The problem of a network, a property and the options.
@@ -359,7 +361,7 @@ class NnProblem {
     /// The property to verify.
     const NnProperty &property() const { return property_; }
 
-    /// The number of boxes of the problem.
+    /// The number of intervals of the problem.
     int64_t num_boxes() const { return lo.shape()[0]; }
 
     /// Per row of y (S, m): the least over the polytopes of its case (case (S)) of the largest row
@@ -382,18 +384,18 @@ class NnProblem {
     /// rows of polytopes, in order; none when all the rows are at most max_rows.
     std::vector<std::vector<int64_t>> case_chunks(int64_t max_rows) const;
 
-    /// The problem of some cases only: their boxes and polytopes, the same networks and check.
+    /// The problem of some cases only: their intervals and polytopes, the same networks and check.
     NnProblem subproblem(const std::vector<int64_t> &cases) const;
 
-    /// The search boxes (float32 inside the property's) and the outer float64 ones (C, n).
+    /// The search intervals (float32 inside the property's) and the outer float64 ones (C, n).
     Tensor lo, hi, outer_lo, outer_hi;
-    Tensor box_case;    ///< (C): 0, 1, ..., the case of each box, float64
+    Tensor box_case;    ///< (C): 0, 1, ..., the case of each interval, float64
     Tensor search_case; ///< the same in the search dtype
     Tensor A, b;        ///< the polytopes in float64
     Tensor poly_case;   ///< (P), float64
     /// The memory budget of the verification.
     int64_t memory_budget = 0;
-    int64_t batch_memory_budget = 0; ///< the boxes of one batch (options, else memory_budget)
+    int64_t batch_memory_budget = 0; ///< the intervals of one batch (options, else memory_budget)
     int64_t confirm_calls = 0;       ///< confirm calls
     /// The deadline of the step that runs (verify sets it): objective_gradient and the bounding's
     /// passes check it once per layer (check_deadline).
@@ -405,8 +407,8 @@ class NnProblem {
     NnVerifyOptions options_;
     ConfirmFn confirm_;
     Tensor A32_, b32_, poly_case32_;
-    /// Many cases of few polytopes each (nn4sys' lindex: thousands of boxes): each row's margins
-    /// over its own case's polytopes only, not over all of them (memory S P K otherwise).
+    /// Many cases of few polytopes each (nn4sys' lindex: thousands of intervals): each row's
+    /// margins over its own case's polytopes only, not over all of them (memory S P K otherwise).
     bool per_case_ = false;
     std::vector<std::vector<int64_t>> case_polys_; ///< the polytopes of each case
     int64_t max_polys_ = 0;                        ///< the most polytopes of a case
@@ -423,7 +425,7 @@ class NnProblem {
     mutable std::shared_ptr<const HostProperty> host_;
     /// The problem of the property with the parent's networks, options and check (subproblem).
     NnProblem(const NnProblem &parent, const NnProperty &property);
-    /// The boxes and the polytopes as tensors (the constructor and subproblem).
+    /// The intervals and the polytopes as tensors (the constructor and subproblem).
     void aux_set_property(const NnProperty &property);
 };
 
@@ -505,7 +507,7 @@ struct Heuristic {
     bool look_ahead = false;
 };
 
-/// An input split heuristic of the zonotope bounding: the dimension to split per box (B, n).
+/// An input split heuristic of the zonotope bounding: the dimension to split per interval (B, n).
 using InputSplitHeuristic = std::function<std::vector<int64_t>(
     NnProblem &, const Tensor &lo, const Tensor &hi, const Tensor &cases)>;
 

@@ -1,11 +1,10 @@
-"""test_nonlinear_property - a VNN-LIB 2.0 property beyond polytopes, decided on boxes of the inputs
+"""test_nonlinear_property - a VNN-LIB 2.0 property beyond polytopes, decided on input intervals
 
-The input box from the bounds of single inputs; three-valued evaluation of products, of inputs
-compared with outputs and of == / != on boxes (a box with no counterexample may not hold, a point
-that holds may); the cells of a variable compared with constants (Y == 0 and Y != 0 never both);
-the points in float32; the float32 error bound against a float32 evaluation of a random ReLU
-network (never exceeded); the branch and bound unsat, sat (by the check) and unknown (no time).
-"""
+The input interval from the bounds of single inputs; three-valued evaluation of products, of inputs
+compared with outputs and of == / != on intervals (an interval with no counterexample may not hold,
+a point that holds may); the cells of a variable compared with constants (Y == 0 and Y != 0 never
+both); the points in float32; the float32 error bound against a float32 evaluation of a random ReLU
+network (never exceeded); the branch and bound unsat, sat (by the check) and unknown (no time). """
 
 # Authors:       Claude Opus 5.5
 # Written:       25-November-2026
@@ -75,7 +74,7 @@ class Float32Error(unittest.TestCase):
                 exact, single = np.maximum(exact, 0), np.maximum(single, 0)
         bound = float32_error(layers, acts, x, x)
         self.assertTrue(np.all(np.abs(single - exact) <= bound))
-        # on boxes around the points, the bound of the points' at least
+        # on intervals around the points, the bound of the points' at least
         box = float32_error(layers, acts, x - 0.01, x + 0.01)
         self.assertTrue(np.all(box >= bound))
         # an activation without a bound: infinite

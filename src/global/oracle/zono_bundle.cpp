@@ -156,7 +156,7 @@ ZonoBundle ZonoBundle::lift(int64_t N, const std::vector<int64_t> &dims) const {
 
 ZonoBundle ZonoBundle::empty(int64_t n) { return aux_set("zonoBundle.empty", {{"n", n}}); }
 
-// the bundle of one member from a zonotope or a box
+// the bundle of one member from a zonotope or an interval
 ZonoBundle ZonoBundle::from_zonotope(const Zonotope &Z) {
     return aux_set("zonotope.zonoBundle", {{"Z", Z}});
 }
@@ -178,7 +178,7 @@ bool ZonoBundle::is_bounded() const {
     return ask("zonoBundle.isBounded", {{"zB", *this}}).get<bool>("value");
 }
 
-// a disjoint box pair is a proof; the rest is not
+// a disjoint interval pair is a proof; the rest is not
 Certified ZonoBundle::is_intersecting(const ZonoBundle &other, double tol) const {
     return ask("zonoBundle.isIntersecting", {{"zB", *this}, {"zB2", other}, {"tol", number(tol)}})
         .proved_disjoint();

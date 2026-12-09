@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -44,9 +44,9 @@ int main() {
         check(close(ls.gradient(0, 0).eval({3.0, 4.0}), 6.0) &&
                   close(ls.gradient(0, 1).eval({3.0, 4.0}), 8.0),
               b + ": the partial derivatives");
-        // the box [0, 1] x [0, 1] has f in [-1, 1]
+        // the interval [0, 1] x [0, 1] has f in [-1, 1]
         const Interval F = ls.fun_han(test::box({0, 0}, {1, 1}));
-        check(close(F.inf(), {-1.0}) && close(F.sup(), {1.0}), b + ": fun_han over a box");
+        check(close(F.inf(), {-1.0}) && close(F.sup(), {1.0}), b + ": fun_han over an interval");
         // empty and Inf: 1 <= 0 and -1 <= 0
         check(close(LevelSet::empty(2).fun_han(pts), {1.0, 1.0, 1.0}), b + ": the empty set");
         check(close(LevelSet::inf(2).fun_han(pts), {-1.0, -1.0, -1.0}), b + ": the whole space");
@@ -60,9 +60,13 @@ int main() {
     check(test::raises([] { LevelSet(Expr::var(2), 2, CompOp::le); },
                        Error::wrong_input_in_constructor),
           "LevelSet: a state beyond the dimension");
+    // wrong inputs are refused
     const LevelSet ls(test::circle(0, 0, 1), 2, CompOp::eq);
     check(test::raises([&] { ls.fun_han(Tensor::zeros({1, 3})); }, Error::dimension_mismatch),
           "fun_han: rows");
+    check(test::raises([&] { ls.fun_han(test::box({0, 0, 0}, {1, 1, 1})); },
+                       Error::dimension_mismatch, "fun_han: the interval"),
+          "fun_han: an interval of another dimension");
     check(test::raises([&] { ls.gradient(1, 0); }, Error::wrong_value), "gradient: index");
     ChecksScope off(false);
     check(ls.fun_han(Tensor::zeros({1, 2})).data()[0] == -1.0, "fun_han: valid with checks off");

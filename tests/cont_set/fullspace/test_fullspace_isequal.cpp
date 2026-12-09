@@ -35,7 +35,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 void isequal_recognizes_the_whole_space(const std::string &b) {
     const Fullspace F(2);
     check(F.isequal(Fullspace(2)) && !F.isequal(Fullspace(3)), b + ": another fullspace");
-    check(F.isequal(Interval::unbounded(2)), b + ": the unbounded box");
+    check(F.isequal(Interval::unbounded(2)), b + ": the unbounded interval");
     check(!F.isequal(Interval(vec({-kInf, 0.0}), vec({kInf, kInf}))), b + ": one finite bound");
     check(!F.isequal(Interval(vec({-1e300, -1e300}), vec({1e300, 1e300}))), b + ": huge");
     check(!F.isequal(Interval::empty(2)), b + ": the empty interval (CORA says true)");

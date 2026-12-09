@@ -1,10 +1,10 @@
-// priv_loss_common - what the losses of the methods share: outputs, the objective, the input box
+// priv_loss_common - what the losses share: outputs, the objective, the input interval
 //
 // The network's outputs on torch tensors, the objective on them, the noise ball cut to the input
 // space, uniform random values from a seeded CPU generator (the same values on every device),
 // CORA's computePGDAttack (sign steps of the cross-entropy's gradient, projected on the ball), the
-// worst-case logits of an output box (t .* lower + (1 - t) .* upper), and the propagations with
-// autograd's or CORA's backward pass. TorchLoss is the base of the losses: the objective, the
+// worst-case logits of an output interval (t .* lower + (1 - t) .* upper), and the propagations
+// with autograd's or CORA's backward pass. TorchLoss is the base of the losses: the objective, the
 // validation loss, the noise's progress and the seeded generator.
 //
 // Syntax:
@@ -51,7 +51,7 @@ torch::Tensor priv_objective(const Objective &objective, const torch::Tensor &t,
 std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x);
 
-/// The box [x - radius, x + radius] cut to the input space.
+/// The interval [x - radius, x + radius] cut to the input space.
 std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p,
                                                        const torch::Tensor &x, double radius);
 
@@ -64,7 +64,8 @@ torch::Tensor priv_pgd_attack(const NeuralNetwork &net, const torch::Tensor &z0,
                               const torch::Tensor &t, double epsilon, const Pgd &pgd,
                               const torch::Tensor &l, const torch::Tensor &u);
 
-/// The output box of the interval propagation: autograd's, or CORA's backward pass if `custom`.
+/// The output interval of the interval propagation: autograd's, or CORA's backward pass if
+/// `custom`.
 std::pair<torch::Tensor, torch::Tensor> priv_interval(const NeuralNetwork &net, bool custom,
                                                       const torch::Tensor &l,
                                                       const torch::Tensor &u);
@@ -76,7 +77,8 @@ struct SetOutput {
 SetOutput priv_zonotope(const NeuralNetwork &net, bool custom, bool exact, const torch::Tensor &c,
                         const torch::Tensor &G, const ZonotopeBatchOptions &options);
 
-/// The worst-case logits of the output box: the lower bound at the target, the upper at the rest.
+/// The worst-case logits of the output interval: the lower bound at the target, the upper at the
+/// rest.
 torch::Tensor priv_worst_case(const torch::Tensor &t, const torch::Tensor &lower,
                               const torch::Tensor &upper);
 

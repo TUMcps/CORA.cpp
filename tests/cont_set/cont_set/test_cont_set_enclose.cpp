@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// The hull of two boxes; two zonotopes give one whose support function is at least that of
+/// The hull of two intervals; two zonotopes give one whose support function is at least that of
 /// both, and the form enclose(M, Zplus) is the enclosure of the image M Z + Zplus.
 void enclose_by_class(const std::string &b) {
     const Interval A(vec({0.0, 0.0}), vec({1.0, 1.0}));
@@ -42,7 +42,7 @@ void enclose_by_class(const std::string &b) {
     const Set H = static_cast<const ContSet &>(A).enclose(B);
     check(H.is<Interval>() && test::close(H.as<Interval>().inf(), {0.0, -1.0}) &&
               test::close(H.as<Interval>().sup(), {3.0, 1.0}),
-          b + ": the hull of two boxes");
+          b + ": the hull of two intervals");
 
     cora::Rng rng(5);
     const Zonotope Z1 = Zonotope::generate_random(rng, 3, std::nullopt, 4),
@@ -72,9 +72,9 @@ void errors_and_their_switch() {
                        Error::dimension_mismatch),
           "different dimensions");
     check(test::raises([&] { static_cast<const ContSet &>(A).enclose(Z); }, Error::noops),
-          "a box and a zonotope");
+          "an interval and a zonotope");
     check(test::raises([&] { static_cast<const ContSet &>(Z).enclose(A); }, Error::noops),
-          "a zonotope and a box");
+          "a zonotope and an interval");
     check(test::raises([&] { static_cast<const ContSet &>(EmptySet(2)).enclose(A); }, Error::noops),
           "the empty set");
     check(test::raises([&] { test::UnregisteredSet().enclose(A); }, Error::noops), "noops");

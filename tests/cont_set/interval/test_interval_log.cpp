@@ -1,4 +1,4 @@
-// test_interval_log - interval log: the natural logarithm of a box
+// test_interval_log - interval log: the natural logarithm of an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

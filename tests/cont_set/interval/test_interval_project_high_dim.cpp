@@ -1,4 +1,4 @@
-// test_interval_project_high_dim - interval project_high_dim: a box placed into a larger space
+// test_interval_project_high_dim - interval project_high_dim: an interval in a larger space
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -34,7 +34,7 @@ void project_high_dim_places_the_coordinates(const std::string &b) {
     const Interval R = I.project_high_dim(4, {2, 0});
     check(R.inf().data() == std::vector<double>({3, 0, 1, 0}) &&
               R.sup().data() == std::vector<double>({4, 0, 2, 0}),
-          b + ": coordinate proj[j] is coordinate j of the box, the rest [0, 0]");
+          b + ": coordinate proj[j] is coordinate j of the interval, the rest [0, 0]");
     check(I.project_high_dim(2, {0, 1}).sup().data() == I.sup().data(), b + ": N = dim");
     check(I.project_high_dim(3, {1, 1}).inf().data() == std::vector<double>({0, 3, 0}),
           b + ": a repeated coordinate keeps the last, as CORA");

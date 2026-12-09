@@ -1,8 +1,8 @@
-// interval - the smallest box around a polytope
+// interval - the tightest interval enclosure of a polytope
 //
 // A vertex polytope takes the least and the largest value of its vertices (also for a batch); a
 // halfspace polytope solves two linear programs per dimension (not a batch). The empty set gives
-// the empty box.
+// the empty interval.
 //
 // Syntax:
 //           I = P.interval();
@@ -52,7 +52,7 @@ Interval Polytope::interval_impl() const {
     if (!bounds) {
         return Interval::empty(n);
     }
-    // 5. the box
+    // 5. the interval
     return {priv_vector_tensor(A_, bounds->first), priv_vector_tensor(A_, bounds->second)};
 }
 

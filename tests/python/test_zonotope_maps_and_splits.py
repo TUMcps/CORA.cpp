@@ -144,7 +144,7 @@ class QuadMap(unittest.TestCase):
             Z.quad_map([np.ones((3, 3))])
 
     def test_interval(self):
-        # the quadratic map of a box
+        # the quadratic map of an interval
         I = cora.sets.Interval(np.array([-1.0]), np.array([1.0]))
         R = I.quad_map([np.array([[2.0]])])
         np.testing.assert_allclose((R.inf, R.sup), ([0.0], [2.0]))

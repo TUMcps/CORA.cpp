@@ -1,8 +1,8 @@
 // test_neural_network_generator_reduction - CORA's generator reduction layer on a batch
 //
-// The generators with the longest L1 norms (CORA keeps the shortest) become a box, so that exactly
-// max_gens remain; the reduced set contains the original in every direction, and a batch that
-// fits stays as it is.
+// The generators with the longest L1 norms (CORA keeps the shortest) become a box, so that
+// exactly max_gens remain; the reduced set contains the original in every direction, and a batch
+// that fits stays as it is.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

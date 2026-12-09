@@ -2,14 +2,14 @@
 //
 // See priv_zono_batch.h. A node fixes some crossing ReLU neurons of the root to a side: active
 // (z >= 0, the identity) or inactive (z <= 0, zero). Its bound is priv_backward_lower over the
-// root's box with the node's split signs: each split neuron's bounds clamped to its side, its line
-// exact there, and the split's Lagrangian term max(beta, 0) sigma z (sigma z <= 0 on the node's
-// inputs) added per row. For any lower slopes in [0, 1] and any beta >= 0 the pass's bound holds
-// over the node's inputs (weak duality, docs/nn_verification.md), so each step's bound does, and a
-// node keeps its best. The optimized variables live on the root's crossing neurons only (U of
-// them): the slopes and multipliers (N, K, U), the signs (N, U); a layer's (N, K, n) are gathers.
-// A child starts at its parent's slopes and multipliers (0 for its new split). A node branches on
-// the unsplit neuron of largest chord loss (BaBSR's intercept score) in its best row.
+// root's interval with the node's split signs: each split neuron's bounds clamped to its side, its
+// line exact there, and the split's Lagrangian term max(beta, 0) sigma z (sigma z <= 0 on the
+// node's inputs) added per row. For any lower slopes in [0, 1] and any beta >= 0 the pass's bound
+// holds over the node's inputs (weak duality, docs/nn_verification.md), so each step's bound does,
+// and a node keeps its best. The optimized variables live on the root's crossing neurons only (U of
+// them): the slopes and multipliers (N, K, U), the signs (N, U); a layer's (N, K, n) are gathers. A
+// child starts at its parent's slopes and multipliers (0 for its new split). A node branches on the
+// unsplit neuron of largest chord loss (BaBSR's intercept score) in its best row.
 //
 // References:
 //    [1] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
@@ -180,7 +180,7 @@ struct Bounded {
     Tensor best, alpha, beta, score, corner;
 };
 
-/// What one backward pass reads: the record, its net and bounds, the box and the rows, in one
+/// What one backward pass reads: the record, its net and bounds, the interval and the rows, in one
 /// dtype.
 struct Pass {
     const ZonoPropagation *out = nullptr;
@@ -288,7 +288,7 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
                           const Tensor &beta, std::vector<Tensor> *ga, std::vector<Tensor> *gb,
                           std::vector<Tensor> *ic, Tensor *corner, std::vector<Tensor> *gm,
                           std::vector<Tensor> *gs) const {
-    // the nodes' boxes, their slopes and multipliers per layer
+    // the nodes' intervals, their slopes and multipliers per layer
     const int64_t N = alpha.shape()[0], n0 = p.x.shape()[1];
     const Tensor xs = p.x.broadcast_to({N, n0}) + 0.0, rs = p.rad.broadcast_to({N, n0}) + 0.0;
     const std::vector<Tensor> a_l = aux_expand(space_, alpha), b_l = aux_expand(space_, beta);
@@ -687,7 +687,7 @@ int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBou
                    const CrownBabOptions &o, const std::function<bool(const Tensor &)> &check,
                    std::map<std::string, double> &stats, const CrownBabSearch *search) {
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
     // one polytope's search
     CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
@@ -699,7 +699,7 @@ Tensor priv_crown_bab_roots(const ZonoPropagation &out, const ZonoNet &net,
                             const Tensor &rows, const Tensor &offsets, const CrownBabOptions &o,
                             std::map<std::string, double> &stats, const CrownBabSearch *search) {
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
     return bab.roots();
@@ -712,7 +712,7 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
                                           std::map<std::string, double> &stats,
                                           const CrownBabSearch *search, Tensor *root) {
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
     // every row takes all the steps: none stops them as a polytope's verified row would
     CrownBabOptions all = o;

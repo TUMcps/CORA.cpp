@@ -1,9 +1,9 @@
 // test_poly_zonotope_outer_approx - PolyZonotope outer_approx: small generators boxed
 //
 // The dependent generators below the threshold (sorted by size, the even ones halved for the
-// sort) leave the set and their magnitudes are added to a diagonal box in the independent block;
-// the result contains the set.
-// Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
+// sort) leave the set and their magnitudes are added to a diagonal box in the independent
+// block; the result contains the set. Bit for bit against CORALean:
+// tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

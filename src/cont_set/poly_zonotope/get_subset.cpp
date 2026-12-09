@@ -1,12 +1,12 @@
-// get_subset - a polynomial zonotope with factors fixed to values or restricted to boxes
+// get_subset - a polynomial zonotope with factors fixed to values or restricted to intervals
 //
 // A factor given a value v is substituted: each generator that uses it is scaled by the power v^e
-// of its exponent e. A factor given a box [c - r, c + r] of [-1, 1] is replaced by c + r a, a in
-// [-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c + r
-// a)^e, and a box that is [-1, 1] changes nothing. The factors are treated one after the other.
-// Afterwards equal exponents add up, the generators without exponents move to the center and the
-// factors that no generator uses go. A set that is left without generators is a point, returned as
-// a polynomial zonotope.
+// of its exponent e. A factor given an interval [c - r, c + r] of [-1, 1] is replaced by c + r a, a
+// in [-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c + r
+// a)^e, and an interval that is [-1, 1] changes nothing. The factors are treated one after the
+// other. Afterwards equal exponents add up, the generators without exponents move to the center and
+// the factors that no generator uses go. A set that is left without generators is a point, returned
+// as a polynomial zonotope.
 //
 // Syntax:
 //           S = pZ.get_subset(ids, val);
@@ -17,8 +17,8 @@
 //           ids - the identifiers of the factors that change; Error::wrong_value if the set lacks
 //             one
 //           val - the value of each factor (k), one per identifier, k at least the number of ids
-//           I - the box of each factor, one per identifier, not empty; the factor i is replaced by
-//             center(I)_i + radius(I)_i a
+//           I - the interval of each factor, one per identifier, not empty; the factor i is
+//             replaced by center(I)_i + radius(I)_i a
 //
 // Outputs:
 //           S - the subset, without the factors ids when they were fixed
@@ -97,7 +97,7 @@ void aux_point(State &s, std::size_t at, const Tensor &v) {
 }
 
 
-// The box -----------------------------------------------------------------------------------------
+// The interval ------------------------------------------------------------------------------------
 
 /// The coefficients of (b a + c)^e by the powers of a, highest first: the e-fold convolution of
 /// [b c].
@@ -179,7 +179,8 @@ void aux_check_inputs(const Interval &val, const std::vector<int64_t> &ids) {
         CORA_FAIL(Error::wrong_value, std::string("get_subset: val should not be empty"));
     }
     if (!(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size()))) {
-        CORA_FAIL(Error::wrong_value, std::string("get_subset: val needs one box per identifier"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("get_subset: val needs one interval per identifier"));
     }
 }
 
@@ -212,7 +213,7 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Int
         aux_check_inputs(val, ids);
     }
 
-    // 1. the center and the radius of every box
+    // 1. the center and the radius of every interval
     const Tensor center = val.center(), radius = (val.sup() - val.inf()) * 0.5;
     // 2. the generators and exponents
     State s{G_, E_};

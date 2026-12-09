@@ -5,7 +5,7 @@ prepare_instance.sh, then run_instance.sh with the instance's timeout, each a pr
 killed at the timeout plus 60 s. A row of the CSV has the scoring's six columns (category, onnx,
 vnnlib, prepare time, result, run time) and then ours: the instance's timeout, the peak RSS of
 the run (MiB, from wait4), torch's peak on a GPU, the attack's and the branch and bound's
-seconds, the boxes bounded and the bounding method. Result files go to OUT_DIR/results/.
+seconds, the intervals bounded and the bounding method. Result files go to OUT_DIR/results/.
 --one-per-network runs the first instance of each network only: a memory sweep of a dev set.
 
 Syntax:

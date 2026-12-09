@@ -1,4 +1,4 @@
-// test_interval_norm - interval norm: the norm of the largest member of a box
+// test_interval_norm - interval norm: the norm of the largest member of an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -59,7 +59,7 @@ void checks_and_their_switch() {
     const double kInf = std::numeric_limits<double>::infinity();
     const Interval ray(vec({0.0, 1.0}), vec({kInf, 2.0}));
     check(ray.norm(Tensor::Norm::one).item() == kInf,
-          "norm: the 1-norm of a box with an infinite bound");
+          "norm: the 1-norm of an interval with an infinite bound");
     ChecksScope off(false);
     check(close(I.norm(), std::vector<double>{5.0}), "norm: the same with the checks off");
 }

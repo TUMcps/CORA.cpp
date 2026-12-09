@@ -1,4 +1,4 @@
-// test_interval_is_intersecting - interval is_intersecting: whether two boxes meet
+// test_interval_is_intersecting - interval is_intersecting: whether two intervals meet
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -54,7 +54,7 @@ void is_intersecting_compares_the_bounds(const std::string &b) {
 void is_intersecting_with_points_and_batches(const std::string &b) {
     const Interval I(vec({0.0, 0.0}), vec({2.0, 2.0}));
     check(I.is_intersecting(vec({1.0, 2.0})).all() && !I.is_intersecting(vec({1.0, 2.5})).all(),
-          b + ": a point is in the box or not");
+          b + ": a point is in the interval or not");
     check(I.is_intersecting(vec({1.0, 2.5}), 0.6).all(), b + ": a point within tol");
     const Interval far(vec({5.0, 5.0}), vec({6.0, 6.0}));
     check(Interval::stack({I, I}).is_intersecting(Interval::stack({I, I})).all() &&

@@ -1,4 +1,4 @@
-// test_fullspace_vertices_3d - fullspace vertices_3d: the eight corners of the unbounded box
+// test_fullspace_vertices_3d - fullspace vertices_3d: the eight corners of the unbounded interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

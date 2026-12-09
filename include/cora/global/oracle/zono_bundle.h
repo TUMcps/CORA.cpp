@@ -6,8 +6,9 @@
 //           r.nominal();
 //
 // Parts:
-//           the oracle's bundle is a list of lean zonotopes, each with its own error box (at
-//           dtype nearest they are empty); interval() is the box the oracle proves to enclose it
+//           the oracle's bundle is a list of lean zonotopes, each with its own error interval (at
+//           dtype nearest they are empty); interval() is the interval the oracle proves to enclose
+//           it
 //
 // Crossing:
 //           nominal() returns the nominal parts of the members as a cora::sets::ZonoBundle, exactly
@@ -40,13 +41,13 @@ namespace cora::lean {
 /// A zonotope bundle of exact values, computed by CORALean.
 class ZonoBundle {
   public:
-    /// An exact bundle (empty error boxes) in the current dtype.
+    /// An exact bundle (empty error intervals) in the current dtype.
     ZonoBundle(const cora::sets::ZonoBundle &bundle);
 
     /// The bundle of the zonotopes.
     explicit ZonoBundle(std::vector<Zonotope> zonotopes);
 
-    /// The members, each a lean zonotope with its error box.
+    /// The members, each a lean zonotope with its error interval.
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
 
     /// The nominal part of every member as a cora::sets::ZonoBundle; throws if a value is not a
@@ -113,24 +114,24 @@ class ZonoBundle {
     /// The empty zonotope bundle of n dimensions.
     static ZonoBundle empty(int64_t n);
 
-    /// A zonotope and a box as a bundle of one member (`zonotope.zonoBundle`,
+    /// A zonotope and an interval as a bundle of one member (`zonotope.zonoBundle`,
     /// `interval.zonoBundle`).
     static ZonoBundle from_zonotope(const Zonotope &Z);
 
-    /// The bundle of a single box.
+    /// The bundle of a single interval.
     static ZonoBundle from_interval(const Interval &I);
 
     /// The constrained zonotope of the bundle (`zonoBundle.conZonotope`).
     ConZonotope con_zonotope() const;
 
-    /// The box the oracle proves to enclose the bundle (`zonoBundle.interval`).
+    /// The interval the oracle proves to enclose the bundle (`zonoBundle.interval`).
     Interval interval() const;
 
     /// Whether the zonotope bundle is bounded.
     bool is_bounded() const;
 
-    /// A true `disjoint` proves the boxes around the two bundles are apart (the answer of CORA's
-    /// "approx"): the result is certified, true (intersecting) unproved, false proved.
+    /// A true `disjoint` proves the interval enclosures of the two bundles are apart (the answer of
+    /// CORA's "approx"): the result is certified, true (intersecting) unproved, false proved.
     Certified is_intersecting(const ZonoBundle &other, double tol = 0) const;
 
     /// Whether the zonotope bundle equals another one.

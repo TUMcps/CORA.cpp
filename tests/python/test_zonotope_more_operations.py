@@ -88,7 +88,7 @@ class Measures(unittest.TestCase):
             zonotope([0], [[1]]).is_full_dim(tol=-1)
 
     def test_norm(self):
-        Z = zonotope([1, -1], [[1, 0], [0, 2]])  # the box [0, 2] x [-3, 1]
+        Z = zonotope([1, -1], [[1, 0], [0, 2]])  # the interval [0, 2] x [-3, 1]
         self.assertAlmostEqual(Z.norm(), np.sqrt(13))
         self.assertEqual(Z.norm(1), 5)
         self.assertEqual(Z.norm(float("inf")), 3)

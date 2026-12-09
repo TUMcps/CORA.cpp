@@ -98,7 +98,7 @@ A = np.array([[[1.0, 0.0]]])
 
 
 def least_output():
-    """The least sampled y_0 over the box."""
+    """The least sampled y_0 over the interval."""
     x = RNG.uniform(-0.5, 0.5, (4000, 2))
     return float(NET.evaluate(x)[:, 0].min())
 

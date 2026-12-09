@@ -117,7 +117,7 @@ using SetCollisionFn = std::function<bool(const dynamics::ReachSet<> &R)>;
 /// The options of the environment: the initial states, the time scales, the task's length, and the
 /// algorithm of the set-valued steps.
 struct EnvOptions {
-    /// The box of the initial states and how a state is drawn from it ('symmetric': a corner).
+    /// The interval of the initial states and how a state is drawn from it ('symmetric': a corner).
     std::vector<double> x0_inf, x0_sup;
 
     /// Where the initial state of an episode is drawn.
@@ -216,7 +216,8 @@ class CtrlEnvironment : public Environment {
     /// The plant of the environment.
     const dynamics::NonlinearSys &plant() const { return plant_; }
 
-    /// The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.
+    /// The set of the initial states: the interval of x0 as a zonotope, or its
+    /// center/inf/sup point.
     sets::Zonotope initial_set(EnvOptions::Initial initial) const;
     /// The reachable set of the control step number `step_number` from the zonotope `state` of
     /// the states with the zonotope `action` (over the same generators, then zero-padded as

@@ -1,9 +1,9 @@
 // mink_diff - the Minkowski difference of two sets
 //
-// The class of the first set decides which methods it offers (a box "inner" and "exact", a zonotope
-// "approx", "inner", "outer" and "exact", a polytope and a constrained zonotope "exact" and inner
-// variants) and which sets it takes as S2 (an ellipsoid only a vector or an ellipsoid). A method
-// the class does not have is its error. Error::noops for a class without mink_diff_impl,
+// The class of the first set decides which methods it offers (an interval "inner" and "exact", a
+// zonotope "approx", "inner", "outer" and "exact", a polytope and a constrained zonotope "exact"
+// and inner variants) and which sets it takes as S2 (an ellipsoid only a vector or an ellipsoid). A
+// method the class does not have is its error. Error::noops for a class without mink_diff_impl,
 // Error::dimension_mismatch for sets of different dimension.
 //
 //           R = S - S2 = {x | x + S2 in S}

@@ -51,7 +51,7 @@ void bind_fullspace(py::module_ &m) {
             "convex_hull",
             [](const Fullspace &F, const py::object &S) { return F.convex_hull(set_of(S).get()); },
             py::arg("S"), docs::Fullspace_convex_hull)
-        // the queries take points or boxes
+        // the queries take points or intervals
         .def(
             "contains",
             [](const Fullspace &F, const py::object &S, const std::string &method,
@@ -63,7 +63,7 @@ void bind_fullspace(py::module_ &m) {
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::Fullspace_contains_2)
-        // the box of any set decides the intersection
+        // the interval enclosure of any set decides the intersection
         .def(
             "is_intersecting",
             [](const Fullspace &F, const py::object &S, const std::string &method, Tol tol) {

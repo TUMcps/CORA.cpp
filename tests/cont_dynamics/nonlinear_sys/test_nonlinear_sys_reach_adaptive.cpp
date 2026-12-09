@@ -65,7 +65,7 @@ NonlinearSys robertson() {
         3, 1);
 }
 
-/// Whether the point j of the rows (N, n) lies in the box of Z up to tol.
+/// Whether the point j of the rows (N, n) lies in the interval enclosure of Z up to tol.
 bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

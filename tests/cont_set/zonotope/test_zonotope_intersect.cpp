@@ -36,7 +36,7 @@ using test::vec;
 
 namespace {
 
-/// Two boxes intersect exactly, with either method; the result is a zonotope of a box.
+/// Two boxes intersect exactly, with either method; the result is a box.
 void boxes_intersect_exactly(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     const Zonotope Z2(vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 0.5}}));
@@ -51,7 +51,8 @@ void boxes_intersect_exactly(const std::string &b) {
               touching.generators().shape() == std::vector<int64_t>({0, 2}),
           b + ": boxes that touch meet in a point");
     const Interval I(vec({0.0, -2.0}), vec({0.5, 2.0}));
-    check(close(Z.intersect(I).center(), std::vector<double>{0.25, 0}, 0), b + ": with a box");
+    check(close(Z.intersect(I).center(), std::vector<double>{0.25, 0}, 0),
+          b + ": with an interval");
     check(intersect(Z, I).is<Zonotope>(), b + ": through the registry");
 }
 
@@ -100,8 +101,8 @@ void averaging_contains_the_intersection(const std::string &b) {
     check(shared > 5, b + ": the property was exercised");
 }
 
-/// Refusals: a pair of zonotopes that are not boxes needs ConZonotope, disjoint boxes the empty
-/// set.
+/// Refusals: a pair of zonotopes that are not boxes needs ConZonotope, disjoint boxes the
+/// empty set.
 void refusals_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}, {1.0, -1.0}}));
     const Zonotope box(vec({5.0, 5.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));

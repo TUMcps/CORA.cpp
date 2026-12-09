@@ -65,7 +65,7 @@ int main() {
             const std::vector<double> lo = error.inf().data(), hi = error.sup().data();
             test::check(std::all_of(lo.begin(), lo.end(), [](double x) { return x == 0.0; }) &&
                             std::all_of(hi.begin(), hi.end(), [](double x) { return x == 0.0; }),
-                        "zonotope.rotate: no error box at nearest");
+                        "zonotope.rotate: no error interval at nearest");
             test::oracle::check("zonotope.rotate.c", mine.center(), theirs.center());
             test::oracle::check("zonotope.rotate.G", aux_nonzero_rows(mine.generators()),
                                 aux_nonzero_rows(theirs.generators()));

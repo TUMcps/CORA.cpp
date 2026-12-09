@@ -41,7 +41,7 @@ void unite_known(const std::string &b) {
           b + ": both boxes are inside");
     check(u.contains(vec({0.0, 0.0})), b + ": and the gap, the set is convex");
     check(left.unite(Interval(vec({1.0, -1.0}), vec({3.0, 1.0}))).contains(right.interval()),
-          b + ": with a box");
+          b + ": with an interval");
     check(left.unite(vec({5.0, 5.0})).contains(vec({5.0, 5.0})), b + ": with a point");
     check(left.unite({right, left}).contains(right.interval()), b + ": with a list");
     check((Set(left) | Set(right))->dim() == 2, b + ": the operator");

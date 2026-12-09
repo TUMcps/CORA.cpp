@@ -2,7 +2,7 @@
 //
 // Bit for bit at nearest on random intervals (bounded and unbounded, open and closed ends, points):
 // the constructor, empty, isemptyobject, dim, infimum, supremum, interval, the closures, toLeft,
-// toRight, and, plus and minus of an interval, a number and a box, minkDiff, contains of an
+// toRight, and, plus and minus of an interval, a number and an interval, minkDiff, contains of an
 // interval and of a number, isequal and representsa. The tolerances are 0: CORALean decides
 // withinTol on the reals, CORA.cpp in floats, which agree except at the edge of a tolerance.
 
@@ -159,7 +159,7 @@ int main() {
             if (I.is_empty_object()) {
                 continue;
             }
-            // the box of the bounds (not unbounded: CORALean's upper bound is 0 there)
+            // the interval of the bounds (not unbounded: CORALean's upper bound is 0 there)
             if (!std::isinf(I.upper())) {
                 oracle::check(
                     "interval", I.interval(),
@@ -170,7 +170,7 @@ int main() {
             aux_check("stlInterval.toRight", I.to_right(), I);
         }
     });
-    // the operations of two intervals, and of an interval and a number or a box
+    // the operations of two intervals, and of an interval and a number or an interval
     oracle::run("stlInterval.and", [](oracle::Random &rnd) {
         for (int trial = 0; trial < kTrials; ++trial) {
             const StlInterval I = aux_interval(rnd), J = aux_interval(rnd);

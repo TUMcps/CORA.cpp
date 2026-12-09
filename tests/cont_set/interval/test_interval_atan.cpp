@@ -1,4 +1,4 @@
-// test_interval_atan - interval atan: the arctangent of a box
+// test_interval_atan - interval atan: the arctangent of an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// A box of n dimensions with bounds drawn from [low, high].
+/// An interval of n dimensions with bounds drawn from [low, high].
 Interval aux_sample(cora::Rng &rng, int n, double low, double high) {
     std::vector<double> a(n), b(n);
     rng.uniform(a.data(), n, low, high);
@@ -56,7 +56,7 @@ void atan_maps_the_bounds(const std::string &b) {
     check(close(S.sup().slice(0, 1, 2).reshape({2}), R.sup()), b + ": a batch member");
 }
 
-/// The image of every sampled point of the box lies in the result.
+/// The image of every sampled point of the interval lies in the result.
 void atan_encloses_the_image(const std::string &b) {
     cora::Rng rng(33);
     for (int trial = 0; trial < 20; ++trial) {

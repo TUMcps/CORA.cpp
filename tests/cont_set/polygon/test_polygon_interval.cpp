@@ -1,4 +1,4 @@
-// test_polygon_interval - Polygon::interval: the box of the pieces
+// test_polygon_interval - Polygon::interval: the interval enclosure of the pieces
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -29,8 +29,9 @@ namespace {
 
 void boxes(const std::string &b) {
     const Interval I = test::l_shape().interval();
-    check(close(I.inf(), {0.0, 0.0}) && close(I.sup(), {2.0, 2.0}), b + ": the box of the L");
-    check(Polygon::empty().interval().is_empty(), b + ": no piece, the empty box");
+    check(close(I.inf(), {0.0, 0.0}) && close(I.sup(), {2.0, 2.0}),
+          b + ": the interval enclosure of the L");
+    check(Polygon::empty().interval().is_empty(), b + ": no piece, the empty interval");
 }
 
 } // namespace

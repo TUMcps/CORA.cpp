@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// A bundle, a zonotope and a box are appended in order; a box becomes its zonotope.
+/// A bundle, a zonotope and an interval are appended in order; an interval becomes its zonotope.
 void members_are_appended(const std::string &b) {
     const Zonotope Z1(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
         Z2(vec({1.0, 0.0}), Tensor({{1.0, 1.0}})), Z3(vec({0.0, 1.0}), Tensor({{2.0, 0.0}}));
@@ -49,7 +49,7 @@ void members_are_appended(const std::string &b) {
           b + ": a zonotope: one more member");
     const Interval I(vec({-1.0, -1.0}), vec({1.0, 3.0}));
     check(close((bundle.intersect(I).zonotopes()[2]).center(), I.zonotope().center(), 0),
-          b + ": a box: its zonotope");
+          b + ": an interval: its zonotope");
     check(bundle.parallel_sets() == 2, b + ": the operand is unchanged");
 }
 
@@ -81,8 +81,8 @@ void points_of_the_intersection(const std::string &b) {
     }
 }
 
-/// A set of another dimension or batch shape and an empty box are refused; the same call with the
-/// checks off.
+/// A set of another dimension or batch shape and an empty interval are refused; the same call with
+/// the checks off.
 void checks_and_their_switch() {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const ZonoBundle bundle({Z});
@@ -93,7 +93,7 @@ void checks_and_their_switch() {
         test::raises([&] { bundle.intersect(Zonotope::stack({Z, Z})); }, Error::dimension_mismatch),
         "intersect: another batch shape");
     check(test::raises([&] { bundle.intersect(Interval::empty(2)); }, Error::not_supported),
-          "intersect: an empty box");
+          "intersect: an empty interval");
     check(test::raises([&] { intersect(Set(bundle), Set(Interval::unbounded(3))); },
                        Error::dimension_mismatch),
           "intersect: the registry checks the dimension");

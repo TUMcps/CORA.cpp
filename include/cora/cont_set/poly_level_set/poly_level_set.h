@@ -109,8 +109,8 @@ class PolyLevelSet {
     /// last to the first (PolyZonotope::compact_gens of lhs).
     PolyLevelSet compact() const;
 
-    /// Whether each point of x (..., N, p), or the one point (p), is in the box and meets every
-    /// row within tol (the test of LevelSet): a mask (..., N).
+    /// Whether each point of x (..., N, p), or the one point (p), is in the box and meets
+    /// every row within tol (the test of LevelSet): a mask (..., N).
     Mask contains(const Tensor &x, Tol tol = std::nullopt) const;
 
     /// `a` copies of the rows, copy j on the j-th block of factors.

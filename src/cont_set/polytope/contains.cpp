@@ -17,12 +17,14 @@
 // Inputs:
 //           P - polytope of dimension n, not a batch
 //           p - points (..., N, n), or one point (n)
-//           S - a set of dimension n with a support function: a box, a zonotope, a polytope, ...
+//           S - a set of dimension n with a support function: an interval, a zonotope, a
+//             polytope, ...
 //           method - how containment is decided (optional):
 //             "exact" (default)   by the form of the polytope
 //             "exact:venum"       with the vertices of P
 //             "exact:polymax"     with the halfspaces of P
-//             "approx"            as "exact" for a box or a zonotope, else Error::not_supported
+//             "approx"            as "exact" for an interval or a zonotope, else
+//                                 Error::not_supported
 //           tol - how far a point or a set may lie outside, absolute; optional, default: the
 //             repository tolerance
 //
@@ -200,7 +202,7 @@ const Polytope *aux_vertex_polytope(const ContSet &S) {
     return Q.is_v_rep() ? &Q : nullptr;
 }
 
-/// Whether S is the empty set (a box without bounds, a polytope without points).
+/// Whether S is the empty set (an interval without bounds, a polytope without points).
 bool aux_is_empty(const ContSet &S) {
     if (S.class_id() == ClassId::empty_set) {
         return true;
@@ -245,7 +247,7 @@ std::optional<bool> aux_trivial(const Polytope &P, const ContSet &S, const std::
     }
     if (method == "approx" && S.class_id() != ClassId::interval &&
         S.class_id() != ClassId::zonotope) {
-        CORA_FAIL(Error::not_supported, "contains: 'approx' needs a zonotope or a box");
+        CORA_FAIL(Error::not_supported, "contains: 'approx' needs a zonotope or an interval");
     }
     return std::nullopt;
 }

@@ -15,8 +15,8 @@
 // Inputs:
 //           P - polytope of dimension n, not a batch
 //           S - polytope of dimension n
-//           C - any other set of dimension n: a box, a zonotope, a constrained zonotope, a bundle,
-//             the empty set, R^n
+//           C - any other set of dimension n: an interval, a zonotope, a constrained zonotope, a
+//             bundle, the empty set, R^n
 //           p - point (n)
 //           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
 //

@@ -21,7 +21,7 @@
 //           cz - a constrained zonotope of dimension n
 //           P - a bounded polytope of dimension n
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           n - the dimension, at least 1 for empty and origin
 //
 // Outputs:
@@ -115,14 +115,14 @@ class ZonoBundle : public ContSet {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The Cartesian product with a bundle (every pair of members), a zonotope, a box or a point
-    /// (n2), member by member: exact.
+    /// The Cartesian product with a bundle (every pair of members), a zonotope, an interval or a
+    /// point (n2), member by member: exact.
     ZonoBundle cart_prod(const ZonoBundle &S) const;
 
     /// The Cartesian product with a zonotope.
     ZonoBundle cart_prod(const Zonotope &Z) const;
 
-    /// The Cartesian product with a box.
+    /// The Cartesian product with an interval.
     ZonoBundle cart_prod(const Interval &I) const;
 
     /// The Cartesian product with a point.
@@ -141,7 +141,7 @@ class ZonoBundle : public ContSet {
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the bundle contains the box I, by the method.
+    /// Whether the bundle contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -159,7 +159,7 @@ class ZonoBundle : public ContSet {
     ZonoBundle enclose(const Zonotope &Z) const;
 
     /// The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and
-    /// M Z_i + the zonotope of the box around S for a bundle S.
+    /// M Z_i + the zonotope of the interval enclosure of S for a bundle S.
     ZonoBundle enclose(const Tensor &M, const ZonoBundle &S) const;
 
     /// The bundle that encloses this one and its image M B + Zplus.
@@ -169,7 +169,7 @@ class ZonoBundle : public ContSet {
     /// members.
     static ZonoBundle from(const Zonotope &Z);
 
-    /// The bundle of a single box: its zonotope as the one member.
+    /// The bundle of a single interval: its zonotope as the one member.
     static ZonoBundle from(const Interval &I);
 
     /// A random bundle: dimension (default 1..10) and nr_zonotopes (default 2..5), all members
@@ -183,7 +183,7 @@ class ZonoBundle : public ContSet {
     /// The intersection with a zonotope.
     ZonoBundle intersect(const Zonotope &Z) const;
 
-    /// The intersection with a box.
+    /// The intersection with an interval.
     ZonoBundle intersect(const Interval &I) const;
 
     /// Always true: a bundle is an intersection of bounded sets.
@@ -194,7 +194,7 @@ class ZonoBundle : public ContSet {
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the bundle meets a bundle. Method "exact" asks whether the bundle of both is empty;
-    /// "approx" tests the boxes, S's enlarged by tol. Not a batch.
+    /// "approx" tests the interval enclosures, S's enlarged by tol. Not a batch.
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -202,7 +202,7 @@ class ZonoBundle : public ContSet {
     bool is_intersecting(const Zonotope &Z, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the bundle intersects the box I, by the method.
+    /// Whether the bundle intersects the interval I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -231,7 +231,7 @@ class ZonoBundle : public ContSet {
     /// The sum with a zonotope, added to every member.
     ZonoBundle plus(const Zonotope &Z) const;
 
-    /// The sum with a box, added to every member as its zonotope.
+    /// The sum with an interval, added to every member as its zonotope.
     ZonoBundle plus(const Interval &I) const;
 
     /// The sum with a zonotope bundle: every member plus every member of S (k1 k2 members), an
@@ -257,8 +257,8 @@ class ZonoBundle : public ContSet {
     /// "conZonotope", "polytope", ...); the converted set is not returned. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The two sets cut at the middle of coordinate N (0-based) of the box around the bundle: the
-    /// intersections with the two halves of the box. Not a batch.
+    /// The two sets cut at the middle of coordinate N (0-based) of the interval enclosure of the
+    /// bundle: the intersections with the two halves of the interval. Not a batch.
     std::pair<ZonoBundle, ZonoBundle> split(int64_t N) const;
 
     /// The pair of halves for every coordinate.
@@ -271,7 +271,7 @@ class ZonoBundle : public ContSet {
     /// The union with a zonotope, enclosed by a bundle.
     ZonoBundle unite(const Zonotope &Z) const;
 
-    /// The union with a box, enclosed by a bundle.
+    /// The union with an interval, enclosed by a bundle.
     ZonoBundle unite(const Interval &I) const;
 
   protected:

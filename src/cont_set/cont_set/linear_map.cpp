@@ -1,9 +1,10 @@
 // linear_map - the image of a set under a matrix
 //
 // The class maps its data: the image is exact for a zonotope, an ellipsoid, a polytope, a
-// constrained zonotope and a polygon, the smallest box of the image for a box, and an enclosure for
-// a capsule (the radius grows by the Frobenius norm of M) and for a bundle (member by member). The
-// result has m dimensions. Error::dimension_mismatch if M has fewer than two axes or its last axis
+// constrained zonotope and a polygon, the smallest interval of the image for an interval, and an
+// enclosure for a capsule (the radius grows by the Frobenius norm of M) and for a bundle (member by
+// member). The result has m dimensions. Error::dimension_mismatch if M has fewer than two axes or
+// its last axis
 // is not n;  Error::noops for a class without linear_map_impl.
 //
 //           R = M S = {M x | x in S}

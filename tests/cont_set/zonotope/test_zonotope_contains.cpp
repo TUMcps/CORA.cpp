@@ -1,4 +1,4 @@
-// test_zonotope_contains - zonotope contains: a point, a zonotope or a box in a zonotope
+// test_zonotope_contains - zonotope contains: a point, a zonotope or an interval in a zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -66,9 +66,10 @@ void special_zonotopes(const std::string &b) {
     const Zonotope box(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     check(box.contains(vec({1.0, -1.0})).all() && !box.contains(vec({1.1, 0.0})).all(),
           b + ": a box");
-    check(box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.0}))), b + ": a box holds a box");
+    check(box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.0}))),
+          b + ": a box holds an interval");
     check(!box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
-          b + ": a box, not a larger one");
+          b + ": a box, not a larger interval");
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     check(segment.contains(vec({0.5, 0.5})).all(), b + ": a segment holds its points");
     check(!segment.contains(vec({0.5, 0.6})).all(), b + ": and no other");
@@ -84,13 +85,13 @@ void sets_in_the_diamond(const std::string &b) {
         check(!Z.contains(large, method), b + ": 1.2 times is not in, " + method);
     }
     check(Z.contains(Z), b + ": a zonotope holds itself");
-    check(Z.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 0.5}))), b + ": a box inside");
-    check(!Z.contains(Interval(vec({-1.5, -1.5}), vec({1.5, 1.5}))), b + ": a box too large");
+    check(Z.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 0.5}))), b + ": an interval inside");
+    check(!Z.contains(Interval(vec({-1.5, -1.5}), vec({1.5, 1.5}))), b + ": an interval too large");
     check(Z.contains(small + vec({0.5, 0.0})) && !Z.contains(small + vec({1.5, 0.0})),
           b + ": shifted");
     check(contains(Z, small) && !contains(Z, large), b + ": through the registry");
     check(contains(Z, Interval(vec({-0.5, -0.5}), vec({0.5, 0.5}))),
-          b + ": a box through the registry");
+          b + ": an interval through the registry");
 }
 
 /// Stated property: c + s (Z' - c) is in Z for s < 1 and not for s > 1, for random zonotopes, and

@@ -59,7 +59,7 @@ void bind_zono_bundle(py::module_ &m) {
         .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ZonoBundle_ZonoBundle_2)
         .def(py::init<const Polytope &>(), py::arg("P"), docs::ZonoBundle_ZonoBundle_3)
         .def(py::init([](const py::object &zonotopes) {
-                 // a zonotope or a box is a bundle of one member
+                 // a zonotope or an interval is a bundle of one member
                  if (py::isinstance<Zonotope>(zonotopes)) {
                      return ZonoBundle::from(py::cast<Zonotope>(zonotopes));
                  }
@@ -196,7 +196,7 @@ void bind_zono_bundle(py::module_ &m) {
             docs::ZonoBundle_is_intersecting)
         .def("isequal", &ZonoBundle::isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::ZonoBundle_isequal)
-        // intersection with a zonotope or a box
+        // intersection with a zonotope or an interval
         .def(
             "intersect",
             [](const ZonoBundle &Z, const py::object &S) {

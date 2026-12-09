@@ -1,7 +1,7 @@
 // test_environment_initial_set_torch - the set of the initial states
 //
-// The box of a drawn start is a zonotope with the box's center and half-widths; a fixed start is
-// a point without generators.
+// A drawn start's set is the zonotope of the interval's center and half-widths; a fixed start is a
+// point without generators.
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026

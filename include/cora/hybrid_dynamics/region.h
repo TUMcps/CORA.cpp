@@ -1,8 +1,8 @@
 // region - the set an invariant or a guard of a hybrid automaton is
 //
 // CORA lets the invariant and the guard of a location be a polytope, a level set or (guards) an
-// interval or fullspace. A Region is a polytope (a box is held as the polytope of its sides) or a
-// level set. Every code path that worked on the polytope still does, unchanged; an operation
+// interval or fullspace. A Region is a polytope (an interval is held as the polytope of its sides)
+// or a level set. Every code path that worked on the polytope still does, unchanged; an operation
 // that is not ported for level sets refuses them with Error::not_supported, naming itself.
 //
 // Syntax:

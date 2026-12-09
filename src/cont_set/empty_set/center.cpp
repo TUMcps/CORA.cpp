@@ -1,6 +1,6 @@
 // center - the center of the empty set
 //
-// No point is the center: the result is NaN in every coordinate, as for the empty box.
+// No point is the center: the result is NaN in every coordinate, as for the empty interval.
 //
 // Syntax:
 //           c = E.center();

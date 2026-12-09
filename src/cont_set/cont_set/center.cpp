@@ -1,10 +1,10 @@
 // center - the center of a set, or a point of it near its middle
 //
-// A zonotope, a polynomial zonotope, a capsule and an ellipsoid return their stored center; a box
-// returns the midpoint of its bounds (NaN where that is infinite, the origin for the whole space);
-// a polytope, a constrained zonotope and a bundle return a point near the middle (the Chebyshev
-// center of a polytope by default); a polygon returns its centroid; the whole space returns the
-// origin. The center of an empty member is NaN. A level set raises Error::noops.
+// A zonotope, a polynomial zonotope, a capsule and an ellipsoid return their stored center; an
+// interval returns the midpoint of its bounds (NaN where that is infinite, the origin for the whole
+// space); a polytope, a constrained zonotope and a bundle return a point near the middle (the
+// Chebyshev center of a polytope by default); a polygon returns its centroid; the whole space
+// returns the origin. The center of an empty member is NaN. A level set raises Error::noops.
 //
 // Syntax:
 //           c = S.center();

@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// The coordinates move to proj and the others are zero: by the box's own rule and by the
+/// The coordinates move to proj and the others are zero: by the interval's own rule and by the
 /// selection matrix of the generic one.
 void the_embedding(const std::string &b) {
     const Interval I(vec({1.0, 3.0}), vec({2.0, 4.0}));
@@ -39,7 +39,7 @@ void the_embedding(const std::string &b) {
     const Set RI = static_cast<const ContSet &>(I).project_high_dim(4, {2, 0});
     check(test::close(RI.as<Interval>().inf(), {3.0, 0.0, 1.0, 0.0}) &&
               test::close(RI.as<Interval>().sup(), {4.0, 0.0, 2.0, 0.0}),
-          b + ": a box");
+          b + ": an interval");
     const Set RZ = static_cast<const ContSet &>(Z).project_high_dim(4, {2, 0});
     check(RZ.is<Zonotope>() &&
               test::close(RZ.as<Zonotope>().center().expand_dims(-1), {2.0, 0.0, 1.0, 0.0}) &&

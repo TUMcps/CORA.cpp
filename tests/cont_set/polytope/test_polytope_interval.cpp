@@ -1,7 +1,7 @@
-// test_polytope_interval - Polytope::interval: the tightest box around the set
+// test_polytope_interval - Polytope::interval: the tightest interval enclosure of the set
 //
-// Property: the box of vertices is their coordinate-wise extremes; of halfspaces it is the 2n
-//           linear programs, whose bounds are met by points of the set
+// Property: the interval enclosure of vertices is their coordinate-wise extremes; of halfspaces it
+//           is the 2n linear programs, whose bounds are met by points of the set
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// Vertices: the extremes; a batch works; the empty set is the empty box.
+/// Vertices: the extremes; a batch works; the empty set is the empty interval.
 void vertices(const std::string &b) {
     const Interval I =
         Polytope(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}})).interval();
@@ -56,7 +56,7 @@ void halfspaces(const std::string &b) {
               half.sup().data()[1] == inf,
           b + ": a halfspace: unbounded sides");
     const Polytope none(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), vec({0.0, -1.0}));
-    check(none.interval().is_empty(), b + ": infeasible: the empty box");
+    check(none.interval().is_empty(), b + ": infeasible: the empty interval");
     check(Polytope::inf(2).interval().sup().min().item() == inf, b + ": R^2");
     const Polytope eq(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
                       vec({2.0, 2.0, 2.0, 2.0}), Tensor({{1.0, 1.0}}), vec({1.0}));
@@ -74,8 +74,8 @@ void refusals() {
           "interval: a batch of halfspace polytopes");
 }
 
-/// A halfspace polytope built from random vertices has the box of those vertices; the samples of a
-/// random halfspace polytope lie in its box.
+/// A halfspace polytope built from random vertices has the interval enclosure of those vertices;
+/// the samples of a random halfspace polytope lie in its interval.
 void properties(const std::string &b) {
     Rng rng(4);
     for (const int n : {2, 3, 4}) {
@@ -86,15 +86,15 @@ void properties(const std::string &b) {
         const Polytope::Constraints C = Polytope(points).constraints();
         const Interval from_rows = Polytope(C.A, C.b).interval();
         check(close(from_rows.inf(), box.inf(), 1e-7) && close(from_rows.sup(), box.sup(), 1e-7),
-              b + ": the programs of the rows give the box of the vertices, " + std::to_string(n) +
-                  "D");
+              b + ": the programs of the rows give the interval enclosure of the vertices, " +
+                  std::to_string(n) + "D");
         const Polytope Q = test::random_polytope(rng, n, 2 * n);
         const Interval hull = Q.interval();
         const Tensor samples = test::sample_points(Q, rng, 30);
-        // samples lie in the box
+        // samples lie in the interval
         check((samples - hull.inf()).min().item() >= -1e-9 &&
                   (hull.sup() - samples).min().item() >= -1e-9,
-              b + ": samples lie in the box, " + std::to_string(n) + "D");
+              b + ": samples lie in the interval, " + std::to_string(n) + "D");
     }
 }
 

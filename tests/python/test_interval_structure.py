@@ -131,7 +131,7 @@ class Structure(unittest.TestCase):
         np.testing.assert_array_equal(Z.generators, [[1.0, 0.0, 0.0], [0.0, 0.0, 2.0]])
         H = Z.interval()
         np.testing.assert_allclose(H.inf, I.inf)
-        # the zonotope of a box
+        # the zonotope of an interval
         np.testing.assert_allclose(H.sup, I.sup)
         with self.assertRaises(cora.errors.WrongValue):
             matrix([[0.0, 1.0]], [[1.0, 2.0]]).zonotope()

@@ -1,6 +1,6 @@
 // priv_guard_intersect_level_set - the enclosure of a level set guard crossing, as CORA's method
 //
-// The union of the boxes of the sets, each contracted to the guard (kept as it is where that
+// The union of the intervals of the sets, each contracted to the guard (kept as it is where that
 // fails, as CORA's try), as a polynomial zonotope, intersected with the guard (LevelSet::intersect)
 // [1, Sec. 3.2]. Only the instances with level set guards run this file.
 //
@@ -53,12 +53,12 @@ std::optional<Set> priv_guard_intersect_level_set(const std::vector<Set> &R,
     for (const Set &S : R) {
         Interval I = S->interval();
         try {
-            // domain tightening needs equalities; an empty contraction keeps the box as well
+            // domain tightening needs equalities; an empty contraction keeps the interval as well
             if (const std::optional<Interval> tight = guard.tighten_domain(I)) {
                 I = *tight;
             }
         } catch (const Error &) {
-            I = S->interval(); // CORA's try: the box stays as it is
+            I = S->interval(); // CORA's try: the interval stays as it is
         }
         box = box ? box->unite(I) : I;
     }

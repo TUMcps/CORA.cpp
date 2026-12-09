@@ -74,7 +74,7 @@ int main() {
     plane.legend();
     plane.save("example_plot_reach_01_over_time_plane.svg");
 
-    // The first state over time: boxes over the time intervals, and the simulations.
+    // The first state over time: intervals over the time intervals, and the simulations.
     Figure over_time;
     plot_over_time(over_time, R, 0, {.label = "reachable set"});
     plot_over_time(over_time, x, 0, time_step, {.label = "simulations"});

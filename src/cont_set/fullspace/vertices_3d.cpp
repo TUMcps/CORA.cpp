@@ -1,6 +1,6 @@
 // vertices_3d - the vertices of the whole space of three dimensions
 //
-// The vertices of the box (-Inf, Inf)^3.
+// The vertices of the interval (-Inf, Inf)^3.
 //
 // Syntax:
 //           V = F.vertices_3d();
@@ -34,7 +34,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> Fullspace::vertices_3d_impl() const {
-    // 1. via the box
+    // 1. via the interval
     return interval_impl().vertices_3d();
 }
 

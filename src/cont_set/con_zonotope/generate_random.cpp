@@ -69,7 +69,7 @@ int64_t aux_nr_constraints(Rng &rng, const std::optional<int64_t> &given, int64_
     return int64_t(draw);
 }
 
-/// The zonotope with p random constraints that a random point of the box satisfies.
+/// The zonotope with p random constraints that a random point of the unit box satisfies.
 ConZonotope aux_constrain(Rng &rng, const Zonotope &Z, int64_t p) {
     const int64_t m = Z.nr_generators();
     std::vector<double> x0(static_cast<std::size_t>(m)), A(static_cast<std::size_t>(p * m));
@@ -131,7 +131,7 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
     if (p == 0) {
         return ConZonotope(Z);
     }
-    // 6. constraints that a random point of the box satisfies
+    // 6. constraints that a random point of the unit box satisfies
     return aux_constrain(rng, Z, p);
 }
 

@@ -2,9 +2,9 @@
 //
 // The independent generators are boxed into one generator per coordinate, the sum of their
 // magnitudes added from the last generator to the first. Every dependent generator is kept. The
-// boxes are made dependent: each gets a factor of its own with a fresh identifier above those of
-// the set, as does a zero generator per coordinate (the empty error box of the rounding). So the
-// result has the h dependent generators and 2 n new ones, no independent generators, and the
+// boxes are made dependent: each gets a factor of its own with a fresh identifier above those
+// of the set, as does a zero generator per coordinate (the empty error box of the rounding).
+// So the result has the h dependent generators and 2 n new ones, no independent generators, and the
 // dependency of the kept generators stays. A restructuring by a zonotope enclosure reduced by a
 // method of the caller's choice is not available (docs/cora-differences.md).
 //

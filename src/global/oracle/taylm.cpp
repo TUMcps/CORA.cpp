@@ -1,7 +1,8 @@
 // taylm - lean::Taylm: each op sends the model (and its second operand) and reads the model back
 //
 // A model goes as {"vars", "maxOrder", "terms": [{"c", "e"}], "rem": {"inf", "sup"}}, the
-// coefficients and the remainder as exact texts; the response has the error box "Ierr" as well.
+// coefficients and the remainder as exact texts; the response has the error interval "Ierr" as
+// well.
 //
 // Syntax:
 //           see cora/global/oracle/taylm.h

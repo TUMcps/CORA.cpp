@@ -1,9 +1,9 @@
 // test_polytope_linear_programs - Polytope::LinearPrograms: programs over a polytope in a box
 //
-// A segment of the plane in the unit box and a halfspace in a box, by hand: emptiness, the range
-// of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev center.
-// On random constrained zonotopes the programs of the factor polytope give the same bits as the
-// linear program with the box as bounds (the stated property: the box stays bounds).
+// A segment of the plane in the unit box and a halfspace in a box, by hand: emptiness, the
+// range of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev
+// center. On random constrained zonotopes the programs of the factor polytope give the same bits as
+// the linear program with the box as bounds (the stated property: the box stays bounds).
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026

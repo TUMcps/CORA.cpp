@@ -1,4 +1,4 @@
-// test_cont_set_interval - ContSet::interval: the box of any set
+// test_cont_set_interval - ContSet::interval: the interval enclosure of any set
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -27,7 +27,7 @@ using test::check;
 
 namespace {
 
-/// The box of a zonotope; interval takes no input to check, and the checks off change nothing.
+/// The interval of a zonotope; interval takes no input to check, and the checks off change nothing.
 void the_box_of_a_set() {
     const Zonotope Z = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
     const ContSet &S = Z;

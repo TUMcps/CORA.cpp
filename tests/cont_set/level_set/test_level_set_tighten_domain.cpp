@@ -48,8 +48,8 @@ using test::vec;
 
 namespace {
 
-/// Stated property: every point of the circle (x - a)^2 + (y - b)^2 = r^2 in the box is in the
-/// contracted box, for random circles and boxes.
+/// Stated property: every point of the circle (x - a)^2 + (y - b)^2 = r^2 in the interval is in the
+/// contracted interval, for random circles and intervals.
 void contractor_property(const std::string &name) {
     Rng rng(17);
     for (int k = 0; k < 20; ++k) {
@@ -62,20 +62,20 @@ void contractor_property(const std::string &name) {
         const LevelSet ls(test::circle(a, bb, r), 2, CompOp::eq);
         const std::optional<Interval> J = ls.tighten_domain(I);
         const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-        // walk the circle and test the points that lie in the box
+        // walk the circle and test the points that lie in the interval
         for (int s = 0; s < 400; ++s) {
             const double x = a + r * std::cos(0.0157 * s), y = bb + r * std::sin(0.0157 * s);
             if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1]) {
                 continue;
             }
             check(J.has_value() && J->contains(vec({x, y}), 1e-12),
-                  name + ": a solution stays in the box");
+                  name + ": a solution stays in the interval");
         }
     }
 }
 
-/// The contractor for f(x) = f(x0) with an elementary function f: x0 stays in the box, and the
-/// box shrinks (on both branches of cosh, to the two mirrored roots).
+/// The contractor for f(x) = f(x0) with an elementary function f: x0 stays in the interval, and the
+/// interval shrinks (on both branches of cosh, to the two mirrored roots).
 void elementary_contractors(const std::string &name) {
     const Expr x = Expr::var(0);
     struct Case {
@@ -107,8 +107,8 @@ void elementary_contractors(const std::string &name) {
 }
 
 
-/// Stated property: every solution of sin, cos or tan of x = c in the box lies in the contracted
-/// box.
+/// Stated property: every solution of sin, cos or tan of x = c in the interval lies in the
+/// contracted interval.
 void periodic_property(const std::string &name) {
     Rng rng(5);
     for (int k = 0; k < 30; ++k) {
@@ -117,7 +117,7 @@ void periodic_property(const std::string &name) {
         const double c = std::sin(u[2]) * 0.9, lo = std::min(u[0], u[1]), hi = std::max(u[0], u[1]);
         const LevelSet ls(sin(Expr::var(0)) - c, 1, CompOp::eq);
         const auto J = ls.tighten_domain(test::box({lo}, {hi}));
-        // the solutions of sin x = c on a fine grid of the box, where the sign of sin x - c flips
+        // the solutions of sin x = c on a fine grid of the interval, where sin x - c changes sign
         for (double x = lo; x < hi; x += 0.01) {
             if ((std::sin(x) - c) * (std::sin(x + 0.01) - c) <= 0) {
                 check(J.has_value() && J->contains(vec({x}), 1e-2),
@@ -134,24 +134,24 @@ void periodic_property(const std::string &name) {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        // x - 1 = 0 on [0, 3]: the box shrinks to x = 1
+        // x - 1 = 0 on [0, 3]: the interval shrinks to x = 1
         const LevelSet line(Expr::var(0) - 1.0, 1, CompOp::eq);
         const auto J = line.tighten_domain(test::box({0}, {3}));
         check(J && close(J->inf(), {1.0}) && close(J->sup(), {1.0}), b + ": x - 1 = 0");
-        // x^2 = 4 on [-3, 1]: x = -2 (a root beyond 1 is cut by the box)
+        // x^2 = 4 on [-3, 1]: x = -2 (a root beyond 1 is cut by the interval)
         const LevelSet sq(pow(Expr::var(0), 2) - 4.0, 1, CompOp::eq);
         const auto S = sq.tighten_domain(test::box({-3}, {1}));
         check(S && close(S->inf(), {-2.0}, 1e-12) && close(S->sup(), {-2.0}, 1e-12),
-              b + ": x^2 = 4 keeps the root in the box");
+              b + ": x^2 = 4 keeps the root in the interval");
         // x^2 = 4 on [-3, 3] keeps both roots
         const auto B = sq.tighten_domain(test::box({-3}, {3}));
         check(B && close(B->inf(), {-2.0}, 1e-12) && close(B->sup(), {2.0}, 1e-12),
               b + ": x^2 = 4 keeps both roots");
-        // no solution: x^2 = 4 on [-1, 1], and the circle far from the box
+        // no solution: x^2 = 4 on [-1, 1], and the circle far from the interval
         check(!sq.tighten_domain(test::box({-1}, {1})), b + ": an empty contraction is none");
         check(!LevelSet(test::circle(0, 0, 1), 2, CompOp::eq)
                    .tighten_domain(test::box({3, 3}, {4, 4})),
-              b + ": a circle that misses the box");
+              b + ": a circle that misses the interval");
         // x y = 1 with x in [1, 2], y in [0, 4]: y in [0.5, 1]
         const LevelSet prod(Expr::var(0) * Expr::var(1) - 1.0, 2, CompOp::eq);
         const auto P = prod.tighten_domain(test::box({1, 0}, {2, 4}));

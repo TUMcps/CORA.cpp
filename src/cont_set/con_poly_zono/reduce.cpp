@@ -3,8 +3,8 @@
 // The set is compacted first. If it has at most order * n generators in the two blocks it is
 // returned. Otherwise the generators of both blocks are ranked by Girard's measure ||g||_1 -
 // ||g||_inf, the larger first, ties in order. The (order - 1) n best stay, each block in its own
-// ranking, and the rest becomes a box of n independent generators, the sums of |g| over the dropped
-// ones. The constraint stays.
+// ranking, and the rest becomes a box of n independent generators, the sums of |g| over the
+// dropped ones. The constraint stays.
 //
 // Syntax:
 //           S = cPZ.reduce();

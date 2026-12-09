@@ -38,7 +38,8 @@ using test::vec;
 namespace {
 
 /// The square [-1, 1]^2 projects onto x + y = 2 as the segment from (0, 2) to (2, 0); the normal
-/// is normalized, so (3, 3) and d = 6 describe the same line; the box hull contains the segment.
+/// is normalized, so (3, 3) and d = 6 describe the same line; the interval enclosure contains the
+/// segment.
 void the_projection_of_a_square(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2}));
     const ContSet &S = Z;
@@ -57,7 +58,7 @@ void the_projection_of_a_square(const std::string &b) {
         vec({1.0, 1.0}), Tensor::from_data({2.0}, {1, 1}));
     check(H.is<Interval>() && test::close(H.as<Interval>().inf(), {0.0, 0.0}, 1e-12) &&
               test::close(H.as<Interval>().sup(), {2.0, 2.0}, 1e-12),
-          b + ": the hull of the image of a box");
+          b + ": the hull of the image of an interval");
 }
 
 /// Every projected sample lies on the hyperplane and the projection is idempotent, for random

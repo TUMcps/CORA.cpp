@@ -231,7 +231,7 @@ std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn
         CORA_FAIL(Error::not_supported,
                   "evaluate_interval_batch_custom: the layers must be a dense chain");
     }
-    // the box comes out of the interval function
+    // the interval comes out of the interval function
     const tensor_list out =
         IntervalFunction::apply(aux_theta(nn), aux_spec(nn, {}, true), to_torch(l), to_torch(u));
     return {from_torch(out[0]), from_torch(out[1])};

@@ -193,7 +193,7 @@ std::pair<Tensor, Tensor> derived::zonotope_interval_map(const Tensor &inf, cons
     const Tensor cr = c.expand_dims(-2); // the center as a row (..., 1, n)
     // 4. how far each coordinate reaches
     const Tensor reach = cr.abs() + G.abs().sum(-2, true);
-    // 5. the box around the interval part of the image
+    // 5. the interval enclosure of the interval part of the image
     const Tensor box = R.multiply(reach).sum(-1, true);
     // 6. the transposed midpoint
     const Tensor Tt = T.matrix_transpose();

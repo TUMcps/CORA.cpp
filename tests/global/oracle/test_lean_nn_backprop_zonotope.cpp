@@ -59,7 +59,7 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
 /// The value with -0 as 0.
 Tensor aux_zero(const Tensor &x) { return x + 0.0; }
 
-/// A point result against both bounds of the oracle's box (in its shape), -0 as 0.
+/// A point result against both bounds of the oracle's interval (in its shape), -0 as 0.
 void aux_check_box(const std::string &what, const Tensor &mine, const lean::Interval &theirs) {
     const auto [lo, hi] = theirs.gather();
     const Tensor m = aux_zero(mine.reshape(lo.shape()));

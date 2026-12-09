@@ -34,8 +34,8 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: the blocks of the generators and of the constraints; a zonotope, a box and a
-/// point.
+/// Hand-computed: the blocks of the generators and of the constraints; a zonotope, an interval and
+/// a point.
 void cart_prod_known(const std::string &b) {
     const ConZonotope cz1(vec({1.0}), Tensor({{2.0}}), Tensor({{1.0}}), vec({0.5}));
     const ConZonotope cz2(vec({3.0, 4.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
@@ -52,7 +52,7 @@ void cart_prod_known(const std::string &b) {
               with_zonotope.A().shape() == Shape{1, 2},
           b + ": a zonotope");
     const Interval I(vec({0.0, -1.0}), vec({2.0, 1.0}));
-    check(close(cz1.cart_prod(I).c().expand_dims(-1), {1, 1, 0}, 0), b + ": a box");
+    check(close(cz1.cart_prod(I).c().expand_dims(-1), {1, 1, 0}, 0), b + ": an interval");
     const ConZonotope with_point = cz1.cart_prod(vec({9.0}));
     check(close(with_point.c().expand_dims(-1), {1, 9}, 0) &&
               with_point.generators().matrix_transpose().shape() == Shape{2, 1},
@@ -66,8 +66,8 @@ void cart_prod_known(const std::string &b) {
           b + ": through the registry");
 }
 
-/// Stated property: the product of the points of two sets is in the product, and the box is the
-/// product of the boxes.
+/// Stated property: the product of the points of two sets is in the product, and the interval is
+/// the product of the intervals.
 void cart_prod_property(const std::string &b) {
     cora::Rng rng(25);
     const ConZonotope A = test::random_con_zonotope(rng, 2, 4, 1),
@@ -79,7 +79,7 @@ void cart_prod_property(const std::string &b) {
     const Interval ia = A.interval(), ib = B.interval(), ip = P.interval();
     check(close(ip.inf(), Tensor::concat({ia.inf(), ib.inf()}, 0), 1e-9) &&
               close(ip.sup(), Tensor::concat({ia.sup(), ib.sup()}, 0), 1e-9),
-          b + ": the box of the product is the product of the boxes");
+          b + ": the interval enclosure of the product is the product of the intervals");
 }
 
 /// A batch of products, member by member.

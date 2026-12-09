@@ -62,7 +62,7 @@ NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes) {
     return {layers, acts};
 }
 
-/// The box [lo, hi]^n and the unsafe set y_0 <= t, or y_0 <= t or y_0 >= far (two polytopes).
+/// The interval [lo, hi]^n and the unsafe set y_0 <= t, or y_0 <= t or y_0 >= far (two polytopes).
 NnProperty aux_below(int64_t n, double lo, double hi, double t, double far = 0) {
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>(std::size_t(n), lo), {1, n});

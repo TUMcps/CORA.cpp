@@ -5,7 +5,7 @@ benchmark's own generator (generate_properties.py of the source repository and c
 2026 benchmark repository names) runs with our seed, in a copy of the source tree. Where the
 generator has no randomness (acasxu) or is not public (dist_shift, cctsdb_yolo), the instances are
 drawn from the official ones' structure: the same networks and output properties, random input
-boxes. The set is written in VNN-COMP's layout, VNN-LIB 1.0 and its 2.0 form (only 2.0 for a
+intervals. The set is written in VNN-COMP's layout, VNN-LIB 1.0 and its 2.0 form (only 2.0 for a
 benchmark that exists only in 2.0: smart_turn, whose network has two inputs), with a manifest (seed,
 source commit, the instances identical to official ones, which are left out unless
 --keep-official) and, where the generator knows it, the expected verdicts. The same seed gives
@@ -397,8 +397,8 @@ def generated_rows(args, work):
 
 def sampled_boxes(args, work):
     """acasxu (deterministic generator) and cctsdb_yolo (none public): every official (network, property)
-    gets a random sub-box: per dimension a width of U(0.2, 1) of the original and a uniform position
-    (the property 6 cases each get one; a fixed input, such as cctsdb's image, stays fixed)."""
+    gets a random sub-interval: per dimension a width of U(0.2, 1) of the original and a uniform
+    position (property 6: one per case; a fixed input, such as cctsdb's image, stays fixed)."""
     import cora.nn.vnnlib
 
     rng = np.random.default_rng(args.seed)
@@ -416,7 +416,7 @@ def sampled_boxes(args, work):
 
 
 def _resample_boxes(text, rng):
-    """A 1.0 text whose input bounds (<= X_i u) and (>= X_i l) are replaced by a random sub-box."""
+    """A 1.0 text whose input bounds (<= X_i u) and (>= X_i l) are replaced by a random sub-interval."""
     import re
 
     pairs = {}
@@ -429,7 +429,7 @@ def _resample_boxes(text, rng):
         start = lo + rng.uniform(0.0, 1.0) * (hi - lo - width)
         boxes[i] = (round(start, 9), round(min(hi, start + width), 9))
 
-    # every occurrence of a dimension gets the same new bounds (property 6 has two boxes)
+    # every occurrence of a dimension gets the same new bounds (property 6 has two intervals)
     def replace(m):
         op, i = m.group(1), m.group(2)
         return f"({op} X_{i} {boxes[i][0] if op == '>=' else boxes[i][1]})"
@@ -439,7 +439,8 @@ def _resample_boxes(text, rng):
 
 def sampled_dist_shift(args, work):
     """dist_shift, whose generator is not public: 72 random MNIST test images that the classifier
-    labels correctly, each with the prior's latent box (reconstructed from the official files)."""
+    labels correctly, each with the prior's latent interval (reconstructed from the official
+    files)."""
     import onnxruntime as ort
 
     # an image (784 fixed inputs), latent mean +- 0.13 std (8), unsafe: runner-up >= top class
@@ -459,7 +460,7 @@ def sampled_dist_shift(args, work):
         top, second = np.argsort(-y)[:2]
         if top != labels[idx]:
             continue
-        # the box of the latent inputs, the property of the two classes
+        # the interval of the latent inputs, the property of the two classes
         std = np.exp(0.5 * logvar[0].astype(np.float64))
         lo = np.concatenate([img.reshape(-1).astype(np.float64), mu[0] - 0.13 * std])
         hi = np.concatenate([img.reshape(-1).astype(np.float64), mu[0] + 0.13 * std])
@@ -490,7 +491,7 @@ def _mnist_test(args):
 
 
 def _write_box_property(path, lo, hi, outputs, assertion):
-    """A 1.0 property of an input box and one output assertion."""
+    """A 1.0 property of an input interval and one output assertion."""
     with open(path, "w") as out:
         out.writelines(f"(declare-const X_{i} Real)\n" for i in range(len(lo)))
         out.writelines(f"(declare-const Y_{j} Real)\n" for j in range(outputs))

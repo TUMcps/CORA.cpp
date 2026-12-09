@@ -39,7 +39,7 @@ void decompose_projects_each_block(const std::string &b) {
     check(parts.size() == 2 && parts[0].as<Interval>().dim() == 2 &&
               test::close(parts[0].as<Interval>().sup(), {1.0, 2.0}) &&
               test::close(parts[1].as<Interval>().inf(), {2.0}),
-          b + ": the blocks of a box");
+          b + ": the blocks of an interval");
     const std::vector<Set> zs = static_cast<const ContSet &>(Z).decompose({{1, 2}, {0, 0}});
     check(zs.size() == 2 &&
               test::close(zs[0].as<Zonotope>().center().expand_dims(-1), {2.0, 3.0}) &&

@@ -36,36 +36,37 @@ using Options = ConZonotope::BoundsOptions;
 
 namespace {
 
-/// Hand-computed: x1 + x2 <= -3/2 on [-1, 1]^2 bounds both factors above by -1/2, so the box of
-/// the identity generators is [-1, -1/2]^2; no constraint gives the zonotope's box.
+/// Hand-computed: x1 + x2 <= -3/2 on [-1, 1]^2 bounds both factors above by -1/2, so the interval
+/// of the identity generators is [-1, -1/2]^2; no constraint gives the zonotope's interval
+/// enclosure.
 void bounds_known(const std::string &b) {
     const Tensor c = Tensor::zeros({1, 2}), G = Tensor::from_data({1, 0, 0, 1}, {1, 2, 2});
     const Tensor A = Tensor::from_data({1, 1}, {1, 1, 2}), rhs = Tensor::from_data({-1.5}, {1, 1});
     const ConZonotope::Bounds r = ConZonotope::approximate_bounds(c, G, A, rhs);
     check(close(r.l, {-1, -1}, 1e-12) && close(r.u, {-0.5, -0.5}, 1e-12),
-          b + ": the box [-1, -1/2]^2");
+          b + ": the interval [-1, -1/2]^2");
     check(close(r.bl, {-1, -1}, 0) && close(r.bu, {-0.5, -0.5}, 0), b + ": the factor bounds");
     const ConZonotope::Bounds none =
         ConZonotope::approximate_bounds(c, G, Tensor::zeros({1, 0, 2}), Tensor::zeros({1, 0}));
     check(close(none.l, {-1, -1}, 0) && close(none.u, {1, 1}, 0) && close(none.bu, {1, 1}, 0),
-          b + ": without constraints the box of the zonotope");
-    // the interval error widens the box
+          b + ": without constraints the interval enclosure of the zonotope");
+    // the interval error widens the interval
     const ConZonotope::Bounds wide =
         ConZonotope::approximate_bounds(c, G, A, rhs, c.full_like(c.shape(), 0.25));
     check(close(wide.l, {-1.25, -1.25}, 1e-12), b + ": dr widens it");
-    // the exact method: the same box here, a linear program per bound
+    // the exact method: the same interval here, a linear program per bound
     Options exact;
     exact.method = "exact";
     const ConZonotope::Bounds e =
         ConZonotope::approximate_bounds(c, G, A, rhs, std::nullopt, 1, exact);
     check(close(e.l, {-1, -1}, 1e-9) && close(e.u, {-0.5, -0.5}, 1e-9),
-          b + ": exact: the same box");
+          b + ": exact: the same interval");
     // no point: x1 >= 1/2 and x1 <= -1/2 gives crossing bounds, NaN and 0
     const Tensor A2 = Tensor::from_data({-1, 0, 1, 0}, {1, 2, 2}),
                  rhs2 = Tensor::from_data({-0.5, -0.5}, {1, 2});
     const ConZonotope::Bounds empty = ConZonotope::approximate_bounds(c, G, A2, rhs2);
     check(std::isnan(empty.l.data()[0]) && close(empty.bl, {0, 0}, 0), b + ": no point: NaN and 0");
-    // a union of two rows: x1 >= 1/2 or x1 <= -1/2 gives the whole box in x1
+    // a union of two rows: x1 >= 1/2 or x1 <= -1/2 gives the whole interval in x1
     const ConZonotope::Bounds u = ConZonotope::approximate_bounds(c, G, A2, rhs2, std::nullopt, 2);
     check(close(u.l, {-1, -1}, 1e-12) && close(u.u, {1, 1}, 1e-12), b + ": a union of two rows");
 }
@@ -103,7 +104,7 @@ void bounds_property(const std::string &b) {
               b + ": the loop over union rows agrees");
         check(fm.l.less_equal(ex.l + 1e-9).min().item() == 1.0 &&
                   fm.u.greater_equal(ex.u - 1e-9).min().item() == 1.0,
-              b + ": the approximation holds the exact box");
+              b + ": the approximation holds the exact interval");
         // the factor bounds agree
         check(fm.bl.less_equal(ex.bl + 1e-9).min().item() == 1.0,
               b + ": and the exact factor bounds");

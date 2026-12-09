@@ -32,7 +32,7 @@ using test::vec;
 namespace {
 
 /// Stated property: random polygons meet iff their intersection or a shared point exists; for
-/// pieces that are boxes apart it is false, for overlapping ones true.
+/// pieces whose interval enclosures are apart it is false, for overlapping ones true.
 void random_pairs() {
     Rng rng(7);
     for (int trial = 0; trial < 20; ++trial) {

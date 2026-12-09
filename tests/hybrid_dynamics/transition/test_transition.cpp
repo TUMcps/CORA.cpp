@@ -1,7 +1,7 @@
 // test_transition - Transition and Location: their constructors and checks
 //
-// A box guard becomes the polytope of its sides; a location holds its flow, invariant and jumps,
-// and c defaults to zero (a LinParamSys flow gives its own).
+// An interval guard becomes the polytope of its sides; a location holds its flow, invariant and
+// jumps, and c defaults to zero (a LinParamSys flow gives its own).
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -46,7 +46,7 @@ void construction() {
           "transition: target and guard");
     check(std::get<Polytope>(t.guard()).contains(vec({0.5, 0.0})) &&
               !std::get<Polytope>(t.guard()).contains(vec({2.0, 0.0})),
-          "transition: the box as a polytope");
+          "transition: the interval as a polytope");
     // a location without B, and one with B and c
     const Polytope inv(Tensor({{1.0, 0.0}}), vec({0.0}));
     const Location loc("free", inv, {t}, LinearSys(Tensor({{0.0, 1.0}, {0.0, 0.0}})));

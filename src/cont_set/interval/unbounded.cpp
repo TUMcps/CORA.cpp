@@ -1,4 +1,4 @@
-// unbounded - the box that holds every vector
+// unbounded - the interval that holds every vector
 //
 // Syntax:
 //           I = Interval::unbounded(n);

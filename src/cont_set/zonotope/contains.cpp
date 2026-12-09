@@ -1,4 +1,4 @@
-// contains - whether a zonotope contains points, a zonotope or a box
+// contains - whether a zonotope contains points, a zonotope or an interval
 //
 // Exact containment of a point is the norm of the point relative to the center at most 1 + tol,
 // a linear program; only the points that a certificate does not settle (inside or outside by a
@@ -18,7 +18,7 @@
 //           Z - a zonotope of dimension n, not a batch
 //           p - points (..., n), one per row
 //           S - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)    exact
 //             "exact:venum"        exact, by the vertices of S
@@ -153,7 +153,7 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
     if (compacted.nr_generators() == 0) {
         return false; // a point holds no set
     }
-    if (priv_is_box(compacted, tol)) { // a box contains S iff it contains the box around S
+    if (priv_is_box(compacted, tol)) { // a box holds S iff it holds the interval enclosure of S
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
@@ -313,7 +313,7 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. a box is the zonotope of its axes
+    // 2. an interval is the zonotope of its axes
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 

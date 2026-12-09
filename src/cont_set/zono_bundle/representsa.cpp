@@ -1,9 +1,9 @@
 // representsa - whether a zonotope bundle is also a set of another type
 //
 // "origin" and "emptySet" are decided on the constrained zonotope by a linear program. "interval"
-// is true if every member is a box, if the bundle is empty or if the dimension is 1. The types that
-// every bundle is give true, the types that none is give false, and the types that cannot be judged
-// are refused. The converted set is not returned. Not a batch.
+// is true if every member is a box, if the bundle is empty or if the dimension is 1. The
+// types that every bundle is give true, the types that none is give false, and the types that
+// cannot be judged are refused. The converted set is not returned. Not a batch.
 //
 // Syntax:
 //           res = bundle.representsa(type);
@@ -117,11 +117,11 @@ bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     if (type == "origin" || type == "emptySet") {
         return con_zonotope().representsa(type, tol);
     }
-    // 4. other types than the box hold for any bundle
+    // 4. other types than the interval hold for any bundle
     if (type != "interval") {
         return true;
     }
-    // 5. a box has a box for every member, and so has the empty set
+    // 5. an interval has a box for every member, and so has the empty set
     return dim() == 1 || priv_bundle_is_empty(*this) || aux_every_member_is_box(Z_, tol);
 }
 

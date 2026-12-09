@@ -70,7 +70,7 @@ class ToleranceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             I.contains(np.array([[0.5]]), tol=-1.0)
         with cora.checks(False):
-            # two points of the box give two flags
+            # two points of the interval give two flags
             self.assertTrue(np.all(I.contains(np.array([[0.5], [0.5]]), tol=1e-9)))
 
     def test_a_python_predicate_gets_a_number(self):

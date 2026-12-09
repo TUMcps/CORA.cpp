@@ -2,8 +2,8 @@
 //
 // A point or a zonotope is added to every member. A bundle S is added member by member: every pair
 // of members, those of this bundle varying slowest, which gives k1 k2 members and an enclosure of
-// the sum. A box is added as its zonotope; the empty box makes the sum empty. Adding the box of S
-// to every member instead is coarser (docs/cora-differences.md).
+// the sum. An interval is added as its zonotope; the empty interval makes the sum empty. Adding the
+// interval enclosure of S to every member instead is coarser (docs/cora-differences.md).
 //
 // Syntax:
 //           R = bundle.plus(v);
@@ -15,7 +15,7 @@
 //           bundle - a zonotope bundle of dimension n
 //           v - a point (..., n)
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           S - a zonotope bundle of dimension n
 //
 // Outputs:
@@ -114,11 +114,11 @@ ZonoBundle ZonoBundle::plus(const Interval &I) const {
         aux_check_inputs(*this, I.dim(), I.inf().expand_dims(-1));
     }
 
-    // 1. the empty box has no points to add
+    // 1. the empty interval has no points to add
     if (I.is_empty()) {
         return empty(dim());
     }
-    // 2. the sum of each member and the box
+    // 2. the sum of each member and the interval
     return aux_plus_each(Z_, I.zonotope());
 }
 

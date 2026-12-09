@@ -1,7 +1,7 @@
-// contains - whether a constrained zonotope contains points, a zonotope or a box
+// contains - whether a constrained zonotope contains points, a zonotope or an interval
 //
 // A point p lies in the set if (p; b) lies in the zonotope with center (c; 0) and generators (G;
-// A), a linear program per point. A zonotope or a box lies in it if its corners (the sign
+// A), a linear program per point. A zonotope or an interval lies in it if its corners (the sign
 // combinations of its generators) do, which limits the generators to at most 12. An empty set
 // contains no point. tol also decides whether a set that is a single point holds a point. Not a
 // batch. Only the verdict is returned, no certificate and no scaling.
@@ -17,7 +17,7 @@
 //           cz - constrained zonotope of dimension n
 //           p - points (..., N, n), or one point (n)
 //           S - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   a linear program per point
 //             "exact:venum"       the same as "exact"
@@ -28,7 +28,7 @@
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)
-//           res - true if the whole zonotope or box is in the set
+//           res - true if the whole zonotope or interval is in the set
 //
 // See also: is_full_dim, Zonotope::contains
 //
@@ -190,7 +190,7 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
     check_tol(tol_arg, c.dtype(), "contains");
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must be a box with column bounds, got the shape " +
+                  "contains: the interval must have column bounds, got the shape " +
                       shape_text(I.inf().shape()));
     }
     aux_check_zonotope(self, I.zonotope(), method, "contains");
@@ -247,9 +247,9 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. a box is the zonotope of its axes
+    // 2. an interval is the zonotope of its axes
     const Zonotope Z = I.zonotope();
-    // 3. it holds the corners of the box
+    // 3. it holds the corners of the interval
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
 }
 

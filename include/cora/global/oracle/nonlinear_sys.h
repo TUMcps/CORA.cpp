@@ -152,7 +152,7 @@ struct PolyLinReachResult {
     cora::Tensor abstrerr;
 };
 
-/// VerrorDyn and its true error (the largest magnitude of its box).
+/// VerrorDyn and its true error (the largest magnitude of its interval).
 struct AbstrErrResult {
     /// The set V of the error.
     Zonotope V;
@@ -160,24 +160,26 @@ struct AbstrErrResult {
     cora::Tensor true_error;
 };
 
-/// The run of reach_poly_adaptive: the step sizes, the time reached, the box of the set at the end
-/// and of the set over every step (the boxes of the polynomial zonotopes, free in every generator).
+/// The run of reach_poly_adaptive: the step sizes, the time reached, the interval enclosure of the
+/// set at the end and of the set over every step (the interval enclosures of the polynomial
+/// zonotopes, free in every generator).
 struct PolyAdaptiveRun {
     /// The step sizes.
     std::vector<double> steps;
     /// The time reached.
     double t;
-    /// The box at the end of the last step.
+    /// The interval at the end of the last step.
     cora::sets::Interval time_point;
-    /// The boxes over the steps.
+    /// The intervals over the steps.
     std::vector<cora::sets::Interval> time_interval;
 };
 
-/// One pass of poly-adaptive: the boxes of its sets and what the tuning reads of them.
+/// One pass of poly-adaptive: the interval enclosures of its sets and what the tuning reads of
+/// them.
 struct PolyAdaptivePassResult {
-    /// The box over the step.
+    /// The interval over the step.
     cora::sets::Interval time_interval;
-    /// The box at the end of the step.
+    /// The interval at the end of the step.
     cora::sets::Interval time_point;
     /// The matrix A of the linearization.
     cora::Tensor A;

@@ -31,7 +31,7 @@ using test::vec;
 
 namespace {
 
-/// A box grows by its own formula, a zonotope by the generic one: the center stays and the
+/// An interval grows by its own formula, a zonotope by the generic one: the center stays and the
 /// generators scale by the factor of their coordinate.
 void enlarge_scales_about_the_center(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0}));
@@ -40,7 +40,7 @@ void enlarge_scales_about_the_center(const std::string &b) {
     const Set RI = A.enlarge(2.0), RJ = A.enlarge(vec({2.0, 0.5}));
     check(test::close(RI.as<Interval>().inf(), {-2.0, -1.0}) &&
               test::close(RI.as<Interval>().sup(), {2.0, 3.0}),
-          b + ": a box doubles");
+          b + ": an interval doubles");
     check(test::close(RJ.as<Interval>().inf(), {-2.0, 0.5}) &&
               test::close(RJ.as<Interval>().sup(), {2.0, 1.5}),
           b + ": a factor per coordinate");

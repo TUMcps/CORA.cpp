@@ -24,7 +24,8 @@
 //           x1 - the upper limit of the x axis
 //           y0 - the lower limit of the y axis
 //           y1 - the upper limit of the y axis
-//           boxes - the boxes {x0, x1, y0, y1} of the drawn polygons in the unit square of the axes
+//           boxes - the boxes {x0, x1, y0, y1} of the drawn polygons in the unit square of the
+//             axes
 //           w - the width of the legend in the unit square
 //           h - the height of the legend in the unit square
 //

@@ -1,4 +1,4 @@
-// test_interval_split - interval split: a box cut in two at the center of one coordinate
+// test_interval_split - interval split: an interval cut in two at the center of one coordinate
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -48,15 +48,15 @@ void split_cuts_at_the_center(const std::string &b) {
           b + ": a batch is cut per member");
 }
 
-/// The halves cover the box, each lies in it, and a sampled point is in one of them.
+/// The halves cover the interval, each lies in it, and a sampled point is in one of them.
 void split_halves_cover_the_box(const std::string &b) {
     cora::Rng rng(71);
     for (int trial = 0; trial < 10; ++trial) {
         const Interval I = Interval::generate_random(rng, 4);
         const int64_t n = trial % 4;
         const auto [I1, I2] = I.split(n);
-        check(I1.convex_hull(I2).isequal(I, 0.0), b + ": the hull of the halves is the box");
-        check(I1 <= I && I2 <= I, b + ": the halves lie in the box");
+        check(I1.convex_hull(I2).isequal(I, 0.0), b + ": the hull of the halves is the interval");
+        check(I1 <= I && I2 <= I, b + ": the halves lie in the interval");
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool covered = true;
         for (int k = 0; k < 20; ++k) {
@@ -67,7 +67,8 @@ void split_halves_cover_the_box(const std::string &b) {
     }
 }
 
-/// The coordinate must exist and the box be a column; with the checks off a valid call is the same.
+/// The coordinate must exist and the interval be a column; with the checks off a valid call is the
+/// same.
 void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     check(test::raises([&] { I.split(2); }, Error::wrong_value), "split: coordinate 2 of 2");
@@ -81,7 +82,7 @@ void checks_and_their_switch() {
                        Error::wrong_value),
           "split: an infinite lower bound");
     check(ray.split(1).first.sup().data() == std::vector<double>({kInf, 2.0}),
-          "split: a coordinate with finite bounds of an unbounded box");
+          "split: a coordinate with finite bounds of an unbounded interval");
     check(test::raises([&] { Interval::stack({I, ray}).split(0); }, Error::wrong_value),
           "split: one unbounded member of a batch");
     const Tensor lo = Tensor::from_data({1, 2, 3, 4}, {2, 2});

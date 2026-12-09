@@ -1,4 +1,4 @@
-// test_interval_unbounded - interval unbounded: the box of all vectors, CORA's interval.Inf
+// test_interval_unbounded - interval unbounded: the interval of all vectors, CORA's interval.Inf
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -39,7 +39,7 @@ void unbounded_has_infinite_bounds(const std::string &b) {
     check(Interval::unbounded(0).dim() == 0, b + ": dimension 0, CORA's default");
 }
 
-/// A negative dimension is refused; with the checks off the box is the same.
+/// A negative dimension is refused; with the checks off the interval is the same.
 void checks_and_their_switch() {
     check(test::raises([] { Interval::unbounded(-1); }, Error::wrong_value),
           "unbounded: a negative dimension");

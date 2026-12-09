@@ -1,4 +1,4 @@
-// specification - the oracle's check of a specification on a box or a zonotope (CORALean)
+// specification - the oracle's check of a specification on an interval or a zonotope (CORALean)
 //
 // See also: lean/request.h
 

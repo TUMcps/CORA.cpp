@@ -24,7 +24,7 @@
 //           b - constraint offset (batch..., p)
 //           F - factor polytope {x | A x = b}, equalities only, of the batch shape of c
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           P - a bounded polytope of dimension n; with a method: conversions.cpp
 //           bundle - a zonotope bundle of dimension n
 //           n - the dimension

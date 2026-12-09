@@ -7,7 +7,7 @@
 // interval bounds on a grid of cells that exclude every polytope from every cell prove "unsat". On
 // every strategy (the zonotope bounding with PGD, in float32 and float64; CORA's conzonotope with
 // zonotack and with the naive refinement; Phase 2's slopes, backward bound and dual certificate;
-// crown-bab; relu-bab), the properties: a "sat" witness lies in the input box and its float64
+// crown-bab; relu-bab), the properties: a "sat" witness lies in the input interval and its float64
 // output lies in the unsafe set, an "unsat" is contradicted by no sample, no verdict contradicts
 // the certificate, no two strategies disagree, the verdict and the witness repeat under the same
 // seed, and most instances are decided.
@@ -100,7 +100,7 @@ bool aux_unsafe(const Instance &in, const double *y) {
 
 /// The interval bounds of the output over the cell [lo, hi], widened for the rounding.
 std::pair<Vec, Vec> aux_ibp(const Instance &in, Vec lo, Vec hi) {
-    // each layer's box by the center and radius of the last one
+    // each layer's interval by the center and radius of the last one
     for (std::size_t L = 0; L < in.W.size(); ++L) {
         const int64_t rows = in.sizes[L + 1], cols = in.sizes[L];
         Vec nlo(std::size_t(rows), 0.0), nhi(std::size_t(rows), 0.0);
@@ -127,7 +127,7 @@ bool aux_certified(const Instance &in) {
     const int64_t per = in.n == 2 ? 64 : 16, cells = in.n == 2 ? per * per : per * per * per;
     const Vec plo = in.property.lo.data(), phi = in.property.hi.data();
     for (int64_t c = 0; c < cells; ++c) {
-        // the box of cell c
+        // the interval of cell c
         Vec lo(std::size_t(in.n)), hi(std::size_t(in.n));
         int64_t rest = c;
         for (int64_t d = 0; d < in.n; ++d, rest /= per) {
@@ -141,7 +141,7 @@ bool aux_certified(const Instance &in) {
         for (int64_t p = 0; p < in.P; ++p) {
             bool excluded = false;
             for (int64_t k = 0; k < in.K && !excluded; ++k) {
-                // the least of a y - b over the output box
+                // the least of a y - b over the output interval
                 double s = -in.bb[std::size_t(p * in.K + k)];
                 for (int64_t j = 0; j < in.m; ++j) {
                     const double a = in.A[std::size_t((p * in.K + k) * in.m + j)];
@@ -157,7 +157,7 @@ bool aux_certified(const Instance &in) {
     return true;
 }
 
-/// The dense samples of the input box: a grid and uniform points (S, n).
+/// The dense samples of the input interval: a grid and uniform points (S, n).
 Tensor aux_samples(const Instance &in, Rng &rng) {
     const Vec plo = in.property.lo.data(), phi = in.property.hi.data();
     const int64_t per = in.n == 2 ? 101 : 21;
@@ -234,7 +234,7 @@ Instance aux_instance(int seed, Rng &rng) {
         in.b.push_back(b);
     }
     in.net.emplace(layers, activations);
-    // the input box: a random center and radius
+    // the input interval: a random center and radius
     Vec c(std::size_t(in.n)), r(std::size_t(in.n));
     rng.uniform(c.data(), c.size(), -0.5, 0.5);
     rng.uniform(r.data(), r.size(), 0.3, 1.0);
@@ -323,13 +323,13 @@ std::vector<std::pair<std::string, NnVerifyOptions>> aux_strategies() {
 bool aux_check(const Instance &in, const std::string &what, const NnVerifyResult &r) {
     check(r.status == "sat" || r.status == "unsat" || r.status == "unknown", what + ": a verdict");
     if (r.status == "sat") {
-        // the witness: in the input box, and its float64 output in the unsafe set
+        // the witness: in the input interval, and its float64 output in the unsafe set
         const Vec lo = in.property.lo.data(), hi = in.property.hi.data();
         bool inside = r.x.size() == std::size_t(in.n);
         for (std::size_t d = 0; inside && d < r.x.size(); ++d) {
             inside = r.x[d] >= lo[d] && r.x[d] <= hi[d];
         }
-        check(inside, what + ": the witness lies in the input box");
+        check(inside, what + ": the witness lies in the input interval");
         if (inside) {
             const Vec y = in.net->evaluate(Tensor::from_data(r.x, {1, in.n})).data();
             check(aux_unsafe(in, y.data()), what + ": the witness's float64 output is unsafe");

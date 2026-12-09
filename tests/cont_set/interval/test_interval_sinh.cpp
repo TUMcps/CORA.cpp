@@ -1,4 +1,4 @@
-// test_interval_sinh - interval sinh: the hyperbolic sine of a box
+// test_interval_sinh - interval sinh: the hyperbolic sine of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

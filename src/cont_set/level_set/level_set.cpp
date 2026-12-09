@@ -4,9 +4,9 @@
 //
 // The functions f_i are expressions of the state (Expr), each with one comparison; all constraints
 // must hold. The partial derivatives are formed once, for the contractors and the guard methods. An
-// operation that needs the range of f_i over a box evaluates the expression over it, so the range
-// is an enclosure. The set has no interval, center, support function, vertices or random points
-// (Error::noops). What is not available is listed in docs/cora-differences.md.
+// operation that needs the range of f_i over an interval evaluates the expression over it, so the
+// range is an enclosure. The set has no interval, center, support function, vertices or random
+// points (Error::noops). What is not available is listed in docs/cora-differences.md.
 //
 // Syntax:
 //           LevelSet L(eq, n, ops);

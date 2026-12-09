@@ -1,4 +1,4 @@
-// test_ellipsoid_cart_prod - Ellipsoid::cart_prod: exact with a point, the box product otherwise
+// test_ellipsoid_cart_prod - Ellipsoid::cart_prod: exact with a point, the interval product else
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -32,7 +32,7 @@ using test::vec;
 namespace {
 
 /// Hand-computed: a point pads Q with zeros; two ellipsoids give k diag(r^2) with the radii r of
-/// the boxes (5e-3 at least) and k the number of nonzero radii.
+/// the intervals (5e-3 at least) and k the number of nonzero radii.
 void cart_prod_known(const std::string &b) {
     const Ellipsoid E(vec({1.0}), Tensor({{4.0}}));
     const Ellipsoid right = E.cart_prod(vec({5.0, 6.0}));
@@ -40,14 +40,15 @@ void cart_prod_known(const std::string &b) {
           b + ": E x point: Q padded, centers stacked");
     const Ellipsoid left = Ellipsoid::cart_prod(vec({5.0}), E);
     check(close(left.Q(), {0, 0, 0, 4}, 0) && close(left.q(), {5, 1}, 0), b + ": point x E");
-    // the boxes [-1, 3] and [-1, 1]: radii 2 and 1, k = 2
+    // the intervals [-1, 3] and [-1, 1]: radii 2 and 1, k = 2
     const Ellipsoid unit(Tensor({{1.0}}));
     const Ellipsoid both = E.cart_prod(unit);
     check(close(both.Q(), {8, 0, 0, 2}, 1e-12) && close(both.q(), {1, 0}, 1e-12),
-          b + ": E x E: 2 diag(r^2) around the center of the box");
+          b + ": E x E: 2 diag(r^2) around the center of the interval");
     // a radius of 1e-3 is widened to 5e-3, a radius of 0 stays
     const Ellipsoid thin(Tensor({{1e-6}}));
-    check(close(E.cart_prod(thin).Q(), {8, 0, 0, 2 * 25e-6}, 1e-9), b + ": a thin box is widened");
+    check(close(E.cart_prod(thin).Q(), {8, 0, 0, 2 * 25e-6}, 1e-9),
+          b + ": a thin interval is widened");
     const Ellipsoid dot(vec({2.0}), Tensor::zeros({1, 1}));
     check(close(E.cart_prod(dot).Q(), {4, 0, 0, 0}, 1e-12) &&
               close(E.cart_prod(dot).q(), {1, 2}, 0),

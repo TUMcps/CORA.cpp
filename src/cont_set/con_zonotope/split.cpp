@@ -1,9 +1,9 @@
 // split - a constrained zonotope cut into two that cover it
 //
-// The pieces are the intersections of the set with the two halves of its box cut at the middle (inf
-// + sup) / 2 of coordinate N. Without N the result has one pair per coordinate. The pieces cover
-// the set and are exact up to the linear programs of the box. An empty set is Error::empty_set. Not
-// a batch.
+// The pieces are the intersections of the set with the two halves of its interval enclosure cut at
+// the middle (inf + sup) / 2 of coordinate N. Without N the result has one pair per coordinate. The
+// pieces cover the set and are exact up to the linear programs of the interval enclosure. An empty
+// set is Error::empty_set. Not a batch.
 //
 // Syntax:
 //           [cZ1, cZ2] = cz.split(N);
@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n, not empty
-//           N - a coordinate of the box around the set, 0-based
+//           N - a coordinate of the interval enclosure of the set, 0-based
 //
 // Outputs:
 //           cZ1 - the piece below the middle of coordinate N
@@ -60,7 +60,7 @@ void aux_check_inputs(const ConZonotope &cz) {
     }
 }
 
-/// The set intersected with the two halves of the box I at the middle of coordinate d
+/// The set intersected with the two halves of the interval I at the middle of coordinate d
 /// (Interval::split).
 std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const Interval &I,
                                                   int64_t d) {
@@ -100,7 +100,7 @@ std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
         aux_check_inputs(*this);
     }
 
-    // 1. the box
+    // 1. the interval
     const Interval I = interval();
     // 2. the pieces
     std::vector<std::pair<ConZonotope, ConZonotope>> pieces;

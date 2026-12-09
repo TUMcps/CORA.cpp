@@ -1,8 +1,8 @@
-// generate_random - a random box
+// generate_random - a random interval
 //
-// The center c and the radii r are given or drawn; the box is [c - u r / 2, c + u r / 2], where u
-// is uniform in [0, 1] per entry. The dimension is the given one, else that of the center or of the
-// radii, else random in 1..10.
+// The center c and the radii r are given or drawn; the interval is [c - u r / 2, c + u r / 2],
+// where u is uniform in [0, 1] per entry. The dimension is the given one, else that of the center
+// or of the radii, else random in 1..10.
 //
 // Syntax:
 //           I = Interval::generate_random(rng);
@@ -19,7 +19,7 @@
 //             (Error::wrong_value); optional, default: uniform in [0, 10] per entry
 //
 // Outputs:
-//           I - the box with bounds (n); of the backend of center or max_radius, if given
+//           I - the interval with bounds (n); of the backend of center or max_radius, if given
 //
 // See also: Zonotope::generate_random
 
@@ -149,7 +149,7 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
     }
     // 6. the radius, symmetric to keep the center
     const Tensor radius = (r * 0.5).multiply(aux_draw(rng, n, given, 0.0, 1.0));
-    // 7. the box
+    // 7. the interval
     return {c - radius, c + radius};
 }
 

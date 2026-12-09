@@ -1,6 +1,7 @@
-// interval - the box around a zonotope bundle
+// interval - the interval enclosure of a zonotope bundle
 //
-// The intersection of the boxes around the members: an enclosure, in general not the smallest box.
+// The intersection of the interval enclosures of the members: an enclosure, in general not the
+// smallest interval.
 //
 // Syntax:
 //           I = bundle.interval();
@@ -9,8 +10,8 @@
 //           bundle - a zonotope bundle of dimension n
 //
 // Outputs:
-//           I - a box of dimension n that contains the bundle, empty if the boxes of the members do
-//             not meet
+//           I - an interval of dimension n that contains the bundle, empty if the intervals of the
+//             members do not meet
 //
 // See also: Zonotope::interval, con_zonotope
 //
@@ -39,13 +40,13 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Interval ZonoBundle::interval_impl() const {
-    // 1. the box of the first member
+    // 1. the interval enclosure of the first member
     Interval I = Z_.front().interval();
-    // 2. intersect it with the box of each further member
+    // 2. intersect it with the interval enclosure of each further member
     for (std::size_t i = 1; i < Z_.size(); ++i) {
         I = I.intersect(Z_[i].interval());
     }
-    // 3. the box
+    // 3. the interval
     return I;
 }
 

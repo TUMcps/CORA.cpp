@@ -33,7 +33,7 @@ using test::close;
 namespace {
 
 /// A = [[0, 1], [0, 0]] is nilpotent: the first part is I + A, the sum of both parts and the
-/// remainder box encloses exp(A) = [[1, 1], [0, 1]]; the powers are those of powers().
+/// remainder interval encloses exp(A) = [[1, 1], [0, 1]]; the powers are those of powers().
 void nilpotent_matrix(const std::string &b) {
     const Interval A = test::interval_matrix(test::matrix({0, 1, 0, 0}, 2, 2));
     const mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, 2, 5);
@@ -86,7 +86,7 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    // the remainder box uses exp, which the lean backend has not
+    // the remainder interval uses exp, which the lean backend has not
     test::for_each_backend([](const std::string &b) {
         nilpotent_matrix(b);
         members_are_enclosed(b);

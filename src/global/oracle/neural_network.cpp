@@ -205,7 +205,7 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
     return list;
 }
 
-// A zonotope of center c and generators G (columns) on the wire, without an error box.
+// A zonotope of center c and generators G (columns) on the wire, without an error interval.
 Json aux_zonotope(const cora::Tensor &c, const cora::Tensor &G) {
     return Json::object().set("c", aux_column(c).to_json()).set("G", Tensor(G).to_json());
 }
@@ -377,7 +377,7 @@ NnLayer NnLayer::lip_linear(const cora::Tensor &W, const cora::Tensor &b, double
 
 // The lines ---------------------------------------------------------------------------------------
 
-// one line per box, with the method and the depths its kind takes
+// one line per interval, with the method and the depths its kind takes
 NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Tensor &u,
                   const cora::Tensor &alpha, const std::string &method) {
     std::vector<Operand> args{{"kind", kind}, {"l", Tensor(l)}, {"u", Tensor(u)}};
@@ -392,7 +392,7 @@ NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Te
     return {r.get<Tensor>("slope"), r.get<Tensor>("offset"), r.get<Tensor>("error")};
 }
 
-// the product line of the pairs (a_i, b_i), and the box of a softmax's sums
+// the product line of the pairs (a_i, b_i), and the interval enclosure of a softmax's sums
 NnLine product_line(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr) {
     // the zonotope of the two halves, the root's Newton steps and the interval center's radii
     std::vector<Operand> args{{"Z", Zonotope(c, G)}, {"p", int64_t(60)}};
@@ -423,12 +423,12 @@ CrownLayer CrownLayer::linear(const cora::Tensor &W, const cora::Tensor &b) {
     return layer;
 }
 
-// a ReLU at its box, with the slopes of its crossing neurons if given
+// a ReLU at its interval, with the slopes of its crossing neurons if given
 CrownLayer CrownLayer::relu(const cora::Tensor &l, const cora::Tensor &u,
                             const cora::Tensor &alpha) {
     CrownLayer layer;
     layer.kind = "relu";
-    // the boxes and the slopes as columns (n, 1)
+    // the intervals and the slopes as columns (n, 1)
     const auto column = [](const cora::Tensor &t) { return t.reshape({t.numel(), 1}); };
     layer.l = column(l);
     layer.u = column(u);
@@ -451,7 +451,7 @@ Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor 
             dtype = W.dtype();
             j.set("W", W.to_json()).set("b", b.to_json());
         } else {
-            // a ReLU: its box and its slopes
+            // a ReLU: its interval and its slopes
             j.set("l", Tensor(layer.l).to_json()).set("u", Tensor(layer.u).to_json());
             if (layer.alpha.defined()) {
                 j.set("alpha", Tensor(layer.alpha).to_json());
@@ -559,7 +559,7 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
 
 // The graph networks ------------------------------------------------------------------------------
 
-// the graph network on the zonotope, the last output with its error box
+// the graph network on the zonotope, the last output with its error interval
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z) {
     std::string dtype;
     Json list = Json::array();
@@ -646,7 +646,7 @@ std::vector<NnBounds> propagate_bounds(const NeuralNetwork &nn, const std::vecto
     return out;
 }
 
-// the gradient's bounds over a box, each a box of the oracle
+// the gradient's bounds over an interval, each an interval of the oracle
 std::pair<Interval, Interval> backprop_interval(const NeuralNetwork &nn, const cora::Tensor &l,
                                                 const cora::Tensor &u, const cora::Tensor &gl,
                                                 const cora::Tensor &gu) {
@@ -872,7 +872,7 @@ NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<
         column.set("rows", int64_t(size_draws.size())).set("cols", int64_t(1)).set("data", data);
         args.push_back({"sizeDraws", Wire(column, dtype)});
     }
-    // the sizes of the reply, then each layer's boxes
+    // the sizes of the reply, then each layer's intervals
     const Reply r = ask("neuralNetwork.generateRandom", args);
     NnRandom out;
     out.sizes = {r.get<int64_t>("inputs"), r.get<int64_t>("outputs"), r.get<int64_t>("layers"),
@@ -883,7 +883,7 @@ NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<
     return out;
 }
 
-// a layer drawn again has a box of weights, a layer kept its own matrix
+// a layer drawn again has an interval of weights, a layer kept its own matrix
 std::vector<std::optional<Interval>>
 init_weights(const NeuralNetwork &nn, const std::string &method, const std::vector<int64_t> &which,
              const std::vector<cora::Tensor> &draws, bool normals) {

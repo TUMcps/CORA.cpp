@@ -1,6 +1,6 @@
 // conversions - the constructors of a polynomial zonotope from another set
 //
-// The zonotope and the box forward to the member that computes the polynomial zonotope,
+// The zonotope and the interval forward to the member that computes the polynomial zonotope,
 // Z.poly_zonotope() and I.zonotope(). The other sets are refused (Error::not_supported): their
 // conversion needs the vertices of the set or a Taylor model.
 //
@@ -15,7 +15,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty and not an interval matrix
+//           I - an interval of dimension n, not empty and not an interval matrix
 //           cz - a constrained zonotope of dimension n: Error::not_supported
 //           C - a capsule of dimension n: Error::not_supported
 //           ell - an ellipsoid of dimension n: Error::not_supported
@@ -52,7 +52,7 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-// the zonotope and the box forward to the members that compute the set
+// the zonotope and the interval forward to the members that compute the set
 PolyZonotope::PolyZonotope(const Zonotope &Z) : PolyZonotope(Z.poly_zonotope()) {}
 
 PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(I.zonotope()) {}

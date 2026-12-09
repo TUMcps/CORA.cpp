@@ -1,10 +1,10 @@
 // is_intersecting - whether a level set may meet a set
 //
-// The set is replaced by its box and the constraints are evaluated over it; every constraint must
-// pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol, '==' needs the
-// lower bound below 0 and the upper bound above 0, each up to tol (docs/cora-differences.md). False
-// is certain, true says nothing (the box can be larger than the set). An empty set meets nothing.
-// Raises Error::dimension_mismatch if the dimensions differ.
+// The set is replaced by its interval enclosure and the constraints are evaluated over it; every
+// constraint must pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol,
+// '==' needs the lower bound below 0 and the upper bound above 0, each up to tol
+// (docs/cora-differences.md). False is certain, true says nothing (the enclosure can be larger than
+// the set). An empty set meets nothing. Raises Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
 //           b = L.is_intersecting(S);
@@ -16,13 +16,13 @@
 //           L - a level set of dimension n
 //           S - a set of dimension n
 //           method - how the test is decided:
-//             "exact" (default)   by the box of S
+//             "exact" (default)   by the interval enclosure of S
 //             "approx"            the same as "exact": the level set has one algorithm
 //           tol - the tolerance of the comparisons with 0; optional, default: the repository
 //             tolerance (docs/architecture.md)
 //
 // Outputs:
-//           b - false if the box of S and the level set are disjoint by this test
+//           b - false if the interval enclosure of S and the level set are disjoint by this test
 //
 // See also: contains, fun_han
 //
@@ -57,7 +57,8 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether some point of a box with the constraint values [lo, hi] can satisfy the comparison.
+/// Whether some point of an interval with the constraint values [lo, hi] can satisfy the
+/// comparison.
 bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
     switch (op) {
     case CompOp::le:
@@ -98,13 +99,13 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, S.interval().inf().dtype());
 
-    // 2. the box of the set
+    // 2. the interval enclosure of the set
     const Interval I = S.interval();
     // 3. empty: no
     if (I.is_empty()) {
         return false;
     }
-    // 4. the constraints over the box
+    // 4. the constraints over the interval
     const Interval F = fun_han(I);
     // 5. their bounds
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();

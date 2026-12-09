@@ -1,24 +1,24 @@
-// evaluate_interval_batch - the outputs of a network over a batch of boxes, by interval arithmetic
+// evaluate_interval_batch - the outputs of a network over intervals, by interval arithmetic
 //
-// Gowal et al.'s interval bound propagation: the box of
+// Gowal et al.'s interval bound propagation: the interval of
 // each layer's pre-activation is its image under the layer (the midpoint through W and b, the
-// radius through |W|), and an activation maps the box neuron by neuron (priv_activation_box). The
-// result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), which is
+// radius through |W|), and an activation maps the interval neuron by neuron (priv_activation_box).
+// The result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), which is
 // what the interval-bound training (gowal, sabr) back-propagates. Raises Error::dimension_mismatch
-// unless the boxes are rows (B, in) of the network's input size, and Error::not_supported if the
-// layers are no chain (residuals or skips).
+// unless the intervals are rows (B, in) of the network's input size, and Error::not_supported if
+// the layers are no chain (residuals or skips).
 //
 // Syntax:
 //           [yl, yu] = nn.evaluate_interval_batch(l, u);
 //
 // Inputs:
 //           nn - the network
-//           l - the lower ends of the boxes (B, in)
-//           u - the upper ends of the boxes (B, in)
+//           l - the lower ends of the intervals (B, in)
+//           u - the upper ends of the intervals (B, in)
 //
 // Outputs:
-//           yl - the lower ends of the output boxes (B, out)
-//           yu - the upper ends of the output boxes (B, out)
+//           yl - the lower ends of the output intervals (B, out)
+//           yu - the upper ends of the output intervals (B, out)
 //
 // See also: cora/nn/neural_network/neural_network.h, backprop.cpp
 //
@@ -58,7 +58,7 @@ namespace {
 /// Raises if the inputs of NeuralNetwork::evaluate_interval_batch are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &l, const Tensor &u) {
     if (!(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate_interval_batch: the box is rows (B, " +
+        CORA_FAIL(Error::dimension_mismatch, "evaluate_interval_batch: the interval is rows (B, " +
                                                  std::to_string(self.input_dim()) + "), got " +
                                                  shape_text(l.shape()) + " and " +
                                                  shape_text(u.shape()));
@@ -88,7 +88,7 @@ std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l
     Tensor lo = l, hi = u;
     // 2. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
-        // the layer's box: the midpoint through W and b, the radius through |W|
+        // the layer's interval: the midpoint through W and b, the radius through |W|
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layers_[k].rows(mid) + layers_[k].b, r = layers_[k].abs_rows(rad);
         std::tie(lo, hi) = priv_activation_box(activations_[k], c - r, c + r);

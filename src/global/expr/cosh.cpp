@@ -1,9 +1,9 @@
 // cosh - the hyperbolic cosine of an expression
 //
 // A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
-// elementwise hyperbolic cosine. Over a range it is the box operation of Interval, which checks the
-// domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it, is sinh(a)
-// times the derivative of a.
+// elementwise hyperbolic cosine. Over a range it is the interval operation of Interval, which
+// checks the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it,
+// is sinh(a) times the derivative of a.
 //
 // Syntax:
 //           b = cosh(a);

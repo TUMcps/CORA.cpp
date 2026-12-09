@@ -1,16 +1,16 @@
-// backprop - the gradient of a network at its input, at points and over boxes
+// backprop - the gradient of a network at its input, at points and over intervals
 //
 // The reverse pass of the chain rule through the layers: an activation scales the gradient by its
 // derivative at its input, an affine layer maps it by W^T. At points the input of each layer is
-// the value of the forward pass; over a box the gradient's bounds [gl, gu] go back with the
-// interval arithmetic's boxes as the layers' inputs (Gowal et al. 2019: an affine layer maps the
-// midpoint of the gradient by W^T and its radius by |W|^T). The weights are not updated (the
+// the value of the forward pass; over an interval the gradient's bounds [gl, gu] go back with the
+// interval arithmetic's intervals as the layers' inputs (Gowal et al. 2019: an affine layer maps
+// the midpoint of the gradient by W^T and its radius by |W|^T). The weights are not updated (the
 // network is immutable here). propagate_bounds carries the bounds of one activation layer's input
 // through the layers to the next activation layer, where they meet the bounds stored there. Raises
-// Error::dimension_mismatch if the points, the box or the gradients are not rows of the network's
-// sizes, Error::not_supported if the layers are no chain (residuals or skips; the gradients in the
-// weights need dense layers), and Error::wrong_value if propagate_bounds has no layer i or not one
-// bound per layer.
+// Error::dimension_mismatch if the points, the interval or the gradients are not rows of the
+// network's sizes, Error::not_supported if the layers are no chain (residuals or skips; the
+// gradients in the weights need dense layers), and Error::wrong_value if propagate_bounds has no
+// layer i or not one bound per layer.
 //
 // Syntax:
 //           Tensor g = nn.backprop(x, grad_out);
@@ -21,8 +21,8 @@
 //           nn - the network, a chain
 //           x - the points (B, in)
 //           grad_out - the gradient of the loss at the output of the network at x (B, out)
-//           l - the lower ends of the input boxes (B, in)
-//           u - the upper ends of the input boxes (B, in)
+//           l - the lower ends of the input intervals (B, in)
+//           u - the upper ends of the input intervals (B, in)
 //           gl_out - the lower bounds of the gradient at the output (B, out)
 //           gu_out - the upper bounds of the gradient at the output (B, out)
 //           bounds - the bounds of the inputs of the activation layers, one per layer
@@ -72,10 +72,10 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The boxes ---------------------------------------------------------------------------------------
+// The intervals -----------------------------------------------------------------------------------
 
-/// The boxes of the pre-activations of every layer (rows (B, out)) by interval arithmetic from the
-/// box [l, u] (B, in): the midpoint through the layer, the radius through |W|.
+/// The intervals of the pre-activations of every layer (rows (B, out)) by interval arithmetic from
+/// the interval [l, u] (B, in): the midpoint through the layer, the radius through |W|.
 std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const Tensor &l,
                                                  const Tensor &u) {
     std::vector<std::pair<Tensor, Tensor>> pre;
@@ -91,19 +91,20 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
 }
 
 
-// The gradient over a box -------------------------------------------------------------------------
+// The gradient over an interval -------------------------------------------------------------------
 
 /// Raises if the inputs of aux_backprop_interval_batch are wrong.
 void aux_check_inputs(const Tensor &l, const Tensor &u, const NeuralNetwork &nn, const Tensor &gl,
                       const Tensor &gu, WeightGradients *weights) {
-    // the box and the gradients' bounds are rows of the sizes of the network
+    // the interval and the gradients' bounds are rows of the sizes of the network
     if (!(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == nn.input_dim() &&
           gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
           gl.shape()[1] == nn.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "backprop_interval_batch: the box is rows (B, " + std::to_string(nn.input_dim()) +
-                      ") and the gradient bounds (B, " + std::to_string(nn.output_dim()) +
-                      "), got " + shape_text(l.shape()) + " and " + shape_text(gl.shape()));
+                  "backprop_interval_batch: the interval is rows (B, " +
+                      std::to_string(nn.input_dim()) + ") and the gradient bounds (B, " +
+                      std::to_string(nn.output_dim()) + "), got " + shape_text(l.shape()) +
+                      " and " + shape_text(gl.shape()));
     }
     if (!(nn.is_chain() && (!weights || nn.is_dense()))) {
         CORA_FAIL(Error::not_supported,
@@ -112,8 +113,8 @@ void aux_check_inputs(const Tensor &l, const Tensor &u, const NeuralNetwork &nn,
     }
 }
 
-/// The bounds of the gradient at the input over the box [l, u]; with the weights' gradients when
-/// `weights` is given.
+/// The bounds of the gradient at the input over the interval [l, u]; with the weights' gradients
+/// when `weights` is given.
 std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, const Tensor &l,
                                                       const Tensor &u, const Tensor &gl,
                                                       const Tensor &gu, WeightGradients *weights) {
@@ -124,7 +125,7 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
     }
 
     const std::size_t K = nn.layers().size();
-    // the boxes of the pre-activations, and of each layer's input
+    // the intervals of the pre-activations, and of each layer's input
     const auto pre = aux_boxes(nn, l, u);
     std::vector<std::pair<Tensor, Tensor>> in{{l, u}};
     for (std::size_t k = 0; k + 1 < K && weights; ++k) {
@@ -266,7 +267,7 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
 }
 
 
-// The gradient over a box -------------------------------------------------------------------------
+// The gradient over an interval -------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                                  const Tensor &gl,

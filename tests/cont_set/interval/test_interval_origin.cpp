@@ -1,4 +1,4 @@
-// test_interval_origin - interval origin: the box {0}
+// test_interval_origin - interval origin: the interval {0}
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -37,7 +37,7 @@ void origin_is_the_point_zero(const std::string &b) {
           b + ": it contains only the origin");
 }
 
-/// A dimension below 1 is refused; with the checks off the box is the same.
+/// A dimension below 1 is refused; with the checks off the interval is the same.
 void checks_and_their_switch() {
     check(test::raises([] { Interval::origin(0); }, Error::wrong_value), "origin: dimension 0");
     check(test::raises([] { Interval::origin(-2); }, Error::wrong_value), "origin: dimension -2");

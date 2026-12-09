@@ -67,7 +67,7 @@ class Bindings(unittest.TestCase):
         self.assertTrue(cora.sets.ConPolyZono.origin(2).representsa("point"))
         self.assertIn("constrained", S.display())
 
-    # the conversions of a zonotope, a constrained zonotope and a box: the members and the constructor
+    # the conversions of a zonotope, a constrained zonotope and an interval: members and constructor
     def test_members_of_the_other_sets(self):
         # a zonotope: the identity exponents, no constraint
         Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.5, 2.0]]))
@@ -85,7 +85,7 @@ class Bindings(unittest.TestCase):
         np.testing.assert_array_equal(C.b, [0.5])
         np.testing.assert_array_equal(C.EC, np.eye(2))
         self.assertTrue(cora.sets.ConPolyZono(cz).isequal(C))
-        # a box: a generator per side, also one of radius 0
+        # an interval: a generator per side, also one of radius 0
         I = cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 1.0]))
         B = I.con_poly_zono()
         np.testing.assert_array_equal(B.c, [1.0, 1.0])
@@ -110,7 +110,7 @@ class Bindings(unittest.TestCase):
         self.assertFalse(S.representsa("point"))
         I = S.interval()
         self.assertTrue(np.all(I.inf <= S.c) and np.all(S.c <= I.sup))
-        # the zonotope's bound in the direction e1 reaches the box's upper end
+        # the zonotope's bound in the direction e1 reaches the interval's upper end
         self.assertGreaterEqual(float(np.asarray(S.support_function(np.array([1.0, 0.0])))),
                                 float(I.sup[0]) - 1e-9)
         self.assertGreater(len(S.vertices()), 0)

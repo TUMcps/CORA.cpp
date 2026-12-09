@@ -104,7 +104,7 @@ Polytope aux_sorted(const Polytope &P) {
 }
 
 /// The extreme vertices of CORA.cpp's result against those of the oracle's list (a vertex polytope
-/// keeps every vertex it is given); an oracle result with error boxes has none to compare.
+/// keeps every vertex it is given); an oracle result with error intervals has none to compare.
 void aux_check_vertices(const std::string &what, const Polytope &mine,
                         const lean::Polytope &theirs) {
     if (!theirs.exact()) {

@@ -1,4 +1,4 @@
-// cart_prod - the Cartesian product of a zonotope with a zonotope, a box or a point
+// cart_prod - the Cartesian product of a zonotope with a zonotope, an interval or a point
 //
 // The centers stack and the generators sit on the block diagonal; a point adds zero entries to
 // every generator. As the first operand, the point p is (n1).
@@ -12,7 +12,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           Z2 - a zonotope of dimension n2
-//           I - a box of dimension n2
+//           I - an interval of dimension n2
 //           p - a point (n2); (n1) as the first operand
 //
 // Outputs:
@@ -84,10 +84,10 @@ void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Interval &I, const Tensor &c) {
-    // a box of column bounds, as its zonotope
+    // an interval of column bounds, as its zonotope
     if (!(elem_rank == 1 && I.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(I.inf(), 1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the interval must be a box of the batch shape of the "
+                  "cart_prod: the interval must be an interval of the batch shape of the "
                   "zonotope, got the shape " +
                       shape_text(I.inf().shape()));
     }
@@ -137,7 +137,7 @@ Zonotope Zonotope::cart_prod(const Interval &I) const {
         aux_check_inputs(elem_rank_, I, c_);
     }
 
-    // 1. product with the zonotope of the box
+    // 1. product with the zonotope of the interval
     return aux_blocks(*this, I.zonotope());
 }
 

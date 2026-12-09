@@ -33,7 +33,7 @@ using test::vec;
 
 namespace {
 
-/// The scaled set agrees with the set mapped by the scaled identity, on the box and from both
+/// The scaled set agrees with the set mapped by the scaled identity, on the interval and from both
 /// sides.
 // both sides of the scaling agree with the scaled identity
 void scaled(const std::string &b, const std::string &name, const ContSet &S, const ContSet &left,

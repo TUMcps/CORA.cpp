@@ -107,13 +107,13 @@ agents = {"PA-PC": DdpgAgent(actor, critic, **options),
 # Verification -------------------------------------------------------------------------------------
 
 def box(lo, hi):
-    """The zonotope of the box [lo, hi]."""
+    """The zonotope of the interval [lo, hi]."""
     lo, hi = np.array(lo, dtype=float), np.array(hi, dtype=float)
     return Zonotope((lo + hi) / 2, np.diag((hi - lo) / 2))
 
 
 def halfspaces(lo, hi):
-    """The box [lo, hi] (infinite bounds left out) as a polytope."""
+    """The interval [lo, hi] (infinite bounds left out) as a polytope."""
     rows, rhs = [], []
     for i in range(len(lo)):
         for sign, bound in ((1.0, hi[i]), (-1.0, -lo[i])):

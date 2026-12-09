@@ -1,9 +1,9 @@
-// contains - whether an ellipsoid contains points, a zonotope, a box or an ellipsoid
+// contains - whether an ellipsoid contains points, a zonotope, an interval or an ellipsoid
 //
 // A point x is contained if its ellipsoid norm (x - q)' Q^+ (x - q) is at most 1 + tol. A zonotope
-// (a box is its zonotope) is contained if all its vertices are, found by a search over the signs of
-// the generators, longest first, that cuts a branch when no completion can exceed 1 + tol. An
-// unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only
+// (an interval is its zonotope) is contained if all its vertices are, found by a search over the
+// signs of the generators, longest first, that cuts a branch when no completion can exceed 1 + tol.
+// An unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only
 // points within tol of it, an empty one only the empty set. A contained set that is a point is
 // compared with the tolerance (docs/cora-differences.md). An ellipsoid is contained only if it is a
 // point or empty, else Error::not_supported. Not a batch.
@@ -20,7 +20,7 @@
 //           E - ellipsoid of dimension n, not a batch
 //           p - points (..., n), one per row
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           S - ellipsoid of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
@@ -295,7 +295,7 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
         aux_check_inputs(*this, tol_arg, Q_, S, method);
     }
 
-    // 1. an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
+    // 1. an empty interval is contained anywhere, an unbounded one nowhere (E is bounded)
     if (S.is_empty()) {
         return true;
     }

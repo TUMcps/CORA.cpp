@@ -1,7 +1,7 @@
 // display - the text that describes a set
 //
-// Each class writes its name, its dimension and its data: a zonotope its center and generators, a
-// box its bounds per coordinate, an interval matrix both bound matrices. The operator << of a
+// Each class writes its name, its dimension and its data: a zonotope its center and generators, an
+// interval its bounds per coordinate, an interval matrix both bound matrices. The operator << of a
 // stream prints this text.
 //
 // Syntax:

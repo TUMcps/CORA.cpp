@@ -1,4 +1,4 @@
-// test_polytope_plus - Polytope::plus: the Minkowski sum with a polytope, a box or a point
+// test_polytope_plus - Polytope::plus: the Minkowski sum with a polytope, an interval or a point
 //
 // Property: the sum of sampled points of both sets lies in the sum, and the support functions add
 
@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// Sums of both forms with a point, a box and a polytope.
+/// Sums of both forms with a point, an interval and a polytope.
 void sums(const std::string &b) {
     const Polytope sq = test::square_h();
     // a point shifts the offsets, in both forms
@@ -52,9 +52,9 @@ void sums(const std::string &b) {
     const Polytope V = test::square_v().plus(Polytope(Tensor({{10.0, 0.0}, {20.0, 0.0}})));
     check(V.V().shape() == Shape{8, 2} && close(V.V().slice(-2, 0, 1), {10.0, 0.0}),
           b + ": V + V: all pairs, the second set varying slowest");
-    // a box and a mixed pair
+    // an interval and a mixed pair
     check(sq.plus(Interval(vec({1.0, 1.0}), vec({2.0, 2.0}))).contains(vec({3.0, 3.0})),
-          b + ": + box");
+          b + ": + interval");
     check(test::square_v().plus(sq).contains(vec({2.0, 2.0})), b + ": V + H");
 }
 

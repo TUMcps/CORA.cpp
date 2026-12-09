@@ -1,7 +1,7 @@
 // test_lean_interval_dirac - Interval::dirac against the CORALean oracle
 //
-// A box [2^-100, 1] misses 0: its dirac is exactly 0. The oracles before batch 5 compare with a
-// margin that rounds away at nearest and answer the other way, so with them the exact mode leaves
+// An interval [2^-100, 1] misses 0: its dirac is exactly 0. The oracles before batch 5 compare with
+// a margin that rounds away at nearest and answer the other way, so with them the exact mode leaves
 // it out.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -91,7 +91,7 @@ void refusals() {
     check(close(kept.Q(), {1, 0.5, 0, 1}, 0), "Ellipsoid: no check, no refusal");
 }
 
-/// The ellipsoid of a box: n times its diagonal shape; radii below 5e-3 are widened to it.
+/// The ellipsoid of an interval: n times its diagonal shape; radii below 5e-3 are widened to it.
 void from_interval(const std::string &b) {
     const Interval box(vec({0.0, 0.0}), vec({2.0, 1.0}));
     const Ellipsoid E(box);
@@ -99,8 +99,8 @@ void from_interval(const std::string &b) {
     const Ellipsoid thin(Interval(vec({0.0, 0.0}), vec({2.0, 0.002})));
     check(close(thin.Q(), {2, 0, 0, 2 * 5e-3 * 5e-3}, 1e-14),
           b + ": a thin edge is widened to 5e-3");
-    // the ellipsoid holds the box, by its corners
-    check(E.contains(box), b + ": holds the box");
+    // the ellipsoid holds the interval, by its corners
+    check(E.contains(box), b + ": holds the interval");
     check(Ellipsoid(Interval(vec({1.0}), vec({3.0}))).Q().item() == 1.0, b + ": one dimension");
 }
 
@@ -115,7 +115,8 @@ void from_zonotope(const std::string &b) {
           b + ": a point");
 }
 
-/// Boxes with a flat edge, the inner mode, zonotopes with more generators and a batch are refused.
+/// Intervals with a flat edge, the inner mode, zonotopes with more generators and a batch are
+/// refused.
 void conversion_refusals() {
     const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
     check(test::raises([&] { Ellipsoid E(flat); }, Error::not_supported),

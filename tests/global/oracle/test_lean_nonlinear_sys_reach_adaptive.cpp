@@ -65,7 +65,8 @@ Zonotope start() { return {Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}
 
 Zonotope input() { return {Tensor({0.0}), Tensor({{0.1}})}; }
 
-/// The box of `mine` lies in the oracle's up to 1e-9 (relative) and is tighter by at most kSets.
+/// The interval of `mine` lies in the oracle's up to 1e-9 (relative) and is tighter by at most
+/// kSets.
 void aux_inside(const std::string &what, const Zonotope &mine, const lean::Zonotope &theirs) {
     const Interval box = mine.interval();
     const auto [inf, sup] = theirs.interval().gather();
@@ -77,7 +78,7 @@ void aux_inside(const std::string &what, const Zonotope &mine, const lean::Zonot
         ok = a[i] >= b[i] - slack && a[i] <= b[i] + far && c[i] <= d[i] + slack &&
              c[i] >= d[i] - far;
     }
-    test::check(ok, what + ": inside the oracle's box and close to it");
+    test::check(ok, what + ": inside the oracle's interval and close to it");
 }
 
 /// CORA's oneStep: the oracle's first steps to 1e-6, its sets enclosing CORA.cpp's.

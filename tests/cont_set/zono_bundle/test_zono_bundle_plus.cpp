@@ -31,8 +31,8 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: a point moves the centers, a zonotope or a box joins its generators to every
-/// member, a bundle gives the sum of every pair (the first bundle's index slowest).
+/// Hand-computed: a point moves the centers, a zonotope or an interval joins its generators to
+/// every member, a bundle gives the sum of every pair (the first bundle's index slowest).
 void plus_known(const std::string &b) {
     const ZonoBundle zono_bundle = test::two_zonotopes();
     const ZonoBundle moved = zono_bundle.plus(vec({1.0, 2.0}));
@@ -47,7 +47,7 @@ void plus_known(const std::string &b) {
     check(close((boxed.zonotopes()[0]).center().expand_dims(-1), {1, 2}, 0) &&
               close((boxed.zonotopes()[0]).generators().matrix_transpose(),
                     {2, 0, 1, 0, 0, 1, 0, 2}, 0),
-          b + ": a box is added as its zonotope");
+          b + ": an interval is added as its zonotope");
     // a bundle is added pair by pair, the first one varying slowest
     const Zonotope W2(vec({5.0, 5.0}), Tensor({{1.0, 1.0}}));
     const ZonoBundle pairs = zono_bundle.plus(ZonoBundle({W, W2}));
@@ -57,12 +57,12 @@ void plus_known(const std::string &b) {
               close((pairs.zonotopes()[3]).center().expand_dims(-1), {6, 5}, 0),
           b + ": a bundle gives the pairs");
     check(zono_bundle.plus(Interval::empty(2)).representsa("emptySet"),
-          b + ": the empty box gives the empty set");
+          b + ": the empty interval gives the empty set");
     check(Set(zono_bundle)->minus(vec({-1.0, -2.0})).as<ZonoBundle>().parallel_sets() == 2,
           b + ": through the interface");
 }
 
-/// Stated property: the sum of a point of the bundle and a point of the box is in the sum.
+/// Stated property: the sum of a point of the bundle and a point of the interval is in the sum.
 void plus_property(const std::string &b) {
     Rng rng(62);
     Tensor common;

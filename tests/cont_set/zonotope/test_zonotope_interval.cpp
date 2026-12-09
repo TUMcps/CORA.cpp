@@ -1,4 +1,4 @@
-// test_zonotope_interval - zonotope interval: the smallest box around a zonotope
+// test_zonotope_interval - zonotope interval: the tightest interval enclosure of a zonotope
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -61,7 +61,7 @@ void interval_is_the_hull(const std::string &b) {
     }
 }
 
-/// interval takes no input to check; with the checks off the box is the same.
+/// interval takes no input to check; with the checks off the interval is the same.
 void checks_and_their_switch() {
     const Zonotope Z = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
     const Tensor on = Z.interval().sup();

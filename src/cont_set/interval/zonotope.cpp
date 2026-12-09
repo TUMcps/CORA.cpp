@@ -1,7 +1,7 @@
-// zonotope - the zonotope of a box
+// zonotope - the zonotope of an interval
 //
-// The center is the center c of the box and the generators are diag(r) with r = max(sup - c, c -
-// inf), the radius that reaches both ends from the rounded center. The generators of zero radius
+// The center is the center c of the interval and the generators are diag(r) with r = max(sup - c, c
+// - inf), the radius that reaches both ends from the rounded center. The generators of zero radius
 // are dropped; for a batch, those of zero radius in every member. An empty interval is
 // Error::not_supported, an interval matrix is Error::wrong_value.
 //
@@ -9,7 +9,7 @@
 //           Z = I.zonotope();
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n), with finite bounds
+//           I - an interval of dimension n with bounds (batch..., n), with finite bounds
 //             (Error::wrong_value)
 //
 // Outputs:
@@ -85,8 +85,9 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
                       shape_text(inf.shape()));
     }
     if (!self.is_bounded().all()) {
-        CORA_FAIL(Error::wrong_value, std::string("zonotope: a box with an infinite bound has no "
-                                                  "center, so no zonotope"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("zonotope: an interval with an infinite bound has no "
+                              "center, so no zonotope"));
     }
 }
 

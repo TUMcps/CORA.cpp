@@ -1,8 +1,8 @@
-// test_con_zonotope_interval_tight - ConZonotope::interval_tight: the box by Fourier-Motzkin passes
+// test_con_zonotope_interval_tight - ConZonotope::interval_tight: the interval by Fourier-Motzkin
 //
-// A segment is boxed exactly by one pass; no pass gives the box of the zonotope; a set without
-// points is the empty box. On random sets the box holds every point of the set, and more passes
-// never give a larger box (the stated properties).
+// A segment is boxed exactly by one pass; no pass gives the interval enclosure of the zonotope; a
+// set without points is the empty interval. On random sets the interval holds every point of the
+// set, and more passes never give a larger interval (the stated properties).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
@@ -42,12 +42,13 @@ void by_hand(const std::string &b) {
     check(close(one.inf(), {0, 0}, 0) && close(one.sup(), {1, 1}, 0), b + ": one pass");
     const Interval none = segment.interval_tight(0);
     check(close(none.inf(), {-1, -1}, 0) && close(none.sup(), {1, 1}, 0), b + ": no pass");
-    // the constraint x1 = 3 has no solution in the box
+    // the constraint x1 = 3 has no solution in the unit box
     const ConZonotope empty(vec({0.0}), Tensor({{1.0}}), Tensor({{1.0}}), vec({3.0}));
-    check(empty.interval_tight(2).is_empty(), b + ": no point: the empty box");
+    check(empty.interval_tight(2).is_empty(), b + ": no point: the empty interval");
 }
 
-/// Stated properties: the box holds the points, and k + 1 passes give a box inside that of k.
+/// Stated properties: the interval holds the points, and k + 1 passes give an interval inside that
+/// of k.
 void properties(const std::string &b) {
     cora::Rng rng(31);
     for (int trial = 0; trial < 6; ++trial) {
@@ -56,16 +57,16 @@ void properties(const std::string &b) {
         Interval previous = cz.interval_tight(0);
         for (int k = 1; k <= 6; ++k) {
             const Interval I = cz.interval_tight(k);
-            check(test::inside_box(points, I), b + ": the box holds the points");
+            check(test::inside_box(points, I), b + ": the interval holds the points");
             check((previous.inf() - 1e-12).less_equal(I.inf()).min().item() > 0 &&
                       I.sup().less_equal(previous.sup() + 1e-12).min().item() > 0,
-                  b + ": more passes, no larger box");
+                  b + ": more passes, no larger interval");
             previous = I;
         }
         const Interval exact = cz.interval();
         check(previous.inf().less_equal(exact.inf() + 1e-9).min().item() > 0 &&
                   exact.sup().less_equal(previous.sup() + 1e-9).min().item() > 0,
-              b + ": not tighter than the exact box");
+              b + ": not tighter than the exact interval");
     }
 }
 

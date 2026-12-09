@@ -47,7 +47,7 @@ void split_known(const std::string &b) {
 }
 
 /// Stated property: every sampled point is in one of the halves, and each half is in its half of
-/// the box.
+/// the interval.
 void split_property(const std::string &b) {
     cora::Rng rng(47);
     for (int k = 0; k < 3; ++k) {

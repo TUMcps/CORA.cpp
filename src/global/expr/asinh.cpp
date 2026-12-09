@@ -1,7 +1,7 @@
 // asinh - the inverse hyperbolic sine of an expression
 //
 // A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
-// elementwise inverse hyperbolic sine. Over a range it is the box operation of Interval, which
+// elementwise inverse hyperbolic sine. Over a range it is the interval operation of Interval, which
 // checks the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it,
 // is 1 / sqrt(a^2 + 1) times the derivative of a.
 //

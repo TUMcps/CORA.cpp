@@ -1,9 +1,9 @@
-// contains - whether a zonotope bundle contains points, a zonotope, a box or a bundle
+// contains - whether a zonotope bundle contains points, a zonotope, an interval or a bundle
 //
-// A point is inside if every member holds it, each point has a flag of its own. A zonotope or a box
-// is inside if every member holds it, a bundle if every member holds it by its facets, which is
-// decided on the constrained zonotope of the other bundle. The empty box is in every set. Not a
-// batch.
+// A point is inside if every member holds it, each point has a flag of its own. A zonotope or an
+// interval is inside if every member holds it, a bundle if every member holds it by its facets,
+// which is decided on the constrained zonotope of the other bundle. The empty interval is in every
+// set. Not a batch.
 //
 // Syntax:
 //           mask = bundle.contains(p);
@@ -17,7 +17,7 @@
 //           bundle - a zonotope bundle of dimension n, not a batch
 //           p - points (..., N, n), or one point (n)
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           S - a zonotope bundle of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   points: a linear program on the constrained zonotope; sets: every
@@ -214,7 +214,7 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the empty box is in every set
+    // 2. the empty interval is in every set
     if (I.is_empty()) {
         return true;
     }
@@ -222,7 +222,7 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
     if (method == "exact:polytope") {
         return polytope().contains(I, "exact", tol);
     }
-    // 4. every member contains the box
+    // 4. every member contains the interval
     return aux_all_members(*this, I, tol);
 }
 

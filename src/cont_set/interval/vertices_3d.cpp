@@ -1,4 +1,4 @@
-// vertices_3d - the eight corners of a three-dimensional box
+// vertices_3d - the eight corners of a three-dimensional interval
 //
 // Corner k takes the upper bound in x if bit 0 of k is set, in y for bit 1 and in z for bit 2.
 //
@@ -6,7 +6,7 @@
 //           V = I.vertices_3d();
 //
 // Inputs:
-//           I - a box of dimension 3 with bounds (batch..., 3)
+//           I - an interval of dimension 3 with bounds (batch..., 3)
 //
 // Outputs:
 //           V - one list of the eight corners (x, y, z) per member of the batch that is not empty
@@ -36,8 +36,8 @@ namespace cora::sets {
 
 namespace {
 
-/// The 8 corners of the box number b (x, y, z at the position b of the bounds); bit i of k picks
-/// the upper bound of coordinate i.
+/// The 8 corners of the interval number b (x, y, z at the position b of the bounds); bit i of k
+/// picks the upper bound of coordinate i.
 std::vector<Point3> aux_corners(const std::vector<double> &lo, const std::vector<double> &hi,
                                 std::size_t b) {
     std::vector<Point3> corners;

@@ -35,7 +35,7 @@
 //           kappa - GowalOptions: the weight of the clean loss at the end of the ramp-up (default
 //             0.5)
 //           lambda - TradesOptions: 1 / lambda weighs the attacked loss, 0 is the clean loss only;
-//             SabrOptions: the fraction of the ball that the box around the attack covers;
+//             SabrOptions: the fraction of the ball that the interval around the attack covers;
 //             OptimizerOptions: the L2 weight decay
 //           pgd - the gradient attack: its iterations, step size, decay and the iterations of decay
 //           name - the name of a method:
@@ -154,8 +154,8 @@ struct Pgd {
 
 // The methods -------------------------------------------------------------------------------------
 
-/// The generators of the input zonotopes of set-based training: the box (l_inf), random generators,
-/// or the num_init_gens inputs of the largest gradient (sensitivity).
+/// The generators of the input zonotopes of set-based training: the box (l_inf), random
+/// generators, or the num_init_gens inputs of the largest gradient (sensitivity).
 enum class InitGens {
     /// Initial generators along the axes.
     l_inf,
@@ -168,7 +168,7 @@ enum class InitGens {
 /// The size of the output set in the loss of set-based training: the sum of the absolute generators
 /// (interval) or the Frobenius norm of the generator matrix (f_radius).
 enum class VolumeHeuristic {
-    /// The volume as the size of the box.
+    /// The volume as the size of the interval.
     interval,
     /// The volume as the Frobenius radius of the generators.
     f_radius,
@@ -251,8 +251,8 @@ struct TradesOptions {
     uint64_t seed = 1;
 };
 
-/// SABR ('sabr'): interval bounds of a box of the fraction lambda of the ball around an
-/// attack.
+/// SABR ('sabr'): interval bounds over an interval around an attack, the fraction lambda of the
+/// ball.
 struct SabrOptions {
     /// The objective of the regularized training.
     Objective objective;

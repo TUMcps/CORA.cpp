@@ -3,8 +3,8 @@
 // The rank of [G GI] being n is necessary and not sufficient: (a, a^2) has rank 2 and no interior.
 // So the independent generators GI (n x q after the transpose) must have a right inverse H, the
 // candidate GI' (GI GI')^-1 by Gauss-Jordan elimination without pivoting, for which a ball
-// certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a proof.
-// A set that is full dimensional through its dependent generators alone gives false
+// certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a
+// proof. A set that is full dimensional through its dependent generators alone gives false
 // (docs/cora-differences.md). Dimension 0 gives true, a set without independent generators false.
 //
 // Syntax:

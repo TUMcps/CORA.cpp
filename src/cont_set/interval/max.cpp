@@ -13,8 +13,8 @@
 // Inputs:
 //           I - an interval with bounds inf, sup (batch..., elem...)
 //           S - a set of the dimension of I (Error::dimension_mismatch otherwise)
-//           Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) for
-//             an interval matrix (Error::dimension_mismatch otherwise)
+//           Y - a number, or a point with the shape of the elements, (n) for an interval and (r, c)
+//             for an interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
 //           R - the interval with bounds (batch..., elem...)
@@ -49,7 +49,7 @@ Interval Interval::max(const ContSet &Y) const {
         priv_check_extremum(*this, Y, "max");
     }
 
-    // 1. the box
+    // 1. the interval
     const Interval box = Y.interval();
     // 2. the maxima
     return with(inf_.maximum(box.inf()), sup_.maximum(box.sup()));
@@ -70,7 +70,7 @@ Tensor Interval::max() const {
     // check inputs
     InputChecks checks;
 
-    // 1. the largest value of the box in each entry is its supremum
+    // 1. the largest value of the interval in each entry is its supremum
     return sup_;
 }
 

@@ -50,8 +50,8 @@ void powers_of_the_example(const std::string &b) {
           b + ": 3^k - 1 generators");
 }
 
-/// The power of every member is in the box of the power, and a point matrix gives its power; a
-/// batch is per set.
+/// The power of every member is in the interval enclosure of the power, and a point matrix gives
+/// its power; a batch is per set.
 void powers_enclose_the_members(const std::string &b) {
     Rng rng(31);
     const Zonotope A = test::random_set(rng, 3, 2, 0.4);

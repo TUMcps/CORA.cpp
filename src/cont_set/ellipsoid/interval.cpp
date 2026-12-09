@@ -1,8 +1,8 @@
-// interval - the smallest box that contains an ellipsoid
+// interval - the smallest interval that contains an ellipsoid
 //
-// The box is [q - r, q + r] with r_i = sqrt(Q_ii), the support function along the unit vectors. The
-// empty ellipsoid gives the empty box. An ellipsoid with Q within the machine epsilon of zero is
-// not taken for a point with r = 0 (docs/cora-differences.md).
+// The interval is [q - r, q + r] with r_i = sqrt(Q_ii), the support function along the unit
+// vectors. The empty ellipsoid gives the empty interval. An ellipsoid with Q within the machine
+// epsilon of zero is not taken for a point with r = 0 (docs/cora-differences.md).
 //
 // Syntax:
 //           I = E.interval();
@@ -11,7 +11,7 @@
 //           E - ellipsoid of dimension n
 //
 // Outputs:
-//           I - the box (batch..., n)
+//           I - the interval (batch..., n)
 //
 // See also: center, Zonotope::interval
 
@@ -42,7 +42,7 @@ Interval Ellipsoid::interval_impl() const {
     }
     // 2. the radii
     const Tensor radius = Q_.diagonal().sqrt().squeeze(-1);
-    // 3. the box
+    // 3. the interval
     return {q_ - radius, radius + q_};
 }
 

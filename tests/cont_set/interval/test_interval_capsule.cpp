@@ -1,4 +1,4 @@
-// test_interval_capsule - Interval::capsule: the capsule of a box
+// test_interval_capsule - Interval::capsule: the capsule of an interval
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026
@@ -39,19 +39,20 @@ void along_the_widest_edge(const std::string &b) {
     check(close(C.c(), {1, 0.5}, 0) && close(C.generator(), {2, 0}, 0) && close(C.r(), {0.5}, 0),
           b + ": the center, the widest half-width and the norm of the others");
     check(C.contains(I) && Capsule(I).isequal(C),
-          b + ": the capsule holds the box, as the constructor");
+          b + ": the capsule holds the interval, as the constructor");
 }
 
-/// Stated property: the capsule of a random box holds the box.
+/// Stated property: the capsule of a random interval holds the interval.
 void holds_a_random_box(const std::string &b) {
     cora::Rng rng(121);
     for (int trial = 0; trial < 10; ++trial) {
         const Interval I = Interval::generate_random(rng, 4);
-        check(I.capsule().contains(I), b + ": the capsule holds the box");
+        check(I.capsule().contains(I), b + ": the capsule holds the interval");
     }
 }
 
-/// An empty box and an interval matrix are refused; with the checks off a valid call is the same.
+/// An empty interval and an interval matrix are refused; with the checks off a valid call is the
+/// same.
 void checks_and_their_switch() {
     check(test::raises([] { Interval::empty(2).capsule(); }, Error::empty_set), "capsule: empty");
     const Tensor lo = Tensor::from_data({1, 2, 3, 4}, {2, 2});
@@ -62,7 +63,7 @@ void checks_and_their_switch() {
     const double kInf = std::numeric_limits<double>::infinity();
     const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
     check(test::raises([&] { ray.capsule(); }, Error::wrong_value),
-          "capsule: a box with an infinite bound has no center (#470)");
+          "capsule: an interval with an infinite bound has no center (#470)");
     ChecksScope off(false);
     check(I.capsule().isequal(on), "capsule: the same with the checks off");
 }

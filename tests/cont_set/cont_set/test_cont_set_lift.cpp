@@ -37,15 +37,15 @@ namespace {
 
 const double kInf = std::numeric_limits<double>::infinity();
 
-/// A box keeps its coordinates at proj (the identity by default) and is unbounded elsewhere; a
-/// zonotope is permuted (and needs N = n).
+/// An interval keeps its coordinates at proj (the identity by default) and is unbounded elsewhere;
+/// a zonotope is permuted (and needs N = n).
 void lift_by_class(const std::string &b) {
     const Interval I(vec({0.0, 2.0}), vec({1.0, 3.0}));
     const Set A = static_cast<const ContSet &>(I).lift(4, std::vector<int64_t>{3, 1});
     check(A.is<Interval>() &&
               A.as<Interval>().inf().data() == std::vector<double>{-kInf, 2.0, -kInf, 0.0} &&
               A.as<Interval>().sup().data() == std::vector<double>{kInf, 3.0, kInf, 1.0},
-          b + ": a box at positions 3 and 1");
+          b + ": an interval at positions 3 and 1");
     const Set D = static_cast<const ContSet &>(I).lift(3);
     check(D.is<Interval>() && D.as<Interval>().inf().data() == std::vector<double>{0.0, 2.0, -kInf},
           b + ": the default positions 0..n-1");

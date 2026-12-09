@@ -4,10 +4,10 @@
 // reduced set (conZonotope) is cut by rows on the factors, the cut is boxed by k Fourier-Motzkin
 // passes in each basis, and the boxes are joined and mapped back. The bundle is CORALean's
 // `Location.guardIntersectNondetHFloat` and `Location.guardIntersectPolytopeHFloat`, bit for bit.
-// The box of the dual certificates ("cert", and "both" with the passes) is bit for bit where the
-// dual solution of each program is unique and exact in binary (sets and guard of dyadic numbers),
-// since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the test
-// `_agreement`.
+// The box of the dual certificates ("cert", and "both" with the passes) is bit for bit where
+// the dual solution of each program is unique and exact in binary (sets and guard of dyadic
+// numbers), since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the
+// test `_agreement`.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026

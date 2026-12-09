@@ -53,7 +53,8 @@ using test::check;
 
 namespace {
 
-/// How many simulated points lie outside the box of the set at their time and over their step.
+/// How many simulated points lie outside the interval enclosure of the set at their time and over
+/// their step.
 template <class S>
 int outside(const ReachSet<S> &R, const Trajectory &traj) {
     int count = 0;
@@ -140,8 +141,8 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
-/// A set whose box holds a pole of the dynamics (tan at pi/2) ends the run as an explosion, with
-/// the sets so far (here none), and several specifications all stop it.
+/// A set whose interval holds a pole of the dynamics (tan at pi/2) ends the run as an explosion,
+/// with the sets so far (here none), and several specifications all stop it.
 void a_pole_and_several_specifications(const std::string &b) {
     const NonlinearSys tangent(
         [](const std::vector<Expr> &x, const std::vector<Expr> &u) {

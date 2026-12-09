@@ -46,7 +46,7 @@ int main() {
               b + ": the types no bundle is");
         check(ZonoBundle({box, box}).representsa("interval") &&
                   !zono_bundle.representsa("interval"),
-              b + ": interval: every member a box");
+              b + ": interval: every member an interval");
         check(ZonoBundle::origin(1).representsa("interval"), b + ": interval: one dimension");
     });
     const ZonoBundle zono_bundle = test::two_zonotopes();

@@ -3,8 +3,8 @@
 // Bit for bit. For a given gain Lambda the oracle's `zonotope.intersectStripCora` has CORA.cpp's
 // center c + Lambda (y - C c) and the generators [(I - Lambda C) G, Lambda diag(phi)]. The rounding
 // of the interval matrix adds generators, all zero at nearest, which the test drops. (`zonotope.
-// intersectStrip` forms the center as (I - Lambda C) c + Lambda y and is only compared by its box
-// in test_lean_zonotope_measures_bound.) The choice of the gain is not compared.
+// intersectStrip` forms the center as (I - Lambda C) c + Lambda y and is only compared by its
+// interval in test_lean_zonotope_measures_bound.) The choice of the gain is not compared.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
@@ -70,7 +70,7 @@ int main() {
             const std::vector<double> lo = error.inf().data(), hi = error.sup().data();
             test::check(std::all_of(lo.begin(), lo.end(), [](double x) { return x == 0.0; }) &&
                             std::all_of(hi.begin(), hi.end(), [](double x) { return x == 0.0; }),
-                        "intersectStripCora: no error box at nearest");
+                        "intersectStripCora: no error interval at nearest");
             oracle::check("intersectStripCora.c", mine.center(), theirs.center());
             oracle::check("intersectStripCora.G", aux_nonzero_rows(mine.generators()),
                           aux_nonzero_rows(theirs.generators()));

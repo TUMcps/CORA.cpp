@@ -44,14 +44,15 @@ void a_known_choice(const std::string &b) {
 }
 
 /// Stated property: the chosen generators are generators of Z, and the parallelotope they span
-/// around the box of P^-1 Z contains the zonotope.
+/// around the interval enclosure of P^-1 Z contains the zonotope.
 void the_parallelotope_encloses_the_zonotope(const std::string &b) {
     cora::Rng rng(25);
     const int n = 3, m = 9;
     const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
     const Tensor P = Z.dominant_directions();
-    const Tensor R =
-        P.inv().matmul(Z.generators().matrix_transpose()).abs_sum(); // radius of the box of P^-1 Z
+    const Tensor R = P.inv()
+                         .matmul(Z.generators().matrix_transpose())
+                         .abs_sum(); // radius of the interval enclosure of P^-1 Z
     for (int k = 0; k < n; ++k) {
         bool found = false;
         for (int j = 0; j < m; ++j) {

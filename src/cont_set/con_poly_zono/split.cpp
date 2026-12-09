@@ -1,8 +1,8 @@
 // split - the two halves of a constrained polynomial zonotope along a coordinate
 //
-// The box I (default: the box of the set) is cut at the middle of its side dim. Each half is the
-// zonotope of the part of the box, one generator per side, made a constrained polynomial zonotope
-// and intersected with the set.
+// The interval I (default: the interval enclosure of the set) is cut at the middle of its side dim.
+// Each half is the zonotope of the part of the interval, one generator per side, made a constrained
+// polynomial zonotope and intersected with the set.
 //
 // Syntax:
 //           [S1, S2] = cPZ.split(dim);
@@ -11,7 +11,8 @@
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
 //           dim - the coordinate to cut, 0-based, in 0..n-1 (Error::wrong_value otherwise)
-//           I - a box of dimension n that contains the set; optional, default: the box of the set
+//           I - an interval of dimension n that contains the set; optional, default: the interval
+//             enclosure of the set
 //
 // Outputs:
 //           S1 - the lower half
@@ -70,9 +71,9 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t d,
         aux_check_inputs(*this, d);
     }
 
-    // 1. the box to cut
+    // 1. the interval to cut
     const Interval box = I ? *I : interval();
-    // 2. the ends of the box
+    // 2. the ends of the interval
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
     // 3. its middle along the split coordinate
     const double mid = (lo[std::size_t(d)] + hi[std::size_t(d)]) * 0.5;

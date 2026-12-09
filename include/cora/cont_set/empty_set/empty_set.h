@@ -3,8 +3,8 @@
 //           E = {} in R^n
 //
 // A set without points: its only data is the dimension n. Immutable: every operation returns a new
-// set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty box's, and it has
-// no random points: the shape is (0, n).
+// set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty interval's, and it
+// has no random points: the shape is (0, n).
 //
 // Syntax:
 //           EmptySet E(n);

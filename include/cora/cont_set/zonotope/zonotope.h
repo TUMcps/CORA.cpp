@@ -5,9 +5,9 @@
 // The center c and the generators G, one per row: G b = sum_i b_i G_i. Batch first, as PyTorch: the
 // center c is (batch..., elem...), the generators G are (batch..., h, elem...). A vector zonotope
 // has elem = (n), a matrix zonotope (Zonotope::matrix) elem = (r, c): a set of matrix-shaped
-// points, whose box, sum, reduction, containment and volume are the zonotope's; its exponential is
-// in mat_exp. Points and directions given to or returned by the operations are (..., n), N points
-// (..., N, n), as for every set. Immutable.
+// points, whose interval enclosure, sum, reduction, containment and volume are the zonotope's; its
+// exponential is in mat_exp. Points and directions given to or returned by the operations are (...,
+// n), N points (..., N, n), as for every set. Immutable.
 //
 // Syntax:
 //           Zonotope Z(c, G);
@@ -25,7 +25,7 @@
 //           c - center (batch..., n)
 //           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
 //           M - center of a matrix zonotope (batch..., r, c)
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           C - a capsule of dimension n
 //           cZ - a constrained zonotope of dimension n; with a method: conversions.cpp
 //           E - an ellipsoid of dimension n; with a method: conversions.cpp
@@ -183,8 +183,8 @@ class Zonotope : public ContSet {
     /// The zonotope that holds a polynomial zonotope.
     explicit Zonotope(const PolyZonotope &poly);
 
-    /// The capsule that holds the zonotope: its box in the basis of the left singular vectors of
-    /// [-G, G], as a capsule, rotated back. Not a batch.
+    /// The capsule that holds the zonotope: its interval enclosure in the basis of the left
+    /// singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
     Capsule capsule() const;
 
     /// The zonotope as a constrained polynomial zonotope: its generators are dependent, with the
@@ -211,7 +211,7 @@ class Zonotope : public ContSet {
     Zonotope abs() const;
 
     /// An upper bound (...) of the distance from the center: the smaller of the sum of the
-    /// generator lengths and the 2-norm of the radius of the box around the zonotope.
+    /// generator lengths and the 2-norm of the radius of the interval enclosure of the zonotope.
     Tensor ball_radius() const;
 
     /// The point where the ray from `start` (a point of the zonotope; default: the center) in
@@ -226,11 +226,11 @@ class Zonotope : public ContSet {
     /// dimension with the radius of that dimension.
     Zonotope box() const;
 
-    /// The Cartesian product with a zonotope, a box or a point (n2): centers stack,
+    /// The Cartesian product with a zonotope, an interval or a point (n2): centers stack,
     /// generators go on the block diagonal.
     Zonotope cart_prod(const Zonotope &Z2) const;
 
-    /// The Cartesian product with a box, as a zonotope.
+    /// The Cartesian product with an interval, as a zonotope.
     Zonotope cart_prod(const Interval &I) const;
 
     /// The Cartesian product with a point, as a zonotope.
@@ -248,9 +248,9 @@ class Zonotope : public ContSet {
     /// and d (..., k). For a batch, whether it holds for every member.
     bool constraints_satisfied(const Tensor &C, const Tensor &d) const;
 
-    /// Whether the zonotope contains the points p (..., n), a zonotope or a box, up to tol; method
-    /// "exact", "exact:venum", "approx" or "approx:st". The points answer a mask, one flag per
-    /// point (..., a 0-d mask for one point). Not a batch.
+    /// Whether the zonotope contains the points p (..., n), a zonotope or an interval, up to tol;
+    /// method "exact", "exact:venum", "approx" or "approx:st". The points answer a mask, one flag
+    /// per point (..., a 0-d mask for one point). Not a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -258,14 +258,15 @@ class Zonotope : public ContSet {
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope contains the box I, by the method.
+    /// Whether the zonotope contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
-    /// A zonotope that encloses the convex hull of the zonotope and a zonotope, a box or a point.
+    /// A zonotope that encloses the convex hull of the zonotope and a zonotope, an interval or a
+    /// point.
     Zonotope convex_hull(const Zonotope &Z2) const;
 
-    /// The convex hull with a box, as a zonotope.
+    /// The convex hull with an interval, as a zonotope.
     Zonotope convex_hull(const Interval &I) const;
 
     /// The convex hull with a point, as a zonotope.
@@ -305,7 +306,7 @@ class Zonotope : public ContSet {
                                                     const Tensor &direction);
 
     /// A zonotope that contains the points (N, n): method "maiga" (default) or "stursberg"; with a
-    /// frame U (n, n) (orthogonal) the box around the points in that frame.
+    /// frame U (n, n) (orthogonal) the interval enclosure of the points in that frame.
     static Zonotope enclose_points(const Tensor &points, const std::string &method = "maiga");
 
     /// The zonotope that encloses the points (..., N, n), given the directions U.
@@ -337,12 +338,12 @@ class Zonotope : public ContSet {
     /// radius, the default above), "wgreedy" or "wopt". "ell" is not supported.
     Tensor hausdorff_distance_to_box(const std::optional<std::string> &method = std::nullopt) const;
 
-    /// A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly (an
-    /// error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
+    /// A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly
+    /// (an error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
     /// weights the generators of both; "conZonotope" needs ConZonotope.
     Zonotope intersect(const Zonotope &Z2, const std::string &method = "conZonotope") const;
 
-    /// The intersection with a box, by the method.
+    /// The intersection with an interval, by the method.
     Zonotope intersect(const Interval &I, const std::string &method = "conZonotope") const;
 
     /// A zonotope that encloses the intersection with the strips |C x - y| <= phi (C (k, n), phi
@@ -369,13 +370,13 @@ class Zonotope : public ContSet {
     /// Whether the zonotope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope and a zonotope, a box or points (..., n) (a mask, one flag per point)
-    /// intersect, with S enlarged by tol (default: the repository tolerance). method "exact"
-    /// decides by a linear program, "approx" tests the boxes around the sets. Not a batch.
+    /// Whether the zonotope and a zonotope, an interval or points (..., n) (a mask, one flag per
+    /// point) intersect, with S enlarged by tol (default: the repository tolerance). method "exact"
+    /// decides by a linear program, "approx" tests the interval enclosures. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope intersects the box I, by the method.
+    /// Whether the zonotope intersects the interval I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -383,12 +384,12 @@ class Zonotope : public ContSet {
     Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope equals a zonotope, a box or a point (n): the centers agree (as
+    /// Whether the zonotope equals a zonotope, an interval or a point (n): the centers agree (as
     /// within_tol) and so do the generators after compact "all", up to order and sign. Not a batch.
     /// tol default: the repository tolerance.
     bool isequal(const Zonotope &S, Tol tol = std::nullopt) const;
 
-    /// Whether the zonotope equals the box I.
+    /// Whether the zonotope equals the interval I.
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
 
     /// Whether the zonotope equals the point p.
@@ -420,7 +421,7 @@ class Zonotope : public ContSet {
     /// the generators of A fastest. A 1 x 1 scalar factor is refused.
     Zonotope matmul(const Zonotope &B) const;
 
-    /// The Minkowski difference with a zonotope, a box or a point, by scaling the generators:
+    /// The Minkowski difference with a zonotope, an interval or a point, by scaling the generators:
     /// method "approx" (default), "inner", "exact" (two dimensions, or aligned generators),
     /// "outer", "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
     using ContSet::mink_diff;
@@ -428,7 +429,7 @@ class Zonotope : public ContSet {
     /// The Minkowski difference with a zonotope, by the method.
     Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "approx") const;
 
-    /// The Minkowski difference with a box, by the method.
+    /// The Minkowski difference with an interval, by the method.
     Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "approx") const;
 
     /// The Minkowski difference with a point, by the method.
@@ -444,7 +445,7 @@ class Zonotope : public ContSet {
     /// The Minkowski sum: the centers add, the generators are joined.
     Zonotope plus(const Zonotope &Z2) const;
 
-    /// The Minkowski sum with a box: its center adds, its radius becomes n axis generators.
+    /// The Minkowski sum with an interval: its center adds, its radius becomes n axis generators.
     Zonotope plus(const Interval &I) const;
 
     /// The zonotope shifted by the point v (..., elem...), one number for every entry: Z + v (and Z
@@ -569,7 +570,7 @@ class Zonotope : public ContSet {
     Zonotope unite(const Zonotope &Z2, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
 
-    /// The union with a box, enclosed by a zonotope, by the method.
+    /// The union with an interval, enclosed by a zonotope, by the method.
     Zonotope unite(const Interval &I, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
 
@@ -655,7 +656,7 @@ Zonotope operator*(double s, const Zonotope &Z);
 /// The zonotope Z scaled by the number s, from the right.
 Zonotope operator*(const Zonotope &Z, double s);
 
-/// The sum of a box and a zonotope, as a zonotope.
+/// The sum of an interval and a zonotope, as a zonotope.
 Zonotope operator+(const Interval &I, const Zonotope &Z);
 /// -Z: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);

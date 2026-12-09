@@ -1,6 +1,6 @@
 // test_lean_con_zonotope_interval_cert - ConZonotope::interval_cert against the CORALean oracle
 //
-// The box of the weak-duality bounds at given multipliers is CORALean's
+// The interval of the weak-duality bounds at given multipliers is CORALean's
 // `ConZonotope.intervalCertWith` bit for bit: at the multipliers of CORA.cpp's linear programs
 // (sent as `y`, for a constrained zonotope and for a cut with inequality rows), and at the
 // multipliers the oracle's own exact simplex returns. A set without points has no counterpart in

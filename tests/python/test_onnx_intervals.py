@@ -3,9 +3,9 @@
 A dense network with Add, Sub, Mul, Div and Sqrt encloses its exact value (rational arithmetic of
 the float64 point) at points; a convolutional network and one of YOLO's head operators (MaxPool,
 Resize, Clip, Min, Max, Where, ScatterND, ArgMax, Equal, Cast) enclose the float64 network at
-points sampled in a small box, and onnxruntime's float32 outputs to float32 accuracy; an ArgMax of
-overlapping entries, a Cast across an integer and a division by an interval that holds 0 are
-Undecided; a network loaded in float32 is refused; excludes decides a box against polytopes.
+points sampled in a small interval, and onnxruntime's float32 outputs to float32 accuracy; an ArgMax
+of overlapping entries, a Cast across an integer and a division by an interval that holds 0 are
+Undecided; a network loaded in float32 is refused; excludes decides an interval against polytopes.
 """
 
 # Authors:       Claude Opus 5.5
@@ -40,7 +40,7 @@ from cora.nn.onnx_network import OnnxNetwork
 
 class Enclosures(unittest.TestCase):
     def test_exact_value_at_points(self):
-        # the rational value of the float64 point lies in the enclosure of the point box
+        # the rational value of the float64 point lies in the enclosure of the point interval
         m, init = dense_net()
         bounds = OnnxIntervals(OnnxNetwork(m, dtype=torch.float64))
         for _ in range(20):
@@ -53,7 +53,7 @@ class Enclosures(unittest.TestCase):
             self.assertLess(float(np.max(hi - lo)), 1e-12)
 
     def test_sampled_points_in_a_box(self):
-        # every float64 output of points of a box inside its enclosure; onnxruntime's near
+        # every float64 output of points of an interval inside its enclosure; onnxruntime's near
         for m, n in ((conv_net(), 2 * 6 * 6), (head_net(), 8)):
             net = OnnxNetwork(m, dtype=torch.float64)
             bounds = OnnxIntervals(net)
@@ -75,7 +75,7 @@ class Enclosures(unittest.TestCase):
     def test_undecided(self):
         net = OnnxNetwork(head_net(), dtype=torch.float64)
         bounds = OnnxIntervals(net)
-        # a box wide enough that the ArgMax's entries overlap
+        # an interval wide enough that the ArgMax's entries overlap
         with self.assertRaises(Undecided):
             bounds(np.zeros(8), np.ones(8))
         # a Cast to an integer of a value across an integer

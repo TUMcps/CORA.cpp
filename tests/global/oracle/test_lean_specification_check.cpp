@@ -2,12 +2,12 @@
 //
 // `specification.check`)
 //
-// The specification is the polytope A x <= b (one halfspace per row), checked against a box and a
-// zonotope. The oracle's true proves the set contained in it (safe set, invariant) or disjoint from
-// it (unsafe set); false says that no proof was found, where CORA.cpp decides. A safe set and an
-// unsafe halfspace are decided by their rows, so at nearest the answers are the same. An unsafe
-// polytope of several rows is proved clear only by a separating row, while CORA.cpp is exact: that
-// case is the property test test_specification_check_agreement.
+// The specification is the polytope A x <= b (one halfspace per row), checked against an interval
+// and a zonotope. The oracle's true proves the set contained in it (safe set, invariant) or
+// disjoint from it (unsafe set); false says that no proof was found, where CORA.cpp decides. A safe
+// set and an unsafe halfspace are decided by their rows, so at nearest the answers are the same. An
+// unsafe polytope of several rows is proved clear only by a separating row, while CORA.cpp is
+// exact: that case is the property test test_specification_check_agreement.
 //
 // The constructor is exercised by the same runs: the oracle is told the kind (safe or unsafe set)
 // and the halfspaces the specification was built with, and its verdict agrees only if the

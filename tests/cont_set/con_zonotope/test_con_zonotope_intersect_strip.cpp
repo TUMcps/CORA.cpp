@@ -45,7 +45,7 @@ void intersect_strip_known(const std::string &b) {
           b + ": generators [(I - L C) G, L diag(phi)]");
     check(close(R.A(), {1, 0, -0.1}, 1e-15) && close(R.b(), {0.5}, 1e-15), b + ": the strip row");
     check(close(R.interval().inf(), {0.4, -1}, 1e-9) && close(R.interval().sup(), {0.6, 1}, 1e-9),
-          b + ": the strip [0.4, 0.6] in the box");
+          b + ": the strip [0.4, 0.6] in the unit box");
     // a constrained set keeps its rows, the strip rows come last, the new factors are zero in them
     const ConZonotope constrained(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}),
                                   Tensor({{0.0, 1.0}}), vec({0.5}));

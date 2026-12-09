@@ -1,4 +1,4 @@
-// test_interval_rand_point_torch - interval rand_point over a batch of boxes
+// test_interval_rand_point_torch - interval rand_point over a batch of intervals
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -35,9 +35,9 @@ void batched_interval_rand_point(const torch::TensorOptions &opts, const std::st
                         hi = lo + torch::rand({S, n, 1}, opts) + 0.1;
     const Interval I(from_torch(lo.squeeze(-1)), from_torch(hi.squeeze(-1)));
     const torch::Tensor P = to_torch(I.rand_point(N, rng)).transpose(-1, -2); // columns (S, n, N)
-    check(P.sizes().vec() == std::vector<int64_t>({S, n, N}), where + ": batched box points");
+    check(P.sizes().vec() == std::vector<int64_t>({S, n, N}), where + ": batched interval points");
     check((P - lo).min().item<double>() >= 0.0 && (hi - P).min().item<double>() >= 0.0,
-          where + ": batched box points stay in their box");
+          where + ": batched interval points stay in their interval");
 }
 
 } // namespace

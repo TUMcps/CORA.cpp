@@ -28,7 +28,7 @@ namespace cora::lean {
 
 namespace {
 
-// Whether a wire-form tensor or box has only zero entries ("0*2^0" is the text of zero).
+// Whether a wire-form tensor or interval has only zero entries ("0*2^0" is the text of zero).
 bool aux_zero(const Json &j) {
     if (j.kind == Json::Kind::object) {
         for (const auto &member : j.members) {

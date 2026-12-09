@@ -1,8 +1,8 @@
-// test_lean_interval_quad_map_enclosure - Interval::quad_map inside the CORALean oracle's box
+// test_lean_interval_quad_map_enclosure - Interval::quad_map inside the CORALean oracle's interval
 //
-// The oracle's `interval.quadMap` builds the box through a polynomial zonotope, a different (wider)
-// enclosure than CORA's zonotope map, so CORA.cpp's box only lies inside it. The bit-exact test is
-// against `interval.quadMapCora`, in test_lean_interval_quad_map.
+// The oracle's `interval.quadMap` builds the interval through a polynomial zonotope, a different
+// (wider) enclosure than CORA's zonotope map, so CORA.cpp's interval only lies inside it. The
+// bit-exact test is against `interval.quadMapCora`, in test_lean_interval_quad_map.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

@@ -143,7 +143,7 @@ int main() {
     const auto [lo, hi] = evaluate_interval_batch_custom(
         NeuralNetwork(layers, net.activations()), from_torch(x - 0.03), from_torch(x + 0.03));
     (to_torch(hi) - to_torch(lo)).sum().backward();
-    std::cout << "d(width of the output boxes) / dW1 has the norm "
+    std::cout << "d(width of the output intervals) / dW1 has the norm "
               << W.grad().norm().item<double>() << "\n";
 
     // example completed

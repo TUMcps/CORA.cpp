@@ -1,9 +1,9 @@
 // test_lean_expr_elementary - Expr elementary functions against the CORALean oracle
 //
-// log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over a box: the
-// range is the box operation of the interval, so the bounds agree bit for bit with the oracle's
-// at dtype nearest. atanh stays out as in test_lean_interval_elementary (the oracle keeps the
-// bracket of the unchecked roundings there).
+// log, asin, acos, atan, sinh, cosh, tanh, asinh and acosh of a variable, enclosed over an
+// interval: the range is the interval operation of the interval, so the bounds agree bit for bit
+// with the oracle's at dtype nearest. atanh stays out as in test_lean_interval_elementary (the
+// oracle keeps the bracket of the unchecked roundings there).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
@@ -42,7 +42,8 @@ namespace {
 
 constexpr int kTerms = 20;
 
-/// One function on boxes of the domain [low, high]: the range of f(x) over the box, the oracle's.
+/// One function on intervals of the domain [low, high]: the range of f(x) over the interval, the
+/// oracle's.
 template <class F, class G>
 void aux_function(const std::string &name, double low, double high, F f, G theirs) {
     test::oracle::run("interval." + name, [&](test::oracle::Random &rnd) {

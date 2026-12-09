@@ -1,27 +1,28 @@
-"""joint_network - a property of several networks as one network on a box: VNN-LIB 2.0's pairs
+"""joint_network - a property of several networks as one network on an interval: VNN-LIB 2.0's pairs
 
 VNN-LIB 2.0 declares several networks in one query (VNN-COMP 2026: f and g, equal-to or
 isomorphic-to) whose inputs are related: X_g[i] == X_f[i], X_g[0] <= X_f[0]. The verifier takes
-one network and an input box, so the property becomes one: the joint network reads new inputs w
-from a box, maps them to the stacked inputs v = [X_f; X_g] (InputMap) and runs the networks side by
-side (block-diagonal layers), its output the stacked outputs [Y_f; Y_g]; the unsafe polytopes of
-the property are those of the stacked outputs already.
+one network and an input interval, so the property becomes one: the joint network reads new inputs w
+from an interval, maps them to the stacked inputs v = [X_f; X_g] (InputMap) and runs the networks
+side by side (block-diagonal layers), its output the stacked outputs [Y_f; Y_g]; the unsafe
+polytopes of the property are those of the stacked outputs already.
 
-InputMap from the boxes and the relations sum_i a_i v_i + c <= 0 of a case:
+InputMap from the intervals and the relations sum_i a_i v_i + c <= 0 of a case:
 1. an equality of two inputs (a pair of opposite relations) makes one an affine image of the other
    (v_j = s v_i + t); the representatives z are the free inputs, v = S z + t exactly;
-2. the boxes of the inputs bound the representatives, exactly, tightened by the inequalities (bound
-   propagation);
-3. each independent inequality g z <= h is a new input w_k = g z, bounded by the box of z and h; the
-   rest of w are representatives (unit rows); z = M^-1 w;
-4. a representative that is no input of w (one that an inequality determines) may leave its box
-   on the box of w: it is clamped into its box by a first ReLU layer (lo + relu(e - lo) -
-   relu(e - hi)), which leaves the other inputs as they are (relu(w - lo(w)) + lo(w)).
-The box of w maps onto a superset of the feasible inputs (unsat is sound); every point of it maps
-to inputs that meet the boxes, the equalities and the inequalities of step 3 (exactly for the
-structures of the benchmarks: a bound of a representative that a clamp restores cannot break an
-inequality whose input it is). Inequalities beyond the dimension are not enforced: feasible()
-tells, and a counterexample is always checked against the original property.
+2. the intervals of the inputs bound the representatives, exactly, tightened by the inequalities
+   (bound propagation);
+3. each independent inequality g z <= h is a new input w_k = g z, bounded by the interval of z
+   and h; the rest of w are representatives (unit rows); z = M^-1 w;
+4. a representative that is no input of w (one that an inequality determines) may leave its
+   interval on the interval of w: it is clamped into its interval by a first ReLU layer (lo +
+   relu(e - lo) - relu(e - hi)), which leaves the other inputs as they are (relu(w - lo(w)) +
+   lo(w)).
+The interval of w maps onto a superset of the feasible inputs (unsat is sound); every point of it
+maps to inputs that meet the intervals, the equalities and the inequalities of step 3 (exactly for
+the structures of the benchmarks: a bound of a representative that a clamp restores cannot break an
+inequality whose input it is). Inequalities beyond the dimension are not enforced: feasible() tells,
+and a counterexample is always checked against the original property.
 
 Syntax:
           imap = InputMap(lo, hi, relations)
@@ -31,19 +32,20 @@ Syntax:
           pairs = parse_network_field(field)
 
 Inputs:
-          lo - the lower end of the box of the stacked inputs (n)
-          hi - the upper end of the box of the stacked inputs (n)
+          lo - the lower end of the interval of the stacked inputs (n)
+          hi - the upper end of the interval of the stacked inputs (n)
           relations - the relations of a case, [({input: a}, c)] for sum a x_input + c <= 0
           tol - the agreement of equalities that close a cycle (default: the float64 default
             tolerance)
-          w - the inputs of the joint network, rows (B, dim) in the box [imap.lo, imap.hi]
+          w - the inputs of the joint network, rows (B, dim) in the interval [imap.lo, imap.hi]
           nets - per network its lowered ([(W, b)], activations), all of one depth and activations;
             weights as float64 numpy arrays
           slices - per network the slice of its inputs in the stacked inputs
           field - the network field of an instance, a path or "[('f', 'a.onnx'), ('g', 'b.onnx')]"
 
 Outputs:
-          imap - the input map; imap.lo and imap.hi are the box of the joint network's inputs w
+          imap - the input map; imap.lo and imap.hi are the interval of the joint network's
+            inputs w
           v - the stacked inputs of the rows w (B, n) in float64
           layers - the layers [(W, b)] of the joint network: the front of imap, then the networks
             side by side
@@ -86,9 +88,9 @@ def parse_network_field(field):
 
 
 class InputMap:
-    """The box of new inputs w and the map from it onto the stacked inputs v of a case (the module
-    doc): lo, hi (k,), the affine part v = A h + c of the front's output h, and the ReLU layer
-    (W0, b0) of h = relu(W0 w + b0) when a representative is clamped (else h = w)."""
+    """The interval of new inputs w and the map from it onto the stacked inputs v of a case (the
+    module doc): lo, hi (k,), the affine part v = A h + c of the front's output h, and the ReLU
+    layer (W0, b0) of h = relu(W0 w + b0) when a representative is clamped (else h = w)."""
 
     def __init__(self, lo, hi, relations, tol=None):
         from cora import default_tol
@@ -109,7 +111,7 @@ class InputMap:
         for i in range(n):
             S[i, index[root[i]]] = scale[i]
         t = np.array(shift)
-        # 2. the boxes of the inputs as boxes of the representatives
+        # 2. the intervals of the inputs as intervals of the representatives
         zlo, zhi = np.full(K, -np.inf), np.full(K, np.inf)
         for i in range(n):
             k, s = index[root[i]], scale[i]
@@ -138,8 +140,8 @@ class InputMap:
                 continue
             rows.append(g)
             rhs.append(h)
-        # the boxes tightened by the inequalities (bound propagation: g_k z_k <= h - the least of
-        # the other terms), so that a clamp into a box cannot break an inequality
+        # the intervals tightened by the inequalities (bound propagation: g_k z_k <= h - the least
+        # of the other terms), so that a clamp into an interval cannot break an inequality
         for _ in range(PROPAGATION_ROUNDS):
             changed = False
             for g, h in zip(rows, rhs, strict=True):
@@ -158,7 +160,7 @@ class InputMap:
                 break
         if np.any(zlo > zhi):
             raise ValueError("joint_network: the range of an input is empty")
-        # 3. the new inputs: independent inequality rows, then representatives with finite boxes
+        # 3. the new inputs: independent inequality rows, then representatives with finite intervals
         M, wlo, whi, kept = [], [], [], []
         for g, h in zip(rows, rhs, strict=True):
             if np.linalg.matrix_rank(np.array(M + [g])) > len(M):
@@ -186,7 +188,7 @@ class InputMap:
         if np.any(self.lo > self.hi):
             raise ValueError("joint_network: the input constraints are infeasible")
         Minv = np.linalg.inv(np.array(M))
-        # 4. the representatives that leave their boxes on the box of w: clamped
+        # 4. the representatives that leave their intervals on the interval of w: clamped
         clamps = []
         for k in range(K):
             if k in self.unit_of:
@@ -214,7 +216,7 @@ class InputMap:
         return h @ self.A.T + self.c
 
     def feasible(self, v, tol=0.0):
-        """Whether the stacked inputs v (n,) meet the boxes, equalities and inequalities of the
+        """Whether the stacked inputs v (n,) meet the intervals, equalities and inequalities of the
         case on the representatives (up to tol)."""
         v = np.asarray(v, dtype=float)
         # the representatives: the roots' own inputs (scale 1, shift 0)
@@ -319,7 +321,7 @@ def _block_diag(blocks):
 
 
 def _interval(g, lo, hi):
-    """[min, max] of g . z over the box [lo, hi] (a zero coefficient of an infinite bound: 0)."""
+    """[min, max] of g . z over the interval [lo, hi] (zero times an infinite bound: 0)."""
     lower = sum(a * (lo[i] if a > 0 else hi[i]) for i, a in enumerate(g) if a != 0)
     upper = sum(a * (hi[i] if a > 0 else lo[i]) for i, a in enumerate(g) if a != 0)
     return float(lower), float(upper)

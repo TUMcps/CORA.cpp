@@ -68,9 +68,9 @@ Interval Interval::atan2(const Interval &I2) const {
     const Tensor r1 = inf_.atan2(I2.inf()), r2 = inf_.atan2(I2.sup());
     // 2. and at the other two
     const Tensor r3 = sup_.atan2(I2.inf()), r4 = sup_.atan2(I2.sup());
-    // 3. the corner hull is an enclosure only where the box misses the branch cut
+    // 3. the corner hull is an enclosure only where the interval misses the branch cut
     const Tensor zero = inf_.zeros_like();
-    // 4. where the box misses the cut
+    // 4. where the interval misses the cut
     const Tensor off_cut = I2.inf().greater(zero).add(inf_.greater(zero)).add(sup_.less(zero));
     // 5. pi rounded up: twice acos(0), widened by a few ulp
     const double kUp = 2.0 * (1.0 + 4 * machine_eps(inf_.dtype()));

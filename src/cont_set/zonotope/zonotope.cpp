@@ -21,7 +21,7 @@
 //           c - center (batch..., n)
 //           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
 //           M - center of a matrix zonotope (batch..., r, c)
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           C - a capsule of dimension n
 //           cZ - a constrained zonotope of dimension n; with a method: conversions.cpp
 //           E - an ellipsoid of dimension n; with a method: conversions.cpp

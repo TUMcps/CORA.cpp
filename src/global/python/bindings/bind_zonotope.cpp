@@ -159,7 +159,7 @@ void bind_zonotope(py::module_ &m) {
             .def("linear_combination", &Zonotope::linear_combination, py::arg("Z2"),
                  docs::Zonotope_linear_combination)
             .def("reduce", &Zonotope::reduce, py::arg("order") = 1, docs::Zonotope_reduce)
-            // the reduction by the share of the box
+            // the reduction by the share of the interval
             .def("reduce_adaptive", &Zonotope::reduce_adaptive, py::arg("diag_percent"),
                  docs::Zonotope_reduce_adaptive)
             .def("reduce_pca", &Zonotope::reduce_pca, docs::Zonotope_reduce_pca)
@@ -204,7 +204,7 @@ void bind_zonotope(py::module_ &m) {
                     return Z.convex_hull(point_of(S, "the point"));
                 },
                 py::arg("S"), docs::Zonotope_convex_hull)
-            // intersect with a box or a zonotope
+            // intersect with an interval or a zonotope
             .def(
                 "intersect",
                 [](const Zonotope &Z, const py::object &S, const std::string &method) {
@@ -347,7 +347,7 @@ void bind_zonotope(py::module_ &m) {
                     return py::make_tuple(res, matrix(subspace));
                 },
                 py::arg("tol") = py::none(), docs::Zonotope_is_full_dim_subspace)
-            // equality with a zonotope, a box or a point
+            // equality with a zonotope, an interval or a point
             .def(
                 "isequal",
                 [](const Zonotope &Z, const py::object &S, Tol tol) {

@@ -4,10 +4,10 @@
 // first set; for a linear flow with `certified`, by a row of the invariant, as CORALean's
 // Location.guardOrientFloat?, and no filtering if no row certifies a side). A set is kept if the
 // flow at the center of its projection onto the hyperplane points along the normal, or else if the
-// flow over a box of the projection (in the Gram-Schmidt basis of the normal, reduced by PCA to
-// order 1) can: sup(a'(A x + u)) > 0 for x in it and u in U. For a nonlinear flow CORA bounds a' f
-// over that box by a Taylor model; CORA.cpp bounds it by the second-order Taylor form with the
-// Hessian over the box, which is as exact for an affine f (docs/cora-differences.md). With
+// flow over a box of the projection (in the Gram-Schmidt basis of the normal, reduced by PCA
+// to order 1) can: sup(a'(A x + u)) > 0 for x in it and u in U. For a nonlinear flow CORA bounds a'
+// f over that box by a Taylor model; CORA.cpp bounds it by the second-order Taylor form with
+// the Hessian over the box, which is as exact for an affine f (docs/cora-differences.md). With
 // `certified` a linear flow drops a set only where the flow set is certified strictly inward (CORA
 // drops at sup <= 0, which loses a run tangential to the guard).
 //
@@ -133,7 +133,7 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
 // The flow over a set -----------------------------------------------------------------------------
 
 /// An upper bound of a' f(z) over z in R x box(U): the second-order Taylor form at the center,
-/// a' f(z_c) + |a' J(z_c) G| 1 + 1/2 sum_i |a_i| g' max|H_i(Z)| g with g the box radius of Z;
+/// a' f(z_c) + |a' J(z_c) G| 1 + 1/2 sum_i |a_i| g' max|H_i(Z)| g with g the interval radius of Z;
 /// exact for an affine f, as CORA's Taylor model of the flow.
 double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const Zonotope &R,
                                 const Zonotope &U) {
@@ -148,7 +148,7 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
     const Tensor AB = inputs ? Tensor::concat({J.x, J.u}, -1) : J.x;
     double bound = a_t.matmul(sys.dynamics(R.center(), Ubox_center).expand_dims(-1)).item() +
                    a_t.matmul(AB).matmul(Z.generators().matrix_transpose()).abs().sum().item();
-    // the remainder by the Hessian over the box of Z
+    // the remainder by the Hessian over the interval enclosure of Z
     const Interval box = Z.interval();
     const int64_t n = sys.dim(), m = sys.input_dim(), dz = n + m;
     // the ranges take columns
@@ -252,7 +252,8 @@ double aux_level_flow_at(const NonlinearSys &sys, const LevelSet &guard, double 
 }
 
 /// Whether the flow may point out along the gradient at some point of the set S: the fast test at
-/// the center, then the upper bound of outside * grad g' f over the PCA box of S by Taylor models.
+/// the center, then the upper bound of outside * grad g' f over the PCA box of S by Taylor
+/// models.
 bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double outside, const Set &S,
                           const Zonotope &U_state) {
     const auto *sys = std::get_if<NonlinearSys>(&loc.flow());
@@ -263,7 +264,7 @@ bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double out
     if (aux_level_flow_at(*sys, guard, outside, S->center(), U_state) > 0) {
         return true;
     }
-    // the models of the states and, if there are inputs, of the input box
+    // the models of the states and, if there are inputs, of the input interval
     const Zonotope R = priv_zonotopes(S).front().reduce_pca();
     const std::vector<Taylm> t = sys->input_dim() > 0
                                      ? Taylm::from_zonotope_and_box(R, U_state.interval())

@@ -34,7 +34,7 @@
 
 namespace cora::lean {
 
-/// The result of vertices: the corner matrices and a box E that encloses the rounding errors.
+/// The result of vertices: the corner matrices and an interval E that encloses the rounding errors.
 struct MatrixVertices {
     /// The vertices of the interval matrix.
     std::vector<Tensor> V;
@@ -47,10 +47,10 @@ class MatZonotope;
 /// An interval matrix of exact values, and its operations of the oracle.
 class IntervalMatrix {
   public:
-    /// The interval matrix of a box of matrices.
+    /// The interval matrix of the bounds, an Interval of shape (r, c).
     explicit IntervalMatrix(Interval bounds) : bounds_(std::move(bounds)) {}
 
-    /// The box around the interval matrix.
+    /// The bounds of the interval matrix, as an Interval.
     const Interval &interval() const noexcept { return bounds_; }
 
 
@@ -82,11 +82,11 @@ class IntervalMatrix {
     /// origin), as the oracle decides: true is certain.
     bool representsa(const std::string &type, double tol = 0) const;
 
-    /// The corner matrices (2^(m n), at most 2^20, repetitions kept) and a box E that encloses
-    /// the rounding errors.
+    /// The corner matrices (2^(m n), at most 2^20, repetitions kept) and an interval E that
+    /// encloses the rounding errors.
     MatrixVertices vertices() const;
 
-    /// An upper bound of the volume of the box of the entries.
+    /// An upper bound of the volume of the interval matrix as a set of its entries.
     double volume() const;
 
     /// The same set as a matrix zonotope (CORALean's Zonotope.ofIntervalMat).

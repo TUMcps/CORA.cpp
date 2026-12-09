@@ -58,7 +58,7 @@ void priv_register_zonotope_alpha();
 
 // The parts of a batch ----------------------------------------------------------------------------
 
-/// The children of a batch: the boxes, their cases and their split ids.
+/// The children of a batch: the intervals, their cases and their split ids.
 struct Children {
     Tensor x, r, cases, splits;
 };
@@ -124,7 +124,7 @@ class ConZonotopeBounding : public Bounding {
                                  std::map<std::string, double> &stats,
                                  AttackResult &found) override;
 
-    /// The zonotack candidates of the boxes (x, r) of the cases, unrefined (the attack).
+    /// The zonotack candidates of the intervals (x, r) of the cases, unrefined (the attack).
     bool zonotack_attack(NnProblem &problem, AttackResult &found);
 
   private:
@@ -132,7 +132,7 @@ class ConZonotopeBounding : public Bounding {
         bool found = false;
         Children children;
         int64_t verified = 0;       ///< the sum of the next three
-        int64_t check_verified = 0; ///< boxes of the batch the check decides
+        int64_t check_verified = 0; ///< intervals of the batch the check decides
         int64_t empty_children = 0; ///< children the refinement leaves empty
         int64_t point_children = 0; ///< point children, checked and dropped
     };
@@ -167,7 +167,7 @@ class ConZonotopeBounding : public Bounding {
     std::string aux_relu_bab(NnProblem &problem, std::map<std::string, double> &stats);
     // the ReLU-split branch and bound with CROWN's node bound (refinement_method "crown-bab")
     std::string aux_crown_bab(NnProblem &problem, std::map<std::string, double> &stats);
-    // their parts: box i's center, radius and case; the options; the open polytopes; the roots
+    // their parts: interval i's center, radius and case; the options; the open polytopes; the roots
     std::tuple<Tensor, Tensor, Tensor> aux_box(const NnProblem &problem, int64_t i) const;
     CrownBabOptions aux_crown_bab_options(const NnProblem &problem) const;
     /// affine-bab's one-row polytopes (their place in the slopes' rows), their slopes per ReLU
@@ -195,8 +195,8 @@ class ConZonotopeBounding : public Bounding {
     void aux_relu_bab_slots(NnProblem &problem, const Tensor &xi, const Tensor &ri,
                             std::map<std::string, double> &stats);
     std::unique_ptr<ZonoNet> aux_root_net(double gens, const std::vector<int64_t> &per) const;
-    /// Every box by one unrecorded zonotope: a generator per moved input, a slot per neuron with
-    /// an error (lean_root_check); true: every box's polytopes are excluded.
+    /// Every interval by one unrecorded zonotope: a generator per moved input, a slot per neuron
+    /// with an error (lean_root_check); true: every interval's polytopes are excluded.
     bool aux_lean_root(const NnProblem &problem, std::map<std::string, double> &stats) const;
     bool aux_shrink_root();
     void aux_relu_bab_crown(const Tensor &xi, const Tensor &ri, const Tensor &si,

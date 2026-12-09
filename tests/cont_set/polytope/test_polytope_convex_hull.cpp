@@ -1,4 +1,4 @@
-// test_polytope_convex_hull - Polytope::convex_hull: the hull with a polytope, a box or a point
+// test_polytope_convex_hull - Polytope::convex_hull: the hull with a polytope, an interval, a point
 //
 // Property: the hull holds both sets and its vertices are vertices of one of them
 
@@ -34,7 +34,7 @@ using test::vec;
 
 namespace {
 
-/// Two squares, a box, a point, the special sets.
+/// Two squares, an interval, a point, the special sets.
 void hulls(const std::string &b) {
     const Polytope S1(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
     const Polytope S2(Tensor({{2.0, 0.0}, {3.0, 0.0}, {3.0, 1.0}, {2.0, 1.0}}));
@@ -42,7 +42,7 @@ void hulls(const std::string &b) {
     check(H.is_v_rep() && H.V().shape() == Shape{4, 2}, b + ": two squares: 4 extreme vertices");
     check(H.contains(vec({1.5, 0.5})) && !H.contains(vec({1.5, 1.5})), b + ": the points");
     const Polytope box = S1.convex_hull(Interval(vec({2.0, 0.0}), vec({3.0, 1.0})));
-    check(box.V().shape() == Shape{4, 2} && box.contains(vec({2.5, 0.5})), b + ": a box");
+    check(box.V().shape() == Shape{4, 2} && box.contains(vec({2.5, 0.5})), b + ": an interval");
     const Polytope pt = S1.convex_hull(vec({2.0, 0.5}));
     check(pt.V().shape() == Shape{5, 2} && pt.contains(vec({1.5, 0.5})), b + ": a point");
     check(S1.convex_hull(vec({0.5, 0.5})).V().shape() == Shape{4, 2}, b + ": an inner point goes");
@@ -59,9 +59,9 @@ void hulls(const std::string &b) {
           b + ": two empty sets");
     check(S1.convex_hull(Polytope::inf(2)).A().shape() == Shape{0, 2}, b + ": with R^n");
     check(S1.convex_hull(Interval::empty(2)).V().shape() == Shape{4, 2},
-          b + ": with the empty box");
+          b + ": with the empty interval");
     check(S1.convex_hull(Interval::unbounded(2)).A().shape() == Shape{0, 2},
-          b + ": with the whole box");
+          b + ": with the whole interval");
     // in 1D the hull is the interval between the extremes
     check(close(Polytope(Tensor({{0.0}, {1.0}})).convex_hull(Polytope(Tensor({{3.0}, {4.0}}))).V(),
                 {0, 4}, 0),
@@ -81,7 +81,7 @@ void refusals() {
                                          vec({1.0, std::numeric_limits<double>::infinity()})));
               },
               Error::not_supported),
-          "convex_hull: an unbounded box");
+          "convex_hull: an unbounded interval");
     ChecksScope off(false);
     check(S.convex_hull(vec({3.0, 1.0})).V().shape() == Shape{4, 2},
           "convex_hull: the same with the checks off");

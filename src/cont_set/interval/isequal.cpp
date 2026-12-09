@@ -2,7 +2,7 @@
 //
 // The bounds agree up to the tolerance (within_tol); infinite bounds must be the same. Two empty
 // members are equal, an empty and a nonempty one are not. Intervals of different shape or kind are
-// not equal. A point p is the box [p, p].
+// not equal. A point p is the interval [p, p].
 //
 // Syntax:
 //           mask = I.isequal(I2);
@@ -12,8 +12,8 @@
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
 //           I2 - an interval
-//           p - a point, with the shape of the elements: (..., n) for a box, (..., r, c) for an
-//             interval matrix; fewer dimensions are Error::dimension_mismatch
+//           p - a point, with the shape of the elements: (..., n) for an interval, (..., r, c) for
+//             an interval matrix; fewer dimensions are Error::dimension_mismatch
 //           tol - how far finite bounds may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
@@ -109,7 +109,7 @@ Mask Interval::isequal(const Tensor &p, Tol tol) const {
         aux_check_inputs(p, elem_rank_);
     }
 
-    // 1. a point as a box
+    // 1. a point as an interval
     return isequal(Interval(p, p, elem_rank_, {}), tol);
 }
 

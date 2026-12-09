@@ -8,7 +8,8 @@
 //           V = A.vertex_matrices();
 //
 // Inputs:
-//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
+//           A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n) as a
+//             column
 //
 // Outputs:
 //           V - one tensor (K, r, c) per member of the batch, K the number of distinct vertices
@@ -43,7 +44,7 @@ namespace cora::sets {
 namespace {
 
 
-/// The corners of the stacked box (..., n) as (..., 2^n, n): row c takes the upper end in
+/// The corners of the stacked interval (..., n) as (..., 2^n, n): row c takes the upper end in
 /// coordinate j where bit n - 1 - j of c is set.
 Tensor aux_corners(const Interval &v, int64_t n) {
     const int64_t corners = int64_t(1) << n;

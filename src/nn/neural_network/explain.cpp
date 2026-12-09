@@ -3,14 +3,15 @@
 // The features of the input that can be freed (given the noise radius epsilon) while the class
 // stays: the network gets a layer of the logit differences to the label and goes to its normal
 // form; the inputs are tried in an order (the least sensitive first); a feature is freed for good
-// if the network on the box of the freed features (as a zonotope) has every logit difference at
-// most 0 (a regression network: an output box of radius at most the threshold). "abstract+refine"
-// first tries reduced networks (compute_reduced_network at the rates of refine_steps, then the
-// original network) and refines them while no counterexample of the fast gradient sign method is
-// found. A feature is a pixel (freed in all channels at once) if the input size is given. The
-// attack moves only the freed features and uses the one-hot label (docs/cora-differences.md).
-// Raises Error::dimension_mismatch for sizes that do not fit the network, Error::wrong_value for a
-// label, method or option out of its range, and Error::not_supported for refinement by sensitivity.
+// if the network on the input's interval with the freed features moved (as a zonotope) has every
+// logit difference at most 0 (a regression network: an output radius at most the threshold).
+// "abstract+refine" first tries reduced networks (compute_reduced_network at the rates of
+// refine_steps, then the original network) and refines them while no counterexample of the fast
+// gradient sign method is found. A feature is a pixel (freed in all channels at once) if the input
+// size is given. The attack moves only the freed features and uses the one-hot label
+// (docs/cora-differences.md). Raises Error::dimension_mismatch for sizes that do not fit the
+// network, Error::wrong_value for a label, method or option out of its range, and
+// Error::not_supported for refinement by sensitivity.
 //
 // Syntax:
 //           e = nn.explain(x, label, epsilon);
@@ -96,7 +97,7 @@ std::vector<int64_t> aux_features(const std::vector<int64_t> &pixels,
     return features;
 }
 
-/// The box of x with the features in free_features moved by +- epsilon, as a zonotope.
+/// The interval of x with the features in free_features moved by +- epsilon, as a zonotope.
 CORA_FROM_NUMBERS Zonotope aux_input_set(const Tensor &x, double epsilon,
                                          const std::vector<int64_t> &free_features) {
     const int64_t n = x.numel(), h = int64_t(free_features.size());
@@ -111,7 +112,7 @@ CORA_FROM_NUMBERS Zonotope aux_input_set(const Tensor &x, double epsilon,
 // The specification -------------------------------------------------------------------------------
 
 /// Whether the output set meets the specification: a classifier's logit differences are at most 0,
-/// a regression network's output box has the radius at most delta.
+/// a regression network's output interval has the radius at most delta.
 bool aux_check_specs(const Zonotope &Y, double delta) {
     const Interval box = Y.interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();

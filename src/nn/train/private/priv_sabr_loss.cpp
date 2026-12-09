@@ -1,8 +1,8 @@
 // priv_sabr_loss - interval bounds around an adversarial point
 //
-// The objective of the worst-case logits of a small box (radius lambda / 2 of the noise ball's
+// The objective of the worst-case logits of a small interval (radius lambda / 2 of the noise ball's
 // width) around the end of a PGD attack from a random point of the ball, the center clamped so that
-// the box stays within a radius of the ball. Only the robust loss is minimized.
+// the interval stays within a radius of the ball. Only the robust loss is minimized.
 //
 // Syntax:
 //           auto loss = priv_sabr_loss(SabrOptions{});

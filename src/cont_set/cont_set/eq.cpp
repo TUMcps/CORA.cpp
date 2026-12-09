@@ -3,7 +3,7 @@
 // It is isequal looked up in the table of binary_pairs() for the classes of the operands, with the
 // check of the dimensions and of tol. A pair that is not in the table raises Error::noops, so S1 ==
 // S2 raises for a pair whose classes have no isequal. What tol relaxes is the class's: the bounds
-// of a box, the center and generators of a zonotope.
+// of an interval, the center and generators of a zonotope.
 //
 // Syntax:
 //           res = eq(S1, S2);

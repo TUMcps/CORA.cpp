@@ -3,8 +3,8 @@
 // Entry (i, j) of M * M is the sum over k of M(i, k) M(k, j). The entry of the result is the hull
 // of the values this sum takes over all matrices M in the interval matrix. A diagonal entry that
 // occurs twice in a product is squared as a number, so its square has the lower end 0 only where it
-// straddles 0. The matrix must be square (Error::dimension_mismatch); a box of one coordinate is
-// the 1 x 1 matrix.
+// straddles 0. The matrix must be square (Error::dimension_mismatch); an interval of one coordinate
+// is the 1 x 1 matrix.
 //
 // Syntax:
 //           S = A.exact_square();
@@ -86,7 +86,7 @@ Interval Interval::exact_square() const {
         aux_check_inputs(*this, inf_);
     }
 
-    // 1. a box of one coordinate is the 1 x 1 matrix
+    // 1. an interval of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();
         return from_matrix_bounds(square.inf_, square.sup_);

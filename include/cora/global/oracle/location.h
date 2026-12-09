@@ -2,9 +2,9 @@
 //
 // The steps of a location that CORA.cpp's hybrid reach uses, each the oracle's op of that name:
 // the guards a set may meet (pot_int), their crossings (guard_groups), the bases of the enclosure
-// (calc_basis), the sets whose flow may leave through a hyperplane (check_flow), the box of the cut
-// by a hyperplane (the dual bound of zonoGirard) and the reset image (jump). The flow is
-// x' = A x + B u + c with the input set U.
+// (calc_basis), the sets whose flow may leave through a hyperplane (check_flow), the interval
+// enclosure of the cut by a hyperplane (the dual bound of zonoGirard) and the reset image (jump).
+// The flow is x' = A x + B u + c with the input set U.
 //
 // Syntax:
 //           auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
@@ -13,8 +13,8 @@
 //
 // Outputs:
 //           hits - the (transition, set) pairs whose guard may meet the set
-//           zB - the bundle of the cut, a lean set with its error boxes
-//           Z - the reset image, a lean zonotope with its error box
+//           zB - the bundle of the cut, a lean set with its error intervals
+//           Z - the reset image, a lean zonotope with its error interval
 //
 // See also: lean/zonotope.h, lean/polytope.h, hybrid_dynamics/location/location.h
 
@@ -79,8 +79,8 @@ struct Location {
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
                                            const std::vector<cora::sets::Zonotope> &R);
 
-    /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x = gamma
-    /// (`location.guardIntersect_zonoGirard`).
+    /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x =
+    /// gamma (`location.guardIntersect_zonoGirard`).
     static ZonoBundle guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
                                                   const cora::sets::Zonotope &R0,
                                                   const std::vector<cora::sets::Zonotope> &R,

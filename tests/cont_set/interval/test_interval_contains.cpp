@@ -1,4 +1,4 @@
-// test_interval_contains - interval contains: a point in a box
+// test_interval_contains - interval contains: a point in an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -29,7 +29,7 @@ namespace {
 void contains_a_point(const std::string &b) {
     const Interval I(vec({0.0, -1.0}), vec({2.0, 1.0}));
     check(I.contains(vec({1.0, 0.0})), b + ": an inner point");
-    check(I.contains(vec({0.0, 1.0})), b + ": a corner belongs to the box");
+    check(I.contains(vec({0.0, 1.0})), b + ": a corner belongs to the interval");
     check(!I.contains(vec({2.1, 0.0})), b + ": past the upper bound");
     check(!I.contains(vec({1.0, -1.5})), b + ": below the lower bound");
 }

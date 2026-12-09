@@ -50,8 +50,8 @@ void the_dimensions_follow_the_arguments(const std::string &b) {
     }
 }
 
-/// The eigenvalues are in the box: the real parts add up (the trace) inside [n low, n high], and
-/// the same seed gives the same system.
+/// The eigenvalues are in the interval: the real parts add up (the trace) inside [n low, n high],
+/// and the same seed gives the same system.
 void the_eigenvalues_are_in_the_box(const std::string &b) {
     cora::Rng rng(4), same(4);
     const Interval real(test::vec({-3.0}), test::vec({-1.0})),
@@ -60,7 +60,7 @@ void the_eigenvalues_are_in_the_box(const std::string &b) {
         const LinearSys sys = LinearSys::generate_random(rng, 6, 1, 1, real, imaginary);
         const double trace = sys.A().trace().item();
         check(trace <= -6.0 + 1e-8 && trace >= -18.0 - 1e-8,
-              b + ": the real parts add up inside the box");
+              b + ": the real parts add up inside the interval");
         check(sys == LinearSys::generate_random(same, 6, 1, 1, real, imaginary),
               b + ": repeatable");
     }
@@ -77,7 +77,7 @@ void checks_and_their_switch(const std::string &b) {
                       rng, 3, 1, 1, Interval(test::vec({-2.0, -1.0}), test::vec({-1.0, 0.0})));
               },
               Error::wrong_value),
-          b + ": a box of two dimensions");
+          b + ": an interval of two dimensions");
     ChecksScope off(false);
     check(LinearSys::generate_random(rng, 3).dim() == 3, b + ": with the checks off");
 }

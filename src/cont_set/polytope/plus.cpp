@@ -1,4 +1,4 @@
-// plus - the Minkowski sum of a polytope with a polytope, a box or a point
+// plus - the Minkowski sum of a polytope with a polytope, an interval or a point
 //
 // The sum is exact. R^n absorbs, the empty set annihilates (up to 1e-10) and the origin is neutral.
 // Two vertex sets sum to all pairs of vertices, the second varying slowest; the other pairs of
@@ -13,7 +13,7 @@
 // Inputs:
 //           P - polytope of dimension n
 //           S - polytope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           v - vector (..., n)
 //
 // Outputs:

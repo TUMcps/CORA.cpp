@@ -1,10 +1,9 @@
-// test_lean_polytope_constraints - the halfspaces a Polytope holds, built from a box and by the
+// test_lean_polytope_constraints - the halfspaces of a Polytope of an interval or an intersection
 //
-// intersection of two, against the CORALean oracle
-//
-// The constructor of the halfspace form and its accessor constraints(), bit for bit, on the sets
-// the benchmarks build: the polytope of a box (reach-avoid specifications, hybrid guards) and the
-// rows that the intersection of two halfspace polytopes stacks. The facets of a vertex polytope
+// The constructor of the halfspace form and its accessor constraints(), bit for bit against the
+// CORALean oracle, on the sets the benchmarks build: the polytope of an interval (reach-avoid
+// specifications, hybrid guards) and the rows that the intersection of two halfspace polytopes
+// stacks. The facets of a vertex polytope
 // (CORALean's VPolytope.hPolytope, qhull in CORA) have no oracle op and are not compared.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -63,7 +62,7 @@ int main() {
         return 0;
     }
 
-    // the polytope of a box: two rows per dimension
+    // the polytope of an interval: two rows per dimension
     oracle::run("interval.polytope", [](oracle::Random &rnd) {
         for (const int n : {1, 2, 4}) {
             const Interval I = rnd.box(n);

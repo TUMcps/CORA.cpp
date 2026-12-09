@@ -21,7 +21,7 @@
 //           cz - a constrained zonotope of dimension n
 //           P - a bounded polytope of dimension n
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           n - the dimension, at least 1 for empty and origin
 //
 // Outputs:

@@ -117,7 +117,7 @@ PolyZonotope PolyZonotope::from_interval(const cora::sets::Interval &I) {
 
 // Operations ---------------------------------------------------------------------------------
 
-// the sums: a polynomial zonotope, a zonotope, a box, a point
+// the sums: a polynomial zonotope, a zonotope, an interval, a point
 PolyZonotope PolyZonotope::plus(const PolyZonotope &Q) const {
     return aux_set("polyZonotope.plus", {{"P", *this}, {"Q", Q}});
 }
@@ -270,7 +270,7 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &Q) const {
     return aux_set("polyZonotope.convHull", {{"P", *this}, {"Q", Q}});
 }
 
-// the products, the partition and the box
+// the products, the partition and the interval
 PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &Q, int64_t n, int64_t k,
                                       int64_t m) const {
     return aux_set("polyZonotope.matMap", {{"P", *this}, {"Q", Q}, {"n", n}, {"k", k}, {"m", m}});
@@ -339,7 +339,7 @@ cora::sets::PolyZonotope PolyZonotope::gather() const {
     };
     if (!zero(inf) || !zero(sup)) {
         CORA_FAIL(Error::wrong_value,
-                  "lean: a polynomial zonotope with an error box does not cross");
+                  "lean: a polynomial zonotope with an error interval does not cross");
     }
     // the rows of CORA's columns
     return {c_.gather().squeeze(-1),

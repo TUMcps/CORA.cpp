@@ -74,7 +74,7 @@ class Constructor(unittest.TestCase):
         self.assertEqual(P.G.shape, (2, 2))
         self.assertEqual(P.E.shape, (2, 2))
         self.assertEqual(list(P.id), [1, 2])
-        # a zonotope and a box convert with E = I
+        # a zonotope and an interval convert with E = I
         Z = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
         np.testing.assert_array_equal(Z.E, np.eye(2, dtype=int))
         box = cora.sets.PolyZonotope(cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
@@ -179,7 +179,7 @@ class Factors(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             P.only_id([1, 1])
 
-    # a factor fixed to a value or to a box
+    # a factor fixed to a value or to an interval
     def test_get_subset(self):
         P = known()
         S = P.get_subset([1], np.array([0.5]))

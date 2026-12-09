@@ -1,14 +1,15 @@
-"""nonlinear_property - a VNN-LIB 2.0 property beyond polytopes: branch and bound on the input box
+"""nonlinear_property - a VNN-LIB 2.0 property beyond polytopes: branch and bound on the inputs
 
 A property whose assertions multiply variables or compare inputs with outputs (VNN-COMP 2026's
 adaptive_cruise_control_non_linear: (>= (* X[0,0] 200.0) (* X[0,1] X[0,1])), (!= Y[0,0] 0.0)) is no
-union of output polytopes. It is decided on boxes of the inputs instead: the network's outputs on
-a box are bounded by zonotopes (cora.nn.NeuralNetwork.evaluate_zonotope_batch), every assertion is
-evaluated on the intervals of the inputs and the outputs in three-valued logic (Kleene's and, or:
-can it hold, can it fail), and a box on which some assertion cannot hold is safe. The other
-boxes are halved along their widest input (relative to the property's box) until all are safe
-(unsat) or the time is over (unknown); the centers and random points of the open boxes are tried
-on the way, each as the scoring's check of a written counterexample decides (sat).
+union of output polytopes. It is decided on intervals of the inputs instead: the network's outputs
+on an interval are bounded by zonotopes (cora.nn.NeuralNetwork.evaluate_zonotope_batch), every
+assertion is evaluated on the intervals of the inputs and the outputs in three-valued logic
+(Kleene's and, or: can it hold, can it fail), and an interval on which some assertion cannot hold is
+safe. The other intervals are halved along their widest input (relative to the property's interval)
+until all are safe (unsat) or the time is over (unknown); the centers and random points of the open
+intervals are tried on the way, each as the scoring's check of a written counterexample decides
+(sat).
 
 The scoring replays a counterexample with onnxruntime in float32, whose rounding can cross a
 threshold that the real network only touches (adaptive_cruise_control's clamp to 100.001: its
@@ -27,10 +28,10 @@ Syntax:
 Inputs:
           query - the query of the property, vnnlib.parse_query_string(text), of one network with
             one input and one output
-          xlo - the lower ends of the input boxes (B, n)
-          xhi - the upper ends of the input boxes (B, n)
-          ylo - the lower ends of the output boxes (B, m)
-          yhi - the upper ends of the output boxes (B, m)
+          xlo - the lower ends of the input intervals (B, n)
+          xhi - the upper ends of the input intervals (B, n)
+          ylo - the lower ends of the output intervals (B, m)
+          yhi - the upper ends of the output intervals (B, m)
           x - the input points (B, n)
           y - the output points (B, m)
           net - the cora.nn.NeuralNetwork in float64 that bounds the outputs
@@ -40,12 +41,12 @@ Inputs:
           check - check(x), whether the scoring accepts x as a written counterexample
 
 Outputs:
-          p - the property; p.lo and p.hi are the box of its input
-          may - per box (B) whether some point of the boxes may meet every assertion
+          p - the property; p.lo and p.hi are the interval of its input
+          may - per interval (B) whether some point of the intervals may meet every assertion
           ok - per point (B) whether the point meets every assertion
-          status - "unsat" if every box is safe, "sat" with the input x that check accepts, else
-            "unknown"
-          stats - the counts of boxes, points and candidates
+          status - "unsat" if every interval is safe, "sat" with the input x that check accepts,
+            else "unknown"
+          stats - the counts of intervals, points and candidates
 
 See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 """
@@ -64,8 +65,8 @@ import numpy as np
 
 
 class NonlinearProperty:
-    """The assertions of a 2.0 query of one network with one input and one output, the box of its
-    input from the bounds of single inputs (finite, else ValueError)."""
+    """The assertions of a 2.0 query of one network with one input and one output, the interval of
+    its input from the bounds of single inputs (finite, else ValueError)."""
 
     def __init__(self, query):
         if len(query.networks) != 1 or query.networks[0].hidden:
@@ -94,11 +95,11 @@ class NonlinearProperty:
             raise ValueError("vnnlib: the range of an input is empty")
 
     def can_hold(self, xlo, xhi, ylo, yhi):
-        """Per box (rows of xlo, xhi (B, n) and of the output bounds ylo, yhi (B, m)) whether every
-        assertion may hold on it (False: the box has no counterexample). A variable compared with
-        constants alone (Y == 0.0, Y < 100.0, (- X[0,1]) >= 0.0) is split into its cells: each
-        constant itself and the float32 values between two of them; the box may hold if some
-        product of cells may (then Y == 0 and Y != 0 never both may hold)."""
+        """Per interval (rows of xlo, xhi (B, n) and of the output bounds ylo, yhi (B, m)) whether
+        every assertion may hold on it (False: the interval has no counterexample). A variable
+        compared with constants alone (Y == 0.0, Y < 100.0, (- X[0,1]) >= 0.0) is split into its
+        cells: each constant itself and the float32 values between two of them; the interval may
+        hold if some product of cells may (then Y == 0 and Y != 0 never both may hold)."""
         bounds = {self.input.name: [np.array(xlo, float), np.array(xhi, float)],
                   self.output.name: [np.array(ylo, float), np.array(yhi, float)]}
         out = np.zeros(bounds[self.input.name][0].shape[0], dtype=bool)
@@ -130,7 +131,7 @@ class NonlinearProperty:
         for key, values in self.thresholds.items():
             own[key] = _cells_of(sorted(values))
             if key[0] == self.input.name:
-                # an input's cells within the property's box
+                # an input's cells within the property's interval
                 lo, hi = self.lo[key[1]], self.hi[key[1]]
                 own[key] = [(a, b) for a, b in own[key] if a <= hi and b >= lo]
         cells = [[]]
@@ -204,12 +205,12 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
                      max_boxes=2**22, seed=0):
     """(status, x, stats) of the property on the network within timeout seconds. net: the
     cora.nn.NeuralNetwork in float64 of the bounds; layers: its ([(W, b)], activations) for the
-    float32 error (float32_error), by which the output bounds widen. "unsat" when every box is
+    float32 error (float32_error), by which the output bounds widen. "unsat" when every interval is
     safe, "sat" with the float32 input x that check(x) accepts (the scoring's check of the written
-    counterexample), else "unknown". Per step, batch boxes; the centers, corners (and those one
-    float32 step inside) and random points of samples open boxes are replayed (replay(x): the
+    counterexample), else "unknown". Per step, batch intervals; the centers, corners (and those one
+    float32 step inside) and random points of samples open intervals are replayed (replay(x): the
     float32 outputs (B, m) as the scoring computes them) and those that meet every assertion go to
-    check; at most max_boxes open boxes."""
+    check; at most max_boxes open intervals."""
     deadline = time.monotonic() + timeout
     rng = np.random.default_rng(seed)
     width = np.where(prop.hi > prop.lo, prop.hi - prop.lo, 1.0)
@@ -217,7 +218,7 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
     stats = {"boxes": 0, "points": 0, "candidates": 0}
 
     def try_points(x):
-        # the float32 points in the box, replayed; those that meet every assertion to the check
+        # the float32 points in the interval, replayed; those that meet every assertion to the check
         x = np.unique(x.astype(np.float32), axis=0)
         x = x[np.all((x >= prop.lo) & (x <= prop.hi), axis=1)]
         stats["points"] += x.shape[0]
@@ -230,7 +231,8 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
     while lo.shape[0]:
         if time.monotonic() > deadline or lo.shape[0] > max_boxes:
             return "unknown", None, stats
-        # the next boxes, their output bounds widened by the float32 error, the ones that may hold
+        # the next intervals, their output bounds widened by the float32 error, the ones that may
+        # hold
         blo, bhi, lo, hi = lo[:batch], hi[:batch], lo[batch:], hi[batch:]
         ylo, yhi = output_bounds(net, blo, bhi)
         err = float32_error(*layers, blo, bhi)
@@ -243,7 +245,7 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
         pick = rng.permutation(blo.shape[0])[:samples]
         centers = (blo[pick] + bhi[pick]) / 2
         corners = np.where(rng.random((len(pick), blo.shape[1])) < 0.5, blo[pick], bhi[pick])
-        # a corner one float32 step inside as well (a strict bound on the box's face: X > 0)
+        # a corner one float32 step inside as well (a strict bound on the interval's face: X > 0)
         nudged = np.nextafter(corners.astype(np.float32), centers.astype(np.float32))
         inside = blo[pick] + rng.random((len(pick), blo.shape[1])) * (bhi[pick] - blo[pick])
         found = try_points(np.vstack([centers, corners, nudged, inside]))
@@ -261,13 +263,13 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
 
 def float32_error(layers, activations, lo, hi):
     """A bound (B, m) of how far a float32 evaluation of the network (onnxruntime, as the scoring
-    replays a counterexample) may lie from the real outputs on the boxes [lo, hi] (B, n) of float32
-    inputs. The rounding of an affine layer z_k = W_k h + b_k of k terms is at most
-    r_k = gamma_{k+2} (|W_k| |h| + |b_k|) (any order of summation; twice that, for the affine maps
-    that the lowering merged), |h| by intervals; it reaches the output through the Jacobian
-    d y / d z_k, bounded by interval matrices over the boxes (a ReLU's slope 1 if active, 0 if
-    inactive, [0, 1] if neither, its input widened by the errors so far). layers: [(W, b)] as
-    numpy arrays; activations: "relu" or "identity" (another: an infinite error)."""
+    replays a counterexample) may lie from the real outputs on the intervals [lo, hi] (B, n) of
+    float32 inputs. The rounding of an affine layer z_k = W_k h + b_k of k terms is at most r_k =
+    gamma_{k+2} (|W_k| |h| + |b_k|) (any order of summation; twice that, for the affine maps that
+    the lowering merged), |h| by intervals; it reaches the output through the Jacobian d y / d z_k,
+    bounded by interval matrices over the intervals (a ReLU's slope 1 if active, 0 if inactive, [0,
+    1] if neither, its input widened by the errors so far). layers: [(W, b)] as numpy arrays;
+    activations: "relu" or "identity" (another: an infinite error)."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     if any(act not in ("relu", "identity") for act in activations):
         return np.full((lo.shape[0], np.asarray(layers[-1][0]).shape[0]), np.inf)
@@ -309,8 +311,8 @@ def float32_error(layers, activations, lo, hi):
 
 
 def output_bounds(net, lo, hi):
-    """The bounds (B, m) of the network's outputs on the boxes [lo, hi] (B, n): the interval hull
-    of the output zonotopes of evaluate_zonotope_batch, widened by RELATIVE."""
+    """The bounds (B, m) of the network's outputs on the intervals [lo, hi] (B, n): the interval
+    hull of the output zonotopes of evaluate_zonotope_batch, widened by RELATIVE."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     c = (lo + hi) / 2
     r = (hi - lo) / 2
@@ -365,7 +367,7 @@ def _widen(lo, hi):
 
 
 def _interval(e, env):
-    """The interval (lo, hi) of an arithmetic expression on the boxes env {name: (lo, hi)}."""
+    """The interval (lo, hi) of an arithmetic expression on the intervals env {name: (lo, hi)}."""
     kind = type(e).__name__
     if kind == "Var":
         lo, hi = env[e.name]
@@ -446,8 +448,8 @@ def _same_var(a, b):
 
 
 def _three_valued(e, env):
-    """(may hold, may fail) per box of a Boolean expression: Kleene's and, or over comparisons of
-    intervals."""
+    """(may hold, may fail) per interval of a Boolean expression: Kleene's and, or over comparisons
+    of intervals."""
     kind = type(e).__name__
     if kind == "And":
         parts = [_three_valued(a, env) for a in e.args]

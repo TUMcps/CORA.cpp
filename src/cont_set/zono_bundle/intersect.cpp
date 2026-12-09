@@ -1,7 +1,7 @@
-// intersect - the intersection of a zonotope bundle with a bundle, a zonotope or a box
+// intersect - the intersection of a zonotope bundle with a bundle, a zonotope or an interval
 //
-// Exact: the result lists the members of both, which is what a bundle denotes. A box joins as its
-// zonotope.
+// Exact: the result lists the members of both, which is what a bundle denotes. An interval joins as
+// its zonotope.
 //
 // Syntax:
 //           R = bundle.intersect(S);
@@ -12,7 +12,7 @@
 //           bundle - a zonotope bundle of dimension n
 //           S - a zonotope bundle of dimension n
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n, not empty (Error::not_supported)
+//           I - an interval of dimension n, not empty (Error::not_supported)
 //
 // Outputs:
 //           R - the bundle of the members of bundle and of the other set; Error::dimension_mismatch
@@ -67,7 +67,8 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "intersect");
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported, std::string("intersect: the empty box has no zonotope"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("intersect: the empty interval has no zonotope"));
     }
 }
 
@@ -87,7 +88,7 @@ ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
     return aux_appended(*this, S.zonotopes());
 }
 
-// a zonotope or a box joins the bundle as one more member
+// a zonotope or an interval joins the bundle as one more member
 ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
@@ -106,7 +107,7 @@ ZonoBundle ZonoBundle::intersect(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. the box joins the bundle as a zonotope
+    // 1. the interval joins the bundle as a zonotope
     return aux_appended(*this, {I.zonotope()});
 }
 

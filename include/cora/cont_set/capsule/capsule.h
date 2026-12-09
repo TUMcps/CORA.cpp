@@ -21,7 +21,7 @@
 //           c - center (batch..., n)
 //           g - generator (batch..., n); default 0
 //           r - radius (batch...), nonnegative, or one number for every member; default 0
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           Z - a zonotope of dimension n, not a batch
 //           n - the dimension
 //
@@ -116,12 +116,12 @@ class Capsule : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The capsule that holds a box: the segment runs along a widest edge through the center and
-    /// the ball covers the half-widths of the other edges.
+    /// The capsule that holds an interval: the segment runs along a widest edge through the center
+    /// and the ball covers the half-widths of the other edges.
     explicit Capsule(const Interval &I);
 
-    /// The capsule that holds a zonotope: the box of the zonotope in the basis of the left singular
-    /// vectors of [-G, G], as a capsule, rotated back. Not a batch.
+    /// The capsule that holds a zonotope: the interval enclosure of the zonotope in the basis of
+    /// the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
     explicit Capsule(const Zonotope &Z);
 
     /// The ellipsoid of the capsule without a generator, the ball of radius r around c; a generator
@@ -130,12 +130,12 @@ class Capsule : public ContSet {
     Ellipsoid ellipsoid(const std::string &method = "exact") const;
 
     /// The polytope of the capsule: exact for a segment or a point, in one dimension, else method
-    /// "outer" encloses it by the box in the basis of the generator ("exact":
+    /// "outer" encloses it by the interval enclosure in the basis of the generator ("exact":
     /// Error::no_exact_alg, "inner": Error::not_supported).
     Polytope polytope(const std::string &method = "exact") const;
 
-    /// A zonotope that contains the capsule: the segment plus the box around the ball, with n axis
-    /// generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).
+    /// A zonotope that contains the capsule: the segment plus the interval enclosure of the ball,
+    /// with n axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).
     Zonotope zonotope() const;
 
 
@@ -144,8 +144,8 @@ class Capsule : public ContSet {
     /// The radius of a ball around the center that holds the capsule: |g| + r, (...).
     Tensor ball_radius() const;
 
-    /// Whether the capsule contains the points p (..., N, n), a capsule, a zonotope or a box, up
-    /// to tol in the distance to the axis; the points answer a mask, one flag per point (a point
+    /// Whether the capsule contains the points p (..., N, n), a capsule, a zonotope or an interval,
+    /// up to tol in the distance to the axis; the points answer a mask, one flag per point (a point
     /// (n) a flag per member); a set, for a batch, every member.
     Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
@@ -173,10 +173,10 @@ class Capsule : public ContSet {
         return contains(Z, tol);
     }
 
-    /// Whether the capsule contains the box I.
+    /// Whether the capsule contains the interval I.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
 
-    /// Whether the capsule contains the box I, by the method.
+    /// Whether the capsule contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(I, tol);
@@ -251,15 +251,15 @@ class Capsule : public ContSet {
     /// The capsule that is the origin of R^n, n >= 1.
     static Capsule origin(int64_t n);
 
-    /// The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays
-    /// and the length of the shorter one joins the radius; with a vector the center shifts; with a
-    /// box or a zonotope the center shifts by that of its box and the radius grows by the box's.
+    /// Minkowski sum with a capsule, enclosed: centers add, the longer generator stays, the shorter
+    /// one's length joins the radius; a vector shifts the center, an interval or zonotope shifts it
+    /// by its interval enclosure's center, the radius by the 2-norm of the enclosure's half-widths.
     Capsule plus(const Capsule &S) const;
 
     /// The capsule shifted by the point v.
     Capsule plus(const Tensor &v) const;
 
-    /// The sum with a box, as a capsule.
+    /// The sum with an interval, as a capsule.
     Capsule plus(const Interval &I) const;
 
     /// The sum with a zonotope, as a capsule.

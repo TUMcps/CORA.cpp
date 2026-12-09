@@ -1,14 +1,14 @@
 // test_lean_polytope - the operations of Polytope that the CORALean oracle serves
 //
 // Bit for bit where CORALean builds the same set: Inf, empty, and and cartProd of halfspace
-// polytopes (their rows stack), interval, box and center of vertices (the extremes, and the mean
-// as a box that is a point at nearest), contains (a Boolean), the polytope of a box, and the
-// vertices that convHull and enclosePoints keep (CORALean lists every point, CORA.cpp the extreme
-// ones: compared after compact 'V').
+// polytopes (their rows stack), interval, box and center of vertices (the extremes, and the
+// mean as an interval that is a point at nearest), contains (a Boolean), the polytope of an
+// interval, and the vertices that convHull and enclosePoints keep (CORALean lists every point,
+// CORA.cpp the extreme ones: compared after compact 'V').
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/Inf.m
@@ -28,7 +28,9 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
@@ -36,6 +38,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -74,14 +77,32 @@ Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
 /// The vertices of a result, reduced to the extreme ones as CORA.cpp keeps them.
 Polytope aux_extreme(const Polytope &P) { return P.compact("V"); }
 
+/// An answer with a nonempty error interval is not a polytope of doubles: gather refuses it, and
+/// takes the same answer without the error. The answer is made by hand, no oracle is asked.
+void aux_inexact_answer() {
+    const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), test::vec({1.0, 2.0}));
+    const lean::Polytope sent(P);
+    lean::Json answer = sent.to_json();
+    const std::string &dtype = sent.dtype();
+    const Polytope back = lean::Polytope::from_json(dtype, answer).gather();
+    test::check(test::close(back.A(), P.A(), 0) && test::close(back.b(), P.b(), 0),
+                "gather: an exact answer");
+    answer.set("E", lean::Interval(Interval(test::vec({0.0}), test::vec({1.0}))).to_json());
+    test::check(!lean::Polytope::from_json(dtype, answer).exact(), "an answer with an error");
+    test::check(test::raises([&] { lean::Polytope::from_json(dtype, answer).gather(); },
+                             Error::wrong_value, "lean: the oracle's polytope"),
+                "gather: a nonempty error interval");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    aux_inexact_answer();
     if (!oracle::available()) {
-        return 0;
+        return test::finish("lean polytope");
     }
     oracle::run("polytope.Inf",
                 [](oracle::Random &) { oracle::check(Polytope::inf(3), lean::Polytope::inf(3)); });
@@ -110,12 +131,12 @@ int main() {
     });
     oracle::run("polytope.center", [](oracle::Random &rnd) {
         const Polytope P(aux_sphere(rnd, 3, 7));
-        // the mean of the vertices is the oracle's box at nearest, a point
+        // the mean of the vertices is the oracle's interval at nearest, a point
         const Tensor mean = P.center("avg");
         const lean::Interval theirs = lean::Polytope(P).center();
         oracle::check(mean, theirs);
     });
-    // a box and a zonotope inside and outside
+    // an interval and a zonotope inside and outside
     oracle::run("polytope.contains", [](oracle::Random &rnd) {
         const Polytope P = aux_halfspaces(rnd, 3, 2);
         const Tensor c = rnd.point(3) * 0.0;

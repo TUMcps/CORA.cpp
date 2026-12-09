@@ -2,8 +2,9 @@
 //
 //           T = {sum_m c_m a^m + r | a_i in [-1, 1], r in [rl, ru]}
 //
-// The constant and the range models have no dependency on the variables; the models of a box or a
-// zonotope make the variables of their coordinates, which the models of one call share, so that
+// The constant and the range models have no dependency on the variables; the models of an interval
+// or a zonotope make the variables of their coordinates, which the models of one call share, so
+// that
 // x - x is 0 and not an interval. The remainder is zero unless a range gives one.
 //
 // Syntax:
@@ -23,19 +24,19 @@
 //           lo - the lower end of the range of from_range
 //           hi - the upper end of the range of from_range, not below lo (Error::wrong_value)
 //           vars - the number of variables a_1, ..., a_vars, nonnegative (Error::wrong_value)
-//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value)
+//           I - a bounded interval of dimension n, not empty and not a batch (Error::wrong_value)
 //           Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value)
-//           U - a bounded box of dimension m, as I
+//           U - a bounded interval of dimension m, as I
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value);
 //             default 6
 //
 // Outputs:
 //           T - the model of the constant c, or the model of the range [lo, hi]: the midpoint as
 //             the constant and the half-width as the remainder, without dependency on the variables
-//           x - one model per coordinate: the center and the radius times a variable for a box
-//             (one variable per coordinate), the center and the generators times their variables
-//             for a zonotope (one variable per generator); with U, the models of Z followed by
-//             those of U over the p + m variables
+//           x - one model per coordinate: the center and the radius times a variable for an
+//             interval (one variable per coordinate), the center and the generators times their
+//             variables for a zonotope (one variable per generator); with U, the models of Z
+//             followed by those of U over the p + m variables
 //
 // See also: evaluate, interval
 //

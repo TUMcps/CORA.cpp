@@ -1,4 +1,4 @@
-// test_interval_intersect - interval intersect: the common part of two boxes, or the empty box
+// test_interval_intersect - interval intersect: the common part of two intervals, or the empty one
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -41,16 +41,16 @@ void intersect_of_overlapping_boxes(const std::string &b) {
               close(R.sup(), std::vector<double>{2.0, 0.0}),
           b + ": the larger infimum and the smaller supremum");
     const Set S = intersect(I1, I2);
-    check(close(S.as<Interval>().inf(), R.inf()), b + ": the registry gives the same box");
+    check(close(S.as<Interval>().inf(), R.inf()), b + ": the registry gives the same interval");
 }
 
-/// Disjoint boxes give the empty interval (its mask flags it, its bounds keep n); a gap of at most
-/// eps does not, and its bounds are put in order as CORA does.
+/// Disjoint intervals give the empty interval (its mask flags it, its bounds keep n); a gap of at
+/// most eps does not, and its bounds are put in order as CORA does.
 void intersect_of_disjoint_boxes(const std::string &b) {
     const Interval I1(vec({0.0, 0.0}), vec({1.0, 1.0})), I2(vec({0.5, 2.0}), vec({2.0, 3.0}));
     const Interval R = I1.intersect(I2);
     check(R.is_empty() && R.dim() == 2 && R.inf().shape() == std::vector<int64_t>({2}),
-          b + ": disjoint boxes are empty");
+          b + ": disjoint intervals are empty");
     check(I1.intersect(R).is_empty() && R.intersect(I1).is_empty(), b + ": empty stays empty");
     const double gap = std::numeric_limits<double>::epsilon() / 2;
     const Interval touching(vec({1.0 + gap}), vec({2.0}));
@@ -72,7 +72,7 @@ void intersect_of_a_batch(const std::string &b) {
           b + ": a batch of meeting and disjoint members");
 }
 
-/// A point is in the intersection exactly when it is in both boxes.
+/// A point is in the intersection exactly when it is in both intervals.
 void intersect_is_the_set_intersection(const std::string &b) {
     cora::Rng rng(5);
     for (int trial = 0; trial < 20; ++trial) {
@@ -89,7 +89,7 @@ void intersect_is_the_set_intersection(const std::string &b) {
     }
 }
 
-/// Boxes of different dimension are refused; with the checks off the result is the same.
+/// Intervals of different dimension are refused; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Interval S(vec({0, -1}), vec({1, 1})), S3(vec({0, -1, 0}), vec({1, 1, 2}));
     check(test::raises([&] { S.intersect(S3); }, Error::dimension_mismatch),

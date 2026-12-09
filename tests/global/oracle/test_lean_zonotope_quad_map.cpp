@@ -2,9 +2,10 @@
 //
 // CORA's quadMap of one zonotope is Zonotope.quadMapTri (MR !921): M = ([c G]' Q) [c G] with every
 // dot product summed from its last entry, the center M_00 plus the halved squares, the squares and
-// then the strict lower triangle of M + M' as generators. The caller's nonzeroFilter and the box of
-// a single nonzero output are applied to the oracle's set. The inputs are random zonotopes and the
-// recorded calls of TRAF22 and ROBE25_1 (data/quad_map_steps.txt, dumped from CORA.cpp).
+// then the strict lower triangle of M + M' as generators. The caller's nonzeroFilter and the
+// box of a single nonzero output are applied to the oracle's set. The inputs are random
+// zonotopes and the recorded calls of TRAF22 and ROBE25_1 (data/quad_map_steps.txt, dumped from
+// CORA.cpp).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026

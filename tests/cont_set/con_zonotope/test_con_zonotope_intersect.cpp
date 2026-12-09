@@ -34,8 +34,8 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: [0, 2] and [1, 3] meet in [1, 2], through the agreement row; a zonotope and a
-/// box.
+/// Hand-computed: [0, 2] and [1, 3] meet in [1, 2], through the agreement row; a zonotope and an
+/// interval.
 void intersect_known(const std::string &b) {
     const ConZonotope A(vec({1.0}), Tensor({{1.0}}));
     const ConZonotope B(vec({2.0}), Tensor({{1.0}}));
@@ -54,7 +54,7 @@ void intersect_known(const std::string &b) {
     check(close(D.interval().inf(), {0.5, 0.5}, 1e-9), b + ": a point of the segment");
     const ConZonotope E = A.intersect(Interval(vec({1.5}), vec({4.0})));
     check(close(E.interval().inf(), {1.5}, 1e-9) && close(E.interval().sup(), {2}, 1e-9),
-          b + ": a box");
+          b + ": an interval");
     check(A.intersect(Interval(vec({5.0}), vec({6.0}))).interval().is_empty(),
           b + ": disjoint sets");
     const Set via_set = intersect(A, Set(B));

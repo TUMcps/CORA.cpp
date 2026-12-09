@@ -21,16 +21,16 @@
 //           nn - a dense chain whose weights are torch tensors with gradients
 //           c - centers of the input zonotopes (B, n)
 //           G - generators of the input zonotopes (B, q, n)
-//           l - lower ends of the input boxes (B, n)
-//           u - upper ends of the input boxes (B, n)
+//           l - lower ends of the input intervals (B, n)
+//           u - upper ends of the input intervals (B, n)
 //           options - the options of evaluate_zonotope_batch (default ZonotopeBatchOptions())
 //           exact - whether the gradient goes through the bounds of the lines (default true)
 //
 // Outputs:
 //           Y - the output zonotopes: centers c (B, m), generators G (B, q + errors, m), radius dr
 //             (B, m)
-//           yl - lower ends of the output boxes (B, m)
-//           yu - upper ends of the output boxes (B, m)
+//           yl - lower ends of the output intervals (B, m)
+//           yu - upper ends of the output intervals (B, m)
 //
 // See also: cora/nn/train/options.h, cora/nn/neural_network/neural_network.h
 //

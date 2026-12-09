@@ -41,7 +41,7 @@ using namespace cora::sets;
 namespace {
 
 /// The polytope of the vertices (a matrix), the halfspaces (A, b) with the equalities (Ae, be) or
-/// a box.
+/// an interval.
 Polytope polytope_of(const py::object &first, const py::object &b, const py::object &Ae,
                      const py::object &be) {
     if (Ae.is_none() != be.is_none()) {
@@ -67,7 +67,7 @@ Polytope polytope_of(const py::object &first, const py::object &b, const py::obj
                     point_of(be, "be"));
 }
 
-/// A polytope from Python: a Polytope, or a box as one.
+/// A polytope from Python: a Polytope, or an interval as one.
 Polytope polytope_arg(const py::handle &o) {
     if (py::isinstance<Polytope>(o)) {
         return py::cast<Polytope>(o);
@@ -164,7 +164,7 @@ void bind_polytope(py::module_ &m) {
                 if (py::isinstance<ContSet>(S)) {
                     return P.intersect(polytope_arg(S));
                 }
-                // intersection with a polytope, a box or a point
+                // intersection with a polytope, an interval or a point
                 return P.intersect(point_of(S, "the point"), tol);
             },
             py::arg("S"), py::arg("tol") = py::none(), docs::Polytope_intersect_3)

@@ -1,15 +1,15 @@
-// split - a box cut into two halves at the center of one coordinate
+// split - an interval cut into two halves at the center of one coordinate
 //
 // The coordinate n is cut at its center (inf + sup) / 2: the lower half has the center as upper
-// bound there, the upper half as lower bound. The other coordinates stay. The interval must be a
-// box, not an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value)
-// with finite bounds (Error::wrong_value): a coordinate with an infinite bound has no center.
+// bound there, the upper half as lower bound. The other coordinates stay. The interval must not be
+// an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value) with
+// finite bounds (Error::wrong_value): a coordinate with an infinite bound has no center.
 //
 // Syntax:
 //           [I1, I2] = I.split(n);
 //
 // Inputs:
-//           I - a box of dimension d with bounds (batch..., d)
+//           I - an interval of dimension d with bounds (batch..., d)
 //           n - the coordinate to cut, 0-based, in 0..d-1
 //
 // Outputs:

@@ -5,7 +5,8 @@
 // nonconvex set (docs/cora-differences.md). With a second set the dependent parts of both are
 // combined as such chords of themselves and then with each other (linear_combination). The
 // independent generators are the pairings (half sums, half differences) of the two independent
-// blocks and one zero generator. A zonotope or a box is converted to a polynomial zonotope first.
+// blocks and one zero generator. A zonotope or an interval is converted to a polynomial zonotope
+// first.
 //
 // Syntax:
 //           hull = pZ.convex_hull();
@@ -17,7 +18,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //           S - a polynomial zonotope of dimension n
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //
 // Outputs:
 //           hull - a polynomial zonotope that contains both sets; Error::dimension_mismatch if the

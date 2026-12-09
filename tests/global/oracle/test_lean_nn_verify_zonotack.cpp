@@ -8,9 +8,10 @@
 // prepend or append), the falsification (vertices or centers; attack-first, bound-first, the root
 // check first), the input splits (input radius or the F-radius gradient, 2 or 3 pieces of 1 or 2
 // dimensions) and the refinement (passes, least move, stale factors); short budgets of batches.
-// Also CORA's ReLU rows counted (the oracle builds none), a point box, and out of memory in a batch
-// (half the batch, or the branch and bound open) against the oracle at the batch that follows. The
-// boxes are binary32, every row finite (the oracle's scope); a zero is compared as +0.
+// Also CORA's ReLU rows counted (the oracle builds none), a point interval, and out of memory in a
+// batch (half the batch, or the branch and bound open) against the oracle at the batch that
+// follows. The intervals are binary32, every row finite (the oracle's scope); a zero is compared as
+// +0.
 
 // Authors:       Claude Opus 5.5
 // Written:       03-December-2026
@@ -69,7 +70,7 @@ Tensor aux_binary32(const Tensor &t) {
     return Tensor::like(t, v, t.shape());
 }
 
-/// A property of `cases` boxes of half-width `w` around random centers, with the polytopes
+/// A property of `cases` intervals of half-width `w` around random centers, with the polytopes
 /// `y_0 - y_j <= offset` per case (K = 1) or the two rows of y_0 <= offset and -y_1 <= offset.
 NnProperty aux_property(oracle::Random &rnd, int64_t n, int64_t m, int64_t cases, double w,
                         int64_t K, double offset) {
@@ -101,7 +102,7 @@ NnProperty aux_property(oracle::Random &rnd, int64_t n, int64_t m, int64_t cases
     return p;
 }
 
-/// The least first row A_0 y of the first polytope over random points of the first box.
+/// The least first row A_0 y of the first polytope over random points of the first interval.
 double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnProperty &p) {
     const int64_t n = p.lo.shape()[1], m = p.A.shape()[2];
     std::vector<double> u;
@@ -163,7 +164,7 @@ void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnPro
         const int64_t B = trace.x[i].shape()[0];
         test::check(std::size_t(B) == sets.size(),
                     what + " batch " + std::to_string(i) + ": the oracle's number of sets");
-        // each set's box, its lower bounds and its case
+        // each set's interval, its lower bounds and its case
         const std::vector<double> cases = trace.cases[i].data();
         for (int64_t j = 0; j < std::min(B, int64_t(sets.size())); ++j) {
             const std::string at =
@@ -278,7 +279,7 @@ int main() {
             o.project_stale_factors = false;
             aux_check_run("small " + name + " center", small, p, o);
         }
-        // a deeper net on a wider box: many batches, the queue to the budget or empty
+        // a deeper net on a wider interval: many batches, the queue to the budget or empty
         const NeuralNetwork deep = aux_net(rnd, {4, 16, 16, 3}, 0.5);
         const NnProperty wide_box = aux_property(rnd, 4, 3, 1, 0.5, 1, 0.0);
         const double low = aux_least_row(rnd, deep, wide_box);
@@ -316,7 +317,7 @@ int main() {
             o.num_relu_constraints = std::numeric_limits<double>::infinity();
             aux_check_run("small ReLU rows", small, p, o);
         }
-        // a point box inside the verified margin: its point children checked and dropped
+        // a point interval inside the verified margin: its point children checked and dropped
         {
             NnProperty p = base;
             p.hi = p.lo;

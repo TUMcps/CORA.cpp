@@ -1,4 +1,4 @@
-// test_interval_masks - the predicates of a batch of boxes answer one flag per member
+// test_interval_masks - the predicates of a batch of intervals answer one flag per member
 
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
@@ -27,7 +27,7 @@ using test::vec;
 
 namespace {
 
-/// The boxes [0, 1]^2 and [0, 2]^2 as one batch.
+/// The intervals [0, 1]^2 and [0, 2]^2 as one batch.
 Interval two_boxes() {
     return Interval::stack(
         {Interval(vec({0.0, 0.0}), vec({1.0, 1.0})), Interval(vec({0.0, 0.0}), vec({2.0, 2.0}))});
@@ -46,14 +46,14 @@ void contains_and_intersecting(const std::string &b) {
         refused = true;
     }
     check(refused, b + ": the bool of a mask of two members throws");
-    // the points of a batch meet the boxes member by member
+    // the points of a batch meet the intervals member by member
     const Tensor points({{0.5, 0.5}, {3.0, 3.0}});
     check(test::close(I.contains(points).tensor(), {1.0, 0.0}), b + ": a batch of points");
     check(test::close(I.is_intersecting(vec({1.5, 1.5})).tensor(), {0.0, 1.0}),
           b + ": is_intersecting with a point");
     const Interval far(vec({1.5, 1.5}), vec({3.0, 3.0}));
     check(test::close(I.is_intersecting(far).tensor(), {0.0, 1.0}),
-          b + ": is_intersecting with a box");
+          b + ": is_intersecting with an interval");
     // one set: a 0-d mask that is the old bool
     const Interval one(vec({0.0, 0.0}), vec({1.0, 1.0}));
     check(one.contains(vec({0.5, 0.5})).tensor().ndim() == 0, b + ": one set, a 0-d mask");

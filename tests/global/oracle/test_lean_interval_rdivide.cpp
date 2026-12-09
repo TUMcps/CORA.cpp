@@ -1,7 +1,7 @@
 // test_lean_interval_rdivide - Interval::rdivide against the CORALean oracle (its `rdivide`)
 //
 // The oracle covers a denominator that avoids 0 in every coordinate: here the coordinates
-// alternate between a positive and a negative box.
+// alternate between a positive and a negative interval.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -26,7 +26,7 @@ using namespace cora::sets;
 
 namespace {
 
-/// A box of n dimensions away from 0: [a, a + w] or [-a - w, -a] with a in [0.5, 3].
+/// An interval of n dimensions away from 0: [a, a + w] or [-a - w, -a] with a in [0.5, 3].
 Interval aux_away_from_zero(test::oracle::Random &rnd, int n) {
     std::vector<double> lo(n), hi(n);
     for (int i = 0; i < n; ++i) {

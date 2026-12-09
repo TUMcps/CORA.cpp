@@ -1,4 +1,4 @@
-// capsule - a capsule that contains a box
+// capsule - a capsule that contains an interval
 //
 // The segment runs along a widest edge through the center; the ball covers the half-widths of the
 // other edges, so its radius is their Euclidean norm.
@@ -7,9 +7,9 @@
 //           C = I.capsule();
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n); empty (Error::empty_set) or an
-//             interval matrix (Error::not_supported) or with an infinite bound (Error::wrong_value)
-//             is refused
+//           I - an interval of dimension n with bounds (batch..., n); empty (Error::empty_set) or
+//             an interval matrix (Error::not_supported) or with an infinite bound
+//             (Error::wrong_value) is refused
 //
 // Outputs:
 //           C - the capsule with the center of I, the half-width of the first widest edge as
@@ -47,16 +47,16 @@ namespace {
 /// Raises if the inputs of Interval::capsule are wrong.
 void aux_check_inputs(const Interval &I) {
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("Capsule: the box is empty"));
+        CORA_FAIL(Error::empty_set, std::string("Capsule: the interval is empty"));
     }
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("Capsule: the box must be a vector, not an interval matrix"));
+                  std::string("Capsule: the interval must be a vector, not an interval matrix"));
     }
     if (!I.is_bounded().all()) {
-        CORA_FAIL(
-            Error::wrong_value,
-            std::string("Capsule: a box with an infinite bound has no center, so no capsule"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string(
+                      "Capsule: an interval with an infinite bound has no center, so no capsule"));
     }
 }
 
@@ -72,7 +72,7 @@ Capsule Interval::capsule() const {
         aux_check_inputs(*this);
     }
 
-    // 1. half widths of the box, as a column
+    // 1. half widths of the interval, as a column
     const Tensor rad = half_width().expand_dims(-1);
     // 2. dimension
     const int64_t n = rad.shape()[rad.ndim() - 2];
@@ -87,7 +87,7 @@ Capsule Interval::capsule() const {
     const Tensor g = rad.multiply(on_axis).squeeze(-1);
     // 7. radius: the norm of the other edges
     const Tensor r = others.vector_norm(Tensor::Norm::two, -2, true).squeeze(-1).squeeze(-1);
-    // 8. capsule: centered at the box
+    // 8. capsule: at the center of the interval
     return Capsule(center(), g, r);
 }
 

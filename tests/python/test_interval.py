@@ -1,4 +1,4 @@
-"""test_interval - the Interval class in Python: a box, or a matrix of intervals.
+"""test_interval - the Interval class in Python: an interval, or a matrix of intervals.
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -87,7 +87,7 @@ class Interval(unittest.TestCase):
     def test_contains(self):
         I = cora.sets.Interval(torch.tensor([0.0, -1.0], **F64), torch.tensor([2.0, 1.0], **F64))
         self.assertTrue(np.all(I.contains(torch.tensor([1.0, 0.0], **F64))))
-        self.assertTrue(np.all(I.contains(torch.tensor([0.0, 1.0], **F64))))  # a corner belongs to the box
+        self.assertTrue(np.all(I.contains(torch.tensor([0.0, 1.0], **F64))))  # a corner belongs to it
         self.assertFalse(np.all(I.contains(torch.tensor([2.1, 0.0], **F64))))
 
     def test_mtimes_is_the_hull_of_the_image(self):
@@ -166,7 +166,7 @@ class IntervalMethods(unittest.TestCase):
         I, J = box([1.0, -1.0], [2.0, 1.0]), box([1.5, -2.0], [2.5, 0.0])
         self.assertEqual((I & J).inf.tolist(), [1.5, -1.0])
         self.assertEqual(I.intersect(J).sup.tolist(), [2.0, 0.0])
-        # disjoint boxes: empty, the bounds keep the dimension
+        # disjoint intervals: empty, the bounds keep the dimension
         empty = I.intersect(box([5.0, 5.0], [6.0, 6.0]))
         self.assertEqual(tuple(empty.inf.shape), (2,))
         self.assertTrue(empty.is_empty())
@@ -252,10 +252,10 @@ class IntervalMethods(unittest.TestCase):
 
     def test_empty_and_is_bounded(self):
         E = cora.sets.Interval.empty(3)
-        # empty and unbounded boxes
+        # empty and unbounded intervals
         self.assertEqual(tuple(E.inf.shape), (3,))
         self.assertTrue(E.is_empty() and bool(E.empty_mask.all()))
-        # an empty box is bounded, an infinite bound is not
+        # an empty interval is bounded, an infinite bound is not
         self.assertTrue(E.is_bounded())
         self.assertTrue(box([0.0], [1.0]).is_bounded())
         self.assertFalse(cora.sets.Interval.unbounded(2).is_bounded())

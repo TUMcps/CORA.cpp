@@ -8,13 +8,14 @@
 //           R = I.sum(dim);
 //
 // Inputs:
-//           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
+//           I - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n) as a
+//             column
 //           dim - the dimension to add along: 1 or 2 (Error::wrong_value otherwise); optional,
 //             default: 1, or 2 for a single row
 //
 // Outputs:
-//           R - the interval matrix of the sums (batch..., 1, c) or (batch..., r, 1); a box if the
-//             operand is a box and the result a column
+//           R - the interval matrix of the sums (batch..., 1, c) or (batch..., r, 1); an interval
+//             if the operand is an interval and the result a column
 //
 // See also: prod, plus
 

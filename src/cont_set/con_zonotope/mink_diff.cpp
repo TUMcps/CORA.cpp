@@ -6,8 +6,8 @@
 // "inner:vertices" translates by the center of S and intersects cz + g and cz - g for each
 // generator g, a subset of the difference. "inner:Vinod" scales the factors by one minus the
 // support of S along the directions that the constraints give them, a subset, and gives the empty
-// set if that exceeds 1. The inner methods take a zonotope or a box. A point translates the set.
-// Not a batch.
+// set if that exceeds 1. The inner methods take a zonotope or an interval. A point translates the
+// set. Not a batch.
 //
 // Syntax:
 //           cZres = cz.mink_diff(S);
@@ -16,7 +16,7 @@
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
-//           S - zonotope or box of dimension n
+//           S - zonotope or interval of dimension n
 //           p - point (n)
 //           method - how the difference is computed:
 //             "exact" (default)   intersection of translates
@@ -171,7 +171,7 @@ Set ConZonotope::mink_diff_impl(const ContSet &S2,
     if (S2.class_id() == ClassId::zonotope) {
         return aux_difference(*this, static_cast<const Zonotope &>(S2), method);
     }
-    // 3. a box
+    // 3. an interval
     if (S2.class_id() == ClassId::interval) {
         return aux_difference(*this, static_cast<const Interval &>(S2).zonotope(), method);
     }

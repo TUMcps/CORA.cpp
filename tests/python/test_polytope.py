@@ -53,7 +53,7 @@ class Polytope(unittest.TestCase):
         box = cora.sets.Polytope(cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0])))
         np.testing.assert_array_equal(box.b, [2.0, 3.0, 0.0, -1.0])
         np.testing.assert_array_equal(cora.sets.Polytope(np.array([[3.0], [1.0], [2.0]])).V, [[1.0], [3.0]])
-        # the member of the box and the constructor agree; an unbounded side gives no row
+        # the member of the interval and the constructor agree; an unbounded side gives no row
         I = cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0]))
         self.assertTrue(I.polytope().isequal(box))
         half = cora.sets.Interval(np.array([0.0, -np.inf]), np.array([np.inf, 3.0])).polytope()
@@ -137,7 +137,7 @@ class Polytope(unittest.TestCase):
             self.assertIn(np.array([0.5, 0.5]), P)
         points = np.array([[0.5, 0.5], [2.0, 0.5]])
         self.assertFalse(np.all(H.contains(points)))
-        # the methods, then boxes, zonotopes and polytopes as the argument
+        # the methods, then intervals, zonotopes and polytopes as the argument
         for method in ("exact:venum", "exact:polymax", "approx"):
             self.assertTrue(np.all(H.contains(point(0.5, 0.5), method)))
         self.assertTrue(np.all(H.contains(cora.sets.Interval(np.array([0.2, 0.2]), np.array([0.8, 0.8])))))

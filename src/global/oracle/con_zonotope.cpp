@@ -51,7 +51,7 @@ cora::sets::ConZonotope::CertWeights aux_read_end(const Reply &end) {
             end.get<Tensor>("zl").gather().data()};
 }
 
-/// The box and the multipliers of the response.
+/// The interval and the multipliers of the response.
 ConZonotope::Cert aux_cert(const Reply &reply) {
     ConZonotope::Cert out{reply.get<Interval>("I"), {}};
     for (const Reply &entry : reply.list("weights")) {
@@ -129,7 +129,7 @@ CORA_FROM_NUMBERS std::pair<cora::Tensor, cora::Tensor> ConZonotope::inequalitie
 cora::sets::ConZonotope ConZonotope::gather() const {
     if (!exact()) {
         CORA_FAIL(Error::wrong_value,
-                  "lean: the oracle's set has an inequality row or a nonempty error box");
+                  "lean: the oracle's set has an inequality row or a nonempty error interval");
     }
     return nominal();
 }
@@ -299,7 +299,7 @@ Certified ConZonotope::is_intersecting(const ConZonotope &cz2, double tol) const
         .proved_disjoint();
 }
 
-// the conversions of a zonotope and of a box
+// the conversions of a zonotope and of an interval
 
 ConZonotope ConZonotope::from_zonotope(const Zonotope &Z) {
     return aux_set(ask("zonotope.conZonotope", {{"Z", Z}}));

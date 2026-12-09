@@ -56,15 +56,15 @@ void either_and_both() {
     check(stacked.flags({2, 2}) == std::vector<uint8_t>({1, 0, 0, 0}), "a stack of masks");
 }
 
-/// A set keeps its mask: the empty interval has one, a box none; the shape keeps n.
+/// A set keeps its mask: the empty interval has one, an interval none; the shape keeps n.
 void sets_carry_the_mask() {
     const Interval E = Interval::empty(3), I(vec({0.0, 1.0}), vec({1.0, 2.0}));
     check(E.empty_mask().all() && E.is_empty() && E.inf().shape() == std::vector<int64_t>({3}),
           "the empty interval keeps its dimension");
-    check(!I.empty_mask().any() && !I.is_empty(), "a box is not empty");
+    check(!I.empty_mask().any() && !I.is_empty(), "an interval is not empty");
     const Interval batch = Interval::stack({I, I.intersect(I + 5.0)});
     check(batch.empty_mask().flags(batch.batch_shape()) == std::vector<uint8_t>({0, 1}),
-          "a stack of a box and an empty one");
+          "a stack of an interval and an empty one");
 }
 
 /// Flags that do not match the batch, or batches that do not broadcast, are refused, with the

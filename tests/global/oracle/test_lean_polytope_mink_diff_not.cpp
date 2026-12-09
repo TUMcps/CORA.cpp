@@ -1,10 +1,9 @@
-// test_lean_polytope_mink_diff_not - Polytope::mink_diff of a box and complement against
+// test_lean_polytope_mink_diff_not - mink_diff of an interval and complement against CORALean
 //
-// the CORALean oracle
-//
-// minkDiff of a box takes the offsets lowered by the support function of the box, in the order of
-// CORA's d'c + |d|'r (`polytope.minkDiffCora`); not shifts the opposite halfspace by eps, which is
-// CORA.cpp's machine epsilon 2^-52 (`polytope.not`). Both are bit for bit at dtype nearest.
+// minkDiff of an interval takes the offsets lowered by the support function of the interval, in the
+// order of CORA's d'c + |d|'r (`polytope.minkDiffCora`); not shifts the opposite halfspace by eps,
+// which is CORA.cpp's machine epsilon 2^-52 (`polytope.not`). Both are bit for bit at dtype
+// nearest.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
@@ -53,7 +52,7 @@ int main() {
     oracle::run("polytope.minkDiffCora", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 4}) {
             const Polytope P = aux_halfspaces(rnd, n, n + 2);
-            // a box around the origin: the radius is at most 0.1
+            // an interval around the origin: the radius is at most 0.1
             std::vector<double> r(n);
             for (double &x : r) {
                 x = rnd.uniform(0, 0.1);

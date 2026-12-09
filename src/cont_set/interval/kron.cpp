@@ -2,8 +2,8 @@
 //
 // Block (i, j) of the product is the entry (i, j) of the first factor times the second factor. The
 // bounds are the hull of the products of the bounds at the two or four corners. A numeric matrix
-// has one corner. The product of two boxes, read as columns, is a box; any other is an interval
-// matrix.
+// has one corner. The product of two intervals, read as columns, is an interval; any other is an
+// interval matrix.
 //
 // Syntax:
 //           P = I.kron(I2);
@@ -11,8 +11,8 @@
 //           P = Interval::kron(A, I);
 //
 // Inputs:
-//           I - a box or an interval matrix with bounds (batch..., elem...)
-//           I2 - an interval, a box or an interval matrix
+//           I - an interval or an interval matrix with bounds (batch..., elem...)
+//           I2 - an interval or an interval matrix
 //           B - a numeric matrix (..., p, q); fewer than two dimensions are
 //             Error::dimension_mismatch
 //           A - a numeric matrix (..., p, q); fewer than two dimensions are
@@ -79,7 +79,7 @@ Interval Interval::kron(const Interval &I2) const {
     // 3. their hull
     const Interval K = Interval::matrix(c1.minimum(c2).minimum(c3.minimum(c4)),
                                         c1.maximum(c2).maximum(c3.maximum(c4)));
-    // 4. two boxes (columns) give a box
+    // 4. two intervals (columns) give an interval
     return elem_rank_ == 1 && I2.elem_rank_ == 1 ? from_matrix_bounds(K.inf_, K.sup_) : K;
 }
 

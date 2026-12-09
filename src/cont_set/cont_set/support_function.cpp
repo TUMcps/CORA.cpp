@@ -1,9 +1,10 @@
 // support_function - the largest value of a linear function over a set
 //
 // The class computes it from its data: a closed formula for a zonotope, a capsule, an ellipsoid and
-// a box, a linear program for a polytope or a constrained zonotope with constraints, an upper bound
-// for a polynomial zonotope. The empty set has -Inf along every direction; the whole space has Inf
-// along every direction but zero. Error::dimension_mismatch if d is not a vector of dimension n.
+// an interval, a linear program for a polytope or a constrained zonotope with constraints, an upper
+// bound for a polynomial zonotope. The empty set has -Inf along every direction; the whole space
+// has Inf along every direction but zero. Error::dimension_mismatch if d is not a vector of
+// dimension n.
 //
 //           rho(d) = max_{x in S} d'x
 //

@@ -2,9 +2,9 @@
 //
 // A line y in slope x + offset +- radius must enclose the function over [l, u] and be tight: the
 // radius equals half the range of f(x) - slope x (sampled on a fine grid), for Singh's slope and
-// for the regression slope. A point range has no radius, and the domains are checked. On boxes of
-// every scale the band's ends are the exact range of f(x) - slope x in long double, the closed-form
-// inner extremum included.
+// for the regression slope. A point range has no radius, and the domains are checked. On intervals
+// of every scale the band's ends are the exact range of f(x) - slope x in long double, the
+// closed-form inner extremum included.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
@@ -168,7 +168,7 @@ std::pair<long double, long double> aux_exact_band(Activation a, long double m, 
 }
 
 /// The band offset -+ radius is the exact range of f(x) - m x at the line's own slope (Singh's,
-/// the regression's) on boxes of every scale, its inner end the closed-form extremum at f' = m,
+/// the regression's) on intervals of every scale, its inner end the closed-form extremum at f' = m,
 /// up to a few roundings of the line's terms.
 void extrema(const std::string &b) {
     std::mt19937_64 rng(31);

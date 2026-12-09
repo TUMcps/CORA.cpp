@@ -62,7 +62,7 @@ Tensor aux_column(const Polytope &P, const Row &values) {
     return priv_vector_tensor(P.is_h_rep() ? P.A() : P.V(), values);
 }
 
-/// The center of the empty set: NaN, as the empty box's.
+/// The center of the empty set: NaN, as the empty interval's.
 Tensor aux_none(const Polytope &P) { return aux_column(P, Row(std::size_t(P.dim()), kNaN)); }
 
 /// The center of a one-dimensional polytope from its vertices: the vertex, the middle of two, NaN

@@ -358,7 +358,7 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
         upper[std::size_t(i)] = up.value;
         lower[std::size_t(i)] = priv_support(H, direction, false).value;
     }
-    // 3. the box
+    // 3. the interval
     return std::pair{lower, upper};
 }
 

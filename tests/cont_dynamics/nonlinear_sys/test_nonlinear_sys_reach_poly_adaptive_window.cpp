@@ -2,11 +2,11 @@
 //
 // A rotation x' = A x + u(t) with A dt = 2 pi, so that the summed series matrix applied to the
 // input set is almost 0: the integral of e^{As} over the step vanishes. The input u(t) = e^{-A(dt -
-// t)} (r, 0) stays in the box |u| <= r but is aligned with the rotation at every time, so the state
-// after the step is x0 + dt (r, 0) and the state over the step t e^{A(t - dt)} (r, 0) + e^{At} x0
-// (plus the integral of the constant center). A set that applies the summed matrix to the varying
-// input (or to the segment [0, u] of the center) misses these points; the term by term sum of the
-// boxes of the series (CORALean's polyWindowFloat and polyPointFloat) holds them.
+// t)} (r, 0) stays in the box |u| <= r but is aligned with the rotation at every time, so the
+// state after the step is x0 + dt (r, 0) and the state over the step t e^{A(t - dt)} (r, 0) +
+// e^{At} x0 (plus the integral of the constant center). A set that applies the summed matrix to the
+// varying input (or to the segment [0, u] of the center) misses these points; the term by term sum
+// of the intervals of the series (CORALean's polyWindowFloat and polyPointFloat) holds them.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026

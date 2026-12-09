@@ -337,7 +337,7 @@ PY_MULTI_CLASS = {
     "errors.py": "the exception and warning classes of the package are one family",
     "verify.py": "VerifyResult and Instance are the two ends of one verification run",
     "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
-    "onnx_intervals.py": "Iv and Undecided are the box and the refusal of OnnxIntervals",
+    "onnx_intervals.py": "Iv and Undecided are the interval and the refusal of OnnxIntervals",
     "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
 }
 
@@ -1299,7 +1299,7 @@ def check_test_labels(issues_by_file):
 
 def check_oracle_tests_are_exact(issues_by_file):
     """A test of the label oracle (tests/**/oracle/, not *_agreement, *_enclosure or *_bound) is bit
-    for bit on lean: it compares through the helper's check, never by a tolerance or a box."""
+    for bit on lean: it compares through the helper's check, never by a tolerance or an interval."""
     loose = re.compile(r"\b(check_hull|check_inside|within_tol)\s*\(")
     for path in files("tests/**/oracle/test_*.cpp"):
         if re.search(r"_(agreement|enclosure|bound)\.cpp$", path):

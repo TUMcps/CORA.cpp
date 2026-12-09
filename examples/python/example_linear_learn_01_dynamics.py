@@ -3,8 +3,8 @@
 The initial set is known. Noisy measurements of trajectories that start in it come from a ground
 truth system that is not: the matrix A of x' = A x is learned so that the reachable set at every
 time point contains the measurements, and stays as small as it can. A is a parameter of a torch
-module; the loss is computed on the boxes around the time-point sets, and gradients flow through
-LinearSys.reach.
+module; the loss is computed on the interval enclosures of the time-point sets, and gradients flow
+through LinearSys.reach.
 
 Syntax:
           PYTHONPATH=build python examples/python/example_linear_learn_01_dynamics.py [--save FILE]
@@ -75,7 +75,7 @@ class LearnedSystem(nn.Module):
         outside, width = 0.0, 0.0
         for k in range(1, len(R.time_point)):
             box = R.time_point[k].interval()
-            # How far the measurements are outside the box around the set at time k, and its size.
+            # How far the measurements are outside the interval enclosure of the set at time k, and its size.
             outside = outside + (torch.relu(y.points_at(k) - box.sup)
                                  + torch.relu(box.inf - y.points_at(k))).mean()
             width = width + (box.sup - box.inf).mean()

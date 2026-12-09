@@ -147,9 +147,9 @@ void operations_resolve_at_the_entry() {
     check(I.isequal(I), "isequal with the default");
     const Interval K = Interval(test::vec({0.0, 0.0}), test::vec({1.0 + 1e-10, 1.0}));
     check(!I.isequal(K) && I.isequal(K, 1e-9), "isequal: the argument relaxes it");
-    // boxes 1e-10 apart
+    // intervals 1e-10 apart
     check(!I.is_intersecting(Interval(test::vec({1.0 + 1e-10, 0.0}), test::vec({2.0, 1.0}))),
-          "is_intersecting: boxes 1e-10 apart do not meet by default");
+          "is_intersecting: intervals 1e-10 apart do not meet by default");
     {
         ToleranceScope scope(1e-9);
         check(I.is_intersecting(Interval(test::vec({1.0 + 1e-10, 0.0}), test::vec({2.0, 1.0}))),

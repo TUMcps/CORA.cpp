@@ -1,7 +1,7 @@
 // interval - the closed interval of the bounds of a time interval
 //
-// The ends are ignored: the result is the one-dimensional box [lower, upper], also for an interval
-// with open ends. The empty time interval gives the empty box.
+// The ends are ignored: the result is the one-dimensional interval [lower, upper], also for an
+// interval with open ends. The empty time interval gives the empty interval.
 //
 // Syntax:
 //           J = I.interval();

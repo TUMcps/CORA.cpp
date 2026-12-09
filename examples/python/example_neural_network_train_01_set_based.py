@@ -10,8 +10,8 @@ with the output zonotope Y = <c, G>. `NeuralNetwork.train(method="set")` is this
 from autograd through the set propagation, or with `custom_backward=True` from CORA's hand-written
 backpropZonotopeBatch (a custom autograd function; the same network). This reproduces the paper's Fig. 7
 (data and hyperparameters from its Appendix C): both networks learn the 20 points perfectly, but the
-decision boundary of the standard one cuts through the eps-boxes around the points, and that of the
-set-based one does not; the boxes it keeps clear are certified by the zonotope propagation.
+decision boundary of the standard one cuts through the eps-intervals around the points, and that of
+the set-based one does not; the intervals it keeps clear are certified by the zonotope propagation.
 
 Syntax:
           PYTHONPATH=build python examples/python/example_neural_network_train_01_set_based.py [--save FILE] [--custom-backward] [--paper]
@@ -53,7 +53,7 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-eps_train = 0.05       # half-width of the input boxes during set-based training
+eps_train = 0.05       # half-width of the input intervals during set-based training
 # tau and epochs are tuned (paper Fig. 7: tau = 0.1, 200 epochs); tau >= 0.3 gives a constant class
 tau = 0.05            # weight of the output-set size against the loss of the center
 epochs = 1500 if args.paper else 300  # 300 already show the effect
@@ -89,8 +89,9 @@ def new_network():
 
 
 def certified(net, eps):
-    """Per training point whether every input of the eps-box is classified as its class: the largest
-    value of (logit of the other class - logit of the true class) over the output set is below 0."""
+    """Per training point whether every input of the eps-interval is classified as its class: the
+    largest value of (logit of the other class - logit of the true class) over the output set is
+    below 0."""
     d = targets.flip(1) - targets
     Y = net.evaluate(Zonotope(points, eps * torch.eye(2, dtype=dtype).expand(len(points), 2, 2)))
     return Y.support_function(d) < 0
@@ -113,7 +114,7 @@ models = {"standard": train(False), "set-based": train(True)}
 # Evaluation --------------------------------------------------------------------------------
 
 print(f"{'method':<10} {'accuracy':>8} " + " ".join(f"{'eps=' + str(e):>9}" for e in epsilons)
-      + "   (share of the 20 points whose eps-box is certified)")
+      + "   (share of the 20 points whose eps-interval is certified)")
 for name, model in models.items():
     accuracy = (model.evaluate(points).argmax(dim=1) == labels).double().mean().item()
     cert = [certified(model, e).double().mean().item() for e in epsilons]

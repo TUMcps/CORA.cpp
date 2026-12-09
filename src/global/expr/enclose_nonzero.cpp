@@ -8,7 +8,7 @@
 //
 // Inputs:
 //           fs - a list of expressions
-//           x - the box, one range per variable (...); all of one shape
+//           x - the interval, one range per variable (...); all of one shape
 //
 // Outputs:
 //           R - one entry per expression of fs: its range (...), or none for the constant 0

@@ -32,7 +32,7 @@ int main() {
         check(O.dim() == 3 && close(O.c().expand_dims(-1), {0, 0, 0}, 0), b + ": the center is 0");
         check(O.generators().matrix_transpose().shape() == Shape{3, 0} && O.A().shape()[0] == 0,
               b + ": no generators, no constraints");
-        check(O.interval().sup().abs().sum().item() == 0, b + ": the box is the origin");
+        check(O.interval().sup().abs().sum().item() == 0, b + ": the interval is the origin");
         check(O.representsa("origin"), b + ": it represents the origin");
     });
     check(test::raises([] { ConZonotope::origin(0); }, Error::wrong_value), "origin: n < 1");

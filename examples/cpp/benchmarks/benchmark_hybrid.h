@@ -43,7 +43,7 @@ inline Tensor column(const std::vector<double> &entries) {
     return Tensor::from_data(entries, {int64_t(entries.size()), 1});
 }
 
-/// A point (n), as a set stores it: the bounds of a box (#163).
+/// A point (n), as a set stores it: the bounds of an interval (#163).
 inline Tensor vec(const std::vector<double> &entries) {
     return Tensor::from_data(entries, {int64_t(entries.size())});
 }
@@ -99,7 +99,7 @@ inline bool run_hybrid(const HybridInstance &inst) {
                       << '\n';
         }
     }
-    // and the box of the last set, to compare with MATLAB
+    // and the interval enclosure of the last set, to compare with MATLAB
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE") && !R.branches.empty()) {
         const sets::Interval I = R.branches.back().time_point.back()->interval();
         std::cerr << "    last set: center";

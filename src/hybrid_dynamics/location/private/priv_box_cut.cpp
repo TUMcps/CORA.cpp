@@ -1,6 +1,6 @@
-// priv_box_cut - the box of the cut of a set by a polytope guard
+// priv_box_cut - the interval enclosure of the cut of a set by a polytope guard
 //
-// The cut keeps the guard's rows on the factors (ConZonotope::cut). Its box comes from one of
+// The cut keeps the guard's rows on the factors (ConZonotope::cut). Its interval comes from one of
 // three methods: `fm` from Fourier-Motzkin passes (never tighter than the exact ranges), `cert`
 // from the dual solutions of linear programs, checked by weak duality in directed order (as
 // tight as the exact ranges, outer for any solution), `both` the coordinatewise cut of the two.
@@ -14,7 +14,7 @@
 //           fm_passes - the passes of the methods fm and both
 //
 // Outputs:
-//           I - a box that holds the cut; empty if the cut has no point
+//           I - an interval that holds the cut; empty if the cut has no point
 //
 // See also: priv_guard_intersect_nondet_guard, ConZonotope::interval_cert
 

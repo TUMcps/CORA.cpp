@@ -1,4 +1,4 @@
-// get_subset - a constrained polynomial zonotope with one factor restricted to a sub-box
+// get_subset - a constrained polynomial zonotope with one factor restricted to a sub-interval
 //
 // The factor id becomes cen + rad a, a in [-1, 1], for the center cen and the half-width rad of
 // val. Every generator and every monomial of the constraint that uses the factor is expanded

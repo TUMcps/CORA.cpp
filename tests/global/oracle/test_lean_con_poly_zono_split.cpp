@@ -2,10 +2,10 @@
 //
 // against the CORALean oracle, bit for bit
 //
-// split cuts CORA.cpp's box of the set at (inf + sup) / 2 and intersects each half's zonotope
-// (ConPolyZono.splitWith at that box); get_subset substitutes the factor in the generators and the
-// rows, every binomial term a column (ConPolyZono.getSubset); split_dep_factor and
-// split_longest_gen are get_subset at [-1, 0] and [0, 1] (the longest factor by longestFactor).
+// split cuts CORA.cpp's interval enclosure of the set at (inf + sup) / 2 and intersects each half's
+// zonotope (ConPolyZono.splitWith at that interval); get_subset substitutes the factor in the
+// generators and the rows, every binomial term a column (ConPolyZono.getSubset); split_dep_factor
+// and split_longest_gen are get_subset at [-1, 0] and [0, 1] (the longest factor by longestFactor).
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -41,7 +41,7 @@ int main() {
     if (!oracle::available()) {
         return 0;
     }
-    // the halves of CORA.cpp's box, in every coordinate
+    // the halves of CORA.cpp's interval, in every coordinate
     oracle::run("conPolyZono.split", [](oracle::Random &rnd) {
         const ConPolyZono S = oracle::con_poly_zono(rnd, {2, 3, 2, 1, 1, 2});
         const lean::Interval I(S.interval());
@@ -52,7 +52,7 @@ int main() {
             oracle::check("split.upper", b, lb);
         }
     });
-    // a factor restricted to a sub-box, in the generators and the rows
+    // a factor restricted to a sub-interval, in the generators and the rows
     oracle::run("conPolyZono.getSubset", [](oracle::Random &rnd) {
         const ConPolyZono S = oracle::con_poly_zono(rnd, {3, 4, 3, 1, 2, 3});
         const Interval val(Tensor::from_data({-0.25}, {1}), Tensor::from_data({0.75}, {1}));

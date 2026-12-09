@@ -10,8 +10,8 @@
 //           cz - constrained zonotope, not a batch
 //           type - the type to compare with:
 //             "emptySet"       no factor vector satisfies the constraints (a linear program)
-//             "origin"         the box around the set is the origin
-//             "point"          the box around the set is a point
+//             "origin"         the interval enclosure of the set is the origin
+//             "point"          the interval enclosure of the set is a point
 //             "interval"       no constraints and the generators lie on the axes
 //             "zonotope"       no constraints
 //             "hyperplane"     dimension 1 and a point
@@ -73,7 +73,7 @@ std::optional<bool> aux_never(const std::string &type) {
     return std::nullopt;
 }
 
-/// Whether the set represents a type decided by its box or its constraints.
+/// Whether the set represents a type decided by its interval enclosure or its constraints.
 bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) {
     if (type == "hyperplane") {
         return self.dim() == 1 && self.interval().representsa("point", tol);
@@ -136,7 +136,7 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
     if (type == "emptySet") {
         return priv_is_empty(priv_host_con_zonotope(*this));
     }
-    // 5. a point: the box is one
+    // 5. a point: the interval enclosure is one
     if (type == "origin" || type == "point") {
         return interval().representsa(type, tol);
     }

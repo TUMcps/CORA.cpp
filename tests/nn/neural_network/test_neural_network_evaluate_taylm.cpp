@@ -5,8 +5,8 @@
 // (an identity network, a stable ReLU) and that the outputs of sampled points lie in the bounds
 // (orders 1 to 3, both methods). The fits: at order 1 a neuron takes the zonotope path's line as it
 // is (priv_line), whose band is the true range of relu(x) - s x; the ReLU's parabola of order 2
-// (singh) has the band of the true range of p - relu, the vertex value in closed form, on boxes of
-// every scale (long double, up to the roundings of the terms). The ORACLE test is
+// (singh) has the band of the true range of p - relu, the vertex value in closed form, on intervals
+// of every scale (long double, up to the roundings of the terms). The ORACLE test is
 // test_lean_nn_evaluate_taylm (ReLU orders 1 and 2, sigmoid and tanh at order 1).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -58,7 +58,7 @@ NeuralNetwork aux_network(Activation a) {
         {a, Activation::identity});
 }
 
-/// The models of the box [lo, hi]^2 and the outputs of the network at the points of its grid
+/// The models of the interval [lo, hi]^2 and the outputs of the network at the points of its grid
 /// lie in the bounds of the models of the outputs.
 void taylm_contains(const std::string &b, Activation a, const NnOptions &options, double lo,
                     double hi) {
@@ -67,7 +67,7 @@ void taylm_contains(const std::string &b, Activation a, const NnOptions &options
         Taylm::from_interval(Interval(Tensor({lo, lo}), Tensor({hi, hi}))), options);
     check(y.size() == 2, b + ": one model per output");
     bool inside = true;
-    // the grid of the box and 20 random points
+    // the grid of the interval and 20 random points
     Rng rng(4);
     std::vector<double> random(40);
     rng.uniform(random.data(), random.size(), lo, hi);
@@ -87,13 +87,13 @@ void taylm_contains(const std::string &b, Activation a, const NnOptions &options
 }
 
 void taylm(const std::string &b) {
-    // an identity network is exact: the bounds of the image of the box
+    // an identity network is exact: the bounds of the image of the interval
     const NeuralNetwork lin({{Tensor({{1.0, 2.0}}), Tensor({0.5})}}, {Activation::identity});
     const std::vector<Taylm> y =
         lin.evaluate_taylm(Taylm::from_interval(Interval(Tensor({0.0, -1.0}), Tensor({1.0, 1.0}))));
     check(test::close(y[0].bounds()[0], -1.5, 1e-12) && test::close(y[0].bounds()[1], 3.5, 1e-12),
-          b + ": the identity network is the image of the box");
-    // a ReLU that is active over the whole box keeps the line
+          b + ": the identity network is the image of the interval");
+    // a ReLU that is active over the whole interval keeps the line
     const NeuralNetwork relu({{Tensor({{1.0}}), Tensor({3.0})}}, {Activation::relu});
     const std::vector<Taylm> r = relu.evaluate_taylm({Taylm::from_range(0.0, 1.0, 1)});
     check(test::close(r[0].bounds()[0], 3.0, 1e-12) && test::close(r[0].bounds()[1], 4.0, 1e-12),
@@ -145,7 +145,7 @@ void taylm(const std::string &b) {
 }
 
 
-/// Boxes [l, u] across 0 of the scales 1e-3 to 1e3.
+/// Intervals [l, u] across 0 of the scales 1e-3 to 1e3.
 std::vector<std::pair<double, double>> aux_crossing_boxes(int count) {
     std::mt19937_64 rng(17);
     std::uniform_real_distribution<double> unit(1e-3, 1.0);
@@ -189,7 +189,7 @@ void order_one(const std::string &b) {
         }
     }
     check(structure == 0, b + ": order 1 is the zonotope path's line as it is");
-    check(misses == 0, b + ": the line's band holds relu over the box");
+    check(misses == 0, b + ": the line's band holds relu over the interval");
 }
 
 /// The least and largest of a x^2 + b1 x + c over [x0, x1] in long double, the vertex exactly.
@@ -206,7 +206,7 @@ std::pair<long double, long double> aux_parabola(long double a, long double b1, 
 
 /// The ReLU's parabola of order 2 (singh): -d <= p - relu <= d on [l, u], d the larger distance of
 /// the band's middle to its ends (tight: one end at d), the vertex value in closed form; a stable
-/// box is the line; a box whose (u - l)^2 overflows falls back to the line of order 1.
+/// interval is the line; an interval whose (u - l)^2 overflows falls back to the line of order 1.
 void order_two(const std::string &b) {
     int misses = 0, loose = 0;
     for (const auto &[l, u] : aux_crossing_boxes(140)) {
@@ -218,21 +218,21 @@ void order_two(const std::string &b) {
         misses += lo < -d - slack || d + slack < hi;
         loose += std::max(-lo, hi) < d - slack;
     }
-    check(misses == 0, b + ": the parabola's band holds relu over the box");
+    check(misses == 0, b + ": the parabola's band holds relu over the interval");
     check(loose == 0, b + ": the band is the true range (the vertex value, not above it)");
-    // a stable box: the line, no error
+    // a stable interval: the line, no error
     const PrivApprox above = priv_approx_poly(Activation::relu, 1.0, 2.0, 2, PolyMethod::singh);
     const PrivApprox below = priv_approx_poly(Activation::relu, -2.0, -1.0, 2, PolyMethod::singh);
     check(above.coeffs == std::vector<double>{1.0, 0.0} && above.d == 0.0 &&
               below.coeffs == std::vector<double>{0.0, 0.0} && below.d == 0.0,
-          b + ": a stable box is the line");
+          b + ": a stable interval is the line");
     // (u - l)^2 beyond the float range: the line of order 1
     const PrivApprox wide = priv_approx_poly(Activation::relu, -1e200, 1e200, 2, PolyMethod::singh);
     const PrivLine line =
         priv_line(Activation::relu, Tensor({-1e200}), Tensor({1e200}), NnOptions{});
     check(wide.coeffs == std::vector<double>{line.slope.item(), line.offset.item()} &&
               wide.d == line.radius.item(),
-          b + ": an overflowing box falls back to the line");
+          b + ": an overflowing interval falls back to the line");
 }
 
 } // namespace

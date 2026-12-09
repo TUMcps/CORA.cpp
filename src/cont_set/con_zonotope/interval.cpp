@@ -1,8 +1,8 @@
 // interval - the interval hull of a constrained zonotope
 //
-// Without constraints it is the box of the zonotope. With constraints the range of every coordinate
-// is found by two linear programs (the empty box for an empty set). Not a batch if there are
-// constraints.
+// Without constraints it is the interval enclosure of the zonotope. With constraints the range of
+// every coordinate is found by two linear programs (the empty interval for an empty set). Not a
+// batch if there are constraints.
 //
 // Syntax:
 //           I = cz.interval();
@@ -11,7 +11,7 @@
 //           cz - constrained zonotope of dimension n
 //
 // Outputs:
-//           I - the smallest box that contains the set
+//           I - the smallest interval that contains the set
 //
 // See also: center, Zonotope::interval
 
@@ -63,7 +63,7 @@ Interval aux_box(const Tensor &c, const HostConZonotope &H) {
 // ===========================================  MAIN  =========================================== //
 
 Interval ConZonotope::interval_impl() const {
-    // 1. no constraint: the box of the zonotope
+    // 1. no constraint: the interval enclosure of the zonotope
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).interval();
     }

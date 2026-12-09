@@ -13,13 +13,15 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           P - a bounded polytope of dimension n
 //           bundle - a zonotope bundle of dimension n
 //           method - how the polytope is converted:
-//             "exact:supportFunc" (default)   box around the set, rows as constraints
-//             "exact:vertices"                box of the vertices, slack from their extremes
-//           box - a box that contains P, used by "exact:supportFunc"; default: the interval of P
+//             "exact:supportFunc" (default)   interval enclosure of the set, rows as constraints
+//             "exact:vertices"                interval enclosure of the vertices, slack from
+//                                             their extremes
+//           box - an interval that contains P, used by "exact:supportFunc"; default: the interval
+//             enclosure of P
 //
 // Outputs:
 //           cz - the constrained zonotope: the set itself, exact for every conversion

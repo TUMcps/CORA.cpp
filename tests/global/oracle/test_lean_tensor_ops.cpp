@@ -48,7 +48,7 @@ void aux_case(const std::string &name, F f) {
 /// The point interval [x, x] of the oracle.
 lean::Interval aux_point(const Tensor &x) { return lean::Interval::from(x, x); }
 
-/// Elementwise operations of two columns (the oracle's boxes). Not here: divide (the oracle
+/// Elementwise operations of two columns (the oracle's intervals). Not here: divide (the oracle
 /// multiplies by the reciprocal) and sign (its sign of an interval is another function).
 void aux_elementwise(test::oracle::Random &rnd) {
     const Tensor a = rnd.vector(6), b = rnd.vector(6);
@@ -104,7 +104,7 @@ void aux_rearrangements(test::oracle::Random &rnd) {
 }
 
 /// The fused products of an interval matrix and a matrix, on either side (the oracle multiplies a
-/// matrix on the left of a box only).
+/// matrix on the left of an interval only).
 void aux_interval_products(test::oracle::Random &rnd) {
     for (const int64_t n : {2, 6}) {
         const Interval I = rnd.box(n * n);
@@ -116,7 +116,7 @@ void aux_interval_products(test::oracle::Random &rnd) {
             check("interval_matmul", Interval::matrix(lo, hi), aux_point(M).linear_map(J));
         });
         const Interval box = rnd.box(n);
-        // the kernel takes the box as the column (n, 1)
+        // the kernel takes the interval as the column (n, 1)
         const auto [lo2, hi2] =
             Tensor::matmul_interval(M, box.inf().expand_dims(-1), box.sup().expand_dims(-1));
         aux_case("matmul_interval", [&] {

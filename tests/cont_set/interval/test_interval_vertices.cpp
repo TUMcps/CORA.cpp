@@ -1,4 +1,4 @@
-// test_interval_vertices - interval vertices: the four corners of a planar box
+// test_interval_vertices - interval vertices: the four corners of a planar interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

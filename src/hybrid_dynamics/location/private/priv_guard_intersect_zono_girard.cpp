@@ -4,10 +4,10 @@
 // Girard and Le Guernic, HSCC 2008), and the upper end of the cut of S by the line x = gamma is
 // the least dual bound over the slopes of its generators: for a multiplier mu, h_S(-mu, 1) + mu
 // gamma, the support function rounded up (Location.zonoGirardUpperFloat). The cuts of all sets are
-// united per basis as the box [-U(-l), U(l)], and mapped back by the basis. The guard's
-// inequalities then cut the box (a constrained zonotope, rescaled), which CORALean does not define
-// yet. A box with an end below its other end is an empty cut: CORALean assumes none, and the part
-// is dropped.
+// united per basis as the interval [-U(-l), U(l)], and mapped back by the basis. The guard's
+// inequalities then cut the interval (a constrained zonotope, rescaled), which CORALean does not
+// define yet. An interval with an end below its other end is an empty cut: CORALean assumes none,
+// and the part is dropped.
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
@@ -17,7 +17,7 @@
 //           R - the sets that cross the guard
 //           guard - a hyperplane n'x = gamma with inequalities
 //           B - the bases (n, n)
-//           dense - a generator per axis in every box, as CORALean's Interval.zonotope
+//           dense - a generator per axis in every interval, as CORALean's Interval.zonotope
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -92,7 +92,7 @@ double aux_upper(const Zonotope &Z, const Tensor &normal, double gamma, const Te
     return least;
 }
 
-/// The box [-U(-l), U(l)] of the cut of Z for each column l of the basis.
+/// The interval [-U(-l), U(l)] of the cut of Z for each column l of the basis.
 std::pair<std::vector<double>, std::vector<double>> aux_cut(const Zonotope &Z, const Tensor &normal,
                                                             double gamma, const Tensor &basis) {
     const int64_t n = basis.shape()[0];
@@ -168,19 +168,19 @@ std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
     std::vector<Zonotope> parts;
 
 
-    // The boxes per basis -------------------------------------------------------------------------
+    // The intervals per basis ---------------------------------------------------------------------
 
     for (const Tensor &basis : B) {
         const Box box = aux_joined(R, normal, gamma, basis);
         const std::vector<double> &lo = box.first, &hi = box.second;
-        // a box with inverted ends is an empty cut
+        // an interval with inverted ends is an empty cut
         for (std::size_t k = 0; k < lo.size(); ++k) {
             if (lo[k] > hi[k]) {
                 return std::nullopt;
             }
         }
         Zonotope Z = priv_box_zonotope(lo, hi, basis, dense).linear_map(basis);
-        // a basis that is not orthogonal adds the box of (I - B B') x
+        // a basis that is not orthogonal adds the interval enclosure of (I - B B') x
         if (const auto defect = priv_defect(basis, R, dense)) {
             Z = Z.plus(*defect);
         }

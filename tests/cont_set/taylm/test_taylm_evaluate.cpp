@@ -33,8 +33,8 @@ using test::vec;
 
 namespace {
 
-/// Stated property: the model of the Lotka-Volterra flow x1 (3 - 3 x2) over a box bounds the flow
-/// at sampled points.
+/// Stated property: the model of the Lotka-Volterra flow x1 (3 - 3 x2) over an interval bounds the
+/// flow at sampled points.
 void flow_property(const std::string &name) {
     Rng rng(9);
     const Expr x1 = Expr::var(0), x2 = Expr::var(1);
@@ -78,11 +78,11 @@ int main() {
         // the inverse and hyperbolic functions fall back to the range too
         const Interval S(vec({0.1, 0.2}), vec({0.6, 0.5}));
         const std::vector<Taylm> w = Taylm::from_interval(S);
-        // each model holds the values of a sample of the box
+        // each model holds the values of a sample of the interval
         const std::vector<Expr> fs = {log(x),  asin(x), acos(x),  atan(x), sinh(x),
                                       cosh(x), tanh(x), asinh(x), atanh(x)};
         for (const Expr &f : fs) {
-            // the bounds of the model and the function at samples of the box
+            // the bounds of the model and the function at samples of the interval
             const auto [l, u] = Taylm::evaluate(f, w).bounds();
             bool inside = true;
             for (int k = 0; k <= 10; ++k) {

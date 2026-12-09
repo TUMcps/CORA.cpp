@@ -53,7 +53,8 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-/// A side no factor of the box reaches by more than this is empty (the forms' rounding is below).
+/// A side no factor of the box reaches by more than this is empty (the forms' rounding is
+/// below).
 constexpr double kEmptySide = numerics::kEmptySide;
 
 
@@ -422,7 +423,7 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     t.rad = rad;
     t.n0 = x.shape()[1];
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one box");
+        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one interval");
     }
     // ReLU layers only: every other layer is linear
     for (const Activation a : net.activations) {

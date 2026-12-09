@@ -1,10 +1,10 @@
-// interval - the class of boxes and interval matrices
+// interval - the class of intervals and interval matrices
 //
 //           I = {x | inf <= x <= sup}
 //
-// Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix
+// Batch first, as PyTorch (#163): an interval has the bounds (batch..., n), an interval matrix
 // (Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods here,
-// its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).
+// its exponential is in linear_sys/mat_exp. In a matrix operation an interval is the column (n, 1).
 // Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), its
 // bounds keep n. Immutable: every operation returns a new interval.
 //
@@ -19,7 +19,7 @@
 //           Interval I = S.interval();
 //
 // Inputs:
-//           inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix
+//           inf - lower bounds (batch..., n) of an interval, (batch..., r, c) of an interval matrix
 //           sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with inf <=
 //             sup
 //           center - center of an interval matrix (batch..., r, c)
@@ -30,8 +30,9 @@
 //           S - a set of dimension n, of any class
 //
 // Outputs:
-//           I - the box with the bounds inf and sup; the empty box of dimension n; the box {0}; the
-//             box (-Inf, Inf)^n; the smallest box around the points; the smallest box around S
+//           I - the interval with the bounds inf and sup; the empty interval of dimension n; the
+//             interval {0}; the interval (-Inf, Inf)^n; the tightest interval enclosure of the
+//             points; the tightest interval enclosure of S
 //           A - the interval matrix with the bounds inf and sup; the one with the bounds center -
 //             |delta| and center + |delta|
 //
@@ -76,14 +77,15 @@ class Ellipsoid;
 class Polytope;
 class Zonotope;
 
-/// The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of matrices.
+/// The interval {x | inf <= x <= sup} of a lower and an upper bound, batched, or an interval
+/// matrix.
 class Interval : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
 
     Tensor inf_;        ///< the lower bounds (batch..., elem...)
     Tensor sup_;        ///< the upper bounds (batch..., elem...)
-    int elem_rank_ = 1; ///< the element dims: 1 a vector box, 2 an interval matrix
+    int elem_rank_ = 1; ///< the element dims: 1 a vector interval, 2 an interval matrix
 
   public:
     /// The class id of Interval.
@@ -92,7 +94,7 @@ class Interval : public ContSet {
 
     // Construction --------------------------------------------------------------------------------
 
-    /// The box of the bounds inf <= sup, (batch..., n).
+    /// The interval of the bounds inf <= sup, (batch..., n).
     Interval(Tensor inf, Tensor sup);
 
     /// The interval matrix of the bounds inf <= sup, (batch..., r, c).
@@ -107,14 +109,14 @@ class Interval : public ContSet {
     /// The upper bound sup (batch..., elem...).
     const Tensor &sup() const noexcept { return sup_; }
 
-    /// The rank of the elements (1 for a box, 2 for an interval matrix), their shape and the batch
-    /// shape.
+    /// The rank of the elements (1 for an interval, 2 for an interval matrix), their shape and the
+    /// batch shape.
     int64_t elem_rank() const noexcept { return elem_rank_; }
 
     /// The shape of one element: (n) for vectors, (r, c) for matrices.
     Shape elem_shape() const;
 
-    /// The shape of the batch of boxes, () for one box.
+    /// The shape of the batch of intervals, () for one interval.
     Shape batch_shape() const;
 
     /// Whether the interval is empty; for a batch, whether every member is (empty_mask() says
@@ -124,21 +126,23 @@ class Interval : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The capsule that holds the box: the segment runs along a widest edge through the center and
-    /// the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
+    /// The capsule that holds the interval: the segment runs along a widest edge through the center
+    /// and the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
     Capsule capsule() const;
 
-    /// The box as a constrained polynomial zonotope: the zonotope of the box with one generator per
-    /// side, each on a factor of its own, no constraint. Not empty, not an interval matrix.
+    /// The interval as a constrained polynomial zonotope: the zonotope of the interval with one
+    /// generator per side, each on a factor of its own, no constraint. Not empty, not an interval
+    /// matrix.
     ConPolyZono con_poly_zono() const;
 
-    /// The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the radii r,
-    /// widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "inner" and a
-    /// box with a flat edge need an SDP: Error::not_supported.
+    /// The ellipsoid that holds the interval: the center of the interval and Q = k diag(r^2) for
+    /// the radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method
+    /// "inner" and an interval with a flat edge need an SDP: Error::not_supported.
     Ellipsoid ellipsoid(const std::string &method = "outer") const;
 
     /// The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite
-    /// offset; the empty box gives the empty polytope. An interval matrix is Error::wrong_value.
+    /// offset; the empty interval gives the empty polytope. An interval matrix is
+    /// Error::wrong_value.
     Polytope polytope() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
@@ -157,48 +161,48 @@ class Interval : public ContSet {
     /// Error::out_of_domain.
     Interval acos() const;
 
-    /// The inverse hyperbolic cosine of the box, as an enclosing box.
+    /// The inverse hyperbolic cosine of the interval, as an enclosing interval.
     Interval acosh() const;
 
-    /// The arcsine of the box, as an enclosing box.
+    /// The arcsine of the interval, as an enclosing interval.
     Interval asin() const;
 
-    /// The inverse hyperbolic sine of the box, as an enclosing box.
+    /// The inverse hyperbolic sine of the interval, as an enclosing interval.
     Interval asinh() const;
 
-    /// The arctangent of the box, as an enclosing box.
+    /// The arctangent of the interval, as an enclosing interval.
     Interval atan() const;
 
     /// The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where the
-    /// box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.
+    /// interval misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.
     Interval atan2(const Interval &I2) const;
 
-    /// The inverse hyperbolic tangent of the box, as an enclosing box.
+    /// The inverse hyperbolic tangent of the interval, as an enclosing interval.
     Interval atanh() const;
 
-    /// The radius of the ball around the center that encloses the box: the 2-norm of the
+    /// The radius of the ball around the center that encloses the interval: the 2-norm of the
     /// half-widths over all entries, (batch...).
     Tensor ball_radius() const;
 
-    /// The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start are
-    /// (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the coordinates
-    /// of dir.
+    /// The point (..., n) where the ray start + s dir, s >= 0, leaves the interval; dir and start
+    /// are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the
+    /// coordinates of dir.
     Tensor boundary_point(const Tensor &dir,
                           const std::optional<Tensor> &start = std::nullopt) const;
 
-    /// The Cartesian product: the coordinates of two boxes joined, or the rows of two interval
+    /// The Cartesian product: the coordinates of two intervals joined, or the rows of two interval
     /// matrices of one row side by side; an empty operand returns the other. A point p (..., m)
-    /// is the box [p, p].
+    /// is the interval [p, p].
     Interval cart_prod(const Interval &I2) const;
 
-    /// The Cartesian product with a point, as a box.
+    /// The Cartesian product with a point, as an interval.
     Interval cart_prod(const Tensor &p) const;
 
-    /// The Cartesian product of a point and a box, as a box.
+    /// The Cartesian product of a point and an interval, as an interval.
     static Interval cart_prod(const Tensor &p, const Interval &I);
 
-    /// The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim 1
-    /// joins boxes into a box.
+    /// The intervals joined along dim (1: stacked, 2: side by side); intervals are columns, so dim
+    /// 1 joins intervals into an interval.
     static Interval cat(int dim, const std::vector<Interval> &Is);
 
     /// The center (inf + sup) / 2 of the shape of the bounds; NaN in an unbounded coordinate, the
@@ -206,72 +210,73 @@ class Interval : public ContSet {
     Tensor center() const;
 
     /// Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in
-    /// the box enlarged by tol in every entry (as within_tol): a mask of the batch shape, false
-    /// for an empty member. tol default: the repository tolerance (docs/architecture.md).
+    /// the interval enlarged by tol in every entry (as within_tol): a mask of the batch shape,
+    /// false for an empty member. tol default: the repository tolerance (docs/architecture.md).
     Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The same with a method, "exact" or "approx" (both answer exactly).
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const;
 
-    /// The hull of the two boxes; an empty operand returns the other.
+    /// The hull of the two intervals; an empty operand returns the other.
     Interval convex_hull(const Interval &I2) const;
 
     /// The image under cos, by a case analysis of the multiples of 2 pi (not the interval of
     /// cos at the bounds), elementwise.
     Interval cos() const;
 
-    /// The hyperbolic cosine of the box, as an enclosing box.
+    /// The hyperbolic cosine of the interval, as an enclosing interval.
     Interval cosh() const;
 
     /// The matrix of bounds transposed (the bounds are real).
     Interval ctranspose() const;
 
-    /// A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the box
-    /// of its k-th diagonal; off the diagonal the matrix is [0, 0].
+    /// An interval (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the
+    /// interval of its k-th diagonal; off the diagonal the matrix is [0, 0].
     Interval diag(int64_t k = 0) const;
 
     using ContSet::dim;
 
-    /// The rows (rc = 1) or the columns (rc = 2) of the elements; dim() is the rows, a box has one
-    /// column.
+    /// The rows (rc = 1) or the columns (rc = 2) of the elements; dim() is the rows, an interval
+    /// has one column.
     int64_t dim(int rc) const;
 
-    /// The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is not
-    /// in the box, else infinite bounds as dirac.cpp lists them.
+    /// The derivative of order n of the Dirac delta on the interval, elementwise: [0, 0] where 0 is
+    /// not in the interval, else infinite bounds as dirac.cpp lists them.
     Interval dirac(int64_t n = 0) const;
 
-    /// The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives
+    /// The interval divided by a number d: the hull of the quotients of the bounds. d = 0 gives
     /// (-Inf, Inf); Error::out_of_domain if a quotient is NaN.
     Interval divide(double d) const;
 
     /// The empty interval of n dimensions: bounds (n), flagged empty.
     static Interval empty(int64_t n);
 
-    /// The convex hull of the two boxes.
+    /// The convex hull of the two intervals.
     Interval enclose(const Interval &I2) const;
 
-    /// The smallest box around the points (..., N, n): the minimum and maximum over the N points.
+    /// The tightest interval enclosure of the points (..., N, n): the minimum and maximum over the
+    /// N points.
     static Interval enclose_points(const Tensor &points);
 
-    /// The box scaled by factor about its center: [c - r f, c + r f]. factor is a number or of
+    /// The interval scaled by factor about its center: [c - r f, c + r f]. factor is a number or of
     /// the shape of the elements, nonnegative. An unbounded half-width stays unbounded for factor >
     /// 1 and is refused (Error::not_supported) for factor < 1.
     Interval enlarge(const Tensor &factor) const;
 
-    /// The box scaled about its center by one number for every coordinate.
+    /// The interval scaled about its center by one number for every coordinate.
     Interval enlarge(double factor) const;
 
     /// The interval matrix of the entrywise range of M M, M in the set: the exact square.
     Interval exact_square() const;
 
-    /// The exponential of the box, as an enclosing box.
+    /// The exponential of the interval, as an enclosing interval.
     Interval exp() const;
 
     /// The interval matrix C +- |D|, entrywise [C - |D|, C + |D|];
     /// C and D are matrices (..., rows, cols) of one shape.
     static Interval from_center_delta(const Tensor &center, const Tensor &delta);
 
-    /// A random box: dimension (default that of center or max_radius,
+    /// A random interval: dimension (default that of center or max_radius,
     /// else 1..10), center (default U[-2, 2]), max_radius (default U[0, 10]).
     static Interval generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                     const std::optional<Tensor> &center = std::nullopt,
@@ -296,11 +301,11 @@ class Interval : public ContSet {
     /// The largest absolute row sum of the matrices of the set, norm(abs(A), Inf), (batch...).
     Tensor infinity_norm() const;
 
-    /// The intersection with I2: empty if the boxes are disjoint by more than eps.
+    /// The intersection with I2: empty if the intervals are disjoint by more than eps.
     Interval intersect(const Interval &I2) const;
 
-    /// The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, a
-    /// box as its one column.
+    /// The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, an
+    /// interval as its one column.
     Interval interval_matrix() const;
 
     /// Whether no bound is infinite (an empty interval is bounded): a mask of the batch shape.
@@ -310,12 +315,12 @@ class Interval : public ContSet {
     /// interval: a mask of the batch shape. tol default: the repository tolerance.
     Mask is_full_dim(Tol tol = std::nullopt) const;
 
-    /// Whether the boxes meet: per coordinate the bounds overlap, up to
-    /// tol as within_tol; false if one is empty. With a point p, whether p is in the box. A mask
-    /// of the batch shape. tol default: the repository tolerance.
+    /// Whether the intervals meet: per coordinate the bounds overlap, up to
+    /// tol as within_tol; false if one is empty. With a point p, whether p is in the interval. A
+    /// mask of the batch shape. tol default: the repository tolerance.
     Mask is_intersecting(const Interval &I2, Tol tol = std::nullopt) const;
 
-    /// Whether each member intersects the box I2, by the method.
+    /// Whether each member intersects the interval I2, by the method.
     Mask is_intersecting(const Interval &I2, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -331,9 +336,9 @@ class Interval : public ContSet {
         return is_intersecting(p, tol);
     }
 
-    /// Whether the boxes have the same bounds, up to tol as within_tol; infinite bounds must
-    /// agree exactly. Boxes of different shape are not equal. A point p is the box [p, p]. A mask
-    /// of the batch shape (two empty members are equal). tol default: the repository tolerance.
+    /// Whether the intervals have the same bounds, up to tol as within_tol; infinite bounds must
+    /// agree exactly. Intervals of different shape are not equal. A point p is the interval [p, p].
+    /// A mask of the batch shape (two empty members are equal). tol default: repository tolerance.
     Mask isequal(const Interval &I2, Tol tol = std::nullopt) const;
 
     /// Whether each member equals the point p.
@@ -342,21 +347,21 @@ class Interval : public ContSet {
     /// The Kronecker product, as the hull of the products at the corners.
     Interval kron(const Interval &I2) const;
 
-    /// The Kronecker product of the box and a matrix B.
+    /// The Kronecker product of the interval and a matrix B.
     Interval kron(const Tensor &B) const;
 
-    /// The Kronecker product of a matrix A and a box.
+    /// The Kronecker product of a matrix A and an interval.
     static Interval kron(const Tensor &A, const Interval &I);
 
-    /// Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.
+    /// Whether this interval lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.
     bool less(const Interval &I2) const;
 
-    /// Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.
+    /// Whether this interval lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.
     bool less_equal(const Interval &I2) const;
 
-    /// The box in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of this box
-    /// and (-Inf, Inf) elsewhere; a repeated entry of dims keeps the last. An
-    /// empty interval is Error::not_supported.
+    /// The interval in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of this
+    /// interval and (-Inf, Inf) elsewhere; a repeated entry of dims keeps the last. An empty
+    /// interval is Error::not_supported.
     Interval lift(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// M * I enclosed by its interval hull: the center maps by M, the radius by |M|.
@@ -367,11 +372,11 @@ class Interval : public ContSet {
     Interval log() const;
 
     /// [A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of numbers
-    /// (M [A] is linear_map). A box is the column (n, 1);
-    /// a box B gives a box.
+    /// (M [A] is linear_map). An interval is the column (n, 1);
+    /// an interval B gives an interval.
     Interval matmul(const Interval &B) const;
 
-    /// The matrix product of the box of matrices and a matrix M.
+    /// The matrix product of an interval matrix and a matrix M.
     Interval matmul(const Tensor &M) const;
 
     /// The k-th power of a square interval matrix: the identity for k = 0, else
@@ -379,28 +384,28 @@ class Interval : public ContSet {
     /// base too: sound but looser than the exact power, which power() gives.
     Interval matrix_power(int64_t exponent) const;
 
-    /// The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a
-    /// box or any set (its interval hull), or a number or array of the shape of the bounds.
-    /// Without an argument, the upper (lower) bound.
+    /// The elementwise larger (smaller) of two intervals: [max(inf, inf2), max(sup, sup2)]. Y is an
+    /// interval or any set (its interval enclosure), or a number or array of the shape of the
+    /// bounds. Without an argument, the upper (lower) bound.
     Interval max(const ContSet &Y) const;
 
-    /// The elementwise maximum with a point Y, as a box.
+    /// The elementwise maximum with a point Y, as an interval.
     Interval max(const Tensor &Y) const;
 
-    /// The largest value of the box in each coordinate.
+    /// The largest value of the interval in each coordinate.
     Tensor max() const;
 
-    /// The elementwise minimum with a set Y, as a box.
+    /// The elementwise minimum with a set Y, as an interval.
     Interval min(const ContSet &Y) const;
 
-    /// The elementwise minimum with a point Y, as a box.
+    /// The elementwise minimum with a point Y, as an interval.
     Interval min(const Tensor &Y) const;
 
-    /// The smallest value of the box in each coordinate.
+    /// The smallest value of the interval in each coordinate.
     Tensor min() const;
 
-    /// The Minkowski difference {x | x + S in I}: [inf - inf2, sup - sup2] for a box S, a shift
-    /// for a point, the support function for another set. An empty difference is the empty
+    /// The Minkowski difference {x | x + S in I}: [inf - inf2, sup - sup2] for an interval S, a
+    /// shift for a point, the support function for another set. An empty difference is the empty
     /// interval.
     Interval mink_diff(const Interval &S) const;
 
@@ -411,73 +416,73 @@ class Interval : public ContSet {
     Interval mink_diff(const ContSet &S,
                        const std::optional<std::string> &method = std::nullopt) const;
 
-    /// The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted by
-    /// -v, and v - I the box [v - sup, v - inf].
+    /// The difference of two intervals, [inf - sup2, sup - inf2]; with a point v, the interval
+    /// shifted by -v, and v - I the interval [v - sup, v - inf].
     Interval minus(const Interval &I2) const;
 
-    /// The box shifted by -v.
+    /// The interval shifted by -v.
     Interval minus(const Tensor &v) const;
 
-    /// The box -I + v for a point v.
+    /// The interval -I + v for a point v.
     static Interval minus(const Tensor &v, const Interval &I);
 
-    /// The norm (batch...) of the largest member: type two is the 2-norm of max(|inf|, |sup|) of a
-    /// box (Error::wrong_value for a matrix), else the norm of |center| +
+    /// The norm (batch...) of the largest member: type two is the 2-norm of max(|inf|, |sup|) of an
+    /// interval (Error::wrong_value for a matrix), else the norm of |center| +
     /// half_width (one, inf, fro); -Inf for an empty interval.
     Tensor norm(Tensor::Norm type = Tensor::Norm::two, const std::string &method = "ub") const;
 
     /// The origin {0} in n dimensions, n >= 1, bounds (n).
     static Interval origin(int64_t n);
 
-    /// The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of
-    /// nested loops (the first coordinate slowest), neighbours touching or overlapping.
+    /// The intervals of the equal grid cut: splits per coordinate, splits^n intervals in the order
+    /// of nested loops (the first coordinate slowest), neighbours touching or overlapping.
     std::vector<Interval> partition(int64_t splits) const;
 
     /// The Minkowski sum: the bounds add.
     Interval plus(const Interval &I2) const;
 
     /// The elementwise power: the exponent is a number, numbers of the shape of
-    /// the bounds or a box; integer exponents take the hull of the end powers.
+    /// the bounds or an interval; integer exponents take the hull of the end powers.
     Interval power(double exponent) const;
 
-    /// The box raised to the power of a number, as an enclosing box.
+    /// The interval raised to the power of a number, as an enclosing interval.
     Interval power(const Tensor &exponent) const;
 
-    /// The box raised to the power of a box, as an enclosing box.
+    /// The interval raised to the power of an interval, as an enclosing interval.
     Interval power(const Interval &exponent) const;
 
-    /// A point raised to the power of a box, as an enclosing box.
+    /// A point raised to the power of an interval, as an enclosing interval.
     static Interval power(const Tensor &base, const Interval &exponent);
 
     /// The product of the rows (dim 1, a row result) or the columns (dim 2, a column) of an
     /// interval matrix, folded from the last factor; default dim: 1, or 2 for a row.
     Interval prod(std::optional<int> dim = std::nullopt) const;
 
-    /// The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this box
-    /// and [0, 0] elsewhere; the empty interval stays empty.
+    /// The interval in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this
+    /// interval and [0, 0] elsewhere; the empty interval stays empty.
     Interval project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
-    /// The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2,
-    /// x1' Q_i x2 for x1 in this box and x2 in I2.
+    /// The interval enclosure of the image of the quadratic map x -> (x' Q_i x)_i over this
+    /// interval; with I2, x1' Q_i x2 for x1 in this interval and x2 in I2.
     Interval quad_map(const std::vector<Tensor> &Q) const;
 
-    /// The image under the quadratic map with the matrices Q and a second box I2.
+    /// The image under the quadratic map with the matrices Q and a second interval I2.
     Interval quad_map(const Interval &I2, const std::vector<Tensor> &Q) const;
 
-    /// The entrywise quotient: a box over numbers, numbers over a box, or a box
-    /// over a box (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.
+    /// The entrywise quotient: an interval over numbers, numbers over an interval, or an interval
+    /// over an interval (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.
     Interval rdivide(const Tensor &denominator) const;
 
-    /// The elementwise quotient by a box.
+    /// The elementwise quotient by an interval.
     Interval rdivide(const Interval &denominator) const;
 
-    /// The elementwise quotient of a point by a box.
+    /// The elementwise quotient of a point by an interval.
     static Interval rdivide(const Tensor &numerator, const Interval &denominator);
 
-    /// The box itself, for any order of at least 1.
+    /// The interval itself, for any order of at least 1.
     Interval reduce(int order = 1) const;
 
-    /// Whether the box is also a set of the type: "origin", "point",
+    /// Whether the interval is also a set of the type: "origin", "point",
     /// "emptySet", "fullspace", "interval", "zonotope", "capsule", ... ; for a batch whether all
     /// members are. tol default: the repository tolerance. Not a returned set: convert instead.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
@@ -493,11 +498,11 @@ class Interval : public ContSet {
     /// sinh: [sinh(inf), sinh(sup)].
     Interval sin() const;
 
-    /// The hyperbolic sine of the box, as an enclosing box.
+    /// The hyperbolic sine of the interval, as an enclosing interval.
     Interval sinh() const;
 
-    /// The two halves of the box cut at the center of coordinate n (0-based): the lower half has
-    /// the center as upper bound there, the upper half as lower bound.
+    /// The two halves of the interval cut at the center of coordinate n (0-based): the lower half
+    /// has the center as upper bound there, the upper half as lower bound.
     std::pair<Interval, Interval> split(int64_t n) const;
 
     /// The image under sqrt and tanh: [f(inf), f(sup)] (both increase); sqrt needs inf >= 0, else
@@ -514,19 +519,19 @@ class Interval : public ContSet {
     /// The upper bound.
     Tensor supremum() const;
 
-    /// The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not
-    /// reach past a pole, else (-Inf, Inf).
+    /// The image under tan: [tan(inf), tan(sup)] where the interval is narrower than pi and does
+    /// not reach past a pole, else (-Inf, Inf).
     Interval tan() const;
 
-    /// The hyperbolic tangent of the box, as an enclosing box.
+    /// The hyperbolic tangent of the interval, as an enclosing interval.
     Interval tanh() const;
 
-    /// The entrywise product with a box or with numbers (I .* F): the hull of the
+    /// The entrywise product with an interval or with numbers (I .* F): the hull of the
     /// corner products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a
     /// scalar).
     Interval times(const Interval &I2) const;
 
-    /// The box scaled coordinate by coordinate by the factor.
+    /// The interval scaled coordinate by coordinate by the factor.
     Interval times(const Tensor &factor) const;
 
     /// The matrix of bounds transposed (the same as ctranspose for real bounds).
@@ -536,23 +541,23 @@ class Interval : public ContSet {
     /// the other entries are [0, 0].
     Interval tril(int64_t K = 0) const;
 
-    /// The upper triangular part of the box of matrices from the K-th diagonal.
+    /// The upper triangular part of an interval matrix from the K-th diagonal.
     Interval triu(int64_t K = 0) const;
 
-    /// The negated box [-sup, -inf].
+    /// The negated interval [-sup, -inf].
     Interval uminus() const;
 
-    /// The box (-Inf, Inf)^n of n dimensions.
+    /// The interval (-Inf, Inf)^n of n dimensions.
     static Interval unbounded(int64_t n);
 
-    /// The smallest box around this and I2; an empty operand returns the other. With
-    /// a point p, the box grown to contain p.
+    /// The tightest interval enclosure of this and I2; an empty operand returns the other. With
+    /// a point p, the interval grown to contain p.
     Interval unite(const Interval &I2) const;
 
-    /// The union with a point, as a box.
+    /// The union with a point, as an interval.
     Interval unite(const Tensor &p) const;
 
-    /// The box itself.
+    /// The interval itself.
     Interval uplus() const;
 
     /// The intervals stacked; they agree in the
@@ -564,8 +569,8 @@ class Interval : public ContSet {
     /// entries.
     std::vector<Tensor> vertex_matrices() const;
 
-    /// The volume of the box, (batch...): the product of the widths, 0 for an empty or a
-    /// degenerate box.
+    /// The volume of the interval, (batch...): the product of the widths, 0 for an empty or a
+    /// degenerate interval.
     Tensor volume() const;
 
   protected:
@@ -582,7 +587,7 @@ class Interval : public ContSet {
     std::string display_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
-    // The generic operations of ContSet, which a box answers by its own (defined beside them).
+    // The generic ContSet operations, which an interval answers by its own (defined beside them).
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
     Set reduce_impl(int order) const override;
@@ -615,12 +620,12 @@ class Interval : public ContSet {
     /// The interval of new bounds of the shape of this one's: its element rank and empty members.
     Interval with(Tensor inf, Tensor sup) const;
 
-    /// The bounds as matrices: a box (..., n) is the column (..., n, 1).
+    /// The bounds as matrices: an interval (..., n) is the column (..., n, 1).
     Tensor inf_matrix() const { return elem_rank_ == 1 ? inf_.expand_dims(-1) : inf_; }
     Tensor sup_matrix() const { return elem_rank_ == 1 ? sup_.expand_dims(-1) : sup_; }
 
-    /// The result of a matrix operation on matrix bounds (..., r, c): a box again if this one is a
-    /// box and c is 1, else an interval matrix; the empty members of this one.
+    /// The result of a matrix operation on matrix bounds (..., r, c): an interval again if this one
+    /// is an interval and c is 1, else an interval matrix; the empty members of this one.
     Interval from_matrix_bounds(Tensor inf, Tensor sup) const;
 };
 
@@ -630,61 +635,61 @@ class Interval : public ContSet {
 // Operators: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
 Interval operator+(const Interval &I, const Interval &I2);
 
-/// The sum of a box and a point.
+/// The sum of an interval and a point.
 Interval operator+(const Interval &I, const Tensor &v);
 
-/// The sum of a point and a box.
+/// The sum of a point and an interval.
 Interval operator+(const Tensor &v, const Interval &I);
 
-/// The sum of a box and a number.
+/// The sum of an interval and a number.
 Interval operator+(const Interval &I, double s);
 
-/// The sum of a number and a box.
+/// The sum of a number and an interval.
 Interval operator+(double s, const Interval &I);
 
-/// The difference of two boxes.
+/// The difference of two intervals.
 Interval operator-(const Interval &I, const Interval &I2);
 
-/// The difference of a box and a point.
+/// The difference of an interval and a point.
 Interval operator-(const Interval &I, const Tensor &v);
 
-/// The difference of a box and a number.
+/// The difference of an interval and a number.
 Interval operator-(const Interval &I, double s);
 
-/// The difference of a number and a box.
+/// The difference of a number and an interval.
 Interval operator-(double s, const Interval &I);
 
-/// The difference of a point and a box.
+/// The difference of a point and an interval.
 Interval operator-(const Tensor &v, const Interval &I);
 
-/// The box divided by a number.
+/// The interval divided by a number.
 Interval operator/(const Interval &I, double d);
 
-/// Whether the box I lies in the box I2.
+/// Whether the interval I lies in the interval I2.
 bool operator<=(const Interval &I, const Interval &I2);
 
-/// Whether the box I lies in the interior of the box I2.
+/// Whether the interval I lies in the interior of the interval I2.
 bool operator<(const Interval &I, const Interval &I2);
 
-/// The box scaled by the number s.
+/// The interval scaled by the number s.
 Interval operator*(double s, const Interval &I);
 
-/// The box scaled by the number s, from the right.
+/// The interval scaled by the number s, from the right.
 Interval operator*(const Interval &I, double s);
 
-/// The negated box.
+/// The negated interval.
 Interval operator-(const Interval &I);
 
-/// The box itself.
+/// The interval itself.
 Interval operator+(const Interval &I);
 
-/// The product of a matrix and a box.
+/// The product of a matrix and an interval.
 Interval operator*(const Tensor &M, const Interval &I);
 
-/// The product of a box and a matrix.
+/// The product of an interval and a matrix.
 Interval operator*(const Interval &I, const Tensor &M);
 
-/// The product of two boxes.
+/// The product of two intervals.
 Interval operator*(const Interval &I, const Interval &I2);
 
 } // namespace cora::sets

@@ -4,8 +4,8 @@
 // the same numbers of dependent and independent generators, if the centers agree, if the dependent
 // generators with their exponents (over the common identifiers) agree up to order, and if the
 // independent generators agree up to order and sign, every entry within tol. Equal data denote one
-// set; the converse need not hold. A zonotope or a box is compared as a polynomial zonotope; an
-// empty box is not equal to anything.
+// set; the converse need not hold. A zonotope or an interval is compared as a polynomial zonotope;
+// an empty interval is not equal to anything.
 //
 // Syntax:
 //           res = pZ.isequal(S);
@@ -17,7 +17,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //           S - a polynomial zonotope
 //           Z - a zonotope, not a batch
-//           I - a box
+//           I - an interval
 //           tol - how far two entries may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //

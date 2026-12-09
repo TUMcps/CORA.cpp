@@ -46,10 +46,10 @@ void exact_test(const std::string &b) {
     check(!bundle.is_intersecting(in_one), b + ": a zonotope that meets one member only");
     check(bundle.is_intersecting(touching), b + ": a zonotope that touches the border");
     check(!bundle.is_intersecting(apart), b + ": a far zonotope");
-    check(bundle.is_intersecting(Interval(vec({0.9, 0.9}), vec({3.0, 3.0}))), b + ": a box");
+    check(bundle.is_intersecting(Interval(vec({0.9, 0.9}), vec({3.0, 3.0}))), b + ": an interval");
     check(!bundle.is_intersecting(Interval(vec({-2.0, -2.0}), vec({-0.5, -0.5}))),
-          b + ": a box in the first member only");
-    check(!bundle.is_intersecting(Interval::empty(2)), b + ": the empty box meets nothing");
+          b + ": an interval in the first member only");
+    check(!bundle.is_intersecting(Interval::empty(2)), b + ": the empty interval meets nothing");
     // a bundle, and points
     check(bundle.is_intersecting(ZonoBundle({inside, inside})), b + ": a bundle");
     check(!bundle.is_intersecting(ZonoBundle({in_one})), b + ": a bundle that misses");
@@ -65,19 +65,19 @@ void exact_test(const std::string &b) {
           b + ": through the registry, in both orders");
 }
 
-/// The approximate test compares the boxes: it says true for sets that are apart but whose boxes
-/// overlap, and false when the boxes are apart.
+/// The approximate test compares the intervals: it says true for sets that are apart but whose
+/// intervals overlap, and false when the intervals are apart.
 void approximate_test(const std::string &b) {
     const Tensor I2({{5.0, 0.0}, {0.0, 5.0}});
     const Zonotope diagonal(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     const ZonoBundle bundle({diagonal, Zonotope(vec({0.0, 0.0}), I2)});
     const Zonotope off_diagonal(vec({0.9, -0.9}), Tensor({{0.01, 0.0}}));
     check(!bundle.is_intersecting(off_diagonal), b + ": exact: they are apart");
-    check(bundle.is_intersecting(off_diagonal, "approx"), b + ": approx: the boxes overlap");
+    check(bundle.is_intersecting(off_diagonal, "approx"), b + ": approx: the intervals overlap");
     check(!bundle.is_intersecting(Zonotope(vec({9.0, 9.0}), Tensor({{1.0, 1.0}})), "approx"),
-          b + ": approx: the boxes are apart");
+          b + ": approx: the intervals are apart");
     check(bundle.is_intersecting(Interval(vec({1.0001, 0.0}), vec({2.0, 1.0})), "approx", 0.01),
-          b + ": approx: the box enlarged by tol");
+          b + ": approx: the interval enlarged by tol");
     check(!bundle.is_intersecting(Interval(vec({1.0001, 0.0}), vec({2.0, 1.0})), "approx", 0.0),
           b + ": approx: not without it");
     check(bundle.is_intersecting(ZonoBundle({off_diagonal}), "approx"), b + ": approx: a bundle");

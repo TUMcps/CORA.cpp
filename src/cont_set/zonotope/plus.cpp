@@ -1,4 +1,4 @@
-// plus - the Minkowski sum of a zonotope with a zonotope, a box or a point
+// plus - the Minkowski sum of a zonotope with a zonotope, an interval or a point
 //
 // Syntax:
 //           Zres = Z.plus(Z2);
@@ -8,7 +8,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           Z2 - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           v - a point (..., n)
 //
 // Outputs:
@@ -136,7 +136,7 @@ Zonotope Zonotope::plus(const Interval &I) const {
         aux_check_inputs(*this, elem_rank_, I);
     }
 
-    // 1. the box as a zonotope: its center, and its radius as one generator per axis
+    // 1. the interval as a zonotope: its center, and its radius as one generator per axis
     return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
 }
 

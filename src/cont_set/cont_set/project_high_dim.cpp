@@ -1,9 +1,9 @@
 // project_high_dim - a set placed into a space of higher dimension, with 0 in the other coordinates
 //
 // Coordinate j of the set becomes coordinate proj[j] of the result and every other coordinate is 0.
-// A box, a polytope, the whole space (only for N = n, else Error::not_defined) and the empty set
-// work on their own data; every other class maps its set by the matrix I(:, proj), its linear map.
-// Error::wrong_value for N < n, a proj of another length than n or an entry outside [0, N).
+// An interval, a polytope, the whole space (only for N = n, else Error::not_defined) and the empty
+// set work on their own data; every other class maps its set by the matrix I(:, proj), its linear
+// map. Error::wrong_value for N < n, a proj of another length than n or an entry outside [0, N).
 // check_project_high_dim, the check of lift too, is in this file.
 //
 //           R = {y | y(proj) = x, y(others) = 0, x in S}

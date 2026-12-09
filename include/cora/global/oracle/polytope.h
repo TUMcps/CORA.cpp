@@ -6,8 +6,8 @@
 //           R.gather();
 //
 // Parts:
-//           the halfspace form is {A x <= b, Ae x = be} widened by error boxes of the sound float
-//           operations, the vertex form {V}; at dtype nearest the errors are empty (exact())
+//           the halfspace form is {A x <= b, Ae x = be} widened by error intervals of the sound
+//           float operations, the vertex form {V}; at dtype nearest the errors are empty (exact())
 //
 // Crossing:
 //           gather() returns the nominal part as a cora::sets::Polytope, exactly or throws
@@ -39,8 +39,8 @@ namespace cora::lean {
 /// A polytope of exact values in either form, computed by CORALean.
 class Polytope {
   public:
-    /// An exact polytope (empty error boxes) in the current dtype: its halfspaces if it has them,
-    /// else its vertices.
+    /// An exact polytope (empty error intervals) in the current dtype: its halfspaces if it has
+    /// them, else its vertices.
     Polytope(const cora::sets::Polytope &P);
 
     /// The element type of the values.
@@ -49,13 +49,13 @@ class Polytope {
     /// Whether the set is given by vertices.
     bool vertices() const { return json_.find("V") != nullptr; }
 
-    /// Whether every error box is empty.
+    /// Whether every error interval is empty.
     bool exact() const;
 
     /// The nominal part as the oracle returns it; throws if a value is not a double.
     cora::sets::Polytope nominal() const;
 
-    /// nominal() when every error box is empty, else it throws.
+    /// nominal() when every error interval is empty, else it throws.
     cora::sets::Polytope gather() const;
 
 
@@ -70,7 +70,7 @@ class Polytope {
     /// The Cartesian product of the polytope and another one.
     Polytope cart_prod(const Polytope &P2) const;
 
-    /// The box I or the zonotope Z inside the halfspaces (the oracle's `contains`, a proof).
+    /// The interval I or the zonotope Z inside the halfspaces (the oracle's `contains`, a proof).
     bool contains(const Interval &I, double tol = 0) const;
 
     /// Whether the polytope contains another set.
@@ -85,10 +85,10 @@ class Polytope {
 
     // Vertex form ------------------------------------------------------------------------------
 
-    /// The box of the vertices (`interval`; `box` is the same).
+    /// The interval enclosure of the vertices (`interval`; `box` is the same).
     Interval interval() const;
 
-    /// The box that holds the mean of the vertices (`center`).
+    /// The interval that holds the mean of the vertices (`center`).
     Interval center() const;
 
     /// The convex hull of the polytope and another one.
@@ -100,7 +100,7 @@ class Polytope {
     /// The smallest polytope around the points.
     static Polytope enclose_points(const Tensor &points);
 
-    /// A box as a polytope (`interval.polytope`).
+    /// An interval as a polytope (`interval.polytope`).
     static Polytope from_interval(const Interval &I);
 
     /// The empty set and the full space of R^n as polytopes (`emptySet.polytope`,
@@ -132,7 +132,7 @@ class Polytope {
     /// Whether the polytope represents the whole space.
     bool represents_fullspace() const;
 
-    /// Whether the set misses the box or the zonotope: a proof when true (`isIntersecting`).
+    /// Whether the set misses the interval or the zonotope: a proof when true (`isIntersecting`).
     Certified is_disjoint(const Interval &I) const;
 
     /// Whether the polytope is disjoint from a zonotope.
@@ -150,11 +150,12 @@ class Polytope {
     /// CORA's not: the opposite halfspace shifted by eps (`polytope.not`); CORA.cpp's eps is 2^-52.
     Polytope complement(double eps) const;
 
-    /// CORA's minkDiff of a box, offsets lowered by its support function (`polytope.minkDiffCora`).
+    /// CORA's minkDiff of an interval, offsets lowered by its support function
+    /// (`polytope.minkDiffCora`).
     Polytope mink_diff_cora(const Interval &I) const;
 
     /// CORA.cpp's normalizeConstraints of type "b": every row divided by its offset's magnitude, an
-    /// equality by the offset, the rounding paid in the offsets over the box dom
+    /// equality by the offset, the rounding paid in the offsets over the interval dom
     /// (`polytope.normalizeConstraintsCora`).
     Polytope normalize_constraints_cora(const Interval &dom) const;
 

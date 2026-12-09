@@ -1,12 +1,12 @@
 // test_poly_zonotope_get_subset - PolyZonotope get_subset: a factor fixed or restricted
 //
 // A value v for a factor: the points of the result are those of the set with that factor at v.
-// A box [c - r, c + r]: the factor is c + r a for the new a. [-1, 1] changes nothing. Equal
+// An interval [c - r, c + r]: the factor is c + r a for the new a. [-1, 1] changes nothing. Equal
 // exponents are merged, constants join the center, unused factors go.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -51,7 +51,7 @@ int main() {
                         Tensor::from_data(
                             test::point(P, {{1, 0.25 + 0.75 * 0.8}, {2, -0.3}}, {0.4, 0.1}), {2}),
                         1e-11),
-                  b + ": a box for a factor");
+                  b + ": an interval for a factor");
             const PolyZonotope U =
                 P.get_subset({1, 2}, Interval(vec({-1.0, -0.2}), vec({1.0, 0.6})));
             check(close(Tensor::from_data(test::point(U, {{1, 0.8}, {2, 0.5}}, {0.4, 0.1}), {2}),
@@ -65,7 +65,7 @@ int main() {
                              {{1}, {2}}, {7});
         const PolyZonotope S = Q.get_subset({7}, Interval(vec({0.0}), vec({1.0})));
         check(close(Tensor::from_data(test::point(S, {{7, 1.0}}, {}), {1}), {4.0}),
-              b + ": the box [0, 1] at its end is a = 1");
+              b + ": the interval [0, 1] at its end is a = 1");
         // all factors fixed: a point, no factor left
         const PolyZonotope V = Q.get_subset({7}, vec({2.0}));
         check(V.num_dependent() == 0 && V.num_factors() == 0 && close(V.center(), {11.0}),
@@ -86,7 +86,10 @@ int main() {
           "get_subset: too few values");
     check(test::raises([&] { Q.get_subset({9}, Interval(vec({0.0}), vec({0.5}))); },
                        Error::wrong_value),
-          "get_subset: an unknown identifier in a box");
+          "get_subset: an unknown identifier in an interval");
+    check(test::raises([&] { Q.get_subset({1, 2}, Interval(vec({0.0}), vec({0.5}))); },
+                       Error::wrong_value, "get_subset: val needs one interval"),
+          "get_subset: too few intervals");
     ChecksScope off(false);
     check(Q.get_subset({1}, vec({0.5})).dim() == 2, "get_subset: valid with the checks off");
     return test::finish("poly_zonotope get_subset");

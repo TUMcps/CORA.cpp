@@ -1,7 +1,7 @@
 // test_rl_environment_torch - CORA's control environment: reset, point steps, set-valued steps
 //
 // (a double integrator under a constant action: the state after dt is the closed form); the
-// initial states of every mode of CORA's initialOps lie where it says (the box, its center, a
+// initial states of every mode of CORA's initialOps lie where it says (the interval, its center, a
 // corner, the lower and upper bound), reproducibly by the seed of the environment and without
 // torch's global generator; an episode ends at max_steps (terminated as CORA's, or truncated) and
 // on a collision, which the flag collision_check can switch off; N environments run side by side;
@@ -118,11 +118,11 @@ int main() {
                 EnvOptions o = aux_options(device);
                 o.initial = mode;
                 CtrlEnvironment env(aux_plant(), aux_reward(), aux_collision(), o);
-                // a fixed initial state is the box's center, lower or upper bound
+                // a fixed initial state is the interval's center, lower or upper bound
                 const torch::Tensor x = env.reset().cpu();
                 check(std::abs(x[0][0].item<double>() - want[0]) < 1e-14 &&
                           std::abs(x[0][1].item<double>() - want[1]) < 1e-14,
-                      "a fixed initial state is the box's center, lower or upper bound");
+                      "a fixed initial state is the interval's center, lower or upper bound");
             }
             EnvOptions o = aux_options(device);
             o.num_envs = 64;
@@ -140,14 +140,14 @@ int main() {
                       (a.select(1, 0) <= 3).all().item<bool>() &&
                       (a.select(1, 1) >= -2).all().item<bool>() &&
                       (a.select(1, 1) <= 2).all().item<bool>() && a.std().item<double>() > 0.1,
-                  "uniform initial states fill the box");
+                  "uniform initial states fill the interval");
             o.initial = EnvOptions::Initial::symmetric;
             CtrlEnvironment sym(aux_plant(), aux_reward(), aux_collision(), o);
             const torch::Tensor c = sym.reset().cpu();
             const torch::Tensor corner = ((c.select(1, 0) == -1) | (c.select(1, 0) == 3)) &
                                          ((c.select(1, 1) == -2) | (c.select(1, 1) == 2));
             check(corner.all().item<bool>() && c.size(0) == 64,
-                  "symmetric initial states are corners of the box");
+                  "symmetric initial states are corners of the interval");
             // N environments side by side, each by its own action
             o.initial = EnvOptions::Initial::center;
             o.num_envs = 3;

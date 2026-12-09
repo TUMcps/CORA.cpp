@@ -149,14 +149,14 @@ struct Decode<std::vector<Polytope>> {
         return out;
     }
 };
-// An ellipsoid is {Q, q} and its error box.
+// An ellipsoid is {Q, q} and its error interval.
 template <>
 struct Decode<Ellipsoid> {
     static Ellipsoid of(const std::string &dt, const Json &j) {
         return Ellipsoid::from_json(dt, j);
     }
 };
-// A capsule is its center, generator, radius and error box.
+// A capsule is its center, generator, radius and error interval.
 template <>
 struct Decode<Capsule> {
     static Capsule of(const std::string &dt, const Json &j) { return Capsule::from_json(dt, j); }

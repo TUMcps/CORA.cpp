@@ -4,11 +4,11 @@
 // the generators are sorted by their L1 length (ascending, stable), the first max_gens - n stay as
 // they are, and the others are replaced by the box that contains them, one axis-parallel
 // generator per dimension of the radius sum |g| of the replaced ones. The enclosure is sound
-// (the box contains the sum of the replaced generators' segments). The shortest generators are kept
-// and the longest boxed, the opposite of Girard's reduction. A batch whose generators fit
-// (q <= max_gens - n) is returned unchanged (docs/cora-differences.md). The center and the radius
-// dr of the interval center are untouched. Raises Error::dimension_mismatch unless the centers are
-// (B, n) and the generators (B, q, n), and Error::wrong_value if max_gens is below n.
+// (the box contains the sum of the replaced generators' segments). The shortest generators are
+// kept and the longest boxed, the opposite of Girard's reduction. A batch whose generators fit (q
+// <= max_gens - n) is returned unchanged (docs/cora-differences.md). The center and the radius dr
+// of the interval center are untouched. Raises Error::dimension_mismatch unless the centers are (B,
+// n) and the generators (B, q, n), and Error::wrong_value if max_gens is below n.
 //
 // Syntax:
 //           generator_reduction() - the reduction, e.g.

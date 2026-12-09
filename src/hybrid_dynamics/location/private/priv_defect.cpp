@@ -1,9 +1,9 @@
-// priv_defect - the box of (I - B B') x, for a basis that is orthogonal only up to rounding
+// priv_defect - the interval of (I - B B') x, for a basis that is orthogonal only up to rounding
 //
 // A basis computed in floats (pca) has B B' = I only up to rounding. A state x is B (B' x) plus
-// (I - B B') x, so a set that holds B (B' x) is widened by the box [-r, r], r_i = sum_j |I - B
+// (I - B B') x, so a set that holds B (B' x) is widened by the interval [-r, r], r_i = sum_j |I - B
 // B'|_ij |X|_j, X the hull of the sets that hold x (CORALean's Location.orthDefectFloat). Where B
-// B' is exactly the identity there is no box, and the set stays as it is.
+// B' is exactly the identity there is no interval, and the set stays as it is.
 //
 // Syntax:
 //           std::optional<Zonotope> D = priv_defect(basis, R, dense);
@@ -48,8 +48,8 @@ namespace cora::dynamics {
 namespace {
 // The hull of the sets ----------------------------------------------------------------------------
 
-/// The box of a zonotope, c -/+ the sum of the absolute generators (summed from the last one)
-/// (CORALean's Zonotope.interval, without an error box).
+/// The interval of a zonotope, c -/+ the sum of the absolute generators (summed from the last one)
+/// (CORALean's Zonotope.interval, without an error interval).
 Box aux_box_of(const Zonotope &Z) {
     const std::vector<double> c = Z.center().data(), g = Z.generators().matrix_transpose().data();
     const std::size_t n = c.size(), h = g.size() / (n == 0 ? 1 : n);
@@ -65,11 +65,12 @@ Box aux_box_of(const Zonotope &Z) {
     return box;
 }
 
-/// The boxes of all sets, joined (the members of a bundle intersected): it holds every state of R.
+/// The intervals of all sets, joined (the members of a bundle intersected): it holds every state of
+/// R.
 Box aux_hull(const std::vector<Set> &R) {
     Box hull;
     for (const Set &S : R) {
-        // the box of one set: its members' boxes, intersected
+        // the interval enclosure of one set: its members' intervals, intersected
         Box box;
         for (const Zonotope &Z : priv_zonotopes(S)) {
             const Box member = aux_box_of(Z);
@@ -81,7 +82,7 @@ Box aux_hull(const std::vector<Set> &R) {
                 box.second[k] = std::min(box.second[k], member.second[k]);
             }
         }
-        // joined with the boxes of the sets before
+        // joined with the intervals of the sets before
         if (hull.first.empty()) {
             hull = box;
         }
@@ -123,7 +124,7 @@ std::optional<std::vector<double>> aux_magnitude(const Tensor &basis) {
     return mag;
 }
 
-/// The radius r of the box [-r, r] of (I - B B') x over the states x of the hull X:
+/// The radius r of the interval [-r, r] of (I - B B') x over the states x of the hull X:
 /// r_i = sum_j |I - B B'|_ij |X|_j, summed from the last term (CORALean's
 /// Location.orthDefectFloat).
 std::vector<double> aux_radius(const std::vector<double> &mag, const Box &X) {

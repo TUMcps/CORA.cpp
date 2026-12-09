@@ -59,7 +59,7 @@ namespace cora::sets {
 namespace {
 // Compression -------------------------------------------------------------------------------------
 
-/// The box around the columns of X (n, N): its center and radius as columns (n, 1), as
+/// The interval enclosure of the columns of X (n, N): its center and radius as columns (n, 1), as
 /// interval.enclosePoints.
 std::pair<Tensor, Tensor> aux_box_of_points(const Tensor &X) {
     const Interval box(X.min(-1), X.max(-1));
@@ -186,7 +186,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
         aux_check_inputs(points, U);
     }
 
-    // 1. the box of the points in the frame U
+    // 1. the box around the points in the frame U
     return aux_in_frame(points.matrix_transpose(), U);
 }
 

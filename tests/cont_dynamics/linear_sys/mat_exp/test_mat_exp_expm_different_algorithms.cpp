@@ -95,7 +95,7 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    // style 4 is expm, whose remainder box uses exp, which the lean backend has not
+    // style 4 is expm, whose remainder interval uses exp, which the lean backend has not
     test::for_each_backend([](const std::string &b) {
         styles_pick_the_algorithm(b);
         results_enclose(b);

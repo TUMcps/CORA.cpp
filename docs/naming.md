@@ -24,8 +24,8 @@ changed, and the reasons are listed below.
   - `// CORA: <path>.m`, the CORA file it implements;
   - `// CORA.cpp only: <reason>`, if CORA has no such file.
 - **One meaning per name** (#163): `ball_radius()` is the radius of the ball around the center
-  that encloses the set (CORA's `radius`), on every set; `half_width()` is a box's half-width per
-  dimension (CORA's `rad`); `semi_axes(i)` is an ellipsoid's semi-axes (CORA's `radius(E, i)`).
+  that encloses the set (CORA's `radius`), on every set; `half_width()` is an interval's half-width
+  per dimension (CORA's `rad`); `semi_axes(i)` is an ellipsoid's semi-axes (CORA's `radius(E, i)`).
 - **Python** uses the C++ names. Sets have properties (`Z.center`, `Z.generators`, `Z.dim`), and
   options are keyword arguments with the same names as the fields of the C++ structs.
 - **Overrides:** a method of a `ContSet` subclass accepts every argument that `ContSet`'s method
@@ -52,7 +52,7 @@ changed, and the reasons are listed below.
   against `is_intersecting`, `is_bounded`, `is_full_dim` and `is_empty`: they name the function of
   the same name in CORA, which the file headers cite, and renaming them would break that lookup.
 - **Constructors and factories:** `empty(n)`, `inf(n)` and `origin(n)` take the dimension, with no
-  default; `Interval::unbounded(n)` is the unbounded box (`inf` is its lower bound), and
+  default; `Interval::unbounded(n)` is the unbounded interval (`inf` is its lower bound), and
   `generate_random(rng, dimension, center, ...)` takes the center third on every class.
 - **`reduce`:** `reduce(order, method)` takes CORA's method strings; the zonotope's
   `reduce_adaptive`, `reduce_pca` and `reduce_under_approx` stay separate names because their
@@ -323,7 +323,7 @@ changed, and the reasons are listed below.
     abbreviations. So are `constrSat` (`constraints_satisfied`), `cubMap` (`cubic_map`) and `dH2box`
     (`hausdorff_distance_to_box`).
   - `infNorm` is `infinity_norm` and `expmInd` is `expm_independent` (`Ind` is *independent*; `Inf` is
-    also the unbounded box), as words, not abbreviations. `expm` is a term of art.
+    also the unbounded interval), as words, not abbreviations. `expm` is a term of art.
   - `le` and `lt` (operators of MATLAB) are `less_equal` and `less`, as Tensor names them;
     `mrdivide` (the division by a number) is `divide` and `mpower` is `matrix_power`: words, not
     abbreviations. The one exception is `minkDiff`, which is `mink_diff` (CORA's name, in snake

@@ -269,7 +269,7 @@ def network_of(params, activations=("relu", "relu", "identity")):
 
 
 def interval_by_autograd(net, lo, hi):
-    """The output box by interval arithmetic of the layers (CORA's evaluate on an interval batch)."""
+    """The output interval by interval arithmetic of the layers (CORA's evaluate on an interval batch)."""
     params = weights(net)
     for k, (W, b) in enumerate(params):
         mid, rad = (lo + hi) / 2, (hi - lo) / 2

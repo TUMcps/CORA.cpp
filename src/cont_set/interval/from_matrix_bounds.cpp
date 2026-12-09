@@ -1,22 +1,22 @@
-// from_matrix_bounds - an interval of matrix bounds, a box if they are a column
+// from_matrix_bounds - an interval of matrix bounds, an interval if they are a column
 //
 // A private helper of the operations on interval matrices: they compute the bounds as matrices and
-// return them in the kind of the operand. A box with column bounds (batch..., n, 1) becomes the box
-// (batch..., n) again, anything else an interval matrix. The empty members of the operand are kept.
-// The bounds are not checked.
+// return them in the kind of the operand. An interval with column bounds (batch..., n, 1) becomes
+// the interval (batch..., n) again, anything else an interval matrix. The empty members of the
+// operand are kept. The bounds are not checked.
 //
 // Syntax:
 //           R = I.from_matrix_bounds(inf, sup);
 //
 // Inputs:
-//           I - the operand: a box or an interval matrix, whose kind and empty members the result
-//             takes
+//           I - the operand: an interval or an interval matrix, whose kind and empty members the
+//             result takes
 //           inf - lower bounds as matrices (batch..., r, c)
 //           sup - upper bounds as matrices (batch..., r, c)
 //
 // Outputs:
-//           R - the box (batch..., n) if I is a box and c is 1, else the interval matrix (batch...,
-//             r, c)
+//           R - the interval (batch..., n) if I is an interval and c is 1, else the interval matrix
+//             (batch..., r, c)
 //
 // See also: interval, matmul
 
@@ -41,7 +41,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::from_matrix_bounds(Tensor inf, Tensor sup) const {
-    // 1. a column box
+    // 1. a column interval
     if (elem_rank_ == 1 && inf.shape().back() == 1) {
         return {inf.squeeze(-1), sup.squeeze(-1), 1, empty_};
     }

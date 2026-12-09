@@ -104,7 +104,7 @@ void refusals() {
           "Capsule: the same with the checks off");
 }
 
-/// The capsule of a box: the segment along the first widest edge, the ball over the other
+/// The capsule of an interval: the segment along the first widest edge, the ball over the other
 /// half-widths.
 void from_interval(const std::string &b) {
     const Interval box(vec({0.0, 0.0, 0.0}), vec({4.0, 2.0, 1.0}));
@@ -122,7 +122,7 @@ void from_interval(const std::string &b) {
     check(close(batch.generator(), {0, 1.5, 1, 0}, 0), b + ": a batch");
 }
 
-/// Stated property: the capsule of a random box holds the box.
+/// Stated property: the capsule of a random interval holds the interval.
 void holds_the_box(const std::string &b) {
     Rng rng(29);
     for (int k = 0; k < 5; ++k) {
@@ -130,7 +130,7 @@ void holds_the_box(const std::string &b) {
         rng.normal(c.data(), c.size(), 1.0);
         rng.uniform(r.data(), r.size(), 0.1, 2.0);
         const Interval box(vec(c) - vec(r), vec(c) + vec(r));
-        check(Capsule(box).contains(box), b + ": the box is inside its capsule");
+        check(Capsule(box).contains(box), b + ": the interval is inside its capsule");
     }
 }
 

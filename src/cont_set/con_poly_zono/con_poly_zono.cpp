@@ -30,7 +30,7 @@
 //             (Error::wrong_input_in_constructor if their number differs)
 //           Z - a zonotope of dimension n, not a batch
 //           cz - a constrained zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty and not an interval matrix
+//           I - an interval of dimension n, not empty and not an interval matrix
 //           n - the dimension
 //
 // Outputs:

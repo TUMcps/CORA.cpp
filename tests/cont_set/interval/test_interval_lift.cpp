@@ -1,4 +1,4 @@
-// test_interval_lift - interval lift: a box placed into a higher-dimensional space
+// test_interval_lift - interval lift: an interval placed into a higher-dimensional space
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -36,7 +36,7 @@ void lift_places_the_coordinates(const std::string &b) {
     const Interval R = I.lift(4, {2, 0});
     check(R.inf().data() == std::vector<double>({3.0, -kInf, 1.0, -kInf}) &&
               R.sup().data() == std::vector<double>({4.0, kInf, 2.0, kInf}),
-          b + ": coordinate dims[j] is coordinate j of the box, the rest unbounded");
+          b + ": coordinate dims[j] is coordinate j of the interval, the rest unbounded");
     check(I.lift(2, {0, 1}).inf().data() == I.inf().data(), b + ": N = dim and the identity");
     check(I.lift(3, {1, 1}).inf().data() == std::vector<double>({-kInf, 3.0, -kInf}),
           b + ": a repeated coordinate keeps the last, as CORA");

@@ -1,4 +1,4 @@
-// enclose_points - the smallest box around points
+// enclose_points - the tightest interval enclosure of points
 //
 // The bounds are the minimum and the maximum of each coordinate over the N points.
 //
@@ -10,7 +10,7 @@
 //             Error::wrong_value)
 //
 // Outputs:
-//           I - the box with the smallest and the largest coordinates, bounds (batch..., n)
+//           I - the interval with the smallest and the largest coordinates, bounds (batch..., n)
 //
 // See also: convex_hull
 
@@ -58,7 +58,7 @@ Interval Interval::enclose_points(const Tensor &points) {
         aux_check_inputs(points);
     }
 
-    // 1. the box of the points
+    // 1. the interval enclosure of the points
     return {points.min(-2), points.max(-2)};
 }
 

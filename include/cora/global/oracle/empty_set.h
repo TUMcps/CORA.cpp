@@ -51,7 +51,7 @@ class EmptySet {
     /// The Minkowski sum of the empty set and another set.
     EmptySet plus(const cora::sets::ContSet &S) const;
 
-    /// The convex hull with a box or a zonotope: that set itself.
+    /// The convex hull with an interval or a zonotope: that set itself.
     Interval convex_hull(const Interval &I) const;
 
     /// The convex hull of the empty set and another one.
@@ -87,7 +87,8 @@ class EmptySet {
     /// The center: nothing, as the set has no point.
     std::optional<Tensor> center() const;
 
-    /// The interval hull (the crossed box of CORALean's Interval.empty), and the vertices (n, 0).
+    /// The interval hull (the crossed interval of CORALean's Interval.empty), and the vertices (n,
+    /// 0).
     Interval interval() const;
 
     /// The vertices of the empty set.

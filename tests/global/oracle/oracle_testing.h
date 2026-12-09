@@ -154,8 +154,8 @@ inline bool serves(const std::string &op) {
     return ok;
 }
 
-/// Whether the oracle at nearest compares strictly by the machine's order, so that a box is not
-/// below itself; the checks of degenerate cases are skipped without it.
+/// Whether the oracle at nearest compares strictly by the machine's order, so that an interval is
+/// not below itself; the checks of degenerate cases are skipped without it.
 inline bool nearest_is_strict() {
     static const bool strict = [] {
         const cora::lean::DTypeScope dtype("nearest");
@@ -206,7 +206,7 @@ class Random {
     }
 
     /// A constrained zonotope of n dimensions and m generators with p constraints [I B] x = b; b is
-    /// the image of a factor vector inside the box, so the set is not empty.
+    /// the image of a factor vector inside the unit box, so the set is not empty.
     cora::sets::ConZonotope con_zonotope(int64_t n, int64_t m, int64_t p) {
         std::vector<double> A(p * m, 0.0), xi(m), b(p, 0.0);
         for (double &x : xi) {
@@ -257,7 +257,7 @@ class Random {
         return {c, g, uniform(0.1, 1.0)};
     }
 
-    /// A box of n dimensions: a center and a radius in [0, 1].
+    /// An interval of n dimensions: a center and a radius in [0, 1].
     cora::sets::Interval box(int64_t n) {
         const cora::Tensor c = vector(n).squeeze(-1);
         std::vector<double> r(n);
@@ -362,7 +362,7 @@ inline bool agree(const std::string &what, double a, double b) {
 
 inline bool agree(const std::string &what, const cora::sets::Interval &a,
                   const cora::lean::Interval &b) {
-    // an empty box is CORA's bounds without columns (n, 0); CORA.cpp flags it in the mask
+    // an empty interval is CORA's bounds without columns (n, 0); CORA.cpp flags it in the mask
     if (a.is_empty() && a.elem_rank() == 1) {
         const cora::Tensor none = a.inf().zeros_like({a.dim(), 0});
         const bool inf = agree(what + ".inf", none, b.inf());
@@ -382,7 +382,8 @@ inline bool agree(const std::string &what, const cora::sets::Fullspace &a,
     return a.dim() == b.dim();
 }
 
-/// The nominal part of the oracle's set; its error box is not compared (at nearest it is empty).
+/// The nominal part of the oracle's set; its error interval is not compared (at nearest it is
+/// empty).
 inline bool agree(const std::string &what, const cora::sets::Zonotope &a,
                   const cora::lean::Zonotope &b) {
     // the oracle reports CORA's columns (n, 1) and (n, m); both parts are reported
@@ -391,8 +392,8 @@ inline bool agree(const std::string &what, const cora::sets::Zonotope &a,
 }
 
 /// The oracle's polynomial zonotope against CORA.cpp's: c, G, GI in their order, then the
-/// exponent columns and the identifiers, exactly; the error box is not compared (at nearest it is
-/// empty).
+/// exponent columns and the identifiers, exactly; the error interval is not compared (at nearest it
+/// is empty).
 inline bool agree(const std::string &what, const cora::sets::PolyZonotope &a,
                   const cora::lean::PolyZonotope &b) {
     const cora::sets::PolyZonotope other = b.gather();
@@ -415,7 +416,7 @@ inline bool agree(const std::string &what, const cora::sets::PolyZonotope &a,
     return same;
 }
 
-/// The nominal part of the oracle's set (c, G and the equalities); its error boxes are not
+/// The nominal part of the oracle's set (c, G and the equalities); its error intervals are not
 /// compared.
 inline bool agree(const std::string &what, const cora::sets::ConZonotope &a,
                   const cora::lean::ConZonotope &b) {
@@ -431,7 +432,7 @@ inline bool agree(const std::string &what, const cora::sets::ConZonotope &a,
 
 /// The oracle's constrained polynomial zonotope against CORA.cpp's: c, G, GI, A, b in CORA's
 /// columns and both exponent matrices, exactly; the identifiers are not compared (a reply has
-/// none), nor the error box and the slack (at nearest they are zero, gather() checks it).
+/// none), nor the error interval and the slack (at nearest they are zero, gather() checks it).
 inline bool agree(const std::string &what, const cora::sets::ConPolyZono &a,
                   const cora::lean::ConPolyZono &b) {
     const cora::sets::ConPolyZono o = b.gather();
@@ -478,8 +479,8 @@ inline bool agree(const std::string &what, const cora::sets::ZonoBundle &a,
 }
 
 
-/// The nominal part of the oracle's polytope (its error boxes are not compared): the vertices, or
-/// the rows and the equalities.
+/// The nominal part of the oracle's polytope (its error intervals are not compared): the vertices,
+/// or the rows and the equalities.
 inline bool agree(const std::string &what, const cora::sets::Polytope &a,
                   const cora::lean::Polytope &b) {
     const cora::sets::Polytope other = b.nominal();
@@ -499,8 +500,8 @@ inline bool agree(const std::string &what, const cora::sets::Polytope &a,
 }
 
 
-/// The nominal part of the oracle's capsule: center, generator and radius; the error box is not
-/// compared (at nearest it is empty).
+/// The nominal part of the oracle's capsule: center, generator and radius; the error interval is
+/// not compared (at nearest it is empty).
 inline bool agree(const std::string &what, const cora::sets::Capsule &a,
                   const cora::lean::Capsule &b) {
     const cora::sets::Capsule other = b.nominal();
@@ -589,7 +590,7 @@ inline bool agree(const std::string &what, const cora::Tensor &a, double b) {
 
 /// The interval hull of CORA.cpp's result against the oracle's, to a relative `rel`, for an
 /// operation that sums in another order than CORALean's (a few ulp of the sums, not bits), in
-/// every pass: the box of CORA.cpp's zonotope and of the oracle's, bound by bound.
+/// every pass: the interval enclosure of CORA.cpp's zonotope and of the oracle's, bound by bound.
 inline void check_hull(const cora::sets::Zonotope &mine, const cora::lean::Zonotope &theirs,
                        double rel = 1e-10) {
     const cora::sets::Interval box = mine.interval();
@@ -601,10 +602,10 @@ inline void check_hull(const cora::sets::Zonotope &mine, const cora::lean::Zonot
         ok = std::abs(a[i] - b[i]) <= rel * (1 + std::abs(b[i])) &&
              std::abs(c[i] - d[i]) <= rel * (1 + std::abs(d[i]));
     }
-    test::check(ok, op_name() + ": the box of the oracle's result");
+    test::check(ok, op_name() + ": the interval enclosure of the oracle's result");
 }
 
-/// CORA.cpp's box inside the oracle's, for an op whose oracle answer is a wider enclosure (the
+/// CORA.cpp's interval inside the oracle's, for an op whose oracle answer is a wider enclosure (the
 /// tests `*_enclosure` and `*_bound`, which are not bit-exact).
 inline void check_inside(const cora::sets::Interval &mine, const cora::lean::Interval &theirs) {
     const std::vector<double> lo = mine.inf().data(), hi = mine.sup().data();
@@ -623,7 +624,7 @@ inline void check_inside(const cora::sets::Interval &mine, const cora::lean::Int
                       << detail::bits(bhi[i]) << "]\n";
         }
     }
-    test::check(ok, op_name() + ": inside the oracle's box");
+    test::check(ok, op_name() + ": inside the oracle's interval");
 }
 
 

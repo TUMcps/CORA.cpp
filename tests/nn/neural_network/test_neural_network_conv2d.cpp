@@ -313,7 +313,7 @@ void networks(const std::string &b) {
                                priv_backward_lower(od, zd, Tensor(), x, r, rows)) < 1e-12;
         check(same, b + ": the batched zonotopes and CROWN's bound of the convolutions");
     }
-    // the same verdicts on a box with an unsafe set far below and one around an output
+    // the same verdicts on an interval with an unsafe set far below and one around an output
     const Tensor y0 = dense.evaluate(x.slice(0, 0, 1));
     for (const double t : {-100.0, y0.data()[0] + 0.5}) {
         NnProperty p;
@@ -349,7 +349,7 @@ void networks(const std::string &b) {
               b + ": the batch budget keeps the verdict and the cuts of one set");
         check(small.stats.at("batch_size") == 1 &&
                   wide.stats.at("batch_size") == double(o.mini_batch_size),
-              b + ": the batch budget sets the boxes of a batch");
+              b + ": the batch budget sets the intervals of a batch");
         // the verified sets are the sum of their three kinds
         check(wide.stats.at("verified_sets") == wide.stats.at("check_verified") +
                                                     wide.stats.at("empty_children") +

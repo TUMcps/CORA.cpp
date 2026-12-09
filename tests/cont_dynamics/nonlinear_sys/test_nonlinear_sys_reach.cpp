@@ -61,7 +61,7 @@ Zonotope van_der_pol_start() {
     return Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
 }
 
-/// Whether the row j of the points (N, n) lies in the box of Z, up to `tol`.
+/// Whether the row j of the points (N, n) lies in the interval enclosure of Z, up to `tol`.
 bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
@@ -127,7 +127,8 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     }
 }
 
-/// The enclosures are usable: over a whole period of the oscillation the box stays small.
+/// The enclosures are usable: over a whole period of the oscillation the interval enclosure stays
+/// small.
 void the_enclosure_stays_tight(const std::string &b) {
     const ReachSet<> R =
         van_der_pol().reach({.initial_set = van_der_pol_start(), .t_final = 6.74},
@@ -138,7 +139,7 @@ void the_enclosure_stays_tight(const std::string &b) {
         const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
         widest = std::max({widest, hi[0] - lo[0], hi[1] - lo[1]});
     }
-    check(widest < 2.5, b + ": the widest box is " + std::to_string(widest));
+    check(widest < 2.5, b + ": the widest interval is " + std::to_string(widest));
 }
 
 void the_zonotope_order_limits_the_generators(const std::string &b) {
@@ -177,7 +178,7 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
                                 alg::RungeKutta4{.time_step = 0.01}, 20, rng)
                 .points();
         int outside = 0;
-        // every sampled state lies in the box of its time-point set
+        // every sampled state lies in the interval enclosure of its time-point set
         for (std::size_t k = 0; k < x.size(); ++k) {
             const std::vector<double> d = x[k].data();
             for (int j = 0; j < 20; ++j) {

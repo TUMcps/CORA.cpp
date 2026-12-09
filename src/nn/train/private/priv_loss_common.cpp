@@ -1,4 +1,4 @@
-// priv_loss_common - what the losses of the methods share: outputs, the objective, the input box
+// priv_loss_common - what the losses share: outputs, the objective, the input interval
 //
 // See priv_loss_common.h.
 //
@@ -65,7 +65,7 @@ torch::Tensor priv_objective(const Objective &objective, const torch::Tensor &t,
 
 std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x) {
-    // a bound of the input box: the given one, or the fallback as a host scalar (no kernel)
+    // a bound of the input interval: the given one, or the fallback as a host scalar (no kernel)
     const auto bound = [&](const Tensor &given, double fallback) {
         if (!given.defined()) {
             return at::native::wrapped_scalar_tensor(fallback);

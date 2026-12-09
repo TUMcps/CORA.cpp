@@ -50,13 +50,14 @@ void center_known(const std::string &b) {
     check(close(shifted.center(), {2}, 1e-9), b + ": xi1 = xi2: the points 2 + 2 xi, center 2");
     check(ConZonotope::empty(2).center().shape() == Shape{2} &&
               std::isnan(ConZonotope::empty(2).center().data()[0]),
-          b + ": empty: NaN, as the empty box");
+          b + ": empty: NaN, as the empty interval");
     const ConZonotope none(vec({0.0}), Tensor({{1.0}}), Tensor({{1.0}}), vec({3.0}));
     check(none.center().shape() == Shape{1} && std::isnan(none.center().item()),
           b + ": infeasible constraints: NaN");
 }
 
-/// Stated property: the center lies in the set, and the set is not larger than the box around it.
+/// Stated property: the center lies in the set, and the set is not larger than the interval
+/// enclosure of it.
 void center_property(const std::string &b) {
     cora::Rng rng(21);
     for (int k = 0; k < 8; ++k) {
@@ -65,7 +66,7 @@ void center_property(const std::string &b) {
         check(center.shape() == Shape{3}, b + ": a point");
         check(cz.contains(center, "exact", 1e-7), b + ": the center is in the set");
         check(test::inside_box(center.expand_dims(-1), cz.interval()),
-              b + ": the center is in the box of the set");
+              b + ": the center is in the interval enclosure of the set");
     }
 }
 

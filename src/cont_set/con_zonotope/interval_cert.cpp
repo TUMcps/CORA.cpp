@@ -1,13 +1,13 @@
-// interval_cert - the box of a constrained zonotope from dual certificates, in floating point
+// interval_cert - the interval of a constrained zonotope from dual certificates, in floating point
 //
 // The bound along e_i and -e_i of c + G x over the rows C x <= d, the equalities A x = b and the
 // unit box is a weak-duality bound at multipliers: y for the rows, zu and zl for the two halves of
 // A x = b. The weights are clamped at 0, the residual of each factor's column is paid by the unit
-// box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward. The
-// bound is outer for every multiplier, so a poor or wrong multiplier loosens the box and never
-// makes it unsound; all zero is the box of the zonotope. The form without w takes the multipliers
-// from the dual solutions of the linear programs of every coordinate (the programs only propose),
-// and the box is empty if a program has no solution. Not a batch.
+// box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward.
+// The bound is outer for every multiplier, so a poor or wrong multiplier loosens the interval and
+// never makes it unsound; all zero is the interval enclosure of the zonotope. The form without w
+// takes the multipliers from the dual solutions of the linear programs of every coordinate (the
+// programs only propose), and the interval is empty if a program has no solution. Not a batch.
 //
 // Syntax:
 //           Interval I = cut.interval_cert();
@@ -20,11 +20,11 @@
 //           cut - the set as a ConZonotope::Cut (single set)
 //           cz - constrained zonotope (single set)
 //           w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)
-//           passes - number of Fourier-Motzkin passes of the box that is intersected with it
+//           passes - number of Fourier-Motzkin passes of the interval that is intersected with it
 //
 // Outputs:
-//           I - a box that holds the set; empty if a program has no solution
-//           J - the same box, for the set without rows from the cut
+//           I - an interval that holds the set; empty if a program has no solution
+//           J - the same interval, for the set without rows from the cut
 //
 // See also: interval, interval_tight, cut
 
@@ -122,7 +122,7 @@ ConZonotope::CertWeights aux_clamped(const ConZonotope::CertWeights &w) {
 }
 
 /// The bound along the direction a at the multipliers w, `boundDotWeights`: the weighted
-/// right-hand sides and the residuals R_j of the columns, the error box (zero) added upward.
+/// right-hand sides and the residuals R_j of the columns, the error interval (zero) added upward.
 double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &weights) {
     const ConZonotope::CertWeights w = aux_clamped(weights);
     const std::ptrdiff_t h = H.h;
@@ -154,7 +154,7 @@ double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &we
                        (aux_dot(w.y.data(), 1, bs.data(), 1, H.m) +
                         (aux_dot(w.zu.data(), 1, beu.data(), 1, H.p) +
                          (aux_dot(w.zl.data(), 1, bel.data(), 1, H.p) + sum)));
-    // the error box's reach, a zero sum
+    // the error interval's reach, a zero sum
     return val + 0.0;
 }
 
@@ -165,7 +165,7 @@ Vec aux_axis(int64_t n, int64_t i, double s) {
     return a;
 }
 
-/// The box at the multipliers: the upper end i bounds e_i'x, the lower end i is the negated
+/// The interval at the multipliers: the upper end i bounds e_i'x, the lower end i is the negated
 /// bound of -e_i'x.
 Interval aux_box(const Host &H, const ConZonotope::Certificate &w, const Tensor &like) {
     Vec inf(std::size_t(H.n)), sup(std::size_t(H.n));
@@ -284,8 +284,8 @@ std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
     return w;
 }
 
-/// The intersection of two nonempty boxes: the larger lower end and the smaller upper end, the cert
-/// box first; empty if they miss each other.
+/// The intersection of two nonempty intervals: the larger lower end and the smaller upper end, the
+/// cert interval first; empty if they miss each other.
 Interval aux_intersection(const Interval &cert, const Interval &tight, const Tensor &c) {
     Vec inf = cert.inf().data(), sup = cert.sup().data();
     const Vec tinf = tight.inf().data(), tsup = tight.sup().data();
@@ -340,7 +340,7 @@ void aux_check_inputs(const ConZonotope::Cut &K, const ConZonotope::Certificate 
 
 // ===========================================  MAIN  =========================================== //
 
-// The multipliers and the boxes -------------------------------------------------------------------
+// The multipliers and the intervals ---------------------------------------------------------------
 
 std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
     // check inputs
@@ -376,7 +376,7 @@ Interval ConZonotope::Cut::interval_cert() const {
 
     // 1. the multipliers
     const std::optional<Certificate> w = certificate();
-    // 2. the box at them, empty without
+    // 2. the interval at them, empty without
     return w ? interval_cert(*w) : Interval::empty(c.shape()[0]);
 }
 
@@ -384,7 +384,7 @@ Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
     // check inputs
     InputChecks checks;
 
-    // 1. the two boxes
+    // 1. the two intervals
     const Interval cert = interval_cert(), tight = interval_tight(passes);
     // 2. empty if either is
     if (cert.is_empty() || tight.is_empty()) {

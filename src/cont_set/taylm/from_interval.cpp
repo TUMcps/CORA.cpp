@@ -1,4 +1,4 @@
-// from_interval - the Taylor models of the coordinates of a box
+// from_interval - the Taylor models of the coordinates of an interval
 //
 // Coordinate i is the model mid_i + rad_i a_i of its center and its radius: one variable per
 // coordinate. A zero center or radius adds no term.
@@ -8,7 +8,7 @@
 //           x = Taylm::from_interval(I, max_order);
 //
 // Inputs:
-//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value
+//           I - a bounded interval of dimension n, not empty and not a batch (Error::wrong_value
 //             otherwise)
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
 //             otherwise); optional, default 6
@@ -53,7 +53,7 @@ void aux_check_inputs(const Interval &I, int max_order) {
     priv_check_order(max_order, "Taylm::from_interval");
     if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("Taylm::from_interval: the box must be one bounded box"));
+                  std::string("Taylm::from_interval: the interval must be one bounded interval"));
     }
 }
 
@@ -83,7 +83,7 @@ std::vector<Taylm> Taylm::from_interval(const Interval &I, int max_order) {
         aux_check_inputs(I, max_order);
     }
 
-    // 1. the bounds of the box
+    // 1. the bounds of the interval
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     // 2. one variable per coordinate
     const auto n = int64_t(lo.size());

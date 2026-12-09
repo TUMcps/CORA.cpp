@@ -1,4 +1,4 @@
-// isequal - whether a zonotope equals a zonotope, a box or a point, up to a tolerance
+// isequal - whether a zonotope equals a zonotope, an interval or a point, up to a tolerance
 //
 // The centers agree as within_tol, and so do the generators after compact "all" (up to order and
 // sign). A different dimension gives false. Not a batch.
@@ -12,7 +12,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           S - a zonotope
-//           I - a box
+//           I - an interval
 //           p - a point (n)
 //           tol - how far the entries may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
@@ -150,7 +150,7 @@ bool Zonotope::isequal(const Interval &I, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. a box is the zonotope of its axes; the empty box is no zonotope
+    // 2. an interval is the zonotope of its axes; the empty interval is no zonotope
     return I.dim() == dim() && !I.is_empty() && aux_isequal(*this, I.zonotope(), tol);
 }
 

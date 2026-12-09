@@ -34,7 +34,7 @@ Range priv_tan(const Range &a) {
     for (std::size_t i = 0; i < lo.size(); ++i) {
         if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < kPi)) {
             CORA_FAIL(Error::out_of_domain,
-                      "cora: an expression takes tan of a range that holds a pole; the box is "
+                      "cora: an expression takes tan of a range that holds a pole; the interval is "
                       "too large for this dynamics");
         }
     }

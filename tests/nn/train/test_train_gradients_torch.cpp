@@ -362,7 +362,7 @@ int main() {
                 {{from_torch(torch::tensor({{1.0}, {2.0}}, o)), from_torch(torch::zeros({2}, o))},
                  {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}},
                 {Activation::relu, Activation::identity});
-            // the tiny box around 0 and its gradients by autograd and by the exact custom pass
+            // the tiny interval around 0 and its gradients by autograd and by the exact custom pass
             const torch::Tensor c = torch::full({1, 1}, subnormal ? 5e-40 : 5e-27, o),
                                 G = torch::full({1, 1, 1}, subnormal ? 1e-39 : 1e-26, o);
             std::vector<std::vector<torch::Tensor>> grads;

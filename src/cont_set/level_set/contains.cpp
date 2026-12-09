@@ -1,12 +1,12 @@
-// contains - whether a level set contains points or a box
+// contains - whether a level set contains points or an interval
 //
 // Points: every point must satisfy every constraint, the value v of f_i being compared with tol:
 // '<' needs v < tol, '<=' needs v < tol or v within the repository tolerance of tol, '==' needs |v|
-// < tol or |v| within that tolerance of tol. A box: f_i is evaluated over it, so true is certain
-// and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to tol, '=='
-// needs both bounds within tol of 0 (docs/cora-differences.md). The empty box is contained. Each
-// point has a flag of its own. Raises Error::dimension_mismatch if the last dimension of the
-// points is not n, or if the box is not a single box of dimension n.
+// < tol or |v| within that tolerance of tol. An interval: f_i is evaluated over it, so true is
+// certain and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to
+// tol, '==' needs both bounds within tol of 0 (docs/cora-differences.md). The empty interval is
+// contained. Each point has a flag of its own. Raises Error::dimension_mismatch if the last
+// dimension of the points is not n, or if the interval is not a single interval of dimension n.
 //
 // Syntax:
 //           mask = L.contains(points);
@@ -18,7 +18,7 @@
 // Inputs:
 //           L - a level set of dimension n
 //           points - points (..., N, n), or one point (n)
-//           I - a single box of dimension n
+//           I - a single interval of dimension n
 //           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the level set has one algorithm
@@ -28,7 +28,7 @@
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n): whether it
 //             satisfies every constraint
-//           b - whether the box satisfies every constraint
+//           b - whether the interval satisfies every constraint
 //
 // See also: is_intersecting, fun_han
 
@@ -76,7 +76,7 @@ bool aux_point_holds(CompOp op, double v, double tol) {
     CORA_FAIL(Error::report_to_dev, "contains: an unknown comparison");
 }
 
-/// Whether the values [lo, hi] of a constraint over a box all satisfy the comparison.
+/// Whether the values [lo, hi] of a constraint over an interval all satisfy the comparison.
 bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
     switch (op) {
     case CompOp::le:
@@ -128,8 +128,9 @@ void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Tensor &po
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Interval &I) {
     check_tol(tol_arg, I.inf().dtype(), "contains");
     if (!(I.elem_rank() == 1 && I.inf().ndim() == 1 && I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the box must be a single box of " +
-                                                 std::to_string(self.dim()) + " states");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the interval must be a single interval of " +
+                      std::to_string(self.dim()) + " states");
     }
 }
 
@@ -171,7 +172,7 @@ bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
     if (I.is_empty()) {
         return true;
     }
-    // 3. the values of the constraints over the box, per row
+    // 3. the values of the constraints over the interval, per row
     const Interval F = fun_han(I);
     // 4. the bounds of the constraints
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();

@@ -1,7 +1,7 @@
 // ball_radius - the radius of the smallest ball around the center that holds an interval
 //
-// The radius is the 2-norm of the half-widths (sup - inf) / 2 over all entries of the box, or of
-// the matrix.
+// The radius is the 2-norm of the half-widths (sup - inf) / 2 over all entries of the interval, or
+// of the matrix.
 //
 // Syntax:
 //           r = I.ball_radius();

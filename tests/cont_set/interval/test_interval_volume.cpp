@@ -1,4 +1,4 @@
-// test_interval_volume - interval volume: the volume of a box (CORA's volume_)
+// test_interval_volume - interval volume: the volume of an interval (CORA's volume_)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -39,12 +39,12 @@ void volume_is_the_product_of_the_widths(const std::string &b) {
               close(I.volume(), std::vector<double>{12}),
           b + ": 2 * 6");
     check(close(Interval(vec({1.0, 1.0}), vec({3.0, 1.0})).volume(), std::vector<double>{0}),
-          b + ": a degenerate box has volume 0");
+          b + ": a degenerate interval has volume 0");
     check(close(Interval(vec({0.0, 1.0}), vec({kInf, 1.0})).volume(), std::vector<double>{0}),
           b + ": 0 next to an infinite width is 0");
     check(Interval(vec({0.0, 1.0}), vec({kInf, 2.0})).volume().data()[0] == kInf,
-          b + ": an unbounded box has infinite volume");
-    check(close(Interval::empty(3).volume(), std::vector<double>{0}), b + ": the empty box");
+          b + ": an unbounded interval has infinite volume");
+    check(close(Interval::empty(3).volume(), std::vector<double>{0}), b + ": the empty interval");
     const Tensor lo = Tensor::from_data({0, 0, 0, 0}, {2, 2});
     check(close(Interval::matrix(lo, lo + 2.0).volume(), std::vector<double>{16}),
           b + ": an interval matrix multiplies all entries");

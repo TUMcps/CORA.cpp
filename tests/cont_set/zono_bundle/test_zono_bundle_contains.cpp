@@ -1,4 +1,4 @@
-// test_zono_bundle_contains - ZonoBundle::contains: points, a zonotope, a box or a bundle
+// test_zono_bundle_contains - ZonoBundle::contains: points, a zonotope, an interval or a bundle
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -59,17 +59,19 @@ void points(const std::string &b) {
     check(!bundle.contains(vec({1.001, 0.5}), "exact", 1e-6), b + ": beyond the tolerance");
 }
 
-/// A zonotope or a box is inside if every member holds it; a bundle if each facet of each member
-/// holds it.
+/// A zonotope or an interval is inside if every member holds it; a bundle if each facet of each
+/// member holds it.
 void aux_sets(const std::string &b) {
     const ZonoBundle bundle = squares();
     const Zonotope small(vec({0.5, 0.5}), Tensor({{0.25, 0.0}, {0.0, 0.25}})),
         shifted(vec({0.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
     check(bundle.contains(small), b + ": a small zonotope");
     check(!bundle.contains(shifted), b + ": a zonotope that leaves the second member");
-    check(bundle.contains(Interval(vec({0.25, 0.25}), vec({0.75, 0.75}))), b + ": a box inside");
-    check(!bundle.contains(Interval(vec({-0.25, 0.25}), vec({0.75, 0.75}))), b + ": a box outside");
-    check(bundle.contains(Interval::empty(2)), b + ": the empty box");
+    check(bundle.contains(Interval(vec({0.25, 0.25}), vec({0.75, 0.75}))),
+          b + ": an interval inside");
+    check(!bundle.contains(Interval(vec({-0.25, 0.25}), vec({0.75, 0.75}))),
+          b + ": an interval outside");
+    check(bundle.contains(Interval::empty(2)), b + ": the empty interval");
     const ZonoBundle inner = bundle.intersect(small);
     check(bundle.contains(inner) && !inner.contains(bundle) && bundle.contains(bundle),
           b + ": bundles");

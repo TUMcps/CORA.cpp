@@ -36,7 +36,7 @@ int main() {
               b + ": the monomial bounds do not cancel");
         const Interval I = f.interval();
         check(I.inf().shape() == std::vector<int64_t>({1}) && close(I.sup(), {1.0}),
-              b + ": a box of one dimension");
+              b + ": an interval of one dimension");
     });
     ChecksScope off(false);
     check(close(Taylm::constant(2.0, 1).interval().inf(), {2.0}), "interval: checks off");

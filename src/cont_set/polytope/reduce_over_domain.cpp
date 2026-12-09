@@ -1,4 +1,4 @@
-// reduce_over_domain - one halfspace for all rows over a box
+// reduce_over_domain - one halfspace for all rows over an interval
 //
 // The rows are normalized to unit length. The interval A holds the least and the largest entry of
 // every column, the interval b the least and the largest offset. The halfspace has the center of A
@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           P - polytope of dimension n in halfspace form
-//           dom - a box of dimension n
+//           dom - an interval of dimension n
 //           type - which halfspace is returned (optional):
 //             "outer" (default)   a halfspace that contains the set over dom
 //             "inner"             a halfspace that the set contains over dom
@@ -60,7 +60,7 @@ void aux_check_inputs(const Polytope &self, const std::string &type, const Tenso
     }
     if (!(dom.dim() == self.dim() && dom.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "reduce_over_domain: the domain must be a box of dimension " +
+                  "reduce_over_domain: the domain must be an interval of dimension " +
                       std::to_string(self.dim()) + ", got the shape " +
                       shape_text(dom.inf().shape()));
     }
@@ -86,7 +86,7 @@ Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &ty
     const Interval b(unit.b().min(0, true), unit.b().max(0, true));
     // 4. the reduced row
     const Tensor reduced = A.center();
-    // 5. b - (A - reduced)' dom, a box of one number
+    // 5. b - (A - reduced)' dom, an interval of one number
     const Interval offset = b.minus((A.minus(reduced)).times(dom).sum(1));
     // 6. the halfspace
     return {reduced.expand_dims(0), type == "outer" ? offset.sup() : offset.inf()};

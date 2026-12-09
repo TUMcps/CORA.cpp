@@ -1,4 +1,4 @@
-// test_interval_tanh - interval tanh: the hyperbolic tangent of a box
+// test_interval_tanh - interval tanh: the hyperbolic tangent of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

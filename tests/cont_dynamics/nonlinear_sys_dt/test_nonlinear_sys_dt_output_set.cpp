@@ -77,7 +77,7 @@ void a_nonlinear_output_encloses(const std::string &b) {
         const auto [Y, Y_error] =
             sys.output_set(X, U, alg::DiscreteLinearization{.tensor_order_output = order});
         const Interval I = Y.interval();
-        // 200 random points of the box of states and inputs, from a fixed seed
+        // 200 random points of the interval of states and inputs, from a fixed seed
         bool inside = !sys.output_is_linear();
         Rng rng(4);
         std::vector<double> s(600);

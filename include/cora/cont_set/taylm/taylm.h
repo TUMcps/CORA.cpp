@@ -29,19 +29,19 @@
 //           lo - the lower end of the range of from_range
 //           hi - the upper end of the range of from_range, not below lo (Error::wrong_value)
 //           vars - the number of variables a_1, ..., a_vars, nonnegative (Error::wrong_value)
-//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value)
+//           I - a bounded interval of dimension n, not empty and not a batch (Error::wrong_value)
 //           Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value)
-//           U - a bounded box of dimension m, as I
+//           U - a bounded interval of dimension m, as I
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value);
 //             default 6
 //
 // Outputs:
 //           T - the model of the constant c, or the model of the range [lo, hi]: the midpoint as
 //             the constant and the half-width as the remainder, without dependency on the variables
-//           x - one model per coordinate: the center and the radius times a variable for a box
-//             (one variable per coordinate), the center and the generators times their variables
-//             for a zonotope (one variable per generator); with U, the models of Z followed by
-//             those of U over the p + m variables
+//           x - one model per coordinate: the center and the radius times a variable for an
+//             interval (one variable per coordinate), the center and the generators times their
+//             variables for a zonotope (one variable per generator); with U, the models of Z
+//             followed by those of U over the p + m variables
 //
 // Operators:
 //           A + B, A - B, -A, A * B and s * A
@@ -79,7 +79,7 @@
 namespace cora::sets {
 // Taylor models -----------------------------------------------------------------------------------
 
-/// A Taylor model: a polynomial in variables on a box, plus a remainder interval.
+/// A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 class Taylm {
   public:
     /// The exponents of the variables of one monomial.
@@ -104,8 +104,8 @@ class Taylm {
     /// The constant c in `vars` variables.
     static Taylm constant(double c, int64_t vars, int max_order = kDefaultMaxOrder);
 
-    /// A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as
-    /// the constant, the half-width as the remainder.
+    /// A model with no dependency on the variables that holds the interval [lo, hi]: the midpoint
+    /// as the constant, the half-width as the remainder.
     static Taylm from_range(double lo, double hi, int64_t vars, int max_order = kDefaultMaxOrder);
 
 
@@ -132,25 +132,26 @@ class Taylm {
     /// The bounds of the model over its variables: the remainder plus the bounds of the monomials.
     std::array<double, 2> bounds() const;
 
-    /// The same bounds as a box of one dimension.
+    /// The same bounds as an interval of one dimension.
     Interval interval() const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
-    /// its range over the variables' box, where the dependency stays as far as f is polynomial.
+    /// its range over the variables' box, where the dependency stays as far as f is
+    /// polynomial.
     static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
 
-    /// The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one variable
-    /// per coordinate).
+    /// The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one
+    /// variable per coordinate).
     static std::vector<Taylm> from_interval(const Interval &I, int max_order = kDefaultMaxOrder);
 
     /// The models c_i + G(i, :) a of the coordinates of the zonotope (one variable per
     /// generator).
     static std::vector<Taylm> from_zonotope(const Zonotope &Z, int max_order = kDefaultMaxOrder);
 
-    /// The models of the coordinates of Z followed by those of the box U (one variable per
+    /// The models of the coordinates of Z followed by those of the interval U (one variable per
     /// generator, then one per coordinate of U), all over the same variables: the state and the
     /// input of a flow f(x, u).
     static std::vector<Taylm> from_zonotope_and_box(const Zonotope &Z, const Interval &U,

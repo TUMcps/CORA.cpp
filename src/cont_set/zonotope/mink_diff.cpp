@@ -1,9 +1,9 @@
-// mink_diff - the Minkowski difference of a zonotope and a zonotope, a box or a point
+// mink_diff - the Minkowski difference of a zonotope and a zonotope, an interval or a point
 //
 // "approx" is the least squares on the facets; "inner" and "exact" (linear programs; exact for two
 // dimensions or when the generators of both are aligned) give Zres + S in Z; "outer" contains the
-// difference. A box is enclosed by a zonotope. A difference that is empty raises Error::empty_set,
-// and so does a minuend that is not full-dimensional. Not a batch.
+// difference. An interval is enclosed by a zonotope. A difference that is empty raises
+// Error::empty_set, and so does a minuend that is not full-dimensional. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
@@ -14,7 +14,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           S - the subtrahend: a zonotope of dimension n
-//           I - the subtrahend: a box of dimension n, with a warning
+//           I - the subtrahend: an interval of dimension n, with a warning
 //           p - the subtrahend: a point (n)
 //           method - how the difference is computed (optional):
 //             "approx" (default)         the least squares on the facets
@@ -283,7 +283,7 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
     return aux_mink_diff_zono(minuend, subtrahend, "exact");
 }
 
-/// The subtrahend as a zonotope, warning when a box has to be enclosed.
+/// The subtrahend as a zonotope, warning when an interval has to be enclosed.
 Zonotope aux_subtrahend_of_box(const Interval &I) {
     warn("CORA:contSet", "mink_diff: the subtrahend is not a zonotope; enclosing it with one");
     return I.zonotope();
@@ -312,11 +312,11 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &subtrahend, const st
 /// Raises if the inputs of Zonotope::mink_diff are wrong.
 void aux_check_inputs(const Zonotope &self, const Interval &subtrahend, const std::string &method,
                       const Tensor &c) {
-    // a box is enclosed by a zonotope
+    // an interval is enclosed by a zonotope
     if (!(subtrahend.dim() == self.dim() && subtrahend.elem_rank() == 1 &&
           subtrahend.inf().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "mink_diff: the interval must be a single box of the dimension " +
+                  "mink_diff: the interval must be a single interval of the dimension " +
                       std::to_string(self.dim()) + " of the zonotope");
     }
     aux_check_inputs(method, "mink_diff");
@@ -364,7 +364,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
         aux_check_inputs(*this, subtrahend, method, c_);
     }
 
-    // 1. difference by the method, the box as a zonotope
+    // 1. difference by the method, the interval as a zonotope
     return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 

@@ -8,8 +8,8 @@
 // Parts:
 //           the oracle's set {c, G, GI, Exp, E, A, b, EC, b_error}: the polynomial part on the
 //           wire of lean::PolyZonotope and the rows A mu_EC(a) = b with their slack; at dtype
-//           nearest the error box and the slack are zero. A result has no identifiers: gather()
-//           gives it 1..p
+//           nearest the error interval and the slack are zero. A result has no identifiers:
+//           gather() gives it 1..p
 //
 // Crossing:
 //           gather() returns the set as a cora::sets::ConPolyZono, exactly, or throws
@@ -49,7 +49,7 @@ class Reply;
 /// A constrained polynomial zonotope of CORALean.
 class ConPolyZono {
   public:
-    /// An exact set (empty error box, no slack) in the current dtype, with its identifiers.
+    /// An exact set (empty error interval, no slack) in the current dtype, with its identifiers.
     ConPolyZono(const cora::sets::ConPolyZono &S);
 
     /// The oracle's conversions of a zonotope, a polynomial zonotope and a constrained zonotope.
@@ -67,7 +67,8 @@ class ConPolyZono {
     /// The empty constrained polynomial zonotope of n dimensions.
     static ConPolyZono empty(int64_t n);
 
-    /// The set as CORA.cpp's, the identifiers 1..p; throws if the error box or a slack is not 0.
+    /// The set as CORA.cpp's, the identifiers 1..p; throws if the error interval or a slack is not
+    /// 0.
     cora::sets::ConPolyZono gather() const;
 
 
@@ -107,7 +108,7 @@ class ConPolyZono {
     /// The constrained polynomial zonotope reduced to at most the given order of generators.
     ConPolyZono reduce(int order) const;
 
-    /// The halves of the box I along coordinate dim, intersected with the set (splitWith).
+    /// The halves of the interval I along coordinate dim, intersected with the set (splitWith).
     std::pair<ConPolyZono, ConPolyZono> split(int64_t dim, const Interval &I) const;
 
     /// The factor id as cen + rad a; its halves [-1, 0] and [0, 1]; the longest factor's halves.
@@ -122,13 +123,13 @@ class ConPolyZono {
     /// The two sets that split the longest generator.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
 
-    /// The dimension, the center, the box, the zonotope and the polynomial part.
+    /// The dimension, the center, the interval, the zonotope and the polynomial part.
     int64_t dim() const;
 
     /// The center of the constrained polynomial zonotope.
     Tensor center() const;
 
-    /// The box around the constrained polynomial zonotope.
+    /// The interval enclosure of the constrained polynomial zonotope.
     Interval interval() const;
 
     /// The constrained polynomial zonotope as a zonotope.

@@ -1,8 +1,8 @@
 // test_lean_con_zonotope_interval_tight - ConZonotope::interval_tight against the CORALean oracle
 //
-// The box of c + G J with J the factor bounds after k Fourier-Motzkin passes on the constraint: the
-// same bits as CORALean's `ConZonotope.intervalTight`, for several k. CORA's interval solves linear
-// programs and is not what is compared.
+// The interval of c + G J with J the factor bounds after k Fourier-Motzkin passes on the
+// constraint: the same bits as CORALean's `ConZonotope.intervalTight`, for several k. CORA's
+// interval solves linear programs and is not what is compared.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
@@ -36,7 +36,7 @@ int main() {
             const Interval mine = cz.interval_tight(k);
             test::oracle::check(mine, lean::ConZonotope(cz).interval_tight(k));
         }
-        // no constraint: the box of the zonotope whatever k is
+        // no constraint: the interval enclosure of the zonotope whatever k is
         const ConZonotope plain(ConZonotope(rnd.zonotope(4, 6)));
         test::oracle::check(plain.interval_tight(3), lean::ConZonotope(plain).interval_tight(3));
     });

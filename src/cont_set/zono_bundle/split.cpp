@@ -1,8 +1,8 @@
 // split - the two halves of a zonotope bundle cut at a coordinate
 //
-// The box around the bundle is cut at the middle of the coordinate, and each half of the box is
-// intersected with the bundle, which adds a member. Without a coordinate every coordinate is cut.
-// Directional cuts by a halfspace are not available. Not a batch.
+// The interval enclosure of the bundle is cut at the middle of the coordinate, and each half of the
+// interval is intersected with the bundle, which adds a member. Without a coordinate every
+// coordinate is cut. Directional cuts by a halfspace are not available. Not a batch.
 //
 // Syntax:
 //           [left, right] = bundle.split(N);
@@ -13,8 +13,8 @@
 //           N - the coordinate to cut, 0-based, in 0..n-1
 //
 // Outputs:
-//           left - the part below the middle of the box along N
-//           right - the part above the middle of the box along N
+//           left - the part below the middle of the interval along N
+//           right - the part above the middle of the interval along N
 //           pieces - the pair (left, right) of every coordinate, a list of n pairs
 //
 // See also: intersect, ConZonotope::split
@@ -59,8 +59,8 @@ void aux_check_inputs(const ZonoBundle &bundle) {
     }
 }
 
-/// The pieces of the box I cut at the middle of coordinate d: the lower half has the middle as its
-/// upper end there, the upper half as its lower end.
+/// The pieces of the interval I cut at the middle of coordinate d: the lower half has the middle as
+/// its upper end there, the upper half as its lower end.
 std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const Interval &I,
                                                 int64_t d) {
     const Tensor &lower = I.inf(), &upper = I.sup();
@@ -95,7 +95,7 @@ std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
         aux_check_inputs(*this, N);
     }
 
-    // 1. the cut of the box along the coordinate
+    // 1. the cut of the interval along the coordinate
     return aux_split_dim(*this, interval(), N);
 }
 
@@ -110,7 +110,7 @@ std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;
     // 2. room for one result per member
     pieces.reserve(static_cast<std::size_t>(dim()));
-    // 3. the pair of each coordinate, each cut from the box of the bundle
+    // 3. the pair of each coordinate, each cut from the interval enclosure of the bundle
     for (int64_t d = 0; d < dim(); ++d) {
         pieces.push_back(split(d));
     }

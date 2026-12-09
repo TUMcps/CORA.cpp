@@ -77,7 +77,7 @@ void ConZonotopeBounding::aux_fit_memory(const NnProblem &problem, int64_t eleme
         net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, slots, o_.poly_method,
                                          o_.approx_error_order);
     }
-    // then fewer input generators, the rest of the input box in the interval center too
+    // then fewer input generators, the rest of the input interval in the interval center too
     double gens = o_.num_init_gens;
     while (bytes(*net_) > problem.memory_budget && net_->q0 > 1) {
         const int64_t half = net_->q0 / 2;
@@ -712,11 +712,11 @@ CrownBabOptions ConZonotopeBounding::aux_crown_bab_options(const NnProblem &prob
 }
 
 
-// The boxes and the open polytopes ----------------------------------------------------------------
+// The intervals and the open polytopes ------------------------------------------------------------
 
 std::tuple<Tensor, Tensor, Tensor> ConZonotopeBounding::aux_box(const NnProblem &problem,
                                                                 int64_t i) const {
-    // the box's center and radius, its case
+    // the interval's center and radius, its case
     const Tensor lo = problem.outer_lo.slice(0, i, i + 1), hi = problem.outer_hi.slice(0, i, i + 1);
     return {(lo + hi) * 0.5, (hi - lo) * 0.5, problem.box_case.slice(0, i, i + 1)};
 }
@@ -816,7 +816,7 @@ std::vector<int64_t> ConZonotopeBounding::aux_crown_bab_roots(
 void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &xi, const Tensor &ri,
                                              std::map<std::string, double> &stats) {
     const StepTimer timer(&stats, "relu_bab_slots_seconds", xi.device_id());
-    // the crossing neurons per layer of the first box's zonotope by a net
+    // the crossing neurons per layer of the first interval's zonotope by a net
     const auto crossing = [&](const ZonoNet &net) {
         priv_oom_site("relu_bab_crossing");
         const ZonoInput in = net.input_zonotope(xi, ri);
@@ -914,7 +914,7 @@ void ConZonotopeBounding::aux_relu_bab_slots(NnProblem &problem, const Tensor &x
     stats["relu_bab_root_budget_mib"] = double(budget) / kMiB;
     if (fits(*net) || net->q > net_->q) {
         // the root's net, and what aux_shrink_root halves
-        root_floor_ = 1; // out of memory any fewer (the rest of the box in the interval center)
+        root_floor_ = 1; // out of memory any fewer (the rest goes in the interval center)
         root_gens_ = double(net->q0);
         root_per_ = per;
         net_ = std::move(net);
@@ -967,7 +967,7 @@ bool ConZonotopeBounding::aux_lean_root(const NnProblem &problem,
             const ZonoPropagation out =
                 net.forward(in.c, in.dr, in.G, xi.zeros_like({1, 0}), nullptr, false);
             stats["lean_root_factors"] = double(out.G.shape()[1]);
-            // every polytope of the box's case excluded by the zonotope's margins
+            // every polytope of the interval's case excluded by the zonotope's margins
             const Tensor lower = aux_margins(out);
             stats["lean_root_margin"] = lower.max(2).min().item();
             if (aux_excluded_lower(lower, ci).min().item() <= 0) {
@@ -1247,7 +1247,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
             if (kept.empty()) {
                 continue;
             }
-            // infeasible (Farkas over the box) among the rest: min_beta mu^T (C beta - d) > 0
+            // infeasible (Farkas over the interval) among the rest: min_beta mu^T (C beta - d) > 0
             std::vector<int64_t> open = kept;
             if (o_.relu_bab_farkas_steps > 0) {
                 const Tensor farkas =

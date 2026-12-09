@@ -1,10 +1,10 @@
 // representsa - whether an interval is also a set of another type
 //
-// The answer is exact for the types whose box shape is decided by the widths and the infinite
+// The answer is exact for the types whose interval shape is decided by the widths and the infinite
 // bounds. A coordinate counts as flat if its half-width is within the tolerance of 0. An empty
 // interval represents every type except "origin", "point", "parallelotope" and "fullspace". An
-// interval matrix is decided as the box of its entries stacked into a column. The converted set is
-// not returned: use the conversions. For "capsule" and "ellipsoid" CORA differs:
+// interval matrix is decided as the interval of its entries stacked into a column. The converted
+// set is not returned: use the conversions. For "capsule" and "ellipsoid" CORA differs:
 // docs/cora-differences.md.
 //
 // Syntax:
@@ -88,7 +88,7 @@ bool aux_count_is(const Tensor &mask, Tensor::Binary op, double s) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// Whether the nonempty box represents the type, by its widths and its infinite bounds.
+/// Whether the nonempty interval represents the type, by its widths and its infinite bounds.
 bool aux_by_type(const Interval &box, const std::string &type, double tol) {
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor &inf = box.inf(), &sup = box.sup();
@@ -119,7 +119,7 @@ bool aux_by_type(const Interval &box, const std::string &type, double tol) {
         return aux_all(inf.equal(inf.full_like(inf.shape(), -kInf))) &&
                aux_all(sup.equal(sup.full_like(sup.shape(), kInf)));
     }
-    // the sets that every box is, and the one that none is
+    // the sets that every interval is, and the one that none is
     return type != "probZonotope" && type != "emptySet";
 }
 
@@ -154,11 +154,11 @@ bool Interval::representsa(const std::string &type, Tol tol_arg) const {
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
-    // 2. an empty box represents the types that every empty set does
+    // 2. an empty interval represents the types that every empty set does
     if (is_empty()) {
         return !aux_empty_is_not(type);
     }
-    // 3. an interval matrix is the box of its entries
+    // 3. an interval matrix is the interval of its entries
     if (elem_rank_ == 2) {
         return priv_vec(*this).representsa(type, tol);
     }

@@ -22,7 +22,7 @@ namespace cora::tensor {
 /// The value of a node from the values of its operands.
 Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b);
 
-/// The same over boxes.
+/// The same over intervals.
 Range priv_apply(const Expr::Node &n, const Range &a, const Range &b);
 
 } // namespace cora::tensor

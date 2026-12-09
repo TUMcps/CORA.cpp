@@ -45,7 +45,7 @@ import matplotlib.pyplot as plt
 # Parameters --------------------------------------------------------------------------------
 
 radius = 0.7                       # the circle that separates the classes
-epsilons = [0.01, 0.03, 0.06, 0.1]  # half-widths of the perturbation boxes
+epsilons = [0.01, 0.03, 0.06, 0.1]  # half-widths of the perturbation intervals
 plot_eps = 0.06                     # the perturbation shown in the figure
 
 
@@ -86,7 +86,7 @@ d = torch.where((predicted == 0)[:, None], torch.tensor([-1.0, 1.0], dtype=dtype
 
 
 def perturbations(eps):
-    """The boxes of half-width eps around every test point, as one batch of zonotopes."""
+    """The intervals of half-width eps around every test point, as one batch of zonotopes."""
     return Zonotope(points, eps * torch.eye(2, dtype=dtype).expand(len(points), 2, 2))
 
 

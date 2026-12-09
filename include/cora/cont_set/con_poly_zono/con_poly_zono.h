@@ -32,7 +32,7 @@
 //             (Error::wrong_input_in_constructor if their number differs)
 //           Z - a zonotope of dimension n, not a batch
 //           cz - a constrained zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty and not an interval matrix
+//           I - an interval of dimension n, not empty and not an interval matrix
 //           n - the dimension
 //
 // Outputs:
@@ -150,7 +150,7 @@ class ConPolyZono : public ContSet {
     /// The set of a constrained zonotope: its rows A x = b on the identity monomials.
     explicit ConPolyZono(const ConZonotope &cz);
 
-    /// The set of a box: its zonotope with a generator per side, no constraint.
+    /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 
     /// A zonotope that holds the set: the dependent and the independent generators as rows of one
@@ -179,7 +179,7 @@ class ConPolyZono : public ContSet {
     /// constraint; the generators join.
     ConPolyZono exact_plus(const ConPolyZono &S) const;
 
-    /// The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes
+    /// The set at the factor id restricted to val, a sub-interval of [-1, 1]: the factor becomes
     /// center + radius * a in the generators and in the rows.
     ConPolyZono get_subset(int64_t id, const Interval &val) const;
 
@@ -223,8 +223,8 @@ class ConPolyZono : public ContSet {
     /// "emptySet": only the row 0 = 1 of no monomial is recognized); other types are not supported.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The halves of the box I (default: interval()) along coordinate dim, each intersected with
-    /// the set.
+    /// The halves of the interval I (default: interval()) along coordinate dim, each intersected
+    /// with the set.
     std::pair<ConPolyZono, ConPolyZono>
     split(int64_t dim, const std::optional<Interval> &I = std::nullopt) const;
 

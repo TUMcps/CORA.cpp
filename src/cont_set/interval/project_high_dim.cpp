@@ -1,4 +1,4 @@
-// project_high_dim - a box placed into a larger space, with the other coordinates at 0
+// project_high_dim - an interval placed into a larger space, with the other coordinates at 0
 //
 // Coordinate j of I becomes coordinate proj[j] of the result, all other coordinates are [0, 0]. For
 // a repeated entry of proj the last one counts. The empty interval gives the empty interval of
@@ -9,12 +9,12 @@
 //           R = I.project_high_dim(N, proj);
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
+//           I - an interval of dimension n with bounds (batch..., n)
 //           N - the dimension of the space, N >= n
 //           proj - the coordinates (0-based) in the new space of the n coordinates of I
 //
 // Outputs:
-//           R - the box of dimension N with bounds (batch..., N)
+//           R - the interval of dimension N with bounds (batch..., N)
 //
 // See also: lift, project
 
@@ -70,7 +70,7 @@ Set Interval::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj)
     if (is_empty()) {
         return Interval::empty(N);
     }
-    // 2. the embedded box
+    // 2. the embedded interval
     return priv_embed(*this, N, proj, 0.0, 0.0);
 }
 

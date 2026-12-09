@@ -34,7 +34,7 @@ namespace {
 void the_class_and_the_dimension(const std::string &b) {
     Rng rng(3);
     const Set I = ContSet::generate_random(rng, 3, {"interval"});
-    check(I.is<Interval>() && I.get().dim() == 3, b + ": a box of dimension 3");
+    check(I.is<Interval>() && I.get().dim() == 3, b + ": an interval of dimension 3");
     const Set Z = ContSet::generate_random(rng, 4, {"zonotope"});
     check(Z.is<Zonotope>() && Z.get().dim() == 4 &&
               Z.as<Zonotope>().generators().matrix_transpose().shape().back() == 8,

@@ -1,7 +1,7 @@
 // cat - intervals joined along a dimension
 //
-// dim 1 joins the rows, dim 2 the columns. A box is the column (n, 1), so dim 1 joins boxes into a
-// box. The intervals must agree in the other dimensions.
+// dim 1 joins the rows, dim 2 the columns. An interval is the column (n, 1), so dim 1 joins
+// intervals into an interval. The intervals must agree in the other dimensions.
 //
 // Syntax:
 //           I = Interval::cat(dim, Is);
@@ -79,7 +79,7 @@ Interval Interval::cat(int dim, const std::vector<Interval> &Is) {
         aux_check_inputs(dim, Is);
     }
 
-    // 1. the joined box
+    // 1. the joined interval
     return priv_join(Is, dim);
 }
 

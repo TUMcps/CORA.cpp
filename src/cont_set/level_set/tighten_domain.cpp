@@ -1,15 +1,15 @@
-// tighten_domain - a box cut to the points that can solve f = 0
+// tighten_domain - an interval cut to the points that can solve f = 0
 //
-// The forward-backward contractor. The expression is evaluated over the box (forward), then the
-// value 0 is pushed back through every operation (backward): a + b = t gives a in t - range(b), a *
-// b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the two
-// roots, and so on down to the variables, whose boxes are cut. An operation narrows only where its
-// inverse is sound: a real power other than the square root and a divisor are left as they are.
+// The forward-backward contractor. The expression is evaluated over the interval (forward), then
+// the value 0 is pushed back through every operation (backward): a + b = t gives a in t - range(b),
+// a * b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the two
+// roots, and so on down to the variables, whose intervals are cut. An operation narrows only where
+// its inverse is sound: a real power other than the square root and a divisor are left as they are.
 // sin, cos and tan invert on their two branches shifted by whole periods of 2 pi; a root is widened
-// by one ulp against rounding. With several constraints, each cuts the box that the previous ones
-// left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other than
-// "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if the
-// box is not a single nonempty box of dimension n.
+// by one ulp against rounding. With several constraints, each cuts the interval that the previous
+// ones left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other
+// than "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if
+// the interval is not a single nonempty interval of dimension n.
 //
 // Syntax:
 //           J = L.tighten_domain(I);
@@ -17,7 +17,7 @@
 //
 // Inputs:
 //           L - a level set of dimension n whose constraints are all '=='
-//           I - a single nonempty box of dimension n
+//           I - a single nonempty interval of dimension n
 //           type - the contractor (optional):
 //             "forwardBackward" (default)   the forward-backward contractor
 //             "split"                       Error::not_supported
@@ -25,7 +25,8 @@
 //             "linear"                      Error::not_supported
 //
 // Outputs:
-//           J - a box in I that holds every solution in I of all f_i = 0; none if there is none
+//           J - an interval in I that holds every solution in I of all f_i = 0; none if there is
+//             none
 //
 // See also: contains, is_intersecting
 //
@@ -136,7 +137,7 @@ Iv aux_periodic(const Iv &R1, const Iv &R2, const Iv &prev) {
     return {inf_new, sup_new};
 }
 
-/// The box as the ranges of the variables of an expression.
+/// The interval as the ranges of the variables of an expression.
 CORA_FROM_NUMBERS std::vector<Range> aux_ranges(const std::vector<Iv> &box) {
     std::vector<Range> out;
     out.reserve(box.size());
@@ -149,7 +150,7 @@ CORA_FROM_NUMBERS std::vector<Range> aux_ranges(const std::vector<Iv> &box) {
 
 // The contractor ----------------------------------------------------------------------------------
 
-/// One expression over a box: its forward values and the box it cuts.
+/// One expression over an interval: its forward values and the interval it cuts.
 class Contractor {
   public:
     Contractor(const Expr &f, const std::vector<Iv> &box)
@@ -167,7 +168,7 @@ class Contractor {
     const std::vector<Iv> &box() const { return box_; }
 
   private:
-    /// The range of the subtree over the original box (once per subtree).
+    /// The range of the subtree over the original interval (once per subtree).
     Iv forward(const Expr &e) {
         if (const auto it = forward_.find(e.id()); it != forward_.end()) {
             return it->second;
@@ -178,7 +179,7 @@ class Contractor {
 
     /// Cuts the subtree to the values in `target`; false if it has none.
     bool backward(const Expr &e, const Iv &target) {
-        // only the values the subtree takes over the box can reach the target
+        // only the values the subtree takes over the interval can reach the target
         const Iv t = cora::detail::meet(target, forward(e));
         if (t.empty()) {
             return false;
@@ -346,7 +347,7 @@ class Contractor {
 
 // The steps ---------------------------------------------------------------------------------------
 
-/// The box of I as host intervals.
+/// The bounds of I as host intervals.
 std::vector<Iv> aux_host_box(const Interval &I) {
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     std::vector<Iv> box;
@@ -357,8 +358,8 @@ std::vector<Iv> aux_host_box(const Interval &I) {
     return box;
 }
 
-/// The box after each constraint cut the box the previous ones left, or nothing if one shows that
-/// no point satisfies it.
+/// The interval after each constraint cut the interval the previous ones left, or nothing if one
+/// shows that no point satisfies it.
 std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints,
                                             std::vector<Iv> box) {
     for (const Expr &f : constraints) {
@@ -371,7 +372,7 @@ std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints
     return box;
 }
 
-/// The box of host intervals as an interval, on the backend of `like`.
+/// The host intervals as an Interval, on the backend of `like`.
 Interval aux_interval_of(const std::vector<Iv> &box, const Tensor &like) {
     std::vector<double> lo, hi;
     for (const Iv &b : box) {
@@ -404,7 +405,7 @@ void aux_check_inputs(const LevelSet &self, const std::string &type, const std::
     if (!(!I.is_empty() && I.elem_rank() == 1 &&
           I.inf().shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "tighten_domain: the box must be a single nonempty box of " +
+                  "tighten_domain: the interval must be a single nonempty interval of " +
                       std::to_string(self.dim()) + " states");
     }
 }
@@ -423,15 +424,15 @@ std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::s
         aux_check_inputs(*this, type, ops_, I);
     }
 
-    // 1. the box as host intervals
+    // 1. the interval as host intervals
     const std::vector<Iv> box = aux_host_box(I);
-    // 2. each constraint cuts the box the previous ones left
+    // 2. each constraint cuts the interval the previous ones left
     const std::optional<std::vector<Iv>> cut = aux_contract(eq_, box);
     // 3. no point satisfies a constraint
     if (!cut) {
         return std::nullopt;
     }
-    // 4. the tighter box
+    // 4. the tighter interval
     return aux_interval_of(*cut, I.inf());
 }
 

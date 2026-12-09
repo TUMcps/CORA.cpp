@@ -8,8 +8,8 @@
 // Parts:
 //           the center c, the dependent generators G with the exponents (one column per
 //           generator, as cora::sets::Exponents), the independent generators GI, the identifiers
-//           and the error box E that the sound float operations add; gather() returns the exact
-//           part as a cora::sets::PolyZonotope, with every column as the oracle returns it
+//           and the error interval E that the sound float operations add; gather() returns the
+//           exact part as a cora::sets::PolyZonotope, with every column as the oracle returns it
 //
 // See also: lean/request.h, cora/cont_set/poly_zonotope/poly_zonotope.h
 
@@ -45,11 +45,11 @@ class PolyZonotope {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The exact set (empty error box) of a cora::sets::PolyZonotope, in the current dtype.
+    /// The exact set (empty error interval) of a cora::sets::PolyZonotope, in the current dtype.
     PolyZonotope(const cora::sets::PolyZonotope &P);
 
-    /// The polynomial zonotope of a center, generators, independent generators, an error box and
-    /// exponents.
+    /// The polynomial zonotope of a center, generators, independent generators, an error interval
+    /// and exponents.
     PolyZonotope(Tensor c, Tensor G, Tensor GI, Interval E, cora::sets::Exponents Exp,
                  std::vector<int64_t> id);
 
@@ -59,10 +59,11 @@ class PolyZonotope {
                                   const cora::Tensor &GI, const cora::sets::Exponents &Exp,
                                   const std::vector<int64_t> &id);
 
-    /// The polynomial zonotope of a zonotope or a box (identity exponents, then the constructor).
+    /// The polynomial zonotope of a zonotope or an interval (identity exponents, then the
+    /// constructor).
     static PolyZonotope from_zonotope(const cora::sets::Zonotope &Z);
 
-    /// The polynomial zonotope of a box.
+    /// The polynomial zonotope of an interval.
     static PolyZonotope from_interval(const cora::sets::Interval &I);
 
     /// The center of the polynomial zonotope.
@@ -74,7 +75,7 @@ class PolyZonotope {
     /// The independent generators.
     const Tensor &independent_generators() const noexcept { return GI_; }
 
-    /// The error box.
+    /// The error interval.
     const Interval &error() const noexcept { return E_; }
 
     /// The exponent matrix.
@@ -86,7 +87,8 @@ class PolyZonotope {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The sum with a polynomial zonotope (its factors independent), a zonotope, a box or a point.
+    /// The sum with a polynomial zonotope (its factors independent), a zonotope, an interval or a
+    /// point.
     PolyZonotope plus(const PolyZonotope &Q) const;
 
     /// The Minkowski sum of the polynomial zonotope and another set.
@@ -115,7 +117,7 @@ class PolyZonotope {
     /// The Cartesian product of the polynomial zonotope and another one.
     PolyZonotope cart_prod(const cora::sets::Zonotope &Z) const;
     /// CORA's isIntersecting_(P, S, 'approx') with a polytope: false (certain) if a row of S is
-    /// violated by the box of its image of zonotope(P), the equalities within tol.
+    /// violated by the interval enclosure of its image of zonotope(P), the equalities within tol.
     bool is_intersecting(const cora::sets::Polytope &S, double tol) const;
     /// CORA's splitDepFactor(P, id) and splitLongestGen(P): the halves [0, 1] and [-1, 0].
     std::pair<PolyZonotope, PolyZonotope> split_dep_factor(int64_t id) const;
@@ -221,14 +223,14 @@ class PolyZonotope {
     /// CORA's zonotope(P) and interval(P), and the dimension.
     Zonotope zonotope() const;
 
-    /// The box around the polynomial zonotope.
+    /// The interval enclosure of the polynomial zonotope.
     Interval interval() const;
 
     /// The dimension of the polynomial zonotope.
     int64_t dim() const;
 
     /// The exact part as a cora::sets::PolyZonotope, every column kept as it is; throws if the
-    /// error box is not empty.
+    /// error interval is not empty.
     cora::sets::PolyZonotope gather() const;
 
     /// The polynomial zonotope as JSON, the wire format of the oracle.

@@ -15,7 +15,7 @@
 //           Zonotope Z(poly);
 //
 // Inputs:
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           C - a capsule of dimension n
 //           cZ - a constrained zonotope of dimension n
 //           E - an ellipsoid of dimension n
@@ -26,14 +26,14 @@
 //             "nullSpace" (default)   cZ: through the null space of the constraints
 //             "reduce"                cZ: with fewer generators, the constraints dropped
 //             "outer:box" (default)   E: the box around the ellipsoid
-//             "inner:box"             E: the box inside the ellipsoid
+//             "inner:box"             E: a box inside the ellipsoid
 //             "outer" (default)       P: a zonotope that contains the polytope
 //             "inner"                 P: Error::not_supported
 //             "exact"                 P: Error::not_supported
 //
 // Outputs:
-//           Z - the zonotope: exact for a box, otherwise a zonotope that contains the set or, for
-//             "inner:box", lies in it
+//           Z - the zonotope: exact for an interval, otherwise a zonotope that contains the set or,
+//             for "inner:box", lies in it
 //
 // See also: zonotope, Interval::zonotope, Capsule::zonotope
 

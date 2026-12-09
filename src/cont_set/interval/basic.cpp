@@ -24,7 +24,7 @@ namespace cora::sets {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-/// The box of the given bounds, with the empty members of this one.
+/// The interval of the given bounds, with the empty members of this one.
 Interval Interval::with(Tensor inf, Tensor sup) const {
     return {std::move(inf), std::move(sup), elem_rank_, empty_};
 }
@@ -52,7 +52,7 @@ Shape Interval::elem_shape() const {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-/// The shape of the batch of boxes, () for one box.
+/// The shape of the batch of intervals, () for one interval.
 Shape Interval::batch_shape() const {
     Shape s;
     for (int64_t a = 0; a < inf_.ndim() - elem_rank_; ++a) {

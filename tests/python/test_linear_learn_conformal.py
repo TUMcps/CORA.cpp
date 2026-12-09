@@ -1,4 +1,4 @@
-"""test_linear_learn_conformal - a conformal quantile enlarges the reachable boxes to cover trajectories
+"""test_linear_learn_conformal - a conformal quantile widens the reachable intervals to cover runs
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -38,7 +38,7 @@ class Conformal(unittest.TestCase):
         alpha = 0.2
         level = math.ceil((len(calibration) + 1) * (1 - alpha)) / len(calibration)
         radius = torch.quantile(calibration, level, interpolation="higher")
-        # the linear model is wrong for the pendulum: the boxes alone miss trajectories
+        # the linear model is wrong for the pendulum: the intervals alone miss trajectories
         self.assertLess((test <= 0).double().mean(), 0.7)
         # one calibration set varies by about 0.04 around 1 - alpha
         self.assertGreater((test <= radius).double().mean(), 1 - alpha - 0.1)
@@ -61,7 +61,7 @@ def trajectories(count, seed):
 
 
 def scores(trajectories, inf, sup):
-    """How far every trajectory leaves the boxes at its worst time; x is (N, 1, steps + 1, 2)."""
+    """How far every trajectory leaves the intervals at its worst time; x is (N, 1, steps + 1, 2)."""
     x = trajectories.x
     outside = torch.relu(inf - x) + torch.relu(x - sup)
     return outside.amax(dim=(1, 2, 3))

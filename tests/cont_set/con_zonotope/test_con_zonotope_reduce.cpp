@@ -32,8 +32,8 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed: few enough generators stay; otherwise the long ones stay and a box per row of
-/// [G; A] replaces the rest, so that the constraint rows get free factors.
+/// Hand-computed: few enough generators stay; otherwise the long ones stay and a box per row
+/// of [G; A] replaces the rest, so that the constraint rows get free factors.
 void reduce_known(const std::string &b) {
     const ConZonotope few(vec({0.0}), Tensor({{1.0}, {2.0}}), Tensor({{1.0, 1.0}}), vec({0.5}));
     check(close(few.reduce(2).generators().matrix_transpose(), {1, 2}, 0),

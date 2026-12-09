@@ -1,11 +1,11 @@
 // test_lean_interval_elementary - the elementary functions of Interval against the CORALean oracle
 //
-// exp, log, tan, atan, sinh, cosh, tanh, asin, acos, asinh and acosh of a box. At dtype nearest
-// the oracle takes the platform's function at the end points (its ElemOverride), where CORA.cpp on
-// the lean backend does: the bounds agree bit for bit. The boxes are drawn from the domain of each
-// function. sin, cos, sqrt and atanh stay out: CORALean bounds sin and cos by a Lipschitz form
-// where CORA takes the exact case analysis, and sqrt and atanh keep the bracket of the unchecked
-// roundings that the neural-network relaxations of CORA copy.
+// exp, log, tan, atan, sinh, cosh, tanh, asin, acos, asinh and acosh of an interval. At dtype
+// nearest the oracle takes the platform's function at the end points (its ElemOverride), where
+// CORA.cpp on the lean backend does: the bounds agree bit for bit. The intervals are drawn from the
+// domain of each function. sin, cos, sqrt and atanh stay out: CORALean bounds sin and cos by a
+// Lipschitz form where CORA takes the exact case analysis, and sqrt and atanh keep the bracket of
+// the unchecked roundings that the neural-network relaxations of CORA copy.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
@@ -44,7 +44,7 @@ namespace {
 
 constexpr int kTerms = 20;
 
-/// A box of n dimensions with bounds drawn from [low, high].
+/// An interval of n dimensions with bounds drawn from [low, high].
 Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     std::vector<double> a(n), b(n);
     for (int i = 0; i < n; ++i) {
@@ -57,7 +57,7 @@ Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     return {test::vec(a), test::vec(b)};
 }
 
-/// One function on boxes of the domain [low, high]: the same bounds as the oracle's.
+/// One function on intervals of the domain [low, high]: the same bounds as the oracle's.
 template <class F, class G>
 void aux_function(const std::string &name, double low, double high, F mine, G theirs) {
     test::oracle::run("interval." + name, [&](test::oracle::Random &rnd) {

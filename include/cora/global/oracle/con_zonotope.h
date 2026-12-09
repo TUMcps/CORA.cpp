@@ -7,8 +7,8 @@
 //
 // Parts:
 //           the oracle's set is {c + G x + E | |x + E_x|_inf <= 1, Ae x = be + be_error} with
-//           the error boxes of the sound float operations; at dtype nearest they are empty
-//           (nominal()), else interval() is the box the oracle proves to enclose the set
+//           the error intervals of the sound float operations; at dtype nearest they are empty
+//           (nominal()), else interval() is the interval the oracle proves to enclose the set
 //
 // Crossing:
 //           gather() returns the nominal part as a cora::sets::ConZonotope, exactly or throws
@@ -41,7 +41,7 @@ namespace cora::lean {
 /// A constrained zonotope of exact values, computed by CORALean.
 class ConZonotope {
   public:
-    /// An exact constrained zonotope (empty error boxes) in the current dtype.
+    /// An exact constrained zonotope (empty error intervals) in the current dtype.
     ConZonotope(const cora::sets::ConZonotope &cz);
 
     /// An exact set from a cut: the rows C x <= d of the cut are the inequalities of the oracle's
@@ -55,38 +55,39 @@ class ConZonotope {
     // Crossing ------------------------------------------------------------------------------------
 
     /// The nominal part c, G and the equalities (Ae, be) as the oracle returns them; throws if a
-    /// value is not a double. The inequality rows and the error boxes are not looked at.
+    /// value is not a double. The inequality rows and the error intervals are not looked at.
     cora::sets::ConZonotope nominal() const;
 
     /// The inequality rows A x <= b of the oracle's set, as a pair (A, b): none for an input.
     std::pair<cora::Tensor, cora::Tensor> inequalities() const;
 
-    /// nominal() when there are no inequality rows and every error box is empty, else it throws.
+    /// nominal() when there are no inequality rows and every error interval is empty, else it
+    /// throws.
     cora::sets::ConZonotope gather() const;
 
-    /// Whether every error box is empty and there are no inequality rows.
+    /// Whether every error interval is empty and there are no inequality rows.
     bool exact() const;
 
-    /// The box the oracle proves to enclose the set (`conZonotope.interval`).
+    /// The interval the oracle proves to enclose the set (`conZonotope.interval`).
     Interval interval() const;
 
-    /// The box of c + G J with J the factor bounds after k Fourier-Motzkin passes on the
+    /// The interval of c + G J with J the factor bounds after k Fourier-Motzkin passes on the
     /// constraint (`conZonotope.intervalTight`).
     Interval interval_tight(int64_t k) const;
 
-    /// A box from dual certificates and the multipliers it was made from
+    /// An interval from dual certificates and the multipliers it was made from
     /// (`conZonotope.intervalCert`).
     struct Cert {
-        /// The box around the set.
+        /// The interval enclosure of the set.
         Interval I;
-        /// The certificate weights of the box.
+        /// The certificate weights of the interval.
         cora::sets::ConZonotope::Certificate weights;
     };
 
-    /// The box at the multipliers w, bit for bit; the multipliers are the ones sent.
+    /// The interval at the multipliers w, bit for bit; the multipliers are the ones sent.
     Cert interval_cert(const cora::sets::ConZonotope::Certificate &w) const;
 
-    /// The box at the multipliers of the oracle's own exact simplex, which it returns.
+    /// The interval at the multipliers of the oracle's own exact simplex, which it returns.
     Cert interval_cert() const;
 
 
@@ -141,9 +142,9 @@ class ConZonotope {
     /// The image under the quadratic map with the matrices Q.
     ConZonotope quad_map(const std::vector<Tensor> &Q) const;
 
-    /// The halves of the set cut at the center of the box in coordinate dim.
+    /// The halves of the set cut at the center of the interval in coordinate dim.
     std::pair<ConZonotope, ConZonotope> split(int64_t dim) const;
-    /// The halves cut at the middle (inf + sup) / 2 of coordinate dim of the given box I.
+    /// The halves cut at the middle (inf + sup) / 2 of coordinate dim of the given interval I.
     std::pair<ConZonotope, ConZonotope> split(int64_t dim, const Interval &I) const;
     /// The set with factor j scaled from [lo_j, hi_j] to [-1, 1] (`conZonotope.rescale`).
     ConZonotope rescale(const Tensor &lo, const Tensor &hi) const;
@@ -160,10 +161,10 @@ class ConZonotope {
     /// Whether the constrained zonotope intersects another set.
     Certified is_intersecting(const ConZonotope &cz2, double tol = 0) const;
 
-    /// A zonotope or a box as a constrained zonotope without constraints.
+    /// A zonotope or an interval as a constrained zonotope without constraints.
     static ConZonotope from_zonotope(const Zonotope &Z);
 
-    /// The constrained zonotope of a box.
+    /// The constrained zonotope of an interval.
     static ConZonotope from_interval(const Interval &I);
 
     /// Whether the constrained zonotope is bounded.
@@ -193,8 +194,8 @@ class ConZonotope {
     Json json_;
 };
 
-/// The factor box of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes of Koller et
-/// al., ICLR 2026, Prop. 3 from the unit box (`conZonotope.fourierMotzkinBounds`).
+/// The factor interval of {x in [-1, 1]^q | C x <= d}, C (p, q), d (p, 1), after k passes of Koller
+/// et al., ICLR 2026, Prop. 3 from the unit box (`conZonotope.fourierMotzkinBounds`).
 Interval fourier_motzkin_bounds(const Tensor &C, const Tensor &d, int64_t k);
 
 /// The weak-duality bound of w' beta over beta in [-1, 1]^q with C beta <= d at the multipliers

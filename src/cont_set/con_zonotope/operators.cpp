@@ -1,4 +1,4 @@
-// operators - the operators that add a zonotope or a box to a constrained zonotope
+// operators - the operators that add a zonotope or an interval to a constrained zonotope
 //
 // Syntax:
 //           ConZonotope Sres = Z + cz;
@@ -6,7 +6,7 @@
 //
 // Inputs:
 //           Z - a zonotope
-//           I - a box
+//           I - an interval
 //           cz - a constrained zonotope
 //
 // Outputs:
@@ -41,7 +41,7 @@ ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-/// The sum of a box and a constrained zonotope.
+/// The sum of an interval and a constrained zonotope.
 ConZonotope operator+(const Interval &I, const ConZonotope &cz) { return cz.plus(I); }
 
 

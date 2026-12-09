@@ -35,8 +35,8 @@ using test::close;
 
 namespace {
 
-/// The exponential of every member is in the sum of the two parts' boxes, for several orders and
-/// steps; the lists have the powers of orders 1 to the intermediate order and of the rest.
+/// The exponential of every member is in the sum of the two parts' intervals, for several orders
+/// and steps; the lists have the powers of orders 1 to the intermediate order and of the rest.
 void expm_mixed_encloses_the_exponentials(const std::string &b) {
     Rng rng(81);
     const Zonotope A = test::random_set(rng, 3, 2, 0.3);

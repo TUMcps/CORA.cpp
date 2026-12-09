@@ -18,7 +18,8 @@
 //           I - an interval with bounds inf, sup (batch..., elem...)
 //           e - the exponent, a number
 //           exponent - the exponents: one number, or numbers of the shape of the elements, (n) for
-//             a box and (r, c) for an interval matrix; another shape is Error::dimension_mismatch
+//             an interval and (r, c) for an interval matrix; another shape is
+//             Error::dimension_mismatch
 //           E2 - the exponents, an interval whose bounds broadcast with those of I
 //           base - the bases: one number, or numbers (batch..., elem...) of the shape of the bounds
 //             of E2
@@ -197,12 +198,12 @@ Interval Interval::power(const Tensor &exponent) const {
     const auto [lo, hi] = aux_numeric_power(inf_, sup_, exponent);
     // 3. nan
     priv_check_nan("power", lo, hi, "base >= 0");
-    // 4. the box
+    // 4. the interval
     return with(lo, hi);
 }
 
 
-// Boxes as exponents ------------------------------------------------------------------------------
+// Intervals as exponents --------------------------------------------------------------------------
 
 Interval Interval::power(const Tensor &base, const Interval &exponent) {
     // check inputs
@@ -216,7 +217,7 @@ Interval Interval::power(const Tensor &base, const Interval &exponent) {
     // 2. nan
     priv_check_nan("power", lo, hi, "base >= 0");
 
-    // 3. the box
+    // 3. the interval
     return exponent.with(lo, hi);
 }
 
@@ -232,7 +233,7 @@ Interval Interval::power(const Interval &exponent) const {
     // 2. nan
     priv_check_nan("power", lo, hi, "base >= 0");
 
-    // 3. the box
+    // 3. the interval
     return with(lo, hi);
 }
 

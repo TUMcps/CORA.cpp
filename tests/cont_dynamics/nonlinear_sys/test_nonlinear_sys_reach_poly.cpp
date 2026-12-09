@@ -66,7 +66,7 @@ alg::Polynomialization options(double dt) {
             .intermediate_order = 10};
 }
 
-/// How often a trajectory point lies outside the box of the set over its step.
+/// How often a trajectory point lies outside the interval enclosure of the set over its step.
 int outside(const ReachSet<PolyZonotope> &R, const std::vector<Tensor> &x, double dt,
             double sim_dt) {
     int count = 0;

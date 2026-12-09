@@ -1,15 +1,15 @@
 // test_lean_nn_evaluate - NeuralNetwork::evaluate on a zonotope against the CORALean oracle
 //
 // The oracle's nnLayer.evaluateZonotope and neuralNetwork.evaluate at poly_method "singh" (order
-// 1): a layer is the exact map by the slope and the box of the offset and the error added as a
-// zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 / max(x, 1),
-// x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate lowers it),
-// then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones by their
-// first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
-// "extremum": hand-made layers on narrow, wide and one-point ranges, and the networks of QUAD,
-// NAV, CartPole and Docking. The polynomial zonotope in the GI form (add_approx_error_to_GI) is
-// checked on the same networks. The extremum is also checked on narrow boxes around 0 and on
-// boxes whose end lies at the stationary point, a few ulps inside and outside.
+// 1): a layer is the exact map by the slope and the interval enclosure of the offset and the error
+// added as a zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 /
+// max(x, 1), x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate
+// lowers it), then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones
+// by their first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
+// "extremum": hand-made layers on narrow, wide and one-point ranges, and the networks of QUAD, NAV,
+// CartPole and Docking. The polynomial zonotope in the GI form (add_approx_error_to_GI) is checked
+// on the same networks. The extremum is also checked on narrow intervals around 0 and on intervals
+// whose end lies at the stationary point, a few ulps inside and outside.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
@@ -141,7 +141,7 @@ NeuralNetwork aux_positive_network(oracle::Random &rnd, const std::vector<int64_
                                    const std::vector<Activation> &activations, const Zonotope &Z) {
     const NeuralNetwork nn = aux_random_network(rnd, sizes, activations);
     std::vector<NeuralNetwork::Layer> layers = nn.layers();
-    // the box of Z, then the lowest input of each neuron of the first layer
+    // the interval enclosure of Z, then the lowest input of each neuron of the first layer
     const std::vector<double> c = Z.center().data(), G = Z.generators().data(),
                               W = layers[0].W.data();
     const auto n = std::size_t(sizes[0]), h = G.size() / n;
@@ -163,7 +163,7 @@ NeuralNetwork aux_positive_network(oracle::Random &rnd, const std::vector<int64_
 }
 
 /// The oracle's set without the zero generators that its linear layers add (CORALean's plus of the
-/// bias is the sum with the zonotope of a box, one generator per output, of radius zero).
+/// bias is the sum with the zonotope of an interval, one generator per output, of radius zero).
 lean::Zonotope aux_without_bias_generators(const lean::Zonotope &Y,
                                            const std::vector<lean::NnLayer> &layers,
                                            int64_t inputs) {
@@ -288,9 +288,9 @@ void aux_check_layer(const std::string &name, Activation activation, const Zonot
                   lean::evaluate_layer(layer, lean::Zonotope(Z), "regression", error));
 }
 
-/// The upper end u of the box [l, u] at which the stationary point t0 of the regression line
-/// reaches u (in double arithmetic, by bisection), 0 where there is none; the tanh's box is the
-/// sigmoid's at twice the ends.
+/// The upper end u of the interval [l, u] at which the stationary point t0 of the regression line
+/// reaches u (in double arithmetic, by bisection), 0 where there is none; the tanh's interval is
+/// the sigmoid's at twice the ends.
 double aux_edge(double l, bool tanh) {
     const double scale = tanh ? 2.0 : 1.0;
     const auto sigma = [](double t) { return 1.0 / (1.0 + std::exp(-t)); };
@@ -447,7 +447,7 @@ int main() {
         }
     });
 
-    // narrow boxes around 0 (4 m near 1) and the stationary point at an end, a few ulps off
+    // narrow intervals around 0 (4 m near 1) and the stationary point at an end, a few ulps off
     oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &) {
         for (const auto &[name, activation] : kinds) {
             if (activation == Activation::relu) {
@@ -460,7 +460,7 @@ int main() {
                     lo.push_back(a), hi.push_back(b);
                 }
             }
-            // the box [l, u] whose stationary point t0 is u, then at its neighbours
+            // the interval [l, u] whose stationary point t0 is u, then at its neighbours
             for (const double l : {-0.3, -1.0, -3.0, -8.0, -20.0}) {
                 const double u = aux_edge(l, activation == Activation::tanh);
                 if (u <= l) {

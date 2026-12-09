@@ -16,8 +16,8 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch except for N
-//           N - a coordinate of the box around Z, 0-based; with max_order a generator of Z reduced
-//             to that order
+//           N - a coordinate of the box around Z, 0-based; with max_order a generator of Z
+//             reduced to that order
 //           max_order - the order Z is reduced to first, at least 1
 //           dir - the normal of the cutting plane through the center (n)
 //           orig_dir - the direction that the plane is cut along (n)

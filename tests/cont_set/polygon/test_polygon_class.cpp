@@ -77,10 +77,10 @@ void star_split() {
     }
 }
 
-/// A two-dimensional set as a polygon: a box, a parallelogram, a polygon itself.
+/// A two-dimensional set as a polygon: an interval, a parallelogram, a polygon itself.
 void from_sets(const std::string &b) {
     const Polygon box(Interval(vec({0.0, 0.0}), vec({2.0, 1.0})));
-    check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": a box, area 2");
+    check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": an interval, area 2");
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {1.0, 1.0}}));
     check(close(Polygon(Z).volume(), 4.0), b + ": a parallelogram, area 4");
     check(Polygon(test::l_shape()).num_pieces() == test::l_shape().num_pieces(),

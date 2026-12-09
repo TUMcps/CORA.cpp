@@ -1,11 +1,11 @@
-// ellipsoid - an ellipsoid that contains a box
+// ellipsoid - an ellipsoid that contains an interval
 //
-// The center is the center of the box, and the shape matrix of the radii r is
+// The center is the center of the interval, and the shape matrix of the radii r is
 //
 //           Q = n diag(r^2)
 //
-// the ellipsoid through the corners of the box. Radii below 5e-3 are widened to it, unless they are
-// 0: a box that is a point gives Q = 0.
+// the ellipsoid through the corners of the interval. Radii below 5e-3 are widened to it, unless
+// they are 0: an interval that is a point gives Q = 0.
 //
 // Syntax:
 //           E = I.ellipsoid();
@@ -15,7 +15,7 @@
 //           I - an interval of dimension n, not empty, bounded (Error::wrong_value); no radius is
 //             zero unless all of them are
 //           method - which enclosure is returned (optional):
-//             "outer" (default)   an ellipsoid that contains the box
+//             "outer" (default)   an ellipsoid that contains the interval
 //             "inner"             Error::not_supported (a semidefinite program)
 //
 // Outputs:
@@ -51,7 +51,7 @@ namespace {
 
 /// Raises if the inputs of Interval::ellipsoid are wrong.
 void aux_check_inputs(const Interval &I, const std::string &method) {
-    // only the method "outer" is available, and only for a nonempty box
+    // only the method "outer" is available, and only for a nonempty interval
     if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'");
@@ -61,19 +61,18 @@ void aux_check_inputs(const Interval &I, const std::string &method) {
                   std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
     }
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
+        CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the interval is empty"));
     }
     if (!I.is_bounded().all()) {
-        CORA_FAIL(Error::wrong_value, std::string("Ellipsoid: a box with an infinite bound has no "
-                                                  "center, so no ellipsoid"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Ellipsoid: an interval with an infinite bound has no "
+                              "center, so no ellipsoid"));
     }
-    // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
+    // a flat edge leaves fewer than n generators: the interval needs the minimum volume ellipsoid
     const Tensor rad = I.half_width();
     if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string(
-                "Ellipsoid: a box with a flat edge needs the minimum volume enclosing ellipsoid"));
+        CORA_FAIL(Error::not_supported, std::string("Ellipsoid: an interval with a flat edge needs "
+                                                    "the minimum volume enclosing ellipsoid"));
     }
 }
 

@@ -1,4 +1,4 @@
-// test_interval_isequal - interval isequal: whether two boxes have the same bounds
+// test_interval_isequal - interval isequal: whether two intervals have the same bounds
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -32,7 +32,7 @@ constexpr double kEps = std::numeric_limits<double>::epsilon();
 
 void isequal_compares_the_bounds(const std::string &b) {
     const Interval I(vec({0.0, -1.0}), vec({1.0, 2.0}));
-    check(I.isequal(I).all(), b + ": a box equals itself");
+    check(I.isequal(I).all(), b + ": an interval equals itself");
     check(!I.isequal(Interval(vec({0.0, -1.0}), vec({1.0, 2.5}))).all(), b + ": other bounds");
     check(I.isequal(Interval(vec({0.0, -1.0}), vec({1.0 + kEps, 2.0}))).all(),
           b + ": within CORA's default tol eps");

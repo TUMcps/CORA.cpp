@@ -37,7 +37,7 @@ using test::vec;
 
 namespace {
 
-/// Hand-computed distances between squares, a point, boxes and halfspace sets.
+/// Hand-computed distances between squares, a point, intervals and halfspace sets.
 void distances(const std::string &b) {
     const Polytope S1(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
     const Polytope S2(Tensor({{2.0, 0.0}, {3.0, 0.0}, {3.0, 1.0}, {2.0, 1.0}}));
@@ -51,7 +51,7 @@ void distances(const std::string &b) {
           b + ": the farthest point");
     check(close(S1.hausdorff_distance(Interval(vec({0.0, 0.0}), vec({2.0, 2.0}))), std::sqrt(2.0),
                 1e-8),
-          b + ": a box");
+          b + ": an interval");
     const Polytope H(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
                      vec({1.0, 1.0, 0.0, 0.0}));
     check(close(H.hausdorff_distance(S2), 2.0, 1e-8) && close(H.hausdorff_distance(S1), 0.0, 1e-8),
@@ -80,7 +80,7 @@ void refusals() {
           "hausdorff_distance: points have the dimension");
     check(test::raises([&] { S.hausdorff_distance(Interval::unbounded(3)); },
                        Error::dimension_mismatch),
-          "hausdorff_distance: the box has the dimension");
+          "hausdorff_distance: the interval has the dimension");
     ChecksScope off(false);
     check(close(S.hausdorff_distance(S), 0.0, 1e-8),
           "hausdorff_distance: the same with the checks off");

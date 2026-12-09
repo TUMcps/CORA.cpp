@@ -5,8 +5,8 @@
 // The constructor checks the shapes, adds the dependent generators of equal exponents and drops the
 // generators that are zero (also the zero independent ones). The constructor with the tag
 // detail::Normalized takes exponents that are distinct already and drops the zero generators only;
-// the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives dependent
-// generators with E = I. The sets of other classes are refused: conversions.cpp.
+// the one with detail::Verbatim keeps every generator as given. A zonotope or an interval gives
+// dependent generators with E = I. The sets of other classes are refused: conversions.cpp.
 //
 // Syntax:
 //           PolyZonotope pZ(c, G, GI, E, id);
@@ -30,7 +30,7 @@
 //             nonnegative integers
 //           id - identifiers of the p factors (p), integers
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           cz - a constrained zonotope: Error::not_supported
 //           C - a capsule: Error::not_supported
 //           ell - an ellipsoid: Error::not_supported

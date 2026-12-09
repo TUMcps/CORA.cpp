@@ -7,11 +7,11 @@
 //           Capsule C(Z);
 //
 // Inputs:
-//           I - a box of dimension n, not empty
+//           I - an interval of dimension n, not empty
 //           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           C - a capsule that contains the box I, or the zonotope Z
+//           C - a capsule that contains the interval I, or the zonotope Z
 //
 // See also: capsule, Interval::capsule, Zonotope::capsule
 

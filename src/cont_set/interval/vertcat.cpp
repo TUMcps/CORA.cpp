@@ -1,19 +1,19 @@
 // vertcat - intervals stacked on top of each other
 //
-// The rows of the interval matrices follow each other. A box is the column (n, 1). The intervals
-// must have the same number of columns (Error::dimension_mismatch), and at least one is needed
-// (Error::wrong_value).
+// The rows of the interval matrices follow each other. An interval is the column (n, 1). The
+// intervals must have the same number of columns (Error::dimension_mismatch), and at least one is
+// needed (Error::wrong_value).
 //
 // Syntax:
 //           I = Interval::vertcat(Is);
 //
 // Inputs:
-//           Is - the intervals to stack, a list of boxes (batch..., n) or interval matrices
+//           Is - the intervals to stack, a list of intervals (batch..., n) or interval matrices
 //             (batch..., r_i, c)
 //
 // Outputs:
-//           I - the interval of the bounds stacked as rows, (batch..., r_1 + r_2 + ..., c); a box
-//             if all operands are boxes
+//           I - the interval of the bounds stacked as rows, (batch..., r_1 + r_2 + ..., c); an
+//             interval if all operands are intervals
 //
 // See also: horzcat, cat
 

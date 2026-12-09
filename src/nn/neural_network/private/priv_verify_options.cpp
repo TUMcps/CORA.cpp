@@ -4,8 +4,9 @@
 // validateNNoptions. vnncomp_options is CORA's getDefaultVNNCOMPoptions (examples/nn/vnncomp):
 // the bounding "conzonotope" with zonotack falsification, input splits by zono-norm-gradient and
 // the refinement of Prop. 2, then the benchmark's own changes (generator slots, neuron splits,
-// ReLU rows, batch sizes). conzonotope_bounding_method "dual-iter" tightens the box of the inputs
-// only, which the refinement does not read, so the factor box of Fourier-Motzkin decides alone.
+// ReLU rows, batch sizes). conzonotope_bounding_method "dual-iter" tightens the interval of the
+// inputs only, which the refinement does not read, so the factor box of Fourier-Motzkin decides
+// alone.
 //
 // Syntax:
 //           NnVerifyOptions o = vnncomp_options("cora_2024");
@@ -315,7 +316,7 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
     if (name == "metaroom" || name == "soundnessbench" || name == "tinyimagenet") {
         o.alpha_iterations = 0;
     }
-    // lsnc_relu: the refinement decides its boxes, the slopes none; children leave it at 0.03
+    // lsnc_relu: the refinement decides its intervals, the slopes none; children leave it at 0.03
     if (name == "lsnc_relu") {
         o.alpha_iterations = 0;
         o.refinement_min_move = 0.03;
@@ -364,7 +365,7 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.relu_bab_crown_step = 0.5;
         o.relu_bab_crown_time_share = 0.1;
     }
-    // vggnet16: a few moved pixels of a large net, each box first by its lean zonotope
+    // vggnet16: a few moved pixels of a large net, each interval first by its lean zonotope
     if (name == "vggnet16") {
         o.lean_root_check = true;
         o.root_check_first = true;

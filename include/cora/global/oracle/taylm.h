@@ -7,8 +7,8 @@
 //
 // Parts:
 //           the terms in the oracle's order (sorted by their exponents, as cora::sets::Taylm's
-//           map), the remainder and the error box that the sound float operations add; at dtype
-//           nearest the box is zero
+//           map), the remainder and the error interval that the sound float operations add; at
+//           dtype nearest the interval is zero
 //
 // See also: lean/request.h, cora/cont_set/taylm/taylm.h
 
@@ -38,7 +38,7 @@ class Taylm {
     /// One term: the exponents of the monomial and the coefficient.
     using Term = std::pair<cora::sets::Taylm::Monomial, double>;
 
-    /// The model of a cora::sets::Taylm, its terms in the order of its map, no error box.
+    /// The model of a cora::sets::Taylm, its terms in the order of its map, no error interval.
     explicit Taylm(const cora::sets::Taylm &T);
 
     /// The number of variables.
@@ -52,7 +52,7 @@ class Taylm {
 
     /// The bounds of the remainder.
     std::array<double, 2> remainder() const noexcept { return rem_; }
-    /// The error box: what the roundings of the sound operations cost.
+    /// The error interval: what the roundings of the sound operations cost.
     std::array<double, 2> error() const noexcept { return err_; }
 
 

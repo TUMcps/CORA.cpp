@@ -154,12 +154,12 @@ class OnnxNetwork:
         return {op for op, _, _, _ in self.nodes}
 
     def fold_fixed_inputs(self, lo, hi):
-        """The network on the inputs of the box [lo, hi] (flat), each value that reads only inputs
-        with lo = hi a constant (an input's mask, nn4sys' mscn: then a product with it or a
-        quotient by its sum is linear); equal to this one on the box. The values are computed at the
-        box's center in float64; which entries read a free input follows each node: a data move
-        moves the mask, an element-wise node joins its arguments', any other node makes its whole
-        output free."""
+        """The network on the inputs of the interval [lo, hi] (flat), each value that reads only
+        inputs with lo = hi a constant (an input's mask, nn4sys' mscn: then a product with it or a
+        quotient by its sum is linear); equal to this one on the interval. The values are computed
+        at the interval's center in float64; which entries read a free input follows each node: a
+        data move moves the mask, an element-wise node joins its arguments', any other node makes
+        its whole output free."""
         net = self.cast(torch.float64)
         free = torch.as_tensor(np.asarray(hi) > np.asarray(lo)).reshape(self.input_shape)
         center = (np.asarray(lo, dtype=np.float64) + np.asarray(hi, dtype=np.float64)) / 2

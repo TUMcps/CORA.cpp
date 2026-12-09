@@ -3,7 +3,8 @@
 A library file (src/, include/) has a docstring that a reader who has never seen CORA can use: one
 call per line under Syntax, one `name - text` entry per line under Inputs and Outputs, the shape of
 every tensor, the admissible values of every string, the defining equation of a class on its own line,
-no `Operations:` section, no description in terms of CORA, and no placeholder. layout.py calls
+no `Operations:` section, no description in terms of CORA, no placeholder, and an `Interval` called an
+interval, never a box. layout.py calls
 `check` for every file; the files that do not follow the rules yet are listed in
 scripts/ci/docstring_unconverted.txt, which may only shrink: a listed file is exempt, a file that is
 not listed follows every rule, and a listed file that follows all of them has to leave the list.
@@ -66,16 +67,16 @@ def unconverted():
 
 
 def check(path, lines):
-    """The problems of a file under the rules: none for a listed file that still breaks them, a request to
-    leave the list for one that follows them all, else its problems."""
+    """The problems of a file under the rules: for a listed file only those of the wording of an interval
+    (and a request to leave the list if it follows all the others), else all of them."""
     if not applies(path):
         return []
-    found = file_issues(path, lines)
+    found, wording = file_issues(path, lines), interval_wording(path, lines)
     if path in unconverted():
         name = os.path.relpath(LIST_FILE, ROOT)
-        return [] if found else [f"the file follows the docstring rules: remove it from {name} "
-                                 "(python scripts/ci/docstring_rules.py --shrink)"]
-    return found
+        return wording + ([] if found else [f"the file follows the docstring rules: remove it from {name} "
+                                            "(python scripts/ci/docstring_rules.py --shrink)"])
+    return found + wording
 
 
 def file_issues(path, lines):
@@ -490,6 +491,66 @@ def value_mismatches(path, lines):
                 and set(values) != known:
             issues.append(f"'{name}' lists {sorted(values)}, the code accepts {sorted(known)}")
     return issues
+
+
+# The wording of an interval -----------------------------------------------------------------------
+
+# folders that are exempt until their texts are rewritten
+WORDING_EXEMPT = ("src/cont_dynamics/", "include/cora/cont_dynamics/")
+
+# a box where the shape is meant stays: the unit box of the factors, the box generators of a reduction
+BOX_WORD = re.compile(r"(?<![`\w])(?<!unit )boxe?s?\b(?![`]| generators?)", re.I)
+
+INTERVAL_TYPE = re.compile(r"^(?:const\s+)?(?:std::optional<\s*)?(?:const\s+)?(?:cora::sets::)?Interval\s*[&>]*\s*&?$")
+
+INTERVAL_RETURN = re.compile(r"^\s*(?:\[\[nodiscard\]\]\s*)?(?:static\s+|inline\s+|virtual\s+)*(?:const\s+)?"
+                             r"(?:cora::sets::|sets::)?Interval\s*&?\s+(?:\w+::)*[\w~]+\s*\(")
+
+
+def interval_wording(path, lines):
+    """An object of the class Interval is an interval, never a box: the entry of an input or output of that
+    type, and the `///` comment of a function that returns one, do not say 'box'. A box stays the shape in
+    another representation (Zonotope::box, the box generators of a reduction, the unit box of the factors)."""
+    if path.startswith(WORDING_EXEMPT):
+        return []
+    issues = []
+    # the entries of the inputs and outputs of the type Interval
+    blocks = layout.read_header(lines, "doc" if path.endswith(".py") else "//")
+    found = declarations(path, lines) if blocks else None
+    if found is not None:
+        body, start = blocks[0].texts, blocks[0].start
+        sections = layout.split_blocks(body)
+        overloads, returns = found
+        names = {p[0] for params in overloads for p in params if INTERVAL_TYPE.match(type_of(p))}
+        wanted = [("Inputs", n) for n in names]
+        if returns and all(INTERVAL_TYPE.match(r.strip()) or r.strip() == "Interval" for r in returns):
+            wanted += [("Outputs", None)]
+        for label, name in wanted:
+            for k, text, _ in entries(body, sections, label):
+                if " - " not in text or (name is not None and text.split(" - ")[0] != name):
+                    continue
+                if BOX_WORD.search(text.split(" - ", 1)[1]):
+                    issues.append(f"line {start + k + 1}: an Interval is an interval, not a box: the entry "
+                                  f"'{text.split(' - ')[0]}' says box")
+    # the `///` comment above a function that returns an Interval
+    if path.endswith((".h", ".cpp")):
+        first = None
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("///") and not line.lstrip().startswith("///<"):
+                first = i if first is None else first
+                continue
+            if first is not None and INTERVAL_RETURN.match(line):
+                issues += [f"line {j + 1}: an Interval is an interval, not a box: this comment is on a function "
+                           "that returns one" for j in range(first, i) if BOX_WORD.search(lines[j])]
+            if not line.lstrip().startswith("///"):
+                first = None
+    return issues
+
+
+def type_of(param):
+    """The type text of a parameter (name, has default, type text), without its name."""
+    base = re.sub(r"\s*=.*", "", param[2])
+    return re.sub(r"\s+", " ", re.sub(rf"\b{re.escape(param[0])}\b\s*$", "", base).strip())
 
 
 # A class and its header ---------------------------------------------------------------------------

@@ -37,8 +37,8 @@ void contains_every_set(const std::string &b) {
     const Fullspace F(2);
     const Zonotope Z(vec({1.0, 2.0}), Tensor::from_data({1, 0, 0, 1}, {2, 2}));
     check(F.contains(Z) && F.contains(Fullspace(2)) && F.contains(Interval::unbounded(2)),
-          b + ": a zonotope, the space and the unbounded box");
-    check(F.contains(Interval(vec({kInf, 0.0}), vec({kInf, 1.0}))), b + ": a box at Inf");
+          b + ": a zonotope, the space and the unbounded interval");
+    check(F.contains(Interval(vec({kInf, 0.0}), vec({kInf, 1.0}))), b + ": an interval at Inf");
     check(F.contains(Interval::empty(2)), b + ": the empty interval");
     check(F.contains(Z, 1e-3) && F.contains(Z, 0.0), b + ": any tol");
     check(contains(F, Z) && contains(F, Fullspace(2)), b + ": through the registry");

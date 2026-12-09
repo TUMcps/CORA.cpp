@@ -36,7 +36,7 @@ using test::vec;
 
 namespace {
 
-/// Differences with a box, a point, a zonotope, in both types.
+/// Differences with an interval, a point, a zonotope, in both types.
 void differences(const std::string &b) {
     const Interval box(vec({-0.25, -0.25}), vec({0.25, 0.25}));
     const Set diff = test::square_h().mink_diff(box);
@@ -44,7 +44,7 @@ void differences(const std::string &b) {
     const Polytope &D = diff.as<Polytope>();
     check(D.contains(vec({0.25, 0.25})) && D.contains(vec({0.75, 0.75})) &&
               !D.contains(vec({0.2, 0.5})) && !D.contains(vec({0.8, 0.5})),
-          b + ": the square minus a box: [0.25, 0.75]^2");
+          b + ": the square minus an interval: [0.25, 0.75]^2");
     // a point shifts
     check(close(test::square_h().mink_diff(vec({0.5, 0.5})).b(), {0.5, 0.5, 0.5, 0.5}),
           b + ": a point");
@@ -56,7 +56,7 @@ void differences(const std::string &b) {
     const Set by_vertices = test::square_h().mink_diff(box, std::string("exact:vertices"));
     check(by_vertices.as<Polytope>().contains(vec({0.5, 0.5})) &&
               !by_vertices.as<Polytope>().contains(vec({0.9, 0.5})),
-          b + ": exact:vertices with a box");
+          b + ": exact:vertices with an interval");
     const Polytope small(Tensor({{-0.25, -0.25}, {0.25, -0.25}, {0.25, 0.25}, {-0.25, 0.25}}));
     const Set by_polytope = test::square_h().mink_diff(small, std::string("exact:vertices"));
     check(by_polytope.as<Polytope>().isequal(D),
@@ -65,7 +65,7 @@ void differences(const std::string &b) {
     check(Polytope::inf(2).mink_diff(box).as<Polytope>().representsa("fullspace"), b + ": R^n");
 }
 
-/// The points of the difference plus the corners of the box lie in the set.
+/// The points of the difference plus the corners of the interval lie in the set.
 void properties(const std::string &b) {
     Rng rng(4);
     bool inside = true;
@@ -73,7 +73,7 @@ void properties(const std::string &b) {
         const Polytope P = test::random_polytope(rng, n, n + 2);
         const Interval small(Tensor::zeros({n}) - 0.1, Tensor::zeros({n}) + 0.1);
         const Polytope D = P.mink_diff(small).as<Polytope>();
-        // a point of D plus any corner of the box is in P
+        // a point of D plus any corner of the interval is in P
         const Tensor x = test::sample_points(D, rng, 10);
         inside = inside && P.contains(x + 0.1, "exact", 1e-8).all() &&
                  P.contains(x - 0.1, "exact", 1e-8).all();

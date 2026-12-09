@@ -1,10 +1,10 @@
 // is_full_dim - whether a set has a nonempty interior
 //
 // The class decides by its data: a zonotope by the rank of its generators, an ellipsoid by the rank
-// of its shape matrix, a box by its half-widths, a capsule by its radius, a polytope by its rows or
-// vertices. The empty set has no interior, the whole space has. tol relaxes the width or rank test
-// and must be nonnegative (Error::wrong_value). Error::noops for a class without it. For a batch,
-// every member must have an interior.
+// of its shape matrix, an interval by its half-widths, a capsule by its radius, a polytope by its
+// rows or vertices. The empty set has no interior, the whole space has. tol relaxes the width or
+// rank test and must be nonnegative (Error::wrong_value). Error::noops for a class without it. For
+// a batch, every member must have an interior.
 //
 // Syntax:
 //           res = S.is_full_dim();

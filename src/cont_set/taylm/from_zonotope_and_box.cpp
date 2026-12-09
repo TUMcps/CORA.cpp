@@ -1,4 +1,4 @@
-// from_zonotope_and_box - the Taylor models of a state zonotope and an input box
+// from_zonotope_and_box - the Taylor models of a state zonotope and an input interval
 //
 // The models of the coordinates of Z followed by those of the coordinates of U, all over the same
 // p + m variables: the state keeps the first p, the input the last m. These are the arguments of a
@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n with p generators, not a batch
-//           U - a bounded box of dimension m, not empty and not a batch
+//           U - a bounded interval of dimension m, not empty and not a batch
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
 //             otherwise); optional, default 6
 //

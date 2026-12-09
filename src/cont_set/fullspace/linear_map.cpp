@@ -1,7 +1,7 @@
 // linear_map - the image of the whole space under a matrix or a number
 //
 // A number (a 1 x 1 matrix) gives the whole space, or the origin {0} for 0. A matrix M (m, n) with
-// a row of zeros gives the box that holds 0 at the zero rows and is unbounded elsewhere; one
+// a row of zeros gives the interval that holds 0 at the zero rows and is unbounded elsewhere; one
 // without gives the whole space of m dimensions. This is the image if M has full row rank, else an
 // enclosure. Raises Error::dimension_mismatch if M is not a matrix with n columns,
 // Error::not_supported in R^0 and Error::noops for an interval matrix.
@@ -20,7 +20,7 @@
 //           s - the factor, a number
 //
 // Outputs:
-//           R - the whole space, or a box, or the origin
+//           R - the whole space, or an interval, or the origin
 //
 // See also: Interval::linear_map
 

@@ -1,6 +1,6 @@
 // norm - an upper bound on the norm of the points of a zonotope
 //
-// "ub" is the norm of the box around the zonotope, so no point has a larger norm.
+// "ub" is the norm of the interval enclosure of the zonotope, so no point has a larger norm.
 //
 // Syntax:
 //           val = Z.norm();
@@ -15,7 +15,7 @@
 //             Tensor::Norm::inf
 //             Tensor::Norm::fro
 //           method - how the bound is computed:
-//             "ub" (default)   the norm of the box around the zonotope
+//             "ub" (default)   the norm of the interval enclosure of the zonotope
 //             "exact"          Error::not_supported, it needs a mixed-integer solver
 //             "ub_convex"      Error::not_supported, it needs a semidefinite solver
 //
@@ -51,8 +51,8 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The p-norm of the largest magnitudes of the coordinates of the box: the sum for 1, the 2-norm
-/// for 2, the maximum else.
+/// The p-norm of the largest magnitudes of the coordinates of the interval enclosure: the sum for
+/// 1, the 2-norm for 2, the maximum else.
 Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
     const Tensor largest = box.inf().abs().maximum(box.sup().abs());
     if (type == Tensor::Norm::one) {
@@ -84,11 +84,11 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
         }
         return interval_impl().norm(type);
     }
-    // 3. the Frobenius norm of the box
+    // 3. the Frobenius norm of the interval enclosure
     if (type == Tensor::Norm::fro) {
         return interval_impl().norm(type);
     }
-    // 4. the box around the zonotope
+    // 4. the interval enclosure of the zonotope
     const Interval box = interval_impl();
     // 5. the norm of the largest magnitude of each coordinate
     return aux_norm_of_magnitudes(box, type);

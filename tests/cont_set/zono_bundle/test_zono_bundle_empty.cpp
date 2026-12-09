@@ -38,7 +38,7 @@ void empty_set_data(const std::string &b) {
           b + ": e_1");
     check((E.zonotopes()[0]).generators().matrix_transpose().shape() == Shape{3, 0},
           b + ": no generators");
-    check(E.interval().is_empty(), b + ": its box is empty");
+    check(E.interval().is_empty(), b + ": its interval enclosure is empty");
     check(E.center().shape() == Shape{3} && std::isnan(E.center().data()[0]),
           b + ": its center is NaN");
     check(!E.contains(vec({0.0, 0.0, 0.0})) && !E.contains(vec({1.0, 0.0, 0.0})),

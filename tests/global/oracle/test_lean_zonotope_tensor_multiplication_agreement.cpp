@@ -6,8 +6,8 @@
 // m generators (the ordered triples, the sorted ones and the column of each). The oracle's M is the
 // third-order tensor as n blocks of n matrices (n, n): M[i][j] is M(i, j, :, :) of CORA.cpp.
 // CORA.cpp sums the products with a matrix product, CORALean in the order of its permutations, so
-// the generators differ by a few ulp; the box they span agrees to a relative 1e-10 (as the cubic
-// map). No bit-exact test exists, so there is no ORACLE tag.
+// the generators differ by a few ulp; the interval they span agrees to a relative 1e-10 (as the
+// cubic map). No bit-exact test exists, so there is no ORACLE tag.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

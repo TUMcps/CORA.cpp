@@ -384,7 +384,7 @@ inline py::object object_of(const sets::Set &S) {
         return py::cast(S.as<sets::ConPolyZono>());
     case sets::ClassId::level_set:
         return py::cast(S.as<sets::LevelSet>());
-    // the box and the sets that are not sums of generators
+    // the interval and the sets that are not sums of generators
     case sets::ClassId::interval:
         return py::cast(S.as<sets::Interval>());
     case sets::ClassId::empty_set:

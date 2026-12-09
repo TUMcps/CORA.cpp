@@ -1,4 +1,4 @@
-// test_interval_tan - interval tan: the tangent of a box
+// test_interval_tan - interval tan: the tangent of an interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -49,8 +49,8 @@ void tan_maps_the_bounds_or_gives_the_line(const std::string &b) {
     check(S.sup().slice(0, 1, 2).reshape({4}).data() == R.sup().data(), b + ": a batch member");
 }
 
-/// The tangent of every sampled point lies in the result: a box without a pole is mapped by
-/// the bounds, a box with one gives the whole line.
+/// The tangent of every sampled point lies in the result: an interval without a pole is mapped by
+/// the bounds, an interval with one gives the whole line.
 void tan_encloses_the_image(const std::string &b) {
     cora::Rng rng(101);
     for (int trial = 0; trial < 20; ++trial) {

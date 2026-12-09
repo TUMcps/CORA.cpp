@@ -50,7 +50,7 @@ Tensor aux_point(const ConZonotope &cz, const std::vector<double> &x) {
     return cz.c().expand_dims(-1) + cz.generators().matrix_transpose().matmul(factors);
 }
 
-/// The Chebyshev center of the factors in a set with a flat image: the box and the equalities.
+/// The Chebyshev center of the factors in a set with a flat image: the unit box and the equalities.
 Tensor aux_center_flat(const ConZonotope &cz, const HostConZonotope &H) {
     const auto x = H.factors.chebyshev_center();
     if (!x) {

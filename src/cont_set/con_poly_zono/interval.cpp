@@ -1,12 +1,12 @@
-// interval - a box that holds a constrained polynomial zonotope
+// interval - an interval that holds a constrained polynomial zonotope
 //
-// The box is
+// The interval is
 //
 //           c -+ sum |G| -+ sum |GI|
 //
-// with the sums over the generators of both blocks; the constraint is ignored. A tighter box needs
-// linear programs over the constraint. support_function is the one of the zonotope of the set, an
-// upper bound.
+// with the sums over the generators of both blocks; the constraint is ignored. A tighter interval
+// needs linear programs over the constraint. support_function is the one of the zonotope of the
+// set, an upper bound.
 //
 // Syntax:
 //           I = cPZ.interval();
@@ -17,7 +17,7 @@
 //           d - directions (..., n)
 //
 // Outputs:
-//           I - a box of dimension n that contains the set
+//           I - an interval of dimension n that contains the set
 //           s - upper bounds of the support function in the directions d (...)
 //
 // See also: zonotope
@@ -46,7 +46,7 @@ namespace cora::sets {
 Interval ConPolyZono::interval_impl() const {
     // 1. the reach of each block of generators
     const Tensor r_dep = generators().abs().sum(0), r_indep = independent_generators().abs().sum(0);
-    // 2. the box around the center
+    // 2. the interval enclosure of the center
     return {c() - r_dep - r_indep, c() + r_dep + r_indep};
 }
 

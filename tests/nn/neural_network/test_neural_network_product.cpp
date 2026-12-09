@@ -75,7 +75,7 @@ NeuralNetwork aux_square_network(const Tensor &W, const Tensor &b) {
                          {Activation::square, Activation::identity});
 }
 
-/// verify's output bounds of the box (x, r) (1, n): every input a generator (q0 = n), or q0.
+/// verify's output bounds of the interval (x, r) (1, n): every input a generator (q0 = n), or q0.
 std::pair<double, double> aux_bounds(const NeuralNetwork &nn, const Tensor &x, const Tensor &r,
                                      double q0 = kInf) {
     const ZonoNet net(nn, q0, kInf, "singh", "length");
@@ -118,15 +118,15 @@ void points(const std::string &b) {
           b + ": the sensitivity and the sets outside verify refuse a product");
 }
 
-/// Random products of random maps of a box: verify's bounds hold 200 sampled points, with every
-/// input a generator and with one (the rest in the interval center).
+/// Random products of random maps of an interval: verify's bounds hold 200 sampled points, with
+/// every input a generator and with one (the rest in the interval center).
 void enclosure_holds(const std::string &b) {
     std::mt19937 rng(7);
     std::uniform_real_distribution<double> U(-1.0, 1.0);
     int violations = 0;
     for (int trial = 0; trial < 6; ++trial) {
         std::vector<double> w(12), c(4), x0(3), r0(3);
-        // a random map, offsets and box
+        // a random map, offsets and interval
         for (double &v : w) {
             v = U(rng) * 2.0;
         }
@@ -173,7 +173,7 @@ void tighter_than_squares(const std::string &b) {
           b + ": x0 x0 is the square's bound [80, 121]");
 }
 
-/// A box (1, n) and the unsafe set y_0 >= t (or <= t with below).
+/// An interval (1, n) and the unsafe set y_0 >= t (or <= t with below).
 NnProperty aux_property(const std::vector<double> &lo, const std::vector<double> &hi, double t,
                         bool below) {
     NnProperty p;

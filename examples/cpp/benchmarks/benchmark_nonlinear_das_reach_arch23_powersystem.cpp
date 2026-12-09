@@ -5,9 +5,10 @@
 // evaluated on two subsystems (the compositional analysis of Althoff, TPS 2014). Four reach runs
 // in sequence, each from the end set of the one before: normal operation to 0.1 s (time step
 // 0.005), the fault of bus 1 to 0.13 s (0.001), normal operation to 2 s (0.005) and to 5 s (0.02),
-// zonotope order 400, from the steady state with the box 0.01, 0.1, 0.001 around it. The verdict
-// is the script's: the set at 5 s lies in the initial box (the report: R(t) returns to R(0)).
-// The sets of a step are dropped after the next, so the memory does not grow with the horizon.
+// zonotope order 400, from the steady state with the box 0.01, 0.1, 0.001 around it. The
+// verdict is the script's: the set at 5 s lies in the initial box (the report: R(t) returns to
+// R(0)). The sets of a step are dropped after the next, so the memory does not grow with the
+// horizon.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_nonlinear_das_reach_arch23_powersystem [TSPS25]
@@ -183,7 +184,7 @@ bool aux_run(const std::string &name) {
     run(fault, 0.1, 0.13, 0.001, u_fault, faulty);
     run(model, 0.13, 2, 0.005, u_normal, normal);
     run(model, 2, 5, 0.02, u_normal, normal);
-    // the script's verdict: the interval hull of the end set lies in the initial box
+    // the script's verdict: the interval enclosure of the end set lies in the initial box
     const auto check = std::chrono::steady_clock::now();
     const bool verified = R0.contains(R.interval());
     total += std::chrono::duration<double>(std::chrono::steady_clock::now() - check).count();

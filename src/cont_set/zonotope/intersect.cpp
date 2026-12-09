@@ -13,7 +13,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           Z2 - a zonotope of dimension n
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           method - how the intersection is enclosed (optional):
 //             "conZonotope" (default)   through a constrained zonotope
 //             "averaging"               the weighted average of the zonotopes [1]
@@ -147,7 +147,7 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
         aux_check_inputs(*this, I, method);
     }
 
-    // 1. the box as a zonotope is intersected with this one by the method
+    // 1. the interval as a zonotope is intersected with this one by the method
     return aux_intersect(*this, I.zonotope(), method);
 }
 

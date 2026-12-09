@@ -2,8 +2,8 @@
 //
 //           x in guard  =>  x+ = A x + B u + c, to the location target
 //
-// A box guard becomes the polytope of its sides. Raises Error::wrong_input_in_constructor if the
-// guard has another dimension than the state before the reset, or the target is negative.
+// An interval guard becomes the polytope of its sides. Raises Error::wrong_input_in_constructor if
+// the guard has another dimension than the state before the reset, or the target is negative.
 //
 // Syntax:
 //           Transition trans(guard, reset, target);
@@ -12,7 +12,7 @@
 // Inputs:
 //           guard - the region in which the transition may fire: a polytope or a level set, of the
 //             dimension of the state before the jump
-//           box - a box as the guard; it is held as the polytope of its sides
+//           box - an interval as the guard; it is held as the polytope of its sides
 //           reset - the linear reset of the jump
 //           target - the location after the jump, numbered from 0
 //

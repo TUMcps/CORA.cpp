@@ -31,21 +31,21 @@ using test::vec;
 
 namespace {
 
-/// A box minus a box subtracts the bounds; a zonotope minus a box or a zonotope keeps the sum
-/// inside the minuend.
+/// An interval minus an interval subtracts the bounds; a zonotope minus an interval or a zonotope
+/// keeps the sum inside the minuend.
 void the_difference_of_any_pair(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0})), S(vec({-0.5, 0.0}), vec({0.5, 0.5}));
     const Set R = static_cast<const ContSet &>(I).mink_diff(S);
     check(test::close(R.as<Interval>().inf(), {-0.5, 0.0}) &&
               test::close(R.as<Interval>().sup(), {0.5, 1.5}),
-          b + ": a box minus a box");
+          b + ": an interval minus an interval");
     const Zonotope Z(vec({0.0, 0.0}), Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 2}));
     const Zonotope Q(vec({0.0, 0.0}), Tensor::from_data({0.5, 0.0, 0.0, 0.25}, {2, 2}));
     const Interval box(vec({-0.5, -0.25}), vec({0.5, 0.25}));
     for (const ContSet *T :
          {static_cast<const ContSet *>(&Q), static_cast<const ContSet *>(&box)}) {
         const Set D = static_cast<const ContSet &>(Z).mink_diff(*T, "inner");
-        check(D.is<Zonotope>(), b + ": a zonotope minus a zonotope or a box");
+        check(D.is<Zonotope>(), b + ": a zonotope minus a zonotope or an interval");
         for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, 1}, {1, -1}}) {
             check(test::support(D, d) + test::support(*T, d) <= test::support(Z, d) + 1e-9,
                   b + ": the difference plus the subtrahend lies in the minuend");

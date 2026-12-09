@@ -2,7 +2,7 @@
 //
 // The hull is exact. It has one more generator for the weight of the two sets and one slack factor
 // per bound of the scaled factors. For a list of sets the weights of all sets add to one. A
-// zonotope, a box and a point are constrained zonotopes without constraints (a point has no
+// zonotope, an interval and a point are constrained zonotopes without constraints (a point has no
 // generators).
 //
 // Syntax:
@@ -17,7 +17,7 @@
 //           cz - constrained zonotope of dimension n
 //           S - constrained zonotope of dimension n
 //           Z - zonotope of dimension n
-//           I - box of dimension n
+//           I - interval of dimension n
 //           p - point (n)
 //           others - list of constrained zonotopes of dimension n; the hull of all of them and cz
 //           method - which construction builds the hull (optional):
@@ -261,7 +261,7 @@ ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &metho
         aux_check_inputs(*this, I.dim(), method);
     }
 
-    // 1. the hull with the box
+    // 1. the hull with the interval
     return aux_hull(*this, ConZonotope(I), method);
 }
 

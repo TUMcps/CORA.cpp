@@ -1,4 +1,4 @@
-// test_interval_compact - Interval::compact_impl: a box is returned as it is
+// test_interval_compact - Interval::compact_impl: an interval is returned as it is
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

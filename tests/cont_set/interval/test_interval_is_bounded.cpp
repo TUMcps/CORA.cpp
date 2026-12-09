@@ -31,7 +31,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 
 void is_bounded_looks_for_infinite_bounds(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0}));
-    check(I.is_bounded().all(), b + ": a box is bounded");
+    check(I.is_bounded().all(), b + ": an interval is bounded");
     check(!Interval(vec({-kInf, 0.0}), vec({1.0, 2.0})).is_bounded().all(), b + ": -Inf below");
     check(!Interval(vec({-1.0, 0.0}), vec({1.0, kInf})).is_bounded().all(), b + ": Inf above");
     check(!Interval::unbounded(2).is_bounded().all(), b + ": the whole space");

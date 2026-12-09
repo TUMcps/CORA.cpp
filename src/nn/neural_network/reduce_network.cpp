@@ -1,12 +1,12 @@
 // reduce_network - the reduced network: merge the neurons whose outputs settle
 //
 // The network in normal form is a chain of layers (W, b, activation). Going through the activations
-// in order, the output range of every neuron (interval arithmetic from the set's box) is compared
-// with the buckets of the activation (its limits at -inf and inf for the static type, the neurons'
-// centers for the dynamic one): the neurons whose range lies within the tolerance of the first
-// bucket that holds it, in a bucket with at least two of them, are merged away. Their rows leave
-// this layer, their columns the next, and their output ranges, mapped by the next matrix, are added
-// to that layer as an interval d (the layer's approximation error). The set goes through the
+// in order, the output range of every neuron (interval arithmetic from the set's interval) is
+// compared with the buckets of the activation (its limits at -inf and inf for the static type, the
+// neurons' centers for the dynamic one): the neurons whose range lies within the tolerance of the
+// first bucket that holds it, in a bucket with at least two of them, are merged away. Their rows
+// leave this layer, their columns the next, and their output ranges, mapped by the next matrix, are
+// added to that layer as an interval d (the layer's approximation error). The set goes through the
 // reduced layer with its error interval, so the output contains the outputs of the original
 // network. With a target rate per layer the tolerance is searched by bisection; with input
 // compression a ReLU of the identity reduces the (positive) input first. Raises
@@ -84,14 +84,14 @@ struct Chain {
     std::size_t size() const { return W.size(); }
 };
 
-/// A box (lo, hi) of rows (n).
+/// An interval (lo, hi) of rows (n).
 using Box = std::pair<Tensor, Tensor>;
 
 Tensor aux_times(const Tensor &W, const Tensor &x) {
     return W.matmul(x.expand_dims(-1)).squeeze(-1);
 }
 
-/// The box of a zonotope: c -+ sum |g|.
+/// The interval enclosure of a zonotope: c -+ sum |g|.
 Box aux_box(const Zonotope &Z) {
     const Tensor reach = Z.generators().abs().sum(-2);
     return {Z.center() - reach, Z.center() + reach};
@@ -108,7 +108,7 @@ Box aux_affine_box(const Chain &c, std::size_t j, const Box &x) {
     return out;
 }
 
-/// The image of a box under a rising activation.
+/// The image of an interval under a rising activation.
 Box aux_act_box(Activation a, const Box &x) {
     if (a == Activation::identity) {
         return x;
@@ -222,7 +222,7 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
     Box bounds = aux_box(S);
     c.merged.assign(m, Tensor());
     for (std::size_t j = 0; j + 1 < m; ++j) {
-        // the output range of the layer's neurons at the box that enters it
+        // the output range of the layer's neurons at the interval that enters it
         const Box pre = aux_act_box(c.act[j], aux_affine_box(c, j, bounds));
         const std::vector<double> lo = pre.first.data(), hi = pre.second.data();
         const std::vector<double> buckets =
@@ -294,7 +294,7 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
             c.dc[j] = c.dc[j].take(keep, 0);
             c.dr[j] = c.dr[j].take(keep, 0);
         }
-        // the set through the reduced layer, and its box for the next one
+        // the set through the reduced layer, and its interval enclosure for the next one
         S = aux_act_set(c.act[j], aux_affine_set(c, j, S));
         bounds = aux_box(S);
     }
@@ -378,7 +378,7 @@ void aux_check_rates(const std::vector<double> &bucket_tol, const std::vector<do
     }
 }
 
-/// Raises if the input box has a negative entry (input compression needs a positive input).
+/// Raises if the input interval has a negative entry (input compression needs a positive input).
 void aux_check_positive(const Box &box) {
     if (!(!box.first.less(box.first.zeros_like()).any(0).item())) {
         CORA_FAIL(Error::special_error, std::string("compute_reduced_network: the input has to be "

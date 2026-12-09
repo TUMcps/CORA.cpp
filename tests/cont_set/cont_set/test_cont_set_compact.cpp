@@ -61,13 +61,13 @@ void compact_of_a_zonotope(const std::string &b) {
         b + ": tol 0.6");
 }
 
-/// A box, the empty set and the whole space are returned as they are, whatever the arguments.
+/// An interval, the empty set and the whole space are returned as they are, whatever the arguments.
 void compact_of_the_others() {
     const Interval I(vec({0.0, 0.0}), vec({1.0, 1.0}));
     check(
         test::close(static_cast<const ContSet &>(I).compact("anything", -1.0).as<Interval>().sup(),
                     I.sup(), 0),
-        "a box");
+        "an interval");
     check(static_cast<const ContSet &>(EmptySet(2)).compact().is<EmptySet>(), "the empty set");
     check(static_cast<const ContSet &>(Fullspace(2)).compact().is<Fullspace>(), "the whole space");
 }

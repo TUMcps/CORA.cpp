@@ -1,20 +1,20 @@
 """onnx_intervals - sound interval bounds of an ONNX graph, node by node, in float64
 
 The graph of a cora.nn.onnx_network.OnnxNetwork runs on intervals [lo, hi] of float64 tensors that
-enclose the values of the network in real arithmetic (its constants as given) for every input of a
-box. Each node's result is rounded outward: a data move, a selection or a monotone operation without
-arithmetic (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool, nearest
-Resize) runs on the lower and on the upper ends and is exact; Add, Sub, Mul, Div and Sqrt are
-interval arithmetic, each end moved one float64 step outward (round to nearest errs by half a step
-at most); Conv, MatMul and Gemm of constant weights take the center c and radius r of the interval,
-W c + b with the error bound gamma_(K+2) (|W| |c| + |b|) of a sum of K products in any order (the
-rounding of that bound itself covered), plus |W| r (torch's float64 convolutions and products on the
-CPU are such sums). Integer values (shapes, indices, a Cast to an integer, an ArgMax, an Equal) must
-come out exact: a Cast to an integer is decided if both ends truncate to the same integer, an ArgMax
-if one entry's lower end is above every other entry's upper end (or at it, for an entry after it),
-an Equal if the two are the same point or disjoint; else the node raises Undecided. The intervals
-are tight on small boxes (a cell of cctsdb_yolo's patch position, every input fixed but the cast
-ones) and loose on wide ones.
+enclose the values of the network in real arithmetic (its constants as given) for every input of an
+interval. Each node's result is rounded outward: a data move, a selection or a monotone operation
+without arithmetic (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool,
+nearest Resize) runs on the lower and on the upper ends and is exact; Add, Sub, Mul, Div and Sqrt
+are interval arithmetic, each end moved one float64 step outward (round to nearest errs by half a
+step at most); Conv, MatMul and Gemm of constant weights take the center c and radius r of the
+interval, W c + b with the error bound gamma_(K+2) (|W| |c| + |b|) of a sum of K products in any
+order (the rounding of that bound itself covered), plus |W| r (torch's float64 convolutions and
+products on the CPU are such sums). Integer values (shapes, indices, a Cast to an integer, an
+ArgMax, an Equal) must come out exact: a Cast to an integer is decided if both ends truncate to the
+same integer, an ArgMax if one entry's lower end is above every other entry's upper end (or at it,
+for an entry after it), an Equal if the two are the same point or disjoint; else the node raises
+Undecided. The intervals are tight on small intervals (a cell of cctsdb_yolo's patch position, every
+input fixed but the cast ones) and loose on wide ones.
 
 Syntax:
           bounds = OnnxIntervals.load(path)
@@ -25,17 +25,17 @@ Syntax:
 Inputs:
           path - the ONNX file of the network, loaded in float64
           network - an OnnxNetwork loaded in float64; any other dtype raises ValueError
-          lo - the lower end of the input box, flat float64 array (n)
-          hi - the upper end of the input box, flat float64 array (n)
-          lo_y - the lower end of the output box, flat float64 array (m)
-          hi_y - the upper end of the output box, flat float64 array (m)
+          lo - the lower end of the input interval, flat float64 array (n)
+          hi - the upper end of the input interval, flat float64 array (n)
+          lo_y - the lower end of the output interval, flat float64 array (m)
+          hi_y - the upper end of the output interval, flat float64 array (m)
           polytopes - the unsafe polytopes [(A, b)], A y <= b
 
 Outputs:
           lo_y - the lower end of the output enclosure, flat float64 array (m)
           hi_y - the upper end of the output enclosure, flat float64 array (m)
-          proven - whether no output of the box [lo_y, hi_y] lies in a polytope: in each one a row
-            whose least value on the box, rounded down, is above 0
+          proven - whether no output of the interval [lo_y, hi_y] lies in a polytope: in each one a
+            row whose least value on the interval, rounded down, is above 0
 
 See also: cora.nn.onnx_network, cora.nn.onnx_attack, cora.nn.verify, docs/nn_verification.md
 """
@@ -76,7 +76,7 @@ class Iv:
 
 
 class OnnxIntervals:
-    """The interval enclosure of an OnnxNetwork's output on input boxes (see the module)."""
+    """The interval enclosure of an OnnxNetwork's output on input intervals (see the module)."""
 
     def __init__(self, network):
         if network.dtype != torch.float64:
@@ -94,7 +94,7 @@ class OnnxIntervals:
         return cls(OnnxNetwork.load(path, dtype=torch.float64))
 
     def __call__(self, lo, hi):
-        """(lo, hi) of the flat output (float64 arrays) for the flat input box [lo, hi]."""
+        """(lo, hi) of the flat output (float64 arrays) for the flat input interval [lo, hi]."""
         values = {k: (Iv.point(v) if v.is_floating_point() else v)
                   for k, v in self.net.constants.items()}
         x_lo = torch.as_tensor(np.asarray(lo, dtype=np.float64)).reshape(self.shape)
@@ -267,8 +267,8 @@ class OnnxIntervals:
 
 
 def excludes(lo, hi, polytopes):
-    """Whether no output of the box [lo, hi] (flat float64 arrays) lies in the union of the
-    polytopes [(A, b)] (A y <= b): in each one, a row whose least value on the box, rounded
+    """Whether no output of the interval [lo, hi] (flat float64 arrays) lies in the union of the
+    polytopes [(A, b)] (A y <= b): in each one, a row whose least value on the interval, rounded
     down (gamma_(m+1) of its terms), is above 0."""
     lo, hi = np.asarray(lo, dtype=np.float64), np.asarray(hi, dtype=np.float64)
     if not (np.all(np.isfinite(lo)) and np.all(np.isfinite(hi))):

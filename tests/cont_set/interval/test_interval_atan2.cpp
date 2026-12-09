@@ -49,8 +49,8 @@ void atan2_is_the_hull_of_the_corners(const std::string &b) {
           b + ": a batch");
 }
 
-/// A box across the branch cut (x < 0, y = 0) gets [-pi, pi] (CORALean's guard), not the corners'
-/// hull [-2.678, 2.678] of CORA's atan2.m, which misses +-pi.
+/// An interval across the branch cut (x < 0, y = 0) gets [-pi, pi] (CORALean's guard), not the
+/// corners' hull [-2.678, 2.678] of CORA's atan2.m, which misses +-pi.
 void atan2_across_the_branch_cut_is_an_enclosure(const std::string &b) {
     const Interval Y(vec({-1.0}), vec({1.0})), X(vec({-2.0}), vec({-1.0}));
     const Interval R = Y.atan2(X);
@@ -92,7 +92,7 @@ void atan2_encloses_the_image_off_the_cut(const std::string &b) {
     }
 }
 
-/// Boxes of different shape are refused; with the checks off a valid call gives the same.
+/// Intervals of different shape are refused; with the checks off a valid call gives the same.
 void checks_and_their_switch() {
     const Interval I(vec({0.5, 1.0}), vec({1.0, 2.0})), I3(vec({0.5}), vec({1.0}));
     check(test::raises([&] { I.atan2(I3); }, Error::dimension_mismatch),

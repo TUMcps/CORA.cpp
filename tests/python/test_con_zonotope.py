@@ -69,7 +69,7 @@ class ConZonotope(unittest.TestCase):
         from_zonotope = cora.sets.ConZonotope(cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
         np.testing.assert_array_equal(from_zonotope.generators, np.eye(2))
         from_box = cora.sets.ConZonotope(cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 5.0])))
-        # a box as a constrained zonotope
+        # an interval as a constrained zonotope
         np.testing.assert_array_equal(from_box.c, [1.0, 3.0])
         np.testing.assert_array_equal(from_box.generators, [[1.0, 0.0], [0.0, 2.0]])
         self.assertIn("constrained zonotope", repr(S))
@@ -105,7 +105,7 @@ class ConZonotope(unittest.TestCase):
         square = con_zonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], [[0.0, 0.0, 1.0]], [0.0])
         self.assertTrue(square.is_full_dim())
         np.testing.assert_allclose(square.center, [0.0, 0.0], atol=1e-9)
-        # CORA's rank test says true for a set that the box pins to a point
+        # CORA's rank test says true for a set that the interval pins to a point
         pinned = con_zonotope([0.0], [[1.0], [2.0]], [[1.0, 1.0]], [2.0])
         self.assertFalse(pinned.is_full_dim())
         np.testing.assert_allclose(pinned.interval().inf, [3.0])
@@ -136,7 +136,7 @@ class ConZonotope(unittest.TestCase):
         self.assertIsInstance(
             cora.sets.cart_prod(A, cora.sets.Zonotope(np.array([1.0]), np.eye(1))), cora.sets.ConZonotope
         )
-        # the intersection with another ConZonotope and with a box
+        # the intersection with another ConZonotope and with an interval
         a, b = con_zonotope([1.0], [[1.0]]), con_zonotope([2.0], [[1.0]])
         R = a.intersect(b)
         np.testing.assert_array_equal(R.A, [[1.0, -1.0]])
@@ -436,7 +436,7 @@ def segment():
 
 
 def is_empty_box(box):
-    """Whether a box has no point: every member flagged in its empty mask."""
+    """Whether an interval has no point: every member flagged in its empty mask."""
     return box.is_empty()
 
 

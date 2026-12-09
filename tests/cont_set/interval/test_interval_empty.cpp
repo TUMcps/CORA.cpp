@@ -35,7 +35,7 @@ void empty_has_no_points(const std::string &b) {
     check(E.inf().shape() == std::vector<int64_t>({3}) && E.empty_mask().all(),
           b + ": bounds of the dimension, every member flagged");
     check(Interval::empty(0).is_empty() && Interval::empty(0).dim() == 0, b + ": the dimension 0");
-    // random boxes of the same dimension: neutral for the hull, absorbing for the meet
+    // random intervals of the same dimension: neutral for the hull, absorbing for the meet
     cora::Rng rng(36);
     for (int trial = 0; trial < 10; ++trial) {
         const Interval I = Interval::generate_random(rng, 3);
@@ -44,7 +44,7 @@ void empty_has_no_points(const std::string &b) {
               b + ": neutral for the hull");
         check(I.intersect(E).is_empty() && E.intersect(I).is_empty(),
               b + ": absorbing for the meet");
-        check(!I.is_empty(), b + ": a box is not empty");
+        check(!I.is_empty(), b + ": an interval is not empty");
     }
 }
 

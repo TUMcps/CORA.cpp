@@ -34,7 +34,7 @@ using test::close;
 namespace {
 
 /// A point matrix is its exponential: the nilpotent [[0, 1], [0, 0]] gives [[1, 1], [0, 1]] and the
-/// zero matrix the identity, with the remainder box of width about zero.
+/// zero matrix the identity, with the remainder interval of width about zero.
 void points(const std::string &b) {
     const Zonotope nilpotent = test::point_set(test::matrix({0, 1, 0, 0}, 2, 2)),
                    zero = test::point_set(test::matrix({0, 0, 0, 0}, 2, 2));
@@ -48,8 +48,8 @@ void points(const std::string &b) {
     check(close(low.center(), {1, 0, 0, 1}), b + ": the order 0 is the identity");
 }
 
-/// The exponential of every member is in the box of the result, which has a generator per power
-/// term and per entry of the remainder; a higher order does not widen it much.
+/// The exponential of every member is in the interval enclosure of the result, which has a
+/// generator per power term and per entry of the remainder; a higher order does not widen it much.
 void expm_encloses_the_exponentials(const std::string &b) {
     Rng rng(61);
     const Zonotope A = test::random_set(rng, 3, 2, 0.3);

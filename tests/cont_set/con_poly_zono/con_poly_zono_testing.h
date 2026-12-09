@@ -2,7 +2,7 @@
 //
 // S = {(1, 0) + a1 (1, 0.5) + a1 a2^2 (0, 1) + b (0.25, 0) | a1 - 0.5 a2 = 0.7}, its factor point
 // a0 = (0.5, -0.4) that meets the row, the point x0 there (b = 0.3), and the test whether a point
-// lies in the box of a set.
+// lies in the interval enclosure of a set.
 //
 // Syntax:
 //           ConPolyZono S = test::cpz::known();   x0 = test::cpz::point(S, kA0, {kBeta0});
@@ -71,7 +71,7 @@ inline std::vector<double> point(const cora::sets::ConPolyZono &S, const std::ve
     return x;
 }
 
-/// Whether the point x lies in the box of S, within 1e-9.
+/// Whether the point x lies in the interval enclosure of S, within 1e-9.
 inline bool in_box(const cora::sets::ContSet &S, const std::vector<double> &x) {
     const cora::sets::Interval I = S.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

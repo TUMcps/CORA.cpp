@@ -4,9 +4,9 @@ Noisy trajectories of a damped pendulum (a nonlinear system) start in a known se
 x' = A x is learned from some of them, and its reachable set is computed. The model is wrong where
 the pendulum is nonlinear, so the reachable set alone misses trajectories. Split conformal
 prediction repairs that from held-out calibration trajectories: the score of a trajectory is how far
-it leaves the reachable boxes at its worst time, and enlarging the boxes by the (1 - alpha) quantile
-of the scores makes a new trajectory stay inside with probability at least 1 - alpha, whatever the
-error of the model is, as long as trajectories are exchangeable.
+it leaves the reachable intervals at its worst time, and enlarging the intervals by the (1 - alpha)
+quantile of the scores makes a new trajectory stay inside with probability at least 1 - alpha,
+whatever the error of the model is, as long as trajectories are exchangeable.
 
 Syntax:
           PYTHONPATH=build python examples/python/example_linear_learn_02_conformal.py [--save FILE]
@@ -100,7 +100,7 @@ sup = torch.stack([Z.interval().sup for Z in R.time_point])[None, None]
 # Conformal Prediction ----------------------------------------------------------------------
 
 def scores(trajectories):
-    """How far every one of the trajectories leaves the reachable boxes at its worst time."""
+    """How far every one of the trajectories leaves the reachable intervals at its worst time."""
     x = trajectories.x  # (N, 1, steps + 1, 2)
     outside = torch.relu(inf - x) + torch.relu(x - sup)
     return outside.amax(dim=(1, 2, 3))
@@ -141,7 +141,7 @@ phase.legend(loc="upper center", fontsize=8)
 
 histogram.hist(scores(calibration).cpu().numpy(), bins=30, color="0.7", label="Calibration scores")
 histogram.axvline(radius, color="tab:red", label=f"Quantile at {1 - alpha:.0%}: {radius:.3f}")
-histogram.set_xlabel("largest distance to the reachable boxes")
+histogram.set_xlabel("largest distance to the reachable intervals")
 histogram.legend(fontsize=8)
 
 if args.save:

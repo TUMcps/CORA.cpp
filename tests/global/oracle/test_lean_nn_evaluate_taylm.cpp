@@ -5,9 +5,9 @@
 // ReLU at order 1, at order 2 (singh: the parabola with the closed-form error) and at mixed orders
 // per neuron, with neurons below, above and across 0; sigmoid and tanh at order 1 (singh, and
 // regression with the bracket's error, the sigmoid also with the extremum's), at the oracle's
-// default k as the zonotope path pins it. The inputs are the models of boxes and zonotopes, and
+// default k as the zonotope path pins it. The inputs are the models of intervals and zonotopes, and
 // products of them that carry a remainder. Every term (its monomial in the map's order, its
-// coefficient) and the remainder is compared; the oracle's error box is zero at nearest. The
+// coefficient) and the remainder is compared; the oracle's error interval is zero at nearest. The
 // oracle's wire form has no -0: CORA.cpp's zeros are compared as +0 (a zero slope times a negative
 // coefficient is -0 there).
 
@@ -45,7 +45,7 @@ namespace oracle = test::oracle;
 namespace {
 
 /// CORA.cpp's model against the oracle's: the terms in order, the remainder (zeros as +0), no
-/// error box.
+/// error interval.
 void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lean::Taylm &theirs) {
     const auto &terms = theirs.terms();
     test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
@@ -62,7 +62,7 @@ void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lea
     oracle::check(what + " remainder inf", r[0] + 0.0, theirs.remainder()[0]);
     oracle::check(what + " remainder sup", r[1] + 0.0, theirs.remainder()[1]);
     // the roundings of the sound operations cost nothing at nearest
-    test::check(theirs.error()[0] == 0.0 && theirs.error()[1] == 0.0, what + ": no error box");
+    test::check(theirs.error()[0] == 0.0 && theirs.error()[1] == 0.0, what + ": no error interval");
 }
 
 /// A random network of the layer sizes with the activation after each layer, the biases scaled
@@ -115,8 +115,8 @@ void aux_check_network(const std::string &what, const NeuralNetwork &nn,
     }
 }
 
-/// The inputs: the models of a box, of a zonotope, and of a box with a product in place of the
-/// first coordinate (a remainder from the truncation at the order).
+/// The inputs: the models of an interval, of a zonotope, and of an interval with a product in place
+/// of the first coordinate (a remainder from the truncation at the order).
 std::vector<std::vector<cora::sets::Taylm>> aux_inputs(oracle::Random &rnd, int64_t n,
                                                        int max_order) {
     std::vector<std::vector<cora::sets::Taylm>> out;

@@ -7,7 +7,7 @@
 //           E - the empty set of dimension n
 //
 // Outputs:
-//           I - the empty box of dimension n
+//           I - the empty interval of dimension n
 //
 // See also: Interval::empty
 

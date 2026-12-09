@@ -1,7 +1,7 @@
 // center - the center of an interval
 //
 // The center of each entry is (inf + sup) / 2; it is NaN where that is infinite or the member is
-// empty. The center of the whole space (every bound infinite) is the origin, for a box.
+// empty. The center of the whole space (every bound infinite) is the origin, for an interval.
 //
 // Syntax:
 //           c = I.center();
@@ -37,7 +37,8 @@ namespace cora::sets {
 
 namespace {
 
-/// Where the box is the whole space (per batch member, kept as an axis): its center is the origin.
+/// Where the interval is the whole space (per batch member, kept as an axis): its center is the
+/// origin.
 Tensor aux_whole_space(const Tensor &inf, const Tensor &sup) {
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor all_below = inf.equal(inf.full_like(inf.shape(), -kInf)).all(-1, true);
@@ -68,7 +69,7 @@ Tensor Interval::center() const {
     if (elem_rank_ != 1) {
         return finite_or_nan;
     }
-    // 6. the whole space of a box has the origin as its center
+    // 6. the whole space of an interval has the origin as its center
     return Tensor::where(aux_whole_space(inf_, sup_), c.zeros_like(), finite_or_nan);
 }
 

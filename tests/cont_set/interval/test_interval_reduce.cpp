@@ -1,4 +1,4 @@
-// test_interval_reduce - interval reduce: the order reduction of a box leaves it unchanged
+// test_interval_reduce - interval reduce: the order reduction of an interval leaves it unchanged
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -33,7 +33,7 @@ void reduce_returns_the_box(const std::string &b) {
     for (const int order : {1, 3}) {
         const Interval R = I.reduce(order);
         check(R.inf().data() == I.inf().data() && R.sup().data() == I.sup().data(),
-              b + ": the box, order " + std::to_string(order));
+              b + ": the interval, order " + std::to_string(order));
     }
     check(I.reduce().sup().data() == I.sup().data(), b + ": the default order");
     const Interval S = Interval::stack({I, I}).reduce(2);

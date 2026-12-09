@@ -59,7 +59,7 @@ const char *comp_op_name(CompOp op) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_level_set(py::module_ &m) {
-    // a level set is built from expressions and strings, and queried with arrays or boxes
+    // a level set is built from expressions and strings, and queried with arrays or intervals
     py::class_<LevelSet, ContSet>(m, "LevelSet", docs::LevelSet)
         .def(py::init(
                  [](const std::vector<Expr> &eq, int64_t n, const std::vector<std::string> &ops) {
@@ -92,7 +92,7 @@ void bind_level_set(py::module_ &m) {
             docs::LevelSet_comp_ops)
         // the values and the derivatives of the constraints
         .def("gradient", &LevelSet::gradient, py::arg("i"), py::arg("j"), docs::LevelSet_gradient)
-        // fun_han takes points or a box
+        // fun_han takes points or an interval
         .def(
             "fun_han",
             [](const LevelSet &L, const py::object &x) -> py::object {
@@ -102,7 +102,7 @@ void bind_level_set(py::module_ &m) {
                 return matrix(L.fun_han(point_of(x, "the points")));
             },
             py::arg("x"), docs::LevelSet_fun_han)
-        // contains takes points or a box
+        // contains takes points or an interval
         .def(
             "contains",
             [](const LevelSet &L, const py::object &S, const std::string &method,
@@ -114,7 +114,7 @@ void bind_level_set(py::module_ &m) {
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::LevelSet_contains_2)
-        // is_intersecting goes through the box of the other set
+        // is_intersecting goes through the interval enclosure of the other set
         .def(
             "is_intersecting",
             [](const LevelSet &L, const py::object &S, const std::string &method, Tol tol) {

@@ -2,7 +2,7 @@
 //
 // The oracle lists the 2^(m n) corner matrices with repetitions; CORA.cpp's distinct ones, sorted
 // as CORA's unique does, are those of the oracle after the same sorting (equal bounds repeat
-// nothing here: the boxes have a positive radius).
+// nothing here: the intervals have a positive radius).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026

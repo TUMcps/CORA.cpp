@@ -1,7 +1,8 @@
 // test_ellipsoid_cart_prod_torch - Ellipsoid cart_prod: gradients through torch
 //
 // With a point the product is built of concatenations: differentiable in both operands. With an
-// ellipsoid it is piecewise: the radii of the boxes are widened below 5e-3, which the inputs avoid.
+// ellipsoid it is piecewise: the radii of the intervals are widened below 5e-3, which the inputs
+// avoid.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

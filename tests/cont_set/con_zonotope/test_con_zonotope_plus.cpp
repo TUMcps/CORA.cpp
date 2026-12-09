@@ -34,7 +34,7 @@ using test::vec;
 namespace {
 
 /// Hand-computed: centers add, generators join, constraints on the block diagonal; a point moves
-/// the center; a zonotope and a box are sets without constraints.
+/// the center; a zonotope and an interval are sets without constraints.
 void plus_known(const std::string &b) {
     const ConZonotope a(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({{1.0, 1.0}}),
                         vec({0.5}));
@@ -51,9 +51,9 @@ void plus_known(const std::string &b) {
     check(close(a.plus(Z).generators().matrix_transpose(), {1, 0, 1, 0, 1, 0}, 0) &&
               a.plus(Z).A().shape()[1] == 3,
           b + ": a zonotope joins as a set without constraints");
-    // a box is a set without constraints whose generators are its radius
+    // an interval is a set without constraints whose generators are its radius
     const Interval I(vec({0.0, 0.0}), vec({2.0, 4.0}));
-    check(close(a.plus(I).c().expand_dims(-1), {2, 4}, 0), b + ": a box adds its center");
+    check(close(a.plus(I).c().expand_dims(-1), {2, 4}, 0), b + ": an interval adds its center");
     check(close((a + vec({1.0, 1.0})).c().expand_dims(-1), {2, 3}, 0) &&
               close((vec({1.0, 1.0}) + a).c().expand_dims(-1), {2, 3}, 0) &&
               close((a - vec({1.0, 1.0})).c().expand_dims(-1), {0, 1}, 0),
@@ -76,7 +76,7 @@ void plus_property(const std::string &b) {
         const Tensor sums = test::sample_points(p, rng, 20) + test::sample_points(q, rng, 20);
         check(r.contains(sums.matrix_transpose()).all(), b + ": every sum of points is in the sum");
         check(close(r.interval().sup(), p.interval().sup() + q.interval().sup(), 1e-8),
-              b + ": the box of the sum is the sum of the boxes");
+              b + ": the interval enclosure of the sum is the sum of the intervals");
     }
 }
 

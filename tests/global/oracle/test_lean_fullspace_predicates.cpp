@@ -59,7 +59,7 @@ int main() {
     });
     test::oracle::run("fullspace.isIntersecting", [](test::oracle::Random &rnd) {
         const Interval I = rnd.box(3);
-        // the full space meets a box
+        // the full space meets an interval
         test::oracle::check(Fullspace(3).is_intersecting(I), lean::Fullspace(3).is_intersecting(I));
     });
     test::oracle::run("fullspace.isequal", [](test::oracle::Random &) {

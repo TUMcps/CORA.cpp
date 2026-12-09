@@ -286,7 +286,7 @@ Line aux_line_sigmoid_bracket(const Tensor &l, const Tensor &u) {
 
 /// The sigmoid's line at the regression slope with the error of the extremum of sigma(t) - m t
 /// (bit for bit with the oracle's sigmoidRegressionExactRelaxation at nearest): the bounds over the
-/// ends and the boxes of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
+/// ends and the intervals of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
 Line aux_line_sigmoid_extremum(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like(), one = l.ones_like();
     const Tensor m = aux_regression_slope(l, u);
@@ -492,7 +492,7 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
         // the range of every neuron, the line over it, and the set it maps to
         const auto [l, u] = aux_bounds(r);
         const Line line = aux_line(activations[k], l, u, options);
-        // the slope map (+ 0.0: -0 times a zero slope is +0), then the box
+        // the slope map (+ 0.0: -0 times a zero slope is +0), then the interval
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);
         r.c = line.slope.multiply(r.c) + 0.0 + middle;
@@ -1068,7 +1068,7 @@ std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool c
 
 PrivLine priv_trig_line(const Tensor &l, const Tensor &u, bool cosine) {
     const double eps = machine_eps(l.dtype());
-    // slope 0 over the range's box
+    // slope 0 over the range's interval
     const auto [lo, hi] = priv_trig_box(l, u, cosine);
     const Tensor offset0 = (lo + hi) * 0.5, radius0 = (hi - lo) * 0.5 + (hi.abs() + lo.abs()) * eps;
     // the tangent at the middle c: |f(x) - f(c) - f'(c)(x - c)| <= (x - c)^2 / 2 (|f''| <= 1)

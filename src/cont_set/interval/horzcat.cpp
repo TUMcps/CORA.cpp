@@ -1,14 +1,14 @@
 // horzcat - intervals joined side by side
 //
-// The columns of the interval matrices follow each other. A box is the column (n, 1). The intervals
-// must have the same number of rows (Error::dimension_mismatch), and at least one is needed
-// (Error::wrong_value).
+// The columns of the interval matrices follow each other. An interval is the column (n, 1). The
+// intervals must have the same number of rows (Error::dimension_mismatch), and at least one is
+// needed (Error::wrong_value).
 //
 // Syntax:
 //           I = Interval::horzcat(Is);
 //
 // Inputs:
-//           Is - the intervals to join, a list of boxes (batch..., n) or interval matrices
+//           Is - the intervals to join, a list of intervals (batch..., n) or interval matrices
 //             (batch..., r, c_i)
 //
 // Outputs:

@@ -75,23 +75,23 @@ NonlinearSys aux_robertson(double beta, double gamma) {
         3, 1);
 }
 
-/// The first step sizes, the first and last boxes and the step sizes, to compare with MATLAB.
+/// The first step sizes, the first and last intervals and the step sizes, to compare with MATLAB.
 void aux_print_details(const ReachSet<> &R) {
     std::cerr.precision(17);
     std::cerr << "    first steps:";
     for (std::size_t k = 0; k < 4 && k + 1 < R.time.size(); ++k) {
         std::cerr << " " << R.time[k + 1] - R.time[k];
     }
-    // the boxes of the first and of the last set over a step
+    // the intervals of the first and of the last set over a step
     for (const auto &[label, Z] :
          {std::pair<const char *, const Zonotope *>{"first", &R.time_interval.front()},
           {"last", &R.time_interval.back()}}) {
         const Interval I = Z->interval();
-        std::cerr << "\n    " << label << " box inf:";
+        std::cerr << "\n    " << label << " interval inf:";
         for (const double v : I.inf().data()) {
             std::cerr << " " << v;
         }
-        std::cerr << "\n    " << label << " box sup:";
+        std::cerr << "\n    " << label << " interval sup:";
         for (const double v : I.sup().data()) {
             std::cerr << " " << v;
         }

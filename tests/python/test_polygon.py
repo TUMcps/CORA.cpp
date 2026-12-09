@@ -67,7 +67,7 @@ class Polygon(unittest.TestCase):
         self.assertTrue(L.is_bounded())
         self.assertTrue(L.is_full_dim())
         self.assertFalse(L.is_convex())
-        # the text, the centroid, the box and the support value
+        # the text, the centroid, the interval and the support value
         self.assertIn("pieces", repr(L))
         np.testing.assert_allclose(L.center, [2.5 / 3, 2.5 / 3])
         np.testing.assert_allclose(L.interval().sup, [2.0, 2.0])

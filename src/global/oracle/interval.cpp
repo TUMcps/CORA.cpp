@@ -1,4 +1,4 @@
-// interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle operations
+// interval - lean::Interval: an interval or interval matrix of exact values, with oracle operations
 //
 // See also: lean/request.h, lean/zonotope.h
 
@@ -31,12 +31,12 @@ namespace cora::lean {
 
 namespace {
 
-// The box `I` of the response to `op` on I and I2.
+// The interval `I` of the response to `op` on I and I2.
 Interval aux_pair(const char *op, const Interval &I, const Interval &I2) {
     return ask(op, {{"I", I}, {"I2", I2}}).get<Interval>("I");
 }
 
-// The box `I` of the response to `op` on the operands.
+// The interval `I` of the response to `op` on the operands.
 Interval aux_box(const char *op, std::initializer_list<Operand> operands) {
     return ask(op, operands).get<Interval>("I");
 }
@@ -67,7 +67,7 @@ Interval::Interval(Tensor inf, Tensor sup) : inf_(std::move(inf)), sup_(std::mov
     }
 }
 
-// CORA's empty box has bounds without columns (n, 0); CORA.cpp's flags its members in the mask
+// CORA's empty interval has bounds without columns (n, 0); CORA.cpp's flags its members in the mask
 Interval::Interval(const cora::sets::Interval &I)
     : Interval(I.is_empty() && I.elem_rank() == 1
                    ? from(I.inf().zeros_like({I.dim(), 0}), I.inf().zeros_like({I.dim(), 0}))
@@ -105,7 +105,7 @@ Interval Interval::from_json(const std::string &dtype, const Json &j) {
     return {Tensor::from_json(dtype, j.at("inf")), Tensor::from_json(dtype, j.at("sup"))};
 }
 
-// The empty set, the origin and the unbounded box of n dimensions.
+// The empty set, the origin and the unbounded interval of n dimensions.
 Interval Interval::empty(int64_t n) { return aux_box("interval.empty", {{"n", n}}); }
 Interval Interval::origin(int64_t n) { return aux_box("interval.origin", {{"n", n}}); }
 Interval Interval::unbounded(int64_t n) { return aux_box("interval.Inf", {{"n", n}}); }
@@ -205,11 +205,11 @@ Interval Interval::enclose(const Interval &I2) const {
     return aux_pair("interval.enclose", *this, I2);
 }
 Interval Interval::cart_prod(const Interval &I2) const {
-    // the oracle's cartProd is the Cartesian product of the two boxes
+    // the oracle's cartProd is the Cartesian product of the two intervals
     return aux_pair("interval.cartProd", *this, I2);
 }
 
-// The matrix M of mtimes comes first in the request, the box I second.
+// The matrix M of mtimes comes first in the request, the interval I second.
 Interval Interval::linear_map(const Tensor &M) const {
     return aux_box("interval.mtimes", {{"M", M}, {"I", *this}});
 }
@@ -313,7 +313,7 @@ Interval Interval::dirac(int64_t n) const {
     return aux_box("interval.dirac", {{"I", *this}, {"n", n}});
 }
 
-// The two halves, and the point where a ray leaves the box.
+// The two halves, and the point where a ray leaves the interval.
 std::pair<Interval, Interval> Interval::split(int64_t dim) const {
     const Reply r = ask("interval.split", {{"I", *this}, {"dim", dim}});
     return {r.get<Interval>("I1"), r.get<Interval>("I2")};

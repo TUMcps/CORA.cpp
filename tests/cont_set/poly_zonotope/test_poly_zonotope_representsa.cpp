@@ -1,7 +1,7 @@
 // test_poly_zonotope_representsa - PolyZonotope representsa: whether the set is of another type
 //
-// A point, a box, a zonotope and a set with a squared factor against the types; the types that
-// every set is or none is; the tests that are not ported are refused.
+// A point, a box, a zonotope and a set with a squared factor against the types; the types
+// that every set is or none is; the tests that are not ported are refused.
 //
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_ids.cpp.
 

@@ -30,7 +30,7 @@ using test::vec;
 
 namespace {
 
-/// S - p shifts by -p and p - S is -S + p, for a box and a zonotope.
+/// S - p shifts by -p and p - S is -S + p, for an interval and a zonotope.
 void minus_shifts_the_set(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0}));
     const Zonotope Z(vec({1.0, 0.0}), Tensor::from_data({0.5, 0.0, 0.0, 0.5}, {2, 2}));
@@ -39,14 +39,14 @@ void minus_shifts_the_set(const std::string &b) {
               B = static_cast<const ContSet &>(Z).minus(p);
     check(test::close(A.as<Interval>().inf(), {-2.0, -1.0}) &&
               test::close(A.as<Interval>().sup(), {0.0, 1.0}),
-          b + ": a box minus a vector");
+          b + ": an interval minus a vector");
     check(test::close(B.as<Zonotope>().center().expand_dims(-1), {0.0, -1.0}) &&
               test::close(B.as<Zonotope>().generators(), Z.generators()),
           b + ": a zonotope minus a vector");
     const Set C = ContSet::minus(p, I), D = ContSet::minus(p, Z);
     check(test::close(C.as<Interval>().inf(), {0.0, -1.0}) &&
               test::close(C.as<Interval>().sup(), {2.0, 1.0}),
-          b + ": a vector minus a box");
+          b + ": a vector minus an interval");
     // a vector minus a zonotope
     check(test::close(D.as<Zonotope>().center().expand_dims(-1), {0.0, 1.0}) &&
               test::close(test::support(D, {1.0, 0.0}), 0.5) &&

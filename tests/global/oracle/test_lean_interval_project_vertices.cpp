@@ -66,7 +66,7 @@ int main() {
             }
         }
     });
-    // the corners of a planar box
+    // the corners of a planar interval
     test::oracle::run("interval.vertices", [](test::oracle::Random &rnd) {
         for (int i = 0; i < 4; ++i) {
             const Interval I = rnd.box(2);

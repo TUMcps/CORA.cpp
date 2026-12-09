@@ -16,8 +16,8 @@
 //           Polytope P(poly);
 //
 // Inputs:
-//           I - a box of dimension n, not an interval matrix; the empty box gives the empty
-//             polytope
+//           I - an interval of dimension n, not an interval matrix; the empty interval gives the
+//             empty polytope
 //           E - the empty set of dimension n
 //           F - the whole space of dimension n
 //           Z - a zonotope of dimension n

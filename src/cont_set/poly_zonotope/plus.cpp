@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of a polynomial zonotope with a zonotope, a box, a point or another set
+// plus - the Minkowski sum of a polynomial zonotope with a zonotope, an interval, a point or a set
 //
-// A zonotope, a box or a point joins the independent part (a point moves the center). A polynomial
-// zonotope adds its dependent generators on new factors: its identifiers are shifted above those of
-// this set, so the exponents are block diagonal and the factors of the two sets are independent.
-// exact_plus shares equal identifiers instead.
+// A zonotope, an interval or a point joins the independent part (a point moves the center). A
+// polynomial zonotope adds its dependent generators on new factors: its identifiers are shifted
+// above those of this set, so the exponents are block diagonal and the factors of the two sets are
+// independent. exact_plus shares equal identifiers instead.
 //
 // Syntax:
 //           S = pZ.plus(Z);
@@ -14,7 +14,7 @@
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //           Z - a zonotope of dimension n, not a batch
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           v - a point (n)
 //           S2 - a polynomial zonotope of dimension n
 //
@@ -99,7 +99,7 @@ PolyZonotope PolyZonotope::plus(const Zonotope &Z) const {
             detail::Normalized{}};
 }
 
-// A box is a zonotope.
+// An interval is a zonotope.
 PolyZonotope PolyZonotope::plus(const Interval &I) const { return plus(I.zonotope()); }
 
 PolyZonotope PolyZonotope::plus(const Tensor &v) const {

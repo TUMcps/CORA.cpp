@@ -16,7 +16,7 @@
 //           Ellipsoid E(poly);
 //
 // Inputs:
-//           I - a box of dimension n
+//           I - an interval of dimension n
 //           Z - a zonotope of dimension n, not a batch
 //           P - a bounded polytope of dimension n, not a batch
 //           C - a capsule of dimension n

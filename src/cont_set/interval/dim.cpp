@@ -1,13 +1,13 @@
 // dim - the number of rows or columns of an interval matrix
 //
-// A box of dimension n is the column (n, 1). Every member of a batch has the same size.
+// An interval of dimension n is the column (n, 1). Every member of a batch has the same size.
 //
 // Syntax:
 //           rows = A.dim(1);
 //           cols = A.dim(2);
 //
 // Inputs:
-//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
+//           A - an interval matrix with bounds (batch..., r, c), or an interval (batch..., n)
 //           rc - the dimension asked for: 1 the rows, 2 the columns; any other value is
 //             Error::wrong_value
 //
@@ -60,7 +60,7 @@ int64_t Interval::dim(int rc) const {
         aux_check_inputs(rc);
     }
 
-    // 1. a box is a column
+    // 1. an interval is a column
     if (elem_rank_ == 1) {
         return rc == 1 ? inf_.size(-1) : 1;
     }

@@ -1,7 +1,7 @@
-// unite - the smallest box around an interval and an interval or a point
+// unite - the tightest interval enclosure of an interval and an interval or a point
 //
 // The union is [min(inf, inf2), max(sup, sup2)], the convex hull; an empty operand returns the
-// other. A point p is the box [p, p].
+// other. A point p is the interval [p, p].
 //
 // Syntax:
 //           R = I.unite(I2);
@@ -10,8 +10,8 @@
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
 //           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
-//           p - a point of the shape of the elements, (n) for a box and (r, c) for an interval
-//             matrix (Error::dimension_mismatch otherwise)
+//           p - a point of the shape of the elements, (n) for an interval and (r, c) for an
+//             interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
 //           R - the interval with bounds (batch..., elem...)
@@ -74,7 +74,7 @@ Interval Interval::unite(const Interval &I2) const {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. the union of two boxes is their convex hull: one code path
+    // 1. the union of two intervals is their convex hull: one code path
     return convex_hull(I2);
 }
 

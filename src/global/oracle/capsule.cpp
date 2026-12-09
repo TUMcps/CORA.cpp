@@ -74,7 +74,7 @@ cora::sets::Capsule Capsule::nominal() const {
 
 cora::sets::Capsule Capsule::gather() const {
     if (!exact()) {
-        CORA_FAIL(Error::wrong_value, "lean: the oracle's capsule has a nonempty error box");
+        CORA_FAIL(Error::wrong_value, "lean: the oracle's capsule has a nonempty error interval");
     }
     return nominal();
 }
@@ -141,7 +141,7 @@ Zonotope Capsule::zonotope() const {
     return ask("capsule.zonotope", {{"C", *this}}).get<Zonotope>("Z");
 }
 
-// the halfspaces of the capsule's box in the Gram-Schmidt basis of g
+// the halfspaces of the capsule's interval in the Gram-Schmidt basis of g
 Polytope Capsule::polytope(int p) const {
     return ask("capsule.polytope", {{"C", *this}, {"p", p}}).get<Polytope>("P");
 }

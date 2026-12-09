@@ -1,6 +1,6 @@
 // initial_set - the set of the initial states
 //
-// The box of the initial states as a zonotope (uniform and symmetric draws), or the point of
+// The interval of the initial states as a zonotope (uniform and symmetric draws), or the point of
 // its center, lower or upper corner (a zonotope without generators). It is the start of the
 // set-valued episodes of the evaluation.
 //
@@ -56,7 +56,7 @@ Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
                         sup = torch::tensor(options_.x0_sup, tensor_options_);
     // 3. the backend of the device
     const BackendScope scope(priv_backend(tensor_options_.device()));
-    // 4. the box of the options
+    // 4. the interval of the options
     if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric) {
         return Zonotope(from_torch(0.5 * (inf + sup)), from_torch(torch::diag(0.5 * (sup - inf))));
     }

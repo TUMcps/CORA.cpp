@@ -1,10 +1,10 @@
 // zonotope - a zonotope that contains a constrained zonotope
 //
 // Method "nullSpace" solves the constraints for a particular solution p and a basis T of the null
-// space of A: the factors are p + T y, y ranges over a box found by a linear program per bound, and
-// the zonotope is the image of that box. Method "reduce" reduces the set to about n + 1 generators
-// per dimension (Girard) and drops the constraints. A set without constraints is its zonotope. An
-// empty set is Error::empty_set, there is no empty zonotope. Not a batch.
+// space of A: the factors are p + T y, y ranges over a box found by a linear program per
+// bound, and the zonotope is the image of that box. Method "reduce" reduces the set to about n
+// + 1 generators per dimension (Girard) and drops the constraints. A set without constraints is its
+// zonotope. An empty set is Error::empty_set, there is no empty zonotope. Not a batch.
 //
 // Syntax:
 //           Z = cz.zonotope();

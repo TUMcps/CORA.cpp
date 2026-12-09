@@ -1,6 +1,6 @@
 // conversions - the constructors of a constrained polynomial zonotope from another set
 //
-// A zonotope, a constrained zonotope and a box forward to the member that computes the set. A
+// A zonotope, a constrained zonotope and an interval forward to the member that computes the set. A
 // polynomial zonotope is the set without a constraint.
 //
 // Syntax:
@@ -13,7 +13,7 @@
 //           Z - a zonotope of dimension n, not a batch
 //           poly - a polynomial zonotope of dimension n
 //           cz - a constrained zonotope of dimension n, not a batch
-//           I - a box of dimension n, not empty and not an interval matrix
+//           I - an interval of dimension n, not empty and not an interval matrix
 //
 // Outputs:
 //           cPZ - the constrained polynomial zonotope of the set: its generators dependent on the

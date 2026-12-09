@@ -2,7 +2,7 @@
 
 The front end of cora.nn.NeuralNetwork.verify (in C++: docs/nn_verification.md). An
 instance is an ONNX network and a VNN-LIB property, loaded once: the network lowered to the dense
-layers of a cora.nn.NeuralNetwork (cora.nn.onnx_network), the property's input boxes and unsafe
+layers of a cora.nn.NeuralNetwork (cora.nn.onnx_network), the property's input intervals and unsafe
 polytopes stacked (cora.nn.vnnlib), and the scoring's counterexample check, which C++ calls back for
 every candidate (onnxruntime on the float32 point, then VNN-COMP's own check of the written
 counterexample, then its robust check, cora.nn.counterexample.RobustWitness, which may repair it). A
@@ -184,7 +184,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
 def choose_backend(layers, device="cpu", activations=()):
     """The faster Tensor backend of a lowered network, as measured on the dev sets: torch for a
     network with a convolution (its GEMMs about twice Eigen's at CORACPP_NATIVE=OFF), with a
-    product (lsnc_relu's graph: 1.7 times the boxes per second) or on a GPU, eigen for the other
+    product (lsnc_relu's graph: 1.7 times the intervals per second) or on a GPU, eigen for the other
     dense networks; eigen if the module has no torch."""
     import cora
 
@@ -214,7 +214,7 @@ def verify(instance, timeout, options=None):
     if parts is None and instance.folded and options.fold_one_group:
         parts = [(instance.network, None)]  # one group: a folded property as well
     if parts:
-        # a folded property (mscn): many small boxes, each cheap (FOLDED_PARTS; FOLDED_BOUNDING
+        # a folded property (mscn): many small intervals, each cheap (FOLDED_PARTS; FOLDED_BOUNDING
         # if options.folded_bounding), an input generator only for as many inputs as a case
         # leaves free (mscn: 1 to 3 of 308)
         free = max(int(np.count_nonzero(c.hi > c.lo)) for c in instance.prop.cases)
@@ -346,9 +346,9 @@ def _verify_cases(prop, network, cases, timeout, options, confirm):
 FOLDABLE = ("of two values", "Div by a value")  # refusals that fixed inputs may lift
 LAZY_PARTS_BYTES = 2**31  # the folded groups' layers beyond which each is built when verified
 # a folded property: input generators for its free inputs only, 10 error slots per layer, batches
-# of up to 4096 boxes, verified_margin at most options.folded_margin (then the search in float64);
-# options.folded_bounding (nn4sys' preset): the zonotope without slots under CROWN's backward
-# bound, 8 pieces per split, 3 refinement passes (docs/nn_verification.md, "Fixed inputs")
+# of up to 4096 intervals, verified_margin at most options.folded_margin (then the search in
+# float64); options.folded_bounding (nn4sys' preset): the zonotope without slots under CROWN's
+# backward bound, 8 pieces per split, 3 refinement passes (docs/nn_verification.md, "Fixed inputs")
 FOLDED_PARTS = {"num_approx_err": 10, "mini_batch_size": 4096}
 FOLDED_BOUNDING = {"bounding_method": "zonotope-alpha", "backward_bound": True,
                    "num_approx_err": 0, "alpha_iterations": 0, "num_splits": 8,
@@ -364,8 +364,8 @@ MAX_FOLD_GROUPS = 32  # groups of cases folded apart at most (mscn: 10 to 12 mas
 def _folded(net, vnnlib_path):
     """The groups [(case indices or None for all, the network with the inputs that the group's
     cases fix to the same values as constants, its lowering)] when each lowers; else None. Each
-    network agrees with net on every box of its cases. All cases form one group when that lowers;
-    else the cases go in groups by their values of the inputs that make the products linear
+    network agrees with net on every interval of its cases. All cases form one group when that
+    lowers; else the cases go in groups by their values of the inputs that make the products linear
     (OnnxNetwork.product_inputs: nn4sys' mscn masks), at most MAX_FOLD_GROUPS."""
     try:
         prop = parse_vnnlib(read_text(vnnlib_path), net.num_inputs, net.num_outputs)
@@ -375,7 +375,8 @@ def _folded(net, vnnlib_path):
     hi = np.stack([c.hi for c in prop.cases])
 
     def fold(cases):
-        # the inputs fixed to one value in all the cases as constants, on the box of the cases
+        # the inputs fixed to one value in all the cases as constants, on the hull of the cases'
+        # intervals
         lo_k, hi_k = lo[cases], hi[cases]
         fixed = (lo_k == hi_k).all(0) & (lo_k == lo_k[0]).all(0)
         if not fixed.any():
@@ -408,7 +409,7 @@ def _folded(net, vnnlib_path):
 
 
 def _group_rounding(prop, cases, lowered, device="cpu"):
-    """_rounding of a folded group's lowered network, the largest over its cases' boxes."""
+    """_rounding of a folded group's lowered network, the largest over its cases' intervals."""
     picked = prop.cases if cases is None else [prop.cases[k] for k in cases]
     worst = 0.0
     for k in range(0, len(picked), ROUNDING_CHUNK):
@@ -426,7 +427,7 @@ def _rounding_device(instance):
 
 def _rounding(lowered, lo, hi):
     """A bound of the float64 rounding of one evaluation of the lowered network (layers,
-    activations) on the boxes [lo, hi] (n, B), the largest over them: per layer the interval
+    activations) on the intervals [lo, hi] (n, B), the largest over them: per layer the interval
     [c - r, c + r] of its values (magnitudes m = |c| + r, widened by MAGNITUDE_SLACK) and the error
     e, e' = |W| e + gamma_(K+2) (|W| m + |b|) (Higham's bound of a sum of K products and a bias),
     the residuals' sum rounded once more, an activation's line on rounded bounds twice its
@@ -440,7 +441,7 @@ def _rounding(lowered, lo, hi):
             return float("inf")
 
         def read(source):
-            # a source's center, radius and error (-1: the input box, exact)
+            # a source's center, radius and error (-1: the input interval, exact)
             if source < 0:
                 return (lo + hi) / 2, (hi - lo) / 2, torch.zeros_like(lo)
             return values[source]
@@ -529,7 +530,7 @@ def _gamma64(k):
 def _unbuilt(onnx_path, net, why, vnnlib_path):
     """The instance of a network that the C++ verifier cannot take (why): no network, the
     property read for the attack on the ONNX model (cora.nn.onnx_attack); one that does not parse as
-    boxes and output polytopes, or that relates inputs, leaves it unread (unknown at once)."""
+    intervals and output polytopes, or that relates inputs, leaves it unread (unknown at once)."""
     try:
         text = read_text(vnnlib_path)
         prop = parse_vnnlib(text, net.num_inputs, net.num_outputs)
@@ -570,7 +571,7 @@ def _verify_onnx(instance, timeout):
 
 def _prove_cells(instance, deadline, stats):
     """unsat if every case of the instance is a set of integer cells and the interval enclosure
-    of the graph (in float64) excludes each cell's boxes from the unsafe set, else unknown."""
+    of the graph (in float64) excludes each cell's intervals from the unsafe set, else unknown."""
     import torch
 
     from .onnx_attack import MAX_CELLS, IntegerCells
@@ -719,7 +720,7 @@ class _Joint:
 
 def _load_joint(field, text, backend, device):
     """The instance of a property of several networks: the joint network (cora.nn.joint_network) on
-    the box of its new inputs, the unsafe polytopes those of the stacked outputs. One case (one
+    the interval of its new inputs, the unsafe polytopes those of the stacked outputs. One case (one
     input set) is supported; a network that does not lower is unknown, with the reason."""
     import cora
 
@@ -762,7 +763,8 @@ def _load_joint(field, text, backend, device):
         network = cora.nn.NeuralNetwork([(convert(W), convert(b)) for W, b in layers], activations)
     except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
         return Instance(str(field), None, f"the C++ network refuses a layer: {error}", None, "")
-    # the verifier's property: the box of the new inputs, the polytopes of the stacked outputs
+    # the verifier's property: the interval of the new inputs, the polytopes of the stacked
+    # outputs
     search = Property(2, imap.dim, prop.num_outputs,
                       [Case(imap.lo, imap.hi, case.polytopes)], prop.query, prop.networks)
     float64 = [loaded[paths[info.name]][0].cast(dtype=torch.float64) for info in prop.networks]

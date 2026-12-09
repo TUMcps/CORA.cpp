@@ -1,4 +1,4 @@
-// test_expr - symbolic expressions: values, derivatives, and enclosures over boxes
+// test_expr - symbolic expressions: values, derivatives, and enclosures over intervals
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
@@ -147,14 +147,14 @@ void tan_sqrt_and_real_powers() {
 }
 
 /// The ten new functions: values, derivatives (against finite differences), the range of a
-/// sampled box, and the refusal of a range outside the domain.
+/// sampled interval, and the refusal of a range outside the domain.
 void inverse_and_hyperbolic_functions() {
     const Expr x = Expr::var(0);
     struct Case {
         const char *name;
         Expr f;
         double (*g)(double);
-        double lo, hi; // a box inside the domain
+        double lo, hi; // an interval inside the domain
     };
     const std::vector<Case> cases = {
         {"log", log(x), [](double v) { return std::log(v); }, 0.5, 3.0},

@@ -1,4 +1,4 @@
-// test_interval_is_full_dim - interval is_full_dim: whether a box has a nonempty interior
+// test_interval_is_full_dim - interval is_full_dim: whether an interval has a nonempty interior
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -28,7 +28,7 @@ using test::vec;
 namespace {
 
 void is_full_dim_looks_for_flat_coordinates(const std::string &b) {
-    check(Interval(vec({0.0, 1.0}), vec({1.0, 3.0})).is_full_dim().all(), b + ": a box");
+    check(Interval(vec({0.0, 1.0}), vec({1.0, 3.0})).is_full_dim().all(), b + ": an interval");
     check(!Interval(vec({0.0, 1.0}), vec({1.0, 1.0})).is_full_dim().all(),
           b + ": a zero-width coordinate");
     // CORA's withinTol default, 1e-8, by the scope

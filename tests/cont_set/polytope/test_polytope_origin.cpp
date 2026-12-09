@@ -49,7 +49,7 @@ void origin_sets(const std::string &b) {
         only = only && !P.contains(vec(x));
     }
     check(only, b + ": it holds the origin and no other point");
-    check(P.interval().representsa("origin"), b + ": its box is the origin");
+    check(P.interval().representsa("origin"), b + ": its interval enclosure is the origin");
 }
 
 } // namespace

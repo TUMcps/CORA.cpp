@@ -1,4 +1,4 @@
-// test_capsule_contains - Capsule contains: points, capsules, zonotopes and boxes
+// test_capsule_contains - Capsule contains: points, capsules, zonotopes and intervals
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -83,7 +83,7 @@ void contains_capsules(const std::string &b) {
     check(contains(Fullspace(2), outer), b + ": the whole space holds it");
 }
 
-/// Zonotopes and boxes are inside exactly if their corners are.
+/// Zonotopes and intervals are inside exactly if their corners are.
 void contains_sets(const std::string &b) {
     const Capsule C(vec({0.0, 0.0}), vec({2.0, 0.0}), 1.0);
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 0.5}}));
@@ -91,8 +91,8 @@ void contains_sets(const std::string &b) {
           b + ": a zonotope");
     check(C.contains(Interval(vec({-1.0, -0.5}), vec({1.0, 0.5}))) &&
               !C.contains(Interval(vec({-1.0, -1.5}), vec({1.0, 0.5}))),
-          b + ": a box");
-    check(C.contains(Interval::empty(2)), b + ": the empty box");
+          b + ": an interval");
+    check(C.contains(Interval::empty(2)), b + ": the empty interval");
     check(contains(C, Z) && contains(C, Interval(vec({0.0, 0.0}), vec({0.1, 0.1}))),
           b + ": the free function");
 }
@@ -146,7 +146,7 @@ void checks_and_their_switch() {
           "contains: a zonotope of more than 12 generators");
     check(test::raises([&] { C.contains(Interval(vec({0.0}), vec({1.0}))); },
                        Error::dimension_mismatch),
-          "contains: a box of another dimension");
+          "contains: an interval of another dimension");
     ChecksScope off(false);
     // the same with the checks off
     check(C.contains(vec({0.0, 0.2})).all() && !C.contains(vec({0.0, 2.0})).all(),

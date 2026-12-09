@@ -85,8 +85,8 @@ Rand rand02() {
              zono({0.016688895501438653}, {6.865518650766428e-06}, 1), 2.1085100373254217}};
 }
 
-/// The four halfspaces of a box as RAND's JSON gives them: rows (1,0), (0,1), (-1,-0), (-0,-1)
-/// with the bounds b of the file.
+/// The four halfspaces of a box as RAND's JSON gives them: rows (1,0), (0,1), (-1,-0),
+/// (-0,-1) with the bounds b of the file.
 std::vector<Specification> rand_specs(const std::vector<double> &b1,
                                       const std::vector<double> &b2) {
     auto box = [](const std::vector<double> &b) {

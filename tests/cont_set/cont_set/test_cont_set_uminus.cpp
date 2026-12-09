@@ -35,7 +35,8 @@ using test::vec;
 
 namespace {
 
-/// -S has the center -c and the generators -G for a zonotope, the bounds [-sup, -inf] for a box.
+/// -S has the center -c and the generators -G for a zonotope, the bounds [-sup, -inf] for an
+/// interval.
 void uminus_negates(const std::string &b) {
     const Zonotope Z(vec({1.0, 0.0}), Tensor::from_data({0.5, 0.2, 0.0, 0.5}, {2, 2}));
     const Interval I(vec({-1.0, 0.0}), vec({2.0, 3.0}));
@@ -47,19 +48,19 @@ void uminus_negates(const std::string &b) {
         b + ": a zonotope");
     check(B.is<Interval>() && test::close(B.as<Interval>().inf(), {-2.0, -3.0}) &&
               test::close(B.as<Interval>().sup(), {1.0, 0.0}),
-          b + ": a box");
+          b + ": an interval");
     for (const std::vector<double> &d : {std::vector<double>{1.0, 2.0}, {-1.0, 0.5}}) {
         const std::vector<double> minus_d{-d[0], -d[1]};
         check(test::close(test::support(A, d), test::support(Z, minus_d)),
               b + ": the support of -Z");
     }
-    // the unbounded box has no NaN from a zero entry of the map
+    // the unbounded interval has no NaN from a zero entry of the map
     const double inf = std::numeric_limits<double>::infinity();
     const Interval U(vec({-inf, 0.0}), vec({1.0, inf}));
     const Interval negated = static_cast<const ContSet &>(U).uminus().as<Interval>();
     check(negated.inf().data() == std::vector<double>({-1.0, -inf}) &&
               negated.sup().data() == std::vector<double>({inf, 0.0}),
-          b + ": an unbounded box");
+          b + ": an unbounded interval");
 }
 
 /// The empty set and the whole space are their own negation.

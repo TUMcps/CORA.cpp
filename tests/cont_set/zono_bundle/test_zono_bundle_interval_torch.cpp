@@ -1,7 +1,7 @@
 // test_zono_bundle_interval_torch - ZonoBundle::interval: gradients through torch
 //
-// The box of the bundle is the intersection of the members' boxes: piecewise differentiable
-// (maximum and minimum of the bounds), checked away from the kinks.
+// The interval of the bundle is the intersection of the members' intervals: piecewise
+// differentiable (maximum and minimum of the bounds), checked away from the kinks.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
@@ -24,7 +24,7 @@ using test::Inputs;
 
 namespace {
 
-/// The gradient of both bounds of the box with respect to the members.
+/// The gradient of both bounds of the interval with respect to the members.
 void interval_gradient() {
     test::gradcheck(
         "interval",

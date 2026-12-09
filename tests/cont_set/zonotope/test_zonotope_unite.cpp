@@ -43,8 +43,8 @@ Zonotope box(double lo, double hi, double lo2, double hi2) {
             Tensor({{(hi - lo) / 2, 0.0}, {0.0, (hi2 - lo2) / 2}})};
 }
 
-/// Two boxes [0, 1]^2 and [2, 3] x [0, 1]: every method encloses the box [0, 3] x [0, 1], and
-/// linprog and iterative give just that; two points give the segment between them.
+/// Two intervals [0, 1]^2 and [2, 3] x [0, 1]: every method encloses the interval [0, 3] x [0, 1],
+/// and linprog and iterative give just that; two points give the segment between them.
 void unions_by_hand(const std::string &b) {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
     for (const char *method : {"linprog", "iterative", "parallelotope"}) {
@@ -52,7 +52,7 @@ void unions_by_hand(const std::string &b) {
         const Interval hull = U.interval();
         check(close(hull.inf(), std::vector<double>{0, 0}, 1e-9) &&
                   close(hull.sup(), std::vector<double>{3, 1}, 1e-9),
-              std::string(b) + ": " + method + ": the hull of two boxes is [0, 3] x [0, 1]");
+              std::string(b) + ": " + method + ": the hull of two intervals is [0, 3] x [0, 1]");
         check(U.contains(A, "exact", 1e-9) && U.contains(B, "exact", 1e-9),
               std::string(b) + ": " + method + ": it contains both");
     }
@@ -69,11 +69,12 @@ void unions_by_hand(const std::string &b) {
     check(close(A.unite(std::vector<Zonotope>{}).center(), A.center(), 0), b + ": no other set");
 }
 
-/// A box and a point enter as zonotopes; three sets take the unpaired one into the next level.
+/// An interval and a point enter as zonotopes; three sets take the unpaired one into the next
+/// level.
 void other_operands_and_odd_counts(const std::string &b) {
     const Zonotope A = box(0, 1, 0, 1);
     const Interval I(vec({2.0, 0.0}), vec({3.0, 1.0}));
-    check(close(A.unite(I).interval().sup(), std::vector<double>{3, 1}, 1e-9), b + ": a box");
+    check(close(A.unite(I).interval().sup(), std::vector<double>{3, 1}, 1e-9), b + ": an interval");
     check(close(A.unite(test::vec({5.0, 0.5})).interval().sup(), std::vector<double>{5, 1}, 1e-9),
           b + ": a point");
     const Zonotope C = box(-4, -3, 0, 1);
@@ -113,8 +114,8 @@ void union_contains_the_sets(const std::string &b) {
     check(U.contains(seg, "exact", 1e-8) && U.contains(pt, "exact", 1e-8), b + ": flat sets");
 }
 
-/// Unsupported and unknown methods, an order, other dimensions, an unbounded box and a batch are
-/// refused; with the checks off the union is the same.
+/// Unsupported and unknown methods, an order, other dimensions, an unbounded interval and a batch
+/// are refused; with the checks off the union is the same.
 void checks_and_their_switch() {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
     for (const char *method : {"tedrake", "althoff"}) {
@@ -127,7 +128,8 @@ void checks_and_their_switch() {
           "unite: dimension");
     const double inf = std::numeric_limits<double>::infinity();
     const Interval unbounded(vec({0.0, 0.0}), vec({inf, 1.0}));
-    check(test::raises([&] { A.unite(unbounded); }, Error::wrong_value), "unite: an unbounded box");
+    check(test::raises([&] { A.unite(unbounded); }, Error::wrong_value),
+          "unite: an unbounded interval");
     check(test::raises([&] { Zonotope::stack({A, B}).unite(A); }, Error::not_supported),
           "unite: a batch");
     const Tensor on = A.unite(B, "iterative").generators();

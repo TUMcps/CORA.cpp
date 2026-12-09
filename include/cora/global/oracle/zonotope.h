@@ -1,4 +1,4 @@
-// zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by CORALean
+// zonotope - lean::Zonotope, a zonotope of exact values plus an error interval, from CORALean
 //
 // Syntax:
 //           lean::Zonotope Z(c, G);
@@ -6,7 +6,7 @@
 //           Z.gather();
 //
 // Parts:
-//           nominal() the exact zonotope c + G[-1,1]^h, error() the box E that the sound float
+//           nominal() the exact zonotope c + G[-1,1]^h, error() the interval E that the sound float
 //           operations add; together they enclose the real result (enclosure())
 //
 // Crossing:
@@ -39,35 +39,36 @@
 
 namespace cora::lean {
 
-/// A zonotope of exact values plus an error box, computed by CORALean.
+/// A zonotope of exact values plus an error interval, computed by CORALean.
 class Zonotope {
   public:
-    /// An exact zonotope (empty error box) in the current dtype, of CORA's center column (n, 1) and
-    /// generator columns (n, m), or of a cora::sets::Zonotope (batch first, one generator per row).
+    /// An exact zonotope (empty error interval) in the current dtype, of CORA's center column (n,
+    /// 1) and generator columns (n, m), or of a cora::sets::Zonotope (batch first, one generator
+    /// per row).
     Zonotope(const cora::Tensor &c, const cora::Tensor &G);
 
     /// The zonotope of a zonotope of CORA.cpp.
     Zonotope(const cora::sets::Zonotope &Z);
 
-    /// The zonotope of a center c, generators G and an error box E.
+    /// The zonotope of a center c, generators G and an error interval E.
     Zonotope(Tensor c, Tensor G, Interval E);
 
-    /// The exact part: c and G with an empty error box.
+    /// The exact part: c and G with an empty error interval.
     Zonotope nominal() const;
 
-    /// The center (n, 1), the generators (n, h), exact, and the error box (n, 1) alone.
+    /// The center (n, 1), the generators (n, h), exact, and the error interval (n, 1) alone.
     const Tensor &center() const noexcept { return c_; }
 
     /// The generators.
     const Tensor &generators() const noexcept { return G_; }
 
-    /// The error box.
+    /// The error interval.
     const Interval &error() const noexcept { return E_; }
 
-    /// nominal() + error(): a lean zonotope with an empty error box enclosing this one.
+    /// nominal() + error(): a lean zonotope with an empty error interval enclosing this one.
     Zonotope enclosure() const;
 
-    /// c and G rounded into `dtype`; the rounding errors are added to the error box.
+    /// c and G rounded into `dtype`; the rounding errors are added to the error interval.
     Zonotope round_to(const std::string &dtype, const std::string &mode = "nearest") const;
 
 
@@ -79,7 +80,7 @@ class Zonotope {
     /// The image of the zonotope under a matrix M.
     Zonotope linear_map(const Interval &M) const;
 
-    /// The Minkowski sum with a zonotope or with a box.
+    /// The Minkowski sum with a zonotope or with an interval.
     Zonotope plus(const Zonotope &Z2) const;
 
     /// The Minkowski sum of the zonotope and another set.
@@ -186,8 +187,8 @@ class Zonotope {
     /// The projection onto the hyperplane {x | c'x = d} for a unit normal c.
     Zonotope project_on_hyperplane(const Tensor &c, double d) const;
 
-    /// The box that holds the point where the ray from `start` (default: the center) along `dir`
-    /// leaves the zonotope; nothing if no facet bounds the ray.
+    /// The interval that holds the point where the ray from `start` (default: the center) along
+    /// `dir` leaves the zonotope; nothing if no facet bounds the ray.
     std::optional<Interval> boundary_point(const Tensor &dir) const;
 
     /// The point where the ray from start in direction dir leaves the zonotope, if it does.
@@ -259,10 +260,11 @@ class Zonotope {
 
     /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
-    /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the boxes are apart.
+    /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the interval enclosures are
+    /// apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;
 
-    /// Whether the zonotope intersects the box I, by the box test.
+    /// Whether the zonotope intersects the interval I, by its interval enclosure.
     bool is_intersecting_approx(const Interval &I, double tol) const;
 
 
@@ -279,7 +281,7 @@ class Zonotope {
     /// The radius of the zonotope.
     double radius(int k = 20) const;
     /// CORA's radius, from the column sums of |G| (`zonotope.radiusCora`; send a nonzero error
-    /// box).
+    /// interval).
     double radius_cora(int k = 20) const;
 
     /// A lower bound on the norm of the point p w.r.t. the zonotope centered at the origin (the
@@ -303,7 +305,7 @@ class Zonotope {
     /// The dominant directions of the generators, for two filter lengths, if there are any.
     std::optional<Tensor> dominant_directions(int filter_length1, int filter_length2) const;
 
-    /// The corners (up to 2^20) as columns of V, and a box E for the rounding errors.
+    /// The corners (up to 2^20) as columns of V, and an interval E for the rounding errors.
     Vertices vertices() const;
 
     /// The interval hull of the enclosure.

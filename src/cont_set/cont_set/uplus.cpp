@@ -1,7 +1,7 @@
 // uplus - the set itself
 //
 // By default the set is translated by the vector of n entries -0, which changes no number (x + (-0)
-// = x); a box returns itself.
+// = x); an interval returns itself.
 //
 //           R = +S = S
 //

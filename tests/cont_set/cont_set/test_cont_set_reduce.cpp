@@ -36,7 +36,7 @@ using test::vec;
 namespace {
 
 /// A zonotope of seven generators reduces to two (order 1 in two dimensions) and still contains
-/// itself; a box stays the same box.
+/// itself; an interval stays the same interval.
 void reduce_keeps_the_class_and_encloses(const std::string &b) {
     Rng rng(5);
     const Zonotope Z = Zonotope::generate_random(rng, 2, std::nullopt, 7);
@@ -51,7 +51,7 @@ void reduce_keeps_the_class_and_encloses(const std::string &b) {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 2.0}));
     const Set B = static_cast<const ContSet &>(I).reduce(3);
     check(B.is<Interval>() && test::close(B.as<Interval>().sup(), I.sup(), 0.0),
-          b + ": a box is its own reduction");
+          b + ": an interval is its own reduction");
 }
 
 /// An order below 1 is refused; a class without reduce raises noops; the checks off skip the order.

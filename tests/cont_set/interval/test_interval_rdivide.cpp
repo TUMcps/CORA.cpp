@@ -1,4 +1,4 @@
-// test_interval_rdivide - interval rdivide: the entrywise quotient of boxes and numbers
+// test_interval_rdivide - interval rdivide: the entrywise quotient of intervals and numbers
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -34,7 +34,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
-/// A box over numbers: the hull of the quotients, the whole line where the number is 0.
+/// An interval over numbers: the hull of the quotients, the whole line where the number is 0.
 void box_over_numbers(const std::string &b) {
     const Interval I(vec({2.0, -4.0, 1.0}), vec({4.0, 6.0, 3.0}));
     const Interval R = I.rdivide(vec({2.0, -2.0, 0.0}));
@@ -47,7 +47,7 @@ void box_over_numbers(const std::string &b) {
     check(T.inf().shape() == std::vector<int64_t>({2, 3}), b + ": a batch has a batch shape");
 }
 
-/// Numbers over a box: both ends, a half line at 0, the whole line around 0.
+/// Numbers over an interval: both ends, a half line at 0, the whole line around 0.
 void numbers_over_a_box(const std::string &b) {
     const Interval D(vec({2.0, -4.0, 0.0, -2.0, -1.0}), vec({4.0, -2.0, 2.0, 0.0, 2.0}));
     const Interval R = Interval::rdivide(Tensor::from_data({1.0}, {1, 1}), D);
@@ -66,7 +66,7 @@ void numbers_over_a_box(const std::string &b) {
           b + ": numbers of the shape of D");
 }
 
-/// A box over a box is I .* (1 ./ D).
+/// An interval over an interval is I .* (1 ./ D).
 void box_over_box(const std::string &b) {
     const Interval I(vec({1.0, -2.0}), vec({2.0, 3.0})), D(vec({2.0, -4.0}), vec({4.0, -2.0}));
     const Interval R = I.rdivide(D);

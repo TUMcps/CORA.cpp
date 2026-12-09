@@ -47,7 +47,8 @@ void volume_known(const std::string &b) {
 }
 
 /// Stated property: the volume of a ball (g = 0) is that of the unit ball times r^n, and a sampled
-/// share of a box around the capsule that lies inside gives the volume of the box times that share.
+/// share of a box around the capsule that lies inside gives the volume of the box times
+/// that share.
 void volume_property(const std::string &b) {
     Rng rng(43);
     const Capsule C(vec({0.0, 0.0}), vec({0.6, 0.0}), 0.4);

@@ -15,7 +15,7 @@
 //           cz - constrained zonotope of dimension n
 //           S - constrained zonotope of dimension n2
 //           Z - zonotope of dimension n2
-//           I - box of dimension n2
+//           I - interval of dimension n2
 //           p - point (batch..., n2), (batch..., n1) as the first operand
 //
 // Outputs:
@@ -159,7 +159,7 @@ ConZonotope ConZonotope::cart_prod(const Interval &I) const {
         aux_check_inputs(*this, I);
     }
 
-    // 1. a box is a set without constraints
+    // 1. an interval is a set without constraints
     const ConZonotope S(I);
     // 2. the product
     return aux_product(*this, S);

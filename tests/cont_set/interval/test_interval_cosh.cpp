@@ -1,4 +1,4 @@
-// test_interval_cosh - interval cosh: the hyperbolic cosine of a box
+// test_interval_cosh - interval cosh: the hyperbolic cosine of an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -41,7 +41,7 @@ void cosh_on_known_boxes(const std::string &b) {
     const std::vector<double> sup{
         std::cosh(2.0), std::cosh(2.0), std::cosh(2.0), std::cosh(3.0), 1.0,
         std::cosh(1.0), std::cosh(1.0)};
-    check(close(R.inf(), inf) && close(R.sup(), sup), b + ": cosh of known boxes");
+    check(close(R.inf(), inf) && close(R.sup(), sup), b + ": cosh of known intervals");
     const Interval S = Interval::stack({I, I}).cosh();
     check(S.inf().shape() == std::vector<int64_t>({2, 7}), b + ": a batch has a batch shape");
     check(close(S.sup().slice(0, 1, 2).reshape({7}), R.sup()), b + ": a batch member");

@@ -1,4 +1,4 @@
-// mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box (CORALean)
+// mat_zonotope - lean::MatZonotope: a matrix zonotope of exact values plus an error interval
 //
 // See also: lean/request.h, lean/zonotope.h
 
@@ -37,7 +37,7 @@ namespace cora::lean {
 
 namespace {
 
-// The error box of an exact set: a rows x cols matrix of zeros in the current dtype.
+// The error interval of an exact set: a rows x cols matrix of zeros in the current dtype.
 Interval aux_zero_box(int64_t rows, int64_t cols, const std::string &dtype) {
     Json zero = Json::object(), data = Json::array();
     for (int64_t i = 0; i < rows * cols; ++i) {
@@ -115,7 +115,7 @@ MatZonotope MatZonotope::expm_independent(int64_t max_order) const {
     return aux_set("matZonotope.expmInd", {{"mZ", *this}, {"maxOrder", max_order}});
 }
 
-// The norm of the box, and the exact test of a point or the origin.
+// The norm of the interval, and the exact test of a point or the origin.
 double MatZonotope::norm(const std::string &type, int64_t steps) const {
     return ask("matZonotope.norm", {{"mZ", *this}, {"type", type}, {"steps", steps}})
         .get<double>("value");
@@ -138,7 +138,7 @@ Zonotope MatZonotope::zonotope() const {
 
 // Crossing -----------------------------------------------------------------------------------
 
-// The wire form is {c, G, E}: the center, a list of generator matrices and the error box.
+// The wire form is {c, G, E}: the center, a list of generator matrices and the error interval.
 Json MatZonotope::to_json() const {
     Json generators = Json::array();
     for (const Tensor &G : G_) {

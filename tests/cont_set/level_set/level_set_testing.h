@@ -4,7 +4,7 @@
 //           Expr f = test::circle(1, 1, 0.5);   Interval I = test::box({0, 0}, {2, 2});
 //
 // Sets:
-//           the circle (x - cx)^2 + (y - cy)^2 - r^2 of two states, boxes of host numbers
+//           the circle (x - cx)^2 + (y - cy)^2 - r^2 of two states, intervals of host numbers
 //
 // See also: testing.h
 
@@ -31,7 +31,7 @@ inline cora::tensor::Expr circle(double cx, double cy, double r) {
     return cora::tensor::pow(x - cx, 2) + cora::tensor::pow(y - cy, 2) - r * r;
 }
 
-/// The box [lo, hi] of host numbers.
+/// The interval [lo, hi] of host numbers.
 inline cora::sets::Interval box(const std::vector<double> &lo, const std::vector<double> &hi) {
     return {vec(lo), vec(hi)};
 }

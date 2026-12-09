@@ -132,7 +132,7 @@ void bind_hybrid(py::module_ &m) {
             py::arg("X"), py::arg("U") = py::none(), docs::LinearReset_evaluate);
     py::class_<Transition>(m, "Transition", docs::Transition)
         .def(py::init([](const py::object &guard, const LinearReset &reset, int64_t target) {
-                 // a box guard is held as its polytope
+                 // an interval guard is held as its polytope
                  if (py::isinstance<Interval>(guard)) {
                      return Transition(py::cast<Interval>(guard), reset, target);
                  }

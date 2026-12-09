@@ -2,9 +2,9 @@
 //
 //           I = {x | inf <= x <= sup}
 //
-// Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix
+// Batch first, as PyTorch (#163): an interval has the bounds (batch..., n), an interval matrix
 // (Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods here,
-// its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).
+// its exponential is in linear_sys/mat_exp. In a matrix operation an interval is the column (n, 1).
 // Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), its
 // bounds keep n. Immutable: every operation returns a new interval.
 //
@@ -19,7 +19,7 @@
 //           Interval I = S.interval();
 //
 // Inputs:
-//           inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix
+//           inf - lower bounds (batch..., n) of an interval, (batch..., r, c) of an interval matrix
 //           sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with inf <=
 //             sup
 //           center - center of an interval matrix (batch..., r, c)
@@ -30,8 +30,9 @@
 //           S - a set of dimension n, of any class
 //
 // Outputs:
-//           I - the box with the bounds inf and sup; the empty box of dimension n; the box {0}; the
-//             box (-Inf, Inf)^n; the smallest box around the points; the smallest box around S
+//           I - the interval with the bounds inf and sup; the empty interval of dimension n; the
+//             interval {0}; the interval (-Inf, Inf)^n; the tightest interval enclosure of the
+//             points; the tightest interval enclosure of S
 //           A - the interval matrix with the bounds inf and sup; the one with the bounds center -
 //             |delta| and center + |delta|
 //

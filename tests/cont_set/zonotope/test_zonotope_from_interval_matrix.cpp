@@ -39,7 +39,7 @@ int main() {
               b + ": the radius on the entry of each generator");
         check(close(M.interval().inf(), A.infimum(), 1e-15) &&
                   close(M.interval().sup(), A.supremum(), 1e-15),
-              b + ": the box is the interval matrix");
+              b + ": the interval is the interval matrix");
     });
     check(test::raises([&] { Zonotope::from_interval_matrix(Interval::empty(2)); },
                        Error::not_supported),

@@ -1,8 +1,8 @@
 // test_con_zonotope_cut - ConZonotope::cut: the rows of a polytope kept on the factors
 //
 // A square cut by a halfspace, by a hyperplane with a halfspace, and by a polytope beyond it, by
-// hand. On random sets a point of the set that lies in the polytope is in the box of the cut, and
-// the cut of an image is the image of the cut (the stated properties).
+// hand. On random sets a point of the set that lies in the polytope is in the interval enclosure of
+// the cut, and the cut of an image is the image of the cut (the stated properties).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
@@ -51,7 +51,7 @@ void by_hand(const std::string &b) {
           b + ": the rows stay rows (an equality is two)");
 }
 
-/// Stated properties: a point of the set in the polytope is in the box; the image commutes.
+/// Stated properties: a point of the set in the polytope is in the interval; the image commutes.
 void properties(const std::string &b) {
     cora::Rng rng(17);
     for (int trial = 0; trial < 4; ++trial) {
@@ -66,7 +66,7 @@ void properties(const std::string &b) {
                 check(!I.is_empty() && test::inside_box(p, I), b + ": a point of both is boxed");
             }
         }
-        // the image under M: its box holds M p
+        // the image under M: its interval enclosure holds M p
         const Tensor M = Tensor({{0.5, 1.0}, {-1.0, 0.2}});
         const Interval IM = K.linear_map(M).interval_tight(5);
         for (int64_t j = 0; j < points.shape()[1]; ++j) {

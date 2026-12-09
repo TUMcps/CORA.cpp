@@ -2,8 +2,8 @@
 //
 // Equal data denote one set: a set equals itself and its compact form, a different generator or
 // exponent breaks it, the generator order and the sign of independent generators do not matter,
-// and renamed (reordered) identifiers are aligned. A zonotope or a box is compared as a polynomial
-// zonotope.
+// and renamed (reordered) identifiers are aligned. A zonotope or an interval is compared as a
+// polynomial zonotope.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -77,7 +77,7 @@ int main() {
         const Zonotope Z(vec({1.0, 2.0}), Tensor::from_data({1, 0, 0, 2}, {2, 2}));
         check(PolyZonotope(Z).isequal(Z) && !P.isequal(Z), b + ": a zonotope");
         const Interval I(vec({0.0, 1.0}), vec({2.0, 5.0}));
-        check(PolyZonotope(I).isequal(I) && !P.isequal(I), b + ": a box");
+        check(PolyZonotope(I).isequal(I) && !P.isequal(I), b + ": an interval");
     });
     check(test::raises([] { PolyZonotope::origin(2).isequal(PolyZonotope::origin(2), -1.0); },
                        Error::wrong_value),

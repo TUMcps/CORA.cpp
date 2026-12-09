@@ -1,4 +1,4 @@
-// test_interval_vertices_3d - interval vertices_3d: the eight corners of a box
+// test_interval_vertices_3d - interval vertices_3d: the eight corners of an interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -36,7 +36,7 @@ bool has_corner(const std::vector<Point3> &corners, const Point3 &p) {
 void the_corners_of_a_box(const std::string &b) {
     const Interval I(test::vec({0, -1, 2}), test::vec({1, 3, 5}));
     const std::vector<std::vector<Point3>> V = I.vertices_3d();
-    check(V.size() == 1 && V[0].size() == 8, b + ": eight corners of one box");
+    check(V.size() == 1 && V[0].size() == 8, b + ": eight corners of one interval");
     for (double x : {0.0, 1.0}) {
         for (double y : {-1.0, 3.0}) {
             for (double z : {2.0, 5.0}) {

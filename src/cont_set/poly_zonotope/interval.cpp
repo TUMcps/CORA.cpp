@@ -1,8 +1,8 @@
-// interval - the box around a polynomial zonotope
+// interval - the interval enclosure of a polynomial zonotope
 //
-// The box of the enclosing zonotope (the one that zonotope returns), which bounds every factor
-// product by [-1, 1], or by [0, 1] for even exponents. Tighter bounds (splitting the factors,
-// branch and bound, Bernstein polynomials) are not available.
+// The interval enclosure of the enclosing zonotope (the one that zonotope returns), which bounds
+// every factor product by [-1, 1], or by [0, 1] for even exponents. Tighter bounds (splitting the
+// factors, branch and bound, Bernstein polynomials) are not available.
 //
 // Syntax:
 //           I = pZ.interval();
@@ -11,7 +11,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           I - a box of dimension n that contains the set
+//           I - an interval of dimension n that contains the set
 //
 // See also: zonotope
 
