@@ -161,42 +161,42 @@ jobs:
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^unit$' "${filter[@]}"
       - name: test oracle
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' oracle ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^oracle$' "${filter[@]}"
       - name: test backend-eigen
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' backend-eigen ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^backend-eigen$' "${filter[@]}"
       - name: test backend-torch
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' backend-torch ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^backend-torch$' "${filter[@]}"
       - name: test gradcheck
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' gradcheck ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^gradcheck$' "${filter[@]}"
       - name: test python
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' python ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^python$' "${filter[@]}"
       - name: test example
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' example ') }}
@@ -204,7 +204,7 @@ jobs:
           TESTS: ${{ inputs.tests }}
           BUILD_LABELS: ${{ inputs.build_labels }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           # a build of some labels only (torch-tests) lacks the ARCH benchmark programs: plain examples
           case " $BUILD_LABELS " in "  " | *" benchmark "*) ;; *) filter+=(-E '^examples/benchmark_') ;; esac
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^example$' "${filter[@]}"
@@ -213,12 +213,12 @@ jobs:
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j4 --output-on-failure -L '^long$' "${filter[@]}"
       - name: test benchmark
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(format(' {0} ', inputs.labels), ' benchmark ') }}
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file shard.txt)
+          filter=(); [ "$TESTS" = ALL ] || filter=(-R "$TESTS"); [ ! -f shard.txt ] || filter=(--tests-from-file "$PWD/shard.txt")
           ctest --preset ${{ inputs.preset }} -j2 --output-on-failure -L '^benchmark$' "${filter[@]}"
