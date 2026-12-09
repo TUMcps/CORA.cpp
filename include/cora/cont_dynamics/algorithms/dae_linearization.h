@@ -41,12 +41,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <string>
 #include <tuple>
 #include <vector>
+
+namespace cora::dynamics {
+class NonlinDASys;
+struct DaeDecomposition;
+} // namespace cora::dynamics
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step
@@ -92,6 +99,11 @@ struct DaeLinearization {
                           "reachable set); order 3 is CORA's priv_linError_thirdOrder");
         }
     }
+
+    /// The steps on `sys` from `problem`, with an optional decomposition into subsystems, each with
+    /// the algebraic variables. They refer to `sys` and `decomposition`, which must outlive them.
+    Steps<> start(const NonlinDASys &sys, const ReachProblem<> &problem,
+                  const DaeDecomposition *decomposition) const;
 };
 
 } // namespace cora::dynamics::alg

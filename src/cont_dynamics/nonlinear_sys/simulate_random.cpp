@@ -37,7 +37,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -81,7 +81,7 @@ void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, in
 
 /// Raises if the inputs of NonlinearSys::simulate_random with an algorithm of one's own are wrong.
 void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, int64_t m,
-                      const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) {
+                      const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg) {
     aux_check_inputs(problem, points, m);
     validate_options(alg);
 }
@@ -121,10 +121,10 @@ Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
 
 // An algorithm of one's own -----------------------------------------------------------------------
 
-Trajectory
-NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
-                              const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
-                              int64_t points, Rng &rng) const {
+Trajectory NonlinearSys::simulate_random(
+    const RandomSimulationProblem &problem,
+    const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg, int64_t points,
+    Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

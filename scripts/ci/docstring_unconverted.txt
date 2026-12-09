@@ -19,7 +19,6 @@ src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp
 src/cont_dynamics/linear_sys/private/priv_krylov_rounding.h
 src/cont_dynamics/linear_sys/private/priv_krylov_subspace.cpp
 src/cont_dynamics/linear_sys/private/priv_krylov_windows.cpp
-src/cont_dynamics/linear_sys/private/priv_reach_krylov.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_standard.cpp
 src/cont_dynamics/linear_sys/private/priv_steps.h
 src/cont_dynamics/linear_sys/private/priv_taylor_lin_sys.cpp
@@ -66,7 +65,6 @@ src/cont_dynamics/nonlinear_sys/private/priv_poly_ops.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_poly_quad.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_poly_reach.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_poly_window.cpp
-src/cont_dynamics/nonlinear_sys/private/priv_reach_poly_adaptive.cpp
 src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp

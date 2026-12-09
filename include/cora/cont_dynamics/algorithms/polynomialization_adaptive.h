@@ -44,10 +44,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/options.h"
 
 #include <tuple>
 #include <vector>
+
+namespace cora::dynamics {
+class NonlinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size
@@ -87,6 +94,11 @@ struct PolynomializationAdaptive {
                   options::positive().but({.finite = false})),
             field("fuel", &PolynomializationAdaptive::fuel, options::fuel));
     }
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<sets::PolyZonotope> start(const NonlinearSys &sys,
+                                    const ReachProblem<sets::PolyZonotope> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

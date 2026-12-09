@@ -1959,8 +1959,8 @@ inline constexpr const char *LinParamSys_dim =
 // LinParamSys_reach
 inline constexpr const char *LinParamSys_reach =
     "The reachable sets from problem.initial_set over the steps of t_final / time_step, for "
-    "every u(t) in problem.input_set (needs B) if there is one. time_point is empty if the "
-    "algorithm does not compute it.";
+    "every u(t) in problem.input_set (needs B), by the algorithm (alg::LinParamStandard or "
+    "one of one's own); time_point is empty if it computes none.";
 
 // LinParamSys_type
 inline constexpr const char *LinParamSys_type = "Whether the parameters are constant or varying.";
@@ -2107,8 +2107,8 @@ inline constexpr const char *LinearSysDT_output_set =
 // LinearSysDT_reach
 inline constexpr const char *LinearSysDT_reach =
     "The reachable states at the multiples of the sampling time: time_point, from "
-    "problem.initial_set under u_nom + U and W; the outputs, under V, are output_set(R, "
-    "problem).";
+    "problem.initial_set under u_nom + U and W, by the algorithm (alg::DiscreteStandard or "
+    "one of one's own); the outputs, under V, are output_set(R, problem).";
 
 // LinearSysDT_simulate
 inline constexpr const char *LinearSysDT_simulate =
@@ -2232,8 +2232,9 @@ inline constexpr const char *LinearSys_post =
 
 // LinearSys_reach
 inline constexpr const char *LinearSys_reach =
-    "The reachable sets from problem.initial_set over ceil(t_final / time_step) steps, for "
-    "every u(t) in problem.input_set (needs B) if there is one.";
+    "The reachable sets from problem.initial_set to t_final, for every u(t) in "
+    "problem.input_set (needs B), by the algorithm (alg::Standard, alg::Krylov, one of one's "
+    "own); Krylov's sets are those of the output.";
 
 // LinearSys_simulate
 inline constexpr const char *LinearSys_simulate =
@@ -2541,8 +2542,8 @@ inline constexpr const char *NonlinearARX_output_dim = "The number q of outputs.
 // NonlinearARX_reach
 inline constexpr const char *NonlinearARX_reach =
     "The reachable outputs: the window of the first p outputs problem.initial_set (p q) under "
-    "u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the input "
-    "u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.";
+    "u_nom + U, by the algorithm (alg::DiscreteLinearization or one of one's own): the "
+    "outputs, in time_point.";
 
 // NonlinearARX_simulate
 inline constexpr const char *NonlinearARX_simulate =
@@ -2607,8 +2608,8 @@ inline constexpr const char *NonlinearSysDT_post =
 // NonlinearSysDT_reach
 inline constexpr const char *NonlinearSysDT_reach =
     "The reachable states from problem.initial_set under problem.input_set at the times "
-    "k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization "
-    "in `error`; the outputs are output_set(R, ...).";
+    "k*time_step: time_point, with the linearization errors in `error`, by the algorithm "
+    "(alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).";
 
 // NonlinearSysDT_simulate
 inline constexpr const char *NonlinearSysDT_simulate =
@@ -2644,7 +2645,9 @@ inline constexpr const char *NonlinearSys_post =
 
 // NonlinearSys_reach
 inline constexpr const char *NonlinearSys_reach =
-    "The reachable sets from problem.initial_set with the input set problem.input_set.";
+    "The reachable sets from problem.initial_set with the input set problem.input_set, by the "
+    "algorithm: a built-in one (alg::Linearization, alg::LinearizationAdaptive) or one of "
+    "one's own with run(sys, problem) or start(sys, problem).";
 
 // NonlinearSys_simulate
 inline constexpr const char *NonlinearSys_simulate =

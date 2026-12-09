@@ -19,7 +19,7 @@
 // Outputs:
 //           the reduced set
 //
-// See also: priv_poly_adaptive.h, priv_reach_poly_adaptive.cpp
+// See also: priv_poly_adaptive.h
 //
 // References:
 //    [1] M. Wetzlinger, A. Kulmburg, M. Althoff. "Adaptive parameter tuning for reachability

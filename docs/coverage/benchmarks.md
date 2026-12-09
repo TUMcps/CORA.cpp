@@ -11,7 +11,7 @@ column of its own and is left out of the bit-exact numerator and denominator, as
 rows (constructors and accessors, `is_plumbing`; no operation to compare).
 A header counts a row only if the .cpp file that implements it executed a line.
 
-Over the 85 instances, 2321 of 2410 rows (96.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2320 of 2409 rows (96.3%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Per instance
 
@@ -75,7 +75,7 @@ Over the 85 instances, 2321 of 2410 rows (96.3%) that they execute and that can 
 | RND05 | 12 | 4 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 2/2 |
 | RND06 | not measured: failed or over 3600 s | | | | | | | | | |
 | ROBE25_1 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
-| ROBE25_2 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
+| ROBE25_2 | 31 | 18 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 17/17 |
 | ROBE25_3 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
 | SPRE22 | 71 | 50 | 2 | 17 | 2 | 0 | 0 | 13 | 12 | 46/46 |
 | SRA01 | 59 | 40 | 2 | 15 | 2 | 0 | 0 | 10 | 11 | 38/38 |
@@ -159,11 +159,14 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 
 ## Files with no CORA counterpart
 
-- `include/cora/cont_dynamics/algorithms.h`: 61 instances
+- `include/cora/cont_dynamics/algorithms.h`: 56 instances
+- `include/cora/cont_dynamics/algorithms/algorithm.h`: 5 instances
+- `include/cora/cont_dynamics/algorithms/steps.h`: 5 instances
 - `include/cora/cont_set/dimension_set.h`: 2 instances
 - `include/cora/cont_set/empty_mask.h`: 80 instances
 - `include/cora/cont_set/mask.h`: 16 instances
 - `include/cora/cont_set/set.h`: 77 instances
+- `include/cora/global/options.h`: 5 instances
 - `include/cora/global/tensor/tolerance.h`: 53 instances
 - `include/cora/hybrid_dynamics/region.h`: 25 instances
 - `src/cont_dynamics/linear_sys/basic.cpp`: 49 instances
@@ -226,7 +229,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/cont_set/private/priv_matrix_set.cpp`: 1 instance
 - `src/cont_set/cont_set/private/priv_rand_point.cpp`: 18 instances
 - `src/cont_set/interval/basic.cpp`: 33 instances
-- `src/cont_set/interval/from_matrix_bounds.cpp`: 1 instance
 - `src/cont_set/interval/operators.cpp`: 33 instances
 - `src/cont_set/interval/private/priv_empty.cpp`: 3 instances
 - `src/cont_set/interval/private/priv_join.cpp`: 1 instance
@@ -263,6 +265,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/zonotope/private/priv_zonotope_of_point.cpp`: 6 instances
 - `src/global/backend/eigen.cpp`: 85 instances
 - `src/global/backend/host_tensor.cpp`: 85 instances
+- `src/global/backend/lean.cpp`: 5 instances
 - `src/global/error.cpp`: 4 instances
 - `src/global/exact_time.h`: 22 instances
 - `src/global/expr/basic.cpp`: 30 instances
@@ -294,6 +297,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/expr/times.cpp`: 30 instances
 - `src/global/expr/variable_columns.cpp`: 30 instances
 - `src/global/lazy_rank.h`: 6 instances
+- `src/global/options_check.cpp`: 5 instances
 - `src/global/rng/private/priv_mix.cpp`: 26 instances
 - `src/global/rng/uniform.cpp`: 26 instances
 - `src/global/scalar_interval.h`: 2 instances
@@ -327,6 +331,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/operators.cpp`: 7 instances
 - `src/global/tensor/ops.cpp`: 59 instances
 - `src/global/tensor/pinv.cpp`: 1 instance
+- `src/global/tensor/private/priv_backend_registry.cpp`: 5 instances
 - `src/global/tensor/private/priv_batch_with.cpp`: 12 instances
 - `src/global/tensor/private/priv_default.cpp`: 85 instances
 - `src/global/tensor/private/priv_fix_columns.cpp`: 5 instances
@@ -761,7 +766,7 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>ROBE25_2: 18/18</summary>
+<details><summary>ROBE25_2: 17/17</summary>
 
 `contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 

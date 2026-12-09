@@ -67,18 +67,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
-#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/cont_dynamics/algorithms/linearization.h"
 #include "cora/cont_dynamics/algorithms/linearization_adaptive.h"
 #include "cora/cont_dynamics/algorithms/name_of.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
-#include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -114,25 +110,6 @@ const alg::Linearization &aux_fixed(const alg::NonlinearReach &alg, const char *
     }
     return *fixed;
 }
-
-/// The sets of reach from the first step on, the same for the sets of both algorithms: init for
-/// the first step, post for each one after it.
-template <class Reach, class Step, class Start, class Init, class Post>
-Reach aux_steps(const Start &X0, int steps, double time_step, Init init, Post post) {
-    Reach R;
-    R.time_point.push_back(X0);
-    Step step = init();
-    for (int k = 1; k < steps; ++k) {
-        R.time_interval.push_back(step.time_interval);
-        R.time_point.push_back(step.time_point);
-        step = post(step);
-    }
-    R.time_interval.push_back(step.time_interval);
-    R.time_point.push_back(step.time_point);
-    R.time_step = time_step;
-    return R;
-}
-
 
 /// One step on polynomial zonotopes by the algorithm: "poly" or "lin".
 PolyNonlinearStep aux_poly_step(const NonlinearSys &sys, const PolyZonotope &R, const Tensor &error,
@@ -307,24 +284,15 @@ NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<
 // The reachable sets ------------------------------------------------------------------------------
 
 ReachSet<> NonlinearSys::reach(const ReachProblem<> &problem,
-                               const alg::NonlinearReach &alg) const {
+                               const alg::ReachOf<NonlinearSys> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the adaptive algorithm tunes its steps
-    if (const auto *adaptive = std::get_if<alg::LinearizationAdaptive>(&alg)) {
-        return priv_reach_adaptive(*this, problem, *adaptive);
-    }
-    // 2. the step size
-    const double time_step = std::get<alg::Linearization>(alg).time_step;
-    // 3. the start set, the first step, then the step after each one
-    return aux_steps<ReachSet<>, NonlinearStep>(
-        *problem.initial_set, priv_num_steps(problem.t_final, time_step), time_step,
-        [&] { return init_reach(*problem.initial_set, problem.input_set, alg); },
-        [&](const NonlinearStep &step) { return post(step, problem.input_set, alg); });
+    // 1. the reachable sets, computed by the algorithm
+    return alg.run(*this, problem);
 }
 
 
@@ -420,68 +388,16 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
             next.time_point.reduce(alg.zonotope_order), next.error};
 }
 
-ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
-                                           const alg::PolyNonlinearReach &alg) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, problem);
-    }
-
-    // 1. the start set, the first step, then the step after each one, by the algorithm's own steps
-    return std::visit(
-        [&](const auto &options) {
-            // init_reach from the start set, then post from each step
-            return aux_steps<ReachSet<PolyZonotope>, PolyNonlinearStep>(
-                *problem.initial_set, priv_num_steps(problem.t_final, options.time_step),
-                options.time_step,
-                [&] { return init_reach(*problem.initial_set, problem.input_set, options); },
-                [&](const PolyNonlinearStep &step) {
-                    return post(step, problem.input_set, options);
-                });
-        },
-        alg);
-}
-
-ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
-                                           const alg::PolynomializationAdaptive &alg) const {
+ReachSet<PolyZonotope>
+NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
+                    const alg::ReachOf<NonlinearSys, PolyZonotope> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the steps are tuned by the algorithm
-    return priv_reach_poly_adaptive(*this, problem, alg);
-}
-
-
-// An algorithm of one's own -----------------------------------------------------------------------
-
-ReachSet<>
-NonlinearSys::reach(const ReachProblem<> &problem,
-                    const alg::CustomOf<ReachSet<>, NonlinearSys, ReachProblem<>> &alg) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, alg);
-    }
-
-    // 1. the reachable sets, computed by the algorithm of the user
-    return alg.run(*this, problem);
-}
-
-ReachSet<PolyZonotope> NonlinearSys::reach(
-    const ReachProblem<PolyZonotope> &problem,
-    const alg::CustomOf<ReachSet<PolyZonotope>, NonlinearSys, ReachProblem<PolyZonotope>> &alg)
-    const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, alg);
-    }
-
-    // 1. the reachable sets, computed by the algorithm of the user
+    // 1. the reachable sets, computed by the algorithm
     return alg.run(*this, problem);
 }
 

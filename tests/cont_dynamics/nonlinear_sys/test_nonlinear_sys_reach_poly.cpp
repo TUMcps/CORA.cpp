@@ -173,8 +173,12 @@ int main() {
               },
               Error::not_supported),
           "init_reach: tensor order 2");
-    check(test::raises([&] { sys.reach({.t_final = 1.0}, alg::PolyNonlinearReach{options(0.01)}); },
-                       Error::wrong_value),
+    check(test::raises(
+              [&] {
+                  sys.reach(ReachProblem<PolyZonotope>{.t_final = 1.0},
+                            alg::PolyNonlinearReach{options(0.01)});
+              },
+              Error::wrong_value),
           "reach: no initial set");
     ChecksScope off(false);
     check(sys.init_reach(start(), std::nullopt, options(0.01)).error.shape()[0] == 2,

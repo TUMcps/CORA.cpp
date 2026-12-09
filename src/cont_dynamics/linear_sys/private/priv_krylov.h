@@ -9,7 +9,7 @@
 // Syntax:
 //           KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
 //
-// See also: priv_reach_krylov, LinearSys::reach
+// See also: alg::Krylov::Steps, LinearSys::reach
 //
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
@@ -34,14 +34,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/krylov.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -304,14 +302,6 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
 /// terms of each generator in its subspace plus the box of their remainders and subspace errors.
 sets::Zonotope priv_krylov_input_solution(const HostMatVec &A, const sets::Zonotope &V,
                                           const alg::Krylov &alg, double t_final);
-
-/// The sets of reach with alg::Krylov from R0 with the input set (none: no input); with
-/// on_time_interval, the time-interval sets go to it and none are stored.
-ReachSet<>
-priv_reach_krylov(const LinearSys &sys, const sets::Zonotope &R0,
-                  const std::optional<sets::Zonotope> &input_set, const alg::Krylov &alg,
-                  double t_final,
-                  const std::function<void(const sets::Zonotope &)> &on_time_interval = nullptr);
 
 } // namespace cora::dynamics
 

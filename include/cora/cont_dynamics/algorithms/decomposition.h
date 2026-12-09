@@ -36,6 +36,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 
@@ -44,6 +46,10 @@
 #include <string>
 #include <tuple>
 #include <vector>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "decomp": as fromStart, but the state is split into the blocks of
@@ -91,6 +97,13 @@ struct Decomposition {
             next = block[1] + 1;
         }
     }
+
+    /// Raises if the partition does not end at the last state of `sys`.
+    void check(const LinearSys &sys, const ReachProblem<> &problem) const;
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

@@ -34,9 +34,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class LinParamSys;
+}
 
 namespace cora::dynamics::alg {
 /// The reach of a linear parametric system: the exponential of the matrix set to intermediate_terms
@@ -73,6 +78,12 @@ struct LinParamStandard {
         cora::option::check_value(type, "taylor_terms (>= intermediate_terms)",
                                   cora::option::at_least(intermediate_terms), taylor_terms);
     }
+
+    /// Raises if the horizon of `problem` is below one step.
+    void check(const LinParamSys &sys, const ReachProblem<> &problem) const;
+
+    /// The reachable sets of `sys` for `problem`, with time points only if comp_time_point.
+    ReachSet<> run(const LinParamSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

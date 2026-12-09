@@ -43,7 +43,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/hybrid_identify.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/settings.h"
@@ -100,7 +100,7 @@ HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
 
 HybridAutomaton
 HybridAutomaton::identify(const Trajectory &trajectories,
-                          const alg::Custom<HybridAutomaton(const Trajectory &)> &alg) {
+                          const alg::Algorithm<HybridAutomaton(const Trajectory &)> &alg) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

@@ -77,30 +77,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "cont_dynamics/linear_sys/private/priv_block.h"
-#include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/decomposition.h"
 #include "cora/cont_dynamics/algorithms/from_start.h"
 #include "cora/cont_dynamics/algorithms/krylov.h"
-#include "cora/cont_dynamics/algorithms/linear_reach.h"
 #include "cora/cont_dynamics/algorithms/standard.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
 #include "cora/cont_dynamics/algorithms/wrapping_free.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/error.h"
-#include "cora/global/options.h"
 #include "cora/global/settings.h"
-#include "cora/global/sparse_matrix.h"
-#include "cora/global/tensor/tensor.h"
 
 #include <functional>
-#include <memory>
-#include <string>
-#include <variant>
+#include <utility>
 
 using namespace cora::sets;
 
@@ -109,102 +100,13 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The steps ---------------------------------------------------------------------------------------
-
-/// The step's propagation e^{A dt}, its correction matrix F and the number of steps.
-struct Step {
-    Tensor e_adt;
-    Interval F;
-    int steps;
-};
-
-Step aux_step(const LinearSys &sys, double time_step, int taylor_terms, double t_final) {
-    return {(sys.A() * time_step).expm(), sys.correction_matrix_state(time_step, taylor_terms),
-            priv_num_steps(t_final, time_step)};
-}
-
-// The sets of the algorithm, without the step size that the result records.
-ReachSet<> aux_reach(const LinearSys &sys, const ReachProblem<> &problem,
-                     const alg::LinearReach &alg) {
-    const Zonotope &X0 = *problem.initial_set;
-    const double t_final = problem.t_final;
-    // from_start is decomposition with the whole state as one block
-    if (const auto *a = std::get_if<alg::FromStart>(&alg)) {
-        return priv_reach_from_start(sys, X0, problem.input_set, a->time_step, a->taylor_terms,
-                                     a->zonotope_order, priv_one_block(sys.dim()),
-                                     priv_num_steps(t_final, a->time_step));
-    }
-    if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
-        return priv_reach_from_start(sys, X0, problem.input_set, a->time_step, a->taylor_terms,
-                                     a->zonotope_order, a->partition,
-                                     priv_num_steps(t_final, a->time_step));
-    }
-    if (problem.input_set) {
-        // The step's propagation, curvature and input solution are the same for every step.
-        const Zonotope &U = *problem.input_set;
-        if (const auto *a = std::get_if<alg::Standard>(&alg)) {
-            const Step s = aux_step(sys, a->time_step, a->taylor_terms, t_final);
-            const InputSolution in = sys.input_solution(U, a->time_step, a->taylor_terms);
-            return priv_reach_standard(X0, s.e_adt, s.F, in, s.steps, a->zonotope_order);
-        }
-        const auto &a = std::get<alg::WrappingFree>(alg);
-        const Step s = aux_step(sys, a.time_step, a.taylor_terms, t_final);
-        const InputSolution in = sys.input_solution(U, a.time_step, a.taylor_terms);
-        return priv_reach_wrappingfree(X0, s.e_adt, s.F, in, s.steps);
-    }
-    if (const auto *a = std::get_if<alg::Standard>(&alg)) {
-        const Step s = aux_step(sys, a->time_step, a->taylor_terms, t_final);
-        return priv_reach_standard(X0, s.e_adt, s.F, s.steps);
-    }
-    const auto &a = std::get<alg::WrappingFree>(alg);
-    const Step s = aux_step(sys, a.time_step, a.taylor_terms, t_final);
-    return priv_reach_wrappingfree(X0, s.e_adt, s.F, s.steps);
-}
-
-/// The Krylov steps (of a checked single system and initial set), each time-interval set handed
-/// to on_time_interval when given (then nothing is stored).
-ReachSet<> aux_reach_krylov(const LinearSys &sys, const ReachProblem<> &problem,
-                            const alg::Krylov &alg,
-                            const std::function<void(const Zonotope &)> &on_time_interval) {
-    ReachSet<> R = priv_reach_krylov(sys, *problem.initial_set, problem.input_set, alg,
-                                     problem.t_final, on_time_interval);
-    R.time_step = alg.time_step;
-    return R;
-}
-
-
-// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::reach are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
-                      const alg::LinearReach &alg) {
+                      const alg::ReachOf<LinearSys> &alg) {
     self.validate(problem);
     validate_options(alg);
-    if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
-        if (!(a->partition.back()[1] == self.dim() - 1)) {
-            CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
-                                              std::to_string(self.dim() - 1) + ", got " +
-                                              std::to_string(a->partition.back()[1]));
-        }
-    }
-}
-
-/// Raises if the inputs of LinearSys::reach are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, const alg::Krylov &alg,
-                      const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
-    self.validate(problem);
-    validate_options(alg);
-    if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2))) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reach: alg::Krylov takes a single system and initial set"));
-    }
-}
-
-/// Raises if the inputs of LinearSys::reach with an algorithm of one's own are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
-                      const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) {
-    self.validate(problem);
-    validate_options(alg);
+    alg.check(self, problem);
 }
 
 } // namespace
@@ -212,60 +114,35 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const {
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
+                            const alg::ReachOf<LinearSys> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the sets of the algorithm
-    ReachSet<> R = aux_reach(*this, problem, alg);
-    // 2. the step size
-    R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
-    // 3. the reachable sets
-    return R;
+    // 1. the reachable sets, computed by the algorithm
+    return alg.run(*this, problem);
 }
 
-
-// Krylov ------------------------------------------------------------------------------------------
-
-ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg) const {
-    // check inputs
-    InputChecks checks;
-
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, alg, A_sparse_, A_);
-    }
-    // 1. the Krylov steps, every set kept
-    return aux_reach_krylov(*this, problem, alg, nullptr);
-}
-
-ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg,
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg,
                             const std::function<void(const Zonotope &)> &on_time_interval) const {
     // check inputs
     InputChecks checks;
-
-    if (checks.on()) {
-        aux_check_inputs(*this, problem, alg, A_sparse_, A_);
-    }
-    // 1. the Krylov steps, every set handed on
-    return aux_reach_krylov(*this, problem, alg, on_time_interval);
-}
-
-
-// An algorithm of one's own -----------------------------------------------------------------------
-
-ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
-                            const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) const {
-    // check inputs
-    InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, problem, alg);
     }
 
-    // 1. the reachable sets, computed by the algorithm of the user
-    return alg.run(*this, problem);
+    // 1. the steps of the algorithm, and the step size that the result records
+    alg::Steps<> steps = alg.start(*this, problem);
+    ReachSet<> R;
+    R.time_step = steps.time_step();
+    // 2. each set over a step handed on, none stored
+    alg::for_each_step(std::move(steps),
+                       [&](const alg::Step<> &step) { on_time_interval(*step.time_interval); });
+    // 3. the step size only
+    return R;
 }
 
 } // namespace cora::dynamics

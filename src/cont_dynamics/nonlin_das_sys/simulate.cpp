@@ -41,7 +41,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
@@ -166,8 +166,8 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
 
 Trajectory NonlinDASys::simulate(
     const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
-    const alg::Custom<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
-                                 const Tensor &, double)> &alg) const {
+    const alg::Algorithm<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
+                                    const Tensor &, double)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

@@ -43,11 +43,18 @@
 
 #include "cora/cont_dynamics/algorithms/checks.h"
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <string>
 #include <tuple>
+
+namespace cora::dynamics {
+class NonlinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: as Linearization at
@@ -93,6 +100,11 @@ struct Polynomialization {
                           "order 2 has no static error and CORA's poly needs order > 2");
         }
     }
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<sets::PolyZonotope> start(const NonlinearSys &sys,
+                                    const ReachProblem<sets::PolyZonotope> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

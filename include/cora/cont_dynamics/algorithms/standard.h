@@ -9,6 +9,7 @@
 //
 // Syntax:
 //           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
+//           alg::Standard::Steps steps = alg::Standard{.time_step = 0.01}.start(sys, problem);
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
@@ -36,9 +37,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "standard": the sets of every step are enclosed and propagated.
@@ -62,6 +69,11 @@ struct Standard {
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
             field("zonotope_order", &Standard::zonotope_order, options::zonotope_order));
     }
+
+
+    /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
+    /// The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

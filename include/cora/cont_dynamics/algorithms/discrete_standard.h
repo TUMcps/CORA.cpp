@@ -30,9 +30,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSysDT;
+}
 
 namespace cora::dynamics::alg {
 /// The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced
@@ -53,6 +58,9 @@ struct DiscreteStandard {
         return std::make_tuple(
             field("zonotope_order", &DiscreteStandard::zonotope_order, options::zonotope_order));
     }
+
+    /// The reachable sets of `sys` for `problem`: the states at the sampling times.
+    ReachSet<> run(const LinearSysDT &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

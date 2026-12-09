@@ -39,12 +39,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
+#include "cora/cont_dynamics/algorithms/decomposition.h"
+#include "cora/cont_dynamics/algorithms/from_start.h"
 #include "cora/cont_dynamics/algorithms/krylov.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/linear_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/algorithms/linear_verify.h"
+#include "cora/cont_dynamics/algorithms/standard.h"
+#include "cora/cont_dynamics/algorithms/wrapping_free.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/cont_set.h"
@@ -307,8 +311,9 @@ class LinearSys {
 
     /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
     /// the problem and the options are checked as for a built-in algorithm.
-    Trajectory simulate(const SimulationProblem &problem,
-                        const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) const;
+    Trajectory
+    simulate(const SimulationProblem &problem,
+             const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) const;
 
     /// simulate from `points` random points of initial_set (any set), with as many random
     /// constant inputs of input_set if given; rng makes the points repeatable.
@@ -316,9 +321,10 @@ class LinearSys {
                                const alg::LinearSimulate &alg, int64_t points, Rng &rng) const;
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
-    Trajectory simulate_random(const RandomSimulationProblem &problem,
-                               const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg,
-                               int64_t points, Rng &rng) const;
+    Trajectory
+    simulate_random(const RandomSimulationProblem &problem,
+                    const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                    int64_t points, Rng &rng) const;
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -386,23 +392,20 @@ class LinearSys {
     /// taylor_terms are those of init_reach.
     ReachStep post(const ReachState &state, const alg::LinearReach &alg) const;
 
-    /// The reachable sets from problem.initial_set over ceil(t_final / time_step) steps, for every
-    /// u(t) in problem.input_set (needs B) if there is one.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const;
+    /// The reachable sets from problem.initial_set to t_final, for every u(t) in
+    /// problem.input_set (needs B), by the algorithm (alg::Standard, alg::Krylov, one of one's
+    /// own); Krylov's sets are those of the output.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg) const;
 
-    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
-    /// the problem and the options are checked as for a built-in algorithm.
-    ReachSet<> reach(const ReachProblem<> &problem,
-                     const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) const;
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<LinearSys>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
-    /// The output sets y = C x (the states without C) by the Krylov subspace algorithm, which
-    /// never forms a set of the state space; output_set must not be applied to them again.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg) const;
-
-    /// As reach with alg::Krylov, but each step's time-interval set is passed to on_time_interval
-    /// and nothing is stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the
-    /// returned ReachSet has no sets.
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg,
+    /// As reach, but each step's time-interval set is passed to on_time_interval and nothing is
+    /// stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the returned ReachSet has
+    /// no sets. The algorithm must go step by step (Error::not_supported otherwise).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg,
                      const std::function<void(const sets::Zonotope &)> &on_time_interval) const;
 
     /// The error of the trajectories of x' = A x + u from R0 against their linearization at t_c,
@@ -430,9 +433,9 @@ class LinearSys {
     /// and the options are checked as for a built-in algorithm.
     VerifyResult
     verify(const ReachProblem<> &problem, const std::vector<specification::Specification> &specs,
-           const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
-                                          const std::vector<specification::Specification> &)> &alg)
-        const;
+           const alg::Algorithm<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                             const std::vector<specification::Specification> &)>
+               &alg) const;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -443,7 +446,7 @@ class LinearSys {
 
     /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
     static LinearFit identify(const Trajectory &trajectories,
-                              const alg::Custom<LinearFit(const Trajectory &)> &alg);
+                              const alg::Algorithm<LinearFit(const Trajectory &)> &alg);
 
   private:
     // Private -------------------------------------------------------------------------------------

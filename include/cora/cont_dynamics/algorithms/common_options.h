@@ -10,7 +10,7 @@
 // Syntax:
 //           field("time_step", &S::time_step, options::time_step)
 //
-// See also: algorithms/standard.h, algorithms/custom.h
+// See also: algorithms/standard.h, algorithms/algorithm.h
 //
 // References: none (the options of the algorithms, not a method)
 

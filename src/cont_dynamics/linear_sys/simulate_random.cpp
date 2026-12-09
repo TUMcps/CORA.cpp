@@ -38,7 +38,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -74,7 +74,7 @@ void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points) {
 
 /// Raises if the inputs of LinearSys::simulate_random with an algorithm of one's own are wrong.
 void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points,
-                      const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) {
+                      const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) {
     aux_check_inputs(problem, points);
     validate_options(alg);
 }
@@ -116,7 +116,7 @@ Trajectory LinearSys::simulate_random(const RandomSimulationProblem &problem,
 
 Trajectory
 LinearSys::simulate_random(const RandomSimulationProblem &problem,
-                           const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                           const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg,
                            int64_t points, Rng &rng) const {
     // check inputs
     InputChecks checks;

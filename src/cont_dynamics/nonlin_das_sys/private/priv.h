@@ -21,11 +21,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <optional>
+#include <string>
 
 namespace cora::dynamics {
 
@@ -54,6 +58,24 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const sets::Zonotope &R, cons
                            const Tensor &error_x, const Tensor &error_y,
                            const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
                            const DaeDecomposition *decomposition, const alg::DaeLinearization &alg);
+
+/// The constant input of step k (0-based): none, the one given, or the row of step k (the last
+/// row if one row serves all steps).
+inline Tensor priv_dae_input(const ReachProblem<> &problem, const Tensor &like, int64_t m, int k) {
+    if (!problem.input) {
+        return like.zeros_like({m});
+    }
+    if (problem.input->ndim() == 1) {
+        return *problem.input;
+    }
+    const int64_t steps = problem.input->shape()[0];
+    if (k >= steps && steps != 1) {
+        CORA_FAIL(Error::dimension_mismatch, "reach: input has " + std::to_string(steps) +
+                                                 " rows, one per step, and step " +
+                                                 std::to_string(k + 1) + " has none");
+    }
+    return problem.input->slice(-2, steps == 1 ? 0 : k, steps == 1 ? 1 : k + 1).squeeze(-2);
+}
 
 } // namespace cora::dynamics
 

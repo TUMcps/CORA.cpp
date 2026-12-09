@@ -1,0 +1,142 @@
+// lin_param_standard - the algorithm "standard" of LinParamSys::reach
+//
+// The center of the input set becomes the constant input u_trans and the set loses it; without an
+// input set both are the origin. The first step starts from the initial set, every further one
+// from the step before; the steps cover [0, t_final] in floor(t_final / time_step) steps (up to
+// the step-count tolerance). Sets that explode are not detected. With comp_time_point false the
+// sets at the end of the steps are not computed, which the steps of the library do not allow: the
+// algorithm computes its result with run.
+//
+// Syntax:
+//           ReachSet<> R = alg.run(sys, problem);
+//
+// Inputs:
+//           sys - a linear parametric system
+//           problem - initial_set, input_set (needs B) and t_final
+//
+// Outputs:
+//           R.time_interval - the set of each step over [k dt, (k+1) dt]
+//           R.time_point - with comp_time_point, X0 and the set at the end of each step; else empty
+//           R.time_step - the step size dt
+//
+// See also: lin_param_standard.h, LinParamSys::reach, LinParamSys::init_reach
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       09-November-2026
+// Last update:   08-December-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/algorithms/lin_param_standard.h"
+#include "cont_dynamics/lin_param_sys/private/priv.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+
+using namespace cora::sets;
+
+namespace cora::dynamics::alg {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The input set without its center, which is the constant input u_trans; the zero set if
+/// there is no input set.
+std::pair<Zonotope, Tensor> aux_input_split(const Zonotope &R0,
+                                            const std::optional<Zonotope> &input, int64_t m) {
+    Zonotope U = Zonotope(R0.center().zeros_like({m}), R0.center().zeros_like({0, m}));
+    Tensor u_trans = U.center();
+    if (input) {
+        U = *input;
+        bool shifted = false;
+        for (double v : U.center().data()) {
+            shifted = shifted || v != 0;
+        }
+        if (shifted) {
+            u_trans = U.center();
+            U = U - u_trans;
+        }
+    }
+    return {U, u_trans};
+}
+
+/// The reach set with the initial set as its first time point, if the time points are computed.
+ReachSet<> aux_initial_sets(const Zonotope &R0, const LinParamStandard &options) {
+    ReachSet<> out;
+    out.time_step = options.time_step;
+    if (options.comp_time_point) {
+        out.time_point.push_back(R0);
+    }
+    return out;
+}
+
+/// The sets of a step appended to the reach set.
+void aux_append_step(ReachSet<> &out, const LinParamStep &R) {
+    out.time_interval.push_back(R.time_interval);
+    if (R.time_point) {
+        out.time_point.push_back(*R.time_point);
+    }
+}
+
+/// The steps of 0:dt:t_final: the sets of each, the first from the initial step, then the next.
+void aux_steps(ReachSet<> &out, LinParamStep R, const LinParamStandard &options, double t_final) {
+    const int steps =
+        static_cast<int>(std::floor(t_final / options.time_step + numerics::kStepCount));
+    for (int k = 0; k < steps; ++k) {
+        if (k > 0) {
+            R = priv_next_step(R, options);
+        }
+        aux_append_step(out, R);
+    }
+}
+
+/// Raises if the horizon is below one step.
+void aux_check_horizon(const ReachProblem<> &problem, const LinParamStandard &options) {
+    if (!(problem.t_final >= options.time_step)) {
+        CORA_FAIL(Error::wrong_value,
+                  "reach: t_final must be finite and at least one time_step, got " +
+                      std::to_string(problem.t_final));
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+void LinParamStandard::check(const LinParamSys &, const ReachProblem<> &problem) const {
+    // 1. the horizon holds a step
+    aux_check_horizon(problem, *this);
+}
+
+ReachSet<> LinParamStandard::run(const LinParamSys &sys, const ReachProblem<> &problem) const {
+    // 1. the input set without its center, which is the constant input
+    const auto [U, u_trans] =
+        aux_input_split(*problem.initial_set, problem.input_set, sys.B() ? sys.input_dim() : 1);
+    // 2. the reach set, starting with the initial set
+    ReachSet<> out = aux_initial_sets(*problem.initial_set, *this);
+    // 3. the first step
+    LinParamStep R = sys.init_reach(*problem.initial_set, U, u_trans, *this);
+    // 4. the sets of each step
+    aux_steps(out, R, *this, problem.t_final);
+    // 5. the reach set
+    return out;
+}
+
+} // namespace cora::dynamics::alg
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -36,10 +36,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/algorithms/steps.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class LinearSys;
+}
 
 namespace cora::dynamics::alg {
 /// The linear algorithm "krylov": the center and each generator of the initial set are propagated
@@ -69,6 +75,14 @@ struct Krylov {
             field("krylov_error", &Krylov::krylov_error, options::krylov_error),
             field("krylov_step", &Krylov::krylov_step, options::krylov_step));
     }
+
+
+    /// Raises if `problem` is not a single system and initial set.
+    void check(const LinearSys &sys, const ReachProblem<> &problem) const;
+
+    /// The steps of the algorithm, as sets of the output, on `sys` (a single system and initial
+    /// set). The steps refer to `sys` and `problem`, which must outlive them.
+    Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

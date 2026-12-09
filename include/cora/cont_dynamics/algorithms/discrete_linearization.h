@@ -37,9 +37,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
 
 #include <tuple>
+
+namespace cora::dynamics {
+class NonlinearSysDT;
+class NonlinearARX;
+} // namespace cora::dynamics
 
 namespace cora::dynamics::alg {
 /// The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step
@@ -72,6 +78,12 @@ struct DiscreteLinearization {
                   options::tensor_order),
             field("compute_output_set", &DiscreteLinearization::compute_output_set));
     }
+
+    /// The reachable sets of `sys` for `problem`: the states at the sampling times, with errors.
+    ReachSet<> run(const NonlinearSysDT &sys, const ReachProblem<> &problem) const;
+
+    /// The reachable outputs of the model `sys` for `problem`, by its state-space form.
+    ReachSet<> run(const NonlinearARX &sys, const ReachProblem<> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

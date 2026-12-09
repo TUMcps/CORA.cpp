@@ -10,7 +10,6 @@
 // state the steps carry and the functions that update it.
 //
 // Syntax:
-//           ReachSet<PolyZonotope> R = priv_reach_poly_adaptive(sys, problem, alg);
 //
 // Inputs:
 //           see the declarations below
@@ -37,7 +36,6 @@
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
@@ -230,11 +228,6 @@ PolyAdaptiveState priv_lin_reach_poly_adaptive(const NonlinearSys &sys,
                                                const alg::PolynomializationAdaptive &alg,
                                                bool third_order_empty, double t_final,
                                                const PolyAdaptiveState &st);
-
-/// reach for alg "poly-adaptive".
-ReachSet<sets::PolyZonotope>
-priv_reach_poly_adaptive(const NonlinearSys &sys, const ReachProblem<sets::PolyZonotope> &problem,
-                         const alg::PolynomializationAdaptive &alg);
 
 } // namespace cora::dynamics
 

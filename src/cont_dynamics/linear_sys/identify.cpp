@@ -48,7 +48,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -165,7 +165,7 @@ LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearI
 // An algorithm of one's own -----------------------------------------------------------------------
 
 LinearFit LinearSys::identify(const Trajectory &trajectories,
-                              const alg::Custom<LinearFit(const Trajectory &)> &alg) {
+                              const alg::Algorithm<LinearFit(const Trajectory &)> &alg) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

@@ -494,14 +494,29 @@ adds a pair at run time.
 
 **An algorithm** (say a new `reach` of `LinearSys`):
 
-1. Add a struct to `include/cora/cont_dynamics/algorithms.h` with its options and CORA's
-   defaults, a `static constexpr const char *name`, `fields()` and `validate_across()` (the rules across options only).
-2. Add the struct to the variant (`alg::LinearReach`).
-3. Write the algorithm in `src/cont_dynamics/linear_sys/private/` and dispatch to it in `reach.cpp`
-   with `std::visit`.
-4. Python gets it by name with its fields as keywords, with no binding code.
-5. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
-   the set type.
+1. Add `include/cora/cont_dynamics/algorithms/<name>.h` with a struct of its options (their
+   defaults, a `static constexpr const char *name`, `fields()`, and `validate_across()` for the rules
+   across options only). The struct says what it computes in one of two ways, never both: a function
+   `run(sys, problem)` that returns the result (an algorithm that does not go step by step, such as
+   one in discrete time), or `Steps<> start(sys, problem) const;` (an algorithm that goes step by
+   step), whose comment says that `sys` and `problem` must outlive the steps. An option check that
+   needs the system or the problem (a partition against the dimension) is an optional
+   `check(sys, problem) const`, which `reach` calls with its other checks: a check inside `run` or
+   `start` would not run, because only the outermost public call checks its inputs.
+2. Write `src/cont_dynamics/<system>/algorithms/<name>.cpp`. For an algorithm with steps, the
+   class with the state and `next()` lives in the anonymous namespace of that file (`initial()`,
+   `time_step()` and `std::optional<Step<>> next()`, which returns none after the last step), and
+   `start` is one statement: `return Steps<>(MySteps(sys, problem, *this));`. `Steps<S>` erases the
+   class (move-only, one virtual call per step), so no header shows its state.
+3. Nothing else: the system has one `reach(problem, alg::ReachOf<LinearSys>)`, which checks the
+   problem and the options and runs any algorithm that converts to it, built-in or one's own. An
+   algorithm of another system (a `Linearization` for a `LinearSys`) does not compile; the error
+   names the deleted overload. The overload is chosen by the problem type, so a braced problem
+   with a polynomial-zonotope algorithm needs its type: `sys.reach(ReachProblem<PolyZonotope>{...},
+   alg)`. To make Python find it by name, add the struct to the variant
+   (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
+4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
+   the set type where the algorithm allows it.
 
 To prototype in Python first, decorate a function with
 `@register_algorithm(LinearSys, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).

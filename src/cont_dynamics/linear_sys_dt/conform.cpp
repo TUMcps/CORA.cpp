@@ -54,8 +54,8 @@
 
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/conform_white.h"
-#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -118,8 +118,8 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
 
 ConformResult
 LinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
-                     const alg::Custom<ConformResult(const LinearSysDT &, const Trajectory &,
-                                                     const ReachProblem<> &)> &alg) const {
+                     const alg::Algorithm<ConformResult(const LinearSysDT &, const Trajectory &,
+                                                        const ReachProblem<> &)> &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

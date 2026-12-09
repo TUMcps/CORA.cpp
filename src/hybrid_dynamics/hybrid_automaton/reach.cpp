@@ -51,7 +51,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/hybrid_reach.h"
 #include "cora/cont_dynamics/algorithms/hybrid_standard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -198,8 +198,8 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
 /// Raises if the inputs of HybridAutomaton::reach with an algorithm of one's own are wrong.
 void aux_check_inputs(
     const HybridAutomaton &HA, const HybridReachProblem &p,
-    const alg::Custom<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
-                                     const std::vector<HybridSpecification> &)> &alg,
+    const alg::Algorithm<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                        const std::vector<HybridSpecification> &)> &alg,
     const std::vector<HybridSpecification> &specs) {
     validate_options(alg);
     aux_validate(HA, p, nullptr, specs);
@@ -272,8 +272,8 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
 
 HybridReachSet HybridAutomaton::reach(
     const HybridReachProblem &problem,
-    const alg::Custom<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
-                                     const std::vector<HybridSpecification> &)> &alg,
+    const alg::Algorithm<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                        const std::vector<HybridSpecification> &)> &alg,
     const std::vector<HybridSpecification> &specs) const {
     // check inputs
     InputChecks checks;
