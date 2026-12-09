@@ -2,9 +2,9 @@
 //
 // A halfspace guard and a hyperplane guard with a halfspace: the parallelotope (nondetGuard) or the
 // reduced set (conZonotope) is cut by rows on the factors, the cut is boxed by k Fourier-Motzkin
-// passes in each basis, and the intervals are joined and mapped back. The bundle is CORALean's
+// passes in each basis, and the boxes are joined and mapped back. The bundle is CORALean's
 // `Location.guardIntersectNondetHFloat` and `Location.guardIntersectPolytopeHFloat`, bit for bit.
-// The interval of the dual certificates ("cert", and "both" with the passes) is bit for bit where
+// The box of the dual certificates ("cert", and "both" with the passes) is bit for bit where
 // the dual solution of each program is unique and exact in binary (sets and guard of dyadic
 // numbers), since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the
 // test `_agreement`.
@@ -129,7 +129,7 @@ int main() {
             }
         }
     });
-    // conZonotope: each reduced set cut and boxed, the intervals joined
+    // conZonotope: each reduced set cut and boxed, the boxes joined
     test::oracle::run("location.guardIntersect_conZonotope", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 3}) {
             for (const bool hyperplane : {false, true}) {
@@ -153,7 +153,7 @@ int main() {
             }
         }
     });
-    // the certificate intervals: exactly where the dual solution is unique and dyadic
+    // the certificate boxes: exactly where the dual solution is unique and dyadic
     test::oracle::run("location.guardIntersect_nondetGuard", [](test::oracle::Random &) {
         // the dyadic sets, the guard and the bases
         std::vector<Zonotope> sets;
@@ -169,7 +169,7 @@ int main() {
                                 lean::Location::guard_intersect_nondet_guard(
                                     bases, sets.front(), sets, guard, 0, "cert"));
         }
-        // both intervals: the certificates cut with two passes
+        // both boxes: the certificates cut with two passes
         const std::optional<Set> both =
             priv_guard_intersect_nondet_guard(reach, guard, bases, alg::CutBox::both, 2, true);
         test::check(both.has_value(), "nondetGuard both: the cut is not empty");
@@ -194,7 +194,7 @@ int main() {
                                 lean::Location::guard_intersect_con_zonotope(
                                     bases, sets.front(), sets, guard, 1, 0, "cert"));
         }
-        // both intervals: the certificates cut with two passes
+        // both boxes: the certificates cut with two passes
         const std::optional<Set> both =
             priv_guard_intersect_con_zonotope(reach, guard, bases, 1, alg::CutBox::both, 2, true);
         test::check(both.has_value(), "conZonotope both: the cut is not empty");

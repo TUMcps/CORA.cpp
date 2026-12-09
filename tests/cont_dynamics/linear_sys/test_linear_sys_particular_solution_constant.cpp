@@ -52,7 +52,7 @@ void a_singular_a_sums_the_series(const std::string &b) {
     // (dt I + A dt^2/2) (0, 1)
     check(test::close(P.time_point.center().expand_dims(-1), {kStep * kStep / 2, kStep}, 1e-15),
           b + ": the series");
-    // the curvature G u is an interval below zero in the first state: the velocity curves the path
+    // the curvature G u is a box below zero in the first state, where the velocity curves the path
     check(support(P.input_curvature, {-1, 0}) > 1e-4 &&
               std::abs(support(P.input_curvature, {0, 1})) < 1e-15,
           b + ": the curvature");

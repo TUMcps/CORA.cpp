@@ -59,9 +59,9 @@ void cart_prod_of_known_sets(const std::string &b) {
     const Zonotope with_box = Z.cart_prod(I);
     // the product with an interval
     check(close(with_box.center(), std::vector<double>{1, 2, 1, 0}, 0),
-          b + ": interval: its center");
+          b + ": an interval: its center");
     check(with_box.generators().shape() == std::vector<int64_t>({4, 4}),
-          b + ": interval: two axes");
+          b + ": an interval: two axes");
 
     const Set via_sets = cart_prod(Z, I);
     // through the registry

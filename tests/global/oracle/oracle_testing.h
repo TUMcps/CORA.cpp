@@ -206,7 +206,7 @@ class Random {
     }
 
     /// A constrained zonotope of n dimensions and m generators with p constraints [I B] x = b; b is
-    /// the image of a factor vector inside the interval, so the set is not empty.
+    /// the image of a factor vector inside the unit box, so the set is not empty.
     cora::sets::ConZonotope con_zonotope(int64_t n, int64_t m, int64_t p) {
         std::vector<double> A(p * m, 0.0), xi(m), b(p, 0.0);
         for (double &x : xi) {

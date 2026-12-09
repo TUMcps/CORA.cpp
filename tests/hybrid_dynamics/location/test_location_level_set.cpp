@@ -88,7 +88,7 @@ void the_invariant_ends_the_reach(const std::string &b) {
     alg::HybridStandard a;
     a.time_step = {0.1};
     const HybridReachSet R = HA.reach(p, a);
-    // the interval leaves the disc at x = 1 + 0.05 after 1.55 s, so about 16 steps of 30
+    // the box leaves the disc at x = 1 + 0.05 after 1.55 s, so about 16 steps of 30
     const std::size_t steps = R.branches.at(0).time_interval.size();
     check(R.verified && steps >= 15 && steps <= 19,
           b + ": the reach ends at the disc: " + std::to_string(steps));
@@ -124,7 +124,7 @@ void the_flow_decides(const std::string &b) {
     for (const Set &S : kept) {
         check(S->center().data()[0] > 0, b + ": a kept set is on the right");
     }
-    // at the top the center flow is 0 but the interval has points that move out: the set stays
+    // at the top the center flow is 0 but the box has points that move out: the set stays
     const std::vector<Set> top{box_at(0.5, 0.0), box_at(0.0, 1.0)};
     check(priv_check_flow(loc, guard, top, U).size() == 2, b + ": a set that may move out stays");
 }

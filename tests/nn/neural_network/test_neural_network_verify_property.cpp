@@ -127,7 +127,7 @@ bool aux_certified(const Instance &in) {
     const int64_t per = in.n == 2 ? 64 : 16, cells = in.n == 2 ? per * per : per * per * per;
     const Vec plo = in.property.lo.data(), phi = in.property.hi.data();
     for (int64_t c = 0; c < cells; ++c) {
-        // the interval enclosure of cell c
+        // the interval of cell c
         Vec lo(std::size_t(in.n)), hi(std::size_t(in.n));
         int64_t rest = c;
         for (int64_t d = 0; d < in.n; ++d, rest /= per) {

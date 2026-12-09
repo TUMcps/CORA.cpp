@@ -1,4 +1,4 @@
-// test_interval_unite - interval unite: the interval hull of two intervals or of one and a point
+// test_interval_unite - interval unite: the hull of two intervals or of an interval and a point
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

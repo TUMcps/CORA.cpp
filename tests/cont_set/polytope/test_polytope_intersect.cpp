@@ -1,4 +1,4 @@
-// test_polytope_intersect - Polytope::intersect: the intersection with a polytope, interval, point
+// test_polytope_intersect - Polytope::intersect: the meet with a polytope, an interval or a point
 //
 // Property: a point is in the intersection iff it is in both sets
 

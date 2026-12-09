@@ -113,7 +113,7 @@ class Linearization(unittest.TestCase):
         self.biases = [torch.zeros(o, dtype=torch.float64, requires_grad=True) for o in sizes[1:]]
         layers = list(zip(self.weights, self.biases, strict=True))
         self.sys = cora.dynamics.NeurNetContrSys(self.nav, cora.nn.NeuralNetwork(layers, ["tanh"] * 3), 0.2)
-        # the start set: the interval enclosure of the NAV example
+        # the start set: the interval of the NAV example
         lo, hi = np.array([2.9, 2.9, 0.0, 0.0]), np.array([3.1, 3.1, 0.0, 0.0])
         self.X0 = cora.sets.Zonotope(cora.Tensor((lo + hi) / 2), cora.Tensor(np.diag((hi - lo) / 2)))
         self.options = dict(time_step=0.1, taylor_terms=1, zonotope_order=10, tensor_order=2,

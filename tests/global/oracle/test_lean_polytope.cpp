@@ -1,7 +1,7 @@
 // test_lean_polytope - the operations of Polytope that the CORALean oracle serves
 //
 // Bit for bit where CORALean builds the same set: Inf, empty, and and cartProd of halfspace
-// polytopes (their rows stack), interval, interval and center of vertices (the extremes, and the
+// polytopes (their rows stack), interval, box and center of vertices (the extremes, and the
 // mean as an interval that is a point at nearest), contains (a Boolean), the polytope of an
 // interval, and the vertices that convHull and enclosePoints keep (CORALean lists every point,
 // CORA.cpp the extreme ones: compared after compact 'V').
@@ -63,7 +63,7 @@ Tensor aux_sphere(oracle::Random &rnd, int64_t n, int64_t k, double radius = 1.0
     return Tensor::from_data(x, {n, k}).matrix_transpose();
 }
 
-/// The interval |x| <= 2 and m random rows with offset 3: nonempty and bounded.
+/// The box |x| <= 2 and m random rows with offset 3: nonempty and bounded.
 Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
     // the negative identity with +0 off the diagonal, as the oracle prints it
     const Tensor eye = Tensor::eye(n), negative = eye * 0.0 - eye;

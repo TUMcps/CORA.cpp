@@ -47,11 +47,9 @@ void empty_set_data() {
 void empty_stays_empty() {
     const ConZonotope E = ConZonotope::empty(1);
     const ConZonotope box(vec({0.0}), Tensor({{1.0}}));
-    check(E.intersect(box).interval().is_empty(),
-          "empty: its intersection with an interval is empty");
-    check(E.cart_prod(box).interval().is_empty(), "empty: its product with an interval is empty");
-    check(E.convex_hull(box).interval().is_empty() == false,
-          "empty: the hull with an interval is not");
+    check(E.intersect(box).interval().is_empty(), "empty: its intersection with a box is empty");
+    check(E.cart_prod(box).interval().is_empty(), "empty: its product with a box is empty");
+    check(E.convex_hull(box).interval().is_empty() == false, "empty: the hull with a box is not");
 }
 
 /// A negative dimension is refused; the same call with the checks off.

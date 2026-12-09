@@ -148,7 +148,7 @@ class QueriesAndSampling(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_support_function_and_vertices(self):
-        # the interval [-1, 2] x [-1, 1] and two unit cubes that meet in a cube
+        # the box [-1, 2] x [-1, 1] and two unit cubes that meet in a cube
         zB = cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                               zonotope([1.0, 0.0], [[2.0, 0.0], [0.0, 1.0]])])
         self.assertAlmostEqual(zB.support_function(np.array([1.0, 1.0])), 3.0)
@@ -203,7 +203,8 @@ def zonotope(c, G):
 
 
 def two_zonotopes():
-    """The interval [-2, 2] x [-1, 1], a hexagon in [-1, 3] x [-1, 1]: intervals meet in [-1, 2] x [-1, 1]."""
+    """The box [-2, 2] x [-1, 1] and a hexagon in [-1, 3] x [-1, 1]: their interval enclosures meet in
+    [-1, 2] x [-1, 1]."""
     return cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                             zonotope([1.0, 0.0], [[1.0, 0.0], [1.0, 1.0]])])
 

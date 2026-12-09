@@ -164,7 +164,7 @@ void quadratic_system_encloses_simulations(const std::string &b) {
           b + ": " + std::to_string(outside) + " points left the sets of the quadratic system");
 }
 
-/// The adaptive reduction of a polynomial zonotope keeps a superset and intervals into the
+/// The adaptive reduction of a polynomial zonotope keeps a superset and boxes into the
 /// independent part; reduce_only_dep keeps the longest generators; restructure leaves no
 /// independent part.
 void reductions_keep_a_superset(const std::string &b) {

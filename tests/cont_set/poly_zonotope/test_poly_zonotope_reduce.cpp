@@ -63,7 +63,7 @@ int main() {
               b + ": below the order nothing changes");
         const PolyZonotope R = P.reduce(1);
         check(R.num_dependent() == 0 && R.independent_generators().shape()[0] == 2,
-              b + ": order 1: an interval");
+              b + ": order 1: a box");
         reduce_property(b);
     });
     check(test::raises([] { known().reduce(0); }, Error::wrong_value), "reduce: the order");

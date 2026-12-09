@@ -118,7 +118,7 @@ class Operations(unittest.TestCase):
         self.assertEqual(P.cart_prod(Z).dim, 4)
         self.assertEqual(P.enclose(P.linear_map(np.zeros((2, 2)))).dim, 2)
 
-    # reduce to an interval, and the quadratic map
+    # reduce to a box, and the quadratic map
     def test_reduce_and_quad_map(self):
         P = known()
         R = P.reduce(1)
@@ -274,7 +274,7 @@ class Maps(unittest.TestCase):
 
     def test_outer_approx(self):
         P = known()
-        # a large tolerance intervals every generator that depends on a factor outside id
+        # a large tolerance boxes every generator that depends on a factor outside id
         self.assertEqual(P.outer_approx(10.0, []).num_dependent, 0)
         self.assertEqual(P.outer_approx(10.0, [1, 2]).num_dependent, 2)
         self.assertEqual(P.outer_approx(0.0, []).num_dependent, 2)

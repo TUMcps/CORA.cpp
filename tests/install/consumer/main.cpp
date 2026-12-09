@@ -20,7 +20,7 @@ int main() {
     using namespace cora;
     using namespace cora::sets;
     using namespace cora::dynamics;
-    // a reachable set of x' = A x from an interval
+    // a reachable set of x' = A x from a box
     const LinearSys sys(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}));
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     const ReachSet<> R =

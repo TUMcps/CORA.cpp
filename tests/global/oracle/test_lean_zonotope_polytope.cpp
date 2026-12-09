@@ -1,7 +1,7 @@
 // test_lean_zonotope_polytope - the halfspaces of a Zonotope against the CORALean oracle
 //
 // Bit for bit: the facet normals of the generators in general position (full-dimensional, so none
-// of CORA's degenerate branches runs) and the interval enclosure of a zonotope without generators.
+// of CORA's degenerate branches runs) and the box of a zonotope without generators.
 // The rows are [C; -C] in the oracle's order of the generator subsets, the offsets at the support
 // values.
 
@@ -47,7 +47,7 @@ int main() {
             oracle::check("n = " + std::to_string(n) + ", m = " + std::to_string(m), Z.polytope(),
                           lean::Polytope::from_zonotope(lean::Zonotope(Z)));
         }
-        // no generators: a point's interval; the oracle prints -0 as 0, so CORA.cpp's -0 rows too
+        // no generators: the box of a point; the oracle prints -0 as 0, so CORA.cpp's -0 rows too
         const Zonotope point(rnd.point(3), Tensor::zeros({0, 3}));
         const Polytope box = point.polytope();
         oracle::check("a point", Polytope(box.A() + 0.0, box.b() + 0.0),

@@ -5,9 +5,9 @@
 //           Tensor X = test::sphere_points(rng, n, k);
 //
 // Sets:
-//           random_polytope: m random rows with positive offsets (the origin inside) and the
-//           interval |x| <= 3, so bounded and nonempty; sphere_points: k points on a sphere, all
-//           extreme; sample_points: points of a halfspace polytope by rejection in its interval
+//           random_polytope: m random rows with positive offsets (the origin inside) and the box
+//           |x| <= 3, so bounded and nonempty; sphere_points: k points on a sphere, all extreme;
+//           sample_points: points of a halfspace polytope by rejection in its interval enclosure
 //
 // See also: testing.h
 
@@ -35,8 +35,7 @@
 
 namespace test {
 
-/// A bounded polytope of n dimensions in halfspace form with m random rows and the interval |x| <=
-/// 3.
+/// A bounded polytope of n dimensions in halfspace form with m random rows and the box |x| <= 3.
 inline cora::sets::Polytope random_polytope(cora::Rng &rng, int n, int m) {
     std::vector<double> A(static_cast<std::size_t>(m * n)), b(static_cast<std::size_t>(m));
     rng.normal(A.data(), A.size(), 1.0);
@@ -101,7 +100,7 @@ inline cora::Tensor sphere_points(cora::Rng &rng, int n, int k, double radius = 
 }
 
 /// N points (N, n), one per row, of a bounded halfspace polytope with inequalities only: uniform
-/// in its interval, kept if they satisfy the rows.
+/// in its interval enclosure, kept if they satisfy the rows.
 inline cora::Tensor sample_points(const cora::sets::Polytope &P, cora::Rng &rng, int N) {
     const cora::sets::Interval box = P.interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();

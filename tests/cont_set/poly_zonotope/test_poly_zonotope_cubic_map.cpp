@@ -78,7 +78,7 @@ int main() {
         }
         // the exact image
         const PolyZonotope S = P.cubic_map(T);
-        // [c, G] has 1 + 4 columns, the independent part and the error interval add 2 + 2 more
+        // [c, G] has 1 + 4 columns, the independent part and the error box add 2 + 2 more
         const int64_t N = 1 + 4 + 2 + 2;
         check(S.dim() == 2 && S.num_dependent() == N * N * N, b + ": a generator per triple");
         check(S.independent_generators().shape()[0] == 0 && S.num_factors() == 2 + 4,

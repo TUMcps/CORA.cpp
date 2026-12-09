@@ -35,7 +35,7 @@ using test::vec;
 
 namespace {
 
-/// CORA's unit test: the zonotope [-4 -3 -2 -1; 1 2 3 4] (center (-4, 1)), cut along the interval
+/// CORA's unit test: the zonotope [-4 -3 -2 -1; 1 2 3 4] (center (-4, 1)), cut along the box
 /// coordinates, a direction and a halfspace.
 Zonotope example() { return {vec({-4.0, 1.0}), Tensor({{-3.0, 2.0}, {-2.0, 3.0}, {-1.0, 4.0}})}; }
 
@@ -45,7 +45,7 @@ void split_by_coordinates(const std::string &b) {
     check(close(all[0].first.center(), std::vector<double>{-7, 1}, 1e-14) &&
               close(all[0].second.center(), std::vector<double>{-1, 1}, 1e-14) &&
               close(all[0].first.generators(), std::vector<double>{3, 0, 0, 9}, 1e-14),
-          b + ": coordinate 0 of the interval (centers -4 -+ 3, generators 3 and 9)");
+          b + ": coordinate 0 of the box (centers -4 -+ 3, generators 3 and 9)");
     const auto [lower, upper] = example().split(1);
     check(close(lower.center(), std::vector<double>{-4, -3.5}, 1e-14) &&
               close(upper.center(), std::vector<double>{-4, 5.5}, 1e-14) &&

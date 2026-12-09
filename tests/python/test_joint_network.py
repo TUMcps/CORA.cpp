@@ -40,7 +40,7 @@ class NetworkField(unittest.TestCase):
 
 class Inputs(unittest.TestCase):
     def test_equalities(self):
-        # X_g[i] == X_f[i] for 3 inputs: the interval enclosure of X_f, X_g a copy
+        # X_g[i] == X_f[i] for 3 inputs: the interval of X_f, X_g a copy
         lo, hi = np.array([0.0, -1, 2] + [-np.inf] * 3), np.array([1.0, 1, 2] + [np.inf] * 3)
         imap = InputMap(lo, hi, EQUAL3)
         np.testing.assert_array_equal(imap.lo, [0, -1, 2])

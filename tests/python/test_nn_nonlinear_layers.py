@@ -60,7 +60,7 @@ class NonlinearLayers(unittest.TestCase):
         np.testing.assert_allclose(pool.evaluate(img.reshape(-1)), want)
 
     def test_zonotope_batch(self):
-        # the interval enclosure of a point, a generator per input
+        # the box around a point, a generator per input
         nn = network()
         c, G = np.array([[0.4, 0.9]]), 0.1 * np.eye(2)[None]
         out_c, out_G, dr = nn.evaluate_zonotope_batch(c, G)

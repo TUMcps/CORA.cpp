@@ -656,7 +656,7 @@ void affine_forms(const std::string &b) {
         const Tensor z = Tensor::concat({h0.take(t.pos[0], 1), h1.take(t.pos[1], 1)}, 1);
         const Tensor e1 = (z.maximum(0.0) - z.multiply(t.slope) - t.half).divide(t.half);
         const Tensor e = Tensor::concat({e0, e1}, 1); // (P, n)
-        // in the interval, and every form at them the true value
+        // in the box, and every form at them the true value
         in_box = in_box && e1.abs().max().item() <= 1 + 1e-9;
         forms = forms && (e.matmul(t.A.matrix_transpose()) + t.c - z).abs().max().item() <= 1e-9;
         rows_hold =
@@ -719,7 +719,7 @@ void affine_forms(const std::string &b) {
     check(in_box, b + ": a crossing neuron's factor of a sampled input lies in [-1, 1]");
     check(forms, b + ": the crossing neurons' inputs are their affine forms at the factors");
     check(rows_hold, b + ": the output rows are their affine forms at the factors");
-    check(roots, b + ": an affine form's minimum over the interval is the pass's bound");
+    check(roots, b + ": an affine form's minimum over the box is the pass's bound");
     check(nodes_hold && counted > 0, b + ": an affine node's bound holds its sampled inputs");
     check(moved > 0, b + ": the multipliers' steps raise affine nodes' bounds");
 }

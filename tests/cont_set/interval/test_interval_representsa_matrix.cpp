@@ -28,8 +28,9 @@ using test::check;
 
 namespace {
 
-/// A point matrix is a point (and the origin if it is 0), an interval is neither; types that every
-/// interval is, and the one that none is, answer as the interval does on the stacked vector.
+/// A point matrix is a point (and the origin if it is 0), a wider interval matrix is neither; types
+/// that every interval matrix is, and the one that none is, answer as the interval does on the
+/// stacked vector.
 void types_of_the_example(const std::string &b) {
     const Interval A = test::example(), P = test::interval_matrix(test::matrix({1, 2, 3, 4}, 2, 2)),
                    O = test::interval_matrix(test::matrix({0, 0, 0, 0}, 2, 2));
@@ -39,7 +40,7 @@ void types_of_the_example(const std::string &b) {
           b + ": origin");
     check(!A.representsa("emptySet") && !P.representsa("emptySet"), b + ": emptySet");
     check(A.representsa("interval") && A.representsa("zonotope"),
-          b + ": every interval is an interval");
+          b + ": every interval matrix is an interval");
     check(!A.representsa("fullspace") && !A.representsa("halfspace"), b + ": no unbounded set");
     // at most one entry with a width: a capsule; the example has three
     const Interval one = test::interval_matrix(

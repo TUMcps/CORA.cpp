@@ -60,7 +60,8 @@ int main() {
         oracle::check(Z.is_bounded(), lean::Zonotope(Z).is_bounded());
     });
 
-    // the interval test: a zonotope or interval below the set's interval in coordinate 0, by gap
+    // the interval test: a zonotope or an interval below the set's interval enclosure in coordinate
+    // 0, apart by gap
     oracle::run("zonotope.isIntersectingApprox", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}, {5, 8}}) {
             const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m);
@@ -144,7 +145,7 @@ int main() {
             }
             const Tensor direction = rnd.direction(n);
             const auto reference = lean::Zonotope::enclose_many(theirs, direction);
-            test::check(reference.has_value(), "encloseMany: the oracle found an interval");
+            test::check(reference.has_value(), "encloseMany: the oracle found a box");
             // the oracle reduces to order 1 with its own Girard and takes a boxed inverse
             if (reference) {
                 oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);

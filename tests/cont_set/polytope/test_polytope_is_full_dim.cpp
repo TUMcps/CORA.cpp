@@ -1,6 +1,6 @@
 // test_polytope_is_full_dim - Polytope::is_full_dim: whether the set has an interior
 //
-// Property: the random polytopes with the interval |x| <= 3 have an interior, in both forms
+// Property: the random polytopes with the box |x| <= 3 have an interior, in both forms
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

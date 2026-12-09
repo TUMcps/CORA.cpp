@@ -45,7 +45,7 @@ void intervals(const std::string &b) {
     check(test::close(lo, std::vector<double>{-2.0}, 1e-12) &&
               test::close(hi, std::vector<double>{1.0}, 1e-12),
           b + ": an affine layer is exact");
-    // a point interval is the point's output, and the interval enclosure of a wider one contains it
+    // a point interval is the point's output, and the output interval of a wider one contains it
     for (const Activation a : {Activation::relu, Activation::tanh, Activation::sigmoid,
                                Activation::square, Activation::reciprocal}) {
         const NeuralNetwork nn = aux_network(a);

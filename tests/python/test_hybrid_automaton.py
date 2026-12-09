@@ -60,7 +60,7 @@ class HybridAutomaton(unittest.TestCase):
 
     def test_the_cuts_are_boxed_by_passes_or_by_certificates(self):
         HA = ball()
-        # a cut is boxed by passes (fm_passes), by certificates (interval "cert"), or by both
+        # a cut is boxed by passes (fm_passes), by certificates (box "cert"), or by both
         for options in [{"fm_passes": 1}, {"fm_passes": 3}, {"box": "cert"},
                         {"box": "both", "fm_passes": 2}]:
             R = HA.reach(DROP, t_final=1.5, time_step=0.01, taylor_terms=6, zonotope_order=20,

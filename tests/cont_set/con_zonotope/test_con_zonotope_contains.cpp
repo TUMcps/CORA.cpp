@@ -39,7 +39,7 @@ void contains_known(const std::string &b) {
     check(segment.contains(vec({0.5, 0.5})) && segment.contains(vec({0.0, 1.0})),
           b + ": points of the segment");
     check(!segment.contains(vec({0.5, 0.6})) && !segment.contains(vec({1.5, -0.5})),
-          b + ": a point off the line, a point on the line beyond the interval");
+          b + ": a point off the line, a point on the line beyond the unit box");
     check(segment.contains(Tensor({{0.5, 0.5}, {1.0, 0.0}})).all(), b + ": several points: all in");
     check(!segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}})).all(),
           b + ": several points: one out");

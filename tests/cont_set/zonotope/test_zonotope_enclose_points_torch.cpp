@@ -1,6 +1,6 @@
 // test_zonotope_enclose_points_torch - zonotope enclose_points: gradients through torch
 //
-// enclose_points in a given frame is piecewise: the interval follows the points that attain the
+// enclose_points in a given frame is piecewise: the box follows the points that attain the
 // extremes.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

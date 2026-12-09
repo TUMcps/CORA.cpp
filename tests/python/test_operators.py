@@ -65,7 +65,7 @@ class ZonotopeOperators(unittest.TestCase):
         torch.testing.assert_close((box() - v).center, torch.tensor([0.0, 3.0], dtype=torch.float64))
 
     def test_an_interval_matrix_widens(self):
-        # a [-1, 1] matrix mixes the two dimensions: 2 generators of the interval become 4
+        # a [-1, 1] matrix mixes the two dimensions: 2 generators of the box become 4
         M = cora.sets.Interval.matrix(-torch.ones(2, 2, dtype=torch.float64),
                                  torch.ones(2, 2, dtype=torch.float64))
         self.assertEqual(tuple((M @ box()).generators.shape), (4, 2))

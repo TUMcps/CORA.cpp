@@ -127,7 +127,8 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     }
 }
 
-/// The enclosures are usable: over a whole period of the oscillation the interval stays small.
+/// The enclosures are usable: over a whole period of the oscillation the interval enclosure stays
+/// small.
 void the_enclosure_stays_tight(const std::string &b) {
     const ReachSet<> R =
         van_der_pol().reach({.initial_set = van_der_pol_start(), .t_final = 6.74},
@@ -177,7 +178,7 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
                                 alg::RungeKutta4{.time_step = 0.01}, 20, rng)
                 .points();
         int outside = 0;
-        // every sampled state lies in the interval of its time-point set
+        // every sampled state lies in the interval enclosure of its time-point set
         for (std::size_t k = 0; k < x.size(); ++k) {
             const std::vector<double> d = x[k].data();
             for (int j = 0; j < 20; ++j) {

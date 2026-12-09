@@ -30,7 +30,7 @@ using test::vec;
 
 namespace {
 
-/// The interval `[1, 3] x [0, 2]` as a zonotope.
+/// The box `[1, 3] x [0, 2]` as a zonotope.
 Zonotope box() { return {Tensor({2.0, 1.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})}; }
 
 /// The halfspace {x | a'x <= b} as a safe set.

@@ -96,8 +96,7 @@ void refusals() {
                        Error::wrong_input_in_constructor),
           "a matrix zonotope needs (h, r, c) generators");
     const Zonotope A = Zonotope::matrix(Tensor({{1.0}}), Tensor::from_data({1.0}, {1, 1, 1}));
-    check(test::raises([&] { A.box(); }, Error::not_supported),
-          "interval: not for a matrix zonotope");
+    check(test::raises([&] { A.box(); }, Error::not_supported), "box: not for a matrix zonotope");
     ChecksScope off(false);
     check(Zonotope(test::vec({1.0}), Tensor({{2.0}})).nr_generators() == 1,
           "the same with the checks off");

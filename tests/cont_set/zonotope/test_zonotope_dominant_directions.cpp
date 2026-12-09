@@ -34,8 +34,7 @@ using test::vec;
 
 namespace {
 
-/// Three generators in the plane: the two long ones span the tightest interval enclosure of the
-/// rest.
+/// Three generators in the plane: the two long ones span the smallest box around the rest.
 void a_known_choice(const std::string &b) {
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}, {0.1, 0.1}}));
     const Tensor S = Z.dominant_directions();

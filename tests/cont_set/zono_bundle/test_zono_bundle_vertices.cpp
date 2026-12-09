@@ -48,7 +48,7 @@ void vertices_known(const std::string &b) {
     const Outline square = Set(ZonoBundle({A, B}))->vertices()[0];
     check(square.size() == 4 && aux_has(square, -1, -1) && aux_has(square, 2, -1) &&
               aux_has(square, 2, 1) && aux_has(square, -1, 1),
-          b + ": the four corners of the interval");
+          b + ": the four corners of the box");
     const Tensor G = Tensor({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}});
     const Zonotope C(vec({0.0, 0.0, 0.0}), G), D(vec({1.0, 1.0, 1.0}), G);
     check(Set(ZonoBundle({C, D}))->vertices_3d()[0].size() == 8,

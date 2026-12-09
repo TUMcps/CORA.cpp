@@ -1,6 +1,4 @@
-// test_lean_polytope_mink_diff_not - Polytope::mink_diff of an interval and complement against
-//
-// the CORALean oracle
+// test_lean_polytope_mink_diff_not - mink_diff of an interval and complement against CORALean
 //
 // minkDiff of an interval takes the offsets lowered by the support function of the interval, in the
 // order of CORA's d'c + |d|'r (`polytope.minkDiffCora`); not shifts the opposite halfspace by eps,

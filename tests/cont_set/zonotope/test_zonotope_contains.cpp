@@ -55,7 +55,7 @@ void points_in_a_diamond(const std::string &b) {
           b + ": the other point methods");
 }
 
-/// The special cases of CORA's contains_: a point, an interval, and a flat zonotope.
+/// The special cases of CORA's contains_: a point, a box, and a flat zonotope.
 void special_zonotopes(const std::string &b) {
     const Zonotope point(vec({1.0, 2.0}), Tensor({{0.0, 0.0}}));
     check(point.contains(vec({1.0, 2.0})).all() && !point.contains(vec({1.0, 2.5})).all(),
@@ -65,11 +65,11 @@ void special_zonotopes(const std::string &b) {
     check(!point.contains(diamond()), b + ": a point holds no set");
     const Zonotope box(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     check(box.contains(vec({1.0, -1.0})).all() && !box.contains(vec({1.1, 0.0})).all(),
-          b + ": an interval");
+          b + ": a box");
     check(box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.0}))),
-          b + ": an interval holds an interval");
+          b + ": a box holds an interval");
     check(!box.contains(Interval(vec({-0.5, -0.5}), vec({0.5, 1.5}))),
-          b + ": an interval, not a larger one");
+          b + ": a box, not a larger interval");
     const Zonotope segment(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
     check(segment.contains(vec({0.5, 0.5})).all(), b + ": a segment holds its points");
     check(!segment.contains(vec({0.5, 0.6})).all(), b + ": and no other");

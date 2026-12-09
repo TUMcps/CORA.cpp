@@ -1,11 +1,9 @@
-// test_lean_cont_set - the operations every set has (ContSet) on an interval and a zonotope,
+// test_lean_cont_set - the operations every set has (ContSet) on an interval and a zonotope
 //
-// against the CORALean oracle
-//
-// The oracle serves them per class (`interval.*`, `zonotope.*`); the generic entry of CORA.cpp must
-// give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`: the property
-// tests of tests/cont_set/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and the two
-// `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
+// The CORALean oracle serves them per class (`interval.*`, `zonotope.*`); the generic entry of
+// CORA.cpp must give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`:
+// the property tests of tests/cont_set/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and
+// the two `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -335,7 +333,8 @@ int main() {
         }
     });
 
-    // CORA.cpp's interval contains points; the oracle is asked for the point interval's containment
+    // CORA.cpp's interval contains points; the oracle is asked whether it contains the point as an
+    // interval
     oracle::run("interval.contains", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
@@ -363,7 +362,7 @@ int main() {
         }
     });
 
-    // the generic entry: the interval hull of an interval, a zonotope and a capsule
+    // the generic entry: the interval enclosure of an interval, a zonotope and a capsule
     oracle::run("interval", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Interval I = rnd.box(n);

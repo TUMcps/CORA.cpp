@@ -1,6 +1,7 @@
-"""test_zonotope_operations - abs, interval, compact, cart_prod, enclose, convex_hull, intersect,
+"""test_zonotope_operations - abs, box, compact, cart_prod, enclose and more of Zonotope in Python
 
-contains and more of Zonotope in Python, on numpy and Eigen alone.
+abs, box, compact, cart_prod, enclose, convex_hull, intersect, contains and more of Zonotope in
+Python, on numpy and Eigen alone.
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5

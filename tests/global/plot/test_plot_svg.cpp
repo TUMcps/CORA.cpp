@@ -207,7 +207,7 @@ void filled_sets_are_translucent(const std::string &b) {
     use_cora_colors("CORA:default");
 }
 
-// The corners of an interval are corners: outlines are joined with miters, not rounded.
+// The corners of a rectangle are corners: outlines are joined with miters, not rounded.
 void outlines_have_sharp_corners(const std::string &b) {
     use_cora_colors("CORA:default");
     figure().clear();

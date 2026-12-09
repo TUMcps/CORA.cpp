@@ -55,7 +55,7 @@ void aux_check_fm(const std::string &what, const Tensor &A, const Tensor &b, int
     }
 }
 
-/// A random feasible system of M members: rows A, offsets at a point inside the interval plus
+/// A random feasible system of M members: rows A, offsets at a point inside the unit box plus
 /// slack.
 std::pair<Tensor, Tensor> aux_system(oracle::Random &rnd, int64_t M, int64_t p, int64_t q) {
     std::vector<Tensor> As, bs;

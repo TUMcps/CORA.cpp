@@ -42,7 +42,7 @@ void by_hand(const std::string &b) {
     check(close(one.inf(), {0, 0}, 0) && close(one.sup(), {1, 1}, 0), b + ": one pass");
     const Interval none = segment.interval_tight(0);
     check(close(none.inf(), {-1, -1}, 0) && close(none.sup(), {1, 1}, 0), b + ": no pass");
-    // the constraint x1 = 3 has no solution in the interval
+    // the constraint x1 = 3 has no solution in the unit box
     const ConZonotope empty(vec({0.0}), Tensor({{1.0}}), Tensor({{1.0}}), vec({3.0}));
     check(empty.interval_tight(2).is_empty(), b + ": no point: the empty interval");
 }

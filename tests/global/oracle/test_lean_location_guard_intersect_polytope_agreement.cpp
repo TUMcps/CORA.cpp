@@ -1,8 +1,8 @@
-// test_lean_location_guard_intersect_polytope_agreement - certificate intervals of polytope guards
+// test_lean_location_guard_intersect_polytope_agreement - certificate boxes of polytope guards
 //
 // CORA.cpp's simplex proposes the dual solution of each program in floating point, the oracle's
 // exact simplex at rationals proposes its own; both are checked by weak duality in directed order,
-// so the intervals agree to the last bits of the multipliers, not bit for bit. The hulls of the
+// so the boxes agree to the last bits of the multipliers, not bit for bit. The hulls of the
 // bundle's members agree to a relative 1e-8 on random sets (the bit-exact case, where the dual
 // solution is unique and dyadic, is in `test_lean_location_guard_intersect_polytope`).
 
@@ -70,7 +70,7 @@ void aux_check_hulls(const std::optional<Set> &mine, const lean::ZonoBundle &the
         return;
     }
     const ZonoBundle &bundle = mine->as<ZonoBundle>();
-    test::check(bundle.zonotopes().size() == theirs.zonotopes().size(), "one interval per basis");
+    test::check(bundle.zonotopes().size() == theirs.zonotopes().size(), "one box per basis");
     for (std::size_t i = 0; i < bundle.zonotopes().size(); ++i) {
         test::oracle::check_hull(bundle.zonotopes()[i], theirs.zonotopes()[i], 1e-8);
     }
@@ -114,7 +114,7 @@ int main() {
             lean::Location::guard_intersect_con_zonotope(bases, sets.front(), sets, guard, 1, 0,
                                                          "cert"));
     });
-    return test::finish("lean location guardIntersect certificate intervals");
+    return test::finish("lean location guardIntersect certificate boxes");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

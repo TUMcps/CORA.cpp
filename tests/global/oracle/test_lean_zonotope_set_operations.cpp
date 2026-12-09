@@ -1,6 +1,7 @@
-// test_lean_zonotope_set_operations - abs, interval, cart_prod, compact, constraints_satisfied,
+// test_lean_zonotope_set_operations - abs, box, cart_prod, compact and more against CORALean
 //
-// enclose, convex_hull, contains and dominant_directions of Zonotope against the CORALean oracle
+// abs, box, cart_prod, compact, constraints_satisfied, enclose, convex_hull, contains and
+// dominant_directions of Zonotope against the CORALean oracle.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

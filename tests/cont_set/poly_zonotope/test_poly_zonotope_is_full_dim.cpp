@@ -39,7 +39,7 @@ int main() {
         // (a, a^2): the exponents 1 and 2 of one factor: rank 2, no interior
         const PolyZonotope parabola(vec({0.0, 0.0}), I2, Tensor::zeros({0, 2}), {{1}, {2}}, {1});
         check(!parabola.is_full_dim(), b + ": the parabola arc has no interior");
-        // two factors, one per generator: an interval
+        // two factors, one per generator: a box
         const PolyZonotope box(vec({0.0, 0.0}), I2, Tensor::zeros({0, 2}), {{1, 0}, {0, 1}},
                                {1, 2});
         check(!box.is_full_dim(), b + ": full dimensional through dependent generators: no proof");

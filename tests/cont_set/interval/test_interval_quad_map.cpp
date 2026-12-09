@@ -48,8 +48,8 @@ void quad_map_by_hand(const std::string &b) {
           b + ": x1 x2 on [1, 2] x [-1, 3]");
 }
 
-/// It is the interval hull of Zonotope::quad_map of the zonotopes of the intervals, and encloses
-/// the map of sampled points.
+/// It is the interval enclosure of Zonotope::quad_map of the zonotopes of the intervals, and
+/// encloses the map of sampled points.
 void quad_map_is_the_hull_of_the_zonotope_map(const std::string &b) {
     cora::Rng rng(141);
     const Interval I = Interval::generate_random(rng, 3), J = Interval::generate_random(rng, 3);

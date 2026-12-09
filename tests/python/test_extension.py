@@ -145,7 +145,7 @@ class ErrorsAndSettings(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 class Box(cora.sets.ContSet):
-    """An interval c + r [-1, 1]^n written in Python: only the _impl layer."""
+    """A box c + r [-1, 1]^n written in Python: only the _impl layer."""
 
     def __init__(self, c, r):
         super().__init__()

@@ -121,7 +121,7 @@ void known_programs() {
 void random_planar_programs() {
     Rng rng(3);
     for (int trial = 0; trial < 200; ++trial) {
-        // An interval around the origin plus random cuts: bounded, feasible (the origin is inside).
+        // A box around the origin plus random cuts: bounded, feasible (the origin is inside).
         const int cuts = 1 + trial % 6;
         std::vector<double> A{1, 0, -1, 0, 0, 1, 0, -1}, b{3, 3, 3, 3};
         for (int c = 0; c < cuts; ++c) {
@@ -209,7 +209,7 @@ void multipliers() {
             signs = signs && r.dual_ineq[std::size_t(i)] > -1e-9;
         }
         dual -= r.dual_eq[0] * lp.beq[0];
-        // the residual of the stationarity condition, paid by the interval
+        // the residual of the stationarity condition, paid by the box
         for (int j = 0; j < n; ++j) {
             double g = lp.f[std::size_t(j)] + r.dual_eq[0] * e[std::size_t(j)];
             for (int i = 0; i < rows; ++i) {

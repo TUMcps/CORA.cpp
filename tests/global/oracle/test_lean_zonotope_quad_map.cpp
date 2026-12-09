@@ -3,7 +3,7 @@
 // CORA's quadMap of one zonotope is Zonotope.quadMapTri (MR !921): M = ([c G]' Q) [c G] with every
 // dot product summed from its last entry, the center M_00 plus the halved squares, the squares and
 // then the strict lower triangle of M + M' as generators. The caller's nonzeroFilter and the
-// interval of a single nonzero output are applied to the oracle's set. The inputs are random
+// box of a single nonzero output are applied to the oracle's set. The inputs are random
 // zonotopes and the recorded calls of TRAF22 and ROBE25_1 (data/quad_map_steps.txt, dumped from
 // CORA.cpp).
 
@@ -43,7 +43,7 @@ namespace oracle = test::oracle;
 namespace {
 
 /// Z.quad_map(Q) against quadMapTri: CORA's nonzeroFilter (no zero generator) on the oracle's
-/// zonotope for two or more nonzero outputs, else the interval of its generators (its center kept).
+/// zonotope for two or more nonzero outputs, else the box of its generators (its center kept).
 void aux_compare(const std::string &what, const Zonotope &Z, const std::vector<Tensor> &Q) {
     const std::vector<lean::Tensor> theirs_Q(Q.begin(), Q.end());
     const lean::Zonotope theirs = lean::Zonotope(Z).quad_map_tri(theirs_Q);
@@ -63,7 +63,7 @@ void aux_compare(const std::string &what, const Zonotope &Z, const std::vector<T
                 what + ": the center");
     test::check(oracle::agree(what + ".box", mine.generators().matrix_transpose(),
                               boxed.generators().matrix_transpose()),
-                what + ": the interval");
+                what + ": the box");
 }
 
 /// The recorded calls of the file: the zonotope and the matrices after each line "Z n N k".

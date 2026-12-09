@@ -7,7 +7,7 @@
 // Sets:
 //           the constraints are [I B] x = b, the first p factors determined by the others, so that
 //           points of the set are drawn by rejection; b comes from a factor vector inside the
-//           interval, so the set is nonempty
+//           unit box, so the set is nonempty
 //
 // See also: testing.h
 

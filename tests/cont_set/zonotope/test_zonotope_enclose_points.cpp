@@ -84,7 +84,7 @@ void enclose_points_contain_the_cloud(const std::string &b) {
     const Tensor points = cloud(rng, 3, 40);
     check(contains_all(Zonotope::enclose_points(points), points), b + ": the default is maiga");
     const Zonotope maiga = Zonotope::enclose_points(cloud(rng, 2, 30), "maiga");
-    check(maiga.nr_generators() >= 2, b + ": maiga: at least the n generators of the interval");
+    check(maiga.nr_generators() >= 2, b + ": maiga: at least the n generators of the box");
 }
 
 /// A method that does not exist, an empty cloud and a frame of the wrong size are refused; with

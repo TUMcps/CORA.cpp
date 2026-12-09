@@ -58,7 +58,7 @@ NeuralNetwork aux_relu(double a = 1.0) {
         {Activation::relu, Activation::identity});
 }
 
-/// Whether a sample of the interval enclosure of the freed features (the others fixed) keeps the
+/// Whether a sample of the input's interval in the freed features (the others fixed) keeps the
 /// class.
 bool aux_sound(const NeuralNetwork &nn, const Tensor &x, int64_t label, double eps,
                const std::vector<int64_t> &freed) {

@@ -1,4 +1,4 @@
-// test_polytope_convex_hull - Polytope::convex_hull: the hull with a polytope, interval or point
+// test_polytope_convex_hull - Polytope::convex_hull: the hull with a polytope, an interval, a point
 //
 // Property: the hull holds both sets and its vertices are vertices of one of them
 

@@ -1,8 +1,7 @@
 // test_polytope_interval - Polytope::interval: the tightest interval enclosure of the set
 //
 // Property: the interval enclosure of vertices is their coordinate-wise extremes; of halfspaces it
-// is the 2n
-//           linear programs, whose bounds are met by points of the set
+//           is the 2n linear programs, whose bounds are met by points of the set
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

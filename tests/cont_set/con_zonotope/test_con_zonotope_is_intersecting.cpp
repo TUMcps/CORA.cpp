@@ -31,7 +31,7 @@ using test::vec;
 namespace {
 
 /// Hand-computed: the segment from (0, 1) to (1, 0) meets the interval [0.4, 2]^2 and misses [0.6,
-/// 2]^2, whose box around it still overlaps ('approx').
+/// 2]^2, which the segment's interval enclosure still overlaps ('approx').
 void is_intersecting_known(const std::string &b) {
     const ConZonotope seg(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({{1.0, 1.0}}),
                           vec({1.0}));

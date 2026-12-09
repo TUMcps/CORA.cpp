@@ -1,4 +1,4 @@
-"""test_linear_learn_conformal - a conformal quantile enlarges the reachable intervals to cover them
+"""test_linear_learn_conformal - a conformal quantile widens the reachable intervals to cover runs
 """
 
 # Authors:       Claude Sonnet 5.5

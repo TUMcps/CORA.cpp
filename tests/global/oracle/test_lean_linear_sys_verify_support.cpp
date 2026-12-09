@@ -180,7 +180,7 @@ void aux_energy(const std::string &name, const Tensor &A, double t_final) {
     }
 }
 
-/// An interval about c of radius r in every coordinate.
+/// A box about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = static_cast<int64_t>(c.size());
     std::vector<double> G(std::size_t(n) * n, 0.0);
@@ -275,7 +275,7 @@ int main() {
         aux_verify("constant force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uc);
         const Zonotope Uv(A.zeros_like({4}), U.generators());
         aux_verify("varying force", A, std::nullopt, R0, {{first, 0.05, true}}, 1.0, I, Uv);
-        // two inputs through a dense B, an initial interval, a safe band of an output (ISS's form)
+        // two inputs through a dense B, an initial box, a safe band of an output (ISS's form)
         const Tensor B({{0.0, 0.0}, {0.0, 0.0}, {0.5, -0.25}, {0.125, 0.75}});
         const Zonotope U2(Tensor::from_data({0.1, -0.1}, {2}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
         const Zonotope X0 = aux_box({0.01, 0, 0, 0}, 0.01);

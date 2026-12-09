@@ -29,7 +29,7 @@ using test::vec;
 namespace {
 
 /// Hand-computed: the same data in another order of the factors; another representation of the
-/// same set (the vertex test); a different set; empty sets; points; a zonotope and an interval.
+/// same set (the vertex test); a different set; empty sets; points; a zonotope and a box.
 void isequal_known(const std::string &b) {
     const ConZonotope seg(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({{1.0, 2.0}}),
                           vec({0.5}));
@@ -46,7 +46,7 @@ void isequal_known(const std::string &b) {
                              Tensor({{0.0, 0.0, 1.0}}), vec({0.0}));
     check(square.isequal(pinned) && pinned.isequal(square), b + ": another representation");
     check(!square.isequal(ConZonotope(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}))),
-          b + ": another interval");
+          b + ": another box");
     // empty sets are equal to each other only
     const ConZonotope none = ConZonotope::empty(2);
     check(none.isequal(ConZonotope::empty(2)) && !none.isequal(square) && !square.isequal(none),
@@ -58,7 +58,7 @@ void isequal_known(const std::string &b) {
     check(square.isequal(Zonotope(vec({0.0, 0.0}), Tensor({{0.0, 1.0}, {1.0, 0.0}}))) &&
               square.isequal(Interval(vec({-1.0, -1.0}), vec({1.0, 1.0}))) &&
               !seg.isequal(Zonotope(seg.c(), seg.generators())),
-          b + ": a zonotope and an interval");
+          b + ": a zonotope and a box");
     check(!square.isequal(ConZonotope::origin(3)), b + ": another dimension");
 }
 

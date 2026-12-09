@@ -56,7 +56,7 @@ void exact_forms(const std::string &b) {
               !P.contains(vec({2.1, 5.0})) && P.contains(vec({0.0, -1.0})),
           b + ": the square");
     const Zonotope point(vec({1.0, 2.0}), Tensor::zeros({0, 2}));
-    check(point.polytope().A().shape() == Shape{4, 2}, b + ": the interval enclosure of a point");
+    check(point.polytope().A().shape() == Shape{4, 2}, b + ": the box of a point");
 }
 
 } // namespace

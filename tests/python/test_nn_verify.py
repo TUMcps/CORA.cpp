@@ -409,7 +409,7 @@ class SeveralNetworks(unittest.TestCase):
         # smart_turn's two inputs: sat with a counterexample of both, as the scoring's check, unsat
         path = os.path.join(self.dir.name, "two.onnx")
         two_input_network(path)
-        # the least Y_0 - Y_1 over samples of the interval enclosure of both inputs
+        # the least Y_0 - Y_1 over samples of the interval of both inputs
         rng = np.random.default_rng(1)
         ab = rng.uniform(-1, 1, (200000, 4))
         y = np.maximum(ab[:, :2] + ab[:, 2:], 0.0) @ WT

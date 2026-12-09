@@ -44,7 +44,7 @@ void the_support_is_the_sum_of_the_terms(const std::string &b) {
     // the first term is dt U: the generators come in the order of the series
     check(test::close(PU.generators().matrix_transpose().slice(-1, 0, 1), {kStep, 0.0}, 1e-15),
           b + ": dt U first");
-    // dt U and one block per power of A, then the remainder: center map and an interval of 2 states
+    // dt U and one block per power of A, then the remainder: the center map and a box of 2 states
     check(PU.nr_generators() == (kTerms + 2) + 2, b + ": one block per term");
 }
 

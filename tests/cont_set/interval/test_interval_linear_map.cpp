@@ -1,4 +1,4 @@
-// test_interval_linear_map - interval linear_map: the interval hull of the image
+// test_interval_linear_map - interval linear_map: the interval enclosure of the image
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -46,8 +46,8 @@ std::vector<double> point_of(const Interval &I, const std::vector<double> &t) {
     return x;
 }
 
-/// `M * I` is the interval hull of the image: it holds the images of the interval's points, and
-/// along each axis it reaches as far as the image does.
+/// `M * I` is the interval enclosure of the image: it holds the images of the interval's points,
+/// and along each axis it reaches as far as the image does.
 void mtimes_is_the_hull_of_the_image(const std::string &b) {
     cora::Rng rng(2);
     const int n = 3;

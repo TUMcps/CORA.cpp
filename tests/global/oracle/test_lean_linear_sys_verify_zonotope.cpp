@@ -229,7 +229,7 @@ void aux_verify(const std::string &name, const Problem &P, double t_final) {
     }
 }
 
-/// An interval about c of radius r in every coordinate.
+/// A box about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = int64_t(c.size());
     std::vector<double> G(std::size_t(n * n), 0.0);
@@ -239,7 +239,7 @@ Zonotope aux_box(const std::vector<double> &c, double r) {
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
-/// The rows of the interval [lo, hi] of the outputs (an unsafe set) or of one halfspace a'y <= b.
+/// The rows of the box [lo, hi] of the outputs (an unsafe set) or of one halfspace a'y <= b.
 VerifySpecSet aux_unsafe_box(const std::vector<double> &lo, const std::vector<double> &hi) {
     VerifySpecSet S;
     S.safe = false;
@@ -275,7 +275,7 @@ int main() {
         return 0;
     }
     test::oracle::run("linearSys.verifyZonotopePass", [](test::oracle::Random &rnd) {
-        // the rotation against an unsafe interval it misses, a safe halfspace, and one it enters
+        // the rotation against an unsafe box it misses, a safe halfspace, and one it enters
         const VerifySpecSet missed = aux_unsafe_box({1.5, 1.5}, {2.0, 2.0});
         VerifySpecSet half;
         half.a = {{1.0, 0.0}};
@@ -326,7 +326,7 @@ int main() {
         half.a = {{1.0, 0.0}};
         half.b = {0.9};
         const Problem P = aux_rotation({entered, half});
-        // the center trajectory crosses the interval near t = 0.75, the start leaves the halfspace
+        // the center's trajectory crosses the box near t = 0.75, the start leaves the halfspace
         aux_witness("inside", P, 0, 0.75, {0.0, 0.0}, {0.0}, 3.0);
         aux_witness("outside", P, 0, 0.3, {1.0, 1.0}, {1.0}, 3.0);
         aux_witness("safe violated", P, 1, 0.01, {1.0, 1.0}, {1.0}, 3.0);
@@ -334,7 +334,7 @@ int main() {
         aux_witness("coefficient above 1", P, 1, 0.01, {1.5, 1.0}, {1.0}, 3.0);
     });
     test::oracle::run("linearSys.verifyZonotopeRun", [](test::oracle::Random &rnd) {
-        // the rotation: an unsafe interval it misses (verified), one it enters (falsified)
+        // the rotation: an unsafe box it misses (verified), one it enters (falsified)
         const VerifySpecSet missed = aux_unsafe_box({1.5, 1.5}, {2.0, 2.0});
         const VerifySpecSet entered = aux_unsafe_box({0.0, -0.85}, {0.35, -0.6});
         VerifySpecSet half;

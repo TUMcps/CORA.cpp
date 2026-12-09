@@ -1,8 +1,8 @@
 // test_lean_location_guard_intersect_zono_girard - zonoGirard against the CORALean oracle
 //
-// The interval of the cut by a hyperplane.
-// For each basis the cuts of the sets are joined as the interval [-U(-l), U(l)] of the dual bounds,
-// and the interval is mapped back by the basis, plus the interval enclosure of (I - B B') x where B
+// The box of the cut by a hyperplane.
+// For each basis the cuts of the sets are joined as the box [-U(-l), U(l)] of the dual bounds,
+// and the box is mapped back by the basis, plus the interval enclosure of (I - B B') x where B
 // B' is not exactly the identity (a random basis, the pca basis): CORALean's
 // `Location.guardIntersectZonoGirardFloat`. The bounds of the guard's inequalities are applied
 // afterwards by CORA.cpp and are not compared.

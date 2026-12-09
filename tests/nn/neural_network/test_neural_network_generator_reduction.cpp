@@ -1,6 +1,6 @@
 // test_neural_network_generator_reduction - CORA's generator reduction layer on a batch
 //
-// The generators with the longest L1 norms (CORA keeps the shortest) become an interval, so that
+// The generators with the longest L1 norms (CORA keeps the shortest) become a box, so that
 // exactly max_gens remain; the reduced set contains the original in every direction, and a batch
 // that fits stays as it is.
 
@@ -61,15 +61,15 @@ void reduction(const std::string &b) {
     check(R.G.shape() == std::vector<int64_t>{1, 4, 2} &&
               test::close(R.G, {0.0, 1.0, 0.0, -2.0, 9.0, 0.0, 0.0, 3.0}, 1e-14) &&
               test::close(R.c, {1.0, -1.0}, 0.0) && !R.dr.defined(),
-          b + ": the shortest stay, the longest become an interval");
+          b + ": the shortest stay, the longest become a box");
     // the reduced set contains the original in every direction
     for (const std::vector<double> &d :
          std::vector<std::vector<double>>{{1, 0}, {0, 1}, {1, 1}, {1, -2}, {-0.3, 0.9}}) {
         check(aux_support(R, d) >= aux_support(Z, d) - 1e-12, b + ": the support is not smaller");
     }
-    // all but the interval: max_gens = n
+    // all but the box: max_gens = n
     check(NeuralNetwork::reduce_generators(Z, 2).G.shape() == std::vector<int64_t>{1, 2, 2},
-          b + ": only the interval");
+          b + ": only the box");
     // a batch that fits, and the radius of the interval center
     const ZonotopeBatch with_dr{Z.c, Z.G, Tensor({{0.5, 0.5}})};
     const ZonotopeBatch same = NeuralNetwork::reduce_generators(with_dr, 7);

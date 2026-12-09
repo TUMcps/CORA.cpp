@@ -1,4 +1,4 @@
-// test_ellipsoid_contains - Ellipsoid::contains: points, a zonotope, an interval, trivial sets
+// test_ellipsoid_contains - Ellipsoid::contains: points, zonotopes, intervals, trivial ellipsoids
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

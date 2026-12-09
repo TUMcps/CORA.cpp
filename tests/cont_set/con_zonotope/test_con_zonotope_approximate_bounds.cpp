@@ -37,7 +37,8 @@ using Options = ConZonotope::BoundsOptions;
 namespace {
 
 /// Hand-computed: x1 + x2 <= -3/2 on [-1, 1]^2 bounds both factors above by -1/2, so the interval
-/// of the identity generators is [-1, -1/2]^2; no constraint gives the zonotope's interval.
+/// of the identity generators is [-1, -1/2]^2; no constraint gives the zonotope's interval
+/// enclosure.
 void bounds_known(const std::string &b) {
     const Tensor c = Tensor::zeros({1, 2}), G = Tensor::from_data({1, 0, 0, 1}, {1, 2, 2});
     const Tensor A = Tensor::from_data({1, 1}, {1, 1, 2}), rhs = Tensor::from_data({-1.5}, {1, 1});

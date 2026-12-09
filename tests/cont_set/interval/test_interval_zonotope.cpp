@@ -52,7 +52,8 @@ void zonotope_has_the_radius_as_generators(const std::string &b) {
           b + ": a batch keeps a column that has a radius in some member");
 }
 
-/// The zonotope has the interval as its interval hull, and both contain the same sampled points.
+/// The zonotope has the interval as its interval enclosure, and both contain the same sampled
+/// points.
 void zonotope_is_the_box(const std::string &b) {
     cora::Rng rng(121);
     for (int trial = 0; trial < 10; ++trial) {
@@ -60,7 +61,7 @@ void zonotope_is_the_box(const std::string &b) {
         const Zonotope Z = I.zonotope();
         const Interval H = Z.interval();
         check(close(H.inf(), I.inf(), 1e-12) && close(H.sup(), I.sup(), 1e-12),
-              b + ": the interval hull of the zonotope is the interval");
+              b + ": the interval enclosure of the zonotope is the interval");
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
         for (int k = 0; k < 20; ++k) {
