@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-November-2026
-# Last update:   01-December-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # CORA authors: Lukas Koller
@@ -83,6 +83,8 @@ class Methods(unittest.TestCase):
         net, x, t = problem("cpu")
         with self.assertRaises(cora.errors.WrongFieldValue):
             net.train(x, t, method="mardy")
+        with self.assertRaisesRegex(cora.errors.WrongValue, "optim.*adam"):
+            net.train(x, t, method="point", optim="adma")  # a misspelled name, not Adam
         with self.assertRaises(cora.errors.WrongFieldValue):
             net.train(x, t, method="point", noise=0.1)  # the point method has no noise
         with self.assertRaises(cora.errors.WrongFieldValue):

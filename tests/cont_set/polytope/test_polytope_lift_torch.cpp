@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -36,7 +36,7 @@ int main() {
     test::gradcheck(
         "lift (padded)",
         [](const Inputs &x) {
-            const Polytope P = test::halfspaces(x);
+            const auto P = test::halfspaces(x);
             return test::parts(P.lift(5).lift(7, {2, 3, 4, 5, 6}));
         },
         H);
