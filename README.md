@@ -10,27 +10,15 @@ Paper reference: `CORA++: A Tool for Fast and Learnable Reachability Analysis. T
 
 ## Modules
 
-The library is split into modules, with the same names in both languages: `cora::sets::Zonotope` in C++ is
-`cora.sets.Zonotope` in Python. Each name lives in exactly one module. In C++, write the module
-(`sets::Zonotope`) or put `using namespace cora::sets;` into your `.cpp` file.
-In Python, import the name from its module.
-
 | C++ | Python | What it holds |
 |---|---|---|
-| `cora::sets` | `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`, `register_binary`, ...) |
-| `cora::dynamics` | `cora.dynamics` | the systems (`LinearSys`, `NonlinearSys`, ...), hybrid automata (`HybridAutomaton`, `Location`, `Transition`, `LinearReset`), `ReachProblem`, `ReachSet` and its variants, `Trajectory`, `VerifyResult`, conformance and identification, `register_algorithm`, `mat_exp`; in C++ also the algorithms (`alg::Standard`, ...) |
-| `cora::nn` | `cora.nn` | `NeuralNetwork`, its verification (`NnVerifyOptions`, `verify_strategies`, `vnncomp_options`; in Python also the helpers `vnnlib`, `onnx_network`, ...) and its training (`OptimizerOptions`, `Loss`, `make_loss`) |
-| `cora::nn::rl` | `cora.nn.rl` | agents, environments, `ReplayBuffer`; in Python also `GymEnvironment` |
-| `cora::tensor` | `cora.tensor` | `Tensor`, `Expr` (the symbolic state) and the elementary functions (`sin`, `exp`, `sqrt`, ...) |
-| `cora::specification` | `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
-| `cora::plotting` | `cora.plotting` | `plot`, `plot_over_time`, `Figure`, `save_tikz`, `cora_color`, ... |
-| `cora` | `cora` | the settings (backend, tolerance, checks, threads), `Rng`, the errors and `Tensor` |
-
-`Tensor` is the one name with two homes: `cora::Tensor` and `cora::tensor::Tensor` are the same class, as are
-`cora.Tensor` and `cora.tensor.Tensor`. Its constructors stand on the class (`Tensor::eye(2)` in C++,
-`Tensor.eye(2)` in Python); there is no `eye` function. Names that need libtorch (`cora.nn.Loss`,
-`cora.nn.rl.Td3Agent`, ...) exist in a build with libtorch; without it, the Python module imports and reading
-such a name raises an error that says so.
+| `cora::sets` | `cora.sets` | set representations and the operations on them |
+| `cora::dynamics` | `cora.dynamics` | dynamic systems and their reachability analysis, simulation, verification, conformance checking and identification |
+| `cora::nn` | `cora.nn` | neural networks: evaluation, verification, training and reinforcement learning |
+| `cora::tensor` | `cora.tensor` | tensors, symbolic expressions and elementary functions |
+| `cora::specification` | `cora.specification` | specifications, including signal temporal logic |
+| `cora::plotting` | `cora.plotting` | plots of sets and reachable sets, exported as TikZ or SVG |
+| `cora` | `cora` | global settings, random numbers and errors |
 
 ## Install
 
