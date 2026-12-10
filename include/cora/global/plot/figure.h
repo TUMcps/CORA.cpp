@@ -7,7 +7,8 @@
 // their zorder, the limits come from everything drawn, and the regions of a specification reach
 // to the limits. A region is one layer with one edge and one face: renderers draw its face cut to
 // the axes without an edge, and its edge only along the rows of the set, never on the axes. A
-// FigureGrid is several figures in rows and columns (a pgfplots groupplot).
+// FigureGrid is several figures in rows and columns (a pgfplots groupplot). A zoom is an inset
+// that draws the layers a second time within other limits.
 //
 // Syntax:
 //           plot(R, {0, 1});
@@ -15,6 +16,7 @@
 //           figure().save_tikz("reach.tikz");
 //           Figure f;
 //           plot(f, R, {0, 1});
+//           f.zoom({.x = {7, 10}, .y = {-0.0015, 0.0015}, .at = Corner::lower_right});
 //           FigureGrid g(2, 2);
 //           plot(g.at(0, 1), R);
 //
@@ -22,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 #pragma once
@@ -39,6 +41,22 @@
 #include <vector>
 
 namespace cora::plotting {
+
+/// Where the inset of a zoom stands in the axes; `best` is the corner that covers the least data.
+enum class Corner {
+    /// The corner that covers the least of the drawn sets.
+    best,
+    /// The upper left corner of the axes.
+    upper_left,
+    /// The upper right corner of the axes.
+    upper_right,
+    /// The lower left corner of the axes.
+    lower_left,
+    /// The lower right corner of the axes.
+    lower_right,
+};
+
+
 // One Axes ----------------------------------------------------------------------------------------
 
 /// One pair of axes: the layers that plot() has drawn, written as SVG or TikZ or handed on.
@@ -107,6 +125,39 @@ class Figure {
 
     /// Whether one unit is as long on both axes.
     bool equal_axes = false;
+
+
+    // Zoom ---------------------------------------------------------------------------------------
+
+    /// A zoomed copy of a region: the inset's limits `x` and `y`, where it stands (`at`, or `box`
+    /// in axes fractions {x0, y0, x1, y1}, y up), its `size` in fractions of the axes, and
+    /// whether its ticks carry numbers.
+    struct Zoom {
+        /// The limits of the zoomed region on the x axis.
+        std::array<double, 2> x;
+        /// The limits of the zoomed region on the y axis.
+        std::array<double, 2> y;
+        /// The corner of the axes where the inset stands.
+        Corner at = Corner::best;
+        /// The width and height of the inset in fractions of the axes.
+        std::array<double, 2> size = {0.35, 0.3};
+        /// The inset as {x0, y0, x1, y1} in fractions of the axes; replaces `at` and `size`.
+        std::optional<std::array<double, 4>> box = std::nullopt;
+        /// Whether the ticks of the inset carry numbers.
+        bool tick_labels = false;
+    };
+
+    /// Where a zoom is drawn, in fractions of the axes (y up): the marked region, the inset, and
+    /// the connector lines as pairs (corner of the region, corner of the inset). The corners
+    /// count 0 lower left, 1 lower right, 2 upper right, 3 upper left.
+    struct ZoomLayout {
+        /// The region as {x0, y0, x1, y1}.
+        std::array<double, 4> rect;
+        /// The inset as {x0, y0, x1, y1}.
+        std::array<double, 4> inset;
+        /// The two lines that join the nearest corners (none if the two overlap).
+        std::vector<std::array<int, 2>> links;
+    };
 
     /// Whether the labelled layers get a legend: off until legend() is called, as matplotlib's.
     bool legend_on = false;
@@ -204,6 +255,25 @@ class Figure {
     /// the larger, the closer to the viewer.
     Point view(const Point3 &p, double *depth = nullptr) const;
 
+    /// Adds a zoomed inset of the region x times y: the layers drawn again within those limits,
+    /// the region marked by a rectangle in the axes and joined to the inset by two lines. A
+    /// second call replaces the first.
+    void zoom(const Zoom &z);
+
+    /// The zoom of the figure, if it has one.
+    const std::optional<Zoom> &zoomed() const { return zoom_; }
+
+    /// Where the zoom stands in axes with the limits `lim` (the figure must be zoomed).
+    ZoomLayout zoom_layout(const Limits &lim) const;
+
+    /// The area of the inset as a rectangle in data coordinates of `lim`, so that a legend keeps
+    /// off it; empty if the figure is not zoomed.
+    std::vector<Outline> zoom_area(const Limits &lim) const;
+
+    /// A corner of a box {x0, y0, x1, y1} by its number: 0 lower left, 1 lower right, 2 upper
+    /// right, 3 upper left.
+    static Point box_corner(const std::array<double, 4> &box, int corner);
+
     /// Removes everything.
     void clear();
 
@@ -225,6 +295,7 @@ class Figure {
   private:
     std::vector<Layer> layers_;
     int colors_given_ = 0;
+    std::optional<Zoom> zoom_;
 };
 
 

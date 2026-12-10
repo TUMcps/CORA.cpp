@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -421,8 +421,9 @@ void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l
 }
 
 // All layers of a figure, stacked by zorder.
-void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axes &a) {
-    w.legend = fig.legend_on || w.joint;
+void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axes &a,
+                bool legend = true) {
+    w.legend = legend && (fig.legend_on || w.joint);
     std::vector<const Figure::Layer *> stacked;
     for (const Figure::Layer &l : fig.layers()) {
         stacked.push_back(&l);
@@ -476,6 +477,7 @@ std::string aux_legend_pos(const Figure &fig, const Axes &a) {
         rows += l.label.empty() ? 0 : 1;
         layers.push_back(l.polygons);
     }
+    layers.push_back(fig.zoom_area(a.lim)); // the legend keeps off the inset
     if (fig.dimension == 3 || rows == 0 || !fig.legend_on) {
         return "";
     }
@@ -528,6 +530,70 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
         text += "  " + s + ",\n";
     }
     return text;
+}
+
+
+// Zoom --------------------------------------------------------------------------------------------
+
+// The pgf names of the corners 0 to 3 of a box (lower left, lower right, upper right, upper left).
+const char *aux_corner_name(int corner) {
+    static const char *const names[4] = {"SW", "SE", "NE", "NW"};
+    return names[corner];
+}
+
+// What the axes carry for the zoom: the marked region and the coordinates of the inset.
+std::string aux_zoom_marks(const Figure &fig, const Axes &a, const std::string &tag) {
+    const Figure::Zoom &z = *fig.zoomed();
+    const Figure::ZoomLayout lay = fig.zoom_layout(a.lim);
+    std::ostringstream out;
+    auto num = [&](double v, int d) { return aux_fixed(v, d); };
+    auto xy = [&](double x, double y) {
+        return "(axis cs:" + num(x, a.dx) + "," + num(y, a.dy) + ")";
+    };
+    auto rel = [&](double fx, double fy) {
+        return "(rel axis cs:" + num(fx, 4) + "," + num(fy, 4) + ")";
+    };
+    out << "  \\draw[black, very thin] " << xy(z.x[0], z.y[0]) << " rectangle "
+        << xy(z.x[1], z.y[1]) << ";\n";
+    for (int c = 0; c < 4; ++c) {
+        const Point p = Figure::box_corner({z.x[0], z.y[0], z.x[1], z.y[1]}, c);
+        out << "  \\coordinate (zoom" << tag << aux_corner_name(c) << ") at " << xy(p[0], p[1])
+            << ";\n";
+    }
+    out << "  \\coordinate (zoomAt" << tag << ") at " << rel(lay.inset[0], lay.inset[1])
+        << ";\n  \\coordinate (zoomTo" << tag << ") at " << rel(lay.inset[2], lay.inset[3])
+        << ";\n";
+    return out.str();
+}
+
+// The inset: an axes of its own at the inset's corners with the layers again, and the lines to it.
+std::string aux_zoom_inset(Writer &w, const Figure &fig, const Axes &main, const std::string &tag) {
+    const Figure::Zoom &z = *fig.zoomed();
+    const Figure::ZoomLayout lay = fig.zoom_layout(main.lim);
+    const Axes a = aux_axes({z.x[0], z.x[1], z.y[0], z.y[1], 0, 0});
+    std::ostringstream out;
+    // the size of the inset is the distance of its two corners in the main axes
+    out << "\\pgfpointdiff{\\pgfpointanchor{zoomAt" << tag << "}{center}}{\\pgfpointanchor{zoomTo"
+        << tag << "}{center}}\\pgfgetlastxy{\\coraZoomW}{\\coraZoomH}\n";
+    out << "\\begin{axis}[at={(zoomAt" << tag << ")}, anchor=south west, scale only axis,\n"
+        << "  width=\\coraZoomW, height=\\coraZoomH, axis background/.style={fill=white}, axis on "
+           "top,\n"
+        << "  xmin=" << aux_fixed(z.x[0], a.dx) << ", xmax=" << aux_fixed(z.x[1], a.dx)
+        << ", ymin=" << aux_fixed(z.y[0], a.dy) << ", ymax=" << aux_fixed(z.y[1], a.dy)
+        << ", scaled ticks=false"
+        << (z.tick_labels ? ", tick label style={font=\\tiny}" : ", xticklabels={}, yticklabels={}")
+        << "]\n";
+    aux_layers(out, w, fig, a, false);
+    out << "  \\coordinate (zoomIn" << tag << "SW) at (rel axis cs:0,0);\n"
+        << "  \\coordinate (zoomIn" << tag << "SE) at (rel axis cs:1,0);\n"
+        << "  \\coordinate (zoomIn" << tag << "NE) at (rel axis cs:1,1);\n"
+        << "  \\coordinate (zoomIn" << tag << "NW) at (rel axis cs:0,1);\n"
+        << "\\end{axis}\n";
+    for (const std::array<int, 2> &link : lay.links) {
+        out << "\\draw[black, very thin] (zoom" << tag << aux_corner_name(link[0]) << ") -- (zoomIn"
+            << tag << aux_corner_name(link[1]) << ");\n";
+    }
+    return out.str();
 }
 
 // The preamble of a standalone document: what the code needs, defined as cora-macs does.
@@ -671,6 +737,10 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         } else {
             body << cells[k];
         }
+        // the zoom: the marked region and the coordinates of the inset
+        if (fig.zoomed()) {
+            body << aux_zoom_marks(fig, a, group ? std::to_string(k + 1) : "");
+        }
         // the entries of the joint legend stand in the axes that holds it
         for (const auto &[image, label] : w.joint_entries) {
             if (holds_legend) {
@@ -680,6 +750,13 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         }
     }
     body << (group ? "\\end{groupplot}\n" : "\\end{axis}\n");
+    // the insets of the zoomed figures, each after the axes it zooms
+    for (std::size_t k = 0; k < figures.size(); ++k) {
+        if (figures[k]->zoomed()) {
+            body << aux_zoom_inset(w, *figures[k], aux_axes(limits[k]),
+                                   group ? std::to_string(k + 1) : "");
+        }
+    }
     // the joint legend: a node centred below the group
     if (w.joint) {
         const std::string last = "group c" + std::to_string(cols) + "r" + std::to_string(rows);

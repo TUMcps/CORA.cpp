@@ -304,6 +304,7 @@ changed, and the reasons are listed below.
 | `plot(S, dims, ...)` | `plot(fig, S, dims, options)`, `plot(fig, S, options)` (dims 0, 1) | `cora.plotting.plot(S, dims, ...)`, `S.plot(dims, ...)` |
 | `plotOverTime(R, dim, ...)` | `plot_over_time(fig, R, dim, options)` | `cora.plotting.plot_over_time(R, dim, ...)` |
 | `plotRandPoint(S, dims, N)` | `plot_rand_point(fig, S, dims, N, rng, options)` | `cora.plotting.plot_rand_point(S, dims, N, rng)` |
+| CORA.cpp only: a zoomed inset of a region | `fig.zoom({.x, .y, .at, .size, .box, .tick_labels})` | `fig.zoom(x, y, at, size, box, tick_labels)`, `cora.plotting.zoom(x, y, ...)` |
 | `FaceColor`, `EdgeColor`, `FaceAlpha`, `LineWidth`, `Unify`, `Set` | `face_color`, `edge_color`, `face_alpha`, `line_width`, `unify`, `set` | the same keywords |
 | `fig2tikz`, matlab2tikz | `fig.tikz(options)`, `fig.save_tikz(path, options)` | `fig.save_tikz(path, ...)`, `cora.plotting.save_tikz(path)`, `cora.plotting.subplots` |
 

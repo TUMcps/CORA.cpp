@@ -1,0 +1,99 @@
+% pgfplots with \usepgfplotslibrary{groupplots}; CORA's colors and `plot filled` are those of cora-macs
+\begin{tikzpicture}
+\pgfplotsset{
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+  unsafe2/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+  unsafe3/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+}
+\begin{groupplot}[
+  group style={
+    group size=2 by 1,
+    horizontal sep=1.6cm, vertical sep=1.6cm
+  },
+  width=5cm,
+  height=4cm,
+]
+\nextgroupplot[
+  xlabel={$t$},
+  ylabel={$x$},
+  xmin=-0.5, xmax=10.5,
+  ymin=-0.68686, ymax=1.08033,
+  axis on top,
+    legend to name=legend, legend columns=3, legend cell align=left,
+]
+  \addplot[unsafe1, draw=none, forget plot] coordinates {
+    (65.5,1.2) (65.5,9.91625) (-55.5,9.91625) (-55.5,1.2)
+    (65.5,1.2)
+  };
+  \addplot[unsafe1, fill=none, forget plot] coordinates {
+    (-55.5,1.2) (65.5,1.2)
+  };
+  \addplot[plot filled=CORAcolorBlue, forget plot] coordinates {
+    (7.5,-0.001) (9.5,-0.001) (9.5,0.001) (7.5,0.001)
+    (7.5,-0.001)
+  };
+  \addplot[draw=CORAcolorSimulations, line width=0.32pt, forget plot] coordinates {
+    (0,1) (1,-0.60653) (2,0.36788) (3,-0.22313)
+    (4,0.13534) (5,-0.08208) (6,0.04979) (7,-0.0302)
+    (8,0.01832) (9,-0.01111) (10,0.00674)
+  };
+  \addlegendimage{unsafe1, area legend}
+  \addlegendentry{unsafe}
+  \addlegendimage{plot filled=CORAcolorBlue}
+  \addlegendentry{box}
+  \addlegendimage{draw=CORAcolorSimulations, line width=0.32pt}
+  \addlegendentry{curve}
+\nextgroupplot[
+  xlabel={$t$},
+  ylabel={$x$},
+  xmin=-0.5, xmax=10.5,
+  ymin=-0.68686, ymax=1.08033,
+  axis on top,
+]
+  \addplot[unsafe2, draw=none, forget plot] coordinates {
+    (65.5,1.2) (65.5,9.91625) (-55.5,9.91625) (-55.5,1.2)
+    (65.5,1.2)
+  };
+  \addplot[unsafe2, fill=none, forget plot] coordinates {
+    (-55.5,1.2) (65.5,1.2)
+  };
+  \addplot[plot filled=CORAcolorBlue, forget plot] coordinates {
+    (7.5,-0.001) (9.5,-0.001) (9.5,0.001) (7.5,0.001)
+    (7.5,-0.001)
+  };
+  \addplot[draw=CORAcolorSimulations, line width=0.32pt, forget plot] coordinates {
+    (0,1) (1,-0.60653) (2,0.36788) (3,-0.22313)
+    (4,0.13534) (5,-0.08208) (6,0.04979) (7,-0.0302)
+    (8,0.01832) (9,-0.01111) (10,0.00674)
+  };
+  \draw[black, very thin] (axis cs:7,-0.0015) rectangle (axis cs:10,0.0015);
+  \coordinate (zoom2SW) at (axis cs:7,-0.0015);
+  \coordinate (zoom2SE) at (axis cs:10,-0.0015);
+  \coordinate (zoom2NE) at (axis cs:10,0.0015);
+  \coordinate (zoom2NW) at (axis cs:7,0.0015);
+  \coordinate (zoomAt2) at (rel axis cs:0.61,0.04);
+  \coordinate (zoomTo2) at (rel axis cs:0.96,0.34);
+\end{groupplot}
+\pgfpointdiff{\pgfpointanchor{zoomAt2}{center}}{\pgfpointanchor{zoomTo2}{center}}\pgfgetlastxy{\coraZoomW}{\coraZoomH}
+\begin{axis}[at={(zoomAt2)}, anchor=south west, scale only axis,
+  width=\coraZoomW, height=\coraZoomH, axis background/.style={fill=white}, axis on top,
+  xmin=7, xmax=10, ymin=-0.0015, ymax=0.0015, scaled ticks=false, xticklabels={}, yticklabels={}]
+  \addplot[plot filled=CORAcolorBlue] coordinates {
+    (7.5,-0.001) (9.5,-0.001) (9.5,0.001) (7.5,0.001)
+    (7.5,-0.001)
+  };
+  \addplot[draw=CORAcolorSimulations, line width=0.32pt] coordinates {
+    (0,1) (1,-0.60653066) (2,0.36787944) (3,-0.22313016)
+    (4,0.13533528) (5,-0.082085) (6,0.04978707) (7,-0.03019738)
+    (8,0.01831564) (9,-0.011109) (10,0.00673795)
+  };
+  \coordinate (zoomIn2SW) at (rel axis cs:0,0);
+  \coordinate (zoomIn2SE) at (rel axis cs:1,0);
+  \coordinate (zoomIn2NE) at (rel axis cs:1,1);
+  \coordinate (zoomIn2NW) at (rel axis cs:0,1);
+\end{axis}
+\draw[black, very thin] (zoom2SW) -- (zoomIn2NW);
+\draw[black, very thin] (zoom2SE) -- (zoomIn2NE);
+\path (group c1r1.south west) -- (group c2r1.south east) coordinate[midway] (jointlegend);
+\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\ref{legend}};
+\end{tikzpicture}

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a MATLAB figure's axes, as a value.
@@ -192,6 +192,91 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
             piece.clear();
         }
     }
+}
+
+// Whether the segment p -> q runs through the inside of the box {x0, y0, x1, y1}.
+bool aux_cuts_box(const Point &p, const Point &q, const std::array<double, 4> &box) {
+    // 49 points inside the segment, none strictly inside the box
+    const double eps = numerics::kUnionExtent;
+    for (int i = 1; i < 50; ++i) {
+        const double t = i / 50.0, x = p[0] + t * (q[0] - p[0]), y = p[1] + t * (q[1] - p[1]);
+        if (x > box[0] + eps && x < box[2] - eps && y > box[1] + eps && y < box[3] - eps) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The side of the line a -> b that c lies on: positive left, negative right.
+double aux_side(const Point &a, const Point &b, const Point &c) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+// Whether the segments p -> q and r -> s cross each other (a common end point does not count).
+bool aux_cross(const Point &p, const Point &q, const Point &r, const Point &s) {
+    return aux_side(p, q, r) * aux_side(p, q, s) < 0 && aux_side(r, s, p) * aux_side(r, s, q) < 0;
+}
+
+// The two shortest non-crossing lines between corners of the region and the inset, outside both.
+std::vector<std::array<int, 2>> aux_zoom_links(const std::array<double, 4> &rect,
+                                               const std::array<double, 4> &inset) {
+    // the lines that run outside both boxes
+    std::vector<std::array<int, 2>> valid;
+    for (int a = 0; a < 4; ++a) {
+        for (int b = 0; b < 4; ++b) {
+            const Point p = Figure::box_corner(rect, a), q = Figure::box_corner(inset, b);
+            if (!aux_cuts_box(p, q, rect) && !aux_cuts_box(p, q, inset)) {
+                valid.push_back({a, b});
+            }
+        }
+    }
+    // the pair of lines with distinct ends that does not cross and is shortest
+    auto length = [&](const std::array<int, 2> &l) {
+        const Point p = Figure::box_corner(rect, l[0]), q = Figure::box_corner(inset, l[1]);
+        return std::hypot(p[0] - q[0], p[1] - q[1]);
+    };
+    std::vector<std::array<int, 2>> best;
+    double shortest = 1e300;
+    for (std::size_t i = 0; i < valid.size(); ++i) {
+        for (std::size_t j = i + 1; j < valid.size(); ++j) {
+            const auto &l = valid[i], &m = valid[j];
+            const Point p = Figure::box_corner(rect, l[0]), q = Figure::box_corner(inset, l[1]),
+                        r = Figure::box_corner(rect, m[0]), s = Figure::box_corner(inset, m[1]);
+            const double total = length(l) + length(m);
+            if (l[0] != m[0] && l[1] != m[1] && !aux_cross(p, q, r, s) && total < shortest) {
+                shortest = total;
+                best = {l, m};
+            }
+        }
+    }
+    return best;
+}
+
+// The inset in fractions of the axes: the box asked for, or its size in the corner.
+std::array<double, 4> aux_zoom_inset(const Figure::Zoom &z,
+                                     const std::vector<Figure::Layer> &layers,
+                                     const Figure::Limits &lim) {
+    if (z.box) {
+        return *z.box;
+    }
+    const double margin = 0.04, w = z.size[0], h = z.size[1];
+    int corner = 0; // 0 upper right, 1 upper left, 2 lower left, 3 lower right
+    if (z.at == Corner::best) {
+        std::vector<std::vector<Outline>> polygons;
+        for (const Figure::Layer &l : layers) {
+            polygons.push_back(l.polygons);
+        }
+        corner = legend_corner(unit_boxes(polygons, lim.x0, lim.x1, lim.y0, lim.y1), w + 2 * margin,
+                               h + 2 * margin);
+    } else {
+        corner = z.at == Corner::upper_right  ? 0
+                 : z.at == Corner::upper_left ? 1
+                 : z.at == Corner::lower_left ? 2
+                                              : 3;
+    }
+    const double x0 = corner == 0 || corner == 3 ? 1 - margin - w : margin;
+    const double y0 = corner <= 1 ? 1 - margin - h : margin;
+    return {x0, y0, x0 + w, y0 + h};
 }
 
 // Whether the joint legend is shown: wanted, for several cells, and on in one of them.
@@ -401,6 +486,68 @@ Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double 
     aux_edge_pieces(set, region.rows, std::max(x1 - x0, y1 - y0), shape);
     // 6. result
     return shape;
+}
+
+
+// Zoom --------------------------------------------------------------------------------------------
+
+// The zoom of a figure of two dimensions with a region that has an extent.
+void Figure::zoom(const Zoom &z) {
+    // 1. only axes of two dimensions can be zoomed
+    if (dimension == 3) {
+        CORA_FAIL(Error::wrong_value, "Figure::zoom: a three-dimensional figure cannot be zoomed");
+    }
+    // 2. the region has an extent
+    if (!(z.x[0] < z.x[1]) || !(z.y[0] < z.y[1])) {
+        CORA_FAIL(Error::wrong_value,
+                  "Figure::zoom: the limits x and y of the region must each be (lower, upper) "
+                  "with lower < upper");
+    }
+    // 3. the size is a fraction of the axes
+    if (!(z.size[0] > 0 && z.size[0] <= 1 && z.size[1] > 0 && z.size[1] <= 1)) {
+        CORA_FAIL(Error::wrong_value, "Figure::zoom: size is the width and height of the inset in "
+                                      "fractions of the axes, each in (0, 1]");
+    }
+    // 4. a box has an extent
+    if (z.box && !((*z.box)[0] < (*z.box)[2] && (*z.box)[1] < (*z.box)[3])) {
+        CORA_FAIL(Error::wrong_value, "Figure::zoom: box is {x0, y0, x1, y1} with x0 < x1 and "
+                                      "y0 < y1, in fractions of the axes");
+    }
+    // 5. the zoom
+    zoom_ = z;
+}
+
+Point Figure::box_corner(const std::array<double, 4> &box, int corner) {
+    // 1. lower left, lower right, upper right, upper left
+    return {corner == 1 || corner == 2 ? box[2] : box[0], corner >= 2 ? box[3] : box[1]};
+}
+
+Figure::ZoomLayout Figure::zoom_layout(const Limits &lim) const {
+    // 1. only a zoomed figure has one
+    if (!zoom_) {
+        CORA_FAIL(Error::wrong_value, "Figure::zoom_layout: the figure is not zoomed");
+    }
+    // 2. the region in fractions of the axes
+    const double wx = lim.x1 - lim.x0, wy = lim.y1 - lim.y0;
+    const std::array<double, 4> rect = {(zoom_->x[0] - lim.x0) / wx, (zoom_->y[0] - lim.y0) / wy,
+                                        (zoom_->x[1] - lim.x0) / wx, (zoom_->y[1] - lim.y0) / wy};
+    // 3. the inset, and the lines from the region to it
+    const std::array<double, 4> inset = aux_zoom_inset(*zoom_, layers_, lim);
+    // 4. result
+    return {rect, inset, aux_zoom_links(rect, inset)};
+}
+
+std::vector<Outline> Figure::zoom_area(const Limits &lim) const {
+    // 1. nothing without a zoom
+    if (!zoom_) {
+        return {};
+    }
+    // 2. the inset in data coordinates
+    const std::array<double, 4> a = zoom_layout(lim).inset;
+    const double x0 = lim.x0 + a[0] * (lim.x1 - lim.x0), x1 = lim.x0 + a[2] * (lim.x1 - lim.x0);
+    const double y0 = lim.y0 + a[1] * (lim.y1 - lim.y0), y1 = lim.y0 + a[3] * (lim.y1 - lim.y0);
+    // 3. result
+    return {{{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}}};
 }
 
 void Figure::clear() {
