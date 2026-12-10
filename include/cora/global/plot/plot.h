@@ -115,6 +115,11 @@ struct PlotOptions {
     /// Whether a set or reachable set is filled; false leaves it as an outline.
     bool filled = true;
 
+    /// Add a copy of the edge of every set, reachable set and specification region as a layer of
+    /// its own above all other layers, so that later plots cannot hide it: dashed, in the same
+    /// color and width, without a legend entry. The layer itself is drawn as without the option.
+    bool edge_overlay = false;
+
     /// Reachable sets: which sets are drawn, "ti" (the time-interval sets) or "tp" (the time-point
     /// sets).
     std::string set = "ti";

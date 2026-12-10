@@ -7,11 +7,11 @@
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
 // set, a line per trajectory). A specification is drawn in one style: red for an unsafe set, green
 // for a safe set or an invariant; the set is drawn, a polytope as a region whose edge lies on its
-// rows only and whose fill is lighter where it is unbounded, any other set with its own plot.
-// Raises Error::wrong_value if dims has too few or too many dimensions or names one the data lack,
-// if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if
-// options.step is below 1, or if the reachable set has no sets or no time step where the plot needs
-// one.
+// rows only and whose fill is lighter where it is unbounded, any other set with its own plot;
+// edge_overlay adds a dashed copy of every edge above all layers. Raises Error::wrong_value if dims
+// has too few or too many dimensions or names one the data lack, if the figure has the other
+// dimension (2 or 3), if options.set is neither "ti" nor "tp", if options.step is below 1, or if
+// the reachable set has no sets or no time step where the plot needs one.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -75,6 +75,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <exception>
 #include <optional>
 #include <string>
 #include <utility>
@@ -497,6 +498,23 @@ void aux_add_lines(Figure &fig, std::vector<Outline> lines, const PlotOptions &o
     }
 }
 
+// With the option edge_overlay, adds dashed copies of the edges of the layers a plot call added.
+struct EdgeOverlay {
+    Figure &fig;
+    bool on;
+    std::size_t first;
+    int exceptions = std::uncaught_exceptions();
+    EdgeOverlay(Figure &f, const PlotOptions &options)
+        : fig(f), on(options.edge_overlay), first(f.layers().size()) {}
+    EdgeOverlay(const EdgeOverlay &) = delete;
+    EdgeOverlay &operator=(const EdgeOverlay &) = delete;
+    ~EdgeOverlay() {
+        if (on && std::uncaught_exceptions() == exceptions) {
+            fig.edge_overlay_layers(first);
+        }
+    }
+};
+
 // How a specification looks: its style name, edge and fill colors (lighter if unbounded).
 struct SpecStyle {
     std::string name;
@@ -586,6 +604,7 @@ void use_cora_colors(const std::string &scheme) {
 void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
+    const EdgeOverlay overlay(fig, options);
     // 2. outline, fill and opacity
     const SetColors colors = aux_set_colors(fig, options);
     // 3. the fill, if asked for
@@ -608,6 +627,7 @@ template <class S>
 void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims, 3, 2);
+    const EdgeOverlay overlay(fig, options);
     // 2. the sets that are drawn
     const std::vector<S> &sets = aux_sets(R, options);
     // 3. fill and outline have one color
@@ -630,6 +650,7 @@ template <class S>
 void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOptions &options) {
     // 1. the axes: time and dimension
     aux_time_axes(fig, dim);
+    const EdgeOverlay overlay(fig, options);
     // 2. the sets that are drawn
     const std::vector<S> &sets = aux_sets(R, options);
     // 3. the length of a step
@@ -673,6 +694,7 @@ void plot(Figure &fig, const Specification &spec, const PlotDims &dims,
     const SpecStyle style = aux_spec_style(spec);
     // 3. a polytope is one region: its rows give the edge and the face
     if (spec.set().is<Polytope>()) {
+        const EdgeOverlay overlay(fig, options);
         return aux_add_spec_region(fig, spec.set().as<Polytope>(), dims, style, options);
     }
     // 4. any other set is drawn by its own plot, in the style

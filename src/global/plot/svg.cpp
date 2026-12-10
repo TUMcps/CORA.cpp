@@ -178,6 +178,9 @@ std::vector<const Figure::Layer *> aux_stacked(const std::vector<Figure::Layer> 
     return stacked;
 }
 
+
+// Regions -----------------------------------------------------------------------------------------
+
 // A region: one group of colors; the face has no stroke, the edge no fill and lies on the rows.
 void aux_region(std::ostringstream &out, const Frame &f, const Figure::Layer &l) {
     const Figure::Limits &lim = f.lim;
@@ -208,11 +211,33 @@ void aux_region(std::ostringstream &out, const Frame &f, const Figure::Layer &l)
     out << "</g>\n";
 }
 
+// The edge of a region alone (edge_overlay): the dashed lines along its rows, no fill.
+void aux_region_edge(std::ostringstream &out, const Frame &f, const Figure::Layer &l) {
+    const Figure::Limits &lim = f.lim;
+    const Figure::RegionShape shape = Figure::region_shape(l, lim.x0, lim.x1, lim.y0, lim.y1);
+    std::string edge;
+    for (const Outline &p : shape.lines) {
+        edge += aux_path(f, p, false) + " ";
+    }
+    for (const Outline &p : shape.loops) {
+        edge += aux_path(f, p, true) + " ";
+    }
+    if (!edge.empty()) {
+        out << "<path d=\"" << edge << "\" fill=\"none\" stroke=\"" << l.edge.hex()
+            << "\" stroke-width=\"" << l.line_width << "\" stroke-linejoin=\"miter\""
+            << " stroke-dasharray=\"4 3\"/>\n";
+    }
+}
+
 // One layer of a two-dimensional figure.
 void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) {
     switch (l.kind) {
     case Figure::Kind::region:
         aux_region(out, f, l);
+        break;
+    // The dashed copy of the edge of a region, on top of all layers.
+    case Figure::Kind::region_edge:
+        aux_region_edge(out, f, l);
         break;
     case Figure::Kind::polygons: {
         std::string d; // all polygons in one path: its fill is their union

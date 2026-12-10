@@ -894,6 +894,12 @@ and what lies on top (`zorder`). It puts resolved layers into a `Figure` (one pa
 
 A new frontend or a new plot option is added to the core, never to a wrapper.
 
+**The edge overlay** is the plot option `edge_overlay` (off by default, for every set, reachable set
+and specification region). The layer is drawn as without it; the option adds a copy of its edge as a
+layer of its own (`zorder` 5, dashed, same color and width, no label, so no legend entry; for a
+region `Kind::region_edge`, along its rows only, in pgfplots a last `\addplot` with `forget plot`),
+which plots made later cannot cover. `Figure::edge_overlay_layers` makes the copies.
+
 **A new set gets plotted** by implementing `project`, `interval` (one dimension) and `vertices` (a
 tensor (batch..., p, n), exact or an enclosure); `plot(S, dims)` then works in 1-D, 2-D and 3-D, in a
 reach plot and in TikZ. In two dimensions `vertices` is an ordered outline, counter-clockwise and

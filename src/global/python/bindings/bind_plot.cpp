@@ -59,8 +59,8 @@ Color color_of(const py::handle &value) {
 PlotOptions options_of(const py::kwargs &kwargs) {
     PlotOptions o;
     const std::vector<std::string> known = {
-        "label",  "color", "face_color",  "edge_color", "face_alpha", "line_width", "unify",
-        "filled", "set",   "time_points", "step",       "num_colors", "cidx"};
+        "label",  "color",        "face_color", "edge_color",  "face_alpha", "line_width", "unify",
+        "filled", "edge_overlay", "set",        "time_points", "step",       "num_colors", "cidx"};
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of a layer, by keyword
@@ -80,6 +80,10 @@ PlotOptions options_of(const py::kwargs &kwargs) {
             o.unify = py::cast<bool>(item.second);
         } else if (key == "filled") {
             o.filled = py::cast<bool>(item.second);
+        }
+        // the edge as a layer of its own above all others
+        else if (key == "edge_overlay") {
+            o.edge_overlay = py::cast<bool>(item.second);
         } else if (key == "set") {
             o.set = py::cast<std::string>(item.second);
         } else if (key == "time_points") {
@@ -158,6 +162,7 @@ py::tuple rgb(const Color &c) { return py::make_tuple(c.r, c.g, c.b); }
 /// A layer of a figure as a dict, for the code that draws it.
 py::dict layer_dict(const Figure::Layer &l) {
     py::dict d;
+    // the kind by name
     switch (l.kind) {
     case Figure::Kind::polygons:
         d["kind"] = "polygons";
@@ -170,6 +175,9 @@ py::dict layer_dict(const Figure::Layer &l) {
         break;
     case Figure::Kind::region:
         d["kind"] = "region";
+        break;
+    case Figure::Kind::region_edge:
+        d["kind"] = "region_edge";
         break;
     case Figure::Kind::surface:
         d["kind"] = "surface";
@@ -186,7 +194,9 @@ py::dict layer_dict(const Figure::Layer &l) {
     d["polygons"] = polygons;
     d["faces"] = faces;
     d["edge"] = rgb(l.edge);
-    d["face"] = l.filled || l.kind == Figure::Kind::region ? py::object(rgb(l.face)) : py::none();
+    d["face"] = l.filled || l.kind == Figure::Kind::region || l.kind == Figure::Kind::region_edge
+                    ? py::object(rgb(l.face))
+                    : py::none();
     d["unify"] = l.unify;
     d["face_alpha"] = l.face_alpha;
     d["dashed"] = l.dashed;

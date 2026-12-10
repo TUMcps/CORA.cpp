@@ -1,0 +1,13 @@
+dimension 2
+region edge #f18d91 face #fce8e9 filled 0 alpha 1 width 1.2 zorder 0 label 'unsafe set'
+  style unsafe
+  row 1 1 1
+  row 1 -1 1
+region_edge edge #f18d91 face #fce8e9 filled 0 alpha 1 width 1.2 zorder 5 label ''
+  style unsafe dashed
+  row 1 1 1
+  row 1 -1 1
+polygons edge #0072bd face #0072bd filled 1 alpha 0.2 width 1 zorder 3 label 'Z'
+  polygon -1 -1 1 -1 1 1 -1 1
+polygons edge #0072bd face #0072bd filled 0 alpha 0.2 width 1 zorder 5 label ''
+  polygon -1 -1 1 -1 1 1 -1 1

@@ -5,7 +5,8 @@
 //           Figure::Limits l = figure().limits();
 //
 // Inputs:
-//           layers - in the order they are drawn: regions first, then sets, lines, points
+//           layers - in the order they are drawn: regions first, then sets, lines, points,
+//             and the edges that are on top
 //
 // Outputs:
 //           fig - the layers, the limits and the view of the axes
@@ -32,6 +33,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <utility>
@@ -330,6 +332,28 @@ std::vector<const Figure::Layer *> aux_joined_entries(const std::vector<Figure> 
     return entries;
 }
 
+// The dashed edge copies, on top, of the polygon layers and regions from `first` on.
+std::vector<Figure::Layer> aux_edge_copies(const std::vector<Figure::Layer> &layers,
+                                           std::size_t first) {
+    std::vector<Figure::Layer> copies;
+    for (std::size_t i = first; i < layers.size(); ++i) {
+        // 1. polygon layers and regions have an edge
+        const Figure::Kind kind = layers[i].kind;
+        if ((kind != Figure::Kind::polygons && kind != Figure::Kind::region) || layers[i].dashed) {
+            continue;
+        }
+        // 2. the copy: the same polygons or rows, the same edge color and width
+        Figure::Layer e = layers[i];
+        e.kind = kind == Figure::Kind::region ? Figure::Kind::region_edge : Figure::Kind::polygons;
+        e.filled = false;
+        e.dashed = true;
+        e.label = "";
+        e.zorder = 5;
+        copies.push_back(std::move(e));
+    }
+    return copies;
+}
+
 } // namespace
 
 
@@ -440,6 +464,14 @@ Figure::Layer &Figure::add_region(std::vector<Row> rows, Color edge, Color face,
     layers_.push_back(std::move(l));
     // 8. result
     return layers_.back();
+}
+
+void Figure::edge_overlay_layers(std::size_t first) {
+    // 1. the copies of the edges, one per layer that has an edge to copy
+    std::vector<Layer> copies = aux_edge_copies(layers_, first);
+    // 2. above all other layers
+    layers_.insert(layers_.end(), std::make_move_iterator(copies.begin()),
+                   std::make_move_iterator(copies.end()));
 }
 
 // The palette of CORA repeats after its seventh color.
