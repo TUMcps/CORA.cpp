@@ -97,7 +97,7 @@ TOOLS = (*OTHERS, ("CORA++ A100", "CORA++"), ("CORA++ laptop", "CORA++"))
 # the summary of the main body: the A100 alone, as CORA++
 SUMMARY_TOOLS = (*OTHERS, ("CORA++ A100", "CORA++"))
 # the machines' columns of the table, under one CORA++ heading
-SUB = {"CORA++ A100": "A100", "CORA++ laptop": "laptop"}
+SUB = {"CORA++ A100": "Server", "CORA++ laptop": "Laptop"}
 # the short names of the long benchmark names, so that the table fits the line width
 SHORT = {"challenging_certified_training_2026": "cert_training", "traffic_signs_recognition_2023": "traffic_signs",
          "adaptive_cruise_control_non_linear_2026": "acc_non_linear", "collins_aerospace_benchmark": "collins_aero",
