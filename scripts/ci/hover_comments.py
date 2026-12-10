@@ -169,6 +169,9 @@ def read_declarations(index, header, flags, text=None):
                 continue
             if child.access_specifier in (ci.AccessSpecifier.PRIVATE, ci.AccessSpecifier.PROTECTED):
                 continue
+            # a declaration a macro writes (TORCH_MODULE's Impl) has no name on its line of the header
+            if child.spelling not in lines[child.location.line - 1]:
+                continue
             # the comment clang attaches, and whether it ends right above the declaration
             comment = child.raw_comment
             first = child.extent.start.line
