@@ -5,7 +5,7 @@
 | category | instances run | verdict = ARCH26 | CORA.cpp fastest | speedup vs best ARCH26 tool (median / geo. mean) | speedup vs CORA ARCH26 (median / geo. mean) |
 | --- | --- | --- | --- | --- | --- |
 | AFF | 51 | 42 of 43 in ARCH26 (the 47 run in MATLAB CORA equal its verdict; HEAT04 not run there to the end) | 36 of 42 | 3.2 / 4.6 | 10 / 12 (41 instances) |
-| NLN | 11 | 11 of 11 | 9 of 11 | 2.3 / 3.0 | 5.5 / 7.7 (11 instances) |
+| NLN | 11 | 11 of 11 | 9 of 11 | 2.3 / 3.2 | 5.5 / 8.1 (11 instances) |
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 16.8 / 11.7 | 27 / 22 (23 instances) |
 
 <!-- BEGIN overall -->
@@ -387,7 +387,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | ROBE25 (1) | 1 | 1 | 23.4 | 18/18 bit-exact, 0 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.07 |
 | ROBE25 (2) | 1 | 1 | 64.6 | 17/17 bit-exact, 0 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.42 |
 | ROBE25 (3) | 1 | 1 | 33.2 | 18/18 bit-exact, 0 property | 338.7 | 310 | 217 (JuliaReach) [b] | 6.54 |
-| CVDP23 | 1 | 1 | 12.3 | 64/64 bit-exact, 0 property | 461.7 | 571 | 0.4 (JuliaReach) | 0.0324 |
+| CVDP23 | 1 | 1 | 6.74 | 64/64 bit-exact, 0 property | 461.7 | 571 | 0.4 (JuliaReach) | 0.0593 |
 | LALO20 W001 | 1 | 1 | 1.68 | 18/18 bit-exact, 0 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.54 |
 | LALO20 W005 | 1 | 1 | 10.8 | 18/18 bit-exact, 0 property | 21.9 | 17 | 17 (CORA) [c] | 1.57 |
 | LALO20 W01 | 1 | 1 | 249 | 22/23 bit-exact, 0 property | 208 | 248 | 248 (CORA) [c] | 0.997 |
@@ -488,7 +488,7 @@ intervals of the initial set, each a polynomial zonotope (`PolyZonotope(Interval
 runs the options of the script (`timeStep` 0.005, `taylorTerms` 3, `zonotopeOrder` 100,
 `tensorOrder` 3, `errorOrder` 10, `intermediateOrder` 50, guards by `zonoGirard` with PCA) with
 `alg::Polynomialization` and verifies y1, y2 < 2.75 for all 13: the time is that of the 13 runs
-together, as the script's, on 8 threads (the intervals are independent; 61.6 s on one, machine load
+together, as the script's, on 13 threads, one per interval (independent; 61.6 s on one, machine load
 13 on 13-November-2026). The sets of a location are polynomial zonotopes; the guards act on their
 enclosing zonotopes and the set that leaves is turned back into a polynomial zonotope, as CORA's
 `guardIntersect` does (docs/cora-differences.md). MATLAB CORA v2026.1.0 (R2024b, this machine,

@@ -7,8 +7,8 @@
 // same in all of them, the plane only splits the analysis); the initial set is split into 13
 // intervals, each a polynomial zonotope, and the specification is x2 < 2.75 and x4 < 2.75 for all
 // of them. Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA. The 13 runs are
-// independent: they run on up to 8 threads (one each, the pools inside an operation at one thread)
-// and are timed together, wall clock; MATLAB CORA runs them one after the other.
+// independent: they run on one thread each, all 13 at once (the pools inside an operation at one
+// thread), and are timed together, wall clock; MATLAB CORA runs them one after the other.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol [CVDP23]
@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -154,8 +154,8 @@ bool aux_reach_box(const HybridAutomaton &HA, const alg::HybridStandard &a,
     return R.verified;
 }
 
-/// Runs the 13 intervals (they are independent, on up to 8 threads, the pools inside an operation
-/// at one thread) and prints the line of the script: the verdict is all of them.
+/// Runs the 13 intervals (independent: each on its own thread, the pools inside an operation at
+/// one thread) and prints the line of the script: the verdict is all of them.
 bool aux_run(const std::string &name) {
     if (name != "CVDP23") {
         CORA_FAIL(Error::wrong_value, "vanderpol: unknown instance " + name);
@@ -182,9 +182,8 @@ bool aux_run(const std::string &name) {
             }
         }
     };
-    // one thread per interval up to 8, the pools inside an operation at one thread meanwhile
-    const int threads =
-        int(std::min<std::size_t>({boxes.size(), std::size_t(max_threads()), std::size_t(8)}));
+    // one thread per interval, the pools inside an operation at one thread meanwhile
+    const int threads = int(std::min<std::size_t>(boxes.size(), std::size_t(max_threads())));
     const int previous = max_threads();
     if (threads > 1) {
         set_num_threads(1);
