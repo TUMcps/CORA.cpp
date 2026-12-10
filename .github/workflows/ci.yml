@@ -88,7 +88,7 @@ jobs:
           fi
           # the libtorch and the Windows builds run when the library, the tests or the build changed
           # (tests/performance holds the micro-benchmarks, which are not tests)
-          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -v '^tests/performance/' | grep -qE '^(src|include|tests|cmake|tools)/|(^|/)CMakeLists\.txt$|\.cmake$|^CMakePresets\.json$'; then
+          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -v '^tests/performance/' | grep -qE '^(src|include|tests|cmake)/|^scripts/gen_docs\.cpp$|(^|/)CMakeLists\.txt$|\.cmake$|^CMakePresets\.json$'; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"

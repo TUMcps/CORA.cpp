@@ -16,7 +16,7 @@ src/                       the implementation, one operation per file, mirroring
   cont_set/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
-tools/gen_docs/            the program that writes the help and the docstrings from the headers during the build (Hover and help)
+scripts/gen_docs.cpp       the program that writes the help and the docstrings from the headers during the build (Hover and help)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
@@ -585,7 +585,7 @@ declaration.
 3. **Dividers:** the `// Name ----` lines of a class stay. Each has an empty line below it, and the
    first declaration under it has its own comment, so a divider never becomes the hover text.
 4. **`help()` and the docstrings:** both are the comments of the headers, written during the build by the
-   program `tools/gen_docs/gen_docs.cpp` (below), never a second text and never committed. The docstring
+   program `scripts/gen_docs.cpp` (below), never a second text and never committed. The docstring
    of a bound class, constructor and method is the constant `docs::<Class>_<name>` (the second declaration
    of a name ends in `_2`, and a constructor is named as the class), which a binding takes as its last
    argument: `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Add the constant when you add the
@@ -606,7 +606,7 @@ the functions of `basic.cpp`, and `tests/python/test_docstrings.py` checks that 
 
 ### How the documentation reaches `help()`
 
-`tools/gen_docs/gen_docs.cpp` is a program of the standard library only (no libclang, no Python), so every
+`scripts/gen_docs.cpp` is a program of the standard library only (no libclang, no Python), so every
 build has it. CMake (`scripts/cmake/docs.cmake`) builds it first and runs it when a header, a source file or a
 binding changes; it writes into `<build>/generated/` and a file whose text did not change is left alone, so
 a comment in the code recompiles nothing:

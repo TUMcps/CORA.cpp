@@ -1,12 +1,12 @@
 // doc_index - the records of help: every documented declaration of the headers, with its texts
 //
-// tools/gen_docs writes the records into doc_records.cpp of the build directory, sorted by name and
-// then in the order of the headers (the overloads of a name stay together). A record is a class,
-// a constructor, a method, a property (a public data member), an operator or a free function; the
-// comment is the one of its declaration, the block the documentation block of its source file as
-// written ("" if it has no file of its own).
+// scripts/gen_docs.cpp writes the records into doc_records.cpp of the build directory, sorted by
+// name and then in the order of the headers (the overloads of a name stay together). A record is a
+// class, a constructor, a method, a property (a public data member), an operator or a free
+// function; the comment is the one of its declaration, the block the documentation block of its
+// source file as written ("" if it has no file of its own).
 //
-// See also: tools/gen_docs/gen_docs.cpp, cora/global/help.h, src/global/help_text.cpp
+// See also: scripts/gen_docs.cpp, cora/global/help.h, src/global/help_text.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026

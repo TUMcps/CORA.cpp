@@ -1,7 +1,7 @@
 """hover_comments - the comment that an editor shows for a declaration of a public header (#384)
 
 Hovering a name in clangd shows the comment that clang attaches to the declaration: the block directly
-above it, or the `///<` after it; the Python help() and the stubs show the same text, which tools/gen_docs
+above it, or the `///<` after it; the Python help() and the stubs show the same text, which scripts/gen_docs.cpp
 writes during the build. This module reads the headers of include/ with libclang, the way clangd does
 (`-fparse-all-comments`), and checks that every class and public declaration has such a comment, that
 the comment is no author block, no CORA tag and no section divider, and that the comment stands
@@ -22,7 +22,7 @@ Outputs:
 Exit code:
           0 if every header is in order, 1 otherwise
 
-See also: tools/gen_docs/gen_docs.cpp, scripts/ci/layout.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
+See also: scripts/gen_docs.cpp, scripts/ci/layout.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -113,7 +113,7 @@ def include_flags(build=None):
     if found:
         with open(os.path.join(found, "compile_commands.json"), encoding="utf-8") as f:
             entries = json.load(f)
-        # the flags of a library source: host tools such as tools/gen_docs have no include paths of the library
+        # the flags of a library source: host tools such as scripts/gen_docs.cpp have no include paths of the library
         library = [e for e in entries if os.path.realpath(e["file"]).startswith(os.path.join(ROOT, "src") + os.sep)]
         command = shlex.split((library or entries)[0]["command"])
         for i, word in enumerate(command):
