@@ -16,11 +16,12 @@ function export_figure_sets(varargin)
 % Inputs:
 %    coraRoot - (optional) MATLAB CORA folder, default: environment variable CORA_ROOT
 %    folder - (optional) output folder, default: the current folder
-%    only - (optional) cell array of the instances: cartpole, docking, double_pendulum
+%    only - (optional) cell array of the instances: cartpole, docking, double_pendulum,
+%           double_pendulum_reach (its reach on to t = 0.2, past the violation)
 
 % Authors:       Claude Opus 5.5
 % Written:       10-December-2026
-% Last update:   ---
+% Last update:   10-December-2026
 % Reviewed:      ---
 
 % CORA authors: Tobias Ladner
@@ -54,7 +55,9 @@ for name = p.Results.only
         case 'docking'
             [R, res] = aux_docking();
         case 'double_pendulum'
-            [R, res] = aux_double_pendulum();
+            [R, res] = aux_double_pendulum(false);
+        case 'double_pendulum_reach'
+            [R, res] = aux_double_pendulum(true);
     end
     aux_write(fullfile(p.Results.folder, [name{1} '.csv']), R, res, strcmp(name{1}, 'docking'));
     disp([name{1} ': ' res]);
@@ -110,9 +113,13 @@ function [R, res] = aux_docking()
     end
 end
 
-function [R, res] = aux_double_pendulum()
-    % example_neuralNet_reach_05_doublePendulum_lessRobust.m
+function [R, res] = aux_double_pendulum(past)
+    % example_neuralNet_reach_05_doublePendulum_lessRobust.m; past: the reach goes on after the
+    % first violation, up to t = 0.2 (to show the growth of the sets), instead of verify
     params.tFinal = 1;
+    if past
+        params.tFinal = 0.2;
+    end
     params.R0 = zonotope(interval([1; 1; 1; 1], [1.3; 1.3; 1.3; 1.3]));
     options.timeStep = 0.01;
     options.alg = 'lin';
@@ -124,7 +131,12 @@ function [R, res] = aux_double_pendulum()
     sys = neurNetContrSys(nonlinearSys(@doublePendulum), ...
         neuralNetwork.readONNXNetwork('controller_double_pendulum_less_robust.onnx'), 0.05);
     spec = specification(interval([-1.7; -1.7; -1.7; -1.7], [2; 2; 2; 2]), 'safeSet');
-    [res, R] = verify(sys, spec, params, options, true);
+    if past
+        R = reach(sys, params, options);
+        res = 'REACH';
+    else
+        [res, R] = verify(sys, spec, params, options, true);
+    end
 end
 
 function aux_write(file, R, res, docking)
