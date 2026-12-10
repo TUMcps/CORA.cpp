@@ -466,9 +466,11 @@ class Zonotope : public ContSet {
 
     using ContSet::rand_point;
 
-    /// N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type "standard", b from
-    /// the corners {-1, 1}^m (points on the boundary) for "extreme".
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    /// num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type
+    /// "standard", b from the corners {-1, 1}^m (points on the boundary) for "extreme".
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// The rank of the generators (singular values up to tol count as zero). Not a batch. tol
     /// default: the repository tolerance (docs/architecture.md).
@@ -602,8 +604,8 @@ class Zonotope : public ContSet {
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;

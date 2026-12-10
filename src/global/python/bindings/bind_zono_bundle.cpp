@@ -155,10 +155,13 @@ void bind_zono_bundle(py::module_ &m) {
         // random points of either type
         .def(
             "rand_point",
-            [](const ZonoBundle &Z, int64_t N, cora::Rng &rng, const std::string &type) {
-                return matrix(Z.rand_point(N, rng, type));
+            [](const ZonoBundle &Z, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
+                return matrix(rng ? Z.rand_point(num_samples, type, rng->get())
+                                  : Z.rand_point(num_samples, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::ZonoBundle_rand_point)
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
+            docs::ZonoBundle_rand_point)
         .def(
             "contains",
             [](const ZonoBundle &Z, const py::object &S, const std::string &method,

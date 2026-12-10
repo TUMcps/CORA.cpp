@@ -40,7 +40,7 @@ void simplex_property(const std::string &b) {
         const Polytope P = Z.simplex();
         check(P.A().shape() == Shape{n + 1, n}, b + ": n + 1 facets in " + std::to_string(n) + "D");
         // the extreme points lie on facets: a point this close to a facet is on it
-        const Tensor corners = Z.rand_point(30, rng, "extreme");
+        const Tensor corners = Z.rand_point(30, "extreme", rng);
         check(P.contains(corners, "exact", numerics::kPolytopeFacet).all() &&
                   P.contains(Z.center()),
               b + ": the zonotope is inside");

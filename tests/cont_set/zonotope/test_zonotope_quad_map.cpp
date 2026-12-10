@@ -97,7 +97,7 @@ void the_map_of_the_set_is_enclosed(const std::string &b) {
     }
     const Zonotope R = Z.quad_map(Q), M = Z.quad_map(Z2, Q);
     // the points as CORA's columns (n, 60)
-    const Tensor x = Z.rand_point(60, rng, "extreme").matrix_transpose(),
+    const Tensor x = Z.rand_point(60, "extreme", rng).matrix_transpose(),
                  y = Z2.rand_point(60, rng).matrix_transpose();
     for (int k = 0; k < 60; ++k) {
         const Tensor p = x.slice(-1, k, k + 1), q = y.slice(-1, k, k + 1);

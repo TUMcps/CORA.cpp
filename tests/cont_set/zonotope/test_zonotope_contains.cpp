@@ -107,7 +107,7 @@ void scaled_copies(const std::string &b) {
             check(!Z.contains(outside, method), b + ": 1.1 Z not in Z, " + method);
         }
         check(Z.contains(Z.rand_point(20, rng)).all(), b + ": sampled points are in");
-        check(Z.contains(Z.rand_point(20, rng, "extreme")).all(), b + ": extreme points are in");
+        check(Z.contains(Z.rand_point(20, "extreme", rng)).all(), b + ": extreme points are in");
     }
 }
 

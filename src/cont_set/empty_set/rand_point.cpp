@@ -3,12 +3,15 @@
 // The set has no point to draw: the result has no row.
 //
 // Syntax:
-//           p = E.rand_point(N, rng);
+//           p = E.rand_point();
+//           p = E.rand_point(num_samples);
+//           p = E.rand_point(num_samples, rng);
 //
 // Inputs:
 //           E - the empty set of dimension n
-//           N - the number of points; ignored
-//           rng - the generator of the random numbers; not used
+//           num_samples - the number of points; ignored, optional (default 1)
+//           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
+//             seed makes the points repeatable
 //
 // Outputs:
 //           p - no point, (0, n)

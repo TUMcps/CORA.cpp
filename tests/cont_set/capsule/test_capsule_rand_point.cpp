@@ -38,7 +38,7 @@ void rand_point_property(const std::string &b) {
     for (int k = 0; k < 4; ++k) {
         const Capsule C = test::random_capsule(rng, 3);
         check(C.contains(C.rand_point(30, rng)).all(), b + ": standard points are inside");
-        const Tensor P = C.rand_point(20, rng, "extreme");
+        const Tensor P = C.rand_point(20, "extreme", rng);
         check(P.shape() == Shape({20, 3}) && C.contains(P).all(),
               b + ": extreme points are inside");
         bool boundary = true;
@@ -59,11 +59,17 @@ void rand_point_property(const std::string &b) {
 void checks_and_their_switch() {
     Rng rng(3);
     const Capsule C(vec({1.0, 2.0}), vec({3.0, 4.0}), 0.5);
-    check(test::raises([&] { C.rand_point(3, rng, "gaussian"); }, Error::no_specific_alg),
+    check(test::raises([&] { C.rand_point(3, "gaussian", rng); }, Error::no_specific_alg),
           "rand_point: type");
     check(test::raises([&] { C.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N");
     check(test::raises([&] { Capsule::empty(2).rand_point(1, rng); }, Error::empty_set),
           "rand_point: empty");
+    // without a generator the points are those of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(close(C.rand_point(3, "standard"), C.rand_point(3, "standard", fresh), 0),
+          "rand_point: a fresh generator");
+    check(test::raises([&] { C.rand_point(-1, "standard", fresh); }, Error::wrong_value),
+          "rand_point: a negative number with a type");
     ChecksScope off(false);
     check(C.rand_point(2, rng).shape() == Shape({2, 2}), "rand_point: works with the checks off");
 }

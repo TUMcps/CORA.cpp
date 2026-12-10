@@ -267,9 +267,12 @@ class Capsule : public ContSet {
 
     using ContSet::rand_point;
 
-    /// N random points (..., N, n): type "standard" (default of rand_point) draws a point of the
-    /// axis plus a point of the ball; "extreme" the point of the boundary in a random direction.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    /// num_samples random points (..., num_samples, n): type "standard" (default of rand_point)
+    /// draws a point of the axis plus a point of the ball; "extreme" the point of the boundary in a
+    /// random direction.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// Whether the capsule is a set of the class `type`, for the types it answers without a
     /// conversion, up to tol. Not a batch.
@@ -292,7 +295,7 @@ class Capsule : public ContSet {
     Set translate_impl(const Tensor &v) const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
@@ -320,7 +323,7 @@ class Capsule : public ContSet {
     Tensor cc() const { return c_.expand_dims(-1); }
     Tensor gc() const { return g_.expand_dims(-1); }
     Tensor rc() const { return r_.expand_dims(-1).expand_dims(-1); }
-    Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
 };
 
 // C + S sums, and a point v translates; C - v translates by -v.

@@ -61,7 +61,7 @@ void norm_known(const std::string &b) {
 void norm_bounds_the_points(const std::string &b) {
     cora::Rng rng(15);
     const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, 4);
-    const Tensor points = Z.rand_point(200, rng, "extreme").matrix_transpose(); // columns (3, 200)
+    const Tensor points = Z.rand_point(200, "extreme", rng).matrix_transpose(); // columns (3, 200)
     const std::vector<double> x = points.data();
     for (const Norm type : {Norm::one, Norm::two, Norm::inf}) {
         const double bound = Z.norm(type).item();

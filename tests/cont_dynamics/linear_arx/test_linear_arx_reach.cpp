@@ -80,8 +80,8 @@ void encloses_runs(const std::string &b) {
     const ReachSet<> R = sys.reach(problem);
     // runs of the model with the noise as the input [u; v] and B_0 = [0 I]
     const int64_t M = 200;
-    const Tensor y0 = Y0.rand_point(M, rng, "extreme").reshape(Shape{M, 2, 2});
-    const Tensor u = (U.rand_point(M * 10, rng, "extreme").reshape(Shape{M, 10, 1}) +
+    const Tensor y0 = Y0.rand_point(M, "extreme", rng).reshape(Shape{M, 2, 2});
+    const Tensor u = (U.rand_point(M * 10, "extreme", rng).reshape(Shape{M, 10, 1}) +
                       test::arx::linear_inputs().expand_dims(0));
     const Tensor v = V.rand_point(M * 10, rng).reshape(Shape{M, 10, 2});
     const Tensor I = Tensor::eye(2).expand_dims(0);

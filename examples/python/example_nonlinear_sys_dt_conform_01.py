@@ -59,7 +59,7 @@ rng = Rng(0)  # the library's generator: the data of the C++ example
 
 def box(radius, count):
     """count points of the box [-radius, radius]^n as rows, drawn by rng."""
-    return np.asarray(Zonotope(np.zeros(len(radius)), np.diag(radius)).rand_point(count, rng))
+    return np.asarray(Zonotope(np.zeros(len(radius)), np.diag(radius)).rand_point(count, rng=rng))
 
 
 # nominal initial states and inputs; the samples perturbed by up to 0.05 and 0.02

@@ -92,7 +92,7 @@ void extreme_points_are_corners(const std::string &b) {
     cora::Rng rng(9);
     const int n = 3, m = 4, N = 40;
     const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
-    const std::vector<double> points = Z.rand_point(N, rng, "extreme").matrix_transpose().data();
+    const std::vector<double> points = Z.rand_point(N, "extreme", rng).matrix_transpose().data();
     const std::vector<double> c = Z.center().data(), G = Z.generators().data();
     double worst = 0.0;
     for (int j = 0; j < N; ++j) {
@@ -118,10 +118,24 @@ void extreme_points_are_corners(const std::string &b) {
 void checks_and_their_switch() {
     const Zonotope S = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
     cora::Rng rng(3), again(3);
-    check(test::raises([&] { S.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N = -1");
+    check(test::raises([&] { S.rand_point(-1, rng); }, Error::wrong_value),
+          "rand_point: num_samples = -1");
     const Tensor on = S.rand_point(4, rng);
     ChecksScope off(false);
     check(test::close(S.rand_point(4, again), on, 0), "rand_point: the same with the checks off");
+}
+
+/// The count defaults to one point, and without a generator the points are those of a fresh
+/// Rng(kSeed): the same at each call, as with that generator given.
+void count_and_generator_are_optional() {
+    const Zonotope S = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
+    check(S.rand_point().shape() == std::vector<int64_t>({1, 2}), "rand_point(): one point");
+    cora::Rng fresh(kSeed), fresh_extreme(kSeed);
+    check(test::close(S.rand_point(6), S.rand_point(6, fresh), 0),
+          "rand_point(6): a fresh Rng(kSeed)");
+    check(test::close(S.rand_point(6), S.rand_point(6), 0), "rand_point(6): the same at each call");
+    check(test::close(S.rand_point(6, "extreme"), S.rand_point(6, "extreme", fresh_extreme), 0),
+          "rand_point(6, type): a fresh Rng(kSeed)");
 }
 
 } // namespace
@@ -135,6 +149,7 @@ int main() {
         extreme_points_are_corners(b);
     });
     checks_and_their_switch();
+    count_and_generator_are_optional();
     return test::finish("zonotope rand_point");
 }
 

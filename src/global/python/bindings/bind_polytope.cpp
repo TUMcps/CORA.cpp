@@ -328,10 +328,13 @@ void bind_polytope(py::module_ &m) {
              docs::Polytope_ellipsoid)
         .def(
             "rand_point",
-            [](const Polytope &P, int64_t N, cora::Rng &rng, const std::string &type) {
-                return matrix(P.rand_point(N, rng, type));
+            [](const Polytope &P, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
+                return matrix(rng ? P.rand_point(num_samples, type, rng->get())
+                                  : P.rand_point(num_samples, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Polytope_rand_point);
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
+            docs::Polytope_rand_point);
 }
 
 // NOLINTEND(backend,clones)

@@ -201,7 +201,7 @@ void discrete_systems_and_random_runs_by_name() {
     check(test::close(byname.A(), dt.A(), 1e-8), "the fit recovers the system");
     // simulate_random by name: the same seed gives the same runs
     const LinearSys sys = aux_system();
-    const RandomSimulationProblem rp{.initial_set = sets::Set(*aux_problem().initial_set),
+    const ReachProblem<sets::Set> rp{.initial_set = sets::Set(*aux_problem().initial_set),
                                      .t_final = 0.4};
     Rng r1(5), r2(5);
     const Trajectory a = sys.simulate_random(rp, alg::Exact{.time_step = 0.1}, 3, r1);
@@ -222,8 +222,8 @@ void nonlinear_systems_by_name() {
     const Trajectory a = sys.simulate(s, alg::RungeKutta4{.time_step = 0.05});
     const Trajectory b = sys.simulate(s, "runge_kutta4", {{"time_step", 0.05}});
     check(test::close(*a.x(), *b.x(), 0.0), "NonlinearSys.simulate by name");
-    const RandomSimulationProblem rp{.initial_set = sets::Set(*aux_problem().initial_set),
-                                     .input_set = sets::Set(*aux_problem().input_set),
+    const ReachProblem<sets::Set> rp{.initial_set = sets::Set(*aux_problem().initial_set),
+                                     .input_set = aux_problem().input_set,
                                      .t_final = 0.3};
     Rng r1(7), r2(7);
     const Trajectory c = sys.simulate_random(rp, alg::RungeKutta4{.time_step = 0.05}, 2, r1);

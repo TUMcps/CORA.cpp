@@ -148,8 +148,11 @@ class ContSet {
     /// The interval enclosure of the set, the tightest one where the class can compute it.
     Interval interval() const;
 
-    /// N random points of the set as rows (..., N, n), drawn on the host with rng.
-    Tensor rand_point(int64_t N, Rng &rng) const;
+    /// num_samples random points of the set as rows (..., num_samples, n), drawn on the host with
+    /// rng; the points of a fresh Rng(kSeed) without it, the same at each call.
+    Tensor rand_point(int64_t num_samples, Rng &rng) const;
+    /// One point, or num_samples of them, from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples = 1) const;
 
     /// The projection onto the dimensions `dims` (0-based), in that order.
     Set project(const std::vector<int64_t> &dims) const;
@@ -271,7 +274,7 @@ class ContSet {
     virtual Tensor center_impl() const = 0;
     virtual Tensor support_function_impl(const Tensor &d) const = 0;
     virtual Interval interval_impl() const = 0;
-    virtual Tensor rand_point_impl(int64_t N, Rng &rng) const = 0;
+    virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
     virtual Set project_impl(const std::vector<int64_t> &dims) const = 0;
     virtual std::vector<Outline> vertices_impl() const = 0;
     virtual std::vector<std::vector<Point3>> vertices_3d_impl() const = 0;

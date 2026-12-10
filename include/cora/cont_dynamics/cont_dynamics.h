@@ -38,6 +38,8 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include <vector>
 
 namespace cora::dynamics {
@@ -126,6 +128,22 @@ struct ReachProblem {
             field("noise_set", &ReachProblem::noise_set), field("input", &ReachProblem::input),
             field("y0_guess", &ReachProblem::y0_guess), field("t_start", &ReachProblem::t_start));
     }
+
+    /// The same problem with the initial set held as a Set of any class, as simulate_random takes
+    /// it; one problem serves reach and simulate_random.
+    template <class T>
+        requires(std::is_same_v<T, sets::Set> && !std::is_same_v<S, T>)
+    operator ReachProblem<T>() const { // NOLINT(google-explicit-constructor): the same problem
+        return ReachProblem<T>{.initial_set =
+                                   initial_set ? std::optional<T>(T(*initial_set)) : std::nullopt,
+                               .input_set = input_set,
+                               .t_final = t_final,
+                               .disturbance_set = disturbance_set,
+                               .noise_set = noise_set,
+                               .input = input,
+                               .y0_guess = y0_guess,
+                               .t_start = t_start};
+    }
 };
 
 /// The fields of a ReachProblem a system uses, besides initial_set, input_set and t_final.
@@ -166,6 +184,20 @@ void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
     reject(p.t_start != 0, Uses::t_start, "t_start");
 }
 
+/// The algorithm with its time_step set to t_final / 100 if it is left at 0: the default of the
+/// sampling step of a simulation, 100 samples over the horizon.
+template <class Variant>
+Variant with_default_time_step(Variant alg, double t_final) {
+    std::visit(
+        [&](auto &a) {
+            if (a.time_step == 0) {
+                a.time_step = t_final / 100;
+            }
+        },
+        alg);
+    return alg;
+}
+
 /// What simulate is asked.
 struct SimulationProblem {
     Tensor initial_state; ///< the start points as rows (..., N, n), required
@@ -182,22 +214,6 @@ struct SimulationProblem {
         return std::make_tuple(field("initial_state", &SimulationProblem::initial_state),
                                field("input", &SimulationProblem::input),
                                field("t_final", &SimulationProblem::t_final));
-    }
-};
-
-/// What simulate_random is asked: trajectories from random points of sets.
-struct RandomSimulationProblem {
-    /// The initial set of any class, if the problem has one.
-    std::optional<sets::Set> initial_set = std::nullopt;
-    /// The input set of any class, if the problem has one.
-    std::optional<sets::Set> input_set = std::nullopt;
-    double t_final = 0; ///< the time horizon, positive
-
-    /// The fields of the options: their names and members, for the checks and the Python keywords.
-    static constexpr auto fields() {
-        return std::make_tuple(field("initial_set", &RandomSimulationProblem::initial_set),
-                               field("input_set", &RandomSimulationProblem::input_set),
-                               field("t_final", &RandomSimulationProblem::t_final));
     }
 };
 

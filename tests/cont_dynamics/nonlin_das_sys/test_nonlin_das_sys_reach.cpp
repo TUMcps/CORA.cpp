@@ -112,7 +112,7 @@ int escapes(const NonlinDASys &sys, const Zonotope &X0, const Tensor &y_guess, c
     int outside = 0;
     cora::Rng rng(3);
     for (const std::string type : {"standard", "extreme"}) {
-        const Tensor x0 = X0.rand_point(N, rng, type); // rows (N, n)
+        const Tensor x0 = X0.rand_point(N, type, rng); // rows (N, n)
         for (int j = 0; j < N; ++j) {
             // sampled at half steps: the even samples are the time points
             const Trajectory T = sys.simulate(x0.slice(0, j, j + 1).squeeze(0), y_guess, u, t_final,

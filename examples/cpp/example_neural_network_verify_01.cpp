@@ -70,7 +70,7 @@ int main() {
 
     // sampled outputs must lie in the output set: check them against its support function
     cora::Rng rng(0);
-    const Tensor outputs = nn.evaluate(X.rand_point(500, rng, "standard")); // one row per point
+    const Tensor outputs = nn.evaluate(X.rand_point(500, "standard", rng)); // one row per point
     const std::vector<double> y = outputs.data();
     int outside = 0;
     for (int k = 0; k < 20; ++k) {

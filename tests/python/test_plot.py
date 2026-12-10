@@ -35,7 +35,7 @@ class Plot(unittest.TestCase):
         plt.close(self.fig)
 
     def test_a_simulation_is_one_line_per_trajectory_and_nothing_else(self):
-        x = self.sys.simulate(self.X0.rand_point(4, cora.Rng(1)), time_step=0.1, t_final=2.0)
+        x = self.sys.simulate(self.X0.rand_point(4, rng=cora.Rng(1)), time_step=0.1, t_final=2.0)
         cora.plotting.plot(x, ax=self.ax)
         self.assertEqual(len(self.ax.lines), 4)
         self.assertEqual(self.ax.lines[0].get_marker(), "None")
@@ -323,7 +323,7 @@ class Dimensions(unittest.TestCase):
 
     def test_trajectories_over_time(self):
         _, ax = plt.subplots()
-        x = self.sys.simulate(self.X0.rand_point(3, cora.Rng(1)), time_step=0.1, t_final=1.0)
+        x = self.sys.simulate(self.X0.rand_point(3, rng=cora.Rng(1)), time_step=0.1, t_final=1.0)
         cora.plotting.plot_over_time(x, 0, ax=ax)
         self.assertEqual(len(ax.lines), 3)
         self.assertAlmostEqual(float(ax.lines[0].get_xdata()[-1]), 1.0, places=6)
@@ -359,7 +359,7 @@ class Dimensions(unittest.TestCase):
         _, ax = plt.subplots()
         cora.plotting.plot(self.X0, ax=ax)
         cora.plotting.plot(net.evaluate(self.X0), ax=ax)
-        net_points = net.evaluate(self.X0.rand_point(5, cora.Rng(2)))  # one row per point
+        net_points = net.evaluate(self.X0.rand_point(5, rng=cora.Rng(2)))  # one row per point
         cora.plotting.plot(net_points.T, ax=ax)  # plot takes the points as columns (n, N)
         self.assertEqual(len(paths(ax)), 2)
         self.assertEqual(len(ax.lines), 1)

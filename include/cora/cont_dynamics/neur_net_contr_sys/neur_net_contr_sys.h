@@ -175,11 +175,16 @@ class NeurNetContrSys {
     Trajectory simulate(const Tensor &x0, const std::optional<Tensor> &u, double t_final,
                         double time_step) const;
 
-    /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
-    /// each with a constant random external input of U.
+    /// simulate from `num_samples` random points of X0, the first fraction_vertices of them
+    /// corners, each with a constant random external input of U.
     Trajectory simulate_random(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
-                               double t_final, double time_step, int64_t points,
+                               double t_final, double time_step, int64_t num_samples,
                                double fraction_vertices, Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed): the runs are the same at each call.
+    Trajectory simulate_random(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                               double t_final, double time_step, int64_t num_samples,
+                               double fraction_vertices) const;
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -218,25 +223,25 @@ class NeurNetContrSys {
     /// split as `split` says if that does not verify (VERIFIED if every piece does).
     ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
-                             const TimedSpecifications &specs, int64_t points, Rng &rng,
+                             const TimedSpecifications &specs, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop from a zonotope of initial states.
     ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
-                             const TimedSpecifications &specs, int64_t points, Rng &rng,
+                             const TimedSpecifications &specs, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop from a polynomial zonotope of initial states.
     ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
-                             const TimedSpecification &spec, int64_t points, Rng &rng,
+                             const TimedSpecification &spec, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop, with its own options.
     ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
-                             const TimedSpecification &spec, int64_t points, Rng &rng,
+                             const TimedSpecification &spec, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// The pieces of the split of X0 (the first `levels` levels of the recursive

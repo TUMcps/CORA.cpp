@@ -65,10 +65,21 @@ void rand_point_samples_the_box(const std::string &b) {
 void checks_and_their_switch() {
     const Interval S = Interval(test::vec({0, -1}), test::vec({1, 1}));
     cora::Rng rng(3), again(3);
-    check(test::raises([&] { S.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N = -1");
+    check(test::raises([&] { S.rand_point(-1, rng); }, Error::wrong_value),
+          "rand_point: num_samples = -1");
     const Tensor on = S.rand_point(4, rng);
     ChecksScope off(false);
     check(test::close(S.rand_point(4, again), on, 0), "rand_point: the same with the checks off");
+}
+
+/// Without a count there is one point, without a generator those of a fresh Rng(kSeed).
+void count_and_generator_are_optional() {
+    const Interval S = Interval(test::vec({0, -1}), test::vec({1, 1}));
+    cora::Rng fresh(kSeed);
+    check(S.rand_point().shape() == std::vector<int64_t>({1, 2}), "rand_point(): one point");
+    check(test::close(S.rand_point(5), S.rand_point(5, fresh), 0),
+          "rand_point(5): a fresh Rng(kSeed)");
+    check(test::close(S.rand_point(5), S.rand_point(5), 0), "rand_point(5): the same at each call");
 }
 
 } // namespace
@@ -79,6 +90,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) { rand_point_samples_the_box(b); });
     checks_and_their_switch();
+    count_and_generator_are_optional();
     return test::finish("interval rand_point");
 }
 

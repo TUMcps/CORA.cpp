@@ -101,10 +101,13 @@ void bind_ellipsoid(py::module_ &m) {
             py::arg("is_degenerate") = false, docs::Ellipsoid_generate_random)
         .def(
             "rand_point",
-            [](const Ellipsoid &E, int64_t N, cora::Rng &rng, const std::string &type) {
-                return matrix(E.rand_point(N, rng, type));
+            [](const Ellipsoid &E, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
+                return matrix(rng ? E.rand_point(num_samples, type, rng->get())
+                                  : E.rand_point(num_samples, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Ellipsoid_rand_point)
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
+            docs::Ellipsoid_rand_point)
         // small queries: NaN, semi-axes, volume and equality
         .def("isnan", &Ellipsoid::isnan, docs::Ellipsoid_isnan)
         .def(

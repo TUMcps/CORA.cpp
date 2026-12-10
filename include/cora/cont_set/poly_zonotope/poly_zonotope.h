@@ -424,7 +424,7 @@ class PolyZonotope : public ContSet {
     Set linear_map_impl(const Tensor &M) const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;

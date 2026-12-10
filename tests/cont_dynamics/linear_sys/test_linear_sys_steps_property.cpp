@@ -71,8 +71,8 @@ Case random_case(cora::Rng &rng) {
             X,
             U,
             u,
-            X.rand_point(kPoints, rng, "standard").matrix_transpose(),
-            U.rand_point(kPoints, rng, "standard").matrix_transpose()};
+            X.rand_point(kPoints, "standard", rng).matrix_transpose(),
+            U.rand_point(kPoints, "standard", rng).matrix_transpose()};
 }
 
 /// Column j of a matrix of points, CORA's columns (n, N) as the dynamics take them.

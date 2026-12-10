@@ -65,10 +65,13 @@ void bind_capsule(py::module_ &m) {
             py::arg("radius") = py::none(), docs::Capsule_generate_random)
         .def(
             "rand_point",
-            [](const Capsule &C, int64_t N, cora::Rng &rng, const std::string &type) {
-                return matrix(C.rand_point(N, rng, type));
+            [](const Capsule &C, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
+                return matrix(rng ? C.rand_point(num_samples, type, rng->get())
+                                  : C.rand_point(num_samples, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Capsule_rand_point)
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
+            docs::Capsule_rand_point)
         // small queries: NaN, radius, volume and the type
         .def("isnan", &Capsule::isnan, docs::Capsule_isnan)
         .def(

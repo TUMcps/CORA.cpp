@@ -306,10 +306,24 @@ std::vector<std::string> fields_given(const py::dict &kwargs) {
     return out;
 }
 
+/// The problem object that Python holds for the problem P: the ReachProblem, also for the problem
+/// of simulate_random (initial set of any class), which it converts to.
+template <class P>
+struct PythonProblem {
+    /// The type of the Python object.
+    using type = P;
+};
+template <>
+struct PythonProblem<dynamics::ReachProblem<sets::Set>> {
+    /// The type of the Python object.
+    using type = dynamics::ReachProblem<>;
+};
+
 /// The name of the Python class of the problem P, as the messages write it.
 template <class P>
 std::string problem_class() {
-    const py::handle type = py::detail::get_type_handle(typeid(P), false);
+    const py::handle type =
+        py::detail::get_type_handle(typeid(typename PythonProblem<P>::type), false);
     return type ? std::string(py::str(type.attr("__name__"))) : std::string("the problem");
 }
 
@@ -319,8 +333,9 @@ std::string problem_class() {
 template <class P>
 P problem_of_call(const std::string &where, const py::args &args, py::dict &rest) {
     const char *first = std::get<0>(P::fields()).name;
+    using Object = typename PythonProblem<P>::type;
     const bool given =
-        !args.empty() && (py::isinstance<P>(args[0]) || py::isinstance<py::dict>(args[0]));
+        !args.empty() && (py::isinstance<Object>(args[0]) || py::isinstance<py::dict>(args[0]));
     // a problem object or dict: no field of the problem next to it
     if (given) {
         const std::vector<std::string> twice = fields_given<P>(rest);
@@ -329,8 +344,9 @@ P problem_of_call(const std::string &where, const py::args &args, py::dict &rest
                                               " belongs into the problem: " + problem_class<P>() +
                                               "(..., " + twice.front() + "=...), not next to it");
         }
-        if (py::isinstance<P>(args[0])) {
-            return py::cast<P>(args[0]);
+        if (py::isinstance<Object>(args[0])) {
+            const P problem = py::cast<Object>(args[0]);
+            return problem;
         }
         py::dict d;
         for (const auto &item : py::reinterpret_borrow<py::dict>(args[0])) {
@@ -505,6 +521,22 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
         algorithm_fields<V>(std::make_index_sequence<std::variant_size_v<V>>());
     refuse_leftovers(rest, known, where, others, name);
     return run(problem, *chosen);
+}
+
+/// simulate_random of a system: run_with_kwargs with num_samples (required) and rng (optional,
+/// None: a fresh Rng(kSeed)) as the caller's own keywords; run gets both.
+template <class V, class Run>
+inline py::object run_simulate_random(const py::object &self, const py::args &args,
+                                      const py::kwargs &kwargs, Run run) {
+    const int64_t num_samples =
+        py::cast<int64_t>(required(kwargs, "num_samples", "simulate_random"));
+    const py::object rng_arg = kwargs.contains("rng") ? py::object(kwargs["rng"]) : py::none();
+    cora::Rng *rng = rng_arg.is_none() ? nullptr : &py::cast<cora::Rng &>(rng_arg);
+    return run_with_kwargs<dynamics::ReachProblem<sets::Set>, V>(
+        self, "simulate_random", args, kwargs, {"num_samples", "rng"},
+        [&](const dynamics::ReachProblem<sets::Set> &p, const V &a) {
+            return run(p, a, num_samples, rng);
+        });
 }
 
 /// The algorithm of the variant named `name`, filled from kwargs; refuses what is left over.

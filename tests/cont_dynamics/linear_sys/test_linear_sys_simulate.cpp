@@ -95,7 +95,7 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
                                        test::lin::algorithm(algorithm, dt, 8));
         for (const bool extreme : {false, true}) {
             // the start points as the rows (N, n) of the simulation
-            const Tensor start = X0.rand_point(N, rng, extreme ? "extreme" : "standard");
+            const Tensor start = X0.rand_point(N, extreme ? "extreme" : "standard", rng);
             const std::vector<Tensor> x = sys.simulate({.initial_state = start, .t_final = t_final},
                                                        alg::Exact{.time_step = dt / refine})
                                               .points();

@@ -103,7 +103,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     // trajectories from random points of the start set, with constant random inputs
     cora::Rng rng(3);
     const std::vector<Tensor> x =
-        sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = T},
+        sys.simulate_random({.initial_set = Set(X0), .input_set = U, .t_final = T},
                             alg::RungeKutta4{.time_step = h}, 20, rng)
             .points();
     // each sample lies in the set over the step that contains its time
@@ -137,7 +137,7 @@ void a_weak_nonlinearity_and_a_linear_system(const std::string &b) {
     check_times(R, T, b);
     // the corners of the start set, simulated to the end
     cora::Rng rng(5);
-    const Tensor x0 = X0.rand_point(40, rng, "extreme"); // rows (N, n)
+    const Tensor x0 = X0.rand_point(40, "extreme", rng); // rows (N, n)
     const std::vector<Tensor> x =
         sys.simulate({.initial_state = x0, .t_final = T}, alg::RungeKutta4{.time_step = 1e-3})
             .points();

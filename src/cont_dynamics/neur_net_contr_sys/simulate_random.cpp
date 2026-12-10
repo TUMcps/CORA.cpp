@@ -5,11 +5,14 @@
 // input of the input set. The runs are those of simulate.
 //
 // Syntax:
-//           x = sys.simulate_random(X0, U, t_final, time_step, points, fraction_vertices, rng);
+//           x = sys.simulate_random(X0, U, t_final, time_step, num_samples, fraction_vertices);
+//           x = sys.simulate_random(X0, U, t_final, time_step, num_samples, fraction_vertices,
+//             rng);
 //
 // Inputs:
 //           X0 - the initial set, U - the external input set (none without external inputs),
-//           points - the number of runs, fraction_vertices - the share that starts at corners
+//           num_samples - the number of runs, fraction_vertices - the share that starts at corners,
+//           rng - the random generator, optional (default: a fresh Rng(kSeed), the same runs)
 //
 // Outputs:
 //           x - as simulate
@@ -18,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -47,15 +50,25 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The runs with the draws of a fresh generator Rng(kSeed): the same at each call.
+Trajectory aux_seeded(const NeurNetContrSys &sys, const Zonotope &X0,
+                      const std::optional<Zonotope> &U, double t_final, double time_step,
+                      int64_t num_samples, double fraction_vertices) {
+    Rng rng(kSeed);
+    return sys.simulate_random(X0, U, t_final, time_step, num_samples, fraction_vertices, rng);
+}
+
 /// The start points: the corners of the set first, then inner points, as rows (N, n).
-Tensor aux_start_points(const Zonotope &X0, int64_t points, double fraction_vertices, Rng &rng) {
-    const int64_t corners = static_cast<int64_t>(std::round(fraction_vertices * double(points)));
+Tensor aux_start_points(const Zonotope &X0, int64_t num_samples, double fraction_vertices,
+                        Rng &rng) {
+    const int64_t corners =
+        static_cast<int64_t>(std::round(fraction_vertices * double(num_samples)));
     std::vector<Tensor> starts;
     if (corners > 0) {
-        starts.push_back(X0.rand_point(corners, rng, "extreme"));
+        starts.push_back(X0.rand_point(corners, "extreme", rng));
     }
-    if (points > corners) {
-        starts.push_back(X0.rand_point(points - corners, rng, "standard"));
+    if (num_samples > corners) {
+        starts.push_back(X0.rand_point(num_samples - corners, "standard", rng));
     }
     return Tensor::concat(starts, -2);
 }
@@ -65,12 +78,12 @@ Tensor aux_start_points(const Zonotope &X0, int64_t points, double fraction_vert
 
 /// Raises if there is no point, the fraction of vertices is not in [0, 1], or the system has
 /// external inputs but no set of them is given.
-void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope> &U, int64_t points,
-                      double fraction_vertices) {
-    if (!(points >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1)) {
+void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope> &U,
+                      int64_t num_samples, double fraction_vertices) {
+    if (!(num_samples >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate_random: needs at least one point and a fraction in [0, 1], got " +
-                      std::to_string(points) + " and " + std::to_string(fraction_vertices));
+                      std::to_string(num_samples) + " and " + std::to_string(fraction_vertices));
     }
     if (!(self.num_external_inputs() == 0 || U.has_value())) {
         CORA_FAIL(Error::wrong_value,
@@ -84,22 +97,30 @@ void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope>
 // ===========================================  MAIN  =========================================== //
 
 Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                            double t_final, double time_step, int64_t points,
+                                            double t_final, double time_step, int64_t num_samples,
                                             double fraction_vertices, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, U, points, fraction_vertices);
+        aux_check_inputs(*this, U, num_samples, fraction_vertices);
     }
 
     // 1. the start points: corners first, then inner points
-    const Tensor x0 = aux_start_points(X0, points, fraction_vertices, rng);
+    const Tensor x0 = aux_start_points(X0, num_samples, fraction_vertices, rng);
     // 2. the inputs from their set, if the system has any
     const std::optional<Tensor> u =
-        num_external_inputs() > 0 ? std::optional<Tensor>(U->rand_point(points, rng, "standard"))
-                                  : std::nullopt;
+        num_external_inputs() > 0
+            ? std::optional<Tensor>(U->rand_point(num_samples, "standard", rng))
+            : std::nullopt;
     // 3. the simulation from the points as the rows (N, n)
     return simulate(x0, u, t_final, time_step);
+}
+
+Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                            double t_final, double time_step, int64_t num_samples,
+                                            double fraction_vertices) const {
+    // 1. the trajectories of a fresh generator
+    return aux_seeded(*this, X0, U, t_final, time_step, num_samples, fraction_vertices);
 }
 
 } // namespace cora::dynamics

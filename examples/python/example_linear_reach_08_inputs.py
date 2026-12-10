@@ -23,7 +23,7 @@ import argparse
 import time
 
 from cora import Rng, Tensor
-from cora.dynamics import LinearSys
+from cora.dynamics import LinearSys, ReachProblem, alg
 from cora.plotting import plot, use_cora_colors
 from cora.sets import Zonotope
 
@@ -73,7 +73,8 @@ print(f"computation time of reachable set: {computation_time:.3f} s")
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
-traj = sys.simulate_random(R0, points=25, time_step=time_step, t_final=t_final, rng=rng, input_set=U)
+problem = ReachProblem(initial_set=R0, input_set=U, t_final=t_final)
+traj = sys.simulate_random(problem, alg.Exact(time_step=time_step), num_samples=25, rng=rng)
 
 
 # Evaluation --------------------------------------------------------------------------------

@@ -56,7 +56,7 @@ with cora.backend("torch"):
 
 
 def trajectories(count, seed):
-    run = PENDULUM.simulate(X0.rand_point(count, cora.Rng(seed)), time_step=0.1, t_final=2.0)
+    run = PENDULUM.simulate(X0.rand_point(count, rng=cora.Rng(seed)), time_step=0.1, t_final=2.0)
     return run
 
 

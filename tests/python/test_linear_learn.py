@@ -27,7 +27,7 @@ class LearnDynamics(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("torch"))  # torch is never the default
         run = cora.dynamics.LinearSys(A_TRUE).simulate(
-            X0.rand_point(10, cora.Rng(0)), time_step=0.1, t_final=1.0
+            X0.rand_point(10, rng=cora.Rng(0)), time_step=0.1, t_final=1.0
         )
         self.measurements = run  # x is (10, 1, 11, 2)
 

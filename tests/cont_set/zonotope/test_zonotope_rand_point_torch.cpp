@@ -24,7 +24,6 @@
 using namespace cora;
 using namespace cora::sets;
 using test::check;
-using test::close;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -42,7 +41,7 @@ void batched_rand_point(const torch::TensorOptions &opts, const std::string &whe
     const torch::Tensor c = torch::randn({S, n}, opts) * 5.0, G = torch::randn({S, m, n}, opts);
     const Zonotope Z(from_torch(c), from_torch(G));
     for (const bool extreme : {false, true}) {
-        const torch::Tensor P = to_torch(Z.rand_point(N, rng, extreme ? "extreme" : "standard"));
+        const torch::Tensor P = to_torch(Z.rand_point(N, extreme ? "extreme" : "standard", rng));
         check(P.sizes().vec() == std::vector<int64_t>({S, N, n}),
               where + ": batched rand_point shape");
         bool inside = true;

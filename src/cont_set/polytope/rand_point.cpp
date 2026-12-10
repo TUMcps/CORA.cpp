@@ -6,13 +6,17 @@
 // the empty set none (0, n). The points are drawn from rng. Not a batch.
 //
 // Syntax:
-//           p = P.rand_point(N, rng);
-//           p = P.rand_point(N, rng, type);
+//           p = P.rand_point();
+//           p = P.rand_point(num_samples);
+//           p = P.rand_point(num_samples, rng);
+//           p = P.rand_point(num_samples, type);
+//           p = P.rand_point(num_samples, type, rng);
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
-//           N - the number of points, a positive integer
-//           rng - the generator of the random numbers
+//           num_samples - the number of points, a positive integer, optional (default 1)
+//           rng - the random number generator, optional (default: a fresh Rng(kSeed)); its
+//             seed makes the points repeatable
 //           type - which points are drawn:
 //             "standard" (default)   a random convex combination of extreme points
 //             "extreme"              an extreme point in a random direction
@@ -20,7 +24,7 @@
 //             any other "uniform:..." walk   Error::not_supported
 //
 // Outputs:
-//           p - the points (N, n)
+//           p - the points (N, n), N = num_samples
 //
 // See also: Polytope::support_function, Polytope::is_full_dim
 
@@ -54,6 +58,12 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The points of a fresh generator Rng(kSeed): the same at each call.
+Tensor aux_fresh_points(const Polytope &S, int64_t num_samples, const std::string &type) {
+    Rng rng(kSeed);
+    return S.rand_point(num_samples, type, rng);
+}
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
@@ -120,14 +130,14 @@ Row aux_standard(const Host &host, bool bounded, Rng &rng) {
     return point;
 }
 
-/// N points of hit and run: a random direction, a uniform point on the chord through the current
-/// point.
-Rows aux_hit_and_run(const Host &host, int64_t N, Rng &rng) {
+/// num_samples points of hit and run: a random direction, a uniform point on the chord through the
+/// current point.
+Rows aux_hit_and_run(const Host &host, int64_t num_samples, Rng &rng) {
     const HostH &H = host.H;
     const std::size_t n = std::size_t(H.n);
     Row current = aux_standard(host, true, rng);
     Rows points;
-    for (int64_t k = 0; k < N; ++k) {
+    for (int64_t k = 0; k < num_samples; ++k) {
         Row direction(n);
         rng.normal(direction.data(), n, 1.0);
         const double norm = priv_norm(direction);
@@ -166,7 +176,7 @@ Rows aux_hit_and_run(const Host &host, int64_t N, Rng &rng) {
     return points;
 }
 
-/// The (N, n) tensor of the points, on the backend of `like`.
+/// The (num_samples, n) tensor of the points, on the backend of `like`.
 Tensor aux_matrix(const Tensor &like, int64_t n, const Rows &points) {
     return priv_points_tensor(like, n, points);
 }
@@ -182,11 +192,11 @@ void aux_require_walkable(bool full_dim, bool bounded) {
     }
 }
 
-/// N Gaussian points (N, n) on the backend of `like`.
-Tensor aux_gaussian(const Tensor &like, int64_t n, int64_t N, Rng &rng) {
-    std::vector<double> flat(std::size_t(n * N));
+/// num_samples Gaussian points (num_samples, n) on the backend of `like`.
+Tensor aux_gaussian(const Tensor &like, int64_t n, int64_t num_samples, Rng &rng) {
+    std::vector<double> flat(std::size_t(n * num_samples));
     rng.normal(flat.data(), flat.size(), 1.0);
-    return Tensor::like(like, flat, {n, N}).matrix_transpose();
+    return Tensor::like(like, flat, {n, num_samples}).matrix_transpose();
 }
 
 /// The set on the host: its halfspaces, and its vertices if it has the vertex form.
@@ -200,20 +210,21 @@ Host aux_host(const Polytope &P) {
     return host;
 }
 
-/// N points of the polytope of the type "standard" or "extreme", one sampler call each.
-Rows aux_samples(const Host &host, const std::string &type, bool bounded, int64_t N, Rng &rng) {
+/// num_samples points of the polytope of the type "standard" or "extreme", one sampler call each.
+Rows aux_samples(const Host &host, const std::string &type, bool bounded, int64_t num_samples,
+                 Rng &rng) {
     Rows points;
-    for (int64_t k = 0; k < N; ++k) {
+    for (int64_t k = 0; k < num_samples; ++k) {
         points.push_back(type == "standard" ? aux_standard(host, bounded, rng)
                                             : aux_extreme(host, bounded, rng));
     }
     return points;
 }
 
-/// N points of the hit-and-run walk; the polytope must be bounded with an interior.
-Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t N, Rng &rng) {
+/// num_samples points of the hit-and-run walk; the polytope must be bounded with an interior.
+Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t num_samples, Rng &rng) {
     aux_require_walkable(P.is_full_dim(), bounded);
-    return aux_hit_and_run(host, N, rng);
+    return aux_hit_and_run(host, num_samples, rng);
 }
 
 
@@ -221,12 +232,12 @@ Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t N, Rng 
 
 /// Raises if the number of points is not positive, the type is unknown or not ported, or the
 /// polytope is a batch.
-void aux_check_inputs(int64_t N, const std::string &type, const Tensor &like) {
+void aux_check_inputs(int64_t num_samples, const std::string &type, const Tensor &like) {
     // the count and the type are checked before the set is read
-    if (!(N >= 1)) {
+    if (!(num_samples >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "rand_point: the number of points must be a positive integer, got " +
-                      std::to_string(N));
+                      std::to_string(num_samples));
     }
     if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun" ||
           type == "uniform" || type == "uniform:billiardWalk" || type == "uniform:ballWalk")) {
@@ -247,23 +258,23 @@ void aux_check_inputs(int64_t N, const std::string &type, const Tensor &like) {
 
 // ===========================================  MAIN  =========================================== //
 
-Tensor Polytope::rand_point_impl(int64_t N, Rng &rng) const {
+Tensor Polytope::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. standard points
-    return rand_point(N, rng, "standard");
+    return rand_point(num_samples, "standard", rng);
 }
 
-Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
+Tensor Polytope::rand_point(int64_t num_samples, const std::string &type, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(N, type, is_h_rep() ? A_ : V_);
+        aux_check_inputs(num_samples, type, is_h_rep() ? A_ : V_);
     }
 
     // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
     // 2. R^n: Gaussian points
     if (priv_is_fullspace(*this)) {
-        return aux_gaussian(like, dim(), N, rng);
+        return aux_gaussian(like, dim(), num_samples, rng);
     }
     // 3. the empty set: none
     if (priv_polytope_is_empty(*this)) {
@@ -275,10 +286,15 @@ Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const 
     const bool bounded = priv_polytope_is_bounded(*this);
     // 6. the walk of hit and run
     if (type == "uniform:hitAndRun") {
-        return aux_matrix(like, dim(), aux_walk(*this, host, bounded, N, rng));
+        return aux_matrix(like, dim(), aux_walk(*this, host, bounded, num_samples, rng));
     }
     // 7. else a sampler call per point
-    return aux_matrix(like, dim(), aux_samples(host, type, bounded, N, rng));
+    return aux_matrix(like, dim(), aux_samples(host, type, bounded, num_samples, rng));
+}
+
+Tensor Polytope::rand_point(int64_t num_samples, const std::string &type) const {
+    // 1. the points of a fresh generator
+    return aux_fresh_points(*this, num_samples, type);
 }
 
 } // namespace cora::sets

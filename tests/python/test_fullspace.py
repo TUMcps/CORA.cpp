@@ -190,9 +190,9 @@ class ContSetInterface(unittest.TestCase):
         self.assertEqual(float(F.support_function(np.array([1.0, 0.0, 0.0]))), INF)
         self.assertEqual(float(F.support_function(np.zeros(3))), 0.0)
         self.assertEqual(F.project([0, 2]).dim, 2)
-        self.assertEqual(F.rand_point(4, cora.Rng(1)).shape, (4, 3))
+        self.assertEqual(F.rand_point(4, rng=cora.Rng(1)).shape, (4, 3))
         with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.Fullspace(0).rand_point(1, cora.Rng(1))
+            cora.sets.Fullspace(0).rand_point(1, rng=cora.Rng(1))
         self.assertEqual(len(cora.sets.Fullspace(2).vertices()[0]), 4)
         self.assertEqual(len(cora.sets.Fullspace(3).vertices_3d()[0]), 8)
         self.assertIn("dimension: 3", repr(F))

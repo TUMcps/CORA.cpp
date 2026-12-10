@@ -65,11 +65,12 @@ class PyContSet : public ContSet {
         return tensor_of(value, "_support_function");
     }
     Interval interval_impl() const override { return py::cast<Interval>(call("_interval")); }
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override {
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override {
         py::gil_scoped_acquire gil;
         // a random point of a set implemented in Python
-        return tensor_of(call("_rand_point", N, py::cast(&rng, py::return_value_policy::reference)),
-                         "_rand_point");
+        return tensor_of(
+            call("_rand_point", num_samples, py::cast(&rng, py::return_value_policy::reference)),
+            "_rand_point");
     }
     Set project_impl(const std::vector<int64_t> &dims) const override {
         py::gil_scoped_acquire gil;
@@ -274,16 +275,19 @@ void bind_cont_set(py::module_ &m) {
         // the samplers
         .def(
             "rand_point",
-            [](const ContSet &S, int64_t N, cora::Rng &rng, const std::string &type) {
+            [](const ContSet &S, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
                 // a class with one sampler answers 'standard' only, as every class takes the type
                 if (type != "standard") {
                     CORA_FAIL(Error::not_supported,
                               "rand_point: this class samples with type 'standard' only, got '" +
                                   type + "'");
                 }
-                return values(S.rand_point(N, rng));
+                return values(rng ? S.rand_point(num_samples, rng->get())
+                                  : S.rand_point(num_samples));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::ContSet_rand_point)
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
+            docs::ContSet_rand_point)
         // the projection onto some dimensions
         .def(
             "project",

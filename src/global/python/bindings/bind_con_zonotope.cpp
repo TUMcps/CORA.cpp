@@ -149,10 +149,12 @@ void bind_con_zonotope(py::module_ &m) {
         // random points of either type
         .def(
             "rand_point",
-            [](const ConZonotope &Z, int64_t N, cora::Rng &rng, const std::string &type) {
-                return matrix(Z.rand_point(N, rng, type));
+            [](const ConZonotope &Z, int64_t num_samples, const std::string &type,
+               std::optional<std::reference_wrapper<cora::Rng>> rng) {
+                return matrix(rng ? Z.rand_point(num_samples, type, rng->get())
+                                  : Z.rand_point(num_samples, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard",
+            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
             docs::ConZonotope_rand_point)
         .def(
             "plus",

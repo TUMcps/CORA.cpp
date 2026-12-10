@@ -62,12 +62,12 @@ class ConZonotopeOperations(unittest.TestCase):
         rng = cora.Rng(95)
         H = hexagon()
         for kind in ("standard", "extreme"):
-            points = H.rand_point(8, rng, kind)
+            points = H.rand_point(8, kind, rng=rng)
             self.assertEqual(points.shape, (8, 2))
             self.assertTrue(np.all(H.contains(points, tol=1e-8)))
-        self.assertTrue(np.all(H.contains(H.rand_point(3, rng))))
+        self.assertTrue(np.all(H.contains(H.rand_point(3, rng=rng))))
         with self.assertRaises(cora.errors.WrongValue):
-            H.rand_point(2, rng, "uniform")
+            H.rand_point(2, "uniform", rng=rng)
         # every conversion contains the corners of the hexagon
         corners = np.array([[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]], dtype=float)
         Z = H.zonotope()

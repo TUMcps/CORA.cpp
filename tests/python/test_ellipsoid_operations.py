@@ -128,9 +128,9 @@ class Operations(unittest.TestCase):
         with self.assertRaises(cora.errors.NotSupported):
             F.zonotope("outer:norm")
         # random points, conversions
-        points = F.rand_point(20, cora.Rng(7))
+        points = F.rand_point(20, rng=cora.Rng(7))
         self.assertTrue(np.all(F.contains(points, tol=1e-6)))
-        self.assertTrue(np.all(F.contains(F.rand_point(20, cora.Rng(8), type="extreme"), tol=1e-6)))
+        self.assertTrue(np.all(F.contains(F.rand_point(20, "extreme", rng=cora.Rng(8)), tol=1e-6)))
         # the ellipsoids of an interval and of a zonotope
         box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
         np.testing.assert_allclose(cora.sets.Ellipsoid(box).Q, 2 * np.diag([1.0, 0.25]), atol=1e-12)

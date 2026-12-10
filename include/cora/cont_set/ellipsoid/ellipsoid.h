@@ -327,9 +327,11 @@ class Ellipsoid : public ContSet {
 
     using ContSet::rand_point;
 
-    /// N random points (n, N) of one ellipsoid: "standard" (or "uniform") is
+    /// num_samples random points (n, num_samples) of one ellipsoid: "standard" (or "uniform") is
     /// uniform in the volume, "extreme" uniform on the boundary. A point repeats its center.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
 
     /// The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first
     ///, as (..., i); the empty ellipsoid has none, (0).
@@ -360,7 +362,7 @@ class Ellipsoid : public ContSet {
     Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
-    Tensor rand_point_impl(int64_t N, Rng &rng) const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     // the plots take the outline and the surface points
     std::vector<Outline> vertices_impl() const override;
@@ -375,7 +377,7 @@ class Ellipsoid : public ContSet {
   private:
     // Private -------------------------------------------------------------------------------------
 
-    Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
 };
 
 } // namespace cora::sets

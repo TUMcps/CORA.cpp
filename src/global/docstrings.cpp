@@ -209,9 +209,9 @@ const char *const Capsule_r = "The radius r (...) of the ball.";
 
 // Capsule_rand_point
 const char *const Capsule_rand_point =
-    "N random points (..., N, n): type \"standard\" (default of rand_point) draws a point of "
-    "the axis plus a point of the ball; \"extreme\" the point of the boundary in a random "
-    "direction.";
+    "num_samples random points (..., num_samples, n): type \"standard\" (default of rand_point) "
+    "draws a point of the axis plus a point of the ball; \"extreme\" the point of the boundary "
+    "in a random direction.";
 
 // Capsule_representsa
 const char *const Capsule_representsa =
@@ -583,9 +583,9 @@ const char *const ConZonotope_quad_map_2 =
 
 // ConZonotope_rand_point
 const char *const ConZonotope_rand_point =
-    "N random points as rows (N, n): type \"standard\" is a random convex combination of the "
-    "candidate vertices (the set's zonotope formula without constraints), \"extreme\" the "
-    "support point in a random direction. Not a batch with constraints.";
+    "num_samples random points as rows (num_samples, n): type \"standard\" is a random convex "
+    "combination of the candidate vertices (the set's zonotope formula without constraints), "
+    "\"extreme\" the support point in a random direction. Not a batch with constraints.";
 
 // ConZonotope_reduce
 const char *const ConZonotope_reduce =
@@ -776,7 +776,8 @@ const char *const ContSet_project_on_hyperplane =
 
 // ContSet_rand_point
 const char *const ContSet_rand_point =
-    "N random points of the set as rows (..., N, n), drawn on the host with rng.";
+    "num_samples random points of the set as rows (..., num_samples, n), drawn on the host "
+    "with rng; the points of a fresh Rng(kSeed) without it, the same at each call.";
 
 // ContSet_reduce
 const char *const ContSet_reduce =
@@ -993,8 +994,8 @@ const char *const Ellipsoid_q = "The center q (batch..., n).";
 
 // Ellipsoid_rand_point
 const char *const Ellipsoid_rand_point =
-    "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\") is uniform in the "
-    "volume, \"extreme\" uniform on the boundary. A point repeats its center.";
+    "num_samples random points (n, num_samples) of one ellipsoid: \"standard\" (or \"uniform\") "
+    "is uniform in the volume, \"extreme\" uniform on the boundary. A point repeats its center.";
 
 // Ellipsoid_semi_axes
 const char *const Ellipsoid_semi_axes =
@@ -2283,8 +2284,9 @@ const char *const LinearSys_simulate =
 
 // LinearSys_simulate_random
 const char *const LinearSys_simulate_random =
-    "simulate from `points` random points of initial_set (any set), with as many random "
-    "constant inputs of input_set if given; rng makes the points repeatable.";
+    "simulate from `num_samples` random points of initial_set (any set), with as many random "
+    "constant inputs of input_set if given; the problem is that of reach. rng is a fresh "
+    "Rng(kSeed) if left out, and a time_step of 0 is t_final / 100.";
 
 // LinearSys_trajectory_error
 const char *const LinearSys_trajectory_error =
@@ -2691,8 +2693,9 @@ const char *const NonlinearSys_simulate =
 
 // NonlinearSys_simulate_random
 const char *const NonlinearSys_simulate_random =
-    "simulate from `points` random points of initial_set (any set), each with a constant "
-    "random input of input_set; rng makes them repeatable.";
+    "simulate from `num_samples` random points of initial_set (any set), each with a constant "
+    "random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if "
+    "left out, and a time_step of 0 is t_final / 100.";
 
 // OneStep
 const char *const OneStep =
@@ -3309,7 +3312,7 @@ const char *const Polytope_origin =
 
 // Polytope_rand_point
 const char *const Polytope_rand_point =
-    "N random points of the polytope as rows, of the given type.";
+    "num_samples random points of the polytope as rows, of the given type.";
 
 // Polytope_reduce
 const char *const Polytope_reduce =
@@ -4029,8 +4032,8 @@ const char *const ZonoBundle_quad_map =
 
 // ZonoBundle_rand_point
 const char *const ZonoBundle_rand_point =
-    "N random points as rows (N, n): type \"standard\" or \"extreme\", as ConZonotope::rand_point "
-    "of the constrained zonotope. Not a batch.";
+    "num_samples random points as rows (num_samples, n): type \"standard\" or \"extreme\", as "
+    "ConZonotope::rand_point of the constrained zonotope. Not a batch.";
 
 // ZonoBundle_reduce
 const char *const ZonoBundle_reduce =
@@ -4372,8 +4375,8 @@ const char *const Zonotope_quad_map_2 = "An enclosure of {(x1' Q_i x2)_i | x1 in
 
 // Zonotope_rand_point
 const char *const Zonotope_rand_point =
-    "N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type \"standard\", b from "
-    "the corners {-1, 1}^m (points on the boundary) for \"extreme\".";
+    "num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type "
+    "\"standard\", b from the corners {-1, 1}^m (points on the boundary) for \"extreme\".";
 
 // Zonotope_rank
 const char *const Zonotope_rank =
@@ -6481,19 +6484,23 @@ const DocRecord doc_records[] = {
      true},
     // Capsule.rand_point (method)
     {"Capsule.rand_point", "Capsule", "method", "sets", "", "",
-     "N random points (..., N, n): type \"standard\" (default of rand_point) draws a point of "
-     "the axis plus a point of the ball; \"extreme\" the point of the boundary in a random "
-     "direction.",
+     "num_samples random points (..., num_samples, n): type \"standard\" (default of rand_point) "
+     "draws a point of the axis plus a point of the ball; \"extreme\" the point of the boundary "
+     "in a random direction.",
      "rand_point - random points of a capsule\n"
      "\n"
      "Syntax:\n"
-     "          p = C.rand_point(N, rng);\n"
-     "          p = C.rand_point(N, rng, type);\n"
+     "          p = C.rand_point();\n"
+     "          p = C.rand_point(num_samples);\n"
+     "          p = C.rand_point(num_samples, rng);\n"
+     "          p = C.rand_point(num_samples, type);\n"
+     "          p = C.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          C - a capsule of dimension n, not empty\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a point of the segment plus a point of the ball (not "
      "uniform\n"
@@ -6503,10 +6510,13 @@ const DocRecord doc_records[] = {
      "              r d / |d|\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (..., N, n)\n"
+     "          p - the points (..., N, n), N = num_samples\n"
      "\n"
      "See also: Zonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Capsule.rand_point (method)
+    {"Capsule.rand_point", "Capsule", "method", "sets", "", "", "The same from a fresh Rng(kSeed).",
+     "", "(int64_t, std::string)", true},
     // Capsule.representsa (method)
     {"Capsule.representsa", "Capsule", "method", "sets", "", "",
      "Whether the capsule is a set of the class `type`, for the types it answers without a "
@@ -9460,9 +9470,9 @@ const DocRecord doc_records[] = {
      "(ConZonotope, std::vector<Tensor>)", true},
     // ConZonotope.rand_point (method)
     {"ConZonotope.rand_point", "ConZonotope", "method", "sets", "", "",
-     "N random points as rows (N, n): type \"standard\" is a random convex combination of the "
-     "candidate vertices (the set's zonotope formula without constraints), \"extreme\" the "
-     "support point in a random direction. Not a batch with constraints.",
+     "num_samples random points as rows (num_samples, n): type \"standard\" is a random convex "
+     "combination of the candidate vertices (the set's zonotope formula without constraints), "
+     "\"extreme\" the support point in a random direction. Not a batch with constraints.",
      "rand_point - random points of a constrained zonotope\n"
      "\n"
      "Without constraints the points are those of the zonotope. With constraints \"standard\" "
@@ -9472,19 +9482,23 @@ const DocRecord doc_records[] = {
      "direction. Not a batch if there are constraints. An empty set gives no points.\n"
      "\n"
      "Syntax:\n"
-     "          P = cz.rand_point(N, rng);\n"
-     "          P = cz.rand_point(N, rng, type);\n"
+     "          P = cz.rand_point();\n"
+     "          P = cz.rand_point(num_samples);\n"
+     "          P = cz.rand_point(num_samples, rng);\n"
+     "          P = cz.rand_point(num_samples, type);\n"
+     "          P = cz.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          cz - constrained zonotope of dimension n\n"
-     "          N - number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a random convex combination of the candidate vertices\n"
      "            \"extreme\"              the support point in a random direction\n"
      "\n"
      "Outputs:\n"
-     "          P - the points as rows (N, n); (0, n) for an empty set\n"
+     "          P - the points as rows (N, n); (0, n) for an empty set, N = num_samples\n"
      "\n"
      "See also: support_function, vertices\n"
      "\n"
@@ -9494,7 +9508,10 @@ const DocRecord doc_records[] = {
      "   [2] B. T. Polyak, E. N. Gryazina. \"Billiard walk - a new sampling algorithm for control "
      "and\n"
      "       optimization\", IFAC Proceedings Volumes, 2014.",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // ConZonotope.rand_point (method)
+    {"ConZonotope.rand_point", "ConZonotope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // ConZonotope.reduce (method)
     {"ConZonotope.reduce", "ConZonotope", "method", "sets", "", "",
      "A set that encloses this one with at most about order * n generators (method \"girard\") "
@@ -10094,8 +10111,12 @@ const DocRecord doc_records[] = {
      "", "(Tensor, Tensor)", true},
     // ContSet.rand_point (method)
     {"ContSet.rand_point", "ContSet", "method", "sets", "", "",
-     "N random points of the set as rows (..., N, n), drawn on the host with rng.", "",
-     "(int64_t, Rng)", true},
+     "num_samples random points of the set as rows (..., num_samples, n), drawn on the host "
+     "with rng; the points of a fresh Rng(kSeed) without it, the same at each call.",
+     "", "(int64_t, Rng)", true},
+    // ContSet.rand_point (method)
+    {"ContSet.rand_point", "ContSet", "method", "sets", "", "",
+     "One point, or num_samples of them, from a fresh Rng(kSeed).", "", "(int64_t)", true},
     // ContSet.reduce (method)
     {"ContSet.reduce", "ContSet", "method", "sets", "", "",
      "A set of at most `order` times the dimension generators that encloses the set (Girard's "
@@ -11827,8 +11848,8 @@ const DocRecord doc_records[] = {
      true},
     // Ellipsoid.rand_point (method)
     {"Ellipsoid.rand_point", "Ellipsoid", "method", "sets", "", "",
-     "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\") is uniform in the "
-     "volume, \"extreme\" uniform on the boundary. A point repeats its center.",
+     "num_samples random points (n, num_samples) of one ellipsoid: \"standard\" (or \"uniform\") "
+     "is uniform in the volume, \"extreme\" uniform on the boundary. A point repeats its center.",
      "rand_point - random points of an ellipsoid\n"
      "\n"
      "On the range of Q the points are q + G u for the factor G (n, r) with G G' = Q and u uniform "
@@ -11838,23 +11859,30 @@ const DocRecord doc_records[] = {
      "center. The empty ellipsoid is Error::empty_set. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          p = E.rand_point(N, rng);\n"
-     "          p = E.rand_point(N, rng, type);\n"
+     "          p = E.rand_point();\n"
+     "          p = E.rand_point(num_samples);\n"
+     "          p = E.rand_point(num_samples, rng);\n"
+     "          p = E.rand_point(num_samples, type);\n"
+     "          p = E.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          E - ellipsoid of dimension n, not a batch\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   uniform in the volume of the ellipsoid\n"
      "            \"uniform\"              the same as \"standard\"\n"
      "            \"extreme\"              on the boundary\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (N, n)\n"
+     "          p - the points (N, n), N = num_samples\n"
      "\n"
      "See also: Zonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Ellipsoid.rand_point (method)
+    {"Ellipsoid.rand_point", "Ellipsoid", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Ellipsoid.semi_axes (method)
     {"Ellipsoid.semi_axes", "Ellipsoid", "method", "sets", "", "",
      "The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first , "
@@ -20401,55 +20429,87 @@ const DocRecord doc_records[] = {
      "", "(SimulationProblem, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>)", true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
-     "simulate from `points` random points of initial_set (any set), with as many random "
-     "constant inputs of input_set if given; rng makes the points repeatable.",
+     "simulate from `num_samples` random points of initial_set (any set), with as many random "
+     "constant inputs of input_set if given; the problem is that of reach. rng is a fresh "
+     "Rng(kSeed) if left out, and a time_step of 0 is t_final / 100.",
      "simulate_random - the exact trajectories of x' = A x + B u from random points of a set\n"
      "\n"
-     "N points are drawn from the initial set; if the problem has an input set, N inputs are drawn "
-     "from\n"
-     "it and held constant along the trajectories. Then simulate computes the trajectories from "
-     "them.\n"
-     "Without an input set there is no input. Raises Error::wrong_value if there is no initial set "
-     "or\n"
-     "points < 1, and the errors of simulate.\n"
+     "num_samples points are drawn from the initial set; if the problem has an input set, as many\n"
+     "inputs are drawn from it and held constant along the trajectories. Then simulate computes "
+     "the\n"
+     "trajectories from them. Without an input set there is no input. The problem is the one "
+     "reach\n"
+     "takes, so one problem serves both; fields that a simulation does not use are refused. "
+     "Raises\n"
+     "Error::wrong_value if there is no initial set or num_samples < 1, Error::not_supported for "
+     "a\n"
+     "field the problem sets that is not used, and the errors of simulate.\n"
      "\n"
      "Syntax:\n"
-     "          Trajectory T = sys.simulate_random(problem, alg, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, custom, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, name, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, name, points, rng, options);\n"
+     "          Trajectory T = sys.simulate_random(problem, alg, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, alg, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, custom, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, custom, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, num_samples, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear system\n"
-     "          problem - the problem:\n"
+     "          problem - the problem of reach:\n"
      "            initial_set - the set the start points are drawn from, any set of dimension n\n"
      "              (required)\n"
-     "            input_set - the set the constant inputs are drawn from, any set of dimension m "
+     "            input_set - the zonotope the constant inputs are drawn from, of dimension m "
      "(needs\n"
      "              B), or none\n"
      "            t_final - the time horizon, positive and finite\n"
-     "          alg - alg::Exact with its time_step, the sampling step, positive\n"
-     "          points - the number N of trajectories, at least 1\n"
-     "          rng - the random generator; a seed makes the points repeatable\n"
+     "          alg - alg::Exact with its time_step, the sampling step, positive; default: 0, "
+     "which is\n"
+     "            t_final / 100, so 100 samples over the horizon\n"
+     "          num_samples - the number of trajectories, at least 1\n"
+     "          rng - the random generator, whose stream the draws continue, optional (default: a\n"
+     "            fresh Rng(kSeed)), so a call without one gives the same trajectories each time\n"
+     "          name - the name of a registered algorithm (cora::choices), with its options by "
+     "name\n"
+     "          options - the options of the algorithm of that name, optional\n"
      "          custom - an algorithm of one's own, a struct with name, fields() and run; the "
      "checks\n"
      "            of the problem and the options are those of the built-in algorithms\n"
      "\n"
      "Outputs:\n"
-     "          T - the N trajectories, as returned by simulate\n"
+     "          T - the num_samples trajectories, as returned by simulate\n"
      "\n"
      "See also: simulate, ContSet::rand_point",
-     "(RandomSimulationProblem, alg::LinearSimulate, int64_t, Rng)", true},
+     "(ReachProblem<sets::Set>, alg::LinearSimulate, int64_t, Rng)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed): the trajectories are the same at each call.", "",
+     "(ReachProblem<sets::Set>, alg::LinearSimulate, int64_t)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm, sampled every t_final / 100, with the generator rng.", "",
+     "(ReachProblem<sets::Set>, int64_t, Rng)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm and a fresh Rng(kSeed).", "", "(ReachProblem<sets::Set>, int64_t)",
+     true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
      "The same with the algorithm named `name` (cora::choices(\"LinearSys.simulate_random\", "
      "\"alg\")) and its options by name.",
-     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
+     "", "(ReachProblem<sets::Set>, std::string_view, int64_t, Rng, Options)", true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
-     "(RandomSimulationProblem, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
      "int64_t, Rng)",
+     true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed).", "",
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
+     "int64_t)",
      true},
     // LinearSys.trajectory_error (method)
     {"LinearSys.trajectory_error", "LinearSys", "method", "dynamics", "continuous", "",
@@ -21810,8 +21870,8 @@ const DocRecord doc_records[] = {
      "(Tensor, std::optional<Tensor>, double, double)", true},
     // NeurNetContrSys.simulate_random (method)
     {"NeurNetContrSys.simulate_random", "NeurNetContrSys", "method", "dynamics", "controlled", "",
-     "simulate from `points` random points of X0, the first fraction_vertices of them corners, "
-     "each with a constant random external input of U.",
+     "simulate from `num_samples` random points of X0, the first fraction_vertices of them "
+     "corners, each with a constant random external input of U.",
      "simulate_random - runs of a neural network controlled system from random points\n"
      "\n"
      "A fraction of the start points are corners of the\n"
@@ -21819,12 +21879,17 @@ const DocRecord doc_records[] = {
      "input of the input set. The runs are those of simulate.\n"
      "\n"
      "Syntax:\n"
-     "          x = sys.simulate_random(X0, U, t_final, time_step, points, fraction_vertices, "
-     "rng);\n"
+     "          x = sys.simulate_random(X0, U, t_final, time_step, num_samples, "
+     "fraction_vertices);\n"
+     "          x = sys.simulate_random(X0, U, t_final, time_step, num_samples, "
+     "fraction_vertices,\n"
+     "            rng);\n"
      "\n"
      "Inputs:\n"
      "          X0 - the initial set, U - the external input set (none without external inputs),\n"
-     "          points - the number of runs, fraction_vertices - the share that starts at corners\n"
+     "          num_samples - the number of runs, fraction_vertices - the share that starts at "
+     "corners,\n"
+     "          rng - the random generator, optional (default: a fresh Rng(kSeed), the same runs)\n"
      "\n"
      "Outputs:\n"
      "          x - as simulate\n"
@@ -21832,6 +21897,10 @@ const DocRecord doc_records[] = {
      "See also: simulate, verify",
      "(sets::Zonotope, std::optional<sets::Zonotope>, double, double, int64_t, double, Rng)",
      false},
+    // NeurNetContrSys.simulate_random (method)
+    {"NeurNetContrSys.simulate_random", "NeurNetContrSys", "method", "dynamics", "controlled", "",
+     "The same from a fresh Rng(kSeed): the runs are the same at each call.", "",
+     "(sets::Zonotope, std::optional<sets::Zonotope>, double, double, int64_t, double)", false},
     // NeurNetContrSys.split_dimension (method)
     {"NeurNetContrSys.split_dimension", "NeurNetContrSys", "method", "dynamics", "controlled", "",
      "The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) "
@@ -21866,15 +21935,16 @@ const DocRecord doc_records[] = {
      "the\n"
      "first levels and the dimension a box is cut at.\n"
      "\n"
-     "Raises Error::wrong_value if points < 1; Error::dimension_mismatch if a box passed to the\n"
+     "Raises Error::wrong_value if num_samples < 1; Error::dimension_mismatch if a box passed to "
+     "the\n"
      "splitting is no single box of dimension n; the errors of reach otherwise.\n"
      "\n"
      "Syntax:\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, specs, points, rng, split);\n"
-     "          v = sys.verify(X0, U, t_final, options, specs, points, rng, split);\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, spec, points, rng, split);\n"
-     "          v = sys.verify(X0, U, t_final, options, spec, points, rng, split);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng, split);\n"
+     "          v = sys.verify(X0, U, t_final, options, specs, num_samples, rng, split);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, spec, num_samples, rng, split);\n"
+     "          v = sys.verify(X0, U, t_final, options, spec, num_samples, rng, split);\n"
      "\n"
      "Inputs:\n"
      "          sys - a plant with n states controlled by a neural network, with e external "
@@ -21888,7 +21958,7 @@ const DocRecord doc_records[] = {
      "          specs - a list of specifications, each on its own time window, all of which must "
      "hold\n"
      "          spec - one such specification\n"
-     "          points - the number of random runs that are simulated first, at least 1\n"
+     "          num_samples - the number of random runs that are simulated first, at least 1\n"
      "          rng - the random number generator of the simulated runs\n"
      "          split - how a failing set is split (optional): depth is the number of levels "
      "(default\n"
@@ -25688,37 +25758,51 @@ const DocRecord doc_records[] = {
      true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
-     "simulate from `points` random points of initial_set (any set), each with a constant "
-     "random input of input_set; rng makes them repeatable.",
+     "simulate from `num_samples` random points of initial_set (any set), each with a constant "
+     "random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if "
+     "left out, and a time_step of 0 is t_final / 100.",
      "simulate_random - trajectories of a nonlinear system from random start points\n"
      "\n"
-     "Draws `points` random start points from the initial set and, for a system with inputs, one "
-     "random\n"
-     "constant input per trajectory from the input set, and simulates them as simulate does.\n"
+     "Draws `num_samples` random start points from the initial set and, for a system with inputs, "
+     "one\n"
+     "random constant input per trajectory from the input set, and simulates them as simulate "
+     "does.\n"
+     "The problem is the one reach takes, so one problem serves both; fields that a simulation "
+     "does\n"
+     "not use are refused.\n"
      "\n"
-     "Raises Error::wrong_value if the problem has no initial_set or points < 1; "
-     "Error::not_supported\n"
-     "if the system has no inputs but an input_set is given; Error::dimension_mismatch if the "
-     "input_set\n"
-     "has another dimension than m.\n"
+     "Raises Error::wrong_value if the problem has no initial_set or num_samples < 1;\n"
+     "Error::not_supported if the system has no inputs but an input_set is given, or the problem "
+     "sets a\n"
+     "field that is not used; Error::dimension_mismatch if the input_set has another dimension "
+     "than m.\n"
      "\n"
      "Syntax:\n"
-     "          traj = sys.simulate_random(problem, alg, points, rng);\n"
-     "          traj = sys.simulate_random(problem, custom, points, rng);\n"
-     "          traj = sys.simulate_random(problem, name, points, rng);\n"
-     "          traj = sys.simulate_random(problem, name, points, rng, options);\n"
+     "          traj = sys.simulate_random(problem, alg, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, alg, num_samples);\n"
+     "          traj = sys.simulate_random(problem, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, num_samples);\n"
+     "          traj = sys.simulate_random(problem, custom, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, custom, num_samples);\n"
+     "          traj = sys.simulate_random(problem, name, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, name, num_samples, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear system with n states and m inputs\n"
-     "          problem - the problem: initial_set is a set of any class and dimension n; "
-     "input_set is\n"
-     "            a set of dimension m, none for a system without inputs; t_final is the time "
-     "horizon,\n"
-     "            positive and finite\n"
-     "          alg - alg::RungeKutta4, as for simulate\n"
-     "          points - the number of trajectories, at least 1\n"
-     "          rng - the random number generator that draws the points, so that a run is "
-     "repeatable\n"
+     "          problem - the problem of reach: initial_set is a set of any class and dimension "
+     "n;\n"
+     "            input_set is a zonotope of dimension m, none for a system without inputs; "
+     "t_final is\n"
+     "            the time horizon, positive and finite\n"
+     "          alg - alg::RungeKutta4, as for simulate; its time_step left at 0 is t_final / 100, "
+     "so\n"
+     "            100 samples over the horizon\n"
+     "          num_samples - the number of trajectories, at least 1\n"
+     "          rng - the random number generator that draws the points, whose stream the draws\n"
+     "            continue, optional (default: a fresh Rng(kSeed)), so a call without one repeats\n"
+     "          name - the name of a registered algorithm (cora::choices), with its options by "
+     "name\n"
+     "          options - the options of the algorithm of that name, optional\n"
      "          custom - an algorithm of one's own, a struct with name, fields() and run; the "
      "checks\n"
      "            of the problem and the options are those of the built-in algorithms\n"
@@ -25727,17 +25811,35 @@ const DocRecord doc_records[] = {
      "          traj - one trajectory per random start point, as simulate returns them\n"
      "\n"
      "See also: simulate, ContSet::rand_point",
-     "(RandomSimulationProblem, alg::NonlinearSimulate, int64_t, Rng)", true},
+     "(ReachProblem<sets::Set>, alg::NonlinearSimulate, int64_t, Rng)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed): the trajectories are the same at each call.", "",
+     "(ReachProblem<sets::Set>, alg::NonlinearSimulate, int64_t)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm, sampled every t_final / 100, with the generator rng.", "",
+     "(ReachProblem<sets::Set>, int64_t, Rng)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm and a fresh Rng(kSeed).", "", "(ReachProblem<sets::Set>, int64_t)",
+     true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.simulate_random\", "
      "\"alg\")) and its options by name.",
-     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
+     "", "(ReachProblem<sets::Set>, std::string_view, int64_t, Rng, Options)", true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
-     "(RandomSimulationProblem, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
      "int64_t, Rng)",
+     true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed).", "",
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
+     "int64_t)",
      true},
     // NonlinearSys.third_order_enclosure (method)
     {"NonlinearSys.third_order_enclosure", "NonlinearSys", "method", "dynamics", "continuous", "",
@@ -31231,7 +31333,7 @@ const DocRecord doc_records[] = {
      "(int64_t, std::vector<int64_t>)", false},
     // Polytope.rand_point (method)
     {"Polytope.rand_point", "Polytope", "method", "sets", "", "",
-     "N random points of the polytope as rows, of the given type.",
+     "num_samples random points of the polytope as rows, of the given type.",
      "rand_point - random points of a polytope\n"
      "\n"
      "Type \"standard\" takes a random convex combination of n + 1 extreme points, \"extreme\" an "
@@ -31243,13 +31345,17 @@ const DocRecord doc_records[] = {
      "the empty set none (0, n). The points are drawn from rng. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          p = P.rand_point(N, rng);\n"
-     "          p = P.rand_point(N, rng, type);\n"
+     "          p = P.rand_point();\n"
+     "          p = P.rand_point(num_samples);\n"
+     "          p = P.rand_point(num_samples, rng);\n"
+     "          p = P.rand_point(num_samples, type);\n"
+     "          p = P.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
-     "          N - the number of points, a positive integer\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, a positive integer, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a random convex combination of extreme points\n"
      "            \"extreme\"              an extreme point in a random direction\n"
@@ -31257,10 +31363,13 @@ const DocRecord doc_records[] = {
      "            any other \"uniform:...\" walk   Error::not_supported\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (N, n)\n"
+     "          p - the points (N, n), N = num_samples\n"
      "\n"
      "See also: Polytope::support_function, Polytope::is_full_dim",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Polytope.rand_point (method)
+    {"Polytope.rand_point", "Polytope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Polytope.reduce (method)
     {"Polytope.reduce", "Polytope", "method", "sets", "", "",
      "The polytope with fewer constraints than order times n, by the method.",
@@ -31686,23 +31795,6 @@ const DocRecord doc_records[] = {
     // RandomOptions.seed (property)
     {"RandomOptions.seed", "RandomOptions", "property", "nn", "", "",
      "The seed of the random weights.", "", "", false},
-    // RandomSimulationProblem (class)
-    {"RandomSimulationProblem", "", "class", "dynamics", "", "",
-     "What simulate_random is asked: trajectories from random points of sets.", "", "", false},
-    // RandomSimulationProblem.fields (method)
-    {"RandomSimulationProblem.fields", "RandomSimulationProblem", "method", "dynamics", "", "",
-     "The fields of the options: their names and members, for the checks and the Python "
-     "keywords.",
-     "", "()", false},
-    // RandomSimulationProblem.initial_set (property)
-    {"RandomSimulationProblem.initial_set", "RandomSimulationProblem", "property", "dynamics", "",
-     "", "The initial set of any class, if the problem has one.", "", "", false},
-    // RandomSimulationProblem.input_set (property)
-    {"RandomSimulationProblem.input_set", "RandomSimulationProblem", "property", "dynamics", "", "",
-     "The input set of any class, if the problem has one.", "", "", false},
-    // RandomSimulationProblem.t_final (property)
-    {"RandomSimulationProblem.t_final", "RandomSimulationProblem", "property", "dynamics", "", "",
-     "the time horizon, positive", "", "", false},
     // Range (class)
     {"Range", "", "class", "cora", "expr", "",
      "The interval [lo, hi] of every element of two tensors of one shape.", "", "", false},
@@ -31834,6 +31926,12 @@ const DocRecord doc_records[] = {
      "The set W added to the states of a discrete-time system, and the set V added to its "
      "outputs.",
      "", "", false},
+    // ReachProblem.operator ReachProblem<type-parameter-1-0> (operator)
+    {"ReachProblem.operator ReachProblem<type-parameter-1-0>", "ReachProblem", "operator",
+     "dynamics", "", "",
+     "The same problem with the initial set held as a Set of any class, as simulate_random "
+     "takes it; one problem serves reach and simulate_random.",
+     "", "()", false},
     // ReachProblem.t_final (property)
     {"ReachProblem.t_final", "ReachProblem", "property", "dynamics", "", "",
      "the time horizon, positive", "", "", false},
@@ -38826,29 +38924,36 @@ const DocRecord doc_records[] = {
      "(std::vector<Tensor>)", true},
     // ZonoBundle.rand_point (method)
     {"ZonoBundle.rand_point", "ZonoBundle", "method", "sets", "", "",
-     "N random points as rows (N, n): type \"standard\" or \"extreme\", as ConZonotope::rand_point "
-     "of the constrained zonotope. Not a batch.",
+     "num_samples random points as rows (num_samples, n): type \"standard\" or \"extreme\", as "
+     "ConZonotope::rand_point of the constrained zonotope. Not a batch.",
      "rand_point - random points of a zonotope bundle\n"
      "\n"
      "Random points of the constrained zonotope of the bundle. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          P = bundle.rand_point(N, rng);\n"
-     "          P = bundle.rand_point(N, rng, type);\n"
+     "          P = bundle.rand_point();\n"
+     "          P = bundle.rand_point(num_samples);\n"
+     "          P = bundle.rand_point(num_samples, rng);\n"
+     "          P = bundle.rand_point(num_samples, type);\n"
+     "          P = bundle.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          bundle - a zonotope bundle of dimension n, not a batch\n"
-     "          N - the number of points, nonnegative (Error::wrong_value otherwise)\n"
-     "          rng - the random number generator\n"
+     "          num_samples - the number of points, nonnegative, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - how the points are drawn:\n"
      "            \"standard\" (default)   a mixture of vertices of the set\n"
      "            \"extreme\"              support points of random directions\n"
      "\n"
      "Outputs:\n"
-     "          P - the points, one per row (N, n)\n"
+     "          P - the points, one per row (N, n), N = num_samples\n"
      "\n"
      "See also: con_zonotope, ConZonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // ZonoBundle.rand_point (method)
+    {"ZonoBundle.rand_point", "ZonoBundle", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // ZonoBundle.reduce (method)
     {"ZonoBundle.reduce", "ZonoBundle", "method", "sets", "", "",
      "Every member reduced to at most order * n generators, method \"girard\".",
@@ -40659,24 +40764,28 @@ const DocRecord doc_records[] = {
      true},
     // Zonotope.rand_point (method)
     {"Zonotope.rand_point", "Zonotope", "method", "sets", "", "",
-     "N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type \"standard\", b from "
-     "the corners {-1, 1}^m (points on the boundary) for \"extreme\".",
+     "num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type "
+     "\"standard\", b from the corners {-1, 1}^m (points on the boundary) for \"extreme\".",
      "rand_point - random points of a zonotope\n"
      "\n"
      "Syntax:\n"
-     "          P = Z.rand_point(N, rng);\n"
-     "          P = Z.rand_point(N, rng, type);\n"
+     "          P = Z.rand_point();\n"
+     "          P = Z.rand_point(num_samples);\n"
+     "          P = Z.rand_point(num_samples, rng);\n"
+     "          P = Z.rand_point(num_samples, type);\n"
+     "          P = Z.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          Z - a zonotope with center c (..., n) and m generators G\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers (a seed makes them repeatable)\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   c + G b with b ~ U[-1, 1]^m\n"
      "            \"extreme\"              c + G b with b in {-1, 1}^m\n"
      "\n"
      "Outputs:\n"
-     "          P - the points as rows (..., N, n)\n"
+     "          P - the points as rows (..., N, n), N = num_samples\n"
      "\n"
      "See also: Interval::rand_point, LinearSys::simulate_random\n"
      "\n"
@@ -40686,7 +40795,10 @@ const DocRecord doc_records[] = {
      "   [2] B. T. Polyak, E. N. Gryazina. \"Billiard walk - a new sampling algorithm for control "
      "and\n"
      "       optimization\", IFAC Proceedings Volumes, 2014.",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Zonotope.rand_point (method)
+    {"Zonotope.rand_point", "Zonotope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Zonotope.rank (method)
     {"Zonotope.rank", "Zonotope", "method", "sets", "", "",
      "The rank of the generators (singular values up to tol count as zero). Not a batch. tol "
@@ -48520,6 +48632,11 @@ const DocRecord doc_records[] = {
     // warn (function)
     {"warn", "", "function", "cora", "error", "", "Hands a warning to the handler.", "",
      "(std::string, std::string)", false},
+    // with_default_time_step (function)
+    {"with_default_time_step", "", "function", "dynamics", "", "",
+     "The algorithm with its time_step set to t_final / 100 if it is left at 0: the default of "
+     "the sampling step of a simulation, 100 samples over the horizon.",
+     "", "()", false},
     // within_tol (function)
     {"within_tol", "", "function", "cora", "within_tol", "",
      "|a - b| <= tol, absolutely or relative to the smaller magnitude; equal infinities agree.",
@@ -48562,7 +48679,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4722;
+const std::size_t doc_record_count = 4735;
 
 } // namespace cora::detail
 

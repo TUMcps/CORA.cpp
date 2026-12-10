@@ -67,7 +67,7 @@ int main() {
             .points();
 
     // The corners of the generator cube as start points, and their trajectories.
-    const Tensor corners = R0.rand_point(20, rng, "extreme"); // rows (N, n)
+    const Tensor corners = R0.rand_point(20, "extreme", rng); // rows (N, n)
     const std::vector<Tensor> traj_extreme =
         sys.simulate({.initial_state = corners, .t_final = t_final},
                      alg::Exact{.time_step = time_step / 2})

@@ -219,21 +219,41 @@ class NonlinearSys {
     simulate(const SimulationProblem &problem,
              const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const;
 
-    /// simulate from `points` random points of initial_set (any set), each with a constant random
-    /// input of input_set; rng makes them repeatable.
-    Trajectory simulate_random(const RandomSimulationProblem &problem,
-                               const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
+    /// simulate from `num_samples` random points of initial_set (any set), each with a constant
+    /// random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if left
+    /// out, and a time_step of 0 is t_final / 100.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
+                               const alg::NonlinearSimulate &alg, int64_t num_samples,
+                               Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed): the trajectories are the same at each call.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
+                               const alg::NonlinearSimulate &alg, int64_t num_samples) const;
+
+    /// The default algorithm, sampled every t_final / 100, with the generator rng.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
+                               Rng &rng) const;
+
+    /// The default algorithm and a fresh Rng(kSeed).
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples) const;
 
     /// The same with the algorithm named `name` (cora::choices("NonlinearSys.simulate_random",
     /// "alg")) and its options by name.
-    Trajectory simulate_random(const RandomSimulationProblem &problem, std::string_view name,
-                               int64_t points, Rng &rng, const Options &options = {}) const;
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, std::string_view name,
+                               int64_t num_samples, Rng &rng, const Options &options = {}) const;
+
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory
-    simulate_random(const RandomSimulationProblem &problem,
+    simulate_random(const ReachProblem<sets::Set> &problem,
                     const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
-                    int64_t points, Rng &rng) const;
+                    int64_t num_samples, Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed).
+    Trajectory
+    simulate_random(const ReachProblem<sets::Set> &problem,
+                    const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
+                    int64_t num_samples) const;
 
 
     // Reachability --------------------------------------------------------------------------------

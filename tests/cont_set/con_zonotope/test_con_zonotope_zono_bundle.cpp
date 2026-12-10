@@ -57,7 +57,7 @@ void zono_bundle_property(const std::string &b) {
         const ZonoBundle bundle = cz.zono_bundle();
         check(bundle.contains(test::sample_points(cz, rng, 15).matrix_transpose()).all(),
               b + ": the points are inside");
-        check(cz.contains(bundle.rand_point(8, rng, "standard"), "exact", 1e-6).all(),
+        check(cz.contains(bundle.rand_point(8, "standard", rng), "exact", 1e-6).all(),
               b + ": the points of the bundle are in the set");
     }
     const ConZonotope hex = test::hexagon();

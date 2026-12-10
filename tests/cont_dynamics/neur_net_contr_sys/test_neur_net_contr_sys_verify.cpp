@@ -63,6 +63,13 @@ void verify_decides(const std::string &b) {
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
     check(falsified.violation_time == 0.0, b + ": violated at the start");
+    // no simulated run is refused, from either start set
+    check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
+                       Error::wrong_value),
+          b + ": no run from a polynomial zonotope");
+    check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), safe, 0, rng); },
+                       Error::wrong_value),
+          b + ": no run from a zonotope");
 }
 
 /// A violating run does not decide the verdict (#477): if the reach of its start point holds the

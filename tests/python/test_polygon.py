@@ -112,7 +112,7 @@ class Polygon(unittest.TestCase):
         self.assertFalse(L.contains(np.array([1.5, 1.5])))
         self.assertTrue(L.is_intersecting(S))
         self.assertTrue(L.isequal(L))
-        X = L.rand_point(50, cora.Rng(3))
+        X = L.rand_point(50, rng=cora.Rng(3))
         self.assertEqual(X.shape, (50, 2))
         self.assertTrue(np.all(L.contains(X)))
 
