@@ -25,8 +25,8 @@
 //             input_set - the zonotope the constant inputs are drawn from, of dimension m (needs
 //               B), or none
 //             t_final - the time horizon, positive and finite
-//           alg - alg::Exact with its time_step, the sampling step, positive; default: 0, which is
-//             t_final / 100, so 100 samples over the horizon
+//           alg - alg::Exact with its time_step, the sampling step; default: 0, which is every
+//             max_step (dense output, smooth in a plot)
 //           num_samples - the number of trajectories, at least 1
 //           rng - the random generator, whose stream the draws continue, optional (default: a
 //             fresh Rng(kSeed)), so a call without one gives the same trajectories each time
@@ -42,7 +42,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -83,7 +83,7 @@ Trajectory aux_seeded(const LinearSys &sys, const ReachProblem<sets::Set> &probl
     return sys.simulate_random(problem, alg, num_samples, rng);
 }
 
-/// The simulation with the default algorithm, sampled every t_final / 100.
+/// The simulation with the default algorithm, dense.
 Trajectory aux_default_algorithm(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
                                  int64_t num_samples, Rng &rng) {
     return sys.simulate_random(problem, alg::LinearSimulate{alg::Exact{}}, num_samples, rng);
@@ -148,8 +148,8 @@ Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
 
     // 1. the simulation from random points of the sets
     const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, rng);
-    // 2. the trajectories, sampled every t_final / 100 unless the algorithm says otherwise
-    return simulate(sampled, with_default_time_step(alg, problem.t_final));
+    // 2. the trajectories, dense unless the algorithm has a time_step
+    return simulate(sampled, alg);
 }
 
 Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,

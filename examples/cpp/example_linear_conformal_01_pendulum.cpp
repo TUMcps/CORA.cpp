@@ -148,9 +148,8 @@ int main() {
               .filled = false});
     }
     plot(X0, {.label = "initial set"});
-    plot(pendulum.simulate_random({.initial_set = X0, .t_final = t_final},
-                                  alg::RungeKutta4{.time_step = time_step}, 30, rng),
-         {0, 1}, {.label = "pendulum trajectories"});
+    plot(pendulum.simulate_random({.initial_set = X0, .t_final = t_final}, 30, rng), {0, 1},
+         {.label = "pendulum trajectories"});
     figure().title = "conformal prediction";
     figure().legend();
     figure().save("example_linear_conformal_01_pendulum.svg");

@@ -185,7 +185,8 @@ dimensions first:
 - the scalar results (volume, norms, `ball_radius`, distances, support values) have the batch
   shape (...);
 - `simulate` (initial states and inputs as rows; the `Trajectory` of one run per start point, whose
-  `points_at(k)` are the points (N, n) at time k), the constant
+  `points_at(k)` are the points (N, n) at time k; every integration step unless a `time_step`
+  samples them), the constant
   input u of a reach step, the expansion points of `linearize` and the dynamics at points are in
   this layout, and so are the problem fields (`input`, `y0_guess`, `v_gen`), the constant c of a
   `LinParamSys`, a `LinearReset` and a `Location`, and `LinearReset::evaluate`; no public API takes

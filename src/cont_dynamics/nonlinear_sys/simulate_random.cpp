@@ -24,8 +24,8 @@
 //           problem - the problem of reach: initial_set is a set of any class and dimension n;
 //             input_set is a zonotope of dimension m, none for a system without inputs; t_final is
 //             the time horizon, positive and finite
-//           alg - alg::RungeKutta4, as for simulate; its time_step left at 0 is t_final / 100, so
-//             100 samples over the horizon
+//           alg - alg::RungeKutta4, as for simulate; time_step left at 0 gives every integration
+//             step (dense output, smooth in a plot)
 //           num_samples - the number of trajectories, at least 1
 //           rng - the random number generator that draws the points, whose stream the draws
 //             continue, optional (default: a fresh Rng(kSeed)), so a call without one repeats
@@ -41,7 +41,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -81,7 +81,7 @@ Trajectory aux_seeded(const NonlinearSys &sys, const ReachProblem<sets::Set> &pr
     return sys.simulate_random(problem, alg, num_samples, rng);
 }
 
-/// The simulation with the default algorithm, sampled every t_final / 100.
+/// The simulation with the default algorithm, dense.
 Trajectory aux_default_algorithm(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
                                  int64_t num_samples, Rng &rng) {
     return sys.simulate_random(problem, alg::NonlinearSimulate{alg::RungeKutta4{}}, num_samples,
@@ -156,8 +156,8 @@ Trajectory NonlinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
 
     // 1. the simulation from random points of the sets
     const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, m_, rng);
-    // 2. the trajectories, sampled every t_final / 100 unless the algorithm says otherwise
-    return simulate(sampled, with_default_time_step(alg, problem.t_final));
+    // 2. the trajectories, dense unless the algorithm has a time_step
+    return simulate(sampled, alg);
 }
 
 Trajectory NonlinearSys::simulate_random(const ReachProblem<sets::Set> &problem,

@@ -52,6 +52,12 @@ inline constexpr cora::option::Option time_step{.doc = "the step size of the tim
                                                 .kind = "time_step",
                                                 .at_most_problem = "t_final"};
 
+/// The sampling step of a simulation, 0 or positive and finite: 0 (the default) samples at every
+/// integration step (dense output), a positive step at its multiples.
+inline constexpr cora::option::Option sampling_step = time_step.but(
+    {.doc = "the sampling step of the trajectory; 0: every integration step (dense output)",
+     .min_open = false});
+
 /// The order of the Taylor series, at least 1.
 inline constexpr cora::option::Option taylor_terms{
     .doc = "the order of the Taylor series of the exponential or of the solution within a step",

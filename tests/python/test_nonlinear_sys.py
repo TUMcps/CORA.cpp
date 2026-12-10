@@ -3,7 +3,7 @@
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   11-November-2026
+# Last update:   10-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -41,6 +41,7 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 
 
 class Expressions(unittest.TestCase):
+    # the operators
     def test_python_operators_build_expressions(self):
         x = cora.tensor.Expr.var(0)
         e = 2 * x - 1 / (x + 3) + x ** 2 + cora.tensor.sin(x) * cora.tensor.cos(x) - cora.tensor.exp(-x)
@@ -65,6 +66,27 @@ class Expressions(unittest.TestCase):
 
 
 class Simulate(unittest.TestCase):
+    # dense output
+    def test_dense_output_without_a_time_step(self):
+        sys = van_der_pol()
+        x0 = cora.Tensor([[1.4, 2.3]])
+        # without a time_step: every integration step (1e-3), ending at t_final
+        dense = sys.simulate(x0, t_final=1.0)
+        sampled = sys.simulate(x0, time_step=0.1, t_final=1.0)
+        # more points than sampled, with increasing times
+        self.assertGreater(dense.num_steps, sampled.num_steps)
+        self.assertEqual((dense.num_steps, sampled.num_steps), (1001, 11))
+        self.assertAlmostEqual(float(dense.t[-1]), 1.0, places=12)
+        self.assertTrue(np.all(np.diff(np.asarray(dense.t)) > 0))
+        # the sampled points are the dense ones at the sampling times
+        for k in range(11):
+            np.testing.assert_allclose(np.asarray(sampled.points_at(k)), np.asarray(dense.points_at(100 * k)),
+                                       atol=1e-9)
+        # simulate_random is dense unless it gets a time_step
+        self.assertEqual(van_der_pol().simulate_random(start(), num_samples=2, t_final=0.5).num_steps, 501)
+        self.assertEqual(
+            van_der_pol().simulate_random(start(), num_samples=2, time_step=0.1, t_final=0.5).num_steps, 6)
+
     # the harmonic oscillator
     def test_follows_the_harmonic_oscillator(self):
         sys = cora.dynamics.NonlinearSys(lambda x: [x[1], -x[0]], 2)

@@ -68,7 +68,7 @@ void the_start_points_lie_in_the_set_and_repeat(const std::string &b) {
 }
 
 /// The problem is the one reach takes; the generator and the sampling step are optional: a fresh
-/// Rng(kSeed) and t_final / 100.
+/// Rng(kSeed) and dense output.
 void problem_of_reach_and_defaults() {
     const Zonotope X0(Tensor({1.0, 2.0}), Tensor({{0.1, 0.0}, {0.0, 0.2}}));
     const ReachProblem<> problem{.initial_set = X0, .t_final = 0.5};
@@ -82,9 +82,9 @@ void problem_of_reach_and_defaults() {
             decay().simulate_random(problem, alg::RungeKutta4{.time_step = 0.1}, 3).points().back(),
             given, 0.0),
         "simulate_random: no generator is a fresh Rng(kSeed)");
-    // 100 samples over the horizon, from the default algorithm or a time_step left at 0
+    // every integration step (1e-3) from the default algorithm or a time_step of 0
     const Trajectory by_default = decay().simulate_random(problem, 3);
-    check(by_default.points().size() == 101, "simulate_random: t_final / 100 by default");
+    check(by_default.points().size() == 501, "simulate_random: dense by default");
     check(test::close(by_default.points().back(),
                       decay().simulate_random(problem, alg::RungeKutta4{}, 3).points().back(), 0.0),
           "simulate_random: a time_step of 0 is the default");

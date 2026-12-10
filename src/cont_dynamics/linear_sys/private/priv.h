@@ -31,6 +31,28 @@ inline int priv_num_steps(double t_final, double time_step) {
     return static_cast<int>(std::ceil(t_final / time_step - numerics::kStepCount));
 }
 
+/// The time grid of a simulation: `steps` output steps of `output_step`, each cut into `substeps`
+/// integration steps of `h`.
+struct SimulationGrid {
+    int steps;          ///< the number of output steps
+    int substeps;       ///< the integration steps per output step
+    double h;           ///< the size of an integration step
+    double output_step; ///< the distance of the output points
+};
+
+/// The grid of a simulation over t_final: the multiples of time_step, each cut into steps of at
+/// most max_step; with time_step = 0 (dense output), equal steps of at most max_step ending at
+/// t_final.
+inline SimulationGrid priv_simulation_grid(double t_final, double time_step, double max_step) {
+    if (time_step > 0) {
+        const int substeps =
+            static_cast<int>(std::ceil(time_step / max_step - numerics::kStepCount));
+        return {priv_num_steps(t_final, time_step), substeps, time_step / substeps, time_step};
+    }
+    const int steps = priv_num_steps(t_final, max_step);
+    return {steps, 1, t_final / steps, t_final / steps};
+}
+
 /// The weight (i^(-i/(i-1)) - i^(-1/(i-1))) dt^i / i! of the i-th Taylor term in a correction
 /// matrix, given dt_over_fac = dt^i / i!; it is negative.
 inline double priv_extremal_weight(int i, double dt_over_fac) {
