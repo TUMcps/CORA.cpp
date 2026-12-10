@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -29,6 +29,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
 #include <iostream>
 #include <limits>
@@ -152,9 +153,85 @@ struct AinncsInstance {
     std::string tuning = ""; ///< what differs from the script (settings, input), if anything
 };
 
-/// verify of the closed loop of a plant and a network, with `points` random runs; the closure owns
-/// copies, as the instance outlives its arguments. CORACPP_BENCHMARK_VERBOSE prints the interval of
-/// every set of a reach without the specification.
+/// The set of a piece of verify's split, as verify builds it: the box as a zonotope or a
+/// polynomial zonotope.
+inline sets::Zonotope piece_set(const sets::Zonotope &, const sets::Interval &box) {
+    return {(box.inf() + box.sup()) * 0.5, box.half_width().expand_dims(-1).diag()};
+}
+inline sets::PolyZonotope piece_set(const sets::PolyZonotope &, const sets::Interval &box) {
+    return sets::PolyZonotope(box);
+}
+
+/// The zonotope that verify simulates from: the set, or the enclosure of a polynomial zonotope.
+inline sets::Zonotope enclosing_zonotope(const sets::Zonotope &Z) { return Z; }
+inline sets::Zonotope enclosing_zonotope(const sets::PolyZonotope &P) { return P.zonotope(); }
+
+/// CORACPP_BENCHMARK_SETS = file: after a verified run, every verified piece reached again, its
+/// sets as 'set,piece,t0,t1,inf...,sup...' (and 'extra,piece,t0,t1,...' by `extra` from the
+/// enclosing zonotope), then 10 random runs as 'sim,run,t,x...'.
+template <class S>
+void export_sets(const dynamics::NeurNetContrSys &sys, const S &X0,
+                 const std::optional<sets::Zonotope> &U, double t_final,
+                 const dynamics::ClosedLoopOptions &options,
+                 const dynamics::TimedSpecifications &specs, const dynamics::ClosedLoopVerdict &v,
+                 const std::function<std::vector<double>(const sets::Zonotope &)> &extra = {}) {
+    const char *file = std::getenv("CORACPP_BENCHMARK_SETS");
+    if (!file || v.verdict != dynamics::Verdict::verified) {
+        return;
+    }
+    std::ofstream out(file);
+    out.precision(17);
+    // the pieces: the verified leaves, or the whole set
+    std::vector<S> pieces;
+    for (const sets::Interval &box : v.verified_pieces) {
+        pieces.push_back(piece_set(X0, box));
+    }
+    if (pieces.empty()) {
+        pieces.push_back(X0);
+    }
+    // the interval of every set over a step of every piece, and what `extra` computes
+    for (std::size_t p = 0; p < pieces.size(); ++p) {
+        const dynamics::ReachSet<S> R = sys.reach(pieces[p], U, t_final, options, specs);
+        for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
+            const sets::Interval box = R.time_interval[k].interval();
+            out << "set," << p << ',' << R.time[k] << ',' << R.time[k + 1];
+            for (const double d : box.inf().data()) {
+                out << ',' << d;
+            }
+            for (const double d : box.sup().data()) {
+                out << ',' << d;
+            }
+            out << '\n';
+            if (extra) {
+                out << "extra," << p << ',' << R.time[k] << ',' << R.time[k + 1];
+                for (const double d : extra(enclosing_zonotope(R.time_interval[k]))) {
+                    out << ',' << d;
+                }
+                out << '\n';
+            }
+        }
+    }
+    // a few random runs
+    Rng rng(2);
+    const dynamics::Trajectory traj = sys.simulate_random(enclosing_zonotope(X0), U, t_final,
+                                                          options.plant.time_step, 10, 0.5, rng);
+    for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
+        const Tensor x = traj.points_at(int64_t(k));
+        const std::vector<double> d = x.data();
+        const auto n = std::size_t(x.shape()[1]);
+        for (std::size_t j = 0; j < std::size_t(x.shape()[0]); ++j) {
+            out << "sim," << j << ',' << traj.t()[k];
+            for (std::size_t i = 0; i < n; ++i) {
+                out << ',' << d[j * n + i];
+            }
+            out << '\n';
+        }
+    }
+}
+
+/// verify of the closed loop with `points` random runs (the closure owns copies of its arguments);
+/// CORACPP_BENCHMARK_VERBOSE prints the interval of every set of a reach without the specification,
+/// CORACPP_BENCHMARK_SETS exports the sets (export_sets).
 template <class S>
 std::function<dynamics::ClosedLoopVerdict(Rng &)>
 make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double dt, const S &X0,
@@ -190,7 +267,10 @@ make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double 
         if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) {
             runs = std::atoll(env);
         }
-        return sys.verify(X0, U, t_final, options, specs, runs, rng, tuned);
+        const dynamics::ClosedLoopVerdict v =
+            sys.verify(X0, U, t_final, options, specs, runs, rng, tuned);
+        export_sets(sys, X0, U, t_final, options, specs, v);
+        return v;
     };
 }
 

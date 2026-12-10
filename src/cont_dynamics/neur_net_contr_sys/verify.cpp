@@ -38,14 +38,14 @@
 //
 // Outputs:
 //           v - the verdict (verified, falsified or unknown), the start and the time of a violating
-//             run, the number of runs, the pieces reached and verified, and how the whole-set reach
-//             ended
+//             run, the number of runs, the pieces reached and verified (and the boxes of the
+//             verified leaves), and how the whole-set reach ended
 //
 // See also: reach, simulate_random
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -185,6 +185,7 @@ struct Tree {
     bool stop = false;
     std::exception_ptr failure = nullptr;
     int reached = 0, verified = 0, max_splits = 0;
+    std::vector<Interval> leaves; ///< the boxes of the leaves that verified
     bool failed_at_depth = false;
 };
 
@@ -217,6 +218,7 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                 tree.max_splits = std::max(tree.max_splits, piece.splits);
                 if (ok) {
                     ++tree.verified;
+                    tree.leaves.push_back(piece.box);
                 } else if (piece.splits >= split.depth - 1) {
                     // no split left: the verdict is UNKNOWN, the others need not finish
                     tree.failed_at_depth = true;
@@ -308,6 +310,7 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
         aux_run_tree(sys, X0, U, t_final, options, specs, split, tree);
         out.pieces_reached += tree.reached;
         out.pieces_verified = tree.verified;
+        out.verified_pieces = std::move(tree.leaves);
         out.max_splits = tree.max_splits;
         out.verdict = tree.stop ? Verdict::unknown : Verdict::verified;
     }
