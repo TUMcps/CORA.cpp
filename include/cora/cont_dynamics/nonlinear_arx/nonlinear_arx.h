@@ -47,10 +47,12 @@
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace cora::dynamics {
 
@@ -117,6 +119,11 @@ class NonlinearARX {
     /// the outputs, in time_point.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearARX> &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinearARX.reach", "alg")) and
+    /// its options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<NonlinearARX>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
@@ -134,6 +141,11 @@ class NonlinearARX {
     /// of the model linearized along every test case; the centers stay (CORA).
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearARX.conform", "alg")) and
+    /// its options by name.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          std::string_view name, const Options &options = {}) const;
 
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult
@@ -154,6 +166,13 @@ class NonlinearARX {
                                  const alg::NonlinearIdentify &alg = alg::Dmd{}, int64_t order = 2,
                                  const IdentifyBasis &basis = {},
                                  std::optional<double> time_step = std::nullopt);
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearARX.identify", "alg")) and
+    /// its options by name.
+    static NonlinearARX identify(const Trajectory &trajectories, std::string_view name,
+                                 int64_t order = 2, const IdentifyBasis &basis = {},
+                                 std::optional<double> time_step = std::nullopt,
+                                 const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories, order, basis, time_step)
     /// fits.

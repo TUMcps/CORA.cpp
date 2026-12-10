@@ -13,6 +13,10 @@
 //           LinearARX sys = LinearARX::identify(trajectories, alg, order);
 //           LinearARX sys = LinearARX::identify(trajectories, alg, order, time_step);
 //           LinearARX sys = LinearARX::identify(trajectories, custom, order, time_step);
+//           LinearARX sys = LinearARX::identify(trajectories, name);
+//           LinearARX sys = LinearARX::identify(trajectories, name, order);
+//           LinearARX sys = LinearARX::identify(trajectories, name, order, time_step);
+//           LinearARX sys = LinearARX::identify(trajectories, name, order, time_step, options);
 //
 // Inputs:
 //           trajectories - the trajectories with inputs u and outputs y (or states x)

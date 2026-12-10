@@ -15,6 +15,8 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
+//           R = sys.reach(problem, name);
+//           R = sys.reach(problem, name, options);
 //
 // Inputs:
 //           sys - a nonlinear ARX model of order p with q outputs and m inputs

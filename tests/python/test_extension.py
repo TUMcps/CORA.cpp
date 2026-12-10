@@ -6,7 +6,7 @@ errors, warnings and the scoped settings.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -69,7 +69,9 @@ class Subclass(unittest.TestCase):
         plt.close("all")
 
 
-@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "euler_box")
+# An own algorithm registered by name --------------------------------------------------------------
+
+@cora.dynamics.register_algorithm(cora.dynamics.LinearSys.reach, "euler_box")
 def euler_box(sys, problem, time_step=0.1):
     """A crude prototype: steps of x + dt A x on the zonotope, enlarged by an interval."""
     A = np.asarray(sys.A)
@@ -86,16 +88,20 @@ class RegisteredAlgorithm(unittest.TestCase):
         self.sys = cora.dynamics.LinearSys(np.array([[-1.0, 0.0], [0.0, -2.0]]))
         self.X0 = cora.sets.Zonotope(np.array([1.0, 1.0]), 0.1 * np.eye(2))
 
-    def test_reach_runs_it_by_name(self):
-        R = self.sys.reach(self.X0, t_final=1.0, alg="euler_box", time_step=0.25)
+    def test_reach_runs_it_by_object_and_by_name(self):
+        # with its options as an object, then by name with a dict
+        problem = cora.dynamics.ReachProblem(initial_set=self.X0, t_final=1.0)
+        R = self.sys.reach(problem, euler_box(time_step=0.25))
         self.assertIsInstance(R, cora.dynamics.ReachSet)
         self.assertEqual(len(R.time_point), 5)
+        self.assertEqual(len(self.sys.reach(problem, "euler_box", {"time_step": 0.25}).time_point), 5)
 
     def test_the_problem_is_checked_as_for_a_built_in_algorithm(self):
         with self.assertRaises(cora.errors.WrongValue):
-            self.sys.reach(self.X0, t_final=-1.0, alg="euler_box")
+            self.sys.reach(cora.dynamics.ReachProblem(initial_set=self.X0, t_final=-1.0), euler_box())
         with self.assertRaises(cora.errors.DimensionMismatch):
-            self.sys.reach(cora.sets.Zonotope(np.zeros(3), np.eye(3)), t_final=1.0, alg="euler_box")
+            self.sys.reach(cora.dynamics.ReachProblem(
+                initial_set=cora.sets.Zonotope(np.zeros(3), np.eye(3)), t_final=1.0), euler_box())
 
     # an unknown algorithm
     def test_an_unknown_algorithm_names_the_registered_ones(self):

@@ -16,6 +16,8 @@
 //           HA = HybridAutomaton::identify(trajectories);
 //           HA = HybridAutomaton::identify(trajectories, alg);
 //           HA = HybridAutomaton::identify(trajectories, custom);
+//           HA = HybridAutomaton::identify(trajectories, name);
+//           HA = HybridAutomaton::identify(trajectories, name, options);
 //
 // Inputs:
 //           trajectories - the measured runs: states x (M, S, K, n) and inputs u (M, K, m)

@@ -54,6 +54,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -66,6 +67,7 @@
 #include <optional>
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace cora::dynamics {
@@ -309,6 +311,11 @@ class LinearSys {
     /// given. One trajectory per start point (leading dimensions flattened, row-major).
     Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate", "alg")) and
+    /// its options by name.
+    Trajectory simulate(const SimulationProblem &problem, std::string_view name,
+                        const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
     /// the problem and the options are checked as for a built-in algorithm.
     Trajectory
@@ -319,6 +326,11 @@ class LinearSys {
     /// constant inputs of input_set if given; rng makes the points repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::LinearSimulate &alg, int64_t points, Rng &rng) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate_random", "alg"))
+    /// and its options by name.
+    Trajectory simulate_random(const RandomSimulationProblem &problem, std::string_view name,
+                               int64_t points, Rng &rng, const Options &options = {}) const;
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory
@@ -397,6 +409,11 @@ class LinearSys {
     /// own); Krylov's sets are those of the output.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.reach", "alg")) and its
+    /// options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<LinearSys>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
@@ -429,6 +446,12 @@ class LinearSys {
                         const std::vector<specification::Specification> &specs,
                         const alg::LinearVerify &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.verify", "alg")) and its
+    /// options by name.
+    VerifyResult verify(const ReachProblem<> &problem,
+                        const std::vector<specification::Specification> &specs,
+                        std::string_view name, const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, problem, specs) decides; the problem
     /// and the options are checked as for a built-in algorithm.
     VerifyResult
@@ -443,6 +466,11 @@ class LinearSys {
     /// The system x' = A x + B u + c fit to trajectories, resampled at their mean
     /// time step; c comes apart, as LinearSys has no constant input.
     static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.identify", "alg")) and
+    /// its options by name.
+    static LinearFit identify(const Trajectory &trajectories, std::string_view name,
+                              const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
     static LinearFit identify(const Trajectory &trajectories,

@@ -18,10 +18,12 @@ import cora
 
 
 class Banner(unittest.TestCase):
+    # the START block names the version, the example and the backend; the END block the runtime
     def test_an_example_prints_header_and_footer(self):
         out = run("example_banner_check.py", "print('body')").stdout
         self.assertIn("CORA START", out)
-        self.assertIn(f"CORA.cpp | example_banner_check.py | default backend: {cora.current_backend()}", out)
+        start = f"CORA.cpp {cora.version()} | example_banner_check.py | default backend: "
+        self.assertIn(start + cora.current_backend(), out)
         self.assertIn("body", out)
         self.assertIn("CORA END", out)
         self.assertIn("CORA.cpp | example_banner_check.py | runtime: ", out)

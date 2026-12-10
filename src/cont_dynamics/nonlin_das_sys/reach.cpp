@@ -53,7 +53,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -215,7 +215,7 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const alg::DaeReach &alg,
                       const DaeStep &step, int64_t n, int64_t p) {
     aux_validate_problem(self, problem, decomposition);
-    validate_options(alg);
+    validate_options(alg, problem, "NonlinDASys.reach");
     if (!(step.error_x.defined() && step.error_x.shape() == std::vector<int64_t>({n, 1}) &&
           step.error_y.defined() && step.error_y.shape() == std::vector<int64_t>({p, 1}))) {
         CORA_FAIL(Error::dimension_mismatch, "post: the errors of the step must be columns (" +
@@ -229,7 +229,7 @@ template <class Alg>
 void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const Alg &alg) {
     aux_validate_problem(sys, problem, decomposition);
-    validate_options(alg);
+    validate_options(alg, problem, "NonlinDASys.reach");
 }
 } // namespace
 

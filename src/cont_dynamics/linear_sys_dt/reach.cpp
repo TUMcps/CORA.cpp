@@ -11,6 +11,8 @@
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
+//           ReachSet<> R = sys.reach(problem, name);
+//           ReachSet<> R = sys.reach(problem, name, options);
 //
 // Inputs:
 //           sys - a linear discrete-time system

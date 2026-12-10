@@ -50,10 +50,12 @@
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 namespace cora::dynamics {
@@ -135,6 +137,11 @@ class NonlinearSysDT {
     /// (alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<NonlinearSysDT> &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSysDT.reach", "alg")) and
+    /// its options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<NonlinearSysDT>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
@@ -161,6 +168,11 @@ class NonlinearSysDT {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSysDT.conform", "alg"))
+    /// and its options by name.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          std::string_view name, const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult
     conform(const Trajectory &test_suite, const ReachProblem<> &problem,
@@ -180,6 +192,13 @@ class NonlinearSysDT {
                                    const alg::NonlinearIdentify &alg = alg::Dmd{},
                                    const IdentifyBasis &basis = {},
                                    std::optional<double> time_step = std::nullopt);
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSysDT.identify", "alg"))
+    /// and its options by name.
+    static NonlinearSysDT identify(const Trajectory &trajectories, std::string_view name,
+                                   const IdentifyBasis &basis = {},
+                                   std::optional<double> time_step = std::nullopt,
+                                   const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories, basis, time_step) fits it.
     static NonlinearSysDT

@@ -80,9 +80,11 @@ ctest --preset core
 - Linux and WSL2 also have `scripts/setup_local.sh` (a conda environment). In VS Code, open an example
   and press `F5`.
 
-## Examples
+## Examples and Help
 
-Examples can be found in `./examples`.
+Examples can be found in `./examples`. In Python, `cora.help()` gives an overview of what is available, and e.g. `cora.help(LinearSys.reach)` explains one function, including the algorithms you can choose and their options.
+
+Advanced users can also define their own [algorithms](docs/adding_an_algorithm.md) and [backends](docs/backend.md).
 
 ## Connection to CORALean
 

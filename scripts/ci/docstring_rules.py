@@ -54,7 +54,7 @@ def applies(path):
     """Whether the rules cover a file: a C++ or Python library file (src/, include/), not the generated
     docstrings of the bindings."""
     return path.startswith(("src/", "include/")) and path.endswith((".cpp", ".h", ".py")) \
-        and path != "src/global/python/docstrings.h"
+        and path not in ("src/global/python/docstrings.h", "src/global/docstrings.cpp")
 
 
 def unconverted():

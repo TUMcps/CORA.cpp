@@ -21,6 +21,9 @@
 //           sys = NonlinearSys::identify(trajectories, alg, basis);
 //           sys = NonlinearSys::identify(trajectories, custom);
 //           sys = NonlinearSys::identify(trajectories, custom, basis);
+//           sys = NonlinearSys::identify(trajectories, name);
+//           sys = NonlinearSys::identify(trajectories, name, basis);
+//           sys = NonlinearSys::identify(trajectories, name, basis, options);
 //
 // Inputs:
 //           trajectories - the measured states x (and inputs u) and times of one or more

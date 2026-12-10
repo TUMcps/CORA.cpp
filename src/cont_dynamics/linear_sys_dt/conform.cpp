@@ -14,6 +14,8 @@
 //           ConformResult r = sys.conform(suite, problem);
 //           ConformResult r = sys.conform(suite, problem, alg);
 //           ConformResult r = sys.conform(test_suite, problem, custom);
+//           ConformResult r = sys.conform(test_suite, problem, name);
+//           ConformResult r = sys.conform(test_suite, problem, name, options);
 //
 // Inputs:
 //           sys - a linear discrete-time system

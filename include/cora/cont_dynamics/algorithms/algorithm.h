@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's algorithms are the fixed strings of its options.
@@ -36,6 +36,7 @@
 #include <concepts>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -98,6 +99,20 @@ template <class... As, class R, class... Args>
 struct AllAlgorithms<std::variant<As...>, R, Args...>
     : std::bool_constant<(IsAlgorithm<As, R, Args...> && ...)> {};
 
+/// The problem of an operation: its second argument (the first is the system), none without one.
+template <class... Args>
+struct ProblemOf {
+    /// No problem.
+    using type = std::monostate;
+};
+
+/// The second argument, without const and reference.
+template <class A, class B, class... Rest>
+struct ProblemOf<A, B, Rest...> {
+    /// The problem.
+    using type = std::decay_t<B>;
+};
+
 } // namespace detail
 
 /// A variant of algorithms of the operation: each alternative is one.
@@ -118,6 +133,8 @@ class Algorithm<R(Args...)> {
   public:
     /// The class of the sets of the steps (for a ReachSet<S> result, S).
     using Set = typename detail::SetOfResult<R>::type;
+    /// The problem of the operation, its second argument (std::monostate if it has none).
+    using Problem = typename detail::ProblemOf<Args...>::type;
 
     /// What an algorithm does; an algorithm from another language implements it.
     class Concept {
@@ -130,6 +147,13 @@ class Algorithm<R(Args...)> {
 
         /// Refuses invalid values of the options, as validate_options does for a struct.
         virtual void validate() const = 0;
+
+        /// Refuses invalid values of the options for a call of `operation` with `problem`: also
+        /// a value above the field of the problem its option names. validate() by default.
+        virtual void validate_call(const std::string &operation, const Problem &problem) const {
+            (void)operation, (void)problem;
+            validate();
+        }
 
         /// The options: names, types, limits, descriptions and defaults.
         virtual std::vector<OptionInfo> options() const = 0;
@@ -166,6 +190,12 @@ class Algorithm<R(Args...)> {
     /// Refuses invalid values of the options.
     void validate() const { model_->validate(); }
 
+    /// Refuses invalid values of the options for a call of `operation` ("LinearSys.reach") with
+    /// `problem`: also those above the bounds the problem sets.
+    void validate_call(const std::string &operation, const Problem &problem) const {
+        model_->validate_call(operation, problem);
+    }
+
     /// The options of the algorithm.
     std::vector<OptionInfo> options() const { return model_->options(); }
 
@@ -196,6 +226,12 @@ class Algorithm<R(Args...)> {
 
         /// The checks of the fields, then the rules across options.
         void validate() const override { validate_options(algorithm_); }
+
+        /// The checks of validate() under the name of the operation, with the bounds of the
+        /// problem.
+        void validate_call(const std::string &operation, const Problem &problem) const override {
+            validate_options(algorithm_, problem, operation);
+        }
 
         /// The options of the fields, with the defaults of the struct.
         std::vector<OptionInfo> options() const override {
@@ -262,9 +298,11 @@ using AlgorithmOf = Algorithm<R(const Sys &, const Problem &)>;
 // The aliases -------------------------------------------------------------------------------------
 
 /// Whether A is no algorithm of the operation Target (an Algorithm<R(Args...)>): the constraint of
-/// the overload that refuses it at compile time.
+/// the overload that refuses it at compile time. A name is no such argument: it picks the overload
+/// that takes the algorithm by name.
 template <class A, class Target>
-concept DoesNotFit = !std::convertible_to<const A &, Target>;
+concept DoesNotFit =
+    !std::convertible_to<const A &, Target> && !std::convertible_to<const A &, std::string_view>;
 
 /// An algorithm of the reachable sets of the system Sys, for sets of the class S.
 template <class Sys, class S = sets::Zonotope>
@@ -279,6 +317,13 @@ using cora::validate_options;
 template <class Signature>
 void validate_options(const Algorithm<Signature> &algorithm) {
     algorithm.validate();
+}
+
+/// The checks of validate_options(s, problem, operation) for an algorithm without its type.
+template <class Signature, class P>
+void validate_options(const Algorithm<Signature> &algorithm, const P &problem,
+                      const std::string &operation) {
+    algorithm.validate_call(operation, problem);
 }
 
 } // namespace cora::dynamics::alg

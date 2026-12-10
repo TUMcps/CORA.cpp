@@ -532,9 +532,14 @@ adds a pair at run time.
    (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
 4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
    the set type where the algorithm allows it.
+5. Register its name with one line in `src/cont_dynamics/algorithms/<class>_<operation>.cpp`:
+   `register_algorithm<alg::MyAlg>(&LinearSys::reach, "my_alg");` (the overloads it fits are
+   found from its `run` or `start`; the first line of a file is the default). `cora.choices`,
+   `cora.help` and their C++ twins then list it with its options; the conventions test checks that
+   every algorithm struct has its line.
 
 To prototype in Python first, decorate a function with
-`@register_algorithm(LinearSys, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
+`@register_algorithm(LinearSys.reach, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
 `sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see
 `src/global/python/cora/dynamics/extend.py`).
 
@@ -579,8 +584,8 @@ declaration.
 3. **Dividers:** the `// Name ----` lines of a class stay. Each has an empty line below it, and the
    first declaration under it has its own comment, so a divider never becomes the hover text.
 4. **Python `help()`:** the docstring of a bound class, constructor and method is the comment of its
-   header, written by `python scripts/gen_docstrings.py` into `src/global/python/docstrings.h` (one
-   constant `docs::<Class>_<name>` per use; the second overload of a name ends in `_2`) and used by the
+   header, written by `python scripts/gen_docstrings.py` into `src/global/docstrings.cpp`, declared in
+   `src/global/python/docstrings.h` (one constant `docs::<Class>_<name>` per use; the second overload of a name ends in `_2`) and used by the
    bindings as `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Never write the text a second time
    in a binding: `gen_docstrings.py --bind` replaces the string of a `.def` whose name has a comment in
    a header (re-run it after a binding is added; the names that stay are Python-only: operators such as
@@ -592,7 +597,7 @@ declaration.
 The checks: `python scripts/ci/hover_comments.py --build <build dir>` parses every header with libclang
 (the pip package `libclang`, pinned in `scripts/requirements-quality.txt`) and reports a missing, merged
 or detached comment; `python scripts/gen_docstrings.py --check --build <build dir>` fails when
-`docstrings.h` is out of date or a binding keeps a text of its own where a header has a comment. Both
+`docstrings.cpp` is out of date or a binding keeps a text of its own where a header has a comment. Both
 run in the CI job `tidy`, which has the compile database; `tests/global/test_layout.py` tests the rules
 on small fake headers, `layout.py` checks the dividers and the functions of `basic.cpp`, and
 `tests/python/test_docstrings.py` checks that the docstrings reach `help()`.

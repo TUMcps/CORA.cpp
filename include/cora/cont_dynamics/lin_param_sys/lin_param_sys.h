@@ -45,10 +45,12 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace cora::dynamics {
 
@@ -137,6 +139,11 @@ class LinParamSys {
     /// every u(t) in problem.input_set (needs B), by the algorithm (alg::LinParamStandard or one
     /// of one's own); time_point is empty if it computes none.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinParamSys> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinParamSys.reach", "alg")) and its
+    /// options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
 
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<LinParamSys>> AlgorithmThatDoesNotFitThisSystem>

@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the message of a refused option; CORA's validateOptions has the checks only.
@@ -43,6 +43,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::option {
@@ -105,15 +106,62 @@ std::string aux_one_limit_words(const Option &limits, bool integral) {
 }
 
 /// The choices as the message lists them: 'a' 'b' ''.
-std::string aux_choice_list(const std::vector<std::string> &names) {
+std::string aux_choice_list(const std::vector<std::pair<std::string, std::string>> &choices,
+                            const char *last) {
     std::string list;
-    for (const std::string &name : names) {
-        list += " '" + name + "'";
+    for (std::size_t k = 0; k < choices.size(); ++k) {
+        const std::string separator = k == 0 ? "" : k + 1 == choices.size() ? last : ", ";
+        list += separator + "'" + choices[k].first + "'" +
+                (choices[k].second.empty() ? "" : " (" + choices[k].second + ")");
     }
     return list;
 }
 
 /// Both limits in words: "2 or 3" for two integers in a row, else "in [0, 1]".
+/// The choices of `limits` that have a description given with them.
+std::vector<std::pair<std::string, std::string>> aux_described(const Option &limits) {
+    std::vector<std::pair<std::string, std::string>> out;
+    for (const Described &d : limits.described) {
+        if (d.name != nullptr) {
+            out.emplace_back(d.name, d.doc != nullptr ? d.doc : "");
+        }
+    }
+    return out;
+}
+
+/// The names as choices without descriptions.
+std::vector<std::pair<std::string, std::string>>
+aux_undescribed(const std::vector<std::string> &names) {
+    std::vector<std::pair<std::string, std::string>> out;
+    out.reserve(names.size());
+    for (const std::string &name : names) {
+        out.emplace_back(name, "");
+    }
+    return out;
+}
+
+/// The names of the choices.
+std::vector<std::string>
+aux_names(const std::vector<std::pair<std::string, std::string>> &choices) {
+    std::vector<std::string> out;
+    out.reserve(choices.size());
+    for (const auto &c : choices) {
+        out.push_back(c.first);
+    }
+    return out;
+}
+
+/// The words of a requirement without a trailing "finite": "positive and finite" is "positive".
+std::string aux_without_finite(std::string words) {
+    for (const std::string tail : {" and finite", "finite"}) {
+        if (words.size() >= tail.size() &&
+            words.compare(words.size() - tail.size(), tail.size(), tail) == 0) {
+            words.erase(words.size() - tail.size());
+        }
+    }
+    return words;
+}
+
 std::string aux_range_words(const Option &limits, bool integral) {
     const bool pair = integral && !limits.is_min_open() && !limits.is_max_open() &&
                       *limits.max == *limits.min + 1;
@@ -141,21 +189,38 @@ std::string show_number(double value) {
     return out.str();
 }
 
+std::vector<std::pair<std::string, std::string>> choices_of(const Option &limits) {
+    // 1. the choices with descriptions
+    std::vector<std::pair<std::string, std::string>> out = aux_described(limits);
+    // 2. else the names separated by '|'
+    if (out.empty() && limits.choices != nullptr) {
+        out = aux_undescribed(aux_choices(limits.choices));
+    }
+    // 3. result
+    return out;
+}
+
 std::string requirement_of(const Option &limits, bool integral) {
-    // 1. both limits as a range
+    // 1. the choices of a string option
+    const std::vector<std::pair<std::string, std::string>> choices = choices_of(limits);
+    // 2. a string option: its choices
+    if (!choices.empty()) {
+        return aux_choice_list(choices, " or ");
+    }
+    // 3. both limits as a range
     if (limits.min && limits.max) {
         return aux_range_words(limits, integral);
     }
 
-    // 2. the one limit that is there
+    // 4. the one limit that is there
     std::string words = aux_one_limit_words(limits, integral);
 
-    // 3. a finite value
+    // 5. a finite value
     if (limits.is_finite() && !integral) {
         words += words.empty() ? "finite" : " and finite";
     }
 
-    // 4. the words
+    // 6. the words
     return words;
 }
 
@@ -196,21 +261,43 @@ std::string violation_of_size(const Option &limits, std::size_t count) {
 }
 
 std::string violation_of_choice(const Option &limits, const std::string &value) {
-    // 1. any string, or one of the choices
-    if (limits.choices == nullptr) {
+    // 1. the choices and their names; any string if there are none
+    const std::vector<std::pair<std::string, std::string>> choices = choices_of(limits);
+    const std::vector<std::string> names = aux_names(choices);
+
+    // 2. the value is one of them
+    if (choices.empty() || std::find(names.begin(), names.end(), value) != names.end()) {
         return "";
     }
 
-    // 2. the choices
-    const std::vector<std::string> names = aux_choices(limits.choices);
+    // 3. what is wrong, with the choices and the closest one
+    const std::string hint = did_you_mean(value, names);
+    const std::size_t quote = hint.find('\'');
+    return "must be one of " + aux_choice_list(choices, ", ") + ", got '" + value + "'" +
+           (hint.empty() ? "" : ". Did you mean " + hint.substr(quote, hint.size() - quote - 1));
+}
 
-    // 3. the value is one of them
-    if (std::find(names.begin(), names.end(), value) != names.end()) {
+std::string violation_of_problem(const std::string &name, const Option &limits, double value,
+                                 bool integral, const std::string &bound_name, double bound) {
+    // 1. nothing is wrong up to the bound
+    if (value <= bound) {
         return "";
     }
 
-    // 4. what is wrong, with the choices as the message shows them
-    return "must be one of" + aux_choice_list(names) + ", got '" + value + "'";
+    // 2. the limits of the option, without "finite", and the bound
+    const std::string words = aux_without_finite(requirement_of(limits, integral));
+
+    // 3. what is wrong, and how to fix it
+    const std::string example =
+        limits.example != nullptr ? ", e.g. " + name + "=" + limits.example : "";
+    return name + " must be " + (words.empty() ? "" : words + " and ") + "at most " + bound_name +
+           " (" + show_number(bound) + "), got " + show_number(value) + ".\n  Use a smaller " +
+           name + example + ", or a larger " + bound_name + ".";
+}
+
+void fail_option(const std::string &message) {
+    // 1. the error
+    CORA_FAIL(Error::wrong_value, message);
 }
 
 void refuse(const std::string &label, const std::string &name, const std::string &what,

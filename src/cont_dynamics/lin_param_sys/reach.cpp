@@ -10,6 +10,8 @@
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
+//           ReachSet<> R = sys.reach(problem, name);
+//           ReachSet<> R = sys.reach(problem, name, options);
 //
 // Inputs:
 //           sys - a linear parametric system
@@ -29,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -80,7 +82,7 @@ void aux_check_problem(const LinParamSys &self, const ReachProblem<> &problem) {
 /// Raises if the inputs of LinParamSys::reach are wrong.
 void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
                       const alg::ReachOf<LinParamSys> &alg) {
-    validate_options(alg);
+    validate_options(alg, problem, "LinParamSys.reach");
     aux_check_problem(self, problem);
     alg.check(self, problem);
 }

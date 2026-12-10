@@ -8,14 +8,14 @@
 //           -include cora/global/banner.h -DCORACPP_PROGRAM='"name.cpp"'   (compiler flags)
 //
 // Output:
-//           ==== CORA START ==== with `CORA.cpp | <program> | default backend: <name>`;
+//           ==== CORA START ==== with `CORA.cpp <version> | <program> | default backend: <name>`;
 //           ==== CORA END ==== with `CORA.cpp | <program> | runtime: <seconds>`
 //
 // See also: Makefile (the example rule), tensor/tensor.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -23,6 +23,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/version.h"
 
 #include <chrono>
 #include <cstddef>
@@ -45,8 +46,8 @@ struct Banner {
 
     /// Prints the START block of the example.
     Banner() {
-        std::cout << block("CORA START") << prefix() << "default backend: " << backend().name()
-                  << "\n"
+        std::cout << block("CORA START") << "CORA.cpp " << version() << " | " << CORACPP_PROGRAM
+                  << " | default backend: " << backend().name() << "\n"
                   << std::string(width, '=') << "\n\n";
     }
 
@@ -58,7 +59,7 @@ struct Banner {
                   << std::string(width, '=') << "\n";
     }
 
-    /// "CORA.cpp | <program> | ", the start of the line of both blocks.
+    /// "CORA.cpp | <program> | ", the start of the line of the END block.
     static std::string prefix() { return std::string("CORA.cpp | ") + CORACPP_PROGRAM + " | "; }
 
     /// A line of `=` of the block's width with the title in its middle.

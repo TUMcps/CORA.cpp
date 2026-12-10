@@ -14,6 +14,8 @@
 // Syntax:
 //           Trajectory T = sys.simulate(problem, alg);
 //           Trajectory T = sys.simulate(problem, custom);
+//           Trajectory T = sys.simulate(problem, name);
+//           Trajectory T = sys.simulate(problem, name, options);
 //
 // Inputs:
 //           sys - a linear system (A may be a batch of matrices that broadcasts with the start

@@ -81,6 +81,8 @@ def main():
     check_namespaces_match_python(issues_by_file)
     check_collecting_headers(issues_by_file)
     check_one_struct_per_header(issues_by_file)
+    check_algorithms_registered(issues_by_file)
+    check_algorithms_by_name(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -113,9 +115,24 @@ MAX_LINE_LENGTH = 100
 
 CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplicated code
 
+# Files written by a script, with the script: a table of data, not code to read; the script is checked.
+GENERATED = {
+    "src/global/docstrings.cpp": "scripts/gen_docstrings.py (the texts of help and of the bindings)",
+}
+
+# Structs with a static name that are no alg of an operation, with what chooses them instead.
+NOT_AN_ALG = {
+    "ConZonotopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "NondetGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
+    "ZonoGirard": "a guard intersection of HybridStandard (its option guard_intersect)",
+}
+
 # Directories whose .cpp files are operations, each in a folder named after its class.
 OPERATION_ROOTS = ("src/cont_set/", "src/matrix_set/", "src/cont_dynamics/", "src/specification/",
                    "src/nn/")
+
+# Folders under OPERATION_ROOTS that are no class: the registrations of the algorithms (test_registry)
+NO_CLASS_FOLDERS = ("src/cont_dynamics/algorithms/",)
 
 # The groups whose class folders stand one level deeper (src/nn/rl/<class>/, as CORA's nn/rl/@class).
 NESTED_GROUPS = ("src/nn/rl/",)
@@ -151,7 +168,8 @@ def read_lines(path):
 
 
 def files(pattern):
-    return sorted(glob.glob(os.path.join(ROOT, pattern), recursive=True))
+    """The files of the pattern, without the generated ones (GENERATED)."""
+    return sorted(p for p in glob.glob(os.path.join(ROOT, pattern), recursive=True) if rel(p) not in GENERATED)
 
 
 def header_comment(lines):
@@ -165,7 +183,8 @@ def is_operation_file(r):
     parts = r.split("/")
     # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
     return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
-        and in_class_folder(parts) and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and not r.startswith(NO_CLASS_FOLDERS) and in_class_folder(parts) \
+        and os.path.splitext(parts[-1])[0] != parts[-2] \
         and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
@@ -342,6 +361,8 @@ PY_MULTI_CLASS = {
     "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
     "onnx_intervals.py": "Iv and Undecided are the interval and the refusal of OnnxIntervals",
     "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
+    "extend.py": "Algorithm and Configured are one's own algorithm and it with its options",
+    "options.py": "Option and the common options derived from it are the types of the options",
 }
 
 
@@ -1129,7 +1150,7 @@ def check_portable_types(issues_by_file):
 
 
 # Python names whose C++ home is `cora` itself: Tensor and its machinery (cora::tensor::Tensor is a using-declaration)
-CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol"}
+CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol", "Option"}  # Option: the limits of an option
 
 # a name that a Python module re-exports as a submodule is no declaration
 PY_SUBMODULES = {"rl", "dynamics", "nn", "sets", "tensor", "specification", "plotting", "errors", "lean"}
@@ -1211,6 +1232,44 @@ def check_one_struct_per_header(issues_by_file):
                     issues_by_file.setdefault(rel(path), []).append(
                         f"struct {name} has fields(): it stands alone in {snake}.h (or the header is listed in "
                         "HEADERS_WITH_SEVERAL with the reason)")
+
+
+def check_algorithms_registered(issues_by_file):
+    """Every algorithm struct (one with a static name in cont_dynamics/algorithms/) has its line
+    register_algorithm<alg::Name>(...) in src/cont_dynamics/algorithms/, so that choices and help
+    list it; the structs of NOT_AN_ALG are chosen by another option, with the reason."""
+    registered = set()
+    for path in files("src/cont_dynamics/algorithms/*.cpp"):
+        registered |= set(re.findall(r"register_algorithm<alg::(\w+)>", "\n".join(read_lines(path))))
+    for path in files("include/cora/cont_dynamics/algorithms/*.h"):
+        text = "\n".join(read_lines(path))
+        for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S):
+            algorithm = "static constexpr const char *name" in body
+            if algorithm and name not in registered and name not in NOT_AN_ALG:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"the algorithm {name} has no line register_algorithm<alg::{name}>(...) in "
+                    "src/cont_dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
+
+
+def check_algorithms_by_name(issues_by_file):
+    """Every operation that takes an algorithm (an Operation of register_algorithm.h) has the
+    overload that takes it by name, `std::string_view name` among its parameters, in the header of
+    its class, so that C++ calls it as Python does: sys.reach(problem, "standard", options)."""
+    text = "\n".join(read_lines("include/cora/cont_dynamics/algorithms/register_algorithm.h"))
+    pairs = sorted(set(re.findall(r"Operation<\s*(\w+),\s*\w+,\s*op_(\w+),", text)))
+    for cls, operation in pairs:
+        headers = files(f"include/cora/**/{snake(cls)}.h")
+        found = any(re.search(rf"\b{operation}\([^;{{]*std::string_view name", "\n".join(read_lines(h)))
+                    for h in headers)
+        if not found:
+            issues_by_file.setdefault(rel(headers[0]) if headers else "register_algorithm.h", []).append(
+                f"{cls}.{operation} takes an algorithm but has no overload that takes it by name "
+                f"({operation}(..., std::string_view name, const Options &options = {{}}))")
+
+
+def snake(name):
+    """The file stem of a class: LinearSysDT -> linear_sys_dt, NonlinDASys -> nonlin_das_sys."""
+    return {"NonlinDASys": "nonlin_das_sys"}.get(name, re.sub(r"(?<=[a-z])(?=[A-Z])", "_", name).lower())
 
 
 def check_layout_of_the_rest(issues_by_file):

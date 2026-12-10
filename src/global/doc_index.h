@@ -1,0 +1,58 @@
+// doc_index - the records of help: every documented declaration of the headers, with its texts
+//
+// scripts/gen_docstrings.py writes the records into src/global/docstrings.cpp, sorted by name and
+// then in the order of the headers (the overloads of a name stay together). A record is a class,
+// a constructor, a method, a property (a public data member), an operator or a free function; the
+// comment is the one of its declaration, the block the documentation block of its source file as
+// written ("" if it has no file of its own).
+//
+// See also: src/global/docstrings.cpp, cora/global/help.h, scripts/gen_docstrings.py
+
+// Authors:       Claude Opus 5.5
+// Written:       09-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB's help reads the comments of the files.
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <cstddef>
+
+namespace cora::detail {
+
+/// One documented declaration of the headers.
+struct DocRecord {
+    /// The name in the dot form: "Zonotope", "Zonotope.reduce", "plot".
+    const char *name;
+    /// The class it belongs to, "Zonotope"; "" for a class or a free function.
+    const char *parent;
+    /// "class", "constructor", "method", "property", "operator" or "function".
+    const char *kind;
+    /// The module: "sets", "dynamics", "dynamics.alg", "nn", "specification", "cora", ...
+    const char *module;
+    /// The group of a class of dynamics in the overview ("continuous", "discrete time", ...).
+    const char *group;
+    /// The base classes of a class, separated by commas.
+    const char *bases;
+    /// The comment of the declaration.
+    const char *comment;
+    /// The documentation block of the source file, as written; "" if there is none.
+    const char *block;
+    /// The parameter types of a function, "(Zonotope, int)"; "" for a class or property.
+    const char *signature;
+    /// Whether the Python package binds it: the public names that the overview lists.
+    bool bound;
+};
+
+/// The records, sorted by name.
+extern const DocRecord doc_records[];
+
+/// The number of records.
+extern const std::size_t doc_record_count;
+
+} // namespace cora::detail
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

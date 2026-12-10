@@ -54,12 +54,14 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace cora::dynamics {
 // Declarations ------------------------------------------------------------------------------------
@@ -175,6 +177,11 @@ class LinearSysDT {
     /// of one's own); the outputs, under V, are output_set(R, problem).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSysDT> &alg) const;
 
+    /// The same with the algorithm named `name` (cora::choices("LinearSysDT.reach", "alg")) and its
+    /// options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::ReachOf<LinearSysDT>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
@@ -187,6 +194,11 @@ class LinearSysDT {
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSysDT.conform", "alg")) and
+    /// its options by name.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          std::string_view name, const Options &options = {}) const;
 
     /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
     ConformResult
@@ -204,6 +216,12 @@ class LinearSysDT {
     /// trajectory, resampled at time_step (default: their mean step).
     static LinearSysDT identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                                 std::optional<double> time_step = std::nullopt);
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSysDT.identify", "alg")) and
+    /// its options by name.
+    static LinearSysDT identify(const Trajectory &trajectories, std::string_view name,
+                                std::optional<double> time_step = std::nullopt,
+                                const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories, time_step) fits the system.
     static LinearSysDT

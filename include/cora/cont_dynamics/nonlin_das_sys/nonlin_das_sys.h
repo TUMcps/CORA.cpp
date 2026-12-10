@@ -47,12 +47,14 @@
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -145,6 +147,12 @@ class NonlinDASys {
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReachOf &alg,
                      const DaeDecomposition *decomposition = nullptr) const;
 
+    /// The same with the algorithm named `name` (cora::choices("NonlinDASys.reach", "alg")) and its
+    /// options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const DaeDecomposition *decomposition = nullptr,
+                     const Options &options = {}) const;
+
     /// Refuses an algorithm that does not fit this system, at compile time.
     template <alg::DoesNotFit<alg::DaeReachOf> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &, const AlgorithmThatDoesNotFitThisSystem &,
@@ -164,6 +172,11 @@ class NonlinDASys {
     /// every stage. The Trajectory holds the states x and, as y, the algebraic variables.
     Trajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
                         const alg::NonlinearSimulate &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinDASys.simulate", "alg")) and
+    /// its options by name.
+    Trajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
+                        std::string_view name, const Options &options = {}) const;
 
     /// The same for an algorithm of one's own, whose run(sys, x0, y_guess, u, t_final) simulates.
     Trajectory

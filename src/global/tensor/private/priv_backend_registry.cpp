@@ -6,13 +6,15 @@
 // guards the table, which is never destroyed: a backend that holds a Python object must not be
 // destroyed after the interpreter has ended, and other static objects may still use a backend.
 // A factory runs outside the mutex (a Python backend takes the GIL there), so two threads that
-// ask for a spec at once may both make it; the first to finish wins, the other's is dropped.
+// ask for a spec at once may both make it; the first to finish wins, the other's is dropped. The
+// names follow the rules of every registry (cora/global/registry.h: valid, built in, taken,
+// unknown with the closest name), so that cora.choices(cora.backend) and help list them.
 //
-// See also: priv_backend_registry.h
+// See also: priv_backend_registry.h, cora/global/registry.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
@@ -27,6 +29,7 @@
 #include "cora/global/backend/torch.h"
 #endif
 #include "cora/global/error.h"
+#include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 
@@ -37,6 +40,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -46,6 +50,52 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The owner of the names of the backends: the function `backend`.
+Owner aux_owner() { return Owner{typeid(void), "", "backend"}; }
+
+/// What the registry of the backends says about itself on the page help("register").
+RegistryDoc aux_doc() {
+    return {"a backend of the tensors: their storage and arithmetic",
+            "  class MyBackend(cora.ArrayApiBackend): ...\n"
+            "  cora.register_backend(\"mine\", MyBackend)\n"
+            "  cora.backend(\"mine\")",
+            "  struct MyBackend : Tensor::Backend { ... };\n"
+            "  cora::register_backend<MyBackend>(\"mine\");\n"
+            "  cora::BackendScope scope(\"mine\");"};
+}
+
+/// The names of the backends with the rules of every registry (registry.h): valid, taken,
+/// built-in and unknown names. The table below keeps what only backends have: ids, the backends
+/// made by spec and the retired ones. Made once, never destroyed.
+Registry<uint8_t> &aux_names_registry() {
+    // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): never destroyed, see registry.h
+    static Registry<uint8_t> &names = *new Registry<uint8_t>("spec", "backend", aux_doc());
+    return names;
+}
+
+/// What the tables of choices show of a backend: its description, devices and options.
+MethodDoc aux_method_doc(const BackendDoc &doc, bool built_in) {
+    MethodDoc out;
+    out.description = doc.description;
+    out.source = built_in ? "" : "C++";
+    std::string devices, options;
+    for (const std::string &d : doc.devices) {
+        devices += (devices.empty() ? "" : ", ") + d;
+    }
+    for (const std::string &o : doc.options) {
+        options += (options.empty() ? "" : ", ") + o;
+    }
+    if (!devices.empty()) {
+        out.options.push_back(
+            {"device", "str", "the device after the colon of the spec", devices, {}, ""});
+    }
+    if (!options.empty()) {
+        out.options.push_back(
+            {"options", "list[str]", "the options after the commas of the spec", options, {}, ""});
+    }
+    return out;
+}
 
 /// One registration.
 struct Entry {
@@ -85,8 +135,13 @@ struct Table {
         entries.back().replaced_name = "torch (not in this build)";
         live.erase("torch");
 #endif
-        for (Entry &e : entries) {
-            e.built_in = true;
+        for (std::size_t id = 0; id < entries.size(); ++id) {
+            entries[id].built_in = true;
+            if (entries[id].live) {
+                aux_names_registry().add_built_in(aux_owner(), entries[id].name,
+                                                  static_cast<uint8_t>(id),
+                                                  aux_method_doc(entries[id].doc, true));
+            }
         }
     }
 
@@ -111,27 +166,10 @@ Table &aux_table() {
     return table;
 }
 
-/// Whether a name is made of letters, digits, '_', '-' and '.' and starts with a letter or '_'.
-bool aux_valid_name(const std::string &name) {
-    if (name.empty() || (name[0] >= '0' && name[0] <= '9')) {
-        return false;
-    }
-    for (const char c : name) {
-        const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-                        (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.';
-        if (!ok) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/// "eigen, lean, torch": the live names, and a note if this build has no torch.
-std::string aux_names(const Table &table) {
-    std::string out;
-    for (const auto &[name, id] : table.live) {
-        out += (out.empty() ? "" : ", ") + name;
-    }
+/// The error of an unknown name: the registry's, with the closest name and the names there are,
+/// and a note if this build has no torch.
+std::string aux_unknown(const std::string &name) {
+    std::string out = aux_names_registry().unknown(aux_owner(), name);
 #ifndef CORACPP_TORCH
     out += " (this build has no libtorch, so no torch)";
 #endif
@@ -160,8 +198,7 @@ std::pair<uint8_t, BackendFactory> aux_factory(Table &table, const std::string &
     const std::lock_guard<std::mutex> lock(table.mutex);
     const auto found = table.live.find(name);
     if (found == table.live.end()) {
-        CORA_FAIL(Error::wrong_value,
-                  "no backend '" + name + "'; the registered backends are " + aux_names(table));
+        CORA_FAIL(Error::wrong_value, aux_unknown(name));
     }
     return {found->second, table.entries[found->second].factory};
 }
@@ -173,21 +210,18 @@ const Tensor::Backend *aux_known(Table &table, const std::string &spec) {
     return made == table.made.end() ? nullptr : made->second.get();
 }
 
-/// Whether the name is taken: never by a built-in or reserved one, by a live one only with
-/// `replace`. The mutex is held.
-bool aux_taken(const Table &table, const std::string &name, bool replace) {
+/// Refuses a name the library keeps though the registry does not list it (torch in a build without
+/// libtorch), and a registration beyond 256 ids. The mutex is held.
+void aux_refuse_reserved(const Table &table, const std::string &name) {
     const bool reserved = std::any_of(table.entries.begin(), table.entries.end(),
                                       [&](const Entry &e) { return e.built_in && e.name == name; });
     if (reserved) {
         CORA_FAIL(Error::wrong_value,
-                  "register_backend: '" + name + "' is built in and cannot be replaced");
+                  "backend: the backend '" + name + "' is built in and cannot be replaced");
     }
-    const bool taken = table.live.count(name) != 0;
-    if (taken && !replace) {
-        CORA_FAIL(Error::wrong_value,
-                  "register_backend: the name '" + name + "' is taken; pass replace to replace it");
+    if (table.entries.size() >= 256) {
+        CORA_FAIL(Error::not_supported, "backend: at most 256 backends, replaced ones included");
     }
-    return taken;
 }
 
 /// Retires the registration `id` of `name`: the backends made from it stay alive for the tensors,
@@ -204,16 +238,11 @@ void aux_retire(Table &table, uint8_t id, const std::string &name) {
     }
 }
 
-/// Raises Error::wrong_value for a name or a factory that cannot be registered.
+/// Raises Error::wrong_value for a factory that cannot be registered (the registry checks the
+/// name).
 void aux_check_registration(const std::string &name, const BackendFactory &factory) {
-    if (!aux_valid_name(name)) {
-        CORA_FAIL(
-            Error::wrong_value,
-            "register_backend: '" + name +
-                "' is no name; use letters, digits, '_', '-' and '.', not starting with a digit");
-    }
     if (!factory) {
-        CORA_FAIL(Error::wrong_value, "register_backend: '" + name + "' has no factory");
+        CORA_FAIL(Error::wrong_value, "backend: the backend '" + name + "' has no factory");
     }
 }
 
@@ -283,19 +312,21 @@ const char *aux_name(const Table &table, uint8_t id) {
 /// Adds a backend to the registry; the checks of register_backend.
 uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
                               const BackendDoc &doc, bool replace) {
-    // 1. the name and the factory must be usable
+    // 1. the factory must be usable
     aux_check_registration(name, factory);
-    // 2. the table is locked while it changes
+    // 2. the table is locked while it changes; the names of the library stay theirs
     Table &table = aux_table();
     const std::lock_guard<std::mutex> lock(table.mutex);
-    // 3. a taken name is replaced only on request, never a built-in one
-    const bool taken = aux_taken(table, name, replace);
-    const uint8_t old = taken ? table.live.at(name) : 0;
-    // 4. the new registration gets the next id; with no room the old one stays as it was
-    const uint8_t id = table.add(name, std::move(factory), doc);
-    // 5. the replaced registration retires
-    if (taken) {
-        aux_retire(table, old, name);
+    aux_refuse_reserved(table, name);
+    // 3. the registry checks the name: valid, built in, taken unless replaced
+    const auto id = static_cast<uint8_t>(table.entries.size());
+    const std::optional<uint8_t> old =
+        aux_names_registry().add(aux_owner(), name, id, aux_method_doc(doc, false), replace);
+    // 4. the new registration gets the next id
+    table.add(name, std::move(factory), doc);
+    // 5. the replaced one retires
+    if (old) {
+        aux_retire(table, *old, name);
     }
     // 6. result
     return id;

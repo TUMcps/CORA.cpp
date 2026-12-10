@@ -40,7 +40,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -50,7 +50,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
 #include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/guard_intersect.h"
@@ -123,7 +122,6 @@ struct HybridStandard {
     /// Refuses the rules across options only; the limits of each option are checked by
     /// validate_options, which calls this: call that, not this, for the full check.
     void validate_across() const {
-        check_tensor_orders(type, tensor_order, error_order, intermediate_order);
         std::visit([](const auto &g) { validate_options(g); }, guard_intersect);
     }
 };

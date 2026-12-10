@@ -92,10 +92,11 @@ if(python_ok)
     LIBRARY_OUTPUT_DIRECTORY_DEBUG "${module_directory}" LIBRARY_OUTPUT_DIRECTORY_RELEASE "${module_directory}"
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${module_directory}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${module_directory}")
 
-  # the Python files of the package (its submodules' folders included) are copied beside the module
-  # when they change
+  # the Python files and hand-written stubs (.pyi) of the package (its submodules' folders included)
+  # are copied beside the module when they change
   set(python_source "${CMAKE_SOURCE_DIR}/src/global/python/cora")
-  file(GLOB_RECURSE python_files RELATIVE "${python_source}" CONFIGURE_DEPENDS "${python_source}/*.py")
+  file(GLOB_RECURSE python_files RELATIVE "${python_source}" CONFIGURE_DEPENDS "${python_source}/*.py"
+       "${python_source}/*.pyi")
   set(copied)
   foreach(file IN LISTS python_files)
     get_filename_component(file_folder "${file}" DIRECTORY)
@@ -114,6 +115,8 @@ if(python_ok)
   # the type stubs, written from the signatures of the module just built (scripts/stubs.py), and
   # py.typed (PEP 561) beside them: the editor completes and type-checks `cora`
   set(stub_files "${module_directory}/_cora/__init__.pyi" "${module_directory}/_cora/lean.pyi"
+                 "${module_directory}/_cora/alg.pyi"
+                 "${module_directory}/_help.pyi" "${module_directory}/_choices.pyi"
                  "${module_directory}/py.typed")
   add_custom_command(OUTPUT ${stub_files}
                      COMMAND "${CMAKE_COMMAND}" -E env "PYTHONPATH=${CMAKE_BINARY_DIR}"

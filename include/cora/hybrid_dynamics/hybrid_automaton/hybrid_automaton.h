@@ -41,6 +41,7 @@
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
+#include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/location/location.h"
 #include "cora/specification/specification.h"
@@ -48,6 +49,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -169,6 +171,12 @@ class HybridAutomaton {
     HybridReachSet reach(const HybridReachProblem &problem, const alg::HybridReach &alg,
                          const std::vector<HybridSpecification> &specs = {}) const;
 
+    /// The same with the algorithm named `name` (cora::choices("HybridAutomaton.reach", "alg")) and
+    /// its options by name.
+    HybridReachSet reach(const HybridReachProblem &problem, std::string_view name,
+                         const std::vector<HybridSpecification> &specs = {},
+                         const Options &options = {}) const;
+
     /// The same for an algorithm of one's own, whose run(sys, problem, specs) computes the sets;
     /// the problem and the options are checked as for a built-in algorithm.
     HybridReachSet
@@ -184,6 +192,11 @@ class HybridAutomaton {
     /// affine models, invariants and guards from the observed switches and jumps.
     static HybridAutomaton identify(const Trajectory &trajectories,
                                     const alg::HybridIdentify &alg = {});
+
+    /// The same with the algorithm named `name` (cora::choices("HybridAutomaton.identify", "alg"))
+    /// and its options by name.
+    static HybridAutomaton identify(const Trajectory &trajectories, std::string_view name,
+                                    const Options &options = {});
 
     /// The same for an algorithm of one's own, whose run(trajectories) fits the automaton.
     static HybridAutomaton identify(const Trajectory &trajectories,

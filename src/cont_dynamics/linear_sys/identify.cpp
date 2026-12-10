@@ -16,6 +16,8 @@
 //           LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});
 //           LinearFit fit = LinearSys::identify(trajectories, alg::SimulationFit{});
 //           LinearFit fit = LinearSys::identify(trajectories, custom);
+//           LinearFit fit = LinearSys::identify(trajectories, name);
+//           LinearFit fit = LinearSys::identify(trajectories, name, options);
 //
 // Inputs:
 //           trajectories - the trajectories with their times and states x, and the inputs u if the

@@ -1,0 +1,387 @@
+// help - the pages of help: the overview, a topic, a namespace, a class, a function, a table
+//
+// help() is the overview: the classes of each namespace by name (dynamics split into continuous,
+// discrete time, hybrid, controlled and the algorithms), the settings, what can be registered, and
+// a few calls to go on. help("register") explains every registry: what it holds, for which
+// functions, how Python and C++ register an entry, and how to list and replace them. A namespace
+// lists its classes with their constructors; a class shows its description and its groups; a
+// function shows the documentation block of its file as written (Python drops the ";" that ends a
+// line of its Syntax) or, without a file, the comments of its overloads, then the tables of its
+// arguments with choices. A bare method name of several classes lists them. Every text fits the
+// width; the calls are those of the language asked from.
+//
+// Syntax:
+//           help();
+//           help(name);
+//           help(name, argument);
+//           help(name, argument, entry);
+//           text = help_text(name, argument, entry, language, width);
+//
+// Inputs:
+//           name - any string: a class, function, method, namespace or topic; optional, default ""
+//                  (the overview)
+//           argument - any string: an argument with choices or a group; optional, default ""
+//           entry - any string: one entry of that table; optional, default ""
+//           language - the language of the call forms
+//           width - the columns of the text, 0 for the terminal's
+//
+// Outputs:
+//           text - the page
+//
+// See also: cora/global/help.h, choices.cpp, help_text.h
+
+// Authors:       Claude Opus 5.5
+// Written:       09-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB's help reads the comments of the files.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/help.h"
+#include "cora/global/error.h"
+#include "cora/global/registry.h"
+#include "global/doc_index.h"
+#include "global/help_text.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
+#include <cstring>
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// The overview ------------------------------------------------------------------------------------
+
+/// The names joined by commas and wrapped, each line indented by two spaces.
+std::string aux_names_block(const std::vector<std::string> &names, std::size_t width) {
+    std::string joined;
+    for (const std::string &n : names) {
+        joined += (joined.empty() ? "" : ", ") + n;
+    }
+    std::string out;
+    for (const std::string &line : detail::wrap(joined, width - 2)) {
+        out += "  " + line + "\n";
+    }
+    return out;
+}
+
+/// Whether a class has a documented constructor.
+bool aux_has_constructor(const std::string &cls) {
+    for (const detail::DocRecord *r : detail::members_of(cls)) {
+        if (std::strcmp(r->kind, "constructor") == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// The public classes of a module, of a group of dynamics if given: those the package binds, not
+/// nested in another class.
+std::vector<std::string> aux_classes(const std::string &module, const std::string &group) {
+    std::vector<std::string> out;
+    for (std::size_t k = 0; k < detail::doc_record_count; ++k) {
+        const detail::DocRecord &r = detail::doc_records[k];
+        const bool fits = module == r.module && std::strcmp(r.kind, "class") == 0 && r.bound &&
+                          (group.empty() || group == r.group) &&
+                          std::strchr(r.name, '.') == nullptr;
+        // of dynamics, the systems: the classes one constructs, not the results of operations
+        const bool system = module != "dynamics" || aux_has_constructor(r.name);
+        if (fits && system && (out.empty() || out.back() != r.name)) {
+            out.emplace_back(r.name);
+        }
+    }
+    return out;
+}
+
+/// The settings: the free functions that the package binds from the headers of the settings,
+/// threads, tolerances, version and backends (tensor.h; not its table of operations).
+std::vector<std::string> aux_settings() {
+    static const std::set<std::string> headers = {"settings", "threads", "tolerance", "version",
+                                                  "tensor"};
+    std::vector<std::string> out;
+    for (std::size_t k = 0; k < detail::doc_record_count; ++k) {
+        const detail::DocRecord &r = detail::doc_records[k];
+        const bool fits = std::strcmp(r.kind, "function") == 0 &&
+                          std::strcmp(r.module, "cora") == 0 && r.bound &&
+                          headers.count(r.group) != 0 && std::strcmp(r.name, "tensor_ops") != 0;
+        if (fits && (out.empty() || out.back() != r.name)) {
+            out.emplace_back(r.name);
+        }
+    }
+    return out;
+}
+
+/// The algorithms: the structs of the built-in entries of the registry of the algorithms.
+std::vector<std::string> aux_algorithms() {
+    std::set<std::string> found;
+    for (const RegistryBase *registry : registries()) {
+        for (const Owner &owner : registry->owners()) {
+            for (const Choice &c :
+                 registry->argument() == "alg" ? registry->list(owner) : std::vector<Choice>{}) {
+                const std::size_t colon = c.call.rfind("::");
+                if (c.built_in && !c.call.empty()) {
+                    found.insert(colon == std::string::npos ? c.call : c.call.substr(colon + 2));
+                }
+            }
+        }
+    }
+    return {found.begin(), found.end()};
+}
+
+/// The overview: the namespaces by name, the settings, what can be registered, how to go on.
+std::string aux_overview(Language language, std::size_t width) {
+    const bool py = language == Language::python;
+    const std::string ns = py ? "cora." : "cora::";
+    std::string out = "CORA++ " + detail::version_text() + ": what there is\n\n";
+    // the namespaces, dynamics by its groups
+    out += "Sets (" + ns + "sets)\n" + aux_names_block(aux_classes("sets", ""), width);
+    out += "\nDynamics (" + ns + "dynamics)\n";
+    for (const char *group : {"continuous", "discrete time", "hybrid", "controlled"}) {
+        out += " " + std::string(group) + ":\n" +
+               aux_names_block(aux_classes("dynamics", group), width);
+    }
+    detail::load_registries();
+    out += " algorithms (" + ns + (py ? "dynamics.alg" : "dynamics::alg") + "):\n" +
+           aux_names_block(aux_algorithms(), width);
+    out += "\nNeural networks (" + ns + "nn)\n" + aux_names_block(aux_classes("nn", ""), width);
+    out += "\nSpecifications (" + ns + "specification)\n" +
+           aux_names_block(aux_classes("specification", ""), width);
+    out += "\nSettings (" + ns.substr(0, ns.size() - (py ? 1 : 2)) + ")\n" +
+           aux_names_block(aux_settings(), width);
+    // what can be registered
+    out +=
+        "\nCan be registered (own methods; " + detail::help_call(language, "\"register\"") + ")\n";
+    for (const RegistryBase *registry : registries()) {
+        std::set<std::string> functions;
+        for (const Owner &owner : registry->owners()) {
+            functions.insert(owner.name());
+        }
+        const std::string line = registry->argument() + ": " + registry->doc().what + " (" +
+                                 std::to_string(functions.size()) +
+                                 (functions.size() == 1 ? " function)" : " functions)");
+        out += aux_names_block({line}, width);
+    }
+    // how to go on
+    out += "\nNext:\n";
+    for (const std::string &args :
+         {std::string("\"Zonotope\""), std::string("\"sets\""),
+          detail::function_argument(language, "LinearSys.reach"),
+          detail::function_argument(language, "LinearSys.reach") + ", \"alg\""}) {
+        out += "  " + detail::help_call(language, args) + "\n";
+    }
+    return out;
+}
+
+
+// The topic and the namespaces --------------------------------------------------------------------
+
+/// The page "register": every registry, how to register, list and replace an entry.
+std::string aux_register_page(Language language, std::size_t width) {
+    detail::load_registries();
+    const bool py = language == Language::python;
+    std::string out = "Own methods: what can be registered\n\n";
+    for (const std::string &line : detail::wrap(
+             "Registering gives an own method a name, so that it is chosen by its name and "
+             "listed by choices and help. It is only for names: an own algorithm runs "
+             "without it, passed as it is.",
+             width)) {
+        out += line + "\n";
+    }
+    for (const RegistryBase *registry : registries()) {
+        // what it holds, and for which functions
+        std::set<std::string> functions;
+        for (const Owner &owner : registry->owners()) {
+            functions.insert(owner.name());
+        }
+        std::vector<std::string> names(functions.begin(), functions.end());
+        const std::string example =
+            functions.count("LinearSys.reach") != 0 ? "LinearSys.reach" : names.front();
+        const RegistryDoc &doc = registry->doc();
+        out += "\n" + registry->argument() + ": " + doc.what + "\n  for:\n" +
+               aux_names_block(names, width);
+        // how to register one, list them and replace one
+        out += "\n" + (py ? doc.python : doc.cpp) +
+               "\n\n  list them:   " + (py ? "cora.choices(" : "cora::choices(") +
+               detail::function_argument(language, example) + ", \"" + registry->argument() +
+               "\")\n  replace one: register it again with " +
+               (py ? "replace=True" : "replace = true") + "; a built-in one is never replaced\n";
+    }
+    return out;
+}
+
+/// A namespace: each public class with its description and those of its constructors.
+std::string aux_module_page(const detail::Resolved &what, Language language, std::size_t width) {
+    std::string out = what.name + ": classes\n";
+    for (const std::string &cls : aux_classes(what.name, "")) {
+        out += "\n";
+        for (const std::string &line : detail::wrap(
+                 cls + " - " + detail::first_sentence(detail::class_record(cls)->comment), width)) {
+            out += line + "\n";
+        }
+        for (const Choice &k : detail::group_entries({"class", cls, {}, ""}, "constructors")) {
+            for (const std::string &line : detail::wrap(k.name + ": " + k.description, width - 4)) {
+                out += "    " + line + "\n";
+            }
+        }
+    }
+    return out + "\n" + detail::help_call(language, "\"<class>\"") +
+           " for the full page of a class.\n";
+}
+
+
+// The classes and functions -----------------------------------------------------------------------
+
+/// A class: its description, then each group that has members.
+std::string aux_class_page(const detail::Resolved &what, Language language, std::size_t width) {
+    std::string out;
+    for (const std::string &line :
+         detail::wrap(what.name + " - " + detail::class_record(what.name)->comment, width)) {
+        out += line + "\n";
+    }
+    for (const std::string &group : detail::groups_of(what)) {
+        const Choices table = detail::choices_for(what.name, group, detail::help_name(language));
+        if (table.size() > 0) {
+            out += "\n" + table.text(language, width);
+        }
+    }
+    return out;
+}
+
+/// The documentation block as Python shows it: the ";" that ends a line of Syntax dropped.
+std::string aux_python_block(const std::string &block) {
+    std::string out;
+    bool syntax = false;
+    std::size_t at = 0;
+    while (at <= block.size()) {
+        const std::size_t end = std::min(block.find('\n', at), block.size());
+        std::string line = block.substr(at, end - at);
+        syntax = line.rfind("Syntax:", 0) == 0 || (syntax && (line.empty() || line[0] == ' '));
+        if (syntax && !line.empty() && line.back() == ';') {
+            line.pop_back();
+        }
+        out += line + (end < block.size() ? "\n" : "");
+        at = end + 1;
+    }
+    return out;
+}
+
+/// A function: the block of its file, or the comments of its overloads; then the tables of its
+/// arguments with choices.
+std::string aux_function_page(const std::string &name, Language language, std::size_t width) {
+    std::string out;
+    std::string block;
+    const std::vector<const detail::DocRecord *> records = detail::records_of(name);
+    for (const detail::DocRecord *r : records) {
+        block = block.empty() ? r->block : block;
+    }
+    if (!block.empty()) {
+        out += (language == Language::python ? aux_python_block(block) : block) + "\n";
+    } else {
+        out += name + "\n";
+        for (const detail::DocRecord *r : records) {
+            out += "\n" + name + std::string(r->signature) + "\n";
+            for (const std::string &line : detail::wrap(r->comment, width - 4)) {
+                out += "    " + line + "\n";
+            }
+        }
+    }
+    for (const auto &[registry, owner] : detail::registries_of(name)) {
+        out += "\n" + detail::choices_for(name, registry->argument(), detail::help_name(language))
+                          .text(language, width);
+    }
+    return out;
+}
+
+/// A bare method name that several classes have: the list.
+std::string aux_several_page(const detail::Resolved &what, Language language) {
+    std::string out = "\"" + what.name + "\" is a method of several classes:\n";
+    for (const std::string &c : what.candidates) {
+        out += "  " + c + "\n";
+    }
+    return out + "Use one of them, e.g. " +
+           detail::help_call(language, "\"" + what.candidates.front() + "\"") + ".\n";
+}
+
+/// "(MATLAB: zonotope/reduce; CORA++: Zonotope.reduce)\n" for a name spelled another way, else "".
+std::string aux_spelling_line(const detail::Resolved &what) {
+    if (what.spelled.empty() || (what.kind != "class" && what.kind != "function")) {
+        return "";
+    }
+    std::string matlab = what.name;
+    std::replace(matlab.begin(), matlab.end(), '.', '/');
+    matlab[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(matlab[0])));
+    return "(MATLAB: " + matlab + "; CORA++: " + what.name + ")\n";
+}
+
+/// The page of a resolved name: a topic, namespace, class, bare method name or function.
+std::string aux_page_of(const detail::Resolved &what, Language language, std::size_t width) {
+    if (what.kind == "topic") {
+        return aux_register_page(language, width);
+    }
+    if (what.kind == "module") {
+        return aux_module_page(what, language, width);
+    }
+    if (what.kind == "class") {
+        return aux_class_page(what, language, width);
+    }
+    if (what.kind == "several") {
+        return aux_several_page(what, language);
+    }
+    if (what.kind == "function") {
+        return aux_function_page(what.name, language, width);
+    }
+    CORA_FAIL(Error::wrong_value,
+              detail::help_name(language) + ": \"" + what.name + "\" has no page");
+}
+
+/// The page, under the line that names the other spellings if the name was spelled another way.
+std::string aux_page(const detail::Resolved &what, Language language, std::size_t width) {
+    return aux_spelling_line(what) + aux_page_of(what, language, width);
+}
+
+/// A table of an argument or group, or one entry of it.
+std::string aux_table_page(const std::string &name, const std::string &argument,
+                           const std::string &entry, Language language, std::size_t width) {
+    const Choices table = detail::choices_for(name, argument, detail::help_name(language));
+    return entry.empty() ? table.text(language, width)
+                         : choice_text(table.at(entry), language, width);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::string help_text(const std::string &name, const std::string &argument,
+                      const std::string &entry, Language language, std::size_t width) {
+    // 1. the width of the page; without a name, the overview
+    const std::size_t columns = detail::text_width(width);
+    // 2. without a name: the overview
+    if (name.empty()) {
+        return aux_overview(language, columns);
+    }
+    // 3. a table, or one entry of it
+    if (!argument.empty()) {
+        return aux_table_page(name, argument, entry, language, columns);
+    }
+    // 4. result: the page of what the name is (an unknown name raises in resolve)
+    return aux_page(detail::resolve(name, detail::help_name(language)), language, columns);
+}
+
+void help(const std::string &name, const std::string &argument, const std::string &entry) {
+    // 1. the page with the C++ calls, printed
+    std::cout << help_text(name, argument, entry, Language::cpp);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
