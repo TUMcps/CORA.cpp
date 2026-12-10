@@ -395,6 +395,7 @@ Figure::RegionShape aux_region_shape(const Figure::Layer &l, const Axes &a) {
 // The edge of a region as paths: the open pieces, then the closed ones.
 std::vector<Path> aux_edge_paths(const Figure::RegionShape &shape, const Axes &a, const Writer &w) {
     std::vector<Path> edges;
+    edges.reserve(shape.lines.size() + shape.loops.size());
     for (const Outline &p : shape.lines) {
         edges.push_back(aux_path(p, false, a, w.options));
     }
@@ -410,6 +411,7 @@ void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l
     // the style, which the face, the edge and the legend entry use
     const std::string name = w.style(l);
     std::vector<Path> faces;
+    faces.reserve(shape.faces.size());
     for (const Outline &p : shape.faces) {
         faces.push_back(aux_path(p, true, a, w.options));
     }
