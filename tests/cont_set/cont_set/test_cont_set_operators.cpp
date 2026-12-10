@@ -19,6 +19,7 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -100,8 +101,9 @@ void operators_are_the_members(const std::string &b) {
     const Polytope PI(I), PJ(J);
     const Polytope P2 = PI & PJ;
     check(P2.isequal(Polytope(IJ)), b + ": polytope & polytope");
-    const ConZonotope CZ2 = CZ & CZ;
-    same(CZ2.center(), CZ.intersect(CZ).center(), "con zonotope & con zonotope");
+    const ConZonotope CZb = CZ;
+    const ConZonotope CZ2 = CZ & CZb;
+    same(CZ2.center(), CZ.intersect(CZb).center(), "con zonotope & con zonotope");
     // a mixed pair has no typed operator; it is a Set
     static_assert(std::is_same_v<decltype(Set(I) & Set(Z)), Set>);
     static_assert(std::is_same_v<decltype(I & J), Interval>);
