@@ -5044,15 +5044,15 @@ const DocRecord doc_records[] = {
     // Actor.Actor (constructor)
     {"Actor.Actor", "Actor", "constructor", "nn.rl", "", "",
      "The actor of a network, with options and the tensor options of the device.", "",
-     "(NeuralNetwork, ActorOptions, torch::TensorOptions)", false},
+     "(NeuralNetwork, ActorOptions, int)", false},
     // Actor.act (method)
     {"Actor.act", "Actor", "method", "nn.rl", "", "",
      "The actions (B, m) of the network, or of its target, at the observations (B, n); no "
      "graph.",
-     "", "(torch::Tensor)", false},
+     "", "(int)", false},
     // Actor.act_target (method)
     {"Actor.act_target", "Actor", "method", "nn.rl", "", "",
-     "The action of the target network for an observation.", "", "(torch::Tensor)", false},
+     "The action of the target network for an observation.", "", "(int)", false},
     // Actor.action_generators (method)
     {"Actor.action_generators", "Actor", "method", "nn.rl", "", "",
      "The generators of the action sets of a batch over the noise (q, with the errors).", "",
@@ -5094,7 +5094,7 @@ const DocRecord doc_records[] = {
     // Actor.train (method)
     {"Actor.train", "Actor", "method", "nn.rl", "", "",
      "One optimizer step of the loss against `critic` on the observations.", "",
-     "(Critic, torch::Tensor, Noise)", false},
+     "(Critic, int, Noise)", false},
     // Actor.update_target (method)
     {"Actor.update_target", "Actor", "method", "nn.rl", "", "",
      "The target follows the network: tau network + (1 - tau) target.", "", "(double)", false},
@@ -5161,13 +5161,13 @@ const DocRecord doc_records[] = {
      "(Agent)", false},
     // Agent.act (method)
     {"Agent.act", "Agent", "method", "nn.rl", "", "",
-     "The actions (N, m) of the actor at the observations (N, n): no noise, no graph.", "",
-     "(torch::Tensor)", true},
+     "The actions (N, m) of the actor at the observations (N, n): no noise, no graph.", "", "(int)",
+     true},
     // Agent.act_set (method)
     {"Agent.act_set", "Agent", "method", "nn.rl", "", "",
      "The action sets of the actor over the noise ball of the observations: center (N, m) and "
      "generators (N, q, m), q the generators of the buffer (the actor's, with its errors).",
-     "", "(torch::Tensor)", true},
+     "", "(int)", true},
     // Agent.actor (method)
     {"Agent.actor", "Agent", "method", "nn.rl", "", "", "The actor of the agent.", "", "()", false},
     // Agent.actor (method)
@@ -5192,7 +5192,7 @@ const DocRecord doc_records[] = {
      "The action that is executed while training: the actor's action at the observation "
      "(attacked, for an adversarial actor), plus `factor` times the noise `e` (N, m), clamped "
      "to [-1, 1] if the actor's last layer has an activation.",
-     "", "(torch::Tensor, torch::Tensor, double)", true},
+     "", "(int, int, double)", true},
     // Agent.generator (method)
     {"Agent.generator", "Agent", "method", "nn.rl", "", "",
      "The seeded generator of the agent (exploration, attacks, target smoothing).", "", "()",
@@ -5204,7 +5204,7 @@ const DocRecord doc_records[] = {
      "", "(std::string, std::string)", true},
     // Agent.next_exploration (method)
     {"Agent.next_exploration", "Agent", "method", "nn.rl", "", "",
-     "The noise of the exploration, advanced one step per call.", "", "(torch::Tensor)", true},
+     "The noise of the exploration, advanced one step per call.", "", "(int)", true},
     // Agent.num_critics (method)
     {"Agent.num_critics", "Agent", "method", "nn.rl", "", "", "The number of critics.", "", "()",
      true},
@@ -5212,7 +5212,7 @@ const DocRecord doc_records[] = {
     {"Agent.observe", "Agent", "method", "nn.rl", "", "",
      "Stores a transition: for a set-based critic its action's generators are those of the "
      "actor's set at the state, whatever the executed action.",
-     "", "(torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor)", true},
+     "", "(int, int, int, int, int)", true},
     // Agent.operator= (operator)
     {"Agent.operator=", "Agent", "operator", "nn.rl", "", "", "An agent cannot be assigned.", "",
      "(Agent)", false},
@@ -10154,7 +10154,7 @@ const DocRecord doc_records[] = {
     // Critic.Critic (constructor)
     {"Critic.Critic", "Critic", "constructor", "nn.rl", "", "",
      "The critic of a network, with options and the tensor options of the device.", "",
-     "(NeuralNetwork, CriticOptions, torch::TensorOptions)", false},
+     "(NeuralNetwork, CriticOptions, int)", false},
     // Critic.module (method)
     {"Critic.module", "Critic", "method", "nn.rl", "", "", "The module of the critic.", "", "()",
      false},
@@ -10187,7 +10187,7 @@ const DocRecord doc_records[] = {
     // Critic.train (method)
     {"Critic.train", "Critic", "method", "nn.rl", "", "",
      "One optimizer step of critic_loss on the batch against the targets (B, 1).", "",
-     "(Batch, torch::Tensor, Noise)", false},
+     "(Batch, int, Noise)", false},
     // Critic.update_target (method)
     {"Critic.update_target", "Critic", "method", "nn.rl", "", "",
      "Moves the target network towards the critic by the factor tau.", "", "(double)", false},
@@ -10195,11 +10195,10 @@ const DocRecord doc_records[] = {
     {"Critic.value", "Critic", "method", "nn.rl", "", "",
      "The values (B, 1) of the actions at the states, of the network or of its target; no "
      "graph.",
-     "", "(torch::Tensor, torch::Tensor)", false},
+     "", "(int, int)", false},
     // Critic.value_target (method)
     {"Critic.value_target", "Critic", "method", "nn.rl", "", "",
-     "The value of the target network for a state and an action.", "",
-     "(torch::Tensor, torch::Tensor)", false},
+     "The value of the target network for a state and an action.", "", "(int, int)", false},
     // CriticOptions (class)
     {"CriticOptions", "", "class", "nn.rl", "", "", "The options of a critic.", "", "", false},
     // CriticOptions.method (property)
@@ -10217,7 +10216,7 @@ const DocRecord doc_records[] = {
     {"CtrlEnvironment.CtrlEnvironment", "CtrlEnvironment", "constructor", "nn.rl", "", "",
      "The plant x' = f(x, u) (u: the action, of the size of the actions); the reward and the "
      "collision check are of the sampled trajectories of a step.",
-     "", "(dynamics::NonlinearSys, RewardFn, CollisionFn, EnvOptions)", false},
+     "", "(dynamics::NonlinearSys, int, int, EnvOptions)", false},
     // CtrlEnvironment.action_dim (method)
     {"CtrlEnvironment.action_dim", "CtrlEnvironment", "method", "nn.rl", "", "",
      "The number of actions: the inputs of the plant.", "", "()", false},
@@ -10253,8 +10252,7 @@ const DocRecord doc_records[] = {
      "The states now (N, n).", "", "()", true},
     // CtrlEnvironment.step (method)
     {"CtrlEnvironment.step", "CtrlEnvironment", "method", "nn.rl", "", "",
-     "Applies an action to every environment and returns the result.", "", "(torch::Tensor)",
-     false},
+     "Applies an action to every environment and returns the result.", "", "(int)", false},
     // CtrlEnvironment.step_number (method)
     {"CtrlEnvironment.step_number", "CtrlEnvironment", "method", "nn.rl", "", "",
      "The step number of the next step, 1 after a reset.", "", "()", true},
@@ -12605,7 +12603,7 @@ const DocRecord doc_records[] = {
     {"Environment.step", "Environment", "method", "nn.rl", "", "",
      "One step with the actions (N, m); the rows of finished episodes are ignored by the "
      "caller.",
-     "", "(torch::Tensor)", true},
+     "", "(int)", true},
     // Error (class)
     {"Error", "", "class", "cora", "error", "runtime_error",
      "An error of the library: an identifier of errors.def and a message.",
@@ -13524,9 +13522,7 @@ const DocRecord doc_records[] = {
     // FitRun.FitRun (constructor)
     {"FitRun.FitRun", "FitRun", "constructor", "nn", "", "",
      "The state of a training run of a model, a loss and an optimizer.", "",
-     "(NeuralNetworkModule, Loss, torch::optim::Optimizer, TrainOptions, int64_t, bool, "
-     "std::ostream *)",
-     false},
+     "(int, Loss, int, TrainOptions, int64_t, bool, std::ostream *)", false},
     // FitRun.end_epoch (method)
     {"FitRun.end_epoch", "FitRun", "method", "nn", "", "",
      "Ends the epoch (the learning rate's decay); true if training stopped early.", "", "()",
@@ -13544,7 +13540,7 @@ const DocRecord doc_records[] = {
     {"FitRun.step", "FitRun", "method", "nn", "", "",
      "One iteration on the batch: the loss, its gradients, the clipping and the optimizer's "
      "step.",
-     "", "(torch::Tensor, torch::Tensor)", false},
+     "", "(int, int)", false},
     // FitRun.stopped (method)
     {"FitRun.stopped", "FitRun", "method", "nn", "", "", "Whether the training stopped early.", "",
      "()", false},
@@ -13555,7 +13551,7 @@ const DocRecord doc_records[] = {
     {"FitRun.validation_sum", "FitRun", "method", "nn", "", "",
      "The loss at points (the validation loss) of the model on a batch, summed over its "
      "samples.",
-     "", "(torch::Tensor, torch::Tensor)", false},
+     "", "(int, int)", false},
     // FromStart (class)
     {"FromStart", "", "class", "dynamics.alg", "algorithms", "",
      "The linear algorithm \"fromStart\": every step is the first step's solution mapped forward "
@@ -23199,9 +23195,6 @@ const DocRecord doc_records[] = {
      "   [1] L. Koller, T. Ladner, M. Althoff. \"Out of the shadows: exploring a latent space for\n"
      "       neural network verification\", ICLR 2026 (arXiv:2505.17854).",
      "(NnProperty, double, NnVerifyOptions, ConfirmFn)", false},
-    // NeuralNetworkModule (class)
-    {"NeuralNetworkModule", "", "class", "nn", "", "",
-     "The module of a network, as a torch module holder.", "", "", false},
     // NeuralNetworkModuleImpl (class)
     {"NeuralNetworkModuleImpl", "", "class", "nn", "", "Module",
      "A network as a torch module: parameters, devices, dtypes and state_dict.", "", "", false},
@@ -23211,7 +23204,7 @@ const DocRecord doc_records[] = {
      "(NeuralNetwork)", false},
     // NeuralNetworkModuleImpl.forward (method)
     {"NeuralNetworkModuleImpl.forward", "NeuralNetworkModuleImpl", "method", "nn", "", "",
-     "The outputs at the rows x (B, in).", "", "(torch::Tensor)", false},
+     "The outputs at the rows x (B, in).", "", "(int)", false},
     // NeuralNetworkModuleImpl.network (method)
     {"NeuralNetworkModuleImpl.network", "NeuralNetworkModuleImpl", "method", "nn", "", "",
      "The network on the parameters now (differentiable in them).", "", "()", false},
@@ -32662,7 +32655,7 @@ const DocRecord doc_records[] = {
     // ReplayBuffer.ReplayBuffer (constructor)
     {"ReplayBuffer.ReplayBuffer", "ReplayBuffer", "constructor", "nn.rl", "", "",
      "The buffer of a capacity, observation and action dimensions and generators.", "",
-     "(int64_t, int64_t, int64_t, int64_t, torch::TensorOptions, uint64_t)", false},
+     "(int64_t, int64_t, int64_t, int64_t, int, uint64_t)", false},
     // ReplayBuffer.add (method)
     {"ReplayBuffer.add", "ReplayBuffer", "method", "nn.rl", "", "",
      "Stores the rows of t after the last stored one (the oldest rows are overwritten when "
@@ -32673,8 +32666,8 @@ const DocRecord doc_records[] = {
      "The capacity of the buffer.", "", "()", false},
     // ReplayBuffer.load (method)
     {"ReplayBuffer.load", "ReplayBuffer", "method", "nn.rl", "", "",
-     "Reads what save wrote: the generator, and the rows if there are (else empty).", "",
-     "(torch::serialize::InputArchive)", false},
+     "Reads what save wrote: the generator, and the rows if there are (else empty).", "", "(int)",
+     false},
     // ReplayBuffer.position (method)
     {"ReplayBuffer.position", "ReplayBuffer", "method", "nn.rl", "", "",
      "Where the next transition goes (0-based).", "", "()", false},
@@ -32689,14 +32682,14 @@ const DocRecord doc_records[] = {
     {"ReplayBuffer.save", "ReplayBuffer", "method", "nn.rl", "", "",
      "Writes the state of the generator and, with `contents`, the stored rows (an agent's "
      "save).",
-     "", "(torch::serialize::OutputArchive, bool)", false},
+     "", "(int, bool)", false},
     // ReplayBuffer.size (method)
     {"ReplayBuffer.size", "ReplayBuffer", "method", "nn.rl", "", "",
      "The number of transitions in the buffer.", "", "()", false},
     // ReplayBuffer.store_visual (method)
     {"ReplayBuffer.store_visual", "ReplayBuffer", "method", "nn.rl", "", "",
      "Records a trajectory of an episode for plots: the rows of one episode are appended.", "",
-     "(torch::Tensor, int64_t)", false},
+     "(int, int64_t)", false},
     // ReplayBuffer.visual_data (method)
     {"ReplayBuffer.visual_data", "ReplayBuffer", "method", "nn.rl", "", "",
      "The visual data of the episodes.", "", "()", false},
@@ -41655,7 +41648,7 @@ const DocRecord doc_records[] = {
      "The loss of an actor on the observations (B, n): minus the mean value of its action, or "
      "of its action set over the noise ball plus eta times the set's size. Differentiate it in "
      "the actor's parameters only.",
-     "", "(NeuralNetwork, NeuralNetwork, torch::Tensor, Noise, ActorMethod, CriticMethod)", false},
+     "", "(NeuralNetwork, NeuralNetwork, int, Noise, ActorMethod, CriticMethod)", false},
     // add (function)
     {"add", "", "function", "specification", "", "", "The specifications of both lists in one.",
      "add - the specifications of two lists in one list\n"
@@ -41772,8 +41765,7 @@ const DocRecord doc_records[] = {
     {"attack_observation", "", "function", "nn.rl", "", "",
      "The observations (N, n) attacked within the noise ball: `critic` is the target critic of "
      "the critic's input (state, action).",
-     "", "(AttackActor, Noise, torch::Tensor, NeuralNetwork, NeuralNetwork, torch::Generator)",
-     false},
+     "", "(AttackActor, Noise, int, NeuralNetwork, NeuralNetwork, int)", false},
     // available_threads (function)
     {"available_threads", "", "function", "cora", "threads", "",
      "The threads CORA may use here: the least of the cgroup CPU quota, the CPU affinity mask "
@@ -41956,7 +41948,7 @@ const DocRecord doc_records[] = {
     {"cast_network", "", "function", "nn.rl", "", "",
      "The dense chain of an agent's network moved to the dtype and device of the tensor "
      "options.",
-     "", "(NeuralNetwork, torch::TensorOptions)", false},
+     "", "(NeuralNetwork, int)", false},
     // cast_weights (function)
     {"cast_weights", "", "function", "lean", "", "",
      "neuralNetwork.castWeights: every W and b of the dense chain rounded to nearest in the "
@@ -42105,14 +42097,14 @@ const DocRecord doc_records[] = {
     {"clip_grad_norm", "", "function", "nn", "", "",
      "Scales the gradients so that their joint L2 norm is at most max_norm (the norm of all "
      "parameters together, as torch's clip_grad_norm_).",
-     "", "(std::vector<torch::Tensor>, double)", false},
+     "", "(int, double)", false},
     // collect (function)
     {"collect", "", "function", "dynamics.alg", "algorithms", "",
      "The sets of all steps of an algorithm that goes step by step, as ReachSet holds them.", "",
      "()", false},
     // compare_agents (function)
     {"compare_agents", "", "function", "nn.rl", "", "", "Compares agents on an environment.", "",
-     "(std::vector<Agent *>, CtrlEnvironment, std::vector<double>, EnvOptions::Initial)", true},
+     "(int, CtrlEnvironment, int, EnvOptions::Initial)", true},
     // compute_fgsm_attack (function)
     {"compute_fgsm_attack", "", "function", "lean", "", "",
      "neuralNetwork.computeFGSMAttack of a ReLU chain: x (n) moved by epsilon along the sign "
@@ -42162,13 +42154,13 @@ const DocRecord doc_records[] = {
      "The loss of a critic on a batch against the targets (B, 1): half the mean squared error "
      "of the value (or of the center of the value set), plus eta times the size of the value "
      "set over the noise's scale for a set-based critic.",
-     "", "(NeuralNetwork, Batch, torch::Tensor, Noise, CriticMethod)", false},
+     "", "(NeuralNetwork, Batch, int, Noise, CriticMethod)", false},
     // cross_option_rules (function)
     {"cross_option_rules", "", "function", "cora", "options", "",
      "The rules across the common options (common_options.h).", "", "()", false},
     // current_lr (function)
     {"current_lr", "", "function", "nn", "", "", "The learning rate of the first group.", "",
-     "(torch::optim::Optimizer)", false},
+     "(int)", false},
     // current_tolerance (function)
     {"current_tolerance", "", "function", "cora", "tolerance", "",
      "The tolerance on this thread without an argument: its innermost ToleranceScope, else the "
@@ -42318,9 +42310,7 @@ const DocRecord doc_records[] = {
     // evaluate_agents_statistically (function)
     {"evaluate_agents_statistically", "", "function", "nn.rl", "", "",
      "`agents[seed][k]` is agent k of the seed, `histories[seed][k]` its training history.", "",
-     "(std::vector<std::vector<Agent *>>, std::vector<std::vector<RlHistory>>, "
-     "CtrlEnvironment, std::vector<double>, EnvOptions::Initial)",
-     false},
+     "(int, int, CtrlEnvironment, int, EnvOptions::Initial)", false},
     // evaluate_con_zonotope (function)
     {"evaluate_con_zonotope", "", "function", "lean", "", "",
      "neuralNetwork.evaluateConZonotope of a ReLU chain on the zonotope c + G x (no "
@@ -42358,7 +42348,7 @@ const DocRecord doc_records[] = {
     // evaluate_set (function)
     {"evaluate_set", "", "function", "nn.rl", "", "",
      "The value of a network on a set of the center c and the generators G.", "",
-     "(NeuralNetwork, torch::Tensor, torch::Tensor, SetPropagation)", false},
+     "(NeuralNetwork, int, int, SetPropagation)", false},
     // evaluate_zonotope_batch_custom (function)
     {"evaluate_zonotope_batch_custom", "", "function", "nn", "", "",
      "evaluate_zonotope_batch with the backward pass of backprop_zonotope_batch (exact: "
@@ -42819,12 +42809,6 @@ const DocRecord doc_records[] = {
      "\"\" "
      "if there is none.",
      "", "(std::string)", false},
-    // fit (function)
-    {"fit", "", "function", "nn", "", "",
-     "Trains `model` with `loss` and `optimizer` on the batches of `loader` (and validates on "
-     "`*val_loader`, a pointer to a loader or nullptr), iterations_per_epoch batches per epoch "
-     "(for the schedules).",
-     "", "()", false},
     // for_each_step (function)
     {"for_each_step", "", "function", "dynamics.alg", "algorithms", "",
      "Calls f with each step of the algorithm, one at a time, and keeps none.", "", "()", false},
@@ -42845,7 +42829,7 @@ const DocRecord doc_records[] = {
     // from_torch (function)
     {"from_torch", "", "function", "cora", "torch", "",
      "Wraps an existing tensor; `custom_backward` carries over to every tensor made from it.", "",
-     "(torch::Tensor, bool)", false},
+     "(int, bool)", false},
     // generate_random (function)
     {"generate_random", "", "function", "lean", "", "",
      "neuralNetwork.generateRandom on CORA.cpp's units: the sizes given (0: drawn from "
@@ -47558,8 +47542,7 @@ const DocRecord doc_records[] = {
      "(MethodOptions)", true},
     // make_optimizer (function)
     {"make_optimizer", "", "function", "nn", "", "",
-     "torch's optimizer of the options over the parameters.", "",
-     "(std::vector<torch::Tensor>, OptimizerOptions)", false},
+     "torch's optimizer of the options over the parameters.", "", "(int, OptimizerOptions)", false},
     // matmul (function)
     {"matmul", "", "function", "sets", "", "",
      "M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.",
@@ -47636,7 +47619,7 @@ const DocRecord doc_records[] = {
     {"noise_generators", "", "function", "nn.rl", "", "",
      "The generators (B, q, n) of the noise ball around n-dimensional observations, as "
      "options.",
-     "", "(Noise, int64_t, int64_t, torch::TensorOptions)", false},
+     "", "(Noise, int64_t, int64_t, int)", false},
     // nonnegative (function)
     {"nonnegative", "", "function", "cora", "options", "",
      "A value of at least 0, and finite if it is a floating-point number.", "", "()", false},
@@ -47689,8 +47672,7 @@ const DocRecord doc_records[] = {
      "The owner of an operation of the list, LinearSys.reach.", "", "()", false},
     // pad_generators (function)
     {"pad_generators", "", "function", "nn.rl", "", "",
-     "The generators G (B, q, k) zero-padded to q_total rows.", "", "(torch::Tensor, int64_t)",
-     false},
+     "The generators G (B, q, k) zero-padded to q_total rows.", "", "(int, int64_t)", false},
     // parse_device (function)
     {"parse_device", "", "function", "cora", "tensor", "",
      "The device of a name: \"\" or \"cpu\", \"gpu\" or \"cuda\" (device 0), \"cuda:1\", or a "
@@ -48231,8 +48213,7 @@ const DocRecord doc_records[] = {
      "Whether X and Y are the same method (the same class and operation).", "", "()", false},
     // scale_lr (function)
     {"scale_lr", "", "function", "nn", "", "",
-     "Multiplies the learning rate of every group by `factor`.", "",
-     "(torch::optim::Optimizer, double)", false},
+     "Multiplies the learning rate of every group by `factor`.", "", "(int, double)", false},
     // sensitivity (function)
     {"sensitivity", "", "function", "lean", "", "",
      "neuralNetwork.sensitivity: the interval enclosure of the Jacobian (out, in) at the point "
@@ -48304,10 +48285,6 @@ const DocRecord doc_records[] = {
     // sinh (function)
     {"sinh", "", "function", "cora", "expr", "", "The hyperbolic sine of an expression.", "",
      "(Expr)", true},
-    // soft_update (function)
-    {"soft_update", "", "function", "nn.rl", "", "",
-     "target <- tau source + (1 - tau) target, parameter by parameter.", "",
-     "(NeuralNetworkModule, NeuralNetworkModule, double)", false},
     // softmax_sum_bounds (function)
     {"softmax_sum_bounds", "", "function", "lean", "", "",
      "nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u "
@@ -48383,7 +48360,7 @@ const DocRecord doc_records[] = {
     // td_target (function)
     {"td_target", "", "function", "nn.rl", "", "",
      "The target r + (1 - terminated) gamma q of the rewards (B), flags (B) and values (B, 1).", "",
-     "(torch::Tensor, torch::Tensor, torch::Tensor, double)", true},
+     "(int, int, int, double)", true},
     // tensor_ops (function)
     {"tensor_ops", "", "function", "cora", "tensor", "",
      "Every operation of Tensor, as ops.def lists them.", "", "()", true},
@@ -48442,7 +48419,7 @@ const DocRecord doc_records[] = {
      "`custom_backward` differentiates the matrix exponential with a hand-written backward "
      "pass, not autograd's own. `tf32` allows TensorFloat-32 on CUDA (the process's switch, "
      "see above).",
-     "", "(torch::Device, bool, bool)", false},
+     "", "(int, bool, bool)", false},
     // torch_backend (function)
     {"torch_backend", "", "function", "cora", "torch", "",
      "The libtorch backend of a spec after the name, \"torch[:device][,option]...\": the device "
@@ -48651,7 +48628,7 @@ const DocRecord doc_records[] = {
      "The volume loss of the generators (B, q, k): the mean over the batch of the sum over the "
      "outputs of log(2 r), r the sum of the absolute generators; zero (with gradient zero) "
      "where r = 0.",
-     "", "(torch::Tensor)", true},
+     "", "(int)", true},
     // warn (function)
     {"warn", "", "function", "cora", "error", "", "Hands a warning to the handler.", "",
      "(std::string, std::string)", false},
@@ -48702,7 +48679,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4738;
+const std::size_t doc_record_count = 4735;
 
 } // namespace cora::detail
 
