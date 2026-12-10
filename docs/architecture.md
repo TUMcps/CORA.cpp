@@ -13,7 +13,9 @@ operation file says which CORA file it implements (`// CORA: <path>.m`) or why C
 `specification` and `plotting`, as C++ namespaces (`cora::sets`, ...) and as Python modules (`cora.sets`, ...),
 so that both languages read alike. A folder of `include/cora/` and `src/` gives the namespace of its files,
 every name has one home, and only `Tensor` is also in `cora::tensor`; the settings, `Rng`, the errors and
-the backends stay in `cora`. README.md has the table, CONTRIBUTING.md the rules for headers and `using`
+the backends stay in `cora`. Names that need libtorch (`cora.nn.Loss`, ...) exist only in a build with
+libtorch; without it the Python module still imports, and reading such a name raises an error that says so.
+README.md has the table, CONTRIBUTING.md the rules for headers and `using`
 lines, and `scripts/ci/layout.py` checks them.
 
 **A checked boundary around an unchecked core.** Every public operation is a non-virtual entry
