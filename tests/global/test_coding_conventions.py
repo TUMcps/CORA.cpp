@@ -115,11 +115,6 @@ MAX_LINE_LENGTH = 100
 
 CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplicated code
 
-# Files written by a script, with the script: a table of data, not code to read; the script is checked.
-GENERATED = {
-    "src/global/docstrings.cpp": "scripts/gen_docstrings.py (the texts of help and of the bindings)",
-}
-
 # Structs with a static name that are no alg of an operation, with what chooses them instead.
 NOT_AN_ALG = {
     "ConZonotopeGuard": "a guard intersection of HybridStandard (its option guard_intersect)",
@@ -168,8 +163,8 @@ def read_lines(path):
 
 
 def files(pattern):
-    """The files of the pattern, without the generated ones (GENERATED)."""
-    return sorted(p for p in glob.glob(os.path.join(ROOT, pattern), recursive=True) if rel(p) not in GENERATED)
+    """The files of the pattern."""
+    return sorted(glob.glob(os.path.join(ROOT, pattern), recursive=True))
 
 
 def header_comment(lines):

@@ -5,9 +5,9 @@ Syntax:
 
 Checks:
           every binding that documents itself with a generated constant (`docs::<key>`) has a non-empty
-          `__doc__` that holds the text of src/global/docstrings.cpp; the author block never appears in
-          a docstring. That no binding of a name with a header comment keeps a text of its own is checked by
-          `python scripts/gen_docstrings.py --check` (CI, job tidy).
+          `__doc__` that holds the text that tools/gen_docs wrote into the build directory
+          (generated/global/python/docstrings.cpp); the author block never appears in a docstring; no binding
+          keeps a text of its own where a header has a comment for the name.
 
 Exit code:
           0 if all pass.
@@ -15,13 +15,12 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   09-December-2026
+# Last update:   10-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import glob
-import json
 import os
 import re
 import sys
@@ -60,6 +59,15 @@ class Docstrings(unittest.TestCase):
         for key, text in DOCS.items():
             self.assertIsNone(re.search(r"^(Authors|Written|Last update|Reviewed|CORA):", text, re.M), key)
 
+    # a binding never repeats what a header says
+    def test_no_binding_keeps_a_text_where_a_header_has_a_comment(self):
+        with open(os.path.join(GENERATED, "documented_names.txt"), encoding="utf-8") as f:
+            documented = set(f.read().split())
+        repeated = [f"{os.path.basename(path)}: {item['qualified']}" for path, item in bound()
+                    if item["qualified"] and not item["doc"].startswith("docs::")
+                    and item["qualified"].replace("lean::", "lean.") in documented]
+        self.assertEqual(repeated, [], "use docs::<Class>_<name> for the comment of the header")
+
     # and every bound class and method has one
     def test_every_bound_class_and_method_has_a_docstring(self):
         for name in dir(compiled):
@@ -79,14 +87,35 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import bind_scan  # noqa: E402
 
 
+# the files tools/gen_docs wrote during the build of the module under test: <build>/generated
+GENERATED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(compiled.__file__))), "generated")
+
+
 def read_docs():
-    """{key: text} of src/global/docstrings.cpp (docstrings.h declares them)."""
-    with open(os.path.join(ROOT, "src", "global", "docstrings.cpp"), encoding="utf-8") as f:
+    """{key: text} of the generated docstrings.cpp (docstrings.h declares them)."""
+    with open(os.path.join(GENERATED, "global", "python", "docstrings.cpp"), encoding="utf-8") as f:
         found = re.findall(r"^const char \*const (\w+) =\s*(.*?);\n", f.read(), re.S | re.M)
     # the text is the adjacent string literals
     literal = re.compile(r'"((?:[^"\\]|\\.)*)"')
-    return {key: "".join(json.loads('"' + part + '"') for part in literal.findall(body))
-            for key, body in found}
+    return {key: decode("".join(literal.findall(body))) for key, body in found}
+
+
+def decode(body):
+    """The text of adjacent C++ string literals: backslash escapes; the octal ones are the bytes of UTF-8."""
+    raw = bytearray()
+    k = 0
+    while k < len(body):
+        octal = re.match(r"[0-7]{3}", body[k + 1:k + 4]) if body[k] == "\\" else None
+        if octal:
+            raw.append(int(octal.group(0), 8))
+            k += 4
+        elif body[k] == "\\":
+            raw += {"n": b"\n", "\\": b"\\", '"': b'"'}[body[k + 1]]
+            k += 2
+        else:
+            raw += body[k].encode("utf-8")
+            k += 1
+    return raw.decode("utf-8")
 
 
 def bound():

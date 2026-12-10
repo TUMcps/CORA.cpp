@@ -2,8 +2,8 @@
 
 Reads `py::class_<T>(m, "Name", "doc")`, `.def("name", f, ..., "doc")` (and def_static, def_property,
 def_readonly, ...) and `m.def("name", f, ..., "doc")` as tokens, with the standard library only, and says for
-each the span of its documentation argument and the C++ declaration it documents. scripts/gen_docstrings.py
-uses it to write the documentation from the headers.
+each the span of its documentation argument and the C++ declaration it documents. tests/python/test_docstrings.py
+uses it to check the bindings against the documentation that tools/gen_docs writes from the headers.
 
 Syntax:
           for item in documented(source): ...
@@ -17,7 +17,7 @@ Outputs:
           pyclass, pyname - the Python class (None for a module function) and name ("__init__" of a constructor)
           doc - the text of the documentation argument, `docs::<key>` when it is already generated
 
-See also: scripts/gen_docstrings.py, src/global/python/bindings/
+See also: tools/gen_docs/gen_docs.cpp, tests/python/test_docstrings.py, src/global/python/bindings/
 """
 
 # Authors:       Claude Opus 5.5

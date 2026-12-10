@@ -9,7 +9,7 @@
 // arguments, help(name, argument) one table, help(name, argument, entry) one entry. Names are
 // written with dots; namespaces ("cora::sets::Zonotope") are accepted and ignored, and an unknown
 // name raises Error::wrong_value with the closest one. The texts are the comments of the headers
-// and the blocks of the source files, compiled into the library (scripts/gen_docstrings.py).
+// and the blocks of the source files, compiled into the library (tools/gen_docs, in the build).
 //
 // Syntax:
 //           help();
