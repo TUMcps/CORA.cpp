@@ -17,12 +17,16 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <string>
+#include <type_traits>
 
 using namespace cora;
 using namespace cora::sets;
@@ -86,6 +90,24 @@ void operators_are_the_members(const std::string &b) {
     same((Z + CZ).center(), CZ.plus(Z).center(), "zonotope + con zonotope");
     same((CZ + I).center(), CZ.plus(I).center(), "con zonotope + interval");
     same((I + CZ).center(), CZ.plus(I).center(), "interval + con zonotope");
+
+    // the intersection of two sets of one class stays in the class and is the type-erased one
+    const Interval J(vec({0.0, 1.0}), vec({2.0, 3.0}));
+    const Interval IJ = I & J;
+    same(IJ.infimum(), vec({0.0, 1.0}), "interval & interval, lower bound");
+    same(IJ.supremum(), vec({1.0, 2.0}), "interval & interval, upper bound");
+    const Set IJ_erased = Set(I) & Set(J);
+    check(IJ_erased == Set(IJ), b + ": Set & Set is the same set as interval & interval");
+    const Polytope PI(I), PJ(J);
+    const Polytope P2 = PI & PJ;
+    check(P2.isequal(Polytope(IJ)), b + ": polytope & polytope");
+    const ConZonotope CZb(Z.center(), 0.5 * Z.generators());
+    const ConZonotope CZ2 = CZ & CZb;
+    same(CZ2.center(), CZ.intersect(CZb).center(), "con zonotope & con zonotope");
+    // a mixed pair has no typed operator; it is a Set
+    static_assert(std::is_same_v<decltype(Set(I) & Set(Z)), Set>);
+    static_assert(std::is_same_v<decltype(I & J), Interval>);
+    static_assert(std::is_same_v<decltype(PI & PJ), Polytope>);
 
     // a number from either side on an interval
     same((I - 1.5).infimum(), (I + -1.5).infimum(), "interval - number");

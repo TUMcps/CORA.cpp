@@ -35,6 +35,7 @@
 #include "cora/global/tensor/tolerance.h"
 
 #include <array>
+#include <concepts>
 #include <cstdint>
 #include <optional>
 #include <ostream>
@@ -310,6 +311,20 @@ class ContSet {
 
 /// Prints the description of the set.
 inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return out << S.display(); }
+
+/// Whether two sets of the class S intersect in a set of the class S (S::intersect(S) returns an
+/// S): the classes whose intersection stays in the class, as the registry computes it.
+template <class S>
+concept ClosedUnderIntersect = std::derived_from<S, ContSet> && requires(const S &A, const S &B) {
+    { A.intersect(B) } -> std::same_as<S>;
+};
+
+/// The intersection of two sets of one class, in that class (Interval & Interval is an Interval,
+/// Polytope & Polytope a Polytope); the same set as the type-erased Set & Set.
+template <ClosedUnderIntersect S>
+S operator&(const S &A, const S &B) {
+    return A.intersect(B);
+}
 
 namespace detail {
 
