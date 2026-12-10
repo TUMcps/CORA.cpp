@@ -48,6 +48,7 @@
 #include <iostream>
 #include <optional>
 #include <thread>
+#include <utility>
 #include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -119,8 +120,8 @@ bool aux_sampled(const Sys &sys, Alg a) {
     };
     for (int k = 0; k < 1000; ++k) {
         // 1. the sets of the period, checked
-        const ReachSet<> R = step(R0, T_sample + t_max + (k > 0 ? -t_min : 0.0));
-        for (const Zonotope &S : R.time_interval) {
+        const ReachSet<> Rk = step(R0, T_sample + t_max + (k > 0 ? -t_min : 0.0));
+        for (const Zonotope &S : Rk.time_interval) {
             if (S.project({1})->interval().sup().item() >= x0) {
                 std::cerr << "  period " << k << ": x2 reaches "
                           << S.project({1})->interval().sup().item() << "\n";
@@ -160,6 +161,7 @@ bool aux_brknp01_sampled(int depth) {
     for (int level = 0; !pieces.empty(); ++level) {
         std::vector<char> ok(pieces.size(), 0);
         std::vector<std::thread> pool;
+        pool.reserve(pieces.size());
         for (std::size_t i = 0; i < pieces.size(); ++i) {
             pool.emplace_back([&, i] { ok[i] = run(pieces[i][0], pieces[i][1]); });
         }
