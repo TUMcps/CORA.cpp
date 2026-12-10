@@ -22,8 +22,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/figure.h"
-#include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -36,8 +36,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-using namespace cora::sets;
 
 namespace cora::plotting {
 
@@ -263,6 +261,7 @@ std::array<double, 4> aux_zoom_inset(const Figure::Zoom &z,
     int corner = 0; // 0 upper right, 1 upper left, 2 lower left, 3 lower right
     if (z.at == Corner::best) {
         std::vector<std::vector<Outline>> polygons;
+        polygons.reserve(layers.size());
         for (const Figure::Layer &l : layers) {
             polygons.push_back(l.polygons);
         }
