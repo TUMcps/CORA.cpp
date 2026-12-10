@@ -5,7 +5,7 @@ Syntax:
 
 Checks:
           every binding that documents itself with a generated constant (`docs::<key>`) has a non-empty
-          `__doc__` that holds the text that tools/gen_docs wrote into the build directory
+          `__doc__` that holds the text that scripts/gen_docs.cpp wrote into the build directory
           (generated/global/python/docstrings.cpp); the author block never appears in a docstring; no binding
           keeps a text of its own where a header has a comment for the name.
 
@@ -87,7 +87,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import bind_scan  # noqa: E402
 
 
-# the files tools/gen_docs wrote during the build of the module under test: <build>/generated
+# the files scripts/gen_docs.cpp wrote during the build of the module under test: <build>/generated
 GENERATED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(compiled.__file__))), "generated")
 
 

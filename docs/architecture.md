@@ -327,7 +327,7 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 
 **The documentation is generated in the build.**
 - The texts of `help` and the docstrings of the Python bindings are the comments above the declarations in
-  `include/`, never a second text. `tools/gen_docs/gen_docs.cpp`, a small program of the standard library
+  `include/`, never a second text. `scripts/gen_docs.cpp`, a small program of the standard library
   that reads the comment format the conventions enforce (no libclang, no Python), is built first and
   writes the records of `help` and the docstring constants into `<build>/generated/`; the library and the
   module compile them. Nothing generated for the C++ build is committed, so it cannot go stale, conflict
@@ -335,7 +335,7 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 - Files only the Python package needs (the `.pyi` stubs) are written by Python during the Python build.
 - What stays committed is documentation meant to be read on GitHub: `docs/coverage/` and
   `docs/paper/generated/`, each with a `--check` in CI.
-- Files: `tools/gen_docs/gen_docs.cpp`, `scripts/cmake/docs.cmake`, `src/global/doc_index.h`,
+- Files: `scripts/gen_docs.cpp`, `scripts/cmake/docs.cmake`, `src/global/doc_index.h`,
   `src/global/help_text.cpp`; the reading of it is in CONTRIBUTING.md ("Hover and help").
 
 **No measurable overhead.**

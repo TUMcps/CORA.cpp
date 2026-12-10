@@ -1,4 +1,4 @@
-"""test_gen_docs - tools/gen_docs, the program that writes the help and the docstrings from the headers
+"""test_gen_docs - scripts/gen_docs.cpp, the program that writes the help and the docstrings from the headers
 
 Syntax:
           python tests/global/test_gen_docs.py [path of gen_docs]

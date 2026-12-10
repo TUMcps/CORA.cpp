@@ -78,7 +78,7 @@ INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^">]+)[">]', re.M)
 ALL_PATTERNS = (r"^src/global/(tensor|backend)/", r"^include/cora/global/", r"(^|/)CMakeLists\.txt$",
                 r"\.cmake$", r"\.cmake\.in$", r"^CMakePresets\.json$", r"^\.github/", r"^scripts/ci/",
                 r"^include/cora/config\.h\.in$", r"^tests/testing\.h$", r"^scripts/environment\.yml$",
-                r"^scripts/requirements.*\.txt$", r"^tools/")
+                r"^scripts/requirements.*\.txt$", r"^scripts/gen_docs\.cpp$")
 
 # Changes no test of the core presets can see: documentation, other examples, the paper.
 NO_TEST_PATTERNS = (r"\.md$", r"^docs/", r"^LICENSE", r"^\.gitignore$",
