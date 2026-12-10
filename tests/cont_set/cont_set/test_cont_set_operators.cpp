@@ -101,7 +101,7 @@ void operators_are_the_members(const std::string &b) {
     const Polytope PI(I), PJ(J);
     const Polytope P2 = PI & PJ;
     check(P2.isequal(Polytope(IJ)), b + ": polytope & polytope");
-    const ConZonotope CZb = CZ;
+    const ConZonotope CZb(Z.center(), 0.5 * Z.generators());
     const ConZonotope CZ2 = CZ & CZb;
     same(CZ2.center(), CZ.intersect(CZb).center(), "con zonotope & con zonotope");
     // a mixed pair has no typed operator; it is a Set
