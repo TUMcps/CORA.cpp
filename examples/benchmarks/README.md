@@ -635,7 +635,7 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 | Docking constraint, polytope and splitting | U (script) | V | 154 | 27/60 bit-exact, 8 property | - | 95.038 (U) | - [f] | - |
 | NAV standard | V | V | 4.62 | 47/48 bit-exact, 0 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 29.2 |
 | NAV robust | V | V | 0.314 | 41/42 bit-exact, 0 property | 8.71 | 2.271 | 2.271 (CORA) | 7.24 |
-| CartPole* reach | V | V | 1.47 | 44/45 bit-exact, 0 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 154 |
+| CartPole reach, the script's set | V | V | 1.47 | 44/45 bit-exact, 0 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 154 |
 | CartPole reach, the report's set | - | V | 32.7 | 51/52 bit-exact, 0 property | - | - | - [g] | - |
 
 [a] ACC, TORA reach-tanh and reach-sigmoid: immrax (0.120, 0.040 and 0.043 s) analyses continuous feedback, as the report states (p. 89), instead of sample-and-hold control.
@@ -652,7 +652,7 @@ report has x4 in [-0.7, -0.6]); the report does not mention it.
 
 [f] Docking: CORA (95.038 s) and JuliaReach (7.489 s) end UNKNOWN on the whole initial set, and JuliaReach verifies only the smaller set [70, 106]^2 x [-0.14, 0.14]^2 (7 s), as the report states (p. 121); so does the script's check of CORA.cpp (first row). The second row verifies the whole set, by a polytope inside the constraint and 507 pieces of the initial set; no other tool has a verdict, so there is no best time.
 
-[g] CartPole: only CORA ran it, on the initial set of 0.4 times the radius of the report's (the `*`); the second row is the report's set `[-0.1, 0.1] x [-0.05, 0.05] x [-0.1, 0.1] x [-0.05, 0.05]`, which no tool ran: it needs `depth` 16 (1023 pieces, 512 leaves, 15 splits deep, 8 threads; depths 12 to 15 end UNKNOWN after the sets of a piece explode).
+[g] CartPole: only CORA ran it, on the initial set of 0.4 times the radius of the report's (the report marks it with `*`; the paper's table marks the time as not counted); the second row is the report's set `[-0.1, 0.1] x [-0.05, 0.05] x [-0.1, 0.1] x [-0.05, 0.05]`, which no tool ran: it needs `depth` 16 (1023 pieces, 512 leaves, 15 splits deep, 8 threads; depths 12 to 15 end UNKNOWN after the sets of a piece explode).
 
 [m] MATLAB times of Docking, CartPole and NAV standard were measured with other jobs running (load average about 7), those of VCAS, QUAD and NAV robust at 4 to 5; the first runs of the three (722, 580 and 536 s) were at 13 to 47.
 

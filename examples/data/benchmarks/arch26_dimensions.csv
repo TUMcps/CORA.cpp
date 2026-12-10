@@ -75,4 +75,4 @@ QUAD,12,plant: 12 states
 Docking,4,plant: 4 states
 NAV standard,4,plant: 4 states
 NAV robust,4,plant: 4 states
-CartPole*,4,plant: 4 states
+CartPole,4,plant: 4 states

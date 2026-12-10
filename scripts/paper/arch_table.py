@@ -54,6 +54,9 @@ def main():
         return 1
     rows = [table_row(category, label, readme[category][name], times.get(label, {}))
             for category, label, name in ROWS]
+    # alphabetical within each category (a natural sort), the categories in their order
+    order = [category for category, _, _ in ROWS]
+    rows.sort(key=lambda r: (order.index(r["category"]), natural(r["label"])))
     texts = {OUTPUT: render(rows, dims), SUMMARY: render_summary(rows)}
     # the medians, next to the README's summary, so that a reader of the log sees both
     for category in CATEGORIES:
@@ -142,7 +145,7 @@ ROWS = ([("AFF", name.replace("_", "-"), name) for name in (
         ("Docking", "Docking constraint, polytope and splitting"),
         ("NAV standard", "NAV standard"),
         ("NAV robust", "NAV robust"),
-        ("CartPole*", "CartPole reach, the report's set"))])
+        ("CartPole", "CartPole reach, the report's set"))])
 
 # the rows of the README tables that are not rows of the paper's table, and why
 EXCLUDED = {
@@ -152,7 +155,7 @@ EXCLUDED = {
     "Unicycle reach": "the script without the specification's disturbance",
     "Double Pendulum less-robust, the script (no splitting)": "the same problem; the row splits",
     "Docking constraint": "the script's check, which ends UNKNOWN on the specification's set",
-    "CartPole* reach": "the script's smaller initial set, not the specification's",
+    "CartPole reach, the script's set": "the script's smaller initial set, not the specification's",
     "BRKNC01": "the hybrid automaton with the clock; the row is BRKNC01-sampled, as ARCH26's CORA",
     "BRKNP01": "the hybrid automaton with the clock (reach_set_explosion); the row is BRKNP01-sampled",
 }
@@ -241,6 +244,13 @@ def first_token(cell):
 def number(cell):
     """A time cell of the README without its footnote mark: '0.102 [b]' -> '0.102'."""
     return re.sub(r"\s*\[\w+\]", "", cell).strip()
+
+
+def natural(text):
+    """The key of a natural, case-insensitive sort: digit runs by value, those with a leading zero as
+    decimals (HEAT01 < HEAT02, W001 < W005 < W01, middle-19.5 < middle-22.5)."""
+    return [(1, float("0." + part) if part[0] == "0" and len(part) > 1 else int(part)) if part.isdigit()
+            else (0, part) for part in re.split(r"(\d+)", text.lower()) if part]
 
 
 def table_row(category, label, readme_row, entries):

@@ -161,7 +161,8 @@ WHY = """## What keeps the rows of each family from `oracle`
 ROW_NAMES = {"Unicycle reach, with the report's disturbance w": "Unicycle-reach-disturbance",
              "Double Pendulum less-robust, the script (no splitting)": "Double_Pendulum-less-robust-script",
              "Docking constraint, polytope and splitting": "Docking-constraint-polygon",
-             "CartPole reach, the report's set": "CartPole-reach-report"}
+             "CartPole reach, the report's set": "CartPole-reach-report",
+             "CartPole reach, the script's set": "CartPole-reach"}
 
 # Plumbing rows (no operation to compare): constructors and accessors, counted apart (docs/coverage/README.md).
 PLUMBING_METHODS = {"dim", "generators", "numgens", "isemptyobject", "representsa_emptyObject",

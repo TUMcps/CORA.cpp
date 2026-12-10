@@ -184,6 +184,13 @@ def fmt_dims(span):
     return num(lo) if lo == hi else f"{num(lo)}--{num(hi)}"
 
 
+def natural(text):
+    """The key of a natural, case-insensitive sort: digit runs by value, those with a leading zero as
+    decimals (HEAT01 < HEAT02, W001 < W005 < W01, middle-19.5 < middle-22.5)."""
+    return [(1, float("0." + part) if part[0] == "0" and len(part) > 1 else int(part)) if part.isdigit()
+            else (0, part) for part in re.split(r"(\d+)", text.lower()) if part]
+
+
 def label(benchmark):
     """The benchmark's short name or its name without the year, underscores escaped, marked if extended."""
     name = SHORT.get(benchmark, re.sub(r"_?20\d\d$", "", benchmark)).replace("_", r"\_")
@@ -216,8 +223,9 @@ def render(table, dims, scores):
            r"\tiny", r"\setlength{\tabcolsep}{1.25pt}",
            FIT, r"\begin{tabular}{@{}lr" + "c" * len(TOOLS) + "@{}}",
            r"\toprule", head, r"\midrule"]
-    # one row per benchmark under its size's heading; `--` for a tool that did not enter the benchmark
-    order = [(name, b) for name, _ in SIZES for b in table if size_of(dims[b][1]) == name]
+    # per size heading, the benchmarks sorted by natural(label); `--`: a tool did not enter one
+    order = [(name, b) for name, _ in SIZES
+             for b in sorted(table, key=lambda b: natural(label(b))) if size_of(dims[b][1]) == name]
     for i, (group, b) in enumerate(order):
         if i == 0 or order[i - 1][0] != group:
             out += ([r"\midrule"] if i else []) + [rf"\multicolumn{{{ncols}}}{{@{{}}l}}{{\textit{{{group}}}}} \\"]
