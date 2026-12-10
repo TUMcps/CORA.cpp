@@ -3,10 +3,11 @@
 // The class gives its vertices as a tensor (batch..., p, n) on its backend, in any dimension: the
 // true vertices of a polytopic set (interval, zonotope, polytope, constrained zonotope, zonotope
 // bundle, polygon), and for a curved set (ellipsoid, capsule, polynomial zonotope, constrained
-// polynomial zonotope) points whose convex hull contains it. A member of a batch with fewer
-// vertices repeats its last up to the largest count, which leaves its hull unchanged; an empty
-// member is rows of NaN. In the plane the vertices run counter-clockwise. Error::not_supported for
-// a set of dimension 0 or a set of matrices. The plot module draws the hull of the vertices.
+// polynomial zonotope) points whose convex hull contains it. In the plane they are an ordered
+// outline, counter-clockwise, non-convex for a non-convex set (a polygon, a polynomial zonotope);
+// several regions are separated by a NaN row. A member of a batch with fewer vertices repeats its
+// last, which leaves its outline unchanged; an empty member is rows of NaN. Error::not_supported
+// for a set of dimension 0 or of matrices. The plot draws the outline, Polygon(S) is its polygon.
 //
 // Syntax:
 //           V = S.vertices();
@@ -15,13 +16,13 @@
 //           S - a set of dimension n
 //
 // Outputs:
-//           V - the vertices (batch..., p, n)
+//           V - the vertices (batch..., p, n), an ordered outline in the plane
 //
 // See also: project, Zonotope::vertices, plotting::plot
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger

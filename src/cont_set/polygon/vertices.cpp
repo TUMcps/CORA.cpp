@@ -1,9 +1,9 @@
-// vertices - the vertices of a polygon, exactly
+// vertices - the outline of a polygon, exactly
 //
-// The extreme vertices of every piece (counter-clockwise from the least by y, then x), the pieces
-// in their order, each vertex listed once. A polygon cut from a boundary has the corners of the
-// boundary; after a Boolean operation a vertex where pieces meet may lie inside the region. Their
-// convex hull is that of the polygon; the pieces themselves are pieces().
+// The outer boundary of the union of the pieces (priv_union_outline), counter-clockwise,
+// non-convex where the region is; several regions are separated by a NaN row, as
+// in Polygon(V), so that Polygon(pgon.vertices()) is the polygon again. A hole is not available
+// in a polygon, so the outline has none. The pieces themselves are pieces().
 //
 // Syntax:
 //           V = pgon.vertices();
@@ -12,13 +12,13 @@
 //           pgon - a polygon
 //
 // Outputs:
-//           V - the vertices (p, 2)
+//           V - the outline (p, 2)
 //
 // See also: pieces, ContSet::vertices, plotting::plot
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -26,50 +26,28 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/polygon/private/priv.h"
+#include "cont_set/cont_set/private/priv_union_outline.h"
 #include "cora/cont_set/polygon/polygon.h"
-#include "cora/global/geometry.h"
+#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <algorithm>
-#include <cstdint>
 #include <vector>
 
 namespace cora::sets {
-
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-/// The extreme vertices of the pieces, in their order, each once.
-std::vector<Point> aux_corners(const Polygon &pgon) {
-    std::vector<Point> corners;
-    for (const Piece &p : priv_hosts(pgon)) {
-        for (const Point &x : priv_hull(p)) {
-            if (std::find(corners.begin(), corners.end(), x) == corners.end()) {
-                corners.push_back(x);
-            }
-        }
-    }
-    return corners;
-}
-
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polygon::vertices_impl() const {
-    // 1. the corners of the pieces
-    const std::vector<Point> corners = aux_corners(*this);
-    // 2. no rows yet
-    std::vector<double> rows;
-    // 3. the corners as rows
-    for (const Point &x : corners) {
-        rows.insert(rows.end(), x.begin(), x.end());
+    // 1. no pieces yet, room for all of them
+    std::vector<Tensor> pieces;
+    pieces.reserve(pieces_.size());
+    // 2. the vertices of each piece
+    for (const Polytope &P : pieces_) {
+        pieces.push_back(P.vertices());
     }
-    // 4. a tensor (p, 2) of the pieces' backend
-    return Tensor::like(like_, rows, {static_cast<int64_t>(corners.size()), 2});
+    // 3. the outline of their union, counter-clockwise
+    return priv_union_outline(pieces, like_);
 }
 
 } // namespace cora::sets

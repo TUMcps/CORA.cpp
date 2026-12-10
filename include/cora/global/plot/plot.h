@@ -4,8 +4,8 @@
 // computed, and the vertices are drawn with the plot options. This is the one place that decides
 // how things look (the color scheme, the order of colors, widths, what lies on top); the SVG and
 // TikZ writers of Figure and the matplotlib wrapper of the Python package only draw what it
-// decided. A new set class is plotted once it implements `vertices` and `project`: the hull of
-// the vertices in two dimensions, its faces in three; one dimension uses `interval`.
+// decided. A new set class is plotted once it implements `vertices` and `project`: the ordered
+// outline in two dimensions, the faces of their hull in three; one dimension uses `interval`.
 //
 // Syntax:
 //           plot(X0, {0, 1});

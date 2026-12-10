@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -148,8 +148,8 @@ class ContSet {
     /// The projection onto the dimensions `dims` (0-based), in that order.
     Set project(const std::vector<int64_t> &dims) const;
 
-    /// The vertices (batch..., p, n) on the set's backend: exact for a polytopic set, an enclosure
-    /// (their convex hull contains the set) for a curved one; a member with fewer repeats its last.
+    /// The vertices (batch..., p, n): exact if polytopic, else their hull contains the set; in the
+    /// plane an ordered outline, counter-clockwise, non-convex for a non-convex set.
     Tensor vertices() const;
 
     /// A description of the set as text: what `std::cout << S` prints.

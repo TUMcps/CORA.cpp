@@ -26,15 +26,14 @@
 //           n - the dimension, 2
 //
 // Outputs:
-//           pgon - the union of the pieces; the region inside the boundary; the convex hull of the
-//             vertices of S (S if it is polytopic, an enclosure if curved); the empty polygon (no
-//             piece)
+//           pgon - the union of the pieces; the region inside the boundary; the region of the
+//             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
 //
 // See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -188,19 +187,19 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
     return split;
 }
 
-/// The hull of the vertices of the set; a batch of sets fails, checks or not, as the algorithm
-/// cannot go on.
-Piece aux_single_hull(const ContSet &S) {
-    const Tensor V = S.vertices();
+/// The vertices of S, its outline; a batch of sets fails, checks or not, as the algorithm cannot
+/// go on.
+Tensor aux_single_outline(const ContSet &S) {
+    Tensor V = S.vertices();
     if (!(V.ndim() <= 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("polygon: the set must be a single set, not a batch"));
     }
-    return aux_hull(V);
+    return V;
 }
 
-/// The polygon of the convex hull of the vertices of S: S itself if it is polytopic, an
-/// enclosure if it is curved.
+/// The polygon of the outline of S, its vertices: S itself if it is polytopic, an enclosure if it
+/// is curved.
 Polygon aux_polygon_of_set(const ContSet &S) {
     // check inputs
     InputChecks checks;
@@ -212,18 +211,8 @@ Polygon aux_polygon_of_set(const ContSet &S) {
     if (S.class_id() == Polygon::kClassId) {
         return static_cast<const Polygon &>(S);
     }
-    // 2. the hull of its vertices, counter-clockwise
-    const Piece hull = aux_single_hull(S);
-
-    // 3. the tensors are made like the bounds of the set
-    const Tensor like = S.interval().inf().zeros_like({0, 2});
-    // 4. the pieces of the hull, none for the empty set
-    std::vector<Piece> pieces;
-    if (!hull.empty()) {
-        pieces = priv_convex_split(hull);
-    }
-    // 5. the polygon
-    return priv_polygon_of(pieces, like);
+    // 2. the polygon of the outline, the vertices of the set
+    return Polygon(aux_single_outline(S));
 }
 
 } // namespace

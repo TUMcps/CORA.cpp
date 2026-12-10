@@ -26,16 +26,15 @@
 //           n - the dimension, 2
 //
 // Outputs:
-//           pgon - the union of the pieces; the region inside the boundary; the convex hull of the
-//             vertices of S (S if it is polytopic, an enclosure if curved); the empty polygon (no
-//             piece)
+//           pgon - the union of the pieces; the region inside the boundary; the region of the
+//             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
 //
 // See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   09-December-2026
-// Reviewed:      ---
+// Last update:   08-December-2026
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polygon/polygon.m
@@ -84,8 +83,7 @@ class Polygon : public ContSet {
     /// pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
-    /// A two-dimensional set as a polygon: the convex hull of its vertices, which is the set if it
-    /// is polytopic and an enclosure if it is curved.
+    /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
     explicit Polygon(const ContSet &S);
 
 
