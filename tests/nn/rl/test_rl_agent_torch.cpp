@@ -156,7 +156,7 @@ int main() {
             Td3Agent td3_action(aux_actor(device), aux_critic(device, 3), aux_critic(device, 4),
                                 on_action);
             const torch::Tensor s = torch::rand({8, 1}, f32), r = torch::randn({8}, f32),
-                                d = (torch::rand({8}, f32) > 0.5).to(torch::kFloat32);
+                                d = torch::arange(8, f32).remainder(2); // half done, half not
             const Batch batch{s, torch::zeros({8, 1}, f32), r, torch::rand({8, 1}, f32), d};
             // the target critics start as the critics
             const torch::Tensor a = td3.actor().act_target(batch.next_state);

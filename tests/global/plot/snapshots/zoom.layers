@@ -1,0 +1,12 @@
+dimension 2
+region edge #f18d91 face #fce8e9 filled 0 alpha 1 width 1.2 zorder 0 label 'unsafe'
+  style unsafe
+  row 0 -1 -1.2
+polygons edge #0072bd face #0072bd filled 1 alpha 0.2 width 1 zorder 3 label 'box'
+  polygon 7.5 -0.001 9.5 -0.001 9.5 0.001 7.5 0.001
+polyline edge #000000 face #000000 filled 0 alpha 1 width 0.8 zorder 4 label 'curve'
+  polygon 0 1 1 -0.60653066 2 0.367879441 3 -0.22313016 4 0.135335283 5 -0.0820849986 6 0.0497870684 7 -0.0301973834 8 0.0183156389 9 -0.0111089965 10 0.006737947
+rect 0.681818182 0.387824527 0.954545455 0.389522143
+inset 0.61 0.04 0.96 0.34
+link 0 3
+link 1 2

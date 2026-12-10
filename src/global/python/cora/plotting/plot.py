@@ -19,6 +19,8 @@ Syntax:
           plot_over_time(obj, dim, ax, label, **style)
           plot_rand_point(obj)
           plot_rand_point(obj, dims, num_points, rng, ax, label, **style)
+          zoom(x, y)
+          zoom(x, y, at, size, box, tick_labels, ax)
 
 Inputs:
           obj - what is drawn, by its type: a ReachSet of LinearSys/NonlinearSys.reach, a Zonotope
@@ -33,11 +35,20 @@ Inputs:
           rng - the generator of the random points (default Rng(0))
           ax - the matplotlib axes (default: the current ones)
           label - the legend entry
+          x - the limits (lower, upper) of the zoomed region on the x axis
+          y - the limits (lower, upper) of the zoomed region on the y axis
+          at - where the inset stands: "best" (default, where it covers the least data),
+            "upper left", "upper right", "lower left" or "lower right"
+          size - the width and height of the inset in fractions of the axes (default (0.35, 0.3))
+          box - the inset as (x0, y0, x1, y1) in fractions of the axes, replacing at and size
+          tick_labels - whether the ticks of the inset carry numbers (default False)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
             unify, filled, set, time_points, step, num_colors, cidx) and further keywords for
             matplotlib
 
 Outputs:
+          inset - the matplotlib axes of the zoomed inset (zoom); the layers drawn so far and later
+            appear in it, and the TikZ and SVG exports draw it too
           artist - what was drawn: one matplotlib artist, or a list of them; a region (the polytope
             of a Specification) is one container with the face and the edge, which has set_color,
             set_edgecolor, set_facecolor, set_alpha, set_label and remove, and is redrawn when the
@@ -46,7 +57,7 @@ Outputs:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   09-December-2026
+# Last update:   10-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -74,8 +85,11 @@ def core_figure(ax):
 def _show(ax, figure, style):
     """Draws the layers the core added since the last call; returns what was drawn."""
     layers = figure.layers()
-    artists = [_draw(ax, layer, style) for layer in layers[ax._cora_drawn:]]
+    new = layers[ax._cora_drawn:]
+    artists = [_draw(ax, layer, style) for layer in new]
+    ax._cora_styles = getattr(ax, "_cora_styles", []) + [style] * len(new)
     ax._cora_drawn = len(layers)
+    _fill_inset(ax, figure)
     for name in ("x", "y", "z"):
         text, setter = getattr(figure, name + "label"), getattr(ax, f"set_{name}label", None)
         if text and setter and not getattr(ax, f"get_{name}label")():
@@ -84,6 +98,53 @@ def _show(ax, figure, style):
         ax.set_aspect("equal", adjustable="box")
     ax.autoscale_view()
     return artists[0] if len(artists) == 1 else artists
+
+
+def zoom(x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None):
+    """Adds a zoomed inset of the region `x` times `y` to the axes: the layers drawn within those
+    limits, the region marked by a rectangle and joined to the inset by two lines (matplotlib's
+    `inset_axes` and `indicate_inset_zoom`); it stands at `at` ("best", "upper left", "upper right",
+    "lower left", "lower right") with `size` as fractions of the axes, or at `box` (x0, y0, x1, y1).
+    The axes keep the inset for the TikZ and SVG export. Returns the inset axes."""
+    ax = _axes(ax, False)
+    figure = core_figure(ax)
+    figure.zoom(tuple(x), tuple(y), at, tuple(size), None if box is None else tuple(box),
+                tick_labels)
+    _make_inset(ax, figure)
+    return ax._cora_inset
+
+
+def _make_inset(ax, figure):
+    """The inset axes of the core's zoom: placed by the core in the axes as they are now, with the
+    layers drawn so far, and the rectangle and lines that mark the region."""
+    if getattr(ax, "_cora_inset", None) is not None:
+        ax._cora_indicator.remove()
+        ax._cora_inset.remove()
+    ax.autoscale_view()
+    x0, x1, y0, y1 = figure.zoom_limits
+    xl, yl = sorted(ax.get_xlim()), sorted(ax.get_ylim())
+    _, (a0, b0, a1, b1), _ = figure.zoom_layout(xl[0], xl[1], yl[0], yl[1])
+    inset = ax.inset_axes([a0, b0, a1 - a0, b1 - b0], xlim=(x0, x1), ylim=(y0, y1))
+    inset.set_autoscale_on(False)
+    inset.tick_params(labelbottom=figure.zoom_tick_labels, labelleft=figure.zoom_tick_labels,
+                      labelsize=6)
+    for spine in inset.spines.values():
+        spine.set_zorder(10)
+    ax._cora_inset, ax._cora_inset_drawn = inset, 0
+    ax._cora_indicator = ax.indicate_inset_zoom(inset, edgecolor="black", alpha=1, linewidth=0.75)
+    _fill_inset(ax, figure)
+
+
+def _fill_inset(ax, figure):
+    """Draws the layers that the inset of the axes does not show yet, without legend entries."""
+    inset = getattr(ax, "_cora_inset", None)
+    if inset is None:
+        return
+    layers = figure.layers()
+    for layer, style in zip(layers[ax._cora_inset_drawn:], ax._cora_styles[ax._cora_inset_drawn:],
+                            strict=True):
+        _draw(inset, {**layer, "label": ""}, style)
+    ax._cora_inset_drawn = len(layers)
 
 
 def plot(obj, dims=(0, 1), ax=None, label=None, **style):

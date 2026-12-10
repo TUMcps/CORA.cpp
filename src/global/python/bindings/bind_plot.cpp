@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -14,14 +14,18 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/options.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/tikz.h"
 #include "global/python/bindings/bindings.h"
 
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -124,6 +128,28 @@ TikzOptions tikz_options_of(const py::kwargs &kwargs) {
         }
     }
     return o;
+}
+
+/// A corner from Python: "lower right" or "lower_right", "best", ....
+Corner corner_of(std::string name) {
+    for (char &c : name) {
+        c = c == ' ' || c == '-' ? '_' : c;
+    }
+    const std::vector<std::pair<std::string, Corner>> all = {{"best", Corner::best},
+                                                             {"upper_left", Corner::upper_left},
+                                                             {"upper_right", Corner::upper_right},
+                                                             {"lower_left", Corner::lower_left},
+                                                             {"lower_right", Corner::lower_right}};
+    std::vector<std::string> known;
+    for (const auto &[key, corner] : all) {
+        if (key == name) {
+            return corner;
+        }
+        known.push_back(key);
+    }
+    CORA_FAIL(Error::wrong_value, "cora.plotting.zoom: at is one of 'best', 'upper left', "
+                                  "'upper right', 'lower left', 'lower right', not '" +
+                                      name + "'" + did_you_mean(name, known));
 }
 
 // the colors as triples
@@ -312,6 +338,52 @@ void bind_plot(py::module_ &m) {
                 return py::make_tuple(l.x0, l.x1, l.y0, l.y1, l.z0, l.z1);
             },
             py::arg("pw") = 0.0, py::arg("ph") = 0.0, docs::Figure_limits)
+        .def(
+            "zoom",
+            [](Figure &fig, std::array<double, 2> x, std::array<double, 2> y, const std::string &at,
+               std::array<double, 2> size, std::optional<std::array<double, 4>> box,
+               bool tick_labels) {
+                // the inset of the region x times y
+                fig.zoom({.x = x,
+                          .y = y,
+                          .at = corner_of(at),
+                          .size = size,
+                          .box = box,
+                          .tick_labels = tick_labels});
+            },
+            py::arg("x"), py::arg("y"), py::arg("at") = "best",
+            py::arg("size") = std::array<double, 2>{0.35, 0.3}, py::arg("box") = py::none(),
+            py::arg("tick_labels") = false, docs::Figure_zoom)
+        .def(
+            "zoom_layout",
+            [](const Figure &fig, double x0, double x1, double y0, double y1) {
+                // where the zoom stands, in fractions of axes with these limits
+                const Figure::ZoomLayout l = fig.zoom_layout({x0, x1, y0, y1, 0, 0});
+                py::list links;
+                for (const std::array<int, 2> &link : l.links) {
+                    links.append(py::make_tuple(link[0], link[1]));
+                }
+                return py::make_tuple(l.rect, l.inset, links);
+            },
+            py::arg("x0"), py::arg("x1"), py::arg("y0"), py::arg("y1"), docs::Figure_zoom_layout)
+        .def_property_readonly(
+            "zoomed", [](const Figure &fig) { return fig.zoomed().has_value(); },
+            docs::Figure_zoomed)
+        .def_property_readonly(
+            "zoom_tick_labels",
+            [](const Figure &fig) { return fig.zoomed() && fig.zoomed()->tick_labels; },
+            "Whether the ticks of the inset carry numbers")
+        .def_property_readonly(
+            "zoom_limits",
+            [](const Figure &fig) -> py::object {
+                // the limits of the zoomed region (x0, x1, y0, y1), or None
+                if (!fig.zoomed()) {
+                    return py::none();
+                }
+                const Figure::Zoom &z = *fig.zoomed();
+                return py::make_tuple(z.x[0], z.x[1], z.y[0], z.y[1]);
+            },
+            "The limits of the zoomed region (x0, x1, y0, y1), or None")
         .def("svg", &Figure::svg, docs::Figure_svg)
         .def("save", &Figure::save, py::arg("path"), docs::Figure_save)
         .def(

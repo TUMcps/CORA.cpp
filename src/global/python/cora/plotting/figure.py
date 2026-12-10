@@ -18,7 +18,7 @@ were made.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   09-December-2026
+# Last update:   10-December-2026
 # Reviewed:      08-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -27,6 +27,7 @@ import warnings
 
 from .._cora import FigureGrid as _CoreGrid
 from .plot import core_figure
+from .plot import zoom as _zoom
 
 
 class Figure:
@@ -108,6 +109,14 @@ class Figure:
         kwargs.setdefault("ncol", columns)
         self.mpl.set_layout_engine("constrained")
         return self.mpl.legend([e[1] for e in ordered], [e[0] for e in ordered], **kwargs)
+
+    def zoom(self, x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None):
+        """A zoomed inset of the region `x` times `y` in the axes `ax` (default: the first): the
+        layers drawn again within those limits, the region marked by a rectangle and joined to the
+        inset by two lines. The inset stands at `at` ("best", "upper left", "upper right",
+        "lower left", "lower right") with `size` in fractions of the axes, or at `box`
+        (x0, y0, x1, y1); TikZ and SVG draw it too. Returns the matplotlib axes of the inset."""
+        return _zoom(x, y, at, size, box, tick_labels, self._axes[0] if ax is None else ax)
 
     def core(self):
         """The C++ figure grid with everything drawn so far, and the matplotlib texts and limits."""

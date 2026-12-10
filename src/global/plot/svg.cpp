@@ -14,21 +14,22 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: SVG output has no CORA counterpart.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -38,8 +39,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-using namespace cora::sets;
 
 namespace cora::plotting {
 
@@ -329,6 +328,68 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
 }
 
 
+// Zoom --------------------------------------------------------------------------------------------
+
+// The frame of an inset, with a tick on each side, and numbers if asked.
+void aux_inset_frame(std::ostringstream &out, const Frame &f, bool labels) {
+    out << "<rect x=\"" << aux_num(f.left) << "\" y=\"" << aux_num(f.top) << "\" width=\""
+        << aux_num(f.pw) << "\" height=\"" << aux_num(f.ph)
+        << "\" fill=\"none\" stroke=\"black\"/>\n";
+    for (double t : aux_ticks(f.lim.x0, f.lim.x1)) {
+        out << "<line x1=\"" << aux_num(f.X(t)) << "\" y1=\"" << aux_num(f.top + f.ph) << "\" x2=\""
+            << aux_num(f.X(t)) << "\" y2=\"" << aux_num(f.top + f.ph + 3)
+            << "\" stroke=\"black\"/>\n";
+        if (labels) {
+            out << "<text x=\"" << aux_num(f.X(t)) << "\" y=\"" << aux_num(f.top + f.ph + 13)
+                << "\" text-anchor=\"middle\" font-size=\"9\">" << aux_num(t) << "</text>\n";
+        }
+    }
+    for (double t : aux_ticks(f.lim.y0, f.lim.y1)) {
+        out << "<line x1=\"" << aux_num(f.left - 3) << "\" y1=\"" << aux_num(f.Y(t)) << "\" x2=\""
+            << aux_num(f.left) << "\" y2=\"" << aux_num(f.Y(t)) << "\" stroke=\"black\"/>\n";
+        if (labels) {
+            out << "<text x=\"" << aux_num(f.left - 5) << "\" y=\"" << aux_num(f.Y(t) + 3)
+                << "\" text-anchor=\"end\" font-size=\"9\">" << aux_num(t) << "</text>\n";
+        }
+    }
+}
+
+// The zoom: the region marked, the lines to the inset, and the inset with the layers again.
+void aux_zoom(std::ostringstream &out, const Figure &fig, const Frame &f, const std::string &id) {
+    const Figure::Zoom &z = *fig.zoomed();
+    const Figure::ZoomLayout lay = fig.zoom_layout(f.lim);
+    // a point of the axes' fractions in the picture
+    auto at = [&](const Point &p) {
+        return Point{f.left + p[0] * f.pw, f.top + (1 - p[1]) * f.ph};
+    };
+    const Point r0 = at({lay.rect[0], lay.rect[3]}), r1 = at({lay.rect[2], lay.rect[1]});
+    out << "<rect x=\"" << aux_num(r0[0]) << "\" y=\"" << aux_num(r0[1]) << "\" width=\""
+        << aux_num(r1[0] - r0[0]) << "\" height=\"" << aux_num(r1[1] - r0[1])
+        << "\" fill=\"none\" stroke=\"black\" stroke-width=\"0.75\"/>\n";
+    for (const std::array<int, 2> &link : lay.links) {
+        const Point p = at(Figure::box_corner(lay.rect, link[0])),
+                    q = at(Figure::box_corner(lay.inset, link[1]));
+        out << "<line x1=\"" << aux_num(p[0]) << "\" y1=\"" << aux_num(p[1]) << "\" x2=\""
+            << aux_num(q[0]) << "\" y2=\"" << aux_num(q[1])
+            << "\" stroke=\"black\" stroke-width=\"0.75\"/>\n";
+    }
+    // the inset: a white ground, the layers cut at its frame, then the frame
+    const Point i0 = at({lay.inset[0], lay.inset[3]}), i1 = at({lay.inset[2], lay.inset[1]});
+    const Frame zf{
+        i0[0], i0[1], i1[0] - i0[0], i1[1] - i0[1], {z.x[0], z.x[1], z.y[0], z.y[1], 0, 0}};
+    out << "<rect x=\"" << aux_num(zf.left) << "\" y=\"" << aux_num(zf.top) << "\" width=\""
+        << aux_num(zf.pw) << "\" height=\"" << aux_num(zf.ph) << "\" fill=\"white\"/>\n"
+        << "<clipPath id=\"zoom" << id << "\"><rect x=\"" << aux_num(zf.left) << "\" y=\""
+        << aux_num(zf.top) << "\" width=\"" << aux_num(zf.pw) << "\" height=\"" << aux_num(zf.ph)
+        << "\"/></clipPath>\n<g clip-path=\"url(#zoom" << id << ")\">\n";
+    for (const Figure::Layer *layer : aux_stacked(fig.layers())) {
+        aux_layer(out, zf, *layer);
+    }
+    out << "</g>\n";
+    aux_inset_frame(out, zf, z.tick_labels);
+}
+
+
 // Legend ------------------------------------------------------------------------------------------
 
 // The width of a label's visible text in pixels, roughly: LaTeX commands and braces don't show.
@@ -420,6 +481,7 @@ void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
     for (const Figure::Layer &l : fig.layers()) {
         layers.push_back(l.polygons);
     }
+    layers.push_back(fig.zoom_area(f.lim)); // the legend keeps off the inset
     const int k = legend_corner(unit_boxes(layers, f.lim.x0, f.lim.x1, f.lim.y0, f.lim.y1),
                                 (w + 2 * margin) / f.pw, (h + 2 * margin) / f.ph);
     const double x = k == 1 || k == 2 ? f.left + margin : f.left + f.pw - margin - w;
@@ -499,6 +561,10 @@ std::string aux_figure(const Figure &fig, double x, double y, double width, doub
     }
     if (fig.dimension != 3) {
         aux_axes(out, fig, f, height, x_ticks, y_ticks);
+    }
+    if (fig.zoomed()) {
+        aux_zoom(out, fig, f,
+                 std::to_string(static_cast<int>(x)) + "_" + std::to_string(static_cast<int>(y)));
     }
     if (!fig.title.empty()) {
         out << "<text x=\"" << left + f.pw / 2 << "\" y=\"22\" text-anchor=\"middle\" "
