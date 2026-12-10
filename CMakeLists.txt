@@ -143,6 +143,7 @@ else()
   list(FILTER lib_sources EXCLUDE REGEX "/src/nn/rl/")
 endif()
 
+include(scripts/cmake/docs.cmake)
 include(scripts/cmake/library.cmake)
 # the version of the library, one source: project() above; only version.cpp is compiled with it
 set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/version.cpp" PROPERTIES
@@ -268,7 +269,12 @@ file(GLOB_RECURSE script_tests CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/glob
 foreach(source IN LISTS script_tests)
   get_filename_component(name "${source}" NAME_WE)
   if(Python3_EXECUTABLE AND NOT name STREQUAL "test_coding_conventions")
-    cora_add_test(global/${name} unit COMMAND "${Python3_EXECUTABLE}" "${source}")
+    # the test of the documentation generator runs the program just built
+    set(test_arguments "")
+    if(name STREQUAL "test_gen_docs")
+      set(test_arguments "$<TARGET_FILE:gen_docs>")
+    endif()
+    cora_add_test(global/${name} unit COMMAND "${Python3_EXECUTABLE}" "${source}" ${test_arguments})
   endif()
 endforeach()
 

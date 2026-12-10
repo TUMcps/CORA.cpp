@@ -1,0 +1,1477 @@
+// gen_docs - the documentation the library and the Python package carry, written from the headers
+//
+// The help of a class, method or function (cora.help in Python, help() in C++) and the docstrings
+// of the Python bindings are the comments above the declarations in include/, never a second text.
+// This program reads the headers with a small scanner of declarations (no libclang, no Python) and
+// writes four files into the build directory: the records of the help (global/doc_records.cpp,
+// compiled into the library), the docstrings of the bindings (global/python/docstrings.h and
+// docstrings.cpp, compiled into the Python module), and the list of documented names that the tests
+// read. CMake builds it first and runs it again when a header, a source file or a binding changes
+// (scripts/cmake/docs.cmake); a file whose text did not change is not written, so nothing
+// recompiles for a change elsewhere in the code.
+//
+// A record is a documented class, constructor, method, property, operator or function with its
+// comment, module, base classes and the documentation block of its source file. A docstring
+// constant is named <Class>_<name> (the second declaration of a name ends in _2, ...) and is used
+// in a binding as docs::<Class>_<name>. What the scanner reads is the format the conventions
+// enforce: a `///` block directly above a declaration, or `///<` after it, the access labels of a
+// class, namespaces, and the first `//` block of src/<folder>/<operation>.cpp.
+//
+// Syntax:
+//           gen_docs <repository> <output directory>
+//
+// Inputs:
+//           repository - the folder with include/, src/ and the Python bindings
+//           output directory - where global/doc_records.cpp, global/python/docstrings.h and
+//             global/python/docstrings.cpp go, with documented_names.txt
+//
+// Outputs:
+//           the four files; the exit code is 1, with the reason on stderr, for a header whose
+//           braces the scanner cannot match or a binding whose docs::<key> has no commented
+//           declaration
+//
+// See also: scripts/cmake/docs.cmake, docs/CONTRIBUTING.md (Hover and help), src/global/doc_index.h
+
+// Authors:       Claude Sonnet 5.5
+// Written:       10-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB's help reads the comments of the files.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+// A token of a header: an identifier, a number, a string or character literal, or one punctuation
+// sign
+// ("::", "->" and "..." are one). The line is the first of the token.
+struct Token {
+    char kind; // 'i' identifier, 'n' number, 's' literal, 'p' punctuation
+    std::string text;
+    int line;
+};
+
+// A header or source file as the scanner sees it.
+struct Source {
+    std::string rel;                   // the path from the repository, with /
+    std::vector<std::string> lines;    // the lines, line k at lines[k - 1]
+    std::vector<bool> comment_only;    // per line (index line - 1): nothing but a // comment
+    std::vector<std::string> trailing; // per line: the ///< comment after code, else ""
+    std::vector<Token> tokens;         // the code, without comments and preprocessor lines
+};
+
+// One declaration as the table of names keeps it.
+struct Decl {
+    std::string kind;   // the libclang cursor kind: CLASS_DECL, CXX_METHOD, FIELD_DECL, ...
+    std::string name;   // qualified: Zonotope::plus, lean::Vertices
+    std::string header; // the path from the repository
+    std::string raw;    // the comment above the declaration, as written ("" if none)
+    bool has_comment = false;
+    std::vector<std::string> params; // the parameter types as written
+    std::string bases;               // the base classes of a class, separated by commas
+};
+
+// One record of the help.
+struct Record {
+    std::string qualified, name, parent, kind, module, group, bases, comment, block, signature;
+    std::size_t order =
+        0; // the place in the table of names, which keeps the overloads of a name in header order
+};
+
+bool is_ident_start(char c) { return std::isalpha(static_cast<unsigned char>(c)) || c == '_'; }
+bool is_ident_char(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+
+std::string read_file(const fs::path &path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
+}
+
+std::vector<std::string> split_lines(const std::string &text) {
+    std::vector<std::string> out;
+    std::string current;
+    for (char c : text) {
+        if (c == '\n') {
+            if (!current.empty() && current.back() == '\r') {
+                current.pop_back();
+            }
+            out.push_back(current);
+            current.clear();
+        } else {
+            current += c;
+        }
+    }
+    out.push_back(current);
+    return out;
+}
+
+std::string join(const std::vector<std::string> &parts, const std::string &sep) {
+    std::string out;
+    for (std::size_t k = 0; k < parts.size(); ++k) {
+        out += (k == 0 ? "" : sep) + parts[k];
+    }
+    return out;
+}
+
+bool starts_with(const std::string &s, const std::string &prefix) {
+    return s.compare(0, prefix.size(), prefix) == 0;
+}
+
+std::string replace_all(std::string s, const std::string &from, const std::string &to) {
+    for (std::size_t at = s.find(from); at != std::string::npos;
+         at = s.find(from, at + to.size())) {
+        s.replace(at, from.size(), to);
+    }
+    return s;
+}
+
+std::string strip(const std::string &s) {
+    std::size_t a = 0;
+    std::size_t b = s.size();
+    while (a < b && std::isspace(static_cast<unsigned char>(s[a]))) {
+        ++a;
+    }
+    while (b > a && std::isspace(static_cast<unsigned char>(s[b - 1]))) {
+        --b;
+    }
+    return s.substr(a, b - a);
+}
+
+// The tokens and the comment lines of a text.
+Source lex(const std::string &rel, const std::string &text) {
+    Source src;
+    src.rel = rel;
+    src.lines = split_lines(text);
+    src.comment_only.assign(src.lines.size() + 1, false);
+    src.trailing.assign(src.lines.size() + 1, "");
+    int line = 1;
+    bool code_on_line = false;
+    std::size_t i = 0;
+    const std::size_t n = text.size();
+    auto add = [&](char kind, std::string t, int at) {
+        src.tokens.push_back({kind, std::move(t), at});
+    };
+    while (i < n) {
+        const char c = text[i];
+        if (c == '\n') {
+            ++line;
+            code_on_line = false;
+            ++i;
+        } else if (std::isspace(static_cast<unsigned char>(c))) {
+            ++i;
+        } else if (c == '#' && !code_on_line) {
+            // a preprocessor line, with its continuation lines
+            while (i < n && text[i] != '\n') {
+                if (text[i] == '\\' && i + 1 < n && text[i + 1] == '\n') {
+                    ++line;
+                    ++i;
+                }
+                ++i;
+            }
+        } else if (text.compare(i, 2, "//") == 0) {
+            const std::size_t end = std::min(text.find('\n', i), n);
+            std::string comment = text.substr(i, end - i);
+            if (!comment.empty() && comment.back() == '\r') {
+                comment.pop_back();
+            }
+            if (!code_on_line) {
+                src.comment_only[static_cast<std::size_t>(line) - 1] = true;
+            } else if (starts_with(comment, "///<")) {
+                src.trailing[static_cast<std::size_t>(line) - 1] = comment;
+            }
+            i = end;
+        } else if (text.compare(i, 2, "/*") == 0) {
+            const std::size_t end = std::min(text.find("*/", i + 2), n);
+            for (std::size_t k = i; k < end; ++k) {
+                line += text[k] == '\n' ? 1 : 0;
+            }
+            i = std::min(end + 2, n);
+        } else if (is_ident_start(c)) {
+            std::size_t j = i;
+            while (j < n && is_ident_char(text[j])) {
+                ++j;
+            }
+            std::string word = text.substr(i, j - i);
+            const bool raw =
+                word == "R" || word == "u8R" || word == "LR" || word == "uR" || word == "UR";
+            const bool prefix = raw || word == "L" || word == "u" || word == "U" || word == "u8";
+            if (prefix && j < n && text[j] == '"') {
+                i = j;
+                // a raw string ends at )delimiter"; an ordinary one at the next quote that is not
+                // escaped
+                std::size_t end;
+                if (raw) {
+                    const std::size_t open = text.find('(', i);
+                    const std::string close = ")" + text.substr(i + 1, open - i - 1) + "\"";
+                    end = text.find(close, open) + close.size();
+                } else {
+                    end = i + 1;
+                    while (end < n && text[end] != '"') {
+                        end += text[end] == '\\' ? 2U : 1U;
+                    }
+                    ++end;
+                }
+                const int at = line;
+                for (std::size_t k = i; k < std::min(end, n); ++k) {
+                    line += text[k] == '\n' ? 1 : 0;
+                }
+                add('s', "\"\"", at);
+                i = std::min(end, n);
+            } else {
+                add('i', word, line);
+                i = j;
+            }
+            code_on_line = true;
+        } else if (std::isdigit(static_cast<unsigned char>(c)) ||
+                   (c == '.' && i + 1 < n &&
+                    std::isdigit(static_cast<unsigned char>(text[i + 1])))) {
+            std::size_t j = i + 1;
+            while (j < n && (is_ident_char(text[j]) || text[j] == '.' ||
+                             (text[j] == '\'' && j + 1 < n &&
+                              std::isalnum(static_cast<unsigned char>(text[j + 1]))) ||
+                             ((text[j] == '+' || text[j] == '-') &&
+                              std::strchr("eEpP", text[j - 1]) != nullptr))) {
+                ++j;
+            }
+            add('n', text.substr(i, j - i), line);
+            i = j;
+            code_on_line = true;
+        } else if (c == '"' || c == '\'') {
+            std::size_t end = i + 1;
+            while (end < n && text[end] != c) {
+                end += text[end] == '\\' ? 2U : 1U;
+            }
+            add('s', std::string(2, c), line);
+            i = std::min(end + 1, n);
+            code_on_line = true;
+        } else {
+            if (text.compare(i, 2, "::") == 0 || text.compare(i, 2, "->") == 0) {
+                add('p', text.substr(i, 2), line);
+                i += 2;
+            } else if (text.compare(i, 3, "...") == 0) {
+                add('p', "...", line);
+                i += 3;
+            } else {
+                add('p', std::string(1, c), line);
+                ++i;
+            }
+            code_on_line = true;
+        }
+    }
+    return src;
+}
+
+// ---------------------------------------- the declarations
+// ----------------------------------------
+
+// Where a declaration stands: a namespace, a class or an enum, and the names that its members get.
+struct Scope {
+    char kind;              // 'n' namespace, 'c' class, 'e' enum
+    std::string class_name; // the simple name of the class, to find its constructors
+    std::string container;  // the prefix of the container declarations (classes, enums) inside
+    std::string member;     // the prefix of the other declarations inside
+    bool is_public;         // the current access of a class
+};
+
+const std::set<std::string> kSpecifiers = {"inline",    "static",       "constexpr", "consteval",
+                                           "constinit", "virtual",      "explicit",  "extern",
+                                           "mutable",   "thread_local", "friend",    "typedef"};
+const std::set<std::string> kBuiltinTypes = {"int",      "long",   "short",  "char",
+                                             "unsigned", "signed", "double", "float",
+                                             "bool",     "void",   "auto"};
+const std::set<std::string> kNotAName = {"decltype", "alignas",       "noexcept", "requires",
+                                         "sizeof",   "__attribute__", "if"};
+
+// The scanner of one source: its declarations in order, as libclang walks them.
+class Scanner {
+  public:
+    Scanner(const Source &source, std::vector<Decl> &out)
+        : s_(source), t_(source.tokens), out_(out) {}
+
+    // Scans the whole file.
+    void run() {
+        Scope top{'n', "", "", "", true};
+        while (pos_ < t_.size()) {
+            scan_scope(top);
+            if (pos_ < t_.size()) {
+                ++pos_; // an unmatched }
+            }
+        }
+    }
+
+  private:
+    const Source &s_;
+    const std::vector<Token> &t_;
+    std::vector<Decl> &out_;
+    std::size_t pos_ = 0;
+
+    bool at(std::size_t k, const char *text) const {
+        return k < t_.size() && t_[k].text == text && t_[k].kind != 's';
+    }
+    bool ident_at(std::size_t k) const { return k < t_.size() && t_[k].kind == 'i'; }
+
+    // The index after the group that opens at k, counting the one kind of bracket.
+    std::size_t skip_group(std::size_t k, const char *open, const char *close) const {
+        int depth = 0;
+        for (; k < t_.size(); ++k) {
+            if (at(k, open)) {
+                ++depth;
+            } else if (at(k, close) && --depth == 0) {
+                return k + 1;
+            }
+        }
+        return k;
+    }
+
+    // The index after the template parameter list that opens at k.
+    std::size_t skip_angle(std::size_t k) const {
+        int depth = 0;
+        for (; k < t_.size(); ++k) {
+            if (at(k, "<")) {
+                ++depth;
+            } else if (at(k, ">")) {
+                if (--depth == 0) {
+                    return k + 1;
+                }
+            } else if (at(k, "(")) {
+                k = skip_group(k, "(", ")") - 1;
+            } else if (at(k, ";") || at(k, "{")) {
+                return k;
+            }
+        }
+        return k;
+    }
+
+    // The declarations of a scope, up to its closing }.
+    void scan_scope(Scope &scope) {
+        while (pos_ < t_.size() && !at(pos_, "}")) {
+            scan_statement(scope);
+        }
+    }
+
+    // The comment above the line, the way clang attaches it: the lines of // comments directly
+    // above.
+    std::string comment_above(int line) const {
+        std::vector<std::string> rows;
+        for (int k = line - 1; k >= 1 && s_.comment_only[static_cast<std::size_t>(k) - 1]; --k) {
+            const std::string &row = s_.lines[static_cast<std::size_t>(k) - 1];
+            if (starts_with(strip(row), "///<")) {
+                break; // the continuation of a trailing comment of the declaration above
+            }
+            rows.push_back(row);
+        }
+        std::reverse(rows.begin(), rows.end());
+        return join(rows, "\n");
+    }
+
+    void add(const std::string &kind, const std::string &name, int first_line, int last_line,
+             const std::vector<std::string> &params = {}, const std::string &bases = "") {
+        Decl d;
+        d.kind = kind;
+        d.name = name;
+        d.header = s_.rel;
+        // a ///< comment after the declaration wins, with the lines of ///< that continue it; else
+        // the comment above
+        if (last_line >= 1 && !s_.trailing[static_cast<std::size_t>(last_line) - 1].empty()) {
+            d.raw = s_.trailing[static_cast<std::size_t>(last_line) - 1];
+            for (std::size_t k = static_cast<std::size_t>(last_line);
+                 k < s_.lines.size() && s_.comment_only[k] &&
+                 starts_with(strip(s_.lines[k]), "///<");
+                 ++k) {
+                d.raw += "\n" + s_.lines[k];
+            }
+        } else {
+            d.raw = comment_above(first_line);
+        }
+        d.has_comment = !d.raw.empty();
+        d.params = params;
+        d.bases = bases;
+        out_.push_back(std::move(d));
+    }
+
+    struct Statement {
+        std::size_t begin = 0, end = 0; // the tokens, end at the terminator or the brace
+        char how = ';'; // ';' ended by a semicolon, '{' at the brace of a scope, 'b' with a body,
+                        // 'e' unended
+    };
+
+    // The tokens of one statement, and how it ended; the pointer stands after it (before the brace
+    // of a scope).
+    Statement read_statement() {
+        Statement st;
+        st.begin = pos_;
+        int paren = 0;
+        int angle = 0;
+        bool seen_paren = false;
+        bool init_list = false;
+        const std::string &first = t_[pos_].text;
+        const bool scope_like = first == "class" || first == "struct" || first == "union" ||
+                                first == "enum" || first == "namespace" ||
+                                (first == "inline" && at(pos_ + 1, "namespace"));
+        const bool concept_like = first == "concept";
+        for (; pos_ < t_.size(); ++pos_) {
+            const Token &tk = t_[pos_];
+            if (tk.kind != 'p') {
+                continue;
+            }
+            const std::string &x = tk.text;
+            if (x == "(" || x == "[") {
+                seen_paren = seen_paren || (x == "(" && paren == 0 && angle == 0);
+                ++paren;
+            } else if (x == ")" || x == "]") {
+                paren = std::max(0, paren - 1);
+            } else if (paren == 0 && x == "<" && pos_ > st.begin && ident_at(pos_ - 1) &&
+                       t_[pos_ - 1].text != "operator") {
+                ++angle;
+            } else if (paren == 0 && x == ">" && angle > 0) {
+                --angle;
+            } else if (x == ";" && paren == 0) {
+                st.end = pos_++;
+                st.how = ';';
+                return st;
+            } else if (x == "}" && paren == 0) {
+                st.end = pos_;
+                st.how = 'e';
+                return st;
+            } else if (x == ":" && paren == 0 && angle == 0 && seen_paren && !scope_like) {
+                init_list = true;
+            } else if (x == "{") {
+                if (paren > 0 || concept_like) {
+                    pos_ = skip_group(pos_, "{", "}") - 1;
+                    continue;
+                }
+                if (scope_like) {
+                    st.end = pos_;
+                    st.how = '{';
+                    return st;
+                }
+                const Token &prev = t_[pos_ - 1];
+                const bool initializer = prev.text == "=" || (!seen_paren && prev.kind == 'i') ||
+                                         (init_list && prev.kind == 'i' && prev.text != "const" &&
+                                          prev.text != "noexcept");
+                if (initializer) {
+                    pos_ = skip_group(pos_, "{", "}") - 1;
+                    continue;
+                }
+                st.end = pos_;
+                pos_ = skip_group(pos_, "{", "}");
+                st.how = 'b';
+                return st;
+            }
+        }
+        st.end = pos_;
+        st.how = 'e';
+        return st;
+    }
+
+    // One statement of a scope: an access label, a namespace, a class, an enum or another
+    // declaration.
+    void scan_statement(Scope &scope) {
+        if (scope.kind == 'c' && ident_at(pos_) && at(pos_ + 1, ":") &&
+            (t_[pos_].text == "public" || t_[pos_].text == "private" ||
+             t_[pos_].text == "protected")) {
+            scope.is_public = t_[pos_].text == "public";
+            pos_ += 2;
+            return;
+        }
+        if (at(pos_, ";")) {
+            ++pos_;
+            return;
+        }
+        if (scope.kind == 'e') {
+            scan_enumerator(scope);
+            return;
+        }
+        const int first_line = t_[pos_].line;
+        // template <...>, then the declaration
+        bool templated = false;
+        bool explicit_specialization = false;
+        while (ident_at(pos_) && t_[pos_].text == "template") {
+            if (!at(pos_ + 1, "<")) {
+                skip_to_semicolon();
+                return;
+            }
+            const std::size_t after = skip_angle(pos_ + 1);
+            explicit_specialization = after == pos_ + 3;
+            templated = true;
+            pos_ = after;
+        }
+        while (at(pos_, "[") && at(pos_ + 1, "[")) {
+            pos_ = skip_group(pos_, "[", "]");
+        }
+        if (pos_ >= t_.size() || at(pos_, "}")) {
+            return;
+        }
+        const Statement st = read_statement();
+        const std::string &head = t_[st.begin].text;
+        if (st.how == '{') {
+            scan_container(scope, st, first_line, templated, explicit_specialization);
+        } else if (head == "concept" && ident_at(st.begin + 1)) {
+            add("CONCEPT_DECL", scope.member + t_[st.begin + 1].text, first_line, last_line(st));
+        } else if (head == "using") {
+            scan_alias(scope, st, first_line, templated);
+        } else if (head == "TORCH_MODULE" && st.end == st.begin + 4 && at(st.begin + 1, "(") &&
+                   ident_at(st.begin + 2)) {
+            // TORCH_MODULE(Name); declares the class Name (a torch module holder)
+            if (scope.kind != 'c' || scope.is_public) {
+                add("CLASS_DECL", scope.container + t_[st.begin + 2].text, first_line,
+                    last_line(st));
+            }
+        } else if (head == "class" || head == "struct" || head == "union" || head == "enum") {
+            // a forward declaration (class X;) has no declaration of its own, but that of a class
+            // template does
+            if (templated && !specialization_after_template(st) && st.end == st.begin + 2 &&
+                ident_at(st.begin + 1) && (scope.kind != 'c' || scope.is_public)) {
+                add("CLASS_TEMPLATE", scope.container + t_[st.begin + 1].text, first_line,
+                    last_line(st));
+            }
+            return;
+        } else if (head != "static_assert" && head != "friend" && head != "typedef" &&
+                   st.end > st.begin) {
+            scan_declarator(scope, st, first_line, templated);
+        }
+    }
+
+    // Whether the template header just read was template <> (an explicit specialization).
+    bool specialization_after_template(const Statement &st) const {
+        return st.begin >= 3 && at(st.begin - 1, ">") && at(st.begin - 2, "<") &&
+               ident_at(st.begin - 3) && t_[st.begin - 3].text == "template";
+    }
+
+    int last_line(const Statement &st) const {
+        const std::size_t k = std::min(st.end, t_.size() - 1);
+        return t_[k].line;
+    }
+
+    void skip_to_semicolon() {
+        while (pos_ < t_.size() && !at(pos_, ";")) {
+            if (at(pos_, "{")) {
+                pos_ = skip_group(pos_, "{", "}");
+            } else {
+                ++pos_;
+            }
+        }
+        ++pos_;
+    }
+
+    // using Name = type;
+    void scan_alias(const Scope &scope, const Statement &st, int first_line, bool templated) {
+        for (std::size_t k = st.begin + 1; k + 1 < st.end; ++k) {
+            if (at(k + 1, "=") && ident_at(k)) {
+                if (scope.kind == 'c' && !scope.is_public) {
+                    return;
+                }
+                add(templated ? "TYPE_ALIAS_TEMPLATE_DECL" : "TYPE_ALIAS_DECL",
+                    scope.member + t_[k].text, first_line, last_line(st));
+                return;
+            }
+            if (at(k, "=")) {
+                return;
+            }
+        }
+    }
+
+    // enum constants: Name [= value] , ...
+    void scan_enumerator(Scope &scope) {
+        const int line = t_[pos_].line;
+        if (ident_at(pos_)) {
+            add("ENUM_CONSTANT_DECL", scope.member + t_[pos_].text, line, line);
+        }
+        int depth = 0;
+        for (; pos_ < t_.size(); ++pos_) {
+            if (at(pos_, "(") || at(pos_, "{") || at(pos_, "[")) {
+                ++depth;
+            } else if (at(pos_, ")") || at(pos_, "]") || (at(pos_, "}") && depth > 0)) {
+                --depth;
+            } else if (depth == 0 && (at(pos_, ",") || at(pos_, "}"))) {
+                break;
+            }
+        }
+        if (at(pos_, ",")) {
+            ++pos_;
+        }
+    }
+
+    // A namespace, class, struct, union or enum with its body.
+    void scan_container(Scope &scope, const Statement &st, int first_line, bool templated,
+                        bool specialization) {
+        const std::string &key = t_[st.begin].text == "inline" ? "namespace" : t_[st.begin].text;
+        std::size_t k = st.begin + (t_[st.begin].text == "inline" ? 2 : 1);
+        if (key == "namespace") {
+            std::string last;
+            for (; k < st.end; ++k) {
+                if (ident_at(k)) {
+                    last = t_[k].text;
+                }
+            }
+            Scope inner{'n', "", last == "lean" ? "lean::" : "", "", true};
+            pos_ = st.end + 1;
+            scan_scope(inner);
+            ++pos_; // the }
+            return;
+        }
+        // class, struct, union, enum [class|struct] [attributes] Name [final] [: bases] {
+        const bool is_enum = key == "enum";
+        if (is_enum && (at(k, "class") || at(k, "struct"))) {
+            ++k;
+        }
+        while (at(k, "[") && at(k + 1, "[")) {
+            k = skip_group(k, "[", "]");
+        }
+        std::string name;
+        if (ident_at(k) && t_[k].text != "final") {
+            name = t_[k].text;
+            ++k;
+            while (at(k, "::") && ident_at(k + 1)) {
+                name = t_[k + 1].text;
+                k += 2;
+            }
+        }
+        const bool partial = at(k, "<") && !specialization;
+        // the bases follow a single colon
+        std::string bases;
+        std::size_t colon = k;
+        while (colon < st.end && !at(colon, ":")) {
+            ++colon;
+        }
+        if (colon < st.end && !is_enum) {
+            bases = base_names(colon + 1, st.end);
+        }
+        const bool visible = scope.kind != 'c' || scope.is_public;
+        if (name.empty() || partial || !visible) {
+            pos_ = skip_group(st.end, "{", "}");
+            skip_to_semicolon_if_declarator();
+            return;
+        }
+        std::string kind = key == "class"    ? "CLASS_DECL"
+                           : key == "struct" ? "STRUCT_DECL"
+                           : key == "union"  ? "UNION_DECL"
+                                             : "ENUM_DECL";
+        if (templated && !specialization && !is_enum) {
+            kind = "CLASS_TEMPLATE";
+        }
+        const std::string qualified = scope.container + name;
+        add(kind, qualified, first_line, t_[st.end].line, {}, bases);
+        const std::string inside = qualified + "::";
+        Scope inner{is_enum ? 'e' : 'c', name, inside, inside, key != "class"};
+        pos_ = st.end + 1;
+        scan_scope(inner);
+        ++pos_; // the }
+        skip_to_semicolon_if_declarator();
+    }
+
+    // After the } of a class or enum: the declarators of an object, up to the semicolon.
+    void skip_to_semicolon_if_declarator() {
+        while (pos_ < t_.size() && !at(pos_, ";") && !at(pos_, "}")) {
+            pos_ = at(pos_, "{") ? skip_group(pos_, "{", "}") : pos_ + 1;
+        }
+        if (at(pos_, ";")) {
+            ++pos_;
+        }
+    }
+
+    // The base classes between the colon and the brace, the names without qualifiers and arguments.
+    std::string base_names(std::size_t from, std::size_t to) const {
+        std::vector<std::string> names;
+        std::string current;
+        int angle = 0;
+        for (std::size_t k = from; k < to; ++k) {
+            const Token &tk = t_[k];
+            if (tk.text == "<") {
+                ++angle;
+            } else if (tk.text == ">") {
+                --angle;
+            } else if (tk.text == "," && angle == 0) {
+                names.push_back(current);
+                current.clear();
+            } else if (angle == 0 && tk.kind == 'i' && tk.text != "public" &&
+                       tk.text != "protected" && tk.text != "private" && tk.text != "virtual") {
+                current = tk.text; // the last identifier: the name without its qualifiers
+            }
+        }
+        names.push_back(current);
+        std::string out;
+        for (const std::string &name : names) {
+            if (!name.empty()) {
+                out += (out.empty() ? "" : ",") + name;
+            }
+        }
+        return out;
+    }
+
+    // A function, a variable or a data member.
+    void scan_declarator(const Scope &scope, const Statement &st, int first_line, bool templated) {
+        std::size_t k = st.begin;
+        bool is_static = false;
+        while (k < st.end &&
+               (kSpecifiers.count(t_[k].text) != 0 || (at(k, "[") && at(k + 1, "[")))) {
+            if (at(k, "[")) {
+                k = skip_group(k, "[", "]");
+                continue;
+            }
+            is_static = is_static || t_[k].text == "static";
+            if (t_[k].text == "friend" || t_[k].text == "typedef") {
+                return;
+            }
+            ++k;
+        }
+        const bool visible = scope.kind != 'c' || scope.is_public;
+        // the function name: the identifier before the first ( outside <> and (), or an operator
+        std::string name;
+        std::size_t open = 0;
+        bool qualified_out_of_line = false;
+        int angle = 0;
+        for (std::size_t i = k; i < st.end; ++i) {
+            if (ident_at(i) && t_[i].text == "operator") {
+                std::size_t j = i + 1;
+                if (at(j, "(") && at(j + 1, ")")) {
+                    name = "operator()";
+                    open = j + 2;
+                } else {
+                    std::string spelled;
+                    for (; j < st.end && !at(j, "("); ++j) {
+                        const bool word = t_[j].kind == 'i';
+                        spelled +=
+                            (word && !spelled.empty() && is_ident_char(spelled.back()) ? " " : "") +
+                            t_[j].text;
+                    }
+                    name = "operator" +
+                           (!spelled.empty() && is_ident_start(spelled[0]) ? " " : std::string()) +
+                           spelled;
+                    open = j;
+                }
+                qualified_out_of_line = i >= 2 && at(i - 1, "::");
+                break;
+            }
+            if (at(i, "<") && i > k && ident_at(i - 1)) {
+                ++angle;
+            } else if (at(i, ">") && angle > 0) {
+                --angle;
+            } else if (at(i, "=") && angle == 0) {
+                break;
+            } else if (at(i, "(") && angle == 0) {
+                if (i > k && ident_at(i - 1) && kNotAName.count(t_[i - 1].text) == 0) {
+                    name = (i >= 2 && at(i - 2, "~")) ? "~" + t_[i - 1].text : t_[i - 1].text;
+                    qualified_out_of_line = i >= 3 && at(i - 2, "::");
+                    open = i;
+                    break;
+                }
+                i = skip_group(i, "(", ")") - 1;
+            }
+        }
+        if (!name.empty()) {
+            if (starts_with(name, "~") || !visible) {
+                return;
+            }
+            scan_function(scope, st, first_line, templated, name, open, qualified_out_of_line);
+            return;
+        }
+        // variables or data members: in each declarator the last identifier before =, {, [ or a
+        // single :
+        if (!visible) {
+            return;
+        }
+        std::vector<std::string> names;
+        std::string var;
+        angle = 0;
+        int depth = 0;
+        bool skipping = false; // inside an initializer, up to the next comma
+        for (std::size_t i = k; i < st.end; ++i) {
+            if (at(i, "(") || at(i, "{") || at(i, "[")) {
+                depth += 1;
+                skipping = skipping || at(i, "{") || at(i, "[");
+            } else if (at(i, ")") || at(i, "}") || at(i, "]")) {
+                depth -= 1;
+            } else if (at(i, "<") && i > k && ident_at(i - 1)) {
+                ++angle;
+            } else if (at(i, ">") && angle > 0) {
+                --angle;
+            } else if (depth == 0 && angle == 0 && at(i, ",")) {
+                if (!var.empty()) {
+                    names.push_back(var);
+                }
+                var.clear();
+                skipping = false;
+            } else if (depth == 0 && angle == 0 && (at(i, "=") || at(i, ":"))) {
+                skipping = true;
+            } else if (depth == 0 && angle == 0 && !skipping && ident_at(i)) {
+                var = t_[i].text;
+            }
+        }
+        if (!var.empty()) {
+            names.push_back(var);
+        }
+        for (const std::string &v : names) {
+            if (kBuiltinTypes.count(v) == 0 && v != "const") {
+                add(scope.kind == 'c' && !is_static ? "FIELD_DECL" : "VAR_DECL", scope.member + v,
+                    first_line, last_line(st));
+            }
+        }
+    }
+
+    // A function declared at `open`, the ( of its parameters.
+    void scan_function(const Scope &scope, const Statement &st, int first_line, bool templated,
+                       const std::string &name, std::size_t open, bool out_of_line) {
+        const std::size_t close = skip_group(open, "(", ")") - 1;
+        std::string kind;
+        if (starts_with(name, "operator ") && !templated) {
+            kind = "CONVERSION_FUNCTION";
+        } else if (templated) {
+            kind = "FUNCTION_TEMPLATE";
+        } else if (scope.kind == 'c' && name == scope.class_name) {
+            kind = "CONSTRUCTOR";
+        } else if (scope.kind == 'c' || out_of_line) {
+            kind = "CXX_METHOD";
+        } else {
+            kind = "FUNCTION_DECL";
+        }
+        add(kind, scope.member + name, first_line, last_line(st), parameters(open + 1, close));
+    }
+
+    // The parameter types between the parentheses, as written.
+    std::vector<std::string> parameters(std::size_t from, std::size_t to) const {
+        std::vector<std::string> out;
+        std::size_t begin = from;
+        int depth = 0;
+        int angle = 0;
+        auto flush = [&](std::size_t end) {
+            if (end > begin) {
+                std::string type = parameter_type(begin, end);
+                if (!type.empty()) {
+                    out.push_back(type);
+                }
+            }
+            begin = end + 1;
+        };
+        for (std::size_t k = from; k < to; ++k) {
+            if (at(k, "(") || at(k, "[") || at(k, "{")) {
+                ++depth;
+            } else if (at(k, ")") || at(k, "]") || at(k, "}")) {
+                --depth;
+            } else if (at(k, "<") && k > from && ident_at(k - 1)) {
+                ++angle;
+            } else if (at(k, ">") && angle > 0) {
+                --angle;
+            } else if (at(k, ",") && depth == 0 && angle == 0) {
+                flush(k);
+            }
+        }
+        flush(to);
+        return out;
+    }
+
+    // The type of one parameter: the tokens without the default value and the name.
+    std::string parameter_type(std::size_t begin, std::size_t end) const {
+        int depth = 0;
+        int angle = 0;
+        for (std::size_t k = begin; k < end; ++k) {
+            if (at(k, "(") || at(k, "[") || at(k, "{")) {
+                ++depth;
+            } else if (at(k, ")") || at(k, "]") || at(k, "}")) {
+                --depth;
+            } else if (at(k, "<") && k > begin && ident_at(k - 1)) {
+                ++angle;
+            } else if (at(k, ">") && angle > 0) {
+                --angle;
+            } else if (at(k, "=") && depth == 0 && angle == 0) {
+                end = k;
+                break;
+            }
+        }
+        std::vector<std::string> words;
+        for (std::size_t k = begin; k < end; ++k) {
+            words.push_back(t_[k].text);
+        }
+        if (words.empty() || (words.size() == 1 && (words[0] == "void" || words[0] == "..."))) {
+            return "";
+        }
+        // the name: a last identifier that is not part of the type
+        const std::string &last = words.back();
+        const bool named = words.size() >= 2 && ident_at(end - 1) &&
+                           kBuiltinTypes.count(last) == 0 && last != "const" &&
+                           words[words.size() - 2] != "::";
+        if (named) {
+            words.pop_back();
+        }
+        return spell(words);
+    }
+
+    // The tokens of a type as a compiler prints it: "const Tensor &", "std::vector<int>".
+    static std::string spell(const std::vector<std::string> &words) {
+        std::string out;
+        for (const std::string &w : words) {
+            if (!out.empty()) {
+                const char last = out.back();
+                const bool tight =
+                    w == "::" || w == "," || w == ">" || w == ")" || w == "]" || w == "..." ||
+                    w == "[" || w == "<" ||
+                    (w == "(" &&
+                     (last == '<' ||
+                      (out.size() >= 8 && out.compare(out.size() - 8, 8, "decltype") == 0))) ||
+                    last == ':' || last == '<' || last == '(' || last == '[' ||
+                    ((w == "&" || w == "*") && (last == '&' || last == '*')) ||
+                    (last == '*' && w == "const");
+                out += tight ? "" : " ";
+            }
+            out += w;
+        }
+        return out;
+    }
+};
+
+// ---------------------------------------- the table of names
+// ---------------------------------------
+
+// Every declaration of the headers by qualified name, in the order of first appearance.
+struct Table {
+    std::vector<std::string> order;
+    std::unordered_map<std::string, std::vector<Decl>> names;
+};
+
+// The identifier of the k-th (0-based) declaration of a qualified name: Zonotope_plus,
+// Zonotope_plus_2.
+std::string key_of(const std::string &name, std::size_t k) {
+    const std::string base = replace_all(name, "::", "_");
+    return k == 0 ? base : base + "_" + std::to_string(k + 1);
+}
+
+std::string last_part(const std::string &qualified) {
+    const std::size_t at = qualified.rfind("::");
+    return at == std::string::npos ? qualified : qualified.substr(at + 2);
+}
+
+// The text of a raw comment as a docstring: the comment signs removed, the lines of a paragraph
+// joined by a space, the paragraphs separated by an empty line.
+std::string clean(const std::string &raw) {
+    std::vector<std::string> rows;
+    for (std::string row : split_lines(strip(raw))) {
+        std::size_t a = 0;
+        while (a < row.size() && std::isspace(static_cast<unsigned char>(row[a]))) {
+            ++a;
+        }
+        for (const char *sign : {"///<", "//!<", "///", "//!", "//", "/**<", "/**", "*/", "*"}) {
+            if (row.compare(a, std::char_traits<char>::length(sign), sign) == 0) {
+                a += std::char_traits<char>::length(sign);
+                if (a < row.size() && std::isspace(static_cast<unsigned char>(row[a]))) {
+                    ++a;
+                }
+                break;
+            }
+        }
+        row = row.substr(std::min(a, row.size()));
+        while (!row.empty() && std::isspace(static_cast<unsigned char>(row.back()))) {
+            row.pop_back();
+        }
+        if (!starts_with(row, "NOLINT")) {
+            rows.push_back(row);
+        }
+    }
+    std::vector<std::string> paragraphs;
+    std::string current;
+    for (const std::string &row : rows) {
+        if (!strip(row).empty()) {
+            current += (current.empty() ? "" : " ") + strip(row);
+        } else if (!current.empty()) {
+            paragraphs.push_back(current);
+            current.clear();
+        }
+    }
+    if (!current.empty()) {
+        paragraphs.push_back(current);
+    }
+    std::string out;
+    for (const std::string &p : paragraphs) {
+        out += (out.empty() ? "" : "\n\n") + p;
+    }
+    return out;
+}
+
+// A parameter type as the help shows it: without const and without a leading cora:: (and what
+// follows it).
+std::string simple_type(const std::string &type) {
+    static const std::regex noise(R"(\bconst\s+|\bcora::(\w+::)*)");
+    static const std::regex trailing_ref(R"(\s*&$)");
+    return strip(std::regex_replace(std::regex_replace(type, noise, ""), trailing_ref, ""));
+}
+
+// ---------------------------------------- the records ----------------------------------------
+
+struct Module {
+    const char *prefix;
+    const char *module;
+};
+const Module kModules[] = {{"cont_set/", "sets"},
+                           {"matrix_set/", "sets"},
+                           {"cont_dynamics/", "dynamics"},
+                           {"hybrid_dynamics/", "dynamics"},
+                           {"nn/rl/", "nn.rl"},
+                           {"nn/", "nn"},
+                           {"specification/", "specification"},
+                           {"global/plot/", "plotting"},
+                           {"global/expr/", "tensor"},
+                           {"global/oracle/", "lean"},
+                           {"", "cora"}};
+const Module kGroups[] = {{"cont_dynamics/algorithms", "algorithms"},
+                          {"cont_dynamics/linear_sys_dt", "discrete time"},
+                          {"cont_dynamics/nonlinear_sys_dt", "discrete time"},
+                          {"cont_dynamics/linear_arx", "discrete time"},
+                          {"cont_dynamics/nonlinear_arx", "discrete time"},
+                          {"hybrid_dynamics", "hybrid"},
+                          {"cont_dynamics/neur_net_contr_sys", "controlled"},
+                          {"cont_dynamics/linear_sys/", "continuous"},
+                          {"cont_dynamics/nonlinear_sys/", "continuous"},
+                          {"cont_dynamics/lin_param_sys", "continuous"},
+                          {"cont_dynamics/nonlin_das_sys", "continuous"}};
+
+// The record kind of a declaration kind, "" for a kind the help does not show.
+std::string record_kind(const std::string &kind) {
+    if (kind == "CLASS_DECL" || kind == "STRUCT_DECL" || kind == "CLASS_TEMPLATE" ||
+        kind == "ENUM_DECL") {
+        return "class";
+    }
+    if (kind == "CONSTRUCTOR") {
+        return "constructor";
+    }
+    if (kind == "CXX_METHOD" || kind == "FUNCTION_TEMPLATE") {
+        return "method";
+    }
+    if (kind == "FIELD_DECL") {
+        return "property";
+    }
+    if (kind == "FUNCTION_DECL") {
+        return "function";
+    }
+    return "";
+}
+
+std::vector<std::string> split_on(const std::string &s, const std::string &sep) {
+    std::vector<std::string> out;
+    std::size_t from = 0;
+    for (std::size_t at = s.find(sep); at != std::string::npos; at = s.find(sep, from)) {
+        out.push_back(s.substr(from, at - from));
+        from = at + sep.size();
+    }
+    out.push_back(s.substr(from));
+    return out;
+}
+
+
+class Generator {
+  public:
+    Generator(fs::path root, fs::path out) : root_(std::move(root)), out_(std::move(out)) {}
+
+    // Reads everything and writes the files; the exit code of the program.
+    int run() {
+        read_headers();
+        read_bindings();
+        if (!failures_.empty()) {
+            for (const std::string &f : failures_) {
+                std::cerr << "gen_docs: " << f << "\n";
+            }
+            return 1;
+        }
+        write_if_changed(out_ / "global" / "python" / "docstrings.h", docstrings_header());
+        write_if_changed(out_ / "global" / "python" / "docstrings.cpp", docstrings_source());
+        write_if_changed(out_ / "global" / "doc_records.cpp", records_source());
+        write_if_changed(out_ / "documented_names.txt", documented_names());
+        return 0;
+    }
+
+  private:
+    fs::path root_, out_;
+    Table table_;
+    std::map<std::string, std::string> used_; // the keys the bindings use, with their text
+    std::set<std::string> bound_;             // the qualified names the Python package binds
+    std::vector<std::string> failures_;
+
+    // The headers of include/, sorted, and the declarations of each.
+    void read_headers() {
+        std::vector<std::string> headers;
+        for (const auto &entry : fs::recursive_directory_iterator(root_ / "include")) {
+            if (entry.path().extension() == ".h") {
+                const std::string rel = fs::relative(entry.path(), root_).generic_string();
+                if (!(rel.size() >= 11 && rel.compare(rel.size() - 11, 11, "cora/cora.h") == 0)) {
+                    headers.push_back(rel);
+                }
+            }
+        }
+        std::sort(headers.begin(), headers.end());
+        for (const std::string &rel : headers) {
+            const Source src = lex(rel, read_file(root_ / rel));
+            const auto opened =
+                std::count_if(src.tokens.begin(), src.tokens.end(),
+                              [](const Token &t) { return t.kind == 'p' && t.text == "{"; });
+            const auto closed =
+                std::count_if(src.tokens.begin(), src.tokens.end(),
+                              [](const Token &t) { return t.kind == 'p' && t.text == "}"; });
+            if (opened != closed) {
+                failures_.push_back(
+                    rel + ": the braces do not match, so the scanner cannot read the header");
+            }
+            std::vector<Decl> decls;
+            Scanner(src, decls).run();
+            for (Decl &d : decls) {
+                if (starts_with(last_part(d.name), "~")) {
+                    continue;
+                }
+                if (table_.names.find(d.name) == table_.names.end()) {
+                    table_.order.push_back(d.name);
+                }
+                table_.names[d.name].push_back(std::move(d));
+            }
+        }
+    }
+
+    // The keys the bindings use (docs::<key>), each with the text of its declaration.
+    void read_bindings() {
+        std::vector<fs::path> files;
+        for (const auto &entry :
+             fs::directory_iterator(root_ / "src" / "global" / "python" / "bindings")) {
+            const std::string name = entry.path().filename().string();
+            if (starts_with(name, "bind_") && entry.path().extension() == ".cpp") {
+                files.push_back(entry.path());
+            }
+        }
+        std::sort(files.begin(), files.end());
+        // key -> its declaration: the first declaration, in the order of the table, that has the
+        // key
+        std::unordered_map<std::string, const Decl *> by_key;
+        for (const std::string &name : table_.order) {
+            const auto &found = table_.names[name];
+            for (std::size_t k = 0; k < found.size(); ++k) {
+                if (found[k].has_comment) {
+                    by_key.emplace(key_of(name, k), &found[k]);
+                }
+            }
+        }
+        static const std::regex use(R"(\bdocs::(\w+))");
+        for (const fs::path &file : files) {
+            const std::string text = read_file(file);
+            for (std::sregex_iterator it(text.begin(), text.end(), use), end; it != end; ++it) {
+                const std::string key = (*it)[1];
+                const auto found = by_key.find(key);
+                if (found == by_key.end()) {
+                    failures_.push_back(file.filename().string() + ": docs::" + key +
+                                        " has no declaration with a comment in include/");
+                    continue;
+                }
+                used_[key] = clean(found->second->raw);
+                const Decl &d = *found->second;
+                // the Python package binds a name that is not a constructor or hidden
+                if (d.kind != "CONSTRUCTOR" && !starts_with(last_part(d.name), "_")) {
+                    bound_.insert(replace_all(d.name, "lean::", "lean."));
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------- the files ----------------------------------------
+
+    // The text as adjacent string literals of at most 100 bytes, one per line, without the last
+    // line break.
+    static std::string literal(const std::string &text) {
+        std::string out;
+        std::string line = "    \"";
+        std::size_t width = 0;
+        for (const char c : text) {
+            std::string piece;
+            const unsigned char u = static_cast<unsigned char>(c);
+            if (c == '\\') {
+                piece = "\\\\";
+            } else if (c == '"') {
+                piece = "\\\"";
+            } else if (c == '\n') {
+                piece = "\\n";
+            } else if (u < 0x20 || u >= 0x7f) {
+                char buffer[8];
+                std::snprintf(buffer, sizeof buffer, "\\%03o", static_cast<unsigned>(u));
+                piece = buffer;
+            } else {
+                piece = std::string(1, c);
+            }
+            if (width + piece.size() > 100) {
+                out += line + "\"\n";
+                line = "    \"";
+                width = 0;
+            }
+            line += piece;
+            width += piece.size();
+        }
+        return out + line + "\"";
+    }
+
+    static std::string banner(const std::string &name, const std::string &what) {
+        return "// " + name + " - " + what +
+               "\n//\n// Written by tools/gen_docs from the comments of include/ during the build; "
+               "never edit it.\n\n";
+    }
+
+    // The constants of the bindings: the declaration of each.
+    std::string docstrings_header() const {
+        std::string out =
+            banner("docstrings.h", "the docstrings of the Python bindings, declared (generated)");
+        out += "#pragma once\n\nnamespace cora::docs {\n\n";
+        for (const auto &entry : used_) {
+            out += "extern const char *const " + entry.first + ";\n";
+        }
+        return out + "\n} // namespace cora::docs\n";
+    }
+
+    // The text of a key: an operation that takes alg ends with the call of help that lists the
+    // algorithms.
+    std::string with_help(const std::string &key, const std::string &text) const {
+        const std::size_t us = key.find('_');
+        if (us == std::string::npos || us == 0) {
+            return text;
+        }
+        const std::string cls = key.substr(0, us);
+        std::string op = key.substr(us + 1);
+        static const std::regex numbered(R"(^(.+?)_\d+$)");
+        std::smatch m;
+        if (std::regex_match(op, m, numbered)) {
+            op = m[1];
+        }
+        if (algorithm_operations().count({cls, op}) == 0) {
+            return text;
+        }
+        return text + "\n\nThe algorithms (alg) and their options: cora.help(" + cls + "." + op +
+               ", \"alg\").";
+    }
+
+    const std::set<std::pair<std::string, std::string>> &algorithm_operations() const {
+        static std::set<std::pair<std::string, std::string>> found;
+        if (found.empty()) {
+            const std::string text =
+                read_file(root_ / "include/cora/cont_dynamics/algorithms/register_algorithm.h");
+            static const std::regex op(R"(Operation<(\w+),\s*\w+,\s*(\w+),)");
+            for (std::sregex_iterator it(text.begin(), text.end(), op), end; it != end; ++it) {
+                found.insert({(*it)[1], (*it)[2]});
+            }
+        }
+        return found;
+    }
+
+    std::string docstrings_source() const {
+        std::string out =
+            banner("docstrings.cpp", "the docstrings of the Python bindings (generated)");
+        out += "#include \"global/python/docstrings.h\"\n\nnamespace cora::docs {\n\n";
+        for (const auto &entry : used_) {
+            out += "// " + entry.first + "\nconst char *const " + entry.first + " =\n" +
+                   literal(with_help(entry.first, entry.second)) + ";\n\n";
+        }
+        return out + "} // namespace cora::docs\n";
+    }
+
+    // The first block of // lines of a source file, the comment signs removed; "" if the file is
+    // missing.
+    std::string file_block(const std::string &rel, const std::string &parent,
+                           const std::string &member, const std::string &kind) const {
+        (void)parent;
+        const std::string folder = fs::path(rel).parent_path().generic_string();
+        std::string stem = member;
+        if (kind == "constructor" || kind == "class") {
+            stem = fs::path(rel).stem().string();
+        }
+        const fs::path path = root_ / "src" / folder / (stem + ".cpp");
+        const std::string base = path.filename().string();
+        if (!fs::exists(path) || base == "basic.cpp" || base == "operators.cpp" ||
+            base == "conversions.cpp") {
+            return "";
+        }
+        std::vector<std::string> lines;
+        for (const std::string &line : split_lines(read_file(path))) {
+            if (!starts_with(line, "//")) {
+                break;
+            }
+            lines.push_back(line.size() > 2 && line[2] == ' ' ? line.substr(3) : line.substr(2));
+        }
+        std::string out = join(lines, "\n");
+        while (!out.empty() && std::isspace(static_cast<unsigned char>(out.back()))) {
+            out.pop_back();
+        }
+        return out;
+    }
+
+    // The record of one declaration; kind "" if the help does not show it.
+    Record record_of(const std::string &qualified, const Decl &d,
+                     const std::map<std::string, std::string> &primary) const {
+        Record r;
+        std::string kind = record_kind(d.kind);
+        if (kind.empty() || !d.has_comment) {
+            return r;
+        }
+        const std::string dotted = replace_all(qualified, "lean::", "lean.");
+        const std::vector<std::string> parts = split_on(dotted, "::");
+        std::string member = parts.back();
+        std::string parent = join(std::vector<std::string>(parts.begin(), parts.end() - 1), ".");
+        if (kind == "method" || kind == "function") {
+            if (parent.empty() && starts_with(member, "operator")) {
+                const auto found = primary.find(d.header);
+                parent =
+                    found == primary.end() ? "" : replace_all(found->second, "lean::", "lean.");
+            }
+            kind = !parent.empty() ? (starts_with(member, "operator") ? "operator" : "method")
+                                   : "function";
+        }
+        if (kind == "class") {
+            parent.clear();
+            member = join(parts, ".");
+        }
+        const std::string rel = d.header.substr(d.header.find("include/cora/") + 13);
+        r.qualified = dotted;
+        r.name = kind == "class" ? member : (!parent.empty() ? parent + "." + member : member);
+        r.parent = parent;
+        r.kind = kind;
+        for (const Module &m : kModules) {
+            if (starts_with(rel, m.prefix)) {
+                r.module = m.module;
+                break;
+            }
+        }
+        if (r.module == "dynamics" && starts_with(rel, "cont_dynamics/algorithms/")) {
+            r.module = "dynamics.alg";
+        }
+        for (const Module &g : kGroups) {
+            if (starts_with(rel, g.prefix)) {
+                r.group = g.module;
+                break;
+            }
+        }
+        if (r.module == "cora") {
+            r.group = fs::path(rel).stem().string();
+        }
+        r.bases = kind == "class" ? d.bases : "";
+        r.comment = clean(d.raw);
+        if (kind == "method" || kind == "function" || kind == "constructor" || kind == "class") {
+            r.block = file_block(rel, parent, member, kind);
+        }
+        if (kind == "method" || kind == "function" || kind == "constructor" || kind == "operator") {
+            std::vector<std::string> types;
+            types.reserve(d.params.size());
+            for (const std::string &p : d.params) {
+                types.push_back(simple_type(p));
+            }
+            r.signature = "(" + join(types, ", ") + ")";
+        }
+        return r;
+    }
+
+    std::string records_source() const {
+        // the first top-level class of each header: the owner of its free operators
+        std::map<std::string, std::string> primary;
+        for (const std::string &name : table_.order) {
+            for (const Decl &d : table_.names.at(name)) {
+                const bool top = replace_all(name, "lean::", "").find("::") == std::string::npos;
+                if ((d.kind == "CLASS_DECL" || d.kind == "STRUCT_DECL" ||
+                     d.kind == "CLASS_TEMPLATE") &&
+                    top) {
+                    primary.emplace(d.header, name);
+                }
+            }
+        }
+        std::vector<Record> records;
+        for (const std::string &name : table_.order) {
+            for (const Decl &d : table_.names.at(name)) {
+                Record r = record_of(name, d, primary);
+                if (!r.kind.empty()) {
+                    r.order = records.size();
+                    records.push_back(std::move(r));
+                }
+            }
+        }
+        // sorted by name, then kind, then the order of the headers
+        std::sort(records.begin(), records.end(), [](const Record &a, const Record &b) {
+            return std::tie(a.name, a.kind, a.order) < std::tie(b.name, b.kind, b.order);
+        });
+        // the block of a file once per name: the overloads share their file
+        std::set<std::pair<std::string, std::string>> shown;
+        for (Record &r : records) {
+            if (!shown.insert({r.name, r.block}).second) {
+                r.block.clear();
+            }
+        }
+        std::string out = banner("doc_records.cpp",
+                                 "the records of help, one per documented declaration (generated)");
+        out +=
+            "#include \"global/doc_index.h\"\n\n#include <cstddef>\n\nnamespace cora::detail {\n\n";
+        out += "// the records, sorted by name\nconst DocRecord doc_records[] = {\n";
+        for (const Record &r : records) {
+            out += "    // " + r.name + " (" + r.kind + ")\n    {\n";
+            for (const std::string *field : {&r.name, &r.parent, &r.kind, &r.module, &r.group,
+                                             &r.bases, &r.comment, &r.block, &r.signature}) {
+                out += (field->empty() ? "    \"\"" : literal(*field)) + ",\n";
+            }
+            out +=
+                std::string("    ") + (bound_.count(r.qualified) != 0 ? "true" : "false") + "},\n";
+        }
+        out += "};\n\n// the number of records\nconst std::size_t doc_record_count = " +
+               std::to_string(records.size()) + ";\n\n";
+        return out + "} // namespace cora::detail\n";
+    }
+
+    // The qualified names that have a comment, one per line: tests/python/test_docstrings.py checks
+    // with it that no binding keeps a text of its own where a header has a comment.
+    std::string documented_names() const {
+        std::set<std::string> names;
+        for (const std::string &name : table_.order) {
+            for (const Decl &d : table_.names.at(name)) {
+                if (d.has_comment) {
+                    names.insert(replace_all(name, "lean::", "lean."));
+                }
+            }
+        }
+        std::string out;
+        for (const std::string &name : names) {
+            out += name + "\n";
+        }
+        return out;
+    }
+
+    // Writes the file unless it already has this text, so that the build does not recompile it.
+    static void write_if_changed(const fs::path &path, const std::string &text) {
+        if (fs::exists(path) && read_file(path) == text) {
+            return;
+        }
+        fs::create_directories(path.parent_path());
+        std::ofstream out(path, std::ios::binary);
+        out << text;
+    }
+};
+
+} // namespace
+
+// ----------------------------------------  MAIN  ---------------------------------------- //
+
+int main(int argc, char **argv) {
+    if (argc != 3) {
+        std::cerr << "usage: gen_docs <repository> <output directory>\n";
+        return 2;
+    }
+    return Generator(argv[1], argv[2]).run();
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
