@@ -1,21 +1,21 @@
-// vertices - the vertices of the whole plane
+// vertices - the vertices of the whole space
 //
-// The vertices of the interval (-Inf, Inf)^2. R^0 has no interval (Error::out_of_domain).
+// The corners of the interval (-Inf, Inf)^n. R^0 has no interval (Error::out_of_domain).
 //
 // Syntax:
 //           V = F.vertices();
 //
 // Inputs:
-//           F - the whole space of dimension 2
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           V - the four corners (+-Inf, +-Inf)
+//           V - the 2^n corners (2^n, n), each coordinate +-Inf
 //
-// See also: vertices_3d, Interval::vertices
+// See also: ContSet::vertices, Interval::vertices
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -25,15 +25,18 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
-
-#include <vector>
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Outline> Fullspace::vertices_impl() const { return interval_impl().vertices(); }
+Tensor Fullspace::vertices_impl() const {
+    // 1. the corners of the interval
+    return interval_impl().vertices();
+}
 
 } // namespace cora::sets
 

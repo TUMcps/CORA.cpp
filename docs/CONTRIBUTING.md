@@ -890,9 +890,10 @@ and what lies on top (`zorder`). It puts resolved layers into a `Figure` (one pa
 
 A new frontend or a new plot option is added to the core, never to a wrapper.
 
-**A new set gets plotted** by implementing `project`, `interval` (one dimension), `vertices` (two)
-and `vertices_3d` (three); `plot(S, dims)` then works in 1-D, 2-D and 3-D, in a reach plot and in
-TikZ. The three-dimensional faces are the convex hull of the vertices (`hull_faces`).
+**A new set gets plotted** by implementing `project`, `interval` (one dimension) and `vertices` (a
+tensor (batch..., p, n), exact or an enclosure); `plot(S, dims)` then works in 1-D, 2-D and 3-D, in a
+reach plot and in TikZ. The plot draws the convex hull of the vertices: counter-clockwise in two
+dimensions (`planar_hull`), its faces in three (`hull_faces`).
 
 **A plot option** (say `{.dashed = true}`):
 1. add the field to `PlotOptions` in `plot.h` and use it in `plot.cpp`, so that it ends up in a layer;

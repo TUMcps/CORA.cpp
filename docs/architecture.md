@@ -233,7 +233,8 @@ vertices, CORA's colors, the union of overlapping sets, z-order) and puts it int
 - The writers draw layers and decide nothing: SVG (C++, Jupyter) and pgfplots (`Figure::tikz`, one
   `\addplot` per layer, a `groupplot` for a grid) are in the core, and matplotlib draws the same
   layers from Python.
-- Dimensions: one is a bar, two a polygon, three the faces of the convex hull of `vertices_3d`.
+- Dimensions: one is a bar, two the polygon of the convex hull of `vertices`, three the faces of that
+  hull.
 - TikZ colors are those of cora-macs by name (`CORAcolorReachSet`, ...) or explicit RGB; vertices
   within a tolerance of the line through their neighbors are dropped, and the coordinates can go
   to tables beside the file.
@@ -281,8 +282,8 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
 
 **Extension from Python.**
 - A Python subclass of `cora.sets.ContSet` (through a pybind11 trampoline) implements `_dim`,
-  `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` and
-  `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
+  `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` (an array
+  (p, n)) and `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
   its pairs registered with `cora.sets.register_binary`), plotting and specifications.
 - `@cora.dynamics.register_algorithm(LinearSys.reach, "my_alg")` adds an algorithm to
   the registry of the library (see Registries below).

@@ -12,8 +12,8 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
-// Reviewed:      04-December-2026 (Tobias Ladner)
+// Last update:   09-December-2026
+// Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@contSet/contSet.m
@@ -31,7 +31,6 @@
 #include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/mask.h"
 #include "cora/global/error.h"
-#include "cora/global/geometry.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
@@ -149,11 +148,9 @@ class ContSet {
     /// The projection onto the dimensions `dims` (0-based), in that order.
     Set project(const std::vector<int64_t> &dims) const;
 
-    /// The vertices of a two-dimensional set, one polygon per batch member.
-    std::vector<Outline> vertices() const;
-
-    /// The vertices of a three-dimensional set, one list per batch member, in no particular order.
-    std::vector<std::vector<Point3>> vertices_3d() const;
+    /// The vertices (batch..., p, n) on the set's backend: exact for a polytopic set, an enclosure
+    /// (their convex hull contains the set) for a curved one; a member with fewer repeats its last.
+    Tensor vertices() const;
 
     /// A description of the set as text: what `std::cout << S` prints.
     std::string display() const;
@@ -268,8 +265,7 @@ class ContSet {
     virtual Interval interval_impl() const = 0;
     virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
     virtual Set project_impl(const std::vector<int64_t> &dims) const = 0;
-    virtual std::vector<Outline> vertices_impl() const = 0;
-    virtual std::vector<std::vector<Point3>> vertices_3d_impl() const = 0;
+    virtual Tensor vertices_impl() const = 0;
     virtual std::string display_impl() const = 0;
 
     // The unchecked forms that a class may implement; the others raise Error::noops.

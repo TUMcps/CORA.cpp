@@ -1,24 +1,26 @@
-// vertices - polygons that enclose a constrained polynomial zonotope, for plotting
+// vertices - points whose convex hull contains a constrained polynomial zonotope (an enclosure)
 //
-// The set is split along its longest generators (split_longest_gen) four times; a piece whose
-// constraint cannot hold (the interval enclosure of the rows' polynomial, PolyLevelSet::lhs, misses
-// 0) is dropped, and each other piece is drawn as its zonotope (zonotope("drop")). CORA plots the
-// union of the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
+// In the plane the set is split along its longest generators (split_longest_gen) four times; a
+// piece whose constraint cannot hold (the interval enclosure of the rows' polynomial,
+// PolyLevelSet::lhs, misses 0) is dropped, and the hull (priv_plane_hull) of the vertices of the
+// zonotopes of the other pieces is the polygon around the set, counter-clockwise. In any other
+// dimension the vertices of the zonotope zonotope(). The points need not lie on the boundary, and
+// a set whose pieces all drop gives none (p = 0). CORA plots the union of the split pieces.
 //
 // Syntax:
 //           V = cPZ.vertices();
 //
 // Inputs:
-//           -
+//           cPZ - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           V - one polygon per piece
+//           V - points (p, n) whose convex hull contains cPZ, counter-clockwise in the plane
 //
-// See also: con_poly_zono.h
+// See also: ContSet::vertices, zonotope, split_longest_gen
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -26,10 +28,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/cont_set/private/priv_plane_hull.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
-#include "cora/global/error.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cstddef>
 #include <utility>
@@ -82,31 +86,26 @@ std::vector<ConPolyZono> aux_halve(const std::vector<ConPolyZono> &pieces) {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Outline> ConPolyZono::vertices_impl() const {
-    // 1. start with the set
+Tensor ConPolyZono::vertices_impl() const {
+    // 1. elsewhere than the plane: the vertices of the zonotope
+    if (dim() != 2) {
+        return zonotope().vertices();
+    }
+    // 2. start with the set
     std::vector<ConPolyZono> pieces = {*this};
-    // 2. four rounds of halving, the pieces that cannot hold dropped
+    // 3. four rounds of halving, the pieces that cannot hold dropped
     for (int round = 0; round < 4; ++round) {
         pieces = aux_halve(pieces);
     }
-    // 3. the outlines
-    std::vector<Outline> out;
-    // 4. each piece drawn as its zonotope
+    // 4. no points yet, room for those of every piece
+    std::vector<Tensor> points;
+    points.reserve(pieces.size());
+    // 5. the vertices of the zonotope of each piece
     for (const ConPolyZono &S : pieces) {
-        for (Outline &P : S.zonotope("drop").vertices()) {
-            out.push_back(std::move(P));
-        }
+        points.push_back(S.zonotope("drop").vertices());
     }
-    // 5. the outlines
-    return out;
-}
-
-std::vector<std::vector<Point3>> ConPolyZono::vertices_3d_impl() const {
-    // 1. a 3-D plot is not available
-    CORA_FAIL(
-        Error::not_supported,
-        "vertices_3d: a constrained polynomial zonotope has no 3-D plot (CORA's plot3D splits "
-        "it into constrained zonotopes); plot zonotope() instead");
+    // 6. their hull, counter-clockwise
+    return priv_plane_hull(points, poly_.center());
 }
 
 } // namespace cora::sets

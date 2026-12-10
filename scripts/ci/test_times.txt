@@ -147,7 +147,6 @@
 0.0 cont_set/capsule/test_capsule_stack
 0.0 cont_set/capsule/test_capsule_support_function
 0.1 cont_set/capsule/test_capsule_vertices
-0.0 cont_set/capsule/test_capsule_vertices_3d
 0.4 cont_set/capsule/test_capsule_volume
 0.0 cont_set/capsule/test_capsule_zonotope
 0.0 cont_set/con_poly_zono/test_con_poly_zono
@@ -262,7 +261,6 @@
 0.0 cont_set/cont_set/test_cont_set_unite
 0.0 cont_set/cont_set/test_cont_set_uplus
 0.0 cont_set/cont_set/test_cont_set_vertices
-0.0 cont_set/cont_set/test_cont_set_vertices_3d
 0.0 cont_set/ellipsoid/test_ellipsoid_ball_radius
 0.0 cont_set/ellipsoid/test_ellipsoid_cart_prod
 0.0 cont_set/ellipsoid/test_ellipsoid_center
@@ -300,7 +298,6 @@
 0.0 cont_set/ellipsoid/test_ellipsoid_support_function
 0.0 cont_set/ellipsoid/test_ellipsoid_unite
 0.0 cont_set/ellipsoid/test_ellipsoid_vertices
-0.0 cont_set/ellipsoid/test_ellipsoid_vertices_3d
 0.0 cont_set/ellipsoid/test_ellipsoid_volume
 0.0 cont_set/ellipsoid/test_ellipsoid_zonotope
 0.0 cont_set/empty_set/test_empty_set_ball_radius
@@ -330,7 +327,6 @@
 0.0 cont_set/empty_set/test_empty_set_representsa
 0.0 cont_set/empty_set/test_empty_set_support_function
 0.0 cont_set/empty_set/test_empty_set_vertices
-0.0 cont_set/empty_set/test_empty_set_vertices_3d
 0.0 cont_set/empty_set/test_empty_set_volume
 0.0 cont_set/fullspace/test_fullspace_ball_radius
 0.0 cont_set/fullspace/test_fullspace_box
@@ -359,7 +355,6 @@
 0.0 cont_set/fullspace/test_fullspace_representsa
 0.0 cont_set/fullspace/test_fullspace_support_function
 0.0 cont_set/fullspace/test_fullspace_vertices
-0.0 cont_set/fullspace/test_fullspace_vertices_3d
 0.0 cont_set/fullspace/test_fullspace_volume
 0.0 cont_set/interval/test_interval_abs
 0.0 cont_set/interval/test_interval_abs_matrix
@@ -469,7 +464,6 @@
 0.0 cont_set/interval/test_interval_vertcat
 0.0 cont_set/interval/test_interval_vertex_matrices
 0.0 cont_set/interval/test_interval_vertices
-0.0 cont_set/interval/test_interval_vertices_3d
 0.0 cont_set/interval/test_interval_volume
 0.0 cont_set/interval/test_interval_volume_matrix
 0.0 cont_set/interval/test_interval_zonotope
@@ -743,7 +737,6 @@
 0.0 cont_set/zonotope/test_zonotope_unite
 0.0 cont_set/zonotope/test_zonotope_vertex_matrices
 0.0 cont_set/zonotope/test_zonotope_vertices
-0.0 cont_set/zonotope/test_zonotope_vertices_3d
 0.0 cont_set/zonotope/test_zonotope_volume
 0.0 cont_set/zonotope/test_zonotope_zonotope_norm
 155.3 conventions

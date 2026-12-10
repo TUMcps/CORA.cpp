@@ -131,11 +131,12 @@ class Operations(unittest.TestCase):
         self.assertTrue(np.all(cora.sets.Capsule(zonotope).contains(zonotope)))
 
     def test_vertices_and_random(self):
-        # the outline has two half circles of 500 points, closed by the first
-        outline = self.C.vertices()[0]
-        self.assertEqual(outline.shape, (1001, 2))
-        points3 = capsule([0.0, 0.0, 0.0], [0.0, 0.0, 2.0], 1.0).vertices_3d()[0]
-        self.assertEqual(points3.shape, (400, 3))
+        # the circumscribed outline has two half circles of 500 points; in space a zonotope's corners
+        outline = np.asarray(self.C.vertices())
+        self.assertEqual(outline.shape, (1000, 2))
+        points3 = np.asarray(capsule([0.0, 0.0, 0.0], [0.0, 0.0, 2.0], 1.0).vertices())
+        self.assertEqual(points3.shape[1], 3)
+        self.assertGreaterEqual(points3[:, 2].max(), 3.0)
         rng = cora.Rng(11)
         R = cora.sets.Capsule.generate_random(
             rng, dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0]), radius=0.25

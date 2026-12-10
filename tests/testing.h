@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
@@ -129,9 +130,47 @@ inline std::vector<double> random_direction(cora::Rng &rng, int n) {
     return d;
 }
 
+/// The rows of member b of the vertices V (batch..., p, n), each a point of n numbers.
+inline std::vector<std::vector<double>> vertex_rows(const cora::Tensor &V, std::size_t b = 0) {
+    const auto n = static_cast<std::size_t>(V.size(-1)), p = static_cast<std::size_t>(V.size(-2));
+    const std::vector<double> v = V.data();
+    std::vector<std::vector<double>> rows;
+    for (std::size_t k = 0; k < p; ++k) {
+        const auto at = v.begin() + static_cast<std::ptrdiff_t>((b * p + k) * n);
+        rows.emplace_back(at, at + static_cast<std::ptrdiff_t>(n));
+    }
+    return rows;
+}
+
+/// The largest value of d . x over the rows x of member b of the vertices V.
+inline double vertex_support(const cora::Tensor &V, const std::vector<double> &d,
+                             std::size_t b = 0) {
+    double best = -HUGE_VAL;
+    for (const std::vector<double> &x : vertex_rows(V, b)) {
+        double s = 0;
+        for (std::size_t i = 0; i < x.size(); ++i) {
+            s += d[i] * x[i];
+        }
+        best = std::max(best, s);
+    }
+    return best;
+}
+
 /// The support function of any set along the host direction d, as a number.
 inline double support(const cora::sets::ContSet &S, const std::vector<double> &d) {
     return S.support_function(vec(d)).data()[0];
+}
+
+/// Whether the convex hull of the vertices V (a single member) contains the set S: in 20 random
+/// directions the vertices reach at least its support function, up to tol.
+inline bool vertices_enclose(const cora::sets::ContSet &S, const cora::Tensor &V, cora::Rng &rng,
+                             double tol = 1e-9) {
+    bool ok = true;
+    for (int k = 0; k < 20; ++k) {
+        const std::vector<double> d = random_direction(rng, int(S.dim()));
+        ok = ok && vertex_support(V, d) >= support(S, d) - tol;
+    }
+    return ok;
 }
 
 /// Whether calling f throws.

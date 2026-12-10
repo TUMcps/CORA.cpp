@@ -193,17 +193,17 @@ class ContSetInterface(unittest.TestCase):
         self.assertEqual(F.rand_point(4, rng=cora.Rng(1)).shape, (4, 3))
         with self.assertRaises(cora.errors.NotSupported):
             cora.sets.Fullspace(0).rand_point(1, rng=cora.Rng(1))
-        self.assertEqual(len(cora.sets.Fullspace(2).vertices()[0]), 4)
-        self.assertEqual(len(cora.sets.Fullspace(3).vertices_3d()[0]), 8)
+        self.assertEqual(len(cora.sets.Fullspace(2).vertices()), 4)
+        self.assertEqual(len(cora.sets.Fullspace(3).vertices()), 8)
         self.assertIn("dimension: 3", repr(F))
         with self.assertRaises(cora.errors.WrongValue):
             F.project([3])
         with self.assertRaises(cora.errors.NotSupported):
-            cora.sets.Fullspace(3).vertices()
+            cora.sets.Fullspace(0).vertices()
 
     # the vertices of a bounded projection
     def test_vertices_are_the_corners_of_the_box(self):
-        corners = cora.sets.Fullspace(2).vertices()[0]
+        corners = np.asarray(cora.sets.Fullspace(2).vertices())
         self.assertEqual({tuple(np.sign(p)) for p in corners}, {(1, 1), (1, -1), (-1, 1), (-1, -1)})
         self.assertTrue(all(np.isinf(p).all() for p in corners))
 

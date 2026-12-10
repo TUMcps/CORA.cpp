@@ -25,7 +25,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
 #include "cora/global/geometry.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -38,8 +37,6 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-using namespace cora::sets;
 
 namespace cora::plotting {
 

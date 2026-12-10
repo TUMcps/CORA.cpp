@@ -120,7 +120,7 @@ class Bindings(unittest.TestCase):
         # the zonotope's bound in the direction e1 reaches the interval's upper end
         self.assertGreaterEqual(float(np.asarray(S.support_function(np.array([1.0, 0.0])))),
                                 float(I.sup[0]) - 1e-9)
-        self.assertGreater(len(S.vertices()), 0)
+        self.assertGreater(np.asarray(S.vertices()).shape[0], 0)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

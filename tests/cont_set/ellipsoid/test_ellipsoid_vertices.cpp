@@ -1,13 +1,15 @@
-// test_ellipsoid_vertices - Ellipsoid vertices: the outline of a planar ellipsoid
+// test_ellipsoid_vertices - Ellipsoid vertices: a circumscribed polygon, an enclosing zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/vertices_.m
+// CORA: contSet/@ellipsoid/plot3D.m
 // PROPERTY: contSet/@ellipsoid/vertices_.m
+// PROPERTY: contSet/@ellipsoid/plot3D.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -33,42 +35,53 @@ using test::check;
 
 namespace {
 
-/// Stated property: every vertex is on the boundary and the outline is counter-clockwise.
-void vertices_property(const std::string &b) {
+/// Stated property: every vertex is at 1 / cos(pi / 256) in the norm of the ellipsoid (the polygon
+/// is circumscribed), the outline is counter-clockwise, and its hull contains the ellipsoid.
+void vertices_in_the_plane(const std::string &b) {
     Rng rng(139);
+    const double out = 1 / std::cos(std::acos(-1.0) / 256);
     for (int k = 0; k < 3; ++k) {
         const Ellipsoid E = test::random_ellipsoid(rng, 2);
-        const Outline V = E.vertices()[0];
-        check(V.size() == 256, b + ": 256 vertices");
-        std::vector<double> flat;
-        for (const Point &p : V) {
-            flat.insert(flat.end(), {p[0], p[1]});
+        const Tensor V = E.vertices();
+        check(V.shape() == Shape{256, 2}, b + ": 256 vertices");
+        bool outside = true;
+        for (const double x : test::norms_of(E, V)) {
+            outside = outside && std::abs(x - out) < 1e-6;
         }
-        const Tensor P = Tensor::from_data(flat, {256, 2});
-        bool boundary = true;
-        for (const double x : test::norms_of(E, P)) {
-            boundary = boundary && std::abs(x - 1.0) < 1e-6;
-        }
-        check(boundary, b + ": on the boundary");
+        check(outside, b + ": just outside the boundary");
         // the shoelace sum is twice the area, positive for a counter-clockwise outline
+        const std::vector<std::vector<double>> p = test::vertex_rows(V);
         double area = 0;
-        for (std::size_t i = 0; i < V.size(); ++i) {
-            const Point &p = V[i], &q = V[(i + 1) % V.size()];
-            area += p[0] * q[1] - q[0] * p[1];
+        for (std::size_t i = 0; i < p.size(); ++i) {
+            area += p[i][0] * p[(i + 1) % p.size()][1] - p[(i + 1) % p.size()][0] * p[i][1];
         }
         check(area > 0 && std::abs(area / 2 - E.volume().item()) < 0.01 * E.volume().item(),
               b + ": counter-clockwise, area near pi sqrt(det Q)");
+        check(test::vertices_enclose(E, V, rng), b + ": the hull contains the ellipsoid");
     }
 }
 
-/// The empty ellipsoid and another dimension are refused; with the checks off a valid call works.
+/// In one dimension the two ends; in space and in four dimensions an enclosing zonotope's vertices.
+void vertices_beyond_the_plane(const std::string &b) {
+    check(test::close(Ellipsoid(test::vec({1}), Tensor({{4.0}})).vertices(), {-1, 3}) ||
+              test::close(Ellipsoid(test::vec({1}), Tensor({{4.0}})).vertices(), {3, -1}),
+          b + ": 1 -+ 2 in one dimension");
+    Rng rng(149);
+    for (const int n : {3, 4}) {
+        const Ellipsoid E = test::random_ellipsoid(rng, n);
+        check(test::vertices_enclose(E, E.vertices(), rng),
+              b + ": the hull contains the ellipsoid in " + std::to_string(n) + "D");
+    }
+    check(Ellipsoid(Tensor::eye(3)).vertices().size(-2) == 20 * 19 + 2,
+          b + ": a zonotope of 20 generators in space");
+}
+
+/// The empty ellipsoid is refused; with the checks off a valid call works.
 void checks_and_their_switch() {
     check(test::raises([] { Ellipsoid::empty(2).vertices(); }, Error::empty_set),
           "vertices: empty");
-    check(test::raises([] { Ellipsoid(Tensor::eye(3)).vertices(); }, Error::not_supported),
-          "vertices: 3D set");
     ChecksScope off(false);
-    check(Ellipsoid(Tensor::eye(2)).vertices()[0].size() == 256,
+    check(Ellipsoid(Tensor::eye(2)).vertices().size(-2) == 256,
           "vertices: works with the checks off");
 }
 
@@ -78,7 +91,10 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { vertices_property(b); });
+    test::for_each_backend([](const std::string &b) {
+        vertices_in_the_plane(b);
+        vertices_beyond_the_plane(b);
+    });
     checks_and_their_switch();
     return test::finish("ellipsoid vertices");
 }

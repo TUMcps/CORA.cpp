@@ -1,4 +1,4 @@
-// test_polygon_vertices - Polygon::vertices: one counter-clockwise outline per piece
+// test_polygon_vertices - Polygon::vertices: the corners of the pieces, each once
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -13,12 +13,14 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/polygon/polygon.h"
-#include "cora/global/error.h"
+#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "polygon_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -31,19 +33,25 @@ using test::check;
 
 namespace {
 
-/// Stated property: every outline turns left only, and its points are stored vertices.
-void outlines() {
+/// Stated property: the vertices are the extreme corners of the pieces, each listed once, and
+/// their hull is that of the polygon.
+void corners_of_the_pieces() {
     Rng rng(13);
     const Polygon pgon = test::random_polygon(rng, 3);
-    const std::vector<Outline> loops = pgon.vertices();
-    bool left = loops.size() == 3;
-    for (const Outline &o : loops) {
-        for (std::size_t i = 0; i < o.size(); ++i) {
-            const Point a = o[i], b = o[(i + 1) % o.size()], c = o[(i + 2) % o.size()];
-            left = left && (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+    const std::vector<std::vector<double>> V = test::vertex_rows(pgon.vertices());
+    std::size_t corners = 0;
+    for (const Polytope &P : pgon.pieces()) {
+        for (const std::vector<double> &x : test::vertex_rows(P.vertices())) {
+            corners += std::count(V.begin(), V.end(), x) == 1 ? 1 : 0;
         }
     }
-    check(left, "vertices: counter-clockwise convex outlines, one per piece");
+    std::vector<std::vector<double>> sorted = V;
+    std::sort(sorted.begin(), sorted.end());
+    check(corners >= V.size() && std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end(),
+          "vertices: every corner of a piece, each once");
+    check(test::vertices_enclose(pgon, pgon.vertices(), rng),
+          "vertices: the hull holds the polygon");
+    check(test::unit_square().vertices().size(-2) == 4, "vertices: the four corners of the square");
 }
 
 } // namespace
@@ -52,12 +60,13 @@ void outlines() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    outlines();
-    check(test::raises([] { test::l_shape().vertices_3d(); }, Error::not_supported),
-          "vertices: a polygon has no three-dimensional vertices");
+    corners_of_the_pieces();
+    check(Polygon::empty().vertices().shape() == Shape{0, 2},
+          "vertices: the empty polygon has none");
     {
         ChecksScope off(false);
-        check(test::unit_square().vertices().size() == 1, "vertices: the same with the checks off");
+        check(test::unit_square().vertices().size(-2) == 4,
+              "vertices: the same with the checks off");
     }
     return test::finish("polygon vertices");
 }

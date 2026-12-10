@@ -79,7 +79,7 @@ class ZonoBundle(unittest.TestCase):
         # enlarging scales the members
         enlarged = squares().enlarge(2.0)
         np.testing.assert_array_equal(enlarged.zonotopes[0].generators, 2.0 * np.eye(2))
-        self.assertEqual(squares().vertices()[0].shape, (4, 2))
+        self.assertEqual(np.asarray(squares().vertices()).shape, (4, 2))
 
     def test_intersect_and_cart_prod(self):
         zB = squares()

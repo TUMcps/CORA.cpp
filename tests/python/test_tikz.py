@@ -277,7 +277,8 @@ def read(path):
 
 
 class Square(cora.sets.ContSet):
-    """A square with many collinear points on each edge, for the thinning."""
+    """A square with many almost collinear points on each edge (bulging out by 1e-7, so that the
+    hull of the plot keeps them), for the thinning."""
 
     def _dim(self): return 2
     def _center(self): return cora.Tensor([0.0, 0.0])
@@ -285,9 +286,9 @@ class Square(cora.sets.ContSet):
     def _project(self, dims): return self
     def _vertices(self):
         t = np.linspace(0, 1, 100, endpoint=False)
-        z, o = np.zeros_like(t), np.ones_like(t)
-        return [np.concatenate([np.stack([t, z], 1), np.stack([o, t], 1), np.stack([1 - t, o], 1),
-                                np.stack([z, 1 - t], 1)])]
+        z, o = -1e-7 * t * (1 - t), 1 + 1e-7 * t * (1 - t)
+        return np.concatenate([np.stack([t, z], 1), np.stack([o, t], 1), np.stack([1 - t, o], 1),
+                               np.stack([1 - o, 1 - t], 1)])
 
 
 if __name__ == "__main__":

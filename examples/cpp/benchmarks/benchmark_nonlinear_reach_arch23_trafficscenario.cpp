@@ -172,7 +172,7 @@ std::vector<double> aux_values(const std::vector<Expr> &e, const std::vector<dou
 
 /// The occupancy of the set S of the car (x, y, phi): f(p) + A (X - p) + 1/2 quadMap(X - p, Q) +
 /// the cubic remainder, with X the set times the body; its vertices, as the script computes.
-std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zonotope &vehicle) {
+Tensor aux_occupancy(const Body &body, const Zonotope &S, const Zonotope &vehicle) {
     const Zonotope X = S.project({3, 4, 1}).as<Zonotope>().reduce(8).cart_prod(vehicle);
     const std::vector<double> p = X.center().data();
     const Zonotope D = X - X.center();
@@ -286,7 +286,7 @@ bool aux_run(const std::string &name) {
     std::size_t polygons = 0;
     for (const std::vector<Zonotope> &segment : R) {
         for (const Zonotope &S : segment) {
-            polygons += aux_occupancy(body, S, vehicle).size();
+            polygons += aux_occupancy(body, S, vehicle).size(-2) > 0 ? 1 : 0;
         }
     }
     // the script's contains(U, U_) with U = [-0.7, 0.7] x [-11, 11]

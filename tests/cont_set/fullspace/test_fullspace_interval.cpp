@@ -35,7 +35,7 @@ void interval_has_infinite_bounds(const std::string &b) {
     check(I.inf().data() == std::vector<double>({-kInf, -kInf}) &&
               I.sup().data() == std::vector<double>({kInf, kInf}),
           b + ": (-Inf, Inf)^2");
-    check(Fullspace(2).vertices()[0].size() == 4, b + ": four corners in the plane");
+    check(Fullspace(2).vertices().size(-2) == 4, b + ": four corners in the plane");
 }
 
 /// R^0 has no interval, as CORA; the checks off give the same answer elsewhere.

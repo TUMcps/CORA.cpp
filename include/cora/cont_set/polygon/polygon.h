@@ -26,15 +26,16 @@
 //           n - the dimension, 2
 //
 // Outputs:
-//           pgon - the union of the pieces; the region inside the boundary; the region of the
-//             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
+//           pgon - the union of the pieces; the region inside the boundary; the convex hull of the
+//             vertices of S (S if it is polytopic, an enclosure if curved); the empty polygon (no
+//             piece)
 //
 // See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   08-December-2026
-// Reviewed:      08-December-2026 (Tobias Ladner)
+// Last update:   09-December-2026
+// Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polygon/polygon.m
@@ -83,7 +84,8 @@ class Polygon : public ContSet {
     /// pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
-    /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
+    /// A two-dimensional set as a polygon: the convex hull of its vertices, which is the set if it
+    /// is polytopic and an enclosure if it is curved.
     explicit Polygon(const ContSet &S);
 
 
@@ -171,8 +173,7 @@ class Polygon : public ContSet {
     Interval interval_impl() const override;
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
-    std::vector<Outline> vertices_impl() const override;
-    std::vector<std::vector<Point3>> vertices_3d_impl() const override;
+    Tensor vertices_impl() const override;
     std::string display_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     bool is_bounded_impl() const override;

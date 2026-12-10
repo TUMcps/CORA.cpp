@@ -120,10 +120,6 @@ ConZonotope priv_agreement(const ConZonotope &cz1, const ConZonotope &cz2, const
 /// the set is empty. A convex set contains the set exactly if it contains these points.
 Tensor priv_vertex_candidates(const ConZonotope &cz);
 
-/// The convex hull of the points (2, K) as a polygon, counter-clockwise (a point or a segment for
-/// a flat set, none for K = 0).
-Outline priv_hull_polygon(const Tensor &V);
-
 
 // Linear programs ---------------------------------------------------------------------------------
 

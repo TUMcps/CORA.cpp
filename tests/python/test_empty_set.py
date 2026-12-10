@@ -91,7 +91,7 @@ class EmptySet(unittest.TestCase):
         self.assertIsInstance(P, cora.sets.EmptySet)
         self.assertEqual(P.dim, 2)
         self.assertEqual(self.E.lift(5, [0, 3]).dim, 5)
-        self.assertEqual(self.E.vertices(), [])
+        self.assertEqual(np.asarray(self.E.vertices()).shape, (0, 2))
         with self.assertRaises(cora.errors.WrongValue):
             self.E.project([2])
         with self.assertRaises(cora.errors.WrongValue):

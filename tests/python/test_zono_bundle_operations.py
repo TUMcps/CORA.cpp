@@ -154,13 +154,13 @@ class QueriesAndSampling(unittest.TestCase):
         self.assertAlmostEqual(zB.support_function(np.array([1.0, 1.0])), 3.0)
         self.assertAlmostEqual(zB.support_function(np.array([-1.0, 0.0])), 1.0)
         self.assertLess(cora.sets.ZonoBundle.empty(2).support_function(np.array([1.0, 0.0])), -1e300)
-        corners = zB.vertices()[0]
+        corners = np.asarray(zB.vertices())
         self.assertEqual(corners.shape, (4, 2))
         self.assertAlmostEqual(corners[:, 0].max(), 2.0)
         self.assertAlmostEqual(corners[:, 0].min(), -1.0)
         cube = np.eye(3)
         cubes = cora.sets.ZonoBundle([zonotope(np.zeros(3), cube), zonotope(np.ones(3), cube)])
-        self.assertEqual(cubes.vertices_3d()[0].shape, (8, 3))
+        self.assertEqual(np.asarray(cubes.vertices()).shape, (8, 3))
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.support_function(np.array([1.0]))
 

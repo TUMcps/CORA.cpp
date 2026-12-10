@@ -9,7 +9,7 @@
 // Outputs:
 //           m - whether S is an interval matrix or a matrix zonotope (elements of rank 2)
 //
-// See also: ContSet::project, ContSet::vertices, ContSet::vertices_3d
+// See also: ContSet::project, ContSet::vertices
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026

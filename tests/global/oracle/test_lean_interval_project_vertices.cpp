@@ -1,11 +1,12 @@
 // test_lean_interval_project_vertices - Interval::project and Interval::vertices against CORALean
 //
-// The corners are the same doubles; CORA.cpp lists them counter-clockwise from the lower left, the
-// oracle in its own order, so the two lists are compared as sets of corners, each bit for bit.
+// The corners are the same doubles; CORA.cpp lists them in Gray code order (counter-clockwise from
+// the lower left in the plane), the oracle in its own order, so the two lists are compared as sets
+// of corners, each bit for bit, in two, three and five dimensions.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@interval/project.m
@@ -21,7 +22,6 @@
 #include "testing.h"
 
 #include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -33,16 +33,17 @@ using namespace cora::sets;
 
 namespace {
 
-using Corner = std::array<double, 2>;
+using Corner = std::vector<double>;
 
-/// The corners of the oracle's (2, k) matrix, in a canonical order.
-std::vector<Corner> aux_corners(const Tensor &V) {
+/// The corners of the oracle's (n, k) matrix, in a canonical order.
+std::vector<Corner> aux_corners(const Tensor &V, std::size_t n) {
     const std::vector<double> d = V.data();
-    const std::size_t k = d.size() / 2;
-    std::vector<Corner> corners;
-    corners.reserve(k);
+    const std::size_t k = d.size() / n;
+    std::vector<Corner> corners(k, Corner(n));
     for (std::size_t i = 0; i < k; ++i) {
-        corners.push_back({d[i], d[k + i]});
+        for (std::size_t r = 0; r < n; ++r) {
+            corners[i][r] = d[r * k + i];
+        }
     }
     std::sort(corners.begin(), corners.end());
     return corners;
@@ -66,17 +67,14 @@ int main() {
             }
         }
     });
-    // the corners of a planar interval
+    // the corners of an interval, compared as sets: CORA.cpp lists them in Gray code order
     test::oracle::run("interval.vertices", [](test::oracle::Random &rnd) {
-        for (int i = 0; i < 4; ++i) {
-            const Interval I = rnd.box(2);
-            std::vector<Corner> mine;
-            const std::vector<Outline> polygons = I.vertices();
-            for (const auto &p : polygons[0]) {
-                mine.push_back({p[0], p[1]});
-            }
+        for (const int n : {2, 3, 5}) {
+            const Interval I = rnd.box(n);
+            std::vector<Corner> mine = test::vertex_rows(I.vertices());
             std::sort(mine.begin(), mine.end());
-            const std::vector<Corner> theirs = aux_corners(lean::Interval(I).vertices().V.gather());
+            const std::vector<Corner> theirs =
+                aux_corners(lean::Interval(I).vertices().V.gather(), std::size_t(n));
             test::check(mine == theirs, "interval.vertices: the same corners, bit for bit");
         }
     });

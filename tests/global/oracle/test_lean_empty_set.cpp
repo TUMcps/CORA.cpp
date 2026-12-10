@@ -141,7 +141,7 @@ int main() {
         }));
     test::oracle::run("emptySet.vertices", [](Random &) {
         const lean::Tensor V = lean::EmptySet(2).vertices();
-        check(EmptySet(2).vertices().empty() && V.rows() == 2, V.cols() == 0);
+        check(EmptySet(2).vertices().numel() == 0 && V.rows() == 2, V.cols() == 0);
     });
     // the oracle's empty interval is crossed (inf > sup), CORA.cpp's has no columns: both are empty
     test::oracle::run(

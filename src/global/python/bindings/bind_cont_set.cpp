@@ -26,7 +26,6 @@
 
 #include <array>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -76,35 +75,10 @@ class PyContSet : public ContSet {
         py::gil_scoped_acquire gil;
         return set_of(call("_project", dims));
     }
-    std::vector<Outline> vertices_impl() const override {
+    // the vertices come from the Python subclass, an array (..., p, n)
+    Tensor vertices_impl() const override {
         py::gil_scoped_acquire gil;
-        std::vector<Outline> out;
-        for (const py::handle &p : call("_vertices")) {
-            const auto a = py::array_t < double,
-                       py::array::c_style | py::array::forcecast > ::ensure(p);
-            Outline polygon;
-            for (py::ssize_t i = 0; i < a.shape(0); ++i) {
-                polygon.push_back({a.at(i, 0), a.at(i, 1)});
-            }
-            out.push_back(polygon);
-        }
-        return out;
-    }
-    // the 3-D vertices come from the Python subclass, one array per face
-    std::vector<std::vector<Point3>> vertices_3d_impl() const override {
-        py::gil_scoped_acquire gil;
-        std::vector<std::vector<Point3>> out;
-        for (const py::handle &p : call("_vertices_3d")) {
-            const auto a = py::array_t < double,
-                       py::array::c_style | py::array::forcecast > ::ensure(p);
-            std::vector<Point3> corners;
-            corners.reserve(static_cast<std::size_t>(a.shape(0)));
-            for (py::ssize_t i = 0; i < a.shape(0); ++i) {
-                corners.push_back({a.at(i, 0), a.at(i, 1), a.at(i, 2)});
-            }
-            out.push_back(corners);
-        }
-        return out;
+        return tensor_of(call("_vertices"), "_vertices");
     }
     std::string display_impl() const override {
         py::gil_scoped_acquire gil;
@@ -296,26 +270,8 @@ void bind_cont_set(py::module_ &m) {
             },
             py::arg("dims"), docs::ContSet_project)
         .def(
-            "vertices",
-            [](const ContSet &S) {
-                py::list polygons;
-                for (const Outline &p : S.vertices()) {
-                    polygons.append(polygon_array(p));
-                }
-                return polygons;
-            },
+            "vertices", [](const ContSet &S) { return values(S.vertices()); },
             docs::ContSet_vertices)
-        .def(
-            "vertices_3d",
-            [](const ContSet &S) {
-                // the corner lists of the faces
-                py::list corners;
-                for (const std::vector<Point3> &p : S.vertices_3d()) {
-                    corners.append(points3_array(p));
-                }
-                return corners;
-            },
-            docs::ContSet_vertices_3d)
         .def("is_bounded", &ContSet::is_bounded, docs::ContSet_is_bounded)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),
              docs::ContSet_is_full_dim)

@@ -14,6 +14,7 @@
 //           Point3 n = cross(a, b);
 //           Point3 x = add(a, b, s);
 //           Point3 y = scale(a, s);
+//           Outline h = planar_hull(points);
 //
 // Inputs:
 //           p - a point of the plane
@@ -22,6 +23,7 @@
 //           b - a point (of the plane for segment_distance, of space otherwise)
 //           outline - the vertices of a polygon in order
 //           s - a factor; optional for add, default: 1
+//           points - points of the plane, in any order, repeats allowed
 //
 // Outputs:
 //           z - the cross product p_x q_y - p_y q_x
@@ -33,6 +35,7 @@
 //           n - the cross product a x b
 //           x - a + s b
 //           y - s a
+//           h - the vertices of the convex hull of the points, counter-clockwise
 //
 // See also: cora/cont_set/cont_set.h, cora/global/plot/geometry.h
 
@@ -116,6 +119,10 @@ inline Point3 sub(const Point3 &a, const Point3 &b) { return add(a, b, -1); }
 
 /// The point a scaled by s.
 inline Point3 scale(const Point3 &a, double s) { return {a[0] * s, a[1] * s, a[2] * s}; }
+
+/// The vertices of the convex hull of the points, counter-clockwise from the least by x, then y;
+/// collinear points are dropped, one or two distinct points are their own hull.
+Outline planar_hull(std::vector<Point> points);
 
 } // namespace cora
 

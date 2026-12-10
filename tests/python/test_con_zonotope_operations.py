@@ -48,14 +48,14 @@ class ConZonotopeOperations(unittest.TestCase):
 
     def test_vertices(self):
         # the corners of the hexagon in the plane, of a cut cube in space
-        corners = hexagon().vertices()[0]
+        corners = np.asarray(hexagon().vertices())
         self.assertEqual(corners.shape, (6, 2))
         for corner in ([1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]):
             self.assertTrue(np.any(np.all(np.isclose(corners, corner), axis=1)))
         plane = cora.sets.ConZonotope(np.zeros(3), np.eye(3), np.array([[1.0, 1.0, 1.0]]), np.array([0.0]))
-        self.assertEqual(plane.vertices_3d()[0].shape, (6, 3))
-        self.assertEqual(cora.sets.ConZonotope(np.zeros(2), np.eye(2)).vertices()[0].shape, (4, 2))
-        self.assertEqual(cora.sets.ConZonotope.empty(2).vertices()[0].shape[0], 0)
+        self.assertEqual(np.asarray(plane.vertices()).shape, (6, 3))
+        self.assertEqual(np.asarray(cora.sets.ConZonotope(np.zeros(2), np.eye(2)).vertices()).shape, (4, 2))
+        self.assertEqual(np.asarray(cora.sets.ConZonotope.empty(2).vertices()).shape[0], 0)
 
     def test_rand_point_and_the_conversions(self):
         # sampled points and the corners are inside every conversion

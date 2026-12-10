@@ -31,11 +31,12 @@ using test::check;
 
 namespace {
 
-void the_empty_set_has_no_polygon(const std::string &b) {
-    check(EmptySet(2).vertices().empty(), b + ": no polygon");
+void the_empty_set_has_no_vertex(const std::string &b) {
+    check(EmptySet(2).vertices().shape() == Shape{0, 2}, b + ": no vertex, (0, 2)");
+    check(EmptySet(3).vertices().shape() == Shape{0, 3}, b + ": no vertex, (0, 3)");
 }
 
-/// Plotting needs project, interval, vertices and vertices_3d: the empty set draws nothing.
+/// Plotting needs project, interval and vertices: the empty set draws nothing.
 void the_empty_set_plots_as_nothing(const std::string &b) {
     for (const std::vector<int64_t> &dims : {std::vector<int64_t>{0}, {0, 1}, {0, 1, 2}}) {
         Figure fig;
@@ -49,12 +50,12 @@ void the_empty_set_plots_as_nothing(const std::string &b) {
     }
 }
 
-/// A set of three dimensions has no polygon; with the checks off the result is the same.
+/// A set of dimension zero has no vertex list; with the checks off the result is the same.
 void checks_and_their_switch() {
-    check(test::raises([] { EmptySet(3).vertices(); }, Error::not_supported),
-          "vertices: three dimensions");
+    check(test::raises([] { EmptySet(0).vertices(); }, Error::not_supported),
+          "vertices: dimension zero");
     ChecksScope off(false);
-    check(EmptySet(2).vertices().empty(), "vertices: the same with the checks off");
+    check(EmptySet(2).vertices().numel() == 0, "vertices: the same with the checks off");
 }
 
 } // namespace
@@ -64,7 +65,7 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        the_empty_set_has_no_polygon(b);
+        the_empty_set_has_no_vertex(b);
         the_empty_set_plots_as_nothing(b);
     });
     checks_and_their_switch();

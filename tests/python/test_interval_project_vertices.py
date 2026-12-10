@@ -28,9 +28,9 @@ class ProjectVertices(unittest.TestCase):
         self.assertEqual(P.sup.tolist(), [5.0, 2.0])
 
     def test_vertices_of_a_box_are_its_four_corners(self):
-        V = box([0.0, 1.0], [2.0, 3.0]).vertices()
-        self.assertEqual(len(V), 1)
-        corners = sorted(map(tuple, V[0].tolist()))
+        V = np.asarray(box([0.0, 1.0], [2.0, 3.0]).vertices())
+        self.assertEqual(V.shape, (4, 2))
+        corners = sorted(map(tuple, V.tolist()))
         self.assertEqual(corners, [(0.0, 1.0), (0.0, 3.0), (2.0, 1.0), (2.0, 3.0)])
 
 

@@ -12,7 +12,6 @@
 //           p = L.rand_point(num_samples, rng);
 //           R = L.project(dims);
 //           V = L.vertices();
-//           V = L.vertices_3d();
 //
 // Inputs:
 //           operation - the name of the operation that is refused
@@ -64,12 +63,7 @@ Tensor LevelSet::rand_point_impl(int64_t, Rng &) const { priv_noops("rand_point"
 
 Set LevelSet::project_impl(const std::vector<int64_t> &) const { priv_noops("project", *this); }
 
-std::vector<Outline> LevelSet::vertices_impl() const { priv_noops("vertices", *this); }
-
-std::vector<std::vector<Point3>> LevelSet::vertices_3d_impl() const {
-    // 1. not implemented
-    priv_noops("vertices_3d", *this);
-}
+Tensor LevelSet::vertices_impl() const { priv_noops("vertices", *this); }
 
 } // namespace cora::sets
 
