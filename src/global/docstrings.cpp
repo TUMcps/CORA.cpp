@@ -409,8 +409,10 @@ const char *const ConPolyZono_split_longest_gen =
 
 // ConPolyZono_zonotope
 const char *const ConPolyZono_zonotope =
-    "A zonotope that holds the set: the dependent and the independent generators as rows of "
-    "one matrix, the constraint dropped.";
+    "A zonotope that contains the set: the factor domain cut by the constraints with the "
+    "method, then the zonotope of the polynomial zonotope on it; \"none\" cuts nothing, \"drop\" "
+    "keeps both blocks of generators side by side. Error::empty_set if the cut domain is "
+    "empty.";
 
 // ConZonotope
 const char *const ConZonotope =
@@ -7755,25 +7757,48 @@ const DocRecord doc_records[] = {
      "()", true},
     // ConPolyZono.zonotope (method)
     {"ConPolyZono.zonotope", "ConPolyZono", "method", "sets", "", "",
-     "A zonotope that holds the set: the dependent and the independent generators as rows of "
-     "one matrix, the constraint dropped.",
+     "A zonotope that contains the set: the factor domain cut by the constraints with the "
+     "method, then the zonotope of the polynomial zonotope on it; \"none\" cuts nothing, \"drop\" "
+     "keeps both blocks of generators side by side. Error::empty_set if the cut domain is "
+     "empty.",
      "zonotope - a zonotope that contains a constrained polynomial zonotope\n"
      "\n"
-     "The center and the generators of both blocks, side by side: the exponents and the "
-     "constraint\n"
-     "are dropped, so the zonotope contains the set.\n"
+     "An enclosure: the factor domain [-1, 1]^p is contracted with the constraint rows by the "
+     "method,\n"
+     "the set is restricted to that domain, and the zonotope of the polynomial zonotope that "
+     "results\n"
+     "keeps the odd generators, halves the all-even ones into the center and joins the constants "
+     "to it.\n"
+     "The constraints enter only through the contracted domain; what the contraction leaves is not "
+     "cut.\n"
+     "Raises Error::empty_set if the contraction shows that no point of the domain solves the\n"
+     "constraints and Error::wrong_value for an unknown method.\n"
      "\n"
      "Syntax:\n"
      "          Z = cPZ.zonotope();\n"
+     "          Z = cPZ.zonotope(method);\n"
      "\n"
      "Inputs:\n"
      "          cPZ - a constrained polynomial zonotope of dimension n\n"
+     "          method - the contraction of the factor domain (optional):\n"
+     "            \"linearize\" (default)   the rows as parallel planes, one linear program per "
+     "bound\n"
+     "            \"forwardBackward\"       the forward-backward contractor\n"
+     "            \"polynomial\"            box consistency with the extremal functions of each "
+     "factor\n"
+     "            \"interval\"              the rows as parallel planes, solved for one factor at "
+     "a time\n"
+     "            \"all\"                   all four in turn\n"
+     "            \"none\"                  no contraction: the domain [-1, 1]^p\n"
+     "            \"drop\"                  the exponents and the constraints dropped: both blocks "
+     "of\n"
+     "                                    generators side by side\n"
      "\n"
      "Outputs:\n"
-     "          Z - the zonotope with the center c and the generators [G; GI] (h + q, n)\n"
+     "          Z - the zonotope that contains the set\n"
      "\n"
-     "See also: interval",
-     "()", true},
+     "See also: interval, poly_zonotope, get_subset",
+     "(std::string)", true},
     // ConZonotope (class)
     {"ConZonotope", "", "class", "sets", "", "ContSet",
      "The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear "
