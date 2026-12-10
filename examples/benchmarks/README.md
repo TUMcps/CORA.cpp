@@ -4,8 +4,8 @@
 
 | category | instances run | verdict = ARCH26 | CORA.cpp fastest | speedup vs best ARCH26 tool (median / geo. mean) | speedup vs CORA ARCH26 (median / geo. mean) |
 | --- | --- | --- | --- | --- | --- |
-| AFF | 49 | 41 of 43 in ARCH26 (the 47 run in MATLAB CORA equal its verdict; HEAT04 not run there to the end) | 29 of 35 | 2.6 / 4.6 | 13 / 13 (35 instances) |
-| NLN | 11 | 11 of 11 | 9 of 11 | 2.3 / 3.0 | 5.5 / 7.7 (11 instances) |
+| AFF | 51 | 43 of 43 in ARCH26 (the 47 run in MATLAB CORA equal its verdict; HEAT04 not run there to the end) | 36 of 42 | 3.2 / 4.6 | 10 / 12 (41 instances) |
+| NLN | 11 | 11 of 11 | 9 of 11 | 2.3 / 3.2 | 5.5 / 8.1 (11 instances) |
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 16.8 / 11.7 | 27 / 22 (23 instances) |
 
 <!-- BEGIN overall -->
@@ -13,9 +13,10 @@ Over the 85 instances, 2320 of 2409 rows (96.3%) that they execute and that can 
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
-has a time for it: they leave out PLAN01 and BRKNP01 (ARCH26 verifies them with another setup than
-the script's) and the instances the report does not have (ISS, RAND) and RND01-06 (instances that are
-probably, not certainly, the report's, RND[c]). The AINNCS rows count the Unicycle twice (the script and
+has a time for it: they leave out PLAN01 (no tool of the report verifies it, see its note), the hybrid-automaton rows
+BRKNC01 and BRKNP01 (their rows BRKNC01-sampled and BRKNP01-sampled count) and the instances the report
+does not have (ISS, RAND). RND01-06 run on the competition's instances (RND[c]) and count. The column
+against CORA also leaves out BRKNP01-sampled: CORA's own ARCH26 script does not verify it. The AINNCS rows count the Unicycle twice (the script and
 the report's disturbance) and the Double Pendulum less-robust twice (with the splitting of the initial set
 and as the script), the Docking constraint twice (the script and the polytope with splitting) and the CartPole twice (the script's set and the report's); the speedups leave out the script row, the two Docking rows (no tool has a time for the verdict) and the CartPole report-set row (no tool ran it) from
 the best-tool column and the VCAS rows of JuliaReach, which analyse time points only. Times are single runs
@@ -73,8 +74,8 @@ The expected verdict is that of the ARCH-COMP26 AFF report (Althoff, Carraro, Fo
 Schilling, "ARCH-COMP26 Category Report: Continuous and Hybrid Systems with Linear Continuous Dynamics",
 EPiC Series in Computing 110, pp. 28-51), whose CORA and JuliaReach times were run on the same machine as
 CORA.cpp's. The verdict of CORA.cpp is CORA's `res`; every one equals MATLAB CORA's on the script
-(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below).
-ARCH26 has no ISS, uses the new RND01-06 instead of RAND01/02 (RND[c], run here on the files of CORA's package) and adds HEAT04 (heat50, 125 000
+(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below, both verified here).
+ARCH26 has no ISS, uses the new RND01-06 instead of RAND01/02 (RND[c], the competition's instances) and adds HEAT04 (heat50, 125 000
 states, Krylov), which runs here (its `A` is built from the mesh, not stored). The other instances
 here stay those of the ARCH23 scripts.
 
@@ -138,7 +139,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | RND03 | 1 | 1 | 21.7 | 10/10 bit-exact, 0 property | 37.6 | 37.34 | 37.34 (CORA) [c] | 1.72 |
 | RND04 | 1 | 1 | 1.98 | 2/2 bit-exact, 0 property | 6.13 | 7.77 | 7.77 (CORA) [c] | 3.93 |
 | RND05 | 1 | 1 | 8.99 | 2/2 bit-exact, 0 property | 22.99 | 45.86 | 45.86 (CORA) [c] | 5.1 |
-| RND06 | 1 | 1 | 33.9 | 9/9 bit-exact, 0 property | - | 26.70 | 26.70 (CORA) [c] | 0.789 |
+| RND06 | 1 | 1 | 38.0 | 9/9 bit-exact, 0 property | - | 26.70 | 26.70 (CORA) [c] | 0.703 |
 | SRNA01 | 1 | 1 | 0.511 | 31/31 bit-exact, 0 property | - | 51.87 | 1.09 (JuliaReach) | 2.13 |
 | SRA01 | 1 | 1 | 0.206 | 38/38 bit-exact, 0 property | - | 10.94 | 1.17 (JuliaReach) | 5.69 |
 | SRA02 | 1 | 1 | 0.119 | 41/41 bit-exact, 0 property | - | 17.49 | 1.24 (JuliaReach) | 10.4 |
@@ -160,12 +161,14 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAA01_BND50 | 1 | 1 | 3.51 | 28/31 bit-exact, 3 property | - | 7.77 | 7.77 (CORA) | 2.22 |
 | PLAD01_BND30 | 1 | 1 | 0.302 | 17/18 bit-exact, 0 property | - | 4.03 | 4.03 (CORA) | 13.4 |
 | PLAD01_BND42 | 1 | 1 | 0.0695 | 17/18 bit-exact, 0 property | - | 3.07 | 0.05 (JuliaReach) | 0.72 |
-| PLAN01 | 1 (script: 0) | 0 | 49.4 | 39/44 bit-exact, 5 property | 173 | 162 | 162 (CORA) | - |
+| PLAN01 | 1 (script: 0) | 1 | 89.6 | 39/44 bit-exact, 5 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.102 [b] | 40/42 bit-exact, 2 property | - | 2.28 | 2.28 (CORA) | 22.3 |
 | GRBX02 | 1 | 1 | 0.123 [b] | 40/42 bit-exact, 2 property | - | 2.44 | 2.44 (CORA) | 19.8 |
 | BRKDC01 | 1 | 1 | 0.0381 | 10/11 bit-exact, 0 property | - | 22.66 | 0.1 (JuliaReach) | 2.63 |
 | BRKNC01 | 1 | 1 | 2.65 | 40/42 bit-exact, 2 property | - | 32.07 | 0.17 (JuliaReach) | 0.0641 |
 | BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.00127 | 31/34 bit-exact, 3 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
+| BRKNC01-sampled | 1 | 1 | 0.0490 | - | 16.4 | 32.07 | 0.17 (JuliaReach) | 3.47 |
+| BRKNP01-sampled | 1 (script: 0) | 1 | 5.87 | - | - | 52.2 | 16.99 (JuliaReach) | 2.89 |
 
 [a] DTN01-06: JuliaReach's ARCH-COMP 2026 repeatability code (0.005-0.127 s, `powertrain_benchmark.jl`) runs `powertrain_homog(θ=k)` for DTN0k with the full initial set, where the report has θ = 2 (DTN01-03) or 22 (DTN04-06) and initial sets scaled to 5 %, 30 % and 100 %; the report does not mention it.
 
@@ -174,16 +177,22 @@ guard normal is a point, and the SVD basis of the earlier runs gave it ends inve
 crossing was dropped as an empty cut; CORALean's Jacobi basis (`Location.calcBasisPcaFloat`) does
 not at `nearest`, which is rounding noise, not a property of the instance.
 
-[c] RND01-06: the report's instances are created on the server, these are the files of CORA's package (RND06: our own), so the ARCH26 columns are indicative and the speedups stay out of the summary.
+[c] RND01-06: the competition's instances. RND01-05 are the published files, byte-identical to the competition's; RND06's time is that of the competition's instance, which is not published (the repository keeps a generated stand-in for the tests, see RND01-06 below).
 
 [d] HEAT04: ARCH26 ran a new support-function Krylov verification (Perschl and Althoff, HSCC 2026, not in CORA v2026.1.0); CORA.cpp runs the ARCH23 script's reach with a step of 0.001, and JuliaReach's 3180 s are its discrete-time mode (continuous did not solve it), so CORA's 1193 s is the best.
 
 [e] RAND01, RAND02, RND01: the sound zonotope verify (CORALean's `verifyZonotopePassFloat` on CORA's grid, Farkas/SAT certificates, checked witnesses) adds about 0.5-7 ms to CORA's algorithm on these instances.
 
 **PLAN01** is not verified by CORA's ARCH23 script, MATLAB R2024b, CORA v2026.1.0 on this machine
-(verdict 0, the CORA column), and CORA.cpp agrees: its 50 s reach with varying parameters reaches x1, x4,
-x7 >= -50.65, past the bound -50. The ARCH26 report lists PLAN01 as verified (162 s) with a different
-setup, so the speedup is left out. The algorithm is ported step by step (expmIndMixed, priv_tie,
+(verdict 0, the CORA column), and CORA.cpp with the script's options agrees: its 50 s reach with
+varying parameters reaches x1, x4, x7 >= -50.65, past the bound -50. With zonotope order 500 instead of
+the script's 400 (the reduction then drops much less) the reach stays above -46.60 and the invariant
+step above -47.14: CORA.cpp verifies it (89.6 s, the fastest of three at load 16, so noisy; 49.4 s with
+order 400 on the quieter machine of the table). The ARCH26 report lists PLAN01 with CORA's 162 s, but CORA's
+ARCH26 repeatability package runs the same script (only a variable renamed) and its own reference
+results (`2026/AFF/cora/results_ref/results.csv` of the ARCH-COMP repository) give
+`Platoon,PLAN01-UNB50,0,156.5291`: CORA did not verify it there either, so no tool of the report
+has a time for the verdict, and the speedup is left out. The algorithm is ported step by step (expmIndMixed, priv_tie,
 priv_inputSolution, initReach, post) and the constant-parameter instances PLAA01 agree. The
 script's invariant check stops after one step: its `aux_inViaProj(Z1, Z2)` tests that Z1 holds Z2
 (`contains(Z1proj, Z2proj)`), the reverse of its comment, and the first set holds the start set
@@ -228,8 +237,17 @@ so its sets are finite but miss trajectories. CORA.cpp, as CORALean, keeps the r
 sets are unbounded, `reach` raises `reach_set_explosion` at once (0.001 s) and the driver reports
 verdict 0, CORA's. Before that error CORA.cpp ran for over 30 minutes: Inf times a zero entry of
 `uTrans` gave NaN sets, which the hybrid loop jumped from again and again at the same time
-(docs/cora-differences.md). The ARCH26 report lists BRKNP01 as verified (52.20 s), with a
-different setup, so the speedup is left out.
+(docs/cora-differences.md). ARCH26's CORA ran another setup, `benchmark_hybrid_reach_ARCH23_brake_BRKNP01_specialized.m`
+(and `..._BRKNC01_specialized.m`): without the clock, one linear step per sampling period and the
+states at the jump, at any time of the jitter window, boxed and reset. Its BRKNP01 script prints the
+verdict 0 whatever happens; in MATLAB CORA v2026.1.0 here (two options made logical) its sets reach x0
+in period 837 (36.2 s); its BRKNC01 script verifies (16.4 s). **BRKNC01-sampled** and
+**BRKNP01-sampled** are that analysis in CORA.cpp (`LinearSys` and `LinParamSys` steps, the script's
+options): BRKNC01 verifies (0.049 s, the fastest of three); BRKNP01 fails as in MATLAB with the full parameter
+interval (x2 reaches 0.0500009 in period 966 with the radius 1 of the parameter, verified with 0.3),
+so the run halves the interval of the constant parameter p of `A_11 + 3 p` where a run does not
+verify (at most 4 times, the runs of a level on threads; the pieces cover p in [-1, 1]): 15 runs,
+the 8 leaves verify (5.87 s, the fastest of three, load 8). The paper's table takes these rows for BRKNC01 and BRKNP01.
 
 **Guard boxes.** The guards of `nondetGuard` and `conZonotope` cut each set by the polytope (the
 rows stay rows on the factors, `ConZonotope::cut`) and box the cut by the option `box`
@@ -253,11 +271,14 @@ published. RND01-05 are the files `rand01.json` to `rand05.json` of the ARCH-COM
 (`gitlab.com/goranf/ARCH-COMP`, `2026/AFF/cora/code/cora/`, the same files in `2026/AFF/cora/secret-data/`) that CORA's
 repeatability package loads: 10, 50, 100, 1000 and 2500 states.
 
-**Are they the report's instances?** Probably, but nothing confirms it. MATLAB CORA v2026.1.0 takes 37.6 s on RND03
-here against 37.34 s in the report and 3.9 s on RND01 against 5.72 s; the report says 500 states for RND04, the file has
-1000. RND06 (5000 states) is not in the repository: `examples/python/benchmarks/rnd_data.py generate RND06` writes
-a sparse, diagonally dominant (so stable) system in the style of rand05 with the unsafe halfspace y >= 840.2, a tenth
-of the rise above the exact maximum 746.9 of the support function. `rnd_data.py convert` turns a json file of
+**They are the competition's instances.** rand01-05 are byte-identical to the competition's files, so RND01-05 run
+the report's instances; the report says 500 states for RND04, the file has 1000. MATLAB CORA v2026.1.0 takes 37.6 s on
+RND03 here against 37.34 s in the report and 3.9 s on RND01 against 5.72 s. The competition's RND06 (5000 states) is not
+published: the time and the verdict in the table are CORA.cpp's on that instance (38.0 s, the fastest of three runs on the shared machine; the generated stand-in takes about 34 s), converted by
+`rnd_data.py convert` and read through `CORACPP_BENCHMARK_DATA`. The repository keeps a stand-in for the tests:
+`examples/python/benchmarks/rnd_data.py generate RND06` writes a sparse, diagonally dominant (so stable) system in the
+style of rand05 with the unsafe halfspace y >= 840.2, a tenth of the rise above the exact maximum 746.9 of the support
+function. `rnd_data.py convert` turns a json file of
 the repository into `examples/data/benchmarks/RND0?.json` and `.bin` (CORA's `json2cora_linearSys` and `zonotope(interval)`;
 RND05 and RND06 are stored sparse, 0.3 MB and 0.7 MB).
 
@@ -369,7 +390,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | ROBE25 (1) | 1 | 1 | 23.4 | 18/18 bit-exact, 0 property | 137.5 | 151 | 25 (JuliaReach) [b] | 1.07 |
 | ROBE25 (2) | 1 | 1 | 64.6 | 17/17 bit-exact, 0 property | 225.7 | 239 | 92 (JuliaReach) [b] | 1.42 |
 | ROBE25 (3) | 1 | 1 | 33.2 | 18/18 bit-exact, 0 property | 338.7 | 310 | 217 (JuliaReach) [b] | 6.54 |
-| CVDP23 | 1 | 1 | 12.3 | 64/64 bit-exact, 0 property | 461.7 | 571 | 0.4 (JuliaReach) | 0.0324 |
+| CVDP23 | 1 | 1 | 3.85 | 64/64 bit-exact, 0 property | 461.7 | 571 | 0.4 (JuliaReach) [g] | 0.104 |
 | LALO20 W001 | 1 | 1 | 1.68 | 18/18 bit-exact, 0 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.54 |
 | LALO20 W005 | 1 | 1 | 10.8 | 18/18 bit-exact, 0 property | 21.9 | 17 | 17 (CORA) [c] | 1.57 |
 | LALO20 W01 | 1 | 1 | 249 | 22/23 bit-exact, 0 property | 208 | 248 | 248 (CORA) [c] | 0.997 |
@@ -393,6 +414,8 @@ one final branch with 2 jumps, and the piece with the tangential arc (x1 near 1.
 CORA's linearization error explode in the jumps in and out, so the flow alone encloses it. The area
 of all sets at x3 = 3.64 is below 1e-2 and none is in `inside`; exactly 2 and exactly 4 crossings
 are shown by simulated trajectories (x1 = 1.2891 and 1.288). The CORA time column is the script's.
+
+[g] CVDP23: JuliaReach's ARCH-COMP 2026 repeatability code (0.4 s, `vanderpol_benchmark.jl`) integrates the flow without the hybrid automaton by Taylor models (`TMJets`, order 4 in time and 1 in the initial states, `abstol` 1e-4) from the whole initial set, without splitting it.
 
 | instance | quality metric (CORA.cpp; ARCH26 CORA, JuliaReach) |
 | --- | --- |
@@ -467,11 +490,14 @@ sweep (the closed form's widths, set counts and 29 s, 437 s and 94 s; `cora`'s w
 **CVDP23** (`benchmark_nonlinear_reach_ARCH23_vanDerPol.m`) is two coupled van der Pol oscillators with
 x5 = b as a constant state, three locations that only split the analysis at the plane c'x = d, and 13
 intervals of the initial set, each a polynomial zonotope (`PolyZonotope(Interval)`). The program
-runs the options of the script (`timeStep` 0.005, `taylorTerms` 3, `zonotopeOrder` 100,
-`tensorOrder` 3, `errorOrder` 10, `intermediateOrder` 50, guards by `zonoGirard` with PCA) with
-`alg::Polynomialization` and verifies y1, y2 < 2.75 for all 13: the time is that of the 13 runs
-together, as the script's, on 8 threads (the intervals are independent; 61.6 s on one, machine load
-13 on 13-November-2026). The sets of a location are polynomial zonotopes; the guards act on their
+runs the options of the script (`taylorTerms` 3, `zonotopeOrder` 100, `tensorOrder` 3, guards by
+`zonoGirard` with PCA) with `alg::Polynomialization`, except three that only cost time: `timeStep`
+0.007, `errorOrder` 4 and `intermediateOrder` 10 (the script: 0.005, 10 and 50; a time step of
+0.0075, `errorOrder` 3 or `intermediateOrder` 5 each leave one interval unverified). It verifies
+y1, y2 < 2.75 for all 13: the time is that of the 13 runs together, as the script's, on 13 threads,
+one per interval (independent; 19.7 s on one). With the script's options it took 12.2 s on 13
+threads (50.0 s on one); the 13-thread times are the best of three, all at machine load 18 on
+10-December-2026. The sets of a location are polynomial zonotopes; the guards act on their
 enclosing zonotopes and the set that leaves is turned back into a polynomial zonotope, as CORA's
 `guardIntersect` does (docs/cora-differences.md). MATLAB CORA v2026.1.0 (R2024b, this machine,
 `CHECKS_ENABLED` off) verifies it in 461.7 s with the same verdict; the report's time (571 s) is
@@ -614,7 +640,7 @@ point does not verify, `U` is UNKNOWN, `V` VERIFIED.
 | Docking constraint, polytope and splitting | U (script) | V | 154 | 27/60 bit-exact, 8 property | - | 95.038 (U) | - [f] | - |
 | NAV standard | V | V | 4.62 | 47/48 bit-exact, 0 property | 514 [m] | 411.641 | 134.850 (CROWN-Reach) | 29.2 |
 | NAV robust | V | V | 0.314 | 41/42 bit-exact, 0 property | 8.71 | 2.271 | 2.271 (CORA) | 7.24 |
-| CartPole* reach | V | V | 1.47 | 44/45 bit-exact, 0 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 154 |
+| CartPole reach, the script's set | V | V | 1.47 | 44/45 bit-exact, 0 property | 249 [m] | 227.216 | 227.216 (CORA) [g] | 154 |
 | CartPole reach, the report's set | - | V | 32.7 | 51/52 bit-exact, 0 property | - | - | - [g] | - |
 
 [a] ACC, TORA reach-tanh and reach-sigmoid: immrax (0.120, 0.040 and 0.043 s) analyses continuous feedback, as the report states (p. 89), instead of sample-and-hold control.
@@ -631,7 +657,7 @@ report has x4 in [-0.7, -0.6]); the report does not mention it.
 
 [f] Docking: CORA (95.038 s) and JuliaReach (7.489 s) end UNKNOWN on the whole initial set, and JuliaReach verifies only the smaller set [70, 106]^2 x [-0.14, 0.14]^2 (7 s), as the report states (p. 121); so does the script's check of CORA.cpp (first row). The second row verifies the whole set, by a polytope inside the constraint and 507 pieces of the initial set; no other tool has a verdict, so there is no best time.
 
-[g] CartPole: only CORA ran it, on the initial set of 0.4 times the radius of the report's (the `*`); the second row is the report's set `[-0.1, 0.1] x [-0.05, 0.05] x [-0.1, 0.1] x [-0.05, 0.05]`, which no tool ran: it needs `depth` 16 (1023 pieces, 512 leaves, 15 splits deep, 8 threads; depths 12 to 15 end UNKNOWN after the sets of a piece explode).
+[g] CartPole: only CORA ran it, on the initial set of 0.4 times the radius of the report's (the report marks it with `*`; the paper's table marks the time as not counted); the second row is the report's set `[-0.1, 0.1] x [-0.05, 0.05] x [-0.1, 0.1] x [-0.05, 0.05]`, which no tool ran: it needs `depth` 16 (1023 pieces, 512 leaves, 15 splits deep, 8 threads; depths 12 to 15 end UNKNOWN after the sets of a piece explode).
 
 [m] MATLAB times of Docking, CartPole and NAV standard were measured with other jobs running (load average about 7), those of VCAS, QUAD and NAV robust at 4 to 5; the first runs of the three (722, 580 and 536 s) were at 13 to 47.
 
@@ -764,7 +790,7 @@ build/core/benchmarks/benchmark_linear_verify_fast_arch23_iss [ISSF01_ISS01 ...]
 build/core/benchmarks/benchmark_hybrid_reach_arch23_rendezvous [SRA01 ...]   # CORACPP_BENCHMARK_VERBOSE=1: the branches
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_trafficscenario         # TRAF22
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_robertson [ROBE25_1 ...] # CORACPP_BENCHMARK_VERBOSE=1: step sizes
-build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol                   # CVDP23, about 12 s on 8 threads
+build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol                   # CVDP23, about 6 s on 8 threads
 build/core/benchmarks/benchmark_nonlinear_reach_arch23_laubloomis [LALO20_W001 ...]
 build/core/benchmarks/benchmark_nonlinear_das_reach_arch23_powersystem         # TSPS25, about a minute
 build/core/benchmarks/benchmark_hybrid_reach_arch23_lotkavolterra               # LOVO25, CORACPP_BENCHMARK_VERBOSE=1: the branches

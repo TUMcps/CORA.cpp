@@ -36,7 +36,8 @@ set(benchmark_instances_benchmark_hybrid_reach_arch23_rendezvous
     SRA01 SRA02 SRA03 SRA04 SRA05 SRA06 SRA07 SRA08 SRNA01 SRU01 SRU02)
 set(benchmark_instances_benchmark_hybrid_reach_arch23_gearbox GRBX01 GRBX02)
 set(benchmark_instances_benchmark_hybrid_reach_arch23_powertrain DTN01 DTN02 DTN03 DTN04 DTN05 DTN06)
-set(benchmark_instances_benchmark_hybrid_reach_arch23_brake BRKDC01 BRKNC01 BRKNP01)
+set(benchmark_instances_benchmark_hybrid_reach_arch23_brake BRKDC01 BRKNC01 BRKNP01 BRKNC01-sampled
+    BRKNP01-sampled)
 set(benchmark_instances_benchmark_linear_param_reach_arch23_platoon
     PLAD01_BND42 PLAA01_BND42 PLAA01_BND50 PLAD01_BND30 PLAN01)
 set(benchmark_instances_benchmark_linear_reach_arch23_heat3d HEAT03 HEAT04)

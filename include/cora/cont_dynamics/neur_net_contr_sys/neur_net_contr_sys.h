@@ -27,9 +27,9 @@
 //
 // See also: nonlinear_sys.h, neural_network.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -96,13 +96,15 @@ struct ClosedLoopVerdict {
     int pieces_reached = 0;  ///< the pieces of the split initial set that were reached
     int pieces_verified = 0; ///< the leaves of the split that verified
     int max_splits = 0;      ///< the most splits along the way to a leaf, or to the failed piece
-    std::optional<Tensor> violating_start; ///< the start (n) of the confirmed violating run
-    double violation_time = 0;             ///< when it first violates the specification
-    std::optional<Tensor> violating_state; ///< its state (n) then
-    int simulations = 0;                   ///< the number of simulated runs
-    double time_reached = 0;               ///< the time up to which the reach was computed
-    bool exploded = false;                 ///< the reach stopped because its sets exploded
-    bool violated = false;                 ///< the reach stopped at a step that violates
+    std::vector<sets::Interval> verified_pieces; ///< the boxes of the leaves that verified (none
+                                                 ///< if the whole set verified)
+    std::optional<Tensor> violating_start;       ///< the start (n) of the confirmed violating run
+    double violation_time = 0;                   ///< when it first violates the specification
+    std::optional<Tensor> violating_state;       ///< its state (n) then
+    int simulations = 0;                         ///< the number of simulated runs
+    double time_reached = 0;                     ///< the time up to which the reach was computed
+    bool exploded = false;                       ///< the reach stopped because its sets exploded
+    bool violated = false;                       ///< the reach stopped at a step that violates
 };
 
 /// The recursive splitting of verify: the box of the initial set is cut where

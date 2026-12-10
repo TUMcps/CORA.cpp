@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -181,6 +181,16 @@ void splitting_verifies(const std::string &b) {
                       one.pieces_verified == four.pieces_verified,
                   b + ": the same pieces on one and four threads");
             check(one.pieces_verified >= 2 && one.max_splits >= 1, b + ": the leaves are split");
+            // the boxes of the verified leaves: one per leaf, their volumes add up to the set's
+            check(std::ssize(one.verified_pieces) == one.pieces_verified,
+                  b + ": one box per verified leaf");
+            double volume = 0;
+            for (const Interval &piece : one.verified_pieces) {
+                volume += piece.volume().item();
+            }
+            const double whole_volume = X0().interval().volume().item();
+            check(std::abs(volume - whole_volume) <= 1e-12 * whole_volume,
+                  b + ": the verified leaves cover the set");
             return;
         }
     }

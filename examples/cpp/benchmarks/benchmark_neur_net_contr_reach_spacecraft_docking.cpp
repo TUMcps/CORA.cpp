@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -33,12 +33,14 @@
 #include "benchmark_run.h"
 #include "cora/cora.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -119,6 +121,39 @@ Polytope aux_docking_polytope(double n, int sides) {
     return {Tensor::from_data(A, {sides, 4}), Tensor::from_data(b, {sides})};
 }
 
+/// An upper bound of |v| - 2n |s| on Z for a plot (the constraint is <= 0.2): |v| <= max_k u_k'v /
+/// cos(pi / 32) over 32 directions u_k and |s| >= d's for a unit d, so the support of Z along
+/// (-2n d, u_k / cos(pi / 32)); the smaller bound of d = the center's s and (1, 1) / sqrt 2.
+std::vector<double> aux_speed_excess(const Zonotope &Z, double n) {
+    constexpr double pi = 3.14159265358979323846;
+    constexpr int sides = 32;
+    const std::vector<double> c = Z.center().data(), G = Z.generators().data(); // G: (m, 4)
+    const std::size_t m = G.size() / 4;
+    // the support of Z in the direction a
+    const auto support = [&](const std::array<double, 4> &a) {
+        double h = a[0] * c[0] + a[1] * c[1] + a[2] * c[2] + a[3] * c[3];
+        for (std::size_t j = 0; j < m; ++j) {
+            h += std::abs(a[0] * G[4 * j] + a[1] * G[4 * j + 1] + a[2] * G[4 * j + 2] +
+                          a[3] * G[4 * j + 3]);
+        }
+        return h;
+    };
+    // the bound for each unit d, then the smaller of the two
+    const double r = std::hypot(c[0], c[1]), f = 1 / std::cos(pi / sides);
+    double best = std::numeric_limits<double>::infinity();
+    for (const auto &[dx, dy] :
+         {std::pair{c[0] / r, c[1] / r}, std::pair{1 / std::sqrt(2.0), 1 / std::sqrt(2.0)}}) {
+        double bound = -std::numeric_limits<double>::infinity();
+        for (int k = 0; k < sides; ++k) {
+            const double phi = 2 * pi * k / sides;
+            bound = std::max(
+                bound, support({-2 * n * dx, -2 * n * dy, f * std::cos(phi), f * std::sin(phi)}));
+        }
+        best = std::min(best, bound);
+    }
+    return {best};
+}
+
 /// Whether the state (sx, sy, vx, vy) satisfies the constraint of the docking.
 bool aux_docking_point_safe(const std::vector<double> &x, double n) {
     return std::sqrt(x[2] * x[2] + x[3] * x[3]) <=
@@ -188,10 +223,11 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
         if (const char *env = std::getenv("CORACPP_DOCKING_SIDES")) {
             sides = std::atoi(env);
         }
-        out =
-            sys.verify(X0, std::nullopt, 40.0, options,
-                       TimedSpecification{Specification::safe_set(aux_docking_polytope(n, sides))},
-                       1, rng, split);
+        const TimedSpecifications specs{
+            TimedSpecification{Specification::safe_set(aux_docking_polytope(n, sides))}};
+        out = sys.verify(X0, std::nullopt, 40.0, options, specs, 1, rng, split);
+        cora::bench::export_sets(sys, X0, std::nullopt, 40.0, options, specs, out,
+                                 [](const Zonotope &Z) { return aux_speed_excess(Z, n); });
         out.simulations = 20;
         if (out.verdict == Verdict::falsified) {
             out.verdict = Verdict::unknown;

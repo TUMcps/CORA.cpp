@@ -81,7 +81,7 @@ AFF,PLAD01-BND30,JuliaReach discrete-time,1.17,other-problem,AFF report Tab. 6 (
 AFF,PLAD01-BND42,CORA,3.07,,AFF report Tab. 6
 AFF,PLAD01-BND42,JuliaReach,0.05,,AFF report Tab. 6
 AFF,PLAD01-BND42,JuliaReach discrete-time,0.89,other-problem,AFF report Tab. 6 (discrete-time tools)
-AFF,PLAN01,CORA,162,,AFF report Tab. 6
+AFF,PLAN01,CORA,162,verdict,AFF report Tab. 6; CORA's ARCH26 package (results_ref/results.csv) gives verdict 0
 AFF,GRBX01,CORA,2.28,,AFF report Tab. 7
 AFF,GRBX01,JuliaReach,2.89,,AFF report Tab. 7
 AFF,GRBX01,JuliaReach discrete-time,16.61,other-problem,AFF report Tab. 7 (discrete-time tools)
@@ -94,7 +94,7 @@ AFF,BRKDC01,JuliaReach discrete-time,2.68,other-problem,AFF report Tab. 8 (discr
 AFF,BRKNC01,CORA,32.07,,AFF report Tab. 8
 AFF,BRKNC01,JuliaReach,0.17,,AFF report Tab. 8
 AFF,BRKNC01,JuliaReach discrete-time,2.61,other-problem,AFF report Tab. 8 (discrete-time tools)
-AFF,BRKNP01,CORA,52.20,,AFF report Tab. 8 (column BRKP01)
+AFF,BRKNP01,CORA,52.20,verdict,AFF report Tab. 8 (column BRKP01); CORA's ARCH26 script (BRKNP01_specialized) prints verdict 0
 AFF,BRKNP01,JuliaReach,16.99,,AFF report Tab. 8 (column BRKP01)
 AFF,BRKNP01,JuliaReach discrete-time,16.41,other-problem,AFF report Tab. 8 (column BRKP01; discrete-time tools)
 NLN,TRAF22,CORA,152,,NLN report Tab. 1
@@ -213,4 +213,4 @@ AINNCS,NAV robust,CORA,2.271,,AINNCS report Tab. 1
 AINNCS,NAV robust,CROWN-Reach,22.461,,AINNCS report Tab. 2
 AINNCS,NAV robust,immrax,32.636,other-problem,AINNCS report Tab. 3 (continuous feedback)
 AINNCS,NAV robust,JuliaReach,7.576,,AINNCS report Tab. 4
-AINNCS,CartPole*,CORA,227.216,other-problem,AINNCS report Tab. 1
+AINNCS,CartPole,CORA,227.216,other-problem,AINNCS report Tab. 1
