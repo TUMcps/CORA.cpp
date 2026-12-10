@@ -6,6 +6,9 @@
 // x5 jumps within [T_sample + t_min, T_sample + t_max]. Both check x2 <= x0 on every set.
 // BRKNP01 is BRKNC01 with a LinParamSys flow; MATLAB CORA's verdict is 0, as here: the curvature
 // of its constant input is unbounded at this step size and reach raises reach_set_explosion.
+// BRKNC01-sampled and BRKNP01-sampled run the sampled analysis of ARCH26's CORA (its _specialized
+// scripts): one linear step per period and the jump window boxed, no clock; BRKNP01-sampled halves
+// the interval of its parameter where a run does not verify (the runs of a level on threads).
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_hybrid_reach_arch23_brake [instance ...]
@@ -17,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -32,15 +35,19 @@
 #include "cora/cont_set/set.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/threads.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "cora/hybrid_dynamics/location/location.h"
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <optional>
+#include <thread>
 #include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -94,6 +101,91 @@ bool aux_brkdc01() {
         problem.initial_set = Rk.time_point.back().linear_map(resetA) + resetc;
     }
     return aux_below(sets);
+}
+
+/// The sampled analysis of ARCH26's CORA (its BRKN?01_specialized scripts) over the 1000 periods:
+/// per period one step checked, the states of the jump window boxed and reset (no clock).
+/// True when x2 < x0 on every set.
+template <class Sys, class Alg>
+bool aux_sampled(const Sys &sys, Alg a) {
+    const double t_min = -1e-8, t_max = 1e-7;
+    const Tensor resetA = matrix(4, 4, {1, 0, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0, -T_sample, 0, 1});
+    const Tensor resetc = vec({0, 0, x0, T_sample * x0});
+    Zonotope R0(vec({0, 0, 0, 0}), Tensor::zeros({0, 4}));
+    // one step of length t from Z
+    const auto step = [&](const Zonotope &Z, double t) {
+        a.time_step = t;
+        return sys.reach(ReachProblem<>{Z, std::nullopt, t}, a);
+    };
+    for (int k = 0; k < 1000; ++k) {
+        // 1. the sets of the period, checked
+        const ReachSet<> R = step(R0, T_sample + t_max + (k > 0 ? -t_min : 0.0));
+        for (const Zonotope &S : R.time_interval) {
+            if (S.project({1})->interval().sup().item() >= x0) {
+                std::cerr << "  period " << k << ": x2 reaches "
+                          << S.project({1})->interval().sup().item() << "\n";
+                return false;
+            }
+        }
+        // 2. the states at the jump: at T + t_min, then over the window of the jump
+        const Zonotope at = step(R0, T_sample + t_min).time_point.back();
+        const Zonotope jump = step(at, t_max - t_min).time_interval.back();
+        // 3. the box of those states, reset
+        R0 = jump.interval().zonotope().linear_map(resetA) + resetc;
+    }
+    return true;
+}
+
+/// BRKNP01 by the sampled analysis, A_11 + 3 p with the constant p in [-1, 1]: an interval of p
+/// that does not verify is halved, at most `depth` times (the runs of a level on threads).
+/// True when every leaf verifies.
+bool aux_brknp01_sampled(int depth) {
+    alg::LinParamStandard a;
+    a.taylor_terms = 15;
+    a.zonotope_order = 2;
+    a.intermediate_terms = 3;
+    // the run of the interval center +- radius of p
+    const auto run = [&](double center, double radius) {
+        std::vector<double> mid(16, 0.0), spread(16, 0.0);
+        mid[0] = 3 * center, spread[0] = 3 * radius;
+        const LinParamSys sys(
+            Zonotope::matrix(aux_A(0) + matrix(4, 4, mid), matrix(4, 4, spread).expand_dims(0)),
+            column({0, 0, 0, 0}), std::nullopt, ParamType::constant);
+        return aux_sampled(sys, a);
+    };
+    // the levels of the split: the pieces that fail are halved
+    std::vector<std::array<double, 2>> pieces{{0.0, 1.0}};
+    const int previous = max_threads();
+    set_num_threads(1);
+    for (int level = 0; !pieces.empty(); ++level) {
+        std::vector<char> ok(pieces.size(), 0);
+        std::vector<std::thread> pool;
+        for (std::size_t i = 0; i < pieces.size(); ++i) {
+            pool.emplace_back([&, i] { ok[i] = run(pieces[i][0], pieces[i][1]); });
+        }
+        for (std::thread &t : pool) {
+            t.join();
+        }
+        // the pieces that failed: halved, or the verdict is false at the depth
+        std::vector<std::array<double, 2>> next;
+        for (std::size_t i = 0; i < pieces.size(); ++i) {
+            if (ok[i]) {
+                continue;
+            }
+            if (level == depth) {
+                set_num_threads(previous);
+                return false;
+            }
+            const double c = pieces[i][0], r = pieces[i][1] / 2;
+            next.push_back({c - r, r});
+            next.push_back({c + r, r});
+        }
+        std::cerr << "  level " << level << ": " << pieces.size() << " runs, " << next.size() / 2
+                  << " halved\n";
+        pieces = std::move(next);
+    }
+    set_num_threads(previous);
+    return true;
 }
 
 /// The sampled controller of BRKNC01 and BRKNP01: the clock x5 jumps nondeterministically within
@@ -192,8 +284,9 @@ bool aux_brknp01() {
 // ===========================================  MAIN  =========================================== //
 
 int main(int argc, char **argv) {
-    // MATLAB CORA verifies all but BRKNP01 (verdict 0 expected)
-    const std::vector<std::string> family = {"BRKDC01", "BRKNC01", "BRKNP01"};
+    // all verify but BRKNP01 by the hybrid automaton (verdict 0 expected; its sampled run verifies)
+    const std::vector<std::string> family = {"BRKDC01", "BRKNC01", "BRKNP01", "BRKNC01-sampled",
+                                             "BRKNP01-sampled"};
     return cora::bench::run_family(argc, argv, family, [](const std::string &name) {
         const auto start = std::chrono::steady_clock::now();
         bool verified = false;
@@ -203,6 +296,12 @@ int main(int argc, char **argv) {
             verified = aux_brknc01();
         } else if (name == "BRKNP01") {
             verified = aux_brknp01();
+        } else if (name == "BRKNC01-sampled") {
+            // ARCH26's CORA: steps of one period, Taylor order 1, zonotope order 1
+            verified =
+                aux_sampled(LinearSys(aux_A(0), column({0, 0, 0, 0})), alg::Standard{0, 1, 1});
+        } else if (name == "BRKNP01-sampled") {
+            verified = aux_brknp01_sampled(4);
         } else {
             CORA_FAIL(Error::wrong_value, "brake: unknown instance " + name);
         }
