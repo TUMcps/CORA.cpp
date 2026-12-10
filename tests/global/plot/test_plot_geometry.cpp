@@ -11,6 +11,7 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/rng.h"
 #include "testing.h"
@@ -232,7 +233,11 @@ void the_hull_of_a_zonotope() {
     Rng rng(4);
     for (int m : {3, 5, 8}) {
         const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, m);
-        const std::vector<Point3> corners = Z.vertices_3d()[0];
+        // the corners as points of space
+        std::vector<Point3> corners;
+        for (const std::vector<double> &x : test::vertex_rows(Z.vertices())) {
+            corners.push_back({x[0], x[1], x[2]});
+        }
         const std::vector<std::vector<Point3>> faces = hull_faces(corners);
         std::size_t edges = 0;
         for (const auto &f : faces) {

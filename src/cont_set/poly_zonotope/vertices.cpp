@@ -1,23 +1,25 @@
-// vertices - the vertices of a polynomial zonotope, which are not available
+// vertices - an outline around a polynomial zonotope, non-convex in the plane (an enclosure)
 //
-// A polynomial zonotope has no vertices here; zonotope() gives an enclosure that can be plotted.
-// Both calls raise Error::not_supported.
+// In the plane the set is halved four times along its longest generator (priv_plane_pieces), and
+// the outer outline of the union of the zonotopes of the 16 pieces (priv_union_outline) is the
+// polygon around it, counter-clockwise and non-convex where the set is; its convex hull contains
+// the set. In any other dimension the vertices of the zonotope zonotope(). The points need not lie
+// on the boundary; several regions are separated by a NaN row.
 //
 // Syntax:
 //           V = pZ.vertices();
-//           V = pZ.vertices_3d();
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           V - never returned: Error::not_supported
+//           V - points (p, n) whose convex hull contains pZ, an ordered outline in the plane
 //
-// See also: zonotope
+// See also: ContSet::vertices, zonotope, split_longest_gen
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -25,30 +27,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
+#include "cont_set/cont_set/private/priv_union_outline.h"
+#include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/global/error.h"
-
-#include <vector>
-
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Outline> PolyZonotope::vertices_impl() const {
-    // 1. not supported
-    CORA_FAIL(
-        Error::not_supported,
-        "vertices: a polynomial zonotope has no vertices; use zonotope() to plot an enclosure");
-}
-
-std::vector<std::vector<Point3>> PolyZonotope::vertices_3d_impl() const {
-    // 1. not supported
-    CORA_FAIL(
-        Error::not_supported,
-        "vertices_3d: a polynomial zonotope has no vertices; use zonotope() for an enclosure");
+Tensor PolyZonotope::vertices_impl() const {
+    // 1. in the plane the outline of the zonotopes of the pieces after the halvings
+    if (dim() == 2) {
+        return priv_union_outline(priv_plane_pieces(*this), c_);
+    }
+    // 2. elsewhere the vertices of the zonotope
+    return zonotope().vertices();
 }
 
 } // namespace cora::sets

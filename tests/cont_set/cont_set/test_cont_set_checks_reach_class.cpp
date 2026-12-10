@@ -80,13 +80,9 @@ class ProbeSet : public test::UnregisteredSet {
     }
     Set project_impl(const std::vector<int64_t> &) const override { return other("project"); }
     // the vertices
-    std::vector<Outline> vertices_impl() const override {
+    Tensor vertices_impl() const override {
         aux("vertices");
-        return {{{0.0, 0.0}}};
-    }
-    std::vector<std::vector<Point3>> vertices_3d_impl() const override {
-        aux("vertices_3d");
-        return {};
+        return Tensor::from_data({0.0, 0.0}, {1, 2});
     }
     std::string display_impl() const override {
         aux("display");

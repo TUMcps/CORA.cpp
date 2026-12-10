@@ -1,22 +1,24 @@
-// vertices - the outlines of a polygon
+// vertices - the outline of a polygon, exactly
 //
-// One counter-clockwise loop per piece: its extreme vertices. The vertices as stored are pieces().
-// A polygon is two-dimensional, so vertices_3d raises Error::not_supported.
+// The outer boundary of the union of the pieces (priv_union_outline), counter-clockwise,
+// non-convex where the region is; several regions are separated by a NaN row, as
+// in Polygon(V), so that Polygon(pgon.vertices()) is the polygon again. A hole is not available
+// in a polygon, so the outline has none. The pieces themselves are pieces().
 //
 // Syntax:
-//           loops = pgon.vertices();
+//           V = pgon.vertices();
 //
 // Inputs:
 //           pgon - a polygon
 //
 // Outputs:
-//           loops - the outline of every piece
+//           V - the outline (p, 2)
 //
-// See also: pieces, plot
+// See also: pieces, ContSet::vertices, plotting::plot
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   02-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -24,10 +26,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/cont_set.h"
+#include "cont_set/cont_set/private/priv_union_outline.h"
 #include "cora/cont_set/polygon/polygon.h"
-#include "cora/global/error.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <vector>
 
@@ -36,23 +38,16 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Outline> Polygon::vertices_impl() const {
-    // 1. the outlines
-    std::vector<Outline> out;
-    // 2. of the pieces
-    for (const Piece &p : priv_hosts(*this)) {
-        const Piece hull = priv_hull(p);
-        if (!hull.empty()) {
-            out.emplace_back(hull.begin(), hull.end());
-        }
+Tensor Polygon::vertices_impl() const {
+    // 1. no pieces yet, room for all of them
+    std::vector<Tensor> pieces;
+    pieces.reserve(pieces_.size());
+    // 2. the vertices of each piece
+    for (const Polytope &P : pieces_) {
+        pieces.push_back(P.vertices());
     }
-    // 3. the outlines
-    return out;
-}
-
-std::vector<std::vector<Point3>> Polygon::vertices_3d_impl() const {
-    // 1. not supported
-    CORA_FAIL(Error::not_supported, "vertices_3d: a polygon is two-dimensional, use vertices");
+    // 3. the outline of their union, counter-clockwise
+    return priv_union_outline(pieces, like_);
 }
 
 } // namespace cora::sets

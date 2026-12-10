@@ -6,12 +6,13 @@
 // Syntax:
 //           MergedColumns m = priv_merge_columns(G, E);
 //           Union u = priv_merge_ids(id1, id2);
+//           std::vector<Tensor> V = priv_plane_pieces(S);
 //
 // See also: poly_zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -135,6 +136,10 @@ struct ExpandedColumns {
 };
 ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std::size_t k,
                                        double cen, double rad);
+
+/// The vertices (p, 2) of the zonotopes of the pieces of a planar set after four halvings along
+/// the longest generator: their union keeps the shape of the set (priv_plane_pieces.cpp).
+std::vector<Tensor> priv_plane_pieces(const PolyZonotope &S);
 
 } // namespace cora::sets
 

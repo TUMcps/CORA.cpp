@@ -7,12 +7,13 @@
 //           ConPolyZono S = priv_set(c, G, GI, E, cons);
 //           Tensor R = priv_block_rows(A, B);
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
+//           std::vector<Tensor> V = priv_constrained_plane_pieces(set);
 //
 // See also: con_poly_zono.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers 1..p)
@@ -32,6 +33,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -58,6 +60,11 @@ std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, con
 /// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero computed as -0 is
 /// compared as +0.
 Tensor priv_plus_zero(const Tensor &x);
+
+/// The vertices (p, 2) of the zonotopes of the pieces of a planar set after four halvings, the
+/// pieces that cannot hold dropped: their union keeps its shape
+/// (priv_constrained_plane_pieces.cpp).
+std::vector<Tensor> priv_constrained_plane_pieces(const ConPolyZono &set);
 
 } // namespace cora::sets
 

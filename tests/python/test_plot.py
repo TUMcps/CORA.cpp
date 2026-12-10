@@ -364,7 +364,7 @@ class Dimensions(unittest.TestCase):
         self.assertEqual(len(paths(ax)), 2)
         self.assertEqual(len(ax.lines), 1)
 
-    def test_a_python_set_plots_in_three_dimensions_through_vertices_3d(self):
+    def test_a_python_set_plots_in_three_dimensions_through_its_vertices(self):
         class Cube(cora.sets.ContSet):
             def _dim(self): return 3
             # a Python set in 3-D
@@ -372,22 +372,19 @@ class Dimensions(unittest.TestCase):
             def _interval(self): return cora.sets.Interval(cora.Tensor([-1.0] * 3), cora.Tensor([1.0] * 3))
             def _project(self, dims):
                 return Cube() if list(dims) == [0, 1, 2] else self._interval().project(dims)
-            def _vertices_3d(self):
-                return [np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)]
+            def _vertices(self):
+                return np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
         cube = Cube()
-        self.assertEqual(np.asarray(cube.vertices_3d()[0]).shape, (8, 3))
+        self.assertEqual(np.asarray(cube.vertices()).shape, (8, 3))
         ax = plt.figure().add_subplot(projection="3d")
         cora.plotting.plot(cube, dims=(0, 1, 2), ax=ax)
         self.assertEqual(len(ax.collections), 1)
 
-    def test_vertices_3d_of_the_sets(self):
+    def test_vertices_of_the_sets_in_space(self):
         box = cora.sets.Interval(cora.Tensor([0.0, 0.0, 0.0]), cora.Tensor([1.0, 2.0, 3.0]))
-        (corners,) = box.vertices_3d()
-        self.assertEqual(np.asarray(corners).shape, (8, 3))
-        (corners,) = self.Z3.vertices_3d()
-        self.assertEqual(np.asarray(corners).shape, (8, 3))
-        with self.assertRaises(cora.errors.NotSupported):
-            self.X0.vertices_3d()
+        self.assertEqual(np.asarray(box.vertices()).shape, (8, 3))
+        self.assertEqual(np.asarray(self.Z3.vertices()).shape, (8, 3))
+        self.assertEqual(np.asarray(self.X0.vertices()).shape[1], self.X0.dim)
 
 
 class Colors(unittest.TestCase):
@@ -413,11 +410,10 @@ class Display(unittest.TestCase):
         I = cora.sets.Interval(cora.Tensor([0.0, 1.0]), cora.Tensor([2.0, 3.0]))
         self.assertIn("[0, 2]", str(I))
 
-    def test_vertices_are_arrays_per_set(self):
+    def test_vertices_are_one_array(self):
         box = cora.sets.Interval(cora.Tensor([0.0, 0.0]), cora.Tensor([2.0, 1.0]))
-        (corners,) = box.vertices()
-        # the corners
-        self.assertEqual(np.asarray(corners).shape, (4, 2))
+        # the corners, one per row
+        self.assertEqual(np.asarray(box.vertices()).shape, (4, 2))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

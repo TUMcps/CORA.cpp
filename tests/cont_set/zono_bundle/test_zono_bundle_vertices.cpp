@@ -1,4 +1,4 @@
-// test_zono_bundle_vertices - ZonoBundle::vertices in two and three dimensions
+// test_zono_bundle_vertices - ZonoBundle::vertices in two and three dimensions, exactly
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -19,6 +19,7 @@
 #include "zono_bundle_testing.h"
 
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -30,9 +31,9 @@ using test::vec;
 
 namespace {
 
-/// Whether the polygon has the corner (x, y).
-bool aux_has(const Outline &polygon, double x, double y) {
-    for (const Point &p : polygon) {
+/// Whether the vertices have the corner (x, y).
+bool aux_has(const std::vector<std::vector<double>> &polygon, double x, double y) {
+    for (const std::vector<double> &p : polygon) {
         if (close(p[0], x, 1e-9) && close(p[1], y, 1e-9)) {
             return true;
         }
@@ -45,15 +46,15 @@ bool aux_has(const Outline &polygon, double x, double y) {
 void vertices_known(const std::string &b) {
     const Zonotope A(vec({0.0, 0.0}), Tensor({{2.0, 0.0}, {0.0, 1.0}}));
     const Zonotope B(vec({1.0, 0.0}), Tensor({{2.0, 0.0}, {0.0, 1.0}}));
-    const Outline square = Set(ZonoBundle({A, B}))->vertices()[0];
+    const std::vector<std::vector<double>> square =
+        test::vertex_rows(Set(ZonoBundle({A, B}))->vertices());
     check(square.size() == 4 && aux_has(square, -1, -1) && aux_has(square, 2, -1) &&
               aux_has(square, 2, 1) && aux_has(square, -1, 1),
           b + ": the four corners of the box");
     const Tensor G = Tensor({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}});
     const Zonotope C(vec({0.0, 0.0, 0.0}), G), D(vec({1.0, 1.0, 1.0}), G);
-    check(Set(ZonoBundle({C, D}))->vertices_3d()[0].size() == 8,
-          b + ": the eight corners of the cube");
-    check(Set(ZonoBundle::empty(2))->vertices()[0].empty(), b + ": the empty set has no vertex");
+    check(Set(ZonoBundle({C, D}))->vertices().size(-2) == 8, b + ": the eight corners of the cube");
+    check(Set(ZonoBundle::empty(2))->vertices().size(-2) == 0, b + ": the empty set has no vertex");
 }
 
 } // namespace
@@ -64,7 +65,7 @@ void vertices_known(const std::string &b) {
 int main() {
     test::for_each_backend(vertices_known);
     ChecksScope off(false);
-    check(Set(test::two_zonotopes())->vertices()[0].size() >= 4,
+    check(Set(test::two_zonotopes())->vertices().size(-2) >= 4,
           "vertices: the same with the checks off");
     return test::finish("zono_bundle vertices");
 }

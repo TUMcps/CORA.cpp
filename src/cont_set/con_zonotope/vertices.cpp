@@ -1,26 +1,25 @@
-// vertices - the vertices of a constrained zonotope (plane and space)
+// vertices - the vertices of a constrained zonotope, exactly
 //
 // Without constraints the zonotope's. With constraints the vertex candidates
-// (priv_vertex_candidates) are hulled: a polygon in the plane, the corners of the hull faces in
-// space. The empty set has none. A template method is not ported. A set with constraints is
-// not a batch.
+// (priv_vertex_candidates) contain the vertices and are reduced to them: by their convex hull in
+// the plane (priv_plane_hull, counter-clockwise), by their extreme points (Polytope::vertices) in
+// any other dimension. The empty set has none (p = 0). A template method is not ported. A set with
+// constraints is not a batch.
 //
 // Syntax:
-//           std::vector<Outline> V = cz.vertices();
-//           auto V3 = cz.vertices_3d();
+//           V = cz.vertices();
 //
 // Inputs:
-//           -
+//           cz - a constrained zonotope of dimension n
 //
 // Outputs:
-//           V - the vertices of a planar set, counter-clockwise
-//           V3 - the vertices of a set in space, in no order
+//           V - the vertices (batch..., p, n), counter-clockwise in the plane
 //
-// See also: priv_vertex_candidates, priv_hull_polygon, Zonotope::vertices
+// See also: ContSet::vertices, priv_vertex_candidates, Zonotope::vertices
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -29,63 +28,36 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/cont_set/private/priv_plane_hull.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/global/plot/geometry.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
-#include <algorithm>
-#include <cstddef>
+
 #include <vector>
 
 namespace cora::sets {
 
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-/// The columns of the (3, K) points as points of space.
-std::vector<Point3> aux_points(const Tensor &V) {
-    const std::vector<double> x = V.data();
-    const std::size_t K = x.size() / 3;
-    std::vector<Point3> points(K);
-    for (std::size_t k = 0; k < K; ++k) {
-        points[k] = {x[k], x[K + k], x[2 * K + k]};
-    }
-    return points;
-}
-
-} // namespace
-
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Outline> ConZonotope::vertices_impl() const {
-    // 1. no constraint: the zonotope
+Tensor ConZonotope::vertices_impl() const {
+    // 1. no constraint: the zonotope's
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).vertices();
     }
-    // 2. the hull of the candidates
-    return {priv_hull_polygon(priv_vertex_candidates(*this))};
-}
-
-std::vector<std::vector<Point3>> ConZonotope::vertices_3d_impl() const {
-    // 1. no constraint: the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) {
-        return Zonotope(c_, G_).vertices_3d();
+    // 2. the candidates (n, K), which contain the vertices
+    const Tensor V = priv_vertex_candidates(*this);
+    // 3. in the plane their hull, counter-clockwise
+    if (dim() == 2) {
+        return priv_plane_hull({V.matrix_transpose()}, V);
     }
-    // 2. the corners
-    std::vector<Point3> corners;
-    // 3. the corners of the faces of the hull of the candidates are its vertices, each listed once
-    for (const std::vector<Point3> &face :
-         plotting::hull_faces(aux_points(priv_vertex_candidates(*this)))) {
-        corners.insert(corners.end(), face.begin(), face.end());
+    // 4. none: the empty set
+    if (V.size(-1) == 0) {
+        return V.matrix_transpose();
     }
-    // 4. sorted
-    std::sort(corners.begin(), corners.end());
-    // 5. each listed once
-    corners.erase(std::unique(corners.begin(), corners.end()), corners.end());
-    // 6. the vertices
-    return {corners};
+    // 5. elsewhere their extreme points
+    return Polytope(V.matrix_transpose()).vertices();
 }
 
 } // namespace cora::sets

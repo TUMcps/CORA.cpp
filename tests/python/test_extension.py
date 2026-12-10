@@ -43,7 +43,7 @@ class Subclass(unittest.TestCase):
     def test_a_python_set_projects_and_has_vertices(self):
         B = Box([1.0, 2.0, 3.0], [0.5, 0.25, 1.0])
         self.assertIsInstance(B.project([2, 0]), Box)
-        self.assertEqual(Box([0.0, 0.0], [1.0, 1.0]).vertices()[0].shape, (4, 2))
+        self.assertEqual(np.asarray(Box([0.0, 0.0], [1.0, 1.0]).vertices()).shape, (4, 2))
 
     def test_a_registered_pair_is_used_both_ways(self):
         def plus_box_zonotope(box, Z):
@@ -177,7 +177,7 @@ class Box(cora.sets.ContSet):
 
     def _vertices(self):
         (x, y), (a, b) = self.c, self.r
-        return [np.array([[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]])]
+        return np.array([[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]])
 
 
 if __name__ == "__main__":

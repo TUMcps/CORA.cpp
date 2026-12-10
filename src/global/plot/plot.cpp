@@ -1,16 +1,17 @@
 // plot - draws sets, reachable sets, specifications, trajectories and points into a figure
 //
-// The set is projected onto the chosen dimensions and its vertices drawn as one polygon (two
-// dimensions), the faces of a polytope (three) or a bar (one); the colors come from the options,
-// else from the scheme of use_cora_colors. A reachable set draws its time-interval sets ("ti") or
-// time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (a
-// rectangle per time-interval set, a line per trajectory). A specification is drawn in one style:
-// red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as a
-// region whose edge lies on its rows only and whose fill is lighter where it is unbounded, any
-// other set with its own plot. Raises Error::wrong_value if dims has too few or too many
-// dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if
-// options.set is neither "ti" nor "tp", if options.step is below 1, or if the reachable set has no
-// sets or no time step where the plot needs one.
+// The set is projected onto the chosen dimensions and its vertices drawn: in two dimensions as the
+// polygon of its ordered outline (non-convex for a non-convex set), in three as the faces of their
+// convex hull, in one as a bar; the colors come from the options, else from the scheme of
+// use_cora_colors. A reachable set draws its time-interval sets ("ti") or time-point sets ("tp"),
+// every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
+// set, a line per trajectory). A specification is drawn in one style: red for an unsafe set, green
+// for a safe set or an invariant; the set is drawn, a polytope as a region whose edge lies on its
+// rows only and whose fill is lighter where it is unbounded, any other set with its own plot.
+// Raises Error::wrong_value if dims has too few or too many dimensions or names one the data lack,
+// if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if
+// options.step is below 1, or if the reachable set has no sets or no time step where the plot needs
+// one.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -61,10 +62,12 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/specification/specification.h"
 
@@ -172,10 +175,54 @@ void aux_time_axes(Figure &fig, int64_t dim) {
     }
 }
 
-// The vertices of S projected onto dims, per batch member: a bar for one dimension, as in CORA.
+/// The vertices (..., p, d) of a set as point lists, d numbers per point: each member split at its
+/// NaN rows (the gap between two regions; an empty member has only those), the repeats of a vertex
+/// (the padding of a batch) left out.
+std::vector<std::vector<double>> aux_members(const Tensor &V) {
+    const auto d = static_cast<std::size_t>(V.size(-1)), size = d * std::size_t(V.size(-2));
+    const std::vector<double> v = V.data();
+    std::vector<std::vector<double>> lists(1);
+    for (std::size_t start = 0; size > 0 && start + size <= v.size(); start += size) {
+        for (std::size_t r = start; r < start + size; r += d) {
+            const auto row = v.begin() + std::ptrdiff_t(r);
+            std::vector<double> &rows = lists.back();
+            if (std::any_of(row, row + std::ptrdiff_t(d), [](double x) { return std::isnan(x); })) {
+                lists.emplace_back(); // a gap: the next region
+            } else if (rows.size() < d ||
+                       !std::equal(row, row + std::ptrdiff_t(d), rows.end() - std::ptrdiff_t(d))) {
+                rows.insert(rows.end(), row, row + std::ptrdiff_t(d));
+            }
+        }
+        lists.emplace_back(); // the next member
+    }
+    std::erase_if(lists, [](const std::vector<double> &l) { return l.empty(); });
+    return lists;
+}
+
+/// The outline of a list of points of the plane, in their order: vertices() gives the outline of a
+/// planar set counter-clockwise, non-convex where the set is.
+Outline aux_outline(const std::vector<double> &rows) {
+    Outline out;
+    for (std::size_t k = 0; k + 1 < rows.size(); k += 2) {
+        out.push_back({rows[k], rows[k + 1]});
+    }
+    return out;
+}
+
+// The outlines of the members of the vertices V (..., p, 2).
+std::vector<Outline> aux_vertex_outlines(const Tensor &V) {
+    std::vector<Outline> out;
+    for (const std::vector<double> &rows : aux_members(V)) {
+        out.push_back(aux_outline(rows));
+    }
+    return out;
+}
+
+/// The outlines of S projected onto dims, per batch member: its vertices in two dimensions, in
+/// their order, a bar for one dimension, as in CORA.
 std::vector<Outline> aux_polygons(const ContSet &S, const PlotDims &dims) {
     if (dims.size() == 2) {
-        return S.project(dims)->vertices();
+        return aux_vertex_outlines(S.project(dims)->vertices());
     }
     const Interval box = S.project(dims)->interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -190,10 +237,15 @@ std::vector<Outline> aux_polygons(const ContSet &S, const PlotDims &dims) {
     return bars;
 }
 
-// The faces of the polytopes of S projected onto three dimensions, per batch member.
+/// The faces of the convex hulls of the vertices of S projected onto three dimensions, per batch
+/// member.
 std::vector<std::vector<Point3>> aux_faces(const ContSet &S, const PlotDims &dims) {
     std::vector<std::vector<Point3>> faces;
-    for (const std::vector<Point3> &corners : S.project(dims)->vertices_3d()) {
+    for (const std::vector<double> &rows : aux_members(S.project(dims)->vertices())) {
+        std::vector<Point3> corners;
+        for (std::size_t k = 0; k + 2 < rows.size(); k += 3) {
+            corners.push_back({rows[k], rows[k + 1], rows[k + 2]});
+        }
         for (std::vector<Point3> &face : hull_faces(corners)) {
             faces.push_back(std::move(face));
         }

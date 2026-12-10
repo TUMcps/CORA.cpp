@@ -1,24 +1,23 @@
-// vertices - the vertices of a polytope in the plane and in space
+// vertices - the vertices of a polytope, exactly
 //
-// The vertices are the extreme points, found by the vertex form or by enumerating the rows. In the
-// plane they come in counter-clockwise order around their mean, in space in no order. An unbounded
-// set has no vertex list (Error::special_error); the empty set has none. Not a batch.
+// The vertices are the extreme points, found by the vertex form or by enumerating the rows, in any
+// dimension. In the plane they come in counter-clockwise order around their mean. An unbounded
+// set has no vertex list (Error::special_error); the empty set has none (p = 0). Not a batch.
 //
 // Syntax:
 //           V = P.vertices();
-//           V = P.vertices_3d();
 //
 // Inputs:
-//           P - bounded polytope of dimension 2 or 3, not a batch
+//           P - a bounded polytope of dimension n, not a batch
 //
 // Outputs:
-//           V - the corners of the plane figure, or the points of the solid
+//           V - the vertices (p, n), counter-clockwise in the plane
 //
-// See also: Polytope::constraints, Polytope::is_bounded
+// See also: ContSet::vertices, Polytope::constraints, Polytope::is_bounded
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
@@ -26,8 +25,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/cont_set/private/priv_vertex_tensor.h"
 #include "cont_set/polytope/private/priv.h"
-#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -55,56 +54,44 @@ Rows aux_vertices(const Polytope &P) {
     return priv_polytope_vertices(P);
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::vector<Outline> Polytope::vertices_impl() const {
-    // 1. the vertices
-    Rows points = aux_vertices(*this);
-    // 2. none
-    if (points.empty()) {
-        return {};
-    }
-    // 3. counter-clockwise around the mean
+/// The points of the plane sorted counter-clockwise around their mean.
+void aux_counter_clockwise(Rows &points) {
     Row mean(2, 0.0);
-    // 4. the mean
     for (const Row &p : points) {
         for (std::size_t i = 0; i < 2; ++i) {
             mean[i] += p[i] / double(points.size());
         }
     }
-    // 5. sorted
     std::sort(points.begin(), points.end(), [&](const Row &a, const Row &b) {
         return std::atan2(a[1] - mean[1], a[0] - mean[0]) <
                std::atan2(b[1] - mean[1], b[0] - mean[0]);
     });
-    // 6. the polygon
-    Outline polygon;
-    // 7. its outline
-    for (const Row &p : points) {
-        polygon.push_back({p[0], p[1]});
-    }
-    // 8. the polygon
-    return {polygon};
 }
 
-std::vector<std::vector<Point3>> Polytope::vertices_3d_impl() const {
-    // 1. the vertices
-    const Rows points = aux_vertices(*this);
-    // 2. none
-    if (points.empty()) {
-        return {};
-    }
-    // 3. the solid
-    std::vector<Point3> solid;
-    // 4. its points
+/// The rows one after the other.
+std::vector<double> aux_flat(const Rows &points) {
+    std::vector<double> flat;
     for (const Row &p : points) {
-        solid.push_back({p[0], p[1], p[2]});
+        flat.insert(flat.end(), p.begin(), p.end());
     }
-    // 5. the solid
-    return {solid};
+    return flat;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Tensor Polytope::vertices_impl() const {
+    // 1. the extreme points
+    Rows points = aux_vertices(*this);
+    // 2. in the plane counter-clockwise around their mean
+    if (dim() == 2) {
+        aux_counter_clockwise(points);
+    }
+    // 3. as rows (p, n) of the polytope's backend
+    const Tensor &data = is_h_rep() ? A_ : V_;
+    return priv_vertex_tensor({aux_flat(points)}, data.zeros_like({dim()}));
 }
 
 } // namespace cora::sets

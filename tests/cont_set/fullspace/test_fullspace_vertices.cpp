@@ -18,11 +18,12 @@
 #include "cora/global/settings.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <optional>
 #include <set>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -34,39 +35,39 @@ using test::check;
 namespace {
 
 void the_corners_are_at_infinity(const std::string &b) {
-    const std::vector<Outline> V = Fullspace(2).vertices();
-    check(V.size() == 1 && V[0].size() == 4, b + ": one polygon of four corners");
-    std::set<std::pair<double, double>> signs;
-    for (const Point &p : V[0]) {
-        check(std::isinf(p[0]) && std::isinf(p[1]), b + ": both coordinates infinite");
-        signs.insert({p[0], p[1]});
+    for (const int n : {2, 3}) {
+        const std::vector<std::vector<double>> V = test::vertex_rows(Fullspace(n).vertices());
+        check(V.size() == (std::size_t{1} << n), b + ": 2^n corners");
+        std::set<std::vector<double>> signs;
+        for (const std::vector<double> &p : V) {
+            check(std::all_of(p.begin(), p.end(), [](double x) { return std::isinf(x); }),
+                  b + ": every coordinate infinite");
+            signs.insert(p);
+        }
+        check(signs.size() == V.size(), b + ": every sign combination occurs once");
     }
-    check(signs.size() == 4, b + ": every sign combination occurs once");
 }
 
 /// The corners are those of the interval hull, and the space contains the vertices of random
 /// zonotopes of a fixed seed (the vertices of a subset lie in the set).
 void the_corners_are_those_of_the_box(const std::string &b) {
-    check(Fullspace(2).vertices() == Fullspace(2).interval().vertices(), b + ": as interval(fs)");
+    check(Fullspace(2).vertices().data() == Fullspace(2).interval().vertices().data(),
+          b + ": as interval(fs)");
     Rng rng(13);
     for (int trial = 0; trial < 10; ++trial) {
         const Zonotope Z = Zonotope::generate_random(rng, 2, std::nullopt, 4);
-        for (const Outline &polygon : Z.vertices()) {
-            for (const Point &p : polygon) {
-                check(Fullspace(2).contains(
-                          Interval(test::vec({p[0], p[1]}), test::vec({p[0], p[1]}))),
-                      b + ": a vertex of a zonotope is in the whole space");
-            }
+        for (const std::vector<double> &p : test::vertex_rows(Z.vertices())) {
+            check(Fullspace(2).contains(Interval(test::vec(p), test::vec(p))),
+                  b + ": a vertex of a zonotope is in the whole space");
         }
     }
 }
 
-/// A set of three dimensions has no polygon; with the checks off the result is the same.
+/// R^0 has no vertex list; with the checks off the result is the same.
 void checks_and_their_switch() {
-    check(test::raises([] { Fullspace(3).vertices(); }, Error::not_supported), "vertices: R^3");
     check(test::raises([] { Fullspace(0).vertices(); }, Error::not_supported), "vertices: R^0");
     ChecksScope off(false);
-    check(Fullspace(2).vertices()[0].size() == 4, "vertices: the same with the checks off");
+    check(Fullspace(2).vertices().size(-2) == 4, "vertices: the same with the checks off");
 }
 
 } // namespace

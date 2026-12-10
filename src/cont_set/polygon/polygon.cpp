@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   08-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -46,6 +46,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
@@ -64,14 +65,26 @@ namespace {
 /// The (0, 2) tensor like the first piece, or like V.
 Tensor aux_like(const Tensor &t) { return t.zeros_like({0, 2}); }
 
-/// The piece as a vertex polytope of two dimensions (a halfspace one by its outline).
+/// The convex hull of the vertex rows V (..., 2), NaN rows (an empty set) left out,
+/// counter-clockwise.
+Piece aux_hull(const Tensor &V) {
+    const std::vector<double> v = V.data();
+    std::vector<Point> points;
+    for (std::size_t k = 0; k + 1 < v.size(); k += 2) {
+        if (!std::isnan(v[k]) && !std::isnan(v[k + 1])) {
+            points.push_back({v[k], v[k + 1]});
+        }
+    }
+    const Outline hull = planar_hull(points);
+    return Piece(hull.begin(), hull.end());
+}
+
+/// The piece as a vertex polytope of two dimensions (a halfspace one by its vertices).
 Polytope aux_vertex_piece(const Polytope &P) {
     if (P.is_v_rep()) {
         return P;
     }
-    const std::vector<Outline> outlines = P.vertices();
-    Piece v = outlines.empty() ? Piece{} : Piece(outlines.front().begin(), outlines.front().end());
-    return priv_piece(v, P.A());
+    return priv_piece(aux_hull(P.vertices()), P.A());
 }
 
 /// The regions of the boundary rows: the runs between NaN rows.
@@ -174,17 +187,19 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
     return split;
 }
 
-/// The outlines of the set; a batch of sets fails, checks or not, as the algorithm cannot go on.
-std::vector<Outline> aux_single_outlines(const ContSet &S) {
-    std::vector<Outline> outlines = S.vertices();
-    if (!(outlines.size() <= 1)) {
+/// The vertices of S, its outline; a batch of sets fails, checks or not, as the algorithm cannot
+/// go on.
+Tensor aux_single_outline(const ContSet &S) {
+    Tensor V = S.vertices();
+    if (!(V.ndim() <= 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("polygon: the set must be a single set, not a batch"));
     }
-    return outlines;
+    return V;
 }
 
-/// The polygon of the outline of S, cut into convex pieces if S is not convex.
+/// The polygon of the outline of S, its vertices: S itself if it is polytopic, an enclosure if it
+/// is curved.
 Polygon aux_polygon_of_set(const ContSet &S) {
     // check inputs
     InputChecks checks;
@@ -196,18 +211,8 @@ Polygon aux_polygon_of_set(const ContSet &S) {
     if (S.class_id() == Polygon::kClassId) {
         return static_cast<const Polygon &>(S);
     }
-    // 2. the outlines
-    const std::vector<Outline> outlines = aux_single_outlines(S);
-
-    // 3. the tensors are made like the bounds of the set
-    const Tensor like = S.interval().inf().zeros_like({0, 2});
-    // 4. the pieces of the outline, none for the empty set
-    std::vector<Piece> pieces;
-    if (!outlines.empty()) {
-        pieces = priv_convex_split(Piece(outlines.front().begin(), outlines.front().end()));
-    }
-    // 5. the polygon
-    return priv_polygon_of(pieces, like);
+    // 2. the polygon of the outline, the vertices of the set
+    return Polygon(aux_single_outline(S));
 }
 
 } // namespace

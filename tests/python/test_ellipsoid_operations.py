@@ -140,10 +140,11 @@ class Operations(unittest.TestCase):
         np.testing.assert_allclose(cora.sets.Ellipsoid(square, "inner:norm").Q, np.diag([1.0, 4.0]))
         with self.assertRaises(cora.errors.NotSupported):
             cora.sets.Ellipsoid(cora.sets.Zonotope(np.zeros(2), rng.standard_normal((3, 2))))
-        # the outline, the surface points and a random ellipsoid
-        outline = ellipsoid([[4.0, 0.0], [0.0, 1.0]]).vertices()[0]
+        # the circumscribed outline, the corners of a zonotope around a ball and a random ellipsoid
+        outline = np.asarray(ellipsoid([[4.0, 0.0], [0.0, 1.0]]).vertices())
         self.assertEqual(outline.shape, (256, 2))
-        self.assertEqual(ellipsoid(np.eye(3)).vertices_3d()[0].shape, (200, 3))
+        self.assertGreaterEqual(outline[:, 0].max(), 2.0)
+        self.assertEqual(np.asarray(ellipsoid(np.eye(3)).vertices()).shape, (382, 3))
         R = cora.sets.Ellipsoid.generate_random(
             cora.Rng(23), dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0])
         )

@@ -92,13 +92,11 @@ int main() {
         }
         // the plot's polygons reach x0
         double lo0 = 1e300, hi0 = -1e300, lo1 = 1e300, hi1 = -1e300;
-        for (const Outline &P : S.vertices()) {
-            for (const Point &v : P) {
-                lo0 = std::min(lo0, v[0]);
-                hi0 = std::max(hi0, v[0]);
-                lo1 = std::min(lo1, v[1]);
-                hi1 = std::max(hi1, v[1]);
-            }
+        for (const std::vector<double> &v : test::vertex_rows(S.vertices())) {
+            lo0 = std::min(lo0, v[0]);
+            hi0 = std::max(hi0, v[0]);
+            lo1 = std::min(lo1, v[1]);
+            hi1 = std::max(hi1, v[1]);
         }
         check(lo0 <= x0[0] + 1e-9 && x0[0] <= hi0 + 1e-9 && lo1 <= x0[1] + 1e-9 &&
                   x0[1] <= hi1 + 1e-9,
@@ -106,8 +104,12 @@ int main() {
     }
     {
         ChecksScope off(false);
-        check(!test::cpz::known().vertices().empty(), "vertices: with the checks off");
+        check(test::cpz::known().vertices().size(-2) > 0, "vertices: with the checks off");
     }
+    // beyond the plane the vertices of the zonotope
+    const ConPolyZono S3(ConZonotope(Tensor({0.0, 0.0, 0.0}), Tensor::eye(3)));
+    check(test::close(S3.vertices(), S3.zonotope().vertices(), 0),
+          "vertices: the zonotope's in 3D");
     return test::finish("con_poly_zono vertices");
 }
 

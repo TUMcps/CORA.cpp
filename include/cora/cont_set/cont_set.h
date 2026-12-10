@@ -12,8 +12,8 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
-// Reviewed:      04-December-2026 (Tobias Ladner)
+// Last update:   10-December-2026
+// Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@contSet/contSet.m
@@ -50,15 +50,6 @@ namespace cora::sets {
 
 class Interval;
 class Set;
-
-/// A point of the plane, and an outline: a closed loop of points in counter-clockwise order (what
-/// vertices() gives for plotting; the set class of polygons is cora::sets::Polygon).
-using Point = std::array<double, 2>;
-/// A polygon outline: the vertices of one polygon in order.
-using Outline = std::vector<Point>;
-
-/// A point of space; the vertices of a three-dimensional set are listed as such.
-using Point3 = std::array<double, 3>;
 
 
 // Classes -----------------------------------------------------------------------------------------
@@ -157,11 +148,9 @@ class ContSet {
     /// The projection onto the dimensions `dims` (0-based), in that order.
     Set project(const std::vector<int64_t> &dims) const;
 
-    /// The vertices of a two-dimensional set, one polygon per batch member.
-    std::vector<Outline> vertices() const;
-
-    /// The vertices of a three-dimensional set, one list per batch member, in no particular order.
-    std::vector<std::vector<Point3>> vertices_3d() const;
+    /// The vertices (batch..., p, n): exact if polytopic, else their hull contains the set; in the
+    /// plane an ordered outline, counter-clockwise, non-convex for a non-convex set.
+    Tensor vertices() const;
 
     /// A description of the set as text: what `std::cout << S` prints.
     std::string display() const;
@@ -276,8 +265,7 @@ class ContSet {
     virtual Interval interval_impl() const = 0;
     virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
     virtual Set project_impl(const std::vector<int64_t> &dims) const = 0;
-    virtual std::vector<Outline> vertices_impl() const = 0;
-    virtual std::vector<std::vector<Point3>> vertices_3d_impl() const = 0;
+    virtual Tensor vertices_impl() const = 0;
     virtual std::string display_impl() const = 0;
 
     // The unchecked forms that a class may implement; the others raise Error::noops.

@@ -66,10 +66,10 @@ void the_volume_is_the_area(const std::string &b) {
     cora::Rng rng(61);
     for (int m = 2; m <= 6; ++m) {
         const Zonotope Z = Zonotope::generate_random(rng, 2, std::nullopt, m);
-        const Outline p = Z.vertices()[0];
+        const std::vector<std::vector<double>> p = test::vertex_rows(Z.vertices());
         double area = 0;
         for (std::size_t i = 0; i < p.size(); ++i) {
-            const Point &u = p[i], &v = p[(i + 1) % p.size()];
+            const std::vector<double> &u = p[i], &v = p[(i + 1) % p.size()];
             area += u[0] * v[1] - v[0] * u[1];
         }
         check(close(Z.volume().item(), std::abs(area) / 2, 1e-9),

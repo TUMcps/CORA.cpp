@@ -51,16 +51,16 @@ inline std::string dump_layers(const cora::plotting::Figure &fig) {
                 out << "  row " << r.a[0] << " " << r.a[1] << " " << r.b << "\n";
             }
         }
-        for (const cora::sets::Outline &p : l.polygons) {
+        for (const cora::Outline &p : l.polygons) {
             out << "  polygon";
-            for (const cora::sets::Point &v : p) {
+            for (const cora::Point &v : p) {
                 out << " " << v[0] << " " << v[1];
             }
             out << "\n";
         }
-        for (const std::vector<cora::sets::Point3> &f : l.faces) {
+        for (const std::vector<cora::Point3> &f : l.faces) {
             out << "  face";
-            for (const cora::sets::Point3 &v : f) {
+            for (const cora::Point3 &v : f) {
                 out << " " << v[0] << " " << v[1] << " " << v[2];
             }
             out << "\n";

@@ -1,8 +1,8 @@
-// test_zonotope_vertices - zonotope vertices: the corners of a planar zonotope, counter-clockwise
+// test_zonotope_vertices - zonotope vertices: exact corners in the plane, in space and beyond
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -18,8 +18,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
-#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -33,56 +33,94 @@ using test::close;
 
 namespace {
 
-double area(const Outline &p) {
+/// The signed area of the rows of a planar vertex tensor, positive counter-clockwise.
+double area(const Tensor &V) {
+    const std::vector<std::vector<double>> p = test::vertex_rows(V);
     double a = 0;
     for (std::size_t i = 0; i < p.size(); ++i) {
-        const Point &u = p[i], &v = p[(i + 1) % p.size()];
+        const std::vector<double> &u = p[i], &v = p[(i + 1) % p.size()];
         a += u[0] * v[1] - v[0] * u[1];
     }
     return a / 2;
 }
 
+/// Whether the vertices of Z reach its support function in random directions.
+bool reaches_the_support(const Zonotope &Z, const Tensor &V, cora::Rng &rng) {
+    bool ok = true;
+    for (int k = 0; k < 20; ++k) {
+        const std::vector<double> d = test::random_direction(rng, int(Z.dim()));
+        ok = ok && close(test::vertex_support(V, d), test::support(Z, d), 1e-9);
+    }
+    return ok;
+}
+
 /// The corners attain the support function in every direction, and run counter-clockwise.
-void vertices_attain_the_support(const std::string &b) {
+void vertices_in_the_plane(const std::string &b) {
     cora::Rng rng(8);
     const Zonotope Z = Zonotope::generate_random(rng, 2, std::nullopt, 4);
-    const std::vector<Outline> V = Z.vertices();
-    check(V.size() == 1, b + ": one polygon for one zonotope");
-    check(V[0].size() == 8, b + ": two vertices per generator direction");
-    check(area(V[0]) > 0, b + ": counter-clockwise");
-    for (int k = 0; k < 20; ++k) {
-        const std::vector<double> d = test::random_direction(rng, 2);
-        double best = -1e300;
-        for (const Point &p : V[0]) {
-            best = std::max(best, d[0] * p[0] + d[1] * p[1]);
-        }
-        check(close(best, test::support(Z, d), 1e-9), b + ": corners reach the support function");
+    const Tensor V = Z.vertices();
+    check(V.shape() == Shape{8, 2}, b + ": two vertices per generator direction, (8, 2)");
+    check(area(V) > 0, b + ": counter-clockwise");
+    check(reaches_the_support(Z, V, rng), b + ": corners reach the support function");
+}
+
+/// In space: m (m - 1) + 2 corners for generic generators, each attaining the support function.
+void vertices_in_space(const std::string &b) {
+    cora::Rng rng(8);
+    for (int m : {3, 4, 7}) {
+        const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, m);
+        const Tensor V = Z.vertices();
+        check(V.size(-2) == int64_t(m) * (m - 1) + 2,
+              b + ": m (m - 1) + 2 corners for m = " + std::to_string(m));
+        check(reaches_the_support(Z, V, rng), b + ": corners reach the support function in 3D");
     }
+}
+
+/// In one and in four dimensions the extreme points of the sum.
+void vertices_in_other_dimensions(const std::string &b) {
+    cora::Rng rng(3);
+    const Zonotope Z1(test::vec({1}), Tensor({{0.5}, {-2.0}}));
+    check(close(Z1.vertices(), {3.5, -1.5}) || close(Z1.vertices(), {-1.5, 3.5}),
+          b + ": a segment of the line");
+    const Zonotope cube(test::vec({0, 0, 0, 0}), Tensor::eye(4));
+    check(cube.vertices().shape() == Shape{16, 4}, b + ": the 16 corners of a cube in 4D");
+    const Zonotope Z = Zonotope::generate_random(rng, 4, std::nullopt, 5);
+    const Tensor V = Z.vertices();
+    check(V.size(-2) == 30, b + ": 2 (C(4,0) + C(4,1) + C(4,2) + C(4,3)) = 30 corners for m = 5");
+    check(reaches_the_support(Z, V, rng), b + ": corners reach the support function in 4D");
 }
 
 /// Without generators the zonotope is a point; parallel generators add no corners.
 void vertices_of_degenerate_zonotopes(const std::string &b) {
     const Zonotope point(test::vec({1, 2}), Tensor::zeros({1, 2}));
-    check(point.vertices()[0].size() == 1, b + ": a point has one vertex");
+    check(point.vertices().size(-2) == 1, b + ": a point has one vertex");
     const Zonotope segment(test::vec({0, 0}), Tensor({{1, 0}, {2, 0}}));
-    check(segment.vertices()[0].size() == 2, b + ": parallel generators make a segment");
+    check(segment.vertices().size(-2) == 2, b + ": parallel generators make a segment");
+    const Zonotope bar(test::vec({0, 0, 0}), Tensor({{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 1, 0}}));
+    check(bar.vertices().size(-2) == 12, b + ": a cube with a diagonal bar has 12 corners");
+    const Zonotope flat(test::vec({0, 0, 0}), Tensor({{1, 0, 0}, {0, 1, 0}}));
+    check(flat.vertices().size(-2) == 4, b + ": two generators in space make a square");
 }
 
-void vertices_need_two_dimensions(const std::string &b) {
-    cora::Rng rng(1);
-    check(test::throws([&] { Zonotope::generate_random(rng, 3, std::nullopt, 2).vertices(); }),
-          b + ": a three-dimensional zonotope has no polygon");
+/// A batch: one tensor, the member with fewer corners repeating its last.
+void vertices_of_a_batch(const std::string &b) {
+    const Zonotope Z(Tensor({{0.0, 0.0}, {5.0, 5.0}}),
+                     Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 2.0, 0.0}, {2, 2, 2}));
+    const Tensor V = Z.vertices();
+    check(V.shape() == Shape{2, 4, 2}, b + ": (batch, p, n) with p the larger count");
+    const std::vector<std::vector<double>> second = test::vertex_rows(V, 1);
+    check(second[1] == second[2] && second[2] == second[3], b + ": the segment repeats its last");
 }
 
-/// A set of three dimensions is refused; with the checks off the polygon is the same.
+/// A matrix zonotope is refused; with the checks off the vertices are the same.
 void checks_and_their_switch() {
-    const Zonotope S3 =
-        Zonotope(Tensor({1.0, 0.0, 0.0}), Tensor({{0.5, 0.0, 0.0}, {0.0, 0.5, 0.0}}));
-    check(test::raises([&] { S3.vertices(); }, Error::not_supported), "vertices: three dimensions");
+    const Zonotope M = Zonotope::matrix(Tensor({{1.0, 0.0}, {0.0, 1.0}}),
+                                        Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {1, 2, 2}));
+    check(test::raises([&] { M.vertices(); }, Error::not_supported), "vertices: a matrix set");
     const Zonotope S = Zonotope(Tensor({1.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
-    const std::size_t on = S.vertices()[0].size();
+    const Tensor on = S.vertices();
     ChecksScope off(false);
-    check(S.vertices()[0].size() == on, "vertices: the same with the checks off");
+    check(close(S.vertices(), on, 0), "vertices: the same with the checks off");
 }
 
 } // namespace
@@ -92,9 +130,11 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        vertices_attain_the_support(b);
+        vertices_in_the_plane(b);
+        vertices_in_space(b);
+        vertices_in_other_dimensions(b);
         vertices_of_degenerate_zonotopes(b);
-        vertices_need_two_dimensions(b);
+        vertices_of_a_batch(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope vertices");

@@ -72,7 +72,7 @@ class Polygon(unittest.TestCase):
         np.testing.assert_allclose(L.center, [2.5 / 3, 2.5 / 3])
         np.testing.assert_allclose(L.interval().sup, [2.0, 2.0])
         self.assertAlmostEqual(float(L.support_function(np.array([1.0, 1.0]))), 3.0)
-        self.assertEqual(len(L.vertices()), L.num_pieces)
+        self.assertEqual(np.asarray(L.vertices()).shape[1], 2)
         # from pieces, from a set, and the empty polygon
         square = cora.sets.Polytope(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]))
         self.assertEqual(cora.sets.Polygon([square]).num_pieces, 1)

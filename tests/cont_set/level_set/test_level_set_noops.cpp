@@ -11,7 +11,6 @@
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/global/error.h"
-#include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "level_set_testing.h"
@@ -35,8 +34,6 @@ int main() {
     check(test::raises([&] { ls.rand_point(1, rng); }, Error::noops), "rand_point");
     check(test::raises([&] { ls.project({0}); }, Error::noops), "project");
     check(test::raises([&] { ls.vertices(); }, Error::noops), "vertices");
-    const LevelSet ls3(Expr::var(0) + Expr::var(1) + Expr::var(2), 3, CompOp::le);
-    check(test::raises([&] { ls3.vertices_3d(); }, Error::noops), "vertices_3d");
     ChecksScope off(false);
     check(test::raises([&] { ls.center(); }, Error::noops), "center, checks off");
     return test::finish("level_set noops");

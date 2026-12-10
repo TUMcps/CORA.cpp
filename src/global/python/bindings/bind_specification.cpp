@@ -153,7 +153,8 @@ void bind_specification(py::module_ &m) {
                 py::arg("sets"), docs::Specification_first_violation);
 
     // the operations on lists of specifications
-    specification.def_static("add", &add, py::arg("specs1"), py::arg("specs2"), docs::add);
+    specification.def_static("add", &cora::specification::add, py::arg("specs1"), py::arg("specs2"),
+                             docs::add);
     specification.def_static("split_logic", &split_logic, py::arg("specs"), docs::split_logic);
     specification.def_static("is_empty", &is_empty, py::arg("specs"), docs::is_empty);
     specification.def_static(
