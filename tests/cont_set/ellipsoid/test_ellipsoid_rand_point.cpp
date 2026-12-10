@@ -78,6 +78,12 @@ void checks_and_their_switch() {
     const Ellipsoid batch(Tensor::zeros({2, 2}), Tensor::zeros({2, 2, 2}));
     check(test::raises([&] { batch.rand_point(1, rng); }, Error::not_supported),
           "rand_point: batch");
+    // without a generator the points are those of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(close(E.rand_point(3, "standard"), E.rand_point(3, "standard", fresh), 0),
+          "rand_point: a fresh generator");
+    check(test::raises([&] { E.rand_point(-1, "standard", fresh); }, Error::wrong_value),
+          "rand_point: a negative number with a type");
     ChecksScope off(false);
     check(E.rand_point(2, rng).shape() == Shape({2, 2}), "rand_point: works with the checks off");
 }

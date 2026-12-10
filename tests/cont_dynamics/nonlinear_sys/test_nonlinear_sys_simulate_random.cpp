@@ -88,6 +88,10 @@ void problem_of_reach_and_defaults() {
     check(test::close(by_default.points().back(),
                       decay().simulate_random(problem, alg::RungeKutta4{}, 3).points().back(), 0.0),
           "simulate_random: a time_step of 0 is the default");
+    cora::Rng again(kSeed);
+    check(test::close(by_default.points().back(),
+                      decay().simulate_random(problem, 3, again).points().back(), 0.0),
+          "simulate_random: the default algorithm with a generator");
     // a field that is not used is refused
     ReachProblem<> unused = problem;
     unused.input = Tensor({1.0});

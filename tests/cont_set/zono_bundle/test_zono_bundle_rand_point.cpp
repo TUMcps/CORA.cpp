@@ -24,6 +24,7 @@
 using namespace cora;
 using namespace cora::sets;
 using test::check;
+using test::close;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -57,6 +58,11 @@ int main() {
           "rand_point: a negative number");
     check(test::raises([&] { zono_bundle.rand_point(2, "uniform", rng); }, Error::wrong_value),
           "rand_point: another type");
+    // without a generator the points are those of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(close(zono_bundle.rand_point(3, "standard"), zono_bundle.rand_point(3, "standard", fresh),
+                0),
+          "rand_point: a fresh generator");
     ChecksScope off(false);
     check(zono_bundle.rand_point(2, "standard", rng).shape() == Shape{2, 2},
           "rand_point: the same with the checks off");

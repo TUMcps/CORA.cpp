@@ -476,6 +476,12 @@ void linear_sys() {
             Rng rng(1);
             sys.simulate_random(ok ? rnd : rnd_wrong, alg::Exact{.time_step = 0.1}, 3, rng);
         });
+    // without a generator: the runs of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(test::close(
+              sys.simulate_random(rnd, user<LinearSimulate>(0.1, 0.5), 3, fresh).points().back(),
+              sys.simulate_random(rnd, user<LinearSimulate>(0.1, 0.5), 3).points().back(), 0.0),
+          "LinearSys::simulate_random: the algorithm of the user without a generator");
 
     const std::vector<Specification> specs{
         Specification::safe_set(test::halfspace(test::column({1.0, 0.0}), 3.0))};
@@ -555,6 +561,12 @@ void nonlinear_sys() {
             Rng rng(1);
             sys.simulate_random(ok ? rnd : rnd_wrong, alg::RungeKutta4{.time_step = 0.1}, 3, rng);
         });
+    // without a generator: the runs of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(test::close(
+              sys.simulate_random(rnd, user<NonlinearSimulate>(0.1, 0.5), 3, fresh).points().back(),
+              sys.simulate_random(rnd, user<NonlinearSimulate>(0.1, 0.5), 3).points().back(), 0.0),
+          "NonlinearSys::simulate_random: the algorithm of the user without a generator");
 
     const Trajectory run = aux_run();
     const Trajectory empty = aux_one_point();

@@ -27,6 +27,7 @@
 using namespace cora;
 using namespace cora::sets;
 using test::check;
+using test::close;
 using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -87,6 +88,11 @@ int main() {
     check(test::raises([&] { test::square_h().rand_point(3, "uniform:ballWalk", rng); },
                        Error::not_supported),
           "rand_point: the ball walk is not ported");
+    // without a generator the points are those of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(close(test::square_h().rand_point(3, "standard"),
+                test::square_h().rand_point(3, "standard", fresh), 0),
+          "rand_point: a fresh generator");
     ChecksScope off(false);
     check(test::square_h().rand_point(2, "standard", rng).shape() == Shape{2, 2},
           "rand_point: the same with the checks off");

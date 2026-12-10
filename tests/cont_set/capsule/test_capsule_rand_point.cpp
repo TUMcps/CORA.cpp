@@ -64,6 +64,12 @@ void checks_and_their_switch() {
     check(test::raises([&] { C.rand_point(-1, rng); }, Error::wrong_value), "rand_point: N");
     check(test::raises([&] { Capsule::empty(2).rand_point(1, rng); }, Error::empty_set),
           "rand_point: empty");
+    // without a generator the points are those of a fresh Rng(kSeed)
+    Rng fresh(kSeed);
+    check(close(C.rand_point(3, "standard"), C.rand_point(3, "standard", fresh), 0),
+          "rand_point: a fresh generator");
+    check(test::raises([&] { C.rand_point(-1, "standard", fresh); }, Error::wrong_value),
+          "rand_point: a negative number with a type");
     ChecksScope off(false);
     check(C.rand_point(2, rng).shape() == Shape({2, 2}), "rand_point: works with the checks off");
 }
