@@ -341,8 +341,9 @@ class LinearSys {
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate_random", "alg"))
     /// and its options by name.
-    Trajectory simulate_random(const RandomSimulationProblem &problem, std::string_view name,
-                               int64_t points, Rng &rng, const Options &options = {}) const;
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, std::string_view name,
+                               int64_t num_samples, Rng &rng, const Options &options = {}) const;
+
 
     /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
     Trajectory

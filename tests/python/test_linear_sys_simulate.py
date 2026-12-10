@@ -144,7 +144,7 @@ class SimulateRandom(unittest.TestCase):
         self.assertTrue(torch.equal(flat.x, by_problem.x))
         self.assertTrue(torch.equal(flat.x, by_dict.x))
         # keywords of the problem belong in the problem; an unknown key is refused with the closest
-        with self.assertRaisesRegex(cora.errors.CORAError, "'t_final' belongs in the problem"):
+        with self.assertRaisesRegex(cora.errors.CORAError, "t_final belongs into the problem"):
             sys.simulate_random(problem, t_final=2.0, num_samples=4)
         with self.assertRaisesRegex(cora.errors.CORAError, "did you mean 't_final'"):
             sys.simulate_random({"initial_set": Z, "t_fianl": 1.0}, num_samples=4)

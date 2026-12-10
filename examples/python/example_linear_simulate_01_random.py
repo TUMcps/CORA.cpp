@@ -20,7 +20,7 @@ See also: example_linear_reach_01_5dim
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import Rng, Tensor
-from cora.dynamics import LinearSys
+from cora.dynamics import LinearSys, ReachProblem, alg
 from cora.sets import Zonotope
 
 
@@ -45,7 +45,8 @@ R = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=8)
 # Simulation --------------------------------------------------------------------------------
 
 # traj.points_at(k) holds the 20 points at time k * time_step / 2.
-traj = sys.simulate_random(R0, num_samples=20, time_step=time_step / 2, t_final=t_final, rng=rng)
+problem = ReachProblem(initial_set=R0, t_final=t_final)
+traj = sys.simulate_random(problem, alg.Exact(time_step=time_step / 2), num_samples=20, rng=rng)
 
 # The corners of the generator cube as start points, and their trajectories.
 corners = R0.rand_point(20, "extreme", rng=rng)  # as the rows of the simulation

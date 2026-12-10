@@ -22,7 +22,7 @@ See also: example_plot_reach_01_over_time of the C++ examples, example_plot_tikz
 import argparse
 
 from cora import Rng, Tensor
-from cora.dynamics import LinearSys
+from cora.dynamics import LinearSys, ReachProblem, alg
 from cora.plotting import plot, plot_over_time, use_cora_colors
 from cora.sets import Polytope, Zonotope
 from cora.specification import Specification
@@ -48,7 +48,8 @@ sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
 # Reachability Analysis ---------------------------------------------------------------------
 
 R = sys.reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
-x = sys.simulate_random(X0, num_samples=10, time_step=time_step, t_final=t_final, rng=Rng(0))
+problem = ReachProblem(initial_set=X0, t_final=t_final)
+x = sys.simulate_random(problem, alg.Exact(time_step=time_step), num_samples=10, rng=Rng(0))
 
 
 # Visualization -----------------------------------------------------------------------------

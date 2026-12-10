@@ -182,7 +182,7 @@ using LinearSysSimulateOwn =
 /// LinearSys.simulate_random.
 using LinearSysSimulateRandom =
     Operation<LinearSys, cls_linear_sys, op_simulate_random, alg::LinearSimulate,
-              Member<LinearSys, Trajectory, const RandomSimulationProblem &,
+              Member<LinearSys, Trajectory, const ReachProblem<sets::Set> &,
                      const alg::LinearSimulate &, int64_t, Rng &>>;
 /// LinearSys.verify.
 using LinearSysVerify = Operation<LinearSys, cls_linear_sys, op_verify, alg::LinearVerify,
@@ -238,7 +238,7 @@ using NonlinearSysSimulateOwn =
 /// NonlinearSys.simulate_random.
 using NonlinearSysSimulateRandom =
     Operation<NonlinearSys, cls_nonlinear_sys, op_simulate_random, alg::NonlinearSimulate,
-              Member<NonlinearSys, Trajectory, const RandomSimulationProblem &,
+              Member<NonlinearSys, Trajectory, const ReachProblem<sets::Set> &,
                      const alg::NonlinearSimulate &, int64_t, Rng &>>;
 /// NonlinearSys.identify.
 using NonlinearSysIdentify =

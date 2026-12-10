@@ -209,9 +209,9 @@ const char *const Capsule_r = "The radius r (...) of the ball.";
 
 // Capsule_rand_point
 const char *const Capsule_rand_point =
-    "N random points (..., N, n): type \"standard\" (default of rand_point) draws a point of "
-    "the axis plus a point of the ball; \"extreme\" the point of the boundary in a random "
-    "direction.";
+    "num_samples random points (..., num_samples, n): type \"standard\" (default of rand_point) "
+    "draws a point of the axis plus a point of the ball; \"extreme\" the point of the boundary "
+    "in a random direction.";
 
 // Capsule_representsa
 const char *const Capsule_representsa =
@@ -583,9 +583,9 @@ const char *const ConZonotope_quad_map_2 =
 
 // ConZonotope_rand_point
 const char *const ConZonotope_rand_point =
-    "N random points as rows (N, n): type \"standard\" is a random convex combination of the "
-    "candidate vertices (the set's zonotope formula without constraints), \"extreme\" the "
-    "support point in a random direction. Not a batch with constraints.";
+    "num_samples random points as rows (num_samples, n): type \"standard\" is a random convex "
+    "combination of the candidate vertices (the set's zonotope formula without constraints), "
+    "\"extreme\" the support point in a random direction. Not a batch with constraints.";
 
 // ConZonotope_reduce
 const char *const ConZonotope_reduce =
@@ -776,7 +776,8 @@ const char *const ContSet_project_on_hyperplane =
 
 // ContSet_rand_point
 const char *const ContSet_rand_point =
-    "N random points of the set as rows (..., N, n), drawn on the host with rng.";
+    "num_samples random points of the set as rows (..., num_samples, n), drawn on the host "
+    "with rng; the points of a fresh Rng(kSeed) without it, the same at each call.";
 
 // ContSet_reduce
 const char *const ContSet_reduce =
@@ -993,8 +994,8 @@ const char *const Ellipsoid_q = "The center q (batch..., n).";
 
 // Ellipsoid_rand_point
 const char *const Ellipsoid_rand_point =
-    "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\") is uniform in the "
-    "volume, \"extreme\" uniform on the boundary. A point repeats its center.";
+    "num_samples random points (n, num_samples) of one ellipsoid: \"standard\" (or \"uniform\") "
+    "is uniform in the volume, \"extreme\" uniform on the boundary. A point repeats its center.";
 
 // Ellipsoid_semi_axes
 const char *const Ellipsoid_semi_axes =
@@ -2283,8 +2284,9 @@ const char *const LinearSys_simulate =
 
 // LinearSys_simulate_random
 const char *const LinearSys_simulate_random =
-    "simulate from `points` random points of initial_set (any set), with as many random "
-    "constant inputs of input_set if given; rng makes the points repeatable.";
+    "simulate from `num_samples` random points of initial_set (any set), with as many random "
+    "constant inputs of input_set if given; the problem is that of reach. rng is a fresh "
+    "Rng(kSeed) if left out, and a time_step of 0 is t_final / 100.";
 
 // LinearSys_trajectory_error
 const char *const LinearSys_trajectory_error =
@@ -2691,8 +2693,9 @@ const char *const NonlinearSys_simulate =
 
 // NonlinearSys_simulate_random
 const char *const NonlinearSys_simulate_random =
-    "simulate from `points` random points of initial_set (any set), each with a constant "
-    "random input of input_set; rng makes them repeatable.";
+    "simulate from `num_samples` random points of initial_set (any set), each with a constant "
+    "random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if "
+    "left out, and a time_step of 0 is t_final / 100.";
 
 // OneStep
 const char *const OneStep =
@@ -3309,7 +3312,7 @@ const char *const Polytope_origin =
 
 // Polytope_rand_point
 const char *const Polytope_rand_point =
-    "N random points of the polytope as rows, of the given type.";
+    "num_samples random points of the polytope as rows, of the given type.";
 
 // Polytope_reduce
 const char *const Polytope_reduce =
@@ -4029,8 +4032,8 @@ const char *const ZonoBundle_quad_map =
 
 // ZonoBundle_rand_point
 const char *const ZonoBundle_rand_point =
-    "N random points as rows (N, n): type \"standard\" or \"extreme\", as ConZonotope::rand_point "
-    "of the constrained zonotope. Not a batch.";
+    "num_samples random points as rows (num_samples, n): type \"standard\" or \"extreme\", as "
+    "ConZonotope::rand_point of the constrained zonotope. Not a batch.";
 
 // ZonoBundle_reduce
 const char *const ZonoBundle_reduce =
@@ -4372,8 +4375,8 @@ const char *const Zonotope_quad_map_2 = "An enclosure of {(x1' Q_i x2)_i | x1 in
 
 // Zonotope_rand_point
 const char *const Zonotope_rand_point =
-    "N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type \"standard\", b from "
-    "the corners {-1, 1}^m (points on the boundary) for \"extreme\".";
+    "num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type "
+    "\"standard\", b from the corners {-1, 1}^m (points on the boundary) for \"extreme\".";
 
 // Zonotope_rank
 const char *const Zonotope_rank =
@@ -5041,15 +5044,15 @@ const DocRecord doc_records[] = {
     // Actor.Actor (constructor)
     {"Actor.Actor", "Actor", "constructor", "nn.rl", "", "",
      "The actor of a network, with options and the tensor options of the device.", "",
-     "(NeuralNetwork, ActorOptions, int)", false},
+     "(NeuralNetwork, ActorOptions, torch::TensorOptions)", false},
     // Actor.act (method)
     {"Actor.act", "Actor", "method", "nn.rl", "", "",
      "The actions (B, m) of the network, or of its target, at the observations (B, n); no "
      "graph.",
-     "", "(int)", false},
+     "", "(torch::Tensor)", false},
     // Actor.act_target (method)
     {"Actor.act_target", "Actor", "method", "nn.rl", "", "",
-     "The action of the target network for an observation.", "", "(int)", false},
+     "The action of the target network for an observation.", "", "(torch::Tensor)", false},
     // Actor.action_generators (method)
     {"Actor.action_generators", "Actor", "method", "nn.rl", "", "",
      "The generators of the action sets of a batch over the noise (q, with the errors).", "",
@@ -5091,7 +5094,7 @@ const DocRecord doc_records[] = {
     // Actor.train (method)
     {"Actor.train", "Actor", "method", "nn.rl", "", "",
      "One optimizer step of the loss against `critic` on the observations.", "",
-     "(Critic, int, Noise)", false},
+     "(Critic, torch::Tensor, Noise)", false},
     // Actor.update_target (method)
     {"Actor.update_target", "Actor", "method", "nn.rl", "", "",
      "The target follows the network: tau network + (1 - tau) target.", "", "(double)", false},
@@ -5158,13 +5161,13 @@ const DocRecord doc_records[] = {
      "(Agent)", false},
     // Agent.act (method)
     {"Agent.act", "Agent", "method", "nn.rl", "", "",
-     "The actions (N, m) of the actor at the observations (N, n): no noise, no graph.", "", "(int)",
-     true},
+     "The actions (N, m) of the actor at the observations (N, n): no noise, no graph.", "",
+     "(torch::Tensor)", true},
     // Agent.act_set (method)
     {"Agent.act_set", "Agent", "method", "nn.rl", "", "",
      "The action sets of the actor over the noise ball of the observations: center (N, m) and "
      "generators (N, q, m), q the generators of the buffer (the actor's, with its errors).",
-     "", "(int)", true},
+     "", "(torch::Tensor)", true},
     // Agent.actor (method)
     {"Agent.actor", "Agent", "method", "nn.rl", "", "", "The actor of the agent.", "", "()", false},
     // Agent.actor (method)
@@ -5189,7 +5192,7 @@ const DocRecord doc_records[] = {
      "The action that is executed while training: the actor's action at the observation "
      "(attacked, for an adversarial actor), plus `factor` times the noise `e` (N, m), clamped "
      "to [-1, 1] if the actor's last layer has an activation.",
-     "", "(int, int, double)", true},
+     "", "(torch::Tensor, torch::Tensor, double)", true},
     // Agent.generator (method)
     {"Agent.generator", "Agent", "method", "nn.rl", "", "",
      "The seeded generator of the agent (exploration, attacks, target smoothing).", "", "()",
@@ -5201,7 +5204,7 @@ const DocRecord doc_records[] = {
      "", "(std::string, std::string)", true},
     // Agent.next_exploration (method)
     {"Agent.next_exploration", "Agent", "method", "nn.rl", "", "",
-     "The noise of the exploration, advanced one step per call.", "", "(int)", true},
+     "The noise of the exploration, advanced one step per call.", "", "(torch::Tensor)", true},
     // Agent.num_critics (method)
     {"Agent.num_critics", "Agent", "method", "nn.rl", "", "", "The number of critics.", "", "()",
      true},
@@ -5209,7 +5212,7 @@ const DocRecord doc_records[] = {
     {"Agent.observe", "Agent", "method", "nn.rl", "", "",
      "Stores a transition: for a set-based critic its action's generators are those of the "
      "actor's set at the state, whatever the executed action.",
-     "", "(int, int, int, int, int)", true},
+     "", "(torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor)", true},
     // Agent.operator= (operator)
     {"Agent.operator=", "Agent", "operator", "nn.rl", "", "", "An agent cannot be assigned.", "",
      "(Agent)", false},
@@ -6481,19 +6484,23 @@ const DocRecord doc_records[] = {
      true},
     // Capsule.rand_point (method)
     {"Capsule.rand_point", "Capsule", "method", "sets", "", "",
-     "N random points (..., N, n): type \"standard\" (default of rand_point) draws a point of "
-     "the axis plus a point of the ball; \"extreme\" the point of the boundary in a random "
-     "direction.",
+     "num_samples random points (..., num_samples, n): type \"standard\" (default of rand_point) "
+     "draws a point of the axis plus a point of the ball; \"extreme\" the point of the boundary "
+     "in a random direction.",
      "rand_point - random points of a capsule\n"
      "\n"
      "Syntax:\n"
-     "          p = C.rand_point(N, rng);\n"
-     "          p = C.rand_point(N, rng, type);\n"
+     "          p = C.rand_point();\n"
+     "          p = C.rand_point(num_samples);\n"
+     "          p = C.rand_point(num_samples, rng);\n"
+     "          p = C.rand_point(num_samples, type);\n"
+     "          p = C.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          C - a capsule of dimension n, not empty\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a point of the segment plus a point of the ball (not "
      "uniform\n"
@@ -6503,10 +6510,13 @@ const DocRecord doc_records[] = {
      "              r d / |d|\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (..., N, n)\n"
+     "          p - the points (..., N, n), N = num_samples\n"
      "\n"
      "See also: Zonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Capsule.rand_point (method)
+    {"Capsule.rand_point", "Capsule", "method", "sets", "", "", "The same from a fresh Rng(kSeed).",
+     "", "(int64_t, std::string)", true},
     // Capsule.representsa (method)
     {"Capsule.representsa", "Capsule", "method", "sets", "", "",
      "Whether the capsule is a set of the class `type`, for the types it answers without a "
@@ -9460,9 +9470,9 @@ const DocRecord doc_records[] = {
      "(ConZonotope, std::vector<Tensor>)", true},
     // ConZonotope.rand_point (method)
     {"ConZonotope.rand_point", "ConZonotope", "method", "sets", "", "",
-     "N random points as rows (N, n): type \"standard\" is a random convex combination of the "
-     "candidate vertices (the set's zonotope formula without constraints), \"extreme\" the "
-     "support point in a random direction. Not a batch with constraints.",
+     "num_samples random points as rows (num_samples, n): type \"standard\" is a random convex "
+     "combination of the candidate vertices (the set's zonotope formula without constraints), "
+     "\"extreme\" the support point in a random direction. Not a batch with constraints.",
      "rand_point - random points of a constrained zonotope\n"
      "\n"
      "Without constraints the points are those of the zonotope. With constraints \"standard\" "
@@ -9472,19 +9482,23 @@ const DocRecord doc_records[] = {
      "direction. Not a batch if there are constraints. An empty set gives no points.\n"
      "\n"
      "Syntax:\n"
-     "          P = cz.rand_point(N, rng);\n"
-     "          P = cz.rand_point(N, rng, type);\n"
+     "          P = cz.rand_point();\n"
+     "          P = cz.rand_point(num_samples);\n"
+     "          P = cz.rand_point(num_samples, rng);\n"
+     "          P = cz.rand_point(num_samples, type);\n"
+     "          P = cz.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          cz - constrained zonotope of dimension n\n"
-     "          N - number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a random convex combination of the candidate vertices\n"
      "            \"extreme\"              the support point in a random direction\n"
      "\n"
      "Outputs:\n"
-     "          P - the points as rows (N, n); (0, n) for an empty set\n"
+     "          P - the points as rows (N, n); (0, n) for an empty set, N = num_samples\n"
      "\n"
      "See also: support_function, vertices\n"
      "\n"
@@ -9494,7 +9508,10 @@ const DocRecord doc_records[] = {
      "   [2] B. T. Polyak, E. N. Gryazina. \"Billiard walk - a new sampling algorithm for control "
      "and\n"
      "       optimization\", IFAC Proceedings Volumes, 2014.",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // ConZonotope.rand_point (method)
+    {"ConZonotope.rand_point", "ConZonotope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // ConZonotope.reduce (method)
     {"ConZonotope.reduce", "ConZonotope", "method", "sets", "", "",
      "A set that encloses this one with at most about order * n generators (method \"girard\") "
@@ -10094,8 +10111,12 @@ const DocRecord doc_records[] = {
      "", "(Tensor, Tensor)", true},
     // ContSet.rand_point (method)
     {"ContSet.rand_point", "ContSet", "method", "sets", "", "",
-     "N random points of the set as rows (..., N, n), drawn on the host with rng.", "",
-     "(int64_t, Rng)", true},
+     "num_samples random points of the set as rows (..., num_samples, n), drawn on the host "
+     "with rng; the points of a fresh Rng(kSeed) without it, the same at each call.",
+     "", "(int64_t, Rng)", true},
+    // ContSet.rand_point (method)
+    {"ContSet.rand_point", "ContSet", "method", "sets", "", "",
+     "One point, or num_samples of them, from a fresh Rng(kSeed).", "", "(int64_t)", true},
     // ContSet.reduce (method)
     {"ContSet.reduce", "ContSet", "method", "sets", "", "",
      "A set of at most `order` times the dimension generators that encloses the set (Girard's "
@@ -10133,7 +10154,7 @@ const DocRecord doc_records[] = {
     // Critic.Critic (constructor)
     {"Critic.Critic", "Critic", "constructor", "nn.rl", "", "",
      "The critic of a network, with options and the tensor options of the device.", "",
-     "(NeuralNetwork, CriticOptions, int)", false},
+     "(NeuralNetwork, CriticOptions, torch::TensorOptions)", false},
     // Critic.module (method)
     {"Critic.module", "Critic", "method", "nn.rl", "", "", "The module of the critic.", "", "()",
      false},
@@ -10166,7 +10187,7 @@ const DocRecord doc_records[] = {
     // Critic.train (method)
     {"Critic.train", "Critic", "method", "nn.rl", "", "",
      "One optimizer step of critic_loss on the batch against the targets (B, 1).", "",
-     "(Batch, int, Noise)", false},
+     "(Batch, torch::Tensor, Noise)", false},
     // Critic.update_target (method)
     {"Critic.update_target", "Critic", "method", "nn.rl", "", "",
      "Moves the target network towards the critic by the factor tau.", "", "(double)", false},
@@ -10174,10 +10195,11 @@ const DocRecord doc_records[] = {
     {"Critic.value", "Critic", "method", "nn.rl", "", "",
      "The values (B, 1) of the actions at the states, of the network or of its target; no "
      "graph.",
-     "", "(int, int)", false},
+     "", "(torch::Tensor, torch::Tensor)", false},
     // Critic.value_target (method)
     {"Critic.value_target", "Critic", "method", "nn.rl", "", "",
-     "The value of the target network for a state and an action.", "", "(int, int)", false},
+     "The value of the target network for a state and an action.", "",
+     "(torch::Tensor, torch::Tensor)", false},
     // CriticOptions (class)
     {"CriticOptions", "", "class", "nn.rl", "", "", "The options of a critic.", "", "", false},
     // CriticOptions.method (property)
@@ -10195,7 +10217,7 @@ const DocRecord doc_records[] = {
     {"CtrlEnvironment.CtrlEnvironment", "CtrlEnvironment", "constructor", "nn.rl", "", "",
      "The plant x' = f(x, u) (u: the action, of the size of the actions); the reward and the "
      "collision check are of the sampled trajectories of a step.",
-     "", "(dynamics::NonlinearSys, int, int, EnvOptions)", false},
+     "", "(dynamics::NonlinearSys, RewardFn, CollisionFn, EnvOptions)", false},
     // CtrlEnvironment.action_dim (method)
     {"CtrlEnvironment.action_dim", "CtrlEnvironment", "method", "nn.rl", "", "",
      "The number of actions: the inputs of the plant.", "", "()", false},
@@ -10231,7 +10253,8 @@ const DocRecord doc_records[] = {
      "The states now (N, n).", "", "()", true},
     // CtrlEnvironment.step (method)
     {"CtrlEnvironment.step", "CtrlEnvironment", "method", "nn.rl", "", "",
-     "Applies an action to every environment and returns the result.", "", "(int)", false},
+     "Applies an action to every environment and returns the result.", "", "(torch::Tensor)",
+     false},
     // CtrlEnvironment.step_number (method)
     {"CtrlEnvironment.step_number", "CtrlEnvironment", "method", "nn.rl", "", "",
      "The step number of the next step, 1 after a reset.", "", "()", true},
@@ -11827,8 +11850,8 @@ const DocRecord doc_records[] = {
      true},
     // Ellipsoid.rand_point (method)
     {"Ellipsoid.rand_point", "Ellipsoid", "method", "sets", "", "",
-     "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\") is uniform in the "
-     "volume, \"extreme\" uniform on the boundary. A point repeats its center.",
+     "num_samples random points (n, num_samples) of one ellipsoid: \"standard\" (or \"uniform\") "
+     "is uniform in the volume, \"extreme\" uniform on the boundary. A point repeats its center.",
      "rand_point - random points of an ellipsoid\n"
      "\n"
      "On the range of Q the points are q + G u for the factor G (n, r) with G G' = Q and u uniform "
@@ -11838,23 +11861,30 @@ const DocRecord doc_records[] = {
      "center. The empty ellipsoid is Error::empty_set. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          p = E.rand_point(N, rng);\n"
-     "          p = E.rand_point(N, rng, type);\n"
+     "          p = E.rand_point();\n"
+     "          p = E.rand_point(num_samples);\n"
+     "          p = E.rand_point(num_samples, rng);\n"
+     "          p = E.rand_point(num_samples, type);\n"
+     "          p = E.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          E - ellipsoid of dimension n, not a batch\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   uniform in the volume of the ellipsoid\n"
      "            \"uniform\"              the same as \"standard\"\n"
      "            \"extreme\"              on the boundary\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (N, n)\n"
+     "          p - the points (N, n), N = num_samples\n"
      "\n"
      "See also: Zonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Ellipsoid.rand_point (method)
+    {"Ellipsoid.rand_point", "Ellipsoid", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Ellipsoid.semi_axes (method)
     {"Ellipsoid.semi_axes", "Ellipsoid", "method", "sets", "", "",
      "The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first , "
@@ -12575,7 +12605,7 @@ const DocRecord doc_records[] = {
     {"Environment.step", "Environment", "method", "nn.rl", "", "",
      "One step with the actions (N, m); the rows of finished episodes are ignored by the "
      "caller.",
-     "", "(int)", true},
+     "", "(torch::Tensor)", true},
     // Error (class)
     {"Error", "", "class", "cora", "error", "runtime_error",
      "An error of the library: an identifier of errors.def and a message.",
@@ -13494,7 +13524,9 @@ const DocRecord doc_records[] = {
     // FitRun.FitRun (constructor)
     {"FitRun.FitRun", "FitRun", "constructor", "nn", "", "",
      "The state of a training run of a model, a loss and an optimizer.", "",
-     "(int, Loss, int, TrainOptions, int64_t, bool, std::ostream *)", false},
+     "(NeuralNetworkModule, Loss, torch::optim::Optimizer, TrainOptions, int64_t, bool, "
+     "std::ostream *)",
+     false},
     // FitRun.end_epoch (method)
     {"FitRun.end_epoch", "FitRun", "method", "nn", "", "",
      "Ends the epoch (the learning rate's decay); true if training stopped early.", "", "()",
@@ -13512,7 +13544,7 @@ const DocRecord doc_records[] = {
     {"FitRun.step", "FitRun", "method", "nn", "", "",
      "One iteration on the batch: the loss, its gradients, the clipping and the optimizer's "
      "step.",
-     "", "(int, int)", false},
+     "", "(torch::Tensor, torch::Tensor)", false},
     // FitRun.stopped (method)
     {"FitRun.stopped", "FitRun", "method", "nn", "", "", "Whether the training stopped early.", "",
      "()", false},
@@ -13523,7 +13555,7 @@ const DocRecord doc_records[] = {
     {"FitRun.validation_sum", "FitRun", "method", "nn", "", "",
      "The loss at points (the validation loss) of the model on a batch, summed over its "
      "samples.",
-     "", "(int, int)", false},
+     "", "(torch::Tensor, torch::Tensor)", false},
     // FromStart (class)
     {"FromStart", "", "class", "dynamics.alg", "algorithms", "",
      "The linear algorithm \"fromStart\": every step is the first step's solution mapped forward "
@@ -20401,55 +20433,87 @@ const DocRecord doc_records[] = {
      "", "(SimulationProblem, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>)", true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
-     "simulate from `points` random points of initial_set (any set), with as many random "
-     "constant inputs of input_set if given; rng makes the points repeatable.",
+     "simulate from `num_samples` random points of initial_set (any set), with as many random "
+     "constant inputs of input_set if given; the problem is that of reach. rng is a fresh "
+     "Rng(kSeed) if left out, and a time_step of 0 is t_final / 100.",
      "simulate_random - the exact trajectories of x' = A x + B u from random points of a set\n"
      "\n"
-     "N points are drawn from the initial set; if the problem has an input set, N inputs are drawn "
-     "from\n"
-     "it and held constant along the trajectories. Then simulate computes the trajectories from "
-     "them.\n"
-     "Without an input set there is no input. Raises Error::wrong_value if there is no initial set "
-     "or\n"
-     "points < 1, and the errors of simulate.\n"
+     "num_samples points are drawn from the initial set; if the problem has an input set, as many\n"
+     "inputs are drawn from it and held constant along the trajectories. Then simulate computes "
+     "the\n"
+     "trajectories from them. Without an input set there is no input. The problem is the one "
+     "reach\n"
+     "takes, so one problem serves both; fields that a simulation does not use are refused. "
+     "Raises\n"
+     "Error::wrong_value if there is no initial set or num_samples < 1, Error::not_supported for "
+     "a\n"
+     "field the problem sets that is not used, and the errors of simulate.\n"
      "\n"
      "Syntax:\n"
-     "          Trajectory T = sys.simulate_random(problem, alg, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, custom, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, name, points, rng);\n"
-     "          Trajectory T = sys.simulate_random(problem, name, points, rng, options);\n"
+     "          Trajectory T = sys.simulate_random(problem, alg, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, alg, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, custom, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, custom, num_samples);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, num_samples, rng);\n"
+     "          Trajectory T = sys.simulate_random(problem, name, num_samples, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a linear system\n"
-     "          problem - the problem:\n"
+     "          problem - the problem of reach:\n"
      "            initial_set - the set the start points are drawn from, any set of dimension n\n"
      "              (required)\n"
-     "            input_set - the set the constant inputs are drawn from, any set of dimension m "
+     "            input_set - the zonotope the constant inputs are drawn from, of dimension m "
      "(needs\n"
      "              B), or none\n"
      "            t_final - the time horizon, positive and finite\n"
-     "          alg - alg::Exact with its time_step, the sampling step, positive\n"
-     "          points - the number N of trajectories, at least 1\n"
-     "          rng - the random generator; a seed makes the points repeatable\n"
+     "          alg - alg::Exact with its time_step, the sampling step, positive; default: 0, "
+     "which is\n"
+     "            t_final / 100, so 100 samples over the horizon\n"
+     "          num_samples - the number of trajectories, at least 1\n"
+     "          rng - the random generator, whose stream the draws continue, optional (default: a\n"
+     "            fresh Rng(kSeed)), so a call without one gives the same trajectories each time\n"
+     "          name - the name of a registered algorithm (cora::choices), with its options by "
+     "name\n"
+     "          options - the options of the algorithm of that name, optional\n"
      "          custom - an algorithm of one's own, a struct with name, fields() and run; the "
      "checks\n"
      "            of the problem and the options are those of the built-in algorithms\n"
      "\n"
      "Outputs:\n"
-     "          T - the N trajectories, as returned by simulate\n"
+     "          T - the num_samples trajectories, as returned by simulate\n"
      "\n"
      "See also: simulate, ContSet::rand_point",
-     "(RandomSimulationProblem, alg::LinearSimulate, int64_t, Rng)", true},
+     "(ReachProblem<sets::Set>, alg::LinearSimulate, int64_t, Rng)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed): the trajectories are the same at each call.", "",
+     "(ReachProblem<sets::Set>, alg::LinearSimulate, int64_t)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm, sampled every t_final / 100, with the generator rng.", "",
+     "(ReachProblem<sets::Set>, int64_t, Rng)", true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm and a fresh Rng(kSeed).", "", "(ReachProblem<sets::Set>, int64_t)",
+     true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
      "The same with the algorithm named `name` (cora::choices(\"LinearSys.simulate_random\", "
      "\"alg\")) and its options by name.",
-     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
+     "", "(ReachProblem<sets::Set>, std::string_view, int64_t, Rng, Options)", true},
     // LinearSys.simulate_random (method)
     {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
-     "(RandomSimulationProblem, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
      "int64_t, Rng)",
+     true},
+    // LinearSys.simulate_random (method)
+    {"LinearSys.simulate_random", "LinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed).", "",
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem>, "
+     "int64_t)",
      true},
     // LinearSys.trajectory_error (method)
     {"LinearSys.trajectory_error", "LinearSys", "method", "dynamics", "continuous", "",
@@ -21810,8 +21874,8 @@ const DocRecord doc_records[] = {
      "(Tensor, std::optional<Tensor>, double, double)", true},
     // NeurNetContrSys.simulate_random (method)
     {"NeurNetContrSys.simulate_random", "NeurNetContrSys", "method", "dynamics", "controlled", "",
-     "simulate from `points` random points of X0, the first fraction_vertices of them corners, "
-     "each with a constant random external input of U.",
+     "simulate from `num_samples` random points of X0, the first fraction_vertices of them "
+     "corners, each with a constant random external input of U.",
      "simulate_random - runs of a neural network controlled system from random points\n"
      "\n"
      "A fraction of the start points are corners of the\n"
@@ -21819,12 +21883,17 @@ const DocRecord doc_records[] = {
      "input of the input set. The runs are those of simulate.\n"
      "\n"
      "Syntax:\n"
-     "          x = sys.simulate_random(X0, U, t_final, time_step, points, fraction_vertices, "
-     "rng);\n"
+     "          x = sys.simulate_random(X0, U, t_final, time_step, num_samples, "
+     "fraction_vertices);\n"
+     "          x = sys.simulate_random(X0, U, t_final, time_step, num_samples, "
+     "fraction_vertices,\n"
+     "            rng);\n"
      "\n"
      "Inputs:\n"
      "          X0 - the initial set, U - the external input set (none without external inputs),\n"
-     "          points - the number of runs, fraction_vertices - the share that starts at corners\n"
+     "          num_samples - the number of runs, fraction_vertices - the share that starts at "
+     "corners,\n"
+     "          rng - the random generator, optional (default: a fresh Rng(kSeed), the same runs)\n"
      "\n"
      "Outputs:\n"
      "          x - as simulate\n"
@@ -21832,6 +21901,10 @@ const DocRecord doc_records[] = {
      "See also: simulate, verify",
      "(sets::Zonotope, std::optional<sets::Zonotope>, double, double, int64_t, double, Rng)",
      false},
+    // NeurNetContrSys.simulate_random (method)
+    {"NeurNetContrSys.simulate_random", "NeurNetContrSys", "method", "dynamics", "controlled", "",
+     "The same from a fresh Rng(kSeed): the runs are the same at each call.", "",
+     "(sets::Zonotope, std::optional<sets::Zonotope>, double, double, int64_t, double)", false},
     // NeurNetContrSys.split_dimension (method)
     {"NeurNetContrSys.split_dimension", "NeurNetContrSys", "method", "dynamics", "controlled", "",
      "The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) "
@@ -21866,15 +21939,16 @@ const DocRecord doc_records[] = {
      "the\n"
      "first levels and the dimension a box is cut at.\n"
      "\n"
-     "Raises Error::wrong_value if points < 1; Error::dimension_mismatch if a box passed to the\n"
+     "Raises Error::wrong_value if num_samples < 1; Error::dimension_mismatch if a box passed to "
+     "the\n"
      "splitting is no single box of dimension n; the errors of reach otherwise.\n"
      "\n"
      "Syntax:\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, specs, points, rng, split);\n"
-     "          v = sys.verify(X0, U, t_final, options, specs, points, rng, split);\n"
-     "          v = sys.verify(X0_poly, U, t_final, options, spec, points, rng, split);\n"
-     "          v = sys.verify(X0, U, t_final, options, spec, points, rng, split);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng, split);\n"
+     "          v = sys.verify(X0, U, t_final, options, specs, num_samples, rng, split);\n"
+     "          v = sys.verify(X0_poly, U, t_final, options, spec, num_samples, rng, split);\n"
+     "          v = sys.verify(X0, U, t_final, options, spec, num_samples, rng, split);\n"
      "\n"
      "Inputs:\n"
      "          sys - a plant with n states controlled by a neural network, with e external "
@@ -21888,7 +21962,7 @@ const DocRecord doc_records[] = {
      "          specs - a list of specifications, each on its own time window, all of which must "
      "hold\n"
      "          spec - one such specification\n"
-     "          points - the number of random runs that are simulated first, at least 1\n"
+     "          num_samples - the number of random runs that are simulated first, at least 1\n"
      "          rng - the random number generator of the simulated runs\n"
      "          split - how a failing set is split (optional): depth is the number of levels "
      "(default\n"
@@ -23125,6 +23199,9 @@ const DocRecord doc_records[] = {
      "   [1] L. Koller, T. Ladner, M. Althoff. \"Out of the shadows: exploring a latent space for\n"
      "       neural network verification\", ICLR 2026 (arXiv:2505.17854).",
      "(NnProperty, double, NnVerifyOptions, ConfirmFn)", false},
+    // NeuralNetworkModule (class)
+    {"NeuralNetworkModule", "", "class", "nn", "", "",
+     "The module of a network, as a torch module holder.", "", "", false},
     // NeuralNetworkModuleImpl (class)
     {"NeuralNetworkModuleImpl", "", "class", "nn", "", "Module",
      "A network as a torch module: parameters, devices, dtypes and state_dict.", "", "", false},
@@ -23134,7 +23211,7 @@ const DocRecord doc_records[] = {
      "(NeuralNetwork)", false},
     // NeuralNetworkModuleImpl.forward (method)
     {"NeuralNetworkModuleImpl.forward", "NeuralNetworkModuleImpl", "method", "nn", "", "",
-     "The outputs at the rows x (B, in).", "", "(int)", false},
+     "The outputs at the rows x (B, in).", "", "(torch::Tensor)", false},
     // NeuralNetworkModuleImpl.network (method)
     {"NeuralNetworkModuleImpl.network", "NeuralNetworkModuleImpl", "method", "nn", "", "",
      "The network on the parameters now (differentiable in them).", "", "()", false},
@@ -25688,37 +25765,51 @@ const DocRecord doc_records[] = {
      true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
-     "simulate from `points` random points of initial_set (any set), each with a constant "
-     "random input of input_set; rng makes them repeatable.",
+     "simulate from `num_samples` random points of initial_set (any set), each with a constant "
+     "random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if "
+     "left out, and a time_step of 0 is t_final / 100.",
      "simulate_random - trajectories of a nonlinear system from random start points\n"
      "\n"
-     "Draws `points` random start points from the initial set and, for a system with inputs, one "
-     "random\n"
-     "constant input per trajectory from the input set, and simulates them as simulate does.\n"
+     "Draws `num_samples` random start points from the initial set and, for a system with inputs, "
+     "one\n"
+     "random constant input per trajectory from the input set, and simulates them as simulate "
+     "does.\n"
+     "The problem is the one reach takes, so one problem serves both; fields that a simulation "
+     "does\n"
+     "not use are refused.\n"
      "\n"
-     "Raises Error::wrong_value if the problem has no initial_set or points < 1; "
-     "Error::not_supported\n"
-     "if the system has no inputs but an input_set is given; Error::dimension_mismatch if the "
-     "input_set\n"
-     "has another dimension than m.\n"
+     "Raises Error::wrong_value if the problem has no initial_set or num_samples < 1;\n"
+     "Error::not_supported if the system has no inputs but an input_set is given, or the problem "
+     "sets a\n"
+     "field that is not used; Error::dimension_mismatch if the input_set has another dimension "
+     "than m.\n"
      "\n"
      "Syntax:\n"
-     "          traj = sys.simulate_random(problem, alg, points, rng);\n"
-     "          traj = sys.simulate_random(problem, custom, points, rng);\n"
-     "          traj = sys.simulate_random(problem, name, points, rng);\n"
-     "          traj = sys.simulate_random(problem, name, points, rng, options);\n"
+     "          traj = sys.simulate_random(problem, alg, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, alg, num_samples);\n"
+     "          traj = sys.simulate_random(problem, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, num_samples);\n"
+     "          traj = sys.simulate_random(problem, custom, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, custom, num_samples);\n"
+     "          traj = sys.simulate_random(problem, name, num_samples, rng);\n"
+     "          traj = sys.simulate_random(problem, name, num_samples, rng, options);\n"
      "\n"
      "Inputs:\n"
      "          sys - a nonlinear system with n states and m inputs\n"
-     "          problem - the problem: initial_set is a set of any class and dimension n; "
-     "input_set is\n"
-     "            a set of dimension m, none for a system without inputs; t_final is the time "
-     "horizon,\n"
-     "            positive and finite\n"
-     "          alg - alg::RungeKutta4, as for simulate\n"
-     "          points - the number of trajectories, at least 1\n"
-     "          rng - the random number generator that draws the points, so that a run is "
-     "repeatable\n"
+     "          problem - the problem of reach: initial_set is a set of any class and dimension "
+     "n;\n"
+     "            input_set is a zonotope of dimension m, none for a system without inputs; "
+     "t_final is\n"
+     "            the time horizon, positive and finite\n"
+     "          alg - alg::RungeKutta4, as for simulate; its time_step left at 0 is t_final / 100, "
+     "so\n"
+     "            100 samples over the horizon\n"
+     "          num_samples - the number of trajectories, at least 1\n"
+     "          rng - the random number generator that draws the points, whose stream the draws\n"
+     "            continue, optional (default: a fresh Rng(kSeed)), so a call without one repeats\n"
+     "          name - the name of a registered algorithm (cora::choices), with its options by "
+     "name\n"
+     "          options - the options of the algorithm of that name, optional\n"
      "          custom - an algorithm of one's own, a struct with name, fields() and run; the "
      "checks\n"
      "            of the problem and the options are those of the built-in algorithms\n"
@@ -25727,17 +25818,35 @@ const DocRecord doc_records[] = {
      "          traj - one trajectory per random start point, as simulate returns them\n"
      "\n"
      "See also: simulate, ContSet::rand_point",
-     "(RandomSimulationProblem, alg::NonlinearSimulate, int64_t, Rng)", true},
+     "(ReachProblem<sets::Set>, alg::NonlinearSimulate, int64_t, Rng)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed): the trajectories are the same at each call.", "",
+     "(ReachProblem<sets::Set>, alg::NonlinearSimulate, int64_t)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm, sampled every t_final / 100, with the generator rng.", "",
+     "(ReachProblem<sets::Set>, int64_t, Rng)", true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The default algorithm and a fresh Rng(kSeed).", "", "(ReachProblem<sets::Set>, int64_t)",
+     true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same with the algorithm named `name` (cora::choices(\"NonlinearSys.simulate_random\", "
      "\"alg\")) and its options by name.",
-     "", "(RandomSimulationProblem, std::string_view, int64_t, Rng, Options)", true},
+     "", "(ReachProblem<sets::Set>, std::string_view, int64_t, Rng, Options)", true},
     // NonlinearSys.simulate_random (method)
     {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
      "The same for an algorithm of one's own: its run(sys, problem) simulates from the points.", "",
-     "(RandomSimulationProblem, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
      "int64_t, Rng)",
+     true},
+    // NonlinearSys.simulate_random (method)
+    {"NonlinearSys.simulate_random", "NonlinearSys", "method", "dynamics", "continuous", "",
+     "The same from a fresh Rng(kSeed).", "",
+     "(ReachProblem<sets::Set>, alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem>, "
+     "int64_t)",
      true},
     // NonlinearSys.third_order_enclosure (method)
     {"NonlinearSys.third_order_enclosure", "NonlinearSys", "method", "dynamics", "continuous", "",
@@ -31231,7 +31340,7 @@ const DocRecord doc_records[] = {
      "(int64_t, std::vector<int64_t>)", false},
     // Polytope.rand_point (method)
     {"Polytope.rand_point", "Polytope", "method", "sets", "", "",
-     "N random points of the polytope as rows, of the given type.",
+     "num_samples random points of the polytope as rows, of the given type.",
      "rand_point - random points of a polytope\n"
      "\n"
      "Type \"standard\" takes a random convex combination of n + 1 extreme points, \"extreme\" an "
@@ -31243,13 +31352,17 @@ const DocRecord doc_records[] = {
      "the empty set none (0, n). The points are drawn from rng. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          p = P.rand_point(N, rng);\n"
-     "          p = P.rand_point(N, rng, type);\n"
+     "          p = P.rand_point();\n"
+     "          p = P.rand_point(num_samples);\n"
+     "          p = P.rand_point(num_samples, rng);\n"
+     "          p = P.rand_point(num_samples, type);\n"
+     "          p = P.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          P - polytope of dimension n, not a batch\n"
-     "          N - the number of points, a positive integer\n"
-     "          rng - the generator of the random numbers\n"
+     "          num_samples - the number of points, a positive integer, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   a random convex combination of extreme points\n"
      "            \"extreme\"              an extreme point in a random direction\n"
@@ -31257,10 +31370,13 @@ const DocRecord doc_records[] = {
      "            any other \"uniform:...\" walk   Error::not_supported\n"
      "\n"
      "Outputs:\n"
-     "          p - the points (N, n)\n"
+     "          p - the points (N, n), N = num_samples\n"
      "\n"
      "See also: Polytope::support_function, Polytope::is_full_dim",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Polytope.rand_point (method)
+    {"Polytope.rand_point", "Polytope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Polytope.reduce (method)
     {"Polytope.reduce", "Polytope", "method", "sets", "", "",
      "The polytope with fewer constraints than order times n, by the method.",
@@ -31686,23 +31802,6 @@ const DocRecord doc_records[] = {
     // RandomOptions.seed (property)
     {"RandomOptions.seed", "RandomOptions", "property", "nn", "", "",
      "The seed of the random weights.", "", "", false},
-    // RandomSimulationProblem (class)
-    {"RandomSimulationProblem", "", "class", "dynamics", "", "",
-     "What simulate_random is asked: trajectories from random points of sets.", "", "", false},
-    // RandomSimulationProblem.fields (method)
-    {"RandomSimulationProblem.fields", "RandomSimulationProblem", "method", "dynamics", "", "",
-     "The fields of the options: their names and members, for the checks and the Python "
-     "keywords.",
-     "", "()", false},
-    // RandomSimulationProblem.initial_set (property)
-    {"RandomSimulationProblem.initial_set", "RandomSimulationProblem", "property", "dynamics", "",
-     "", "The initial set of any class, if the problem has one.", "", "", false},
-    // RandomSimulationProblem.input_set (property)
-    {"RandomSimulationProblem.input_set", "RandomSimulationProblem", "property", "dynamics", "", "",
-     "The input set of any class, if the problem has one.", "", "", false},
-    // RandomSimulationProblem.t_final (property)
-    {"RandomSimulationProblem.t_final", "RandomSimulationProblem", "property", "dynamics", "", "",
-     "the time horizon, positive", "", "", false},
     // Range (class)
     {"Range", "", "class", "cora", "expr", "",
      "The interval [lo, hi] of every element of two tensors of one shape.", "", "", false},
@@ -31834,6 +31933,12 @@ const DocRecord doc_records[] = {
      "The set W added to the states of a discrete-time system, and the set V added to its "
      "outputs.",
      "", "", false},
+    // ReachProblem.operator ReachProblem<type-parameter-1-0> (operator)
+    {"ReachProblem.operator ReachProblem<type-parameter-1-0>", "ReachProblem", "operator",
+     "dynamics", "", "",
+     "The same problem with the initial set held as a Set of any class, as simulate_random "
+     "takes it; one problem serves reach and simulate_random.",
+     "", "()", false},
     // ReachProblem.t_final (property)
     {"ReachProblem.t_final", "ReachProblem", "property", "dynamics", "", "",
      "the time horizon, positive", "", "", false},
@@ -32557,7 +32662,7 @@ const DocRecord doc_records[] = {
     // ReplayBuffer.ReplayBuffer (constructor)
     {"ReplayBuffer.ReplayBuffer", "ReplayBuffer", "constructor", "nn.rl", "", "",
      "The buffer of a capacity, observation and action dimensions and generators.", "",
-     "(int64_t, int64_t, int64_t, int64_t, int, uint64_t)", false},
+     "(int64_t, int64_t, int64_t, int64_t, torch::TensorOptions, uint64_t)", false},
     // ReplayBuffer.add (method)
     {"ReplayBuffer.add", "ReplayBuffer", "method", "nn.rl", "", "",
      "Stores the rows of t after the last stored one (the oldest rows are overwritten when "
@@ -32568,8 +32673,8 @@ const DocRecord doc_records[] = {
      "The capacity of the buffer.", "", "()", false},
     // ReplayBuffer.load (method)
     {"ReplayBuffer.load", "ReplayBuffer", "method", "nn.rl", "", "",
-     "Reads what save wrote: the generator, and the rows if there are (else empty).", "", "(int)",
-     false},
+     "Reads what save wrote: the generator, and the rows if there are (else empty).", "",
+     "(torch::serialize::InputArchive)", false},
     // ReplayBuffer.position (method)
     {"ReplayBuffer.position", "ReplayBuffer", "method", "nn.rl", "", "",
      "Where the next transition goes (0-based).", "", "()", false},
@@ -32584,14 +32689,14 @@ const DocRecord doc_records[] = {
     {"ReplayBuffer.save", "ReplayBuffer", "method", "nn.rl", "", "",
      "Writes the state of the generator and, with `contents`, the stored rows (an agent's "
      "save).",
-     "", "(int, bool)", false},
+     "", "(torch::serialize::OutputArchive, bool)", false},
     // ReplayBuffer.size (method)
     {"ReplayBuffer.size", "ReplayBuffer", "method", "nn.rl", "", "",
      "The number of transitions in the buffer.", "", "()", false},
     // ReplayBuffer.store_visual (method)
     {"ReplayBuffer.store_visual", "ReplayBuffer", "method", "nn.rl", "", "",
      "Records a trajectory of an episode for plots: the rows of one episode are appended.", "",
-     "(int, int64_t)", false},
+     "(torch::Tensor, int64_t)", false},
     // ReplayBuffer.visual_data (method)
     {"ReplayBuffer.visual_data", "ReplayBuffer", "method", "nn.rl", "", "",
      "The visual data of the episodes.", "", "()", false},
@@ -38826,29 +38931,36 @@ const DocRecord doc_records[] = {
      "(std::vector<Tensor>)", true},
     // ZonoBundle.rand_point (method)
     {"ZonoBundle.rand_point", "ZonoBundle", "method", "sets", "", "",
-     "N random points as rows (N, n): type \"standard\" or \"extreme\", as ConZonotope::rand_point "
-     "of the constrained zonotope. Not a batch.",
+     "num_samples random points as rows (num_samples, n): type \"standard\" or \"extreme\", as "
+     "ConZonotope::rand_point of the constrained zonotope. Not a batch.",
      "rand_point - random points of a zonotope bundle\n"
      "\n"
      "Random points of the constrained zonotope of the bundle. Not a batch.\n"
      "\n"
      "Syntax:\n"
-     "          P = bundle.rand_point(N, rng);\n"
-     "          P = bundle.rand_point(N, rng, type);\n"
+     "          P = bundle.rand_point();\n"
+     "          P = bundle.rand_point(num_samples);\n"
+     "          P = bundle.rand_point(num_samples, rng);\n"
+     "          P = bundle.rand_point(num_samples, type);\n"
+     "          P = bundle.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          bundle - a zonotope bundle of dimension n, not a batch\n"
-     "          N - the number of points, nonnegative (Error::wrong_value otherwise)\n"
-     "          rng - the random number generator\n"
+     "          num_samples - the number of points, nonnegative, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - how the points are drawn:\n"
      "            \"standard\" (default)   a mixture of vertices of the set\n"
      "            \"extreme\"              support points of random directions\n"
      "\n"
      "Outputs:\n"
-     "          P - the points, one per row (N, n)\n"
+     "          P - the points, one per row (N, n), N = num_samples\n"
      "\n"
      "See also: con_zonotope, ConZonotope::rand_point",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // ZonoBundle.rand_point (method)
+    {"ZonoBundle.rand_point", "ZonoBundle", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // ZonoBundle.reduce (method)
     {"ZonoBundle.reduce", "ZonoBundle", "method", "sets", "", "",
      "Every member reduced to at most order * n generators, method \"girard\".",
@@ -40659,24 +40771,28 @@ const DocRecord doc_records[] = {
      true},
     // Zonotope.rand_point (method)
     {"Zonotope.rand_point", "Zonotope", "method", "sets", "", "",
-     "N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type \"standard\", b from "
-     "the corners {-1, 1}^m (points on the boundary) for \"extreme\".",
+     "num_samples random points c + G b, rows (..., num_samples, n): b ~ U[-1, 1]^m for type "
+     "\"standard\", b from the corners {-1, 1}^m (points on the boundary) for \"extreme\".",
      "rand_point - random points of a zonotope\n"
      "\n"
      "Syntax:\n"
-     "          P = Z.rand_point(N, rng);\n"
-     "          P = Z.rand_point(N, rng, type);\n"
+     "          P = Z.rand_point();\n"
+     "          P = Z.rand_point(num_samples);\n"
+     "          P = Z.rand_point(num_samples, rng);\n"
+     "          P = Z.rand_point(num_samples, type);\n"
+     "          P = Z.rand_point(num_samples, type, rng);\n"
      "\n"
      "Inputs:\n"
      "          Z - a zonotope with center c (..., n) and m generators G\n"
-     "          N - the number of points\n"
-     "          rng - the generator of the random numbers (a seed makes them repeatable)\n"
+     "          num_samples - the number of points, optional (default 1)\n"
+     "          rng - the random number generator, optional (default: a fresh Rng(kSeed)); its\n"
+     "            seed makes the points repeatable\n"
      "          type - which points are drawn:\n"
      "            \"standard\" (default)   c + G b with b ~ U[-1, 1]^m\n"
      "            \"extreme\"              c + G b with b in {-1, 1}^m\n"
      "\n"
      "Outputs:\n"
-     "          P - the points as rows (..., N, n)\n"
+     "          P - the points as rows (..., N, n), N = num_samples\n"
      "\n"
      "See also: Interval::rand_point, LinearSys::simulate_random\n"
      "\n"
@@ -40686,7 +40802,10 @@ const DocRecord doc_records[] = {
      "   [2] B. T. Polyak, E. N. Gryazina. \"Billiard walk - a new sampling algorithm for control "
      "and\n"
      "       optimization\", IFAC Proceedings Volumes, 2014.",
-     "(int64_t, Rng, std::string)", true},
+     "(int64_t, std::string, Rng)", true},
+    // Zonotope.rand_point (method)
+    {"Zonotope.rand_point", "Zonotope", "method", "sets", "", "",
+     "The same from a fresh Rng(kSeed).", "", "(int64_t, std::string)", true},
     // Zonotope.rank (method)
     {"Zonotope.rank", "Zonotope", "method", "sets", "", "",
      "The rank of the generators (singular values up to tol count as zero). Not a batch. tol "
@@ -41536,7 +41655,7 @@ const DocRecord doc_records[] = {
      "The loss of an actor on the observations (B, n): minus the mean value of its action, or "
      "of its action set over the noise ball plus eta times the set's size. Differentiate it in "
      "the actor's parameters only.",
-     "", "(NeuralNetwork, NeuralNetwork, int, Noise, ActorMethod, CriticMethod)", false},
+     "", "(NeuralNetwork, NeuralNetwork, torch::Tensor, Noise, ActorMethod, CriticMethod)", false},
     // add (function)
     {"add", "", "function", "specification", "", "", "The specifications of both lists in one.",
      "add - the specifications of two lists in one list\n"
@@ -41653,7 +41772,8 @@ const DocRecord doc_records[] = {
     {"attack_observation", "", "function", "nn.rl", "", "",
      "The observations (N, n) attacked within the noise ball: `critic` is the target critic of "
      "the critic's input (state, action).",
-     "", "(AttackActor, Noise, int, NeuralNetwork, NeuralNetwork, int)", false},
+     "", "(AttackActor, Noise, torch::Tensor, NeuralNetwork, NeuralNetwork, torch::Generator)",
+     false},
     // available_threads (function)
     {"available_threads", "", "function", "cora", "threads", "",
      "The threads CORA may use here: the least of the cgroup CPU quota, the CPU affinity mask "
@@ -41836,7 +41956,7 @@ const DocRecord doc_records[] = {
     {"cast_network", "", "function", "nn.rl", "", "",
      "The dense chain of an agent's network moved to the dtype and device of the tensor "
      "options.",
-     "", "(NeuralNetwork, int)", false},
+     "", "(NeuralNetwork, torch::TensorOptions)", false},
     // cast_weights (function)
     {"cast_weights", "", "function", "lean", "", "",
      "neuralNetwork.castWeights: every W and b of the dense chain rounded to nearest in the "
@@ -41985,14 +42105,14 @@ const DocRecord doc_records[] = {
     {"clip_grad_norm", "", "function", "nn", "", "",
      "Scales the gradients so that their joint L2 norm is at most max_norm (the norm of all "
      "parameters together, as torch's clip_grad_norm_).",
-     "", "(int, double)", false},
+     "", "(std::vector<torch::Tensor>, double)", false},
     // collect (function)
     {"collect", "", "function", "dynamics.alg", "algorithms", "",
      "The sets of all steps of an algorithm that goes step by step, as ReachSet holds them.", "",
      "()", false},
     // compare_agents (function)
     {"compare_agents", "", "function", "nn.rl", "", "", "Compares agents on an environment.", "",
-     "(int, CtrlEnvironment, int, EnvOptions::Initial)", true},
+     "(std::vector<Agent *>, CtrlEnvironment, std::vector<double>, EnvOptions::Initial)", true},
     // compute_fgsm_attack (function)
     {"compute_fgsm_attack", "", "function", "lean", "", "",
      "neuralNetwork.computeFGSMAttack of a ReLU chain: x (n) moved by epsilon along the sign "
@@ -42042,13 +42162,13 @@ const DocRecord doc_records[] = {
      "The loss of a critic on a batch against the targets (B, 1): half the mean squared error "
      "of the value (or of the center of the value set), plus eta times the size of the value "
      "set over the noise's scale for a set-based critic.",
-     "", "(NeuralNetwork, Batch, int, Noise, CriticMethod)", false},
+     "", "(NeuralNetwork, Batch, torch::Tensor, Noise, CriticMethod)", false},
     // cross_option_rules (function)
     {"cross_option_rules", "", "function", "cora", "options", "",
      "The rules across the common options (common_options.h).", "", "()", false},
     // current_lr (function)
     {"current_lr", "", "function", "nn", "", "", "The learning rate of the first group.", "",
-     "(int)", false},
+     "(torch::optim::Optimizer)", false},
     // current_tolerance (function)
     {"current_tolerance", "", "function", "cora", "tolerance", "",
      "The tolerance on this thread without an argument: its innermost ToleranceScope, else the "
@@ -42198,7 +42318,9 @@ const DocRecord doc_records[] = {
     // evaluate_agents_statistically (function)
     {"evaluate_agents_statistically", "", "function", "nn.rl", "", "",
      "`agents[seed][k]` is agent k of the seed, `histories[seed][k]` its training history.", "",
-     "(int, int, CtrlEnvironment, int, EnvOptions::Initial)", false},
+     "(std::vector<std::vector<Agent *>>, std::vector<std::vector<RlHistory>>, "
+     "CtrlEnvironment, std::vector<double>, EnvOptions::Initial)",
+     false},
     // evaluate_con_zonotope (function)
     {"evaluate_con_zonotope", "", "function", "lean", "", "",
      "neuralNetwork.evaluateConZonotope of a ReLU chain on the zonotope c + G x (no "
@@ -42236,7 +42358,7 @@ const DocRecord doc_records[] = {
     // evaluate_set (function)
     {"evaluate_set", "", "function", "nn.rl", "", "",
      "The value of a network on a set of the center c and the generators G.", "",
-     "(NeuralNetwork, int, int, SetPropagation)", false},
+     "(NeuralNetwork, torch::Tensor, torch::Tensor, SetPropagation)", false},
     // evaluate_zonotope_batch_custom (function)
     {"evaluate_zonotope_batch_custom", "", "function", "nn", "", "",
      "evaluate_zonotope_batch with the backward pass of backprop_zonotope_batch (exact: "
@@ -42697,6 +42819,12 @@ const DocRecord doc_records[] = {
      "\"\" "
      "if there is none.",
      "", "(std::string)", false},
+    // fit (function)
+    {"fit", "", "function", "nn", "", "",
+     "Trains `model` with `loss` and `optimizer` on the batches of `loader` (and validates on "
+     "`*val_loader`, a pointer to a loader or nullptr), iterations_per_epoch batches per epoch "
+     "(for the schedules).",
+     "", "()", false},
     // for_each_step (function)
     {"for_each_step", "", "function", "dynamics.alg", "algorithms", "",
      "Calls f with each step of the algorithm, one at a time, and keeps none.", "", "()", false},
@@ -42717,7 +42845,7 @@ const DocRecord doc_records[] = {
     // from_torch (function)
     {"from_torch", "", "function", "cora", "torch", "",
      "Wraps an existing tensor; `custom_backward` carries over to every tensor made from it.", "",
-     "(int, bool)", false},
+     "(torch::Tensor, bool)", false},
     // generate_random (function)
     {"generate_random", "", "function", "lean", "", "",
      "neuralNetwork.generateRandom on CORA.cpp's units: the sizes given (0: drawn from "
@@ -47430,7 +47558,8 @@ const DocRecord doc_records[] = {
      "(MethodOptions)", true},
     // make_optimizer (function)
     {"make_optimizer", "", "function", "nn", "", "",
-     "torch's optimizer of the options over the parameters.", "", "(int, OptimizerOptions)", false},
+     "torch's optimizer of the options over the parameters.", "",
+     "(std::vector<torch::Tensor>, OptimizerOptions)", false},
     // matmul (function)
     {"matmul", "", "function", "sets", "", "",
      "M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.",
@@ -47507,7 +47636,7 @@ const DocRecord doc_records[] = {
     {"noise_generators", "", "function", "nn.rl", "", "",
      "The generators (B, q, n) of the noise ball around n-dimensional observations, as "
      "options.",
-     "", "(Noise, int64_t, int64_t, int)", false},
+     "", "(Noise, int64_t, int64_t, torch::TensorOptions)", false},
     // nonnegative (function)
     {"nonnegative", "", "function", "cora", "options", "",
      "A value of at least 0, and finite if it is a floating-point number.", "", "()", false},
@@ -47560,7 +47689,8 @@ const DocRecord doc_records[] = {
      "The owner of an operation of the list, LinearSys.reach.", "", "()", false},
     // pad_generators (function)
     {"pad_generators", "", "function", "nn.rl", "", "",
-     "The generators G (B, q, k) zero-padded to q_total rows.", "", "(int, int64_t)", false},
+     "The generators G (B, q, k) zero-padded to q_total rows.", "", "(torch::Tensor, int64_t)",
+     false},
     // parse_device (function)
     {"parse_device", "", "function", "cora", "tensor", "",
      "The device of a name: \"\" or \"cpu\", \"gpu\" or \"cuda\" (device 0), \"cuda:1\", or a "
@@ -48101,7 +48231,8 @@ const DocRecord doc_records[] = {
      "Whether X and Y are the same method (the same class and operation).", "", "()", false},
     // scale_lr (function)
     {"scale_lr", "", "function", "nn", "", "",
-     "Multiplies the learning rate of every group by `factor`.", "", "(int, double)", false},
+     "Multiplies the learning rate of every group by `factor`.", "",
+     "(torch::optim::Optimizer, double)", false},
     // sensitivity (function)
     {"sensitivity", "", "function", "lean", "", "",
      "neuralNetwork.sensitivity: the interval enclosure of the Jacobian (out, in) at the point "
@@ -48173,6 +48304,10 @@ const DocRecord doc_records[] = {
     // sinh (function)
     {"sinh", "", "function", "cora", "expr", "", "The hyperbolic sine of an expression.", "",
      "(Expr)", true},
+    // soft_update (function)
+    {"soft_update", "", "function", "nn.rl", "", "",
+     "target <- tau source + (1 - tau) target, parameter by parameter.", "",
+     "(NeuralNetworkModule, NeuralNetworkModule, double)", false},
     // softmax_sum_bounds (function)
     {"softmax_sum_bounds", "", "function", "lean", "", "",
      "nnLayer.softmaxSumBounds: the interval (inf, sup) of W exp(d) + b for l <= d <= u "
@@ -48248,7 +48383,7 @@ const DocRecord doc_records[] = {
     // td_target (function)
     {"td_target", "", "function", "nn.rl", "", "",
      "The target r + (1 - terminated) gamma q of the rewards (B), flags (B) and values (B, 1).", "",
-     "(int, int, int, double)", true},
+     "(torch::Tensor, torch::Tensor, torch::Tensor, double)", true},
     // tensor_ops (function)
     {"tensor_ops", "", "function", "cora", "tensor", "",
      "Every operation of Tensor, as ops.def lists them.", "", "()", true},
@@ -48307,7 +48442,7 @@ const DocRecord doc_records[] = {
      "`custom_backward` differentiates the matrix exponential with a hand-written backward "
      "pass, not autograd's own. `tf32` allows TensorFloat-32 on CUDA (the process's switch, "
      "see above).",
-     "", "(int, bool, bool)", false},
+     "", "(torch::Device, bool, bool)", false},
     // torch_backend (function)
     {"torch_backend", "", "function", "cora", "torch", "",
      "The libtorch backend of a spec after the name, \"torch[:device][,option]...\": the device "
@@ -48516,10 +48651,15 @@ const DocRecord doc_records[] = {
      "The volume loss of the generators (B, q, k): the mean over the batch of the sum over the "
      "outputs of log(2 r), r the sum of the absolute generators; zero (with gradient zero) "
      "where r = 0.",
-     "", "(int)", true},
+     "", "(torch::Tensor)", true},
     // warn (function)
     {"warn", "", "function", "cora", "error", "", "Hands a warning to the handler.", "",
      "(std::string, std::string)", false},
+    // with_default_time_step (function)
+    {"with_default_time_step", "", "function", "dynamics", "", "",
+     "The algorithm with its time_step set to t_final / 100 if it is left at 0: the default of "
+     "the sampling step of a simulation, 100 samples over the horizon.",
+     "", "()", false},
     // within_tol (function)
     {"within_tol", "", "function", "cora", "within_tol", "",
      "|a - b| <= tol, absolutely or relative to the smaller magnitude; equal infinities agree.",
@@ -48562,7 +48702,7 @@ const DocRecord doc_records[] = {
 };
 
 // the number of records
-const std::size_t doc_record_count = 4722;
+const std::size_t doc_record_count = 4738;
 
 } // namespace cora::detail
 

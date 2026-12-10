@@ -306,10 +306,24 @@ std::vector<std::string> fields_given(const py::dict &kwargs) {
     return out;
 }
 
+/// The problem object that Python holds for the problem P: the ReachProblem, also for the problem
+/// of simulate_random (initial set of any class), which it converts to.
+template <class P>
+struct PythonProblem {
+    /// The type of the Python object.
+    using type = P;
+};
+template <>
+struct PythonProblem<dynamics::ReachProblem<sets::Set>> {
+    /// The type of the Python object.
+    using type = dynamics::ReachProblem<>;
+};
+
 /// The name of the Python class of the problem P, as the messages write it.
 template <class P>
 std::string problem_class() {
-    const py::handle type = py::detail::get_type_handle(typeid(P), false);
+    const py::handle type =
+        py::detail::get_type_handle(typeid(typename PythonProblem<P>::type), false);
     return type ? std::string(py::str(type.attr("__name__"))) : std::string("the problem");
 }
 
@@ -319,8 +333,9 @@ std::string problem_class() {
 template <class P>
 P problem_of_call(const std::string &where, const py::args &args, py::dict &rest) {
     const char *first = std::get<0>(P::fields()).name;
+    using Object = typename PythonProblem<P>::type;
     const bool given =
-        !args.empty() && (py::isinstance<P>(args[0]) || py::isinstance<py::dict>(args[0]));
+        !args.empty() && (py::isinstance<Object>(args[0]) || py::isinstance<py::dict>(args[0]));
     // a problem object or dict: no field of the problem next to it
     if (given) {
         const std::vector<std::string> twice = fields_given<P>(rest);
@@ -329,8 +344,9 @@ P problem_of_call(const std::string &where, const py::args &args, py::dict &rest
                                               " belongs into the problem: " + problem_class<P>() +
                                               "(..., " + twice.front() + "=...), not next to it");
         }
-        if (py::isinstance<P>(args[0])) {
-            return py::cast<P>(args[0]);
+        if (py::isinstance<Object>(args[0])) {
+            const P problem = py::cast<Object>(args[0]);
+            return problem;
         }
         py::dict d;
         for (const auto &item : py::reinterpret_borrow<py::dict>(args[0])) {
@@ -507,67 +523,17 @@ inline py::object run_with_kwargs(const py::object &self, const char *operation,
     return run(problem, *chosen);
 }
 
-/// The keywords of an operation that takes a problem P, with the problem given as a first
-/// positional argument (a ReachProblem or a dict of its fields) spread into them; a dict with an
-/// unknown key, or a problem next to keywords of its fields, is refused with where they belong.
-template <class P>
-inline py::kwargs problem_keywords(const char *operation, const py::args &args,
-                                   const py::kwargs &kwargs) {
-    const bool object = args.size() == 1 && py::isinstance<dynamics::ReachProblem<>>(args[0]);
-    const bool dict = args.size() == 1 && py::isinstance<py::dict>(args[0]);
-    py::kwargs out;
-    for (const auto &item : kwargs) {
-        out[item.first] = item.second;
-    }
-    if (!object && !dict) {
-        if (args.size() == 1) {
-            out[std::get<0>(P::fields()).name] = args[0];
-        }
-        return out;
-    }
-    // the problem and the keywords of its fields do not mix
-    const std::vector<std::string> names = field_names<P>();
-    for (const std::string &name : names) {
-        if (kwargs.contains(name.c_str())) {
-            CORA_FAIL(Error::wrong_value, std::string(operation) + ": '" + name +
-                                              "' belongs in the problem; give it there, not as a "
-                                              "keyword next to the problem");
-        }
-    }
-    // the fields the problem sets
-    if (object) {
-        for (const std::string &name : names) {
-            const py::object value = args[0].attr(name.c_str());
-            if (!value.is_none() && !(name == "t_start" && py::cast<double>(value) == 0)) {
-                out[name.c_str()] = value;
-            }
-        }
-        return out;
-    }
-    for (const auto &item : py::reinterpret_borrow<py::dict>(args[0])) {
-        const std::string key = py::str(item.first);
-        if (std::find(names.begin(), names.end(), key) == names.end()) {
-            CORA_FAIL(Error::redundant_name_value_pair, std::string(operation) + ": unknown key '" +
-                                                            key + "' in the problem" +
-                                                            did_you_mean(key, names));
-        }
-        out[item.first] = item.second;
-    }
-    return out;
-}
-
-/// simulate_random of a system: the problem of reach as an object, a dict or keywords, with
-/// num_samples required and rng optional (None: a fresh Rng(kSeed)); run gets both.
+/// simulate_random of a system: run_with_kwargs with num_samples (required) and rng (optional,
+/// None: a fresh Rng(kSeed)) as the caller's own keywords; run gets both.
 template <class V, class Run>
 inline py::object run_simulate_random(const py::object &self, const py::args &args,
                                       const py::kwargs &kwargs, Run run) {
-    const py::kwargs flat =
-        problem_keywords<dynamics::ReachProblem<sets::Set>>("simulate_random", args, kwargs);
-    const int64_t num_samples = py::cast<int64_t>(required(flat, "num_samples", "simulate_random"));
-    const py::object rng_arg = flat.contains("rng") ? py::object(flat["rng"]) : py::none();
+    const int64_t num_samples =
+        py::cast<int64_t>(required(kwargs, "num_samples", "simulate_random"));
+    const py::object rng_arg = kwargs.contains("rng") ? py::object(kwargs["rng"]) : py::none();
     cora::Rng *rng = rng_arg.is_none() ? nullptr : &py::cast<cora::Rng &>(rng_arg);
     return run_with_kwargs<dynamics::ReachProblem<sets::Set>, V>(
-        self, "simulate_random", py::args(), flat, {"num_samples", "rng"},
+        self, "simulate_random", args, kwargs, {"num_samples", "rng"},
         [&](const dynamics::ReachProblem<sets::Set> &p, const V &a) {
             return run(p, a, num_samples, rng);
         });

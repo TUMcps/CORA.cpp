@@ -14,6 +14,8 @@
 //           Trajectory T = sys.simulate_random(problem, num_samples);
 //           Trajectory T = sys.simulate_random(problem, custom, num_samples, rng);
 //           Trajectory T = sys.simulate_random(problem, custom, num_samples);
+//           Trajectory T = sys.simulate_random(problem, name, num_samples, rng);
+//           Trajectory T = sys.simulate_random(problem, name, num_samples, rng, options);
 //
 // Inputs:
 //           sys - a linear system
@@ -28,6 +30,8 @@
 //           num_samples - the number of trajectories, at least 1
 //           rng - the random generator, whose stream the draws continue, optional (default: a
 //             fresh Rng(kSeed)), so a call without one gives the same trajectories each time
+//           name - the name of a registered algorithm (cora::choices), with its options by name
+//           options - the options of the algorithm of that name, optional
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //

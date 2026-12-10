@@ -27,6 +27,7 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/set.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/rng.h"
 
@@ -47,12 +48,13 @@ void register_nonlinear_sys_simulate_random() {
 
 namespace cora::dynamics {
 
-Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
-                                         std::string_view name, int64_t points, Rng &rng,
+Trajectory NonlinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
+                                         std::string_view name, int64_t num_samples, Rng &rng,
                                          const Options &options) const {
     // 1. result: the operation with the algorithm of the name, built in or one's own
-    return call_by_name<op::NonlinearSysSimulateRandom>(
-        name, options, [&](const auto &a) { return simulate_random(problem, a, points, rng); });
+    return call_by_name<op::NonlinearSysSimulateRandom>(name, options, [&](const auto &a) {
+        return simulate_random(problem, a, num_samples, rng);
+    });
 }
 
 } // namespace cora::dynamics
