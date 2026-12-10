@@ -112,7 +112,10 @@ def include_flags(build=None):
             break
     if found:
         with open(os.path.join(found, "compile_commands.json"), encoding="utf-8") as f:
-            command = shlex.split(json.load(f)[0]["command"])
+            entries = json.load(f)
+        # the flags of a library source: host tools such as tools/gen_docs have no include paths of the library
+        library = [e for e in entries if os.path.realpath(e["file"]).startswith(os.path.join(ROOT, "src") + os.sep)]
+        command = shlex.split((library or entries)[0]["command"])
         for i, word in enumerate(command):
             if word.startswith(("-I", "-D")):
                 flags.append(word)
