@@ -205,7 +205,8 @@ class NonlinearSys {
     // Simulation ----------------------------------------------------------------------------------
 
     /// Trajectories from the points initial_state (N, n) at the times k*time_step, k = 0..steps,
-    /// with the constant input `input` (N, m) or (m); one trajectory per start point.
+    /// with the constant input `input` (N, m) or (m); one trajectory per start point. Without a
+    /// time_step, every integration step.
     Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
 
     /// The same with the algorithm named `name` (cora::choices("NonlinearSys.simulate", "alg")) and
@@ -221,7 +222,7 @@ class NonlinearSys {
 
     /// simulate from `num_samples` random points of initial_set (any set), each with a constant
     /// random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if left
-    /// out, and a time_step of 0 is t_final / 100.
+    /// out, and a time_step of 0 gives every integration step (dense output).
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
                                const alg::NonlinearSimulate &alg, int64_t num_samples,
                                Rng &rng) const;
@@ -230,7 +231,7 @@ class NonlinearSys {
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
                                const alg::NonlinearSimulate &alg, int64_t num_samples) const;
 
-    /// The default algorithm, sampled every t_final / 100, with the generator rng.
+    /// The default algorithm, dense output, with the generator rng.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
                                Rng &rng) const;
 

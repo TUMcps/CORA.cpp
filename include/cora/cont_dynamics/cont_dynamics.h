@@ -184,20 +184,6 @@ void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
     reject(p.t_start != 0, Uses::t_start, "t_start");
 }
 
-/// The algorithm with its time_step set to t_final / 100 if it is left at 0: the default of the
-/// sampling step of a simulation, 100 samples over the horizon.
-template <class Variant>
-Variant with_default_time_step(Variant alg, double t_final) {
-    std::visit(
-        [&](auto &a) {
-            if (a.time_step == 0) {
-                a.time_step = t_final / 100;
-            }
-        },
-        alg);
-    return alg;
-}
-
 /// What simulate is asked.
 struct SimulationProblem {
     Tensor initial_state; ///< the start points as rows (..., N, n), required

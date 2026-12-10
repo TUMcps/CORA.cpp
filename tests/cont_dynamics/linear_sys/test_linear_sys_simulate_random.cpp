@@ -69,7 +69,7 @@ void simulate_random_is_seeded(const std::string &b) {
 }
 
 /// The problem is the one reach takes; the generator and the sampling step are optional: a fresh
-/// Rng(kSeed) and t_final / 100, and a field a simulation does not use is refused.
+/// Rng(kSeed) and dense output, and a field a simulation does not use is refused.
 void problem_of_reach_and_defaults() {
     const LinearSys sys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}));
     const Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
@@ -80,9 +80,9 @@ void problem_of_reach_and_defaults() {
     check(
         close(sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 4).points().back(), given),
         "simulate_random: no generator is a fresh Rng(kSeed)");
-    // 100 samples over the horizon, from the default algorithm or a time_step left at 0
+    // a point every max_step (1e-3) from the default algorithm or a time_step of 0
     const Trajectory by_default = sys.simulate_random(problem, 4);
-    check(by_default.points().size() == 101, "simulate_random: t_final / 100 by default");
+    check(by_default.points().size() == 1001, "simulate_random: dense by default");
     check(close(by_default.points().back(),
                 sys.simulate_random(problem, alg::Exact{}, 4).points().back()),
           "simulate_random: a time_step of 0 is the default");

@@ -3,13 +3,14 @@
 //           x(t) = e^{A t} x0 + (integral_0^t e^{A s} ds) B u
 //
 // The states at the times k dt, k = 0..K with K = ceil(t_final / time_step), are computed in exact
-// arithmetic of the matrix exponential: e^{A dt} maps one time point to the next; with a constant
-// input u the input is a state that stays constant, and e^{M dt} with M = [A B; 0 0] maps [x; u].
-// One trajectory is returned per start point (leading dimensions flattened, row-major). Raises
-// Error::not_supported if input_signal or with_output of the problem is set;
-// Error::dimension_mismatch if initial_state is not (..., N, n), or input is not (N, m) or (m);
-// Error::wrong_value if t_final is not positive and finite, an input is given without B, or an
-// option is invalid.
+// arithmetic of the matrix exponential; without a time_step, dt = t_final / K for K =
+// ceil(t_final / max_step), so that the trajectory is dense and ends at t_final: e^{A dt} maps one
+// time point to the next; with a constant input u the input is a state that stays constant, and
+// e^{M dt} with M = [A B; 0 0] maps [x; u]. One trajectory is returned per start point (leading
+// dimensions flattened, row-major). Raises Error::not_supported if input_signal or with_output of
+// the problem is set; Error::dimension_mismatch if initial_state is not (..., N, n), or input is
+// not (N, m) or (m); Error::wrong_value if t_final is not positive and finite, an input is given
+// without B, or an option is invalid.
 //
 // Syntax:
 //           Trajectory T = sys.simulate(problem, alg);
@@ -25,7 +26,8 @@
 //             input - a constant input per trajectory (N, m), or one input (m) for all (needs B);
 //               default: none
 //             t_final - the time horizon, positive and finite
-//           alg - alg::Exact with its time_step, the sampling step, positive
+//           alg - alg::Exact with its time_step, the sampling step, default 0: every max_step (the
+//             dense output, default 1e-3)
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //
@@ -34,9 +36,9 @@
 //
 // See also: simulate_random, reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -178,15 +180,15 @@ std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
 
     // 1. the recursion runs on the columns (..., n, N) of CORA
     const Tensor x0 = problem.initial_state.matrix_transpose();
-    // 2. the sampling time
-    const double time_step = std::get<alg::Exact>(alg).time_step;
-    // 3. the number of steps
-    const int steps = priv_num_steps(problem.t_final, time_step);
-    // 4. the points per time point, in columns: with the constant input or without
+    // 2. the grid: the sampling steps, or every max_step without a sampling step
+    const alg::Exact &options = std::get<alg::Exact>(alg);
+    const SimulationGrid grid =
+        priv_simulation_grid(problem.t_final, options.time_step, options.max_step);
+    // 3. the points per time point, in columns: with the constant input or without
     const std::vector<Tensor> columns =
-        problem.input ? aux_with_input(A(), *B_, x0, *problem.input, time_step, steps)
-                      : aux_autonomous(A(), x0, time_step, steps);
-    // 5. the points as rows
+        problem.input ? aux_with_input(A(), *B_, x0, *problem.input, grid.output_step, grid.steps)
+                      : aux_autonomous(A(), x0, grid.output_step, grid.steps);
+    // 4. the points as rows
     return aux_rows(columns);
 }
 
@@ -199,7 +201,10 @@ Trajectory LinearSys::simulate(const SimulationProblem &problem,
     const std::vector<Tensor> points = simulate_points(problem, alg);
 
     // 2. the points as the trajectories
-    return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
+    const alg::Exact &options = std::get<alg::Exact>(alg);
+    return Trajectory::from_points(
+        points, {},
+        priv_simulation_grid(problem.t_final, options.time_step, options.max_step).output_step);
 }
 
 

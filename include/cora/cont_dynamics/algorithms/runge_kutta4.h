@@ -1,14 +1,16 @@
 // runge_kutta4 - the Runge-Kutta algorithm of NonlinearSys::simulate
 //
-// The classical Runge-Kutta method of order 4, sampled every time_step with integration steps of at
-// most max_step. Choose it to simulate a nonlinear system when the solution is needed at the
-// sampling times; it has no error bound.
+// The classical Runge-Kutta method of order 4 with integration steps of at most max_step. Without
+// time_step the trajectory holds every integration step (dense output, as ode45 of MATLAB), which
+// plots smoothly; with it, the states at the multiples of time_step, for the solution at fixed
+// times. It has no error bound.
 //
 // Syntax:
+//           sys.simulate(problem, alg::RungeKutta4{});
 //           sys.simulate(problem, alg::RungeKutta4{.time_step = 0.01});
 //
 // Options:
-//           time_step - the sampling step, required; positive and finite; default: 0
+//           time_step - the sampling step; 0 or positive and finite; default: 0, every step
 //           max_step - the largest integration step; positive and finite; default: 1e-3
 //
 // See also: nonlinear_sys.h, exact.h
@@ -17,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,9 +35,10 @@
 #include <tuple>
 
 namespace cora::dynamics::alg {
-/// The classical Runge-Kutta method, sampled every time_step with steps of at most max_step.
+/// The classical Runge-Kutta method with steps of at most max_step, sampled every time_step or, at
+/// 0, at every step.
 struct RungeKutta4 {
-    double time_step = 0;   ///< the sampling step, required
+    double time_step = 0;   ///< the sampling step; 0: every integration step
     double max_step = 1e-3; ///< the largest integration step
 
     /// The name of the algorithm, "runge_kutta4".
@@ -49,7 +52,7 @@ struct RungeKutta4 {
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
-            field("time_step", &RungeKutta4::time_step, options::time_step),
+            field("time_step", &RungeKutta4::time_step, options::sampling_step),
             field("max_step", &RungeKutta4::max_step,
                   options::time_step.but({.doc = "the largest integration step"})));
     }

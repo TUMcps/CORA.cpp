@@ -459,6 +459,10 @@ Any system, any algorithm, any set representation, without changing the code aro
   returns `Trajectory`. Results that are specific to a system or algorithm (linearization
   errors, algebraic sets, flags) are extra fields, not a new result type. `plot`,
   `Specification::check` and Python work on every result.
+- **Dense output by default.** `simulate` and `simulate_random` return every integration step
+  (steps of at most `max_step`, ending at `t_final`, as ode45 of MATLAB CORA does), so a plot is
+  smooth. A `time_step` samples at its multiples instead; whatever needs the states at fixed
+  times (conformance, identification, falsification, checks against a reach set) passes one.
 - **One problem type.** `ReachProblem` and `SimulationProblem` serve every system. A field is
   added there when a system needs it, rather than a new problem type.
 - **No silent conversion of the set.** An algorithm propagates the set in the representation it

@@ -24,7 +24,7 @@ import argparse
 import time
 
 from cora import Rng, Tensor
-from cora.dynamics import NonlinearSys, ReachProblem, alg
+from cora.dynamics import NonlinearSys, ReachProblem
 from cora.plotting import plot, use_cora_colors
 from cora.sets import Zonotope
 
@@ -71,7 +71,8 @@ print(f"computation time of reachable set: {computation_time:.3f} s")
 
 rng = Rng(0)
 problem = ReachProblem(initial_set=R0, t_final=t_final)
-traj = vdp.simulate_random(problem, alg.RungeKutta4(time_step=time_step), num_samples=10, rng=rng)
+# dense output: every integration step, so the curves plot smoothly
+traj = vdp.simulate_random(problem, num_samples=10, rng=rng)
 
 
 # Visualization -----------------------------------------------------------------------------

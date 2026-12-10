@@ -82,11 +82,9 @@ int main() {
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
+    // dense output: a point every max_step, so the curves plot smoothly
     const std::vector<Tensor> traj =
-        five_dim_sys
-            .simulate_random({.initial_set = R0, .t_final = t_final},
-                             alg::Exact{.time_step = time_step}, 25, rng)
-            .points();
+        five_dim_sys.simulate_random({.initial_set = R0, .t_final = t_final}, 25, rng).points();
 
 
     // Evaluation ------------------------------------------------------------------------------

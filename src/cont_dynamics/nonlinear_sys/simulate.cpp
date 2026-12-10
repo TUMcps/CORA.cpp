@@ -1,8 +1,10 @@
 // simulate - trajectories of a nonlinear system from given start points
 //
 // Integrates x' = f(x, u) from each start point by the classical Runge-Kutta method, with a
-// constant input per trajectory; every sampling interval of time_step is cut into steps of at most
-// max_step.
+// constant input per trajectory. With a sampling step, every interval of time_step is cut into
+// steps of at most max_step and only its end points are returned; without one (dense output, as
+// ode45 of MATLAB returns) the trajectory holds every integration step, equal steps of at most
+// max_step that end at t_final.
 //
 // Raises Error::not_supported if the start points are no matrix (N, n) (batches are not supported),
 // the system has no inputs but an input is given, or the problem sets input_signal or with_output
@@ -20,20 +22,21 @@
 //           problem - the simulation problem: initial_state is the start points (N, n); input is a
 //             constant input per trajectory (N, m) or one for all (m), none for a system without
 //             inputs; t_final is the time horizon, positive and finite
-//           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
-//             integration step, default 1e-3
+//           alg - alg::RungeKutta4: time_step is the sampling step, default 0: every integration
+//             step; max_step the largest integration step, default 1e-3
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           traj - one trajectory per start point, with the states (N, n) at the times k dt, k =
-//             0..K, for dt = time_step and K the number of steps that cover t_final
+//             0..K, for dt = time_step and K the number of steps that cover t_final; without
+//             time_step, dt is the integration step and K dt = t_final
 //
 // See also: simulate_random, reach
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -78,18 +81,16 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// The points of Runge-Kutta steps of time_step, each in substeps of at most max_step: the columns
-/// x0 (n, N) at every time point, as rows.
+/// The points of Runge-Kutta steps of the grid, each output step in its substeps: the columns x0
+/// (n, N) at every output point, as rows.
 template <class Slope>
-std::vector<Tensor> aux_runge_kutta_rows(const Slope &slope, const Tensor &x0, double time_step,
-                                         double max_step, int steps) {
-    const int substeps = static_cast<int>(std::ceil(time_step / max_step - numerics::kStepCount));
-    const double h = time_step / substeps;
+std::vector<Tensor> aux_runge_kutta_rows(const Slope &slope, const Tensor &x0,
+                                         const SimulationGrid &grid) {
     std::vector<Tensor> trajectory{x0.matrix_transpose()};
     Tensor x = x0;
-    for (int k = 0; k < steps; ++k) {
-        for (int s = 0; s < substeps; ++s) {
-            x = aux_runge_kutta(slope, x, h);
+    for (int k = 0; k < grid.steps; ++k) {
+        for (int s = 0; s < grid.substeps; ++s) {
+            x = aux_runge_kutta(slope, x, grid.h);
         }
         trajectory.push_back(x.matrix_transpose());
     }
@@ -162,11 +163,11 @@ std::vector<Tensor> NonlinearSys::simulate_points(const SimulationProblem &probl
                                                    : problem.input->matrix_transpose());
     // 3. the options
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);
-    // 4. the number of sampling steps
-    const int steps = priv_num_steps(problem.t_final, options.time_step);
+    // 4. the grid: the sampling steps, or every integration step without a sampling step
+    const SimulationGrid grid =
+        priv_simulation_grid(problem.t_final, options.time_step, options.max_step);
     // 5. the points per time point, in rows
-    return aux_runge_kutta_rows([&](const Tensor &x) { return dynamics_columns(x, u); }, x0,
-                                options.time_step, options.max_step, steps);
+    return aux_runge_kutta_rows([&](const Tensor &x) { return dynamics_columns(x, u); }, x0, grid);
 }
 
 Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
@@ -178,7 +179,10 @@ Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
     const std::vector<Tensor> points = simulate_points(problem, alg);
 
     // 2. the points as the trajectories
-    return Trajectory::from_points(points, {}, std::get<alg::RungeKutta4>(alg).time_step);
+    const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);
+    return Trajectory::from_points(
+        points, {},
+        priv_simulation_grid(problem.t_final, options.time_step, options.max_step).output_step);
 }
 
 

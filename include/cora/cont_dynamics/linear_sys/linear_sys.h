@@ -306,9 +306,9 @@ class LinearSys {
 
     // Simulation ----------------------------------------------------------------------------------
 
-    /// Trajectories from the points initial_state (..., N, n) at the times k*time_step, k =
-    /// 0..steps: exact, with the constant inputs (needs B) as rows (N, m) or one vector (m) if
-    /// given. One trajectory per start point (leading dimensions flattened, row-major).
+    /// Trajectories from the points initial_state (..., N, n) at the times k*time_step (without it,
+    /// every max_step): exact, with constant inputs (needs B) as rows (N, m) or one vector (m).
+    /// One trajectory per start point (leading dimensions flattened, row-major).
     Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate", "alg")) and
@@ -324,7 +324,7 @@ class LinearSys {
 
     /// simulate from `num_samples` random points of initial_set (any set), with as many random
     /// constant inputs of input_set if given; the problem is that of reach. rng is a fresh
-    /// Rng(kSeed) if left out, and a time_step of 0 is t_final / 100.
+    /// Rng(kSeed) if left out, and a time_step of 0 gives every step (dense output).
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
                                const alg::LinearSimulate &alg, int64_t num_samples, Rng &rng) const;
 
@@ -332,7 +332,7 @@ class LinearSys {
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
                                const alg::LinearSimulate &alg, int64_t num_samples) const;
 
-    /// The default algorithm, sampled every t_final / 100, with the generator rng.
+    /// The default algorithm, dense output, with the generator rng.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
                                Rng &rng) const;
 

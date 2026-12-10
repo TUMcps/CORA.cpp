@@ -233,7 +233,7 @@ changed, and the reasons are listed below.
 | `neurNetContrSys(sysOL, nn, dt)` | `NeurNetContrSys(plant, nn, dt)` | `cora.dynamics.NeurNetContrSys(plant, nn, dt)` |
 | `reach(sys, params, options)` (neurNetContrSys), `options.nn.add_approx_error_to_GI` | `sys.reach(X0, U, t_final, {.plant = alg::Linearization{...}, .nn = NnOptions{...}}, spec)` | `sys.reach(X0, t_final, time_step=..., input_set=..., add_approx_error_to_gi=...)` |
 | `reach(sys, params, options)` | `sys.reach(problem, alg)` | `sys.reach(X0, t_final=..., alg=..., ...)` |
-| `simulate(sys, params)` | `sys.simulate(problem, alg)` | `sys.simulate(x0, t_final=..., time_step=...)` |
+| `simulate(sys, params)` | `sys.simulate(problem, alg)` | `sys.simulate(x0, t_final=...)`, with `time_step=...` to sample |
 | `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, num_samples, rng)`, with the `ReachProblem` of `reach` | `sys.simulate_random(problem, num_samples=..., rng=...)`, or `sys.simulate_random(X0, num_samples=..., t_final=..., ...)` |
 | `verify(sys, params, options, spec)` | `sys.verify(problem, specs, alg)` | `sys.verify(R0, specs=..., alg=..., ...)` |
 | `outputSet(sys, R)` | `sys.output_set(R)` | `sys.output_set(R)` |

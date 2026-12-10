@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -16,6 +16,7 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -60,6 +62,33 @@ void follows_the_matrix_exponential(const std::string &b) {
             (host_of(x[k]) - x0 * (A * dt * double(k)).exp().transpose()).cwiseAbs().maxCoeff());
     }
     check(worst < 1e-12, b + ": a trajectory differs from e^{A t} x0 by " + std::to_string(worst));
+}
+
+/// Without a time_step the trajectory has a point every max_step and ends at t_final; with one it
+/// is unchanged, and the points agree at the sampling times.
+void dense_output_is_every_max_step(const std::string &b) {
+    const Tensor A({{-1.0, 0.5}, {-0.5, -1.0}});
+    const SimulationProblem problem{.initial_state = Tensor({{1.0, 0.0}}), .t_final = 2.0};
+    const LinearSys sys(A);
+    const Trajectory dense = sys.simulate(problem, alg::Exact{});
+    const Trajectory sampled = sys.simulate(problem, alg::Exact{.time_step = 0.1});
+    check(dense.num_steps() == 2001, b + ": 2.0 / 1e-3 steps and the start point");
+    check(dense.num_steps() > sampled.num_steps(), b + ": more points than sampled");
+    check(std::abs(dense.t().back() - 2.0) < 1e-12, b + ": the final time is t_final");
+    bool monotone = dense.t().size() == std::size_t(dense.num_steps());
+    for (std::size_t k = 1; k < dense.t().size(); ++k) {
+        monotone = monotone && dense.t()[k] > dense.t()[k - 1];
+    }
+    check(monotone, b + ": the times increase");
+    bool agree = sampled.num_steps() == 21;
+    for (int64_t k = 0; k < sampled.num_steps() && agree; ++k) {
+        agree = close(sampled.points_at(k), dense.points_at(100 * k), 1e-9);
+    }
+    check(agree, b + ": the sampled points are the dense ones at the sampling times");
+    check(std::abs(sampled.t().back() - 2.0) < 1e-12, b + ": the sampled trajectory is unchanged");
+    // a coarser dense output
+    check(sys.simulate(problem, alg::Exact{.max_step = 0.5}).num_steps() == 5,
+          b + ": max_step sets the dense step");
 }
 
 /// A stable linear system contracts: the norm of every trajectory falls.
@@ -149,6 +178,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         follows_the_matrix_exponential(b);
         a_stable_system_decays(b);
+        dense_output_is_every_max_step(b);
         simulations_stay_in_the_reachable_set(b);
     });
     checks_and_their_switch();

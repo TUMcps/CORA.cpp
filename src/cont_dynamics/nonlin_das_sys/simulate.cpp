@@ -2,8 +2,9 @@
 //
 // The system has index 1, so y follows from x by g(x, y, u) = 0. At every stage of the method y is
 // solved by Newton's method from the value of the stage before, and the stage's slope is f there;
-// every sampling interval of time_step is cut into steps of at most max_step. The start y is made
-// consistent with x0 from the guess.
+// every sampling interval of time_step is cut into steps of at most max_step, or, without a
+// time_step, every integration step is returned (dense output). The start y is made consistent with
+// x0 from the guess.
 //
 // Raises Error::dimension_mismatch if x0, y_guess or u has another shape; Error::wrong_value if
 // t_final is not positive and finite or an option is out of range; Error::not_converged if Newton's
@@ -19,8 +20,8 @@
 //           y_guess - a guess of the algebraic variables at the start (p)
 //           u - the constant input (m)
 //           t_final - the horizon, positive and finite
-//           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
-//             integration step, default 1e-3
+//           alg - alg::RungeKutta4: time_step is the sampling step, default 0: every integration
+//             step; max_step the largest integration step, default 1e-3
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   08-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -71,10 +72,8 @@ struct Run {
 template <class Slope, class Algebraic>
 Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor &x0,
                     const Tensor &y_guess, double t_final, const alg::RungeKutta4 &options) {
-    const int steps = priv_num_steps(t_final, options.time_step);
-    const int substeps =
-        static_cast<int>(std::ceil(options.time_step / options.max_step - numerics::kStepCount));
-    const double h = options.time_step / substeps;
+    const SimulationGrid grid = priv_simulation_grid(t_final, options.time_step, options.max_step);
+    const double h = grid.h;
     // y is solved at every stage from its last value
     const auto stage = [&](const Tensor &x_, Tensor &y_) {
         y_ = algebraic(x_, y_);
@@ -84,8 +83,8 @@ Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor
     Tensor x = x0, y = algebraic(x0, y_guess);
     Run run{{x}, {y}};
     // every sample step in substeps of the classical method
-    for (int k = 0; k < steps; ++k) {
-        for (int s = 0; s < substeps; ++s) {
+    for (int k = 0; k < grid.steps; ++k) {
+        for (int s = 0; s < grid.substeps; ++s) {
             const Tensor k1 = stage(x, y);
             const Tensor k2 = stage(x + k1 * (h / 2), y);
             const Tensor k3 = stage(x + k2 * (h / 2), y);
@@ -158,7 +157,9 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
     // 7. the states and algebraic variables at the sample times
     const Run run = aux_runge_kutta(slope, algebraic, x0_col, y_col, t_final, options);
     // 8. the run as a trajectory
-    return Trajectory::from_points(run.xs, {}, options.time_step, run.ys);
+    return Trajectory::from_points(
+        run.xs, {}, priv_simulation_grid(t_final, options.time_step, options.max_step).output_step,
+        run.ys);
 }
 
 
