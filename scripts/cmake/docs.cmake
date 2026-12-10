@@ -1,6 +1,6 @@
 # docs - the documentation generated from the headers: the records of help and the docstrings of the bindings
 #
-# Included by CMakeLists.txt before library.cmake. The program
+# Included by CMakeLists.txt before library.cmake; adds the generated records to lib_sources. The program
 # tools/gen_docs is built first, as a program of the machine that builds, and runs when a header, the
 # documentation block of a source file or a binding changes. It writes into <build>/generated/ (global/doc_records.cpp
 # for the library, global/python/docstrings.{h,cpp} for the Python module, documented_names.txt for the tests);
@@ -41,5 +41,7 @@ add_custom_command(OUTPUT ${doc_files}
                    VERBATIM)
 # one target owns the command, so that the library and the Python module both wait for it
 add_custom_target(generated_docs DEPENDS ${doc_files})
+
+list(APPEND lib_sources "${generated_dir}/global/doc_records.cpp")
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

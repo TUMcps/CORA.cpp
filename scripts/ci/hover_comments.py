@@ -1,8 +1,8 @@
 """hover_comments - the comment that an editor shows for a declaration of a public header (#384)
 
-Hovering a name in clangd (and the Python help() and stubs, which are generated from the same text)
-shows the comment that clang attaches to the declaration: the block directly above it, or the
-`///<` after it. This module reads the headers of include/ with libclang, the way clangd does
+Hovering a name in clangd shows the comment that clang attaches to the declaration: the block directly
+above it, or the `///<` after it; the Python help() and the stubs show the same text, which tools/gen_docs
+writes during the build. This module reads the headers of include/ with libclang, the way clangd does
 (`-fparse-all-comments`), and checks that every class and public declaration has such a comment, that
 the comment is no author block, no CORA tag and no section divider, and that the comment stands
 directly above its declaration. The text of a divider line is checked without libclang.
@@ -17,12 +17,12 @@ Inputs:
           --list - print each declaration with its comment, not only the problems
 
 Outputs:
-          one line per problem; read_declarations() and clean() give the text to scripts/gen_docstrings.py
+          one line per problem
 
 Exit code:
           0 if every header is in order, 1 otherwise
 
-See also: scripts/gen_docstrings.py, scripts/ci/layout.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
+See also: tools/gen_docs/gen_docs.cpp, scripts/ci/layout.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -172,18 +172,12 @@ def read_declarations(index, header, flags, text=None):
             qualified = (ns if child.kind.name in CONTAINERS else "") + scope + child.spelling
             out.append({"kind": child.kind.name, "name": qualified, "line": child.location.line,
                         "start": first,
-                        "comment": comment, "adjacent": adjacent(comment, lines, first, child.location.line),
-                        "params": parameter_types(child)})
+                        "comment": comment, "adjacent": adjacent(comment, lines, first, child.location.line)})
             if child.kind.name in CONTAINERS:
                 walk(child, (ns if not scope else "") + scope + child.spelling + "::")
 
     walk(tu.cursor, "")
     return out
-
-
-def parameter_types(cursor):
-    """The parameter types of a function, as clang spells them (the key that tells overloads apart)."""
-    return [arg.type.spelling for arg in cursor.get_arguments()] if cursor.kind.name != "FIELD_DECL" else []
 
 
 def adjacent(comment, lines, first, line):
@@ -226,27 +220,6 @@ def check_dividers(header, lines):
         if DIVIDER_LINE.match(line) and not MARKER_LINE.match(line) and lines[i + 1].strip():
             issues.append(f"{header}:{i + 1}: the divider has no empty line below it: add one")
     return issues
-
-
-def clean(comment):
-    """The text of a raw comment as a docstring: the comment signs removed, the lines of a paragraph joined
-    by a space, the paragraphs separated by an empty line."""
-    rows = []
-    for row in comment.strip().split("\n"):
-        row = re.sub(r"^\s*(///<|//!<|///|//!|//|/\*\*<|/\*\*|\*/|\*)\s?", "", row)
-        if not row.startswith("NOLINT"):  # a clang-tidy waiver between the comment and the declaration
-            rows.append(row.rstrip())
-    paragraphs, current = [], []
-    for row in rows:
-        if row.strip():
-            current.append(row.strip())
-        elif current:
-            paragraphs.append(" ".join(current))
-            current = []
-    if current:
-        paragraphs.append(" ".join(current))
-    return "\n\n".join(paragraphs)
-
 
 
 if __name__ == "__main__":

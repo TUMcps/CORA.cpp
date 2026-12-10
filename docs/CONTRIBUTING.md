@@ -16,6 +16,7 @@ src/                       the implementation, one operation per file, mirroring
   cont_set/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
+tools/gen_docs/            the program that writes the help and the docstrings from the headers during the build (Hover and help)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
@@ -583,24 +584,47 @@ declaration.
    between its author block and its code.
 3. **Dividers:** the `// Name ----` lines of a class stay. Each has an empty line below it, and the
    first declaration under it has its own comment, so a divider never becomes the hover text.
-4. **Python `help()`:** the docstring of a bound class, constructor and method is the comment of its
-   header, written by `python scripts/gen_docstrings.py` into `src/global/docstrings.cpp`, declared in
-   `src/global/python/docstrings.h` (one constant `docs::<Class>_<name>` per use; the second overload of a name ends in `_2`) and used by the
-   bindings as `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Never write the text a second time
-   in a binding: `gen_docstrings.py --bind` replaces the string of a `.def` whose name has a comment in
-   a header (re-run it after a binding is added; the names that stay are Python-only: operators such as
-   `__add__`, helpers without a header declaration). `help(cora.X)`, the stubs and Pylance then show the
-   header comment. The Python API mirrors the C++ API, so a name has the same comment in both.
+4. **`help()` and the docstrings:** both are the comments of the headers, written during the build by the
+   program `tools/gen_docs/gen_docs.cpp` (below), never a second text and never committed. The docstring
+   of a bound class, constructor and method is the constant `docs::<Class>_<name>` (the second declaration
+   of a name ends in `_2`, and a constructor is named as the class), which a binding takes as its last
+   argument: `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Add the constant when you add the
+   binding; a `docs::` name without a commented declaration stops the build, and
+   `tests/python/test_docstrings.py` refuses a binding that keeps a text of its own where a header has a
+   comment (the names that keep one are Python-only: operators such as `__add__`, helpers without a header
+   declaration). `help(cora.X)`, the stubs and Pylance then show the header comment. The Python API mirrors
+   the C++ API, so a name has the same comment in both.
 5. **Python modules:** the author block stands after the module docstring as `#` comments, never inside
    it, so `help(module)` and the `argparse` descriptions show only the description.
 
 The checks: `python scripts/ci/hover_comments.py --build <build dir>` parses every header with libclang
 (the pip package `libclang`, pinned in `scripts/requirements-quality.txt`) and reports a missing, merged
-or detached comment; `python scripts/gen_docstrings.py --check --build <build dir>` fails when
-`docstrings.cpp` is out of date or a binding keeps a text of its own where a header has a comment. Both
-run in the CI job `tidy`, which has the compile database; `tests/global/test_layout.py` tests the rules
-on small fake headers, `layout.py` checks the dividers and the functions of `basic.cpp`, and
-`tests/python/test_docstrings.py` checks that the docstrings reach `help()`.
+or detached comment. It runs in the CI job `tidy`, which has the compile database;
+`tests/global/test_layout.py` tests the rules on small fake headers, `layout.py` checks the dividers and
+the functions of `basic.cpp`, and `tests/python/test_docstrings.py` checks that the docstrings reach
+`help()`.
+
+### How the documentation reaches `help()`
+
+`tools/gen_docs/gen_docs.cpp` is a program of the standard library only (no libclang, no Python), so every
+build has it. CMake (`scripts/cmake/docs.cmake`) builds it first and runs it when a header, a source file or a
+binding changes; it writes into `<build>/generated/` and a file whose text did not change is left alone, so
+a comment in the code recompiles nothing:
+
+| File | What | Compiled into |
+|---|---|---|
+| `global/doc_records.cpp` | the records of `help`: every documented class, constructor, method, property, operator and free function with its comment, module, base classes and the documentation block of its source file (`src/global/doc_index.h` declares them) | the library |
+| `global/python/docstrings.{h,cpp}` | the constants `docs::<Class>_<name>` that the bindings use | the Python module |
+| `documented_names.txt` | the qualified names that have a comment | read by the tests |
+
+The program reads the comment format that the checks above enforce, not C++: a `///` block directly above a
+declaration (or `///<` after it, which wins), the access labels of a class, the namespaces, and the file
+documentation block (the first `//` block of `src/<folder>/<operation>.cpp`). Keep a declaration on the
+shape the headers use (one declaration per statement, the name before the first parenthesis); a macro that
+declares a class is unknown to it, except `TORCH_MODULE(Name);`. When a result looks wrong, read
+`<build>/generated/global/doc_records.cpp`.
+
+The stubs (`.pyi`) are written during the Python build by `scripts/stubs.py`, which has Python anyway.
 
 ## Python stubs
 
@@ -680,7 +704,8 @@ pull request, everything every night):
 ```bash
 scripts/with_env.sh python scripts/ci/check_quality.py format        # clang-format (.clang-format)
 scripts/with_env.sh python scripts/ci/check_quality.py lint          # ruff (ruff.toml) on scripts/, tests/ and cora/
-scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tidy (.clang-tidy); needs cmake --preset python
+scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tidy (.clang-tidy); needs cmake --preset python and
+#   cmake --build build/python --target generated_docs (the bindings include the generated docstrings)
 ```
 
 - **Warnings are errors.** The presets set `CORACPP_WERROR=ON` (`-Werror`, MSVC `/W4 /WX`); fix the warning, or opt out
