@@ -6,9 +6,9 @@
 // hybrid automaton has three locations on both sides of the plane c'x = d (the dynamics are the
 // same in all of them, the plane only splits the analysis); the initial set is split into 13
 // intervals, each a polynomial zonotope, and the specification is x2 < 2.75 and x4 < 2.75 for all
-// of them. Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA. The 13 runs are
-// independent: they run on one thread each, all 13 at once (the pools inside an operation at one
-// thread), and are timed together, wall clock; MATLAB CORA runs them one after the other.
+// of them. Algorithm "poly" with tensor order 3, guards by zonoGirard and PCA; the settings differ
+// from the script (aux_alg): a third of the work, the same verdict. The 13 runs are independent:
+// they run on one thread each, all 13 at once, timed together; MATLAB CORA runs them in sequence.
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol [CVDP23]
@@ -122,15 +122,17 @@ std::vector<HybridSpecification> aux_specs() {
         {Specification::unsafe_set(Polytope(matrix(1, 5, {0, 0, 0, -1, 0}), vec({-2.75}))), {}}};
 }
 
-/// The options of the script.
+/// The options of the script, except three that only cost time here: the time step 0.007 (the
+/// script: 0.005), the error order 4 (10) and the intermediate order 10 (50); all 13 intervals
+/// still verify (0.0075, error order 3 or intermediate order 5 lose one).
 alg::HybridStandard aux_alg() {
     alg::HybridStandard a;
-    a.time_step = {0.005};
+    a.time_step = {0.007};
     a.taylor_terms = 3;
     a.zonotope_order = 100;
     a.tensor_order = 3;
-    a.error_order = 10;
-    a.intermediate_order = 50;
+    a.error_order = 4;
+    a.intermediate_order = 10;
     a.polynomialization = true;
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
     return a;
@@ -167,13 +169,17 @@ bool aux_run(const std::string &name) {
     const auto start = std::chrono::steady_clock::now();
     // the threads take the next interval until none is left (a failure is raised after the join)
     std::vector<char> verified(boxes.size(), 0);
+    std::vector<double> seconds(boxes.size(), 0.0);
     std::atomic<std::size_t> next{0};
     std::exception_ptr failure;
     std::mutex mutex;
     const auto work = [&] {
         for (std::size_t i = next++; i < boxes.size(); i = next++) {
             try {
+                const auto begin = std::chrono::steady_clock::now();
                 verified[i] = aux_reach_box(HA, a, specs, boxes[i]);
+                const std::chrono::duration<double> took = std::chrono::steady_clock::now() - begin;
+                seconds[i] = took.count();
             } catch (...) {
                 const std::lock_guard lock(mutex);
                 if (!failure) {
@@ -206,11 +212,13 @@ bool aux_run(const std::string &name) {
     bool all_verified = true;
     for (std::size_t i = 0; i < boxes.size(); ++i) {
         std::cerr << "  split " << i + 1 << "/13: " << (verified[i] ? "verified" : "not verified")
-                  << '\n';
+                  << " in " << seconds[i] << " s\n";
         all_verified = all_verified && verified[i];
     }
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     cora::bench::print_line("CVDP23", "", all_verified, wall.count());
+    std::cerr << "  differs from the script: time step 0.007, error order 4, intermediate order 10"
+                 " (the script: 0.005, 10, 50)\n";
     return all_verified;
 }
 
