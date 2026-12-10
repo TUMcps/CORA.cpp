@@ -34,6 +34,7 @@
 #include <iostream>
 #include <limits>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -166,15 +167,42 @@ inline sets::PolyZonotope piece_set(const sets::PolyZonotope &, const sets::Inte
 inline sets::Zonotope enclosing_zonotope(const sets::Zonotope &Z) { return Z; }
 inline sets::Zonotope enclosing_zonotope(const sets::PolyZonotope &P) { return P.zonotope(); }
 
+/// 10 random runs from X0 as 'sim,run,t,x...', sampled at 1/20 of the plant step (a smooth plot).
+template <class S>
+void export_runs(std::ostream &out, const dynamics::NeurNetContrSys &sys, const S &X0,
+                 const std::optional<sets::Zonotope> &U, double t_final,
+                 const dynamics::ClosedLoopOptions &options) {
+    Rng rng(2);
+    const dynamics::Trajectory traj = sys.simulate_random(
+        enclosing_zonotope(X0), U, t_final, options.plant.time_step / 20, 10, 0.5, rng);
+    for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
+        const Tensor x = traj.points_at(int64_t(k));
+        const std::vector<double> d = x.data();
+        const auto n = std::size_t(x.shape()[1]);
+        for (std::size_t j = 0; j < std::size_t(x.shape()[0]); ++j) {
+            out << "sim," << j << ',' << traj.t()[k];
+            for (std::size_t i = 0; i < n; ++i) {
+                out << ',' << d[j * n + i];
+            }
+            out << '\n';
+        }
+    }
+}
+
 /// CORACPP_BENCHMARK_SETS = file: after a verified run, every verified piece reached again, its
-/// sets as 'set,piece,t0,t1,inf...,sup...' (and 'extra,piece,t0,t1,...' by `extra` from the
-/// enclosing zonotope), then 10 random runs as 'sim,run,t,x...'.
+/// sets as 'set,piece,t0,t1,inf...,sup...' (and 'extra,...' by `extra`), then the runs
+/// (export_runs); CORACPP_BENCHMARK_RUNS = file writes the runs alone.
 template <class S>
 void export_sets(const dynamics::NeurNetContrSys &sys, const S &X0,
                  const std::optional<sets::Zonotope> &U, double t_final,
                  const dynamics::ClosedLoopOptions &options,
                  const dynamics::TimedSpecifications &specs, const dynamics::ClosedLoopVerdict &v,
                  const std::function<std::vector<double>(const sets::Zonotope &)> &extra = {}) {
+    if (const char *runs = std::getenv("CORACPP_BENCHMARK_RUNS")) {
+        std::ofstream out(runs);
+        out.precision(17);
+        export_runs(out, sys, X0, U, t_final, options);
+    }
     const char *file = std::getenv("CORACPP_BENCHMARK_SETS");
     if (!file || v.verdict != dynamics::Verdict::verified) {
         return;
@@ -212,26 +240,12 @@ void export_sets(const dynamics::NeurNetContrSys &sys, const S &X0,
         }
     }
     // a few random runs
-    Rng rng(2);
-    const dynamics::Trajectory traj = sys.simulate_random(enclosing_zonotope(X0), U, t_final,
-                                                          options.plant.time_step, 10, 0.5, rng);
-    for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
-        const Tensor x = traj.points_at(int64_t(k));
-        const std::vector<double> d = x.data();
-        const auto n = std::size_t(x.shape()[1]);
-        for (std::size_t j = 0; j < std::size_t(x.shape()[0]); ++j) {
-            out << "sim," << j << ',' << traj.t()[k];
-            for (std::size_t i = 0; i < n; ++i) {
-                out << ',' << d[j * n + i];
-            }
-            out << '\n';
-        }
-    }
+    export_runs(out, sys, X0, U, t_final, options);
 }
 
 /// verify of the closed loop with `points` random runs (the closure owns copies of its arguments);
 /// CORACPP_BENCHMARK_VERBOSE prints the interval of every set of a reach without the specification,
-/// CORACPP_BENCHMARK_SETS exports the sets (export_sets).
+/// CORACPP_BENCHMARK_SETS and _RUNS export the sets and runs (export_sets).
 template <class S>
 std::function<dynamics::ClosedLoopVerdict(Rng &)>
 make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double dt, const S &X0,
