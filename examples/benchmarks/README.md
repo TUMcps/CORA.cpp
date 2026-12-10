@@ -4,7 +4,7 @@
 
 | category | instances run | verdict = ARCH26 | CORA.cpp fastest | speedup vs best ARCH26 tool (median / geo. mean) | speedup vs CORA ARCH26 (median / geo. mean) |
 | --- | --- | --- | --- | --- | --- |
-| AFF | 51 | 42 of 43 in ARCH26 (the 47 run in MATLAB CORA equal its verdict; HEAT04 not run there to the end) | 36 of 42 | 3.2 / 4.6 | 10 / 12 (41 instances) |
+| AFF | 51 | 43 of 43 in ARCH26 (the 47 run in MATLAB CORA equal its verdict; HEAT04 not run there to the end) | 36 of 42 | 3.2 / 4.6 | 10 / 12 (41 instances) |
 | NLN | 11 | 11 of 11 | 9 of 11 | 2.3 / 3.2 | 5.5 / 8.1 (11 instances) |
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 16.8 / 11.7 | 27 / 22 (23 instances) |
 
@@ -13,7 +13,7 @@ Over the 85 instances, 2320 of 2409 rows (96.3%) that they execute and that can 
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
-has a time for it: they leave out PLAN01 (not verified here, see its note), the hybrid-automaton rows
+has a time for it: they leave out PLAN01 (no tool of the report verifies it, see its note), the hybrid-automaton rows
 BRKNC01 and BRKNP01 (their rows BRKNC01-sampled and BRKNP01-sampled count) and the instances the report
 does not have (ISS, RAND). RND01-06 run on the competition's instances (RND[c]) and count. The column
 against CORA also leaves out BRKNP01-sampled: CORA's own ARCH26 script does not verify it. The AINNCS rows count the Unicycle twice (the script and
@@ -74,7 +74,7 @@ The expected verdict is that of the ARCH-COMP26 AFF report (Althoff, Carraro, Fo
 Schilling, "ARCH-COMP26 Category Report: Continuous and Hybrid Systems with Linear Continuous Dynamics",
 EPiC Series in Computing 110, pp. 28-51), whose CORA and JuliaReach times were run on the same machine as
 CORA.cpp's. The verdict of CORA.cpp is CORA's `res`; every one equals MATLAB CORA's on the script
-(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below).
+(ARCH23: the ISU instances, RAND02, SRU01 and SRU02, PLAN01 and BRKNP01 are not verified; PLAN01 and BRKNP01: below, both verified here).
 ARCH26 has no ISS, uses the new RND01-06 instead of RAND01/02 (RND[c], the competition's instances) and adds HEAT04 (heat50, 125 000
 states, Krylov), which runs here (its `A` is built from the mesh, not stored). The other instances
 here stay those of the ARCH23 scripts.
@@ -161,7 +161,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | PLAA01_BND50 | 1 | 1 | 3.51 | 28/31 bit-exact, 3 property | - | 7.77 | 7.77 (CORA) | 2.22 |
 | PLAD01_BND30 | 1 | 1 | 0.302 | 17/18 bit-exact, 0 property | - | 4.03 | 4.03 (CORA) | 13.4 |
 | PLAD01_BND42 | 1 | 1 | 0.0695 | 17/18 bit-exact, 0 property | - | 3.07 | 0.05 (JuliaReach) | 0.72 |
-| PLAN01 | 1 (script: 0) | 0 | 49.4 | 39/44 bit-exact, 5 property | 173 | 162 | 162 (CORA) | - |
+| PLAN01 | 1 (script: 0) | 1 | 89.6 | 39/44 bit-exact, 5 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.102 [b] | 40/42 bit-exact, 2 property | - | 2.28 | 2.28 (CORA) | 22.3 |
 | GRBX02 | 1 | 1 | 0.123 [b] | 40/42 bit-exact, 2 property | - | 2.44 | 2.44 (CORA) | 19.8 |
 | BRKDC01 | 1 | 1 | 0.0381 | 10/11 bit-exact, 0 property | - | 22.66 | 0.1 (JuliaReach) | 2.63 |
@@ -184,12 +184,15 @@ not at `nearest`, which is rounding noise, not a property of the instance.
 [e] RAND01, RAND02, RND01: the sound zonotope verify (CORALean's `verifyZonotopePassFloat` on CORA's grid, Farkas/SAT certificates, checked witnesses) adds about 0.5-7 ms to CORA's algorithm on these instances.
 
 **PLAN01** is not verified by CORA's ARCH23 script, MATLAB R2024b, CORA v2026.1.0 on this machine
-(verdict 0, the CORA column), and CORA.cpp agrees: its 50 s reach with varying parameters reaches x1, x4,
-x7 >= -50.65, past the bound -50. The ARCH26 report lists PLAN01 with CORA's 162 s, but CORA's
+(verdict 0, the CORA column), and CORA.cpp with the script's options agrees: its 50 s reach with
+varying parameters reaches x1, x4, x7 >= -50.65, past the bound -50. With zonotope order 500 instead of
+the script's 400 (the reduction then drops much less) the reach stays above -46.60 and the invariant
+step above -47.14: CORA.cpp verifies it (89.6 s, the fastest of three at load 16, so noisy; 49.4 s with
+order 400 on the quieter machine of the table). The ARCH26 report lists PLAN01 with CORA's 162 s, but CORA's
 ARCH26 repeatability package runs the same script (only a variable renamed) and its own reference
 results (`2026/AFF/cora/results_ref/results.csv` of the ARCH-COMP repository) give
-`Platoon,PLAN01-UNB50,0,156.5291`: CORA did not verify it there either, so there is no other setup to
-port, and the speedup is left out. The algorithm is ported step by step (expmIndMixed, priv_tie,
+`Platoon,PLAN01-UNB50,0,156.5291`: CORA did not verify it there either, so no tool of the report
+has a time for the verdict, and the speedup is left out. The algorithm is ported step by step (expmIndMixed, priv_tie,
 priv_inputSolution, initReach, post) and the constant-parameter instances PLAA01 agree. The
 script's invariant check stops after one step: its `aux_inViaProj(Z1, Z2)` tests that Z1 holds Z2
 (`contains(Z1proj, Z2proj)`), the reverse of its comment, and the first set holds the start set

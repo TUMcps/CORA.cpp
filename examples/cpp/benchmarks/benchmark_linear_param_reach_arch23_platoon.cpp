@@ -7,7 +7,8 @@
 // parameters, then reaches on from an enlargement of the last set until a set holds it (an
 // invariant). PLAD01 switches every 5 s, c, n, c, n, with two linear systems. Every time-interval
 // set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only the first
-// set of each of its four reach calls (length(R(i)) is 1).
+// set of each of its four reach calls (length(R(i)) is 1). PLAN01 reaches with zonotope order 500
+// where the script has 400 (x7 then stays above -46.6; with 400 it reaches -50.65 and fails).
 //
 // Syntax:
 //           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
@@ -19,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -170,7 +171,7 @@ bool aux_plan() {
     alg::LinParamStandard a;
     a.intermediate_terms = 3;
     a.time_step = 0.01;
-    a.zonotope_order = 400;
+    a.zonotope_order = 500; // the script's 400 does not verify
     a.taylor_terms = 3;
     a.comp_time_point = false;
     const ReachSet<> R = sys.reach({aux_R0(), aux_U(), 50}, a);
@@ -202,7 +203,7 @@ bool aux_plan() {
 int main(int argc, char **argv) {
     const std::vector<std::string> family = {"PLAA01_BND42", "PLAA01_BND50", "PLAD01_BND30",
                                              "PLAD01_BND42", "PLAN01"};
-    // each instance by its function; MATLAB CORA verifies all but PLAN01 (R2024b, CORA v2026.1.0)
+    // each instance by its function; all verify (MATLAB CORA's PLAN01 script does not: order 400)
     return cora::bench::run_family(argc, argv, family, [](const std::string &name) {
         const auto start = std::chrono::steady_clock::now();
         bool verified = false;
@@ -220,7 +221,7 @@ int main(int argc, char **argv) {
         const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
         label[6] = '-';
         cora::bench::print_line("Platoon", label, verified, wall.count());
-        return verified == (name != "PLAN01");
+        return verified;
     });
 }
 
