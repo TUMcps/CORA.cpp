@@ -1,23 +1,16 @@
-// geometry - thinning of polygons, faces of a convex hull, and the corner of a legend
+// geometry - faces of a convex hull and the corner of a legend
 //
-// thin_polygon scales the vertices by the resolution and keeps those that Douglas-Peucker needs for
-// a distance of 1; a polygon of fewer than three (open) or four (closed) vertices, and a closed one
-// that would keep fewer than three, stays as it is. hull_faces grows the hull from a start
-// tetrahedron, merges coplanar triangles into one face, and returns a point, a segment or a flat
-// set as one face. legend_corner picks, of the four corners, the first one where a legend of size w
-// x h covers the least area of the boxes of unit_boxes. union_polygons is in polygon_union.cpp.
+// hull_faces grows the hull from a start tetrahedron, merges coplanar triangles into one face, and
+// returns a point, a segment or a flat set as one face. legend_corner picks, of the four corners,
+// the first one where a legend of size w x h covers the least area of the boxes of unit_boxes.
+// union_polygons and thin_polygon are host geometry (cora/global/geometry.h).
 //
 // Syntax:
-//           p = thin_polygon(polygon, resolution);
-//           p = thin_polygon(polygon, resolution, closed);
 //           faces = hull_faces(points);
 //           boxes = unit_boxes(layers, x0, x1, y0, y1);
 //           corner = legend_corner(boxes, w, h);
 //
 // Inputs:
-//           polygon - the vertices of one polygon, plane points
-//           resolution - the distance, per axis, below which a vertex is dropped
-//           closed - whether the polygon is closed (default true)
 //           points - points in space
 //           layers - the polygons of each layer of a figure
 //           x0 - the lower limit of the x axis
@@ -30,7 +23,6 @@
 //           h - the height of the legend in the unit square
 //
 // Outputs:
-//           p - the polygon without the dropped vertices
 //           faces - the faces of the hull, each a polygon seen counter-clockwise from outside
 //           boxes - the box {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
 //           corner - 0 upper right, 1 upper left, 2 lower left, 3 lower right
@@ -39,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the polygons of a plot; MATLAB's plotting and polyshape do this in CORA.
@@ -63,37 +55,6 @@ namespace cora::plotting {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-// Douglas-Peucker ---------------------------------------------------------------------------------
-
-// Marks in `keep` the points of idx (indices into pts, the first and last kept) that stay.
-void aux_simplify(const std::vector<Point> &pts, const std::vector<std::size_t> &idx,
-                  std::vector<bool> &keep) {
-    std::vector<std::pair<std::size_t, std::size_t>> stack = {{0, idx.size() - 1}};
-    keep[idx.front()] = keep[idx.back()] = true;
-    while (!stack.empty()) {
-        const auto [lo, hi] = stack.back();
-        stack.pop_back();
-        // The point farthest from the chord, if it is beyond the tolerance, splits the chain.
-        double worst = 1.0; // the tolerance is 1 in the scaled coordinates
-        std::size_t at = 0;
-        for (std::size_t k = lo + 1; k < hi; ++k) {
-            const double dist = segment_distance(pts[idx[k]], pts[idx[lo]], pts[idx[hi]]);
-            if (dist > worst) {
-                worst = dist;
-                at = k;
-            }
-        }
-        if (at == 0) {
-            continue;
-        }
-        keep[idx[at]] = true;
-        stack.emplace_back(lo, at);
-        stack.emplace_back(at, hi);
-    }
-}
-
-
 // The faces of a convex hull ---------------------------------------------------------------------
 
 struct Triangle {
@@ -301,82 +262,12 @@ Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris,
     return faces;
 }
 
-
-// Thinning ----------------------------------------------------------------------------------------
-
-// The points in units of the resolution.
-std::vector<Point> aux_scaled(const Outline &polygon, const Point &resolution) {
-    std::vector<Point> pts;
-    for (const Point &p : polygon) {
-        pts.push_back({p[0] / std::max(resolution[0], numerics::kTiny),
-                       p[1] / std::max(resolution[1], numerics::kTiny)});
-    }
-    return pts;
-}
-
-/// Which points stay: an open chain is simplified, a loop is split at two far apart points into two
-/// chains. Empty if the loop is smaller than the tolerance.
-std::vector<bool> aux_kept(const std::vector<Point> &pts, bool closed) {
-    const std::size_t n = pts.size();
-    std::vector<bool> keep(n, false);
-    std::vector<std::size_t> idx(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        idx[i] = i;
-    }
-    if (!closed) {
-        aux_simplify(pts, idx, keep);
-        return keep;
-    }
-    const auto far = aux_farthest(n, [&](std::size_t i) { return norm(sub(pts[i], pts[0])); });
-    if (far.second <= 1.0) {
-        return {};
-    }
-    const std::vector<std::size_t> first(idx.begin(), idx.begin() + far.first + 1);
-    std::vector<std::size_t> second(idx.begin() + far.first, idx.end());
-    second.push_back(0);
-    aux_simplify(pts, first, keep);
-    aux_simplify(pts, second, keep);
-    return keep;
-}
-
-// The points of the polygon that are kept.
-Outline aux_select(const Outline &polygon, const std::vector<bool> &keep) {
-    Outline out;
-    for (std::size_t i = 0; i < polygon.size(); ++i) {
-        if (keep[i]) {
-            out.push_back(polygon[i]);
-        }
-    }
-    return out;
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-// Thinning ----------------------------------------------------------------------------------------
-
-Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
-    // 1. the number of points
-    const std::size_t n = polygon.size();
-    // 2. too few points to thin
-    if (n < (closed ? 4u : 3u)) {
-        return polygon;
-    }
-    // 3. the points in units of the resolution, so that the limit is 1
-    const std::vector<Point> pts = aux_scaled(polygon, resolution);
-    // 4. the points that stay
-    const std::vector<bool> keep = aux_kept(pts, closed);
-    // 5. a loop that is small in all directions stays as it is
-    if (keep.empty()) {
-        return polygon;
-    }
-    // 6. the kept points
-    const Outline out = aux_select(polygon, keep);
-    // 7. a loop of fewer than three points stays as it is
-    return closed && out.size() < 3 ? polygon : out;
-}
+// Hull faces --------------------------------------------------------------------------------------
 
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
     // 1. no points, no faces
@@ -394,6 +285,9 @@ std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
     // 5. the triangles of the hull, merged into one face per plane
     return aux_faces(p, aux_grow(p, simplex, eps), eps);
 }
+
+
+// Legend ------------------------------------------------------------------------------------------
 
 std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outline>> &layers,
                                               double x0, double x1, double y0, double y1) {

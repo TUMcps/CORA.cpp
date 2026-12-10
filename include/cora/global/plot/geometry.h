@@ -1,24 +1,16 @@
-// geometry - union and thinning of polygons, faces of a convex hull, and the corner of a legend
+// geometry - faces of a convex hull, and the corner of a legend
 //
-// union_polygons unites polygons into closed loops, thin_polygon drops the vertices of a polygon
-// that are within a resolution of the line through their neighbors, hull_faces gives the faces of
-// the convex hull of points in space, and unit_boxes and legend_corner choose the corner of a
-// figure in which a legend covers the least of the drawn sets.
+// hull_faces gives the faces of the convex hull of points in space, and unit_boxes and
+// legend_corner choose the corner of a figure in which a legend covers the least of the drawn sets.
+// The union and thinning of polygons (union_polygons, thin_polygon) are host geometry, in
+// cora/global/geometry.h.
 //
 // Syntax:
-//           loops = union_polygons(polygons);
-//           loops = union_polygons(polygons, resolution);
-//           p = thin_polygon(polygon, resolution);
-//           p = thin_polygon(polygon, resolution, closed);
 //           faces = hull_faces(points);
 //           boxes = unit_boxes(layers, x0, x1, y0, y1);
 //           corner = legend_corner(boxes, w, h);
 //
 // Inputs:
-//           polygons - polygons that may overlap, each a list of plane points
-//           polygon - the vertices of one polygon, plane points
-//           resolution - the distance below which corners are dropped, per axis for thin_polygon
-//           closed - whether the polygon is closed (default true)
 //           points - points in space
 //           layers - the polygons of each layer of a figure
 //           x0 - the lower limit of the x axis
@@ -31,19 +23,16 @@
 //           h - the height of the legend in the unit square
 //
 // Outputs:
-//           loops - outer boundaries counter-clockwise, holes clockwise
-//           p - the polygon without the dropped vertices; a closed one keeps at least three
-//             vertices if it had them
 //           faces - the faces of the hull, each a polygon seen counter-clockwise from outside,
 //             coplanar triangles merged; a point is one face of one point, a segment a face of two
 //           boxes - the box {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
 //           corner - 0 upper right, 1 upper left, 2 lower left, 3 lower right
 //
-// See also: cora/global/plot/figure.h, cora/global/plot/plot.h
+// See also: cora/global/geometry.h, cora/global/plot/figure.h, cora/global/plot/plot.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -51,23 +40,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/geometry.h"
-#include "cora/global/tensor/tolerance.h"
-
 
 #include <array>
 #include <vector>
 
 namespace cora::plotting {
-
-/// The union of the polygons as closed loops: outer boundaries counter-clockwise, holes
-/// clockwise; corners within `resolution` of the extent are dropped first.
-std::vector<Outline> union_polygons(const std::vector<Outline> &polygons,
-                                    double resolution = numerics::kPlotResolution);
-
-/// The polygon without the vertices that lie within resolution (per axis) of the line through their
-/// neighbors, which also removes repeated points (Douglas-Peucker). A closed polygon keeps at
-/// least three vertices if it had them.
-Outline thin_polygon(const Outline &polygon, Point resolution, bool closed = true);
 
 /// The faces of the convex hull of the points, each a polygon seen counter-clockwise from
 /// outside, coplanar triangles merged. A flat point set gives one face, a segment a face of two

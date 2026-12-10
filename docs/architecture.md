@@ -233,14 +233,19 @@ vertices, CORA's colors, the union of overlapping sets, z-order) and puts it int
 - The writers draw layers and decide nothing: SVG (C++, Jupyter) and pgfplots (`Figure::tikz`, one
   `\addplot` per layer, a `groupplot` for a grid) are in the core, and matplotlib draws the same
   layers from Python.
-- Dimensions: one is a bar, two the polygon of the convex hull of `vertices`, three the faces of that
-  hull.
+- Dimensions: one is a bar, two the polygon of the ordered outline that `vertices` gives
+  (non-convex for a non-convex set), three the faces of the convex hull of `vertices`.
+- The polygon algorithms that sets also use (`planar_hull`, `union_polygons`, `thin_polygon`) are
+  host geometry in `include/cora/global/geometry.h` and `src/global/`, so that the sets do not depend
+  on the plot module; `cora/global/plot/geometry.h` keeps what only the plot needs (`hull_faces`,
+  the legend corner).
 - TikZ colors are those of cora-macs by name (`CORAcolorReachSet`, ...) or explicit RGB; vertices
   within a tolerance of the line through their neighbors are dropped, and the coordinates can go
   to tables beside the file.
 - Snapshot tests keep the layers and the TikZ text of four figures; the Python test compiles them
   when LaTeX is installed.
-- Files: `include/cora/global/plot/`, `src/global/plot/`, `src/global/python/cora/plotting/plot.py`,
+- Files: `include/cora/global/plot/`, `src/global/plot/`, `include/cora/global/geometry.h`,
+  `src/global/polygon_union.cpp`, `src/global/thin_polygon.cpp`, `src/global/python/cora/plotting/plot.py`,
   `src/global/python/cora/plotting/figure.py`.
 
 **Public headers and an installable package.**

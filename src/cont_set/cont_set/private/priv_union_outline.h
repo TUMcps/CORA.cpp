@@ -10,7 +10,7 @@
 // Outputs:
 //           V - the outline (p, 2), counter-clockwise; several regions separated by a NaN row
 //
-// See also: priv_union_outline.cpp, plotting::union_polygons, ContSet::vertices
+// See also: priv_union_outline.cpp, union_polygons, ContSet::vertices
 
 // Authors:       Claude Opus 5.5
 // Written:       10-December-2026

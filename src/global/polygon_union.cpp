@@ -7,26 +7,28 @@
 //
 // Syntax:
 //           loops = union_polygons(polygons);
+//           loops = union_polygons(polygons, resolution);
 //
 // Inputs:
 //           polys - polygons that may overlap, touch or share edges
+//           resolution - the share of the extent below which corners are dropped; optional,
+//             default: numerics::kPlotResolution
 //
 // Outputs:
 //           union - outer boundaries counter-clockwise, holes clockwise
 //
-// See also: cora/global/plot/geometry.h, src/global/plot/geometry.cpp
+// See also: cora/global/geometry.h, thin_polygon, plotting::Figure
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   10-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: MATLAB's polyshape union, written out for the plots.
+// CORA.cpp only: MATLAB's polyshape union, written out for the plots and the outlines of sets.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/geometry.h"
-#include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
@@ -38,7 +40,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora::plotting {
+namespace cora {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -475,6 +477,11 @@ std::vector<Outline> union_polygons(const std::vector<Outline> &given, double re
     return aux_thin_loops(*loops, eps);
 }
 
-} // namespace cora::plotting
+std::vector<Outline> union_polygons(const std::vector<Outline> &given) {
+    // 1. the union at the resolution of a plot
+    return union_polygons(given, numerics::kPlotResolution);
+}
+
+} // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -16,7 +16,7 @@
 // Outputs:
 //           V - the outline (p, 2), counter-clockwise; several regions separated by a NaN row
 //
-// See also: priv_union_outline.h, plotting::union_polygons, planar_hull, ContSet::vertices
+// See also: priv_union_outline.h, union_polygons, planar_hull, ContSet::vertices
 
 // Authors:       Claude Opus 5.5
 // Written:       10-December-2026
@@ -29,7 +29,6 @@
 
 #include "cont_set/cont_set/private/priv_union_outline.h"
 #include "cora/global/geometry.h"
-#include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cmath>
@@ -109,7 +108,7 @@ Tensor priv_union_outline(const std::vector<Tensor> &pieces, const Tensor &like)
     const std::vector<Outline> hulls = aux_hulls(pieces, all);
     // 2. the outer loops of the exact union; without an area the hull of all points
     const std::vector<double> rows =
-        hulls.empty() ? aux_flat(all) : aux_rows(plotting::union_polygons(hulls, 0.0));
+        hulls.empty() ? aux_flat(all) : aux_rows(union_polygons(hulls, 0.0));
     // 3. a tensor (p, 2) like the set's
     return Tensor::like(like, rows, {static_cast<int64_t>(rows.size() / 2), 2});
 }
