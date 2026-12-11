@@ -8,8 +8,10 @@
 
 #include "cont_dynamics/nonlin_das_sys/private/priv_on_columns.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <optional>
 
 namespace cora::dynamics {
 
@@ -27,6 +29,20 @@ Tensor NonlinDASys::dynamics(const Tensor &x, const Tensor &y, const Tensor &u) 
     return priv_on_columns(x, y, u, [&](const Tensor &xc, const Tensor &yc, const Tensor &uc) {
         return dynamics_columns(xc, yc, uc);
     });
+}
+
+
+// ======================================  dynamics_impl  ===================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       11-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Refused: f depends on the algebraic variables, f(x, y, u); use dynamics(x, y, u).
+Tensor NonlinDASys::dynamics_impl(const Tensor & /*x*/, const std::optional<Tensor> & /*u*/) const {
+    CORA_FAIL(Error::not_supported,
+              "dynamics: a differential-algebraic system has f(x, y, u), not f(x, u); use "
+              "dynamics(x, y, u)");
 }
 
 } // namespace cora::dynamics

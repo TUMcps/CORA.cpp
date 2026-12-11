@@ -38,6 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -76,12 +77,12 @@ double aux_checked_time_step(double time_step) {
 }
 
 /// The output equation y = x.
-InputDynamics aux_identity() {
+InputVectorField aux_identity() {
     return [](const std::vector<Expr> &x, const std::vector<Expr> &) { return x; };
 }
 
 /// f(x) as f(x, u) without inputs.
-InputDynamics aux_without_inputs(const Dynamics &f) {
+InputVectorField aux_without_inputs(const VectorField &f) {
     return [f](const std::vector<Expr> &x, const std::vector<Expr> &) { return f(x); };
 }
 
@@ -90,15 +91,16 @@ InputDynamics aux_without_inputs(const Dynamics &f) {
 
 // ===========================================  MAIN  =========================================== //
 
-NonlinearSysDT::NonlinearSysDT(const Dynamics &f, int64_t n, double time_step)
+NonlinearSysDT::NonlinearSysDT(const VectorField &f, int64_t n, double time_step)
     : NonlinearSysDT(aux_without_inputs(f), n, 0, time_step) {}
 
-NonlinearSysDT::NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step)
+NonlinearSysDT::NonlinearSysDT(const InputVectorField &f, int64_t n, int64_t m, double time_step)
     : NonlinearSysDT(f, n, m, time_step, aux_identity(), n) {}
 
-NonlinearSysDT::NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step,
-                               const InputDynamics &g, int64_t r)
-    : state_(f, n, m), output_(g, n, m, r), time_step_(aux_checked_time_step(time_step)) {}
+NonlinearSysDT::NonlinearSysDT(const InputVectorField &f, int64_t n, int64_t m, double time_step,
+                               const InputVectorField &g, int64_t r)
+    : DiscDynamics("NonlinearSysDT", aux_checked_time_step(time_step)), state_(f, n, m),
+      output_(g, n, m, r) {}
 
 } // namespace cora::dynamics
 

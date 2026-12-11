@@ -173,13 +173,13 @@ ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(problem, order(), output_dim(), input_dim(), time_step_);
+        aux_check_inputs(problem, order(), output_dim(), input_dim(), time_step());
     }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();
     // 2. the number of time points
-    const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
+    const int64_t K = priv_steps(time_step(), problem.t_final, "reach") + 1;
     // 3. the initial window of outputs
     const Zonotope &Y0 = *problem.initial_set;
     // 4. the set of the inputs
@@ -192,7 +192,7 @@ ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     const GeneralOutputModel G = sys.general_output_model(K, Y0.center().reshape(Shape{1, p, q}),
                                                           u.ndim() == 1 ? u : u.expand_dims(0));
     // 8. the zonotope of every time point
-    return aux_time_points(G, Y0, Uv, K, p, time_step_);
+    return aux_time_points(G, Y0, Uv, K, p, time_step());
 }
 
 } // namespace cora::dynamics

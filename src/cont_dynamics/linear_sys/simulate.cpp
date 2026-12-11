@@ -223,6 +223,14 @@ LinearSys::simulate(const SimulationProblem &problem,
     return alg.run(*this, problem);
 }
 
+
+// The default algorithm ---------------------------------------------------------------------------
+
+Trajectory LinearSys::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the exact solution, which is the default algorithm
+    return simulate(problem, alg::LinearSimulate{});
+}
+
 } // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

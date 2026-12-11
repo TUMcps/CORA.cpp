@@ -119,8 +119,8 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
     // 4. the windows of outputs and inputs against the output that follows
     const ArxPoints points = priv_arx_points(data.x, data.u, p);
     // 5. the dynamics fitted to them
-    const InputDynamics f = priv_identify(alg, basis, points.windows, points.inputs, points.next,
-                                          PrivModel::arx, T.time_step(), p, data);
+    const InputVectorField f = priv_identify(alg, basis, points.windows, points.inputs, points.next,
+                                             PrivModel::arx, T.time_step(), p, data);
     // 6. the model
     return NonlinearARX(f, q, m, p, T.time_step());
 }

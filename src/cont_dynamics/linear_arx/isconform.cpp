@@ -82,7 +82,7 @@ ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProbl
 
     // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
-                                                  input_dim(), time_step_, A_bar_, "isconform");
+                                                  input_dim(), time_step(), A_bar_, "isconform");
     // 2. the data of the conformance problem
     const ConformData data = priv_arx_conform_data(*this, s);
     // 3. the result

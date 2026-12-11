@@ -50,6 +50,7 @@
 #include "cora/cont_dynamics/algorithms/standard.h"
 #include "cora/cont_dynamics/algorithms/wrapping_free.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -209,7 +210,7 @@ struct LinearFit;
 // The System --------------------------------------------------------------------------------------
 
 /// The linear system x' = A x + B u, y = C x.
-class LinearSys {
+class LinearSys : public ContDynamics {
   private:
     /// The dense A of a sparse system, formed once and shared by the copies of the system.
     struct DenseA {
@@ -252,9 +253,6 @@ class LinearSys {
 
     /// The output matrix C (p, n), if there is one.
     const std::optional<Tensor> &C() const noexcept { return C_; }
-
-    /// The number of states n.
-    int64_t dim() const { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
 
 
     // Operators -----------------------------------------------------------------------------------
@@ -310,6 +308,11 @@ class LinearSys {
     /// every max_step): exact, with constant inputs (needs B) as rows (N, m) or one vector (m).
     /// One trajectory per start point (leading dimensions flattened, row-major).
     Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
+
+    /// The simulate of every system (the default algorithm), beside those with an algorithm.
+    // NOLINTBEGIN(clones): the one line that every system with its own simulate has
+    using Dynamics::simulate;
+    // NOLINTEND(clones)
 
     /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate", "alg")) and
     /// its options by name.
@@ -494,6 +497,17 @@ class LinearSys {
     /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
     static LinearFit identify(const Trajectory &trajectories,
                               const alg::Algorithm<LinearFit(const Trajectory &)> &alg);
+
+  protected:
+    // Implementation of ContDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
+    int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
+    int64_t output_dim_impl() const override { return C_ ? C_->shape()[0] : dim(); }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
+    Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
+    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
+                     const Tensor &offset) const override;
 
   private:
     // Private -------------------------------------------------------------------------------------

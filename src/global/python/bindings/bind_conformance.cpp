@@ -16,6 +16,7 @@
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
@@ -303,7 +304,7 @@ void bind_conformance(py::module_ &m) {
 
     // LinearSysDT ---------------------------------------------------------------------------------
 
-    py::class_<LinearSysDT>(m, "LinearSysDT", docs::LinearSysDT)
+    py::class_<LinearSysDT, DiscDynamics>(m, "LinearSysDT", docs::LinearSysDT)
         .def(py::init(&aux_linear_sys_dt_from_matrices), py::arg("A"), py::arg("time_step"),
              py::arg("B") = py::none(), py::arg("c") = py::none(), py::arg("C") = py::none(),
              py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
@@ -324,10 +325,6 @@ void bind_conformance(py::module_ &m) {
             "E", [](const LinearSysDT &s) { return optional_values(s.E()); }, docs::LinearSysDT_E)
         .def_property_readonly(
             "F", [](const LinearSysDT &s) { return optional_values(s.F()); }, docs::LinearSysDT_F)
-        .def_property_readonly("time_step", &LinearSysDT::time_step, docs::LinearSysDT_time_step)
-        .def_property_readonly("dim", &LinearSysDT::dim, docs::LinearSysDT_dim)
-        .def_property_readonly("input_dim", &LinearSysDT::input_dim, docs::LinearSysDT_input_dim)
-        .def_property_readonly("output_dim", &LinearSysDT::output_dim, docs::LinearSysDT_output_dim)
         .def("simulate", &aux_linear_sys_dt_simulate, py::arg("x0"), py::arg("t_final"),
              py::arg("u") = py::none(), py::arg("w") = py::none(), py::arg("v") = py::none(),
              docs::LinearSysDT_simulate)

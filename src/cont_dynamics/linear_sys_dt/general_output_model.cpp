@@ -177,7 +177,7 @@ GeneralOutputModel LinearSysDT::general_output_model(int64_t steps, const std::o
 
     // 5. the nominal run, if the initial states are given
     if (x0) {
-        aux_set_nominal(G, simulate(*x0, double(steps) * time_step_, aux_last_input(u, steps)),
+        aux_set_nominal(G, simulate(*x0, double(steps) * time_step(), aux_last_input(u, steps)),
                         steps);
     }
 

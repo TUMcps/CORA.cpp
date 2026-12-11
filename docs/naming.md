@@ -13,6 +13,11 @@ changed, and the reasons are listed below.
   - `support_function`, `rand_point`, `time_step`;
   - one operation per file, named after the operation (`src/cont_set/zonotope/rand_point.cpp`);
   - folders are snake_case too (`cont_set/`, `linear_sys/`).
+- **Systems:** `Dynamics` is the base of every system, `ContDynamics` of those in continuous time and
+  `DiscDynamics` of those in discrete time. A class takes `DT` only when a continuous-time system
+  has the same name (`LinearSys` and `LinearSysDT`, `NonlinearSys` and `NonlinearSysDT`); a system
+  that exists in discrete time only has no suffix (`LinearARX`, `NonlinearARX`). CORA's
+  `contDynamics` also covers discrete time (docs/cora-differences.md).
 - **Private members** end in an underscore: `c_`, `G_`.
 - **Constants** are `kName`: `kInf`, `kClassId`.
 - **Enumerators** are snake_case: `Error::dimension_mismatch`, `SpecType::unsafe_set`.
@@ -82,6 +87,7 @@ changed, and the reasons are listed below.
 | CORA (MATLAB) | C++ | Python |
 |---|---|---|
 | `contSet` | `ContSet`, type-erased `Set` | `cora.sets.ContSet` (subclass it) |
+| `contDynamics` | `Dynamics`, with `ContDynamics` (continuous time) and `DiscDynamics` (discrete time) | `cora.dynamics.Dynamics`, `ContDynamics`, `DiscDynamics` |
 | `zonotope(c, G)` | `Zonotope(c, G.T)`: one generator per row | `cora.sets.Zonotope(c, G.T)` |
 | `matZonotope(C, G)` | `Zonotope::matrix(C, G)`, G (h, rows, cols) | `cora.sets.Zonotope.matrix(C, G)` |
 | `M * Z` | `M * Z`, `matmul(M, Z)` | `M @ Z` (`*` is for numbers) |

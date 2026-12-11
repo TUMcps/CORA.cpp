@@ -36,6 +36,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -89,7 +90,7 @@ void aux_check_inputs(const Zonotope &A_, const std::optional<Tensor> &B_,
 
 LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tensor> c,
                          ParamType type)
-    : A_(std::move(A)), B_(std::move(B)), type_(type) {
+    : ContDynamics("LinParamSys"), A_(std::move(A)), B_(std::move(B)), type_(type) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

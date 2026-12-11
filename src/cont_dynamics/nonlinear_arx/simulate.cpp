@@ -34,6 +34,7 @@
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -97,13 +98,13 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, p_, u, m_);
+        aux_check_inputs(priv_steps(time_step(), t_final, "simulate") + 1, p_, u, m_);
     }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = p_, q = output_dim(), m = m_;
     // 2. the number of time points
-    const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
+    const int64_t K = priv_steps(time_step(), t_final, "simulate") + 1;
     // 3. the initial window of outputs of every run
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     // 4. the inputs of every run
@@ -113,7 +114,17 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
     // 5. the outputs of the time points: the recursion
     const std::vector<Tensor> ys = aux_outputs(*this, Y0, U, K);
     // 6. the trajectory of the outputs
-    return Trajectory(U, std::nullopt, Tensor::stack(ys, 1).expand_dims(1), {}, time_step_);
+    return Trajectory(U, std::nullopt, Tensor::stack(ys, 1).expand_dims(1), {}, time_step());
+}
+
+
+// The problem of every system ---------------------------------------------------------------------
+
+Trajectory NonlinearARX::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the input of the problem, as the signal simulate reads
+    const std::optional<Tensor> u = priv_simulation_input(problem, time_step());
+    // 2. the runs from the windows
+    return simulate(problem.initial_state, problem.t_final, u);
 }
 
 } // namespace cora::dynamics

@@ -34,6 +34,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -77,10 +78,10 @@ int64_t aux_checked(int64_t q, int64_t m, int64_t p, double time_step) {
 
 // ===========================================  MAIN  =========================================== //
 
-NonlinearARX::NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t p,
+NonlinearARX::NonlinearARX(const InputVectorField &f, int64_t q, int64_t m, int64_t p,
                            double time_step)
-    : fun_(f), f_(f, aux_checked(q, m, p, time_step), (p + 1) * m, q), m_(m), p_(p),
-      time_step_(time_step) {}
+    : DiscDynamics("NonlinearARX", time_step), fun_(f),
+      f_(f, aux_checked(q, m, p, time_step), (p + 1) * m, q), m_(m), p_(p) {}
 
 } // namespace cora::dynamics
 

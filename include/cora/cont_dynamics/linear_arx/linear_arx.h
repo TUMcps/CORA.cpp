@@ -46,6 +46,7 @@
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
@@ -59,13 +60,12 @@
 namespace cora::dynamics {
 
 /// The linear ARX model y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i).
-class LinearARX {
+class LinearARX : public DiscDynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
-    Tensor A_bar_;     ///< the output matrices A_1..A_p (p, q, q)
-    Tensor B_bar_;     ///< the input matrices B_0..B_p (p + 1, q, m)
-    double time_step_; ///< the sampling time
+    Tensor A_bar_; ///< the output matrices A_1..A_p (p, q, q)
+    Tensor B_bar_; ///< the input matrices B_0..B_p (p + 1, q, m)
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -83,23 +83,13 @@ class LinearARX {
     /// The input matrices B-bar of the state-space form.
     const Tensor &B_bar() const noexcept { return B_bar_; }
 
-    /// The sampling time of the model.
-    double time_step() const noexcept { return time_step_; }
-
     /// The order p of the model.
     int64_t order() const { return A_bar_.shape()[0]; }
 
-    /// The number q of outputs.
-    int64_t output_dim() const { return A_bar_.shape()[1]; }
-
-    /// The number m of inputs.
-    int64_t input_dim() const { return B_bar_.shape()[2]; }
-
-    /// The window p q of outputs.
-    int64_t dim() const { return order() * output_dim(); }
-
 
     // Simulation ----------------------------------------------------------------------------------
+
+    using Dynamics::simulate;
 
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
     /// the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0). The runs
@@ -161,6 +151,17 @@ class LinearARX {
     /// Reachset conformance checking: whether every measured output lies in its reachable set.
     ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                            Tol tol = std::nullopt) const;
+
+  protected:
+    // Implementation of DiscDynamics --------------------------------------------------------------
+
+    /// The window p q of outputs.
+    int64_t dim_impl() const override { return order() * output_dim(); }
+    int64_t input_dim_impl() const override { return B_bar_.shape()[2]; }
+    /// The number q of outputs.
+    int64_t output_dim_impl() const override { return A_bar_.shape()[1]; }
+    /// The runs from the window problem.initial_state, as simulate(y0, t_final, u).
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
 } // namespace cora::dynamics

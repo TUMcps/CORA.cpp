@@ -43,6 +43,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -53,6 +54,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
@@ -60,6 +62,18 @@ namespace cora::dynamics {
 
 /// The continuous dynamics of a location.
 using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
+
+namespace detail {
+/// Whether every alternative of a variant is a ContDynamics.
+template <class V>
+struct AllContDynamics : std::false_type {};
+template <class... Systems>
+struct AllContDynamics<std::variant<Systems...>>
+    : std::bool_constant<(std::is_base_of_v<ContDynamics, Systems> && ...)> {};
+} // namespace detail
+
+static_assert(detail::AllContDynamics<Flow>::value,
+              "every flow of a location is a continuous-time system");
 
 /// A location of a hybrid automaton: an invariant, the transitions that leave it and a flow.
 class Location {
@@ -102,6 +116,11 @@ class Location {
 
     /// The flow of the location.
     const Flow &flow() const noexcept { return flow_; }
+
+    /// The flow as a continuous-time system, whatever its class.
+    const ContDynamics &system() const noexcept {
+        return std::visit([](const auto &f) -> const ContDynamics & { return f; }, flow_);
+    }
 
     /// The constant offset c of the flow.
     const Tensor &c() const noexcept { return c_; }

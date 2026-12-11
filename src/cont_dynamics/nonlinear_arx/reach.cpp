@@ -101,7 +101,7 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64
 
 
 /// The state-space form [window; u(k-p..k-1)] with the input u(k) of the dynamics f.
-InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int64_t m) {
+InputVectorField aux_state_space(const InputVectorField &f, int64_t n, int64_t q, int64_t m) {
     return [f, n, q, m](const std::vector<Expr> &s, const std::vector<Expr> &u) {
         const std::vector<Expr> window(s.begin(), s.begin() + n);
         std::vector<Expr> inputs(s.begin() + n, s.end());
@@ -126,7 +126,7 @@ NonlinearSysDT NonlinearARX::state_space() const {
     // 1. the number of states of the window
     const int64_t n = dim();
     // 2. the system of the window and the inputs of the past
-    return NonlinearSysDT(aux_state_space(fun_, n, output_dim(), m_), n + p_ * m_, m_, time_step_);
+    return NonlinearSysDT(aux_state_space(fun_, n, output_dim(), m_), n + p_ * m_, m_, time_step());
 }
 
 ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
@@ -134,7 +134,7 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
+        aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step(), alg);
     }
 
     // 1. the reachable sets, computed by the algorithm

@@ -147,15 +147,23 @@ Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, problem.initial_state, input_dim(), problem, time_step_);
+        aux_check_inputs(*this, problem.initial_state, input_dim(), problem, time_step());
     }
 
     // 1. the number of steps
-    const int steps = aux_steps(problem, time_step_);
+    const int steps = aux_steps(problem, time_step());
     // 2. the states (and outputs) of the run from every start point
     const auto [xs, ys] = aux_run(*this, problem, steps);
     // 3. the trajectory of the points
-    return Trajectory::from_points(xs, {}, time_step_, ys);
+    return Trajectory::from_points(xs, {}, time_step(), ys);
+}
+
+
+// The problem of every system ---------------------------------------------------------------------
+
+Trajectory NonlinearSysDT::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the checked simulation of the class
+    return simulate(problem);
 }
 
 } // namespace cora::dynamics

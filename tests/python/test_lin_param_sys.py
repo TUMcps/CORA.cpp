@@ -41,6 +41,18 @@ class LinParamSys(unittest.TestCase):
             oscillator("varParam")
         self.assertEqual(oscillator().dim, 2)
 
+    def test_the_systems_are_dynamics_of_their_time(self):
+        # continuous time: a ContDynamics, the sizes from the base
+        sys = oscillator()
+        self.assertIsInstance(sys, cora.dynamics.ContDynamics)
+        self.assertIsInstance(sys, cora.dynamics.Dynamics)
+        self.assertEqual((sys.name, sys.input_dim, sys.output_dim), ("LinParamSys", 1, 2))
+        # discrete time: a DiscDynamics with its sampling time, not a ContDynamics
+        dt = cora.dynamics.LinearSysDT(np.eye(2) * 0.5, 0.1)
+        self.assertIsInstance(dt, cora.dynamics.DiscDynamics)
+        self.assertNotIsInstance(dt, cora.dynamics.ContDynamics)
+        self.assertEqual((dt.time_step, dt.dim, dt.name), (0.1, 2, "LinearSysDT"))
+
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 

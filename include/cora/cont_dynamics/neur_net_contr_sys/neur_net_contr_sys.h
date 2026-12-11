@@ -41,6 +41,7 @@
 
 #include "cora/cont_dynamics/algorithms/linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/interval/interval.h"
@@ -130,7 +131,7 @@ struct VerifySplit {
 // The system --------------------------------------------------------------------------------------
 
 /// A plant controlled by a neural network that is sampled every dt.
-class NeurNetContrSys {
+class NeurNetContrSys : public Dynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
@@ -148,9 +149,6 @@ class NeurNetContrSys {
 
 
     // Basic ---------------------------------------------------------------------------------------
-
-    /// The number n of states of the plant.
-    int64_t dim() const { return plant_.dim(); }
 
     /// The number of control inputs, the outputs of the network.
     int64_t num_controls() const { return nn_.output_dim(); }
@@ -171,6 +169,8 @@ class NeurNetContrSys {
 
 
     // Simulation ----------------------------------------------------------------------------------
+
+    using Dynamics::simulate;
 
     /// The runs from the points x0 (N, n) with a constant external input u (N, n_ext) or (n_ext)
     /// per run, sampled every time_step (at most dt) with the network output held over a period.
@@ -253,6 +253,18 @@ class NeurNetContrSys {
     /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
     /// the center, the first on ties.
     int64_t split_dimension(const sets::Interval &box) const;
+
+  protected:
+    // Implementation of Dynamics ------------------------------------------------------------------
+
+    /// The number n of states of the plant.
+    int64_t dim_impl() const override { return plant_.dim(); }
+    /// The external inputs, the plant inputs the network does not set.
+    int64_t input_dim_impl() const override { return num_external_inputs(); }
+    /// The outputs are the states of the plant.
+    int64_t output_dim_impl() const override { return plant_.dim(); }
+    /// The runs of simulate sampled every control period dt, under the constant problem.input.
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
 } // namespace cora::dynamics

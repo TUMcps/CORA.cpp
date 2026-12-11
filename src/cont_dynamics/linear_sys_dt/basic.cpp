@@ -23,7 +23,7 @@ namespace cora::dynamics {
 // Reviewed:      ---
 
 /// The number m of inputs (0 without B and D).
-int64_t LinearSysDT::input_dim() const {
+int64_t LinearSysDT::input_dim_impl() const {
     if (B_) {
         return B_->shape()[1];
     }
@@ -38,7 +38,7 @@ int64_t LinearSysDT::input_dim() const {
 // Reviewed:      ---
 
 /// The number p of outputs.
-int64_t LinearSysDT::output_dim() const { return C_ ? C_->shape()[0] : dim(); }
+int64_t LinearSysDT::output_dim_impl() const { return C_ ? C_->shape()[0] : dim(); }
 
 
 // =====================================  disturbance_dim  ==================================== //

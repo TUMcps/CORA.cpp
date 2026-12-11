@@ -43,6 +43,7 @@
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/lin_param_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options_by_name.h"
@@ -86,7 +87,7 @@ struct LinParamStep {
 };
 
 /// The linear system x' = A x + B u + c with A in a matrix set.
-class LinParamSys {
+class LinParamSys : public ContDynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
@@ -118,12 +119,6 @@ class LinParamSys {
     /// Whether the parameters are constant or varying.
     ParamType type() const noexcept { return type_; }
 
-    /// The number of states n, and of inputs (the columns of B, 0 without B).
-    int64_t dim() const { return A_.center().size(-2); }
-
-    /// The number of inputs.
-    int64_t input_dim() const { return B_ ? B_->shape()[1] : 0; }
-
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -149,6 +144,17 @@ class LinParamSys {
     template <alg::DoesNotFit<alg::ReachOf<LinParamSys>> AlgorithmThatDoesNotFitThisSystem>
     ReachSet<> reach(const ReachProblem<> &,
                      const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
+  protected:
+    // Implementation of ContDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return A_.center().size(-2); }
+    int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
+    int64_t output_dim_impl() const override { return dim(); }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
+    Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
+    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
+                     const Tensor &offset) const override;
 };
 
 } // namespace cora::dynamics

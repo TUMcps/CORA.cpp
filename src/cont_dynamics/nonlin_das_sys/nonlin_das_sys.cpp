@@ -40,6 +40,7 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
@@ -101,7 +102,7 @@ void aux_check_inputs(int64_t n, int64_t m, int64_t p) {
 
 NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m,
                          int64_t p)
-    : n_(n), m_(m), p_(p), second_(std::make_shared<Second>()) {
+    : ContDynamics("NonlinDASys"), n_(n), m_(m), p_(p), second_(std::make_shared<Second>()) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

@@ -35,6 +35,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
@@ -101,7 +102,7 @@ NonlinearSys aux_closed_loop(const NonlinearSys &plant, const NeuralNetwork &nn,
 // ===========================================  MAIN  =========================================== //
 
 NeurNetContrSys::NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt)
-    : plant_(std::move(plant)), nn_(std::move(nn)), dt_(dt),
+    : Dynamics("NeurNetContrSys"), plant_(std::move(plant)), nn_(std::move(nn)), dt_(dt),
       closed_loop_(aux_closed_loop(plant_, nn_, dt_)) {}
 
 } // namespace cora::dynamics

@@ -14,6 +14,7 @@
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/global/expr.h"
 #include "global/python/bindings/bindings.h"
 
@@ -86,11 +87,9 @@ auto aux_nonlin_da_sys_simulate(const NonlinDASys &sys, const py::object &x0,
 void bind_nonlin_das_sys(py::module_ &m) {
     // NonlinDASys ---------------------------------------------------------------------------------
 
-    py::class_<NonlinDASys>(m, "NonlinDASys", docs::NonlinDASys)
+    py::class_<NonlinDASys, ContDynamics>(m, "NonlinDASys", docs::NonlinDASys)
         .def(py::init(&aux_from_functions), py::arg("f"), py::arg("g"), py::arg("dim"),
              py::arg("inputs") = 0, py::arg("constraints") = 1, docs::NonlinDASys_NonlinDASys)
-        .def_property_readonly("dim", &NonlinDASys::dim, docs::NonlinDASys_dim)
-        .def_property_readonly("input_dim", &NonlinDASys::input_dim, docs::NonlinDASys_input_dim)
         .def_property_readonly("constraint_dim", &NonlinDASys::constraint_dim,
                                docs::NonlinDASys_constraint_dim)
         .def("consistent_initial_state", &aux_nonlin_da_sys_consistent_initial_state, py::arg("x0"),

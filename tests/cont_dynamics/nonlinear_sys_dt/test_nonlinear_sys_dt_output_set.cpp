@@ -42,7 +42,7 @@ using test::check;
 namespace {
 
 /// x+ = x, with the output equation g.
-NonlinearSysDT aux_system(const InputDynamics &g) {
+NonlinearSysDT aux_system(const InputVectorField &g) {
     return NonlinearSysDT([](const std::vector<Expr> &x, const std::vector<Expr> &) { return x; },
                           2, 1, 0.1, g, 1);
 }

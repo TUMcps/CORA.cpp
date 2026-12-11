@@ -1,9 +1,9 @@
 // priv_flow - the flow of a location over a time and the membership of a point in a region
 //
-// The flow of a linear location x' = A x + B u + c under a constant input is exact: the state
-// after the time tau is the upper block of exp([A, B u + c; 0, 0] tau) [x; 1]. A nonlinear flow
-// takes one Runge-Kutta-4 step of length tau. A region (an invariant or a guard) holds a point if
-// every inequality holds up to tol relative to its bound, and every equality up to tol.
+// The flow of a location is that of its system (ContDynamics::flow) under the constant input and
+// the offset c of the location: exact for a linear system, one Runge-Kutta-4 step of length tau for
+// a nonlinear one. A region (an invariant or a guard) holds a point if every inequality holds up to
+// tol relative to its bound, and every equality up to tol.
 //
 // Syntax:
 //           Tensor x1 = priv_flow_step(loc, x, u, tau);
@@ -20,8 +20,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/location/location.h"
@@ -36,7 +34,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora::sets;
@@ -46,31 +43,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The exact step of a linear flow: the exponential of the augmented matrix, with the affine part
-/// B u + c as a last column.
-Tensor aux_linear_step(const LinearSys &sys, const Tensor &c, const Tensor &x,
-                       const std::optional<Tensor> &u, double tau) {
-    const int64_t n = sys.dim();
-    Tensor affine = c;
-    if (sys.B() && u) {
-        affine = affine + sys.B()->matmul(u->reshape(Shape{u->shape()[0], 1})).squeeze(-1);
-    }
-    const Tensor top = Tensor::concat({sys.A(), affine.reshape(Shape{n, 1})}, 1);
-    const Tensor M = Tensor::concat({top, top.zeros_like(Shape{1, n + 1})}, 0) * tau;
-    const Tensor E = M.expm();
-    return E.slice(0, 0, n).slice(1, 0, n).matmul(x.reshape(Shape{n, 1})).squeeze(-1) +
-           E.slice(0, 0, n).slice(1, n, n + 1).squeeze(-1);
-}
-
-/// One step of the classical Runge-Kutta method.
-Tensor aux_runge_kutta(const NonlinearSys &sys, const Tensor &x, const std::optional<Tensor> &u,
-                       double tau) {
-    const auto f = [&](const Tensor &z) { return sys.dynamics(z, u); };
-    const Tensor k1 = f(x), k2 = f(x + k1 * (tau / 2)), k3 = f(x + k2 * (tau / 2));
-    const Tensor k4 = f(x + k3 * tau);
-    return x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (tau / 6);
-}
 
 /// Whether the rows A p <= b (an equality: A p = b) hold at the point p, up to the relative
 /// tolerance tol; no rows hold trivially.
@@ -103,17 +75,8 @@ bool aux_rows_hold(const Tensor &A, const Tensor &b, const std::vector<double> &
 /// one Runge-Kutta step of a nonlinear one.
 Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<Tensor> &u,
                       double tau) {
-    // 1. a linear flow: the exponential of the augmented matrix
-    if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
-        return aux_linear_step(*sys, loc.c(), x, u, tau);
-    }
-    // 2. a nonlinear flow: one step of the classical Runge-Kutta method
-    if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow())) {
-        return aux_runge_kutta(*sys, x, u, tau);
-    }
-    // 3. a location of a linear parametric system has no single flow
-    CORA_FAIL(Error::not_supported,
-              "simulate: a location of a linear parametric system has no single flow");
+    // 1. the flow of the system of the location, with the offset of the location
+    return loc.system().flow(x, u, tau, loc.c());
 }
 
 

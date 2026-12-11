@@ -14,6 +14,7 @@
 #include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/algorithms/discrete_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
@@ -141,7 +142,7 @@ auto aux_post(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<
 
 /// The discrete-time nonlinear systems x(k+1) = f(x, u), y = g(x, u).
 void bind_nonlinear_sys_dt(py::module_ &m) {
-    py::class_<NonlinearSysDT> cls(m, "NonlinearSysDT", docs::NonlinearSysDT);
+    py::class_<NonlinearSysDT, DiscDynamics> cls(m, "NonlinearSysDT", docs::NonlinearSysDT);
 
 
     // Construction --------------------------------------------------------------------------------
@@ -153,15 +154,8 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
 
     // Basic ---------------------------------------------------------------------------------------
 
-    cls.def_property_readonly("dim", &NonlinearSysDT::dim, docs::NonlinearSysDT_dim)
-        .def_property_readonly("input_dim", &NonlinearSysDT::input_dim,
-                               docs::NonlinearSysDT_input_dim)
-        .def_property_readonly("output_dim", &NonlinearSysDT::output_dim,
-                               docs::NonlinearSysDT_output_dim)
-        .def_property_readonly("time_step", &NonlinearSysDT::time_step,
-                               docs::NonlinearSysDT_time_step)
-        .def("next_state", &aux_next_state, py::arg("x"), py::arg("u") = py::none(),
-             docs::NonlinearSysDT_next_state)
+    cls.def("next_state", &aux_next_state, py::arg("x"), py::arg("u") = py::none(),
+            docs::NonlinearSysDT_next_state)
         .def("output", &aux_output, py::arg("x"), py::arg("u") = py::none(),
              docs::NonlinearSysDT_output);
 

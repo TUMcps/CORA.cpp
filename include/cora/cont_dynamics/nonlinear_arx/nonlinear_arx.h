@@ -44,6 +44,7 @@
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -57,21 +58,20 @@
 namespace cora::dynamics {
 
 /// The nonlinear ARX model y(k) = f(y(k-p..k-1), u(k-p..k)).
-class NonlinearARX {
+class NonlinearARX : public DiscDynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
-    InputDynamics fun_; ///< the function f of the window and the inputs, as given
-    NonlinearSys f_;    ///< f as a NonlinearSys of q components over the window and the inputs
-    int64_t m_;         ///< the number of inputs
-    int64_t p_;         ///< the order: the number of past time points
-    double time_step_;  ///< the sampling time
+    InputVectorField fun_; ///< the function f of the window and the inputs, as given
+    NonlinearSys f_;       ///< f as a NonlinearSys of q components over the window and the inputs
+    int64_t m_;            ///< the number of inputs
+    int64_t p_;            ///< the order: the number of past time points
 
   public:
     // Construction --------------------------------------------------------------------------------
 
     /// The model y(k) = f(window, inputs) of q outputs, m inputs and order p; f is called once.
-    NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t p, double time_step);
+    NonlinearARX(const InputVectorField &f, int64_t q, int64_t m, int64_t p, double time_step);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -79,17 +79,6 @@ class NonlinearARX {
     /// The order p of the model.
     int64_t order() const noexcept { return p_; }
 
-    /// The number q of outputs.
-    int64_t output_dim() const { return f_.output_dim(); }
-
-    /// The number m of inputs.
-    int64_t input_dim() const noexcept { return m_; }
-
-    /// The window p q of past outputs.
-    int64_t dim() const { return p_ * output_dim(); }
-
-    /// The sampling time of the model.
-    double time_step() const noexcept { return time_step_; }
     /// f as a NonlinearSys of the window (p q states) and the inputs ((p + 1) m) with q components.
     const NonlinearSys &equation() const noexcept { return f_; }
 
@@ -105,6 +94,8 @@ class NonlinearARX {
 
 
     // Simulation ----------------------------------------------------------------------------------
+
+    using Dynamics::simulate;
 
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
     /// the inputs u ((m), (K, m) or (M, K, m), K = steps + 1): u and y.
@@ -182,6 +173,17 @@ class NonlinearARX {
                                                std::optional<double>)> &alg,
              int64_t order = 2, const IdentifyBasis &basis = {},
              std::optional<double> time_step = std::nullopt);
+
+  protected:
+    // Implementation of DiscDynamics --------------------------------------------------------------
+
+    /// The window p q of past outputs.
+    int64_t dim_impl() const override { return p_ * output_dim(); }
+    int64_t input_dim_impl() const override { return m_; }
+    /// The number q of outputs.
+    int64_t output_dim_impl() const override { return f_.output_dim(); }
+    /// The runs from the window problem.initial_state, as simulate(y0, t_final, u).
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
 } // namespace cora::dynamics

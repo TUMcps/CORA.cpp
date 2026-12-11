@@ -48,6 +48,7 @@
 #include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/cont_set.h"
@@ -71,11 +72,11 @@ namespace cora::dynamics {
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of x' = f(x): the n components, given the states x[0], ..., x[n-1].
-using Dynamics = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x)>;
+using VectorField = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x)>;
 
 /// The right-hand side of x' = f(x, u), given the states x[0..n-1] and the inputs u[0..m-1].
-using InputDynamics = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x,
-                                                              const std::vector<tensor::Expr> &u)>;
+using InputVectorField = std::function<std::vector<tensor::Expr>(
+    const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &u)>;
 
 /// Raises if the kind of basis functions is none of the four (unless the templates are the user's).
 inline void check_basis_kind(const std::string &kind, bool has_phi) {
@@ -90,9 +91,9 @@ inline void check_basis_kind(const std::string &kind, bool has_phi) {
 /// sin x ("trig", "all"; and u unless input_affine), their products of two (and of three for
 /// "cubic", "all"), then 1 and, if input_affine, u; or phi, the user's own.
 struct IdentifyBasis {
-    std::string kind = "trig";                       ///< "quad", "cubic", "trig" or "all"
-    bool input_affine = true;                        ///< the inputs enter linearly
-    std::optional<InputDynamics> phi = std::nullopt; ///< the templates of the user
+    std::string kind = "trig";                          ///< "quad", "cubic", "trig" or "all"
+    bool input_affine = true;                           ///< the inputs enter linearly
+    std::optional<InputVectorField> phi = std::nullopt; ///< the templates of the user
 
     /// Refuses invalid values of the options.
     void validate() const {
@@ -143,7 +144,7 @@ struct PolyNonlinearStep {
 // The System --------------------------------------------------------------------------------------
 
 /// The nonlinear system x' = f(x, u).
-class NonlinearSys {
+class NonlinearSys : public ContDynamics {
   private:
     struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
 
@@ -162,36 +163,25 @@ class NonlinearSys {
     // Construction --------------------------------------------------------------------------------
 
     /// The system x' = f(x) of dimension n; f is called once, here.
-    NonlinearSys(const Dynamics &f, int64_t n);
+    NonlinearSys(const VectorField &f, int64_t n);
 
     /// The system x' = f(x, u) with n states and m inputs; f is called once, here.
-    NonlinearSys(const InputDynamics &f, int64_t n, int64_t m);
+    NonlinearSys(const InputVectorField &f, int64_t n, int64_t m);
 
     /// The system x' = f(x, u) read through r components, as the output equation y = g(x, u) of a
     /// discrete-time system: the derivatives have r rows; f is called once, here.
-    NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r);
+    NonlinearSys(const InputVectorField &f, int64_t n, int64_t m, int64_t r);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
-    /// The number n of states.
-    int64_t dim() const { return n_; }
-    /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
-    int64_t output_dim() const { return r_; }
     /// Whether all second derivatives of f vanish identically.
     bool is_affine() const;
     /// The components of f, as written on the symbolic states and inputs.
     const std::vector<tensor::Expr> &expressions() const { return f_; }
 
-    /// The number m of inputs.
-    int64_t input_dim() const { return m_; }
-
 
     // Operations ----------------------------------------------------------------------------------
-
-    /// f at the rows of x (N, n) and u (N, m) or one vector (m) (none: no inputs): (N, n); a
-    /// vector x (n) gives f (n).
-    Tensor dynamics(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The Hessians of the components over z = (x, u) at the point: n matrices
     /// (n + m, n + m); x (n) and u (m).
@@ -208,6 +198,11 @@ class NonlinearSys {
     /// with the constant input `input` (N, m) or (m); one trajectory per start point. Without a
     /// time_step, every integration step.
     Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
+
+    /// The simulate of every system (the default algorithm), beside those with an algorithm.
+    // NOLINTBEGIN(clones): the one line that every system with its own simulate has
+    using Dynamics::simulate;
+    // NOLINTEND(clones)
 
     /// The same with the algorithm named `name` (cora::choices("NonlinearSys.simulate", "alg")) and
     /// its options by name.
@@ -383,6 +378,16 @@ class NonlinearSys {
              const alg::Algorithm<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
              const IdentifyBasis &basis = {});
 
+
+  protected:
+    // Implementation of ContDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return n_; }
+    int64_t input_dim_impl() const override { return m_; }
+    /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
+    int64_t output_dim_impl() const override { return r_; }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
+    Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
 
   private:
     // Private -------------------------------------------------------------------------------------

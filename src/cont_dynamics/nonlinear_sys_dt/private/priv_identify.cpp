@@ -295,7 +295,7 @@ void aux_check_kind(const std::string &kind) {
 /// The generator of the templates of a kind: the states (with their cosines and sines for trig),
 /// the inputs if they may multiply, the products of the factors, the constant, and the inputs as
 /// linear terms.
-InputDynamics aux_generator(const std::string &kind, bool affine) {
+InputVectorField aux_generator(const std::string &kind, bool affine) {
     return [kind, affine](const std::vector<Expr> &x, const std::vector<Expr> &u) {
         // the factors: the states, their cosines and sines, the inputs if they may multiply
         std::vector<Expr> base = x;
@@ -681,7 +681,7 @@ std::vector<double> aux_best_template(const NestedSymbols &sym, const std::vecto
 
 /// The dynamics of the chosen nested templates: v = [x; u; 1] with the coefficients of the chosen
 /// template of every state.
-InputDynamics aux_nested_dynamics(const std::vector<std::vector<double>> &chosen, int64_t d) {
+InputVectorField aux_nested_dynamics(const std::vector<std::vector<double>> &chosen, int64_t d) {
     return [chosen, d](const std::vector<Expr> &x, const std::vector<Expr> &u) {
         std::vector<Expr> vars = x;
         vars.insert(vars.end(), u.begin(), u.end());
@@ -703,8 +703,8 @@ InputDynamics aux_nested_dynamics(const std::vector<std::vector<double>> &chosen
 }
 
 /// The nested templates from v = [x, u, 1] against the target.
-InputDynamics aux_identify_nested_data(const alg::Nested &nested, const Tensor &x, const Tensor &u,
-                                       const Tensor &target, bool inputs) {
+InputVectorField aux_identify_nested_data(const alg::Nested &nested, const Tensor &x,
+                                          const Tensor &u, const Tensor &target, bool inputs) {
     std::vector<Tensor> parts{x};
     if (inputs) {
         parts.push_back(u);
@@ -751,7 +751,7 @@ std::vector<std::vector<double>> aux_chosen_templates(const NestedSymbols &sym,
 
 // The Templates ---------------------------------------------------------------------------------
 
-Templates::Templates(InputDynamics generator, int64_t n, int64_t m)
+Templates::Templates(InputVectorField generator, int64_t n, int64_t m)
     : generator_(std::move(generator)), n_(n), m_(m) {
     // 1. phi on the symbolic states and inputs
     const auto [x, u] = aux_symbols(n, m);
@@ -780,12 +780,12 @@ Tensor Templates::jacobian(const Tensor &x, const std::optional<Tensor> &u) cons
     return J.reshape(Shape(shape));
 }
 
-InputDynamics Templates::dynamics(const Tensor &theta) const {
+InputVectorField Templates::dynamics(const Tensor &theta) const {
     // 1. the number of rows and of templates, and the coefficients on the host
     const int64_t r = theta.shape()[0], q = size();
     const std::vector<double> values = theta.data();
     // 2. the generator of the templates
-    const InputDynamics generator = generator_;
+    const InputVectorField generator = generator_;
     // 3. the dynamics: the sum of the templates with a coefficient other than zero, per row
     return [generator, values, r, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {
         const std::vector<Expr> phi = generator(x, u);
@@ -807,7 +807,7 @@ Templates priv_templates(const IdentifyBasis &basis, int64_t n, int64_t m) {
     const std::string kind = basis.kind;
     aux_check_kind(kind);
     // 3. the generator of the templates of the kind
-    const InputDynamics generator = aux_generator(kind, basis.input_affine);
+    const InputVectorField generator = aux_generator(kind, basis.input_affine);
     // 4. the templates
     return Templates(generator, n, m);
 }
@@ -913,7 +913,7 @@ Tensor priv_sparse_candidates(const Tensor &phi, const Tensor &target, double th
 
 // Nested Templates --------------------------------------------------------------------------------
 
-InputDynamics priv_identify_nested(const Tensor &v, const Tensor &target, int max_iterations) {
+InputVectorField priv_identify_nested(const Tensor &v, const Tensor &target, int max_iterations) {
     // 1. the number of points and of variables
     const int64_t N = v.shape()[0], d = v.shape()[1];
     // 2. the data as variables 0..d-1, the coefficients a1, a2 as variables d..3d-1
@@ -935,9 +935,9 @@ InputDynamics priv_identify_nested(const Tensor &v, const Tensor &target, int ma
 
 // The Algorithms ----------------------------------------------------------------------------------
 
-InputDynamics priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBasis &basis,
-                            const Tensor &x, const Tensor &u, const Tensor &target, PrivModel model,
-                            double dt, int64_t order, const PrivData &data) {
+InputVectorField priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBasis &basis,
+                               const Tensor &x, const Tensor &u, const Tensor &target,
+                               PrivModel model, double dt, int64_t order, const PrivData &data) {
     // 1. whether the system has inputs
     const bool inputs = u.defined() && u.shape().back() > 0;
     // 2. nested templates: v = [x, u, 1] against the target

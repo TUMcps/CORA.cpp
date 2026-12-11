@@ -16,6 +16,7 @@
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/algorithms/linear_verify.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -326,7 +327,7 @@ auto aux_identify(const Trajectory &trajectories, const std::string &alg,
 void bind_linear_sys(py::module_ &m) {
 
     py::class_<CanonicalForm> canonical = bind_linear_steps(m);
-    py::class_<LinearSys> cls(m, "LinearSys", docs::LinearSys);
+    py::class_<LinearSys, ContDynamics> cls(m, "LinearSys", docs::LinearSys);
     canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
 
 
@@ -342,8 +343,7 @@ void bind_linear_sys(py::module_ &m) {
     cls.def_property_readonly(
            "A", [](const LinearSys &sys) { return matrix(sys.A()); }, docs::LinearSys_A)
         .def_property_readonly("B", &aux_B, docs::LinearSys_B)
-        .def_property_readonly("C", &aux_C, docs::LinearSys_C)
-        .def_property_readonly("dim", &LinearSys::dim, docs::LinearSys_dim);
+        .def_property_readonly("C", &aux_C, docs::LinearSys_C);
 
 
     // Operations ----------------------------------------------------------------------------------

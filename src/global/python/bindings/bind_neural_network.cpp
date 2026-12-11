@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -847,10 +848,9 @@ void bind_neural_network(py::module_ &m) {
                 py::arg("gamma") = 0.1, docs::refine);
 
     // the neural network controlled system: reach, simulate and verify with keyword options
-    py::class_<NeurNetContrSys>(m, "NeurNetContrSys", docs::NeurNetContrSys)
+    py::class_<NeurNetContrSys, Dynamics>(m, "NeurNetContrSys", docs::NeurNetContrSys)
         .def(py::init<NonlinearSys, NeuralNetwork, double>(), py::arg("plant"), py::arg("nn"),
              py::arg("dt"))
-        .def_property_readonly("dim", &NeurNetContrSys::dim, docs::NeurNetContrSys_dim)
         .def_property_readonly("dt", &NeurNetContrSys::dt, docs::NeurNetContrSys_dt)
         // reach from a zonotope or a polynomial zonotope, with the options as keywords
         .def(

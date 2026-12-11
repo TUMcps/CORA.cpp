@@ -43,6 +43,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -200,7 +201,17 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
     // 3. the states and outputs at every time point
     const Matrices matrices{A_, B_, C_, D_, E_, F_, c_, k_};
     // 4. the runs
-    return aux_run(matrices, x0, signals, steps, time_step_);
+    return aux_run(matrices, x0, signals, steps, time_step());
+}
+
+
+// The problem of every system ---------------------------------------------------------------------
+
+Trajectory LinearSysDT::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the input of the problem, as the signal simulate reads
+    const std::optional<Tensor> u = priv_simulation_input(problem, time_step());
+    // 2. the runs, without disturbance and noise
+    return simulate(problem.initial_state, problem.t_final, u);
 }
 
 } // namespace cora::dynamics

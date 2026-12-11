@@ -603,6 +603,7 @@ void bind_mat_exp(py::module_ &m);
 void bind_mat_zonotope(py::module_ &m);
 void bind_operators(py::module_ &m);
 void bind_problems(py::module_ &m);
+void bind_dynamics(py::module_ &m);
 void bind_linear_sys(py::module_ &m);
 void bind_nonlinear_sys(py::module_ &m);
 void bind_nonlinear_sys_dt(py::module_ &m);
