@@ -5,7 +5,7 @@
 // Every step propagates the time-point set X_k and encloses it again:
 //    X_{k+1} = e^{A dt} X_k;   H = linear_combination(X_k, X_{k+1});   C = F X_k;   R_k = H + C
 //
-// With inputs it is CORA's algorithm: the affine solution Hti of the first step is propagated and
+// With inputs, the affine solution Hti of the first step is propagated and
 // the time-varying input solution PU accumulates as a zonotope, both reduced to zonotope_order:
 //    Htp <- e^{A dt} Htp + Pu;  Hti <- e^{A dt} Hti + Pu;  PU <- PU + e^{A dt k} PU_1
 //    R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
@@ -60,6 +60,7 @@ StandardSteps::StandardSteps(const Zonotope &X0, const Tensor &e_adt, const Inte
       time_point_(Htp_) {} // the identity map broadcasts a batch of sets
 
 Zonotope StandardSteps::next() {
+    // 1. the affine solutions of the time point and of the interval, advanced by one step
     if (k_++ == 0) {
         // First step: the affine solution of the time point and of the interval, without C_input.
         const Zonotope &X = time_point_;
@@ -72,7 +73,9 @@ Zonotope StandardSteps::next() {
         PUnext_ = PUnext_.linear_map(e_adt_);
         PU_ = PU_.plus(PUnext_).reduce(zonotope_order_);
     }
+    // 2. the set at the end of the step: the time point plus the time-varying input
     time_point_ = Htp_.plus(PU_);
+    // 3. the set over the step: the interval solution, the input, and the input curvature
     return Hti_.plus(PU_).plus(in_.Cinput);
 }
 

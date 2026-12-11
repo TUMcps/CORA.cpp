@@ -4,25 +4,27 @@
 // C_s y <= d_s (every specification is turned into a safe set), by the support function of the
 // affine solution along the back-propagated directions l_k = (e^{A dt}')^k (C_s C)'. A step size
 // is tried, the distances are checked, and the step shrinks until every halfspace holds for the
-// whole horizon or a trajectory of R0 and the centre of U hits one. Supported as in the ARCH
+// whole horizon or a trajectory of R0 and the center of U hits one. Supported as in the ARCH
 // benchmarks: x' = A x + B u, y = C x, a zonotope R0 and a constant zonotope U, no offsets.
 //
 // A homogeneous system whose growth is bounded (an accepted energy weight of a second-order system,
-// priv_verify_energy.h, or mu t_final <= 1, mu its balanced log norm) runs CORALean's sound
-// LinearSys.verifySupportFuncFloat, bit for bit on the lean backend: e^{A dt} with a radius, the
-// rows' errors carried, exact times. The others keep CORA's propagation with CORALean's sound F, G
-// and the support |l|'v of the boxes F_r |X0|, G_r |u|. Statistics: the iterations, the last step
-// size and count, computation_time, the falsifying initial state and time.
+// priv_verify_energy.h, or mu t_final <= 1, mu its balanced log norm) runs the sound algorithm,
+// bit for bit on the lean backend: e^{A dt} with a radius, the rows' errors carried, exact
+// times. The others propagate with the sound F and G and the support |l|'v of the boxes F_r |X0|,
+// G_r |u|. Statistics: the iterations, the last step size and count, computation_time, the
+// falsifying initial state and time.
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
 //
 // Inputs:
-//           sys - linear system;  params - R0, U, t_final
+//           sys - linear system
+//           params - the options with R0, U and t_final
 //           specs - safe and unsafe halfspaces
 //
 // Outputs:
-//           res - verified (false if undecided at a step below 1e-12), and the run's statistics
+//           res - whether the specifications are verified (false if undecided at a step below
+//                 1e-12), and the run's statistics
 //
 // See also: LinearSys::verify
 //
@@ -37,12 +39,13 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+// CORALean: ContDynamics/LinearSys/Operations/VerifySupportFuncFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
-#include "cont_dynamics/linear_sys/private/priv_verify_energy.h"
+#include "cont_dynamics/linear_sys/private/priv_verify_energy.h" // IWYU pragma: keep
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -77,8 +80,8 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The center (n, 1) and the generators (n, m) of R0 as CORA's columns, as the support-function
-/// bounds of the initial set are written; each is taken once per verification.
+/// The center (n, 1) and the generators (n, m) of R0 as columns, as the support-function bounds of
+/// the initial set are written; each is taken once per verification.
 Tensor aux_center_column(const Zonotope &Z) { return Z.center().expand_dims(-1); }
 Tensor aux_generator_columns(const Zonotope &Z) { return Z.generators().matrix_transpose(); }
 
@@ -98,7 +101,7 @@ struct Csr {
     std::vector<double> val;
 };
 
-/// A^i / i!, kept over the passes (CORALean's verifyPowerFloat); A^-1 if A is invertible.
+/// A^i / i!, kept over the passes; A^-1 if A is invertible.
 struct Expmat {
     std::optional<VerifyPowers> powers;
     std::vector<double> scales; // balanceScalesFloat of A, for the remainders of F and G
@@ -341,7 +344,7 @@ Tensor aux_power_tensor(Expmat &E, const Tensor &A, int i) {
     return Tensor::like(A, E.powers->power(i), {n, n});
 }
 
-/// An interval matrix of CORALean's bounds as CORA's center and radius.
+/// An interval matrix of lower and upper bounds as its center and radius.
 IntMat aux_center_radius(const Tensor &A, const VerifyCorrection &M) {
     const int64_t n = A.shape()[0];
     std::vector<double> rad(M.inf.size()), cen(M.inf.size());
@@ -352,9 +355,9 @@ IntMat aux_center_radius(const Tensor &A, const VerifyCorrection &M) {
     return {Tensor::like(A, cen, {n, n}), Tensor::like(A, rad, {n, n})};
 }
 
-/// The interval matrices F (state) and G (input, if isu) of the curvature enlargement: CORALean's
-/// verifyCorrectionStateFloat and verifyCorrectionInputFloat, CORA's Taylor sums with their stop
-/// and a remainder; false if a sum needs more than kMaxEta - 1 terms or its remainder fails.
+/// The interval matrices F (state) and G (input, if isu) of the curvature enlargement: Taylor sums
+/// with their stop and a remainder; false if a sum needs more than kMaxEta - 1 terms or its
+/// remainder fails.
 bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &F, IntMat &G) {
     const std::optional<VerifyCorrection> f =
         priv_verify_correction_state(*E.powers, E.scales, time_step);
@@ -698,7 +701,7 @@ SupportBounds aux_support_bounds(const std::vector<double> &ltc, const std::vect
     return b;
 }
 
-/// CORALean's expUp 30 a at nearest: (1 + h + 2h^2)^(2^30) for h = a / 2^30 (halvings exact).
+/// The upper bound e^a at nearest: (1 + h + 2h^2)^(2^30) for h = a / 2^30 (halvings exact).
 double aux_exp_up(double a) {
     constexpr int kDepth = 30;
     double h = a;
@@ -727,7 +730,7 @@ int64_t aux_steps_to(const ExactTime &tf, double dt) {
 
 // The input's series ------------------------------------------------------------------------------
 
-/// max(0, max_l x_l / s_l): CORALean's maximum zero (maximumOver fun l => divUp (x l) (s l)).
+/// max(0, max_l x_l / s_l).
 double aux_scaled_max(const std::vector<double> &x, const std::vector<double> &s) {
     double beta = 0;
     for (std::size_t l = 0; l < x.size(); ++l) {
@@ -1049,7 +1052,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
 
 // The passes --------------------------------------------------------------------------------------
 
-/// B u_c and B G_U, each entry summed from the last index down (CORALean's brackets at nearest),
+/// B u_c and B G_U, each entry summed from the last index down (at nearest),
 /// and whether either is not zero; no input without B.
 SoundInput aux_sound_input(const LinearSys &sys, const Zonotope &U, int64_t n) {
     SoundInput in;
@@ -1184,61 +1187,92 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
     return finish();
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotope &R0,
-                                             const Zonotope &U, double t_final,
-                                             const std::vector<Specification> &specs) {
-    const auto start = std::chrono::steady_clock::now();
+/// One run of the verification by supports: the step size is tried, the distances are checked, and
+/// the step shrinks until every halfspace holds or one is hit.
+struct SfRun {
+    // the problem and what it is run with
+    const LinearSys &sys;
+    const Zonotope &R0;
+    const Zonotope &U;
+    double t_final;
+    const std::vector<Specification> &specs;
+    std::chrono::steady_clock::time_point start;
     VerifyResult res;
-    auto finish = [&]() {
-        res.computation_time = priv_seconds_since(start);
-        return res;
-    };
-
-    // The system and input: x' = A x + u, u in B U; u_trans = B center(U), GU = B generators(U).
-    const Tensor &A = sys.A();
-    const CanonicalInput input = priv_canonical_input(sys, U);
-    const int64_t p = input.p;
-    const Tensor &u = input.u_trans, &GU = input.GU;
-    const bool is_u = GU.shape()[1] > 0;
-    const bool isu = u.abs().sum().item() != 0;
-
-    // The directions l = (Cs C)' of the support function evaluations, per halfspace.
-    const SpecRows rows = aux_spec_rows(specs);
-    const int S = rows.nr;
-    Tensor CsT = Tensor::like(A, rows.Cs, {S, p});
-    const Tensor l_t = sys.C() ? CsT.matmul(*sys.C()) : CsT; // (S, n)
-    const std::vector<double> &ds = rows.ds;
-
+    // the system and its input in canonical form
+    const Tensor &A;
+    CanonicalInput input;
+    int64_t p;
+    const Tensor &u, &GU;
+    bool is_u, isu;
+    // the halfspaces and the directions of the support function evaluations
+    SpecRows rows;
+    int S;
+    Tensor CsT, l_t;
+    const std::vector<double> &ds;
+    // the powers of A, and what the verdict is made of
     Expmat E;
-    E.powers.emplace(A.data(), A.shape()[0]);
-    E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
-    aux_init_sparse(E, A);
-    // a system with a growth bound: the sound algorithm (others, #45)
-    {
+    std::optional<double> kappa;
+    std::optional<VerifyFlushDenormals> flush;
+    double time_step;
+    std::vector<Intervals> unsat;
+    bool decided = false;
+    // the pass with the current step size
+    int N = 0;
+    IntMat F, G;
+    Tensor Delta, Pu;
+    Pass pass;
+    std::vector<double> over_pu;
+
+    /// The run for the system: x' = A x + u, u in B U (u_trans = B center(U), GU = B
+    /// generators(U)), the directions l = (Cs C)' of the support function evaluations per
+    /// halfspace, A^i / i!.
+    SfRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U_, double t_final_,
+          const std::vector<Specification> &specs_)
+        : sys(sys_), R0(R0_), U(U_), t_final(t_final_), specs(specs_),
+          start(std::chrono::steady_clock::now()), A(sys_.A()),
+          input(priv_canonical_input(sys_, U_)), p(input.p), u(input.u_trans), GU(input.GU),
+          is_u(GU.shape()[1] > 0), isu(u.abs().sum().item() != 0), rows(aux_spec_rows(specs_)),
+          S(rows.nr), CsT(Tensor::like(A, rows.Cs, {S, p})),
+          l_t(sys_.C() ? CsT.matmul(*sys_.C()) : CsT), // (S, n)
+          ds(rows.ds), time_step(aux_time_step(t_final_ / kStepsStart, t_final_)),
+          unsat(S, Intervals{{0.0, t_final_}}) {
+        E.powers.emplace(A.data(), A.shape()[0]);
+        E.scales = priv_verify_balance_scales(A.data(), A.shape()[0]);
+        aux_init_sparse(E, A);
+    }
+
+    /// The verdict is reached: the computation time is stored.
+    void finish() {
+        res.computation_time = priv_seconds_since(start);
+        decided = true;
+    }
+
+    /// Whether the system has a growth bound: an accepted energy weight, or mu t_final <= 1.
+    bool sound_applies() {
         const int64_t n = A.shape()[0];
         const std::vector<double> a = A.data();
-        const std::optional<double> kappa =
-            priv_verify_energy_growth(a, E.scales, n, 1.0 / t_final);
-        if (kappa || std::max(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0) {
-            return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa,
-                                    start);
+        kappa = priv_verify_energy_growth(a, E.scales, n, 1.0 / t_final);
+        return kappa || std::max(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0;
+    }
+
+    /// The sound algorithm for a system with a growth bound.
+    VerifyResult verify_sound() {
+        return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa, start);
+    }
+
+    /// The other systems flush denormals, and A^-1 is formed if there is an input.
+    void start_loop() {
+        flush.emplace();
+        if (isu || is_u) {
+            E.Ainv = priv_inverse(A);
         }
     }
-    [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
-    if (isu || is_u) {
-        E.Ainv = priv_inverse(A);
-    }
 
-
-    // Initial set ---------------------------------------------------------------------------------
-
-    // Distance of the initial output set to each halfspace; > 0 means it is already violated.
-    {
+    /// The distance of the initial output set to each halfspace: > 0 means it is already violated.
+    void check_initial_set() {
         const std::vector<double> lc = l_t.matmul(aux_center_column(R0)).data();
         const std::vector<double> lg = l_t.matmul(aux_generator_columns(R0)).data();
         const int64_t m0 = R0.nr_generators();
@@ -1249,90 +1283,131 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
             }
             if (-ds[s] + lc[s] + sum_abs > 0) {
                 res.falsification = Falsification{aux_extreme_x0(R0, lg, s), 0.0};
-                return finish();
+                finish();
+                return;
             }
         }
     }
 
-
-    // Adaptive loop -------------------------------------------------------------------------------
-
-    double time_step = aux_time_step(t_final / kStepsStart, t_final);
-    std::vector<Intervals> unsat(S, Intervals{{0.0, t_final}});
-    while (true) {
+    /// Counts the pass: the number of steps of the step size time_step.
+    void begin_pass() {
         ++res.iterations;
-        const int N = static_cast<int>(std::round(t_final / time_step));
+        N = static_cast<int>(std::round(t_final / time_step));
         res.time_step = time_step;
         res.num_steps = N;
-        // The interval matrices first, so a step they reject never pays for e^{A dt}.
-        IntMat F, G;
+    }
+
+    /// The interval matrices first, so a step they reject never pays for e^{A dt}; false if the
+    /// step shrank.
+    bool interval_matrices() {
         if (!aux_intmat(A, isu, E, time_step, F, G)) {
             time_step *= kShrinkNonconverged;
-            continue;
+            return false;
         }
-        const Tensor Delta = aux_expm(A, E, time_step);
+        Delta = aux_expm(A, E, time_step);
+        return true;
+    }
 
-        // The constant input solution; a slow sum shrinks the step.
-        Tensor Pu = u.zeros_like();
+    /// The constant input solution; false if a slow sum shrank the step.
+    bool constant_input() {
+        Pu = u.zeros_like();
         if (isu) {
             const std::optional<Tensor> P = aux_particular(A, u, E, Delta, time_step);
             if (!P) {
                 time_step *= kShrinkNonconverged;
-                continue;
+                return false;
             }
             Pu = *P;
         }
+        return true;
+    }
 
-        // The affine solution at the time points: a positive distance is a hit.
-        const Pass pass = aux_pass(R0, l_t, ds, isu, Delta, Pu, u, F, G, N, E.sparse_a);
+    /// The affine solution at the time points.
+    void affine_solution() { pass = aux_pass(R0, l_t, ds, isu, Delta, Pu, u, F, G, N, E.sparse_a); }
+
+    /// Whether the affine solution hits a halfspace.
+    bool hit() { return affine_hit(); }
+
+    /// The outer distance per step: the larger end point plus curvature and the solution of the
+    /// input; false if the input decides the pass.
+    bool outer_distances() {
+        over_pu.assign(std::size_t(N + 1) * S, 0.0);
+        return !is_u || input_solution();
+    }
+
+    /// Time intervals whose outer distance is below 0 for every halfspace are verified.
+    void verify_intervals() { remove_verified(); }
+
+    /// Verified for every halfspace, else the step shrinks (the horizon too, without input).
+    void conclude() {
+        if (!all_verified()) {
+            time_step *= kShrinkFixed;
+            if (time_step < numerics::kMinTimeStep) {
+                finish();
+            }
+            return;
+        }
+        res.verified = true;
+        finish();
+    }
+
+    /// A positive distance of the affine solution at a time point is a hit.
+    bool affine_hit() {
         for (int k = 1; k <= N; ++k) {
             for (int s = 0; s < S; ++s) {
                 if (pass.affine_tp[std::size_t(k) * S + s] > 0) {
                     res.falsification = Falsification{
                         aux_extreme_x0(R0, pass.ltg, std::size_t(k) * S + s), time_step * k};
-                    return finish();
+                    finish();
+                    return true;
                 }
             }
         }
+        return false;
+    }
 
-        // Outer distance per step: the larger end point plus curvature and the particular solution.
-        std::vector<double> over_pu(std::size_t(N + 1) * S, 0.0);
-        if (is_u) {
-            const std::optional<Tensor> under_g = aux_particular(A, GU, E, Delta, time_step);
-            if (!under_g) {
-                time_step *= kShrinkNonconverged;
-                continue;
+    /// The particular solutions of the input set: the inner approximation reaching a halfspace is a
+    /// hit; the outer one is returned in over_pu. False if the pass stops: a sum is slow (the step
+    /// shrinks) or a hit is found.
+    bool input_solution() {
+        const std::optional<Tensor> under_g = aux_particular(A, GU, E, Delta, time_step);
+        if (!under_g) {
+            time_step *= kShrinkNonconverged;
+            return false;
+        }
+        const std::optional<Tensor> over_g = aux_over_pu(A, GU, E, time_step);
+        if (!over_g) {
+            time_step *= kShrinkNonconverged;
+            return false;
+        }
+        // Both sums accumulate over the steps; index k is the solution at t_k.
+        std::vector<double> under_pu(std::size_t(N + 1) * S, 0.0);
+        const std::vector<double> d_under = pass.LT.matmul(*under_g).abs().sum(-1, true).data();
+        const std::vector<double> d_over = pass.LT.matmul(*over_g).abs().sum(-1, true).data();
+        for (int k = 1; k <= N; ++k) {
+            for (int s = 0; s < S; ++s) {
+                const std::size_t r = std::size_t(k) * S + s, prev = r - S;
+                under_pu[r] = under_pu[prev] + d_under[prev];
+                over_pu[r] = over_pu[prev] + d_over[prev];
             }
-            const std::optional<Tensor> over_g = aux_over_pu(A, GU, E, time_step);
-            if (!over_g) {
-                time_step *= kShrinkNonconverged;
-                continue;
-            }
-            // Both sums accumulate over the steps; index k is the solution at t_k.
-            std::vector<double> under_pu(std::size_t(N + 1) * S, 0.0);
-            const std::vector<double> d_under = pass.LT.matmul(*under_g).abs().sum(-1, true).data();
-            const std::vector<double> d_over = pass.LT.matmul(*over_g).abs().sum(-1, true).data();
-            for (int k = 1; k <= N; ++k) {
-                for (int s = 0; s < S; ++s) {
-                    const std::size_t r = std::size_t(k) * S + s, prev = r - S;
-                    under_pu[r] = under_pu[prev] + d_under[prev];
-                    over_pu[r] = over_pu[prev] + d_over[prev];
-                }
-            }
-            // The inner approximation of the solution at the time points reaches a halfspace.
-            for (int k = 0; k <= N; ++k) {
-                for (int s = 0; s < S; ++s) {
-                    const std::size_t r = std::size_t(k) * S + s;
-                    if (pass.affine_tp[r] + under_pu[r] > 0) {
-                        res.falsification =
-                            Falsification{aux_extreme_x0(R0, pass.ltg, r), time_step * k};
-                        return finish();
-                    }
+        }
+        // The inner approximation of the solution at the time points reaches a halfspace.
+        for (int k = 0; k <= N; ++k) {
+            for (int s = 0; s < S; ++s) {
+                const std::size_t r = std::size_t(k) * S + s;
+                if (pass.affine_tp[r] + under_pu[r] > 0) {
+                    res.falsification =
+                        Falsification{aux_extreme_x0(R0, pass.ltg, r), time_step * k};
+                    finish();
+                    return false;
                 }
             }
         }
+        return true;
+    }
 
-        // Time intervals whose outer distance is below 0 for every halfspace are verified.
+    /// Removes the steps whose outer distance is below 0 from the unverified times.
+    void remove_verified() {
         std::vector<std::vector<double>> worst(S, std::vector<double>(N));
         bool all_neg = true;
         for (int s = 0; s < S; ++s) {
@@ -1363,29 +1438,77 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
                 t1 += time_step;
             }
         }
+    }
 
-        // Without an uncertain input, the horizon shrinks to the last unverified time.
-        bool all_verified = true;
+    /// Whether no specification has an unverified time left; without an uncertain input the
+    /// horizon shrinks to the last unverified time.
+    bool all_verified() {
+        bool all = true;
         double last_unsat = 0;
         for (const Intervals &iv : unsat) {
             if (!iv.empty()) {
-                all_verified = false;
+                all = false;
                 last_unsat = std::max(last_unsat, iv.back()[1]);
             }
         }
-        if (all_verified) {
-            break;
+        if (all) {
+            return true;
         }
         if (!is_u) {
             t_final = last_unsat;
         }
-        time_step *= kShrinkFixed;
-        if (time_step < numerics::kMinTimeStep) {
-            return finish();
-        }
+        return false;
     }
-    res.verified = true;
-    return finish();
+};
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// NOLINT(length): one call per step of a pass
+VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotope &R0,
+                                             const Zonotope &U, double t_final,
+                                             const std::vector<Specification> &specs) {
+    // 1. the run: the canonical system, the directions of the support functions, A^i / i!
+    SfRun run(sys, R0, U, t_final, specs);
+    // 2. a system with a growth bound runs the sound algorithm
+    if (run.sound_applies()) {
+        return run.verify_sound();
+    }
+    // 3. the other systems flush denormals, and A^-1 is formed if there is an input
+    run.start_loop();
+    // 4. the initial set may violate a halfspace already
+    run.check_initial_set();
+    // 5. the step size shrinks until every halfspace holds for the whole horizon or one is hit
+    while (!run.decided) {
+        // a. the number of steps of the step size
+        run.begin_pass();
+        // b. the interval matrices first, so a rejected step never pays for e^{A dt}
+        if (!run.interval_matrices()) {
+            continue;
+        }
+        // c. the constant input solution; a slow sum shrinks the step
+        if (!run.constant_input()) {
+            continue;
+        }
+        // d. the affine solution at the time points
+        run.affine_solution();
+        // e. a positive distance is a hit
+        if (run.hit()) {
+            continue;
+        }
+        // f. the outer distance per step: the larger end point plus curvature and the solution
+        if (!run.outer_distances()) {
+            continue;
+        }
+        // g. time intervals whose outer distance is below 0 for every halfspace are verified
+        run.verify_intervals();
+        // h. verified for every halfspace, else the step shrinks (the horizon too, without input)
+        run.conclude();
+    }
+    // 6. the verdict, with its statistics
+    return run.res;
 }
 
 } // namespace cora::dynamics

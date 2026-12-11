@@ -1,4 +1,4 @@
-// priv_closed_form_step - CORA's oneStep in closed form, as CORALean's oneStepClosedFormFloat
+// priv_closed_form_step - the linear step with the exponential and its corrections in closed form
 //
 // At nearest the interval matrices of the series are points: a box scaled by a point, a product of
 // points and a sum of points have equal bounds. So the powers and the series are computed on plain
@@ -6,8 +6,7 @@
 // 0 * Inf, is 0), and the boxes are formed where the bounds differ. [e^{A dt}] is the exception:
 // its squarings multiply true intervals (the remainder box), as interval matrix products.
 //
-// CORA evaluates oneStep with expm and A^-1; this is its closed form in CORALean's float
-// definition (LinearSys.oneStepClosedFormFloat).
+// The step is the closed form of the one that evaluates the matrix exponential and A^-1.
 //
 // See also: priv_closed_form_step.h
 
@@ -19,6 +18,7 @@
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/oneStep.m
 // CORA: contDynamics/@linearSys/taylorMatrices.m
+// CORALean: ContDynamics/LinearSys/Operations/OneStepClosedFormFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -69,7 +69,7 @@ Mat aux_magnitude_scaled(const Tensor &A, double dt) {
     return B;
 }
 
-/// The partial sums of the Taylor series of M, expIntervalTaylor: the powers by left
+/// The partial sums of the Taylor series of M: the powers by left
 /// multiplication, the newest term added to the running sum. sums[k] is the sum up to order k.
 std::vector<Mat> aux_taylor_sums(const Mat &M, std::size_t n, int orders) {
     Mat P = priv_float_dense_identity(n);
@@ -104,7 +104,8 @@ std::pair<Mat, Mat> aux_hull_of_terms(const std::vector<std::pair<Mat, Mat>> &te
     return {std::move(lo), std::move(hi)};
 }
 
-/// W(j,k): e^{|A| r} enclosed at the order eta + 8, less its series at eta (CORALean !917).
+/// W(j,k): e^{|A| r} enclosed at the order eta + 8, less its series at eta (the order eta + 8
+/// bounds the exponential).
 Mat aux_entrywise_remainder(const Tensor &A, double r, int eta) {
     const std::size_t n = std::size_t(A.size(-1));
     const Mat B = aux_magnitude_scaled(A, r);
@@ -118,7 +119,7 @@ Mat aux_entrywise_remainder(const Tensor &A, double r, int eta) {
 }
 
 /// [e^{M r}] of the matrix a (n, n): the enclosure of order 16 at a r / 2^s, squared s times
-/// (LinearSys.expSquaringFloat); the lower and the upper ends.
+/// (scaling and squaring); the lower and the upper ends.
 std::pair<Mat, Mat> aux_exp_squaring(const Mat &a, std::size_t n, double r, int halvings) {
     const Mat M = priv_float_dense_scale(priv_float_halved(r, halvings), a);
     const Mat T = aux_taylor_sums(M, n, 16).back();
@@ -137,7 +138,7 @@ std::pair<Mat, Mat> aux_exp_squaring(const Mat &a, std::size_t n, double r, int 
 }
 
 /// W(j,k): e^{|A| r} by scaling and squaring, less its series at eta
-/// (LinearSys.expRemainderSquaringFloat).
+/// (scaling and squaring).
 Mat aux_squaring_remainder(const Tensor &A, double r, int eta, int halvings) {
     const std::size_t n = std::size_t(A.size(-1));
     const Mat X = aux_exp_squaring(A.abs().data(), n, r, halvings).second;
@@ -269,25 +270,88 @@ EntrywiseCorrections aux_on(const Tensor &A, const HostCorrections &h) {
             Interval::matrix(on(h.G_inf), on(h.G_sup))};
 }
 
+/// A result of priv_taylor_corrections, kept with its arguments.
+struct CacheEntry {
+    std::vector<double> a;
+    double dt;
+    int terms;
+    bool entrywise;
+    std::optional<HostCorrections> value; // host numbers: rebuilt on the backend of each A
+};
+
+/// The last results of this thread: one cache per thread, a shared one under a lock cost CVDP23
+/// (8 threads) a third of its time.
+std::deque<CacheEntry> &aux_recent() {
+    thread_local std::deque<CacheEntry> recent;
+    return recent;
+}
+
+/// The kept result of the same A, time step, order and variant, or null.
+const CacheEntry *aux_cached(const std::vector<double> &a, double dt, int terms, bool entrywise) {
+    for (const CacheEntry &e : aux_recent()) {
+        if (e.dt == dt && e.terms == terms && e.entrywise == entrywise && e.a == a) {
+            return &e;
+        }
+    }
+    return nullptr;
+}
+
+/// Keeps a result, and drops the oldest of more than 8.
+void aux_remember(const std::vector<double> &a, double dt, int terms, bool entrywise,
+                  const std::optional<EntrywiseCorrections> &r) {
+    std::deque<CacheEntry> &recent = aux_recent();
+    recent.push_back({a, dt, terms, entrywise, r ? std::optional(aux_host(*r)) : std::nullopt});
+    if (recent.size() > 8) {
+        recent.pop_front();
+    }
+}
+
+/// Whether CORACPP_TAYLOR asks for the entrywise variant; any other value is refused.
+bool aux_entrywise_variant() {
+    const char *choice = std::getenv("CORACPP_TAYLOR");
+    const bool entrywise = choice != nullptr && std::string(choice) == "entrywise";
+    if (choice != nullptr && !entrywise) {
+        CORA_FAIL(Error::wrong_value,
+                  "CORACPP_TAYLOR: the only value is entrywise, got " + std::string(choice));
+    }
+    return entrywise;
+}
+
+/// The corrections of the variant, none where the powers of A or e^{|A| dt} overflow.
+std::optional<EntrywiseCorrections> aux_finite_corrections(const Tensor &A, double dt, int terms,
+                                                           bool entrywise) {
+    auto r = entrywise ? priv_entrywise_corrections(A, dt, terms)
+                       : priv_squaring_corrections(A, dt, terms);
+    if (r && !(aux_finite(r->F) && aux_finite(r->G) && aux_finite(r->W))) {
+        r = std::nullopt;
+    }
+    return r;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::optional<int> priv_closed_form_halvings(const Tensor &A, double time_step) {
+    // 1. the number of rows and the matrix on the host
     const std::size_t n = std::size_t(A.size(-1));
     const Mat a = A.data();
+    // 2. the first number of halvings that brings the norm of A dt / 2^s down to 1/2
     for (int s = 0; s < 128; ++s) {
         if (priv_float_dense_norm(priv_float_dense_scale(priv_float_halved(time_step, s), a), n) <=
             0.5) {
             return s;
         }
     }
+    // 3. no count below 128 does
     return std::nullopt;
 }
 
 std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int taylor_terms) {
+    // 1. the number of rows
     const std::size_t n = std::size_t(A.size(-1));
+    // 2. the first order from taylor_terms for which the norm of |A| dt is admissible
     return aux_admissible_order(priv_float_dense_norm(aux_magnitude_scaled(A, time_step), n),
                                 taylor_terms);
 }
@@ -295,24 +359,26 @@ std::optional<int> priv_closed_form_order(const Tensor &A, double time_step, int
 
 std::optional<EntrywiseCorrections> priv_entrywise_corrections(const Tensor &A, double time_step,
                                                                int taylor_terms) {
-    // the admissible order, then the remainder at it and F and G
+    // 1. the admissible order
     const std::optional<int> order = priv_closed_form_order(A, time_step, taylor_terms);
+    // 2. none where no order is admissible
     if (!order) {
         return std::nullopt;
     }
+    // 3. the remainder at that order, and F and G
     return aux_corrections(A, time_step, *order, aux_entrywise_remainder(A, time_step, *order),
                            priv_float_corr_coeff_low_tight);
 }
 
 std::optional<EntrywiseCorrections> priv_squaring_corrections(const Tensor &A, double time_step,
                                                               int taylor_terms) {
-    // the halvings of |A| dt, then the remainder by squaring and F and G at the order asked for
+    // 1. the halvings of |A| dt
     const std::optional<int> halvings = priv_closed_form_halvings(A.abs(), time_step);
-    // exception 4: no count below 128 halves |A| dt to norm 1/2, the callers keep CORA's expm
+    // 2. exception 4: no count below 128 halves |A| dt to norm 1/2, the callers keep expm
     if (!halvings) {
         return std::nullopt;
     }
-    // CORA's coefficient, bounded from below (corrCoeffLowTight)
+    // 3. the remainder by squaring, F and G at the order asked for (corrCoeffLowTight)
     return aux_corrections(A, time_step, taylor_terms,
                            aux_squaring_remainder(A, time_step, taylor_terms, *halvings),
                            priv_float_corr_coeff_low_tight);
@@ -322,63 +388,42 @@ std::optional<EntrywiseCorrections> priv_squaring_corrections(const Tensor &A, d
 // The remainder alone --------------------------------------------------------------------------
 
 std::optional<Tensor> priv_squaring_remainder(const Tensor &A, double time_step, int taylor_terms) {
-    // the halvings of |A| dt, then the remainder by squaring
+    // 1. the halvings of |A| dt
     const std::optional<int> halvings = priv_closed_form_halvings(A.abs(), time_step);
+    // 2. none where no count below 128 halves |A| dt to norm 1/2
     if (!halvings) {
         return std::nullopt;
     }
+    // 3. the remainder by squaring, as a matrix like A
     return Tensor::like(A, aux_squaring_remainder(A, time_step, taylor_terms, *halvings),
                         Shape{A.size(-1), A.size(-1)});
 }
 
 std::pair<std::vector<double>, std::vector<double>>
 priv_exp_squaring(const std::vector<double> &a, std::size_t n, double r, int halvings) {
+    // 1. the enclosure of order 16 at a r / 2^s, squared s times
     return aux_exp_squaring(a, n, r, halvings);
 }
 
 std::optional<EntrywiseCorrections> priv_taylor_corrections(const Tensor &A, double time_step,
                                                             int taylor_terms) {
-    // exception 1: a batch (..., n, n) keeps CORA's expm, the host matrices are one (n, n)
-    if (A.ndim() != 2) {
+    // 1. exceptions 1 and 2: a batch or a gradient keeps the matrix exponential
+    if (A.ndim() != 2 || A.requires_grad()) {
         return std::nullopt;
     }
-    // exception 2: a gradient keeps CORA's expm, the host matrices carry none
-    if (A.requires_grad()) {
-        return std::nullopt;
-    }
-    const char *choice = std::getenv("CORACPP_TAYLOR");
-    const bool entrywise = choice != nullptr && std::string(choice) == "entrywise";
-    if (choice != nullptr && !entrywise) {
-        CORA_FAIL(Error::wrong_value,
-                  "CORACPP_TAYLOR: the only value is entrywise, got " + std::string(choice));
-    }
-    // the last results are kept, as CORA keeps its own (eta_e is in the hundreds for a stiff A)
-    struct Entry {
-        std::vector<double> a;
-        double dt;
-        int terms;
-        bool entrywise;
-        std::optional<HostCorrections> value; // host numbers: rebuilt on the backend of each A
-    };
-    // one cache per thread: a shared one under a lock cost CVDP23 (8 threads) a third of its time
-    thread_local std::deque<Entry> recent;
+    // 2. the variant: squaring, or the entrywise remainder of CORACPP_TAYLOR
+    const bool entrywise = aux_entrywise_variant();
+    // 3. the matrix on the host, the key of the cache
     const std::vector<double> a = A.data();
-    for (const Entry &e : recent) {
-        if (e.dt == time_step && e.terms == taylor_terms && e.entrywise == entrywise && e.a == a) {
-            return e.value ? std::optional(aux_on(A, *e.value)) : std::nullopt;
-        }
+    // 4. the last result of the same arguments, if kept
+    if (const CacheEntry *hit = aux_cached(a, time_step, taylor_terms, entrywise)) {
+        return hit->value ? std::optional(aux_on(A, *hit->value)) : std::nullopt;
     }
-    auto r = entrywise ? priv_entrywise_corrections(A, time_step, taylor_terms)
-                       : priv_squaring_corrections(A, time_step, taylor_terms);
-    // exception 3: where the powers of A or e^{|A| dt} overflow (a very stiff A), CORA's expm
-    if (r && !(aux_finite(r->F) && aux_finite(r->G) && aux_finite(r->W))) {
-        r = std::nullopt;
-    }
-    recent.push_back(
-        {a, time_step, taylor_terms, entrywise, r ? std::optional(aux_host(*r)) : std::nullopt});
-    if (recent.size() > 8) {
-        recent.pop_front();
-    }
+    // 5. exception 3: where the powers of A or e^{|A| dt} overflow (a very stiff A), none
+    const auto r = aux_finite_corrections(A, time_step, taylor_terms, entrywise);
+    // 6. the result is kept
+    aux_remember(a, time_step, taylor_terms, entrywise, r);
+    // 7. the corrections
     return r;
 }
 
@@ -421,11 +466,15 @@ struct ClosedFormStepper::Matrices {
 };
 
 ClosedFormStepper::ClosedFormStepper(const Tensor &A, double time_step, int taylor_terms) {
+    // 1. the admissible order of the series
     const std::optional<int> enclosed = priv_closed_form_order(A, time_step, taylor_terms);
+    // 2. without one the stepper stays empty
     if (!enclosed) {
         return;
     }
+    // 3. the halvings of A dt
     const std::optional<int> halvings = priv_closed_form_halvings(A, time_step);
+    // 4. the matrices of the step, if A dt can be halved to norm 1/2
     if (halvings) {
         m_ = std::make_unique<Matrices>(A, time_step, *enclosed, *halvings);
     }
@@ -443,6 +492,7 @@ const Interval &ClosedFormStepper::F() const { return m_->F; }
 const Interval &ClosedFormStepper::G() const { return m_->G; }
 
 Zonotope ClosedFormStepper::input_solution(const Zonotope &V) const {
+    // 1. the boxes of the orders and the remainder, added in turn
     return aux_input_solution(m_->terms, m_->remainder, V);
 }
 
@@ -451,14 +501,17 @@ Zonotope ClosedFormStepper::input_solution(const Zonotope &V) const {
 
 ClosedFormStep ClosedFormStepper::step(const Zonotope &X, const Zonotope &U,
                                        const Tensor &u) const {
+    // 1. the matrices of the step
     const Matrices &m = *m_;
-    // the constant input, CORA's column (n, 1), is the point set of the vector (n)
+    // 2. the constant input, a column (n, 1), is the point set of the vector (n)
     const Zonotope point(u.squeeze(-1), u.zeros_like({0, u.size(0)}));
+    // 3. the input solutions of the constant input and of the input set
     const Zonotope Pu = aux_input_solution(m.terms, m.remainder, point);
     const Zonotope PU = aux_input_solution(m.terms, m.remainder, U);
-    // Htp = [e^{A dt}] X + Pu, Hti = hull(X, Htp) + [F] X
+    // 4. Htp = [e^{A dt}] X + Pu, Hti = hull(X, Htp) + [F] X
     const Zonotope Htp = X.linear_map(m.e_adt).plus(Pu);
     const Zonotope Hti = priv_lin_comb(X, Htp).plus(X.linear_map(m.F));
+    // 5. the time-point set and the set over the step, with the input set added
     return {Htp.plus(PU), Hti.plus(PU).plus(point.linear_map(m.G))};
 }
 

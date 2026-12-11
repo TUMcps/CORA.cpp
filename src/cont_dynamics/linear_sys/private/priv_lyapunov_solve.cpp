@@ -43,6 +43,7 @@
 #include <Eigen/Sparse>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <utility>
 
 #include <algorithm>
@@ -325,6 +326,109 @@ double aux_least_eigenvalue(const Matrix &P) {
     return rayleigh;
 }
 
+
+// The weight of a matrix --------------------------------------------------------------------------
+
+/// A sparse matrix as a dense one.
+Matrix aux_dense(const SparseMatrix &A) {
+    const int64_t n = A.rows();
+    Matrix D = Matrix::Zero(n, n);
+    for (int64_t r = 0; r < n; ++r) {
+        for (int64_t e = A.row_start()[size_t(r)]; e < A.row_start()[size_t(r) + 1]; ++e) {
+            D(r, A.columns()[size_t(e)]) = A.values()[size_t(e)];
+        }
+    }
+    return D;
+}
+
+/// P by the Schur form of D = U T U': the equation for T, then P = U Y U'; none if Schur fails.
+std::optional<Matrix> aux_schur_weight(Matrix D) {
+    const Eigen::RealSchur<Matrix> schur(D);
+    if (schur.info() != Eigen::Success) {
+        return std::nullopt;
+    }
+    D.resize(0, 0);
+    const Matrix &U = schur.matrixU();
+    return U * aux_solve_schur(schur.matrixT()) * U.transpose();
+}
+
+/// P by the sign function iteration, in double or single precision; none if it ends without one.
+std::optional<Matrix> aux_sign_weight(const SparseMatrix &A, const Matrix &D,
+                                      LyapunovMethod method) {
+    Matrix P =
+        method == LyapunovMethod::sign ? aux_solve_sign<double>(A, D) : aux_solve_sign<float>(A, D);
+    if (P.rows() != A.rows()) {
+        return std::nullopt;
+    }
+    return P;
+}
+
+/// P with the same bits above and below the diagonal: its symmetric part.
+void aux_symmetrize(Matrix &P) {
+    const int64_t n = P.rows();
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = i; j < n; ++j) {
+            P(i, j) = P(j, i) = 0.5 * (P(i, j) + P(j, i));
+        }
+    }
+}
+
+/// The solution P of A'P + PA = -I by the method, symmetric; none if the method fails.
+std::optional<Matrix> aux_weight(const SparseMatrix &A, LyapunovMethod method) {
+    Matrix D = aux_dense(A);
+    std::optional<Matrix> P = method == LyapunovMethod::schur ? aux_schur_weight(std::move(D))
+                                                              : aux_sign_weight(A, D, method);
+    if (P) {
+        aux_symmetrize(*P);
+    }
+    return P;
+}
+
+
+// The factor --------------------------------------------------------------------------------------
+
+/// The shift a and the lower Cholesky factor of P - aI.
+struct Shifted {
+    double a;
+    Matrix factor;
+};
+
+/// The shift: a fraction of the least eigenvalue, lowered until P - aI has a Cholesky factor; none
+/// if P has no positive eigenvalue or no shift is factored.
+std::optional<Shifted> aux_shifted_factor(const Matrix &P) {
+    double a = 0.75 * aux_least_eigenvalue(P);
+    if (!(a > 0.0)) {
+        return std::nullopt;
+    }
+    Matrix best;
+    bool factored = false;
+    for (int attempt = 0; attempt < 40 && !factored; ++attempt, a *= 0.75) {
+        factored = aux_factor(P, a, best);
+    }
+    if (!factored) {
+        return std::nullopt;
+    }
+    a /= 0.75; // the shift that was factored
+    return Shifted{a, std::move(best)};
+}
+
+/// P and the upper factor L with L'L = P - aI (the transpose of the lower one), row-major.
+LyapunovWeight aux_pack(const Matrix &P, const Shifted &shifted, int64_t n) {
+    LyapunovWeight out;
+    out.a = shifted.a;
+    out.P.resize(size_t(n * n));
+    out.L.assign(size_t(n * n), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
+            out.P[size_t(i * n + j)] = P(i, j);
+            if (j >= i) {
+                out.L[size_t(i * n + j)] = shifted.factor(j, i);
+            }
+        }
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -333,66 +437,22 @@ double aux_least_eigenvalue(const Matrix &P) {
 // The weight --------------------------------------------------------------------------------------
 
 LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method) {
-    configure_threads(); // Eigen's pool, as the cgroup's CPUs
-    const int64_t n = A.rows();
-    LyapunovWeight out;
-    // A as a dense matrix
-    Matrix D = Matrix::Zero(n, n);
-    for (int64_t r = 0; r < n; ++r) {
-        for (int64_t e = A.row_start()[size_t(r)]; e < A.row_start()[size_t(r) + 1]; ++e) {
-            D(r, A.columns()[size_t(e)]) = A.values()[size_t(e)];
-        }
+    // 1. Eigen's pool, as the cgroup's CPUs
+    configure_threads();
+    // 2. the symmetric solution P of A'P + PA = -I by the method
+    const std::optional<Matrix> P = aux_weight(A, method);
+    // 3. no weight if the method fails
+    if (!P) {
+        return LyapunovWeight();
     }
-    Matrix P;
-    if (method == LyapunovMethod::sign_single || method == LyapunovMethod::sign) {
-        P = method == LyapunovMethod::sign ? aux_solve_sign<double>(A, D)
-                                           : aux_solve_sign<float>(A, D);
-        if (P.rows() != n) {
-            return out;
-        }
-    } else {
-        // A = U T U', then the equation for T
-        const Eigen::RealSchur<Matrix> schur(D);
-        if (schur.info() != Eigen::Success) {
-            return out;
-        }
-        D.resize(0, 0);
-        const Matrix &U = schur.matrixU();
-        P = U * aux_solve_schur(schur.matrixT()) * U.transpose();
+    // 4. the shift a and the Cholesky factor of P - aI
+    const std::optional<Shifted> shifted = aux_shifted_factor(*P);
+    // 5. no weight without a factor
+    if (!shifted) {
+        return LyapunovWeight();
     }
-    // the symmetric part, the same bits above and below the diagonal
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = i; j < n; ++j) {
-            P(i, j) = P(j, i) = 0.5 * (P(i, j) + P(j, i));
-        }
-    }
-    // the shift: a fraction of the least eigenvalue, lowered until P - aI has a Cholesky factor
-    double a = 0.75 * aux_least_eigenvalue(P);
-    if (!(a > 0.0)) {
-        return out;
-    }
-    Matrix best;
-    bool factored = false;
-    for (int attempt = 0; attempt < 40 && !factored; ++attempt, a *= 0.75) {
-        factored = aux_factor(P, a, best);
-    }
-    if (!factored) {
-        return out;
-    }
-    a /= 0.75; // the shift that was factored
-    // L (upper) with L'L = P - aI: the transpose of the lower factor
-    out.a = a;
-    out.P.resize(size_t(n * n));
-    out.L.assign(size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j) {
-            out.P[size_t(i * n + j)] = P(i, j);
-            if (j >= i) {
-                out.L[size_t(i * n + j)] = best(j, i);
-            }
-        }
-    }
-    return out;
+    // 6. P, the upper factor L with L'L = P - aI, and the shift
+    return aux_pack(*P, *shifted, A.rows());
 }
 
 } // namespace cora::dynamics

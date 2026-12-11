@@ -53,6 +53,7 @@
 #include <limits>
 #include <numeric>
 #include <optional>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -100,6 +101,9 @@ double aux_vecnorm(const std::vector<double> &v) {
 
 /// MATLAB's vecnorm(sum(abs(M), 2)): the 2-norm of the row sums of |M|.
 double aux_row_sum_norm(const Tensor &M) { return aux_vecnorm(M.abs_sum().data()); }
+
+
+// Columns -----------------------------------------------------------------------------------------
 
 /// The matrix M (r, c) as its columns.
 Cols aux_columns(const Tensor &M) {
@@ -432,6 +436,9 @@ double aux_eps_g(const Interval &G, const Tensor &u, Tensor &Gc, Tensor &Gbox) {
     return 2 * aux_vecnorm((Gbox + Gc.abs()).data());
 }
 
+
+// The step sizes used before ----------------------------------------------------------------------
+
 /// The index (1-based, 0 if none) of a step size used before, within kTimeStepMatch.
 int aux_check_time_step(double time_step, const AdaptiveSaveData &sd) {
     for (std::size_t i = 0; i < sd.time_step.size(); ++i) {
@@ -590,6 +597,9 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
     return time_step;
 }
 
+
+// The save data -----------------------------------------------------------------------------------
+
 /// Saves what was computed for the chosen trial of a step size for later steps and runs;
 /// returns the index (1-based) of the step size in the save data.
 int aux_savedata(AdaptiveSaveData &sd, int kIter, bool fullcomp, const Problem &P,
@@ -633,83 +643,106 @@ int aux_savedata(AdaptiveSaveData &sd, int kIter, bool fullcomp, const Problem &
     return idx;
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The times where specifications are not yet verified: all united (verify), else none; the horizon
+/// ends with the last of them.
+VerifyTime aux_unverified_times(const std::vector<VerifyTime> &spec_times, bool verify) {
+    if (!verify) {
+        return VerifyTime();
+    }
+    VerifyTime unsat = VerifyTime::unify(spec_times);
+    if (unsat.empty()) {
+        CORA_FAIL(Error::report_to_dev,
+                  "priv_reach_adaptive: every specification is verified already");
+    }
+    return unsat;
+}
 
-AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &params,
-                                   const std::vector<VerifyTime> &spec_times, double error,
-                                   bool verify, AdaptiveSaveData &savedata) {
-    AdaptiveResult out;
-    const Tensor &A = taylor.A();
-    const int64_t n = A.shape()[0];
-    auto column = [&](const std::vector<double> &v) { return Tensor::like(A, v, {n, 1}); };
-
-
-    // Initialization ------------------------------------------------------------------------------
-
-    Problem P{&taylor, params.GU, params.u_trans, params.GU.shape()[1] > 0,
-              params.u_trans.abs().sum().item() != 0};
-
-    // Times where specifications are not yet verified; the horizon ends with the last of them.
+/// One run of the adaptive algorithm, step by step: the sets, the error bounds and the output sets.
+struct AdaptiveRun {
+    // the problem and what it is run with
+    TaylorLinSys &taylor;
+    const AdaptiveParams &params;
+    AdaptiveSaveData &savedata;
+    const Tensor &A;
+    int64_t n;
+    Problem P;
     VerifyTime time_spec_unsat;
-    double t_final = params.t_final;
-    if (verify) {
-        time_spec_unsat = VerifyTime::unify(spec_times);
-        if (time_spec_unsat.empty()) {
-            CORA_FAIL(Error::report_to_dev,
-                      "priv_reach_adaptive: every specification is verified already");
-        }
-        t_final = time_spec_unsat.final_time();
-    }
-    double t = 0, time_step = t_final;
-
+    double t_final;
+    double err_r2_y;
+    LinErrorBound errs;
+    std::optional<Tensor> Ct;
+    // the state of the run
     SetState set;
-    set.startset = params.R0;
-    set.Hstartp = params.R0;
-    set.Pu = set.Putotal = set.G_PUtotal_infty = column(std::vector<double>(n, 0.0));
-
-    // The error bound is for the state space: the output equation scales it by ||C||.
-    const double err_r2_y = params.C ? aux_norm2(*params.C) : 1.0;
-    LinErrorBound errs(error / err_r2_y, t_final);
-    errs.use_approx_fun = false; // the first step always bisects: more robust
-
-    // The share of the error for the reduction of the particular solution of U.
-    if (!P.is_u) {
-        errs.bound_red_max = 0;
-        savedata.reductionerrorpercentage = 0.0;
-    } else if (savedata.reductionerrorpercentage) {
-        errs.bound_red_max = errs.emax * *savedata.reductionerrorpercentage;
-    } else {
-        errs.compute_error_bound_reduction(A, params.GU);
-        savedata.reductionerrorpercentage = errs.bound_red_max / errs.emax;
-    }
-
-    // the output map C: of a center (n), and of generator rows G C'
-    const std::optional<Tensor> Ct =
-        params.C ? std::optional<Tensor>(params.C->matrix_transpose()) : std::nullopt;
-    auto map_c = [&](const Tensor &c) {
-        return params.C ? params.C->matmul(c.expand_dims(-1)).squeeze(-1) : c;
-    };
-    auto map_rows = [&](const Tensor &G) { return Ct ? G.matmul(*Ct) : G; };
-    out.time_point.emplace_back(
-        Zonotope(map_c(params.R0.center()), map_rows(params.R0.generators())));
-    out.time_point_error.push_back(0.0);
-    out.time.push_back(0.0);
+    AdaptiveResult out;
+    double t = 0, time_step;
+    int k = -1;
     std::vector<char> fullcomp;
     std::vector<double> RcontError, RcontTpError;
+    // the state of the running step
+    double max_time_step_spec = kInf, max_time_step = 0;
+    bool fc = true;
+    int kIterChosen = 0;
+    std::vector<int> time_step_idx;
+    Tensor e_adtk;
+    std::optional<Tensor> e_atkplus1;
+    Chosen ch;
+    double budget = 0;
 
+    /// The run from the initial set: the sets at the start, the error bounds and their shares.
+    AdaptiveRun(TaylorLinSys &taylor_, const AdaptiveParams &params_,
+                const std::vector<VerifyTime> &spec_times, double error, bool verify,
+                AdaptiveSaveData &savedata_)
+        : taylor(taylor_), params(params_), savedata(savedata_), A(taylor_.A()),
+          n(taylor_.A().shape()[0]),
+          P{&taylor_, params_.GU, params_.u_trans, params_.GU.shape()[1] > 0,
+            params_.u_trans.abs().sum().item() != 0},
+          time_spec_unsat(aux_unverified_times(spec_times, verify)),
+          t_final(verify ? time_spec_unsat.final_time() : params_.t_final),
+          // the error bound is for the state space: the output equation scales it by ||C||
+          err_r2_y(params_.C ? aux_norm2(*params_.C) : 1.0), errs(error / err_r2_y, t_final),
+          Ct(params_.C ? std::optional<Tensor>(params_.C->matrix_transpose()) : std::nullopt),
+          time_step(t_final) {
+        set.startset = params.R0;
+        set.Hstartp = params.R0;
+        set.Pu = set.Putotal = set.G_PUtotal_infty =
+            Tensor::like(A, std::vector<double>(n, 0.0), {n, 1});
+        errs.use_approx_fun = false; // the first step always bisects: more robust
+        // The share of the error for the reduction of the particular solution of U.
+        if (!P.is_u) {
+            errs.bound_red_max = 0;
+            savedata.reductionerrorpercentage = 0.0;
+        } else if (savedata.reductionerrorpercentage) {
+            errs.bound_red_max = errs.emax * *savedata.reductionerrorpercentage;
+        } else {
+            errs.compute_error_bound_reduction(A, params.GU);
+            savedata.reductionerrorpercentage = errs.bound_red_max / errs.emax;
+        }
+        out.time_point.emplace_back(
+            Zonotope(map_c(params.R0.center()), map_rows(params.R0.generators())));
+        out.time_point_error.push_back(0.0);
+        out.time.push_back(0.0);
+    }
 
-    // Steps ---------------------------------------------------------------------------------------
+    /// The output map C of a center (n).
+    Tensor map_c(const Tensor &c) const {
+        return params.C ? params.C->matmul(c.expand_dims(-1)).squeeze(-1) : c;
+    }
 
-    int k = -1;
-    while (t_final - t > numerics::kStepCount) {
+    /// The output map C of generator rows G, G C'.
+    Tensor map_rows(const Tensor &G) const { return Ct ? G.matmul(*Ct) : G; }
+
+    /// Whether the horizon is not reached yet.
+    bool running() const { return t_final - t > numerics::kStepCount; }
+
+    /// The step is computed in full where a specification is unverified, else only the time-point
+    /// set; the maximal step size ends where that changes or at the horizon.
+    void begin_step() {
         ++k;
-
-        // Specification unverified: the step is computed in full, else only the time-point set.
-        double max_time_step_spec = kInf;
-        bool fc = true;
+        max_time_step_spec = kInf;
+        fc = true;
         if (time_spec_unsat.num_intervals() > 0 &&
             !time_spec_unsat.time_until_switch(t, max_time_step_spec, fc)) {
             // Within the tolerance of the last boundary: a sliver of the horizon remains.
@@ -720,18 +753,24 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
         if (fc) {
             set.startset = set.Hstartp;
         }
-        const double max_time_step = std::min(t_final - t, max_time_step_spec);
+        max_time_step = std::min(t_final - t, max_time_step_spec);
         time_step = std::min(max_time_step, time_step);
+    }
 
-        // Trial step sizes until both the accumulating and the non-accumulating error are ok.
-        int kIter = -1, kIterChosen = 0;
-        std::vector<int> time_step_idx;
-        auto clear_trials = [&]() {
-            for (std::vector<Tensor> *v : {&set.box_fc, &set.box_fg, &set.GuC, &set.GuG,
-                                           &set.PUzero, &set.PUinf, &set.PUAsum}) {
-                v->clear();
-            }
-        };
+    /// Forgets the sets of the trial step sizes.
+    void clear_trials() {
+        for (std::vector<Tensor> *v :
+             {&set.box_fc, &set.box_fg, &set.GuC, &set.GuG, &set.PUzero, &set.PUinf, &set.PUAsum}) {
+            v->clear();
+        }
+    }
+
+    /// Trial step sizes until both the accumulating and the non-accumulating error are ok; the
+    /// trial that is kept is kIterChosen, with the step size time_step.
+    void choose_time_step() {
+        int kIter = -1;
+        kIterChosen = 0;
+        time_step_idx.clear();
         clear_trials();
         while (true) {
             ++kIter;
@@ -810,19 +849,23 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
                 break;
             }
         }
+    }
 
-        // The propagation matrices at the end of the step.
-        const Tensor e_adtk = *taylor.read_e_adt(time_step);
-        std::optional<Tensor> e_atkplus1;
+    /// The propagation matrices at the end of the step: e^{A dt} and e^{A t_{k+1}}.
+    void propagation_matrices() {
+        e_adtk = *taylor.read_e_adt(time_step);
+        e_atkplus1.reset();
         if (P.is_u) {
             e_atkplus1 = e_adtk.matmul(*taylor.read_e_adt(t));
             taylor.insert_e_adt(t + time_step, *e_atkplus1);
         } else if (!fc && std::abs(time_step - max_time_step_spec) < numerics::kTimeStepMatch) {
             e_atkplus1 = taylor.e_adt(t + time_step);
         }
+    }
 
-        // Keep the sets of the chosen trial; propagate and reduce the particular solution of U.
-        Chosen ch;
+    /// Keeps the sets of the chosen trial; propagates and reduces the particular solution of U.
+    void keep_chosen() {
+        ch = Chosen();
         if (fc) {
             ch.box_fc = set.box_fc[kIterChosen];
             ch.box_fg = set.box_fg[kIterChosen];
@@ -837,12 +880,14 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
         if (static_cast<int>(errs.step_red.size()) <= k) {
             errs.step_red.resize(k + 1);
         }
-        const double budget = P.is_u ? errs.bound_red[k][kIterChosen] : 0.0;
+        budget = P.is_u ? errs.bound_red[k][kIterChosen] : 0.0;
         errs.step_red[k] = aux_reduce(taylor, t, set, ch, budget, P.is_u);
         errs.accumulate_errors(k, kIterChosen);
         errs.remove_redundant_values(k, kIterChosen);
+    }
 
-        // The particular solution of the constant input is a point: it adds no error.
+    /// The particular solution of the constant input is a point: it adds no error.
+    void constant_input() {
         const int idx = time_step_idx[kIterChosen];
         if (P.isu) {
             if (!savedata.Pu[idx - 1]) {
@@ -851,10 +896,11 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             set.Pu = *savedata.Pu[idx - 1];
             set.Putotal = e_adtk.matmul(set.Putotal) + set.Pu;
         }
+    }
 
-
-        // Propagation of the sets -----------------------------------------------------------
-
+    /// The propagation of the sets: in a verified step only the time-point set, else the sets of
+    /// the output.
+    void propagate_sets() {
         if (!fc) {
             // No sets in a verified step; the time-point set is needed to restart the full one.
             RcontError.push_back(kNaN);
@@ -898,8 +944,10 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             // the error of the time-point set
             out.time_point_error.push_back(err_r2_y * Rtp);
         }
+    }
 
-        // The next step starts where this one ends; the approximation functions are now usable.
+    /// The next step starts where this one ends; the approximation functions are now usable.
+    void advance() {
         t += time_step;
         out.time.push_back(t);
         out.time_step.push_back(time_step);
@@ -907,11 +955,45 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
         errs.use_approx_fun = true;
     }
 
-    // The errors respect their bounds (a failure is a bug).
-    if (!errs.check_errors(RcontError, RcontTpError, out.internal_checks_ok)) {
-        CORA_FAIL(Error::report_to_dev, "priv_reach_adaptive: the error bounds were not respected");
+    /// The output sets, after the check that the errors respect their bounds (a failure is a bug).
+    AdaptiveResult finish() {
+        if (!errs.check_errors(RcontError, RcontTpError, out.internal_checks_ok)) {
+            CORA_FAIL(Error::report_to_dev,
+                      "priv_reach_adaptive: the error bounds were not respected");
+        }
+        return std::move(out);
     }
-    return out;
+};
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &params,
+                                   const std::vector<VerifyTime> &spec_times, double error,
+                                   bool verify, AdaptiveSaveData &savedata) {
+    // 1. the run: the sets and the error bounds at the start, and the output set of the initial set
+    AdaptiveRun run(taylor, params, spec_times, error, verify, savedata);
+    // 2. one step per pass until the horizon, each with a step size that keeps the errors in bounds
+    while (run.running()) {
+        // a. the maximal step size, and whether the step is computed in full
+        run.begin_step();
+        // b. trial step sizes until both the accumulating and the non-accumulating error are ok
+        run.choose_time_step();
+        // c. the propagation matrices at the end of the step
+        run.propagation_matrices();
+        // d. the sets of the chosen trial; the particular solution of U is propagated and reduced
+        run.keep_chosen();
+        // e. the particular solution of the constant input
+        run.constant_input();
+        // f. the propagation of the sets
+        run.propagate_sets();
+        // g. the next step starts where this one ends
+        run.advance();
+    }
+    // 3. the output sets with their errors and times, once the errors respect their bounds
+    return run.finish();
 }
 
 } // namespace cora::dynamics

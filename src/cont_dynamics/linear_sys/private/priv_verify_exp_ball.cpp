@@ -40,6 +40,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora::dynamics {
@@ -115,53 +116,19 @@ std::vector<double> aux_times(const Tensor &like, const std::vector<double> &X, 
     return Tensor::like(like, X, {n, n}).matmul(Tensor::like(like, P, {n, n})).data();
 }
 
-} // namespace
 
+// The scaling and the sums ------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The halvings and the Taylor order of the exponential of A dt: nu / 2^sigma at most 4 for the
+/// balanced norm nu, the first order from 6 whose remainder bound is at most 2^-80.
+struct Scaling {
+    int sigma;
+    double h, nu_h;
+    int order;
+};
 
-// Norms -------------------------------------------------------------------------------------------
-
-double priv_verify_scaled_norm_up(const std::vector<double> &m, const std::vector<double> &s,
-                                  int64_t n) {
-    // the largest row sum of |m_jk| s_k / s_j, each sum from the last index down
-    double out = 0;
-    for (int64_t j = 0; j < n; ++j) {
-        double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k) {
-            sum = (std::abs(m[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
-        }
-        out = std::max(out, sum);
-    }
-    return out;
-}
-
-double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<double> &s,
-                               int64_t n) {
-    // the largest a_jj plus the row sum of |a_jk| s_k / s_j off the diagonal
-    double out = 0;
-    for (int64_t j = 0; j < n; ++j) {
-        double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k) {
-            if (k != j) {
-                sum = (std::abs(a[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
-            }
-        }
-        const double row = a[std::size_t(j) * n + j] + sum;
-        out = j == 0 ? row : std::max(out, row);
-    }
-    return out;
-}
-
-
-// The exponential ---------------------------------------------------------------------------------
-
-std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::vector<double> &s,
-                                                  double dt) {
-    const int64_t n = A.shape()[0];
-    const std::vector<double> a = A.data();
-    // the halvings: nu / 2^sigma <= 4 for the balanced norm nu of A dt
-    const double nu = priv_verify_scaled_norm_up(a, s, n) * dt;
+/// The scaling, empty if no halving count or order is found.
+std::optional<Scaling> aux_scaling(double nu, double dt) {
     // halving is `half`, x * 0.5, one at a time (as rounded as CORALean's below the normal range)
     int sigma = 0;
     double h = dt, nu_h = nu;
@@ -173,7 +140,6 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
     if (sigma == kHalvings) {
         return std::nullopt;
     }
-    // the order: the first from 6 whose remainder bound is at most 2^-80
     int order = kFirstOrder;
     while (order <= kOrders &&
            !(priv_float_remainder_bound(nu_h, order) <= std::ldexp(1.0, kTolExp))) {
@@ -182,7 +148,12 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
     if (order > kOrders) {
         return std::nullopt;
     }
-    // the Taylor sum of A h: the powers X^i, X = A h, each term (1/i!) X^i added in front
+    return Scaling{sigma, h, nu_h, order};
+}
+
+/// The Taylor sum of X = A h: the powers X^i, each term (1/i!) X^i added in front.
+std::vector<double> aux_taylor_sum(const Tensor &A, const std::vector<double> &a, double h,
+                                   int order, int64_t n) {
     std::vector<double> X(a.size()), P(a.size(), 0.0);
     for (std::size_t e = 0; e < a.size(); ++e) {
         X[e] = h * a[e];
@@ -199,14 +170,85 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
             S[e] = c * P[e] + S[e];
         }
     }
-    // the radius of the sum: the remainder (its box is a point at nearest, of width 0)
-    double r = priv_float_remainder_bound(nu_h, order);
-    // the squarings: D D and the radius (2 ||D|| + r) r
+    return S;
+}
+
+/// The squarings: D D, and the radius (2 ||D|| + r) r each time.
+std::vector<double> aux_squarings(const Tensor &A, std::vector<double> S,
+                                  const std::vector<double> &s, int sigma, int64_t n, double &r) {
     for (int j = 0; j < sigma; ++j) {
         const double p = priv_verify_scaled_norm_up(S, s, n);
         S = aux_times(A, S, aux_rows(S, n), S, n);
         r = ((p + p) + r) * r;
     }
+    return S;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Norms -------------------------------------------------------------------------------------------
+
+double priv_verify_scaled_norm_up(const std::vector<double> &m, const std::vector<double> &s,
+                                  int64_t n) {
+    // 1. the largest row sum starts at 0
+    double out = 0;
+    // 2. the row sum of |m_jk| s_k / s_j, each sum from the last index down
+    for (int64_t j = 0; j < n; ++j) {
+        double sum = 0;
+        for (int64_t k = n - 1; k >= 0; --k) {
+            sum = (std::abs(m[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
+        }
+        out = std::max(out, sum);
+    }
+    // 3. the largest one
+    return out;
+}
+
+double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<double> &s,
+                               int64_t n) {
+    // 1. the largest row bound
+    double out = 0;
+    // 2. a_jj plus the row sum of |a_jk| s_k / s_j off the diagonal
+    for (int64_t j = 0; j < n; ++j) {
+        double sum = 0;
+        for (int64_t k = n - 1; k >= 0; --k) {
+            if (k != j) {
+                sum = (std::abs(a[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
+            }
+        }
+        const double row = a[std::size_t(j) * n + j] + sum;
+        out = j == 0 ? row : std::max(out, row);
+    }
+    // 3. the largest one
+    return out;
+}
+
+
+// The exponential ---------------------------------------------------------------------------------
+
+std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::vector<double> &s,
+                                                  double dt) {
+    // 1. the number of states and the matrix on the host
+    const int64_t n = A.shape()[0];
+    const std::vector<double> a = A.data();
+    // 2. the balanced norm nu of A dt
+    const double nu = priv_verify_scaled_norm_up(a, s, n) * dt;
+    // 3. the halvings and the order of the Taylor sum
+    const std::optional<Scaling> scaling = aux_scaling(nu, dt);
+    // 4. none if no halving count or order is found
+    if (!scaling) {
+        return std::nullopt;
+    }
+    // 5. the Taylor sum of A h
+    std::vector<double> S = aux_taylor_sum(A, a, scaling->h, scaling->order, n);
+    // 6. the radius of the sum: the remainder (its box is a point at nearest, of width 0)
+    double r = priv_float_remainder_bound(scaling->nu_h, scaling->order);
+    // 7. the squarings of the sum, and the radius that grows with them
+    S = aux_squarings(A, std::move(S), s, scaling->sigma, n, r);
+    // 8. the matrix D and its radius
     return VerifyExpBall{Tensor::like(A, S, {n, n}), r};
 }
 

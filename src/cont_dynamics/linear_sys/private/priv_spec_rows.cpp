@@ -62,12 +62,8 @@ void aux_append(std::vector<SpecRow> &rows, const Tensor &A, const Tensor &b, do
     }
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
+/// The polytope of a safe or unsafe specification; refused for any other specification or set.
+const Polytope &aux_polytope(const Specification &spec) {
     // a refusal is a failure here, not a check: verify has checked the rest of its input
     if (spec.type() == SpecType::custom || spec.type() == SpecType::logic ||
         spec.type() == SpecType::invariant) {
@@ -79,15 +75,30 @@ std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
         CORA_FAIL(Error::not_supported,
                   "verify: the set of a specification must be a Polytope, got a " + S.class_name());
     }
-    // the held constraints, or those computed from the vertices
-    const Polytope::Constraints C = S.as<Polytope>().constraints();
+    return S.as<Polytope>();
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
+    // 1. the polytope of the specification
+    const Polytope &P = aux_polytope(spec);
+    // 2. the held constraints, or those computed from the vertices
+    const Polytope::Constraints C = P.constraints();
+    // 3. the rows of A y <= b
     std::vector<SpecRow> rows;
     aux_append(rows, C.A, C.b, 1.0);
+    // 4. the two rows of every equality Ae y = be
     aux_append(rows, C.Ae, C.be, 1.0);
     aux_append(rows, C.Ae, C.be, -1.0);
+    // 5. a polytope without constraints is refused
     if (rows.empty()) {
         CORA_FAIL(Error::wrong_value, "verify: the polytope of a specification has no constraints");
     }
+    // 6. the halfspaces
     return rows;
 }
 

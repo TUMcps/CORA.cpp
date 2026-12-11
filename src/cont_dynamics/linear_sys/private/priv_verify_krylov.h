@@ -62,7 +62,14 @@ VerifyKrylovVectors priv_verify_krylov_vectors(std::vector<double> c,
 
 // The bounds --------------------------------------------------------------------------------------
 
-/// The bounds of one direction step by step (LinearSys.step_verifyKrylovStepsFloat).
+/// The constants of a restart window: the scales s of H, the ball (D, r_d) of e^{H dt} with its
+/// norm n_d against s, the bounds F_lo, F_hi of [F] and its row bounds g against s.
+struct VerifyKrylovSetup {
+    std::vector<double> s, D, g, F_lo, F_hi;
+    double r_d = 0, n_d = 0;
+};
+
+/// The bounds of one direction step by step.
 class VerifyKrylovStepper {
   public:
     VerifyKrylovStepper(const VerifyKrylovVectors &vectors, const std::vector<KrylovWindow> &wins,
@@ -77,6 +84,16 @@ class VerifyKrylovStepper {
   private:
     /// A window's constants (step_verifyKrylovSetupFloat) and the rows of the vectors.
     bool start_window();
+    /// The state at the start of the window W: y = e_1, no error yet, its steps to go.
+    void begin_window(const KrylovWindow &W);
+    /// The term of every row on the step, from y_{i+1}, [F] y_i and the error E2 of y_{i+1}.
+    void row_terms(double E2);
+    /// The bound over the step from the terms; the integrand of the input is returned too.
+    double step_bound(double &integrand) const;
+    /// Tuning: the floor of the bound, and the input's integral from below.
+    void update_floor();
+    /// On to the next step: y_{i+1}, its error, the integral and the point of the rows.
+    void advance(double E2, double integrand);
 
     const VerifyKrylovVectors &v_;
     const std::vector<KrylovWindow> &wins_;
@@ -85,8 +102,8 @@ class VerifyKrylovStepper {
     std::size_t window_ = 0;
     int64_t left_ = 0, k_ = 0;
     double integral_ = 0, integral_low_ = 0, floor_ = 0, E_ = 0, err_ = 0;
-    std::vector<double> s_, D_, g_, y_, F_lo_, F_hi_;
-    double r_d_ = 0, n_d_ = 0;
+    VerifyKrylovSetup set_;
+    std::vector<double> y_;
     std::vector<std::vector<double>> rows_;    ///< W_v of c, G, uc, GU in this order
     std::vector<double> mag_s_, mag_g_, at_y_; ///< sum |R| s, sum |R| g and W_v y_i per row
     std::vector<double> y2_, fy_lo_, fy_hi_, at_y2_, terms_; ///< the step's scratch
