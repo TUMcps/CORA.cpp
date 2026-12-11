@@ -1,4 +1,4 @@
-// priv_batch_with - a helper of the functions of Tensor that several files share
+// priv_batch_with - the shape of a tensor without its last axes, with axes appended
 //
 // See also: priv_batch_with.cpp
 

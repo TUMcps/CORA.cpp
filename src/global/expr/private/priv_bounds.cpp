@@ -1,4 +1,4 @@
-// priv_bounds - a helper of the functions of Expr that several files share
+// priv_bounds - the bounds of a range as host vectors
 //
 // See also: priv_bounds.h
 
@@ -26,6 +26,7 @@ namespace cora::tensor {
 
 /// The host bounds of a range, for a decision on the values.
 std::pair<std::vector<double>, std::vector<double>> priv_bounds(const Range &a) {
+    // 1. the lower and the upper bounds as host vectors
     return {a.lo.data(), a.hi.data()};
 }
 

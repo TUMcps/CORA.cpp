@@ -1,15 +1,14 @@
-// priv_check_flow - the sets whose flow may cross a hyperplane guard, as CORA's checkFlow
+// priv_check_flow - the sets whose flow may cross a hyperplane or level set guard
 //
 // The normal of the guard is turned to point out of the invariant (judged at the center of the
-// first set; for a linear flow with `certified`, by a row of the invariant, as CORALean's
-// Location.guardOrientFloat?, and no filtering if no row certifies a side). A set is kept if the
-// flow at the center of its projection onto the hyperplane points along the normal, or else if the
-// flow over a box of the projection (in the Gram-Schmidt basis of the normal, reduced by PCA
-// to order 1) can: sup(a'(A x + u)) > 0 for x in it and u in U. For a nonlinear flow CORA bounds a'
-// f over that box by a Taylor model; CORA.cpp bounds it by the second-order Taylor form with
-// the Hessian over the box, which is as exact for an affine f (docs/cora-differences.md). With
-// `certified` a linear flow drops a set only where the flow set is certified strictly inward (CORA
-// drops at sup <= 0, which loses a run tangential to the guard).
+// first set; for a linear flow with `certified`, by a row of the invariant, and no filtering if no
+// row certifies a side). A set is kept if the flow at the center of its projection onto the
+// hyperplane points along the normal, or else if the flow over a box of the projection (in the
+// Gram-Schmidt basis of the normal, reduced by PCA to order 1) can: sup(a'(A x + u)) > 0 for x in
+// it and u in U. For a nonlinear flow a' f is bounded over that box by the second-order Taylor
+// form with the Hessian over the box, which is exact for an affine f (docs/cora-differences.md).
+// With `certified` a linear flow drops a set only where the flow set is certified strictly inward
+// (dropping at sup <= 0 would lose a run tangential to the guard).
 //
 // Syntax:
 //           std::vector<Set> P = priv_check_flow(loc, guard, R, U);
@@ -21,8 +20,8 @@
 //           guard - a hyperplane guard (one equality, maybe inequalities)
 //           R - the sets that meet it
 //           U - the input set in the state space (B U + c), or that of f
-//           certified - a linear flow: orientation by an invariant row, strict drop
-//           U_state - a zonotope
+//           certified - true: orientation by an invariant row, strict drop; optional, default true
+//           U_state - the input set in the state space, as U
 //
 // Outputs:
 //           P - the sets of R that the flow may carry through the guard, in their order
@@ -38,6 +37,8 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@location/checkFlow.m
+// CORALean: HybridDynamics/Operations/CheckFlowFloat.lean
+// CORALean: HybridDynamics/Operations/LocationGuardOrientFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -75,7 +76,7 @@ namespace cora::dynamics {
 
 namespace {
 
-/// Whether a'x <= d holds at the point x up to 100 eps (CORA's contains_ of a halfspace).
+/// Whether a'x <= d holds at the point x up to 100 eps.
 bool aux_below(const Tensor &a, double d, const Tensor &x) {
     return a.matrix_transpose().matmul(x).item() <= d + numerics::kGuardSide;
 }
@@ -86,14 +87,14 @@ std::pair<Tensor, double> aux_outward(const Location &loc, const Polytope &guard
     auto [a, d] = priv_hyperplane(guard);
     const Tensor c = first->center();
     const bool inside = priv_region_contains(loc.invariant(), c);
-    // CORA flips when the center is inside the invariant xor below the hyperplane
+    // the normal is flipped when the center is inside the invariant xor below the hyperplane
     if (inside != aux_below(a, d, c.expand_dims(-1))) {
         return {-a, -d};
     }
     return {a, d};
 }
 
-/// CORALean's Location.guardOrientFloat?: the guard normal n and offset g as they are, or negated,
+/// The guard normal n and offset g as they are, or negated,
 /// whichever an inequality row of the invariant certifies (the row equal to it with a right-hand
 /// side at most g); none if no row does, also for an invariant that is not a polytope.
 std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc,
@@ -134,7 +135,7 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
 
 /// An upper bound of a' f(z) over z in R x box(U): the second-order Taylor form at the center,
 /// a' f(z_c) + |a' J(z_c) G| 1 + 1/2 sum_i |a_i| g' max|H_i(Z)| g with g the interval radius of Z;
-/// exact for an affine f, as CORA's Taylor model of the flow.
+/// exact for an affine f.
 double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const Zonotope &R,
                                 const Zonotope &U) {
     const bool inputs = sys.input_dim() > 0;
@@ -194,7 +195,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
         const Zonotope R = Z.linear_map(B.matrix_transpose()).reduce_pca().linear_map(B);
         return aux_nonlinear_flow_bound(*sys, a, R, U_state) > 0;
     }
-    // a linear flow follows CORALean's checkFlowFloat on each zonotope of the set
+    // a linear flow is tested on each zonotope of the set
     const Tensor &A = priv_flow_matrix(loc, "checkFlow");
     const Tensor P = A.eye_like() - a.matmul(a.matrix_transpose());
     const int64_t n = A.shape()[0];
@@ -202,7 +203,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
     for (const Zonotope &Z : priv_zonotopes(S)) {
         // the set projected onto the hyperplane
         const Zonotope proj = Z.linear_map(P) + (a * d).squeeze(-1);
-        // the fast test: the flow at the center, summed from the last term as sumUp
+        // the fast test: the flow at the center, summed from the last term
         const std::vector<double> m = proj.center().data();
         double outward = 0;
         for (int64_t i = n - 1; i >= 0; --i) {
@@ -227,7 +228,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
 
 // The flow along a level set ----------------------------------------------------------------------
 
-/// CORA's aux_getOutside: +1 if g >= 0 is outside the invariant, -1 if g < 0 is, by the first set.
+/// +1 if g >= 0 is outside the invariant, -1 if g < 0 is, by the first set.
 double aux_outside(const Location &loc, const LevelSet &guard, const Set &first) {
     const Tensor c = first->center();
     const double g = guard.fun_han(c).item();
@@ -280,52 +281,77 @@ bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double out
     return (outside > 0 ? range[1] : -range[0]) > 0;
 }
 
+/// The sets whose flow is not certified inward, the normal oriented by a row of the invariant; all
+/// of them where no row certifies a side.
+std::vector<Set> aux_certified(const Location &loc, const Polytope &guard,
+                               const std::vector<Set> &R, const Zonotope &U_state) {
+    const auto oriented = aux_oriented_by_row(loc, guard);
+    if (!oriented) {
+        return R;
+    }
+    return priv_check_flow_outward(loc, oriented->first, oriented->second, R, U_state, true);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+/// The sets of R whose flow may point along the outward normal a of the hyperplane a'x = d,
+/// in their order; `strict` drops a linear flow's set only at a flow certified below 0, else at
+/// at most 0.
 std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
                                          const std::vector<Set> &R, const Zonotope &U_state,
                                          bool strict) {
+    // 1. the sets that stay
     std::vector<Set> out;
+    // 2. a set stays where its flow may point along the normal
     for (const Set &S : R) {
         if (aux_flow_along(loc, a, d, S, U_state, strict)) {
             out.push_back(S);
         }
     }
+    // 3. the sets that stay
     return out;
 }
 
+/// The sets of R whose flow along the outward gradient of the level set guard may be positive, by
+/// the flow at the center, else by Taylor models over the PCA box of the set; the orientation of
+/// the guard is decided by the center of the first set.
 std::vector<Set> priv_check_flow(const Location &loc, const LevelSet &guard,
                                  const std::vector<Set> &R, const Zonotope &U_state) {
+    // 1. refused unless the guard is one constraint
     if (guard.num_equations() != 1) {
         CORA_FAIL(Error::not_supported,
                   "checkFlow: a level set guard needs exactly one constraint");
     }
-    // the orientation of the guard by the first set, then each set against it
+    // 2. the orientation of the guard by the first set
     const double outside = aux_outside(loc, guard, R.front());
+    // 3. the sets that stay
     std::vector<Set> out;
+    // 4. a set stays where its flow may point out along the gradient
     for (const Set &S : R) {
         if (aux_level_flow_along(loc, guard, outside, S, U_state)) {
             out.push_back(S);
         }
     }
+    // 5. the sets that stay
     return out;
 }
 
+/// The sets of R whose flow may point into the hyperplane guard. With `certified`, a linear flow
+/// orients the normal by an invariant row (none: no set is dropped) and drops a set only where the
+/// flow is certified inward.
 std::vector<Set> priv_check_flow(const Location &loc, const Polytope &guard,
                                  const std::vector<Set> &R, const Zonotope &U_state,
                                  bool certified) {
+    // 1. a linear flow with the certified check: the normal oriented by a row of the invariant
     if (certified && std::holds_alternative<LinearSys>(loc.flow())) {
-        // no row of the invariant certifies a side: no filtering
-        const auto oriented = aux_oriented_by_row(loc, guard);
-        if (!oriented) {
-            return R;
-        }
-        return priv_check_flow_outward(loc, oriented->first, oriented->second, R, U_state, true);
+        return aux_certified(loc, guard, R, U_state);
     }
+    // 2. the normal turned out of the invariant, judged at the center of the first set
     const auto [a, d] = aux_outward(loc, guard, R.front());
+    // 3. the sets whose flow may point along it
     return priv_check_flow_outward(loc, a, d, R, U_state, false);
 }
 

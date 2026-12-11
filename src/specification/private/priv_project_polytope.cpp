@@ -176,48 +176,94 @@ std::vector<double> aux_nnls(const std::vector<double> &E, std::size_t r, std::s
     return u;
 }
 
-} // namespace
 
+// The least distance system ----------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-bool priv_project_polytope(const std::vector<double> &A, const std::vector<double> &b,
-                           std::size_t n, const std::vector<double> &p, std::vector<double> &q) {
-    const std::size_t m = b.size();
-    q = p;
-    // least distance problem of Lawson and Hanson: min |y| s.t. -A y >= A p - b, y = x - p
-    std::vector<double> E((n + 1) * m), f(n + 1, 0.0);
-    f[n] = 1;
+/// The system E = [G'; h'], f = (0, ..., 0, 1) of the least distance problem for the rows G z >= h
+/// of the shift z = y - x (G = -A, h = A p - b): the matrix E as (n + 1, m) row-major, the
+/// vector f, and whether p satisfies every row (every h is at most 0).
+struct LeastDistance {
+    std::vector<double> E, f;
     bool inside = true;
+};
+
+LeastDistance aux_least_distance(const std::vector<double> &A, const std::vector<double> &b,
+                                 std::size_t n, const std::vector<double> &p) {
+    const std::size_t m = b.size();
+    LeastDistance sys{std::vector<double>((n + 1) * m), std::vector<double>(n + 1, 0.0), true};
+    sys.f[n] = 1;
     for (std::size_t i = 0; i < m; ++i) {
         double h = -b[i];
         for (std::size_t j = 0; j < n; ++j) {
-            E[j * m + i] = -A[i * n + j];
+            sys.E[j * m + i] = -A[i * n + j];
             h += A[i * n + j] * p[j];
         }
-        E[n * m + i] = h;
-        inside = inside && h <= 0;
+        sys.E[n * m + i] = h;
+        sys.inside = sys.inside && h <= 0;
     }
-    if (inside) {
-        return true;
-    }
-    const std::vector<double> u = aux_nnls(E, n + 1, m, f);
-    // the residual of the NNLS problem gives the nearest point, none if it vanishes
+    return sys;
+}
+
+/// The residual r = E u - f of the NNLS problem, for the (n + 1, m) matrix E.
+std::vector<double> aux_residual(const std::vector<double> &E, const std::vector<double> &f,
+                                 const std::vector<double> &u, std::size_t n) {
+    const std::size_t m = u.size();
     std::vector<double> res(n + 1);
-    double norm = 0;
     for (std::size_t i = 0; i <= n; ++i) {
         res[i] = -f[i];
         for (std::size_t j = 0; j < m; ++j) {
             res[i] += E[i * m + j] * u[j];
         }
-        norm += res[i] * res[i];
     }
-    if (std::sqrt(norm) <= 1e3 * machine_eps() || res[n] == 0) {
-        return false;
-    }
+    return res;
+}
+
+/// The nearest point q = p - r[0..n) / r[n] from the residual r of the NNLS problem.
+void aux_shift(const std::vector<double> &p, const std::vector<double> &res,
+               std::vector<double> &q) {
+    const std::size_t n = p.size();
     for (std::size_t j = 0; j < n; ++j) {
         q[j] = p[j] - res[j] / res[n];
     }
+}
+
+/// The Euclidean norm of a vector.
+double aux_norm(const std::vector<double> &v) {
+    double norm = 0;
+    for (const double x : v) {
+        norm += x * x;
+    }
+    return std::sqrt(norm);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// The point q of the polytope A x <= b nearest to p, by the least distance problem of Lawson and
+/// Hanson: min |y| s.t. -A y >= A p - b, y = x - p. False if the polytope has no such point.
+bool priv_project_polytope(const std::vector<double> &A, const std::vector<double> &b,
+                           std::size_t n, const std::vector<double> &p, std::vector<double> &q) {
+    // 1. the nearest point starts at p
+    q = p;
+    // 2. the rows G z >= h of the shift, as the system E = [G'; h'], f = (0, ..., 0, 1)
+    const LeastDistance sys = aux_least_distance(A, b, n, p);
+    // 3. p is its own nearest point where it satisfies every row
+    if (sys.inside) {
+        return true;
+    }
+    // 4. the nonnegative least squares solution u
+    const std::vector<double> u = aux_nnls(sys.E, n + 1, b.size(), sys.f);
+    // 5. the residual r = E u - f
+    const std::vector<double> res = aux_residual(sys.E, sys.f, u, n);
+    // 6. no nearest point where the residual vanishes
+    if (aux_norm(res) <= 1e3 * machine_eps() || res[n] == 0) {
+        return false;
+    }
+    // 7. the shift -r[0..n) / r[n] gives the nearest point
+    aux_shift(p, res, q);
+    // 8. a nearest point was found
     return true;
 }
 

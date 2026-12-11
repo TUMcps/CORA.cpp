@@ -1,21 +1,23 @@
-// priv_location_reach - the reachable sets of one location and its jumps, as CORA's location.reach
+// priv_location_reach - the reachable sets of one location and its jumps
 //
 // The flow x' = A x + B u + c runs as the canonical system x' = A x + u with the input set
 // B U + c, step by step with the algorithm "standard", until a time-interval set leaves the
-// invariant or t_final is reached; a LinParamSys flow runs CORA's initReach and post with the
+// invariant or t_final is reached; a LinParamSys flow runs its initial and next step with the
 // center of its input set as the constant input, a NonlinearSys flow its init_reach and post
 // (alg "lin") with the input set U. Every time-interval set is checked against the
-// specifications (CORA checks inside linearSys.reach and the last set after it); a violation ends
-// the analysis. The guards that the sets meet are intersected and each intersection is mapped by
-// its reset. A start time [t0, t1] computes from t0 and widens the times of the sets by t1 - t0.
+// specifications; a violation ends the analysis. The guards that the sets meet are intersected and
+// each intersection is mapped by its reset. A start time [t0, t1] computes from t0 and widens the
+// times of the sets by t1 - t0.
 //
 // Syntax:
-//           res = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
+//           out = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
 //
 // Inputs:
-//           loc, index - the location and its number
+//           loc - the location
+//           index - the number of the location
 //           R0 - the initial set (a zonotope or a bundle)
-//           t_start, t_final - the start times and the time horizon
+//           t_start - the start times [t0, t1]
+//           t_final - the time horizon
 //           U - the input set of the flow's B, optional
 //           dt - the step size of the location
 //           alg - the algorithm (taylor_terms, zonotope_order, the guard intersection)
@@ -23,7 +25,7 @@
 //           final - locations that are not entered
 //
 // Outputs:
-//           res - the reachable sets, the jumps, and whether the specifications held
+//           out - the reachable sets R, the jumps, and whether the specifications held (ok)
 //
 // See also: priv_pot_int, priv_guard_intersect, HybridAutomaton::reach
 
@@ -34,6 +36,7 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: hybridDynamics/@location/reach.m
+// CORALean: HybridDynamics/Operations/LocationReachFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -85,7 +88,7 @@ namespace {
 // The flow ----------------------------------------------------------------------------------------
 
 /// The steps of the location, one stepper per zonotope of the initial set (a bundle propagates
-/// zonotope by zonotope, as CORA's operations on bundles do), by the flow's own algorithm; a
+/// zonotope by zonotope), by the flow's own algorithm; a
 /// nonlinear flow starts from a single zonotope.
 class BundleSteps {
   public:
@@ -122,7 +125,7 @@ class BundleSteps {
             return;
         }
         if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
-            // CORALean's reachFloatInput on a single zonotope, window by window
+            // the float step with an input set on a single zonotope, window by window
             if (alg.linear_step == alg::LinearStep::coralean) {
                 if (start_.size() != 1) {
                     CORA_FAIL(Error::not_supported,
@@ -191,7 +194,7 @@ class BundleSteps {
             return priv_bundle(std::move(parts));
         }
         if (param_.empty()) {
-            // CORA adds F times the first zonotope of a bundle to every one
+            // F times the first zonotope of a bundle is added to every one
             const Zonotope curvature = mappings_->correction * start_.front();
             for (const Zonotope &Z : start_) {
                 param_.push_back(priv_first_step(Z, curvature, *mappings_, *param_alg_));
@@ -290,13 +293,13 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
     R.location = index;
     R.time_point.push_back(R0);
     R.time_point_times.push_back({t0, t0});
-    // CORA: tStart = tFinal or an empty invariant leave the start set alone
+    // t_start = t_final or an empty invariant leave the start set alone
     if (within_tol(t0, t_final, numerics::kTimeRound) || priv_region_empty(loc.invariant())) {
         return {R, true};
     }
     const int steps = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
     BundleSteps step(loc, R0, U, U_state, dt, alg);
-    // without the time-point swap the analysis is CORALean's, its invariant test too
+    // without the time-point swap the invariant test is the row test
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
     const bool rows = inv != nullptr && !alg.time_point_swap;
     for (int k = 0; k < steps; ++k) {
@@ -309,7 +312,7 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
         if (!aux_specs_hold(specs, ti)) {
             return {R, false};
         }
-        // the set has left the invariant (CORALean: a row of it lies strictly beyond the set)
+        // the set has left the invariant (a row of it lies strictly beyond the set)
         if (rows ? !priv_may_meet(inv->constraints(), ti) : !priv_meets(loc.invariant(), ti)) {
             break;
         }
@@ -320,11 +323,11 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
 
 // The specifications ------------------------------------------------------------------------------
 
-/// The image of the guard intersection under the reset. CORALean's W Rg + {w} adds the point {w}
-/// as a zonotope with a zero generator per state; `lean` takes that for a zonotope and a reset
-/// without input.
-Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonotope> &U, bool lean) {
-    if (!lean || !S.is<Zonotope>() || reset.B()) {
+/// The image of the guard intersection under the reset. With `dense`, W Rg + {w} adds the point {w}
+/// as a zonotope with a zero generator per state, for a zonotope and a reset without input.
+Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonotope> &U,
+              bool dense) {
+    if (!dense || !S.is<Zonotope>() || reset.B()) {
         return reset.evaluate(S, U);
     }
     const Zonotope image = S.as<Zonotope>().linear_map(reset.A());
@@ -342,7 +345,7 @@ bool aux_meets_invariant(const Location &loc, const Set &S) {
     return std::get<LevelSet>(loc.invariant()).is_intersecting(*S);
 }
 
-/// The specifications that apply: an unsafe set only if it meets the invariant (CORA).
+/// The specifications that apply: an unsafe set only if it meets the invariant.
 std::vector<Specification> aux_active(const Location &loc,
                                       const std::vector<Specification> &specs) {
     std::vector<Specification> out;
@@ -355,71 +358,98 @@ std::vector<Specification> aux_active(const Location &loc,
     return out;
 }
 
+/// The input 0 of a location: a point zonotope of the input dimension.
+Zonotope aux_zero_input(const Location &loc) {
+    const int64_t m = loc.input_dim();
+    return Zonotope(loc.c().zeros_like({m}), loc.c().zeros_like({0, m}));
+}
+
+/// The jumps of the location: the intersection of each crossing of a guard with the sets, mapped by
+/// the reset of its transition; the times of a crossing of time-interval sets widened by `widen`.
+std::vector<GuardJump> aux_jumps(const Location &loc, const GuardHits &hits, const ReachSet<Set> &R,
+                                 const Zonotope &U_state, const std::optional<Zonotope> &U,
+                                 const alg::HybridStandard &alg, double widen) {
+    std::vector<GuardJump> jumps;
+    // without the time-point swap the intervals of the enclosures are dense
+    const bool dense = !alg.time_point_swap;
+    for (const GuardIntersection &g :
+         priv_guard_intersect(loc, hits, R, U_state, alg.guard_intersect, alg.check_flow, dense,
+                              alg.check_flow_certified)) {
+        const Transition &trans = loc.transitions()[std::size_t(g.transition)];
+        const std::vector<TimeRange> &times =
+            hits.time_point ? R.time_point_times : R.time_interval_times;
+        const TimeRange time{times[std::size_t(g.first)][0],
+                             times[std::size_t(g.last)][1] + (hits.time_point ? 0 : widen)};
+        // the zonotope of a guard intersection is turned back into a polynomial zonotope
+        const Set before = alg.polynomialization && g.set.is<Zonotope>()
+                               ? Set(PolyZonotope(g.set.as<Zonotope>()))
+                               : g.set;
+        jumps.push_back({aux_reset(trans.reset(), before, U, dense), trans.target(), time});
+    }
+    return jumps;
+}
+
+/// Widens the end of every time of the sets by `widen`.
+void aux_widen_times(ReachSet<Set> &R, double widen) {
+    for (TimeRange &t : R.time_point_times) {
+        t[1] += widen;
+    }
+    for (TimeRange &t : R.time_interval_times) {
+        t[1] += widen;
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+/// The input set in the state space, B U + c (U none: c alone), which the flow then adds as the
+/// input of the canonical system x' = A x + u; for a nonlinear flow the input set of f itself.
 Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U) {
-    const int64_t n = loc.dim();
-    // a nonlinear flow takes its input set itself, f(x, u) with u in U (none: the input 0)
+    // 1. a nonlinear flow takes its input set itself, f(x, u) with u in U (none: the input 0)
     if (std::holds_alternative<NonlinearSys>(loc.flow())) {
-        const int64_t m = loc.input_dim();
-        if (U) {
-            return *U;
-        }
-        return Zonotope(loc.c().zeros_like({m}), loc.c().zeros_like({0, m}));
+        return U ? *U : aux_zero_input(loc);
     }
+    // 2. without an input set or an input matrix, the constant input c alone
     if (!U || !loc.B()) {
-        return Zonotope(loc.c(), loc.c().zeros_like({0, n}));
+        return Zonotope(loc.c(), loc.c().zeros_like({0, loc.dim()}));
     }
-    const Tensor &B = *loc.B();
-    // B U, then the constant input c, as CORALean's inputSetFloat
-    return U->linear_map(B) + loc.c();
+    // 3. B U, then the constant input c
+    return U->linear_map(*loc.B()) + loc.c();
 }
 
 
 // The reach ---------------------------------------------------------------------------------------
 
+/// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
+/// the flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
 LocationResult priv_location_reach(const Location &loc, int64_t index, const Set &R0,
                                    const TimeRange &t_start, double t_final,
                                    const std::optional<Zonotope> &U, double time_step,
                                    const alg::HybridStandard &alg,
                                    const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &final_locations) {
+    // 1. the input set in the state space
     const Zonotope U_state = priv_state_input(loc, U);
+    // 2. the continuous part: the sets until they leave the invariant or reach t_final
     auto [R, verified] = aux_flow(loc, index, R0, t_start[0], t_final, U, U_state, time_step, alg,
                                   aux_active(loc, specs));
+    // 3. the sets, no jumps yet, and whether the specifications held
     LocationResult out{std::move(R), {}, verified};
+    // 4. the analysis ends at a violation
     if (!verified) {
-        return out; // the analysis ends at a violation
+        return out;
     }
-
-    // the guards the sets meet, their intersections and resets (CORALean's intervals: dense)
-    const bool lean = !alg.time_point_swap;
+    // 5. the guards the sets meet
     const GuardHits hits = priv_pot_int(loc, out.R, final_locations, alg.time_point_swap);
+    // 6. an uncertain start time widens the times of the sets
     const double widen = t_start[1] - t_start[0];
-    for (const GuardIntersection &g :
-         priv_guard_intersect(loc, hits, out.R, U_state, alg.guard_intersect, alg.check_flow, lean,
-                              alg.check_flow_certified)) {
-        const Transition &trans = loc.transitions()[std::size_t(g.transition)];
-        const std::vector<TimeRange> &times =
-            hits.time_point ? out.R.time_point_times : out.R.time_interval_times;
-        const TimeRange time{times[std::size_t(g.first)][0],
-                             times[std::size_t(g.last)][1] + (hits.time_point ? 0 : widen)};
-        // CORA turns the zonotope of a guard intersection back into a polynomial zonotope
-        const Set before = alg.polynomialization && g.set.is<Zonotope>()
-                               ? Set(PolyZonotope(g.set.as<Zonotope>()))
-                               : g.set;
-        out.jumps.push_back({aux_reset(trans.reset(), before, U, lean), trans.target(), time});
-    }
-    // an uncertain start time widens the times of the sets (CORA's updateTime)
-    for (TimeRange &t : out.R.time_point_times) {
-        t[1] += widen;
-    }
-    for (TimeRange &t : out.R.time_interval_times) {
-        t[1] += widen;
-    }
+    // 7. the jumps: the intersections of the guards, each mapped by its reset
+    out.jumps = aux_jumps(loc, hits, out.R, U_state, U, alg, widen);
+    // 8. the times of the sets widened
+    aux_widen_times(out.R, widen);
+    // 9. the sets and the jumps
     return out;
 }
 

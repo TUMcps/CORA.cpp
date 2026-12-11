@@ -1,4 +1,13 @@
-// priv_flip_signs - a helper of the functions of Tensor that several files share
+// priv_flip_signs - the signs that make a tensor nonnegative
+//
+// Syntax:
+//           Tensor s = priv_flip_signs(x);
+//
+// Inputs:
+//           x - the values (...)
+//
+// Outputs:
+//           s - -1 where x < 0, else 1 (...)
 //
 // See also: priv_flip_signs.h
 
@@ -23,8 +32,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-/// 1 where x < 0, else -1 times that plus one: the signs -1 and 1 that make x nonnegative.
+/// The signs -1 and 1 that make x nonnegative: -1 where x < 0, else 1.
 Tensor priv_flip_signs(const Tensor &x) {
+    // 1. 1 - 2 [x < 0]
     return x.scalar_op(Tensor::Binary::less, 0.0) * -2.0 + 1.0;
 }
 

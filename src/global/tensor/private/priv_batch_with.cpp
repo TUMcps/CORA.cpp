@@ -1,4 +1,15 @@
-// priv_batch_with - a helper of the functions of Tensor that several files share
+// priv_batch_with - the shape of a tensor without its last axes, with axes appended
+//
+// Syntax:
+//           Shape s = priv_batch_with(t, drop, append);
+//
+// Inputs:
+//           t - the tensor (..., n)
+//           drop - the number of last axes of t that are left out
+//           append - the axes that follow
+//
+// Outputs:
+//           s - the shape of the remaining axes of t, followed by append
 //
 // See also: priv_batch_with.h
 
@@ -27,13 +38,17 @@ namespace cora {
 
 /// The axes of t but its last `drop`, followed by `append`.
 Shape priv_batch_with(const Tensor &t, int drop, std::initializer_list<int64_t> append) {
+    // 1. the shape that is built
     Shape s;
+    // 2. the axes of t that stay
     for (int64_t d = 0; d + drop < t.ndim(); ++d) {
         s.push_back(t.shape()[d]);
     }
+    // 3. the appended axes
     for (const int64_t a : append) {
         s.push_back(a);
     }
+    // 4. the shape
     return s;
 }
 

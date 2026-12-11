@@ -1,4 +1,4 @@
-// priv_text - a helper of the functions of Tensor that several files share
+// priv_text - a shape as text
 //
 // See also: priv_text.h
 
@@ -25,11 +25,15 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
+/// A shape as text: (d0, d1, ...).
 std::string priv_text(const Shape &s) {
+    // 1. the opening bracket
     std::string text = "(";
+    // 2. the dims, separated by commas
     for (int64_t i = 0; i < s.size(); ++i) {
         text += (i ? ", " : "") + std::to_string(s[i]);
     }
+    // 3. the closing bracket
     return text + ")";
 }
 

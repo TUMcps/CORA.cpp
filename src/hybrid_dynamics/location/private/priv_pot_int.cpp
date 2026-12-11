@@ -1,14 +1,12 @@
-// priv_pot_int - the guards that the reachable sets of a location meet, as CORA's location.potInt
+// priv_pot_int - the guards that the reachable sets of a location meet
 //
 // Every time-interval set (the time-point sets if there are none) is tested against every guard
-// whose target is not a final location, by CORALean's test (Location.potInt): a guard is certified
-// disjoint from a set if a row lies strictly beyond it, b < -h(-a) with h the support function
-// rounded up; a bundle is disjoint if one of its members is. CORALean does not read the equalities
-// of a guard, which makes a hyperplane guard met by every set; CORA.cpp reads an equality as its
-// two rows (docs/cora-differences.md), a sound strengthening. A timer that reaches a
-// time-triggered hyperplane exactly at a step meets it with the time-point set only: if one or two
-// neighbouring time-interval sets meet one hyperplane, the time-point set between them lies on it
-// and they do not, that set is taken instead.
+// whose target is not a final location: a guard is certified disjoint from a set if a row lies
+// strictly beyond it, b < -h(-a) with h the support function rounded up; a bundle is disjoint if
+// one of its members is. An equality of a guard is read as its two rows (docs/cora-differences.md).
+// A timer that reaches a time-triggered hyperplane exactly at a step meets it with the time-point
+// set only: if one or two neighbouring time-interval sets meet one hyperplane, the time-point set
+// between them lies on it and they do not, that set is taken instead.
 //
 // Syntax:
 //           GuardHits hits = priv_pot_int(loc, R, final_locations);
@@ -18,7 +16,7 @@
 //           loc - the location
 //           R - its reachable sets
 //           final_locations - targets that are not followed
-//           time_point_swap - false: no switch to the time-point set (CORALean's potInt)
+//           time_point_swap - false: no switch to the time-point set; optional, default true
 //
 // Outputs:
 //           hits - per hit the transition and the set; time_point if the sets are time points
@@ -32,6 +30,7 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: hybridDynamics/@location/potInt.m
+// CORALean: HybridDynamics/Operations/LocationPotInt.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -61,13 +60,13 @@ namespace cora::dynamics {
 
 namespace {
 
-/// Whether the guard holds the set, as CORA's contains_(guard, S, 'exact', 1e-10).
+/// Whether the guard holds the set exactly, up to the tolerance numerics::kGuardTimePoint.
 bool aux_on_guard(const Polytope &guard, const Set &S) {
     return guard.contains(*S, "exact", numerics::kGuardTimePoint);
 }
 
-/// CORA's special case: the time-point set between the hit time-interval sets lies on the
-/// hyperplane of the guard and they do not.
+/// The special case that the time-point set between the hit time-interval sets lies on the
+/// hyperplane of the guard and they do not (a hyperplane crossed exactly at a step).
 bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const GuardHits &hits) {
     const std::size_t count = hits.transitions.size();
     const bool one = count == 1;
@@ -95,17 +94,9 @@ bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const Guard
     });
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The hits ----------------------------------------------------------------------------------------
-
-/// Whether the set may meet the polytope of C: no row lies strictly beyond it, b < -h(-a) (see the
-/// docstring of the file for the bundle and the equalities).
-bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
-    // the rows of A x <= b, and each equality Ae x = be as the rows Ae x <= be and -Ae x <= -be
+/// The rows (a, b) of A x <= b, and each equality Ae x = be as the two rows Ae x <= be and
+/// -Ae x <= -be.
+std::vector<std::pair<Tensor, double>> aux_rows(const Polytope::Constraints &C) {
     std::vector<std::pair<Tensor, double>> rows;
     const auto add = [&](const Tensor &M, const Tensor &offsets, double sign) {
         const std::vector<double> b = offsets.data();
@@ -119,46 +110,79 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
         add(C.Ae, C.be, 1.0);
         add(C.Ae, C.be, -1.0);
     }
-    for (const Zonotope &Z : priv_zonotopes(S)) {
-        for (const auto &[row, offset] : rows) {
-            if (offset < -Z.support_function(-row).item()) {
-                return false;
-            }
+    return rows;
+}
+
+/// Whether some row lies strictly beyond the zonotope: b < -h(-a).
+bool aux_row_beyond(const Zonotope &Z, const std::vector<std::pair<Tensor, double>> &rows) {
+    for (const auto &[row, offset] : rows) {
+        if (offset < -Z.support_function(-row).item()) {
+            return true;
         }
     }
+    return false;
+}
+
+/// Adds the hits of one guard: every set that meets it, unless its target is a final location.
+void aux_add_hits(const Transition &trans, int64_t index, const std::vector<Set> &sets,
+                  const std::vector<int64_t> &final_locations, GuardHits &hits) {
+    if (std::count(final_locations.begin(), final_locations.end(), trans.target()) > 0) {
+        return;
+    }
+    // a level set meets a set if its constraints may hold on the interval enclosure of the set
+    const auto *level = std::get_if<LevelSet>(&trans.guard());
+    const Polytope::Constraints guard =
+        level ? Polytope::Constraints{} : std::get<Polytope>(trans.guard()).constraints();
+    for (std::size_t j = 0; j < sets.size(); ++j) {
+        if (level ? level->is_intersecting(*sets[j], numerics::kGuardMeet)
+                  : priv_may_meet(guard, sets[j])) {
+            hits.transitions.push_back(index);
+            hits.sets.push_back(int64_t(j));
+        }
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// Whether the set may meet the polytope of C: no row lies strictly beyond it, b < -h(-a) (see the
+/// docstring of the file for the bundle and the equalities).
+bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
+    // 1. the rows of A x <= b, and each equality Ae x = be as the rows Ae x <= be and -Ae x <= -be
+    const std::vector<std::pair<Tensor, double>> rows = aux_rows(C);
+    // 2. a set is disjoint if one of its zonotopes has a row strictly beyond it
+    for (const Zonotope &Z : priv_zonotopes(S)) {
+        if (aux_row_beyond(Z, rows)) {
+            return false;
+        }
+    }
+    // 3. no row is beyond the set
     return true;
 }
 
 
 // The pairs ---------------------------------------------------------------------------------------
 
+/// The guards that the sets of R meet: per hit the transition and the set index, ordered by guard.
 GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
                        const std::vector<int64_t> &final_locations, bool time_point_swap) {
+    // 1. the sets to test: the time-interval sets, the time-point sets if there are none
     GuardHits hits;
     const bool points = R.time_interval.empty();
     const std::vector<Set> &sets = points ? R.time_point : R.time_interval;
+    // 2. whether the hits are time points
     hits.time_point = points;
-    // every guard against every set, guard by guard as CORA
+    // 3. every guard against every set, guard by guard
     for (std::size_t i = 0; i < loc.transitions().size(); ++i) {
-        const Transition &trans = loc.transitions()[i];
-        if (std::count(final_locations.begin(), final_locations.end(), trans.target()) > 0) {
-            continue;
-        }
-        // a level set meets a set if its constraints may hold on the interval enclosure of the set
-        const auto *level = std::get_if<LevelSet>(&trans.guard());
-        const Polytope::Constraints guard =
-            level ? Polytope::Constraints{} : std::get<Polytope>(trans.guard()).constraints();
-        for (std::size_t j = 0; j < sets.size(); ++j) {
-            if (level ? level->is_intersecting(*sets[j], numerics::kGuardMeet)
-                      : priv_may_meet(guard, sets[j])) {
-                hits.transitions.push_back(int64_t(i));
-                hits.sets.push_back(int64_t(j));
-            }
-        }
+        aux_add_hits(loc.transitions()[i], int64_t(i), sets, final_locations, hits);
     }
+    // 4. a hyperplane crossed exactly at a step is met by the time-point set only
     if (time_point_swap && aux_time_triggered(loc, R, hits)) {
         return {{hits.transitions[0]}, {hits.sets[0] + 1}, true};
     }
+    // 5. the hits
     return hits;
 }
 

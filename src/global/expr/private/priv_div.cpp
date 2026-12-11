@@ -1,4 +1,4 @@
-// priv_div - a helper of the functions of Expr that several files share
+// priv_div - the quotient of two ranges
 //
 // See also: priv_div.h
 
@@ -26,9 +26,12 @@ namespace cora::tensor {
 
 // ===========================================  MAIN  =========================================== //
 
+/// The quotient of two ranges, the product of the dividend with the reciprocal range of the
+/// divisor; a divisor range that contains 0 has no enclosure.
 Range priv_div(const Range &a, const Range &b) {
+    // 1. the bounds of the divisor on the host
     const std::vector<double> lo = b.lo.data(), hi = b.hi.data();
-    // A divisor range that contains 0 has no enclosure.
+    // 2. no enclosure where the divisor range contains 0
     for (std::size_t i = 0; i < lo.size(); ++i) {
         if (lo[i] <= 0 && hi[i] >= 0) {
             CORA_FAIL(Error::out_of_domain,
@@ -36,7 +39,9 @@ Range priv_div(const Range &a, const Range &b) {
                       "the interval is too large for this dynamics");
         }
     }
+    // 3. the numerator 1 of the reciprocal
     const Tensor one = priv_constant(b.lo, 1.0);
+    // 4. the dividend times the reciprocal range [1/hi, 1/lo]
     return a * Range(one.divide(b.hi), one.divide(b.lo));
 }
 

@@ -1,4 +1,4 @@
-// priv_conv_out - a helper of the functions of Tensor that several files share
+// priv_conv_out - the output size of a convolution along an axis
 //
 // See also: priv_conv_out.h
 
@@ -26,7 +26,9 @@ namespace cora {
 
 /// A convolution's outputs along an axis (0: height, 1: width) of `in` inputs and `k` offsets.
 int64_t priv_conv_out(int64_t in, int64_t k, const Tensor::ConvSpec &spec, std::size_t axis) {
+    // 1. the input with its padding on both sides
     const int64_t padded = in + spec.pads[axis] + spec.pads[axis + 2];
+    // 2. the positions the dilated kernel fits, moving by the stride
     return (padded - spec.dilation[axis] * (k - 1) - 1) / spec.stride[axis] + 1;
 }
 

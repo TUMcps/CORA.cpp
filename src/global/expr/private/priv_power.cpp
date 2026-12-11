@@ -1,4 +1,14 @@
-// priv_power - a helper of the functions of Expr that several files share
+// priv_power - an integer power of a tensor
+//
+// Syntax:
+//           Tensor p = priv_power(a, n);
+//
+// Inputs:
+//           a - the base (...)
+//           n - the integer exponent; a negative one gives the reciprocal
+//
+// Outputs:
+//           p - a^n elementwise (...)
 //
 // See also: priv_power.h
 
@@ -20,17 +30,12 @@
 
 namespace cora::tensor {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
 
-/// a^n for a tensor and an integer n, by repeated squaring.
-Tensor priv_power(const Tensor &a, int n) {
-    if (n < 0) {
-        return priv_constant(a, 1.0).divide(priv_power(a, -n));
-    }
-    if (n == 0) {
-        return priv_constant(a, 1.0);
-    }
+/// a^n for n > 0, by repeated squaring: the product of a^(2^j) over the set bits j of n.
+Tensor aux_square_and_multiply(const Tensor &a, int n) {
     Tensor result, base = a;
     for (int k = n; k > 0; k >>= 1) {
         if (k & 1) {
@@ -41,6 +46,25 @@ Tensor priv_power(const Tensor &a, int n) {
         }
     }
     return result;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// a^n for a tensor and an integer n, by repeated squaring.
+Tensor priv_power(const Tensor &a, int n) {
+    // 1. a negative power is the reciprocal of the positive one
+    if (n < 0) {
+        return priv_constant(a, 1.0).divide(priv_power(a, -n));
+    }
+    // 2. the zeroth power is 1
+    if (n == 0) {
+        return priv_constant(a, 1.0);
+    }
+    // 3. the product of the squares a^(2^j) for the bits j of n that are set
+    return aux_square_and_multiply(a, n);
 }
 
 } // namespace cora::tensor

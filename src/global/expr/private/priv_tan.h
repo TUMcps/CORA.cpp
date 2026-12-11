@@ -1,4 +1,4 @@
-// priv_tan - a helper of the functions of Expr that several files share
+// priv_tan - the range of the tangent
 //
 // See also: priv_tan.cpp
 

@@ -1,4 +1,4 @@
-// priv_power - a helper of the functions of Expr that several files share
+// priv_power - an integer power of a tensor
 //
 // See also: priv_power.cpp
 

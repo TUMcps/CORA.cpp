@@ -269,7 +269,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/error.cpp`: 4 instances
 - `src/global/exact_time.h`: 22 instances
 - `src/global/expr/basic.cpp`: 30 instances
-- `src/global/expr/cos.cpp`: 17 instances
 - `src/global/expr/diff.cpp`: 30 instances
 - `src/global/expr/enclose.cpp`: 30 instances
 - `src/global/expr/enclose_nonzero.cpp`: 30 instances
@@ -292,8 +291,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/expr/private/priv_tan.cpp`: 3 instances
 - `src/global/expr/private/priv_trig.cpp`: 17 instances
 - `src/global/expr/rdivide.cpp`: 11 instances
-- `src/global/expr/sin.cpp`: 17 instances
-- `src/global/expr/tan.cpp`: 3 instances
 - `src/global/expr/times.cpp`: 30 instances
 - `src/global/expr/variable_columns.cpp`: 30 instances
 - `src/global/lazy_rank.h`: 6 instances

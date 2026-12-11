@@ -451,19 +451,26 @@ LinearReset aux_reset(const Tensor &like, const Crossing &c, int64_t n) {
     return LinearReset(M.slice(1, 0, n), std::nullopt, M.slice(1, n, n + 1).reshape(Shape{n}));
 }
 
-} // namespace
 
+// The Steps of the Data ---------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The host values of the states of the runs: x(r, k, j) is state j of point k of run r.
+class Samples {
+  public:
+    explicit Samples(const HybridData &d) : x_(d.x.data()), K_(d.K), n_(d.n) {}
 
-// The Data ----------------------------------------------------------------------------------------
-
-HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) {
-    const Trajectory T =
-        trajectories.constant_time_step() ? trajectories : trajectories.uniform_time_step();
-    if (!T.x()) {
-        CORA_FAIL(Error::wrong_value, "identify: the trajectories need the states");
+    double operator()(int64_t r, int64_t k, int64_t j) const {
+        return x_[std::size_t((r * K_ + k) * n_ + j)];
     }
+
+  private:
+    std::vector<double> x_;
+    int64_t K_, n_;
+};
+
+/// The runs of the trajectories: states x (R, K, n), inputs u (R, K, m) with the last repeated
+/// where there is one fewer, the sampling time and the number of valid points of every run.
+HybridData aux_runs(const Trajectory &T) {
     HybridData d;
     const int64_t M = T.num_trajectories(), S = T.num_samples();
     d.K = T.num_steps();
@@ -480,35 +487,44 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
         }
         d.u = u.expand_dims(1).broadcast_to(Shape{M, S, d.K, d.m}).reshape(Shape{d.R, d.K, d.m});
     }
-    // the valid points of every run and the spread of every state
-    const std::vector<double> x = d.x.data();
-    const auto at = [&](int64_t r, int64_t k, int64_t j) {
-        return x[std::size_t((r * d.K + k) * d.n + j)];
-    };
-    std::vector<double> sum(std::size_t(d.n), 0.0), sq(std::size_t(d.n), 0.0);
-    int64_t count = 0;
+    // the valid points of every run: those before the first NaN
+    const Samples at(d);
     for (int64_t r = 0; r < d.R; ++r) {
         int64_t L = 0;
         while (L < d.K && !std::isnan(at(r, L, 0))) {
             ++L;
         }
         d.length.push_back(L);
-        for (int64_t k = 0; k < L; ++k, ++count) {
+    }
+    return d;
+}
+
+/// The spread of every state over the valid points of all runs (1 where it is constant).
+std::vector<double> aux_spread(const HybridData &d) {
+    const Samples at(d);
+    std::vector<double> sum(std::size_t(d.n), 0.0), sq(std::size_t(d.n), 0.0);
+    int64_t count = 0;
+    for (int64_t r = 0; r < d.R; ++r) {
+        for (int64_t k = 0; k < d.length[std::size_t(r)]; ++k, ++count) {
             for (int64_t j = 0; j < d.n; ++j) {
                 sum[std::size_t(j)] += at(r, k, j);
                 sq[std::size_t(j)] += at(r, k, j) * at(r, k, j);
             }
         }
     }
-    // the spread of every state
     std::vector<double> sd(std::size_t(d.n), 1.0);
     for (int64_t j = 0; j < d.n && count > 0; ++j) {
         const double mu = sum[std::size_t(j)] / double(count);
         const double v = sq[std::size_t(j)] / double(count) - mu * mu;
         sd[std::size_t(j)] = v > numerics::kZeroVariance ? std::sqrt(v) : 1.0;
     }
-    // the jumps: steps longer than jump_factor times the median step
-    std::vector<double> steps(std::size_t(d.R * std::max<int64_t>(d.K - 1, 0)), 0.0), all;
+    return sd;
+}
+
+/// The length of every step (R, K - 1) in units of the spread of each state.
+std::vector<double> aux_step_lengths(const HybridData &d, const std::vector<double> &sd) {
+    const Samples at(d);
+    std::vector<double> steps(std::size_t(d.R * std::max<int64_t>(d.K - 1, 0)), 0.0);
     for (int64_t r = 0; r < d.R; ++r) {
         for (int64_t k = 0; k + 1 < d.length[std::size_t(r)]; ++k) {
             double s = 0;
@@ -517,14 +533,23 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
                 s += e * e;
             }
             steps[std::size_t(r * (d.K - 1) + k)] = std::sqrt(s);
-            if (s > 0) {
-                all.push_back(std::sqrt(s));
-            }
         }
     }
-    // a jump: longer than jump_factor times the median of the four steps around it
+    return steps;
+}
+
+/// The jumps (R, K - 1): a step longer than jump_factor times the median of the four steps around
+/// it (at least 1e-3 of the median of all nonzero steps).
+std::vector<char> aux_jump_flags(const HybridData &d, const std::vector<double> &steps,
+                                 double jump_factor) {
+    std::vector<double> all;
+    for (const double s : steps) {
+        if (s > 0) {
+            all.push_back(s);
+        }
+    }
     const double median = aux_median(all);
-    d.jump.assign(steps.size(), 0);
+    std::vector<char> jump(steps.size(), 0);
     for (int64_t r = 0; r < d.R; ++r) {
         const int64_t last = d.length[std::size_t(r)] - 1; // the steps of the run: 0 .. last - 1
         for (int64_t k = 0; k < last; ++k) {
@@ -535,13 +560,18 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
                 }
             }
             const double local = std::max(aux_median(around), 1e-3 * median);
-            d.jump[std::size_t(r * (d.K - 1) + k)] =
+            jump[std::size_t(r * (d.K - 1) + k)] =
                 median > 0 && steps[std::size_t(r * (d.K - 1) + k)] > jump_factor * local;
         }
     }
-    // the derivatives inside the stretches between jumps
+    return jump;
+}
+
+/// The derivatives dx (R, K, n) inside the stretches between jumps (NaN elsewhere): second order,
+/// central inside, one-sided of three points at the ends; two points: first order.
+Tensor aux_derivatives(const HybridData &d) {
+    const Samples at(d);
     std::vector<double> dx(std::size_t(d.R * d.K * d.n), std::nan(""));
-    // (second order: central inside, one-sided of three points at the ends; two points: first)
     for (const auto &[r, s0, s1] : aux_stretches(d)) {
         if (s1 - s0 < 2) {
             continue;
@@ -563,101 +593,105 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
             }
         }
     }
-    d.dx = Tensor::like(d.x, dx, {d.R, d.K, d.n});
-    return d;
+    return Tensor::like(d.x, dx, {d.R, d.K, d.n});
 }
 
 
-// The Clusters ------------------------------------------------------------------------------------
+// The Steps of the Clusters -----------------------------------------------------------------------
 
-HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdentify &alg) {
-    const Tensor Z = aux_regressors(d);
-    const int64_t q = Z.shape()[2], P = d.R * d.K;
-    const int64_t W = alg.window > 0 ? alg.window : 2 * q + 1;
-    const auto [local, points] = aux_local_models(d, Z, W);
-    if (points.empty()) {
-        CORA_FAIL(Error::wrong_value, "identify: no stretch between jumps holds a window of " +
-                                          std::to_string(W) + " points");
+/// The window of points of a local model: the given one, or 2 q + 1 for the regressors of length q.
+int64_t aux_window(const alg::HybridIdentify &alg, const Tensor &Z) {
+    return alg.window > 0 ? alg.window : 2 * Z.shape()[2] + 1;
+}
+
+/// The clusters of the labels, with the models fit to them and their error: the labels refined by
+/// the models of C clusters.
+HybridClusters aux_refined(const HybridData &d, const Tensor &Z, std::vector<int64_t> labels,
+                           int64_t C) {
+    HybridClusters c;
+    c.models = aux_refine(d, Z, labels, C);
+    c.labels = std::move(labels);
+    c.error = aux_error(d, c.models, c.labels);
+    return c;
+}
+
+/// The labels of every point (R K) from k-means of the local models F of the points that have
+/// one; -1 for the others.
+std::vector<int64_t> aux_kmeans_labels(const HybridData &d, const Tensor &F,
+                                       const std::vector<int64_t> &points, int64_t C,
+                                       const alg::HybridIdentify &alg) {
+    const KMeans km = kmeans(F, C, {.replicates = alg.replicates, .seed = uint64_t(alg.seed)});
+    std::vector<int64_t> labels(std::size_t(d.R * d.K), -1);
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        labels[std::size_t(points[i])] = km.labels[i];
     }
-    const Tensor F = aux_standardized(local);
-    // more clusters until the error improves by less than the threshold
-    HybridClusters best;
-    double previous = 0;
-    const auto refined = [&](std::vector<int64_t> labels, int64_t C) {
-        HybridClusters c;
-        c.models = aux_refine(d, Z, labels, C);
-        c.labels = std::move(labels);
-        c.error = aux_error(d, c.models, c.labels);
-        return c;
-    };
-    // C clusters: from k-means, and from the clusters before split; the better one
-    for (int64_t C = 1; C <= std::min<int64_t>(alg.max_locations, int64_t(points.size())); ++C) {
-        const KMeans km = kmeans(F, C, {.replicates = alg.replicates, .seed = uint64_t(alg.seed)});
-        std::vector<int64_t> labels(std::size_t(P), -1);
-        for (std::size_t i = 0; i < points.size(); ++i) {
-            labels[std::size_t(points[i])] = km.labels[i];
-        }
-        HybridClusters c = refined(labels, C);
-        if (C > 1) {
-            HybridClusters split = refined(aux_split(d, Z, best, C - 1), C);
-            if (split.error < c.error) {
-                c = std::move(split);
-            }
-            const double gain =
-                (previous - c.error) / std::max(0.5 * (previous + c.error), numerics::kTiny);
-            if (previous <= numerics::kZeroError || gain <= alg.threshold) {
-                break;
-            }
-        }
-        previous = c.error;
-        best = std::move(c);
-    }
-    return best;
+    return labels;
+}
+
+/// Whether the search ends: the error was zero, or it improved by at most the threshold
+/// (relative to the mean of the two errors).
+bool aux_converged(double previous, double error, double threshold) {
+    const double gain = (previous - error) / std::max(0.5 * (previous + error), numerics::kTiny);
+    return previous <= numerics::kZeroError || gain <= threshold;
 }
 
 
-// The Automaton -----------------------------------------------------------------------------------
+// The Steps of the Automaton ----------------------------------------------------------------------
 
-HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters &c) {
-    const int64_t n = d.n, C = c.models.shape()[0];
-    const std::vector<int64_t> labels = aux_filled(d, c.labels);
+/// The observed switches and jumps, (from, to, jump) with their crossing points, and the points
+/// of every cluster.
+struct Crossings {
+    std::map<std::tuple<int64_t, int64_t, bool>, Crossing> crossings;
+    std::vector<std::vector<std::vector<double>>> members;
+};
+
+/// The crossings and the members of the C clusters from the labels of the points.
+Crossings aux_crossings(const HybridData &d, const std::vector<int64_t> &labels, int64_t C) {
     const std::vector<double> x = d.x.data();
     const auto point = [&](int64_t r, int64_t k) {
-        return std::vector<double>(x.begin() + long((r * d.K + k) * n),
-                                   x.begin() + long((r * d.K + k + 1) * n));
+        return std::vector<double>(x.begin() + long((r * d.K + k) * d.n),
+                                   x.begin() + long((r * d.K + k + 1) * d.n));
     };
-    // the crossings: (from, to, jump) and their points; the points of every cluster
-    std::map<std::tuple<int64_t, int64_t, bool>, Crossing> crossings;
-    std::vector<std::vector<std::vector<double>>> members(static_cast<std::size_t>(C));
+    Crossings out;
+    out.members.resize(static_cast<std::size_t>(C));
+    // every valid point belongs to its cluster; a change of cluster or a jump is a crossing
     for (int64_t r = 0; r < d.R; ++r) {
         for (int64_t k = 0; k < d.length[std::size_t(r)]; ++k) {
             const int64_t li = labels[std::size_t(r * d.K + k)];
             if (li < 0) {
                 continue;
             }
-            members[std::size_t(li)].push_back(point(r, k));
+            out.members[std::size_t(li)].push_back(point(r, k));
             if (k + 1 >= d.length[std::size_t(r)]) {
                 continue;
             }
+            // the next point decides whether the run crosses to another cluster
             const int64_t lj = labels[std::size_t(r * d.K + k + 1)];
             const bool jump = d.jump[std::size_t(r * (d.K - 1) + k)];
             if (lj < 0 || (lj == li && !jump)) {
                 continue;
             }
-            Crossing &cr = crossings[{li, lj, jump}];
+            Crossing &cr = out.crossings[{li, lj, jump}];
             cr.before.push_back(point(r, k));
             cr.after.push_back(point(r, k + 1));
         }
     }
-    // the exit surface of every crossing: the midpoints of a switch, the points before a jump
-    struct Exit {
-        int64_t from, to;
-        std::vector<double> w;
-        double d;
-        std::optional<LinearReset> reset;
-    };
+    return out;
+}
+
+/// The exit of a location: its surface w' x <= d to the location `to`, with the reset of a jump.
+struct Exit {
+    int64_t from, to;
+    std::vector<double> w;
+    double d;
+    std::optional<LinearReset> reset;
+};
+
+/// The exit surface of every crossing: through the midpoints of a switch, the points before a jump.
+std::vector<Exit> aux_exits(const HybridData &d, const Crossings &cs) {
+    const int64_t n = d.n;
     std::vector<Exit> exits;
-    for (const auto &[key, cr] : crossings) {
+    for (const auto &[key, cr] : cs.crossings) {
         const auto [from, to, jump] = key;
         std::vector<std::vector<double>> on = cr.before;
         if (!jump) {
@@ -669,15 +703,19 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
             }
         }
         // the plane of the points, oriented by those of the location and beyond it
-        const Tensor inside = aux_rows(d.x, members[std::size_t(from)], n);
-        const Tensor outside = aux_rows(d.x, jump ? cr.after : members[std::size_t(to)], n);
+        const Tensor inside = aux_rows(d.x, cs.members[std::size_t(from)], n);
+        const Tensor outside = aux_rows(d.x, jump ? cr.after : cs.members[std::size_t(to)], n);
         auto [w, dd] = aux_surface(d.x, on, inside, outside, n);
         exits.push_back({from, to, w, dd,
                          jump ? std::optional<LinearReset>(aux_reset(d.x, cr, n)) : std::nullopt});
     }
-    // every exit moved out to hold the points of its location and the states it is entered with
-    std::vector<std::vector<std::vector<double>>> held = members;
-    for (const auto &[key, cr] : crossings) {
+    return exits;
+}
+
+/// Moves every exit out to hold the points of its location and the states it is entered with.
+void aux_move_out(std::vector<Exit> &exits, const Crossings &cs, int64_t n) {
+    std::vector<std::vector<std::vector<double>>> held = cs.members;
+    for (const auto &[key, cr] : cs.crossings) {
         held[std::size_t(std::get<1>(key))].insert(held[std::size_t(std::get<1>(key))].end(),
                                                    cr.after.begin(), cr.after.end());
     }
@@ -692,7 +730,13 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
         }
         e.d = std::max(e.d, most);
     }
-    // the locations: the invariant bounded by the exits, the guards on them
+}
+
+/// The locations of the clusters: the invariant bounded by the exits, the guards on them, the
+/// flow x' = A x + B u + c of the cluster model.
+std::vector<Location> aux_locations(const HybridData &d, const HybridClusters &c,
+                                    const std::vector<Exit> &exits) {
+    const int64_t n = d.n, C = c.models.shape()[0];
     std::vector<Location> locations;
     for (int64_t l = 0; l < C; ++l) {
         std::vector<double> A, b;
@@ -724,6 +768,105 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
         locations.emplace_back("location " + std::to_string(l + 1), invariant, transitions, flow,
                                cl);
     }
+    return locations;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The Data ----------------------------------------------------------------------------------------
+
+/// The data of the trajectories: the runs of every sample, the jumps of steps longer than
+/// jump_factor times the median step (in units of the spread of each state), and the derivatives
+/// between the jumps.
+HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) {
+    // 1. the trajectories at a uniform sampling time
+    const Trajectory T =
+        trajectories.constant_time_step() ? trajectories : trajectories.uniform_time_step();
+    // 2. refused without states
+    if (!T.x()) {
+        CORA_FAIL(Error::wrong_value, "identify: the trajectories need the states");
+    }
+    // 3. the runs: states, inputs, sampling time and valid points
+    HybridData d = aux_runs(T);
+    // 4. the spread of every state
+    const std::vector<double> sd = aux_spread(d);
+    // 5. the length of every step, in units of that spread
+    const std::vector<double> steps = aux_step_lengths(d, sd);
+    // 6. the jumps: steps longer than jump_factor times the median of those around them
+    d.jump = aux_jump_flags(d, steps, jump_factor);
+    // 7. the derivatives inside the stretches between jumps
+    d.dx = aux_derivatives(d);
+    // 8. the data
+    return d;
+}
+
+
+// The Clusters ------------------------------------------------------------------------------------
+
+/// The clustering of the points by their local affine models (k-means, then k-plane), the number
+/// of clusters the least one whose error the next does not improve by more than `threshold`.
+// NOLINT(length): the search over the number of clusters, one statement per step
+HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdentify &alg) {
+    // 1. the regressors [x; 1; u] of every point
+    const Tensor Z = aux_regressors(d);
+    // 2. the window of points of a local model
+    const int64_t W = aux_window(alg, Z);
+    // 3. the local affine models and the points that have one
+    const auto [local, points] = aux_local_models(d, Z, W);
+    // 4. refused where no stretch between jumps holds a window
+    if (points.empty()) {
+        CORA_FAIL(Error::wrong_value, "identify: no stretch between jumps holds a window of " +
+                                          std::to_string(W) + " points");
+    }
+    // 5. the models standardized, to cluster them
+    const Tensor F = aux_standardized(local);
+    // 6. the best clusters so far, and their error
+    HybridClusters best;
+    double previous = 0;
+    // 7. more clusters until the error improves by less than the threshold
+    for (int64_t C = 1; C <= std::min<int64_t>(alg.max_locations, int64_t(points.size())); ++C) {
+        // 7.a the clusters of k-means on the local models, refined
+        HybridClusters c = aux_refined(d, Z, aux_kmeans_labels(d, F, points, C, alg), C);
+        // 7.b from the second count on, the better of them and the clusters before split
+        if (C > 1) {
+            HybridClusters split = aux_refined(d, Z, aux_split(d, Z, best, C - 1), C);
+            if (split.error < c.error) {
+                c = std::move(split);
+            }
+        }
+        // 7.c the search ends where the error no longer improves enough
+        if (C > 1 && aux_converged(previous, c.error, alg.threshold)) {
+            break;
+        }
+        // 7.d these clusters are the best so far
+        previous = c.error;
+        best = std::move(c);
+    }
+    // 8. the best clusters
+    return best;
+}
+
+
+// The Automaton -----------------------------------------------------------------------------------
+
+/// The automaton of the clusters: one location per cluster with its affine flow; an exit surface
+/// (a hyperplane) per observed switch or jump between two locations, which bounds the invariant of
+/// the source and is the guard; the reset the identity, or for a jump the affine map fit to it.
+HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters &c) {
+    // 1. the cluster of every point, the gaps between valid points filled
+    const std::vector<int64_t> labels = aux_filled(d, c.labels);
+    // 2. the switches and jumps between clusters, and the points of every cluster
+    const Crossings cs = aux_crossings(d, labels, c.models.shape()[0]);
+    // 3. the exit surface of every crossing
+    std::vector<Exit> exits = aux_exits(d, cs);
+    // 4. every exit moved out to hold the points of its location and the states it is entered with
+    aux_move_out(exits, cs, d.n);
+    // 5. the locations: the invariant bounded by the exits, the guards on them
+    const std::vector<Location> locations = aux_locations(d, c, exits);
+    // 6. the automaton
     return HybridAutomaton("identified", locations);
 }
 

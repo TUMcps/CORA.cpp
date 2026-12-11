@@ -1,4 +1,4 @@
-// priv_text - a helper of the functions of Tensor that several files share
+// priv_text - a shape as text
 //
 // See also: priv_text.cpp
 

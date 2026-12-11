@@ -1,4 +1,4 @@
-// priv_rpow - a helper of the functions of Expr that several files share
+// priv_rpow - the range of a real power
 //
 // See also: priv_rpow.h
 
@@ -25,6 +25,7 @@ namespace cora::tensor {
 
 /// a^p for a real exponent: increasing for p > 0 on a >= 0, decreasing for p < 0 on a > 0.
 Range priv_rpow(const Range &a, double p) {
+    // 1. no enclosure where the base leaves the domain of the power
     for (const double l : a.lo.data()) {
         if (!(l > 0 || (p > 0 && l >= 0))) {
             CORA_FAIL(Error::out_of_domain,
@@ -32,12 +33,15 @@ Range priv_rpow(const Range &a, double p) {
                       "the interval is too large for this dynamics");
         }
     }
+    // 2. the exponent 1/2 is the square root of the bounds
     if (p == 0.5) {
         return {a.lo.sqrt(), a.hi.sqrt()};
     }
+    // 3. a positive exponent keeps the order of the bounds
     if (p > 0) {
         return {a.lo.pow(p), a.hi.pow(p)};
     }
+    // 4. a negative exponent reverses it
     return {a.hi.pow(p), a.lo.pow(p)};
 }
 

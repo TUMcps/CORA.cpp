@@ -1,13 +1,12 @@
-// priv_guard_intersect_zono_girard - the guard intersection of zonoGirard, as CORALean defines it
+// priv_guard_intersect_zono_girard - the guard intersection by the cut of the plane images
 //
 // For each basis vector l, each set is mapped to the zonogon S = [n'; l'] Z (the plane image of
 // Girard and Le Guernic, HSCC 2008), and the upper end of the cut of S by the line x = gamma is
 // the least dual bound over the slopes of its generators: for a multiplier mu, h_S(-mu, 1) + mu
-// gamma, the support function rounded up (Location.zonoGirardUpperFloat). The cuts of all sets are
+// gamma, the support function rounded up. The cuts of all sets are
 // united per basis as the interval [-U(-l), U(l)], and mapped back by the basis. The guard's
-// inequalities then cut the interval (a constrained zonotope, rescaled), which CORALean does not
-// define yet. An interval with an end below its other end is an empty cut: CORALean assumes none,
-// and the part is dropped.
+// inequalities then cut the interval (a constrained zonotope, rescaled). An interval with an end
+// below its other end is an empty cut, and the part is dropped.
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
@@ -17,7 +16,7 @@
 //           R - the sets that cross the guard
 //           guard - a hyperplane n'x = gamma with inequalities
 //           B - the bases (n, n)
-//           dense - a generator per axis in every interval, as CORALean's Interval.zonotope
+//           dense - true: a generator per axis in every interval; optional, default false
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -37,6 +36,7 @@
 
 // CORA authors: Stefan Liu, Niklas Kochdumper
 // CORA: hybridDynamics/@location/guardIntersect_zonoGirard.m
+// CORALean: HybridDynamics/Operations/GuardIntersectZonoGirardFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -66,7 +66,7 @@ namespace cora::dynamics {
 namespace {
 // The dual bound ----------------------------------------------------------------------------------
 
-/// The upper end of l'x over the states x of Z with n'x = gamma (zonoGirardUpperFloat).
+/// The upper end of l'x over the states x of Z with n'x = gamma.
 double aux_upper(const Zonotope &Z, const Tensor &normal, double gamma, const Tensor &l) {
     // the plane image [n'; l'] Z, a zonogon
     const Zonotope S =
@@ -139,7 +139,7 @@ Box aux_joined(const std::vector<Set> &R, const Tensor &normal, double gamma, co
     return {lo, hi};
 }
 
-/// CORA's aux_tightenSet: the zonotope cut by the inequalities P of the guard; none if it misses.
+/// The zonotope cut by the inequalities P of the guard; none if it misses.
 std::optional<Zonotope> aux_tighten(const Zonotope &Z, const Polytope &P) {
     if (!P.is_intersecting(Z, "approx", numerics::kGuardMeet)) {
         return std::nullopt;
@@ -148,10 +148,20 @@ std::optional<Zonotope> aux_tighten(const Zonotope &Z, const Polytope &P) {
     ConZonotope tight = cz;
     try {
         tight = cz.rescale("iter");
-    } catch (const Error &) { // CORA falls back to the linear programs
+    } catch (const Error &) { // the linear programs are the fallback
         tight = cz.rescale("exact");
     }
     return Zonotope(tight.c(), tight.generators());
+}
+
+/// Whether an interval has an end below its other end, in some entry: an empty cut.
+bool aux_inverted(const Box &box) {
+    for (std::size_t k = 0; k < box.first.size(); ++k) {
+        if (box.first[k] > box.second[k]) {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace
@@ -159,43 +169,48 @@ std::optional<Zonotope> aux_tighten(const Zonotope &Z, const Polytope &P) {
 
 // ===========================================  MAIN  =========================================== //
 
+/// The enclosure of the cut of the sets R by the hyperplane guard, per basis in B, then cut by the
+/// inequalities of the guard; none if every part is empty.
+// NOLINT(length): the steps of one basis, one statement each
 std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
                                                     const Polytope &guard,
                                                     const std::vector<Tensor> &B, bool dense) {
+    // 1. the normal and the offset of the hyperplane n'x = gamma
     const Tensor normal = guard.Ae().slice(-2, 0, 1).matrix_transpose();
     const double gamma = guard.be().data()[0];
+    // 2. whether the guard has inequalities besides the hyperplane
     const bool inequalities = guard.A().shape()[0] > 0;
+    // 3. the parts of the bundle
     std::vector<Zonotope> parts;
-
-
-    // The intervals per basis ---------------------------------------------------------------------
-
+    // 4. one part per basis
     for (const Tensor &basis : B) {
+        // 4.a the cuts of all sets as one interval along the basis
         const Box box = aux_joined(R, normal, gamma, basis);
-        const std::vector<double> &lo = box.first, &hi = box.second;
-        // an interval with inverted ends is an empty cut
-        for (std::size_t k = 0; k < lo.size(); ++k) {
-            if (lo[k] > hi[k]) {
-                return std::nullopt;
-            }
+        // 4.b an interval with inverted ends is an empty cut
+        if (aux_inverted(box)) {
+            return std::nullopt;
         }
-        Zonotope Z = priv_box_zonotope(lo, hi, basis, dense).linear_map(basis);
-        // a basis that is not orthogonal adds the interval enclosure of (I - B B') x
+        // 4.c the interval back in the state space
+        Zonotope Z = priv_box_zonotope(box.first, box.second, basis, dense).linear_map(basis);
+        // 4.d widened by the interval of (I - B B') x, for a basis orthogonal only up to rounding
         if (const auto defect = priv_defect(basis, R, dense)) {
             Z = Z.plus(*defect);
         }
-        if (inequalities) {
-            const std::optional<Zonotope> cut = aux_tighten(Z, Polytope(guard.A(), guard.b()));
-            if (!cut) {
-                continue; // CORA drops the basis
-            }
-            Z = *cut;
+        // 4.e the part cut by the inequalities of the guard, if it has any
+        const std::optional<Zonotope> part =
+            inequalities ? aux_tighten(Z, Polytope(guard.A(), guard.b())) : std::optional(Z);
+        // 4.f the basis is dropped where that cut is empty
+        if (!part) {
+            continue;
         }
-        parts.push_back(std::move(Z));
+        // 4.g the part
+        parts.push_back(*part);
     }
+    // 5. no enclosure without a part
     if (parts.empty()) {
         return std::nullopt;
     }
+    // 6. one part is a zonotope, several are their bundle
     return priv_bundle(std::move(parts));
 }
 

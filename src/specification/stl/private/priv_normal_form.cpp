@@ -69,12 +69,17 @@ std::pair<Stl, int64_t> aux_rewrite(const Stl &phi, StlKind outer, StlKind inner
 
 // ===========================================  MAIN  =========================================== //
 
+/// The conjunctive or disjunctive normal form of phi, by distribution until a pass changes nothing.
 Stl priv_normal_form(const Stl &phi, StlKind outer, StlKind inner, StlNnf nnf) {
+    // 1. the formula in negation normal form, unless it is given in it
     Stl res = nnf == StlNnf::given ? phi : phi.negation_normal_form();
-    // the passes until nothing is distributed any more
+    // 2. the passes until nothing is distributed any more
     while (true) {
+        // 2.a one pass: the rewritten formula and the number of distributions made
         auto [next, cnt] = aux_rewrite(res, outer, inner);
+        // 2.b the rewritten formula
         res = next;
+        // 2.c the normal form, once a pass distributes nothing
         if (cnt == 0) {
             return res;
         }

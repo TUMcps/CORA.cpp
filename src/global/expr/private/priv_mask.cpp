@@ -1,4 +1,14 @@
-// priv_mask - a helper of the functions of Expr that several files share
+// priv_mask - a mask tensor of 0 and 1 from decisions on the host
+//
+// Syntax:
+//           Tensor m = priv_mask(like, flags);
+//
+// Inputs:
+//           like - the tensor whose shape and backend the mask follows (...)
+//           flags - 1 where the entry is set, else 0, one per entry of like
+//
+// Outputs:
+//           m - the mask (...)
 //
 // See also: priv_mask.h
 
@@ -25,6 +35,7 @@ namespace cora::tensor {
 /// The mask of `like`'s shape with 1 where the flag is set: a decision made on the host values,
 /// applied as a product so that the values stay on the tensor.
 Tensor priv_mask(const Tensor &like, const std::vector<double> &flags) {
+    // 1. the flags as a tensor of the shape and backend of `like`
     return Tensor::like(like, flags, like.shape());
 }
 

@@ -1,4 +1,4 @@
-// priv_bounds - a helper of the functions of Expr that several files share
+// priv_bounds - the bounds of a range as host vectors
 //
 // See also: priv_bounds.cpp
 

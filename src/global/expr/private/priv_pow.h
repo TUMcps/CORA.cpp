@@ -1,4 +1,4 @@
-// priv_pow - a helper of the functions of Expr that several files share
+// priv_pow - the range of an integer power
 //
 // See also: priv_pow.cpp
 

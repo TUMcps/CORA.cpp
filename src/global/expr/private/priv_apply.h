@@ -1,4 +1,4 @@
-// priv_apply - a helper of the functions of Expr that several files share
+// priv_apply - the value and the range of one node of an expression from those of its operands
 //
 // See also: priv_apply.cpp
 

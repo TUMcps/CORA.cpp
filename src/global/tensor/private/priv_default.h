@@ -1,4 +1,4 @@
-// priv_default - a helper of the functions of Tensor that several files share
+// priv_default - the default backend and this thread's backend scope
 //
 // See also: priv_default.cpp
 

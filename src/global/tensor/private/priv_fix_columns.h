@@ -1,4 +1,4 @@
-// priv_fix_columns - a helper of the functions of Tensor that several files share
+// priv_fix_columns - the sign convention of the columns of U and V of svd and eigh
 //
 // See also: priv_fix_columns.cpp
 

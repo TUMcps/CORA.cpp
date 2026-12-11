@@ -1,4 +1,4 @@
-// priv_tan - a helper of the functions of Expr that several files share
+// priv_tan - the range of the tangent
 //
 // See also: priv_tan.h
 
@@ -30,7 +30,9 @@ namespace cora::tensor {
 
 /// tan is increasing between its poles pi/2 + k pi; a range that holds a pole has no enclosure.
 Range priv_tan(const Range &a) {
+    // 1. the bounds on the host
     const auto [lo, hi] = priv_bounds(a);
+    // 2. no enclosure where a range holds a pole or is as wide as the period
     for (std::size_t i = 0; i < lo.size(); ++i) {
         if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < kPi)) {
             CORA_FAIL(Error::out_of_domain,
@@ -38,6 +40,7 @@ Range priv_tan(const Range &a) {
                       "too large for this dynamics");
         }
     }
+    // 3. tan of the bounds
     return {a.lo.tan(), a.hi.tan()};
 }
 

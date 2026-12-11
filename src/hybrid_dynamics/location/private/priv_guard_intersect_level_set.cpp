@@ -1,7 +1,7 @@
-// priv_guard_intersect_level_set - the enclosure of a level set guard crossing, as CORA's method
+// priv_guard_intersect_level_set - the enclosure of a level set guard crossing
 //
 // The union of the intervals of the sets, each contracted to the guard (kept as it is where that
-// fails, as CORA's try), as a polynomial zonotope, intersected with the guard (LevelSet::intersect)
+// fails), as a polynomial zonotope, intersected with the guard (LevelSet::intersect)
 // [1, Sec. 3.2]. Only the instances with level set guards run this file.
 //
 // Syntax:
@@ -44,28 +44,49 @@ using namespace cora::sets;
 
 namespace cora::dynamics {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The interval of a set contracted to the guard; the interval itself where the contraction
+/// fails or is empty (domain tightening needs equalities).
+Interval aux_contracted(const Set &S, const LevelSet &guard) {
+    Interval I = S->interval();
+    try {
+        if (const std::optional<Interval> tight = guard.tighten_domain(I)) {
+            I = *tight;
+        }
+    } catch (const Error &) {
+        I = S->interval();
+    }
+    return I;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
+/// The enclosure of the sets R meeting the level set guard: the polynomial zonotope of the union of
+/// their intervals, each contracted to the guard, intersected with the guard; none if empty.
 std::optional<Set> priv_guard_intersect_level_set(const std::vector<Set> &R,
                                                   const LevelSet &guard) {
+    // 1. the union of the intervals of the sets, none before the first
     std::optional<Interval> box;
+    // 2. each set's interval, contracted to the guard, joined to the union
     for (const Set &S : R) {
-        Interval I = S->interval();
-        try {
-            // domain tightening needs equalities; an empty contraction keeps the interval as well
-            if (const std::optional<Interval> tight = guard.tighten_domain(I)) {
-                I = *tight;
-            }
-        } catch (const Error &) {
-            I = S->interval(); // CORA's try: the interval stays as it is
-        }
+        // 2.a the interval of the set, contracted to the guard
+        const Interval I = aux_contracted(S, guard);
+        // 2.b joined with the union so far
         box = box ? box->unite(I) : I;
     }
+    // 3. the guard intersected with the polynomial zonotope of the union
     const std::optional<PolyZonotope> P = guard.intersect(PolyZonotope(*box));
+    // 4. no enclosure where the intersection is empty
     if (!P) {
         return std::nullopt;
     }
+    // 5. the enclosure
     return Set(*P);
 }
 

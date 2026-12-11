@@ -1,4 +1,20 @@
-// priv_apply - a helper of the functions of Expr that several files share
+// priv_apply - the value and the range of one node of an expression from those of its operands
+//
+// The value of a node of an expression from the values of its operands, on tensors or on ranges
+// (the lower and the upper bound). A node has an operation, a constant and an index (the exponent
+// of a power).
+//
+// Syntax:
+//           Tensor v = priv_apply(n, a, b);
+//           Range v = priv_apply(n, a, b);
+//
+// Inputs:
+//           n - the node: its operation, its constant and its index
+//           a - the value of the first operand (...), or its range
+//           b - the value of the second operand (...), or its range; unused by a unary operation
+//
+// Outputs:
+//           v - the value of the node (...), or its range
 //
 // See also: priv_apply.h
 
@@ -37,8 +53,10 @@ namespace cora::tensor {
 
 // On tensors --------------------------------------------------------------------------------------
 
-/// The value of a node from the values of its operands.
+/// The value of a node from the values of its operands, computed on tensors.
+// NOLINT(length): one case per operation
 Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
+    // 1. the operation of the node, applied to its operands
     switch (n.op) {
     case ExprOp::add:
         return a + b;
@@ -48,7 +66,6 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
         return a.multiply(b);
     case ExprOp::div:
         return a.divide(b);
-    // the unary operations
     case ExprOp::neg:
         return a * -1.0;
     case ExprOp::pow:
@@ -56,6 +73,7 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
     case ExprOp::rpow:
         return n.value == 0.5 ? a.sqrt() : a.pow(n.value);
     case ExprOp::sin:
+        // the trigonometric functions and their inverses
         return a.sin();
     case ExprOp::cos:
         return a.cos();
@@ -65,15 +83,14 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
         return a.exp();
     case ExprOp::log:
         return a.log();
-    // the inverse trigonometric functions
     case ExprOp::asin:
         return a.asin();
     case ExprOp::acos:
         return a.acos();
     case ExprOp::atan:
         return a.atan();
-    // the hyperbolic functions and their inverses
     case ExprOp::sinh:
+        // the hyperbolic functions and their inverses
         return a.sinh();
     case ExprOp::cosh:
         return a.cosh();
@@ -88,14 +105,17 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
     default:
         break;
     }
+    // 2. no other operation exists
     CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
 }
 
 
 // On ranges ---------------------------------------------------------------------------------------
 
-/// The same over intervals.
+/// The range of a node from the ranges of its operands.
+// NOLINT(length): one case per operation
 Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
+    // 1. the operation of the node, applied to its operand ranges
     switch (n.op) {
     case ExprOp::add:
         return a + b;
@@ -105,7 +125,6 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
         return a * b;
     case ExprOp::div:
         return priv_div(a, b);
-    // the unary operations
     case ExprOp::neg:
         return {a.hi * -1.0, a.lo * -1.0};
     case ExprOp::pow:
@@ -113,6 +132,7 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
     case ExprOp::rpow:
         return priv_rpow(a, n.value);
     case ExprOp::sin:
+        // the trigonometric functions and their inverses
         return priv_trig(a, false);
     case ExprOp::cos:
         return priv_trig(a, true);
@@ -122,15 +142,14 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
         return {a.lo.exp(), a.hi.exp()};
     case ExprOp::log:
         return priv_interval_function(&Interval::log, a);
-    // the inverse trigonometric functions
     case ExprOp::asin:
         return priv_interval_function(&Interval::asin, a);
     case ExprOp::acos:
         return priv_interval_function(&Interval::acos, a);
     case ExprOp::atan:
         return priv_interval_function(&Interval::atan, a);
-    // the hyperbolic functions and their inverses
     case ExprOp::sinh:
+        // the hyperbolic functions and their inverses
         return priv_interval_function(&Interval::sinh, a);
     case ExprOp::cosh:
         return priv_interval_function(&Interval::cosh, a);
@@ -145,6 +164,7 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
     default:
         break;
     }
+    // 2. no other operation exists
     CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
 }
 

@@ -1,4 +1,4 @@
-// priv_has_peak - a helper of the functions of Expr that several files share
+// priv_has_peak - whether an interval holds a peak of the sine
 //
 // See also: priv_has_peak.h
 
@@ -24,6 +24,7 @@ namespace cora::tensor {
 
 /// Whether the interval [lo, hi] contains a point of the form offset + 2 pi k.
 bool priv_has_peak(double lo, double hi, double offset) {
+    // 1. a point offset + 2 pi k lies in [lo, hi] if some integer k does
     return std::ceil((lo - offset) / (2 * kPi)) <= std::floor((hi - offset) / (2 * kPi));
 }
 

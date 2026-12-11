@@ -17,8 +17,7 @@
 //           guard - the guard (any polytope)
 //           B - the bases (n, n)
 //           box - how a cut is boxed (alg::CutBox), fm_passes - the passes of fm and both
-//           dense - a generator per axis in every interval, as for an interval converted to a
-//             zonotope
+//           dense - true: a generator per axis in every interval; optional, default false
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -54,44 +53,70 @@ using namespace cora::sets;
 
 namespace cora::dynamics {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The union of the intervals of the sets in the basis with the transpose Bt; none if every
+/// interval is empty.
+std::optional<Interval> aux_union_in_basis(const std::vector<Set> &R, const Tensor &Bt) {
+    std::optional<Interval> I;
+    for (const Set &S : R) {
+        const Interval hull = S->linear_map(Bt)->interval();
+        if (!hull.is_empty()) {
+            I = I ? I->unite(hull) : hull;
+        }
+    }
+    return I;
+}
+
+/// An interval of the basis as a zonotope back in the state space, plus the defect if there is one.
+Zonotope aux_in_state_space(const Interval &I, const Tensor &basis,
+                            const std::optional<Zonotope> &defect, bool dense) {
+    Zonotope Z = priv_box_zonotope(I, dense).linear_map(basis);
+    if (defect) {
+        Z = Z.plus(*defect);
+    }
+    return Z;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
+/// The enclosure of the sets R meeting the guard, per basis in B; none if a cut is empty.
+// NOLINT(length): the steps of one basis, one statement each
 std::optional<Set> priv_guard_intersect_nondet_guard(const std::vector<Set> &R,
                                                      const Polytope &guard,
                                                      const std::vector<Tensor> &B, alg::CutBox box,
                                                      int fm_passes, bool dense) {
+    // 1. the members of the bundle
     std::vector<Zonotope> parts;
+    // 2. one member per basis
     for (const Tensor &basis : B) {
-        // the union of the intervals of the sets in the basis, back in the state space
+        // 2.a the transposed basis, to map the sets into it
         const Tensor Bt = basis.matrix_transpose();
-        std::optional<Interval> I;
-        for (const Set &S : R) {
-            const Interval hull = S->linear_map(Bt)->interval();
-            if (!hull.is_empty()) {
-                I = I ? I->unite(hull) : hull;
-            }
-        }
+        // 2.b the union of the intervals of the sets in the basis
+        const std::optional<Interval> I = aux_union_in_basis(R, Bt);
+        // 2.c no enclosure where every set is empty
         if (!I) {
             return std::nullopt;
         }
+        // 2.d the interval of (I - B B') x, for a basis that is orthogonal only up to rounding
         const std::optional<Zonotope> defect = priv_defect(basis, R, dense);
-        Zonotope Z = priv_box_zonotope(*I, dense).linear_map(basis);
-        if (defect) {
-            Z = Z.plus(*defect);
-        }
-        // its cut by the guard, boxed in the same basis
-        const ConZonotope cz(Z);
-        const Interval cut = priv_box_cut(cz.cut(guard).linear_map(Bt), box, fm_passes);
+        // 2.e the union back in the state space, widened by the defect
+        const Zonotope Z = aux_in_state_space(*I, basis, defect, dense);
+        // 2.f the interval of the cut of that zonotope by the guard, in the basis
+        const Interval cut = priv_box_cut(ConZonotope(Z).cut(guard).linear_map(Bt), box, fm_passes);
+        // 2.g an empty part leaves no enclosure
         if (cut.is_empty()) {
-            return std::nullopt; // CORA drops an empty part, and so the set
+            return std::nullopt;
         }
-        Zonotope member = priv_box_zonotope(cut, dense).linear_map(basis);
-        if (defect) {
-            member = member.plus(*defect);
-        }
-        parts.push_back(std::move(member));
+        // 2.h the cut back in the state space, widened by the defect
+        parts.push_back(aux_in_state_space(cut, basis, defect, dense));
     }
+    // 3. one member is a zonotope, several are their bundle
     return priv_bundle(std::move(parts));
 }
 

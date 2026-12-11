@@ -1,4 +1,4 @@
-// priv_mask - a helper of the functions of Expr that several files share
+// priv_mask - a mask tensor of 0 and 1 from decisions on the host
 //
 // See also: priv_mask.cpp
 

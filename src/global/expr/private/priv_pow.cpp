@@ -1,4 +1,4 @@
-// priv_pow - a helper of the functions of Expr that several files share
+// priv_pow - the range of an integer power
 //
 // See also: priv_pow.h
 
@@ -26,26 +26,45 @@
 
 namespace cora::tensor {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
 
-Range priv_pow(const Range &a, int n) {
-    if (n < 0) {
-        return priv_div(Range(priv_constant(a.lo, 1.0)), priv_pow(a, -n));
-    }
-    if (n == 0) {
-        return Range(priv_constant(a.lo, 1.0));
-    }
-    const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
-    if (n % 2 == 1) {
-        return {p, q}; // odd powers grow
-    }
-    // An even power dips to 0 where the range contains 0.
+/// 1 where the range of an element does not contain 0, else 0.
+std::vector<double> aux_away_from_zero(const Range &a) {
     const std::vector<double> lo = a.lo.data(), hi = a.hi.data();
     std::vector<double> keep(lo.size());
     for (std::size_t i = 0; i < lo.size(); ++i) {
         keep[i] = !(lo[i] <= 0 && hi[i] >= 0);
     }
+    return keep;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// The range of a^n for an integer n: the reciprocal for n < 0, the point 1 for n = 0, monotone for
+/// an odd n, and dipping to 0 where the range contains 0 for an even n.
+Range priv_pow(const Range &a, int n) {
+    // 1. a negative power is the reciprocal of the positive one
+    if (n < 0) {
+        return priv_div(Range(priv_constant(a.lo, 1.0)), priv_pow(a, -n));
+    }
+    // 2. the zeroth power is 1
+    if (n == 0) {
+        return Range(priv_constant(a.lo, 1.0));
+    }
+    // 3. the powers of the bounds
+    const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
+    // 4. an odd power grows with its argument
+    if (n % 2 == 1) {
+        return {p, q};
+    }
+    // 5. the elements whose range does not contain 0: an even power has its minimum at a bound
+    const std::vector<double> keep = aux_away_from_zero(a);
+    // 6. the lower bound is the smaller power, or 0 where the range holds 0; the upper the larger
     return {p.minimum(q).multiply(priv_mask(a.lo, keep)), p.maximum(q)};
 }
 

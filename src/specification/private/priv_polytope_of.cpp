@@ -41,8 +41,9 @@ namespace cora::specification {
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): one case per class
 Polytope priv_polytope_of(const Set &S) {
-    // the polytope constructors of the classes that have one
+    // 1. the polytope constructor of the class of the set
     switch (S.class_id()) {
     case ClassId::polytope:
         return S.as<Polytope>();
@@ -54,8 +55,8 @@ Polytope priv_polytope_of(const Set &S) {
         return Polytope(S.as<ConZonotope>());
     case ClassId::zono_bundle:
         return Polytope(S.as<ZonoBundle>());
-    // the classes of a curved or generated shape
     case ClassId::capsule:
+        // the classes of a curved or generated shape
         return Polytope(S.as<Capsule>());
     case ClassId::poly_zonotope:
         return Polytope(S.as<PolyZonotope>());
