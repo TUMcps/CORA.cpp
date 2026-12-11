@@ -45,18 +45,18 @@ std::mutex default_mutex;
 std::string default_dtype = "binary64";
 thread_local const std::string *scoped_dtype = nullptr;
 
-/// Whether spec names a dtype of the oracle.
-bool aux_known(const std::string &spec) {
-    const std::string kind = spec.substr(0, spec.find(':'));
-    const bool has_arg = spec.find(':') != std::string::npos;
-    return spec == "binary64" || spec == "float" || spec == "nearest" ||
+/// Whether dtype names a dtype of the oracle.
+bool aux_known(const std::string &dtype) {
+    const std::string kind = dtype.substr(0, dtype.find(':'));
+    const bool has_arg = dtype.find(':') != std::string::npos;
+    return dtype == "binary64" || dtype == "float" || dtype == "nearest" ||
            (kind == "ieee" && has_arg) || (kind == "dyadic" && has_arg) ||
            (kind == "fixedpoint" && has_arg);
 }
 
 /// The message of an unknown dtype.
-std::string aux_unknown(const std::string &spec) {
-    return "lean: unknown dtype '" + spec +
+std::string aux_unknown(const std::string &dtype) {
+    return "lean: unknown dtype '" + dtype +
            "'; use 'binary64', 'ieee:<format>', 'dyadic:<p>', "
            "'fixedpoint:<f>', 'float' or 'nearest'";
 }
@@ -182,9 +182,9 @@ std::string aux_read_line(Process &oracle) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of set_default_dtype are wrong.
-void aux_check_inputs(const std::string &spec) {
-    if (!(aux_known(spec))) {
-        CORA_FAIL(Error::wrong_value, aux_unknown(spec));
+void aux_check_inputs(const std::string &dtype) {
+    if (!(aux_known(dtype))) {
+        CORA_FAIL(Error::wrong_value, aux_unknown(dtype));
     }
 }
 
@@ -195,15 +195,15 @@ void aux_check_inputs(const std::string &spec) {
 
 // Dtype -----------------------------------------------------------------------------------
 
-void set_default_dtype(const std::string &spec) {
+void set_default_dtype(const std::string &dtype) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(spec);
+        aux_check_inputs(dtype);
     }
 
     std::lock_guard<std::mutex> lock(default_mutex);
-    default_dtype = spec;
+    default_dtype = dtype;
 }
 
 std::string dtype() {
@@ -214,14 +214,14 @@ std::string dtype() {
     return default_dtype;
 }
 
-DTypeScope::DTypeScope(const std::string &spec) : dtype_(spec), previous_(scoped_dtype) {
+DTypeScope::DTypeScope(const std::string &dtype) : dtype_(dtype), previous_(scoped_dtype) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(spec);
+        aux_check_inputs(dtype);
     }
 
-    if (spec == "nearest") {
+    if (dtype == "nearest") {
         warn("CORA:lean", "the dtype 'nearest' rounds to nearest without any guarantee; use it "
                           "only to compare with the lean backend");
     }

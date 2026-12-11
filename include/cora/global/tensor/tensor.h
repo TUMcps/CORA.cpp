@@ -23,7 +23,7 @@
 //           T = Tensor::ones(shape);
 //           T = Tensor::eye(n);
 //           T = Tensor::like(other, data, shape);
-//           BackendScope scope(spec);
+//           BackendScope scope(backend);
 //
 // Inputs:
 //           x - an entry of a vector (n), x1, x2, ... in a list
@@ -34,7 +34,7 @@
 //           dtype - the number type, DType::float64 (default) or DType::float32
 //           n - the size of the identity
 //           other - a tensor whose backend, device and dtype the new one takes
-//           spec - the backend that new tensors are made on within the scope:
+//           backend - the backend that new tensors are made on within the scope:
 //             "eigen" (default)   the Eigen library on the CPU
 //             "lean"              the reference backend of the CORALean oracle
 //             "torch"             libtorch on the CPU, in a build with libtorch
@@ -1255,23 +1255,23 @@ inline constexpr uint8_t torch = 2;
 
 // Backend Selection -------------------------------------------------------------------------------
 
-/// The backend of `spec`, name[:device][,option]...: "eigen", "lean", "torch", "torch:cuda:1,tf32",
-/// or any name that register_backend registered. The same spec gives the same backend object.
-const Tensor::Backend &backend(const std::string &spec);
+/// The backend `backend`, name[:device][,option]...: "eigen", "lean", "torch", "torch:cuda:1,tf32",
+/// or any name that register_backend registered. The same string gives the same backend object.
+const Tensor::Backend &backend(const std::string &backend);
 
 /// This thread's backend for new tensors: its innermost BackendScope, else the process default.
 const Tensor::Backend &backend();
 
-/// The process default for threads without a BackendScope: initially $CORACPP_BACKEND, else
-/// Eigen in every build (libtorch only when chosen).
-void set_default_backend(const std::string &spec);
+/// The backend on which new tensors are made, for every thread without a BackendScope: initially
+/// $CORACPP_BACKEND, else Eigen in every build (libtorch only when chosen).
+void set_default_backend(const std::string &backend);
 
-/// Makes new tensors on the backend of `spec` on this thread until the scope ends; existing
+/// Makes new tensors on the backend `backend` on this thread until the scope ends; existing
 /// tensors keep their own.
 class BackendScope {
   public:
     /// Selects the backend by its name for the scope.
-    explicit BackendScope(const std::string &spec);
+    explicit BackendScope(const std::string &backend);
 
     /// Restores the backend that was set before.
     ~BackendScope();

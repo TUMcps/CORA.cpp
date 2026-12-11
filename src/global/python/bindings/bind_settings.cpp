@@ -36,15 +36,15 @@ auto aux_default_tol(const std::string &dtype) {
 }
 
 /// The Python function `backend`.
-auto aux_backend(const std::string &spec) {
+auto aux_backend(const std::string &backend) {
 #ifndef CORACPP_PYTHON_TORCH
-    if (spec.substr(0, spec.find_first_of(":,")) == "torch") {
+    if (backend.substr(0, backend.find_first_of(":,")) == "torch") {
         CORA_FAIL(Error::install, "cora: this build of the Python package has no torch; "
                                   "use cora.backend('eigen')");
     }
 #endif
     // a new backend scope
-    return new Backend{spec, std::nullopt};
+    return new Backend{backend, std::nullopt};
 }
 
 /// The Python function `tensor_ops`.
@@ -101,8 +101,9 @@ void bind_settings(py::module_ &m) {
     m.def("set_num_threads", &set_num_threads, py::arg("n"), docs::set_num_threads);
     m.def("version", &version, docs::version);
     m.def("num_threads", &max_threads, "The width of the thread pools");
-    m.def("backend", &aux_backend, py::arg("spec"), docs::backend);
-    m.def("set_default_backend", &set_default_backend, py::arg("spec"), docs::set_default_backend);
+    m.def("backend", &aux_backend, py::arg("backend"), docs::backend);
+    m.def("set_default_backend", &set_default_backend, py::arg("backend"),
+          docs::set_default_backend);
     m.def("current_backend", [] { return backend().name(); }, "The name of this thread's backend");
     m.def(
         "current_device", [] { return backend().default_device(); },

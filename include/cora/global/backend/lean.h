@@ -23,7 +23,7 @@
 
 namespace cora {
 
-/// The lean backend of a spec after the name, for `backend(spec)` and `BackendScope`; it has
+/// The lean backend of a spec after the name, for `backend("name")` and `BackendScope`; it has
 /// neither device nor options, so a spec with either is an error.
 std::shared_ptr<Tensor::Backend> lean_backend(const BackendSpec &spec = {});
 

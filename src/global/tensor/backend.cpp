@@ -1,21 +1,22 @@
-// backend - the backend of a spec, the backend of this thread, and the process default
+// backend - the backend of a name, the backend of this thread, and the process default
 //
-// A backend makes the tensors of one library from host numbers. A spec is name[:device][,option]...
-// with the name of a registered backend (register_backend): "eigen", "lean", in a build with
-// libtorch "torch", and the ones that a program registered; the error for an unknown name lists
-// the registered ones. What follows the name is the backend's own: the torch device is "cpu"
-// (default), "cuda" or "cuda:1", and its options are ",custom_backward" (the hand-written backward
-// of expm) and ",tf32" (TensorFloat-32 products on CUDA). The same spec returns the same backend
-// object, made on first use. Without a spec, the backend of the innermost BackendScope of this
-// thread applies, else the process default: set_default_backend, initially $CORACPP_BACKEND, else
-// "eigen".
+// A backend makes the tensors of one library from host numbers. Its string is
+// name[:device][,option]... with the name of a registered backend (register_backend): "eigen",
+// "lean", in a build with libtorch "torch", and the ones that a program registered; the error for
+// an unknown name lists the registered ones. What follows the name is the backend's own: the torch
+// device is "cpu" (default), "cuda" or "cuda:1", and its options are ",custom_backward" (the
+// hand-written backward of expm) and ",tf32" (TensorFloat-32 products on CUDA). The same string
+// returns the same backend object, made on first use. Without an argument, the backend of the
+// innermost BackendScope of this thread applies, else the process default: set_default_backend,
+// initially $CORACPP_BACKEND, else "eigen".
 //
 // Syntax:
-//           chosen = backend(spec);
+//           chosen = backend(backend);
 //           chosen = backend();
 //
 // Inputs:
-//           spec - the backend; an unknown name, option or device raises Error::wrong_value
+//           backend - the backend of a registered name; an unknown name, option or device raises
+//             Error::wrong_value
 //             "eigen" (default)   the Eigen library on the CPU, no device or option
 //             "lean"              the reference backend, float64 on the CPU, in the oracle's order
 //             "torch"             libtorch on the CPU, only in a build with libtorch
@@ -64,10 +65,10 @@ const Tensor::Backend &aux_chosen_backend() {
 
 // Backends ----------------------------------------------------------------------------------------
 
-// The backend of a spec, made once and kept for the program: a scope then holds a plain pointer.
-const Tensor::Backend &backend(const std::string &spec) {
-    // 1. the registry makes the backend of the spec with its factory, once
-    return priv_backend(spec);
+// The backend `backend`, made once and kept for the program: a scope then holds a plain pointer.
+const Tensor::Backend &backend(const std::string &backend) {
+    // 1. the registry makes the backend with its factory, once
+    return priv_backend(backend);
 }
 
 
