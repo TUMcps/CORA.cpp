@@ -319,11 +319,8 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/fused.cpp`: 65 instances
 - `src/global/tensor/item.cpp`: 74 instances
 - `src/global/tensor/matmul.cpp`: 83 instances
-- `src/global/tensor/matrix_norm.cpp`: 1 instance
 - `src/global/tensor/matrix_rank.cpp`: 1 instance
 - `src/global/tensor/matrix_transpose.cpp`: 84 instances
-- `src/global/tensor/max.cpp`: 44 instances
-- `src/global/tensor/min.cpp`: 24 instances
 - `src/global/tensor/nonzero.cpp`: 53 instances
 - `src/global/tensor/operators.cpp`: 7 instances
 - `src/global/tensor/ops.cpp`: 59 instances
@@ -341,7 +338,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/slice.cpp`: 60 instances
 - `src/global/tensor/solve.cpp`: 1 instance
 - `src/global/tensor/squeeze.cpp`: 80 instances
-- `src/global/tensor/sum.cpp`: 33 instances
 - `src/global/tensor/svd.cpp`: 5 instances
 - `src/global/tensor/take.cpp`: 41 instances
 - `src/global/tensor/take_along_axis.cpp`: 49 instances

@@ -104,9 +104,9 @@ Tensor aux_block_rows(const Tensor &b, int64_t before, int64_t total) {
 
 // The backend scope -------------------------------------------------------------------------------
 
-BackendScope::BackendScope(const std::string &spec) : previous_(priv_scoped) {
-    // 1. the backend of the spec is current until the scope ends
-    priv_scoped = &backend(spec);
+BackendScope::BackendScope(const std::string &backend) : previous_(priv_scoped) {
+    // 1. the backend is current until the scope ends
+    priv_scoped = &cora::backend(backend);
 }
 
 BackendScope::~BackendScope() {

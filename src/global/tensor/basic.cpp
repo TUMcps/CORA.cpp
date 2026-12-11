@@ -1,4 +1,13 @@
-// basic - the small functions of Tensor: accessors and shape queries
+// basic - the small functions of Tensor: accessors, shape queries and the one-line delegations
+//
+// Besides the members of Tensor and its Impl, the file holds dtype_name and set_default_backend.
+// Each calls one other function (the backend, a derived operation or a reshape) and adds no
+// algorithm of its own. The default expm (Higham's scaling and squaring) and matrix_norm of a
+// backend are the derived ones; eigen and libtorch override them, lean raises for expm. sum, min
+// and max without an axis reduce the flattened tensor, as a (1, 1) tensor. to takes "cpu" (or the
+// empty string), "gpu" or "cuda" for CUDA device 0, "cuda:<index>" or a device that a backend made;
+// an unknown name raises Error::wrong_value, and eigen and lean run on the CPU only.
+// set_default_backend is atomic, so threads may call it; initially $CORACPP_BACKEND, else "eigen".
 //
 // See also: tensor
 
@@ -11,6 +20,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
 #include "global/tensor/private/priv_backend_registry.h"
+#include "global/tensor/private/priv_default.h"
 #include "global/tensor/private/priv_device_types.h"
 #include "global/tensor/private/priv_text.h"
 
@@ -18,6 +28,7 @@
 #include "cora/global/backend/torch.h"
 #endif
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -330,6 +341,118 @@ Tensor Tensor::expand_dims(int axis) const {
 
 /// The trace of a matrix.
 Tensor Tensor::trace() const { return diagonal().sum(-2, true); }
+
+
+// =========================================  cumsum  ========================================= //
+// Authors:       Claude Sonnet 5.5
+// Written:       01-October-2026
+// Last update:   02-December-2026
+// Reviewed:      ---
+
+// The running sum along the axis, done by the backend.
+Tensor Tensor::cumsum(int axis) const {
+    // 1. the backend sums along the axis
+    return Tensor(impl_->cumsum(detail::axis_of(axis, ndim(), "cumsum")));
+}
+
+
+// =======================================  dtype_name  ======================================= //
+// Authors:       Claude Sonnet 5.5
+// Written:       01-October-2026
+// Last update:   23-November-2026
+// Reviewed:      ---
+
+// The name of a number type: "float64" or "float32".
+const char *dtype_name(DType dtype) { return dtype == DType::float32 ? "float32" : "float64"; }
+
+
+// =======================================  Impl::expm  ======================================= //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// The default of the backend's matrix exponential: Higham's scaling and squaring (derived::expm).
+Tensor::Ptr Tensor::Impl::expm() const { return derived::expm(Tensor(self())).ptr(); }
+
+
+// ===========================================  inv  ========================================== //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// The inverse solves A X = I, so its sums and failures are those of solve.
+Tensor Tensor::inv() const { return solve(eye_like(size(-1))); }
+
+
+// ====================================  Impl::matrix_norm  =================================== //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   02-December-2026
+// Reviewed:      ---
+
+// The default of the backend's matrix norm: derived::matrix_norm.
+Tensor::Ptr Tensor::Impl::matrix_norm(Tensor::Norm ord) const {
+    // 1. the norm from the derived operations
+    return derived::matrix_norm(Tensor(self()), ord).ptr();
+}
+
+
+// ===========================================  max  ========================================== //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// The largest of all entries, as a (1, 1) tensor.
+Tensor Tensor::max() const { return reshape({numel()}).max(0).reshape({1, 1}); }
+
+
+// ===========================================  min  ========================================== //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// The smallest of all entries, as a (1, 1) tensor.
+Tensor Tensor::min() const { return reshape({numel()}).min(0).reshape({1, 1}); }
+
+
+// ===================================  set_default_backend  ================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       01-October-2026
+// Last update:   02-December-2026
+// Reviewed:      04-December-2026 (Tobias Ladner)
+
+// The backend on which new tensors are made, for every thread without a BackendScope.
+void set_default_backend(const std::string &backend) {
+    // 1. the backend becomes the default of new tensors
+    priv_default().store(&cora::backend(backend), std::memory_order_release);
+}
+
+
+// ===========================================  sum  ========================================== //
+// Authors:       Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// The sum of all entries, as a (1, 1) tensor.
+Tensor Tensor::sum() const { return reshape({numel()}).sum(0).reshape({1, 1}); }
+
+
+// =======================================  to (device)  ====================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       01-October-2026
+// Last update:   08-December-2026
+// Reviewed:      ---
+
+// The same tensor on the device of the name.
+Tensor Tensor::to(const std::string &device) const {
+    // 1. the device of the name, which the backend moves the entries to
+    return Tensor(impl_->to(parse_device(device)));
+}
 
 } // namespace cora
 

@@ -138,9 +138,9 @@ void bind_lean(py::module_ &top) {
     py::module_ m = top.def_submodule("lean", docs::lean);
     bind_scope<lean::DTypeScope, std::string>(m, "_DTypeScope", "A dtype in a with block");
     m.def(
-        "dtype", [](const std::string &spec) { return new DType{spec, std::nullopt}; },
-        py::arg("spec"), docs::dtype);
-    m.def("set_default_dtype", &lean::set_default_dtype, py::arg("spec"), docs::set_default_dtype);
+        "dtype", [](const std::string &dtype) { return new DType{dtype, std::nullopt}; },
+        py::arg("dtype"), docs::dtype);
+    m.def("set_default_dtype", &lean::set_default_dtype, py::arg("dtype"), docs::set_default_dtype);
     m.def("current_dtype", &lean::dtype, "This thread's dtype");
     m.def("serves", &lean::serves, py::arg("op"), docs::serves);
 

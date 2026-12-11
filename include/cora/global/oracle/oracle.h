@@ -31,14 +31,14 @@
 namespace cora::lean {
 
 /// The process default dtype of new lean objects, for threads without a DTypeScope
-/// (initially "binary64"); an error on an unknown spec.
-void set_default_dtype(const std::string &spec);
+/// (initially "binary64"); an error on an unknown dtype.
+void set_default_dtype(const std::string &dtype);
 
-/// Makes new lean objects in the dtype `spec` on this thread until the scope ends.
+/// Makes new lean objects in the dtype `dtype` on this thread until the scope ends.
 class DTypeScope {
   public:
     /// Sets the dtype of the new oracle objects for the scope.
-    explicit DTypeScope(const std::string &spec);
+    explicit DTypeScope(const std::string &dtype);
 
     /// Restores the dtype that was set before.
     ~DTypeScope();

@@ -1,6 +1,6 @@
 // register_backend - registers a backend of Tensor under a name
 //
-// Gives the factory a name and an id: from then on `backend(spec)`, `BackendScope`,
+// Gives the factory a name and an id: from then on `backend("name")`, `BackendScope`,
 // `set_default_backend` and $CORACPP_BACKEND find it, and every tensor of the backend carries the
 // id. The name is made of letters, digits, '_', '-' and '.' and does not start with a digit. A
 // taken name raises Error::wrong_value unless `replace` is set, and a built-in name (eigen, lean,

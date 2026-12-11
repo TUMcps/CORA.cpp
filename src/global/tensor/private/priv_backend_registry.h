@@ -33,9 +33,9 @@ struct PrivBackendAccess {
 uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
                               const BackendDoc &doc, bool replace);
 
-/// The backend of a spec name[:device][,option]..., made by its factory on the first request of
-/// the spec and kept for the program.
-const Tensor::Backend &priv_backend(const std::string &spec);
+/// The backend `backend`, name[:device][,option]..., made by its factory on the first request of
+/// that string and kept for the program.
+const Tensor::Backend &priv_backend(const std::string &backend);
 
 /// The live registrations in the order of their ids.
 std::vector<BackendInfo> priv_backends();
