@@ -75,6 +75,7 @@ class TradesLoss final : public TorchLoss {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> priv_trades_loss(const TradesOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<TradesLoss>(options);
 }
 

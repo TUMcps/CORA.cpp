@@ -68,6 +68,7 @@ class MadryLoss final : public TorchLoss {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> priv_madry_loss(const MadryOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<MadryLoss>(options);
 }
 

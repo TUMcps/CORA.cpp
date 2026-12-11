@@ -1,4 +1,4 @@
-// priv_custom_backward - the set propagations with CORA's hand-written backward passes
+// priv_custom_backward - the set propagations with hand-written backward passes
 //
 // Two torch::autograd::Functions. The weights enter as one flat vector theta = [W_1, b_1, W_2, ...]
 // (a differentiable concatenation of the network's tensors, so autograd routes theta's gradient to
@@ -211,13 +211,15 @@ ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tens
     // check inputs
     InputChecks checks;
 
+    // 1. refused for anything but a dense chain
     if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "evaluate_zonotope_batch_custom: the layers must be a dense chain");
     }
-    // the sets come out of the function, the radius only if there is one
+    // 2. the sets come out of the function, the radius only if there is one
     const tensor_list out = ZonotopeFunction::apply(aux_theta(nn), aux_spec(nn, options, exact),
                                                     to_torch(c), to_torch(G));
+    // 3. the outputs as tensors
     return {from_torch(out[0]), from_torch(out[1]),
             out[2].size(1) == 0 ? Tensor() : from_torch(out[2])};
 }
@@ -227,13 +229,15 @@ std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn
     // check inputs
     InputChecks checks;
 
+    // 1. refused for anything but a dense chain
     if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "evaluate_interval_batch_custom: the layers must be a dense chain");
     }
-    // the interval comes out of the interval function
+    // 2. the interval comes out of the interval function
     const tensor_list out =
         IntervalFunction::apply(aux_theta(nn), aux_spec(nn, {}, true), to_torch(l), to_torch(u));
+    // 3. the bounds as tensors
     return {from_torch(out[0]), from_torch(out[1])};
 }
 

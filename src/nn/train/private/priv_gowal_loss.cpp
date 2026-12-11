@@ -73,6 +73,7 @@ class GowalLoss final : public TorchLoss {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> priv_gowal_loss(const GowalOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<GowalLoss>(options);
 }
 

@@ -34,11 +34,15 @@ namespace cora::nn {
 TrainResult priv_train(const NeuralNetwork &, const Tensor &, const Tensor &, const Tensor &,
                        const Tensor &, const MethodOptions &, const TrainOptions &,
                        std::ostream *) {
+    // 1. refused: this build has no libtorch
     CORA_FAIL(Error::not_supported,
               "train: training needs libtorch (autograd); this build has none");
 }
 
-bool priv_can_train() { return false; }
+bool priv_can_train() {
+    // 1. no training without libtorch
+    return false;
+}
 
 } // namespace cora::nn
 

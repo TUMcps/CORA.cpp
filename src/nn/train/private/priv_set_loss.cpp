@@ -8,8 +8,8 @@
 // center + tau the size of the generators (sum of absolute values, or the F-radius, divided by the
 // batch, the output dimension and the noise). The backward pass is autograd's through the
 // propagation (the lines move with the bounds; with exact_backprop false they are detached, held),
-// or CORA's backpropZonotopeBatch with its exact_backprop (custom_backward). The F-radius of a zero
-// set has the gradient 0.
+// or the hand-written backward pass of the zonotope batch with its exact_backprop
+// (custom_backward). The F-radius of a zero set has the gradient 0.
 //
 // Syntax:
 //           auto loss = priv_set_loss(SetOptions{});
@@ -121,7 +121,8 @@ class SetLoss final : public TorchLoss {
         return G;
     }
 
-    /// (1 - tau) objective of the center + tau size of the set, divided as CORA does.
+    /// (1 - tau) objective of the center + tau size of the set, divided by the batch, the output
+    /// dimension and the noise.
     torch::Tensor value(const torch::Tensor &t, const SetOutput &Y, double noise,
                         torch::Tensor &center, torch::Tensor &vol) const {
         if (objective_.kind == Objective::Kind::custom) {
@@ -163,6 +164,7 @@ class SetLoss final : public TorchLoss {
 // The loss ----------------------------------------------------------------------------------------
 
 std::unique_ptr<Loss> priv_set_loss(const SetOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<SetLoss>(options);
 }
 

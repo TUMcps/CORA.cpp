@@ -392,8 +392,10 @@ std::vector<int64_t> aux_windows(const ZonoNet &net, const ZonoBounds &bounds,
 
 void priv_adam_slopes(std::vector<Tensor> &alpha, std::vector<Tensor> &m1, std::vector<Tensor> &m2,
                       const std::vector<Tensor> &g, int64_t t, double step, double upper) {
+    // 1. the decay constants of Adam and the corrections of the moments at step t
     constexpr double kB1 = 0.9, kB2 = 0.999;
     const double c1 = 1.0 - std::pow(kB1, double(t)), c2 = 1.0 - std::pow(kB2, double(t));
+    // 2. the slopes with a gradient: the moments, then the step projected onto [0, upper]
     for (std::size_t k = 0; k < alpha.size(); ++k) {
         if (!alpha[k].defined() || k >= g.size() || !g[k].defined()) {
             continue;
@@ -410,23 +412,31 @@ void priv_adam_slopes(std::vector<Tensor> &alpha, std::vector<Tensor> &m1, std::
 
 // The bounds of the layer inputs ------------------------------------------------------------------
 
+// NOLINT(length): one walk over the layers; its bounds, slopes and budgets feed the next layer
 ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, const Tensor &x,
                              const Tensor &rad, int64_t iterations, double step, int64_t max_bytes,
                              double deadline, bool softmax_lse, int64_t *backoffs, bool products,
                              double product_start, double steps_until, bool windows) {
+    // 1. the number of layers, the steps left and the batch size
     const std::size_t L = net.W.size();
     int64_t steps = iterations; // 0 once out of memory at one row
     const int64_t B = x.shape()[0];
+    // 2. the bounds to fill, per layer
     ZonoBounds bounds;
     bounds.l.resize(L);
     bounds.u.resize(L);
+    // 3. the starting slopes
     std::vector<Tensor> start(L); // a ReLU's CROWN lower slope at its bounds: 1 where u > -l
+    // 4. the widest layer: the input or a layer's width
     int64_t widest = net.n0;
+    // 5. over the layers
     for (const int64_t w : net.widths) {
         widest = std::max(widest, w);
     }
+    // 6. the walk's state: whether an activation came before, and the next record
     bool earlier = false; // an activation before: the first one's input is exact on the interval
     std::size_t next = 0;
+    // 7. the layers' bounds, one activation layer after the other
     for (std::size_t k = 0; k < L; ++k) {
         if (net.activations[k] == Activation::identity) {
             continue;
@@ -538,6 +548,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
         }
         earlier = true;
     }
+    // 8. the bounds
     return bounds;
 }
 

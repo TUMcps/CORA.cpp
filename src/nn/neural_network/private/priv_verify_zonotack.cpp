@@ -1,4 +1,4 @@
-// priv_verify_zonotack - CORA's verify (ICLR 2026, Algorithm 1): latent-space zonotopes, batched
+// priv_verify_zonotack - verification by latent-space zonotopes, batched (ICLR 2026, Algorithm 1)
 //
 // The bounding "conzonotope". Per batch of intervals: 1. the output zonotope excludes a polytope
 // when a row's lower bound exceeds verified_margin (Eq. 8); 2. bab_falsification_method: per row
@@ -8,9 +8,9 @@
 // combination of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as
 // factor constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled
 // to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
-// verified. The three repairs of CORA's unsound steps are options (on): project_stale_factors,
-// drop_dummy_duplicates, remember_point_splits_only (docs/nn_verification.md). Out of memory:
-// fewer ReLU rows, then half the batch (CORA's catch); the ReLU splits' root net, a smaller one.
+// verified. The three repairs of unsound steps of the published algorithm are options (on):
+// project_stale_factors, drop_dummy_duplicates, remember_point_splits_only
+// (docs/nn_verification.md). Out of memory: fewer ReLU rows, then half the batch.
 // Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
@@ -155,7 +155,7 @@ Tensor aux_cat_splits(const Tensor &a, const Tensor &b, bool side_by_side) {
     return joined.slice(1, 0, width);
 }
 
-/// CORA's aux_neuronConstraints: the offsets (..., pieces - 1), relative to the center, of a
+/// The offsets (..., pieces - 1), relative to the center, of a
 /// neuron split into pieces, around zero ("zero") or the middle of [lo, hi] ("middle").
 Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &center, int64_t n,
                           const std::string &position) {
@@ -190,7 +190,7 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
 // The interval gradient ---------------------------------------------------------------------------
 
 /// The gradient of the output interval's F-radius with respect to the input radius r (B, n0),
-/// through the interval propagation of the network (CORA's aux_updateGradients of an interval).
+/// through the interval propagation of the network.
 Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &r) {
     // the intervals' centers and radii of each output (mids[j + 1]; 0: the input)
     std::vector<Tensor> lo{x - r}, hi{x + r}, plo, phi, mids, rads;
@@ -1312,7 +1312,7 @@ bool ConZonotopeBounding::zonotack_attack(NnProblem &problem, AttackResult &foun
 
 namespace {
 
-/// CORA's falsification_method 'zonotack' as an attack: the unrefined candidates, one round.
+/// The falsification method 'zonotack' as an attack: the unrefined candidates, one round.
 class ZonotackAttack : public Attack {
   public:
     explicit ZonotackAttack(const NnVerifyOptions &o) : o_(o) {}
@@ -1335,13 +1335,18 @@ class ZonotackAttack : public Attack {
 
 // the tensor x with its rows at the sorted indices `rows` replaced by those of v.
 Tensor priv_put_rows(const Tensor &x, const std::vector<int64_t> &rows, const Tensor &v) {
+    // 1. the rows not replaced
     const std::vector<int64_t> others = aux_rest(x.shape()[0], rows);
+    // 2. the replaced rows first, then the others
     std::vector<int64_t> order = rows;
     order.insert(order.end(), others.begin(), others.end());
+    // 3. where each row of that order goes back
     std::vector<int64_t> inverse(order.size());
+    // 4. the position of each row in that order
     for (std::size_t i = 0; i < order.size(); ++i) {
         inverse[std::size_t(order[i])] = int64_t(i);
     }
+    // 5. the replacement rows, then the others, put back in their places
     return Tensor::concat({v, x.take(others, 0)}, 0).take(inverse, 0);
 }
 
@@ -1350,6 +1355,7 @@ std::vector<int64_t> priv_where(const Tensor &mask) { return mask.nonzero(); }
 
 // the one-hot rows (..., k, n) of the indices idx (..., k).
 Tensor priv_onehot(const Tensor &idx, int64_t n) {
+    // 1. the indices equal to each column index
     return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
 }
 
@@ -1358,10 +1364,13 @@ Tensor priv_onehot(const Tensor &idx, int64_t n) {
 void priv_trace_zonotack(ZonotackTrace *trace) { aux_trace() = trace; }
 
 void priv_register_zonotack() {
+    // 1. the bounding by a conzonotope
     register_bounding("conzonotope", [](const NnVerifyOptions &o) {
         return std::make_unique<ConZonotopeBounding>(o);
     });
+    // 2. the zonotope bounding with slopes
     priv_register_zonotope_alpha();
+    // 3. the attack by zonotopes
     register_attack("zonotack",
                     [](const NnVerifyOptions &o) { return std::make_unique<ZonotackAttack>(o); });
 }

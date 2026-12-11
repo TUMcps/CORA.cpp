@@ -1,8 +1,9 @@
 // priv_zono_batch - batched zonotopes through a dense network: slots, interval center, factors
 //
-// See priv_zono_batch.h. The order of the operations of a layer is CORALean's Layer.activation
-// (as in evaluate.cpp): the bounds as CORALean's interval of a zonotope, the line, the slope map
-// with + 0.0 (a zero slope makes -0 +0), and the interval enclosure of the offset and the error.
+// See priv_zono_batch.h. The order of the operations of a layer is that of the proved
+// Layer.activation (as in evaluate.cpp): the bounds as the interval of a zonotope, the line, the
+// slope map with + 0.0 (a zero slope makes -0 +0), and the interval enclosure of the offset and
+// the error.
 // Without a record the error rows v_i e_j of a layer wait for the next linear map, which makes
 // them v_i times the row j of W: no (B, dn, n) block and no product with it.
 //
@@ -55,7 +56,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 
 // Slots and indices -------------------------------------------------------------------------------
 
-/// The slots of a count option (CORA's inf is every one).
+/// The slots of a count option (inf is every one).
 int64_t aux_count(double option, int64_t n) {
     return std::isinf(option) ? n : std::min<int64_t>(n, int64_t(option));
 }
@@ -100,7 +101,7 @@ Tensor aux_derivative(Activation activation, const Tensor &x) {
     return priv_derivative(activation, x);
 }
 
-/// The points where f'(x) = m (CORA's computeExtremePointsBatch): +-2 atanh sqrt(1 - 4 m) for the
+/// The points where f'(x) = m: +-2 atanh sqrt(1 - 4 m) for the
 /// sigmoid, +-atanh sqrt(1 - m) for tanh, the slope clamped into the range of f'.
 Tensor aux_extreme_point(Activation activation, const Tensor &m) {
     const double eps = machine_eps(m.dtype());
@@ -113,7 +114,7 @@ Tensor aux_extreme_point(Activation activation, const Tensor &m) {
 
 // The lines ---------------------------------------------------------------------------------------
 
-/// CORA's poly_method "bounds" (aux_imgEncBatch): the secant slope and the least and largest
+/// The poly_method "bounds": the secant slope and the least and largest
 /// f(x) - m x over the extreme points inside [l, u] and the ends; that range's middle and radius.
 PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u) {
     const auto f = [&](const Tensor &x) { return aux_apply(activation, x); };
@@ -210,7 +211,7 @@ std::pair<Tensor, Tensor> aux_derivatives(Activation activation, const Tensor &x
     return {d, d.multiply(t) * -2.0};
 }
 
-/// CORA's "bounds" line: m the secant (f'(c) on a point), lo and hi the least and largest f(x) - m
+/// The "bounds" line: m the secant (f'(c) on a point), lo and hi the least and largest f(x) - m
 /// x over the candidates; at an extreme point d/dm = -x (f'(x) = m), at an end also f'(x) - m.
 LineJacobian aux_bounds_jacobian(Activation activation, const Tensor &l, const Tensor &u) {
     const auto f = [&](const Tensor &x) { return aux_apply(activation, x); };
@@ -704,63 +705,90 @@ ProductPlanes aux_product_planes(const Tensor &lc, const Tensor &uc, const Tenso
 // The lines and intervals of a layer --------------------------------------------------------------
 
 Tensor priv_relu_chord_offset(const Tensor &l, const Tensor &u, const Tensor &chord) {
-    // -chord l alone can fall below relu(u) = u once the slope is rounded: the larger of the two
+    // 1. -chord l alone can fall below relu(u) = u once the slope is rounded: the larger of the two
     return chord.multiply(l).negative().maximum(u - chord.multiply(u));
 }
 
 PrivLine priv_alpha_line(const PrivLine &base, const Tensor &l, const Tensor &u, const Tensor &a) {
+    // 1. the line of the neuron at its slope
     return aux_alpha_line(base, l, u, a);
 }
 
 std::pair<Tensor, Tensor> priv_box_image(const ZonoNet &net, std::size_t k, const Tensor &lo,
                                          const Tensor &hi) {
+    // 1. the image of the boxes under the layer
     return aux_box_image(net, k, lo, hi);
 }
 
+// NOLINT(length): one case per activation
 PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &u,
                           const std::string &poly_method) {
-    // a ReLU's line is CORALean's in both methods (the same line in the reals); x^2 has one line
+    // 1. x^2 has one line in both methods (a ReLU follows below)
     if (activation == Activation::square) {
         return priv_square_line(l, u);
     }
+
+    // 2. the sign's line
     if (activation == Activation::sign) {
         return priv_sign_line(l, u);
     }
+
+    // 3. the floor's line
     if (activation == Activation::floor) {
         return priv_floor_line(l, u);
     }
+
+    // 4. the exp's line
     if (activation == Activation::exp) {
         return priv_exp_line(l, u);
     }
+
+    // 5. the reciprocal's line
     if (activation == Activation::reciprocal) {
         return priv_reciprocal_line(l, u);
     }
+
+    // 6. the cube's line
     if (activation == Activation::cube) {
         return priv_cube_line(l, u);
     }
+
+    // 7. the inverse's line
     if (activation == Activation::inverse) {
         return priv_inverse_line(l, u);
     }
+
+    // 8. the sin's or cos's line
     if (activation == Activation::sin || activation == Activation::cos) {
         return priv_trig_line(l, u, activation == Activation::cos);
     }
+
+    // 9. refused: a product's line needs its set
     if (activation == Activation::product) {
         CORA_FAIL(Error::not_supported, "verify: a product's line needs its set");
     }
-    // softplus, root and inv_sqrt_root: Singh's line is the one line of both methods
+    // 10. softplus, root and inv_sqrt_root: Singh's line is the one line of both methods
     if (activation == Activation::softplus || activation == Activation::root ||
         activation == Activation::inv_sqrt_root) {
         return priv_monotone_line(activation, l, u, false);
     }
+
+    // 11. refused: a group sort has no line
     if (activation == Activation::group_sort) {
         CORA_FAIL(Error::not_supported, "a group sort has no line (CORA throws too)");
     }
+
+    // 12. a ReLU, or Singh's line, by the options' line
     if (activation == Activation::relu || poly_method == "singh") {
         return priv_line(activation, l, u, NnOptions{});
     }
+
+    // 13. the line by the bounds
     if (poly_method == "bounds") {
         return aux_bounds_line(activation, l, u);
     }
+
+    // 14. refused: no other method exists
     CORA_FAIL(Error::wrong_field_value,
               "verify: the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
 }
@@ -768,14 +796,17 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 
 // The network -------------------------------------------------------------------------------------
 
+// NOLINT(length): one statement per member, and the loops over the layers
 ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_approx_err,
                  std::string poly_method_, std::string approx_error_order_)
     : activations(net.activations()), poly_method(std::move(poly_method_)),
       approx_error_order(std::move(approx_error_order_)) {
+    // 1. the dimensions, and the loop's counters: the next neuron id, the widest layer
     n0 = net.input_dim();
     num_outputs = net.output_dim();
-    q0 = aux_count(num_init_gens, n0);
     int64_t id = 1, widest = 0;
+
+    // 2. each layer: its map, its place in the graph and its slots
     for (std::size_t k = 0; k < net.layers().size(); ++k) {
         const NeuralNetwork::Layer &layer = net.layers()[k];
         // the transposed weights for the rows; a convolution or a gather keeps its plan
@@ -800,9 +831,13 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
             widest = std::max(widest, n);
         }
     }
-    // the graph: the outputs read by more than the next layer's own map
+
+    // 3. a chain reads each output once; kept: outputs another layer reads; no softmax yet
     chain = net.is_chain();
     kept.assign(sources.size() + 1, false);
+    softmax.assign(sources.size(), false);
+
+    // 4. mark the outputs that a layer other than the next reads, as a source or a residual
     for (std::size_t k = 0; k < sources.size(); ++k) {
         if (sources[k] != int64_t(k) - 1) {
             kept[std::size_t(sources[k] + 1)] = true;
@@ -811,20 +846,26 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
             kept[std::size_t(r.source + 1)] = true;
         }
     }
-    // the softmaxes: a reciprocal of nonnegative sums of the exps of the layer before alone
-    softmax.assign(sources.size(), false);
+
+    // 5. a softmax: a reciprocal of nonnegative sums of the exps of the layer before alone
     for (std::size_t k = 1; k < sources.size(); ++k) {
         softmax[k] = activations[k] == Activation::reciprocal &&
                      activations[k - 1] == Activation::exp && sources[k] == int64_t(k) - 1 &&
                      residuals[k].empty() && !kept[k] && maps[k].nonnegative() &&
                      (b[k].numel() == 0 || b[k].reshape({b[k].numel()}).min(0).item() >= 0);
     }
-    // the factors, and whether an error has no slot
+
+    // 6. the input generators, the number of neurons, and the factors that start with them
+    q0 = aux_count(num_init_gens, n0);
     num_neurons = id - 1;
     q = q0;
+
+    // 7. plus the slots of the layers
     for (const int64_t s : slots) {
         q += s;
     }
+
+    // 8. an error without a slot goes into the interval center
     interval_center = q0 < n0 || aux_count(num_approx_err, widest) < widest;
 }
 
@@ -832,31 +873,42 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
 // The linear maps ---------------------------------------------------------------------------------
 
 Tensor ZonoNet::map(std::size_t k, const Tensor &x) const {
-    // a convolution or a gather by its plan, a matrix as one product of the batch's rows
+    // 1. a convolution or a gather applies its plan
     if (!W[k].defined()) {
         return maps[k].rows(x);
     }
+
+    // 2. a matrix: one product of the batch's rows
     return x.shape().size() == 3 ? aux_rows_times(x, W[k]) : x.matmul(W[k]);
 }
 
 Tensor ZonoNet::map_abs(std::size_t k, const Tensor &x) const {
+    // 1. a convolution or a gather by its plan
     if (!W[k].defined()) {
         return maps[k].abs_rows(x);
     }
+
+    // 2. a matrix: one product of the batch's rows
     return x.shape().size() == 3 ? aux_rows_times(x, abs_w[k]) : x.matmul(abs_w[k]);
 }
 
 Tensor ZonoNet::map_t(std::size_t k, const Tensor &y) const {
+    // 1. a convolution or a gather by its plan
     if (!W[k].defined()) {
         return maps[k].rows_t(y);
     }
+
+    // 2. a matrix: one product of the batch's rows
     return y.shape().size() == 3 ? aux_rows_times(y, WT[k]) : y.matmul(WT[k]);
 }
 
 Tensor ZonoNet::map_abs_t(std::size_t k, const Tensor &y) const {
+    // 1. a convolution or a gather by its plan
     if (!W[k].defined()) {
         return maps[k].abs_rows_t(y);
     }
+
+    // 2. a matrix: one product of the batch's rows
     return y.shape().size() == 3 ? aux_rows_times(y, abs_wT[k]) : y.matmul(abs_wT[k]);
 }
 
@@ -865,43 +917,56 @@ Tensor ZonoNet::map_abs_t(std::size_t k, const Tensor &y) const {
 
 Tensor ZonoNet::residual(std::size_t k, std::size_t i, const Tensor &x, bool absolute,
                          bool transposed) const {
-    // no map: the identity
-    const NeuralNetwork::Residual &r = residuals[k][i];
-    if (!r.map) {
+    // 1. no map: the identity
+    if (!residuals[k][i].map) {
         return x;
     }
+
+    // 2. the map's transpose
     if (transposed) {
-        return absolute ? r.map->abs_rows_t(x) : r.map->rows_t(x);
+        return absolute ? residuals[k][i].map->abs_rows_t(x) : residuals[k][i].map->rows_t(x);
     }
-    return absolute ? r.map->abs_rows(x) : r.map->rows(x);
+
+    // 3. the map
+    return absolute ? residuals[k][i].map->abs_rows(x) : residuals[k][i].map->rows(x);
 }
 
 Tensor ZonoNet::linear(std::size_t k, const std::vector<Tensor> &outs, bool absolute) const {
-    // the source's map, plus each residual's
+    // 1. the source's map of its output
     const Tensor &x = outs[std::size_t(sources[k] + 1)];
     Tensor z = absolute ? map_abs(k, x) : map(k, x);
+
+    // 2. plus each residual's map of its source
     for (std::size_t i = 0; i < residuals[k].size(); ++i) {
         z = z + residual(k, i, outs[std::size_t(residuals[k][i].source + 1)], absolute, false);
     }
+
+    // 3. the layer's linear output
     return z;
 }
 
 void ZonoNet::linear_t(std::size_t k, const Tensor &g, std::vector<Tensor> &acc,
                        bool absolute) const {
-    // each input's share added to what other layers gave it
+    // 1. each input's share added to what other layers gave it
     const auto add = [&](int64_t j, Tensor v) {
         Tensor &t = acc[std::size_t(j + 1)];
         t = t.defined() ? t + v : std::move(v);
     };
+
+    // 2. each residual's share
     for (std::size_t i = 0; i < residuals[k].size(); ++i) {
         add(residuals[k][i].source, residual(k, i, g, absolute, true));
     }
+
+    // 3. the source's share
     add(sources[k], absolute ? map_abs_t(k, g) : map_t(k, g));
 }
 
 Tensor ZonoNet::evaluate(const Tensor &x) const {
-    // the outputs that a later layer still reads
+    // 1. the outputs so far, from the input x; those a later layer reads are kept
     std::vector<Tensor> outs{x};
+
+    // 2. each layer: its linear part, the bias and the activation
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
         // the layer's linear part and activation; an output no later layer reads is dropped
@@ -910,27 +975,37 @@ Tensor ZonoNet::evaluate(const Tensor &x) const {
             outs[k] = Tensor();
         }
     }
+
+    // 3. the last layer's output
     return outs.back();
 }
 
 
 // Points ------------------------------------------------------------------------------------------
 
+// NOLINT(length): the forward and the backward pass over the layers
 ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
-    // the inputs of the activations, then the chain rule from the outputs back
+    // 1. the inputs of the activations and the outputs of the layers, forward from x
     std::vector<Tensor> pre, outs{x};
+
+    // 2. each layer's input to its activation, and its output
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
         pre.push_back(linear(k, outs) + b[k]);
         outs.push_back(aux_apply(activations[k], pre.back()));
     }
+
+    // 3. the number of rows, and the outputs' Jacobian back from the last layer (summed)
     const int64_t B = x.shape()[0];
-    // the Jacobian of the outputs, from the last layer back (summed over the layers that read one)
     std::vector<Tensor> acc(W.size() + 1);
     acc.back() = x.eye_like(num_outputs).broadcast_to({B, num_outputs, num_outputs});
+
+    // 4. the sums and the maxima of |S| per layer
     ZonoSensitivity out;
     out.layer_sum.resize(W.size());
     out.layer_max.resize(W.size());
+
+    // 5. back through the layers: the chain rule, each activation layer's sums and maxima of |S|
     for (std::size_t k = W.size(); k-- > 0;) {
         check_deadline(deadline);
         Tensor S = std::move(acc[k + 1]);
@@ -944,41 +1019,59 @@ ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
         }
         linear_t(k, S, acc);
     }
+
+    // 6. the input's sensitivity: the largest |S| per input
     out.input = acc[0].abs().maximum(numerics::kSensitivityFloor).max(1);
+
+    // 7. the Jacobian of the outputs in the input
     out.jacobian = acc[0];
+
+    // 8. the sensitivities
     return out;
 }
 
 
 // Sets --------------------------------------------------------------------------------------------
 
+// NOLINT(length): one statement per member of the zonotope
 ZonoInput ZonoNet::input_zonotope(const Tensor &x, const Tensor &r, const Tensor &dims_) const {
-    const int64_t B = x.shape()[0];
-    // the first q0 dimensions in order, or the given ones
+    // 1. the generators' dimensions (the first q0, or given), their values and one-hot rows
     const Tensor dims =
-        dims_.defined() ? dims_
-                        : r.arange_like(n0).slice(0, 0, q0).reshape({1, q0}).broadcast_to({B, q0});
+        dims_.defined()
+            ? dims_
+            : r.arange_like(n0).slice(0, 0, q0).reshape({1, q0}).broadcast_to({x.shape()[0], q0});
     const Tensor values = r.take_along_axis(dims, 1);
     const Tensor hot = aux_onehot(dims, n0);
+
+    // 2. the zonotope: the center x and a generator per dimension
     ZonoInput in;
     in.c = x;
     in.G = hot.multiply(values.expand_dims(-1));
+
+    // 3. the dimensions and the values of the generators
     in.dims = dims;
     in.values = values;
-    // the radius without a generator goes into the interval center
+
+    // 4. a radius without a generator goes into the interval center
     if (interval_center) {
         in.dr = r.multiply(1.0 - hot.max(1));
     }
+
+    // 5. the zonotope
     return in;
 }
 
 std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, const Tensor &u,
                                          const Tensor &splits) const {
+    // 1. the neurons that the splits constrain: -id at least 0, +id at most 0
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
+
+    // 2. the bounds clamped to the splits' side of 0
     const Tensor zero = l.zeros_like();
-    // -id: the neuron is at least 0; +id: at most 0
     const Tensor lc = Tensor::where(lower, l.maximum(u.minimum(zero)), l);
     const Tensor uc = Tensor::where(upper, u.minimum(lc.maximum(zero)), u);
+
+    // 3. the clamped bounds
     return {lc, uc};
 }
 
@@ -988,19 +1081,26 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
 /// The generators that an unrecorded pass with dynamic slots maps at once.
 constexpr int64_t kLeanRows = 16;
 
+// NOLINT(length): the layers' propagation, which holds the set and the record across layers
 ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tensor &G_,
                                  const Tensor &splits, const std::vector<Tensor> *layer_sens,
                                  bool record, const std::vector<Tensor> *alpha,
                                  const ZonoBounds *bounds) const {
+    // 1. the propagated set (center, radius, generators) and its record
     Tensor c = c_, dr = dr_, G = G_;
     ZonoPropagation out;
+
+    // 2. the inputs of the layers are recorded if asked for
     if (record_inputs) {
         out.in_c = out.in_dr = out.in_G = std::vector<Tensor>(W.size());
     }
+
+    // 3. whether there are splits; pending errors (no record: diagonal until the next linear map)
     const bool split = splits.defined() && splits.shape()[1] > 0;
-    // without a record a layer's error generators stay diagonal until the next linear map
     Tensor pending_values, pending_neurons;
     bool pending_all = false;
+
+    // 4. the pending errors as rows of the next layer's map
     const auto take_pending = [&](std::size_t k) {
         const int64_t B = pending_values.shape()[0], dn = pending_values.shape()[1];
         // a convolution or a gather maps the error block (B, dn, n) itself
@@ -1017,22 +1117,30 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         // + 0.0: the product's zero is +0, as the sum of the block's row with zeros is
         return pending_values.expand_dims(-1).multiply(rows) + 0.0;
     };
-    // a graph's outputs that more than the next layer read (states[j + 1]; 0: the input)
+
+    // 5. a graph's outputs that more than the next layer read (states[j + 1]; 0: the input)
     struct State {
         Tensor c, dr, G;
     };
     std::vector<State> states(chain ? 0 : W.size() + 1);
+
+    // 6. the graph's states start with the input
     if (!chain) {
         states[0] = {c, dr, G};
     }
-    // a layer's output interval at its clamped bounds, for a sole reader of it (aux_reads_range)
+
+    // 7. a layer's output interval at its clamped bounds, for a sole reader (aux_reads_range)
     std::vector<std::pair<Tensor, Tensor>> ranges(W.size());
     std::vector<bool> range_read(W.size(), false);
+
+    // 8. the layers whose output interval a later layer reads
     for (std::size_t k = 0; k < W.size(); ++k) {
         if (aux_reads_range(*this, k)) {
             range_read[std::size_t(sources[k])] = true;
         }
     }
+
+    // 9. the layers in turn: the linear layer, the activation's lines and the new error generators
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
         // the linear layer, exactly; an earlier source's rows are the first factors of all so far
@@ -1201,9 +1309,13 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             states[k + 1] = {c, dr, G};
         }
     }
+
+    // 10. the output's center, radius and generators
     out.c = c;
     out.dr = dr;
     out.G = G;
+
+    // 11. the propagation
     return out;
 }
 
@@ -1212,50 +1324,64 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
 
 Tensor priv_frad_gradients(ZonoPropagation &out, const ZonoInput &in, const ZonoNet &net,
                            const Tensor &splits, bool exact) {
+    // 1. without exact the held gradients
     if (!exact) {
         return aux_held_gradients(out, in);
     }
-    // d F / d G at the output, then back through every layer
+
+    // 2. the norm of the output's generators, smoothed (dF / dG at the output)
     const Tensor frad = (out.G.square().sum(-1).sum(-1, true) + numerics::kFradSmoothing).sqrt();
-    // the reverse pass sets each record's slot gradient
+
+    // 3. the reverse pass from the output, which sets each record's slot gradient
     std::vector<Tensor> slot_grads(out.layers.size());
     const Tensor g_gen = aux_reverse(
         out, net, splits, out.c.zeros_like(), out.G.divide(frad.expand_dims(-1)),
         out.dr.defined() ? out.dr.zeros_like() : Tensor(), nullptr, nullptr, &slot_grads, true);
-    // the records' gradients, and the input's of its generator dimensions
+
+    // 4. the slot gradients into the records
     for (std::size_t i = 0; i < out.layers.size(); ++i) {
         out.layers[i].grad = slot_grads[i];
     }
+
+    // 5. the input's gradient at its generator dimensions
     return g_gen.take_along_axis(in.dims.expand_dims(-1), 2).squeeze(-1);
 }
 
 ZonotopeBatch priv_backprop_set(const ZonoPropagation &out, const ZonoNet &net, const Tensor &g_c,
                                 const Tensor &g_gen, const Tensor &g_dr, bool exact,
                                 WeightGradients *weights) {
-    // the reverse pass to the input's center and generators, the slopes held or exact
+    // 1. the reverse pass to the input's center and generators, the slopes held or exact
     Tensor c_in;
     const Tensor G_in = aux_reverse(out, net, Tensor(), g_c, g_gen, g_dr, nullptr, nullptr, nullptr,
                                     true, !exact, &c_in, weights);
     return {c_in, G_in, Tensor()};
 }
 
+
+// The net of a batch ------------------------------------------------------------------------------
+
+// NOLINT(length): one statement per member of the net
 ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOptions &options) {
-    // every input generator is a factor of the batch (the net would clamp q to the inputs)
+    // 1. every input generator is a factor of the batch (the net would clamp q to the inputs)
     ZonoNet zono(nn, double(q), options.num_approx_err, options.poly_method,
                  options.approx_error_order);
-    zono.q0 = q;
-    zono.q = q;
+    zono.q0 = zono.q = q;
     int64_t widest = 0;
+
+    // 2. the factors with the slots of every layer, and the widest activation layer
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         zono.q += zono.slots[k];
         if (nn.activations()[k] != Activation::identity) {
             widest = std::max(widest, zono.widths[k]);
         }
     }
-    // an error without a generator goes to the interval center
+
+    // 3. an error without a generator goes to the interval center; the options' held lines
     zono.interval_center =
         std::isfinite(options.num_approx_err) && int64_t(options.num_approx_err) < widest;
     zono.hold_lines = options.hold_lines;
+
+    // 4. the net
     return zono;
 }
 
@@ -1263,7 +1389,7 @@ std::vector<Tensor> priv_alpha_gradients(const ZonoPropagation &out, const ZonoN
                                          const Tensor &splits, const std::vector<Tensor> &alpha,
                                          const Tensor &g_c, const Tensor &g_gen,
                                          const Tensor &g_dr) {
-    // the reverse pass without the input's gradient
+    // 1. the reverse pass without the input's gradient, which fills the slopes' gradients
     std::vector<Tensor> g_alpha(net.W.size());
     aux_reverse(out, net, splits, g_c, g_gen, g_dr, &alpha, &g_alpha, nullptr, false);
     return g_alpha;
@@ -1271,7 +1397,10 @@ std::vector<Tensor> priv_alpha_gradients(const ZonoPropagation &out, const ZonoN
 
 std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &net,
                                      const Tensor &splits) {
+    // 1. the slopes per layer
     std::vector<Tensor> alpha(net.W.size());
+
+    // 2. each ReLU layer's start: the chord's slope u / (u - l) where the neuron crosses zero
     for (const ZonoLayerRecord &rec : out.layers) {
         const auto k = std::size_t(rec.index);
         if (net.activations[k] != Activation::relu) {
@@ -1285,26 +1414,34 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
         alpha[k] =
             Tensor::where(cross, uc.divide((uc - lc).maximum(numerics::kTiny)), lc.zeros_like());
     }
+
+    // 3. the slopes
     return alpha;
 }
 
 
 // The backward pass -------------------------------------------------------------------------------
 
+// NOLINT(length): the backward pass and its reverse, which hold the coefficients across layers
 Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,
                            const std::vector<Tensor> *alpha, const ZonoBackward *opt) {
+    // 1. the numbers of sets and rows; the pass starts at the output, or at layer opt->top's input
     const int64_t B = x.shape()[0], R = rows.shape()[0];
-    // the pass from the output, or from the input of layer opt->top (its linear part only)
     const bool inner = opt && opt->top >= 0;
     const std::size_t top = inner ? std::size_t(opt->top) : net.W.size();
+
+    // 2. the options' slopes per row, the gradient in the slopes, and a node's split signs
     const std::vector<Tensor> *row_alpha = opt ? opt->row_alpha : nullptr;
     std::vector<Tensor> *g_alpha = opt ? opt->g_alpha : nullptr;
-    // a node's split signs and multipliers (beta-CROWN), the gradient in them
     const std::vector<Tensor> *signs = opt ? opt->split_sign : nullptr;
+
+    // 3. a node's multipliers (beta-CROWN), the gradient in them, and in the products' mix
     const std::vector<Tensor> *beta = opt ? opt->beta : nullptr;
     std::vector<Tensor> *g_beta = opt && signs && beta ? opt->g_beta : nullptr;
     std::vector<Tensor> *g_mix = opt ? opt->g_product_mix : nullptr;
+
+    // 4. the gradient in the products' side, whether a reverse follows, a layer's split sign
     std::vector<Tensor> *g_side = opt ? opt->g_product_side : nullptr;
     const bool reverse = g_alpha || g_beta || g_mix || g_side;
     const auto sign_of = [&](std::size_t k) -> const Tensor * {
@@ -1313,18 +1450,25 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
         }
         return net.activations[k] == Activation::relu ? &(*signs)[k] : nullptr;
     };
+
+    // 5. the intercepts of each layer, if asked for
     if (opt && opt->intercepts) {
         opt->intercepts->assign(top, Tensor());
     }
+
+    // 6. the affine rows of each layer, if asked for
     if (opt && opt->affine) {
         opt->affine->lambda.assign(top, Tensor());
         opt->affine->slope.assign(top, Tensor());
         opt->affine->offset.assign(top, Tensor());
     }
-    // Lambda (B, R, n): each output's coefficients of the rows (summed over readers), the constant
+
+    // 7. Lambda (B, R, n): each output's coefficients of the rows, the constant, the lines' count
     std::vector<Tensor> lams(top + 1);
     Tensor constant = x.zeros_like({B, R});
     std::size_t next = out.layers.size();
+
+    // 8. an inner pass starts at the input of layer top
     if (inner) {
         const Tensor lam = rows.expand_dims(0).broadcast_to({B, R, rows.shape()[1]});
         constant = constant + lam.multiply(net.b[top]).sum(-1);
@@ -1336,7 +1480,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     } else {
         lams.back() = rows.expand_dims(0).broadcast_to({B, R, rows.shape()[1]});
     }
-    // with g_alpha or g_beta, each activation layer's lines and Lambda for the reverse below
+
+    // 9. with g_alpha or g_beta, each activation layer's lines and Lambda are kept
     struct Lines {
         Tensor sl, su, bl, bu, cross, lam;
         SoftmaxLine soft;     // a softmax's upper line (opt->softmax_lse)
@@ -1345,7 +1490,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     };
     std::vector<Lines> kept(reverse ? top : 0);
     const bool split = splits.defined() && splits.shape()[1] > 0;
-    // the bounds of an activation layer's lines: given ones (opt->bounds), else the record's
+
+    // 10. the bounds of a layer's lines: given (opt->bounds), else the record's; a softmax's Lambda
     const auto bounds_of = [&](std::size_t k, const ZonoLayerRecord &rec) {
         const bool given =
             opt && opt->bounds && k < opt->bounds->l.size() && opt->bounds->l[k].defined();
@@ -1353,8 +1499,9 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
                : split ? net.clamp(rec.first_id, rec.l, rec.u, splits)
                        : std::pair{rec.l, rec.u};
     };
-    // a softmax's upper line goes to the exps' inputs (Lambda after their layer's lines)
     std::vector<Tensor> soft_lam(top);
+
+    // 11. back through the layers: the lines' coefficients
     for (std::size_t k = top; k-- > 0;) {
         check_deadline(net.deadline);
         const bool active = net.activations[k] != Activation::identity;
@@ -1499,34 +1646,52 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
         constant = constant + lam.multiply(net.b[k]).sum(-1);
         net.linear_t(k, lam, lams);
     }
-    // the input interval
+
+    // 12. the bound over the input interval
     const Tensor &lam = lams[0];
     const Tensor value = lam.matmul(x.expand_dims(-1)).squeeze(-1) -
                          lam.abs().matmul(rad.expand_dims(-1)).squeeze(-1) + constant;
+
+    // 13. the corner of the minimum, if asked for
     if (opt && opt->corner) {
         *opt->corner = x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1));
     }
+
+    // 14. the input's coefficients, if asked for
     if (opt && opt->affine) {
         opt->affine->input = lam;
     }
+
+    // 15. the bound itself, if no gradient follows
     if (!reverse) {
         return value;
     }
-    // the reverse: each layer's input at the interval's minimizing corner through the linear bounds
+
+    // 16. storage for the gradient in the slopes: one entry per layer
     if (g_alpha) {
         g_alpha->assign(top, Tensor());
     }
+
+    // 17. storage for the gradient in a node's multipliers
     if (g_beta) {
         g_beta->assign(top, Tensor());
     }
+
+    // 18. storage for the gradient in the products' mix
     if (g_mix) {
         g_mix->assign(top, Tensor());
     }
+
+    // 19. storage for the gradient in the products' side
     if (g_side) {
         g_side->assign(top, Tensor());
     }
+
+    // 20. the corner of the minimum, and the input of an exp layer that a softmax's line reads
     std::vector<Tensor> gs{x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1))};
     Tensor d_in; // the input of an exp layer that a softmax's upper line reads
+
+    // 21. the reverse through the layers: each layer's input at the corner, and the gradients
     for (std::size_t k = 0; k < top; ++k) {
         check_deadline(net.deadline);
         // layer k's input at the corner, through its linear part
@@ -1583,24 +1748,34 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
             gs.push_back(pos.multiply(gm + L.bl) + neg.multiply(gm + L.bu));
         }
     }
+
+    // 22. the bound
     return value;
 }
 
 
 // The slopes of the lines -------------------------------------------------------------------------
 
+// NOLINT(length): the ascent of the slopes, which holds the lines across steps
 Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,
                            int64_t iterations, double step, double deadline) {
+    // 1. the numbers of sets and rows, whether there are splits, and Adam's constants
     const int64_t B = x.shape()[0], R = rows.shape()[0];
     const bool split = splits.defined() && splits.shape()[1] > 0;
-    // per activation layer the clamped bounds' lines: a ReLU's chord above, its lower slope free
+    constexpr double kB1 = 0.9, kB2 = 0.999;
+
+    // 2. per activation layer the lines at the clamped bounds, a ReLU's lower slope free
     struct Lines {
         Tensor sl, su, bl, bu, cross;
     };
     std::vector<Lines> lines(net.W.size());
     std::vector<Tensor> alpha(net.W.size()), m1(net.W.size()), m2(net.W.size());
+
+    // 3. the next record, counted from the last
     std::size_t next = out.layers.size();
+
+    // 4. the lines of each activation layer, from the last
     for (std::size_t k = net.W.size(); k-- > 0;) {
         if (net.activations[k] == Activation::identity) {
             continue;
@@ -1630,11 +1805,13 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             L.bu = (line.offset + line.radius).expand_dims(1);
         }
     }
-    // the rows at the output, the input interval, the best bound so far and Adam's constants
+
+    // 5. the rows at the output, the input interval, the best bound so far, and Adam's constants
     const Tensor lam0 = rows.expand_dims(0).broadcast_to({B, R, rows.shape()[1]});
     const Tensor xe = x.expand_dims(-1), re = rad.expand_dims(-1);
     Tensor best;
-    constexpr double kB1 = 0.9, kB2 = 0.999;
+
+    // 6. the steps of the ascent: the backward pass, then the slopes' gradient by the reverse
     for (int64_t t = 0; t <= iterations; ++t) {
         // the backward pass, keeping each layer's Lambda for the reverse (acc: each output's)
         std::vector<Tensor> lams(net.W.size()), acc(net.W.size() + 1);
@@ -1643,6 +1820,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         for (std::size_t k = net.W.size(); k-- > 0;) {
             // late: the best bound so far, none before the first pass
             if (best.defined() && now_seconds() >= std::min(deadline, net.deadline)) {
+                // the best bound
                 return best;
             }
             check_deadline(net.deadline);
@@ -1710,6 +1888,8 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
             }
         }
     }
+
+    // 7. the best bound
     return best;
 }
 

@@ -22,7 +22,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
-#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -42,7 +41,7 @@ struct Seg {
 };
 
 /// Where the powers sit: dep[i - 1] the new generators of the power i, dep_ext[i - 1] those of the
-/// power i with all it is made of (CORA's G_start/G_end and G_ext_start/G_ext_end), ind and
+/// power i with all it is made of, ind and
 /// ind_ext the same for the independent generators.
 struct Layout {
     std::vector<Seg> dep, dep_ext, ind, ind_ext;
@@ -75,7 +74,7 @@ Layout aux_layout(int64_t h, int64_t q, int order) {
     return out;
 }
 
-/// The products of the entries of a with those of b (CORA's calcSquaredG): a fastest and then b;
+/// The products of the entries of a with those of b: a fastest and then b;
 /// of a list with itself (equal) the squares first, then twice each pair i < j.
 Row aux_products(const Row &a, const Row &b, bool equal) {
     Row out;
@@ -108,7 +107,7 @@ void aux_append(Row &out, const Row &part, double scale) {
     }
 }
 
-/// The set of a product of two powers (CORA's calcSquared): the centre and the new dependent
+/// The set of a product of two powers: the centre and the new dependent
 /// and independent generators; the square of an independent generator shifts the centre by half.
 void aux_product(double c1, const Row &G1, const Row &GI1, double c2, const Row &G2, const Row &GI2,
                  bool equal, double &c, Row &G, Row &GI) {
@@ -138,6 +137,14 @@ void aux_product(double c1, const Row &G1, const Row &GI1, double c2, const Row 
     }
     aux_append(GI, aux_products(G1, GI2, false), 1.0);
     aux_append(GI, aux_products(GI1, G2, false), 1.0);
+}
+
+/// The exponents of the two factors, then those of their product.
+Exponents aux_joined(const Exponents &E1, const Exponents &E2, const Exponents &added) {
+    Exponents joined = E1;
+    joined.insert(joined.end(), E2.begin(), E2.end());
+    joined.insert(joined.end(), added.begin(), added.end());
+    return joined;
 }
 
 /// The columns [a_i + b_j] in the order of aux_products.
@@ -172,78 +179,58 @@ Exponents aux_exponent_sums(const Exponents &A, const Exponents &B, bool equal) 
     return out;
 }
 
-} // namespace
+/// The centres and the generators of the powers, each power with the generators of its factors.
+struct Powers {
+    Row c, G, GI;
+};
 
-
-// ===========================================  MAIN  =========================================== //
-
-// The sizes ---------------------------------------------------------------------------------------
-
-int64_t priv_power_dep_size(int64_t h, int order) { return aux_layout(h, 0, order).dep.back().end; }
-
-int64_t priv_power_ind_size(int64_t h, int64_t q, int order) {
-    return aux_layout(h, q, order).ind.back().end;
-}
-
-
-// The exponents -----------------------------------------------------------------------------------
-
-Exponents priv_power_exponents(const Exponents &E, int order) {
-    // the exponents of every power with all it is made of, the new ones last
-    std::vector<Exponents> ext{E};
-    Exponents out = E;
-    for (int o = 2; o <= order; ++o) {
-        const Exponents &E1 = ext[std::size_t(o / 2 - 1)], &E2 = ext[std::size_t((o + 1) / 2 - 1)];
-        const Exponents added = aux_exponent_sums(E1, E2, o / 2 == (o + 1) / 2);
-        Exponents joined = E1;
-        joined.insert(joined.end(), E2.begin(), E2.end());
-        joined.insert(joined.end(), added.begin(), added.end());
-        out.insert(out.end(), added.begin(), added.end());
-        ext.push_back(std::move(joined));
-    }
-    return out;
-}
-
-
-// The polynomial ----------------------------------------------------------------------------------
-
-PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coeffs) {
-    const int order = int(coeffs.size()) - 1;
-    const Layout lay = aux_layout(int64_t(G.size()), int64_t(GI.size()), order);
-    // the powers, each with the generators of its factors; the first is the set itself
-    Row c_out(std::size_t(order), 0.0), G_ext(std::size_t(lay.dep_ext.back().end), 0.0);
-    Row GI_ext(std::size_t(lay.ind_ext.back().end), 0.0);
-    c_out[0] = c;
-    std::copy(G.begin(), G.end(), G_ext.begin());
-    std::copy(GI.begin(), GI.end(), GI_ext.begin());
+/// The powers 1 to order of the set c + G + GI; the first is the set itself.
+Powers aux_powers(double c, const Row &G, const Row &GI, int order, const Layout &lay) {
+    // 1. the room for the powers, the first one filled with the set
+    Powers p{Row(std::size_t(order), 0.0), Row(std::size_t(lay.dep_ext.back().end), 0.0),
+             Row(std::size_t(lay.ind_ext.back().end), 0.0)};
+    p.c[0] = c;
+    std::copy(G.begin(), G.end(), p.G.begin());
+    std::copy(GI.begin(), GI.end(), p.GI.begin());
+    // 2. the part of a list that one range holds
     const auto slice = [](const Row &v, const Seg &s) {
         return Row(v.begin() + s.begin, v.begin() + s.end);
     };
+    // 3. each power from the product of two lower ones
     for (int i = 2; i <= order; ++i) {
         const std::size_t i1 = std::size_t(i / 2 - 1), i2 = std::size_t((i + 1) / 2 - 1);
         Row Gi, GIi;
         double ci = 0;
-        aux_product(c_out[i1], slice(G_ext, lay.dep_ext[i1]), slice(GI_ext, lay.ind_ext[i1]),
-                    c_out[i2], slice(G_ext, lay.dep_ext[i2]), slice(GI_ext, lay.ind_ext[i2]),
-                    i1 == i2, ci, Gi, GIi);
-        c_out[std::size_t(i - 1)] = ci;
-        std::copy(Gi.begin(), Gi.end(), G_ext.begin() + lay.dep_ext[std::size_t(i - 1)].begin);
-        std::copy(GIi.begin(), GIi.end(), GI_ext.begin() + lay.ind_ext[std::size_t(i - 1)].begin);
+        aux_product(p.c[i1], slice(p.G, lay.dep_ext[i1]), slice(p.GI, lay.ind_ext[i1]), p.c[i2],
+                    slice(p.G, lay.dep_ext[i2]), slice(p.GI, lay.ind_ext[i2]), i1 == i2, ci, Gi,
+                    GIi);
+        p.c[std::size_t(i - 1)] = ci;
+        std::copy(Gi.begin(), Gi.end(), p.G.begin() + lay.dep_ext[std::size_t(i - 1)].begin);
+        std::copy(GIi.begin(), GIi.end(), p.GI.begin() + lay.ind_ext[std::size_t(i - 1)].begin);
     }
-    // the weights: the coefficient of x^i on the power i
+    return p;
+}
+
+/// The power i scaled by the coefficient of x^i.
+void aux_weigh(const Layout &lay, const Row &coeffs, Powers &p) {
+    const int order = int(coeffs.size()) - 1;
     for (int i = 1; i <= order; ++i) {
         const double a = coeffs[std::size_t(order - i)];
-        c_out[std::size_t(i - 1)] *= a;
+        p.c[std::size_t(i - 1)] *= a;
         for (int64_t k = lay.dep_ext[std::size_t(i - 1)].begin;
              k < lay.dep_ext[std::size_t(i - 1)].end; ++k) {
-            G_ext[std::size_t(k)] *= a;
+            p.G[std::size_t(k)] *= a;
         }
         for (int64_t k = lay.ind_ext[std::size_t(i - 1)].begin;
              k < lay.ind_ext[std::size_t(i - 1)].end; ++k) {
-            GI_ext[std::size_t(k)] *= a;
+            p.GI[std::size_t(k)] *= a;
         }
     }
-    // the generators of the factors of a power add to the power's own, from the highest down
+}
+
+/// The generators of the factors of each power added to the power's own, from the highest down;
+/// the first power's generators are those of the neuron.
+PrivNeuron aux_fold(const Layout &lay, Powers &p, int order) {
     PrivNeuron out;
     out.G.assign(std::size_t(lay.dep.back().end), 0.0);
     out.GI.assign(std::size_t(lay.ind.back().end), 0.0);
@@ -262,16 +249,75 @@ PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coef
         }
     };
     for (int i = order; i >= 2; --i) {
-        fold(G_ext, out.G, lay.dep_ext, lay.dep, i);
-        fold(GI_ext, out.GI, lay.ind_ext, lay.ind, i);
+        fold(p.G, out.G, lay.dep_ext, lay.dep, i);
+        fold(p.GI, out.GI, lay.ind_ext, lay.ind, i);
     }
-    // the first power, and the centre
-    std::copy(G_ext.begin(), G_ext.begin() + lay.dep[0].end, out.G.begin());
-    std::copy(GI_ext.begin(), GI_ext.begin() + lay.ind[0].end, out.GI.begin());
-    for (const double v : c_out) {
-        out.c += v;
+    std::copy(p.G.begin(), p.G.begin() + lay.dep[0].end, out.G.begin());
+    std::copy(p.GI.begin(), p.GI.begin() + lay.ind[0].end, out.GI.begin());
+    return out;
+}
+
+/// The sum of the powers' centres, then the constant term.
+double aux_center(const Row &centres, double constant) {
+    double c = 0.0;
+    for (const double v : centres) {
+        c += v;
     }
-    out.c += coeffs.back();
+    c += constant;
+    return c;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The sizes ---------------------------------------------------------------------------------------
+
+int64_t priv_power_dep_size(int64_t h, int order) {
+    // 1. the end of the last power's new dependent generators
+    return aux_layout(h, 0, order).dep.back().end;
+}
+
+int64_t priv_power_ind_size(int64_t h, int64_t q, int order) {
+    // 1. the end of the last power's new independent generators
+    return aux_layout(h, q, order).ind.back().end;
+}
+
+
+// The exponents -----------------------------------------------------------------------------------
+
+Exponents priv_power_exponents(const Exponents &E, int order) {
+    // 1. the exponents of every power with all it is made of (the first is E), and the result
+    std::vector<Exponents> ext{E};
+    Exponents out = E;
+    // 2. each power from the product of two lower ones: the sums of their exponents come last
+    for (int o = 2; o <= order; ++o) {
+        const Exponents &E1 = ext[std::size_t(o / 2 - 1)], &E2 = ext[std::size_t((o + 1) / 2 - 1)];
+        const Exponents added = aux_exponent_sums(E1, E2, o / 2 == (o + 1) / 2);
+        ext.push_back(aux_joined(E1, E2, added));
+        out.insert(out.end(), added.begin(), added.end());
+    }
+    // 3. the exponents of all the powers
+    return out;
+}
+
+
+// The polynomial ----------------------------------------------------------------------------------
+
+PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coeffs) {
+    // 1. the highest power, and the layout of the powers' generators
+    const int order = int(coeffs.size()) - 1;
+    const Layout lay = aux_layout(int64_t(G.size()), int64_t(GI.size()), order);
+    // 2. the powers, each with the generators of its factors; the first is the set itself
+    Powers p = aux_powers(c, G, GI, order, lay);
+    // 3. the weights: the coefficient of x^i on the power i
+    aux_weigh(lay, coeffs, p);
+    // 4. the generators of the factors of a power add to the power's own, from the highest down
+    PrivNeuron out = aux_fold(lay, p, order);
+    // 5. the centre: the sum of the powers' centres, and the constant term
+    out.c = aux_center(p.c, coeffs.back());
+    // 6. the neuron's set
     return out;
 }
 

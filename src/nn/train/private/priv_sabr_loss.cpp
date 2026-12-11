@@ -73,6 +73,7 @@ class SabrLoss final : public TorchLoss {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> priv_sabr_loss(const SabrOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<SabrLoss>(options);
 }
 

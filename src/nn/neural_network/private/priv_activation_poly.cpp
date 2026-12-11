@@ -119,7 +119,7 @@ std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     return {lo, hi};
 }
 
-/// The least-squares solution x of A x = b for a tall or square A (Householder QR; CORA's pinv).
+/// The least-squares solution x of A x = b for a tall or square A (Householder QR).
 Poly aux_solve(std::vector<std::vector<double>> A, std::vector<double> b) {
     const std::size_t rows = A.size(), k = A.front().size();
     for (std::size_t j = 0; j < k && j < rows; ++j) {
@@ -168,7 +168,7 @@ Poly aux_solve(std::vector<std::vector<double>> A, std::vector<double> b) {
 }
 
 /// The least-squares fit of degree n through (x, y), coefficients from the highest power down
-/// (CORA's pinv(A) y); ridge > 0 appends sqrt(ridge) I to A, the ridge regression.
+/// by the pseudoinverse; ridge > 0 appends sqrt(ridge) I to A, the ridge regression.
 Poly aux_least_squares(const std::vector<double> &x, const std::vector<double> &y, int n,
                        double ridge) {
     // the Vandermonde matrix, with the ridge rows below it
@@ -324,7 +324,7 @@ double aux_df(Activation a, int i, double x) {
     return v;
 }
 
-/// Bounds of the derivative of an S-shaped activation over [l, u] (CORA's getDerBounds).
+/// Bounds of the derivative of an S-shaped activation over [l, u].
 std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
     const auto df = [&](double x) { return aux_df(a, 1, x); };
     // the derivative of softplus and of x^(-1/2) rises, that of sqrt falls
@@ -346,7 +346,7 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
 
 // The error ---------------------------------------------------------------------------------------
 
-/// The least and largest value of p1 - p2 over [a, b] (CORA's minMaxDiffPoly).
+/// The least and largest value of p1 - p2 over [a, b].
 std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, double a, double b) {
     Poly p(std::max(p1.size(), p2.size()), 0.0);
     for (std::size_t i = 0; i < p1.size(); ++i) {
@@ -384,9 +384,9 @@ std::pair<double, double> aux_parabola_range(double a, double b, double c, doubl
     return {lo, hi};
 }
 
-/// The ReLU's error of Singh's parabola a x^2 + b x + c (CORALean's reluSinghQuadRelaxation, bit
-/// for bit at nearest): the closed-form ranges of p on [l, 0] and of p - x on [0, u], the
-/// polynomial moved by their middle, the radius the larger distance of the middle to the ends.
+/// The ReLU's error of Singh's parabola a x^2 + b x + c (bit for bit with the proved
+/// reluSinghQuadRelaxation at nearest): the ranges of p on [l, 0] and of p - x on [0, u] in closed
+/// form, the polynomial moved by their middle, the radius the larger distance to the ends.
 double aux_relu_quad_error(Poly &coeffs, double l, double u) {
     const double a = coeffs[0], b = coeffs[1], c = coeffs[2];
     const auto [lo1, hi1] = aux_parabola_range(a, b, c, l, 0.0);
@@ -396,9 +396,9 @@ double aux_relu_quad_error(Poly &coeffs, double l, double u) {
     return std::max(hi - mid, mid - lo);
 }
 
-/// The error of a sigmoid or tanh (CORA's minMaxDiffOrder): the grid maximum of a - p widened by
+/// The error of a sigmoid or tanh: the grid maximum of a - p widened by
 /// the Lipschitz bound of the grid; the polynomial moves by the middle. The derivative of a - p
-/// is bounded by a' - p' (CORA's expression adds p' where this subtracts it).
+/// is bounded by a' - p' (see docs/cora-differences.md).
 double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     const auto [d1l, d1u] = aux_der_bounds(a, l, u);
     const auto [d2l, d2u] = aux_range(aux_derivative(coeffs), l, u);
@@ -447,8 +447,8 @@ Poly aux_taylor(Activation a, double l, double u, int order) {
     return coeffs;
 }
 
-/// The Bernstein polynomial of degree n of the activation on [l, u]. CORA's findBernsteinPoly maps
-/// the variable back with +l where t = (x - l) / (u - l) needs -l, so its polynomial is shifted.
+/// The Bernstein polynomial of degree n of the activation on [l, u]. The variable is mapped back
+/// with +l where t = (x - l) / (u - l) needs -l, so the polynomial is shifted.
 Poly aux_bernstein(Activation a, double l, double u, int n) {
     // the polynomial in t, ascending: the sum of f(v / n) times the Bernstein basis b_{v,n}
     std::vector<double> asc(std::size_t(n) + 1, 0.0);
@@ -470,9 +470,9 @@ Poly aux_bernstein(Activation a, double l, double u, int n) {
     return coeffs;
 }
 
-/// The polynomial that matches the function and its derivatives alternately at the ends (CORA's
-/// calcAlternatingDerCoeffs, as written there): the value and slope at l, then for every higher
-/// derivative one row at u and one at l, solved in the least-squares sense.
+/// The polynomial that matches the function and its derivatives alternately at the ends: the value
+/// and slope at l, then for every higher derivative one row at u and one at l, solved in the
+/// least-squares sense.
 Poly aux_throw_catch(Activation a, double l, double u, int order) {
     if (aux_df(a, 1, l) > aux_df(a, 1, u)) {
         return aux_throw_catch(a, u, l, order);
@@ -526,53 +526,29 @@ Poly aux_fit(Activation a, double l, double u, int order, double ridge) {
     return aux_least_squares(x, y, order, ridge);
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The polynomial ----------------------------------------------------------------------------------
-
-double priv_polyval(const std::vector<double> &p, double x) {
-    double v = 0;
-    for (const double c : p) {
-        v = v * x + c;
-    }
-    return v;
-}
-
-CORA_FROM_NUMBERS PrivApprox priv_line_fit(Activation a, double l, double u,
-                                           const NnOptions &options) {
-    // one neuron's range as tensors of one entry on the current backend
-    const PrivLine line = priv_line(a, Tensor({l}), Tensor({u}), options);
-    return {{line.slope.item(), line.offset.item()}, line.radius.item()};
-}
-
-PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u) {
-    const double radius =
-        a == Activation::relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
-    return {coeffs, radius};
-}
-
-PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
-    if (!(l <= u)) {
-        CORA_FAIL(Error::wrong_value, "computeApproxPoly: the range must have l <= u");
-    }
-    const bool relu = a == Activation::relu;
-    // a range on which the activation is linear, and a range of one point (the tangent)
+/// The line of a range on which the activation is linear, or of one point (the tangent); none
+/// for any other range.
+std::optional<PrivApprox> aux_exact_line(Activation a, double l, double u, bool relu) {
     if (a == Activation::identity) {
-        return {{1.0, 0.0}, 0.0};
+        return PrivApprox{{1.0, 0.0}, 0.0};
     }
     if (relu && u <= 0) {
-        return {{0.0, 0.0}, 0.0};
+        return PrivApprox{{0.0, 0.0}, 0.0};
     }
     if (relu && 0 <= l) {
-        return {{1.0, 0.0}, 0.0};
+        return PrivApprox{{1.0, 0.0}, 0.0};
     }
     if (l == u) {
         const double slope = aux_df(a, 1, l);
-        return {{slope, aux_f(a, l) - slope * l}, 0.0};
+        return PrivApprox{{slope, aux_f(a, l) - slope * l}, 0.0};
     }
+    return std::nullopt;
+}
+
+/// The polynomial of the method over [l, u], and its error where the method gives it, else the
+/// radius of the polynomial's difference to the activation.
+PrivApprox aux_method_poly(Activation a, double l, double u, int order, PolyMethod method,
+                           bool relu) {
     // the polynomial of the method, and the error where the method gives it
     Poly coeffs;
     std::optional<double> d;
@@ -586,7 +562,7 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
         break;
     case PolyMethod::singh:
         if (order == 1 && !relu) {
-            // Singh's line (Thm. 3.2 of the NeurIPS 2018 paper) of a monotone S-shape, as CORA's
+            // Singh's line (Thm. 3.2 of the NeurIPS 2018 paper) of a monotone S-shape
             const double lambda = std::min(aux_df(a, 1, l), aux_df(a, 1, u));
             coeffs = {lambda, 0.5 * (aux_f(a, u) + aux_f(a, l) - lambda * (u + l))};
             d = 0.5 * (aux_f(a, u) - aux_f(a, l) - lambda * (u - l));
@@ -597,7 +573,7 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
         } else if (order == 2 && relu) {
             const double ca = u / ((u - l) * (u - l));
             coeffs = {ca, -2 * ca * l, ca * l * l};
-            // (u - l)^2 beyond the float range: the line of order 1 (CORALean's case 3)
+            // (u - l)^2 beyond the float range: the line of order 1
             if (!(ca > 0.0) || !std::isfinite(coeffs[1]) || !std::isfinite(coeffs[2])) {
                 return priv_line_fit(a, l, u, NnOptions{});
             }
@@ -630,6 +606,55 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
     // the error of the polynomial, which moves by the middle of the difference
     const double radius = relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
     return {coeffs, radius};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The polynomial ----------------------------------------------------------------------------------
+
+double priv_polyval(const std::vector<double> &p, double x) {
+    // 1. Horner's scheme: the value starts at 0
+    double v = 0;
+    // 2. each coefficient from the highest power down
+    for (const double c : p) {
+        v = v * x + c;
+    }
+    // 3. the value
+    return v;
+}
+
+CORA_FROM_NUMBERS PrivApprox priv_line_fit(Activation a, double l, double u,
+                                           const NnOptions &options) {
+    // 1. one neuron's range as tensors of one entry on the current backend
+    const PrivLine line = priv_line(a, Tensor({l}), Tensor({u}), options);
+    // 2. its slope, offset and radius as numbers
+    return {{line.slope.item(), line.offset.item()}, line.radius.item()};
+}
+
+PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l, double u) {
+    // 1. the error of the polynomial, which moves by the middle of the difference
+    const double radius =
+        a == Activation::relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
+    // 2. the polynomial and its error
+    return {coeffs, radius};
+}
+
+PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
+    // 1. refused: an empty range
+    if (!(l <= u)) {
+        CORA_FAIL(Error::wrong_value, "computeApproxPoly: the range must have l <= u");
+    }
+    // 2. whether the activation is the ReLU
+    const bool relu = a == Activation::relu;
+    // 3. a range on which the activation is linear, or a range of one point (the tangent)
+    if (const std::optional<PrivApprox> exact = aux_exact_line(a, l, u, relu)) {
+        return *exact;
+    }
+    // 4. the polynomial of the method, and the error of it
+    return aux_method_poly(a, l, u, order, method, relu);
 }
 
 } // namespace cora::nn
