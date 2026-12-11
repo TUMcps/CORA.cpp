@@ -45,9 +45,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_reach_adaptive.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
+#include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.h"

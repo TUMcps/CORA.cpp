@@ -54,6 +54,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/threads.h"
+#include "cora/specification/specification.h"
 #include "global/exact_time.h"
 
 #include <algorithm>
@@ -65,6 +66,7 @@
 #include <limits>
 #include <optional>
 #include <utility>
+#include <vector>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -1324,17 +1326,17 @@ struct SfRun {
     void affine_solution() { pass = aux_pass(R0, l_t, ds, isu, Delta, Pu, u, F, G, N, E.sparse_a); }
 
     /// Whether the affine solution hits a halfspace.
-    bool hit() { return affine_hit(pass, N); }
+    bool hit() { return affine_hit(); }
 
     /// The outer distance per step: the larger end point plus curvature and the solution of the
     /// input; false if the input decides the pass.
     bool outer_distances() {
         over_pu.assign(std::size_t(N + 1) * S, 0.0);
-        return !is_u || input_solution(pass, Delta, N, over_pu);
+        return !is_u || input_solution();
     }
 
     /// Time intervals whose outer distance is below 0 for every halfspace are verified.
-    void verify_intervals() { remove_verified(pass, over_pu, N); }
+    void verify_intervals() { remove_verified(); }
 
     /// Verified for every halfspace, else the step shrinks (the horizon too, without input).
     void conclude() {
@@ -1350,7 +1352,7 @@ struct SfRun {
     }
 
     /// A positive distance of the affine solution at a time point is a hit.
-    bool affine_hit(const Pass &pass, int N) {
+    bool affine_hit() {
         for (int k = 1; k <= N; ++k) {
             for (int s = 0; s < S; ++s) {
                 if (pass.affine_tp[std::size_t(k) * S + s] > 0) {
@@ -1367,8 +1369,7 @@ struct SfRun {
     /// The particular solutions of the input set: the inner approximation reaching a halfspace is a
     /// hit; the outer one is returned in over_pu. False if the pass stops: a sum is slow (the step
     /// shrinks) or a hit is found.
-    bool input_solution(const Pass &pass, const Tensor &Delta, int N,
-                        std::vector<double> &over_pu) {
+    bool input_solution() {
         const std::optional<Tensor> under_g = aux_particular(A, GU, E, Delta, time_step);
         if (!under_g) {
             time_step *= kShrinkNonconverged;
@@ -1406,7 +1407,7 @@ struct SfRun {
     }
 
     /// Removes the steps whose outer distance is below 0 from the unverified times.
-    void remove_verified(const Pass &pass, const std::vector<double> &over_pu, int N) {
+    void remove_verified() {
         std::vector<std::vector<double>> worst(S, std::vector<double>(N));
         bool all_neg = true;
         for (int s = 0; s < S; ++s) {

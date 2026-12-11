@@ -31,6 +31,7 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 namespace cora::dynamics {
 

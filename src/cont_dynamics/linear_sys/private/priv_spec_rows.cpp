@@ -35,6 +35,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;

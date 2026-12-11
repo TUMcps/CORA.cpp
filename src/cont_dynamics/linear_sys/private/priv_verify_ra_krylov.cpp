@@ -55,6 +55,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 
 #include <algorithm>
 #include <chrono>
@@ -63,6 +64,8 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;
