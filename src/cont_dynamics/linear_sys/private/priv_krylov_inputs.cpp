@@ -6,7 +6,7 @@
 // solution sums, per generator u of V, the Taylor terms V H^i e_1 dt^i / i! (i = 1..eta+1) as
 // generators and the supremum of V E(H) e_1 (E the remainder) as a box: entries below eps of the
 // box are 0, and krylov_error times the number of generators is added to it when
-// krylov_error > 2 eps. The differences to CORA are in docs/cora-differences.md.
+// krylov_error > 2 eps.
 //
 // Syntax:
 //           KrylovConstantInput u = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
@@ -52,6 +52,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;
@@ -75,6 +77,87 @@ std::vector<double> aux_last_unit(int64_t n) {
     return e;
 }
 
+/// What the generators of V add to the input solution: the Taylor terms, the remainders' sum and
+/// the sum of the bounds of the errors of the subspaces.
+struct InputTerms {
+    std::vector<Tensor> terms;
+    Tensor error;
+    double bound;
+};
+
+/// Generator g of V (n entries), none if it is zero.
+std::optional<std::vector<double>> aux_nonzero_generator(const std::vector<double> &G, int64_t g,
+                                                         int64_t n) {
+    std::vector<double> u(static_cast<size_t>(n));
+    bool zero = true;
+    for (int64_t r = 0; r < n; ++r) {
+        u[size_t(r)] = G[size_t(g * n + r)];
+        zero = zero && within_tol(u[size_t(r)], 0.0);
+    }
+    return zero ? std::nullopt : std::optional(std::move(u));
+}
+
+/// Adds the generator u: its subspace of [A u; 0 0], the Taylor terms V H^i e_1 dt^i / i! (i =
+/// 1..eta+1) of the state rows, and the supremum of the remainder over the state rows.
+void aux_add_generator(InputTerms &sum, const HostMatVec &A, const std::vector<double> &u,
+                       const alg::Krylov &alg, double t_final, const Tensor &like, int64_t &order) {
+    const int64_t n = A.n;
+    const double dt = alg.time_step;
+    const HostMatVec integrator = priv_integrator_matvec(A, u);
+    const KrylovSubspace S = priv_krylov_subspace(integrator, aux_last_unit(n), order,
+                                                  alg.krylov_error, alg.krylov_step, t_final, like);
+    priv_krylov_require_ok(S, alg.krylov_error, "reach (input solution)");
+    sum.bound += S.bound;
+    // the Taylor terms V H^i e_1 dt^i / i!, i = 1..eta+1, of the state rows
+    Tensor power = S.H;
+    for (int i = 1; i <= alg.taylor_terms + 1; ++i) {
+        if (i > 1) {
+            power = power.matmul(S.H);
+        }
+        const Tensor term = S.V.matmul(power.slice(-1, 0, 1)) * std::pow(dt, i) / priv_factorial(i);
+        sum.terms.push_back(term.slice(0, 0, n));
+    }
+    // the remainder of the series, its supremum over the state rows
+    const Interval E = LinearSys(S.H).expm_remainder(dt, alg.taylor_terms);
+    sum.error =
+        sum.error + aux_first_column(E).linear_map(S.V).supremum().slice(0, 0, n).expand_dims(-1);
+}
+
+/// The sum over the nonzero generators of V, each in the subspace of [A u; 0 0].
+InputTerms aux_sum_generators(const HostMatVec &A, const Zonotope &V, const alg::Krylov &alg,
+                              double t_final) {
+    const Tensor &like = V.center(); // the backend and the dtype
+    const int64_t n = A.n, m = V.nr_generators();
+    const std::vector<double> G = V.generators().data(); // one generator per row
+    InputTerms sum{{}, like.zeros_like({n, 1}), 0.0};
+    int64_t order = 1;
+    for (int64_t g = 0; g < m; ++g) {
+        const std::optional<std::vector<double>> u = aux_nonzero_generator(G, g, n);
+        if (u) {
+            aux_add_generator(sum, A, *u, alg, t_final, like, order);
+        }
+    }
+    return sum;
+}
+
+/// The box of the remainders (entries below eps are 0), widened by the ball of the subspace errors:
+/// a ball of 2-norm `bound` in the box of its radius.
+Interval aux_remainder_box(const Tensor &error, double bound, const Tensor &like, int64_t n) {
+    std::vector<double> radius = error.data();
+    for (double &r : radius) {
+        if (std::abs(r) < machine_eps()) {
+            r = 0.0;
+        }
+    }
+    const Tensor r = Tensor::like(like, radius, {n});
+    Interval box(r.negative(), r);
+    if (bound > 0) {
+        const Tensor red = like.full_like({n}, bound);
+        box = box + Interval(red.negative(), red);
+    }
+    return box;
+}
+
 } // namespace
 
 
@@ -85,16 +168,22 @@ std::vector<double> aux_last_unit(int64_t n) {
 KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::vector<double> &u,
                                                const Tensor &C, const alg::Krylov &alg,
                                                double t_final) {
+    // 1. the number of states and the order of the subspace, which the iteration extends
     const int64_t n = A.n;
     int64_t order = 1;
+    // 2. the subspace of [A u; 0 0] from e_{n+1}
     const KrylovSubspace S =
         priv_krylov_subspace(priv_integrator_matvec(A, u), aux_last_unit(n), order,
                              alg.krylov_error, alg.krylov_step, t_final, C);
+    // 3. the error of the subspace is within the tolerance
     priv_krylov_require_ok(S, alg.krylov_error, "reach (constant input)");
+    // 4. the state rows of the basis
     const Tensor V_state = S.V.slice(0, 0, n);
-    // the curvature of the constant input, |e_{n+1}| = 1
+    // 5. the curvature of the constant input, |e_{n+1}| = 1
     const Interval G = LinearSys(S.H).correction_matrix_input(alg.time_step, alg.taylor_terms);
+    // 6. the curvature as a zonotope of the outputs
     const Zonotope correction = aux_first_column(G).linear_map(V_state).zonotope().linear_map(C);
+    // 7. the subspace mapped by C, the input matrix, the curvature and the error bound
     return {C.matmul(V_state), S.H, correction, S.bound};
 }
 
@@ -103,62 +192,17 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
 
 Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, const alg::Krylov &alg,
                                     double t_final) {
-    double bound = 0; // the sum of the bounds of the errors of the subspaces
-    const int64_t n = A.n, m = V.nr_generators();
-    const double dt = alg.time_step;
-    const Tensor &like = V.center();                     // the backend and the dtype
-    const std::vector<double> G = V.generators().data(); // one generator per row
-    std::vector<Tensor> terms;
-    Tensor error = like.zeros_like({n, 1});
-    int64_t order = 1;
-    // each nonzero generator u of V in the subspace of [A u; 0 0]
-    for (int64_t g = 0; g < m; ++g) {
-        std::vector<double> u(static_cast<size_t>(n));
-        bool zero = true;
-        for (int64_t r = 0; r < n; ++r) {
-            u[size_t(r)] = G[size_t(g * n + r)];
-            zero = zero && within_tol(u[size_t(r)], 0.0);
-        }
-        if (zero) {
-            continue;
-        }
-        const HostMatVec integrator = priv_integrator_matvec(A, u);
-        const KrylovSubspace S = priv_krylov_subspace(
-            integrator, aux_last_unit(n), order, alg.krylov_error, alg.krylov_step, t_final, like);
-        priv_krylov_require_ok(S, alg.krylov_error, "reach (input solution)");
-        bound += S.bound;
-        // the Taylor terms V H^i e_1 dt^i / i!, i = 1..eta+1, of the state rows
-        Tensor power = S.H;
-        for (int i = 1; i <= alg.taylor_terms + 1; ++i) {
-            if (i > 1) {
-                power = power.matmul(S.H);
-            }
-            const Tensor term =
-                S.V.matmul(power.slice(-1, 0, 1)) * std::pow(dt, i) / priv_factorial(i);
-            terms.push_back(term.slice(0, 0, n));
-        }
-        // the remainder of the series, its supremum over the state rows
-        const Interval E = LinearSys(S.H).expm_remainder(dt, alg.taylor_terms);
-        error =
-            error + aux_first_column(E).linear_map(S.V).supremum().slice(0, 0, n).expand_dims(-1);
-    }
-    // entries below eps are 0, as CORA rounds them
-    std::vector<double> radius = error.data();
-    for (double &r : radius) {
-        if (std::abs(r) < machine_eps()) {
-            r = 0.0;
-        }
-    }
-    const Tensor r = Tensor::like(like, radius, {n});
-    Interval box(r.negative(), r);
-    if (bound > 0) {
-        // the subspace errors of the generators, a ball of 2-norm `bound` in the box of its radius
-        const Tensor red = like.full_like({n}, bound);
-        box = box + Interval(red.negative(), red);
-    }
-    // the terms are columns; as generator rows
-    const Tensor generators =
-        terms.empty() ? like.zeros_like({0, n}) : Tensor::concat(terms, -1).matrix_transpose();
+    // 1. the number of states and the backend and dtype of the result
+    const int64_t n = A.n;
+    const Tensor &like = V.center();
+    // 2. the terms, the remainders and the bounds of the generators of V, each in its subspace
+    const InputTerms sum = aux_sum_generators(A, V, alg, t_final);
+    // 3. the box of the remainders, widened by the subspace errors
+    const Interval box = aux_remainder_box(sum.error, sum.bound, like, n);
+    // 4. the terms are columns; as generator rows
+    const Tensor generators = sum.terms.empty() ? like.zeros_like({0, n})
+                                                : Tensor::concat(sum.terms, -1).matrix_transpose();
+    // 5. the Taylor terms as generators, plus the box
     return Zonotope(like.zeros_like({n}), generators) + box.zonotope();
 }
 

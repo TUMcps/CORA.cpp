@@ -3,16 +3,26 @@
 // The generators of R0 and U' are scaled by alpha >= 0 and their centers moved by dc, so that the
 // deviation of every measurement y(k) from the nominal output lies in the reachable output set
 // Q_k dc + G_k diag(alpha) [-1, 1]^g (task "reg"), or so that the set holds a point whose entry of
-// the true class is the largest (task "class"). Two encodings of the containment (CORA's
-// priv_conform_whiteCon): "gen" writes every point as G_k beta with |beta| <= alpha; "half" bounds
-// the support of the set along the facet normals of G_k [2]; "auto" takes "half" when every set is
-// full-dimensional. The cost is the interval norm sum_k w_k sum |G_k| alpha [1], with random
-// rotations, or half the Frobenius norm sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2, exactly by
-// the primal active-set method [3]. Many rows: row generation. On torch the cost carries the
-// gradient of the optimal value (envelope theorem: that of the Lagrangian).
+// the true class is the largest (task "class"). Two encodings of the containment: "gen" writes
+// every point as G_k beta with |beta| <= alpha; "half" bounds the support of the set along the
+// facet normals of G_k [2]; "auto" takes "half" when every set is full-dimensional. The cost is
+// the interval norm sum_k w_k sum |G_k| alpha [1], with random rotations, or half the Frobenius
+// norm sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2, exactly by the primal active-set method [3].
+// Many rows: row generation. On torch the cost carries the gradient of the optimal value
+// (envelope theorem: that of the Lagrangian).
 //
 // Syntax:
-//           ConformSolved r = priv_conform_solve(data, alg, run, true);
+//           ConformSolved r = priv_conform_solve(data, alg, run, gradient);
+//
+// Inputs:
+//           data - the generators of the output sets and the deviations of the test cases
+//           alg - the options: task, constraints, cost, weights, P, robustness
+//           run - the rows that stay, the earlier cost and the test cases that are constrained
+//           gradient - whether the cost carries the gradient of the optimal value
+//
+// Outputs:
+//           r - the factors alpha and center moves dc of the conformant sets, their cost, and the
+//               test cases on the boundary
 //
 // See also: conform, priv_conform_setup, priv_conform_strategies
 //
@@ -373,8 +383,8 @@ Tensor aux_fold(const Tensor &per_column, const Sizes &z) {
     return cost;
 }
 
-/// `count` random orthonormal bases stacked (count p, p), by Gram-Schmidt on normal vectors as
-/// CORA's, from the seed.
+/// `count` random orthonormal bases stacked (count p, p), by Gram-Schmidt on normal vectors, from
+/// the seed.
 Tensor aux_rotations(const Tensor &like, int64_t p, int count, int seed) {
     Rng rng(static_cast<uint64_t>(seed));
     std::vector<double> R;
@@ -917,14 +927,21 @@ void aux_extra_rows(const Sizes &z, const ConformRun &run, Rows &ineq, double ro
     }
 }
 
-} // namespace
 
+// The program ------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The program of a problem: the layout of its rows, the rows, the program, and the rows on alpha
+/// of "half" without center moves (the recursion keeps them).
+struct Built {
+    Layout L;
+    Rows ineq, eq;
+    std::size_t model_rows = 0;
+    LinProg lp;
+    std::vector<double> A, b;
+};
 
-ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &alg,
-                                 const ConformRun &run, bool gradient) {
-    const Sizes z = aux_sizes(d);
+/// Refuses weights that miss a time point, and a P that is not (p, p).
+void aux_check_options(const Sizes &z, const alg::ConformWhite &alg) {
     if (!alg.weights.empty() && int64_t(alg.weights.size()) < z.K) {
         CORA_FAIL(Error::wrong_value,
                   "conform: weights needs one entry per time point (" + std::to_string(z.K) + ")");
@@ -932,50 +949,78 @@ ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &
     if (!alg.P.empty() && int64_t(alg.P.size()) != z.p * z.p) {
         CORA_FAIL(Error::dimension_mismatch, "conform: P must be (p, p), row-major");
     }
-    // the rows of the encoding, then the extra rows; "frob" takes the facets where it can
-    Layout L = aux_layout(d, z, alg.constraints);
-    if (alg.cost == "frob" && L.kind == "gen" && alg.task == "reg") {
+}
+
+/// The rows of the encoding, then the extra rows; "frob" takes the facets where it can.
+Built aux_build(const ConformData &d, const Sizes &z, const ConformRun &run,
+                const alg::ConformWhite &alg) {
+    Built B;
+    B.L = aux_layout(d, z, alg.constraints);
+    if (alg.cost == "frob" && B.L.kind == "gen" && alg.task == "reg") {
         Layout H = aux_layout(d, z, "auto");
         if (H.kind == "half") {
-            L = std::move(H);
+            B.L = std::move(H);
         }
     }
-    Rows ineq, eq;
-    if (L.kind == "gen") {
-        aux_generator_program(z, run, alg.task, L, ineq, eq, alg.robustness);
+    if (B.L.kind == "gen") {
+        aux_generator_program(z, run, alg.task, B.L, B.ineq, B.eq, alg.robustness);
     } else {
-        aux_halfspace_program(z, run, alg.task, L, ineq, alg.robustness);
+        aux_halfspace_program(z, run, alg.task, B.L, B.ineq, alg.robustness);
     }
-    const std::size_t model_rows = ineq.b.size();
-    aux_extra_rows(z, run, ineq, alg.robustness);
+    B.model_rows = B.ineq.b.size();
+    aux_extra_rows(z, run, B.ineq, alg.robustness);
     // the rows on alpha of "half" without center moves (the recursion keeps them)
-    ConformSolved out;
-    if (L.kind == "half" && z.n_c == 0 && alg.task == "reg") {
-        for (std::size_t r = 0; r < model_rows; ++r) {
-            out.A.insert(out.A.end(), ineq.A[r].begin(), ineq.A[r].begin() + long(z.n_a));
-            out.b.push_back(ineq.b[r] + alg.robustness);
+    if (B.L.kind == "half" && z.n_c == 0 && alg.task == "reg") {
+        for (std::size_t r = 0; r < B.model_rows; ++r) {
+            B.A.insert(B.A.end(), B.ineq.A[r].begin(), B.ineq.A[r].begin() + long(z.n_a));
+            B.b.push_back(B.ineq.b[r] + alg.robustness);
         }
     }
-    LinProg lp = aux_program(z, run, alg, L, ineq, eq);
-    // the cost: a linear program, or the quadratic program of "frob"
+    B.lp = aux_program(z, run, alg, B.L, B.ineq, B.eq);
+    return B;
+}
+
+/// The cost: the cost of the data, plus the cost of the earlier batches.
+Tensor aux_total_cost(const ConformData &d, const Sizes &z, const alg::ConformWhite &alg,
+                      const ConformRun &run) {
     Tensor cost = aux_cost(d, z, alg, run);
     if (run.earlier_cost) {
         cost = cost + *run.earlier_cost;
     }
+    return cost;
+}
+
+/// Solves the program with the cost: a linear program, or the quadratic program of "frob"; fval is
+/// the optimal value.
+LinProgResult aux_solve(const ConformData &d, const Sizes &z, const alg::ConformWhite &alg,
+                        LinProg &lp, const Tensor &cost, double &fval) {
     const std::vector<double> c = cost.data();
     LinProgResult res;
     if (alg.cost == "frob") {
-        res = aux_quadratic(d.G, lp, c, z.n_a, out.fval);
+        res = aux_quadratic(d.G, lp, c, z.n_a, fval);
     } else {
         lp.f.assign(std::size_t(lp.n), 0.0);
         std::copy(c.begin(), c.end(), lp.f.begin());
         res = aux_linprog(lp);
-        out.fval = res.fval;
+        fval = res.fval;
     }
+    return res;
+}
+
+/// The solution of the program: the factors, the center moves and the value (with the gradient of
+/// the Lagrangian where asked); infinite factors and cost if there are no conformant sets. The
+/// test cases on the boundary are those of the tight rows of the facets, all for "gen".
+ConformSolved aux_solution(const ConformData &d, const Sizes &z, const ConformRun &run,
+                           const alg::ConformWhite &alg, const Built &B, const Tensor &cost,
+                           const LinProgResult &res, double fval, bool gradient) {
+    ConformSolved out;
+    out.A = B.A;
+    out.b = B.b;
+    out.fval = fval;
     out.cost = cost;
     ConformSolution &sol = out.solution;
     if (res.status != LinProgResult::Status::optimal) {
-        // no conformant sets: CORA's infinite cost and factors
+        // no conformant sets: infinite cost and factors
         sol.cost = d.G.full_like(Shape{}, kInf);
         sol.alpha = d.G.full_like(Shape{z.n_a}, kInf);
         sol.dc = d.G.zeros_like(Shape{z.n_c});
@@ -990,28 +1035,50 @@ ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &
         const Tensor objective = alg.cost == "frob" ? cost.multiply(sol.alpha.square()).sum()
                                                     : cost.multiply(sol.alpha).sum();
         const Tensor lagrangian =
-            objective + aux_lagrangian(d, z, run, L, res, sol.alpha, sol.dc, alg.robustness);
+            objective + aux_lagrangian(d, z, run, B.L, res, sol.alpha, sol.dc, alg.robustness);
         sol.cost = (lagrangian - lagrangian.detach()).reshape(Shape{}) + out.fval;
     } else {
         sol.cost = d.G.full_like(Shape{}, out.fval);
     }
     // the test cases on the boundary: those of the tight rows of the facets; all for "gen"
+    const LinProg &lp = B.lp;
     std::vector<char> active(std::size_t(z.M), 0);
-    for (std::size_t r = 0; r < model_rows && L.kind == "half"; ++r) {
+    for (std::size_t r = 0; r < B.model_rows && B.L.kind == "half"; ++r) {
         double slack = lp.bineq[r];
         for (int j = 0; j < lp.n; ++j) {
             slack -= lp.Aineq[r * std::size_t(lp.n) + std::size_t(j)] * res.x[std::size_t(j)];
         }
         if (slack <= numerics::kTightRow * std::max(1.0, std::abs(lp.bineq[r]))) {
-            active[std::size_t(L.owner[r])] = 1;
+            active[std::size_t(B.L.owner[r])] = 1;
         }
     }
     for (int64_t m = 0; m < z.M; ++m) {
-        if (run.constrained[std::size_t(m)] && (L.kind == "gen" || active[std::size_t(m)])) {
+        if (run.constrained[std::size_t(m)] && (B.L.kind == "gen" || active[std::size_t(m)])) {
             out.active.push_back(m);
         }
     }
     return out;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &alg,
+                                 const ConformRun &run, bool gradient) {
+    // 1. the sizes of the problem, and the options fit them
+    const Sizes z = aux_sizes(d);
+    aux_check_options(z, alg);
+    // 2. the program: the rows of the encoding, then the extra rows
+    Built B = aux_build(d, z, run, alg);
+    // 3. the cost: of the data, plus that of the earlier batches
+    const Tensor cost = aux_total_cost(d, z, alg, run);
+    // 4. the optimum: a linear program, or the quadratic program of "frob"
+    double fval = 0;
+    const LinProgResult res = aux_solve(d, z, alg, B.lp, cost, fval);
+    // 5. the factors, the center moves, the value, and the test cases on the boundary
+    return aux_solution(d, z, run, alg, B, cost, res, fval, gradient);
 }
 
 } // namespace cora::dynamics

@@ -1,10 +1,10 @@
 // priv_verify_ra_zonotope - reach-avoid verification of a linear system with zonotopes [1]
 //
-// CORA's tuning (priv_reach_adaptive with an error bound, its distances to the specifications)
-// chooses the grids; on each, CORALean's sound pass (LinearSys.verifyZonotopeRunFloat) decides:
-// its flags remove the verified times, and a violation is shown by a witness trajectory that is
-// enclosed and checked, never by the inner approximation; otherwise the result is undecided. The
-// error bound shrinks by CORA's distances until the sound flags settle every time.
+// The tuning (priv_reach_adaptive with an error bound, its distances to the specifications)
+// chooses the grids; on each, the sound pass (VerifyZonotopePass) decides: its flags remove the
+// verified times, and a violation is shown by a witness trajectory that is enclosed and checked,
+// never by the inner approximation; otherwise the result is undecided. The error bound shrinks
+// by the distances until the sound flags settle every time.
 // Supported as in the ARCH benchmarks: x' = A x + B u, y = C x, a zonotope R0 and a constant
 // zonotope U, no offsets; every specification applies over the whole horizon [0, t_final].
 //
@@ -17,15 +17,16 @@
 //           res = priv_verify_ra_zonotope(sys, params, specs);
 //
 // Inputs:
-//           sys - linear system;  params - R0, U, t_final
+//           sys - linear system
+//           params - the options with R0, U and t_final
 //           specs - safe and unsafe sets
-//           R0 - a zonotope
-//           U - a zonotope
-//           t_final - a number
-//           trace - a VerifyZonotopeTrace
+//           R0 - initial set (zonotope)
+//           U - input set (zonotope)
+//           t_final - final time
+//           trace - optional: receives the passes, witnesses and the weight, for the oracle tests
 //
 // Outputs:
-//           res - verified, and the run's statistics
+//           res - whether the specifications are verified, and the run's statistics
 //
 // See also: LinearSys::verify, priv_reach_adaptive
 //
@@ -40,14 +41,13 @@
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+// CORALean: ContDynamics/LinearSys/Operations/VerifyZonotopeRunFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_reach_adaptive.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
-#include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
@@ -58,6 +58,7 @@
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/specification/specification.h"
+#include "global/exact_time.h"
 
 #include <algorithm>
 #include <chrono>
@@ -464,7 +465,7 @@ bool aux_contains(const Poly &P, const std::vector<double> &y) {
     return true;
 }
 
-/// The 1-norm distance of the point p to the interval [lo, hi], counted negative (as CORA does).
+/// The 1-norm distance of the point p to the interval [lo, hi], counted negative inside it.
 /// The distance of a point inside P to the nearest of its halfspace boundaries.
 double aux_distance_to_boundary(const Poly &P, const std::vector<double> &y) {
     double est = kInf;
@@ -875,9 +876,9 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
 /// The share of the horizon by which the tuning's unverified times are widened: the exact ends of
 /// the grid's steps differ from the double times of the tuning by a few rounding errors.
 constexpr double kTimeMargin = numerics::kTimeStepMatch;
-/// The passes after CORA's tuning has verified everything while the sound flags have not.
+/// The passes after the tuning has verified everything while the sound flags have not.
 constexpr int kSoundRefinements = 3;
-/// Tuning: no refinement for the sound pass starts after this many seconds (CORA has no such pass;
+/// Tuning: no refinement for the sound pass starts after this many seconds (
 /// each refinement tightens the tuning's bound tenfold, and its reach can take very long).
 constexpr double kSoundRefineSeconds = 60.0;
 /// Tuning: the growth e^x of the scaled errors over the horizon above which a weight is tried.
@@ -886,6 +887,9 @@ constexpr double kWeightGrowth = 20.0;
 constexpr int kGridSplits = 20;
 /// The times of a step at which a witness is sought, as shares of the step.
 constexpr double kWitnessShares[] = {1.0, 0.0, 0.5, 0.25, 0.75};
+
+
+// The unverified times ----------------------------------------------------------------------------
 
 /// The total length of the unverified times, rounded: whether a pass made progress.
 double aux_unverified_length(const std::vector<ExactIntervals> &unsat) {
@@ -980,6 +984,9 @@ VerifyTime aux_tuning_time(const ExactIntervals &U, double margin, double t_fina
     }
     return out;
 }
+
+
+// The grid of the sound pass ----------------------------------------------------------------------
 
 /// The grid of a run of the tuning: its step sizes, the steps it computed in full, its budgets. A
 /// last step that ends the horizon in doubles is lengthened to end it exactly.
@@ -1110,6 +1117,9 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
     return out;
 }
 
+
+// The falsification -------------------------------------------------------------------------------
+
 /// A witness of a violation of specification `spec` in the step [t0, t1]: the candidates at a few
 /// times of the step, each checked by the sound pass; the falsifying initial state if one holds.
 std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
@@ -1141,62 +1151,141 @@ std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
     return std::nullopt;
 }
 
-} // namespace
 
+// The run -----------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
-                                     double t_final, const std::vector<Specification> &specs,
-                                     VerifyZonotopeTrace *trace) {
-    const auto start = std::chrono::steady_clock::now();
+/// One run of the verification: the tuning's outer approximation with an error bound, the sound
+/// pass on its grid, and the distances that refine the bound, until a verdict.
+struct RaRun {
+    // the problem and what it is run with
+    const LinearSys &sys;
+    const Zonotope &R0;
+    double t_final;
+    const std::vector<Specification> &specs;
+    VerifyZonotopeTrace *trace;
+    std::chrono::steady_clock::time_point start;
     VerifyResult res;
-    auto finish = [&]() {
-        res.computation_time = priv_seconds_since(start);
-        return res;
-    };
-    [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
-
-
-    // The system and the input in canonical form ------------------------------------------------
-
-    const Tensor &A = sys.A();
-    const CanonicalInput input = priv_canonical_input(sys, U);
-    const int64_t n = input.n, p = input.p;
-    const Tensor &u_trans = input.u_trans, &GU = input.GU;
-
+    [[maybe_unused]] VerifyFlushDenormals flush; // a no-op off x86
+    const Tensor &A;
+    CanonicalInput input;
+    int64_t n, p;
     std::vector<Poly> safe_sets, unsafe_sets;
-    aux_get_sets_from_spec(specs, p, t_final, safe_sets, unsafe_sets);
-
-    // The sound pass, the specifications as it checks them and their exact unverified times
-    VerifyZonotopePass pass(aux_sound_system(sys, R0, U));
-    aux_attach_weight(pass, t_final);
-    if (trace) {
-        trace->weight = pass.weight();
-    }
-    const std::vector<VerifySpecSet> sound_specs = aux_sound_specs(specs);
-    const ExactTime T(t_final);
-    std::vector<ExactIntervals> unsat(specs.size(), ExactIntervals{{ExactTime(), T}});
-    const double margin = kTimeMargin * t_final;
-
-
-    // Adaptive loop ------------------------------------------------------------------------------
-
-    // The maximum allowed error: an estimate from simulations (CORA centers U), then refined.
-    const Tensor no_input = A.zeros_like({n, 1});
-    double emax = aux_init_error(A, sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
-    TaylorLinSys taylor(A);
+    std::optional<VerifyZonotopePass> pass;
+    std::vector<VerifySpecSet> sound_specs;
+    ExactTime T;
+    std::vector<ExactIntervals> unsat;
+    double margin;
+    double emax = 0;
+    TaylorLinSys taylor;
     AdaptiveSaveData savedata;
-    const AdaptiveParams ap{R0, GU, u_trans, sys.C(), t_final};
+    AdaptiveParams ap;
     int sound_refinements = 0;
-    while (true) {
+    bool decided = false;
+    // the state of the running refinement
+    AdaptiveResult R;
+    std::vector<VerifyGridStep> grid;
+    std::optional<std::vector<std::optional<VerifyZonoStep>>> steps;
+    double left_before = 0;
+    double d_go = -kInf, d_gi = -kInf, d_fo = -kInf, d_fi = kInf;
+    int ind_go = -1, ind_gi = -1, ind_fo = -1, ind_fi = -1;
+    const Poly *poly_fi = nullptr;
+    std::vector<std::optional<InnerSet>> inner;
+
+    /// The run for the system: its canonical form, the specifications as polytopes and as the sound
+    /// pass checks them, and the first error bound, estimated from simulations (U centered).
+    RaRun(const LinearSys &sys_, const Zonotope &R0_, const Zonotope &U, double t_final_,
+          const std::vector<Specification> &specs_, VerifyZonotopeTrace *trace_)
+        : sys(sys_), R0(R0_), t_final(t_final_), specs(specs_), trace(trace_),
+          start(std::chrono::steady_clock::now()), A(sys_.A()),
+          input(priv_canonical_input(sys_, U)), n(input.n), p(input.p),
+          sound_specs(aux_sound_specs(specs_)), T(t_final_),
+          unsat(specs_.size(), ExactIntervals{{ExactTime(), T}}), margin(kTimeMargin * t_final_),
+          taylor(A), ap{R0_, input.GU, input.u_trans, sys_.C(), t_final_} {
+        aux_get_sets_from_spec(specs, p, t_final, safe_sets, unsafe_sets);
+        // the sound pass, the specifications as it checks them and their exact unverified times
+        pass.emplace(aux_sound_system(sys, R0, U));
+        aux_attach_weight(*pass, t_final);
+        if (trace) {
+            trace->weight = pass->weight();
+        }
+        const Tensor no_input = A.zeros_like({n, 1});
+        emax = aux_init_error(A, sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
+    }
+
+    /// The verdict is reached: the computation time is stored.
+    void finish() {
+        res.computation_time = priv_seconds_since(start);
+        decided = true;
+    }
+
+    /// The specifications are violated: a witness checked by the sound pass, else undecided.
+    void falsify(const Poly &P, std::size_t j) {
+        res.falsification =
+            aux_falsify(*pass, sound_specs, P.spec, R.time[j], R.time[j + 1], t_final, trace);
+        res.verified = false;
+        finish();
+    }
+
+    /// The inner approximation of the step j: Z minus the ball of the 1-norm with radius sqrt(q)
+    /// times the error of the step, formed on first use.
+    const InnerSet &inner_of(std::size_t j) {
+        if (!inner[j]) {
+            const ZHost Z = aux_zhost(*R.time_interval[j]);
+            inner[j] = InnerSet{Z, std::sqrt(double(Z.n)) * R.time_interval_error[j]};
+        }
+        return *inner[j];
+    }
+
+    /// Counts the refinement; the error bound must be a positive number.
+    void count_iteration() {
         ++res.iterations;
         if (!(emax > 0) || !std::isfinite(emax)) {
             CORA_FAIL(Error::special_error,
                       "LinearSys::verify: the error bound left the valid range");
         }
+    }
 
-        // The tuning's outer approximation with the bound emax, where the flags have not verified.
+    /// Whether every specification is verified; the verdict is then final.
+    bool verified_everywhere() {
+        if (!all_verified()) {
+            return false;
+        }
+        res.verified = true;
+        finish();
+        return true;
+    }
+
+    /// Forgets the distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G
+    /// and F.
+    void reset_distances() {
+        d_go = d_gi = d_fo = -kInf;
+        d_fi = kInf;
+        ind_go = ind_gi = ind_fo = ind_fi = -1;
+        poly_fi = nullptr;
+        inner.assign(R.time_interval.size(), std::nullopt);
+    }
+
+    /// Whether the tuning decides by a violation to witness; the witness search then runs.
+    bool witnessed() {
+        if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) {
+            falsify(*poly_fi, std::size_t(ind_fi));
+            return true;
+        }
+        return false;
+    }
+
+    /// Whether the outer approximations meet the sets everywhere, verified where the flags are not
+    /// yet: the error bound is refined by a factor then.
+    bool met_everywhere() {
+        if (d_go <= 0 && d_fo <= 0) {
+            refine_by_factor();
+            return true;
+        }
+        return false;
+    }
+
+    /// The tuning's outer approximation with the bound emax, where the flags have not verified.
+    void outer_approximation() {
         std::vector<VerifyTime> times;
         times.reserve(unsafe_sets.size() + safe_sets.size());
         for (std::vector<Poly> *sets : {&unsafe_sets, &safe_sets}) {
@@ -1205,17 +1294,20 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 times.push_back(P.time);
             }
         }
-        const AdaptiveResult R = priv_reach_adaptive(taylor, ap, times, emax, true, savedata);
+        R = priv_reach_adaptive(taylor, ap, times, emax, true, savedata);
         res.num_steps = static_cast<int>(R.time_interval.size());
         res.time_step = kInf;
         for (std::size_t j = 0; j + 1 < R.time.size(); ++j) {
             res.time_step = std::min(res.time_step, R.time[j + 1] - R.time[j]);
         }
+    }
 
-        // The sound pass on the tuning's grid: its flags remove the verified steps.
-        std::vector<VerifyGridStep> grid = aux_grid(R, T, margin, t_final);
+    /// The sound pass on the tuning's grid: its flags remove the verified steps of every
+    /// specification.
+    void sound_pass() {
+        grid = aux_grid(R, T, margin, t_final);
         std::size_t failed = 0;
-        auto steps = pass.run(sound_specs, grid, &failed);
+        steps = pass->run(sound_specs, grid, &failed);
         // a step size whose enclosures are not computed is halved (the tuning leaves it free)
         for (int split = 0; !steps && failed < grid.size() && split < kGridSplits; ++split) {
             const VerifyGridStep bad = grid[failed];
@@ -1229,13 +1321,13 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 finer.push_back({0.5 * g.dt, g.full, g.budget});
             }
             grid = std::move(finer);
-            steps = pass.run(sound_specs, grid, &failed);
+            steps = pass->run(sound_specs, grid, &failed);
         }
         // the flags remove the verified steps of every specification
         if (trace) {
             trace->passes.push_back(grid);
         }
-        const double left_before = aux_unverified_length(unsat);
+        left_before = aux_unverified_length(unsat);
         if (steps) {
             ExactTime t0;
             for (std::size_t j = 0; j < grid.size(); ++j) {
@@ -1250,40 +1342,20 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 t0 = t1;
             }
         }
-        bool all_verified = true;
+    }
+
+    /// Whether no specification has an unverified time left.
+    bool all_verified() const {
+        bool all = true;
         for (const ExactIntervals &u : unsat) {
-            all_verified = all_verified && u.empty();
+            all = all && u.empty();
         }
-        if (all_verified) {
-            res.verified = true;
-            return finish();
-        }
+        return all;
+    }
 
-        // Distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G and F.
-        double d_go = -kInf, d_gi = -kInf, d_fo = -kInf, d_fi = kInf;
-        int ind_go = -1, ind_gi = -1, ind_fo = -1, ind_fi = -1;
-        const Poly *poly_fi = nullptr;
-        std::vector<std::optional<InnerSet>> inner(R.time_interval.size());
-        auto inner_of = [&](std::size_t j) -> const InnerSet & {
-            if (!inner[j]) {
-                // Z minus the ball of the 1-norm with radius sqrt(q) times the error of the step.
-                const ZHost Z = aux_zhost(*R.time_interval[j]);
-                inner[j] = InnerSet{Z, std::sqrt(double(Z.n)) * R.time_interval_error[j]};
-            }
-            return *inner[j];
-        };
-        // CORA's falsification: a witness checked by the sound pass, else undecided.
-        auto falsified = [&](const Poly &P, std::size_t j) {
-            res.falsification =
-                aux_falsify(pass, sound_specs, P.spec, R.time[j], R.time[j + 1], t_final, trace);
-            res.verified = false;
-            return finish();
-        };
-
-
-        // Safe sets -------------------------------------------------------------------------------
-
-        // The outer approximation inside the safe sets, the inner one not inside: unsafe.
+    /// The outer approximation inside the safe sets, the inner one not inside: unsafe. True if a
+    /// violation is witnessed (or the sound pass fails to).
+    bool check_safe_sets() {
         for (const Poly &P : safe_sets) {
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
                 if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
@@ -1297,12 +1369,14 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 }
                 // One halfspace perpendicular to an axis: no need for the inner approximation.
                 if (P.fast_inner && d > err) {
-                    return falsified(P, j);
+                    falsify(P, j);
+                    return true;
                 }
                 if (d > err) {
                     d = aux_containment_check_inner(inner_of(j), P);
                     if (d > 0) {
-                        return falsified(P, j);
+                        falsify(P, j);
+                        return true;
                     }
                 } else {
                     d = d - err;
@@ -1312,11 +1386,12 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 }
             }
         }
+        return false;
+    }
 
-
-        // Unsafe sets -----------------------------------------------------------------------------
-
-        // The outer approximation outside the unsafe sets, the inner one inside: unsafe.
+    /// The outer approximation outside the unsafe sets, the inner one inside: unsafe. True if a
+    /// violation is witnessed (or the sound pass fails to).
+    bool check_unsafe_sets() {
         for (const Poly &P : unsafe_sets) {
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
                 if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
@@ -1331,7 +1406,8 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                     d_fo = d, ind_fo = static_cast<int>(j);
                 }
                 if (P.fast_inner && d > R.time_interval_error[j]) {
-                    return falsified(P, j);
+                    falsify(P, j);
+                    return true;
                 }
                 d = aux_intersection_check_inner(inner_of(j), P);
                 // The program returns 0 for an intersection up to its accuracy.
@@ -1339,32 +1415,32 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                     d = 0;
                 }
                 if (d < 0) {
-                    return falsified(P, j);
+                    falsify(P, j);
+                    return true;
                 }
                 if (d < d_fi) {
                     d_fi = d, ind_fi = static_cast<int>(j), poly_fi = &P;
                 }
             }
         }
+        return false;
+    }
 
-        // Decided by the tuning: a violation to witness, or verified where the flags are not yet.
-        if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) {
-            return falsified(*poly_fi, std::size_t(ind_fi));
+    /// The sound pass gained nothing on a finer bound: the error carry it cannot shrink; the bound
+    /// is scaled by 0.1, until the refinements are spent (tuning), gain nothing or take long.
+    void refine_by_factor() {
+        const bool progress = aux_unverified_length(unsat) < left_before;
+        ++sound_refinements;
+        if (sound_refinements > kSoundRefinements || (sound_refinements > 1 && !progress) ||
+            priv_seconds_since(start) > kSoundRefineSeconds) {
+            finish();
+            return;
         }
-        if (d_go <= 0 && d_fo <= 0) {
-            // the sound pass gained nothing on a finer bound: the error carry it cannot shrink
-            const bool progress = aux_unverified_length(unsat) < left_before;
-            ++sound_refinements;
-            // the cap (tuning): undecided once the refinements are spent, gain nothing or take long
-            if (sound_refinements > kSoundRefinements || (sound_refinements > 1 && !progress) ||
-                priv_seconds_since(start) > kSoundRefineSeconds) {
-                return finish();
-            }
-            emax *= 0.1;
-            continue;
-        }
+        emax *= 0.1;
+    }
 
-        // Update the error bound by the distance that is closest to being decided.
+    /// The error bound updated by the distance that is closest to being decided.
+    void refine_by_distance() {
         double d;
         int ind;
         if (-d_gi < d_fi) {
@@ -1387,6 +1463,50 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
         }
         emax = std::max(0.1 * emax, std::min(d * emax / R.time_interval_error[ind], 0.9 * emax));
     }
+};
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// NOLINT(length): one call per step of a refinement
+VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
+                                     double t_final, const std::vector<Specification> &specs,
+                                     VerifyZonotopeTrace *trace) {
+    // 1. the run: the canonical system, the sets of the specifications, the sound pass, emax
+    RaRun run(sys, R0, U, t_final, specs, trace);
+    // 2. the error bound is refined until the sound pass decides or the refinements are spent
+    while (!run.decided) {
+        // a. counted; the error bound is a positive number
+        run.count_iteration();
+        // b. the tuning's outer approximation with the bound emax
+        run.outer_approximation();
+        // c. the sound pass on the tuning's grid: its flags remove the verified steps
+        run.sound_pass();
+        // d. every specification is verified
+        if (run.verified_everywhere()) {
+            continue;
+        }
+        // e. distances of the outer (Go, Fo) and inner (Gi, Fi) approximations to the sets G and F
+        run.reset_distances();
+        // f. a safe or an unsafe set decides
+        if (run.check_safe_sets() || run.check_unsafe_sets()) {
+            continue;
+        }
+        // g. decided by the tuning: a violation to witness
+        if (run.witnessed()) {
+            continue;
+        }
+        // h. the approximations meet the sets everywhere: verified where the flags are not yet
+        if (run.met_everywhere()) {
+            continue;
+        }
+        // i. otherwise the error bound is updated by the distance closest to being decided
+        run.refine_by_distance();
+    }
+    // 3. the verdict, with its statistics
+    return run.res;
 }
 
 } // namespace cora::dynamics

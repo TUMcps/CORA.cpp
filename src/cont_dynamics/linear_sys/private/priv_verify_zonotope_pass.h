@@ -1,15 +1,11 @@
 // priv_verify_zonotope_pass - one sound pass of verify's zonotope algorithm on a given grid
 //
-// CORA's priv_verifyRA_zonotope computes the outer approximation by priv_reach_adaptive with a
-// point expm and checks it against the specifications with linear programs and tolerances. Here
-// CORALean's LinearSys.verifyZonotopePassFloat on the grid of CORA's tuning (the step sizes, the
-// steps computed in full, the reduction budgets): e^{A dt} as a ball, e^{A t_k} as a product with
-// a scaled error, the input's remainder kept; a full step's output set is checked by
-// verifySpecHoldsFloat (a Farkas certificate for an unsafe set, never a tolerance). A violation
-// is shown by LinearSys.verifyZonotopeWitnessFloat: one trajectory enclosed and checked. Bit for
-// bit at nearest on the lean backend. The pass is empty if a step's enclosures are not computed.
-//
-// verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
+// The outer approximation is computed on the grid of the tuning (the step sizes, the steps
+// computed in full, the reduction budgets): e^{A dt} as a ball, e^{A t_k} as a product with a
+// scaled error, the input's remainder kept; a full step's output set is checked against the
+// specifications (a Farkas certificate for an unsafe set, never a tolerance). A violation is
+// shown by one trajectory, enclosed and checked. Bit for bit at nearest on the lean backend. The
+// pass is empty if a step's enclosures are not computed.
 //
 // Syntax:
 //           VerifyZonotopePass pass(sys);
@@ -17,9 +13,14 @@
 //           bool falsified = pass.witness(spec, t, b, beta);
 //
 // Inputs:
-//           sys - A, x0, G0 (n, m), B (n, k), uc (k), GU (k, p), C (q, n), all row-major
+//           sys - the system, all row-major: its state matrix (n, n), initial set (x0, G0),
+//                 input matrix (n, k), input set (uc, GU) and output matrix (q, n)
 //           specs - safe and unsafe sets a'y <= b of the outputs
 //           grid - the steps: size, computed in full, reduction budget
+//           spec - one of the specifications
+//           t - the time of the witness
+//           b - the coefficients of the initial set (m)
+//           beta - the coefficients of the input set (p)
 //
 // Outputs:
 //           steps - per step its output set and flags, none if only propagated
@@ -32,7 +33,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float definitions of CORALean's LinearSys.verifyZonotopePassFloat,
+// CORA.cpp only: the float computation of verify's zonotope pass, at nearest
+// CORALean: ContDynamics/LinearSys/Operations/VerifyZonotopePassFloat.lean
 
 #pragma once
 
@@ -93,50 +95,60 @@ struct VerifyZonoStep {
 
 // The pass ----------------------------------------------------------------------------------------
 
-/// CORALean's LinearSys.verifySpecHoldsFloat: whether S is shown to hold on Z.
+/// Whether S is shown to hold on Z.
 bool priv_verify_spec_holds(const VerifyZono &Z, const VerifySpecSet &S);
 
-/// CORALean's LinearSys.verifyGirardReduceFloat: the generators P ++ new reduced into the box b
+/// The generators P ++ new reduced into the box b
 /// within the budget; returns the generators that stay, b holds the box.
-std::vector<std::vector<double>> priv_verify_girard_reduce(std::vector<std::vector<double>> P,
-                                                           std::vector<std::vector<double>> added,
-                                                           std::vector<double> &b, double budget);
+std::vector<std::vector<double>>
+priv_verify_girard_reduce(std::vector<std::vector<double>> P,
+                          const std::vector<std::vector<double>> &added, std::vector<double> &b,
+                          double budget);
+
+/// What a step of size dt needs: the ball of e^{A dt}, the input's solution, G u0, F.
+struct VerifyZonoStepCache {
+    std::optional<VerifyExpBall> ball;
+    bool gu_ok = false;
+    std::optional<VerifyInputSolution> input;
+    std::vector<double> gu_lo, gu_hi;
+    std::optional<VerifyCorrection> F;
+    bool F_done = false;
+    std::vector<double> D, vs; ///< the ball's center on the host; sum_i of V_i's row magnitudes
+};
 
 /// The passes of one verification: the scales and what each step size needs, computed once.
 class VerifyZonotopePass {
   public:
     explicit VerifyZonotopePass(VerifyZonoSystem sys);
 
-    /// LinearSys.verifyZonotopePassFloat on the grid; `failed` gets the step whose enclosures are
+    /// The pass on the grid; `failed` gets the step whose enclosures are
     /// not computed (the grid's size if the scales are not positive).
     std::optional<std::vector<std::optional<VerifyZonoStep>>>
     run(const std::vector<VerifySpecSet> &specs, const std::vector<VerifyGridStep> &grid,
         std::size_t *failed = nullptr);
 
-    /// LinearSys.verifyZonotopeWitnessFloat: x0 + G0 b, u = uc + GU beta violates S at t.
+    /// Whether the trajectory from x0 + G0 b with the input u = uc + GU beta violates S at t.
     bool witness(const VerifySpecSet &S, double t, const std::vector<double> &b,
                  const std::vector<double> &beta);
 
     const VerifyZonoSystem &system() const { return sys_; }
 
     /// The Lyapunov weight P of A (row-major), its factor L of P - aI and a: checked by
-    /// Krylov.lyapunovCertificateFloat; if accepted, the errors are also carried in it.
+    /// the certificate check; if accepted, the errors are also carried in it.
     void set_weight(std::vector<double> P, std::vector<double> L, double a);
     /// The weight given (P empty if none), for the oracle tests.
     const LyapunovWeight &weight() const { return weight_; }
 
   private:
-    /// What a step of size dt needs: the ball of e^{A dt}, the input's solution, G u0, F.
-    struct Step {
-        std::optional<VerifyExpBall> ball;
-        bool gu_ok = false;
-        std::optional<VerifyInputSolution> input;
-        std::vector<double> gu_lo, gu_hi;
-        std::optional<VerifyCorrection> F;
-        bool F_done = false;
-        std::vector<double> D, vs; ///< the ball's center on the host; sum_i of V_i's row magnitudes
-    };
+    using Step = VerifyZonoStepCache;
+    /// The cached data of the step size dt, computed on first use (F for a full step only).
     Step &step(double dt, bool full);
+    /// The data of the step of the grid, none if its size is not positive or an enclosure is not
+    /// computed.
+    Step *checked_step(const VerifyGridStep &g);
+    /// The data of a step of size dt for the first time: the ball, the input and G u0.
+    void build_step(Step &S, double dt);
+
 
     VerifyZonoSystem sys_;
     std::vector<double> s_, u0_, MU_; // the scales, [B uc] and [B GU] (n, p)

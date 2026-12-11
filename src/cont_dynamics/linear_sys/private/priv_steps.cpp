@@ -45,6 +45,19 @@ BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
     return out;
 }
 
+/// The integral of e^{A t} over the step applied to the blocks: A^-1 (e^{A dt} - I) where A is
+/// invertible, else the series of A^eta dt^(eta+1)/(eta+1)! plus the remainder.
+BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
+                       const BlockSets &Ub, double time_step, int taylor_terms) {
+    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
+        const Tensor M = Ainv->matmul(taylor.e_adt(time_step) - sys.A().eye_like());
+        return priv_block_mtimes(M, blocks, Ub);
+    }
+    const Tensor Asum = priv_series(sys, taylor, time_step, taylor_terms);
+    const Interval E = priv_remainder(sys, time_step, taylor_terms);
+    return priv_block_plus(priv_block_mtimes(Asum, blocks, Ub), priv_block_mtimes(E, blocks, Ub));
+}
+
 } // namespace
 
 
@@ -53,13 +66,15 @@ BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
 // Options -----------------------------------------------------------------------------------------
 
 StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg) {
+    // 1. the algorithm standard: its own options
     if (const auto *a = std::get_if<alg::Standard>(&alg)) {
         return {a->time_step, a->taylor_terms, a->zonotope_order, false};
     }
-    // CORA reduces by options.zonotopeOrder in the wrapping-free algorithm too
+    // 2. the algorithm wrapping_free: the zonotope order of standard
     if (const auto *a = std::get_if<alg::WrappingFree>(&alg)) {
         return {a->time_step, a->taylor_terms, alg::Standard{}.zonotope_order, true};
     }
+    // 3. any other algorithm is refused
     CORA_FAIL(Error::not_supported, std::string(op) +
                                         ": it serves the algorithms standard and "
                                         "wrapping_free, not " +
@@ -67,14 +82,18 @@ StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg) {
 }
 
 Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms) {
+    // 1. the remainder of the exponential series, scaled by the step
     return time_step * sys.expm_remainder(time_step, taylor_terms);
 }
 
 Tensor priv_series(const LinearSys &sys, TaylorLinSys &taylor, double time_step, int taylor_terms) {
+    // 1. the first term dt I
     Tensor sum = sys.A().eye_like() * time_step;
+    // 2. the terms A^eta dt^(eta+1)/(eta+1)! up to the Taylor order
     for (int eta = 1; eta <= taylor_terms; ++eta) {
         sum = sum + taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
     }
+    // 3. the series
     return sum;
 }
 
@@ -83,13 +102,16 @@ Tensor priv_series(const LinearSys &sys, TaylorLinSys &taylor, double time_step,
 
 BlockHomogeneous priv_homogeneous(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
                                   const BlockSets &Xb, double time_step, int taylor_terms) {
+    // 1. the correction matrix of the state
     const Interval F = sys.correction_matrix_state(time_step, taylor_terms);
+    // 2. the time-point solution e^{A dt} X and the curvature F X
     return {priv_block_mtimes(taylor.e_adt(time_step), blocks, Xb),
             priv_block_mtimes(F, blocks, Xb)};
 }
 
 BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,
                                     const BlockSets &state_curvature) {
+    // 1. the enclosure of the start and the end of the step, plus the curvature
     return priv_block_plus(priv_block_enclose(Xb, Htp), state_curvature);
 }
 
@@ -100,44 +122,44 @@ BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,
 BlockSets priv_particular_time_varying(const LinearSys &sys, TaylorLinSys &taylor,
                                        const Blocks &blocks, const Zonotope &U, double time_step,
                                        int taylor_terms) {
-    // a batch has no single answer to representsa; its zero members give zero sets anyway
+    // 1. an input set of the origin adds nothing (a batch has no single answer to representsa)
     if (U.center().ndim() == 1 && U.representsa("origin")) {
         return priv_block_origin(U.center(), blocks);
     }
+    // 2. the input set by blocks
     const BlockSets Ub = priv_decompose(U, blocks);
-    // dt I U: a batch of systems batches the first term as well, like all the others
+    // 3. dt I U: a batch of systems batches the first term as well, like all the others
     BlockSets P = priv_block_mtimes(sys.A().eye_like() * time_step, blocks, Ub);
-    // every term A^eta dt^(eta+1)/(eta+1)! is kept as generators of its own
+    // 4. every term A^eta dt^(eta+1)/(eta+1)! is kept as generators of its own
     for (int eta = 1; eta <= taylor_terms; ++eta) {
         const Tensor term = taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
         P = priv_block_plus(P, priv_block_mtimes(term, blocks, Ub));
     }
+    // 5. the remainder of the series
     const Interval E = priv_remainder(sys, time_step, taylor_terms);
+    // 6. the terms plus the remainder
     return priv_block_plus(P, priv_block_mtimes(E, blocks, Ub));
 }
 
 BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylor,
                                        const Blocks &blocks, const Zonotope &U, double time_step,
                                        int taylor_terms) {
+    // 1. an input set of the origin adds nothing
     if (U.center().ndim() == 1 && U.representsa("origin")) {
         const BlockSets zero = priv_block_origin(U.center(), blocks);
         return {zero, zero, zero};
     }
+    // 2. the input set by blocks
     const BlockSets Ub = priv_decompose(U, blocks);
-    BlockSets Ptp;
-    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
-        // an invertible A integrates in closed form: A^-1 (e^{A dt} - I) U
-        const Tensor M = Ainv->matmul(taylor.e_adt(time_step) - sys.A().eye_like());
-        Ptp = priv_block_mtimes(M, blocks, Ub);
-    } else {
-        const Tensor Asum = priv_series(sys, taylor, time_step, taylor_terms);
-        const Interval E = priv_remainder(sys, time_step, taylor_terms);
-        Ptp =
-            priv_block_plus(priv_block_mtimes(Asum, blocks, Ub), priv_block_mtimes(E, blocks, Ub));
-    }
+    // 3. the solution at the end of the step: an invertible A integrates in closed form
+    BlockSets Ptp = aux_integral(sys, taylor, blocks, Ub, time_step, taylor_terms);
+    // 4. the correction matrix of the input
     const Interval G = sys.correction_matrix_input(time_step, taylor_terms);
+    // 5. the curvature of the input
     BlockSets C_input = priv_block_mtimes(G, blocks, Ub);
+    // 6. the solution over the step: the hull with the origin, plus the curvature
     BlockSets Pti = priv_block_plus(aux_hull_with_origin(Ptp), C_input);
+    // 7. the solutions and the curvature
     return {std::move(Ptp), std::move(C_input), std::move(Pti)};
 }
 
@@ -148,16 +170,24 @@ BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylo
 BlockStep priv_one_step(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
                         const Zonotope &X, const Zonotope &U, const Zonotope &u, double time_step,
                         int taylor_terms) {
+    // 1. the time-varying input solution
     const BlockSets PU =
         priv_particular_time_varying(sys, taylor, blocks, U, time_step, taylor_terms);
+    // 2. the constant input solution
     BlockConstant Pu = priv_particular_constant(sys, taylor, blocks, u, time_step, taylor_terms);
+    // 3. the state by blocks
     const BlockSets Xb = priv_decompose(X, blocks);
+    // 4. the homogeneous solution
     BlockHomogeneous H = priv_homogeneous(sys, taylor, blocks, Xb, time_step, taylor_terms);
-    // the constant input shifts the end of the step, then the step is enclosed
+    // 5. the constant input shifts the end of the step
     const BlockSets Htp = priv_block_plus(H.time_point, Pu.time_point);
+    // 6. the step is enclosed
     const BlockSets Hti = priv_homogeneous_interval(Xb, Htp, H.state_curvature);
+    // 7. the time-point set: the end of the step plus the time-varying input
     BlockSets Rtp = priv_block_plus(Htp, PU);
+    // 8. the set over the step: the enclosure plus the input solution and its curvature
     BlockSets Rti = priv_block_plus(Hti, priv_block_plus(PU, Pu.input_curvature));
+    // 9. the sets and their parts
     return {std::move(Rtp),
             std::move(Rti),
             Htp,

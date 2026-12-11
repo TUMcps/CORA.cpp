@@ -2,8 +2,8 @@
 //
 // One program holds every test case (priv_conform_white). With num_outliers > 0, that many test
 // cases may lie outside the sets: "rmse" drops those of the largest root-mean-square deviation from
-// the nominal outputs; "greedy" (CORA's searchG) drops, one at a time, the test case whose removal
-// lowers the cost most; "search" (CORA's search) follows every removal that does not raise it.
+// the nominal outputs; "greedy" drops, one at a time, the test case whose removal lowers the cost
+// most; "search" follows every removal that does not raise it.
 // Only test cases on the boundary of the sets are tried. The result is the best program found.
 // The recursion [2] solves batches of test cases one after the other without center moves:
 // "alpha" bounds the factors below by those of the batch before (times forgetting); "unsico"
@@ -72,7 +72,7 @@ ConformRun aux_run(const ConformData &d, const std::vector<int64_t> &dropped) {
 
 // Outliers ----------------------------------------------------------------------------------------
 
-/// The num_outliers test cases of the largest root-mean-square deviation (CORA's RMSE).
+/// The num_outliers test cases of the largest root-mean-square deviation.
 std::vector<int64_t> aux_rmse(const ConformData &d, int count) {
     const int64_t M = d.deviations.shape()[0];
     const Tensor dev = d.deviations.reshape(Shape{M, d.deviations.numel() / M});
@@ -92,8 +92,8 @@ std::vector<int64_t> aux_rmse(const ConformData &d, int count) {
     return order;
 }
 
-/// The search over removals (CORA's priv_conform_iterOD): level i holds the sets of i dropped test
-/// cases; "greedy" keeps the best of a level, "search" every one that does not raise the cost.
+/// The search over removals: level i holds the sets of i dropped test cases; "greedy" keeps the
+/// best of a level, "search" every one that does not raise the cost.
 std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &alg) {
     const bool greedy = alg.outlier_method == "greedy";
     struct Node {
@@ -143,8 +143,8 @@ std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &a
 // The Recursion -----------------------------------------------------------------------------------
 
 /// The rows (A, b) on alpha underapproximated so that every point of P (columns: points) still
-/// holds them (CORA's aux_UnSiCo): clusters of similar rows become their largest coefficients and
-/// least bound, a cluster that would cut a point off is split further.
+/// holds them: clusters of similar rows become their largest coefficients and least bound, a
+/// cluster that would cut a point off is split further.
 void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> &b, int64_t n_a,
                 const std::vector<std::vector<double>> &points, int clusters, uint64_t seed) {
     const int64_t R = int64_t(b.size());
@@ -203,8 +203,7 @@ void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> 
     b = b_out;
 }
 
-/// The rows scaled by minus the sum of their coefficients (CORA's normalization; rows of a
-/// nonnegative sum stay).
+/// The rows scaled by minus the sum of their coefficients (rows of a nonnegative sum stay).
 void aux_normalize(std::vector<double> &A, std::vector<double> &b, int64_t n_a) {
     for (std::size_t r = 0; r < b.size(); ++r) {
         double sum = 0;
@@ -252,7 +251,7 @@ std::vector<std::vector<double>> aux_points(const std::vector<double> &A,
     return points;
 }
 
-/// CORA's recursive identification: the batches of test cases one after the other.
+/// The recursive identification: the batches of test cases one after the other.
 ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &alg) {
     if (alg.cost != "interval") {
         CORA_FAIL(Error::not_supported, "conform: the recursion needs cost = 'interval'");
@@ -324,16 +323,20 @@ ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &
 // ===========================================  MAIN  =========================================== //
 
 ConformSolution priv_conform_program(const ConformData &data, const alg::ConformWhite &alg) {
+    // 1. the recursion solves the batches of test cases one after the other
     if (!alg.recursive.empty()) {
         return aux_recursive(data, alg);
     }
-    // the test cases left out: none, by their deviation, or by the search
+    // 2. the test cases left out: none
     std::vector<int64_t> dropped;
+    // 3. or by their deviation, or by the search
     if (alg.num_outliers > 0) {
         dropped =
             alg.outlier_method == "rmse" ? aux_rmse(data, alg.num_outliers) : aux_search(data, alg);
     }
+    // 4. the one program of the test cases that stay
     ConformSolution s = priv_conform_solve(data, alg, aux_run(data, dropped), true).solution;
+    // 5. the test cases left out are part of the solution
     s.outliers = dropped;
     return s;
 }

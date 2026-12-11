@@ -23,7 +23,7 @@
 //           t_final - the final time
 //           specs - safe sets and unsafe sets
 //           alg - the options
-//           trace - receives the bounds and decisions of every pass, for tests and diagnosis
+//           trace - optional: receives the bounds and decisions of every pass, for tests
 //
 // Outputs:
 //           res - verified (false if undecided at min_time_step), the passes, last step size, steps
@@ -55,7 +55,6 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/specification/specification.h"
 
 #include <algorithm>
 #include <chrono>
@@ -64,8 +63,6 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
-#include <utility>
-#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;
@@ -155,12 +152,6 @@ struct Directions {
 struct LastPass {
     double dt = 0;
     int64_t ratio = 1, halvings = 0, steps = 0;
-};
-
-/// The verdict and the last pass that led to it.
-struct Decided {
-    VerifyResult res;
-    LastPass last;
 };
 
 /// What the restart windows of a direction need from the run.
@@ -262,31 +253,19 @@ Directions aux_directions(const LinearSys &sys, const std::vector<Specification>
     return out;
 }
 
-/// The adaptive loop (tuning): the step is halved until every direction holds, a pass cannot hold
-/// on a finer step, or the step is below min_time_step.
-Decided aux_halve_until_decided(const Directions &dirs, const VerifyKrylovVectors &vectors,
-                                double t_final, double dt0, double min_time_step) {
-    Decided out;
-    double dt = dt0;
-    int64_t ratio = 1, halvings = 0;
-    out.last = {dt0, 1, 0, int64_t(std::ceil(t_final / dt0))};
-    while (dirs.sound && dt >= min_time_step) {
-        ++out.res.iterations;
-        const int64_t steps = int64_t(std::ceil(t_final / dt));
-        out.last = {dt, ratio, halvings, steps};
-        out.res.time_step = dt;
-        out.res.num_steps = int(std::min<int64_t>(steps, std::numeric_limits<int>::max()));
-        // one pass on this step size; a pass that fails halves it
-        const Pass pass = aux_pass(dirs.list, dirs.groups, vectors, dt, ratio, steps);
-        out.res.verified = pass == Pass::holds;
-        if (pass != Pass::fails) {
-            break;
-        }
-        dt = lean_half(dt);
-        ratio *= 2;
-        ++halvings;
-    }
-    return out;
+/// Records the pass on the step size of `last`: counted, with its number of steps.
+void aux_record_pass(VerifyResult &res, LastPass &last, double t_final) {
+    ++res.iterations;
+    last.steps = int64_t(std::ceil(t_final / last.dt));
+    res.time_step = last.dt;
+    res.num_steps = int(std::min<int64_t>(last.steps, std::numeric_limits<int>::max()));
+}
+
+/// The step size halves: the ratio to the first one doubles.
+void aux_halve(LastPass &last) {
+    last.dt = lean_half(last.dt);
+    last.ratio *= 2;
+    ++last.halvings;
 }
 
 /// The last pass for the oracle: its directions, windows, bounds and the weight.
@@ -322,32 +301,47 @@ VerifyKrylovTrace aux_trace(const Directions &dirs, const VerifyKrylovVectors &v
 
 // ===========================================  MAIN  =========================================== //
 
+// NOLINT(length): the halving loop, one call per step
 VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
                                    double t_final, const std::vector<Specification> &specs,
                                    const alg::ReachAvoidKrylov &alg, VerifyKrylovTrace *trace) {
     // 1. the start of the measured computation time
     const auto start = std::chrono::steady_clock::now();
-
-    // 2.a the vectors whose dot products with z(t) the support function needs: [c G] and [u GU]
+    // 2. the vectors whose dot products with z(t) the support function needs: [c G] and [u GU]
     const VerifyKrylovVectors vectors = aux_support_vectors(sys, R0, U);
-    // 2.b A' (sparse or dense), which steps z(t) = e^{A' t} C' l
+    // 3. A' (sparse or dense), which steps z(t) = e^{A' t} C' l
     const HostMatVec At = aux_dual_matvec(sys, R0.center());
-
-    // 3. the first step size, the grid of the restart windows of every direction
+    // 4. the first step size, the grid of the restart windows of every direction
     const double dt0 = alg.time_step > 0 ? alg.time_step : t_final / 1000.0;
-
-    // 4. one direction C' l per halfspace of the specifications, with its restart windows
-    const WindowPlan plan{At, dt0, int64_t(std::ceil(t_final / dt0)), alg, R0.center()};
-    const Directions dirs = aux_directions(sys, specs, plan);
-
-    // 5. the step is halved until a pass holds, cannot hold, or reaches min_time_step (tuning)
-    auto [res, last] = aux_halve_until_decided(dirs, vectors, t_final, dt0, alg.min_time_step);
+    // 5. one direction C' l per halfspace of the specifications, with its restart windows
+    const Directions dirs = aux_directions(
+        sys, specs, WindowPlan{At, dt0, int64_t(std::ceil(t_final / dt0)), alg, R0.center()});
+    // 6. the first pass: the step size dt0, no halvings
+    VerifyResult res;
+    LastPass last{dt0, 1, 0, int64_t(std::ceil(t_final / dt0))};
+    // 7. the step is halved until every direction holds, a pass cannot hold, or dt < min_time_step
+    while (dirs.sound && last.dt >= alg.min_time_step) {
+        // a. the pass is counted, with its step size and number of steps
+        aux_record_pass(res, last, t_final);
+        // b. one pass on this step size
+        const Pass pass =
+            aux_pass(dirs.list, dirs.groups, vectors, last.dt, last.ratio, last.steps);
+        // c. every direction holds on it
+        res.verified = pass == Pass::holds;
+        // d. a pass that holds or cannot hold on a finer step decides
+        if (pass != Pass::fails) {
+            break;
+        }
+        // e. a pass that fails halves the step size
+        aux_halve(last);
+    }
+    // 8. the measured computation time
     res.computation_time = priv_seconds_since(start);
-
-    // 6. the last pass for the CORALean oracle: directions, windows, bounds and the weight
+    // 9. the last pass for the oracle: directions, windows, bounds and the weight
     if (trace) {
         *trace = aux_trace(dirs, vectors, last, dt0, At, res.verified);
     }
+    // 10. the verdict
     return res;
 }
 

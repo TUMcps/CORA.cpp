@@ -1,6 +1,10 @@
-// priv_float_step - the linear step of the nonlinear algorithms, as CORALean's reachFloatInput
+// priv_float_step - the linear step of the nonlinear algorithms with an input set
 //
-// CORALean's LinearSys.reachFloatInput and NonlinearSys.oneStepFloat.
+// One step of x' = A (x - x*) + v, v in V, from a set R: the interval-matrix exponential [e^{A
+// dt}], the correction matrix [F] and the input solutions P, computed in a fixed order with
+// rounding to nearest (the sums nested to the right), and the Taylor order: the first order from
+// max(eta, 2) with ||dt A|| <= (eta + 2) / 2. The set of the window is H(tau) + P^R and the set
+// at its end H(t_1) + P^R, H(t_1) reduced.
 //
 // See also: priv_float_step.h
 
@@ -9,7 +13,9 @@
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's oneStep puts the input curvature in the window; the step follows
+// CORA.cpp only: the step of the nonlinear algorithms, without the input curvature in the window
+// CORALean: ContDynamics/LinearSys/Operations/ReachFloatInput.lean
+// CORALean: ContDynamics/NonlinearSys/Operations/OneStepFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -105,6 +111,27 @@ class Series {
     Interval spread_;
 };
 
+
+// The input ---------------------------------------------------------------------------------------
+
+/// The input solutions of a step: of the constant input (Pu, and P^R with the point set in the
+/// hull) and of the rest of the input set (PU).
+struct Inputs {
+    Zonotope Pu, PuR, PU;
+};
+
+/// The input solutions of V in the canonical system: V mapped by B = I with c = 0 (-0 becomes 0),
+/// its center split off as the constant input u and the rest U (a point has n zero generators).
+Inputs aux_inputs(const Series &series, const Zonotope &V, const Tensor &eye, const Tensor &zero,
+                  int64_t n) {
+    const Zonotope Vi = V.linear_map(eye);
+    const Zonotope Vc(Vi.center() + zero, Vi.generators());
+    const Zonotope u(Vc.center(), zero.zeros_like({n, n})), U(zero, Vc.generators());
+    return {series.input_solution(u),
+            series.input_solution(priv_lin_comb(Zonotope(zero, zero.zeros_like({n, n})), u)),
+            series.input_solution(U)};
+}
+
 } // namespace
 
 
@@ -113,14 +140,18 @@ class Series {
 // The order ---------------------------------------------------------------------------------------
 
 std::optional<int> priv_float_order(const Tensor &A, double time_step, int taylor_terms) {
+    // 1. the norm of A dt, bounded from above
     const double nrm =
         priv_float_norm_upper_bound(priv_float_smul(Interval::matrix(A, A), time_step, time_step));
+    // 2. the first order the norm admits is searched from the least Taylor order
     const int first = std::max(taylor_terms, 2);
+    // 3. the first order with norm <= (order + 2) / 2, within 4096 orders
     for (int eta = first; eta < first + 4096; ++eta) {
         if (nrm <= double(eta + 2) * 0.5) {
             return eta;
         }
     }
+    // 4. none within 4096 orders
     return std::nullopt;
 }
 
@@ -140,6 +171,7 @@ struct FloatStepper::Matrices {
 
 // The order is searched once; without an admissible one there are no matrices
 FloatStepper::FloatStepper(const Tensor &A, double time_step, int taylor_terms) {
+    // 1. the matrices at the admissible order; without one there are none
     if (const std::optional<int> order = priv_float_order(A, time_step, taylor_terms)) {
         m_ = std::make_unique<Matrices>(A, *order, time_step);
     }
@@ -152,25 +184,22 @@ bool FloatStepper::admissible() const { return m_ != nullptr; }
 
 FloatStep FloatStepper::step(const Tensor &xs, const Zonotope &V, const Zonotope &R,
                              int zonotope_order) const {
-    const Series &series = m_->series;
-    const int64_t n = m_->n;
-    // CORALean's canonical system maps V by B = I and adds c = 0 (-0 becomes 0)
+    // 1. the point of linearization as a vector, and a zero like it
     const Tensor x = aux_vector(xs), zero = x.zeros_like();
-    const Zonotope Vi = V.linear_map(m_->eye);
-    const Zonotope Vc(Vi.center() + zero, Vi.generators());
-    // the input is V's center and V without it; a point has n zero generators (Interval.zonotope)
-    const Zonotope u(Vc.center(), zero.zeros_like({n, n})), U(zero, Vc.generators());
+    // 2. the input solutions of the constant input and of the rest of the input set
+    const Inputs in = aux_inputs(m_->series, V, m_->eye, zero, m_->n);
+    // 3. the start set shifted to the point of linearization
     const Zonotope X(R.center() - x, R.generators());
-    const Zonotope Pu = series.input_solution(u);
-    const Zonotope PuR =
-        series.input_solution(priv_lin_comb(Zonotope(zero, zero.zeros_like({n, n})), u));
-    const Zonotope PU = series.input_solution(U);
-    // H(t_1) = reduce([e^{A dt}] X + Pu), H(tau_0) = hull(X, [e^{A dt}] X) + [F] X + P^R
+    // 4. [e^{A dt}] X
     const Zonotope e_adt_x = X.linear_map(m_->e_adt);
-    const Zonotope Htp = e_adt_x.plus(Pu).reduce(zonotope_order);
-    const Zonotope Hti = priv_lin_comb(X, e_adt_x).plus(X.linear_map(m_->F)).plus(PuR);
+    // 5. H(t_1) = reduce([e^{A dt}] X + Pu)
+    const Zonotope Htp = e_adt_x.plus(in.Pu).reduce(zonotope_order);
+    // 6. H(tau_0) = hull(X, [e^{A dt}] X) + [F] X + P^R
+    const Zonotope Hti = priv_lin_comb(X, e_adt_x).plus(X.linear_map(m_->F)).plus(in.PuR);
+    // 7. the sets shifted back
     const auto back = [&](const Zonotope &Z) { return Zonotope(Z.center() + x, Z.generators()); };
-    return FloatStep{back(Hti.plus(PU)), back(Htp.plus(PU))};
+    // 8. the window and the set at its end, with the input set added
+    return FloatStep{back(Hti.plus(in.PU)), back(Htp.plus(in.PU))};
 }
 
 
@@ -183,45 +212,48 @@ FloatStepper::Run::Run(const FloatStepper *stepper, Zonotope Pu, Zonotope Htp, Z
 
 FloatStepper::Run FloatStepper::run(const Zonotope &V, const Zonotope &X0,
                                     int zonotope_order) const {
-    const Series &series = m_->series;
-    const int64_t n = m_->n;
-    // the canonical system again: V mapped by B = I with c = 0, the center split off as u
+    // 1. a zero like the center
     const Tensor zero = X0.center().zeros_like();
-    const Zonotope Vi = V.linear_map(m_->eye);
-    const Zonotope Vc(Vi.center() + zero, Vi.generators());
-    const Zonotope u(Vc.center(), zero.zeros_like({n, n})), U(zero, Vc.generators());
-    Zonotope Pu = series.input_solution(u);
-    const Zonotope PuR =
-        series.input_solution(priv_lin_comb(Zonotope(zero, zero.zeros_like({n, n})), u));
-    Zonotope PU = series.input_solution(U);
-    // H(t_1) = reduce([e^{A dt}] X0 + Pu), H(tau_0) = hull(X0, [e^{A dt}] X0) + [F] X0 + P^R
+    // 2. the input solutions of the constant input and of the rest of the input set
+    Inputs in = aux_inputs(m_->series, V, m_->eye, zero, m_->n);
+    // 3. [e^{A dt}] X0
     const Zonotope e_adt_x = X0.linear_map(m_->e_adt);
-    Zonotope Htp = e_adt_x.plus(Pu).reduce(zonotope_order);
-    Zonotope Hti = priv_lin_comb(X0, e_adt_x).plus(X0.linear_map(m_->F)).plus(PuR);
-    return Run(this, std::move(Pu), std::move(Htp), std::move(Hti), std::move(PU), X0,
+    // 4. H(t_1) = reduce([e^{A dt}] X0 + Pu)
+    Zonotope Htp = e_adt_x.plus(in.Pu).reduce(zonotope_order);
+    // 5. H(tau_0) = hull(X0, [e^{A dt}] X0) + [F] X0 + P^R
+    Zonotope Hti = priv_lin_comb(X0, e_adt_x).plus(X0.linear_map(m_->F)).plus(in.PuR);
+    // 6. the run from these sets
+    return Run(this, std::move(in.Pu), std::move(Htp), std::move(Hti), std::move(in.PU), X0,
                zonotope_order);
 }
 
 Zonotope FloatStepper::Run::next() {
+    // 1. the matrix e^{A dt}
     const Interval &e_adt = stepper_->m_->e_adt;
-    // the window H(tau_k) + P^R(t_{k+1}) and the set H(t_{k+1}) + P^R(t_{k+1})
+    // 2. the window H(tau_k) + P^R(t_{k+1})
     Zonotope window = Hti_.plus(PU_);
+    // 3. the set H(t_{k+1}) + P^R(t_{k+1})
     tp_ = Htp_.plus(PU_);
-    // the loop state one step on
+    // 4. the input solution one step on
     PUnext_ = PUnext_.linear_map(e_adt);
     PU_ = PU_.plus(PUnext_).reduce(zonotope_order_);
+    // 5. the affine solutions one step on
     Htp_ = Htp_.linear_map(e_adt).plus(Pu_).reduce(zonotope_order_);
     Hti_ = Hti_.linear_map(e_adt).plus(Pu_).reduce(zonotope_order_);
+    // 6. the window
     return window;
 }
 
 std::optional<FloatStep> priv_float_one_step(const Tensor &A, const Tensor &xs, const Zonotope &V,
                                              const Zonotope &R, double time_step, int taylor_terms,
                                              int zonotope_order) {
+    // 1. the matrices of the step
     const FloatStepper stepper(A, time_step, taylor_terms);
+    // 2. none where no Taylor order is admissible
     if (!stepper.admissible()) {
         return std::nullopt;
     }
+    // 3. the step from R
     return stepper.step(xs, V, R, zonotope_order);
 }
 

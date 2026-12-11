@@ -1,13 +1,10 @@
 // priv_verify_energy - a checked growth bound kappa e^{rt} of e^{tA} from an energy weight
 //
-// Every rounded operation is the one of CORALean's definition at nearest, in its order: a sum over
-// an index from the last index down (sumUp and sumDown nest to the right), maximum and minimum as
-// CORALean's (the later operand where they compare equal), the square root the machine's. The
-// matrices are sparse rows: a missing entry is CORALean's zero, and every product with it is a
-// signed zero that leaves a sum as it is, so skipping it changes no bit. The factor of
-// Ellipsoid.cholFactor is formed column by column over the rows that can be nonzero.
-//
-// MatExp.energyGrowthFloat.
+// Every rounded operation is at nearest, in a fixed order: a sum over an index from the last index
+// down (nested to the right), maximum and minimum with the later operand where they compare equal,
+// the square root the machine's. The matrices are sparse rows: a missing entry is a zero, and
+// every product with it is a signed zero that leaves a sum as it is, so skipping it changes no
+// bit. The Cholesky factor is formed column by column over the rows that can be nonzero.
 //
 // Syntax:
 //           auto w = priv_verify_energy_weight(a, n, r);
@@ -29,7 +26,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
+// CORA.cpp only: the float computation of the energy weight and the growth bound
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyWeightFloat.lean
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyGrowthFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -56,7 +55,7 @@ constexpr int kScaleFuel = 64;    // the doublings or halvings of a scale
 constexpr int kShifts = 40;       // the shifts a = 2^-k tried, k = 1, ..., 40
 constexpr int kMarginHalves = 30; // the factor's margin: 2^-30 of each diagonal entry
 
-/// CORALean's maximum and minimum (Binary64.maximum, Binary64.minimum).
+/// The maximum and the minimum, the later operand where they compare equal.
 double aux_max(double a, double b) { return a <= b ? b : (b < a ? a : a + b); }
 double aux_min(double a, double b) { return a <= b ? a : (b < a ? b : a + b); }
 double aux_abs(double a) { return aux_max(a, -a); }
@@ -250,8 +249,8 @@ Row aux_with_diagonal(const Row &row, int64_t i, double v) {
     return out;
 }
 
-/// CORALean's Krylov.quadBoundUp of the symmetric P: max_i (P_ii + half(sum_{j != i} |P_ij| +
-/// |P_ji|)).
+/// The upper bound of the quadratic form of the symmetric P: max_i (P_ii + half(sum_{j != i} |P_ij|
+/// + |P_ji|)).
 double aux_quad_bound_up(const EnergyRows &P) {
     const std::size_t n = P.size();
     std::vector<double> f(n);
@@ -305,15 +304,16 @@ EnergyRows aux_product(const EnergyRows &P, const EnergyRows &A) {
     return M;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
 
 // The weight --------------------------------------------------------------------------------------
 
-std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> &a, int64_t n,
-                                                      double r) {
+/// The shape of a system matrix of mechanical form: h positions and h velocities, then z inputs.
+struct Positions {
+    int64_t h, z;
+};
+
+/// The positions h and the trailing zero rows z; empty if rows 0..h-1 are not a single 1 at h + i.
+std::optional<Positions> aux_positions(const std::vector<double> &a, int64_t n) {
     auto at = [&](int64_t i, int64_t j) { return a[std::size_t(i * n + j)]; };
     auto zero_row = [&](int64_t i) {
         for (int64_t j = 0; j < n; ++j) {
@@ -323,7 +323,6 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
         }
         return true;
     };
-    // the trailing zero rows z, the positions h, and rows 0..h-1 a single 1 at h + i
     int64_t z = 0;
     while (z < n && zero_row(n - 1 - z)) {
         ++z;
@@ -340,8 +339,18 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
             }
         }
     }
-    // the masses from K = -A_vq: d_j = d_i K_ij / K_ji, the first i < j coupled both ways
-    auto K = [&](int64_t i, int64_t j) { return -at(h + i, j); };
+    return Positions{h, z};
+}
+
+/// The stiffness K = -A_vq of the positions h.
+double aux_stiffness(const std::vector<double> &a, int64_t n, int64_t h, int64_t i, int64_t j) {
+    return -a[std::size_t((h + i) * n + j)];
+}
+
+/// The masses from K: d_j = d_i K_ij / K_ji, the first i < j coupled both ways; empty if one is not
+/// positive.
+std::optional<std::vector<double>> aux_masses(const std::vector<double> &a, int64_t n, int64_t h) {
+    auto K = [&](int64_t i, int64_t j) { return aux_stiffness(a, n, h, i, j); };
     std::vector<double> d;
     for (int64_t j = 0; j < h; ++j) {
         double dj = 1;
@@ -353,27 +362,37 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
         }
         d.push_back(dj);
     }
-    double m = d[0];
-    for (double x : d) {
-        m = aux_min(m, x);
-    }
     for (double x : d) {
         if (!(0 < x)) {
             return std::nullopt;
         }
     }
-    // beta from DF, F = A_vz; 1 if there is no coupling
+    return d;
+}
+
+/// The weight beta of the inputs from DF, F = A_vz: 1 if there is no coupling.
+double aux_beta(const std::vector<double> &a, const std::vector<double> &d, int64_t n,
+                const Positions &pos, double r) {
+    double m = d[0];
+    for (double x : d) {
+        m = aux_min(m, x);
+    }
     double S = 0;
-    for (int64_t i = 0; i < h; ++i) {
-        for (int64_t k = 0; k < z; ++k) {
-            const double x = d[std::size_t(i)] * at(h + i, 2 * h + k);
+    for (int64_t i = 0; i < pos.h; ++i) {
+        for (int64_t k = 0; k < pos.z; ++k) {
+            const double x = d[std::size_t(i)] * a[std::size_t((pos.h + i) * n + 2 * pos.h + k)];
             S = S + x * x;
         }
     }
     const double q = r + r;
     const double beta0 = (S + S) / ((q * q) * m);
-    const double beta = beta0 <= 0 ? 1.0 : beta0;
-    // the weight: sym(DK) on the positions, D on the velocities, beta on the inputs
+    return beta0 <= 0 ? 1.0 : beta0;
+}
+
+/// The weight: sym(DK) on the positions, D on the velocities, beta on the inputs.
+EnergyWeight aux_weight_rows(const std::vector<double> &a, const std::vector<double> &d, int64_t n,
+                             int64_t h, double beta) {
+    auto K = [&](int64_t i, int64_t j) { return aux_stiffness(a, n, h, i, j); };
     EnergyWeight w;
     w.h = h;
     w.P.resize(std::size_t(n));
@@ -398,36 +417,46 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
 
 // The growth --------------------------------------------------------------------------------------
 
-std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
-                                                const std::vector<double> &s, int64_t n, double r) {
+/// The weight in scaled coordinates: A~ = Sigma^-1 A Sigma and P~ = Sigma P Sigma, the scales
+/// sigma ~ 1/sqrt(P_ii).
+struct ScaledSystem {
+    int64_t n, h;
+    std::vector<double> sg;
+    EnergyRows At, Pt;
+};
+
+/// The scales sigma ~ 1/sqrt(P_ii), A~ and P~; empty if the weight is not accepted, a scale is not
+/// positive or P~ is not symmetric.
+std::optional<ScaledSystem> aux_scaled_system(const std::vector<double> &a, int64_t n, double r) {
     const std::optional<EnergyWeight> w = priv_verify_energy_weight(a, n, r);
     if (!w) {
         return std::nullopt;
     }
-    const int64_t h = w->h;
     const EnergyRows &P = w->P;
-    // the scales sigma ~ 1/sqrt(P_ii), A~ = Sigma^-1 A Sigma and P~ = Sigma P Sigma
-    std::vector<double> sg(static_cast<std::size_t>(n));
+    // the scales, A~ and P~ over the rows of the weight
+    ScaledSystem sc{n, w->h, std::vector<double>(static_cast<std::size_t>(n)),
+                    EnergyRows(static_cast<std::size_t>(n)),
+                    EnergyRows(static_cast<std::size_t>(n))};
     for (int64_t i = 0; i < n; ++i) {
-        sg[std::size_t(i)] = aux_scale(aux_at(P[std::size_t(i)], i));
+        sc.sg[std::size_t(i)] = aux_scale(aux_at(P[std::size_t(i)], i));
     }
-    EnergyRows At(static_cast<std::size_t>(n)), Pt(static_cast<std::size_t>(n));
+    // row i of A~ and of P~: the entries scaled by sigma_i and sigma_j
     for (int64_t i = 0; i < n; ++i) {
-        const double si = sg[std::size_t(i)];
+        const double si = sc.sg[std::size_t(i)];
         for (int64_t j = 0; j < n; ++j) {
             const double x = a[std::size_t(i * n + j)];
             if (x == 0) {
                 continue;
             }
-            const double v = (x * sg[std::size_t(j)]) / si;
+            const double v = (x * sc.sg[std::size_t(j)]) / si;
             if (v != 0) {
-                At[std::size_t(i)].emplace_back(j, v);
+                sc.At[std::size_t(i)].emplace_back(j, v);
             }
         }
         for (const auto &[j, p] : P[std::size_t(i)]) {
-            const double v = (si * p) * sg[std::size_t(j)];
+            const double v = (si * p) * sc.sg[std::size_t(j)];
             if (v != 0 || j == i) {
-                Pt[std::size_t(i)].emplace_back(j, v);
+                sc.Pt[std::size_t(i)].emplace_back(j, v);
             }
         }
     }
@@ -436,35 +465,42 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
         return std::nullopt;
     }
     for (int64_t i = 0; i < n; ++i) {
-        if (!(0 < sg[std::size_t(i)])) {
+        if (!(0 < sc.sg[std::size_t(i)])) {
             return std::nullopt;
         }
-        for (const auto &[j, v] : Pt[std::size_t(i)]) {
-            const double u = aux_at(Pt[std::size_t(j)], i);
+        for (const auto &[j, v] : sc.Pt[std::size_t(i)]) {
+            const double u = aux_at(sc.Pt[std::size_t(j)], i);
             if (!(v <= u && u <= v)) {
                 return std::nullopt;
             }
         }
     }
-    // P~ - aI certified, the first a = 2^-k that passes
+    return sc;
+}
+
+/// P~ - aI certified: the first a = 2^-k that passes; empty if none does.
+std::optional<double> aux_certified_shift(const ScaledSystem &sc) {
     std::optional<double> shift;
     double ak = 1;
     for (int k = 1; k <= kShifts && !shift; ++k) {
         ak = ak * 0.5;
-        EnergyRows X(static_cast<std::size_t>(n));
-        for (int64_t i = 0; i < n; ++i) {
+        EnergyRows X(static_cast<std::size_t>(sc.n));
+        for (int64_t i = 0; i < sc.n; ++i) {
             X[std::size_t(i)] =
-                aux_with_diagonal(Pt[std::size_t(i)], i, aux_at(Pt[std::size_t(i)], i) - ak);
+                aux_with_diagonal(sc.Pt[std::size_t(i)], i, aux_at(sc.Pt[std::size_t(i)], i) - ak);
         }
-        if (aux_energy_psd(h, X)) {
+        if (aux_energy_psd(sc.h, X)) {
             shift = ak;
         }
     }
-    if (!shift) {
-        return std::nullopt;
-    }
-    // Z = 2rP~ - P~A~ - (P~A~)' certified
-    const EnergyRows M = aux_product(Pt, At);
+    return shift;
+}
+
+/// Whether Z = 2rP~ - P~A~ - (P~A~)' is certified.
+bool aux_flow_certified(const ScaledSystem &sc, double r) {
+    const int64_t n = sc.n;
+    const EnergyRows &Pt = sc.Pt;
+    const EnergyRows M = aux_product(Pt, sc.At);
     EnergyRows Z(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         std::vector<int64_t> js{i};
@@ -501,11 +537,14 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
             }
         }
     }
-    if (!aux_energy_psd(h, Z)) {
-        return std::nullopt;
-    }
-    // kappa = sqrt(b / a) max_i sigma_i / s_i sqrt(sum_j (s_j / sigma_j)^2)
-    const double b = aux_quad_bound_up(Pt);
+    return aux_energy_psd(sc.h, Z);
+}
+
+/// kappa = sqrt(b / a) max_i sigma_i / s_i sqrt(sum_j (s_j / sigma_j)^2).
+double aux_growth_factor(const ScaledSystem &sc, const std::vector<double> &s, double shift) {
+    const int64_t n = sc.n;
+    const std::vector<double> &sg = sc.sg;
+    const double b = aux_quad_bound_up(sc.Pt);
     double sum = 0;
     for (int64_t j = n; j-- > 0;) {
         const double x = s[std::size_t(j)] / sg[std::size_t(j)];
@@ -515,7 +554,59 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
     for (int64_t i = n - 1; i-- > 0;) {
         mo = aux_max(sg[std::size_t(i)] / s[std::size_t(i)], mo);
     }
-    return (std::sqrt(b / *shift) * mo) * std::sqrt(sum);
+    return (std::sqrt(b / shift) * mo) * std::sqrt(sum);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The weight --------------------------------------------------------------------------------------
+
+std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> &a, int64_t n,
+                                                      double r) {
+    // 1. the trailing zero rows z, the positions h, and rows 0..h-1 a single 1 at h + i
+    const std::optional<Positions> pos = aux_positions(a, n);
+    // 2. no weight for another form
+    if (!pos) {
+        return std::nullopt;
+    }
+    // 3. the masses from K = -A_vq: d_j = d_i K_ij / K_ji, the first i < j coupled both ways
+    const std::optional<std::vector<double>> d = aux_masses(a, n, pos->h);
+    // 4. no weight with a mass that is not positive
+    if (!d) {
+        return std::nullopt;
+    }
+    // 5. beta from DF, F = A_vz; 1 if there is no coupling
+    const double beta = aux_beta(a, *d, n, *pos, r);
+    // 6. the weight: sym(DK) on the positions, D on the velocities, beta on the inputs
+    return aux_weight_rows(a, *d, n, pos->h, beta);
+}
+
+
+// The growth --------------------------------------------------------------------------------------
+
+std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
+                                                const std::vector<double> &s, int64_t n, double r) {
+    // 1. the weight in the scales sigma ~ 1/sqrt(P_ii): A~ = Sigma^-1 A Sigma, P~ = Sigma P Sigma
+    const std::optional<ScaledSystem> sc = aux_scaled_system(a, n, r);
+    // 2. none if the weight is not accepted, the scales are not positive or P~ is not symmetric
+    if (!sc) {
+        return std::nullopt;
+    }
+    // 3. P~ - aI certified, the first a = 2^-k that passes
+    const std::optional<double> shift = aux_certified_shift(*sc);
+    // 4. none if no shift passes
+    if (!shift) {
+        return std::nullopt;
+    }
+    // 5. Z = 2rP~ - P~A~ - (P~A~)' certified, else none
+    if (!aux_flow_certified(*sc, r)) {
+        return std::nullopt;
+    }
+    // 6. kappa = sqrt(b / a) max_i sigma_i / s_i sqrt(sum_j (s_j / sigma_j)^2)
+    return aux_growth_factor(*sc, s, *shift);
 }
 
 } // namespace cora::dynamics

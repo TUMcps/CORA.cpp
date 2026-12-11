@@ -1,8 +1,8 @@
 // priv_verify_correction - the interval matrices F and G of verify's support function algorithm
 //
-// Every rounded operation is the one of CORALean's definition at nearest, in its order: the sums
-// over the inner index of a product from the last index down (CORALean's sumUp and sumDown nest
-// to the right), the sums of the Taylor terms from the first term up.
+// Every rounded operation is at nearest, in a fixed order: the sums over the inner index of a
+// product from the last index down (nested to the right), the sums of the Taylor terms from the
+// first term up.
 //
 // Syntax:
 //           VerifyPowers P(A_rows, n);
@@ -14,7 +14,7 @@
 //           dt - step size
 //
 // Outputs:
-//           the order the sum stopped at and the bounds of the interval matrix, empty if none
+//           F - the order the sum stopped at and the bounds of the interval matrix, empty if none
 //
 // See also: priv_verify_correction.h, priv_verify_ra_support_function.cpp
 
@@ -23,7 +23,9 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float definitions of CORALean's MatExp.verifyCorrection*Float.
+// CORA.cpp only: the float computation of the correction matrices of verify, at nearest.
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/VerifyCorrectionStateFloat.lean
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/VerifyCorrectionInputFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -183,65 +185,30 @@ bool aux_remainder_ok(VerifyPowers &P, const std::vector<double> &s, double dt,
     return r <= eps * q;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The powers --------------------------------------------------------------------------------------
-
-VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::move(A)) {
-    row_ptr_.assign(1, 0);
-    for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j) {
-            if (A_[std::size_t(i) * n + j] != 0) {
-                col_idx_.push_back(j);
-                val_.push_back(A_[std::size_t(i) * n + j]);
-            }
-        }
-        row_ptr_.push_back(static_cast<int64_t>(val_.size()));
-    }
-    powers_.push_back(A_);
-}
-
-const std::vector<double> &VerifyPowers::power(int i) {
-    while (static_cast<int>(powers_.size()) < i) {
-        const int next = static_cast<int>(powers_.size()) + 1;
-        powers_.push_back(aux_times_a(powers_.back(), row_ptr_, col_idx_, val_, n_, next));
-    }
-    return powers_[i - 1];
-}
-
 
 // The scales and the remainder --------------------------------------------------------------------
 
-std::vector<double> priv_verify_balance_scales(const std::vector<double> &A, int64_t n) {
-    std::vector<double> s(n, 1.0);
-    for (int sweep = 0; sweep < kSweeps; ++sweep) {
-        for (int64_t i = 0; i < n; ++i) {
-            // the off-diagonal row and column sums of N = S^-1 |A| S, from the last index down
-            double r = 0, c = 0;
-            for (int64_t k = n - 1; k >= 0; --k) {
-                if (k == i) {
-                    continue;
-                }
-                r = std::abs(A[std::size_t(i) * n + k]) * s[k] + r;
-                c = std::abs(A[std::size_t(k) * n + i]) / s[k] + c;
-            }
-            const double row = r / s[i], col = c * s[i];
-            if (row <= 0 || col <= 0) {
-                continue;
-            }
-            s[i] = s[i] * aux_balance_factor(row, col);
+/// Balances the scale of the row i: the off-diagonal row and column sums of N = S^-1 |A| S, from
+/// the last index down, and the scale s_i moved by the power of two that evens them.
+void aux_balance_row(const std::vector<double> &A, std::vector<double> &s, int64_t i, int64_t n) {
+    double r = 0, c = 0;
+    for (int64_t k = n - 1; k >= 0; --k) {
+        if (k == i) {
+            continue;
         }
+        r = std::abs(A[std::size_t(i) * n + k]) * s[k] + r;
+        c = std::abs(A[std::size_t(k) * n + i]) / s[k] + c;
     }
-    return s;
+    const double row = r / s[i], col = c * s[i];
+    if (row <= 0 || col <= 0) {
+        return;
+    }
+    s[i] = s[i] * aux_balance_factor(row, col);
 }
 
-std::optional<std::vector<double>> priv_verify_scaled_remainder(const std::vector<double> &A,
-                                                                const std::vector<double> &s,
-                                                                int64_t n, double dt, int eta) {
-    // the norm of dt N, N_jk = |a_jk| s_k / s_j: the largest row sum, each from the last index down
+/// The norm of dt N, N_jk = |a_jk| s_k / s_j: the largest row sum, each from the last index down.
+double aux_scaled_norm(const std::vector<double> &A, const std::vector<double> &s, int64_t n,
+                       double dt) {
     double nrm = 0;
     for (int64_t j = 0; j < n; ++j) {
         double sum = 0;
@@ -250,10 +217,11 @@ std::optional<std::vector<double>> priv_verify_scaled_remainder(const std::vecto
         }
         nrm = std::max(nrm, sum);
     }
-    if (!(nrm + nrm <= double(eta + 2))) {
-        return std::nullopt;
-    }
-    const double tau = priv_float_remainder_bound(nrm, eta);
+    return nrm;
+}
+
+/// The matrix W_jk = (s_j / s_k) tau.
+std::vector<double> aux_scaled_matrix(const std::vector<double> &s, int64_t n, double tau) {
     std::vector<double> W(std::size_t(n) * n);
     for (int64_t j = 0; j < n; ++j) {
         for (int64_t k = 0; k < n; ++k) {
@@ -264,121 +232,136 @@ std::optional<std::vector<double>> priv_verify_scaled_remainder(const std::vecto
 }
 
 
-// The correction matrices -------------------------------------------------------------------------
-
-std::optional<VerifyCorrection>
-priv_verify_correction_state(VerifyPowers &P, const std::vector<double> &s, double dt) {
-    // order eta: [kappa dt^eta, 0] A^eta / eta!, the remainder at eta - 1
-    return aux_correction(
-        P, s, dt,
-        [&](int eta) {
-            const double c = priv_float_corr_coeff_low_tight(eta) * priv_float_power(eta, dt);
-            return std::pair<double, const std::vector<double> *>(c, &P.power(eta));
-        },
-        1, 1.0);
-}
-
-std::optional<VerifyCorrection>
-priv_verify_correction_input(VerifyPowers &P, const std::vector<double> &s, double dt) {
-    // order eta: [kappa dt^eta / eta, 0] A^(eta-1) / (eta-1)!, dt times the remainder at eta - 2
-    return aux_correction(
-        P, s, dt,
-        [&](int eta) {
-            const double c =
-                (priv_float_corr_coeff_low_tight(eta) * priv_float_power(eta, dt)) / double(eta);
-            return std::pair<double, const std::vector<double> *>(c, &P.power(eta - 1));
-        },
-        2, dt);
-}
-
 // The input's solution ----------------------------------------------------------------------------
 
-std::optional<VerifyInputSolution>
-priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double dt,
-                           const std::vector<double> &u0, const std::vector<double> &M, int64_t k,
-                           bool tight) {
+/// The nonzeros of u0 and of each column of M, from the last index down.
+struct Nonzeros {
+    std::vector<int64_t> u;
+    std::vector<std::vector<int64_t>> m;
+};
+
+Nonzeros aux_nonzeros(const std::vector<double> &u0, const std::vector<double> &M, int64_t n,
+                      int64_t k) {
+    Nonzeros nz;
+    for (int64_t j = n - 1; j >= 0; --j) {
+        if (u0[j] != 0) {
+            nz.u.push_back(j);
+        }
+    }
+    nz.m.resize(k);
+    for (int64_t j = n - 1; j >= 0; --j) {
+        for (int64_t c = 0; c < k; ++c) {
+            if (M[std::size_t(j) * k + c] != 0) {
+                nz.m[c].push_back(j);
+            }
+        }
+    }
+    return nz;
+}
+
+/// The terms of one order i: [P_i] u0 (tw), [P_i] M (tv) and the row sums of both (a).
+struct OrderTerm {
+    std::vector<double> tw, tv, a;
+};
+
+/// The terms of the order i, with the coefficient dt^{i+1}/(i+1) and the power A^i/i! (the identity
+/// at i = 0), each entry summed from the last index down.
+OrderTerm aux_order_term(VerifyPowers &P, double dt, const std::vector<double> &u0,
+                         const std::vector<double> &M, const Nonzeros &nz, int64_t k, int i) {
+    const int64_t n = P.n();
+    const std::size_t nk = std::size_t(n) * k;
+    const double coef = priv_float_power(i + 1, dt) / double(i + 1);
+    const std::vector<double> *Pi = i == 0 ? nullptr : &P.power(i);
+    auto entry = [&](int64_t l, int64_t j) {
+        return Pi ? coef * (*Pi)[std::size_t(l) * n + j] : (l == j ? coef * 1.0 : 0.0);
+    };
+    OrderTerm t{std::vector<double>(n, 0.0), std::vector<double>(nk, 0.0), std::vector<double>(n)};
+    for (int64_t l = 0; l < n; ++l) {
+        double sum = 0;
+        for (const int64_t j : nz.u) {
+            sum = entry(l, j) * u0[j] + sum;
+        }
+        t.tw[l] = sum;
+        double rs = 0; // sumUp over the columns of |[P_i M]_lc|, from the last
+        for (int64_t c = k - 1; c >= 0; --c) {
+            double v = 0;
+            for (const int64_t j : nz.m[c]) {
+                v = entry(l, j) * M[std::size_t(j) * k + c] + v;
+            }
+            t.tv[std::size_t(l) * k + c] = v;
+            rs = std::abs(v) + rs;
+        }
+        t.a[l] = std::abs(t.tw[l]) + rs;
+    }
+    return t;
+}
+
+/// What the search over the orders found: the sums, the order it stopped at and the sums of tw.
+struct InputSearch {
+    VerifyInputSolution solution;
+    std::vector<double> wsum;
+    int eta;
+};
+
+/// The orders i = 0, 1, ... until the order's row sums are at most eps times those of the orders
+/// before it (with tight, tuning: also the remainder past i - 1 is at the level of eps, or i >=
+/// 60); empty if none of the first 75 stops.
+std::optional<InputSearch> aux_order_search(VerifyPowers &P, const std::vector<double> &s,
+                                            double dt, const std::vector<double> &u0,
+                                            const std::vector<double> &M, int64_t k, bool tight) {
     const int64_t n = P.n();
     const std::size_t nk = std::size_t(n) * k;
     constexpr int kOrders = 75; // the search's fuel: orders 0 to 74
     const double eps = machine_eps();
-    VerifyInputSolution b;
+    InputSearch out;
+    VerifyInputSolution &b = out.solution;
     b.Vs.assign(nk, 0.0);
     b.rho.assign(n, 0.0);
     b.w_lo.assign(n, 0.0);
     b.w_hi.assign(n, 0.0);
-    // the nonzeros of u0 and of each column of M, from the last index down
-    std::vector<int64_t> nzu;
-    for (int64_t j = n - 1; j >= 0; --j) {
-        if (u0[j] != 0) {
-            nzu.push_back(j);
-        }
-    }
-    std::vector<std::vector<int64_t>> nzm(k);
-    for (int64_t j = n - 1; j >= 0; --j) {
-        for (int64_t c = 0; c < k; ++c) {
-            if (M[std::size_t(j) * k + c] != 0) {
-                nzm[c].push_back(j);
-            }
-        }
-    }
-    std::vector<double> S(n, 0.0), wsum(n, 0.0);
-    int eta = -1;
-    for (int i = 0; i < kOrders && eta < 0; ++i) {
-        // the coefficient dt^{i+1}/(i+1) and the power A^i/i! (the identity at i = 0)
-        const double coef = priv_float_power(i + 1, dt) / double(i + 1);
-        const std::vector<double> *Pi = i == 0 ? nullptr : &P.power(i);
-        auto entry = [&](int64_t l, int64_t j) {
-            return Pi ? coef * (*Pi)[std::size_t(l) * n + j] : (l == j ? coef * 1.0 : 0.0);
-        };
-        // [P_i] u0 and [P_i] M, each entry summed from the last index down
-        std::vector<double> tw(n, 0.0), tv(nk, 0.0), a(n);
-        for (int64_t l = 0; l < n; ++l) {
-            double sum = 0;
-            for (const int64_t j : nzu) {
-                sum = entry(l, j) * u0[j] + sum;
-            }
-            tw[l] = sum;
-            double rs = 0; // sumUp over the columns of |[P_i M]_lc|, from the last
-            for (int64_t c = k - 1; c >= 0; --c) {
-                double v = 0;
-                for (const int64_t j : nzm[c]) {
-                    v = entry(l, j) * M[std::size_t(j) * k + c] + v;
-                }
-                tv[std::size_t(l) * k + c] = v;
-                rs = std::abs(v) + rs;
-            }
-            a[l] = std::abs(tw[l]) + rs;
-        }
-        // CORA's stop: the order's row sums at most eps times those of the orders before it
+    const Nonzeros nz = aux_nonzeros(u0, M, n, k);
+    std::vector<double> S(n, 0.0);
+    out.wsum.assign(n, 0.0);
+    out.eta = -1;
+    for (int i = 0; i < kOrders && out.eta < 0; ++i) {
+        OrderTerm t = aux_order_term(P, dt, u0, M, nz, k, i);
+        // the stop: the order's row sums at most eps times those of the orders before it
         bool stop = i >= 1;
         for (int64_t l = 0; l < n && stop; ++l) {
-            stop = a[l] <= eps * S[l];
+            stop = t.a[l] <= eps * S[l];
         }
-        // with tight (tuning): also the remainder past i - 1 at the level of eps, or i >= 60
         if (stop && tight && i < kTightCap) {
             stop = aux_remainder_ok(P, s, dt, u0, M, k, i, S, eps);
         }
         if (stop) {
-            eta = i;
+            out.eta = i;
             break;
         }
         for (int64_t l = 0; l < n; ++l) {
-            S[l] = S[l] + a[l];
-            wsum[l] = wsum[l] + tw[l];
+            S[l] = S[l] + t.a[l];
+            out.wsum[l] = out.wsum[l] + t.tw[l];
         }
         for (std::size_t e = 0; e < nk; ++e) {
-            b.Vs[e] = b.Vs[e] + tv[e];
+            b.Vs[e] = b.Vs[e] + t.tv[e];
         }
-        b.V.push_back(std::move(tv));
+        b.V.push_back(std::move(t.tv));
     }
-    if (eta < 0) {
+    if (out.eta < 0) {
         return std::nullopt;
     }
-    // the remainder past the orders i < eta: dt W |u0| and dt W sum_c |M_c|
+    return out;
+}
+
+/// The remainder past the orders i < eta: rho = dt W sum_c |M_c| and the ends of wsum -+ dt W |u0|,
+/// each sum from the last index down; false if the remainder is not admissible.
+bool aux_remainder_terms(VerifyPowers &P, const std::vector<double> &s, double dt,
+                         const std::vector<double> &u0, const std::vector<double> &M, int64_t k,
+                         const InputSearch &found, VerifyInputSolution &b) {
+    const int64_t n = P.n();
     const std::optional<std::vector<double>> W =
-        priv_verify_scaled_remainder(P.A(), s, n, dt, eta - 1);
+        priv_verify_scaled_remainder(P.A(), s, n, dt, found.eta - 1);
     if (!W) {
-        return std::nullopt;
+        return false;
     }
     std::vector<double> m_abs(n);
     for (int64_t j = 0; j < n; ++j) {
@@ -396,9 +379,124 @@ priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double
             rm = Wl[j] * m_abs[j] + rm;
         }
         b.rho[l] = dt * rm;
-        b.w_lo[l] = wsum[l] - dt * ru;
-        b.w_hi[l] = wsum[l] + dt * ru;
+        b.w_lo[l] = found.wsum[l] - dt * ru;
+        b.w_hi[l] = found.wsum[l] + dt * ru;
     }
+    return true;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The powers --------------------------------------------------------------------------------------
+
+VerifyPowers::VerifyPowers(std::vector<double> A, int64_t n) : n_(n), A_(std::move(A)) {
+    // 1. the rows of nonzeros start empty
+    row_ptr_.assign(1, 0);
+    // 2. the nonzeros of every row of A
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
+            if (A_[std::size_t(i) * n + j] != 0) {
+                col_idx_.push_back(j);
+                val_.push_back(A_[std::size_t(i) * n + j]);
+            }
+        }
+        row_ptr_.push_back(static_cast<int64_t>(val_.size()));
+    }
+    // 3. the first power is A
+    powers_.push_back(A_);
+}
+
+const std::vector<double> &VerifyPowers::power(int i) {
+    // 1. the powers up to i, each from the one before, divided by its order
+    while (static_cast<int>(powers_.size()) < i) {
+        const int next = static_cast<int>(powers_.size()) + 1;
+        powers_.push_back(aux_times_a(powers_.back(), row_ptr_, col_idx_, val_, n_, next));
+    }
+    // 2. the power i
+    return powers_[i - 1];
+}
+
+
+// The scales and the remainder --------------------------------------------------------------------
+
+std::vector<double> priv_verify_balance_scales(const std::vector<double> &A, int64_t n) {
+    // 1. the scales start at 1
+    std::vector<double> s(n, 1.0);
+    // 2. each sweep balances every row in turn
+    for (int sweep = 0; sweep < kSweeps; ++sweep) {
+        for (int64_t i = 0; i < n; ++i) {
+            aux_balance_row(A, s, i, n);
+        }
+    }
+    // 3. the scales
+    return s;
+}
+
+std::optional<std::vector<double>> priv_verify_scaled_remainder(const std::vector<double> &A,
+                                                                const std::vector<double> &s,
+                                                                int64_t n, double dt, int eta) {
+    // 1. the norm of dt N
+    const double nrm = aux_scaled_norm(A, s, n, dt);
+    // 2. the order eta is admissible if the norm is at most (eta + 2) / 2
+    if (!(nrm + nrm <= double(eta + 2))) {
+        return std::nullopt;
+    }
+    // 3. the bound of the remainder past the order eta
+    const double tau = priv_float_remainder_bound(nrm, eta);
+    // 4. the remainder in every entry, scaled
+    return aux_scaled_matrix(s, n, tau);
+}
+
+
+// The correction matrices -------------------------------------------------------------------------
+
+std::optional<VerifyCorrection>
+priv_verify_correction_state(VerifyPowers &P, const std::vector<double> &s, double dt) {
+    // 1. order eta: [kappa dt^eta, 0] A^eta / eta!, the remainder at eta - 1
+    return aux_correction(
+        P, s, dt,
+        [&](int eta) {
+            const double c = priv_float_corr_coeff_low_tight(eta) * priv_float_power(eta, dt);
+            return std::pair<double, const std::vector<double> *>(c, &P.power(eta));
+        },
+        1, 1.0);
+}
+
+std::optional<VerifyCorrection>
+priv_verify_correction_input(VerifyPowers &P, const std::vector<double> &s, double dt) {
+    // 1. order eta: [kappa dt^eta / eta, 0] A^(eta-1) / (eta-1)!, dt times the remainder at eta - 2
+    return aux_correction(
+        P, s, dt,
+        [&](int eta) {
+            const double c =
+                (priv_float_corr_coeff_low_tight(eta) * priv_float_power(eta, dt)) / double(eta);
+            return std::pair<double, const std::vector<double> *>(c, &P.power(eta - 1));
+        },
+        2, dt);
+}
+
+// The input's solution ----------------------------------------------------------------------------
+
+std::optional<VerifyInputSolution>
+priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double dt,
+                           const std::vector<double> &u0, const std::vector<double> &M, int64_t k,
+                           bool tight) {
+    // 1. the sums over the orders up to the one where the terms stop mattering
+    std::optional<InputSearch> found = aux_order_search(P, s, dt, u0, M, k, tight);
+    // 2. none if no order stops
+    if (!found) {
+        return std::nullopt;
+    }
+    // 3. the sums
+    VerifyInputSolution b = std::move(found->solution);
+    // 4. the remainder past those orders, empty if it is not admissible
+    if (!aux_remainder_terms(P, s, dt, u0, M, k, *found, b)) {
+        return std::nullopt;
+    }
+    // 5. the input's solution
     return b;
 }
 

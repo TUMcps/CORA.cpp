@@ -42,6 +42,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora::dynamics {
@@ -175,6 +176,10 @@ struct KrylovSubspace {
     bool ok = true;
     double bound = 0;
 };
+
+/// The first k vectors V (n, k) and columns H (k, k) of the iteration, row-major on the host.
+std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const ArnoldiFloat &s,
+                                                                      int64_t n, int64_t k);
 
 /// The subspace of v (Krylov.subspaceFloat): the order starts at `order`, grows by krylov_step
 /// until the bound at t_final is at most krylov_error; `order` returns the one found.

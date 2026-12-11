@@ -53,7 +53,7 @@ class TaylorLinSys {
 
     /// e^{A dt} if it is cached; insert_e_adt caches a value computed elsewhere.
     std::optional<Tensor> read_e_adt(double dt) const;
-    void insert_e_adt(double dt, Tensor value);
+    void insert_e_adt(double dt, const Tensor &value);
 
     /// A^-1, empty if A is singular.
     std::optional<Tensor> Ainv();

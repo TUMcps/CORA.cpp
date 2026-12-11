@@ -4,7 +4,7 @@
 //           bool res = priv_is_identity(M);
 //
 // Inputs:
-//           M - matrix
+//           M - matrix (n, n)
 //
 // Outputs:
 //           res - whether M is square and every entry equals the identity's
@@ -32,7 +32,9 @@ namespace cora::dynamics {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_is_identity(const Tensor &M) {
+    // 1. the shape of M
     const std::vector<int64_t> s = M.shape();
+    // 2. M is square and equals the identity in every entry
     return s.size() == 2 && s[0] == s[1] && M.equal(M.eye_like()).min().item() != 0;
 }
 
