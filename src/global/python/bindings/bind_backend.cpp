@@ -572,6 +572,34 @@ uint8_t aux_register(const std::string &name, const py::object &cls, const py::o
     return id;
 }
 
+/// The Python function `_current_python_backend`.
+py::object aux_current_python_backend() {
+    const auto *b = dynamic_cast<const PythonBackend *>(&backend());
+    return b ? b->self() : py::none();
+}
+
+/// The Python function `_add_in_threads`.
+auto aux_add_in_threads(const py::object &a, const py::object &b, int n) {
+    const Tensor x = tensor_of(a, "a"), y = tensor_of(b, "b");
+    std::vector<Tensor> results(static_cast<std::size_t>(n));
+    {
+        const py::gil_scoped_release release;
+        std::vector<std::thread> pool;
+        pool.reserve(results.size());
+        for (int i = 0; i < n; ++i) {
+            pool.emplace_back([&, i] { results[static_cast<std::size_t>(i)] = x + y; });
+        }
+        for (std::thread &t : pool) {
+            t.join();
+        }
+    }
+    py::list out;
+    for (const Tensor &r : results) {
+        out.append(values(r));
+    }
+    return out;
+}
+
 } // namespace
 
 namespace cora::python {
@@ -600,42 +628,15 @@ std::optional<py::object> python_array_of(const Tensor &t) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_backend(py::module_ &m) {
-    // registering a class, and what the Python side asks of the current backend
+    // Backends ------------------------------------------------------------------------------------
+
     m.def("_register_backend", &aux_register, py::arg("name"), py::arg("cls"),
           py::arg("array_type"), py::arg("description"), py::arg("devices"), py::arg("options"),
           py::arg("replace"), "Registers a class written in Python as a backend");
-    m.def(
-        "_current_python_backend",
-        []() -> py::object {
-            const auto *b = dynamic_cast<const PythonBackend *>(&backend());
-            return b ? b->self() : py::none();
-        },
-        "The instance of this thread's backend if it is written in Python, else None");
-    // threads of the library that do not hold the GIL, for the tests
-    m.def(
-        "_add_in_threads",
-        [](const py::object &a, const py::object &b, int n) {
-            const Tensor x = tensor_of(a, "a"), y = tensor_of(b, "b");
-            std::vector<Tensor> results(static_cast<std::size_t>(n));
-            {
-                const py::gil_scoped_release release;
-                std::vector<std::thread> pool;
-                pool.reserve(results.size());
-                for (int i = 0; i < n; ++i) {
-                    pool.emplace_back([&, i] { results[static_cast<std::size_t>(i)] = x + y; });
-                }
-                for (std::thread &t : pool) {
-                    t.join();
-                }
-            }
-            py::list out;
-            for (const Tensor &r : results) {
-                out.append(values(r));
-            }
-            return out;
-        },
-        py::arg("a"), py::arg("b"), py::arg("n"),
-        "Adds two arrays in n threads of the library; the GIL is free meanwhile (for the tests)");
+    m.def("_current_python_backend", &aux_current_python_backend,
+          "The instance of this thread's backend if it is written in Python, else None");
+    m.def("_add_in_threads", &aux_add_in_threads, py::arg("a"), py::arg("b"), py::arg("n"),
+          "Adds two arrays in n threads of the library; the GIL is free meanwhile (for the tests)");
 }
 
 // NOLINTEND(backend,clones)

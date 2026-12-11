@@ -14,7 +14,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       06-November-2026
-# Last update:   07-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -976,6 +976,64 @@ class HeaderSections(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class BindingSections(unittest.TestCase):
+    """The binders of the binding files (scripts/ci/header_sections.py, #453)."""
+
+    def problems(self, text, path=None):
+        return layout.check_binding_sections(path or BINDING_PATH, text.split("\n"), BINDING_DECLARED)
+
+    def fails(self, text, message):
+        found = self.problems(text)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    # a binder in order, and the files that the rule leaves alone
+    def test_a_binder_in_order_passes(self):
+        self.assertEqual(self.problems(BINDING), [])
+
+    def test_the_binding_of_a_module_has_topic_sections(self):
+        text = BINDING.replace(marker("Basic"), "    // Anything " + "-" * 60)
+        path = "src/global/python/bindings/bind_help.cpp"
+        self.assertEqual(layout.check_binding_sections(path, text.split("\n")), [])
+
+    def test_the_nn_bindings_are_not_covered_yet(self):
+        text = BINDING.replace("    py::class_", "    // a comment\n    py::class_")
+        self.assertEqual(self.problems(text, "src/global/python/bindings/bind_train.cpp"), [])
+        self.assertNotEqual(self.problems(text), [])
+
+    # the comments, the sections and the statements of a class binder
+    def test_a_comment_is_refused(self):
+        above = BINDING.replace("    cls.def(\"center\"", "    // the center\n    cls.def(\"center\"")
+        self.fails(above, "a comment in a binder")
+        self.fails(BINDING.replace("docs::Box_plus)", "docs::Box_plus) // the sum"), "a comment in a binder")
+
+    def test_the_sections_are_those_of_the_header_in_its_order(self):
+        self.fails(BINDING.replace("// Basic", "// Arithmetic"), "is none of")
+        swapped = BINDING.replace("// Basic", "// Tmp").replace("// Operations", "// Basic")
+        swapped = swapped.replace("// Tmp", "// Operations")
+        self.fails(swapped, "stands after")
+
+    def test_one_statement_stands_under_a_section(self):
+        two = BINDING.replace("docs::Box_center)\n        .def(", "docs::Box_center);\n    cls.def(")
+        self.fails(two, "holds 2 statements")
+
+    # the names of the helpers
+    def test_a_helper_is_not_named_new_or_numbered(self):
+        for name in ("aux_new", "aux_new_2", "aux_box_new", "aux_plus_3"):
+            self.fails(BINDING + f"auto {name}(const Box &B) {{ return B; }}\n", "is named by its input")
+        self.assertEqual(self.problems(BINDING + "auto aux_from_arrays(const Box &B) { return B; }\n"), [])
+
+    # the names under their sections, and the lambdas
+    def test_a_name_stands_under_the_section_of_its_declaration(self):
+        moved = BINDING.replace("    cls.def(\"abs\"", "    cls.def(\"center\", &aux_center)\n        .def(\"abs\"")
+        self.fails(moved, "center is declared under Basic")
+
+    def test_a_lambda_of_several_lines_is_refused(self):
+        long = BINDING.replace("&aux_abs", "[](const Box &B) {\n        return B.abs();\n    }")
+        self.fails(long, "a lambda of several lines")
+        short = BINDING.replace("&aux_abs", "[](const Box &B) { return B.abs(); }")
+        self.assertEqual(self.problems(short), [])
+
+
 # the comment that an editor shows: the rules of #384, one fake header at a time
 @unittest.skipUnless(importlib.util.find_spec("clang"), "libclang is not installed")
 class Hover(unittest.TestCase):
@@ -1095,6 +1153,19 @@ HEADER = "\n".join([
     "    Box abs() const;", "", "    /// The sum of the boxes.", "    Box plus(const Box &B) const;", "",
     "  protected:", marker("Implementation of ContSet"), "", "    int64_t dim_impl() const override;", "",
     "  private:", marker("Private"), "", "    Box(Tensor c, Tensor r, int k);", "};", ""])
+
+
+# the binding of a class (#453): the sections of its header, one statement under each, no comments, no long lambdas
+BINDING_PATH = "src/global/python/bindings/bind_box.cpp"
+BINDING_DECLARED = ({"Box": {"Construction"}, "center": {"Basic"}, "plus": {"Operations"}, "abs": {"Operations"}},
+                    ("Construction", "Basic", "Conversions", "Operators", "Operations"), "Box")
+BINDING = "\n".join([
+    "void bind_box(py::module_ &m) {", "    py::class_<Box, ContSet> cls(m, \"Box\", docs::Box);", "", "",
+    marker("Construction"), "", "    cls.def(py::init<const Tensor &>(), py::arg(\"c\"), docs::Box_Box);", "", "",
+    marker("Basic"), "", "    cls.def(\"center\", &aux_center, docs::Box_center)",
+    "        .def(\"to_array\", &aux_to_array, \"A name that the header lacks\");", "", "",
+    marker("Operations"), "", "    cls.def(\"abs\", &aux_abs, docs::Box_abs)",
+    "        .def(\"plus\", &aux_plus, docs::Box_plus);", "}", ""])
 
 
 # a header with a documented overload, an inline definition, a static overload and defaults

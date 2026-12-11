@@ -32,135 +32,155 @@ using namespace cora::tensor;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// A NonlinearSysDT from Python arguments.
+auto aux_from_functions(const py::function &f, int64_t dim, double time_step, int64_t inputs,
+                        const std::optional<py::function> &g, int64_t outputs) {
+    // f (and g) run once, here, on symbolic states and inputs
+    const auto rows = [](const py::function &fn) {
+        return [fn](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return (u.empty() ? fn(x) : fn(x, u)).cast<std::vector<Expr>>();
+        };
+    };
+    if (!g) {
+        return NonlinearSysDT(rows(f), dim, inputs, time_step);
+    }
+    return NonlinearSysDT(rows(f), dim, inputs, time_step, rows(*g), outputs);
+}
+
+/// NonlinearSysDT `next_state` for Python.
+auto aux_next_state(const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
+    // f at the rows of x, with the input
+    return values(sys.next_state(
+        point_of(x, "x"), u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u"))));
+}
+
+/// NonlinearSysDT `output` for Python.
+auto aux_output(const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
+    return values(sys.output(point_of(x, "x"),
+                             u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u"))));
+    // g is read the same way
+}
+
+/// NonlinearSysDT `simulate` for Python.
+auto aux_simulate(const NonlinearSysDT &sys, const py::object &initial_state, double t_final,
+                  const py::object &input, const py::object &input_signal, bool with_output) {
+    SimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
+                        .t_final = t_final,
+                        .with_output = with_output};
+    if (!input.is_none()) {
+        p.input = point_of(input, "input");
+    }
+    if (!input_signal.is_none()) {
+        // one input (N, m) or (m) per step
+        std::vector<Tensor> signal;
+        for (const py::handle &u : input_signal) {
+            signal.push_back(point_of(u, "input_signal"));
+        }
+        p.input_signal = std::move(signal);
+    }
+    return sys.simulate(p);
+}
+
+/// NonlinearSysDT `output_set` for Python.
+auto aux_output_set(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
+                    const py::kwargs &kwargs) {
+    // the options are the keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return sys.output_set(R, U,
+                          std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
+                              "linearization", options, "output_set")));
+}
+
+/// NonlinearSysDT `output_set` for Python.
+auto aux_output_set_of_reach_set(const NonlinearSysDT &sys, const ReachSet<> &R,
+                                 const ReachProblem<> &problem, const py::kwargs &kwargs) {
+    // the outputs at every time point of R, the options as keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return sys.output_set(R, problem,
+                          std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
+                              "linearization", options, "output_set")));
+}
+
+/// NonlinearSysDT `reach` for Python.
+auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    // the problem and the options are read from the keywords
+    const NonlinearSysDT &sys = py::cast<const NonlinearSysDT &>(self);
+    return run_with_kwargs<ReachProblem<>, alg::DiscreteReach>(
+        self, "reach", args, kwargs, {}, [&](const ReachProblem<> &p, const alg::DiscreteReach &a) {
+            return py::cast(sys.reach(p, std::get<alg::DiscreteLinearization>(a)));
+        });
+}
+
+/// NonlinearSysDT `post` for Python.
+auto aux_post(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
+              const py::kwargs &kwargs) {
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return sys.post(R, U,
+                    std::get<alg::DiscreteLinearization>(
+                        step_algorithm<alg::DiscreteReach>("linearization", options, "post")));
+    // the output set takes the same options
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 /// The discrete-time nonlinear systems x(k+1) = f(x, u), y = g(x, u).
 void bind_nonlinear_sys_dt(py::module_ &m) {
-    py::class_<NonlinearSysDT>(m, "NonlinearSysDT", docs::NonlinearSysDT)
-        .def(py::init([](const py::function &f, int64_t dim, double time_step, int64_t inputs,
-                         const std::optional<py::function> &g, int64_t outputs) {
-                 // f (and g) run once, here, on symbolic states and inputs
-                 const auto rows = [](const py::function &fn) {
-                     return [fn](const std::vector<Expr> &x, const std::vector<Expr> &u) {
-                         return (u.empty() ? fn(x) : fn(x, u)).cast<std::vector<Expr>>();
-                     };
-                 };
-                 if (!g) {
-                     return NonlinearSysDT(rows(f), dim, inputs, time_step);
-                 }
-                 return NonlinearSysDT(rows(f), dim, inputs, time_step, rows(*g), outputs);
-             }),
-             py::arg("f"), py::arg("dim"), py::arg("time_step"), py::arg("inputs") = 0,
-             py::arg("g") = py::none(), py::arg("outputs") = 0,
-             docs::NonlinearSysDT_NonlinearSysDT_3)
-        // the sizes of the system
-        .def_property_readonly("dim", &NonlinearSysDT::dim, docs::NonlinearSysDT_dim)
+    py::class_<NonlinearSysDT> cls(m, "NonlinearSysDT", docs::NonlinearSysDT);
+
+
+    // Construction --------------------------------------------------------------------------------
+
+    cls.def(py::init(&aux_from_functions), py::arg("f"), py::arg("dim"), py::arg("time_step"),
+            py::arg("inputs") = 0, py::arg("g") = py::none(), py::arg("outputs") = 0,
+            docs::NonlinearSysDT_NonlinearSysDT_3);
+
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    cls.def_property_readonly("dim", &NonlinearSysDT::dim, docs::NonlinearSysDT_dim)
         .def_property_readonly("input_dim", &NonlinearSysDT::input_dim,
                                docs::NonlinearSysDT_input_dim)
         .def_property_readonly("output_dim", &NonlinearSysDT::output_dim,
                                docs::NonlinearSysDT_output_dim)
         .def_property_readonly("time_step", &NonlinearSysDT::time_step,
                                docs::NonlinearSysDT_time_step)
-        .def(
-            "next_state",
-            [](const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
-                // f at the rows of x, with the input
-                return values(sys.next_state(
-                    point_of(x, "x"),
-                    u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u"))));
-            },
-            py::arg("x"), py::arg("u") = py::none(), docs::NonlinearSysDT_next_state)
-        .def(
-            "output",
-            [](const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
-                return values(sys.output(point_of(x, "x"),
-                                         u.is_none() ? std::nullopt
-                                                     : std::optional<Tensor>(point_of(u, "u"))));
-                // g is read the same way
-            },
-            py::arg("x"), py::arg("u") = py::none(), docs::NonlinearSysDT_output)
-        .def(
-            "post",
-            [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
-               const py::kwargs &kwargs) {
-                py::dict options;
-                for (const auto &item : kwargs) {
-                    options[item.first] = item.second;
-                }
-                return sys.post(
-                    R, U,
-                    std::get<alg::DiscreteLinearization>(
-                        step_algorithm<alg::DiscreteReach>("linearization", options, "post")));
-                // the output set takes the same options
-            },
-            py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_post)
-        .def(
-            "output_set",
-            [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
-               const py::kwargs &kwargs) {
-                // the options are the keywords
-                py::dict options;
-                for (const auto &item : kwargs) {
-                    options[item.first] = item.second;
-                }
-                return sys.output_set(
-                    R, U,
-                    std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
-                        "linearization", options, "output_set")));
-            },
-            py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_output_set)
-        .def(
-            "output_set",
-            [](const NonlinearSysDT &sys, const ReachSet<> &R, const ReachProblem<> &problem,
-               const py::kwargs &kwargs) {
-                // the outputs at every time point of R, the options as keywords
-                py::dict options;
-                for (const auto &item : kwargs) {
-                    options[item.first] = item.second;
-                }
-                return sys.output_set(
-                    R, problem,
-                    std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
-                        "linearization", options, "output_set")));
-            },
-            py::arg("R"), py::arg("problem"), docs::NonlinearSysDT_output_set)
-        .def(
-            "reach",
-            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                // the problem and the options are read from the keywords
-                const NonlinearSysDT &sys = py::cast<const NonlinearSysDT &>(self);
-                return run_with_kwargs<ReachProblem<>, alg::DiscreteReach>(
-                    self, "reach", args, kwargs, {},
-                    [&](const ReachProblem<> &p, const alg::DiscreteReach &a) {
-                        return py::cast(sys.reach(p, std::get<alg::DiscreteLinearization>(a)));
-                    });
-            },
-            docs::NonlinearSysDT_reach)
-        // the trajectories, with the input as an array or a list of arrays
-        .def(
-            "simulate",
-            [](const NonlinearSysDT &sys, const py::object &initial_state, double t_final,
-               const py::object &input, const py::object &input_signal, bool with_output) {
-                SimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
-                                    .t_final = t_final,
-                                    .with_output = with_output};
-                if (!input.is_none()) {
-                    p.input = point_of(input, "input");
-                }
-                if (!input_signal.is_none()) {
-                    // one input (N, m) or (m) per step
-                    std::vector<Tensor> signal;
-                    for (const py::handle &u : input_signal) {
-                        signal.push_back(point_of(u, "input_signal"));
-                    }
-                    p.input_signal = std::move(signal);
-                }
-                return sys.simulate(p);
-            },
-            py::arg("initial_state"), py::arg("t_final"), py::arg("input") = py::none(),
-            py::arg("input_signal") = py::none(), py::arg("with_output") = false,
-            docs::NonlinearSysDT_simulate);
+        .def("next_state", &aux_next_state, py::arg("x"), py::arg("u") = py::none(),
+             docs::NonlinearSysDT_next_state)
+        .def("output", &aux_output, py::arg("x"), py::arg("u") = py::none(),
+             docs::NonlinearSysDT_output);
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    cls.def("simulate", &aux_simulate, py::arg("initial_state"), py::arg("t_final"),
+            py::arg("input") = py::none(), py::arg("input_signal") = py::none(),
+            py::arg("with_output") = false, docs::NonlinearSysDT_simulate);
+
+
+    // Reachability --------------------------------------------------------------------------------
+
+    cls.def("output_set", &aux_output_set, py::arg("R"), py::arg("U") = py::none(),
+            docs::NonlinearSysDT_output_set)
+        .def("output_set", &aux_output_set_of_reach_set, py::arg("R"), py::arg("problem"),
+             docs::NonlinearSysDT_output_set)
+        .def("reach", &aux_reach, docs::NonlinearSysDT_reach)
+        .def("post", &aux_post, py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_post);
 }
 
 // NOLINTEND(backend,clones)

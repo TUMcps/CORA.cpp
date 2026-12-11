@@ -20,9 +20,9 @@ Outputs:
 See also: scripts/gen_docs.cpp, tests/python/test_docstrings.py, src/global/python/bindings/
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -33,11 +33,14 @@ import re
 def documented(source):
     """The documentation arguments of the calls in `source`, in order, as dicts (see the module docstring)."""
     calls, tokens = read_calls(source)
-    found, scope, pyclass = [], None, None
+    found, scope, pyclass, variables = [], None, None, {}
     for call in calls:
         name, args = call["name"], call["args"]
         if name == "class_":
             scope, pyclass = call["type"], literal(args[1]) if len(args) > 1 and strings_only(args[1]) else None
+            # `py::class_<T> cls(m, "Name", doc);` names the class by its variable
+            if call["var"]:
+                variables[call["var"]] = (scope, pyclass)
             if len(args) >= 3 and is_doc(args[2]):
                 found.append(item(args[2], scope, None, None, pyclass, None, source))
             continue
@@ -45,7 +48,9 @@ def documented(source):
             continue
         receiver = call["receiver"]
         module = receiver == "m"
-        if not module and receiver != ")":
+        if receiver in variables:
+            scope, pyclass = variables[receiver]
+        elif not module and receiver != ")":
             scope = None  # a variable that holds something else
         owner = None if module else scope
         owner_py = None if module else pyclass
@@ -154,13 +159,17 @@ def read_calls(source):
         if tokens[k - 1][1] not in (".", ":"):
             continue
         # the template arguments, if any, then the call's own parentheses
-        j, cpp_type = k + 1, None
+        j, cpp_type, var = k + 1, None, None
         if tokens[j][1] == "<":
             start = j
             j = skip_angle(tokens, j)
             if j is None:
                 continue
             cpp_type = qualified_type(tokens[start + 1:j - 1]) if t[1] == "class_" else None
+        # the class of a binder is declared as the variable `cls`: py::class_<T> cls(m, "Name", doc)
+        if t[1] == "class_" and tokens[j][1] == "cls" and tokens[j + 1][1] == "(":
+            var = tokens[j][1]
+            j += 1
         if tokens[j][1] != "(":
             continue
         args, end = split_args(tokens, j)
@@ -179,7 +188,7 @@ def read_calls(source):
                 break
         receiver = tokens[k - 2][1] if tokens[k - 1][1] == "." else ")"
         calls.append({"name": t[1], "receiver": receiver, "args": args, "type": cpp_type, "init": init,
-                      "types": types, "end": end})
+                      "types": types, "end": end, "var": var})
     return calls, tokens
 
 

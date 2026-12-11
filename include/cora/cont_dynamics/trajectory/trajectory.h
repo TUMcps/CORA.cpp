@@ -76,7 +76,7 @@ struct DataPoints {
     Tensor x_next;
     /// The derivatives of the states.
     Tensor dx;
-    /// The inputs.
+    /// The inputs (N, m); undefined, None in Python, without inputs.
     Tensor u;
 };
 

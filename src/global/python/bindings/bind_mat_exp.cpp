@@ -24,6 +24,8 @@ using namespace cora;
 using namespace cora::python;
 using namespace cora::sets;
 using namespace cora::dynamics;
+using Opt = std::optional<int64_t>;
+using OptI = std::optional<Interval>;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
@@ -36,11 +38,19 @@ namespace {
 void bind_expm_results(py::module_ &m) {
     using mat_exp::ExpmMixedResult;
     using mat_exp::ExpmResult;
+
+
+    // ExpmResult ----------------------------------------------------------------------------------
+
     py::class_<ExpmResult>(m, "ExpmResult", docs::ExpmResult)
         .def_readonly("enclosure", &ExpmResult::enclosure, docs::ExpmResult_enclosure)
         .def_readonly("powers", &ExpmResult::powers, docs::ExpmResult_powers)
         .def_readonly("first_order", &ExpmResult::first_order, docs::ExpmResult_first_order)
         .def_readonly("remainder", &ExpmResult::remainder, docs::ExpmResult_remainder);
+
+
+    // ExpmMixedResult -----------------------------------------------------------------------------
+
     py::class_<ExpmMixedResult>(m, "ExpmMixedResult", docs::ExpmMixedResult)
         .def_readonly("enclosure", &ExpmMixedResult::enclosure, docs::ExpmMixedResult_enclosure)
         .def_readonly("enclosure_rest", &ExpmMixedResult::enclosure_rest,
@@ -60,6 +70,33 @@ bool initial_given(const std::optional<int64_t> &order, const std::optional<Inte
     return order.has_value();
 }
 
+/// The Python function `powers`.
+auto aux_powers(const Interval &A, int64_t max_order, Opt initial_order,
+                const OptI &initial_power) {
+    if (initial_given(initial_order, initial_power, "powers")) {
+        return mat_exp::powers(A, max_order, *initial_order, *initial_power);
+    }
+    return mat_exp::powers(A, max_order);
+}
+
+/// The Python function `expm`.
+auto aux_expm(const Interval &A, int64_t max_order, std::optional<double> r, Opt initial_order,
+              const OptI &initial_power) {
+    if (initial_given(initial_order, initial_power, "expm")) {
+        return mat_exp::expm(A, r.value_or(1.0), max_order, *initial_order, *initial_power);
+    }
+    return r ? mat_exp::expm(A, *r, max_order) : mat_exp::expm(A, max_order);
+}
+
+/// The Python function `expm_independent`.
+auto aux_expm_independent(const Interval &A, int64_t max_order, Opt initial_order,
+                          const OptI &initial_power) {
+    if (initial_given(initial_order, initial_power, "expm_independent")) {
+        return mat_exp::expm_independent(A, max_order, *initial_order, *initial_power);
+    }
+    return mat_exp::expm_independent(A, max_order);
+}
+
 } // namespace
 
 
@@ -67,51 +104,27 @@ bool initial_given(const std::optional<int64_t> &order, const std::optional<Inte
 
 /// The matrix exponential of an interval matrix: the submodule cora.dynamics.mat_exp.
 void bind_mat_exp(py::module_ &parent) {
-    // the submodule and the types of its results
     py::module_ m = parent.def_submodule(
         "mat_exp", "The matrix exponential of an interval matrix (an Interval of matrix bounds)");
     bind_expm_results(m);
-    using Opt = std::optional<int64_t>;
-    using OptI = std::optional<Interval>;
     using IntervalPair = std::pair<Interval, Interval> (*)(const Interval &, double);
+
+
+    // Series and exponentials ---------------------------------------------------------------------
+
     m.def("dependent_terms", static_cast<IntervalPair>(&mat_exp::dependent_terms), py::arg("A"),
           py::arg("r"), docs::dependent_terms);
     m.def("exponential_remainder", &mat_exp::exponential_remainder, py::arg("A"),
           py::arg("max_order"), docs::exponential_remainder);
-    // the powers and the series, each with an optional start
-    m.def(
-        "powers",
-        [](const Interval &A, int64_t max_order, Opt initial_order, const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "powers")) {
-                return mat_exp::powers(A, max_order, *initial_order, *initial_power);
-            }
-            return mat_exp::powers(A, max_order);
-        },
-        py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
-        py::arg("initial_power") = py::none(), docs::powers_2);
-    // the enclosures of the exponential
-    m.def(
-        "expm",
-        [](const Interval &A, int64_t max_order, std::optional<double> r, Opt initial_order,
-           const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "expm")) {
-                return mat_exp::expm(A, r.value_or(1.0), max_order, *initial_order, *initial_power);
-            }
-            return r ? mat_exp::expm(A, *r, max_order) : mat_exp::expm(A, max_order);
-        },
-        py::arg("A"), py::arg("max_order") = 10, py::arg("r") = py::none(),
-        py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(), docs::expm_3);
-    // every power on its own, without the dependent terms
-    m.def(
-        "expm_independent",
-        [](const Interval &A, int64_t max_order, Opt initial_order, const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "expm_independent")) {
-                return mat_exp::expm_independent(A, max_order, *initial_order, *initial_power);
-            }
-            return mat_exp::expm_independent(A, max_order);
-        },
-        py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
-        py::arg("initial_power") = py::none(), docs::expm_independent_2);
+    m.def("powers", &aux_powers, py::arg("A"), py::arg("max_order"),
+          py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
+          docs::powers_2);
+    m.def("expm", &aux_expm, py::arg("A"), py::arg("max_order") = 10, py::arg("r") = py::none(),
+          py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
+          docs::expm_3);
+    m.def("expm_independent", &aux_expm_independent, py::arg("A"), py::arg("max_order"),
+          py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
+          docs::expm_independent_2);
     using Mixed = mat_exp::ExpmMixedResult (*)(const Interval &, double, int64_t, int64_t);
     m.def("expm_mixed", static_cast<Mixed>(&mat_exp::expm_mixed), py::arg("A"), py::arg("r"),
           py::arg("intermediate_order"), py::arg("max_order"), docs::expm_mixed);
@@ -119,7 +132,6 @@ void bind_mat_exp(py::module_ &parent) {
     m.def("expm_independent_mixed", static_cast<IndMixed>(&mat_exp::expm_independent_mixed),
           py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
           docs::expm_independent_mixed);
-    // CORA's other algorithms and bounds
     m.def("expm_taylor_horner_scaling", &mat_exp::expm_taylor_horner_scaling, py::arg("A"),
           py::arg("max_order"), py::arg("style"), py::arg("scaling_exponent") = 1,
           docs::expm_taylor_horner_scaling);

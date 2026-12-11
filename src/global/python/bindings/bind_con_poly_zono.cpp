@@ -66,169 +66,180 @@ Exponents exponents_or_none(const py::object &E, std::size_t cols, std::size_t p
     return out;
 }
 
+/// A PolyLevelSet from Python arguments.
+auto aux_level_set_from_matrix(const py::object &A, const py::object &b, const py::object &R,
+                               int64_t p) {
+    const Tensor coeff = tensor_of(A, "A");
+    return PolyLevelSet(coeff, point_of(b, "b"),
+                        exponents_or_none(R, std::size_t(coeff.shape()[1]), std::size_t(p)), p);
+}
+
+/// PolyLevelSet `contains` for Python.
+auto aux_contains(const PolyLevelSet &P, const py::object &x, Tol tol) {
+    return values(P.contains(tensor_of(x, "the points"), tol));
+}
+
+/// A ConPolyZono from Python arguments.
+auto aux_from_generators(const py::object &c, const py::object &G, const py::object &E,
+                         const py::object &A, const py::object &b, const py::object &EC,
+                         const py::object &GI, const py::object &id) {
+    const Tensor center = point_of(c, "the center");
+    const Tensor dependent = generators_from_python(G, center, "G");
+    const auto h = std::size_t(dependent.shape()[0]);
+    Exponents exps = exponents_from_python(E, h);
+    // new identifiers unless they are given
+    std::vector<int64_t> ids;
+    if (id.is_none()) {
+        const std::size_t p = exps.empty() ? 0 : exps.front().size();
+        ids = PolyZonotope::fresh_ids(int64_t(p));
+    } else {
+        ids = py::cast<std::vector<int64_t>>(id);
+    }
+    // the rows: none without A
+    const Tensor coeff = A.is_none() ? center.zeros_like({0, 0}) : tensor_of(A, "A");
+    const Tensor rhs = b.is_none() ? center.zeros_like({0}) : point_of(b, "b");
+    Exponents cexps = exponents_or_none(EC, std::size_t(coeff.shape()[1]), ids.size());
+    return ConPolyZono(center, dependent, std::move(exps), coeff, rhs, std::move(cexps),
+                       generators_from_python(GI, center, "GI"), ids);
+}
+
+/// ConPolyZono `E` for Python.
+auto aux_E(const ConPolyZono &S) {
+    return exponents_to_python(S.exponents(), int64_t(S.ids().size()));
+}
+
+/// ConPolyZono `EC` for Python.
+auto aux_EC(const ConPolyZono &S) {
+    return exponents_to_python(S.constraint_exponents(), int64_t(S.ids().size()));
+}
+
+/// ConPolyZono `isequal` for Python.
+auto aux_isequal(const ConPolyZono &S, const py::object &T, Tol tol) {
+    return S.isequal(py::cast<ConPolyZono>(T), tol);
+}
+
+/// ConPolyZono `linear_map` for Python.
+auto aux_linear_map(const ConPolyZono &S, const py::object &M) {
+    return S.linear_map(tensor_of(M, "the matrix"));
+}
+
+/// ConPolyZono `plus` for Python.
+auto aux_plus(const ConPolyZono &S, const py::object &T) {
+    if (py::isinstance<ConPolyZono>(T)) {
+        return S.plus(py::cast<ConPolyZono>(T));
+    }
+    if (py::isinstance<Zonotope>(T)) {
+        return S.plus(py::cast<Zonotope>(T));
+    }
+    return S.plus(point_of(T, "the point"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_con_poly_zono(py::module_ &m) {
-    // the constraint object, its fields and its operations
+    // PolyLevelSet --------------------------------------------------------------------------------
+
     py::class_<PolyLevelSet>(m, "PolyLevelSet", docs::PolyLevelSet)
-        .def(py::init([](const py::object &A, const py::object &b, const py::object &R, int64_t p) {
-                 const Tensor coeff = tensor_of(A, "A");
-                 return PolyLevelSet(
-                     coeff, point_of(b, "b"),
-                     exponents_or_none(R, std::size_t(coeff.shape()[1]), std::size_t(p)), p);
-             }),
-             py::arg("A"), py::arg("b"), py::arg("R"), py::arg("p"),
-             docs::PolyLevelSet_PolyLevelSet)
-        // the stored rows
+        .def(py::init(&aux_level_set_from_matrix), py::arg("A"), py::arg("b"), py::arg("R"),
+             py::arg("p"), docs::PolyLevelSet_PolyLevelSet)
         .def_property_readonly(
             "A", [](const PolyLevelSet &P) { return matrix(P.A()); }, docs::PolyLevelSet_A)
         .def_property_readonly(
             "b", [](const PolyLevelSet &P) { return matrix(P.b()); }, docs::PolyLevelSet_b)
-        // the exponents as CORA's matrix
         .def_property_readonly(
             "R",
             [](const PolyLevelSet &P) { return exponents_to_python(P.exponents(), P.num_vars()); },
             "The exponents (p, q) of the monomials")
-        // the counts
         .def_property_readonly("num_rows", &PolyLevelSet::num_rows, docs::PolyLevelSet_num_rows)
         .def_property_readonly("num_vars", &PolyLevelSet::num_vars, docs::PolyLevelSet_num_vars)
         .def("lhs", &PolyLevelSet::lhs, py::arg("ids"), docs::PolyLevelSet_lhs)
         .def("level_set", &PolyLevelSet::level_set, docs::PolyLevelSet_level_set)
-        .def(
-            "contains",
-            [](const PolyLevelSet &P, const py::object &x, Tol tol) {
-                return values(P.contains(tensor_of(x, "the points"), tol));
-            },
-            py::arg("x"), py::arg("tol") = py::none(), docs::PolyLevelSet_contains)
-        // the operations on the rows
+        .def("contains", &aux_contains, py::arg("x"), py::arg("tol") = py::none(),
+             docs::PolyLevelSet_contains)
         .def("cart_prod", &PolyLevelSet::cart_prod, py::arg("P"), docs::PolyLevelSet_cart_prod)
         .def("compact", &PolyLevelSet::compact, docs::PolyLevelSet_compact)
         .def("get_subset", &PolyLevelSet::get_subset, py::arg("k"), py::arg("cen"), py::arg("rad"),
              docs::PolyLevelSet_get_subset);
 
-    // the set, its fields, its conversions and its operations
-    py::class_<ConPolyZono, ContSet>(m, "ConPolyZono", docs::ConPolyZono)
-        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConPolyZono_ConPolyZono_3)
+    py::class_<ConPolyZono, ContSet> cls(m, "ConPolyZono", docs::ConPolyZono);
+
+
+    // Construction --------------------------------------------------------------------------------
+
+    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConPolyZono_ConPolyZono_3)
         .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::ConPolyZono_ConPolyZono_4)
         .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ConPolyZono_ConPolyZono_5)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_6)
         .def(py::init<PolyZonotope, PolyLevelSet>(), py::arg("pZ"), py::arg("cons"),
              docs::ConPolyZono_ConPolyZono_2)
-        .def(py::init([](const py::object &c, const py::object &G, const py::object &E,
-                         const py::object &A, const py::object &b, const py::object &EC,
-                         const py::object &GI, const py::object &id) {
-                 const Tensor center = point_of(c, "the center");
-                 const Tensor dependent = generators_from_python(G, center, "G");
-                 const auto h = std::size_t(dependent.shape()[0]);
-                 Exponents exps = exponents_from_python(E, h);
-                 // new identifiers unless they are given
-                 std::vector<int64_t> ids;
-                 if (id.is_none()) {
-                     const std::size_t p = exps.empty() ? 0 : exps.front().size();
-                     ids = PolyZonotope::fresh_ids(int64_t(p));
-                 } else {
-                     ids = py::cast<std::vector<int64_t>>(id);
-                 }
-                 // the rows: none without A
-                 const Tensor coeff = A.is_none() ? center.zeros_like({0, 0}) : tensor_of(A, "A");
-                 const Tensor rhs = b.is_none() ? center.zeros_like({0}) : point_of(b, "b");
-                 Exponents cexps = exponents_or_none(EC, std::size_t(coeff.shape()[1]), ids.size());
-                 return ConPolyZono(center, dependent, std::move(exps), coeff, rhs,
-                                    std::move(cexps), generators_from_python(GI, center, "GI"),
-                                    ids);
-             }),
-             py::arg("c"), py::arg("G") = py::none(), py::arg("E") = py::none(),
-             py::arg("A") = py::none(), py::arg("b") = py::none(), py::arg("EC") = py::none(),
-             py::arg("GI") = py::none(), py::arg("id") = py::none(), docs::ConPolyZono_ConPolyZono)
-        // CORA's fields
+        .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
+             py::arg("E") = py::none(), py::arg("A") = py::none(), py::arg("b") = py::none(),
+             py::arg("EC") = py::none(), py::arg("GI") = py::none(), py::arg("id") = py::none(),
+             docs::ConPolyZono_ConPolyZono);
+
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    cls.def_property_readonly("poly_part", &ConPolyZono::poly_part, docs::ConPolyZono_poly_part)
+        .def_property_readonly("constraints", &ConPolyZono::constraints,
+                               docs::ConPolyZono_constraints)
         .def_property_readonly(
             "c", [](const ConPolyZono &S) { return matrix(S.c()); }, docs::ConPolyZono_c)
         .def_property_readonly(
             "G", [](const ConPolyZono &S) { return matrix(S.generators()); },
             "The dependent generators G (h, n), one per row")
+        .def_property_readonly("E", &aux_E, "The exponent matrix E (p, h)")
         .def_property_readonly(
             "GI", [](const ConPolyZono &S) { return matrix(S.independent_generators()); },
             "The independent generators GI (r, n), one per row")
         .def_property_readonly(
-            "E",
-            [](const ConPolyZono &S) {
-                return exponents_to_python(S.exponents(), int64_t(S.ids().size()));
-            },
-            "The exponent matrix E (p, h)")
-        // the constraint
+            "id", [](const ConPolyZono &S) { return S.ids(); }, "The identifiers (p)")
         .def_property_readonly(
             "A", [](const ConPolyZono &S) { return matrix(S.A()); }, docs::ConPolyZono_A)
         .def_property_readonly(
             "b", [](const ConPolyZono &S) { return matrix(S.b()); }, docs::ConPolyZono_b)
-        .def_property_readonly(
-            "EC",
-            [](const ConPolyZono &S) {
-                return exponents_to_python(S.constraint_exponents(), int64_t(S.ids().size()));
-            },
-            "The exponents EC (p, q) of the constraint's monomials")
-        .def_property_readonly(
-            "id", [](const ConPolyZono &S) { return S.ids(); }, "The identifiers (p)")
-        .def_property_readonly("poly_part", &ConPolyZono::poly_part, docs::ConPolyZono_poly_part)
-        .def_property_readonly("constraints", &ConPolyZono::constraints,
-                               docs::ConPolyZono_constraints)
-        .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
-        .def_static("empty", &ConPolyZono::empty, py::arg("n"), docs::ConPolyZono_empty)
-        // the conversions
-        .def("poly_zonotope", &ConPolyZono::poly_zonotope, docs::ConPolyZono_poly_zonotope)
-        .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
-             docs::ConPolyZono_zonotope)
-        // the maps, the sums and the products
-        .def(
-            "linear_map",
-            [](const ConPolyZono &S, const py::object &M) {
-                return S.linear_map(tensor_of(M, "the matrix"));
-            },
-            py::arg("M"), docs::ConPolyZono_linear_map)
-        .def(
-            "plus",
-            [](const ConPolyZono &S, const py::object &T) {
-                if (py::isinstance<ConPolyZono>(T)) {
-                    return S.plus(py::cast<ConPolyZono>(T));
-                }
-                if (py::isinstance<Zonotope>(T)) {
-                    return S.plus(py::cast<Zonotope>(T));
-                }
-                return S.plus(point_of(T, "the point"));
-            },
-            py::arg("S"), docs::ConPolyZono_plus)
-        // the sum over shared factors and the products
-        .def("exact_plus", &ConPolyZono::exact_plus, py::arg("S"), docs::ConPolyZono_exact_plus)
-        .def("cart_prod", &ConPolyZono::cart_prod, py::arg("S"), docs::ConPolyZono_cart_prod)
-        .def("intersect", &ConPolyZono::intersect, py::arg("S"), docs::ConPolyZono_intersect)
-        .def("linear_combination", &ConPolyZono::linear_combination, py::arg("S"),
-             docs::ConPolyZono_linear_combination)
-        .def("convex_hull", &ConPolyZono::convex_hull, py::arg("S"), docs::ConPolyZono_convex_hull)
-        .def("dependent", &ConPolyZono::dependent, docs::ConPolyZono_dependent)
-        // the reductions and the splits
+        .def_property_readonly("EC", &aux_EC,
+                               "The exponents EC (p, q) of the constraint's monomials")
+        .def("poly_zonotope", &ConPolyZono::poly_zonotope, docs::ConPolyZono_poly_zonotope);
+
+
+    // Conversions ---------------------------------------------------------------------------------
+
+    cls.def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
+            docs::ConPolyZono_zonotope);
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    cls.def("cart_prod", &ConPolyZono::cart_prod, py::arg("S"), docs::ConPolyZono_cart_prod)
         .def("compact", &ConPolyZono::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ConPolyZono_compact)
-        .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
-        // the halves
-        .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
-             docs::ConPolyZono_split)
+        .def("convex_hull", &ConPolyZono::convex_hull, py::arg("S"), docs::ConPolyZono_convex_hull)
+        .def_static("empty", &ConPolyZono::empty, py::arg("n"), docs::ConPolyZono_empty)
+        .def("exact_plus", &ConPolyZono::exact_plus, py::arg("S"), docs::ConPolyZono_exact_plus)
         .def("get_subset", &ConPolyZono::get_subset, py::arg("id"), py::arg("val"),
              docs::ConPolyZono_get_subset)
+        .def("intersect", &ConPolyZono::intersect, py::arg("S"), docs::ConPolyZono_intersect)
+        .def("dependent", &ConPolyZono::dependent, docs::ConPolyZono_dependent)
+        .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
+             docs::ConPolyZono_isequal)
+        .def("linear_combination", &ConPolyZono::linear_combination, py::arg("S"),
+             docs::ConPolyZono_linear_combination)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConPolyZono_linear_map)
+        .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
+        .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus)
+        .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
+        .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),
+             docs::ConPolyZono_representsa)
+        .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
+             docs::ConPolyZono_split)
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),
              docs::ConPolyZono_split_dep_factor)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
-             docs::ConPolyZono_split_longest_gen)
-        // the predicates
-        .def(
-            "isequal",
-            [](const ConPolyZono &S, const py::object &T, Tol tol) {
-                return S.isequal(py::cast<ConPolyZono>(T), tol);
-            },
-            py::arg("S"), py::arg("tol") = py::none(), docs::ConPolyZono_isequal)
-        .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),
-             docs::ConPolyZono_representsa);
+             docs::ConPolyZono_split_longest_gen);
 }
 
 // NOLINTEND(backend,clones)

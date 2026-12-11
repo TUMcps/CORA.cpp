@@ -12,6 +12,7 @@ Syntax:
           issues = check_header(path, lines, defs=None)    the problems of one header, as messages
           text, notes = sort_header(path, text, defs=None)  the header in order, and what could not be placed
           defs = definitions(path, cls)                     {name: [(file stem, parameter types)]}
+          issues = check_binding(path, lines)               the problems of a binding file (#453)
 
 Inputs:
           path - the header, relative to the repository (include/cora/<group>/<class>/<class>.h)
@@ -24,9 +25,9 @@ Outputs:
 See also: scripts/ci/sort_header_sections.py, scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -703,6 +704,181 @@ def check_header(path, lines, defs=None):
                                   f"{last_stem[unit.section][1]}.cpp: sort '{unit.section}' by the file name")
                 last_stem[unit.section] = (key, unit.stem)
     return issues
+
+
+# ---------------------------------------------------------------------------------------- bindings
+
+# The binding of a class has the sections of its header, every binder only its dividers as comments (#453)
+BINDING = re.compile(r"^src/global/python/bindings/bind_(\w+)\.cpp$")
+
+# the binding files of src/nn, converted by their own task: the list may only shrink
+BINDINGS_UNCONVERTED = ("neural_network", "rl", "train", "verify")
+
+BINDER = re.compile(r"^[\w:<>, ]+ bind_\w+\(py::module_ &\w*(?:, [^)]*)?\) \{$")
+DIVIDER_LINE = re.compile(r"^    // ([A-Z][A-Za-z ]+?) -{10,}$")
+CLASS_DECL = re.compile(r"> cls\(")
+ENTRY = re.compile(r"\.def\w*\(\s*(?:\"(\w+)\"|py::init)")
+
+# the operators of Python name the operation of the header that they call
+DUNDERS = {"__eq__": "isequal", "__ne__": "isequal", "__add__": "plus", "__radd__": "plus", "__sub__": "minus",
+           "__rsub__": "minus", "__mul__": "times", "__rmul__": "times", "__neg__": "uminus",
+           "__truediv__": "rdivide", "__le__": "less_equal", "__lt__": "less", "__pow__": "power"}
+
+
+def is_binding(path):
+    """Whether a path is a binding file of the rule (the nn bindings are not yet)."""
+    m = BINDING.match(path)
+    return bool(m) and m.group(1) not in BINDINGS_UNCONVERTED
+
+
+def header_of(name):
+    """The header of the class that bind_<name>.cpp binds, or None."""
+    for group in ("cont_set", "cont_dynamics", "hybrid_dynamics"):
+        path = f"include/cora/{group}/{name}/{name}.h"
+        if os.path.isfile(os.path.join(ROOT, path)) and is_target(path):
+            return path
+    return None
+
+
+def declared_sections(path, lines=None, defs=None):
+    """({function name: {sections}}, the sections of the class, its name) of a header: where each function stands."""
+    lines = lines if lines is not None else read(path).split("\n")
+    bodies = prepare(lines, path, defs)
+    if not bodies:
+        return {}, (), ""
+    body = bodies[0]
+    sections = SET_SECTIONS if body.set_kind else DYNAMICS_SECTIONS
+    found = {}
+    for unit in body.units:
+        if unit.section in sections[1:]:
+            for chunk in unit.chunks:
+                if chunk.kind == "function":
+                    found.setdefault(chunk.name, set()).add(unit.section)
+    found.setdefault(body.name, {"Construction"})
+    return found, sections[1:], body.name
+
+
+def balanced_end(text, start):
+    """The index of the bracket that closes the one at text[start], in text without strings and comments."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += (text[i] in "([{") - (text[i] in ")]}")
+        if depth == 0:
+            return i
+    return len(text) - 1
+
+
+def statements(code):
+    """The statements of a block of code lines: [text] cut at the semicolons outside brackets."""
+    out, depth, current = [], 0, ""
+    for ch in code:
+        current += ch
+        depth += (ch in "([{") - (ch in ")]}")
+        if ch == ";" and depth == 0:
+            out.append(current.strip())
+            current = ""
+    if current.strip():
+        out.append(current.strip())
+    return out
+
+
+def binder_spans(lines):
+    """[(first body line, last body line)] of the binders of a file (0-based, the closing brace excluded)."""
+    spans = []
+    for i, line in enumerate(lines):
+        if BINDER.match(line):
+            end = next((j for j in range(i + 1, len(lines)) if lines[j] == "}"), len(lines))
+            spans.append((i + 1, end))
+    return spans
+
+
+def check_binding(path, lines, declared=None):
+    """The problems of a binding file: no comment but the dividers and no lambda of several lines in a binder; for a
+    class, the sections of its header in order, one statement `cls.def(...)` under each, each name under the section
+    of its declaration. `declared` is what declared_sections gives for the header, read when None."""
+    if not is_binding(path):
+        return []
+    issues = []
+    scanned = layout.scan(lines, "cpp")
+    code = [c for c, _ in scanned]
+
+    # a helper is named by what it does: a constructor by its input (`aux_from_arrays`), never `aux_new` or `..._2`
+    for i, line in enumerate(code):
+        m = re.match(r"^[\w:<>,&* ]+? (aux_\w+)\(", line)
+        if m and (m.group(1) == "aux_new" or re.search(r"_\d+$", m.group(1)) or m.group(1).endswith("_new")):
+            issues.append(f"line {i + 1}: the helper {m.group(1)} is named by its input (`aux_from_arrays`), not "
+                          "`new` or a number: name the difference between overloads")
+    for first, last in binder_spans(lines):
+        # a comment is none of the binder's: the docstrings carry the meaning
+        for i in range(first, last):
+            text, kind = scanned[i]
+            if kind and not DIVIDER_LINE.match(lines[i]):
+                issues.append(f"line {i + 1}: a comment in a binder: the sections are its only comments (#453)")
+
+        # a lambda of several lines becomes an `aux_<what>` helper of the AUXILIARY section
+        block = "\n".join(code[first:last])
+        for m in re.finditer(r"\[\]\s*\(", block):
+            brace = block.find("{", balanced_end(block, m.end() - 1))
+            if "\n" in block[m.start():balanced_end(block, brace) + 1]:
+                issues.append(f"line {first + block.count(chr(10), 0, m.start()) + 1}: a lambda of several lines in "
+                              "a binder: make it a named `aux_<what>` in the AUXILIARY section (#453)")
+        issues += check_class_sections(lines, code, first, last, path, declared)
+    return issues
+
+
+def check_class_sections(lines, code, first, last, path, declared):
+    """The sections of the class that a binder declares as `cls`."""
+    decl = next((i for i in range(first, last) if CLASS_DECL.search(code[i])), None)
+    name = BINDING.match(path).group(1)
+    header = header_of(name)
+    if decl is None or (header is None and declared is None):
+        return []
+    functions, sections, cls = declared if declared is not None else declared_sections(header)
+    issues, seen = [], -1
+    marks = [i for i in range(decl, last) if DIVIDER_LINE.match(lines[i])]
+    for k, i in enumerate(marks):
+        section = DIVIDER_LINE.match(lines[i]).group(1)
+        end = marks[k + 1] if k + 1 < len(marks) else last
+        if section not in sections:
+            issues.append(f"line {i + 1}: the section '{section}' is none of {', '.join(sections)}: a binding has "
+                          "the sections of its header (#453)")
+            continue
+        if sections.index(section) <= seen:
+            issues.append(f"line {i + 1}: the section '{section}' stands after '{sections[seen]}': the order is "
+                          f"{', '.join(sections)}")
+        seen = max(seen, sections.index(section))
+
+        # one statement under the divider, the chain of cls
+        text = [x for x in statements("\n".join(code[i + 1:end]))]
+        if len(text) != 1 or not text[0].startswith("cls."):
+            issues.append(f"line {i + 1}: the section '{section}' holds {len(text)} statements: one `cls.def(...)` "
+                          "chain per section")
+            continue
+
+        # each name under the section of its declaration
+        raw = "\n".join(lines[i + 1:end])
+        entries = list(ENTRY.finditer(raw))
+        for n, m in enumerate(entries):
+            py_name = m.group(1) or "__init__"
+            call_text = raw[m.start():entries[n + 1].start() if n + 1 < len(entries) else len(raw)]
+            line_no = i + 2 + raw.count("\n", 0, m.start())
+            call = functions.get(name_of(py_name, call_text, functions, cls))
+            if call and section not in call:
+                issues.append(f"line {line_no}: {py_name} is declared under {', '.join(sorted(call))} in the header, "
+                              f"it stands under '{section}'")
+    return issues
+
+
+def name_of(py_name, text, functions, cls):
+    """The name of the header function that a binding calls: its own, the `&Class::name` it names, the operator's."""
+    if py_name == "__init__":
+        return cls
+    if py_name in functions:
+        return py_name
+    pointer = re.search(r"&\w+::(\w+)", text)
+    if pointer and pointer.group(1) in functions:
+        return pointer.group(1)
+    return DUNDERS.get(py_name, py_name)
 
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

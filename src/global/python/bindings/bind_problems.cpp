@@ -45,22 +45,23 @@ py::object sets_of(const std::vector<S> &sets) {
     }
 }
 
+/// The reachable sets and their step, as Python builds them.
+template <class S>
+ReachSet<S> aux_reach_set_from_sets(std::vector<S> time_interval, std::vector<S> time_point,
+                                    double time_step, std::vector<double> time) {
+    return ReachSet<S>{std::move(time_interval), std::move(time_point), time_step, std::move(time)};
+}
+
 /// ReachSet<S> as the Python class `name`: the same fields as in C++, for every set type S.
 template <class S>
 void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
+
     py::class_<ReachSet<S>> c(m, name, doc);
-    // only the sets that Python can build are constructed from Python
     if constexpr (!std::is_same_v<S, Set>) {
-        c.def(py::init([](std::vector<S> time_interval, std::vector<S> time_point, double time_step,
-                          std::vector<double> time) {
-                  // the reachable sets and their step
-                  return ReachSet<S>{std::move(time_interval), std::move(time_point), time_step,
-                                     std::move(time)};
-              }),
-              py::arg("time_interval") = std::vector<S>(), py::arg("time_point") = std::vector<S>(),
-              py::arg("time_step") = 0.0, py::arg("time") = std::vector<double>());
+        c.def(py::init(&aux_reach_set_from_sets<S>), py::arg("time_interval") = std::vector<S>(),
+              py::arg("time_point") = std::vector<S>(), py::arg("time_step") = 0.0,
+              py::arg("time") = std::vector<double>());
     }
-    // the sets over the steps and at their ends
     c.def_property_readonly(
          "time_interval", [](const ReachSet<S> &R) { return sets_of(R.time_interval); },
          "time_interval[k] over [k*time_step, (k+1)*time_step]; empty in discrete time")
@@ -70,7 +71,6 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
         .def_readonly("time_step", &ReachSet<S>::time_step, docs::time_step)
         .def_readonly("time", &ReachSet<S>::time,
                       "the step times t_0, ..., t_K of an adaptive step size; empty otherwise")
-        // what only some systems say
         .def_readonly("error", &ReachSet<S>::error,
                       "the linearization error of each time point (NonlinearSysDT); else empty")
         .def_readonly("algebraic", &ReachSet<S>::algebraic,
@@ -81,7 +81,6 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
                       "whether a set violated the specification (closed loop)")
         .def_readonly("exploded", &ReachSet<S>::exploded,
                       "whether the sets grew without bound (closed loop)")
-        // one visit of a location of a hybrid automaton
         .def_readonly("location", &ReachSet<S>::location, "The location, 0-based (hybrid)")
         .def_readonly("parent", &ReachSet<S>::parent, "The branch that jumped here, -1 none")
         .def_readonly("time_point_times", &ReachSet<S>::time_point_times,
@@ -96,25 +95,26 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_problems(py::module_ &m) {
-    // the reachable sets of every system, per set type: ReachSet, ReachSetPolyZonotope, ReachSetSet
+    // Reach sets ----------------------------------------------------------------------------------
+
     bind_reach_set<Zonotope>(m, "ReachSet", "The reachable sets: lists of zonotopes.");
     bind_reach_set<PolyZonotope>(m, "ReachSetPolyZonotope",
                                  "The reachable sets: lists of polynomial zonotopes.");
     bind_reach_set<Set>(m, "ReachSetSet", "The reachable sets of one visit of a location.");
 
-    // the problem of reach and conform
+
+    // ReachProblem --------------------------------------------------------------------------------
+
     py::class_<ReachProblem<>>(m, "ReachProblem",
                                "What reach and conform are asked (CORA's params).")
         .def(py::init(&reach_problem), py::arg("initial_set") = py::none(),
              py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
              py::arg("t_final") = 0.0, "R0, U, W, V, the nominal input and the horizon")
-        // the sets, then the nominal input and the times
         .def_readonly("initial_set", &ReachProblem<>::initial_set, "The initial set X0")
         .def_readonly("input_set", &ReachProblem<>::input_set, "The input set U, or None")
         .def_readonly("disturbance_set", &ReachProblem<>::disturbance_set, "W, or None")
         .def_readonly("noise_set", &ReachProblem<>::noise_set, "V, or None")
-        // the nominal input and the times, with the values the system uses when they are absent
         .def_property_readonly(
             "input", [](const ReachProblem<> &p) { return optional_values(p.input); },
             "The nominal input (m) or one row per step, or None")
@@ -124,17 +124,22 @@ void bind_problems(py::module_ &m) {
         .def_readonly("t_start", &ReachProblem<>::t_start, "The start time")
         .def_readonly("t_final", &ReachProblem<>::t_final, "The final time");
 
+
+    // Falsification -------------------------------------------------------------------------------
+
     py::class_<Falsification>(m, "Falsification", docs::Falsification)
         .def_property_readonly(
             "x0", [](const Falsification &f) { return values(f.x0.squeeze(-1)); },
             docs::Falsification_x0)
         .def_readonly("time", &Falsification::time, docs::Falsification_time);
 
+
+    // VerifyResult --------------------------------------------------------------------------------
+
     py::class_<VerifyResult>(m, "VerifyResult", docs::VerifyResult)
         .def_readonly("verified", &VerifyResult::verified, docs::VerifyResult_verified)
         .def_readonly("computation_time", &VerifyResult::computation_time,
                       docs::VerifyResult_computation_time)
-        // the fields of the verification result
         .def_readonly("iterations", &VerifyResult::iterations, docs::VerifyResult_iterations)
         .def_readonly("time_step", &VerifyResult::time_step, docs::VerifyResult_time_step)
         .def_readonly("num_steps", &VerifyResult::num_steps, docs::VerifyResult_num_steps)
