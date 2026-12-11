@@ -126,6 +126,64 @@ class Plot(unittest.TestCase):
         cora.plotting.plot(R, ax=self.ax, time_points=True, step=1)
         self.assertGreater(len(paths(self.ax)[3].get_path().vertices), every)
 
+    def test_the_edge_overlay_lies_above_later_plots_and_has_no_legend_entry(self):
+        from matplotlib.collections import LineCollection
+        R = self.sys.reach(self.X0, time_step=0.1, t_final=1.0)
+        # the specification first, then a reachable set and an initial set after it
+        cora.plotting.plot(wall([1.0, 0.0], 1.2), ax=self.ax, label="unsafe", edge_overlay=True)
+        cora.plotting.plot(R, ax=self.ax, label="reachable set", edge_overlay=True)
+        cora.plotting.plot(self.X0, ax=self.ax, label="initial set", face_alpha=1.0)
+        (region,) = regions(self.ax)
+        # the region is as without the option: its edge solid and at the bottom
+        self.assertEqual(region.edge.get_zorder(), 0)
+        self.assertEqual(region.edge.get_linestyle()[0][1], None)
+        # the dashed copies: the edge of the region, and the outline of the reachable set
+        overlays = [c for c in self.ax.collections
+                    if isinstance(c, LineCollection) and c.get_zorder() == 5]
+        self.assertEqual(len(overlays), 1)
+        self.assertIsNotNone(overlays[0].get_linestyle()[0][1])
+        dashed_patches = [p for p in self.ax.patches if p.get_zorder() == 5]
+        self.assertEqual(len(dashed_patches), 1)
+        # above every other artist that was drawn (the frame is above: spines have 10)
+        others = [a.get_zorder() for a in self.ax.get_children()
+                  if a not in overlays + dashed_patches and a.get_zorder() < 10
+                  and not isinstance(a, matplotlib.legend.Legend)]
+        self.assertTrue(all(z < 5 for z in others))
+        # the dashed edge lies on its row, and follows the limits of the axes
+        self.ax.set_xlim(-3, 3)
+        (segment,) = [np.asarray(x) for x in overlays[0].get_segments()]
+        self.assertAlmostEqual(segment[0, 0], 1.2)
+        # one legend entry per labelled layer: the overlays have none
+        self.ax.legend()
+        self.assertEqual(sorted(t.get_text() for t in self.ax.get_legend().get_texts()),
+                         ["initial set", "reachable set", "unsafe"])
+
+    def test_the_overlay_of_a_specification_has_its_edge_color(self):
+        from matplotlib.collections import LineCollection
+        # an unbounded unsafe and a bounded safe specification
+        bounded = cora.specification.Specification.safe_set(cora.sets.Polytope(
+            cora.Tensor([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]),
+            cora.Tensor([1.0, 1.0, 1.0, 1.0])))
+        for spec, name in ((wall([1.0, 0.0], 0.5), "unsafe"), (bounded, "safe")):
+            # plot(spec, edge_overlay=True) and nothing else
+            fig, ax = plt.subplots()
+            cora.plotting.plot(spec, ax=ax, edge_overlay=True)
+            (overlay,) = [c for c in ax.collections
+                          if isinstance(c, LineCollection) and c.get_zorder() == 5]
+            (region,) = regions(ax)
+            # the overlay and the edge of the region have the full color and one width
+            full = cora.plotting.cora_color(f"CORA:{name}")
+            self.assertEqual(tuple(overlay.get_edgecolor()[0][:3]), tuple(full))
+            self.assertEqual(tuple(region.edge.get_edgecolor()[0][:3]), tuple(full))
+            self.assertEqual(overlay.get_linewidth(), region.edge.get_linewidth())
+            plt.close(fig)
+
+    def test_the_edge_overlay_is_off_by_default(self):
+        cora.plotting.plot(wall([1.0, 0.0], 1.2), ax=self.ax)
+        cora.plotting.plot(self.X0, ax=self.ax)
+        self.assertEqual([c.get_zorder() for c in self.ax.collections], [0])
+        self.assertEqual(len(self.ax.patches), 2)
+
     def test_a_specification_is_a_region_up_to_the_limits(self):
         cora.plotting.plot(self.X0, ax=self.ax)
         limits = (self.ax.get_xlim(), self.ax.get_ylim())

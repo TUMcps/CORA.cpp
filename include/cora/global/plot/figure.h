@@ -6,9 +6,11 @@
 // computed until then, so the order of the plot calls does not matter: layers are stacked by
 // their zorder, the limits come from everything drawn, and the regions of a specification reach
 // to the limits. A region is one layer with one edge and one face: renderers draw its face cut to
-// the axes without an edge, and its edge only along the rows of the set, never on the axes. A
-// FigureGrid is several figures in rows and columns (a pgfplots groupplot). A zoom is an inset
-// that draws the layers a second time within other limits.
+// the axes without an edge, and its edge only along the rows of the set, never on the axes. With
+// the plot option edge_overlay, each set or region also gets a dashed copy of its edge as a layer
+// above every other layer, without a legend entry. A FigureGrid is several figures in rows and
+// columns (a pgfplots groupplot). A zoom is an inset that draws the layers a second time within
+// other limits.
 //
 // Syntax:
 //           plot(R, {0, 1});
@@ -78,14 +80,16 @@ class Figure {
         polyline,
         /// Points.
         points,
-        /// A region.
+        /// The face of a region.
         region,
+        /// The outline of a region, a layer of its own on top of every other layer.
+        region_edge,
         /// A surface.
         surface,
     };
 
     /// One thing drawn. `zorder` stacks layers: the higher ones lie on top (regions 0, reachable
-    /// sets 1, their time points 2, sets 3, lines and points 4).
+    /// sets 1, their time points 2, sets 3, lines and points 4, edges on top 5).
     struct Layer {
         /// What the layer draws.
         Kind kind;
@@ -194,10 +198,15 @@ class Figure {
     Layer &add_surface(std::vector<std::vector<Point3>> faces, Color edge,
                        std::optional<Color> face, double line_width, const std::string &label);
 
-    /// The region {x | a'x <= b for all rows}, shaded up to the limits of the figure. Its edge
-    /// lies on the rows; `style` names it in TikZ.
+    /// The region {x | a'x <= b for all rows}, shaded up to the limits of the figure; its edge
+    /// lies on the rows. `style` names it in TikZ.
     Layer &add_region(std::vector<Row> rows, Color edge, Color face, const std::string &label,
                       const std::string &style = "region");
+
+    /// Adds, for each polygon layer and region from index `first` on, a copy of its edge as a
+    /// layer of its own: dashed, above all other layers, with no legend entry. The layers
+    /// themselves stay as they are; copies of one call keep their relative order.
+    void edge_overlay_layers(std::size_t first);
 
     /// The next color of the default order (blue, red, yellow, ...): each call gives the next
     /// one, so successive plots differ. clear() starts again with the first.
@@ -207,7 +216,8 @@ class Figure {
     /// is limited to the axes.
     static Outline clip_region(const Outline &polygon, Point a, double b, double sign);
 
-    /// What a region draws in a box: the face, and the edge, which lies on the rows only.
+    /// What a region draws in a box: the face (layer region), and the edge (layer region_edge),
+    /// which lies on the rows only.
     struct RegionShape {
         /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.
         std::vector<Outline> faces;
@@ -218,8 +228,9 @@ class Figure {
         std::vector<Outline> loops;
     };
 
-    /// The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the boundary
-    /// of the set that lies on a row; where the set only meets the box there is none.
+    /// The shape of a region (or of its edge layer) in the box x0..x1 times y0..y1. The edge is
+    /// the part of the boundary of the set that lies on a row; where the set only meets the box
+    /// there is none.
     static RegionShape region_shape(const Layer &region, double x0, double x1, double y0,
                                     double y1);
 

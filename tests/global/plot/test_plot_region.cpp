@@ -19,6 +19,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
@@ -529,6 +530,119 @@ void the_svg_draws_face_and_edge_apart() {
     check(!has(empty.svg(), "<g fill"), "no group for an empty region");
 }
 
+// edge_overlay is off by default; on, a layer is as before and its edge is copied on top.
+void the_edge_overlay_copies_the_edge_on_top() {
+    const Zonotope Z(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}}));
+    const Specification wall = Specification::unsafe_set(test::halfspace(test::column({1, 0}), 1));
+    // off: one layer each
+    Figure plain;
+    plot(plain, Z, {0, 1});
+    plot(plain, wall, {0, 1}, {.label = "wall"});
+    check(plain.layers().size() == 2, "off: no copies");
+    // on: the layers as before, then a dashed copy of each edge, above all and without a label
+    Figure fig;
+    plot(fig, Z, {0, 1}, {.label = "Z", .edge_overlay = true});
+    plot(fig, wall, {0, 1}, {.label = "wall", .edge_overlay = true});
+    const std::vector<Figure::Layer> &layers = fig.layers();
+    check(layers.size() == 4, "on: a copy per layer");
+    check(layers[0].kind == Figure::Kind::polygons && layers[0].filled && !layers[0].dashed &&
+              layers[0].label == "Z" && layers[0].zorder == plain.layers()[0].zorder,
+          "the set is as without the option");
+    check(layers[1].kind == Figure::Kind::polygons && !layers[1].filled && layers[1].dashed &&
+              layers[1].label.empty() && layers[1].zorder == 5 &&
+              layers[1].edge.hex() == layers[0].edge.hex() &&
+              layers[1].polygons.size() == layers[0].polygons.size(),
+          "its edge: a dashed layer on top, no label");
+    check(layers[2].kind == Figure::Kind::region && !layers[2].dashed &&
+              layers[2].label == "wall" && layers[2].zorder == 0,
+          "the region is as without the option");
+    check(layers[3].kind == Figure::Kind::region_edge && layers[3].dashed &&
+              layers[3].label.empty() && layers[3].zorder == 5 && layers[3].rows.size() == 1 &&
+              layers[3].edge.hex() == layers[2].edge.hex(),
+          "its edge: a dashed region edge on top, same rows, no label");
+}
+
+// The overlay of a specification has the edge color and width of its region, bounded or not.
+void the_overlay_of_a_specification_has_the_edge_color() {
+    use_cora_colors("CORA:default");
+    // an unbounded and a bounded polytope
+    const Polytope wall = test::halfspace(test::column({1, 0}), 0.5);
+    const Polytope box = test::polytope({{test::column({1, 0}), 1},
+                                         {test::column({-1, 0}), 1},
+                                         {test::column({0, 1}), 1},
+                                         {test::column({0, -1}), 1}});
+    const std::vector<std::pair<Specification, std::string>> cases = {
+        {Specification::unsafe_set(wall), "CORA:unsafe"},
+        {Specification::unsafe_set(box), "CORA:unsafe"},
+        {Specification::safe_set(wall), "CORA:safe"},
+        {Specification::safe_set(box), "CORA:safe"}};
+    // plot(spec, edge_overlay) needs no further option
+    for (const auto &[spec, name] : cases) {
+        Figure fig;
+        plot(fig, spec, {0, 1}, {.edge_overlay = true});
+        const std::vector<Figure::Layer> &layers = fig.layers();
+        check(layers.size() == 2 && layers[1].kind == Figure::Kind::region_edge && layers[1].dashed,
+              name + ": plot(spec, edge_overlay) adds a dashed edge");
+        check(layers[1].edge.hex() == cora_color(name).hex() &&
+                  layers[1].edge.hex() == layers[0].edge.hex() &&
+                  layers[1].line_width == layers[0].line_width,
+              name + ": the overlay has the full edge color and the width of the edge");
+    }
+    // the fill of an unbounded region is light, its overlay is not
+    Figure fig;
+    plot(fig, Specification::unsafe_set(wall), {0, 1}, {.edge_overlay = true});
+    check(fig.layers()[0].face.hex() == cora_color("CORA:unsafeLight").hex() &&
+              fig.layers()[1].edge.hex() == cora_color("CORA:unsafe").hex(),
+          "unbounded: light fill, full-color overlay");
+}
+
+// A set that is plotted later cannot cover the dashed edge, in SVG and in TikZ.
+void a_later_plot_cannot_cover_the_edge_overlay() {
+    Figure fig;
+    plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.color = "CORA:red", .edge_overlay = true});
+    plot(fig, Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0.5)), {0, 1},
+         {.edge_overlay = true});
+    plot(fig, Zonotope(test::vec({0, 0}), Tensor({{2, 0}, {0, 2}})), {0, 1},
+         {.color = "CORA:blue", .face_alpha = 1.0});
+    const std::string svg = fig.svg();
+    const std::string later = "fill=\"" + cora_color("CORA:blue").hex() + "\"";
+    check(has(svg, later), "the later set is drawn");
+    // both dashed edges come after it
+    const std::size_t blue = svg.find(later);
+    const std::size_t first_dash = svg.find("stroke-dasharray=\"", blue);
+    check(first_dash != std::string::npos && count(svg.substr(blue), "stroke-dasharray=") == 2,
+          "svg: the two dashed edges are above the later set");
+    const std::string tikz = fig.tikz();
+    const std::size_t blue_plot = tikz.rfind("CORAcolorBlue", tikz.find("dashed"));
+    check(blue_plot != std::string::npos && blue_plot < tikz.find("dashed"),
+          "tikz: the dashed edges are plotted after the later set");
+}
+
+// The copy of the edge has no legend entry: a labelled layer keeps its one.
+void the_edge_overlay_has_no_legend_entry() {
+    Figure fig;
+    plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.color = "CORA:red", .edge_overlay = true});
+    plot(fig, Specification::safe_set(test::halfspace(test::column({1, 0}), 0.5)), {0, 1},
+         {.label = "safe set", .edge_overlay = true});
+    fig.legend();
+    check(count(fig.svg(), "width=\"14\" height=\"10\"") == 1, "svg: one legend row");
+    const std::string tikz = fig.tikz();
+    check(count(tikz, "\\addlegendentry") == 1, "tikz: one legend entry");
+    const std::size_t dashed = tikz.find("dashed, fill=none");
+    check(dashed != std::string::npos &&
+              has(tikz.substr(dashed, tikz.find("coordinates", dashed) - dashed), "forget plot"),
+          "tikz: the edge copy is a forget plot");
+    // every layer without a label has none, and the labelled ones keep theirs
+    int labelled = 0;
+    for (const Figure::Layer &l : fig.layers()) {
+        labelled += !l.label.empty();
+        check(l.zorder != 5 || l.label.empty(), "a copy on top has no label");
+    }
+    check(labelled == 1, "one label");
+}
+
 // The layers of a region as a wrapper takes them out.
 void the_layer_has_the_rows() {
     Figure fig;
@@ -571,6 +685,10 @@ int main() {
         the_joint_legend_has_one_order_in_every_export();
         a_label_with_two_looks_is_warned_about();
         the_svg_draws_face_and_edge_apart();
+        the_edge_overlay_copies_the_edge_on_top();
+        the_overlay_of_a_specification_has_the_edge_color();
+        a_later_plot_cannot_cover_the_edge_overlay();
+        the_edge_overlay_has_no_legend_entry();
     });
     return test::finish("plot region");
 }

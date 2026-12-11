@@ -148,6 +148,19 @@ const Specification wedge = Specification::unsafe_set(
 const Specification safe_wedge = Specification::safe_set(
     test::polytope({{test::column({1, 1}), 1.0}, {test::column({1, -1}), 1.0}}));
 
+// The unsafe wedge and a zonotope after it, both with the edge on top.
+Figure edge_overlay_figure() {
+    use_cora_colors("CORA:default");
+    Figure fig;
+    plot(fig, wedge, {0, 1}, {.label = "unsafe set", .edge_overlay = true});
+    plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.label = "Z", .color = "CORA:blue", .edge_overlay = true});
+    fig.xlabel = "$x_1$";
+    fig.ylabel = "$x_2$";
+    fig.legend();
+    return fig;
+}
+
 // One cell with the unsafe wedge, one with the safe set.
 FigureGrid region_group() {
     FigureGrid grid(1, 2);
@@ -196,6 +209,10 @@ void snapshots_of_the_regions() {
                    test::snapshot_path(here, "wedge.tikz"), "wedge tikz");
     check_snapshot(region_figure(safe_wedge, "safe set").tikz(),
                    test::snapshot_path(here, "safe_set.tikz"), "safe set tikz");
+    check_snapshot(dump_layers(edge_overlay_figure()),
+                   test::snapshot_path(here, "edge_overlay.layers"), "edge overlay layers", 1e-9);
+    check_snapshot(edge_overlay_figure().tikz(), test::snapshot_path(here, "edge_overlay.tikz"),
+                   "edge overlay tikz");
     check_snapshot(region_group().tikz(), test::snapshot_path(here, "region_group.tikz"),
                    "region group tikz");
     // the form with files: the single figure reads tables, the group inputs a file per cell

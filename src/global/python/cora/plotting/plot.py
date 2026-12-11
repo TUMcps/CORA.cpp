@@ -5,10 +5,12 @@ library (cora/global/plot/plot.h), the same for every language. It puts everythi
 and draws the layers it comes back with; the figure keeps them, so `cora.plotting.subplots` can
 write them as TikZ. `dims` picks the one to three dimensions to show; the options of the core are
 `label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
-`line_width`, `unify`, `filled`, `set`, `time_points`, `step`, `num_colors` and `cidx`; any other
-keyword (`alpha`, `zorder`, ...) goes to matplotlib. Colors are CORA identifiers ("CORA:red"), RGB
-triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is imported when
-something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
+`line_width`, `unify`, `filled`, `edge_overlay` (a dashed copy of the edge of each set, as a layer
+above all others without a legend entry), `set`, `time_points`, `step`, `num_colors` and `cidx`;
+any other keyword (`alpha`, `zorder`, ...) goes to matplotlib. Colors are CORA identifiers
+("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
+imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
+`R.plot_over_time(dim)`.
 
 Syntax:
           plot(obj)
@@ -43,8 +45,8 @@ Inputs:
           box - the inset as (x0, y0, x1, y1) in fractions of the axes, replacing at and size
           tick_labels - whether the ticks of the inset carry numbers (default False)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
-            unify, filled, set, time_points, step, num_colors, cidx) and further keywords for
-            matplotlib
+            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx) and further
+            keywords for matplotlib
 
 Outputs:
           inset - the matplotlib axes of the zoomed inset (zoom); the layers drawn so far and later
@@ -189,8 +191,8 @@ def _method(function):
     return method
 
 
-_CORE_OPTIONS = ("face_alpha", "line_width", "unify", "filled", "set", "time_points", "step",
-                 "num_colors", "cidx")
+_CORE_OPTIONS = ("face_alpha", "line_width", "unify", "filled", "edge_overlay", "set",
+                 "time_points", "step", "num_colors", "cidx")
 
 _ALIASES = {"facecolor": "face_color", "edgecolor": "edge_color"}
 
@@ -383,6 +385,26 @@ def _draw_region(ax, layer, style):
     return region
 
 
+def _draw_region_edge(ax, layer):
+    """The dashed copy of the edge of a region (edge_overlay), above all layers, with no label; it
+    follows the limits of the axes like the region."""
+    from matplotlib.collections import LineCollection
+    edge = LineCollection([], colors=[layer["edge"]], linewidths=layer["line_width"],
+                          zorder=layer["zorder"], joinstyle="miter", linestyles="--")
+    rows = layer["rows"]
+
+    def update(_ax=None):
+        x0, x1 = sorted(ax.get_xlim())
+        y0, y1 = sorted(ax.get_ylim())
+        edge.set_segments(Figure.region_shape(rows, x0, x1, y0, y1)[1])
+
+    ax.add_collection(edge, autolim=False)
+    for name in ("xlim_changed", "ylim_changed"):
+        ax.callbacks.connect(name, update)
+    update()
+    return edge
+
+
 def _draw_surface(ax, layer, style):
     """The faces of a polytope on 3-D axes; the viewer sorts them by depth."""
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
@@ -399,12 +421,16 @@ def _draw_surface(ax, layer, style):
 def _draw(ax, layer, style):
     """One layer of the core on the axes; `style` are the matplotlib overrides."""
     kind = layer["kind"]
+    # sets, regions and their edges have a drawing of their own
     if kind == "polygons":
         return _draw_polygons(ax, layer, style)
     if kind == "region":
         return _draw_region(ax, layer, style)
+    if kind == "region_edge":
+        return _draw_region_edge(ax, layer)
     if kind == "surface":
         return _draw_surface(ax, layer, style)
+    # lines and points
     x, y = layer["polygons"][0].T
     if kind == "polyline":
         (line,) = ax.plot(x, y, color=layer["edge"], linewidth=layer["line_width"],

@@ -3,6 +3,7 @@
 // A grid gives a groupplot. The styles of the regions (specifications) come right after
 // \begin{tikzpicture}, one named style per region, which its face and its edge both use; the face
 // is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. With
+// edge_overlay a dashed copy of the edge is a plot of its own at the end (forget plot). With
 // external_data a single figure writes tables of its coordinates, and a grid one file per cell
 // with the \addplot commands, which the groupplot \inputs; its legend entries follow the \input.
 //
@@ -383,26 +384,38 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
     }
 }
 
-// A region: face without edge, edge without fill, and the legend entry, in its named style.
-void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l, const Axes &a) {
-    // the face is cut well beyond the axes, so that pgfplots clips it and the limits can change
+// The shape of a region cut well beyond the axes: pgfplots clips it, and the limits can change.
+Figure::RegionShape aux_region_shape(const Figure::Layer &l, const Axes &a) {
     const double beyond = 5;
     const double wx = a.lim.x1 - a.lim.x0, wy = a.lim.y1 - a.lim.y0;
-    const Figure::RegionShape shape =
-        Figure::region_shape(l, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
-                             a.lim.y0 - beyond * wy, a.lim.y1 + beyond * wy);
-    // the style, which the face, the edge and the legend entry use
-    const std::string name = w.style(l);
-    std::vector<Path> faces, edges;
-    for (const Outline &p : shape.faces) {
-        faces.push_back(aux_path(p, true, a, w.options));
-    }
+    return Figure::region_shape(l, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
+                                a.lim.y0 - beyond * wy, a.lim.y1 + beyond * wy);
+}
+
+// The edge of a region as paths: the open pieces, then the closed ones.
+std::vector<Path> aux_edge_paths(const Figure::RegionShape &shape, const Axes &a, const Writer &w) {
+    std::vector<Path> edges;
+    edges.reserve(shape.lines.size() + shape.loops.size());
     for (const Outline &p : shape.lines) {
         edges.push_back(aux_path(p, false, a, w.options));
     }
     for (const Outline &p : shape.loops) {
         edges.push_back(aux_path(p, true, a, w.options));
     }
+    return edges;
+}
+
+// A region: face without edge, edge without fill, and the legend entry, in its named style.
+void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l, const Axes &a) {
+    const Figure::RegionShape shape = aux_region_shape(l, a);
+    // the style, which the face, the edge and the legend entry use
+    const std::string name = w.style(l);
+    std::vector<Path> faces;
+    faces.reserve(shape.faces.size());
+    for (const Outline &p : shape.faces) {
+        faces.push_back(aux_path(p, true, a, w.options));
+    }
+    const std::vector<Path> edges = aux_edge_paths(shape, a, w);
     // the face has no edge, the edge no fill
     if (!faces.empty()) {
         aux_addplot(out, w, name + ", draw=none", faces, false, a, "");
@@ -415,6 +428,18 @@ void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l
                 "region " + w.color(l.edge) + " " + w.color(l.face) + " " +
                     aux_fixed(l.line_width, 3),
                 l.label, false);
+    }
+}
+
+// The dashed copy of the edge of a region (edge_overlay): no fill, no legend entry (forget plot).
+void aux_region_edge_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l,
+                           const Axes &a) {
+    const std::vector<Path> edges = aux_edge_paths(aux_region_shape(l, a), a, w);
+    if (!edges.empty()) {
+        aux_addplot(out, w,
+                    "draw=" + w.color(l.edge) + ", line width=" + aux_fixed(l.line_width, 3) +
+                        "pt, dashed, fill=none",
+                    edges, false, a, "");
     }
 }
 
@@ -434,6 +459,9 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
         switch (l.kind) {
         case Figure::Kind::region:
             aux_region_layer(out, w, l, a);
+            break;
+        case Figure::Kind::region_edge:
+            aux_region_edge_layer(out, w, l, a);
             break;
         // The other kinds know their own way to be drawn.
         case Figure::Kind::polygons:
