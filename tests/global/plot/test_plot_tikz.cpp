@@ -1,10 +1,11 @@
 // test_plot_tikz - the options of the TikZ export: colors, standalone documents, thinning, tables,
 //
-// sizes and the shared axes of a group, and what each kind of layer is written as
+// sizes and the shared axes of a group, what each kind of layer is written as, the keys of a
+// paper's look, ticks, and paths cut to the axes
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -12,6 +13,8 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/settings.h"
@@ -20,6 +23,8 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <array>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <optional>
@@ -105,6 +110,14 @@ void colors_by_name_or_value() {
     Figure other;
     plot(other, shifted(0), {0, 1}, {.color = Color(0.1, 0.2, 0.3)});
     check(has(other.tikz(), "{rgb,1:red,0.1;green,0.2;blue,0.3}"), "a color that is not CORA's");
+    Figure lighter;
+    plot(lighter, shifted(0), {0, 1}, {.color = cora_color("CORA:reachSet", 2, 1)});
+    check(has(lighter.tikz(), "plot filled=CORAcolorReachSet2"),
+          "the lighter of two reachable sets by its cora-macs name");
+    // a region's edge is as wide as a set's of the same width: 0.4 pt per pixel
+    check(has(every_layer().tikz(), "unsafe1/.style={draw=CORAcolorUnsafe, "
+                                    "fill=CORAcolorUnsafeLight, line width=0.48pt}"),
+          "a region of 1.2 pixels has an edge of 0.48 pt");
 }
 
 void standalone_documents() {
@@ -265,6 +278,96 @@ void legend_entries_match_their_plots() {
           "no legend, no forget plot and no alignment");
 }
 
+void the_keys_of_a_paper() {
+    // two labeled panels in one column of legend, exported with the keys of a paper
+    FigureGrid grid(1, 2);
+    for (int c = 0; c < 2; ++c) {
+        plot(grid.at(0, c), shifted(c), {0, 1}, {.label = c == 0 ? "left" : "right"});
+        grid.at(0, c).legend();
+    }
+    grid.legend_ncols = 1;
+    const std::string text = grid.tikz({.horizontal_sep = "1.45cm",
+                                        .font = "\\scriptsize",
+                                        .axis_options = "rounded axis, title style={yshift=-1mm}",
+                                        .legend_options = "inner sep=1pt",
+                                        .axis_on_top = false});
+    // the keys land in the group, the picture and the legend
+    check(has(text, "horizontal sep=1.45cm, vertical sep=1.6cm"), "the space between the axes");
+    check(has(text, "\\begin{tikzpicture}\n\\scriptsize\n"), "the font opens the picture");
+    check(count(text, "rounded axis, title style={yshift=-1mm}") == 1 &&
+              text.find("rounded axis") < text.find("\\nextgroupplot"),
+          "the keys of every axes go to the group once");
+    check(has(text, "legend columns=1") && has(text, "legend style={inner sep=1pt}"),
+          "the legend's columns and style");
+    check(!has(text, "axis on top"), "the layers may cover the ticks");
+    // the joint legend: below the last row by default, else where it is told
+    check(has(text, "(group c1r1.outer south west) -- (group c2r1.outer south east)") &&
+              has(text, "\\pgfplotslegendfromname{legend}"),
+          "the joint legend below the labels of the last row");
+    check(has(grid.tikz({.legend_at = "group c2r1.outer south"}),
+              "\\coordinate (jointlegend) at (group c2r1.outer south);"),
+          "or where it is told");
+    check(grid.tikz().find("\\end{tikzpicture}%\n") != std::string::npos,
+          "the picture adds no space where it is input");
+    // a single axes has no group to take them
+    Figure single = every_layer();
+    const std::string alone = single.tikz({.axis_options = "rounded axis", .legend_options = "x"});
+    check(has(alone, "  rounded axis,\n") && has(alone, "legend style={x}") &&
+              has(alone, "axis on top"),
+          "a single axes takes the keys itself");
+}
+
+void ticks_where_asked() {
+    // ticks given for the axes and for the zoom's inset, written in TikZ and SVG
+    Figure fig;
+    plot(fig, shifted(0));
+    fig.xticks = std::vector<double>{-1, 0, 1};
+    fig.yticks = std::vector<double>{-0.5, 0.25};
+    fig.zoom({.x = {-0.2, 0.2},
+              .y = {-0.2, 0.2},
+              .at = Corner::upper_left,
+              .xticks = std::vector<double>{0},
+              .yticks = std::vector<double>{-0.1, 0.1}});
+    const std::string text = fig.tikz();
+    check(has(text, "xtick={-1, 0, 1}") && has(text, "ytick={-0.5, 0.25}"), "the axes' ticks");
+    check(has(text, "xtick={0}, ytick={-0.1, 0.1}"), "the inset's ticks");
+    check(count(text, "xtick=") == 2, "only where asked");
+    const std::string svg = fig.svg();
+    check(has(svg, ">0.25</text>") && !has(svg, ">0.5</text>"), "SVG writes the same ticks");
+}
+
+void paths_are_cut_to_the_axes() {
+    // a line that runs far beyond the axes on both sides, and a polygon that reaches out
+    Figure fig;
+    Outline line;
+    for (int i = -1000; i <= 1000; ++i) {
+        line.push_back({i * 0.01, 0.5 * std::sin(i * 0.1)});
+    }
+    fig.add_polyline(line, Color(0, 0, 0), 1, "");
+    fig.add_polygons({{{-50, -0.2}, {0.5, -0.2}, {0.5, 0.2}, {-50, 0.2}}}, Color(0, 0, 0),
+                     Color(0, 0, 0), 1, "", false);
+    fig.xlim = std::array<double, 2>{0, 1};
+    fig.ylim = std::array<double, 2>{-1, 1};
+    const std::string cut = fig.tikz({.thin = false}),
+                      whole = fig.tikz({.thin = false, .clip = false});
+    check(count(cut, "(") < 140 && count(whole, "(") > 2000,
+          "the line keeps its points near the axes only");
+    check(has(cut, "(-0.05,-0.2)") && !has(cut, "(-50,"), "the polygon is cut at the margin");
+    check(has(whole, "(-50,-0.2)"), "without clip everything stays");
+    // a line wholly outside the axes is dropped, its legend entry stays
+    Figure away;
+    away.add_polyline({{5, 5}, {6, 6}}, Color(0, 0, 0), 1, "far");
+    away.add_polyline({{0, 0}, {1, 1}}, Color(0, 0, 0), 1, "near");
+    away.xlim = std::array<double, 2>{0, 1};
+    away.ylim = std::array<double, 2>{0, 1};
+    away.legend();
+    const std::string text = away.tikz();
+    check(count(text, "\\addplot") == 1 &&
+              has(text, "\\addlegendimage{draw=CORAcolorSimulations}") &&
+              has(text, "\\addlegendentry{far}") && has(text, "\\addlegendentry{near}"),
+          "a line cut away entirely keeps its legend entry");
+}
+
 void points_are_not_thinned() {
     // collinear marks are data, not a path: all of them stay
     Figure fig;
@@ -292,6 +395,9 @@ int main() {
     tables_beside_the_file();
     legend_entries_match_their_plots();
     points_are_not_thinned();
+    the_keys_of_a_paper();
+    ticks_where_asked();
+    paths_are_cut_to_the_axes();
     return test::finish("plot tikz");
 }
 

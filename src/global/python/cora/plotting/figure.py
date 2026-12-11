@@ -18,7 +18,7 @@ were made.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   10-December-2026
+# Last update:   11-December-2026
 # Reviewed:      08-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -38,6 +38,7 @@ class Figure:
         self.rows, self.cols = rows, cols
         self.sharex, self.sharey = sharex, sharey
         self.joint_legend = True           # one legend below all axes (see `legend`)
+        self.legend_ncols = 0              # its columns; 0: as many as fit
         self._axes = list(axes)            # row by row
 
     @classmethod
@@ -78,10 +79,12 @@ class Figure:
     def legend(self, each=False, **kwargs):
         """The legend of the figure: one joint legend centred below all axes, with the entries of
         every axes in the order TikZ and SVG list them (cell by cell, row by row, layers as
-        drawn), read left to right, in as many columns as fit (`FigureGrid.legend_columns`).
-        Entries merge if label and look are the same, else both stay, with a warning. With
-        `each=True` every axes has its own legend, as `ax.legend(**kwargs)`. TikZ and SVG follow."""
+        drawn), read left to right, in `ncol` columns, else as many as fit
+        (`FigureGrid.legend_columns`). Entries merge if label and look are the same, else both
+        stay, with a warning. With `each=True` every axes has its own legend, as
+        `ax.legend(**kwargs)`. TikZ and SVG follow."""
         self.joint_legend = not each
+        self.legend_ncols = int(kwargs.get("ncol", 0))
         if each:
             for ax in self._axes:
                 ax.legend(**kwargs)
@@ -99,7 +102,8 @@ class Figure:
                                   "them different labels", stacklevel=2)
                 entries.append((label, handle))
                 looks.append((label, look))
-        columns = _CoreGrid.legend_columns([e[0] for e in entries], self.mpl.get_figwidth() * 2.54)
+        columns = self.legend_ncols or _CoreGrid.legend_columns([e[0] for e in entries],
+                                                                self.mpl.get_figwidth() * 2.54)
         # matplotlib fills columns top to bottom: reorder (with blanks) so that it reads by rows
         rows = -(-len(entries) // columns)
         blank = ("", Line2D([], [], alpha=0))
@@ -110,19 +114,23 @@ class Figure:
         self.mpl.set_layout_engine("constrained")
         return self.mpl.legend([e[1] for e in ordered], [e[0] for e in ordered], **kwargs)
 
-    def zoom(self, x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None):
+    def zoom(self, x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None,
+             xticks=None, yticks=None):
         """A zoomed inset of the region `x` times `y` in the axes `ax` (default: the first): the
         layers drawn again within those limits, the region marked by a rectangle and joined to the
         inset by two lines. The inset stands at `at` ("best", "upper left", "upper right",
         "lower left", "lower right") with `size` in fractions of the axes, or at `box`
-        (x0, y0, x1, y1); TikZ and SVG draw it too. Returns the matplotlib axes of the inset."""
-        return _zoom(x, y, at, size, box, tick_labels, self._axes[0] if ax is None else ax)
+        (x0, y0, x1, y1), with its ticks at `xticks` and `yticks`; TikZ and SVG draw it too.
+        Returns the matplotlib axes of the inset."""
+        return _zoom(x, y, at, size, box, tick_labels, self._axes[0] if ax is None else ax,
+                     xticks, yticks)
 
     def core(self):
         """The C++ figure grid with everything drawn so far, and the matplotlib texts and limits."""
         grid = _CoreGrid(self.rows, self.cols)
         grid.share_x, grid.share_y = self.sharex, self.sharey
         grid.joint_legend = self.joint_legend
+        grid.legend_ncols = self.legend_ncols
         for k, ax in enumerate(self._axes):
             figure = core_figure(ax)
             _take_over(ax, figure, bool(self.mpl.legends))
@@ -131,8 +139,10 @@ class Figure:
 
     def tikz(self, **options):
         """The figure as pgfplots code (a groupplot for several axes): `standalone` (a document that
-        compiles alone), `coramacs` (CORA's colors by name), `thin` and `thin_tolerance`, `width`,
-        `height`."""
+        compiles alone), `coramacs` (CORA's colors by name), `thin`, `thin_tolerance` and `clip`,
+        `width`, `height`, `horizontal_sep` and `vertical_sep`, `font`, `axis_options` and
+        `legend_options` (pgfplots keys), `legend_at` (where the joint legend stands),
+        `axis_on_top`."""
         return self.core().tikz(**options)
 
     def save_tikz(self, path, **options):
@@ -183,7 +193,9 @@ def _look(handle):
 
 
 def _take_over(ax, figure, shared_legend=False):
-    """What matplotlib knows about the axes and the core does not: texts and fixed limits."""
+    """What matplotlib knows about the axes and the core does not: texts, fixed limits and fixed
+    ticks."""
+    from matplotlib.ticker import FixedLocator
     figure.title = ax.get_title() or figure.title
     for name in ("x", "y", "z"):
         getter = getattr(ax, f"get_{name}label", None)
@@ -191,6 +203,10 @@ def _take_over(ax, figure, shared_legend=False):
             setattr(figure, name + "label", getter())
         if getter and not getattr(ax, f"get_autoscale{name}_on")():
             setattr(figure, name + "lim", tuple(getattr(ax, f"get_{name}lim")()))
+        # ticks set with set_xticks (a fixed locator), not chosen by matplotlib
+        axis = getattr(ax, f"{name}axis", None)
+        if name != "z" and axis is not None and isinstance(axis.get_major_locator(), FixedLocator):
+            setattr(figure, name + "ticks", [float(t) for t in axis.get_ticklocs()])
     if getattr(ax, "name", "") == "3d":
         figure.elevation, figure.azimuth = ax.elev, ax.azim + 90
     # a legend as matplotlib shows it: only after ax.legend() / plt.legend() / fig.legend()

@@ -15,4 +15,4 @@
   };
   \addlegendentry{$\mathcal{Z}$}
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}%

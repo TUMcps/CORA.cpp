@@ -1,8 +1,8 @@
 % pgfplots; CORA's colors and `plot filled` are those of cora-macs
 \begin{tikzpicture}
 \pgfplotsset{
-  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
-  unsafe2/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=0.48pt},
+  unsafe2/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=0.48pt},
 }
 \begin{axis}[
   xlabel={$t$},
@@ -13,13 +13,6 @@
   legend pos=south west,
   legend cell align=left,
 ]
-  \addplot[unsafe1, draw=none, forget plot] coordinates {
-    (65.5,1.2) (65.5,9.91625) (-55.5,9.91625) (-55.5,1.2)
-    (65.5,1.2)
-  };
-  \addplot[unsafe1, fill=none, forget plot] coordinates {
-    (-55.5,1.2) (65.5,1.2)
-  };
   \addlegendimage{unsafe1, area legend}
   \addlegendentry{unsafe}
   \addplot[plot filled=CORAcolorBlue] coordinates {
@@ -50,9 +43,8 @@
     (7.5,-0.001)
   };
   \addplot[draw=CORAcolorSimulations, line width=0.32pt] coordinates {
-    (0,1) (1,-0.60653066) (2,0.36787944) (3,-0.22313016)
-    (4,0.13533528) (5,-0.082085) (6,0.04978707) (7,-0.03019738)
-    (8,0.01831564) (9,-0.011109) (10,0.00673795)
+    (6,0.04978707) (7,-0.03019738) (8,0.01831564) (9,-0.011109)
+    (10,0.00673795)
   };
   \coordinate (zoomInSW) at (rel axis cs:0,0);
   \coordinate (zoomInSE) at (rel axis cs:1,0);
@@ -61,4 +53,4 @@
 \end{axis}
 \draw[black, very thin] (zoomSW) -- (zoomInNW);
 \draw[black, very thin] (zoomSE) -- (zoomInNE);
-\end{tikzpicture}
+\end{tikzpicture}%

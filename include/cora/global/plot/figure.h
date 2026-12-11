@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   10-December-2026
+// Last update:   11-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 #pragma once
@@ -38,6 +38,7 @@
 #include "cora/global/plot/tikz.h"
 
 #include <array>
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -149,6 +150,8 @@ class Figure {
         std::optional<std::array<double, 4>> box = std::nullopt;
         /// Whether the ticks of the inset carry numbers.
         bool tick_labels = false;
+        /// The positions of the inset's ticks, if they are not chosen from its limits.
+        std::optional<std::vector<double>> xticks = std::nullopt, yticks = std::nullopt;
     };
 
     /// Where a zoom is drawn, in fractions of the axes (y up): the marked region, the inset, and
@@ -177,6 +180,9 @@ class Figure {
 
     /// The axis limits, if they are not those of the data (with a margin).
     std::optional<std::array<double, 2>> xlim, ylim, zlim;
+
+    /// The positions of the ticks, if they are not chosen from the limits.
+    std::optional<std::vector<double>> xticks, yticks;
 
     /// The size of the drawing in pixels.
     double width = 640, height = 480;
@@ -240,6 +246,9 @@ class Figure {
 
     /// Hands over the layers, and leaves the figure without any.
     std::vector<Layer> take_layers();
+
+    /// The layer at index `i` (in the order added), to change how it looks.
+    Layer &layer(std::size_t i) { return layers_.at(i); }
 
     /// The limits of the axes: `xlim` and so on, else the extent of the layers with a margin; with
     /// `equal_axes` and a drawing area of pw x ph (pw > 0), widened so that one unit is as long
@@ -338,6 +347,10 @@ class FigureGrid {
     /// The columns of a joint legend of `labels` in a group `width_cm` wide: as many as fit, 1 to
     /// 4 (an entry takes about 1.2 cm and 0.17 cm per character); TikZ, SVG and Python use it.
     static int legend_columns(const std::vector<std::string> &labels, double width_cm);
+
+    /// The columns of the joint legend, filled row by row; 0 takes as many as fit
+    /// (legend_columns).
+    int legend_ncols = 0;
 
     /// The number of rows.
     int rows() const { return rows_; }

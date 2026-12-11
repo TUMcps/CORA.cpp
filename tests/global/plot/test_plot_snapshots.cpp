@@ -2,11 +2,12 @@
 //
 // zonotope, a reachable set over time, a 2 x 2 group of axes, a three-dimensional zonotope and the
 // regions of specifications (an unsafe halfspace, an unsafe wedge, a safe set of two rows, a 1 x 2
-// group of them), the regions in the single-file form and in the form with data files
+// group of them), the regions in the single-file form and in the form with data files, and a group
+// in a paper's look (its keys, ticks, zorder, a zoom, runs at their own times, adaptive steps)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -14,6 +15,8 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
@@ -23,8 +26,10 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <array>
 #include <cstdio>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -176,6 +181,46 @@ FigureGrid region_group() {
     return grid;
 }
 
+// Two panels over time in a paper's look (goal, adaptive sets, runs, dashed unsafe edge, zoom).
+FigureGrid styled_group() {
+    use_cora_colors("CORA:contDynamics");
+    FigureGrid grid(1, 2);
+    const Zonotope wide(test::vec({0}), Tensor({{1}})), thin(test::vec({0}), Tensor({{0.5}}));
+    const ReachSet<> ours{.time_interval = {wide, thin}, .time = {0, 1, 3}};
+    const ReachSet<> other{.time_interval = {thin, thin}, .time = {0, 2, 3}};
+    const Trajectory run(std::nullopt, Tensor({{0.8}, {0.2}, {-0.1}, {0}}), std::nullopt,
+                         {0, 0.4, 1.5, 3});
+    // per panel: the goal set (a) or the unsafe set (b) first, then the sets and the run on top
+    for (int c = 0; c < 2; ++c) {
+        Figure &fig = grid.at(0, c);
+        if (c == 0) {
+            plot(fig, Interval(test::vec({2, -0.1}), test::vec({3, 0.1})), {0, 1},
+                 {.label = "goal", .color = "CORA:safe", .face_alpha = 1.0, .zorder = 0});
+        } else {
+            plot(fig, Specification::unsafe_set(test::halfspace(test::column({0, -1}), -0.6)),
+                 {0, 1}, {.label = "unsafe", .line_width = 1.0, .edge_overlay = true});
+        }
+        plot_over_time(fig, ours, 0, {.label = "ours", .num_colors = 2, .cidx = 2});
+        plot_over_time(fig, other, 0,
+                       {.label = c == 0 ? "" : "other", .face_alpha = 0.2, .num_colors = 2});
+        plot_over_time(fig, run, 0, {.line_width = 0.5});
+        fig.title = c == 0 ? "(a)" : "(b)";
+        fig.xlim = std::array<double, 2>{0, 3};
+        fig.ylim = std::array<double, 2>{-1.2, 1.2};
+        fig.legend();
+    }
+    // the ticks of (a) and of its zoom, and a two-column legend
+    grid.at(0, 0).yticks = std::vector<double>{-1, 0, 1};
+    grid.at(0, 0).zoom({.x = {2, 3},
+                        .y = {-0.2, 0.2},
+                        .box = std::array<double, 4>{0.6, 0.05, 0.95, 0.3},
+                        .xticks = std::vector<double>{2, 3},
+                        .yticks = std::vector<double>{-0.1, 0.1}});
+    grid.legend_ncols = 2;
+    use_cora_colors("CORA:default");
+    return grid;
+}
+
 // The text of an export with data files and the files it wrote, each in its own snapshot.
 template <class Export>
 void snapshots_of_the_files(const Export &save, const std::string &name,
@@ -258,6 +303,14 @@ void snapshots_of_the_tikz_text() {
                    "3-D tikz");
     check_snapshot(group_figure().tikz({.standalone = true}),
                    test::snapshot_path(here, "group_standalone.tikz"), "standalone group tikz");
+    check_snapshot(styled_group().tikz({.width = "0.33\\linewidth",
+                                        .height = "3.4cm",
+                                        .horizontal_sep = "1.45cm",
+                                        .font = "\\scriptsize",
+                                        .axis_options = "rounded axis",
+                                        .legend_options = "inner sep=1pt",
+                                        .axis_on_top = false}),
+                   test::snapshot_path(here, "styled_group.tikz"), "styled group tikz");
 }
 
 } // namespace

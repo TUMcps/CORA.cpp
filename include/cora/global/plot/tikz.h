@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -44,6 +44,30 @@ struct TikzOptions {
     /// The size of each axes: a TeX length, e.g. "6cm" or "0.9\\linewidth"; empty is pgfplots's
     /// (in a group plot 5cm by 4cm).
     std::string width = "", height = "";
+
+    /// The space between the axes of a group: TeX lengths.
+    std::string horizontal_sep = "1.6cm", vertical_sep = "1.6cm";
+
+    /// A font command at the start of the picture, e.g. "\\scriptsize"; empty keeps the document's.
+    std::string font = "";
+
+    /// pgfplots keys added to every axes, insets included, e.g. "rounded axis" of cora-macs.
+    std::string axis_options = "";
+
+    /// pgfplots keys of the legend's style, e.g. "inner sep=1pt, font=\\scriptsize".
+    std::string legend_options = "";
+
+    /// Where the top centre of a group's joint legend stands, a TikZ coordinate such as
+    /// "group c2r1.outer south"; empty centres it below the labels of the last row.
+    std::string legend_at = "";
+
+    /// Whether the frame, the ticks and their labels lie above the layers; without it, opaque sets
+    /// cover the tick marks, as pgfplots draws by default.
+    bool axis_on_top = true;
+
+    /// Whether paths are cut to the axes (with a small margin) before they are thinned: pgfplots
+    /// shows only what lies within, so the file keeps no far-away points.
+    bool clip = true;
 };
 
 } // namespace cora::plotting

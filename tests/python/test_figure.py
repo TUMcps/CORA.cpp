@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -173,6 +173,12 @@ class Zoom(unittest.TestCase):
         _, labelled = self.zoomed(tick_labels=True)
         self.assertFalse(plain.xaxis.get_tick_params()["labelbottom"])
         self.assertTrue(labelled.xaxis.get_tick_params()["labelbottom"])
+
+    def test_the_inset_has_its_ticks_where_it_is_told(self):
+        fig, inset = self.zoomed(at="lower right", xticks=[8, 9], yticks=[-0.001, 0.001])
+        self.assertEqual(list(inset.get_xticks()), [8, 9])
+        self.assertEqual(list(inset.get_yticks()), [-0.001, 0.001])
+        self.assertIn("xtick={8, 9}, ytick={-0.001, 0.001}", fig.tikz())
 
     def test_tikz_and_svg_draw_the_inset_too(self):
         fig, _ = self.zoomed(at="lower right")

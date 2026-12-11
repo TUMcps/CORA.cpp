@@ -1,8 +1,8 @@
 % pgfplots with \usepgfplotslibrary{groupplots}; CORA's colors and `plot filled` are those of cora-macs
 \begin{tikzpicture}
 \pgfplotsset{
-  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
-  safe1/.style={draw=CORAcolorSafe, fill=CORAcolorSafeLight, line width=1.2pt},
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=0.48pt},
+  safe1/.style={draw=CORAcolorSafe, fill=CORAcolorSafeLight, line width=0.48pt},
 }
 \begin{groupplot}[
   group style={
@@ -21,8 +21,8 @@
     legend to name=legend, legend columns=2, legend cell align=left,
 ]
   \addplot[unsafe1, draw=none, forget plot] coordinates {
-    (-12.1,-12.1) (-11.1,-12.1) (1,0) (-11.1,12.1)
-    (-12.1,12.1) (-12.1,-12.1)
+    (-0.21,-1.21) (1,0) (-0.21,1.21) (-1.21,1.21)
+    (-1.21,-1.21) (-0.21,-1.21)
   };
   \addplot[unsafe1, fill=none, forget plot] coordinates {
     (-11.1,-12.1) (1,0) (-11.1,12.1)
@@ -43,8 +43,8 @@
   axis on top,
 ]
   \addplot[safe1, draw=none, forget plot] coordinates {
-    (-12.1,-12.1) (-11.1,-12.1) (1,0) (-11.1,12.1)
-    (-12.1,12.1) (-12.1,-12.1)
+    (-0.21,-1.21) (1,0) (-0.21,1.21) (-1.21,1.21)
+    (-1.21,-1.21) (-0.21,-1.21)
   };
   \addplot[safe1, fill=none, forget plot] coordinates {
     (-11.1,-12.1) (1,0) (-11.1,12.1)
@@ -54,6 +54,6 @@
     (-1,-1)
   };
 \end{groupplot}
-\path (group c1r1.south west) -- (group c2r1.south east) coordinate[midway] (jointlegend);
-\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\ref{legend}};
-\end{tikzpicture}
+\path (group c1r1.outer south west) -- (group c2r1.outer south east) coordinate[midway] (jointlegend);
+\node[anchor=north] at (jointlegend) {\pgfplotslegendfromname{legend}};
+\end{tikzpicture}%

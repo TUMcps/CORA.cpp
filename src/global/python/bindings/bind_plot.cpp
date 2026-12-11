@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   10-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -59,8 +59,9 @@ Color color_of(const py::handle &value) {
 PlotOptions options_of(const py::kwargs &kwargs) {
     PlotOptions o;
     const std::vector<std::string> known = {
-        "label",  "color",        "face_color", "edge_color",  "face_alpha", "line_width", "unify",
-        "filled", "edge_overlay", "set",        "time_points", "step",       "num_colors", "cidx"};
+        "label",       "color", "face_color", "edge_color",   "face_alpha",
+        "line_width",  "unify", "filled",     "edge_overlay", "set",
+        "time_points", "step",  "num_colors", "cidx",         "zorder"};
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of a layer, by keyword
@@ -96,6 +97,8 @@ PlotOptions options_of(const py::kwargs &kwargs) {
             o.num_colors = py::cast<int>(item.second);
         } else if (key == "cidx") {
             o.cidx = py::cast<int>(item.second);
+        } else if (key == "zorder") {
+            o.zorder = py::cast<int>(item.second);
         } else {
             CORA_FAIL(Error::redundant_name_value_pair, "cora.plotting.plot: unknown option '" +
                                                             key + "'" + did_you_mean(key, known));
@@ -107,8 +110,10 @@ PlotOptions options_of(const py::kwargs &kwargs) {
 /// The TikZ options given as keyword arguments, named as in TikzOptions.
 TikzOptions tikz_options_of(const py::kwargs &kwargs) {
     TikzOptions o;
-    const std::vector<std::string> known = {"standalone",    "coramacs", "thin",  "thin_tolerance",
-                                            "external_data", "width",    "height"};
+    const std::vector<std::string> known = {
+        "standalone",   "coramacs",       "thin",           "thin_tolerance", "external_data",
+        "width",        "height",         "horizontal_sep", "vertical_sep",   "font",
+        "axis_options", "legend_options", "legend_at",      "axis_on_top",    "clip"};
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of the TikZ output, by keyword
@@ -126,6 +131,24 @@ TikzOptions tikz_options_of(const py::kwargs &kwargs) {
             o.width = py::cast<std::string>(item.second);
         } else if (key == "height") {
             o.height = py::cast<std::string>(item.second);
+        } else if (key == "horizontal_sep") {
+            o.horizontal_sep = py::cast<std::string>(item.second);
+        } else if (key == "vertical_sep") {
+            o.vertical_sep = py::cast<std::string>(item.second);
+        }
+        // the keys of the axes and the legend, as pgfplots reads them
+        else if (key == "font") {
+            o.font = py::cast<std::string>(item.second);
+        } else if (key == "axis_options") {
+            o.axis_options = py::cast<std::string>(item.second);
+        } else if (key == "legend_options") {
+            o.legend_options = py::cast<std::string>(item.second);
+        } else if (key == "legend_at") {
+            o.legend_at = py::cast<std::string>(item.second);
+        } else if (key == "axis_on_top") {
+            o.axis_on_top = py::cast<bool>(item.second);
+        } else if (key == "clip") {
+            o.clip = py::cast<bool>(item.second);
         } else {
             CORA_FAIL(Error::redundant_name_value_pair,
                       "save_tikz: unknown option '" + key + "'" + did_you_mean(key, known));
@@ -266,6 +289,8 @@ void bind_plot(py::module_ &m) {
         .def_readwrite("xlim", &Figure::xlim, docs::Figure_xlim)
         .def_readwrite("ylim", &Figure::ylim, docs::Figure_ylim)
         .def_readwrite("zlim", &Figure::zlim, docs::Figure_zlim)
+        .def_readwrite("xticks", &Figure::xticks, docs::Figure_xticks)
+        .def_readwrite("yticks", &Figure::yticks, docs::Figure_yticks)
         .def_readonly("dimension", &Figure::dimension, docs::Figure_dimension)
         // plot a set in the dims
         .def(
@@ -307,8 +332,8 @@ void bind_plot(py::module_ &m) {
         .def(
             "plot_over_time",
             [](Figure &fig, const Trajectory &T, int64_t dim, const py::kwargs &kwargs) {
-                // a dimension of the trajectories over time
-                plot_over_time(fig, T.points(), dim, T.time_step(), options_of(kwargs));
+                // a dimension of the trajectories over their times
+                plot_over_time(fig, T, dim, options_of(kwargs));
             },
             py::arg("obj"), py::arg("dim"), "Draws a dimension of trajectories over time")
         .def(
@@ -352,18 +377,22 @@ void bind_plot(py::module_ &m) {
             "zoom",
             [](Figure &fig, std::array<double, 2> x, std::array<double, 2> y, const std::string &at,
                std::array<double, 2> size, std::optional<std::array<double, 4>> box,
-               bool tick_labels) {
+               bool tick_labels, std::optional<std::vector<double>> xticks,
+               std::optional<std::vector<double>> yticks) {
                 // the inset of the region x times y
                 fig.zoom({.x = x,
                           .y = y,
                           .at = corner_of(at),
                           .size = size,
                           .box = box,
-                          .tick_labels = tick_labels});
+                          .tick_labels = tick_labels,
+                          .xticks = std::move(xticks),
+                          .yticks = std::move(yticks)});
             },
             py::arg("x"), py::arg("y"), py::arg("at") = "best",
             py::arg("size") = std::array<double, 2>{0.35, 0.3}, py::arg("box") = py::none(),
-            py::arg("tick_labels") = false, docs::Figure_zoom)
+            py::arg("tick_labels") = false, py::arg("xticks") = py::none(),
+            py::arg("yticks") = py::none(), docs::Figure_zoom)
         .def(
             "zoom_layout",
             [](const Figure &fig, double x0, double x1, double y0, double y1) {
@@ -383,6 +412,16 @@ void bind_plot(py::module_ &m) {
             "zoom_tick_labels",
             [](const Figure &fig) { return fig.zoomed() && fig.zoomed()->tick_labels; },
             "Whether the ticks of the inset carry numbers")
+        .def_property_readonly(
+            "zoom_ticks",
+            [](const Figure &fig) -> py::object {
+                // the ticks of the inset (xticks, yticks), each None if chosen from its limits
+                if (!fig.zoomed()) {
+                    return py::none();
+                }
+                return py::make_tuple(fig.zoomed()->xticks, fig.zoomed()->yticks);
+            },
+            "The ticks of the inset (xticks, yticks), each None if chosen from its limits")
         .def_property_readonly(
             "zoom_limits",
             [](const Figure &fig) -> py::object {
@@ -417,6 +456,7 @@ void bind_plot(py::module_ &m) {
     py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
         .def_readwrite("joint_legend", &FigureGrid::joint_legend, docs::FigureGrid_joint_legend)
+        .def_readwrite("legend_ncols", &FigureGrid::legend_ncols, docs::FigureGrid_legend_ncols)
         .def_static("legend_columns", &FigureGrid::legend_columns, py::arg("labels"),
                     py::arg("width_cm"), docs::FigureGrid_legend_columns)
         .def_readwrite("share_x", &FigureGrid::share_x, docs::FigureGrid_share_x)

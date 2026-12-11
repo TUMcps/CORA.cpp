@@ -6,8 +6,9 @@ and draws the layers it comes back with; the figure keeps them, so `cora.plottin
 write them as TikZ. `dims` picks the one to three dimensions to show; the options of the core are
 `label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
 `line_width`, `unify`, `filled`, `edge_overlay` (a dashed copy of the edge of each set, as a layer
-above all others without a legend entry), `set`, `time_points`, `step`, `num_colors` and `cidx`;
-any other keyword (`alpha`, `zorder`, ...) goes to matplotlib. Colors are CORA identifiers
+above all others without a legend entry), `set`, `time_points`, `step`, `num_colors`, `cidx` and
+`zorder` (the place in the stack, for TikZ and SVG too); any other keyword (`alpha`, ...) goes to
+matplotlib. Colors are CORA identifiers
 ("CORA:red"), RGB triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
 imported when something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`,
 `R.plot_over_time(dim)`.
@@ -23,6 +24,7 @@ Syntax:
           plot_rand_point(obj, dims, num_points, rng, ax, label, **style)
           zoom(x, y)
           zoom(x, y, at, size, box, tick_labels, ax)
+          zoom(x, y, at, size, box, tick_labels, ax, xticks, yticks)
 
 Inputs:
           obj - what is drawn, by its type: a ReachSet of LinearSys/NonlinearSys.reach, a Zonotope
@@ -44,9 +46,10 @@ Inputs:
           size - the width and height of the inset in fractions of the axes (default (0.35, 0.3))
           box - the inset as (x0, y0, x1, y1) in fractions of the axes, replacing at and size
           tick_labels - whether the ticks of the inset carry numbers (default False)
+          xticks, yticks - the positions of the inset's ticks (default: chosen from its limits)
           style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
-            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx) and further
-            keywords for matplotlib
+            unify, filled, edge_overlay, set, time_points, step, num_colors, cidx, zorder) and
+            further keywords for matplotlib
 
 Outputs:
           inset - the matplotlib axes of the zoomed inset (zoom); the layers drawn so far and later
@@ -59,7 +62,7 @@ Outputs:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   10-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -102,16 +105,19 @@ def _show(ax, figure, style):
     return artists[0] if len(artists) == 1 else artists
 
 
-def zoom(x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None):
+def zoom(x, y, at="best", size=(0.35, 0.3), box=None, tick_labels=False, ax=None, xticks=None,
+         yticks=None):
     """Adds a zoomed inset of the region `x` times `y` to the axes: the layers drawn within those
     limits, the region marked by a rectangle and joined to the inset by two lines (matplotlib's
     `inset_axes` and `indicate_inset_zoom`); it stands at `at` ("best", "upper left", "upper right",
-    "lower left", "lower right") with `size` as fractions of the axes, or at `box` (x0, y0, x1, y1).
-    The axes keep the inset for the TikZ and SVG export. Returns the inset axes."""
+    "lower left", "lower right") with `size` as fractions of the axes, or at `box` (x0, y0, x1, y1);
+    `xticks` and `yticks` place its ticks. The axes keep the inset for the TikZ and SVG export.
+    Returns the inset axes."""
     ax = _axes(ax, False)
     figure = core_figure(ax)
     figure.zoom(tuple(x), tuple(y), at, tuple(size), None if box is None else tuple(box),
-                tick_labels)
+                tick_labels, None if xticks is None else [float(t) for t in xticks],
+                None if yticks is None else [float(t) for t in yticks])
     _make_inset(ax, figure)
     return ax._cora_inset
 
@@ -130,6 +136,11 @@ def _make_inset(ax, figure):
     inset.set_autoscale_on(False)
     inset.tick_params(labelbottom=figure.zoom_tick_labels, labelleft=figure.zoom_tick_labels,
                       labelsize=6)
+    xticks, yticks = figure.zoom_ticks
+    if xticks is not None:
+        inset.set_xticks(xticks)
+    if yticks is not None:
+        inset.set_yticks(yticks)
     for spine in inset.spines.values():
         spine.set_zorder(10)
     ax._cora_inset, ax._cora_inset_drawn = inset, 0
@@ -192,7 +203,7 @@ def _method(function):
 
 
 _CORE_OPTIONS = ("face_alpha", "line_width", "unify", "filled", "edge_overlay", "set",
-                 "time_points", "step", "num_colors", "cidx")
+                 "time_points", "step", "num_colors", "cidx", "zorder")
 
 _ALIASES = {"facecolor": "face_color", "edgecolor": "edge_color"}
 

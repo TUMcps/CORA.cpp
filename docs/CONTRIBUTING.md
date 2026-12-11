@@ -900,6 +900,13 @@ layer of its own (`zorder` 5, dashed, same color and width, no label, so no lege
 region `Kind::region_edge`, along its rows only, in pgfplots a last `\addplot` with `forget plot`),
 which plots made later cannot cover. `Figure::edge_overlay_layers` makes the copies.
 
+**A paper's look** is given to the export, not written into the library: `TikzOptions` passes
+pgfplots keys through (`axis_options` for every axes and inset, e.g. cora-macs' `rounded axis`;
+`legend_options`; `legend_at`; `font`; `horizontal_sep`), `axis_on_top` lets opaque sets cover the
+ticks, and the figure holds its ticks (`Figure::xticks`, `Zoom::xticks`) and the legend's columns
+(`FigureGrid::legend_ncols`). Paths are cut to the axes before they are thinned (`clip`), so long
+runs keep only what shows. `scripts/paper/arch_figure.py` is an example.
+
 **A new set gets plotted** by implementing `project`, `interval` (one dimension) and `vertices` (a
 tensor (batch..., p, n), exact or an enclosure); `plot(S, dims)` then works in 1-D, 2-D and 3-D, in a
 reach plot and in TikZ. In two dimensions `vertices` is an ordered outline, counter-clockwise and

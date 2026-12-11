@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   09-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -190,7 +190,7 @@ class Tikz(unittest.TestCase):
         text = fig.tikz()
         self.assertEqual(text.count("\\addlegendentry"), 1)
         self.assertIn("legend to name=legend, legend columns=1", text)
-        self.assertGreater(text.index("\\ref{legend}"), text.index("\\end{groupplot}"))
+        self.assertGreater(text.index("\\pgfplotslegendfromname{legend}"), text.index("\\end{groupplot}"))
         self.assertNotIn("legend pos", text)
 
     def test_the_joint_legend_reads_by_rows_in_the_order_of_tikz_and_uses_its_columns(self):
@@ -230,6 +230,28 @@ class Tikz(unittest.TestCase):
         self.assertIn("'wall' stands for different looks", str(caught.warning))
         self.assertEqual(len(legend.get_texts()), 2)
         self.assertEqual(fig.tikz().count("\\addlegendentry"), 2)
+
+    def test_the_keys_of_a_paper_ticks_and_legend_columns_pass_through(self):
+        # two panels, ticks set in matplotlib, a one-column legend, and the keys of a paper
+        fig = cora.plotting.subplots(1, 2)
+        for ax in fig:
+            cora.plotting.plot(self.X0, ax=ax, label="$X_0$")
+        fig[0, 0].set_yticks([-0.1, 0.0, 0.1])
+        fig.legend(ncol=1)
+        text = fig.tikz(horizontal_sep="1.45cm", font="\\scriptsize", axis_options="rounded axis",
+                        legend_options="inner sep=1pt", legend_at="group c2r1.outer south",
+                        axis_on_top=False, clip=True)
+        self.assertIn("horizontal sep=1.45cm", text)
+        self.assertIn("\\begin{tikzpicture}\n\\scriptsize\n", text)
+        self.assertIn("  rounded axis,\n", text)
+        self.assertIn("legend columns=1", text)
+        self.assertIn("legend style={inner sep=1pt}", text)
+        self.assertNotIn("axis on top", text)
+        self.assertIn("\\coordinate (jointlegend) at (group c2r1.outer south);", text)
+        # only the ticks set with set_yticks are written; matplotlib's own are not
+        self.assertEqual(text.count("ytick="), 1)
+        self.assertIn("ytick={-0.1, 0, 0.1}", text)
+        self.assertEqual(len(fig.mpl.legends[0].get_texts()), 1)
 
     # a wrong option is described
     def test_a_wrong_option_is_described(self):
