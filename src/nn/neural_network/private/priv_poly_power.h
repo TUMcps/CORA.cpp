@@ -36,7 +36,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <cstdint>
 #include <vector>

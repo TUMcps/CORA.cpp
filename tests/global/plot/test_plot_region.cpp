@@ -15,15 +15,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
 #include "testing.h"

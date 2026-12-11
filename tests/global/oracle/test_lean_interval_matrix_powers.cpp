@@ -11,10 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
-#include "cora/cont_set/interval/interval.h"
+#include "cora/dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/interval_matrix.h"
+#include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

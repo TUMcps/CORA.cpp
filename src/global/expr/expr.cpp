@@ -5,7 +5,7 @@
 // Syntax:
 //           see expr.h
 //
-// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// See also: cora/dynamics/nonlinear_sys/nonlinear_sys.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

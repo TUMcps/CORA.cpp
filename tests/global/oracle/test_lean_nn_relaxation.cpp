@@ -19,13 +19,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"

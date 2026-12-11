@@ -29,10 +29,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/set.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 

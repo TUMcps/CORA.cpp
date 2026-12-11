@@ -3,7 +3,7 @@
 // Syntax:
 //           std::string s = format_matrix(t, "    ");
 //
-// See also: src/cont_set/zonotope/display.cpp, src/cont_set/interval/display.cpp
+// See also: src/sets/zonotope/display.cpp, src/sets/interval/display.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

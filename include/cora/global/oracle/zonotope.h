@@ -13,7 +13,7 @@
 //           round_to(dtype) rounds c and G and grows E; gather() returns the nominal part as
 //           a cora::sets::Zonotope and the error as a cora::sets::Interval, exactly or throws
 //
-// See also: lean/tensor.h, lean/interval.h, lean/request.h, cora/cont_set/zonotope/zonotope.h
+// See also: lean/tensor.h, lean/interval.h, lean/request.h, cora/sets/zonotope/zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
@@ -24,12 +24,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <optional>

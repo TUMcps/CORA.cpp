@@ -17,9 +17,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/linear_sys.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

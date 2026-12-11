@@ -14,7 +14,7 @@
 //           x = rng.uniform(lo, hi);
 //           x = rng.normal(n, scale);
 //
-// See also: cont_set/zonotope/generate_random.cpp
+// See also: sets/zonotope/generate_random.cpp
 
 // Authors:       Claude Opus 5
 // Written:       02-November-2026

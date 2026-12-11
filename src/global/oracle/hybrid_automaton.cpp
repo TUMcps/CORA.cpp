@@ -32,21 +32,21 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/hybrid_automaton.h"
-#include "cora/cont_dynamics/algorithms/enclose.h"
-#include "cora/cont_dynamics/algorithms/hybrid_standard.h"
-#include "cora/cont_dynamics/algorithms/zono_girard.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/enclose.h"
+#include "cora/dynamics/algorithms/hybrid_standard.h"
+#include "cora/dynamics/algorithms/zono_girard.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/location/location.h"
+#include "cora/dynamics/transition/transition.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
-#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/hybrid_dynamics/location/location.h"
-#include "cora/hybrid_dynamics/transition/transition.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cmath>
 #include <cstddef>

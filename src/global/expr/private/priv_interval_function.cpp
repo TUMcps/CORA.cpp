@@ -13,8 +13,8 @@
 
 #include "global/expr/private/priv_interval_function.h"
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/expr.h"
+#include "cora/sets/interval/interval.h"
 
 #include <cmath>
 

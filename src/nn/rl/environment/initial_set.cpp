@@ -27,10 +27,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/environment.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "nn/rl/environment/private/priv_backend.h"
 
 #include "cora/global/backend/torch.h"

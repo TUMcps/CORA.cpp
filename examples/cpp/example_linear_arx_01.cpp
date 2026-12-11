@@ -21,10 +21,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/linear_arx/linear_arx.h"
-#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_arx/linear_arx.h"
+#include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 

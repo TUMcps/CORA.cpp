@@ -59,7 +59,7 @@
 //           part - the specification on the projected set
 //           same - whether the two have the same type, window, locations and set up to tol
 //
-// See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
+// See also: cora/sets/registry.h, cora/sets/polytope/polytope.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -73,11 +73,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
+#include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/set.h"
 #include "cora/specification/stl.h"
 
 #include <cstddef>

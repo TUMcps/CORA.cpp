@@ -52,7 +52,7 @@
 //           t - the polygon without the dropped vertices; a closed one keeps at least three
 //             vertices if it had them
 //
-// See also: cora/cont_set/cont_set.h, cora/global/plot/geometry.h, cora/global/plot/figure.h
+// See also: cora/sets/cont_set.h, cora/global/plot/geometry.h, cora/global/plot/figure.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

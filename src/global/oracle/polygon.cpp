@@ -26,13 +26,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polygon.h"
-#include "cora/cont_set/polygon/polygon.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polygon/polygon.h"
+#include "cora/sets/polytope/polytope.h"
 
 #include <cstdint>
 #include <utility>

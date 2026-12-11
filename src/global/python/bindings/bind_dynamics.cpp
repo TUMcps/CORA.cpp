@@ -11,7 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/dynamics.h"
+#include "cora/dynamics/dynamics.h"
 #include "global/python/bindings/bindings.h"
 
 using namespace cora;

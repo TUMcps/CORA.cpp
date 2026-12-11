@@ -11,17 +11,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/set.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>

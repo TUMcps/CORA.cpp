@@ -30,7 +30,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_verify_zonotack.h"
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -40,6 +39,7 @@
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
+#include "sets/con_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>

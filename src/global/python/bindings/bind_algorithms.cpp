@@ -7,7 +7,7 @@
 // the system runs it, by the same validate_options as in C++. A system's operation takes the
 // object in place of a name (bindings.h, run_with_kwargs).
 //
-// See also: bindings/bindings.h, cora/dynamics/alg.py, cora/cont_dynamics/algorithms/algorithm.h
+// See also: bindings/bindings.h, cora/dynamics/alg.py, cora/dynamics/algorithms/algorithm.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
@@ -18,18 +18,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/common_options.h"
-#include "cora/cont_dynamics/algorithms/dae_reach.h"
-#include "cora/cont_dynamics/algorithms/discrete_reach.h"
-#include "cora/cont_dynamics/algorithms/error_bound.h"
-#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
-#include "cora/cont_dynamics/algorithms/linear_reach.h"
-#include "cora/cont_dynamics/algorithms/linear_simulate.h"
-#include "cora/cont_dynamics/algorithms/linear_step.h"
-#include "cora/cont_dynamics/algorithms/linear_verify.h"
-#include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
-#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
-#include "cora/cont_dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/algorithms/dae_reach.h"
+#include "cora/dynamics/algorithms/discrete_reach.h"
+#include "cora/dynamics/algorithms/error_bound.h"
+#include "cora/dynamics/algorithms/lin_param_reach.h"
+#include "cora/dynamics/algorithms/linear_reach.h"
+#include "cora/dynamics/algorithms/linear_simulate.h"
+#include "cora/dynamics/algorithms/linear_step.h"
+#include "cora/dynamics/algorithms/linear_verify.h"
+#include "cora/dynamics/algorithms/nonlinear_reach.h"
+#include "cora/dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/options.h"
 #include "global/python/bindings/bindings.h"
 

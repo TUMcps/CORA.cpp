@@ -1033,10 +1033,9 @@ struct Module {
     const char *module;
 };
 // the module of a file by the prefix of its path
-const Module kModules[] = {{"cont_set/", "sets"},
+const Module kModules[] = {{"sets/", "sets"},
                            {"matrix_set/", "sets"},
-                           {"cont_dynamics/", "dynamics"},
-                           {"hybrid_dynamics/", "dynamics"},
+                           {"dynamics/", "dynamics"},
                            {"nn/rl/", "nn.rl"},
                            {"nn/", "nn"},
                            {"specification/", "specification"},
@@ -1045,17 +1044,21 @@ const Module kModules[] = {{"cont_set/", "sets"},
                            {"global/oracle/", "lean"},
                            {"", "cora"}};
 // the group of an operation by the prefix of its path
-const Module kGroups[] = {{"cont_dynamics/algorithms", "algorithms"},
-                          {"cont_dynamics/linear_sys_dt", "discrete time"},
-                          {"cont_dynamics/nonlinear_sys_dt", "discrete time"},
-                          {"cont_dynamics/linear_arx", "discrete time"},
-                          {"cont_dynamics/nonlinear_arx", "discrete time"},
-                          {"hybrid_dynamics", "hybrid"},
-                          {"cont_dynamics/neur_net_contr_sys", "controlled"},
-                          {"cont_dynamics/linear_sys/", "continuous"},
-                          {"cont_dynamics/nonlinear_sys/", "continuous"},
-                          {"cont_dynamics/lin_param_sys", "continuous"},
-                          {"cont_dynamics/nonlin_das_sys", "continuous"}};
+const Module kGroups[] = {{"dynamics/algorithms", "algorithms"},
+                          {"dynamics/linear_sys_dt", "discrete time"},
+                          {"dynamics/nonlinear_sys_dt", "discrete time"},
+                          {"dynamics/linear_arx", "discrete time"},
+                          {"dynamics/nonlinear_arx", "discrete time"},
+                          {"dynamics/hybrid_automaton", "hybrid"},
+                          {"dynamics/linear_reset", "hybrid"},
+                          {"dynamics/location", "hybrid"},
+                          {"dynamics/transition", "hybrid"},
+                          {"dynamics/region.h", "hybrid"},
+                          {"dynamics/neur_net_contr_sys", "controlled"},
+                          {"dynamics/linear_sys/", "continuous"},
+                          {"dynamics/nonlinear_sys/", "continuous"},
+                          {"dynamics/lin_param_sys", "continuous"},
+                          {"dynamics/nonlin_das_sys", "continuous"}};
 
 // The record kind of a declaration kind, "" for a kind the help does not show.
 std::string record_kind(const std::string &kind) {
@@ -1283,7 +1286,7 @@ class Generator {
         static std::set<std::pair<std::string, std::string>> found;
         if (found.empty()) {
             const std::string text =
-                read_file(root_ / "include/cora/cont_dynamics/algorithms/register_algorithm.h");
+                read_file(root_ / "include/cora/dynamics/algorithms/register_algorithm.h");
             static const std::regex op(R"(Operation<(\w+),\s*\w+,\s*(\w+),)");
             for (std::sregex_iterator it(text.begin(), text.end(), op), end; it != end; ++it) {
                 found.insert({(*it)[1], (*it)[2]});
@@ -1375,7 +1378,7 @@ class Generator {
                 break;
             }
         }
-        if (r.module == "dynamics" && starts_with(rel, "cont_dynamics/algorithms/")) {
+        if (r.module == "dynamics" && starts_with(rel, "dynamics/algorithms/")) {
             r.module = "dynamics.alg";
         }
         // the first matching prefix gives the group

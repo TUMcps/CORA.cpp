@@ -22,9 +22,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

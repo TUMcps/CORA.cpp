@@ -1406,7 +1406,7 @@ INCLUDE_LIKE = re.compile(r"^\s*(#|using\b|extern\b|namespace\s+\w+\s*=)")
 # The namespaces (#435): a file's namespace is that of its folder; the sets are cora::sets, ...
 
 # a folder below include/cora/ and src/ -> its namespace after `cora::`, longest prefix first; the rest is cora
-MODULE_NAMESPACES = (("cont_set", "sets"), ("cont_dynamics", "dynamics"), ("hybrid_dynamics", "dynamics"),
+MODULE_NAMESPACES = (("sets", "sets"), ("dynamics", "dynamics"),
                      ("nn/rl", "nn::rl"), ("nn", "nn"), ("specification", "specification"),
                      ("global/plot", "plotting"), ("global/expr", "tensor"))
 

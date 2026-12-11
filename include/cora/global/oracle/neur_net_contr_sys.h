@@ -13,7 +13,7 @@
 //           alg lin with its error loop on the plant extended by the network's output, each end
 //           set reduced, and the projection to the plant's states
 //
-// See also: lean/nonlinear_sys.h, lean/neural_network.h, cont_dynamics/neur_net_contr_sys
+// See also: lean/nonlinear_sys.h, lean/neural_network.h, dynamics/neur_net_contr_sys
 
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
@@ -24,8 +24,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/linearization.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"

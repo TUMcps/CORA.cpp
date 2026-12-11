@@ -40,7 +40,7 @@
 //           Y - a zonotope that contains the outputs of every point of X
 //           XY - a polynomial zonotope of the pairs (x, N(x)) for x in X
 //
-// See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/poly_zonotope/poly_zonotope.h
+// See also: cora/sets/zonotope/zonotope.h, cora/sets/poly_zonotope/poly_zonotope.h
 //
 // References:
 //    [1] T. Ladner, M. Althoff. "Automatic abstraction refinement in neural network verification
@@ -82,13 +82,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/taylm/taylm.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/verify.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/taylm/taylm.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
 #include <cstddef>

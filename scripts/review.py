@@ -241,7 +241,7 @@ def is_test(rel):
 
 def is_main_type(rel):
     """A main type: a file of src/ or include/ named as its folder (the class's own file, as
-    src/cont_set/zonotope/zonotope.cpp, or a group's, as include/cora/cont_dynamics/cont_dynamics.h)."""
+    src/sets/zonotope/zonotope.cpp, or a group's, as include/cora/dynamics/cont_dynamics.h)."""
     p = Path(rel)
     return p.parts[0] in ("src", "include") and p.stem == p.parent.name
 
@@ -421,7 +421,7 @@ def self_test():
     assert block_state(lines, "// ", *second)[1] == 0, "functions"
     # the main types are the class files of src/ and include/, no test or script
     sel = {u.rel for u in units(True, None, None, False, main=True)}
-    assert {"src/cont_set/zonotope/zonotope.cpp", "include/cora/cont_set/zonotope/zonotope.h"} <= sel, sel
+    assert {"src/sets/zonotope/zonotope.cpp", "include/cora/sets/zonotope/zonotope.h"} <= sel, sel
     assert not any(x.split("/")[0] not in ("src", "include") for x in sel), sel
     # the members of a class (basic.cpp, operators.cpp) are items of their own, not main types
     assert not any(x.endswith(("/basic.cpp", "/operators.cpp", "/conversions.cpp")) for x in sel), sel
@@ -431,9 +431,9 @@ def self_test():
     assert tests and all(is_test(u.rel) for u in tests), "--tests"
     # each function of a basic.cpp is an item of its own, labelled with its name
     body = [layout.marker("MAIN"), ""] + fn("a") + fn("b") + [layout.marker("END")]
-    path = ROOT / "src" / "cont_set" / "zonotope" / "basic.cpp"
+    path = ROOT / "src" / "sets" / "zonotope" / "basic.cpp"
     labels = [i.label() for i in items_of(path, ["// x", ""] + body)]
-    assert labels == ["src/cont_set/zonotope/basic.cpp (a)", "src/cont_set/zonotope/basic.cpp (b)"], labels
+    assert labels == ["src/sets/zonotope/basic.cpp (a)", "src/sets/zonotope/basic.cpp (b)"], labels
     print("review.py self-test: ok")
     return 0
 

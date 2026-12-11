@@ -32,7 +32,7 @@
 //           r - r.observation (N, n), r.reward (N), r.terminated and r.truncated (N)
 //           s - the next state set, the reward, the end of the episode and the reachable set
 //
-// See also: cora/nn/rl/agent.h, cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, docs/nn_rl.md
+// See also: cora/nn/rl/agent.h, cora/dynamics/nonlinear_sys/nonlinear_sys.h, docs/nn_rl.md
 //
 // References:
 //    [1] M. Wendl, L. Koller, T. Ladner, M. Althoff. "Training verifiably robust agents using
@@ -52,10 +52,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/linearization.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <string>

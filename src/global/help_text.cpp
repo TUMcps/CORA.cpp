@@ -21,7 +21,7 @@
 
 #include "global/help_text.h"
 
-#include "cora/cont_dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
 #include "cora/global/options.h"

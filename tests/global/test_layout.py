@@ -40,15 +40,15 @@ class Namespaces(unittest.TestCase):
 
     # each folder gives its namespace
     def test_a_file_opens_the_namespace_of_its_folder(self):
-        self.assertEqual(self.found("src/cont_set/zonotope/plus.cpp", "namespace cora::sets {\n}"), [])
-        self.assertEqual(self.found("src/cont_dynamics/linear_sys/reach.cpp", "namespace cora::dynamics {\n}"), [])
+        self.assertEqual(self.found("src/sets/zonotope/plus.cpp", "namespace cora::sets {\n}"), [])
+        self.assertEqual(self.found("src/dynamics/linear_sys/reach.cpp", "namespace cora::dynamics {\n}"), [])
         self.assertEqual(self.found("include/cora/nn/rl/agent/agent.h", "namespace cora::nn::rl {\n}"), [])
         self.assertEqual(self.found("src/global/plot/plot.cpp", "namespace cora::plotting {\n}"), [])
         self.assertEqual(self.found("src/global/oracle/zonotope.cpp", "namespace cora::lean {\n}"), [])
 
     # cora alone is the namespace of the old tree
     def test_the_old_namespace_fails_in_a_module(self):
-        found = self.found("src/cont_set/zonotope/plus.cpp", "namespace cora {\n}")
+        found = self.found("src/sets/zonotope/plus.cpp", "namespace cora {\n}")
         self.assertTrue(any("a file opens the namespace of its folder" in issue for issue in found), found)
 
     def test_a_module_namespace_fails_in_the_global_folder(self):
@@ -59,23 +59,23 @@ class Namespaces(unittest.TestCase):
     def test_forward_declarations_of_another_module_may_stand_above(self):
         text = ("namespace cora::dynamics {\nclass LinearSys;\n} // namespace cora::dynamics\n\n"
                 "namespace cora::sets {\n}")
-        self.assertEqual(self.found("include/cora/cont_set/zonotope/zonotope.h", text), [])
+        self.assertEqual(self.found("include/cora/sets/zonotope/zonotope.h", text), [])
         # anything but a forward declaration fails
         text = text.replace("class LinearSys;", "void f();")
-        self.assertNotEqual(self.found("include/cora/cont_set/zonotope/zonotope.h", text), [])
+        self.assertNotEqual(self.found("include/cora/sets/zonotope/zonotope.h", text), [])
 
     # a header must not use a namespace
     def test_a_header_has_no_using_namespace(self):
         # the namespaces of a test helper are written out
-        found = self.found("tests/cont_set/testing.h", "using namespace cora;")
+        found = self.found("tests/sets/testing.h", "using namespace cora;")
         self.assertTrue(any("in a header" in issue for issue in found), found)
 
     # a source lists its modules above the first namespace
     def test_using_stands_above_the_first_namespace_of_a_source(self):
-        self.assertEqual(self.found("src/cont_set/zonotope/plus.cpp",
+        self.assertEqual(self.found("src/sets/zonotope/plus.cpp",
                                     "using namespace cora::dynamics;\n\nnamespace cora::sets {\n}"), [])
         # one below the namespace is too late
-        found = self.found("src/cont_set/zonotope/plus.cpp",
+        found = self.found("src/sets/zonotope/plus.cpp",
                            "namespace cora::sets {\nusing namespace cora::dynamics;\n}")
         self.assertTrue(any("below the includes" in issue for issue in found), found)
 
@@ -205,11 +205,11 @@ class Markers(unittest.TestCase):
 class PerFunctionFiles(unittest.TestCase):
     # basic.cpp: no author block in the docstring, a banner and an author block per function
     def fails(self, text, message):
-        found = check(text, "src/cont_set/zonotope/basic.cpp")
+        found = check(text, "src/sets/zonotope/basic.cpp")
         self.assertTrue(any(message in issue for issue in found), found)
 
     def test_a_basic_file_passes(self):
-        self.assertEqual(check(BASIC, "src/cont_set/zonotope/basic.cpp"), [])
+        self.assertEqual(check(BASIC, "src/sets/zonotope/basic.cpp"), [])
 
     def test_the_docstring_has_no_author_block(self):
         self.fails(BASIC.replace("\n// CORA authors", f"\n{AUTHORS}\n// CORA authors", 1), "has no author block")
@@ -311,9 +311,9 @@ class DocstringRules(unittest.TestCase):
             '//             "approx"            the same as "exact"\n'
             "//           tol - how far a point may lie outside; optional\n//\n// Outputs:\n"
             "//           res - one flag per point (..., N)\n//\n// See also: is_intersecting\n"
-            '\n#include "cora/cont_set/capsule/capsule.h"\n')
+            '\n#include "cora/sets/capsule/capsule.h"\n')
 
-    PATH = "src/cont_set/capsule/contains.cpp"
+    PATH = "src/sets/capsule/contains.cpp"
 
     def found(self, text, path=None):
         return docstring_rules.file_issues(path or self.PATH, text.split("\n"))
@@ -367,13 +367,13 @@ class DocstringRules(unittest.TestCase):
     def test_a_class_header_and_its_constructor_file_agree(self):
         text = self.GOOD.replace("contains - whether a capsule contains points",
                                  "capsule - the constructors\n//\n//           C = {x | |x - c|_2 <= r}")
-        found = self.found(text, "src/cont_set/capsule/capsule.cpp")
-        header = "differs from the one of include/cora/cont_set/capsule/capsule.h"
+        found = self.found(text, "src/sets/capsule/capsule.cpp")
+        header = "differs from the one of include/cora/sets/capsule/capsule.h"
         self.assertTrue(any(header in i for i in found), found)
 
     def test_an_equation_stands_on_a_line_of_its_own(self):
         found = self.found(self.GOOD.replace("contains - whether", "capsule - whether"),
-                           "src/cont_set/capsule/capsule.cpp")
+                           "src/sets/capsule/capsule.cpp")
         self.assertTrue(any("defining equation" in i for i in found), found)
 
     # no Operations section, no CORA in the description, no placeholder
@@ -390,7 +390,7 @@ class DocstringRules(unittest.TestCase):
         self.assertEqual(self.found("// x - CORALean's x\n", "src/global/oracle/x.cpp"), [])
 
     def test_a_doc_comment_does_not_compare_with_cora(self):
-        found = self.found(self.GOOD + "\n/// The radius (CORA's radius).\n", "include/cora/cont_set/capsule/x.h")
+        found = self.found(self.GOOD + "\n/// The radius (CORA's radius).\n", "include/cora/sets/capsule/x.h")
         self.assertTrue(any("doc comment" in i for i in found), found)
 
     def test_an_optional_argument_says_so(self):
@@ -442,7 +442,7 @@ STEP = "    // 1. the steps\n"
 # the statement limit and the numbered steps of a main function
 class MainSteps(unittest.TestCase):
     # a main function of a fake file under src/
-    PATH = "src/cont_set/zonotope/plus.cpp"
+    PATH = "src/sets/zonotope/plus.cpp"
 
     @staticmethod
     def file(body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
@@ -475,14 +475,14 @@ class MainSteps(unittest.TestCase):
 
     # the files outside the rule
     def test_basic_and_test_files_are_out_of_scope(self):
-        for path in ("src/cont_set/zonotope/basic.cpp", "src/global/python/bindings.cpp", "tests/x.cpp"):
+        for path in ("src/sets/zonotope/basic.cpp", "src/global/python/bindings.cpp", "tests/x.cpp"):
             issues = []
             layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
             self.assertEqual(issues, [])
 
     # a private file has the step rules, unless it is on the list of the files not converted yet
     def test_a_private_file_has_the_step_rules(self):
-        path = "src/cont_set/zonotope/private/priv_x.cpp"
+        path = "src/sets/zonotope/private/priv_x.cpp"
         self.assertTrue(layout.is_steps_file(path))
         # thirty statements are over the limit of ten
         issues = []
@@ -490,7 +490,7 @@ class MainSteps(unittest.TestCase):
         self.assertTrue(any("at most 10" in i for i in issues), issues)
 
     def test_a_listed_file_is_exempt_until_it_follows_the_rules(self):
-        path = "src/cont_set/zonotope/private/priv_x.cpp"
+        path = "src/sets/zonotope/private/priv_x.cpp"
         listed = layout.steps_unconverted
         try:
             # a listed file with thirty statements is exempt
@@ -686,9 +686,9 @@ class References(unittest.TestCase):
             listing.write_text("contSet/@zonotope/plus.m\n")
             layout.CORA_REFERENCES = str(listing)
             try:
-                self.fails(CPP_TEST, "CORA file cites papers", "src/cont_set/zonotope/test_plus.cpp")
-                self.assertEqual(check(self.WITH, "src/cont_set/zonotope/test_plus.cpp"), [])
-                self.assertEqual(check(CPP_TEST, "tests/cont_set/zonotope/test_plus.cpp"), [])
+                self.fails(CPP_TEST, "CORA file cites papers", "src/sets/zonotope/test_plus.cpp")
+                self.assertEqual(check(self.WITH, "src/sets/zonotope/test_plus.cpp"), [])
+                self.assertEqual(check(CPP_TEST, "tests/sets/zonotope/test_plus.cpp"), [])
             finally:
                 layout.CORA_REFERENCES = saved
 
@@ -724,9 +724,9 @@ class PythonLoadTimeHelpers(unittest.TestCase):
 class SyntaxForms(unittest.TestCase):
     """The Syntax block lists every overload, and the optional arguments dropped in turn once."""
 
-    def check(self, syntax, header=None, path="src/cont_set/zonotope/plus.cpp"):
+    def check(self, syntax, header=None, path="src/sets/zonotope/plus.cpp"):
         with tempfile.TemporaryDirectory() as root:
-            folder = Path(root, "src/cont_set/zonotope")
+            folder = Path(root, "src/sets/zonotope")
             folder.mkdir(parents=True)
             (folder / "zonotope.h").write_text(header or SYNTAX_HEADER)
             lines = SYNTAX_CPP.replace("SYNTAX", syntax).split("\n")
@@ -768,15 +768,15 @@ class SyntaxForms(unittest.TestCase):
 
     def test_what_cannot_be_counted_is_skipped(self):
         with tempfile.TemporaryDirectory() as root:
-            Path(root, "src/cont_set/zonotope").mkdir(parents=True)
+            Path(root, "src/sets/zonotope").mkdir(parents=True)
             header = SYNTAX_HEADER + "template <class T> void tmpl(T x);\n"
-            Path(root, "src/cont_set/zonotope/zonotope.h").write_text(header)
+            Path(root, "src/sets/zonotope/zonotope.h").write_text(header)
             # a file name and why it is not counted
-            for path, reason in (("src/cont_set/zonotope/basic.cpp", "several operations"),
-                                 ("src/cont_set/zonotope/zonotope.cpp", "constructors"),
-                                 ("src/cont_set/zonotope/tmpl.cpp", "template"),
-                                 ("src/cont_set/zonotope/nothing.cpp", "no declaration"),
-                                 ("tests/cont_set/zonotope/plus.cpp", "not a library")):
+            for path, reason in (("src/sets/zonotope/basic.cpp", "several operations"),
+                                 ("src/sets/zonotope/zonotope.cpp", "constructors"),
+                                 ("src/sets/zonotope/tmpl.cpp", "template"),
+                                 ("src/sets/zonotope/nothing.cpp", "no declaration"),
+                                 ("tests/sets/zonotope/plus.cpp", "not a library")):
                 found, why = syntax_forms.declared(path, SYNTAX_CPP.split("\n"), root)
                 self.assertEqual(found, [], path)
                 self.assertIn(reason, why)
@@ -791,12 +791,12 @@ class SyntaxForms(unittest.TestCase):
 
     def test_the_generator_adds_the_missing_forms_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as root:
-            folder = Path(root, "src/cont_set/zonotope")
+            folder = Path(root, "src/sets/zonotope")
             folder.mkdir(parents=True)
             (folder / "zonotope.h").write_text(SYNTAX_HEADER)
             # a block with two of the four forms, on one line
             lines = SYNTAX_CPP.replace("SYNTAX", "Zres = Z.plus(Z2);   Zres = Z.plus(I, tol);").split("\n")
-            path = "src/cont_set/zonotope/plus.cpp"
+            path = "src/sets/zonotope/plus.cpp"
             new, added, _ = generate_syntax_forms.rewrite(path, lines, root)
             self.assertEqual(added, 2)
             self.assertEqual(syntax_forms.check_file(path, new, root), [])
@@ -1088,9 +1088,9 @@ class Hover(unittest.TestCase):
 
     # basic.cpp and operators.cpp: the comment of the function, and a module docstring without an author block
     def test_a_function_of_basic_needs_its_own_comment(self):
-        found = check(BASIC.replace("// the element dims\n", ""), "src/cont_set/zonotope/basic.cpp")
+        found = check(BASIC.replace("// the element dims\n", ""), "src/sets/zonotope/basic.cpp")
         self.assertTrue(any("no comment of its own" in x for x in found), found)
-        self.assertFalse(any("no comment of its own" in x for x in check(BASIC, "src/cont_set/zonotope/basic.cpp")))
+        self.assertFalse(any("no comment of its own" in x for x in check(BASIC, "src/sets/zonotope/basic.cpp")))
 
     def test_a_module_docstring_with_an_author_block_fails(self):
         text = PY_MODULE.replace('"""plus - the sum\n"""', '"""plus - the sum\n\nAuthors:       Claude Sonnet 5.5\n"""')
@@ -1132,7 +1132,7 @@ PROBE = "include/cora/probe_hover.h"
 PROBE_OK = ("namespace cora {\n\n/// A box.\nclass Box {\n  public:\n    /// The sum.\n"
             "    Box plus(const Box &B) const;\n\n  private:\n    int hidden_;\n};\n\n} // namespace cora\n")
 
-HEADER_PATH = "include/cora/cont_set/box/box.h"
+HEADER_PATH = "include/cora/sets/box/box.h"
 HEADER_DEFS = {"Box": [("box", ("Tensor", "Tensor")), ("box", ("Tensor", "Tensor", "int"))],
                "center": [("basic", ())], "operator+": [("operators", ("Box",))], "abs": [("abs", ())],
                "plus": [("plus", ("Box",))], "dim_impl": [("basic", ())]}
@@ -1179,7 +1179,7 @@ SYNTAX_HEADER = ("#pragma once\nclass Zonotope {\npublic:\n"
 
 SYNTAX_CPP = ("// plus - the sum\n//\n// Syntax:\n//           SYNTAX\n//\n// Inputs:\n"
               "//           Z2, I, p - sets\n//           tol - tolerance\n\n"
-              '#include "cora/cont_set/zonotope/zonotope.h"\n')
+              '#include "cora/sets/zonotope/zonotope.h"\n')
 
 
 # a section line of a C++ function and of a Python one
@@ -1203,7 +1203,7 @@ def check(text, name="test_plus.cpp"):
 class IntervalWording(unittest.TestCase):
     """An object of the class Interval is an interval, never a box (#380): the check of docstring_rules.py."""
 
-    PATH = "src/cont_set/capsule/contains.cpp"
+    PATH = "src/sets/capsule/contains.cpp"
 
     def lines(self, entry):
         """The real file of the capsule's contains, its docstring with an entry for the interval I."""
@@ -1238,21 +1238,21 @@ class IntervalWording(unittest.TestCase):
     def test_the_comment_of_a_function_that_returns_an_interval_fails(self):
         # a `///` comment above an Interval function says box
         header = ["/// The smallest box around the set.", "    Interval interval() const;"]
-        found = docstring_rules.interval_wording("include/cora/cont_set/zonotope/zonotope.h", header)
+        found = docstring_rules.interval_wording("include/cora/sets/zonotope/zonotope.h", header)
         self.assertTrue(any("returns one" in issue for issue in found), found)
         # another type may be a box
         other = ["/// The box around the zonotope as a zonotope.", "    Zonotope box() const;"]
-        self.assertEqual(docstring_rules.interval_wording("include/cora/cont_set/zonotope/zonotope.h", other), [])
+        self.assertEqual(docstring_rules.interval_wording("include/cora/sets/zonotope/zonotope.h", other), [])
 
     def test_the_folders_of_the_dynamics_are_exempt(self):
         header = ["/// The smallest box around the set.", "    Interval interval() const;"]
-        self.assertEqual(docstring_rules.interval_wording("include/cora/cont_dynamics/x/x.h", header), [])
-        self.assertEqual(docstring_rules.interval_wording("src/cont_dynamics/x/x.cpp", header), [])
+        self.assertEqual(docstring_rules.interval_wording("include/cora/dynamics/x/x.h", header), [])
+        self.assertEqual(docstring_rules.interval_wording("src/dynamics/x/x.cpp", header), [])
 
     def test_a_listed_file_keeps_the_wording(self):
         # the rules of a listed file are exempt, the wording is not
         header = ["/// The smallest box around the set.", "    Interval interval() const;"]
-        path = "include/cora/cont_set/zonotope/zonotope.h"
+        path = "include/cora/sets/zonotope/zonotope.h"
         listed = docstring_rules.unconverted
         try:
             docstring_rules.unconverted = lambda: {path}

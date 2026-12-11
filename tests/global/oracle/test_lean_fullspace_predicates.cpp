@@ -16,10 +16,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/fullspace.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

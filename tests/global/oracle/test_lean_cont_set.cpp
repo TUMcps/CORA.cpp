@@ -2,7 +2,7 @@
 //
 // The CORALean oracle serves them per class (`interval.*`, `zonotope.*`); the generic entry of
 // CORA.cpp must give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`:
-// the property tests of tests/cont_set/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and
+// the property tests of tests/sets/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and
 // the two `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -38,14 +38,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/registry.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/registry.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

@@ -22,12 +22,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/dynamics/transition/transition.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
-#include "cora/hybrid_dynamics/transition/transition.h"
 
 #include <chrono>
 #include <cmath>

@@ -27,7 +27,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/dynamics/algorithms.h"
 
 #include <cstdlib>
 #include <exception>

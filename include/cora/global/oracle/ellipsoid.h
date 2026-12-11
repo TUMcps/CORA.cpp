@@ -12,7 +12,7 @@
 // Crossing:
 //           nominal() returns Q and q as a cora::sets::Ellipsoid, exactly or throws
 //
-// See also: lean/con_zonotope.h, lean/request.h, cora/cont_set/ellipsoid/ellipsoid.h
+// See also: lean/con_zonotope.h, lean/request.h, cora/sets/ellipsoid/ellipsoid.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -23,10 +23,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 
 #include <cstdint>
 #include <string>

@@ -9,7 +9,7 @@ Syntax:
                                                                  changed lines with (line-coverage.yml)
 
 Output:
-          a regex such as ^(cont_set/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
+          a regex such as ^(sets/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
           test), or NONE (nothing to run: the change is documentation only). --units: the library sources and
           C++ tests that are or include a changed C++ file, separated by `;` (a CMake list), or ALL or NONE.
 

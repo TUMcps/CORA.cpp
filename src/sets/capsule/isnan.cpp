@@ -1,0 +1,44 @@
+// isnan - whether a capsule holds NaN
+//
+// A capsule holds only finite numbers: the constructor refuses the rest.
+//
+// Syntax:
+//           res = C.isnan();
+//
+// Inputs:
+//           C - a capsule of dimension n
+//
+// Outputs:
+//           res - always false
+//
+// See also: is_bounded
+
+// Authors:       Claude Sonnet 5.5
+// Written:       06-November-2026
+// Last update:   02-December-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@capsule/isnan.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/settings.h"
+#include "cora/sets/capsule/capsule.h"
+
+namespace cora::sets {
+
+
+// ===========================================  MAIN  =========================================== //
+
+bool Capsule::isnan() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. a capsule holds no NaN
+    return false;
+}
+
+} // namespace cora::sets
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

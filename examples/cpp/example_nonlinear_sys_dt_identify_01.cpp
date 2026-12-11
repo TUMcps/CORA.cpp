@@ -21,15 +21,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
-#include "cora/cont_dynamics/trajectory/trajectory.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <chrono>
 #include <cstdint>

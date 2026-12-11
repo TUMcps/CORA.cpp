@@ -11,10 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/polygon/polygon.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/polygon/polygon.h"
+#include "cora/sets/polytope/polytope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <vector>

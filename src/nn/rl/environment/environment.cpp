@@ -35,7 +35,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/rl/environment.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 
 #include "cora/global/backend/torch.h"

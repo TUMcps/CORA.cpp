@@ -4,16 +4,16 @@
 
 ```
 include/cora/              the public headers (cora/cora.h includes them all; cora/config.h is written by CMake)
-  cont_set/                cont_set.h (ContSet), set.h (Set), registry.h (the binary operations)
+  sets/                cont_set.h (ContSet), set.h (Set), registry.h (the binary operations)
     zonotope/  con_zonotope/  zono_bundle/  polytope/  ellipsoid/  interval/  empty_set/  fullspace/   the class in its header
   matrix_set/              mat_zonotope/ (CORA's matrixSet; an interval matrix is an Interval)
-  cont_dynamics/           dynamics.h (Dynamics, ContDynamics, DiscDynamics), cont_dynamics.h (ReachSet, the problems), algorithms/ (one header per alg:: struct;
+  dynamics/           dynamics.h (Dynamics, ContDynamics, DiscDynamics), cont_dynamics.h (ReachSet, the problems), algorithms/ (one header per alg:: struct;
                            algorithms.h includes them all, for users)
     linear_sys/ (mat_exp/: the matrix exponential)  nonlinear_sys/
   nn/neural_network/  specification/  global/ (tensor, backends, errors, settings, plot, oracle)
 src/                       the implementation, one operation per file, mirroring include/cora/
-  cont_set/cont_set/       the checked entries of ContSet; cont_set/registry.cpp the binary registry
-  cont_set/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
+  sets/cont_set/       the checked entries of ContSet; sets/registry.cpp the binary registry
+  sets/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
 scripts/gen_docs.cpp       the program that writes the help and the docstrings from the headers during the build (Hover and help)
@@ -50,15 +50,15 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      arguments in turn (the shortest form first); a further overload with the same optional arguments
      has one line, the full call. Every optional argument says `optional` in its entry under `Inputs`, with
      the default where it is a value (`tol - what counts as zero; optional, default: ...`).
-     `Inputs` names every argument a form uses. Example: `src/cont_set/zonotope/unite.cpp`.
+     `Inputs` names every argument a form uses. Example: `src/sets/zonotope/unite.cpp`.
      `scripts/ci/syntax_forms.py` counts the forms of the declarations in the headers and reports a
      file that lists fewer or repeats them; `scripts/ci/generate_syntax_forms.py` adds them. The count skips what the
      declarations do not give reliably (`generate_syntax_forms.py --skipped` lists each file with its
      reason): the constructors, `basic.cpp`, `operators.cpp`, `conversions.cpp`, templates, variadic
      functions, Python modules and names that other classes declare.
    - The content of the sections, for a reader who has never seen CORA
-     (`scripts/ci/docstring_rules.py`, called by `layout.py`; example: `src/cont_set/capsule/contains.cpp`,
-     models: the folders `cont_set/capsule` and `cont_set/zonotope`):
+     (`scripts/ci/docstring_rules.py`, called by `layout.py`; example: `src/sets/capsule/contains.cpp`,
+     models: the folders `sets/capsule` and `sets/zonotope`):
      - `Syntax`: one call per line. A call too long for a line breaks after a comma, the continuation
        indented deeper; no line is only `=` or starts with an operator.
      - `Inputs` and `Outputs`: every line is one `name - text` entry (or a deeper continuation of it),
@@ -116,7 +116,7 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
    - the CORA block: `CORA authors:` first (where the file names a CORA file), then `CORA: <path>.m`
      (one line per file), or `CORA.cpp only: <reason>`, `CORALean: <path>`, `PROPERTY: <path>.m` and `ORACLE: <path>.m`
      of the tests.
-   Example: `src/cont_set/zonotope/zonotope.cpp`. `scripts/ci/convert_docstring_layout.py` converts
+   Example: `src/sets/zonotope/zonotope.cpp`. `scripts/ci/convert_docstring_layout.py` converts
    a file from the older layouts (idempotent; run it again after a rebase) and keeps every word.
 2. Markers, per language (checked by `scripts/ci/layout.py`):
    - C++: `BEGIN CODE` comes right after the header (`#pragma once` of a header may stand between
@@ -158,7 +158,7 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
 **Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
 `DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
 picks a random file still to review, opens it in VS Code and asks: [g]ood stamps the review with the
-git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/cont_set`
+git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/sets`
 restricts it, `--kind cpp|python|other` picks a kind, `--main` only the main types (the file of `src/` or
 `include/` named as its folder, as `zonotope.cpp` and `zonotope.h`), `--updated` shows the files changed since their
 review with the diff, `--commit` commits each stamp). Unit tests (`tests/`) are picked only with
@@ -174,8 +174,8 @@ opens the namespace of its folder, and `scripts/ci/layout.py` checks it:
 
 | Folders | Namespace | Python module |
 |---|---|---|
-| `cont_set/` | `cora::sets` | `cora.sets` |
-| `cont_dynamics/`, `hybrid_dynamics/` | `cora::dynamics` (its algorithms in `cora::dynamics::alg`, `mat_exp` in `cora::dynamics::mat_exp`) | `cora.dynamics` |
+| `sets/` | `cora::sets` | `cora.sets` |
+| `dynamics/` | `cora::dynamics` (its algorithms in `cora::dynamics::alg`, `mat_exp` in `cora::dynamics::mat_exp`) | `cora.dynamics` |
 | `nn/` | `cora::nn` | `cora.nn` |
 | `nn/rl/` | `cora::nn::rl` | `cora.nn.rl` |
 | `specification/` | `cora::specification` | `cora.specification` |
@@ -281,8 +281,8 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
 
 The header of a class has the same sections in the same order (#400), so that the reader finds an
 operation where the folder listing of its class puts it. The rule covers the set classes
-(`include/cora/cont_set/<class>/<class>.h`) and the dynamics classes (`cont_dynamics` and
-`hybrid_dynamics`); each section stands under a marker line `    // Name ---...` up to column 100:
+(`include/cora/sets/<class>/<class>.h`) and the dynamics classes
+(`include/cora/dynamics/<class>/<class>.h`); each section stands under a marker line `    // Name ---...` up to column 100:
 
 | Section | Holds | Source file |
 |---|---|---|
@@ -317,8 +317,8 @@ alphabetical by file name: `Operations` (what no other section holds), `Simulati
   script (idempotent, `--check` lists what would change; it keeps every doc comment with its
   declaration, reports a declaration without a definition in the class folder and leaves the member
   comments alone, which are handwritten). It is re-run after a rebase that touches a header.
-- Not covered, each for its reason: the headers outside `cont_set`, `cont_dynamics` and
-  `hybrid_dynamics` (`include/cora/global`, `nn`, `specification`, ...) have no folder of one file per
+- Not covered, each for its reason: the headers outside `sets` and `dynamics`
+  (`include/cora/global`, `nn`, `specification`, ...) have no folder of one file per
   operation to mirror: `Tensor` is generated from `ops.def`, the oracle and the plot headers are
   one request or figure per file, the learning classes (`nn/rl`, `nn/train`) group by role, and the base
   classes `ContSet` and `Set` declare virtual interfaces. Nested classes and structs (`Polytope::
@@ -492,15 +492,15 @@ Any system, any algorithm, any set representation, without changing the code aro
 **An operation** of a set class (say `Zonotope::volume`):
 
 1. Declare the checked entry in the class header. For an operation of every set, declare the
-   non-virtual entry in `include/cora/cont_set/cont_set.h` and a protected pure
+   non-virtual entry in `include/cora/sets/cont_set.h` and a protected pure
    `volume_impl` that each class overrides.
-2. Write `src/cont_set/zonotope/volume.cpp` (or `src/cont_set/cont_set/volume.cpp` for the
+2. Write `src/sets/zonotope/volume.cpp` (or `src/sets/cont_set/volume.cpp` for the
    entry of every set). The header names the CORA file. The function begins with
    `// check inputs`, `InputChecks checks;` and the call of its `aux_check_inputs`,
    then the computation against `Tensor`. CMake
    finds the file.
 3. Bind it in `src/global/python/bindings/bind_<class>.cpp` (`.def("volume", &Zonotope::volume)`).
-4. Test it in `tests/cont_set/zonotope/test_zonotope_volume.cpp`: the results, an invalid input
+4. Test it in `tests/sets/zonotope/test_zonotope_volume.cpp`: the results, an invalid input
    with `test::raises`, and a call under `ChecksScope off(false)`. Add a Python test if the
    binding does more than forward.
 
@@ -512,7 +512,7 @@ Any system, any algorithm, any set representation, without changing the code aro
 3. Add it to `set_of`/`object_of` in `src/global/python/convert.h` and bind it.
 
 **A binary pair** (say `plus(Ellipsoid, Zonotope)`): write the function and add one line to
-`aux_build()` in `src/cont_set/registry.cpp`:
+`aux_build()` in `src/sets/registry.cpp`:
 `aux_add_set<BinaryOp::plus, Ellipsoid, Zonotope>(table, [](const Ellipsoid &E, const Zonotope &Z) { ... })`.
 The lower-precedence class comes first, and a `static_assert` says so. The entry checks the
 dimensions for every pair. From Python, `cora.sets.register_binary("plus", MySet, cora.sets.Zonotope, fn)`
@@ -520,7 +520,7 @@ adds a pair at run time.
 
 **An algorithm** (say a new `reach` of `LinearSys`):
 
-1. Add `include/cora/cont_dynamics/algorithms/<name>.h` with a struct of its options (their
+1. Add `include/cora/dynamics/algorithms/<name>.h` with a struct of its options (their
    defaults, a `static constexpr const char *name`, `fields()`, and `validate_across()` for the rules
    across options only). The struct says what it computes in one of two ways, never both: a function
    `run(sys, problem)` that returns the result (an algorithm that does not go step by step, such as
@@ -529,7 +529,7 @@ adds a pair at run time.
    needs the system or the problem (a partition against the dimension) is an optional
    `check(sys, problem) const`, which `reach` calls with its other checks: a check inside `run` or
    `start` would not run, because only the outermost public call checks its inputs.
-2. Write `src/cont_dynamics/<system>/algorithms/<name>.cpp`. For an algorithm with steps, the
+2. Write `src/dynamics/<system>/algorithms/<name>.cpp`. For an algorithm with steps, the
    class with the state and `next()` lives in the anonymous namespace of that file (`initial()`,
    `time_step()` and `std::optional<Step<>> next()`, which returns none after the last step), and
    `start` is one statement: `return Steps<>(MySteps(sys, problem, *this));`. `Steps<S>` erases the
@@ -543,7 +543,7 @@ adds a pair at run time.
    (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
 4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
    the set type where the algorithm allows it.
-5. Register its name with one line in `src/cont_dynamics/algorithms/<class>_<operation>.cpp`:
+5. Register its name with one line in `src/dynamics/algorithms/<class>_<operation>.cpp`:
    `register_algorithm<alg::MyAlg>(&LinearSys::reach, "my_alg");` (the overloads it fits are
    found from its `run` or `start`; the first line of a file is the default). `cora.choices`,
    `cora.help` and their C++ twins then list it with its options; the conventions test checks that

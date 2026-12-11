@@ -21,18 +21,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/private/priv_polytope_of.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
 #include "cora/global/error.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/set.h"
 
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/empty_set/empty_set.h"
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/empty_set/empty_set.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 using namespace cora::sets;
 

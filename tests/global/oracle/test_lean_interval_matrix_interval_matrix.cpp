@@ -9,11 +9,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/interval/interval_matrix_testing.h"
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
+#include "sets/interval/interval_matrix_testing.h"
 #include "testing.h"
 
 #include <utility>

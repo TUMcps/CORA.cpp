@@ -33,33 +33,33 @@ import affected_tests as at  # noqa: E402
 
 class SelectionTest(unittest.TestCase):
     def test_header_selects_its_includers(self):
-        self.assertEqual(pick("include/cora/cont_set/interval/interval.h"),
-                         {"cont_set/interval/test_interval_plus", "conventions", "python", "install/consumer"})
+        self.assertEqual(pick("include/cora/sets/interval/interval.h"),
+                         {"sets/interval/test_interval_plus", "conventions", "python", "install/consumer"})
 
     def test_header_reaches_tests_through_another_header(self):
         # rng.h is under include/cora/global: shared, so ALL
         self.assertEqual(pick("include/cora/global/rng.h"), "ALL")
 
     def test_source_selects_tests_of_its_header(self):
-        self.assertEqual(pick("src/cont_set/zonotope/plus.cpp"),
-                         {"cont_set/zonotope/test_zonotope_plus", "examples/example_zonotope_01", "conventions",
+        self.assertEqual(pick("src/sets/zonotope/plus.cpp"),
+                         {"sets/zonotope/test_zonotope_plus", "examples/example_zonotope_01", "conventions",
                           "python"})
 
     def test_private_source_is_reached_through_its_private_header(self):
-        self.assertIn("cont_set/zonotope/test_zonotope_plus", pick("src/cont_set/zonotope/private/priv_sum.cpp"))
-        self.assertNotIn("cont_set/interval/test_interval_plus", pick("src/cont_set/zonotope/private/priv_sum.cpp"))
+        self.assertIn("sets/zonotope/test_zonotope_plus", pick("src/sets/zonotope/private/priv_sum.cpp"))
+        self.assertNotIn("sets/interval/test_interval_plus", pick("src/sets/zonotope/private/priv_sum.cpp"))
 
     def test_a_test_selects_itself_only(self):
-        self.assertEqual(pick("tests/cont_set/interval/test_interval_plus.cpp"),
-                         {"cont_set/interval/test_interval_plus", "conventions"})
+        self.assertEqual(pick("tests/sets/interval/test_interval_plus.cpp"),
+                         {"sets/interval/test_interval_plus", "conventions"})
         self.assertEqual(pick("tests/global/test_other.py"), {"global/test_other", "conventions"})
 
     def test_the_backend_copies_follow_their_test(self):
         # the test and its run on eigen, not a test whose name only starts the same
-        regex = at.select(["tests/cont_set/interval/test_interval_plus.cpp"], sorted(TREE), TREE.__getitem__)
-        for name in ("cont_set/interval/test_interval_plus", "cont_set/interval/test_interval_plus:eigen"):
+        regex = at.select(["tests/sets/interval/test_interval_plus.cpp"], sorted(TREE), TREE.__getitem__)
+        for name in ("sets/interval/test_interval_plus", "sets/interval/test_interval_plus:eigen"):
             self.assertRegex(name, regex)
-        self.assertNotRegex("cont_set/interval/test_interval_plus_more", regex)
+        self.assertNotRegex("sets/interval/test_interval_plus_more", regex)
 
     def test_testing_header_selects_every_cpp_test(self):
         self.assertEqual(pick("tests/testing.h"), "ALL")
@@ -81,16 +81,16 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(pick("README.md", "docs/architecture.md"), "NONE")
 
     def test_unknown_and_deleted_files_select_all(self):
-        self.assertEqual(pick("src/cont_set/zonotope/gone.cpp"), "ALL")
+        self.assertEqual(pick("src/sets/zonotope/gone.cpp"), "ALL")
         self.assertEqual(pick("scripts/new_tool.py", "README.md"), "ALL")
 
     def test_documentation_does_not_hide_a_code_change(self):
-        self.assertNotEqual(pick("README.md", "tests/cont_set/interval/test_interval_plus.cpp"), "NONE")
+        self.assertNotEqual(pick("README.md", "tests/sets/interval/test_interval_plus.cpp"), "NONE")
 
     def test_torch_runs_follow_everything_they_build(self):
         # the changed files of #196 (point layout) and #203 (Python conversion layer), which broke torch tests
         pr196 = ["src/global/tensor/tensor.cpp", "include/cora/global/tensor/tensor.h",
-                 "src/cont_set/zonotope/plus.cpp", "tests/cont_set/zonotope/test_zonotope_plus.cpp",
+                 "src/sets/zonotope/plus.cpp", "tests/sets/zonotope/test_zonotope_plus.cpp",
                  "tests/python/test_zonotope.py", "README.md"]
         pr203 = ["src/global/python/bindings.cpp", "src/global/python/cora/__init__.py",
                  "tests/python/test_cont_set_generic.py", "docs/CONTRIBUTING.md"]
@@ -98,7 +98,7 @@ class SelectionTest(unittest.TestCase):
         self.assertTrue(at.needs_torch(pr203))
         # every kind of file the libtorch runs build or run, alone
         for path in ("src/global/python/bindings.cpp", "src/global/python/cora/_convert.py", "tests/python/test_x.py",
-                     "include/cora/cont_set/zonotope/zonotope.h", "src/cont_set/zonotope/plus.cpp",
+                     "include/cora/sets/zonotope/zonotope.h", "src/sets/zonotope/plus.cpp",
                      "tests/testing.h", "tests/global/oracle/oracle_testing.h", "CMakePresets.json",
                      "scripts/cmake/torch.cmake", "scripts/requirements-python-torch.txt", "scripts/stubs.py",
                      "scripts/run_example.py", "examples/python/example_zonotope.py", ".github/workflows/ci.yml",
@@ -111,20 +111,20 @@ class SelectionTest(unittest.TestCase):
                         ["docs/coverage/lines.json"], ["scripts/ci/check_format.py", "scripts/coverage/coverage.py"],
                         ["tests/global/test_layout.py"], ["examples/matlab/x.m"]):
             self.assertFalse(at.needs_torch(changed), changed)
-        self.assertTrue(at.needs_torch(["README.md", "src/cont_set/zonotope/plus.cpp"]))
+        self.assertTrue(at.needs_torch(["README.md", "src/sets/zonotope/plus.cpp"]))
 
     def test_units_are_the_sources_that_see_a_change(self):
         # a header: every source and test that includes it, also through another header
-        self.assertEqual(units("include/cora/cont_set/zonotope/zonotope.h"),
-                         ["src/cont_set/zonotope/plus.cpp", "tests/cont_set/zonotope/test_zonotope_plus.cpp"])
+        self.assertEqual(units("include/cora/sets/zonotope/zonotope.h"),
+                         ["src/sets/zonotope/plus.cpp", "tests/sets/zonotope/test_zonotope_plus.cpp"])
         # a private header: its own source and the sources that include it
-        self.assertEqual(units("src/cont_set/zonotope/private/priv_sum.h"),
-                         ["src/cont_set/zonotope/plus.cpp", "src/cont_set/zonotope/private/priv_sum.cpp"])
-        self.assertEqual(units("src/cont_set/interval/plus.cpp"), ["src/cont_set/interval/plus.cpp"])
+        self.assertEqual(units("src/sets/zonotope/private/priv_sum.h"),
+                         ["src/sets/zonotope/plus.cpp", "src/sets/zonotope/private/priv_sum.cpp"])
+        self.assertEqual(units("src/sets/interval/plus.cpp"), ["src/sets/interval/plus.cpp"])
         # documentation: none; the shared test header and an unknown file: all
         self.assertEqual(at.units(["README.md"], sorted(TREE), TREE.__getitem__), "NONE")
         self.assertEqual(at.units(["tests/testing.h"], sorted(TREE), TREE.__getitem__), "ALL")
-        self.assertEqual(at.units(["src/cont_set/zonotope/gone.cpp"], sorted(TREE), TREE.__getitem__), "ALL")
+        self.assertEqual(at.units(["src/sets/zonotope/gone.cpp"], sorted(TREE), TREE.__getitem__), "ALL")
 
     def test_changes_are_resolved_against_the_real_tree(self):
         files = at.list_files()
@@ -142,23 +142,23 @@ def units(*changed):
 
 # a small tree: two sets, a private header, two tests and the Python files
 TREE = {
-    "include/cora/cont_set/zonotope/zonotope.h": '#include "cora/global/rng.h"\n',
-    "include/cora/cont_set/interval/interval.h": "",
+    "include/cora/sets/zonotope/zonotope.h": '#include "cora/global/rng.h"\n',
+    "include/cora/sets/interval/interval.h": "",
     "include/cora/global/rng.h": "",
-    "src/cont_set/zonotope/plus.cpp": '#include "cora/cont_set/zonotope/zonotope.h"\n#include "private/priv_sum.h"\n',
-    "src/cont_set/zonotope/private/priv_sum.h": "",
-    "src/cont_set/zonotope/private/priv_sum.cpp": '#include "priv_sum.h"\n',
-    "src/cont_set/interval/plus.cpp": '#include "cora/cont_set/interval/interval.h"\n',
+    "src/sets/zonotope/plus.cpp": '#include "cora/sets/zonotope/zonotope.h"\n#include "private/priv_sum.h"\n',
+    "src/sets/zonotope/private/priv_sum.h": "",
+    "src/sets/zonotope/private/priv_sum.cpp": '#include "priv_sum.h"\n',
+    "src/sets/interval/plus.cpp": '#include "cora/sets/interval/interval.h"\n',
     "tests/testing.h": "",
-    "tests/cont_set/zonotope/test_zonotope_plus.cpp":
-        '#include "cora/cont_set/zonotope/zonotope.h"\n#include "testing.h"\n',
-    "tests/cont_set/interval/test_interval_plus.cpp":
-        '#include "cora/cont_set/interval/interval.h"\n#include "testing.h"\n',
+    "tests/sets/zonotope/test_zonotope_plus.cpp":
+        '#include "cora/sets/zonotope/zonotope.h"\n#include "testing.h"\n',
+    "tests/sets/interval/test_interval_plus.cpp":
+        '#include "cora/sets/interval/interval.h"\n#include "testing.h"\n',
     "tests/global/test_coding_conventions.py": "",
     "tests/global/test_other.py": "",
     "tests/python/test_zonotope.py": "",
     "examples/vnncomp/score.py": "",
-    "examples/cpp/example_zonotope_01.cpp": '#include "cora/cont_set/zonotope/zonotope.h"\n',
+    "examples/cpp/example_zonotope_01.cpp": '#include "cora/sets/zonotope/zonotope.h"\n',
 }
 
 

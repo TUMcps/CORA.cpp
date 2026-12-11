@@ -12,7 +12,7 @@
 // Crossing:
 //           nominal() returns the pieces as a cora::sets::Polygon, exactly or throws
 //
-// See also: lean/polytope.h, lean/request.h, cora/cont_set/polygon/polygon.h
+// See also: lean/polytope.h, lean/request.h, cora/sets/polygon/polygon.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -23,12 +23,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/polygon/polygon.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polygon/polygon.h"
 
 #include <cstdint>
 #include <string>

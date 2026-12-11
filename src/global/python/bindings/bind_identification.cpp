@@ -11,15 +11,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/conform.h"
-#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
-#include "cora/cont_dynamics/algorithms/discrete_reach.h"
-#include "cora/cont_dynamics/algorithms/linear_identify.h"
-#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
-#include "cora/cont_dynamics/dynamics.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/conform.h"
+#include "cora/dynamics/algorithms/discrete_linearization.h"
+#include "cora/dynamics/algorithms/discrete_reach.h"
+#include "cora/dynamics/algorithms/linear_identify.h"
+#include "cora/dynamics/algorithms/nonlinear_identify.h"
+#include "cora/dynamics/dynamics.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>

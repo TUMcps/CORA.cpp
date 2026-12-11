@@ -10,7 +10,7 @@
 //           map), the remainder and the error interval that the sound float operations add; at
 //           dtype nearest the interval is zero
 //
-// See also: lean/request.h, cora/cont_set/taylm/taylm.h
+// See also: lean/request.h, cora/sets/taylm/taylm.h
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
@@ -21,9 +21,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/request.h"
+#include "cora/sets/taylm/taylm.h"
 
 #include <array>
 #include <cstdint>

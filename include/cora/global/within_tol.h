@@ -20,7 +20,7 @@
 //           same - whether a and b agree for numbers, else 1 where the entries agree and 0 where
 //             not (batch..., n)
 //
-// See also: global/tolerance.h, cont_set/interval/interval.h (contains)
+// See also: global/tolerance.h, sets/interval/interval.h (contains)
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

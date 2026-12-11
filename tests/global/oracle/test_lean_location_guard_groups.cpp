@@ -16,7 +16,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
-#include "hybrid_dynamics/location/private/priv.h"
+#include "dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

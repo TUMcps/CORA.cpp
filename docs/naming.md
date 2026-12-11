@@ -11,8 +11,8 @@ changed, and the reasons are listed below.
 - **Classes and other types** are PascalCase: `Zonotope`, `LinearSys`, `ReachSet`, `BackendScope`.
 - **Functions, methods, arguments, variables and files** are snake_case:
   - `support_function`, `rand_point`, `time_step`;
-  - one operation per file, named after the operation (`src/cont_set/zonotope/rand_point.cpp`);
-  - folders are snake_case too (`cont_set/`, `linear_sys/`).
+  - one operation per file, named after the operation (`src/sets/zonotope/rand_point.cpp`);
+  - folders are snake_case too (`sets/`, `linear_sys/`).
 - **Systems:** `Dynamics` is the base of every system, `ContDynamics` of those in continuous time and
   `DiscDynamics` of those in discrete time. A class takes `DT` only when a continuous-time system
   has the same name (`LinearSys` and `LinearSysDT`, `NonlinearSys` and `NonlinearSysDT`); a system

@@ -35,8 +35,8 @@ class GenDocs(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.TemporaryDirectory()
         self.out = os.path.join(self.root.name, "out")
-        self.write("include/cora/cont_set/foo/foo.h", HEADER)
-        self.write("src/cont_set/foo/plus.cpp", "// plus - adds\n//\n// Syntax:\n//           y = plus(x);\n\nint x;\n")
+        self.write("include/cora/sets/foo/foo.h", HEADER)
+        self.write("src/sets/foo/plus.cpp", "// plus - adds\n//\n// Syntax:\n//           y = plus(x);\n\nint x;\n")
         self.write("src/global/python/bindings/bind_foo.cpp", BINDING)
 
     def tearDown(self):
@@ -123,7 +123,7 @@ class GenDocs(unittest.TestCase):
         self.run_program()
         path = os.path.join(self.out, "global", "doc_records.cpp")
         before = os.stat(path).st_mtime_ns
-        self.write("src/cont_set/foo/other.cpp", "// not read\n")
+        self.write("src/sets/foo/other.cpp", "// not read\n")
         self.run_program()
         self.assertEqual(os.stat(path).st_mtime_ns, before)
 

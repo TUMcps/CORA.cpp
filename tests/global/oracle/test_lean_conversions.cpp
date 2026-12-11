@@ -17,17 +17,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/empty_set/empty_set.h"
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/mat_zonotope.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/empty_set/empty_set.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

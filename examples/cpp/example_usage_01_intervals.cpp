@@ -20,9 +20,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
+#include "cora/sets/interval/interval.h"
 
 #include <cstdlib>
 #include <iostream>

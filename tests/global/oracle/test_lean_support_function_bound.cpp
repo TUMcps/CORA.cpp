@@ -13,11 +13,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "oracle_testing.h"
 #include "testing.h"
 #include <cmath>

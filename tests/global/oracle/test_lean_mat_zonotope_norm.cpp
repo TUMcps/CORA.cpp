@@ -13,10 +13,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/mat_zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

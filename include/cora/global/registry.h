@@ -36,7 +36,7 @@
 //           list - the entries of the owner and of its base classes, in the order of registration
 //           all - every registry, in the order they were made
 //
-// See also: global/help.h (choices, help), cont_dynamics/algorithms/register_algorithm.h,
+// See also: global/help.h (choices, help), dynamics/algorithms/register_algorithm.h,
 //           global/tensor/backend_registry.h
 
 // Authors:       Claude Opus 5.5

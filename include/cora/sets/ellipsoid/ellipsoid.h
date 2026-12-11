@@ -1,0 +1,384 @@
+// ellipsoid - the class of ellipsoids
+//
+//           E = {x | (x - q)' Q^+ (x - q) <= 1}
+//
+// The center q is (batch..., n) and the shape matrix Q (batch..., n, n), symmetric and positive
+// semidefinite; Q singular is degenerate, Q = 0 a point. Points are (..., n), one per row, scalar
+// results (batch...). The empty ellipsoid keeps n, flagged in empty_mask(). Immutable. The
+// tolerance of the object relaxes the symmetry and rank decisions of its operations.
+//
+// Syntax:
+//           Ellipsoid E(Q);
+//           Ellipsoid E(Q, tol);
+//           Ellipsoid E(q, Q);
+//           Ellipsoid E(q, Q, tol);
+//           Ellipsoid E(I);
+//           Ellipsoid E(Z);
+//           Ellipsoid E(P);
+//           Ellipsoid E(C);
+//           Ellipsoid E(poly);
+//           Ellipsoid E = Ellipsoid::empty(n);
+//           Ellipsoid E = Ellipsoid::origin(n);
+//
+// Inputs:
+//           q - center (batch..., n), finite; default 0
+//           Q - shape matrix (batch..., n, n), finite, symmetric and positive semidefinite up to
+//             tol
+//           tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, default:
+//             the repository tolerance
+//           I - an interval of dimension n, with a method: conversions.cpp
+//           Z - a zonotope of dimension n, with a method: conversions.cpp
+//           P - a bounded polytope of dimension n, with a method: conversions.cpp
+//           C - a capsule of dimension n, with a method: conversions.cpp
+//           poly - a polynomial zonotope of dimension n
+//           n - the dimension
+//
+// Outputs:
+//           E - the ellipsoid with center q and shape matrix Q; the one that contains I, Z or P, or
+//             the one of C; the empty ellipsoid; the point ellipsoid {0}
+//
+// See also: cora/sets/cont_set.h, cora/sets/zonotope/zonotope.h
+//
+// References:
+//    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   19-November-2026
+// Reviewed:      04-December-2026 (Tobias Ladner)
+
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@ellipsoid/ellipsoid.m
+// CORA: contSet/@ellipsoid/dim.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace cora {
+class Rng;
+} // namespace cora
+
+namespace cora::sets {
+
+
+class Polytope;
+class Capsule;
+class PolyZonotope;
+
+/// The ellipsoid {x | (x - q)' Q^-1 (x - q) <= 1} of a center q and a shape matrix Q.
+class Ellipsoid : public ContSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    Tensor Q_;   ///< the shape matrix (batch..., n, n), symmetric and positive semidefinite
+    Tensor q_;   ///< the center (batch..., n)
+    double tol_; ///< the tolerance of the object for the symmetry and rank decisions
+
+  public:
+    /// The class id of Ellipsoid.
+    static constexpr ClassId kClassId = ClassId::ellipsoid;
+
+    /// The matrices V and bar_V of the measurement model of the method of Liu (2016) for
+    /// intersect_strip: V the covariance of the measurement noise (m, m), bar_V its scaling (m, m).
+    struct StripMeasurement {
+        /// The factor V of the shape matrix, Q = V V'.
+        Tensor V;
+        /// The factor bar V of the shape matrix, for the bounds of a sum.
+        Tensor bar_V;
+    };
+
+    /// The ellipsoid and the level sigma_sq that intersect_strip returns.
+    using StripResult = std::pair<Ellipsoid, double>;
+
+
+    // Construction --------------------------------------------------------------------------------
+
+    /// The ellipsoid of the center q (..., n) and the shape matrix Q (..., n, n), the center first
+    /// as in every set (the center 0 without q). tol bounds the asymmetry of Q and
+    /// its negative eigenvalues, and later the rank decisions; default: the repository tolerance.
+    explicit Ellipsoid(const Tensor &Q, Tol tol = std::nullopt);
+
+    /// The ellipsoid of the center q and the shape matrix Q, with tolerance tol.
+    Ellipsoid(Tensor q, Tensor Q, Tol tol = std::nullopt);
+
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    /// The stored shape matrix Q, center q and tolerance.
+    const Tensor &Q() const noexcept { return Q_; }
+
+    /// The center q (batch..., n).
+    const Tensor &q() const noexcept { return q_; }
+
+    /// The tolerance of the shape matrix.
+    double tol() const noexcept { return tol_; }
+
+    /// Whether the ellipsoid is empty.
+    bool is_empty() const { return empty_.all(); }
+
+
+    // Conversions ---------------------------------------------------------------------------------
+
+    /// The ellipsoid of Interval::ellipsoid: it holds the interval, radii widened to 5e-3; "inner"
+    /// and an interval with a flat edge need an SDP, Error::not_supported.
+    explicit Ellipsoid(const Interval &I, const std::string &method = "outer");
+
+    /// The ellipsoid of Zonotope::ellipsoid, for n independent generators: n G' G for the outer
+    /// modes, G' G for the inner ones; other zonotopes need an SDP, Error::not_supported.
+    explicit Ellipsoid(const Zonotope &Z, const std::string &method = "outer:norm_bnd");
+
+    /// Always Error::not_supported: the radius of a polynomial zonotope needs a global
+    /// optimization.
+    explicit Ellipsoid(const PolyZonotope &poly);
+
+    /// The ellipsoid of a polytope, as the member of that class: method "outer" (default).
+    explicit Ellipsoid(const Polytope &P, const std::string &method = "outer");
+
+    /// The ellipsoid that holds or lies in a capsule, by the method.
+    explicit Ellipsoid(const Capsule &C, const std::string &method = "exact");
+
+    /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"); the norm
+    /// modes need the equal-area partition of the sphere: Error::not_supported.
+    Zonotope zonotope(const std::string &method = "outer:box",
+                      std::optional<int64_t> number_of_generators = std::nullopt) const;
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The radius of the ball around the center that encloses the ellipsoid: the largest semi-axis,
+    /// (...); 0 for the empty ellipsoid.
+    Tensor ball_radius() const;
+
+    /// The Cartesian product with an ellipsoid or a point (..., n2), method
+    /// "outer": exact for a point, else the ellipsoid of the product of the two interval
+    /// enclosures.
+    Ellipsoid cart_prod(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The Cartesian product with a point, by the method.
+    Ellipsoid cart_prod(const Tensor &p, const std::string &method = "outer") const;
+
+    /// The Cartesian product of a point p (..., n1) with an ellipsoid.
+    static Ellipsoid cart_prod(const Tensor &p, const Ellipsoid &E,
+                               const std::string &method = "outer");
+
+    /// Whether the ellipsoid contains the points p (..., n), a zonotope or an interval, up to tol
+    /// in the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the zonotope S, by the method.
+    bool contains(const Zonotope &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the interval S, by the method.
+    bool contains(const Interval &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the ellipsoid S, by the method.
+    bool contains(const Ellipsoid &S, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
+    /// An ellipsoid that holds the convex hull of two ellipsoids: unite with method "outer".
+    Ellipsoid convex_hull(const Ellipsoid &S) const;
+
+    /// The distance measure to the points p (..., n): (x - q)' Q^-1 (x - q) - 1
+    /// as (...), negative inside; along a null direction of Q a deviation counts 1 / tol of the
+    /// ellipsoid. Not a batch.
+    Tensor distance(const Tensor &p) const;
+
+    /// The norm of p (..., n) whose unit ball is the ellipsoid shifted to the origin,
+    /// sqrt(|p' Q^+ p|), as (...); Inf outside the range of Q.
+    Tensor ellipsoid_norm(const Tensor &p) const;
+
+    /// The empty ellipsoid of n dimensions: flagged in empty_mask(), with
+    /// the center 0 (n) and Q = 0 (n, n).
+    static Ellipsoid empty(int64_t n);
+
+    /// A set that encloses this ellipsoid and E2: needs an SDP, so
+    /// Error::not_supported after the dimensions are checked. With (M, Eplus) it is E2 = M Eplus.
+    Ellipsoid enclose(const Ellipsoid &E2) const;
+
+    /// The ellipsoid that encloses this one and its image M E + Eplus.
+    Ellipsoid enclose(const Tensor &M, const Ellipsoid &Eplus) const;
+
+    /// An ellipsoid that contains the points (p, n), one per row: method
+    /// "cov" (default) takes the mean as the center and the covariance's axes, scaled to the
+    /// farthest point.
+    static Ellipsoid enclose_points(const Tensor &points, const std::string &method = "cov");
+
+    /// A random ellipsoid: dimension (default that of center, else
+    /// 1..30), center (default N(0, 1)^n), is_degenerate (Q singular); Q is scaled to entries
+    /// below 10.
+    static Ellipsoid generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                                     const std::optional<Tensor> &center = std::nullopt,
+                                     bool is_degenerate = false);
+
+    /// The generators G (..., n, n), one per row as a zonotope's, with G' G = Q: sqrt(D) U' from Q
+    /// = U D U'; the empty ellipsoid has none, (0, n).
+    Tensor generators() const;
+
+    /// The intersection with a point p (n): the point as an ellipsoid with Q = 0
+    /// if the ellipsoid contains it up to the machine epsilon, else the empty ellipsoid.
+    Ellipsoid intersect(const Tensor &p) const;
+
+    /// The intersection with an ellipsoid: method "outer" (default) or "inner". An ellipsoid that
+    /// is a point is intersected as such; the other cases need the intersection tests and solvers
+    /// of the polytope and ellipsoid classes and are Error::not_supported. Not a batch.
+    Ellipsoid intersect(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// An ellipsoid that contains the intersection with the strip ||C x - y||_2 <= phi (Gollamudi
+    /// 1996), and the level sigma_sq of the update. Not a batch.
+    StripResult intersect_strip(const Tensor &C, double phi, const Tensor &y,
+                                double sigma_sq_prev = 0.0) const;
+
+    /// The same for the method of Liu (2016) with the measurement model sys (the fields V and
+    /// bar_V); the measurement set is (y - C x)' V^-1 (y - C x) <= 1. The shape is
+    /// corrected as above (docs/cora-differences.md).
+    StripResult intersect_strip(const Tensor &C, const StripMeasurement &sys, const Tensor &y,
+                                double sigma_sq_prev = 0.0) const;
+
+    /// For every row l of L (k, n): whether l is a bad direction of the Minkowski difference
+    /// of this ellipsoid and E2. Needs Q positive definite. Not a batch.
+    std::vector<bool> is_bad_dir(const Ellipsoid &E2, const Tensor &L) const;
+
+    /// Whether the centered ellipsoid E2 - q2 lies in E - q: the largest
+    /// generalized eigenvalue of Q2 against Q is at most 1 + tol. Not a batch.
+    bool is_bigger(const Ellipsoid &E2) const;
+
+    /// Always true: the shape matrix is finite.
+    bool is_bounded() const;
+
+    /// Whether the shape matrix has full rank n (singular values up to the tolerance times the
+    /// largest count as zero); an empty ellipsoid has no interior. For a batch, whether every
+    /// member does. tol replaces the tolerance of the object; default: that of the object.
+    bool is_full_dim(Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid meets the points p (..., n) (a mask, as contains) or an
+    /// ellipsoid: exact when one is a point; else the distance of two
+    /// ellipsoids needs a solver, Error::not_supported. Not a batch.
+    Mask is_intersecting(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid intersects each point p, by the method.
+    Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
+        detail::check_predicate_method(method, "is_intersecting");
+        return is_intersecting(p, tol);
+    }
+
+    /// Whether the ellipsoid intersects the ellipsoid S.
+    bool is_intersecting(const Ellipsoid &S, Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid intersects the ellipsoid S, by the method.
+    bool is_intersecting(const Ellipsoid &S, const std::string &method,
+                         Tol tol = std::nullopt) const {
+        detail::check_predicate_method(method, "is_intersecting");
+        return is_intersecting(S, tol);
+    }
+
+    /// Whether the ellipsoids are equal up to tol: the same shape matrices and centers, or both
+    /// empty. tol default: the smaller tolerance of the two ellipsoids.
+    bool isequal(const Ellipsoid &S, Tol tol = std::nullopt) const;
+
+    /// Always false: an ellipsoid holds numbers.
+    bool isnan() const;
+
+    /// The ellipsoid with its coordinates permuted (N = dim() and dims a
+    /// permutation: an ellipsoid is bounded, so new dimensions cannot be added).
+    Ellipsoid lift(int64_t N, const std::vector<int64_t> &dims) const;
+
+    /// M E for a matrix M (..., m, n): M Q M' (symmetrized) and M q.
+    Ellipsoid linear_map(const Tensor &M) const;
+
+    /// The Minkowski difference with a vector (..., n): the shift by -v; with an
+    /// ellipsoid only the cases without directions of the equal-area partition, else
+    /// Error::not_supported.
+    using ContSet::mink_diff;
+
+    /// The ellipsoid shifted by -v, as the Minkowski difference with a point.
+    Ellipsoid mink_diff(const Tensor &v) const;
+
+    /// The Minkowski difference with an ellipsoid S2.
+    Ellipsoid mink_diff(const Ellipsoid &S2) const;
+
+    /// The ellipsoid that is the origin of R^n, n >= 1: Q = 0, q = 0.
+    static Ellipsoid origin(int64_t n);
+
+    /// The Minkowski sum with a vector (..., n), or with an ellipsoid: the enclosure
+    /// of Halder (2018) when both are full-dimensional, exact for points and 1D. Other modes:
+    /// not_supported.
+    Ellipsoid plus(const Tensor &v) const;
+
+    /// The sum with an ellipsoid S, by the method.
+    Ellipsoid plus(const Ellipsoid &S, const std::string &method = "outer:halder") const;
+
+    using ContSet::rand_point;
+
+    /// num_samples random points (n, num_samples) of one ellipsoid: "standard" (or "uniform") is
+    /// uniform in the volume, "extreme" uniform on the boundary. A point repeats its center.
+    Tensor rand_point(int64_t num_samples, const std::string &type, Rng &rng) const;
+    /// The same from a fresh Rng(kSeed).
+    Tensor rand_point(int64_t num_samples, const std::string &type) const;
+
+    /// The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first
+    ///, as (..., i); the empty ellipsoid has none, (0).
+    Tensor semi_axes(int64_t i = 1) const;
+
+    /// A set that holds both ellipsoids, or this one for "inner": an
+    /// empty operand gives the other; a point inside the other ellipsoid is absorbed; else the
+    /// smallest enclosing ellipsoid needs an SDP, Error::not_supported.
+    Ellipsoid unite(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The union with a point, enclosed by an ellipsoid, by the method.
+    Ellipsoid unite(const Tensor &p, const std::string &method = "outer") const;
+
+    /// The volume (...): that of the unit ball times sqrt(det Q); 0 for the empty ellipsoid.
+    Tensor volume() const;
+
+  protected:
+    // Implementation of ContSet -------------------------------------------------------------------
+
+    // the unchecked forms of the ContSet interface
+    int64_t dim_impl() const override { return q_.size(-1); }
+    Tensor center_impl() const override;
+    Set reduce_impl(int order) const override;
+    Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const override;
+    Set translate_impl(const Tensor &v) const override;
+    Set linear_map_impl(const Tensor &M) const override;
+    Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
+    Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
+    Tensor support_function_impl(const Tensor &d) const override;
+    Interval interval_impl() const override;
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
+    Set project_impl(const std::vector<int64_t> &dims) const override;
+    // the plots take the outline and the surface points
+    Tensor vertices_impl() const override;
+    std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
+
+    bool is_bounded_impl() const override;
+    bool is_full_dim_impl(Tol tol) const override;
+    Set enclose_impl(const ContSet &S2) const override;
+
+  private:
+    // Private -------------------------------------------------------------------------------------
+
+    Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
+};
+
+} // namespace cora::sets
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

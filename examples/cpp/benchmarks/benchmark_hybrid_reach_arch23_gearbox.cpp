@@ -21,14 +21,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/set.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/location/location.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
-#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 
 #include <cmath>
 

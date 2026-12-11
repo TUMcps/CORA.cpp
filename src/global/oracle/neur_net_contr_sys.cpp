@@ -33,9 +33,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neur_net_contr_sys.h"
-#include "cora/cont_dynamics/algorithms/linear_step.h"
-#include "cora/cont_dynamics/algorithms/linearization.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/algorithms/linear_step.h"
+#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/request.h"

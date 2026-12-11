@@ -11,7 +11,7 @@
 //           Expr f = sin(x) * x + 1;
 //           f.diff(0).eval({0.5});
 //
-// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// See also: cora/dynamics/nonlinear_sys/nonlinear_sys.h
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026

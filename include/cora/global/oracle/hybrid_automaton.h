@@ -12,7 +12,7 @@
 //           branches - one branch per stay: its location, the branch that produced it and its
 //             time-interval sets
 //
-// See also: lean/location.h, hybrid_dynamics/hybrid_automaton/hybrid_automaton.h
+// See also: lean/location.h, dynamics/hybrid_automaton/hybrid_automaton.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
@@ -25,12 +25,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/hybrid_standard.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <array>
 #include <cstdint>
