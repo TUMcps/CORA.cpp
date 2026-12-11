@@ -15,8 +15,8 @@ Paper reference: `CORA++: A Tool for Fast and Learnable Reachability Analysis. T
 | `cora::sets` | `cora.sets` | set representations and the operations on them |
 | `cora::dynamics` | `cora.dynamics` | dynamic systems and their reachability analysis, simulation, verification, conformance checking and identification |
 | `cora::nn` | `cora.nn` | neural networks: evaluation, verification, training and reinforcement learning |
-| `cora::tensor` | `cora.tensor` | tensors, symbolic expressions and elementary functions |
 | `cora::specification` | `cora.specification` | specifications, including signal temporal logic |
+| `cora::tensor` | `cora.tensor` | tensors, symbolic expressions and elementary functions |
 | `cora::plotting` | `cora.plotting` | plots of sets and reachable sets, exported as TikZ or SVG |
 | `cora` | `cora` | global settings, random numbers and errors |
 
