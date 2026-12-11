@@ -12,8 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/linear_sys.h"
-#include "cora/cont_dynamics/algorithms/standard.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/standard.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/interval.h"
@@ -22,6 +21,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tolerance.h"

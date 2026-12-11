@@ -18,8 +18,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "oracle_testing.h"
 
 #include <cstddef>

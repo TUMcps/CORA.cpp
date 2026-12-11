@@ -11,14 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/dynamics.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>

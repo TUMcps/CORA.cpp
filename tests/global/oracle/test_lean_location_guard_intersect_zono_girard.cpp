@@ -16,16 +16,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/cont_set/set.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/location/location.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/hybrid_dynamics/location/location.h"
-#include "hybrid_dynamics/location/private/priv.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

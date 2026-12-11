@@ -19,10 +19,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/cont_set.h"
 
 #include <cstdint>
 #include <optional>

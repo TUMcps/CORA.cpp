@@ -44,15 +44,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/registry.h"
+#include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/registry.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 

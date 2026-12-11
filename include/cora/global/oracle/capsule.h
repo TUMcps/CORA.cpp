@@ -12,7 +12,7 @@
 // Crossing:
 //           gather() returns the nominal part as a cora::sets::Capsule, exactly or throws
 //
-// See also: lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
+// See also: lean/request.h, lean/interval.h, cora/sets/capsule/capsule.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -23,10 +23,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/capsule/capsule.h"
 
 #include <cstdint>
 #include <string>

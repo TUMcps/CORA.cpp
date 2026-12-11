@@ -14,7 +14,7 @@
 //           ScalarInterval p = times(a, b);
 //           ScalarInterval q = times_zero_inf(a, b);
 //
-// See also: cora/cont_set/interval/interval.h (the Interval of tensors)
+// See also: cora/sets/interval/interval.h (the Interval of tensors)
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026

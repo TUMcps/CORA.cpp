@@ -22,10 +22,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/sets/taylm/taylm.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

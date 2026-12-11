@@ -11,14 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/cont_set.h"
+#include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/options.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/tikz.h"
+#include "cora/sets/cont_set.h"
 #include "global/python/bindings/bindings.h"
 
 #include <array>

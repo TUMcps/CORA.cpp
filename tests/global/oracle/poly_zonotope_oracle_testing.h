@@ -20,8 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "oracle_testing.h"
 
 #include <cstddef>

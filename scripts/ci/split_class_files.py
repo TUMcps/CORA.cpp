@@ -74,7 +74,7 @@ def main(argv=None):
     # the set classes (a conversion to one of them keeps its own file)
     for name in class_folders():
         found = re.search(r"\b(\w+)::\1\(", read(f"{name}/{os.path.basename(name)}.cpp"))
-        if found and name.startswith("src/cont_set/"):
+        if found and name.startswith("src/sets/"):
             SET_TYPES.add(found.group(1))
 # the operations that other classes have a file for
     for name in tracked("src"):

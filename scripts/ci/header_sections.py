@@ -44,7 +44,7 @@ import layout  # noqa: E402
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # the headers that follow the rule: the set classes and the dynamics classes, one class per folder
-TARGET = re.compile(r"^include/cora/(cont_set|cont_dynamics|hybrid_dynamics)/(\w+)/\2\.h$")
+TARGET = re.compile(r"^include/cora/(sets|dynamics)/(\w+)/\2\.h$")
 
 
 def is_target(path):
@@ -122,9 +122,9 @@ def signature(params):
 def definitions(path, cls):
     """{function name: [(file stem, parameter types)]} of the definitions `cls::name(...)` that stand at the
     top level of the .cpp files of the class folder (src/<group>/<class>/) and, for the conversions that
-    another class holds (`src/cont_set/empty_set/polytope.cpp`), of the folders of the set classes."""
+    another class holds (`src/sets/empty_set/polytope.cpp`), of the folders of the set classes."""
     group = os.path.dirname(path)[len("include/cora/"):]
-    folders = ["src/" + group] + [f"src/cont_set/{x}" for x in sorted(set_names()) if f"cont_set/{x}" != group]
+    folders = ["src/" + group] + [f"src/sets/{x}" for x in sorted(set_names()) if f"sets/{x}" != group]
     found = {}
 
     # each folder, each .cpp file: the definitions at the top level of the file (brace depth 0)
@@ -152,7 +152,7 @@ def definitions(path, cls):
 
 def set_names():
     """The folder names of the set classes (a file of that name holds a conversion to that class)."""
-    root = os.path.join(ROOT, "src", "cont_set")
+    root = os.path.join(ROOT, "src", "sets")
     return {x for x in os.listdir(root) if os.path.isdir(os.path.join(root, x))} if os.path.isdir(root) else set()
 
 
@@ -390,7 +390,7 @@ def section_of(stem, name, cls, folder, kind, notes):
 
 def place(body, path, defs):
     """Section and source file of every unit (a unit whose chunks differ is split)."""
-    kind = "set" if "/cont_set/" in path else "dyn"
+    kind = "set" if "/sets/" in path else "dyn"
     folder, cls = path.split("/")[-2], body.name
     defs = defs if defs is not None else definitions(path, cls)
     units, index = [], 0
@@ -598,7 +598,7 @@ def prepare(lines, path, defs=None):
     """The covered classes of a header, with every unit placed."""
     bodies = classes_of(lines, path)
     for body in bodies:
-        body.set_kind = "/cont_set/" in path
+        body.set_kind = "/sets/" in path
         place(body, path, defs)
     return bodies
 
@@ -733,7 +733,7 @@ def is_binding(path):
 
 def header_of(name):
     """The header of the class that bind_<name>.cpp binds, or None."""
-    for group in ("cont_set", "cont_dynamics", "hybrid_dynamics"):
+    for group in ("sets", "dynamics"):
         path = f"include/cora/{group}/{name}/{name}.h"
         if os.path.isfile(os.path.join(ROOT, path)) and is_target(path):
             return path

@@ -9,7 +9,7 @@
 // Values:
 //           the set holds only n; every result is exact, as CORALean's definitions use no scalar
 //
-// See also: lean/interval.h, lean/request.h, cora/cont_set/fullspace/fullspace.h
+// See also: lean/interval.h, lean/request.h, cora/sets/fullspace/fullspace.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -20,10 +20,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/fullspace/fullspace.h"
 
 #include <cstdint>
 #include <string>

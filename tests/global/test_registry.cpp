@@ -15,10 +15,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/common_options.h"
-#include "cora/cont_dynamics/algorithms/register_algorithm.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
 #include "cora/global/options.h"

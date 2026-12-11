@@ -16,7 +16,7 @@
 //           zB - the bundle of the cut, a lean set with its error intervals
 //           Z - the reset image, a lean zonotope with its error interval
 //
-// See also: lean/zonotope.h, lean/polytope.h, hybrid_dynamics/location/location.h
+// See also: lean/zonotope.h, lean/polytope.h, dynamics/location/location.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026
@@ -29,11 +29,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <optional>

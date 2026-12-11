@@ -20,7 +20,7 @@
 //           use_cora_colors("CORA:contDynamics");
 //           plot(fig, R, {0, 1});
 //
-// See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/cont_set/cont_set.h
+// See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/sets/cont_set.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -31,13 +31,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/trajectory/trajectory.h"
-#include "cora/cont_set/cont_set.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set.h"
 #include "cora/specification/specification.h"
 
 #include <cstddef>

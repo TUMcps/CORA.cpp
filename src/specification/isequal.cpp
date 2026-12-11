@@ -39,11 +39,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/registry.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/registry.h"
 #include "cora/specification/specification.h"
 
 #include <cstddef>

@@ -11,10 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/set.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <utility>

@@ -18,11 +18,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "dynamics/linear_sys/private/priv_verify_correction.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

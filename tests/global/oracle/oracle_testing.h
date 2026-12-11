@@ -35,15 +35,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/mask.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -60,6 +51,15 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "testing.h"
 
 #include <cmath>

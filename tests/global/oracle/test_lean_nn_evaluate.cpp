@@ -34,11 +34,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

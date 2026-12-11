@@ -11,8 +11,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
+#include "cora/sets/interval/interval.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>

@@ -22,7 +22,7 @@
 // Outputs:
 //           s - the struct with its defaults and the options given
 //
-// See also: options.h, registry.h, cont_dynamics/algorithms/register_algorithm.h
+// See also: options.h, registry.h, dynamics/algorithms/register_algorithm.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026

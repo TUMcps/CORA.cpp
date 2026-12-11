@@ -14,12 +14,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/environment.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "nn/rl/rl_testing.h"
 #include "testing.h"
 

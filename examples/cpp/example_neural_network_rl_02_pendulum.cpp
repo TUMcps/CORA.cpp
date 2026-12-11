@@ -31,9 +31,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
@@ -42,6 +41,7 @@
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
 #include "cora/nn/rl/options.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <algorithm>
 #include <cmath>

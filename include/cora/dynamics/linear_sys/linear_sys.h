@@ -1,0 +1,543 @@
+// linear_sys - the class of linear systems
+//
+//           x' = A x + B u,   y = C x
+//
+// A is a matrix (..., n, n); leading dimensions batch systems, and an operation that does not
+// support a batch of matrices raises Error::not_supported. B (n, m) and C (p, n) are single
+// matrices; without C the output is the state. A may be sparse (SparseMatrix): alg::Krylov uses its
+// products, every other operation its dense form. An operation takes the problem (the sets and the
+// horizon) and the algorithm (its options) apart. Raises Error::wrong_input_in_constructor if A is
+// not square, B has not the n rows of A, or C has not its n columns.
+//
+// Syntax:
+//           LinearSys sys(A);
+//           LinearSys sys(A, B);
+//           LinearSys sys(A, B, C);
+//           LinearSys sys(A_sparse, B);
+//           LinearSys sys(A_sparse, B, C);
+//
+// Inputs:
+//           A - state matrix (..., n, n); a batch of matrices is a batch of systems
+//           A_sparse - state matrix as a SparseMatrix (n, n), which needs B
+//           B - input matrix (n, m), a single matrix; default: none, x' = A x
+//           C - output matrix (p, n), a single matrix; optional, default: none, y = x
+//
+// Outputs:
+//           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
+//
+// See also: cora/dynamics/algorithms.h, cora/dynamics/cont_dynamics.h
+
+// Authors:       Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   08-December-2026
+// Reviewed:      01-December-2026 (Tobias Ladner)
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/linearSys.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/algorithms/decomposition.h"
+#include "cora/dynamics/algorithms/from_start.h"
+#include "cora/dynamics/algorithms/krylov.h"
+#include "cora/dynamics/algorithms/linear_identify.h"
+#include "cora/dynamics/algorithms/linear_reach.h"
+#include "cora/dynamics/algorithms/linear_simulate.h"
+#include "cora/dynamics/algorithms/linear_verify.h"
+#include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/algorithms/wrapping_free.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/options_by_name.h"
+#include "cora/global/sparse_matrix.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <ostream>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace cora::dynamics {
+// Results -----------------------------------------------------------------------------------------
+
+/// A trajectory that violates a specification: the state at time 0 and the time it is violated.
+struct Falsification {
+    /// The initial state of the counterexample.
+    Tensor x0;
+    /// The time at which the counterexample violates the specification.
+    double time;
+};
+
+/// The outcome of verify.
+struct VerifyResult {
+    /// Whether the specification holds for every reachable state.
+    bool verified = false;
+    double computation_time = 0; ///< seconds spent
+    int iterations = 0;          ///< passes of the adaptive loop
+    double time_step = 0;        ///< the step size of the last pass
+    int num_steps = 0;           ///< the number of steps of the last pass
+    /// A counterexample, if the specification was violated.
+    std::optional<Falsification> falsification;
+};
+
+/// What the input u(t) in U adds over one step, and the curvature of the input. With U = c + U0
+/// (U0 centered): the constant part is B c and the time-varying part B U0.
+struct InputSolution {
+    sets::Zonotope PU;     ///< time-varying solution at t = time_step, centered at the origin
+    Tensor Pu;             ///< constant-input solution at t = time_step (n)
+    sets::Zonotope Cinput; ///< curvature enlargement of the constant input
+};
+
+/// What canonical_form returns: the system with B = I, the centered input set B (U - c) and the
+/// constant input B (c + u_vec) (n, K).
+struct CanonicalForm;
+
+/// The homogeneous solution of one step: e^{A dt} X at the end of the
+/// step, the enclosure of the whole step, and the curvature enlargement F X it contains.
+struct HomogeneousSolution {
+    /// The solution at the end of the step.
+    sets::Zonotope time_point;
+    /// The solution over the step.
+    sets::Zonotope time_interval;
+    /// The curvature error of the state.
+    sets::Zonotope state_curvature;
+};
+
+/// The solution of one step for the constant input u: the set at the
+/// end of the step, the curvature enlargement G u, and the enclosure conv(0, Ptp) + G u.
+struct ConstantSolution {
+    /// The solution at the end of the step.
+    sets::Zonotope time_point;
+    /// The curvature error of the input.
+    sets::Zonotope input_curvature;
+    /// The solution over the step.
+    sets::Zonotope time_interval;
+};
+
+/// The solution of one step with a constant input: the
+/// set at the end, the part of the input, the enclosure of the step and the two curvatures.
+struct AffineSolution {
+    /// The solution at the end of the step.
+    sets::Zonotope time_point;
+    /// The constant part of the input solution.
+    sets::Zonotope constant;
+    /// The solution over the step.
+    sets::Zonotope time_interval;
+    /// The curvature error of the state.
+    sets::Zonotope state_curvature;
+    /// The curvature error of the input.
+    sets::Zonotope input_curvature;
+};
+
+/// One step of reach: the reachable sets
+/// at the end and over the step, then the homogeneous solutions (time point, interval), the
+/// time-varying and the constant part of the input, and the two curvatures.
+struct OneStep {
+    /// The solution at the end of the step.
+    sets::Zonotope time_point;
+    /// The solution over the step.
+    sets::Zonotope time_interval;
+    /// The homogeneous solution at the end of the step.
+    sets::Zonotope homogeneous_time_point;
+    /// The homogeneous solution over the step.
+    sets::Zonotope homogeneous_time_interval;
+    /// The time-varying part of the input solution.
+    sets::Zonotope time_varying;
+    /// The constant part of the input solution.
+    sets::Zonotope constant;
+    /// The curvature error of the state.
+    sets::Zonotope state_curvature;
+    /// The curvature error of the input.
+    sets::Zonotope input_curvature;
+};
+
+/// What trajectory_error returns: the set that encloses the error
+/// of the linearized trajectory, and the boxes of the coefficients and the offset it gives n' x.
+struct TrajectoryError {
+    /// The error set of the step.
+    sets::Zonotope error;
+    /// The interval c-tilde of the Krylov error bound.
+    sets::Interval c_tilde;
+    /// The interval d-tilde of the Krylov error bound.
+    sets::Interval d_tilde;
+};
+
+/// What a step carries to the next: the
+/// homogeneous sets over the step and at its end, the first input solution (aux), the sum of the
+/// input solutions so far (par; a box if wrapping-free) and the constant input (trans).
+struct ReachState {
+    /// The homogeneous solution of the step.
+    sets::Zonotope homogeneous;
+    /// The homogeneous solution at the end of the step.
+    sets::Zonotope homogeneous_time_point;
+    /// The auxiliary set of the input solution.
+    sets::Zonotope aux;
+    /// The set of the parameter-dependent part of the input.
+    sets::Zonotope par;
+    /// The set of the translation of the input.
+    sets::Zonotope trans;
+};
+
+/// The sets of one step of init_reach or post with the state for the next.
+struct ReachStep {
+    /// The reachable set over the step.
+    sets::Zonotope time_interval;
+    /// The reachable set at the end of the step.
+    sets::Zonotope time_point;
+    /// The state that the next step starts from.
+    ReachState state;
+};
+
+class NonlinearSys;
+class LinearSysDT;
+struct LinearFit;
+
+
+// The System --------------------------------------------------------------------------------------
+
+/// The linear system x' = A x + B u, y = C x.
+class LinearSys : public ContDynamics {
+  private:
+    /// The dense A of a sparse system, formed once and shared by the copies of the system.
+    struct DenseA {
+        std::once_flag once;
+        Tensor A;
+    };
+
+
+    // Data ----------------------------------------------------------------------------------------
+
+    Tensor A_; ///< the state matrix (n, n); undefined for a sparse system
+    std::shared_ptr<const SparseMatrix> A_sparse_; ///< the sparse A; null for a dense system
+    std::shared_ptr<DenseA> dense_A_;              ///< the dense A of a sparse system, once formed
+    std::optional<Tensor> B_; ///< the input matrix (n, m); none for an autonomous system
+    std::optional<Tensor> C_; ///< the output matrix (p, n); none: the identity
+
+  public:
+    // Construction --------------------------------------------------------------------------------
+
+    /// The autonomous system x' = A x, A (..., n, n).
+    explicit LinearSys(Tensor A);
+
+    /// x' = A x + B u with the output y = C x (C empty: y = x); A is a single matrix here.
+    LinearSys(Tensor A, Tensor B, std::optional<Tensor> C = std::nullopt);
+
+    /// The same with a sparse A (n, n): reach with alg::Krylov uses only its products with
+    /// vectors; any other operation forms the dense A (like B) once, when it first needs it.
+    LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C = std::nullopt);
+
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    /// The dense A (formed on first use for a sparse system).
+    const Tensor &A() const;
+    /// The sparse A of a system built from one, else null.
+    const SparseMatrix *A_sparse() const noexcept { return A_sparse_.get(); }
+
+    /// The input matrix B (n, m), if there is one.
+    const std::optional<Tensor> &B() const noexcept { return B_; }
+
+    /// The output matrix C (p, n), if there is one.
+    const std::optional<Tensor> &C() const noexcept { return C_; }
+
+
+    // Operators -----------------------------------------------------------------------------------
+
+    /// Whether two linear systems are equal.
+    bool operator==(const LinearSys &other) const { return isequal(other); }
+
+    /// Whether two linear systems differ.
+    bool operator!=(const LinearSys &other) const { return !isequal(other); }
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The text that describes the system: its equations and matrices; also operator<< and, in
+    /// Python, repr.
+    std::string display() const;
+
+    /// A random system with B (n, m), C (p, n) and the eigenvalues of A in a box of the complex
+    /// plane: n in 4..10, m in 1..3, p in 1..2 by default, the real parts
+    /// in real_interval and the imaginary parts up to the smaller bound of imaginary_interval.
+    static LinearSys
+    generate_random(Rng &rng, std::optional<int64_t> state_dimension = std::nullopt,
+                    std::optional<int64_t> input_dimension = std::nullopt,
+                    std::optional<int64_t> output_dimension = std::nullopt,
+                    const std::optional<sets::Interval> &real_interval = std::nullopt,
+                    const std::optional<sets::Interval> &imaginary_interval = std::nullopt);
+
+    /// Whether B = I and C = I (square, equal entries; without B, never; without C, as C = I),
+    /// the form canonical_form produces.
+    bool is_canonical_form() const;
+
+    /// Equal if the matrices agree entrywise (A, B, C), up to tol (default: the repository
+    /// tolerance); operator== and != use the default.
+    bool isequal(const LinearSys &other, Tol tol = std::nullopt) const;
+
+    /// The system sampled with the step time_step, inputs held over a step:
+    /// e^{A dt} and the integral of e^{A s} B over the step, from one exponential of [A B; 0 0].
+    LinearSysDT linear_sys_dt(double time_step) const;
+
+    /// The system as a NonlinearSys, x' = A x; NonlinearSys has no inputs
+    /// and no output map, so a system with B or a C other than the identity is refused with
+    /// Error::not_supported. Not a batch of systems.
+    NonlinearSys nonlinear_sys() const;
+
+    /// Checks a problem against the system, as reach does: the initial set, the input set and
+    /// t_final. Algorithms registered from Python get the same checks.
+    void validate(const ReachProblem<> &problem) const;
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    /// Trajectories from the points initial_state (..., N, n) at the times k*time_step (without it,
+    /// every max_step): exact, with constant inputs (needs B) as rows (N, m) or one vector (m).
+    /// One trajectory per start point (leading dimensions flattened, row-major).
+    Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
+
+    /// The simulate of every system (the default algorithm), beside those with an algorithm.
+    // NOLINTBEGIN(clones): the one line that every system with its own simulate has
+    using Dynamics::simulate;
+    // NOLINTEND(clones)
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate", "alg")) and
+    /// its options by name.
+    Trajectory simulate(const SimulationProblem &problem, std::string_view name,
+                        const Options &options = {}) const;
+
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
+    /// the problem and the options are checked as for a built-in algorithm.
+    Trajectory
+    simulate(const SimulationProblem &problem,
+             const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) const;
+
+    /// simulate from `num_samples` random points of initial_set (any set), with as many random
+    /// constant inputs of input_set if given; the problem is that of reach. rng is a fresh
+    /// Rng(kSeed) if left out, and a time_step of 0 gives every step (dense output).
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
+                               const alg::LinearSimulate &alg, int64_t num_samples, Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed): the trajectories are the same at each call.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
+                               const alg::LinearSimulate &alg, int64_t num_samples) const;
+
+    /// The default algorithm, dense output, with the generator rng.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
+                               Rng &rng) const;
+
+    /// The default algorithm and a fresh Rng(kSeed).
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.simulate_random", "alg"))
+    /// and its options by name.
+    Trajectory simulate_random(const ReachProblem<sets::Set> &problem, std::string_view name,
+                               int64_t num_samples, Rng &rng, const Options &options = {}) const;
+
+
+    /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
+    Trajectory
+    simulate_random(const ReachProblem<sets::Set> &problem,
+                    const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                    int64_t num_samples, Rng &rng) const;
+
+    /// The same from a fresh Rng(kSeed).
+    Trajectory
+    simulate_random(const ReachProblem<sets::Set> &problem,
+                    const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                    int64_t num_samples) const;
+
+
+    // Reachability --------------------------------------------------------------------------------
+
+    /// The homogeneous solution plus the constant input u (n).
+    AffineSolution affine_solution(const sets::Zonotope &X, const Tensor &u, double time_step,
+                                   int taylor_terms) const;
+
+    /// The system with B = I, the centered input set B (U - c) and the constant input
+    /// B (c + u_vec); u_vec (m, K) is one constant input per step (default 0).
+    CanonicalForm canonical_form(const sets::Zonotope &U,
+                                 const std::optional<Tensor> &u_vec = std::nullopt) const;
+
+    /// The interval matrix G(A, time_step, taylor_terms) that encloses the curvature of the input
+    /// solution: multiplied with u, it bounds what the input does between two time points.
+    sets::Interval correction_matrix_input(double time_step, int taylor_terms) const;
+
+    /// The interval matrix F(A, time_step, taylor_terms) that encloses the curvature of the
+    /// trajectories between two time points when multiplied with the set at the first.
+    sets::Interval correction_matrix_state(double time_step, int taylor_terms) const;
+
+    /// The error that the input solution picks up over a step, enclosed adaptively: the Taylor
+    /// series of Vdyn is cut where the gain falls below
+    /// zeta_tabs, or at taylor_terms >= 2 if given.
+    sets::Zonotope error_solution_adaptive(const sets::Zonotope &Vdyn,
+                                           const std::optional<sets::Zonotope> &Vstat,
+                                           double time_step, double zeta_tabs,
+                                           std::optional<int> taylor_terms = std::nullopt) const;
+
+    /// The error box [-W, W] of the series sum_{i<=taylor_terms} |A|^i dt^i / i! against
+    /// e^{|A| dt}; multiplied with dt it bounds the truncated series of the input.
+    sets::Interval expm_remainder(double time_step, int taylor_terms) const;
+
+    /// e^{A dt} X, the enclosure of the step and F X.
+    HomogeneousSolution homogeneous_solution(const sets::Zonotope &X, double time_step,
+                                             int taylor_terms) const;
+
+    /// The first step of the algorithm "standard" or "wrapping_free" from Rinit with the input
+    /// set U and the constant input u_trans (m); post continues from its state.
+    ReachStep init_reach(const sets::Zonotope &R_init, const std::optional<sets::Zonotope> &U,
+                         const std::optional<Tensor> &u_trans, const alg::LinearReach &alg) const;
+
+    /// What the input u(t) in U (needs B) adds over one step of reach.
+    InputSolution input_solution(const sets::Zonotope &U, double time_step, int taylor_terms) const;
+
+    /// One step of reach from X with the input set U and the constant input u (n); the state is
+    /// one block. Not a batch of systems.
+    OneStep one_step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u,
+                     double time_step, int taylor_terms) const;
+
+    /// The output sets y = C x of every set of R (R itself without C).
+    ReachSet<> output_set(const ReachSet<> &R) const;
+
+    /// The solution of one step for a constant input in U:
+    /// A^-1 (e^{A dt} - I) U if A is invertible, else the truncated series. Not a batch.
+    ConstantSolution particular_solution_constant(const sets::Zonotope &U, double time_step,
+                                                  int taylor_terms) const;
+
+    /// The solution at the end of the step of the input u(t) in U, whose terms A^i are kept
+    /// apart; U is a set of the state space.
+    sets::Zonotope particular_solution_time_varying(const sets::Zonotope &U, double time_step,
+                                                    int taylor_terms) const;
+
+    /// The step after state: the algorithm of alg, whose time_step and
+    /// taylor_terms are those of init_reach.
+    ReachStep post(const ReachState &state, const alg::LinearReach &alg) const;
+
+    /// The reachable sets from problem.initial_set to t_final, for every u(t) in
+    /// problem.input_set (needs B), by the algorithm (alg::Standard, alg::Krylov, one of one's
+    /// own); Krylov's sets are those of the output.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.reach", "alg")) and its
+    /// options by name.
+    ReachSet<> reach(const ReachProblem<> &problem, std::string_view name,
+                     const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<LinearSys>> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<> reach(const ReachProblem<> &,
+                     const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
+    /// As reach, but each step's time-interval set is passed to on_time_interval and nothing is
+    /// stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the returned ReachSet has
+    /// no sets. The algorithm must go step by step (Error::not_supported otherwise).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg,
+                     const std::function<void(const sets::Zonotope &)> &on_time_interval) const;
+
+    /// The error of the trajectories of x' = A x + u from R0 against their linearization at t_c,
+    /// for t in [t_min, t_max]; f holds the flow (dim) at the start and
+    /// the end (one entry: the same), the series stops at `order` >= 1; u and n are vectors (dim).
+    TrajectoryError trajectory_error(const std::vector<Tensor> &f, const Tensor &u,
+                                     const sets::Zonotope &R0, double t_min, double t_max,
+                                     double t_c, int order, const Tensor &n) const;
+
+    /// Checks the arguments that every step operation shares: X in the state space, time_step > 0,
+    /// taylor_terms >= 1; op names the operation in the message.
+    void validate_step(const char *op, const sets::Zonotope &X, double time_step,
+                       int taylor_terms) const;
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    /// Whether every specification holds for the outputs y = C x (+ B u reached from the initial
+    /// set and the input set) up to t_final. `specs` are over the output space.
+    VerifyResult verify(const ReachProblem<> &problem,
+                        const std::vector<specification::Specification> &specs,
+                        const alg::LinearVerify &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.verify", "alg")) and its
+    /// options by name.
+    VerifyResult verify(const ReachProblem<> &problem,
+                        const std::vector<specification::Specification> &specs,
+                        std::string_view name, const Options &options = {}) const;
+
+    /// The same for an algorithm of one's own, whose run(sys, problem, specs) decides; the problem
+    /// and the options are checked as for a built-in algorithm.
+    VerifyResult
+    verify(const ReachProblem<> &problem, const std::vector<specification::Specification> &specs,
+           const alg::Algorithm<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                             const std::vector<specification::Specification> &)>
+               &alg) const;
+
+
+    // Conformance and identification --------------------------------------------------------------
+
+    /// The system x' = A x + B u + c fit to trajectories, resampled at their mean
+    /// time step; c comes apart, as LinearSys has no constant input.
+    static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.identify", "alg")) and
+    /// its options by name.
+    static LinearFit identify(const Trajectory &trajectories, std::string_view name,
+                              const Options &options = {});
+
+    /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
+    static LinearFit identify(const Trajectory &trajectories,
+                              const alg::Algorithm<LinearFit(const Trajectory &)> &alg);
+
+  protected:
+    // Implementation of ContDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
+    int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
+    int64_t output_dim_impl() const override { return C_ ? C_->shape()[0] : dim(); }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
+    Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
+    Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
+                     const Tensor &offset) const override;
+
+  private:
+    // Private -------------------------------------------------------------------------------------
+
+    /// The points of simulate per time point, each (..., N, n).
+    std::vector<Tensor> simulate_points(const SimulationProblem &problem,
+                                        const alg::LinearSimulate &alg) const;
+};
+
+/// Prints the matrices of the linear system.
+std::ostream &operator<<(std::ostream &out, const LinearSys &sys);
+
+/// canonical_form's result; defined after LinearSys, which it holds.
+struct CanonicalForm {
+    /// The linear system of the reach-avoid problem.
+    LinearSys sys;
+    /// The input set U.
+    sets::Zonotope U;
+    /// The constant input u.
+    Tensor u;
+};
+
+/// What identify returns: the system and its constant input c (n), x' = A x + B u + c.
+struct LinearFit {
+    /// The linear system of the sampled problem.
+    LinearSys sys;
+    /// The constant offset c.
+    Tensor c;
+};
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

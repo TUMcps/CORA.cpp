@@ -19,7 +19,7 @@
 //           std::vector<OptionInfo> infos = describe_fields<S>();
 //           std::string hint = did_you_mean("time_stp", {"time_step", "t_final"});
 //
-// See also: cont_dynamics/cont_dynamics.h, cont_dynamics/algorithms/common_options.h
+// See also: dynamics/cont_dynamics.h, dynamics/algorithms/common_options.h
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026

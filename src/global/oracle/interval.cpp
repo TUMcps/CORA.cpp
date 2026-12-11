@@ -12,10 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/interval/interval.h"
 
 #include "cora/global/oracle/request.h"
 

@@ -14,7 +14,7 @@
 // Crossing:
 //           gather() returns the set as a cora::sets::ConPolyZono, exactly, or throws
 //
-// See also: lean/poly_zonotope.h, lean/request.h, cora/cont_set/con_poly_zono/con_poly_zono.h
+// See also: lean/poly_zonotope.h, lean/request.h, cora/sets/con_poly_zono/con_poly_zono.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -27,15 +27,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
 #include <string>

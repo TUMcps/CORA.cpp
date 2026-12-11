@@ -67,7 +67,7 @@ else()
   set(report_comment "")
 endif()
 # The files a line covers go into a file, one per line and per configuration: a folder's object
-# list passes cmd.exe's 8191 characters on Windows (src/cont_set/interval/ alone has 105 objects).
+# list passes cmd.exe's 8191 characters on Windows (src/sets/interval/ alone has 105 objects).
 function(cora_report name covers stamp label bold previous)
   set(list_file "${CMAKE_BINARY_DIR}/progress/${name}-$<CONFIG>.txt")
   file(GENERATE OUTPUT "${list_file}" CONTENT "${covers}")

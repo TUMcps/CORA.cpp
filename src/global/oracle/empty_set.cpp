@@ -12,12 +12,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/empty_set.h"
-#include "cont_set/empty_set/private/priv_is_empty_set.h"
-#include "cora/cont_set/cont_set.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/sets/cont_set.h"
+#include "sets/empty_set/private/priv_is_empty_set.h"
 
 #include "cora/global/oracle/fullspace.h"
 #include "cora/global/oracle/request.h"

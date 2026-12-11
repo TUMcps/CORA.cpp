@@ -13,8 +13,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_poly_power.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/error.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include "cora/global/tensor/tolerance.h"
 

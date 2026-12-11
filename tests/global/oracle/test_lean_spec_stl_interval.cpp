@@ -32,13 +32,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/specification/stl_interval.h"
 #include "oracle_testing.h"
 #include "testing.h"

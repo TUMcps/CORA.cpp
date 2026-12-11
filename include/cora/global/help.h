@@ -42,7 +42,7 @@
 //           sentence - the first sentence of the comment of the declaration, "" if there is none
 //           names - every name that help takes, in the dot form
 //
-// See also: registry.h, cont_dynamics/algorithms/register_algorithm.h
+// See also: registry.h, dynamics/algorithms/register_algorithm.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026

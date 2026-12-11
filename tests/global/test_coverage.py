@@ -60,8 +60,8 @@ class Checker(unittest.TestCase):
 
     def test_a_tag_naming_no_row_fails(self):
         text = SOURCE.replace("\nint x;", "// CORA: contSet/@zonotope/nope.m\n\nint x;")
-        write(self.root, "src/cont_set/zonotope/plus.cpp", text)
-        self.assert_fails("src/cont_set/zonotope/plus.cpp:6: `contSet/@zonotope/nope.m` names no inventory row")
+        write(self.root, "src/sets/zonotope/plus.cpp", text)
+        self.assert_fails("src/sets/zonotope/plus.cpp:6: `contSet/@zonotope/nope.m` names no inventory row")
 
     # a tag that is no CORA file
     def test_a_tag_that_is_no_cora_file_fails(self):
@@ -80,8 +80,8 @@ class Checker(unittest.TestCase):
         self.assertNotIn("oracle_debt", (self.root / "docs/coverage/status.json").read_text())
 
     def test_an_operation_without_a_tag_fails(self):
-        write(self.root, "src/cont_set/zonotope/center.cpp", "// center - the center\n\nint y;\n")
-        self.assert_fails("src/cont_set/zonotope/center.cpp: names no CORA file")
+        write(self.root, "src/sets/zonotope/center.cpp", "// center - the center\n\nint y;\n")
+        self.assert_fails("src/sets/zonotope/center.cpp: names no CORA file")
 
     # every implementation file of src/ is tagged, not only the operations
     def test_a_private_implementation_file_without_a_tag_fails(self):
@@ -89,7 +89,7 @@ class Checker(unittest.TestCase):
         self.assert_fails("src/global/tensor/helper.cpp: names no CORA file")
 
     def test_a_reason_instead_of_a_tag_passes(self):
-        write(self.root, "src/cont_set/zonotope/center.cpp", "// center - the center\n//\n"
+        write(self.root, "src/sets/zonotope/center.cpp", "// center - the center\n//\n"
               "// CORA.cpp only: batching\n\nint y;\n")
         self.assertEqual(self.check(), ([], []))
 
@@ -115,8 +115,8 @@ class Checker(unittest.TestCase):
         self.assertEqual(rows["contSet/zonotope/plus"], "ported")
 
     def test_a_row_becoming_oracle_debt_fails_unless_accepted(self):
-        write(self.root, "src/cont_set/zonotope/center.cpp", CENTER)
-        write(self.root, "tests/cont_set/zonotope/test_zonotope_center.cpp",
+        write(self.root, "src/sets/zonotope/center.cpp", CENTER)
+        write(self.root, "tests/sets/zonotope/test_zonotope_center.cpp",
               CPP_TEST.replace("plus", "center"))
         write(self.root, "tests/python/test_center.py",
               PY_TEST.replace("plus", "center").replace("test_zonotope", "test_center"))
@@ -135,8 +135,8 @@ class Checker(unittest.TestCase):
 
     def test_a_row_not_comparable_with_cora_lean_is_no_oracle_debt(self):
         # `center` is ported, CORALean has it: debt, until it is listed as not comparable
-        write(self.root, "src/cont_set/zonotope/center.cpp", CENTER)
-        write(self.root, "tests/cont_set/zonotope/test_zonotope_center.cpp",
+        write(self.root, "src/sets/zonotope/center.cpp", CENTER)
+        write(self.root, "tests/sets/zonotope/test_zonotope_center.cpp",
               CPP_TEST.replace("plus", "center"))
         write(self.root, "tests/python/test_center.py",
               PY_TEST.replace("plus", "center").replace("test_zonotope", "test_center"))
@@ -266,8 +266,8 @@ def make_tree(root, lean=True):
     write(root, "docs/coverage/cora-inventory.json", json.dumps(INVENTORY))
     if lean:
         write(root, "docs/coverage/coralean-status.json", json.dumps(LEAN))
-    write(root, "src/cont_set/zonotope/plus.cpp", SOURCE)
-    write(root, "tests/cont_set/zonotope/test_zonotope_plus.cpp", CPP_TEST)
+    write(root, "src/sets/zonotope/plus.cpp", SOURCE)
+    write(root, "tests/sets/zonotope/test_zonotope_plus.cpp", CPP_TEST)
     write(root, "tests/python/test_zonotope.py", PY_TEST)
     write(root, "tests/global/oracle/test_lean_plus.cpp", ORACLE_TEST)
     problems, _ = cov.run(root, check=False)

@@ -47,10 +47,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/specification.h"
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/set.h"
 #include "cora/specification/stl.h"
 
 #include <cmath>

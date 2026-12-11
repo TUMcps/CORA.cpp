@@ -1,0 +1,281 @@
+// test_nonlinear_sys_reach - nonlinearSys reach: exact on a linear system, and simulations of the
+//
+// van der Pol oscillator, also forced by an input, stay inside the enclosures
+
+// Authors:       Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
+// CORA: contDynamics/@contDynamics/reach.m
+// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
+// CORA: contDynamics/@nonlinearSys/initReach.m
+// CORA: contDynamics/@nonlinearSys/post.m
+// PROPERTY: contDynamics/@contDynamics/linReach.m
+// PROPERTY: contDynamics/@nonlinearSys/initReach.m
+// PROPERTY: contDynamics/@nonlinearSys/post.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+NonlinearSys van_der_pol() {
+    return NonlinearSys(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{x[1], (1 - x[0] * x[0]) * x[1] - x[0]};
+        },
+        2);
+}
+
+Zonotope van_der_pol_start() {
+    return Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
+}
+
+/// Whether the row j of the points (N, n) lies in the interval enclosure of Z, up to `tol`.
+bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, double tol) {
+    const Interval I = Z.interval();
+    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        const double v = points[std::size_t(j) * lo.size() + i];
+        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) {
+            return false; // a NaN is outside
+        }
+    }
+    return true;
+}
+
+/// x' = A x is what linear_sys solves: the time-point sets agree up to the Taylor series.
+void a_linear_system_gives_the_linear_result(const std::string &b) {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{-0.1 * x[0] + x[1], -x[0] - 0.1 * x[1]};
+        },
+        2);
+    const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 1.0},
+                                   alg::Linearization{.time_step = 0.05, .taylor_terms = 8});
+    const ReachSet<> linear = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
+                                  .reach({.initial_set = X0, .t_final = 1.0},
+                                         alg::Standard{.time_step = 0.05, .taylor_terms = 8});
+    check(R.time_interval.size() == 20 && R.time_point.size() == 21, b + ": 20 steps");
+    const std::vector<double> a = R.time_point.back().interval().sup().data();
+    const std::vector<double> c = linear.time_point.back().interval().sup().data();
+    check(std::abs(a[0] - c[0]) < 1e-6 && std::abs(a[1] - c[1]) < 1e-6,
+          b + ": the last set is that of linear_sys");
+}
+
+/// Trajectories from random and from extreme points of the start set stay inside: at the time
+/// points in the point sets, and at five times per step in the sets over the step.
+void simulations_stay_in_the_enclosures(const std::string &b) {
+    const double dt = 0.005;
+    const NonlinearSys sys = van_der_pol();
+    const Zonotope X0 = van_der_pol_start();
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0},
+                                   alg::Linearization{.time_step = dt, .taylor_terms = 4});
+    check(R.time_point.size() == R.time_interval.size() + 1, b + ": a point set more than steps");
+
+    cora::Rng rng(1);
+    for (const std::string type : {"standard", "extreme"}) {
+        const Tensor x0 = X0.rand_point(30, type, rng); // rows (N, n)
+        const std::vector<Tensor> x = sys.simulate({.initial_state = x0, .t_final = 2.0},
+                                                   alg::RungeKutta4{.time_step = dt / 5})
+                                          .points();
+        int outside = 0;
+        for (std::size_t k = 0; k < x.size(); ++k) {
+            const std::size_t step = std::min(k / 5, R.time_interval.size() - 1);
+            const std::vector<double> d = x[k].data();
+            for (int j = 0; j < 30; ++j) {
+                outside += !in_box(R.time_interval[step], d, j, 1e-9);
+                // every sampled trajectory stays in its enclosures
+                if (k % 5 == 0) {
+                    outside += !in_box(R.time_point[k / 5], d, j, 1e-9);
+                }
+            }
+        }
+        check(outside == 0,
+              b + ": " + type + " points left the enclosure " + std::to_string(outside) + " times");
+    }
+}
+
+/// The enclosures are usable: over a whole period of the oscillation the interval enclosure stays
+/// small.
+void the_enclosure_stays_tight(const std::string &b) {
+    const ReachSet<> R =
+        van_der_pol().reach({.initial_set = van_der_pol_start(), .t_final = 6.74},
+                            alg::Linearization{.time_step = 0.005, .taylor_terms = 4});
+    double widest = 0;
+    for (const Zonotope &Z : R.time_interval) {
+        const Interval box = Z.interval();
+        const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+        widest = std::max({widest, hi[0] - lo[0], hi[1] - lo[1]});
+    }
+    check(widest < 2.5, b + ": the widest interval is " + std::to_string(widest));
+}
+
+void the_zonotope_order_limits_the_generators(const std::string &b) {
+    const ReachSet<> R = van_der_pol().reach(
+        {.initial_set = van_der_pol_start(), .t_final = 1.0},
+        alg::Linearization{.time_step = 0.02, .taylor_terms = 4, .zonotope_order = 3});
+    // CORA reduces in post, so the sets of the first step keep all their generators
+    int64_t most = 0;
+    for (std::size_t k = 2; k < R.time_point.size(); ++k) {
+        most = std::max(most, R.time_point[k].nr_generators());
+    }
+    check(most <= 3 * 2, b + ": at most order * n = 6 generators, found " + std::to_string(most));
+}
+
+/// The forced van der Pol oscillator x0' = x1, x1' = (1 - x0^2) x1 - x0 + u, u in [-0.1, 0.1]:
+/// trajectories with random constant inputs stay in the enclosures, at tensor orders 2 and 3.
+void forced_simulations_stay_in_the_enclosures(const std::string &b) {
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 1);
+    const Zonotope X0 = van_der_pol_start(), U(Tensor({0.0}), Tensor({{0.1}}));
+    for (int order : {2, 3}) {
+        const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
+                                       alg::Linearization{.time_step = 0.01,
+                                                          .taylor_terms = 4,
+                                                          .zonotope_order = 20,
+                                                          .tensor_order = order,
+                                                          .error_order = 5,
+                                                          .intermediate_order = 10});
+        // random runs under constant inputs
+        cora::Rng rng(7);
+        const std::vector<Tensor> x =
+            sys.simulate_random({.initial_set = Set(X0), .input_set = U, .t_final = 1.0},
+                                alg::RungeKutta4{.time_step = 0.01}, 20, rng)
+                .points();
+        int outside = 0;
+        // every sampled state lies in the interval enclosure of its time-point set
+        for (std::size_t k = 0; k < x.size(); ++k) {
+            const std::vector<double> d = x[k].data();
+            for (int j = 0; j < 20; ++j) {
+                outside += !in_box(R.time_point[k], d, j, 1e-9);
+            }
+        }
+        check(outside == 0, b + ": tensor order " + std::to_string(order) + ": " +
+                                std::to_string(outside) + " points outside");
+    }
+}
+
+// each invalid argument makes reach throw instead of running
+void wrong_arguments_are_described(const std::string &b) {
+    const NonlinearSys sys = van_der_pol();
+    const Zonotope X0 = van_der_pol_start();
+    check(test::throws([&] {
+              sys.reach({.initial_set = X0, .t_final = 1.0}, alg::Linearization{.time_step = 0.0});
+          }),
+          b + ": time step 0");
+    check(test::throws([&] {
+              sys.reach({.initial_set = X0, .t_final = 10.0}, alg::Linearization{.time_step = 5.0});
+          }),
+          b + ": a step that is too large");
+    const Zonotope wrong_dim(Tensor({1.0, 2.0, 3.0}), Tensor::eye(3));
+    check(test::throws([&] {
+              sys.reach({.initial_set = wrong_dim, .t_final = 1.0},
+                        alg::Linearization{.time_step = 0.01});
+          }),
+          b + ": a set of another dimension");
+    check(test::throws([&] {
+              // zonotope_order = 0 is not a valid reduction order
+              sys.reach(
+                  {.initial_set = X0, .t_final = 1.0},
+                  alg::Linearization{.time_step = 0.01, .taylor_terms = 4, .zonotope_order = 0});
+          }),
+          b + ": zonotope order 0");
+    check(test::throws([&] {
+              sys.reach({.initial_set = X0, .t_final = 1.0},
+                        alg::Linearization{.time_step = 0.01, .tensor_order = 3});
+          }),
+          b + ": tensor order 3 without its orders");
+}
+
+/// An input set is refused (no inputs); with the checks off the sets are the same.
+void checks_and_their_switch() {
+    const NonlinearSys sys = NonlinearSys(
+        [](const std::vector<Expr> &x) {
+            {
+                return std::vector<Expr>{{x[1], -x[0]}};
+            }
+        },
+        2);
+    const Zonotope X0 = Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    check(test::raises(
+              [&] {
+                  sys.reach({.initial_set = X0, .input_set = X0, .t_final = 1},
+                            alg::Linearization{.time_step = 0.1});
+              },
+              Error::not_supported),
+          "reach: an input set");
+    // a field of the problem that the system does not use is refused, not ignored
+    check(test::raises(
+              [&] {
+                  sys.reach({.initial_set = X0, .t_final = 1, .disturbance_set = X0},
+                            alg::Linearization{.time_step = 0.1});
+              },
+              Error::not_supported),
+          "reach: a disturbance set");
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 0.5};
+    // the center of the last set, with the checks on and off
+    const Tensor on =
+        (sys.reach(problem, alg::Linearization{.time_step = 0.1}).time_point.back()).center();
+    ChecksScope off(false);
+    check(test::close(
+              (sys.reach(problem, alg::Linearization{.time_step = 0.1}).time_point.back()).center(),
+              on, 0),
+          "reach: the same with the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        a_linear_system_gives_the_linear_result(b);
+        simulations_stay_in_the_enclosures(b);
+        if (b == "eigen") {
+            the_enclosure_stays_tight(b); // the slowest test, on one backend
+        }
+        the_zonotope_order_limits_the_generators(b);
+        forced_simulations_stay_in_the_enclosures(b);
+        wrong_arguments_are_described(b);
+    });
+    checks_and_their_switch();
+    return test::finish("nonlinearSys reach");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

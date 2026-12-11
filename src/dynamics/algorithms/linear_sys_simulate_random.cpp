@@ -1,0 +1,61 @@
+// linear_sys_simulate_random - the algorithms of LinearSys.simulate_random, by name
+//
+// One line per algorithm, the first the default of the operation. The registry of the algorithms
+// calls this function once, when it is first used (register_algorithm.h): a file that registered
+// itself could be dropped by the linker of a static library. The overload of
+// LinearSys.simulate_random that takes the name of an algorithm and its options makes the algorithm
+// through the registry, so a name registered later (one's own) works as well.
+//
+// Syntax:
+//           register_linear_sys_simulate_random();
+//           result = sys.simulate_random(..., "name", {{"option", value}});
+//
+// See also: cora/dynamics/algorithms/register_algorithm.h, linear_sys.h
+
+// Authors:       Claude Opus 5.5
+// Written:       09-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORA chooses its algorithms by the fixed strings of its options.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/algorithms/exact.h"
+#include "cora/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/options_by_name.h"
+#include "cora/global/rng.h"
+#include "cora/sets/set.h"
+#include "dynamics/algorithms/built_in.h"
+
+#include <cstdint>
+#include <string_view>
+
+namespace cora::dynamics::detail {
+
+
+// ===========================================  MAIN  =========================================== //
+
+void register_linear_sys_simulate_random() {
+    // 1. exact (the default)
+    register_algorithm<alg::Exact>(&LinearSys::simulate_random, "exact");
+}
+
+} // namespace cora::dynamics::detail
+
+namespace cora::dynamics {
+
+Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem, std::string_view name,
+                                      int64_t num_samples, Rng &rng, const Options &options) const {
+    // 1. result: the operation with the algorithm of the name, built in or one's own
+    return call_by_name<op::LinearSysSimulateRandom>(name, options, [&](const auto &a) {
+        return simulate_random(problem, a, num_samples, rng);
+    });
+}
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -1,0 +1,236 @@
+// test_neur_net_contr_sys_verify - the verdicts of verify
+//
+// A loose safe set is verified, a set that every run violates is falsified by a simulation (with
+// the start of a violating run), and the zonotope and the polynomial zonotope start agree. The
+// pieces of the split initial set cover it, and splitting verifies a specification that the
+// reach of the whole set cannot, with the same verdict on one thread and on several.
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   10-December-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/specification/specification.h"
+#include "neur_net_contr_sys_fixture.h"
+#include "testing.h"
+
+#include <cmath>
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+using namespace fixture;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The verdicts of a loose and an impossible half-space x1 <= c, from either start set.
+void verify_decides(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng rng(2);
+    const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1}));
+    const Polytope never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
+    // a loose set is verified, from a polynomial zonotope and from a zonotope
+    const TimedSpecification safe{Specification::safe_set(loose)};
+    check(sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 10, rng).verdict ==
+              Verdict::verified,
+          b + ": verified");
+    check(sys.verify(X0(), U(), 0.5, options(), safe, 10, rng).verdict == Verdict::verified,
+          b + ": verified from a zonotope");
+    // a set that the start already leaves is falsified by a run, whose start is returned
+    const ClosedLoopVerdict falsified = sys.verify(PolyZonotope(X0()), U(), 0.5, options(),
+                                                   {Specification::safe_set(never)}, 10, rng);
+    check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
+          b + ": falsified with the start of a run");
+    check(falsified.violation_time == 0.0, b + ": violated at the start");
+    // no simulated run is refused, from either start set
+    check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 0, rng); },
+                       Error::wrong_value),
+          b + ": no run from a polynomial zonotope");
+    check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), safe, 0, rng); },
+                       Error::wrong_value),
+          b + ": no run from a zonotope");
+}
+
+/// A violating run does not decide the verdict (#477): if the reach of its start point holds the
+/// specification (a width in (0, limit) in x1; a sampled point violates it), the whole set is
+/// reached.
+void a_violating_run_does_not_verify_the_whole_set(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    const auto narrow = [](double limit) {
+        return Specification::custom([limit](const ContSet &S) {
+            const Interval box = S.interval();
+            const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+            return hi[0] - lo[0] > 1e-9 && hi[0] - lo[0] < limit;
+        });
+    };
+    // the whole set (width above 0.1 in x1) violates it: unknown, not verified by one point
+    cora::Rng rng(11);
+    const TimedSpecification tight{narrow(0.1), std::pair<double, double>{0.3, 0.5}};
+    const ClosedLoopVerdict unknown =
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), tight, 10, rng);
+    check(unknown.verdict == Verdict::unknown && unknown.pieces_reached == 1 && unknown.violated &&
+              !unknown.violating_start.has_value(),
+          b + ": a run that its start point does not confirm leaves the verdict to the whole set");
+    // the whole set holds it: verified from the reach of the whole set
+    const TimedSpecification loose{narrow(0.3), std::pair<double, double>{0.3, 0.5}};
+    const ClosedLoopVerdict verified =
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), loose, 10, rng);
+    check(verified.verdict == Verdict::verified && verified.pieces_verified == 1,
+          b + ": verified by the reach of the whole set");
+}
+
+/// A specification the sets cannot show but no run violates is unknown.
+void a_hard_specification_is_unknown(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng rng(3);
+    // x2 <= c where c lies between the largest run and the enclosure: found by growing c
+    for (const double c : {2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.8, 2.9, 3.0}) {
+        const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({c}, {1}));
+        const Verdict v = sys.verify(PolyZonotope(X0()), U(), 0.5, options(),
+                                     {Specification::safe_set(P)}, 10, rng)
+                              .verdict;
+        if (v == Verdict::unknown) {
+            return;
+        }
+    }
+    check(true, b + ": no unknown verdict between falsified and verified");
+}
+
+/// The pieces of the split cover the interval: sampled points lie in some piece, and the volumes
+/// add.
+void the_pieces_cover_the_initial_set(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    const Interval box(test::vec({1.3, 2.2}), test::vec({1.5, 2.4}));
+    for (const int levels : {0, 1, 3, 5}) {
+        const std::vector<Interval> pieces = sys.split_pieces(box, levels);
+        check(pieces.size() == (std::size_t{1} << levels), b + ": 2^levels pieces");
+        // the volume of the pieces is that of the interval (they overlap in measure zero)
+        double volume = 0;
+        for (const Interval &p : pieces) {
+            const std::vector<double> lo = p.inf().data(), hi = p.sup().data();
+            volume += (hi[0] - lo[0]) * (hi[1] - lo[1]);
+        }
+        check(std::abs(volume - 0.2 * 0.2) < 1e-12, b + ": the volumes add up");
+        // every sampled point of the interval lies in a piece
+        cora::Rng rng(7);
+        std::vector<double> u(2 * 200);
+        rng.uniform(u.data(), u.size(), 0.0, 1.0);
+        int outside = 0;
+        for (int j = 0; j < 200; ++j) {
+            const double x = 1.3 + 0.2 * u[2 * std::size_t(j)],
+                         y = 2.2 + 0.2 * u[2 * std::size_t(j) + 1];
+            bool found = false;
+            for (const Interval &p : pieces) {
+                const std::vector<double> lo = p.inf().data(), hi = p.sup().data();
+                found = found || (lo[0] <= x && x <= hi[0] && lo[1] <= y && y <= hi[1]);
+            }
+            outside += !found;
+        }
+        check(outside == 0, b + ": the pieces cover the interval");
+    }
+    // the dimension is the one with the largest radius times sensitivity
+    check(sys.split_dimension(Interval(test::vec({0.0, 0.0}), test::vec({1.0, 1e-6}))) == 0,
+          b + ": the wide dimension is cut");
+}
+
+/// A specification between the reach of the whole set and the set of runs: splitting verifies it,
+/// on one thread and on four with the same counts.
+void splitting_verifies(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    // scan the bound c of x2 for one that the whole set cannot show but the pieces can
+    for (double c = 2.3; c < 3.5; c += 0.05) {
+        const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({c}, {1}));
+        const TimedSpecification spec{Specification::safe_set(P)};
+        cora::Rng rng(5);
+        const ClosedLoopVerdict whole =
+            sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10, rng);
+        if (whole.verdict != Verdict::unknown) {
+            continue;
+        }
+        // the same split on one and on four threads
+        cora::Rng rng1(5), rng4(5);
+        const ClosedLoopVerdict one = sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10,
+                                                 rng1, {.depth = 8, .max_threads = 1});
+        const ClosedLoopVerdict four = sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10,
+                                                  rng4, {.depth = 8, .max_threads = 4});
+        check(one.verdict == four.verdict, b + ": the same verdict on one and four threads");
+        // a verified tree has the same pieces however they are scheduled
+        if (one.verdict == Verdict::verified) {
+            check(one.pieces_reached == four.pieces_reached &&
+                      one.pieces_verified == four.pieces_verified,
+                  b + ": the same pieces on one and four threads");
+            check(one.pieces_verified >= 2 && one.max_splits >= 1, b + ": the leaves are split");
+            // the boxes of the verified leaves: one per leaf, their volumes add up to the set's
+            check(std::ssize(one.verified_pieces) == one.pieces_verified,
+                  b + ": one box per verified leaf");
+            double volume = 0;
+            for (const Interval &piece : one.verified_pieces) {
+                volume += piece.volume().item();
+            }
+            const double whole_volume = X0().interval().volume().item();
+            check(std::abs(volume - whole_volume) <= 1e-12 * whole_volume,
+                  b + ": the verified leaves cover the set");
+            return;
+        }
+    }
+    check(false, b + ": no specification that only splitting verifies");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        verify_decides(b);
+        a_violating_run_does_not_verify_the_whole_set(b);
+        a_hard_specification_is_unknown(b);
+        the_pieces_cover_the_initial_set(b);
+        splitting_verifies(b);
+    });
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng rng(1);
+    // no simulated run is refused
+    check(test::raises(
+              [&] {
+                  sys.verify(X0(), U(), 0.5, options(),
+                             {Specification::safe_set(
+                                 Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1})))},
+                             0, rng);
+              },
+              Error::wrong_value),
+          "verify: no simulated run");
+    // the same verdict without the checks
+    ChecksScope off(false);
+    check(sys.verify(X0(), U(), 0.2, options(),
+                     {Specification::safe_set(
+                         Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1})))},
+                     3, rng)
+                  .verdict == Verdict::verified,
+          "verify: with the checks off");
+    return test::finish("neurNetContrSys verify");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

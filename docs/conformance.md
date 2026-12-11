@@ -78,7 +78,7 @@ This replaces CORA's gray-box synthesis (`priv_conform_gray`: `fmincon` or a gen
 the model parameters, each evaluation one linear program) by gradient descent through `conform`:
 `examples/python/example_linear_sys_dt_conform_02_gray_box.py` fits the parameters of the pedestrian
 model with Adam. The gradient is checked against central differences of the solved programs in
-`tests/cont_dynamics/linear_sys_dt/test_linear_sys_dt_conform_torch.cpp` and
+`tests/dynamics/linear_sys_dt/test_linear_sys_dt_conform_torch.cpp` and
 `tests/python/test_linear_sys_dt.py`.
 
 ### The options of `conform`
@@ -204,7 +204,7 @@ first). The first `p` outputs of a run are given.
 
 On torch every operation of the ARX models is differentiable: the size of the reachable sets, a
 simulation error or the ARX model of a state-space system pass gradients to the matrices
-(`tests/cont_dynamics/linear_arx/test_linear_arx_torch.cpp`).
+(`tests/dynamics/linear_arx/test_linear_arx_torch.cpp`).
 
 ## Hybrid automata
 
@@ -249,7 +249,7 @@ switches are planes in any direction, need no tree, and carry hysteresis as it i
 direction of a switch has its own surface). On exact runs of the bouncing ball the identified
 automaton has one location with the ball's flow and its floor, and its runs are closer to the data
 than those of CORA's `identify` (mean distance over the first second below CORA's 0.164,
-`tests/hybrid_dynamics/hybrid_automaton/test_hybrid_automaton_identify.cpp`). On the room heating
+`tests/dynamics/hybrid_automaton/test_hybrid_automaton_identify.cpp`). On the room heating
 it finds the four locations from eight runs. The result depends on how well the runs cover the
 locations: a location seen in few points can merge with another (its flow then fits neither), and
 a run of the automaton that enters a location outside its invariant, away from every observed

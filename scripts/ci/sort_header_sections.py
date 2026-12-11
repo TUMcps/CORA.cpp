@@ -1,7 +1,7 @@
 """sort_header_sections - put the declarations of a class header in the fixed sections (#400), without changing the code
 
-Rewrites the header of every set class (`include/cora/cont_set/<class>/<class>.h`) and dynamics class
-(`cont_dynamics`, `hybrid_dynamics`) as docs/CONTRIBUTING.md says: the data members first, in a `// Data ---`
+Rewrites the header of every set class (`include/cora/sets/<class>/<class>.h`) and dynamics class
+(`include/cora/dynamics/<class>/<class>.h`) as docs/CONTRIBUTING.md says: the data members first, in a `// Data ---`
 section with one member per line, then Construction, Basic, Conversions, Operators and Operations (the
 dynamics classes: Simulation, Reachability, Verification, Conformance and identification), the
 overrides of the base class, and the private members and friends last. Each declaration goes under the

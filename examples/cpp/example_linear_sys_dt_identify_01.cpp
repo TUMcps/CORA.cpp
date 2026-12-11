@@ -19,10 +19,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 

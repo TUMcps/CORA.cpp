@@ -165,27 +165,27 @@ if(NOT MSVC)
   # and sum too, in its host loops and in the sparse products they call.
   file(GLOB_RECURSE sparse_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/sparse_matrix/*.cpp")
   set_source_files_properties(${sparse_sources}
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_krylov_float.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_verify_correction.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_verify_energy.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_verify_ra_support_function.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_set/zonotope/reduce_adaptive.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/hybrid_dynamics/location/private/priv_calc_basis.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/hybrid_dynamics/location/private/priv_defect.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/hybrid_dynamics/location/private/priv_guard_intersect_zono_girard.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_float.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_krylov_lyapunov.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_correction.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_energy.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_exp_ball.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_ra_support_function.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/sets/zonotope/reduce_adaptive.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_calc_basis.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_defect.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/poly_zonotope/private/priv_get_subset.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_set/con_poly_zono/reduce.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_set/con_poly_zono/split.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/cont_set/con_poly_zono/split_longest_gen.cpp"
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/poly_zonotope/private/priv_get_subset.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/reduce.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/split.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/split_longest_gen.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
 endif()
 

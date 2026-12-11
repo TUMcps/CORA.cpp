@@ -123,11 +123,12 @@ NOT_AN_ALG = {
 }
 
 # Directories whose .cpp files are operations, each in a folder named after its class.
-OPERATION_ROOTS = ("src/cont_set/", "src/matrix_set/", "src/cont_dynamics/", "src/specification/",
+OPERATION_ROOTS = ("src/sets/", "src/matrix_set/", "src/dynamics/", "src/specification/",
                    "src/nn/")
 
-# Folders under OPERATION_ROOTS that are no class: the registrations of the algorithms (test_registry)
-NO_CLASS_FOLDERS = ("src/cont_dynamics/algorithms/",)
+# Folders under OPERATION_ROOTS that are no class: the algorithm registrations (test_registry), the hybrid classes
+NO_CLASS_FOLDERS = ("src/dynamics/algorithms/", "src/dynamics/hybrid_automaton/", "src/dynamics/linear_reset/",
+                    "src/dynamics/location/", "src/dynamics/transition/")
 
 # The groups whose class folders stand one level deeper (src/nn/rl/<class>/, as CORA's nn/rl/@class).
 NESTED_GROUPS = ("src/nn/rl/",)
@@ -140,9 +141,12 @@ def in_class_folder(parts):
     return len(parts) == (5 if nested else 4)
 
 # Folders of the public headers of the set classes, systems and specifications (CORA tag).
-CLASS_HEADER_ROOTS = ("include/cora/cont_set/", "include/cora/matrix_set/",
-                      "include/cora/cont_dynamics/", "include/cora/specification/",
+CLASS_HEADER_ROOTS = ("include/cora/sets/", "include/cora/matrix_set/",
+                      "include/cora/dynamics/", "include/cora/specification/",
                       "include/cora/nn/")
+
+# The hybrid classes without a Python binding yet: the Python-test rule did not cover them before #525
+HYBRID_WITHOUT_PYTHON_TEST = ("linear_reset", "location", "transition")
 
 CORA_TAG = re.compile(r"^// (CORA: \S+\.m\b|CORA\.cpp only: \S)")
 
@@ -815,51 +819,51 @@ def takes_no_input(path):
 
 # Tests owed: #385; the list may only shrink: a new file without a test fails.
 TESTS_OWED = (
-    # src/cont_dynamics/nonlin_das_sys
-    "src/cont_dynamics/nonlin_das_sys/constraints.cpp",
-    "src/cont_dynamics/nonlin_das_sys/constraints_columns.cpp",
-    "src/cont_dynamics/nonlin_das_sys/dynamics_columns.cpp",
-    "src/cont_dynamics/nonlin_das_sys/hessian_enclosure.cpp",
-    "src/cont_dynamics/nonlin_das_sys/jacobian.cpp",
-    "src/cont_dynamics/nonlin_das_sys/jacobian_columns.cpp",
-    "src/cont_dynamics/nonlin_das_sys/newton_algebraic.cpp",
-    "src/cont_dynamics/nonlin_das_sys/priv_validate_points.cpp",
-    "src/cont_dynamics/nonlin_das_sys/validate_state.cpp",
-    "src/cont_dynamics/nonlin_das_sys/variables.cpp",
-    # src/cont_dynamics/nonlinear_sys
-    "src/cont_dynamics/nonlinear_sys/dynamics.cpp",
-    "src/cont_dynamics/nonlinear_sys/dynamics_columns.cpp",
-    "src/cont_dynamics/nonlinear_sys/enclosure.cpp",
-    "src/cont_dynamics/nonlinear_sys/hessian.cpp",
-    "src/cont_dynamics/nonlinear_sys/hessian_enclosure.cpp",
-    "src/cont_dynamics/nonlinear_sys/jacobian.cpp",
-    "src/cont_dynamics/nonlinear_sys/jacobian_columns.cpp",
-    "src/cont_dynamics/nonlinear_sys/third_order_enclosure.cpp",
-    "src/cont_dynamics/nonlinear_sys/validate_point.cpp",
-    "src/cont_dynamics/nonlinear_sys/validate_vectors.cpp",
-    "src/cont_dynamics/nonlinear_sys/variables.cpp",
-    # src/cont_dynamics/trajectory
-    "src/cont_dynamics/trajectory/initial_state.cpp",
-    # src/cont_set/con_poly_zono
-    "src/cont_set/con_poly_zono/display_impl.cpp",
-    "src/cont_set/con_poly_zono/empty.cpp",
-    "src/cont_set/con_poly_zono/isequal.cpp",
-    "src/cont_set/con_poly_zono/origin.cpp",
-    "src/cont_set/con_poly_zono/representsa.cpp",
-    # src/cont_set/con_zonotope
-    "src/cont_set/con_zonotope/factor_polytope_of.cpp",
-    "src/cont_set/con_zonotope/factor_programs.cpp",
-    # src/cont_set/interval
-    "src/cont_set/interval/from_matrix_bounds.cpp",
-    # src/cont_set/level_set
-    "src/cont_set/level_set/fun_han.cpp",
-    "src/cont_set/level_set/gradient.cpp",
-    # src/cont_set/taylm
-    "src/cont_set/taylm/embedded.cpp",
-    "src/cont_set/taylm/from_interval.cpp",
-    "src/cont_set/taylm/from_zonotope.cpp",
-    "src/cont_set/taylm/from_zonotope_and_box.cpp",
-    "src/cont_set/taylm/priv_check_order.cpp",
+    # src/dynamics/nonlin_das_sys
+    "src/dynamics/nonlin_das_sys/constraints.cpp",
+    "src/dynamics/nonlin_das_sys/constraints_columns.cpp",
+    "src/dynamics/nonlin_das_sys/dynamics_columns.cpp",
+    "src/dynamics/nonlin_das_sys/hessian_enclosure.cpp",
+    "src/dynamics/nonlin_das_sys/jacobian.cpp",
+    "src/dynamics/nonlin_das_sys/jacobian_columns.cpp",
+    "src/dynamics/nonlin_das_sys/newton_algebraic.cpp",
+    "src/dynamics/nonlin_das_sys/priv_validate_points.cpp",
+    "src/dynamics/nonlin_das_sys/validate_state.cpp",
+    "src/dynamics/nonlin_das_sys/variables.cpp",
+    # src/dynamics/nonlinear_sys
+    "src/dynamics/nonlinear_sys/dynamics.cpp",
+    "src/dynamics/nonlinear_sys/dynamics_columns.cpp",
+    "src/dynamics/nonlinear_sys/enclosure.cpp",
+    "src/dynamics/nonlinear_sys/hessian.cpp",
+    "src/dynamics/nonlinear_sys/hessian_enclosure.cpp",
+    "src/dynamics/nonlinear_sys/jacobian.cpp",
+    "src/dynamics/nonlinear_sys/jacobian_columns.cpp",
+    "src/dynamics/nonlinear_sys/third_order_enclosure.cpp",
+    "src/dynamics/nonlinear_sys/validate_point.cpp",
+    "src/dynamics/nonlinear_sys/validate_vectors.cpp",
+    "src/dynamics/nonlinear_sys/variables.cpp",
+    # src/dynamics/trajectory
+    "src/dynamics/trajectory/initial_state.cpp",
+    # src/sets/con_poly_zono
+    "src/sets/con_poly_zono/display_impl.cpp",
+    "src/sets/con_poly_zono/empty.cpp",
+    "src/sets/con_poly_zono/isequal.cpp",
+    "src/sets/con_poly_zono/origin.cpp",
+    "src/sets/con_poly_zono/representsa.cpp",
+    # src/sets/con_zonotope
+    "src/sets/con_zonotope/factor_polytope_of.cpp",
+    "src/sets/con_zonotope/factor_programs.cpp",
+    # src/sets/interval
+    "src/sets/interval/from_matrix_bounds.cpp",
+    # src/sets/level_set
+    "src/sets/level_set/fun_han.cpp",
+    "src/sets/level_set/gradient.cpp",
+    # src/sets/taylm
+    "src/sets/taylm/embedded.cpp",
+    "src/sets/taylm/from_interval.cpp",
+    "src/sets/taylm/from_zonotope.cpp",
+    "src/sets/taylm/from_zonotope_and_box.cpp",
+    "src/sets/taylm/priv_check_order.cpp",
     # src/specification/stl
     "src/specification/stl/and_.cpp",
     "src/specification/stl/from.cpp",
@@ -990,6 +994,8 @@ def check_python_tests_cover_the_api(issues_by_file):
     test file: tests/python/test_<class>*.py."""
     for header in [h for root in CLASS_HEADER_ROOTS for h in files(root + "*/*.h")]:
         folder = os.path.basename(os.path.dirname(header))
+        if folder in HYBRID_WITHOUT_PYTHON_TEST:
+            continue
         if os.path.splitext(os.path.basename(header))[0] == folder and not files(f"tests/python/test_{folder}*.py"):
             issues_by_file.setdefault(rel(header), []).append(
                 f"no Python test for {folder}: expected tests/python/test_{folder}*.py")
@@ -1196,11 +1202,11 @@ def check_namespaces_match_python(issues_by_file):
 
 
 # The collecting headers are for users (#485): no file of src/ or include/ includes one but the umbrella header.
-COLLECTING_HEADERS = ("include/cora/cont_dynamics/algorithms.h",)
+COLLECTING_HEADERS = ("include/cora/dynamics/algorithms.h",)
 COLLECTING_USERS = ("include/cora/cora.h",)
 
 # The folders whose headers hold one struct with fields() each, named after it in snake_case (#485).
-ONE_STRUCT_FOLDERS = ("include/cora/cont_dynamics/algorithms/",)
+ONE_STRUCT_FOLDERS = ("include/cora/dynamics/algorithms/",)
 HEADERS_WITH_SEVERAL = {}  # header -> the reason it holds several; the folders of nn, train and rl follow
 
 
@@ -1243,27 +1249,27 @@ def check_one_struct_per_header(issues_by_file):
 
 
 def check_algorithms_registered(issues_by_file):
-    """Every algorithm struct (one with a static name in cont_dynamics/algorithms/) has its line
-    register_algorithm<alg::Name>(...) in src/cont_dynamics/algorithms/, so that choices and help
+    """Every algorithm struct (one with a static name in dynamics/algorithms/) has its line
+    register_algorithm<alg::Name>(...) in src/dynamics/algorithms/, so that choices and help
     list it; the structs of NOT_AN_ALG are chosen by another option, with the reason."""
     registered = set()
-    for path in files("src/cont_dynamics/algorithms/*.cpp"):
+    for path in files("src/dynamics/algorithms/*.cpp"):
         registered |= set(re.findall(r"register_algorithm<alg::(\w+)>", "\n".join(read_lines(path))))
-    for path in files("include/cora/cont_dynamics/algorithms/*.h"):
+    for path in files("include/cora/dynamics/algorithms/*.h"):
         text = "\n".join(read_lines(path))
         for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S):
             algorithm = "static constexpr const char *name" in body
             if algorithm and name not in registered and name not in NOT_AN_ALG:
                 issues_by_file.setdefault(rel(path), []).append(
                     f"the algorithm {name} has no line register_algorithm<alg::{name}>(...) in "
-                    "src/cont_dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
+                    "src/dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
 
 
 def check_algorithms_by_name(issues_by_file):
     """Every operation that takes an algorithm (an Operation of register_algorithm.h) has the
     overload that takes it by name, `std::string_view name` among its parameters, in the header of
     its class, so that C++ calls it as Python does: sys.reach(problem, "standard", options)."""
-    text = "\n".join(read_lines("include/cora/cont_dynamics/algorithms/register_algorithm.h"))
+    text = "\n".join(read_lines("include/cora/dynamics/algorithms/register_algorithm.h"))
     pairs = sorted(set(re.findall(r"Operation<\s*(\w+),\s*\w+,\s*op_(\w+),", text)))
     for cls, operation in pairs:
         headers = files(f"include/cora/**/{snake(cls)}.h")
@@ -1306,6 +1312,14 @@ def check_layout_of_other_files(issues_by_file):
             issues_by_file.setdefault(rel(path), []).extend(found)
 
 
+def moved(text):
+    """The paths of a list of origin/main with the folders of #525 renamed (cont_set -> sets, cont_dynamics and
+    hybrid_dynamics -> dynamics), until that rename has landed on origin/main.
+    TEMPORARY: delete once #525 is on main."""
+    return re.sub(r"\b(src|tests|include/cora)/(?:(cont_set)|(cont_dynamics|hybrid_dynamics))/",
+                  lambda m: f"{m.group(1)}/{'sets' if m.group(2) else 'dynamics'}/", text)
+
+
 def check_docstring_list(issues_by_file):
     """The list of the library files that do not follow the docstring rules yet (scripts/ci/docstring_rules.py)
     holds existing files once each, in order, and only shrinks: it adds nothing to the list of origin/main."""
@@ -1318,7 +1332,7 @@ def check_docstring_list(issues_by_file):
     base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
     if base.returncode == 0:
         found += [f"{path} is new on the list: a new or touched file follows the docstring rules instead"
-                  for path in listed if path not in base.stdout.split("\n")]
+                  for path in listed if path not in moved(base.stdout).split("\n")]
     if found:
         issues_by_file[name] = found
 
@@ -1335,7 +1349,7 @@ def check_steps_list(issues_by_file):
     base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
     if base.returncode == 0:
         found += [f"{path} is new on the list: a new or touched file follows the step rules instead"
-                  for path in listed if path not in base.stdout.split("\n")]
+                  for path in listed if path not in moved(base.stdout).split("\n")]
     if found:
         issues_by_file[name] = found
 

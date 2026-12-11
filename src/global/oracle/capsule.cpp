@@ -12,10 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/capsule.h"
-#include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
+#include "cora/sets/capsule/capsule.h"
 
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"

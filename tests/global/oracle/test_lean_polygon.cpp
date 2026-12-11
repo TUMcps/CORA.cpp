@@ -36,11 +36,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/polygon/polygon.h"
-#include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/set.h"
 #include "cora/global/oracle/polygon.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/sets/polygon/polygon.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

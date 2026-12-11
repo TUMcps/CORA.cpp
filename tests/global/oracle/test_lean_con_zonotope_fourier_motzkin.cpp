@@ -14,13 +14,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "oracle_testing.h"
+#include "sets/con_zonotope/private/priv.h"
 #include "testing.h"
 
 #include <cstdint>

@@ -20,17 +20,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "global/exact_time.h"
 #include "oracle_testing.h"
 #include "testing.h"

@@ -16,7 +16,7 @@
 //           double time = t.nearest();
 //           std::string exact = t.text();
 //
-// See also: cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h
+// See also: dynamics/nonlinear_sys/private/priv_adaptive_step.h
 
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026

@@ -46,8 +46,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/interval/interval.h"
 
 #include <cstdint>
 #include <iosfwd>

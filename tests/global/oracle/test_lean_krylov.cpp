@@ -25,17 +25,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
-#include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/krylov.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv_krylov.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

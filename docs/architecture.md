@@ -48,7 +48,7 @@ then calls the unchecked implementation. For a set operation that is the protect
   - there is no raw `throw` outside `global/error.cpp`;
   - every operation's tests include an invalid input and a call with the checks off.
 - Files: `include/cora/global/settings.h`, `include/cora/global/error.h`, and
-  `src/cont_set/cont_set/` (the `ContSet` entries).
+  `src/sets/cont_set/` (the `ContSet` entries).
 
 **Errors with CORA's identifiers.**
 - `cora::Error` (a `std::runtime_error`) carries one of CORA's identifiers (`Error::Id`) in
@@ -80,8 +80,8 @@ convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of 
   live in a map behind a mutex. The map is consulted only after the table misses.
 - `binary_pairs()` lists everything, and `cora::sets::Set` is the type-erased value these operations
   return.
-- Files: `include/cora/cont_set/registry.h`, `include/cora/cont_set/set.h`,
-  `src/cont_set/registry.cpp`.
+- Files: `include/cora/sets/registry.h`, `include/cora/sets/set.h`,
+  `src/sets/registry.cpp`.
 
 **Scoped, thread-local settings.** The backend, the checks and the CORALean dtype each have a
 process default and a per-thread scope:
@@ -147,7 +147,7 @@ struct, as CORA separates `params` from `options`.
   problem and the algorithm from keyword arguments through these lists. An unknown keyword is
   refused with the closest name ("did you mean 't_final'?").
 - The structs are passed by const reference and validated once per call, by the entry point.
-- Files: `include/cora/cont_dynamics/algorithms.h`, `include/cora/cont_dynamics/cont_dynamics.h`,
+- Files: `include/cora/dynamics/algorithms.h`, `include/cora/dynamics/cont_dynamics.h`,
   `include/cora/global/options.h`, `src/global/python/convert.h`.
 
 **Sets are immutable values.**
@@ -161,7 +161,7 @@ struct, as CORA separates `params` from `options`.
   so the result keeps one coordinate. This is a deliberate deviation from NumPy. `*` is the product
   with a number only; `*` with an array or a set raises a `TypeError` that names `@`. C++ has `*`
   and `matmul()`.
-- Files: `include/cora/cont_set/`, `src/global/python/bindings.cpp`.
+- Files: `include/cora/sets/`, `src/global/python/bindings.cpp`.
 
 **Sets are stored batch first, as PyTorch.** (#163) A set is a tensor of points, with the batch
 dimensions first:
@@ -225,8 +225,8 @@ factories.
   `exponential_remainder`, `powers` and CORA's other algorithms) is free functions of
   `cora::dynamics::mat_exp` on an `Interval`. Their matrix-zonotope overloads (`expm_one_param`,
   `matrix_power` and the series) take a `Zonotope`.
-- Files: `include/cora/cont_set/interval/interval.h`, `include/cora/cont_set/zonotope/zonotope.h`,
-  `include/cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h`, `src/cont_dynamics/linear_sys/mat_exp/`.
+- Files: `include/cora/sets/interval/interval.h`, `include/cora/sets/zonotope/zonotope.h`,
+  `include/cora/dynamics/linear_sys/mat_exp/mat_exp.h`, `src/dynamics/linear_sys/mat_exp/`.
 
 **One plot core, thin front ends.** `plot` decides everything about a picture once (projection,
 vertices, CORA's colors, the union of overlapping sets, z-order) and puts it into the layers of a
@@ -264,8 +264,8 @@ the batch shape (`ContSet::empty_mask()`, the class `EmptyMask`), never by its d
 keep n. `Interval::empty(n)` has bounds (n), `Ellipsoid::empty(n)` the center (n) and Q (n, n),
 and `Polytope::empty(n)` the row 0 <= -1 and no vertices (0, n), every member flagged. The other classes adopt the
 mask the same way; until they do, they encode the empty set in their data (zero columns, a
-negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`,
-`src/cont_set/cont_set/empty_mask.cpp`.
+negative radius, an infeasible row). Files: `include/cora/sets/empty_mask.h`,
+`src/sets/cont_set/empty_mask.cpp`.
 
 **Tolerances.**
 - One policy for the whole repository. A `tol` argument is `std::optional<double>` (Python
@@ -319,7 +319,7 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
 
 Registering is only for names: an own algorithm passed as it is runs without it.
 - C++: `cora::dynamics::register_algorithm<MyEuler>(&LinearSys::reach, "my_euler")`, one line per
-  built-in algorithm in `src/cont_dynamics/algorithms/<class>_<operation>.cpp`; the CI checks
+  built-in algorithm in `src/dynamics/algorithms/<class>_<operation>.cpp`; the CI checks
   that every algorithm struct has its line.
 - Python: `@cora.dynamics.register_algorithm(LinearSys.reach, "my_euler")`.
 - Calling by name: every operation that takes an algorithm has the overload
@@ -330,7 +330,7 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 - Listing: `cora.choices(LinearSys.reach, "alg")`, `cora::choices("LinearSys.reach", "alg")`, and
   `cora.help(LinearSys.reach, "alg")` / `cora::help(...)` print the same table.
 - Files: `include/cora/global/registry.h`, `include/cora/global/help.h`,
-  `include/cora/cont_dynamics/algorithms/register_algorithm.h`, `src/cont_dynamics/algorithms/`.
+  `include/cora/dynamics/algorithms/register_algorithm.h`, `src/dynamics/algorithms/`.
 
 **The documentation is generated in the build.**
 - The texts of `help` and the docstrings of the Python bindings are the comments above the declarations in

@@ -11,10 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/dae_reach.h"
-#include "cora/cont_dynamics/algorithms/runge_kutta4.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/dynamics.h"
+#include "cora/dynamics/algorithms/dae_reach.h"
+#include "cora/dynamics/algorithms/runge_kutta4.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics.h"
 #include "cora/global/expr.h"
 #include "global/python/bindings/bindings.h"
 

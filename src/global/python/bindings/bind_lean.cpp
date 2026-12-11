@@ -11,10 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/standard.h"
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/standard.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -22,6 +19,9 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>

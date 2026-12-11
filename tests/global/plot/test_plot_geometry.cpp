@@ -9,11 +9,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/geometry.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/rng.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <algorithm>

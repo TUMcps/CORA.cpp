@@ -11,12 +11,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
-#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/dynamics.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/dynamics/algorithms/nonlinear_reach.h"
+#include "cora/dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics.h"
 #include "cora/global/expr.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>

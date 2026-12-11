@@ -22,9 +22,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

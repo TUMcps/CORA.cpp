@@ -971,7 +971,7 @@ error interval.
 
 ## Discrete-time linear systems, conformance and identification (PR "dyn/conform-identify", part of #213)
 
-CORA.cpp's `LinearSysDT` (`include/cora/cont_dynamics/linear_sys_dt/`) has the operations below;
+CORA.cpp's `LinearSysDT` (`include/cora/dynamics/linear_sys_dt/`) has the operations below;
 CORALean has their definitions, the oracle does not serve them. Until then the rows are oracle debt
 and their tests are property tests and comparisons with MATLAB CORA.
 
@@ -987,7 +987,7 @@ and their tests are property tests and comparisons with MATLAB CORA.
 ## Nonlinear identification and the ARX models (PR "dyn/conform-identify-2", part of #213)
 
 CORA.cpp's `NonlinearSysDT.identify`, `NonlinearSys.identify`, `LinearARX`, `NonlinearARX` and
-`LinearSysDT.linear_arx` (`include/cora/cont_dynamics/linear_arx/`, `nonlinear_arx/`) have the
+`LinearSysDT.linear_arx` (`include/cora/dynamics/linear_arx/`, `nonlinear_arx/`) have the
 operations below; CORALean has their definitions, the oracle does not serve them. Until then the
 rows are oracle debt and their tests are property tests and comparisons with MATLAB CORA.
 

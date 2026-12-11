@@ -13,7 +13,7 @@
 // Crossing:
 //           gather() returns the nominal part as a cora::sets::ConZonotope, exactly or throws
 //
-// See also: lean/zonotope.h, lean/request.h, cora/cont_set/con_zonotope/con_zonotope.h
+// See also: lean/zonotope.h, lean/request.h, cora/sets/con_zonotope/con_zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -24,12 +24,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 
 #include <cstdint>
 #include <string>

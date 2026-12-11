@@ -24,8 +24,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
@@ -33,9 +31,11 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/verify.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
+#include "sets/con_zonotope/private/priv.h"
 #include "testing.h"
 
 #include <algorithm>

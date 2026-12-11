@@ -494,7 +494,7 @@ def value_mismatches(path, lines):
 # The wording of an interval -----------------------------------------------------------------------
 
 # folders that are exempt until their texts are rewritten
-WORDING_EXEMPT = ("src/cont_dynamics/", "include/cora/cont_dynamics/")
+WORDING_EXEMPT = ("src/dynamics/", "include/cora/dynamics/")
 
 # a box where the shape is meant stays: the unit box of the factors, the box generators of a reduction
 BOX_WORD = re.compile(r"(?<![`\w])(?<!unit )boxe?s?\b(?![`]| generators?)", re.I)
@@ -553,7 +553,7 @@ def type_of(param):
 
 # A class and its header ---------------------------------------------------------------------------
 
-PAIR_FOLDERS = ("cont_set", "cont_dynamics", "hybrid_dynamics")
+PAIR_FOLDERS = ("sets", "dynamics")
 
 
 def pair_of(path):

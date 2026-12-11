@@ -1,0 +1,141 @@
+// contains - whether points lie in an interval
+//
+// A point is contained if every coordinate lies between the bounds, enlarged by the tolerance:
+// inf - tol <= p <= sup + tol. An empty member contains no point. Both methods decide exactly.
+//
+// Syntax:
+//           mask = I.contains(p);
+//           mask = I.contains(p, tol);
+//           mask = I.contains(p, method);
+//           mask = I.contains(p, method, tol);
+//
+// Inputs:
+//           I - an interval with bounds (batch..., elem...)
+//           p - the points, of the shape of the elements: (..., n) for an interval, (..., r, c) for
+//             an interval matrix; another element shape is Error::dimension_mismatch
+//           method - how containment is decided; any other string is Error::wrong_value:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the interval has one algorithm
+//           tol - how far a point may lie outside in each coordinate; optional, default: the
+//             repository tolerance (docs/architecture.md)
+//
+// Outputs:
+//           mask - one flag per member of the batch of intervals and points (batch...)
+//
+// See also: is_intersecting, Specification::check
+
+// Authors:       Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   02-December-2026
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@interval/contains_.m
+// CORA: matrixSet/@intervalMatrix/contains.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/global/within_tol.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/mask.h"
+#include "global/format.h"
+#include "sets/interval/private/priv_broadcastable.h"
+#include "sets/interval/private/priv_present.h"
+
+#include <string>
+
+namespace cora::sets {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// 1 where the lower bound lo is below x + tol, or lo and x agree up to tol.
+Tensor aux_above(const Tensor &lo, const Tensor &x, double tol) {
+    return lo.less(x + tol).maximum(within_tol(lo, x, tol));
+}
+
+/// 1 where the upper bound hi is above x - tol, or hi and x agree up to tol.
+Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
+    return (x - tol).less(hi).maximum(within_tol(hi, x, tol));
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::contains are wrong.
+void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &inf,
+                      const Tensor &p) {
+    check_tol(tol_arg, inf.dtype(), "contains");
+    // a point of an interval, or a matrix of an interval matrix
+    if (!(priv_fits_elements(p, self))) {
+        CORA_FAIL(Error::dimension_mismatch, "contains: the point must have the shape " +
+                                                 shape_text(self.elem_shape()) +
+                                                 " of the elements, got " + shape_text(p.shape()));
+    }
+}
+
+/// Raises if the method of contains is unknown, or the tolerance is negative.
+void aux_check_method(const std::string &method, const Tol &tol, DType dtype) {
+    if (!(method == "exact" || method == "approx")) {
+        CORA_FAIL(Error::wrong_value,
+                  "contains: the method must be 'exact' or 'approx', got '" + method + "'");
+    }
+    check_tol(tol, dtype, "contains");
+}
+
+/// Raises if the inputs of Interval::contains with a method are wrong: the method and the points.
+void aux_check_inputs(const Interval &self, const std::string &method, const Tol &tol,
+                      const Tensor &inf, const Tensor &p) {
+    aux_check_method(method, tol, inf.dtype());
+    aux_check_inputs(self, tol, inf, p);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, inf_, p);
+    }
+
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
+
+    // 2. the bounds and the points broadcast to one shape (a batch of intervals, or of points)
+    const Tensor zero = p.zeros_like() + inf_.zeros_like();
+    // 3. the points
+    const Tensor x = p + zero;
+    // 4. coordinate by coordinate: inf - tol <= x <= sup + tol
+    const Tensor inside = aux_above(inf_ + zero, x, tol).minimum(aux_under(sup_ + zero, x, tol));
+    // 5. the mask
+    return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));
+}
+
+Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, method, tol, inf_, p);
+    }
+
+    // 1. via the tolerance
+    return contains(p, resolve_tol(tol, inf_.dtype()));
+}
+
+Mask Interval::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
+}
+
+} // namespace cora::sets
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,13 +38,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

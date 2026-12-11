@@ -19,8 +19,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
