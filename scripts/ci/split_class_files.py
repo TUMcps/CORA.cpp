@@ -693,7 +693,11 @@ class Plan:
                 tags = self.tags_for(groups[kind], kind)
                 moved_tags |= {t for t in tags if t.startswith("CORA: ")}
                 self.emit(f"{self.folder}/{kind}.cpp", self.grouped_file(kind, groups[kind], tags))
-        self.emit(self.main.path, self.main_file(moved_tags))
+        # a class without an out-of-line constructor has no main file (#402)
+        if any(it.kind == "main" for it in self.main.items):
+            self.emit(self.main.path, self.main_file(moved_tags))
+        else:
+            self.absorbed.append(self.main.path)
         # the header declares the operators, the other files lose theirs
         if self.header_items:
             self.rewrite_header()

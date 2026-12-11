@@ -1,4 +1,16 @@
-// priv_constant - a helper of the functions of Expr that several files share
+// priv_constant - a constant tensor of the shape and backend of another
+//
+// The constant of a state, or a 1x1 constant without one.
+//
+// Syntax:
+//           Tensor c = priv_constant(like, value);
+//
+// Inputs:
+//           like - the tensor whose shape and backend the constant follows (...), or undefined
+//           value - the value of every entry
+//
+// Outputs:
+//           c - the constant (...), of the shape of like, else (1, 1)
 //
 // See also: priv_constant.h
 
@@ -24,9 +36,11 @@ namespace cora::tensor {
 /// A tensor of the shape and backend of `like` filled with `value`; without `like` (a constant
 /// with no state to follow), a 1x1 one on the current backend.
 CORA_FROM_NUMBERS Tensor priv_constant(const Tensor &like, double value) {
+    // 1. no state to follow: a 1x1 constant on the current backend
     if (!like.defined()) {
         return Tensor::from_data({value}, {1, 1});
     }
+    // 2. the constant of the shape and backend of `like`
     return like.full_like(like.shape(), value);
 }
 

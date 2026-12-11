@@ -1,4 +1,4 @@
-// priv_kernel_matrix - a helper of the functions of Tensor that several files share
+// priv_kernel_matrix - the convolution kernel as a matrix of patch entries
 //
 // See also: priv_kernel_matrix.cpp
 

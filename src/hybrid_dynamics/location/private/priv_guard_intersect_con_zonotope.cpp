@@ -19,8 +19,7 @@
 //           B - the bases (n, n)
 //           order - the order of the reduction first
 //           box - how a cut is boxed (alg::CutBox), fm_passes - the passes of fm and both
-//           dense - a generator per axis in every interval, as for an interval converted to a
-//             zonotope
+//           dense - true: a generator per axis in every interval; optional, default false
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -76,44 +75,70 @@ ConZonotope aux_con_zonotope(const Set &S) {
     return S.as<ZonoBundle>().con_zonotope();
 }
 
+/// The sets reduced to the order (returned in `reduced`) and their cuts by the guard.
+std::vector<ConZonotope::Cut> aux_reduced_cuts(const std::vector<Set> &R, const Polytope &guard,
+                                               int order, std::vector<Set> &reduced) {
+    std::vector<ConZonotope::Cut> cut;
+    reduced.reserve(R.size());
+    cut.reserve(R.size());
+    for (const Set &S : R) {
+        reduced.push_back(aux_reduced(S, order));
+        cut.push_back(aux_con_zonotope(reduced.back()).cut(guard));
+    }
+    return cut;
+}
+
+/// The union of the intervals of the cuts in the basis with the transpose Bt (boxed by the
+/// method); none if every one is empty.
+std::optional<Interval> aux_union_of_cuts(const std::vector<ConZonotope::Cut> &cut,
+                                          const Tensor &Bt, alg::CutBox box, int fm_passes) {
+    std::optional<Interval> I;
+    for (const ConZonotope::Cut &K : cut) {
+        const Interval part = priv_box_cut(K.linear_map(Bt), box, fm_passes);
+        if (!part.is_empty()) {
+            I = I ? I->unite(part) : part;
+        }
+    }
+    return I;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+/// The enclosure of the sets R meeting the guard: each set reduced and cut by the guard, the cuts
+/// boxed per basis in B; none if every cut is empty in some basis.
+// NOLINT(length): the steps of one basis, one statement each
 std::optional<Set> priv_guard_intersect_con_zonotope(const std::vector<Set> &R,
                                                      const Polytope &guard,
                                                      const std::vector<Tensor> &B, int guard_order,
                                                      alg::CutBox box, int fm_passes, bool dense) {
-    // the reduced sets cut by the guard
+    // 1. the reduced sets, and their cuts by the guard
     std::vector<Set> reduced;
-    std::vector<ConZonotope::Cut> cut;
-    reduced.reserve(R.size());
-    cut.reserve(R.size());
-    for (const Set &S : R) {
-        reduced.push_back(aux_reduced(S, guard_order));
-        cut.push_back(aux_con_zonotope(reduced.back()).cut(guard));
-    }
+    const std::vector<ConZonotope::Cut> cut = aux_reduced_cuts(R, guard, guard_order, reduced);
+    // 2. the members of the bundle
     std::vector<Zonotope> parts;
+    // 3. one member per basis
     for (const Tensor &basis : B) {
-        // the union of their intervals in the basis, back in the state space
+        // 3.a the transposed basis, to map the cuts into it
         const Tensor Bt = basis.matrix_transpose();
-        std::optional<Interval> I;
-        for (const ConZonotope::Cut &K : cut) {
-            const Interval part = priv_box_cut(K.linear_map(Bt), box, fm_passes);
-            if (!part.is_empty()) {
-                I = I ? I->unite(part) : part;
-            }
-        }
+        // 3.b the union of the intervals of the cuts in the basis
+        const std::optional<Interval> I = aux_union_of_cuts(cut, Bt, box, fm_passes);
+        // 3.c no enclosure where every cut is empty
         if (!I) {
             return std::nullopt;
         }
+        // 3.d the union back in the state space
         Zonotope member = priv_box_zonotope(*I, dense).linear_map(basis);
+        // 3.e widened by the interval of (I - B B') x, for a basis orthogonal only up to rounding
         if (const auto defect = priv_defect(basis, reduced, dense)) {
             member = member.plus(*defect);
         }
+        // 3.f the member
         parts.push_back(std::move(member));
     }
+    // 4. one member is a zonotope, several are their bundle
     return priv_bundle(std::move(parts));
 }
 

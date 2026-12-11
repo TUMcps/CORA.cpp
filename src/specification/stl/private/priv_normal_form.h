@@ -21,8 +21,7 @@
 namespace cora::specification {
 
 /// Distributes `outer` over `inner` until no outer node has an inner child: | over & gives the
-/// conjunctive, & over | the disjunctive normal form (CORA's passes of conjunctiveNormalForm and
-/// disjunctiveNormalForm, which only swap the two operators).
+/// conjunctive, & over | the disjunctive normal form.
 Stl priv_normal_form(const Stl &phi, StlKind outer, StlKind inner, StlNnf nnf);
 
 } // namespace cora::specification

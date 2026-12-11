@@ -1,4 +1,4 @@
-// priv_mix - a helper of the functions of Rng that several files share
+// priv_mix - the SplitMix64 mix of a counter into a seed
 //
 // See also: priv_mix.cpp
 

@@ -1,4 +1,4 @@
-// priv_flip_signs - a helper of the functions of Tensor that several files share
+// priv_flip_signs - the signs that make a tensor nonnegative
 //
 // See also: priv_flip_signs.cpp
 

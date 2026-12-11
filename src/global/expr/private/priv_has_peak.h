@@ -1,4 +1,4 @@
-// priv_has_peak - a helper of the functions of Expr that several files share
+// priv_has_peak - whether an interval holds a peak of the sine
 //
 // See also: priv_has_peak.cpp
 

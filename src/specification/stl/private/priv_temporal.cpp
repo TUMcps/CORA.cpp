@@ -24,14 +24,19 @@ namespace cora::specification {
 
 // ===========================================  MAIN  =========================================== //
 
+/// A node of a temporal operator over the formula l, the formula r if given, and the window.
 Stl priv_temporal(StlKind kind, const Stl &l, const Stl *r, const StlInterval &window) {
+    // 1. the node of the operator, with its first operand
     auto node = StlAccess::make(kind);
     node->l = StlAccess::node(l);
+    // 2. the second operand, if given
     if (r != nullptr) {
         node->r = StlAccess::node(*r);
     }
+    // 3. the window of the operator, marked as temporal
     node->interval = window;
     node->temporal = true;
+    // 4. the formula of the node
     return StlAccess::wrap(node);
 }
 

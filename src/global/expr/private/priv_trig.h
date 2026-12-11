@@ -1,4 +1,4 @@
-// priv_trig - a helper of the functions of Expr that several files share
+// priv_trig - the range of the sine and the cosine
 //
 // See also: priv_trig.cpp
 

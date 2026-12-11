@@ -1,4 +1,4 @@
-// priv_require_matrix - a helper of the functions of Tensor that several files share
+// priv_require_matrix - the refusal of a tensor that is no matrix
 //
 // See also: priv_require_matrix.cpp
 

@@ -1,4 +1,4 @@
-// priv_interval_function - a helper of the functions of Expr that several files share
+// priv_interval_function - the range of an elementary function by Interval
 //
 // See also: priv_interval_function.cpp
 
@@ -18,8 +18,8 @@
 
 namespace cora::tensor {
 
-/// The range of an elementary function over the range a, as the interval operation of CORA's
-/// interval (so the domain checks, the monotone branches and the oracle-checked rounding are its).
+/// The range of an elementary function over the range a, by the interval operation of Interval
+/// (so the domain checks, the monotone branches and the oracle-checked rounding are its).
 Range priv_interval_function(sets::Interval (sets::Interval::*function)() const, const Range &a);
 
 } // namespace cora::tensor

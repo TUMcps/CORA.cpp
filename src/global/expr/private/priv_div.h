@@ -1,4 +1,4 @@
-// priv_div - a helper of the functions of Expr that several files share
+// priv_div - the quotient of two ranges
 //
 // See also: priv_div.cpp
 

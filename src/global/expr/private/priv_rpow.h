@@ -1,4 +1,4 @@
-// priv_rpow - a helper of the functions of Expr that several files share
+// priv_rpow - the range of a real power
 //
 // See also: priv_rpow.cpp
 

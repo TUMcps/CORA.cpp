@@ -1,12 +1,11 @@
-// priv_calc_basis - the orthogonal bases that enclose a guard intersection, as CORA's calcBasis
+// priv_calc_basis - the orthogonal bases that enclose a guard intersection
 //
 // "box" is the identity. "pca" is the left singular vectors of [-G, G], the generators of all
-// sets (projected onto a hyperplane guard; at most the 500 longest), found as CORALean's
-// Location.calcBasisPcaFloat does: the left singular vectors of G by ten cyclic one-sided Jacobi
-// sweeps, by decreasing singular value, in plain double arithmetic (orthonormal up to rounding,
-// which the guard intersections account for by the defect term). "flow" is the Gram-Schmidt basis
-// of the flow at the mean center (projected onto a hyperplane guard), so its first axis follows the
-// flow and the others lie across it.
+// sets (projected onto a hyperplane guard; at most the 500 longest), found as the left singular
+// vectors of G by ten cyclic one-sided Jacobi sweeps, by decreasing singular value, in plain double
+// arithmetic (orthonormal up to rounding, which the guard intersections account for by the defect
+// term). "flow" is the Gram-Schmidt basis of the flow at the mean center (projected onto a
+// hyperplane guard), so its first axis follows the flow and the others lie across it.
 //
 // Syntax:
 //           std::vector<Tensor> B = priv_calc_basis(loc, R, guard, enclose, U);
@@ -34,6 +33,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@location/calcBasis.m
+// CORALean: HybridDynamics/Operations/CalcBasisPcaFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -63,7 +63,7 @@ namespace cora::dynamics {
 
 namespace {
 
-/// CORA caps the generators of "pca" at the 500 longest.
+/// The generators of "pca" are capped at the 500 longest.
 constexpr int64_t kMaxPcaGenerators = 500;
 
 
@@ -72,7 +72,7 @@ constexpr int64_t kMaxPcaGenerators = 500;
 /// A vector of doubles that is the column of a matrix.
 using Column = std::vector<double>;
 
-/// The sum f(0) + (f(1) + (... + (f(n-1) + 0))), nested to the right as CORALean's sumUp.
+/// The sum f(0) + (f(1) + (... + (f(n-1) + 0))), nested to the right.
 double aux_sum_right(const std::vector<double> &f) {
     double acc = 0.0;
     for (std::size_t k = f.size(); k-- > 0;) {
@@ -81,7 +81,7 @@ double aux_sum_right(const std::vector<double> &f) {
     return acc;
 }
 
-/// The dot product of two vectors, summed from the last entry (CORALean's dotUp).
+/// The dot product of two vectors, summed from the last entry.
 double aux_dot(const Column &a, const Column &b) {
     std::vector<double> f(a.size());
     for (std::size_t k = 0; k < a.size(); ++k) {
@@ -159,7 +159,7 @@ Tensor aux_onto_hyperplane(const Polytope &guard, const Tensor &M) {
 /// The columns of W: the generators by coordinate.
 using Columns = std::vector<std::vector<double>>;
 
-/// The dot product of two columns, summed from the first entry (CORALean's step_pcaDot).
+/// The dot product of two columns, summed from the first entry.
 double aux_col_dot(const std::vector<double> &a, const std::vector<double> &b) {
     double acc = 0.0;
     for (std::size_t k = 0; k < a.size(); ++k) {
@@ -170,7 +170,7 @@ double aux_col_dot(const std::vector<double> &a, const std::vector<double> &b) {
 }
 
 /// One Hestenes rotation of the columns p and q of W, applied to W and to V, so that the two
-/// columns become orthogonal (CORALean's Location.step_pcaRotate); none where they are orthogonal
+/// columns become orthogonal; nothing happens where they are orthogonal
 /// up to 2^-52 of the product of their lengths.
 void aux_rotate(std::size_t p, std::size_t q, Columns &W, Columns &V) {
     const double alpha = aux_col_dot(W[p], W[p]);
@@ -199,8 +199,8 @@ void aux_rotate(std::size_t p, std::size_t q, Columns &W, Columns &V) {
     mix(V);
 }
 
-/// The singular vectors of the generators by decreasing length (CORALean's
-/// Location.calcBasisPcaFloat): ten cyclic one-sided Jacobi sweeps in plain double arithmetic.
+/// The singular vectors of the generators by decreasing length: ten cyclic one-sided Jacobi
+/// sweeps in plain double arithmetic.
 Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
     const std::size_t m = static_cast<std::size_t>(n);
     Columns W(m, std::vector<double>(G.size())), V(m, std::vector<double>(m, 0.0));
@@ -251,43 +251,57 @@ Tensor aux_mean_center(const std::vector<Set> &R) {
     return Tensor::concat(c, -1).mean(-1, true);
 }
 
+/// The basis of the flow: the Gram-Schmidt basis of the flow at the mean center of the sets, on the
+/// hyperplane if the guard is one, so that its first axis follows the flow.
+Tensor aux_flow_basis(const Location &loc, const std::vector<Set> &R, const Polytope &guard,
+                      bool hyperplane, const Zonotope &U_state) {
+    Tensor c = aux_mean_center(R);
+    if (hyperplane) {
+        const auto [a, d] = priv_hyperplane(guard);
+        c = aux_onto_hyperplane(guard, c) + a * d;
+    }
+    const Tensor dir =
+        priv_flow_at(loc, c.squeeze(-1), U_state, "calcBasis 'flow'").expand_dims(-1);
+    return priv_basis_of(dir / std::sqrt(dir.square().sum().item()));
+}
+
+/// The basis of one method: the identity ("box"), the principal axes of the generators ("pca") or
+/// the basis of the flow ("flow").
+Tensor aux_basis(alg::Enclose method, const Location &loc, const std::vector<Set> &R,
+                 const Polytope &guard, bool hyperplane, const Zonotope &U_state) {
+    switch (method) {
+    case alg::Enclose::box:
+        return loc.c().eye_like(loc.dim());
+    case alg::Enclose::pca:
+        return aux_pca(aux_generators(R, hyperplane ? guard.Ae().slice(-2, 0, 1).data() : Column{},
+                                      hyperplane),
+                       loc.dim(), loc.c());
+    case alg::Enclose::flow:
+        return aux_flow_basis(loc, R, guard, hyperplane, U_state);
+    default:
+        CORA_FAIL(Error::wrong_value, "calcBasis: enclose is box, pca or flow");
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+/// The orthogonal bases (n, n) of the enclosures of the guard intersection, one per method.
 std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> &R,
                                     const Polytope &guard, const std::vector<alg::Enclose> &enclose,
                                     const Zonotope &U_state) {
+    // 1. whether the guard is a hyperplane, onto which the generators and the flow are projected
     const bool hyperplane = guard.representsa("conHyperplane", numerics::kGuardHyperplane);
+    // 2. the bases, with room for one per method
     std::vector<Tensor> B;
+    B.reserve(enclose.size());
+    // 3. the basis of each method
     for (alg::Enclose method : enclose) {
-        switch (method) {
-        case alg::Enclose::box:
-            B.push_back(loc.c().eye_like(loc.dim()));
-            break;
-        case alg::Enclose::pca:
-            B.push_back(
-                aux_pca(aux_generators(R, hyperplane ? guard.Ae().slice(-2, 0, 1).data() : Column{},
-                                       hyperplane),
-                        loc.dim(), loc.c()));
-            break;
-        case alg::Enclose::flow: {
-            // the flow at the mean center, on the hyperplane if the guard is one
-            Tensor c = aux_mean_center(R);
-            if (hyperplane) {
-                const auto [a, d] = priv_hyperplane(guard);
-                c = aux_onto_hyperplane(guard, c) + a * d;
-            }
-            const Tensor dir =
-                priv_flow_at(loc, c.squeeze(-1), U_state, "calcBasis 'flow'").expand_dims(-1);
-            B.push_back(priv_basis_of(dir / std::sqrt(dir.square().sum().item())));
-            break;
-        }
-        default:
-            CORA_FAIL(Error::wrong_value, "calcBasis: enclose is box, pca or flow");
-        }
+        B.push_back(aux_basis(method, loc, R, guard, hyperplane, U_state));
     }
+    // 4. the bases
     return B;
 }
 

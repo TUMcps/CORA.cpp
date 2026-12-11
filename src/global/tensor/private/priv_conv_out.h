@@ -1,4 +1,4 @@
-// priv_conv_out - a helper of the functions of Tensor that several files share
+// priv_conv_out - the output size of a convolution along an axis
 //
 // See also: priv_conv_out.cpp
 

@@ -41,6 +41,7 @@ namespace cora::dynamics {
 // ===========================================  MAIN  =========================================== //
 
 Interval priv_box_cut(const ConZonotope::Cut &cut, alg::CutBox box, int fm_passes) {
+    // 1. the interval of the cut by the method
     switch (box) {
     case alg::CutBox::fm:
         return cut.interval_tight(fm_passes);
@@ -49,6 +50,7 @@ Interval priv_box_cut(const ConZonotope::Cut &cut, alg::CutBox box, int fm_passe
     case alg::CutBox::both:
         return cut.interval_cert_tight(fm_passes);
     }
+    // 2. no other method exists
     CORA_FAIL(Error::wrong_value, "priv_box_cut: unknown box method");
 }
 

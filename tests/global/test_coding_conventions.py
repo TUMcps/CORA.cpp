@@ -547,6 +547,18 @@ def check_sections(path, lines, issues):
                       f"('// Title ---...' up to column 100), found {sections}")
 
 
+def check_not_empty(path, lines, issues):
+    """A source file holds code below MAIN: a file whose MAIN section has none is deleted (#402); a
+    header has no MAIN."""
+    at = layout.marker_lines(lines, "cpp")
+    if len(at["MAIN"]) != 1 or len(at["END"]) != 1:
+        return
+    body = lines[at["MAIN"][0] + 1:at["END"][0]]
+    if not any(line.strip() and not layout.CLOSER.match(line) and not line.startswith(("namespace", "}"))
+               for line in body):
+        issues.append("no code under MAIN: delete the file (an inline constructor needs no main file)")
+
+
 def check_line_length(path, lines, issues, limit=MAX_LINE_LENGTH):
     for i, line in enumerate(lines):
         if len(line) > limit:
@@ -742,6 +754,7 @@ def check_source(path):
     check_operation_docstring(path, lines, issues)
     check_auxiliary_names(lines, issues)
     check_sections(path, lines, issues)
+    check_not_empty(path, lines, issues)
     check_one_purpose(path, lines, issues)
     check_line_length(path, lines, issues)
     check_file_name(path, issues)

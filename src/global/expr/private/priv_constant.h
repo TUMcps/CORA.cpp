@@ -1,4 +1,4 @@
-// priv_constant - a helper of the functions of Expr that several files share
+// priv_constant - a constant tensor of the shape and backend of another
 //
 // See also: priv_constant.cpp
 

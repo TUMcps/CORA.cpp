@@ -1,4 +1,4 @@
-// priv_check_conv - a helper of the functions of Tensor that several files share
+// priv_check_conv - the check of the operands of a convolution
 //
 // See also: priv_check_conv.cpp
 
