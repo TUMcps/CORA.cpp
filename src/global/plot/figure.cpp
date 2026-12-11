@@ -26,6 +26,7 @@
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
+#include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
