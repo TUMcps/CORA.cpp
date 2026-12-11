@@ -32,10 +32,18 @@
 #include "benchmark_neur_net.h"
 #include "cora/cora.h"
 #include "cora/global/backend/torch.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/critic_options.h"
+#include "cora/nn/rl/options/ddpg_options.h"
+#include "cora/nn/rl/options/exploration.h"
+#include "cora/nn/rl/options/rl_train_options.h"
+#include "cora/nn/rl/options/set_propagation.h"
+#include "cora/nn/train/options/optimizer_options.h"
 
 #include <chrono>
 #include <cmath>
@@ -119,7 +127,7 @@ std::pair<Verdict, double> verify_nav(const NonlinearSys &plant, const NeuralNet
         verdict = sys.verify(cora::bench::box_zonotope({2.9, 2.9, 0, 0}, {3.1, 3.1, 0, 0}),
                              std::nullopt, 6.0, options, specs, 20, rng, {.depth = depth})
                       .verdict;
-    } catch (const Error &) {
+    } catch (const Error &) { // NOLINT(bugprone-empty-catch): not verified is the answer
         // the reach of a controller that is far from safe can break down: not verified
     }
     return {verdict,

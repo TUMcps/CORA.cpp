@@ -26,9 +26,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/nn/rl/options.h"
 
 #include "cora/global/backend/torch.h"
+#include "cora/nn/rl/options/noise.h"
 
 namespace cora::nn::rl {
 

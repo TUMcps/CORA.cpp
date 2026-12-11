@@ -35,6 +35,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/nn_options.h"
 
 #include <vector>
 

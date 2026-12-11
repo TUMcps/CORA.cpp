@@ -25,7 +25,11 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/train/options/objective.h"
+#include "cora/nn/train/options/optimizer_options.h"
+#include "cora/nn/train/options/set_options.h"
+#include "cora/nn/train/options/train_options.h"
 #include "cora/nn/train/train.h"
 #include "cora/sets/zonotope/zonotope.h"
 

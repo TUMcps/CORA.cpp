@@ -29,7 +29,8 @@
 
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/evaluate.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/critic_options.h"
 
 #include "cora/global/error.h"
 

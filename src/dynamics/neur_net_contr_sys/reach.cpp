@@ -61,6 +61,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_holds.h"

@@ -17,7 +17,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/noise.h"
 #include "nn/rl/rl_testing.h"
 #include "testing.h"
 

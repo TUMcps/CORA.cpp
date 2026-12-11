@@ -47,7 +47,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/method_options.h"
+#include "cora/nn/train/options/train_options.h"
 
 #include "nn/train/private/priv_train.h"
 

@@ -13,7 +13,17 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/train/options/gowal_options.h"
+#include "cora/nn/train/options/madry_options.h"
+#include "cora/nn/train/options/method_options.h"
+#include "cora/nn/train/options/objective.h"
+#include "cora/nn/train/options/optimizer_options.h"
+#include "cora/nn/train/options/point_options.h"
+#include "cora/nn/train/options/sabr_options.h"
+#include "cora/nn/train/options/set_options.h"
+#include "cora/nn/train/options/trades_options.h"
+#include "cora/nn/train/options/train_options.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
@@ -25,6 +35,8 @@
 #include <vector>
 
 #ifdef CORACPP_TORCH // NOLINT(backend): the losses exist only with libtorch
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
+
 #include <memory>
 #endif
 

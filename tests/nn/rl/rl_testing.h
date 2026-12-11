@@ -23,8 +23,12 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/environment.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/critic_options.h"
+#include "cora/nn/rl/options/ddpg_options.h"
+#include "cora/nn/rl/options/exploration.h"
 #include "cora/nn/rl/replay_buffer.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -43,7 +47,7 @@ namespace rl_test {
 inline std::vector<std::string> devices() {
     std::vector<std::string> all{"cpu"};
     if (torch::cuda::is_available()) {
-        all.push_back("cuda");
+        all.emplace_back("cuda");
     }
     return all;
 }

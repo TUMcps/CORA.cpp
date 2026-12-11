@@ -49,6 +49,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/refine_options.h"
 
 #include <algorithm>
 #include <cmath>

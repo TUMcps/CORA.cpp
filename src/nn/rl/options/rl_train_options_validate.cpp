@@ -26,9 +26,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/nn/rl/options.h"
 
 #include "cora/global/error.h"
+#include "cora/nn/rl/options/rl_train_options.h"
 
 namespace cora::nn::rl {
 

@@ -22,6 +22,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <vector>

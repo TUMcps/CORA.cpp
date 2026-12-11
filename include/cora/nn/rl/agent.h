@@ -65,7 +65,10 @@
 #include "cora/nn/rl/critic.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/agent_options.h"
+#include "cora/nn/rl/options/ddpg_options.h"
+#include "cora/nn/rl/options/rl_train_options.h"
+#include "cora/nn/rl/options/td3_options.h"
 #include "cora/nn/rl/replay_buffer.h"
 
 #include <cstddef>

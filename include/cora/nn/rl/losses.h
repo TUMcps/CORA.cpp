@@ -49,7 +49,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/critic_options.h"
+#include "cora/nn/rl/options/noise.h"
+#include "cora/nn/rl/options/set_propagation.h"
 #include "cora/nn/rl/replay_buffer.h"
 #include "cora/nn/train/module.h"
 

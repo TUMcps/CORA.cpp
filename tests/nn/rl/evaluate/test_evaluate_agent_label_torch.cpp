@@ -17,7 +17,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/evaluate.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/ddpg_options.h"
 #include "nn/rl/rl_testing.h"
 #include "testing.h"
 
