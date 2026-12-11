@@ -1,23 +1,23 @@
 // priv_poly_ops - reductions of polynomial zonotopes for poly-adaptive
 //
-// The functions are CORALean's float definitions of CORA's reduce(pZ, 'adaptive', diagpercent)
-// (the generators ranked by their length, the longest prefix whose box distance stays within
-// diagpercent boxed, an even-exponent generator at its full radius), aux_reduceOnlyDep (past
-// (order + 1) n dependent generators the shortest are boxed), restructure (the independent part
-// boxed and made dependent) and approxVolumeRatio. The boxed prefix of the ranking ends where the
-// cumulative box distance first exceeds dHmax (the increments are not negative), so the rankings of
-// the blocks are produced only that far (lazy_rank.h) and merged. Sums add from the last term to
-// the first and a norm is the root of the sum of squares, as CORALean's sumUp and normUp at
-// nearest.
+// The adaptive reduction (the generators ranked by their length, the longest prefix whose box
+// distance stays within diagpercent boxed, an even-exponent generator at its full radius), the
+// reduction of the dependent generators only (past (order + 1) n dependent generators the shortest
+// are boxed), the restructuring (the independent part boxed and made dependent) and the volume
+// ratio. The boxed prefix of the ranking ends where the cumulative box distance first exceeds
+// dHmax (the increments are not negative), so the rankings of the blocks are produced only that
+// far (lazy_rank.h) and merged. Sums add from the last term to the first and a norm is the root of
+// the sum of squares, rounded at nearest.
 //
 // Syntax:
 //           PolyZonotope R = priv_reduce_adaptive_poly(Z, diagpercent);
 //
 // Inputs:
-//           Z - polynomial zonotope
+//           Z - the polynomial zonotope
+//           diagpercent - the share of the norm of the box that may be boxed
 //
 // Outputs:
-//           the reduced set
+//           R - the reduced set
 //
 // See also: priv_poly_adaptive.h
 //
@@ -121,7 +121,7 @@ PolyZonotope aux_compact(PolyZonotope &&Z) {
 
 /// The set with the dependent generators `keep` (in that order) and the independent generators
 /// `keep_i`, and one more independent generator per coordinate of the radius `drop`, which boxes
-/// the others (CORALean's reduceBy).
+/// the others.
 PolyZonotope aux_reduce_by(const PolyZonotope &Z, const Host &a,
                            const std::vector<std::size_t> &keep,
                            const std::vector<std::size_t> &keep_i, const Vec &drop) {
@@ -162,7 +162,7 @@ PolyZonotope aux_reduce_by(const PolyZonotope &Z, const Host &a,
 }
 
 /// The radius per coordinate of the dependent generators `dep` and the independent ones `ind`: the
-/// row sums of the magnitudes, added upward (CORALean's dropRadius).
+/// row sums of the magnitudes, added upward.
 Vec aux_drop_radius(const Host &a, const std::vector<std::size_t> &dep,
                     const std::vector<std::size_t> &ind) {
     Vec out(std::size_t(a.n));
@@ -186,8 +186,8 @@ int64_t aux_fresh_id(const PolyZonotope &Z, int64_t above) {
 }
 
 /// Z with the rows of `rows` (k, n) as dependent generators on factors of their own, followed by
-/// `zeros` zero columns on factors of their own (CORALean's absorbRounding: the error box of the
-/// set made generators, which is empty at nearest). The new factors have the exponent 1 each.
+/// `zeros` zero columns on factors of their own (the error box of the set made generators, which
+/// is empty at nearest). The new factors have the exponent 1 each.
 PolyZonotope aux_make_dependent(const PolyZonotope &Z, const Tensor &rows, int64_t zeros,
                                 int64_t above = 0) {
     const int64_t k = rows.shape()[0] + zeros, p = Z.num_factors();
@@ -305,33 +305,36 @@ std::vector<char> aux_boxed_prefix(const Host &a, const Vec &m_dep, const Vec &m
     return boxed;
 }
 
-} // namespace
 
-
-// ===========================================  MAIN  =========================================== //
-
-// The reductions ----------------------------------------------------------------------------------
-
-PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent) {
-    const Host a(Z);
-    const int64_t n = a.n, h = a.h, q = a.q;
-    const auto hh = static_cast<std::size_t>(h), qq = static_cast<std::size_t>(q);
-    // the magnitudes of a dependent generator: even exponents only, at half
-    std::vector<char> halfs(hh);
-    for (int64_t j = 0; j < h; ++j) {
+/// Whether the dependent generators have only even exponents, per generator.
+std::vector<char> aux_halfs(const Host &a) {
+    std::vector<char> halfs(std::size_t(a.h));
+    for (int64_t j = 0; j < a.h; ++j) {
         halfs[std::size_t(j)] = aux_all_even(a.E[std::size_t(j)]);
     }
-    const auto mag = [&](int64_t i, int64_t j) {
-        return std::abs(halfs[std::size_t(j)] ? 0.5 * a.g(i, j) : a.g(i, j));
-    };
-    // the metrics: 1-norm of a dependent generator, 1-norm less the largest entry of an independent
-    Vec m_dep(hh, 0.0), m_ind(qq, 0.0);
+    return halfs;
+}
+
+/// The magnitude of the entry i of the dependent generator j: even exponents only, at half.
+double aux_mag(const Host &a, const std::vector<char> &halfs, int64_t i, int64_t j) {
+    return std::abs(halfs[std::size_t(j)] ? 0.5 * a.g(i, j) : a.g(i, j));
+}
+
+/// The metrics of the generators: the 1-norm of a dependent generator, the 1-norm less the
+/// largest entry of an independent one.
+struct Metrics {
+    Vec dep, ind;
+};
+
+Metrics aux_metrics(const Host &a, const std::vector<char> &halfs) {
+    const int64_t n = a.n, h = a.h, q = a.q;
+    Metrics m{Vec(std::size_t(h), 0.0), Vec(std::size_t(q), 0.0)};
     for (int64_t i = n; i-- > 0;) {
         for (int64_t j = 0; j < h; ++j) {
-            m_dep[std::size_t(j)] = mag(i, j) + m_dep[std::size_t(j)];
+            m.dep[std::size_t(j)] = aux_mag(a, halfs, i, j) + m.dep[std::size_t(j)];
         }
         for (int64_t j = 0; j < q; ++j) {
-            m_ind[std::size_t(j)] = std::abs(a.gi(i, j)) + m_ind[std::size_t(j)];
+            m.ind[std::size_t(j)] = std::abs(a.gi(i, j)) + m.ind[std::size_t(j)];
         }
     }
     for (int64_t j = 0; j < q; ++j) {
@@ -339,44 +342,45 @@ PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent
         for (int64_t i = 1; i < n; ++i) {
             largest = std::max(largest, std::abs(a.gi(i, j)));
         }
-        m_ind[std::size_t(j)] = m_ind[std::size_t(j)] - largest;
+        m.ind[std::size_t(j)] = m.ind[std::size_t(j)] - largest;
     }
-    // the allowed distance: the share of the norm of the box of the set
-    Vec box(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i) {
+    return m;
+}
+
+/// The allowed distance: the share diagpercent / 2 of the norm of the box of the set.
+double aux_allowed_distance(const Host &a, const std::vector<char> &halfs, double diagpercent) {
+    Vec box(static_cast<std::size_t>(a.n));
+    for (int64_t i = 0; i < a.n; ++i) {
         double d = 0, e = 0;
-        for (int64_t j = h; j-- > 0;) {
-            d = mag(i, j) + d;
+        for (int64_t j = a.h; j-- > 0;) {
+            d = aux_mag(a, halfs, i, j) + d;
         }
-        for (int64_t j = q; j-- > 0;) {
+        for (int64_t j = a.q; j-- > 0;) {
             e = std::abs(a.gi(i, j)) + e;
         }
         box[std::size_t(i)] = d + e;
     }
-    const double dh_max = (diagpercent * 0.5) * priv_norm_up(box);
-    // the longest prefix of the ranking whose cumulative distance is within dHmax
-    const std::vector<char> boxed = aux_boxed_prefix(a, m_dep, m_ind, dh_max);
-
-    // the others stay, in their order; the boxed ones become the independent generators
-    std::vector<std::size_t> keep, keep_i, drop, drop_i;
-    for (int64_t j = 0; j < h; ++j) {
-        (boxed[std::size_t(j)] ? drop : keep).push_back(std::size_t(j));
-    }
-    for (int64_t j = 0; j < q; ++j) {
-        (boxed[std::size_t(h + j)] ? drop_i : keep_i).push_back(std::size_t(j));
-    }
-    return aux_compact(aux_reduce_by(Z, a, keep, keep_i, aux_drop_radius(a, drop, drop_i)));
+    return (diagpercent * 0.5) * priv_norm_up(box);
 }
 
+/// The generators that stay (in their order) and those that are boxed, dependent and independent.
+struct Kept {
+    std::vector<std::size_t> keep, keep_i, drop, drop_i;
+};
 
-// The dependent generators ------------------------------------------------------------------------
-
-PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
-    const Host a(Z);
-    if (a.h < int64_t(order + 1) * a.n) {
-        return Z;
+Kept aux_split_boxed(const Host &a, const std::vector<char> &boxed) {
+    Kept out;
+    for (int64_t j = 0; j < a.h; ++j) {
+        (boxed[std::size_t(j)] ? out.drop : out.keep).push_back(std::size_t(j));
     }
-    // the longest order * n stay, in the order of their length; the rest is boxed
+    for (int64_t j = 0; j < a.q; ++j) {
+        (boxed[std::size_t(a.h + j)] ? out.drop_i : out.keep_i).push_back(std::size_t(j));
+    }
+    return out;
+}
+
+/// The longest order * n dependent generators stay, in the order of their length; the rest drop.
+Kept aux_split_by_length(const Host &a, int order) {
     Vec length(std::size_t(a.h)), v(std::size_t(a.n));
     for (int64_t l = 0; l < a.h; ++l) {
         for (int64_t i = 0; i < a.n; ++i) {
@@ -387,85 +391,52 @@ PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
     const std::vector<std::size_t> rank = aux_rank(length, true);
     const std::size_t kept =
         std::min<std::size_t>(std::size_t(order) * std::size_t(a.n), rank.size());
-    const std::vector<std::size_t> keep(rank.begin(), rank.begin() + std::ptrdiff_t(kept)),
-        drop(rank.begin() + std::ptrdiff_t(kept), rank.end());
-    std::vector<std::size_t> keep_i(std::size_t(a.q));
-    std::iota(keep_i.begin(), keep_i.end(), std::size_t(0));
-    return aux_compact(aux_reduce_by(Z, a, keep, keep_i, aux_drop_radius(a, drop, {})));
+    Kept out;
+    out.keep.assign(rank.begin(), rank.begin() + std::ptrdiff_t(kept));
+    out.drop.assign(rank.begin() + std::ptrdiff_t(kept), rank.end());
+    return out;
 }
 
-// The sets of CORALean's float layer -------------------------------------------------------------
-
-
-// The sums ----------------------------------------------------------------------------------------
-
-PolyZonotope priv_poly_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
-    Apart a = aux_apart(Z1, Z2);
-    Exponents E = std::move(a.E1);
-    E.insert(E.end(), a.E2.begin(), a.E2.end());
-    return {Z1.center() + Z2.center(),
-            Tensor::concat({Z1.generators(), Z2.generators()}, -2),
-            Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
-            std::move(E),
-            std::move(a.id),
-            sets::detail::Verbatim{}};
+/// The indices 0 .. k-1.
+std::vector<std::size_t> aux_iota(std::size_t k) {
+    std::vector<std::size_t> out(k);
+    std::iota(out.begin(), out.end(), std::size_t(0));
+    return out;
 }
 
-PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2) {
-    return {Z.center() + Z2.center(),
-            Z.generators(),
-            Tensor::concat({Z.independent_generators(), Z2.generators()}, -2),
-            Z.exponents(),
-            Z.ids(),
-            sets::detail::Verbatim{}};
-}
-
-PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
-    // the factors of both over the union of the identifiers: the shorter list is padded
+/// The identifiers of both sets, sorted, each once.
+std::vector<int64_t> aux_union_ids(const PolyZonotope &Z1, const PolyZonotope &Z2) {
     std::vector<int64_t> id = Z1.ids();
     id.insert(id.end(), Z2.ids().begin(), Z2.ids().end());
     std::sort(id.begin(), id.end());
     id.erase(std::unique(id.begin(), id.end()), id.end());
-    // the exponents of a set over the union of the identifiers
-    const auto over = [&](const PolyZonotope &Z) {
-        std::vector<std::size_t> pos(Z.ids().size());
-        for (std::size_t k = 0; k < pos.size(); ++k) {
-            pos[k] = std::size_t(std::lower_bound(id.begin(), id.end(), Z.ids()[k]) - id.begin());
-        }
-        Exponents E;
-        for (const std::vector<int> &col : Z.exponents()) {
-            std::vector<int> c(id.size(), 0);
-            for (std::size_t k = 0; k < pos.size(); ++k) {
-                c[pos[k]] = col[k];
-            }
-            E.push_back(std::move(c));
-        }
-        return E;
-    };
-    // the exponents of both sets side by side, the columns of Z1 first
-    Exponents E = over(Z1);
-    const Exponents E2 = over(Z2);
-    E.insert(E.end(), E2.begin(), E2.end());
-    return {Z1.center() + Z2.center(),
-            Tensor::concat({Z1.generators(), Z2.generators()}, -2),
-            Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
-            std::move(E),
-            std::move(id),
-            sets::detail::Verbatim{}};
+    return id;
 }
 
+/// The exponents of a set over the identifiers `id`, a superset of its own.
+Exponents aux_exponents_over(const PolyZonotope &Z, const std::vector<int64_t> &id) {
+    std::vector<std::size_t> pos(Z.ids().size());
+    for (std::size_t k = 0; k < pos.size(); ++k) {
+        pos[k] = std::size_t(std::lower_bound(id.begin(), id.end(), Z.ids()[k]) - id.begin());
+    }
+    Exponents E;
+    for (const std::vector<int> &col : Z.exponents()) {
+        std::vector<int> c(id.size(), 0);
+        for (std::size_t k = 0; k < pos.size(); ++k) {
+            c[pos[k]] = col[k];
+        }
+        E.push_back(std::move(c));
+    }
+    return E;
+}
 
-// The hull of two sets ----------------------------------------------------------------------------
-
-PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) {
-    const Host a(Z1), b(Z2);
+/// The dependent generators of the hull, rows [G1/2; G2/2; G1/2; -G2/2; (c1 - c2)/2] and its
+/// center (c1 + c2)/2.
+std::pair<Vec, Vec> aux_hull_dependent(const Host &a, const Host &b) {
     const int64_t n = a.n, h1 = a.h, h2 = b.h;
-    const Tensor &like = Z1.center();
-    // the rows [G1/2; G2/2; G1/2; -G2/2; (c1 - c2)/2] and the independent block of the pairs
     const int64_t h = 2 * (h1 + h2) + 1;
     Vec G(std::size_t(n * h));
     Vec c(static_cast<std::size_t>(n));
-    // the columns of the pairs, the sliding generator and the center
     for (int64_t i = 0; i < n; ++i) {
         c[std::size_t(i)] = (a.c[std::size_t(i)] + b.c[std::size_t(i)]) * 0.5;
         int64_t col = 0;
@@ -484,8 +455,12 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
         }
         put((a.c[std::size_t(i)] - b.c[std::size_t(i)]) * 0.5);
     }
-    // the independent generators, averaged
-    const int64_t q = a.q + b.q;
+    return {std::move(G), std::move(c)};
+}
+
+/// The independent generators of the hull, averaged.
+Vec aux_hull_independent(const Host &a, const Host &b) {
+    const int64_t n = a.n, q = a.q + b.q;
     Vec GI(std::size_t(n * q));
     for (int64_t i = 0; i < n; ++i) {
         int64_t col = 0;
@@ -497,12 +472,17 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
             put(l < a.q ? (a.gi(i, l) - b.gi(i, l)) * 0.5 : b.gi(i, l));
         }
     }
-    // the exponents: both blocks over the factors of both sets, the fresh factor 1 on the second
+    return GI;
+}
+
+/// The exponents and the identifiers of the hull: both blocks over the factors of both sets, the
+/// fresh factor 1 on the second.
+std::pair<Exponents, std::vector<int64_t>> aux_hull_exponents(const PolyZonotope &Z1,
+                                                              const PolyZonotope &Z2) {
     Apart ap = aux_apart(Z1, Z2);
     const std::size_t p = ap.id.size();
     Exponents all = ap.E1;
     all.insert(all.end(), ap.E2.begin(), ap.E2.end());
-    // both blocks over the factors of both sets, the fresh factor 1 on the second
     Exponents E;
     for (int block = 0; block < 2; ++block) {
         for (const std::vector<int> &col : all) {
@@ -516,29 +496,32 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
     E.push_back(std::move(last));
     std::vector<int64_t> id = ap.id;
     id.push_back((id.empty() ? 0 : *std::max_element(id.begin(), id.end())) + 1);
-    return {Tensor::like(like, c, {n}),
-            aux_tensor(like, G, h, n),
-            aux_tensor(like, GI, q, n),
-            std::move(E),
-            std::move(id),
-            sets::detail::Verbatim{}};
+    return {std::move(E), std::move(id)};
 }
 
+/// mid(M) and the box M - mid(M): its lower and upper bound.
+struct MidResidual {
+    Vec C, Rlo, Rhi;
+};
 
-// The map by an interval matrix -------------------------------------------------------------------
-
-PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
-    const Host a(Z);
-    const Tensor &like = Z.center();
-    const auto m = M.inf().size(-2), n = a.n;
-    const Vec lo = M.inf().data(), hi = M.sup().data();
-    // mid(M) and the box M - mid(M)
-    Vec C(std::size_t(m * n)), Rlo(C.size()), Rhi(C.size());
-    for (std::size_t e = 0; e < C.size(); ++e) {
-        C[e] = (lo[e] + hi[e]) * 0.5;
-        Rlo[e] = lo[e] - C[e];
-        Rhi[e] = hi[e] - C[e];
+MidResidual aux_mid_residual(const Vec &lo, const Vec &hi) {
+    MidResidual out{Vec(lo.size()), Vec(lo.size()), Vec(lo.size())};
+    for (std::size_t e = 0; e < lo.size(); ++e) {
+        out.C[e] = (lo[e] + hi[e]) * 0.5;
+        out.Rlo[e] = lo[e] - out.C[e];
+        out.Rhi[e] = hi[e] - out.C[e];
     }
+    return out;
+}
+
+/// The center and the generators of Z mapped by mid(M); the independent block has room for the
+/// box of the residual.
+struct Mapped {
+    Vec c, G, GI;
+};
+
+Mapped aux_map_mid(const Host &a, const Vec &C, int64_t m) {
+    const int64_t n = a.n;
     const auto dot = [&](int64_t i, const auto &column) {
         double sum = 0;
         for (int64_t k = n; k-- > 0;) {
@@ -546,20 +529,24 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
         }
         return sum;
     };
-    Vec c(static_cast<std::size_t>(m)), G(static_cast<std::size_t>(m * a.h)),
-        GI(static_cast<std::size_t>(m * (a.q + m)), 0.0);
+    Mapped out{Vec(static_cast<std::size_t>(m)), Vec(static_cast<std::size_t>(m * a.h)),
+               Vec(static_cast<std::size_t>(m * (a.q + m)), 0.0)};
     for (int64_t i = 0; i < m; ++i) {
-        c[std::size_t(i)] = dot(i, [&](int64_t k) { return a.c[std::size_t(k)]; });
+        out.c[std::size_t(i)] = dot(i, [&](int64_t k) { return a.c[std::size_t(k)]; });
         for (int64_t l = 0; l < a.h; ++l) {
-            G[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.g(k, l); });
+            out.G[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.g(k, l); });
         }
         for (int64_t l = 0; l < a.q; ++l) {
-            GI[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.gi(k, l); });
+            out.GI[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.gi(k, l); });
         }
     }
-    // the free box of Z: c -+ the row sum of the magnitudes of [G GI], one sum added upward
-    Vec blo(static_cast<std::size_t>(n)), bhi(static_cast<std::size_t>(n));
-    for (int64_t k = 0; k < n; ++k) {
+    return out;
+}
+
+/// The free box of Z: c -+ the row sum of the magnitudes of [G GI], one sum added upward.
+std::pair<Vec, Vec> aux_free_box(const Host &a) {
+    Vec blo(static_cast<std::size_t>(a.n)), bhi(static_cast<std::size_t>(a.n));
+    for (int64_t k = 0; k < a.n; ++k) {
         double r = 0;
         for (int64_t l = a.q; l-- > 0;) {
             r = std::abs(a.gi(k, l)) + r;
@@ -570,25 +557,185 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
         blo[std::size_t(k)] = a.c[std::size_t(k)] - r;
         bhi[std::size_t(k)] = a.c[std::size_t(k)] + r;
     }
-    // [M - mid(M)] times that box, as a zonotope of its stored center and a diagonal of radii
+    return {std::move(blo), std::move(bhi)};
+}
+
+/// [M - mid(M)] times the free box, as a zonotope of its stored center and a diagonal of radii:
+/// the center moves and the diagonal joins the independent generators.
+void aux_add_residual(Mapped &out, const MidResidual &r, const Vec &blo, const Vec &bhi, int64_t q,
+                      int64_t m, int64_t n) {
     for (int64_t i = 0; i < m; ++i) {
         // each coordinate: the sums of the smallest and largest corner products
         double s_lo = 0, s_hi = 0;
         for (int64_t k = n; k-- > 0;) {
             const std::size_t e = std::size_t(i * n + k);
             const double p[4] = {
-                aux_mul(Rlo[e], blo[std::size_t(k)]), aux_mul(Rlo[e], bhi[std::size_t(k)]),
-                aux_mul(Rhi[e], blo[std::size_t(k)]), aux_mul(Rhi[e], bhi[std::size_t(k)])};
+                aux_mul(r.Rlo[e], blo[std::size_t(k)]), aux_mul(r.Rlo[e], bhi[std::size_t(k)]),
+                aux_mul(r.Rhi[e], blo[std::size_t(k)]), aux_mul(r.Rhi[e], bhi[std::size_t(k)])};
             s_lo = std::min(std::min(p[0], p[1]), std::min(p[2], p[3])) + s_lo;
             s_hi = std::max(std::max(p[0], p[1]), std::max(p[2], p[3])) + s_hi;
         }
         const double center = (s_lo + s_hi) * 0.5;
-        c[std::size_t(i)] = c[std::size_t(i)] + center;
-        GI[std::size_t((a.q + i) * m + i)] = std::max(s_hi - center, center - s_lo);
+        out.c[std::size_t(i)] = out.c[std::size_t(i)] + center;
+        out.GI[std::size_t((q + i) * m + i)] = std::max(s_hi - center, center - s_lo);
     }
-    return {Tensor::like(like, c, {m}),
-            aux_tensor(like, G, a.h, m),
-            aux_tensor(like, GI, a.q + m, m),
+}
+
+/// The volumes of the dimensions where both parts have width: the independent and the dependent
+/// part.
+std::pair<double, double> aux_volumes(const Vec &rad_ind, const Vec &rad_dep) {
+    double vol_ind = 1, vol_dep = 1;
+    for (std::size_t i = 0; i < rad_ind.size(); ++i) {
+        if (rad_dep[i] > 0 && rad_ind[i] > 0) {
+            vol_ind = vol_ind * (rad_ind[i] + rad_ind[i]);
+            vol_dep = vol_dep * (rad_dep[i] + rad_dep[i]);
+        }
+    }
+    return {vol_ind, vol_dep};
+}
+
+/// The radius of the independent part per coordinate: the row sums of the magnitudes, added upward.
+Vec aux_independent_radius(const Host &a) {
+    Vec rad_ind(std::size_t(a.n));
+    for (int64_t i = 0; i < a.n; ++i) {
+        Vec v(std::size_t(a.q));
+        for (int64_t j = 0; j < a.q; ++j) {
+            v[std::size_t(j)] = std::abs(a.gi(i, j));
+        }
+        rad_ind[std::size_t(i)] = priv_sum_up(v);
+    }
+    return rad_ind;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The reductions ----------------------------------------------------------------------------------
+
+PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent) {
+    // 1. the data of the set on the host
+    const Host a(Z);
+    // 2. the dependent generators with even exponents only count at half
+    const std::vector<char> halfs = aux_halfs(a);
+    // 3. the metrics of the generators
+    const Metrics m = aux_metrics(a, halfs);
+    // 4. the allowed distance: the share of the norm of the box of the set
+    const double dh_max = aux_allowed_distance(a, halfs, diagpercent);
+    // 5. the longest prefix of the ranking whose cumulative distance is within dHmax
+    const std::vector<char> boxed = aux_boxed_prefix(a, m.dep, m.ind, dh_max);
+    // 6. the others stay, in their order; the boxed ones become the independent generators
+    const Kept k = aux_split_boxed(a, boxed);
+    // 7. the reduced set
+    return aux_compact(aux_reduce_by(Z, a, k.keep, k.keep_i, aux_drop_radius(a, k.drop, k.drop_i)));
+}
+
+
+// The dependent generators ------------------------------------------------------------------------
+
+PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
+    // 1. the data of the set on the host
+    const Host a(Z);
+    // 2. few generators: the set stays
+    if (a.h < int64_t(order + 1) * a.n) {
+        return Z;
+    }
+    // 3. the longest order * n stay, in the order of their length; the rest is boxed
+    const Kept k = aux_split_by_length(a, order);
+    // 4. the independent generators all stay
+    const std::vector<std::size_t> keep_i = aux_iota(std::size_t(a.q));
+    // 5. the reduced set
+    return aux_compact(aux_reduce_by(Z, a, k.keep, keep_i, aux_drop_radius(a, k.drop, {})));
+}
+
+
+// The sums ----------------------------------------------------------------------------------------
+
+PolyZonotope priv_poly_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
+    // 1. the factors of the two sets apart
+    Apart a = aux_apart(Z1, Z2);
+    // 2. the exponents of the first set, then of the second
+    Exponents E = std::move(a.E1);
+    E.insert(E.end(), a.E2.begin(), a.E2.end());
+    // 3. the generators side by side
+    return {Z1.center() + Z2.center(),
+            Tensor::concat({Z1.generators(), Z2.generators()}, -2),
+            Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
+            std::move(E),
+            std::move(a.id),
+            sets::detail::Verbatim{}};
+}
+
+PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2) {
+    // 1. the generators of the zonotope join the independent ones
+    return {Z.center() + Z2.center(),
+            Z.generators(),
+            Tensor::concat({Z.independent_generators(), Z2.generators()}, -2),
+            Z.exponents(),
+            Z.ids(),
+            sets::detail::Verbatim{}};
+}
+
+PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
+    // 1. the factors of both over the union of the identifiers
+    std::vector<int64_t> id = aux_union_ids(Z1, Z2);
+    // 2. the exponents of both sets over it, the columns of Z1 first
+    Exponents E = aux_exponents_over(Z1, id);
+    const Exponents E2 = aux_exponents_over(Z2, id);
+    E.insert(E.end(), E2.begin(), E2.end());
+    // 3. the generators side by side
+    return {Z1.center() + Z2.center(),
+            Tensor::concat({Z1.generators(), Z2.generators()}, -2),
+            Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
+            std::move(E),
+            std::move(id),
+            sets::detail::Verbatim{}};
+}
+
+
+// The hull of two sets ----------------------------------------------------------------------------
+
+PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) {
+    // 1. the data of both sets on the host, the number of states and the backend
+    const Host a(Z1), b(Z2);
+    const int64_t n = a.n;
+    const Tensor &like = Z1.center();
+    // 2. the rows [G1/2; G2/2; G1/2; -G2/2; (c1 - c2)/2] and the center
+    const auto [G, c] = aux_hull_dependent(a, b);
+    // 3. the independent generators, averaged
+    const Vec GI = aux_hull_independent(a, b);
+    // 4. the exponents: both blocks over the factors of both sets, the fresh factor 1 on the second
+    auto [E, id] = aux_hull_exponents(Z1, Z2);
+    // 5. the hull
+    return {Tensor::like(like, c, {n}),
+            aux_tensor(like, G, 2 * (a.h + b.h) + 1, n),
+            aux_tensor(like, GI, a.q + b.q, n),
+            std::move(E),
+            std::move(id),
+            sets::detail::Verbatim{}};
+}
+
+
+// The map by an interval matrix -------------------------------------------------------------------
+
+PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
+    // 1. the data of the set on the host, the backend, the number of rows and of columns of M
+    const Host a(Z);
+    const Tensor &like = Z.center();
+    const auto m = M.inf().size(-2), n = a.n;
+    // 2. mid(M) and the box M - mid(M)
+    const MidResidual mid = aux_mid_residual(M.inf().data(), M.sup().data());
+    // 3. the center and the generators mapped by mid(M)
+    Mapped out = aux_map_mid(a, mid.C, m);
+    // 4. the free box of Z
+    const auto [blo, bhi] = aux_free_box(a);
+    // 5. [M - mid(M)] times that box: the center moves, the radii join the independent generators
+    aux_add_residual(out, mid, blo, bhi, a.q, m, n);
+    // 6. the image
+    return {Tensor::like(like, out.c, {m}),
+            aux_tensor(like, out.G, a.h, m),
+            aux_tensor(like, out.GI, a.q + m, m),
             Z.exponents(),
             Z.ids(),
             sets::detail::Verbatim{}};
@@ -598,17 +745,17 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
 // The restructuring -------------------------------------------------------------------------------
 
 PolyZonotope priv_restructure(const PolyZonotope &Z) {
+    // 1. the data of the set on the host
     const Host a(Z);
-    // the independent part boxed into one diagonal generator per coordinate, made dependent
-    std::vector<std::size_t> all(std::size_t(a.h)), none, ind(std::size_t(a.q));
-    std::iota(all.begin(), all.end(), std::size_t(0));
-    std::iota(ind.begin(), ind.end(), std::size_t(0));
-    const Vec radius = aux_drop_radius(a, none, ind);
+    // 2. the radius of the independent part, boxed into one diagonal generator per coordinate
+    const Vec radius = aux_drop_radius(a, {}, aux_iota(std::size_t(a.q)));
     const Tensor diag = Tensor::like(Z.center(), radius, {a.n, 1}).diag();
+    // 3. made dependent
     return aux_make_dependent(Z, diag, a.n);
 }
 
 PolyZonotope priv_absorb_independent(const PolyZonotope &Z, int64_t above) {
+    // 1. the independent generators made dependent, with one zero column per coordinate
     return aux_make_dependent(Z, Z.independent_generators(), Z.dim(), above);
 }
 
@@ -616,42 +763,38 @@ PolyZonotope priv_absorb_independent(const PolyZonotope &Z, int64_t above) {
 // The volume --------------------------------------------------------------------------------------
 
 Vec priv_poly_radius(const PolyZonotope &Z) {
+    // 1. the box of the set
     const Interval box = Z.zonotope().interval();
     const Vec lo = box.inf().data(), hi = box.sup().data();
+    // 2. the radii
     Vec out(lo.size());
+    // 3. half its width, per coordinate
     for (std::size_t i = 0; i < lo.size(); ++i) {
         out[i] = 0.5 * (hi[i] - lo[i]);
     }
+    // 4. the radii
     return out;
 }
 
 bool priv_volume_ratio_exceeds(const PolyZonotope &Z, double ratio) {
+    // 1. the data of the set on the host
     const Host a(Z);
+    // 2. no independent generators: the ratio is 0
     if (a.q == 0) {
-        return false; // no independent generators: the ratio is 0
+        return false;
     }
+    // 3. no dependent ones: the ratio is Inf
     if (a.h == 0) {
-        return true; // no dependent ones: the ratio is Inf
+        return true;
     }
-    Vec rad_ind(std::size_t(a.n));
-    for (int64_t i = 0; i < a.n; ++i) {
-        Vec v(std::size_t(a.q));
-        for (int64_t j = 0; j < a.q; ++j) {
-            v[std::size_t(j)] = std::abs(a.gi(i, j));
-        }
-        rad_ind[std::size_t(i)] = priv_sum_up(v);
-    }
+    // 4. the radius of the independent part, and of the dependent part
+    const Vec rad_ind = aux_independent_radius(a);
     const PolyZonotope dep(Z.center(), Z.generators(), Z.center().zeros_like({0, a.n}),
                            Z.exponents(), Z.ids());
     const Vec rad_dep = priv_poly_radius(dep);
-    // the dimensions where both parts have width
-    double vol_ind = 1, vol_dep = 1;
-    for (std::size_t i = 0; i < rad_ind.size(); ++i) {
-        if (rad_dep[i] > 0 && rad_ind[i] > 0) {
-            vol_ind = vol_ind * (rad_ind[i] + rad_ind[i]);
-            vol_dep = vol_dep * (rad_dep[i] + rad_dep[i]);
-        }
-    }
+    // 5. the volumes of the dimensions where both parts have width
+    const auto [vol_ind, vol_dep] = aux_volumes(rad_ind, rad_dep);
+    // 6. the independent part is larger than the share of the dependent one
     return !(vol_ind <= priv_pow(ratio, int(a.n)) * vol_dep);
 }
 

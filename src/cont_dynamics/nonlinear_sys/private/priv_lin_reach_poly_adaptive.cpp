@@ -1,21 +1,25 @@
 // priv_lin_reach_poly_adaptive - one step of poly-adaptive: horizon, step size and gain
 //
 // As lin-adaptive (priv_lin_reach_adaptive), on polynomial zonotopes, with no tensor order to tune
-// (it is 3). A step is passes at step sizes (priv_lin_reach_poly_adaptive_pass) in CORA's outer
+// (it is 3). A step is passes at step sizes (priv_lin_reach_poly_adaptive_pass) in an outer
 // loop: the first run is at the finite horizon (the step size of the step before, scaled by the
-// gain), saving its pass; its errors tune the step size (aux_optimaldeltat with dHused = 0.3), at
-// which the second run takes the sets. Where the step size equals the horizon the horizon's pass is
-// taken. The first step decreases its step size by the decrease factor until the gain is known,
-// and the last one ends at t_final. After a step the zero-width dimensions, the orders of the error
-// and the gain (aux_varphiest) are updated; with an empty third-order tensor the orders lose one at
-// the second step (polyGain). A pass that fails halves the step size. CORALean's
-// linReachPolyAdaptiveFloat, whose locals the structure Loop holds.
+// gain), saving its pass; its errors tune the step size (the optimal step size with dHused =
+// 0.3), at which the second run takes the sets. Where the step size equals the horizon the
+// horizon's pass is taken. The first step decreases its step size by the decrease factor until the
+// gain is known, and the last one ends at t_final. After a step the zero-width dimensions, the
+// orders of the error and the gain are updated; with an empty third-order tensor the orders lose
+// one at the second step. A pass that fails halves the step size.
 //
 // Syntax:
 //           PolyAdaptiveState next = priv_lin_reach_poly_adaptive(sys, U, alg, empty, t_final, st);
 //
 // Inputs:
-//           see the declarations in priv_poly_adaptive.h
+//           sys - the system
+//           U - the input set (none: no input)
+//           alg - the options of "poly-adaptive"
+//           empty - whether the third-order tensor is empty
+//           t_final - the final time
+//           st - the state before the step
 //
 // Outputs:
 //           next - the state after the step, its sets unreduced
@@ -63,7 +67,7 @@ namespace {
 // The tuning --------------------------------------------------------------------------------------
 
 /// The tuning of poly-adaptive: the constants and the pass; with an empty third-order tensor the
-/// orders lose one at the second step (polyGain).
+/// orders lose one at the second step.
 struct Tune {
     const NonlinearSys &sys;
     const std::optional<Zonotope> &U;
@@ -117,7 +121,7 @@ struct Tune {
         return priv_norm_up(priv_poly_radius(st.R));
     }
     std::vector<char> est_mask(const std::vector<char> &mask) const {
-        return std::vector<char>(mask.size(), 1); // aux_varphiest runs over all dimensions
+        return std::vector<char>(mask.size(), 1); // the gain runs over all dimensions
     }
 };
 
@@ -133,11 +137,13 @@ PolyAdaptiveState priv_lin_reach_poly_adaptive(const NonlinearSys &sys,
                                                const alg::PolynomializationAdaptive &alg,
                                                bool third_order_empty, double t_final,
                                                const PolyAdaptiveState &st) {
+    // 1. the constants of the tuning
     const Tune tune{sys,          U,
                     alg,          third_order_empty,
                     t_final,      alg.decr_factor,
                     alg.zeta_z,   alg.zeta_phi,
                     alg.d_h_used, alg.fuel};
+    // 2. the step: passes at step sizes until the sets are taken
     return priv_adaptive_step<PolyAdaptiveState, PolyAdaptivePass>(tune, st);
 }
 

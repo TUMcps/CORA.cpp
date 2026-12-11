@@ -1,9 +1,9 @@
-// priv_input_solution - the input of one step, as CORA's priv_inputSolution and priv_inputTie
+// priv_input_solution - the input solution of one step of a linear parametric system
 //
 // V = B U is mapped by the series r V + sum (A r)^i r / (i+1)! V (matrix zonotopes, then
 // interval matrices) plus the remainder E r times the box of V; the constant input
 // B u_trans + c by the interval matrix of the same series. If B (U + u_trans) + c misses the
-// origin, the curvature of the constant input (priv_inputTie, Liou's remainder) is added.
+// origin, the curvature of the constant input (Liou's remainder) is added.
 //
 // Syntax:
 //           LinParamInput in = priv_input_solution(sys, series, U, u_trans, r, eta, order);
@@ -45,6 +45,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 
 using namespace cora::sets;
 
@@ -55,8 +56,8 @@ namespace cora::dynamics {
 namespace {
 // The origin test ---------------------------------------------------------------------------------
 
-/// Whether the inputs V + v_trans = B (U + u_trans) + c hold the origin (CORA's originContained;
-/// CORA's linParamSys test ignores c unless B = 0, as c is not in v_trans there).
+/// Whether the inputs V + v_trans = B (U + u_trans) + c hold the origin (the test ignores c
+/// unless B = 0, as c is not in v_trans there).
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
@@ -75,8 +76,8 @@ Interval aux_all(const Tensor &like, int64_t n, double v) {
 
 // The curvature of the constant input -------------------------------------------------------------
 
-/// CORA's priv_inputTie: the boxes [(i^(-i/(i-1)) - i^(-1/(i-1))) r, 0] (A r)^(i-1) / i! summed
-/// for i = 2..eta, plus Liou's remainder (reach_set_explosion if the series diverges).
+/// The curvature of the constant input: the boxes [(i^(-i/(i-1)) - i^(-1/(i-1))) r, 0] (A r)^(i-1)
+/// / i! summed for i = 2..eta, plus Liou's remainder (reach_set_explosion if the series diverges).
 Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, double r,
                        int taylor_terms) {
     const auto times_box = [](double lower, const Interval &M) {
@@ -93,7 +94,7 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
     const double epsilon = norm_A * r / (taylor_terms + 2);
     const int64_t n = sys.dim();
     if (epsilon >= 1) {
-        // CORA warns and drops the remainder (cora-differences.md); here it has no bound
+        // the remainder has no bound (cora-differences.md)
         CORA_FAIL(Error::reach_set_explosion,
                   "priv_inputTie: Taylor order not high enough (norm(A) r / (taylor_terms + 2) = " +
                       std::to_string(epsilon) +
@@ -105,6 +106,62 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
     return sum + aux_all(sum.center(), n, phi / norm_A);
 }
 
+/// The input set and the integral of the series.
+struct SeriesSets {
+    Zonotope input_set;
+    Interval integral;
+};
+
+/// The sets of the series: V r plus the matrix-zonotope powers, then the interval powers, mapped
+/// over V, and `integral` is their sum without V.
+SeriesSets aux_series(const LinParamSeries &series, const Zonotope &V, const Tensor &like,
+                      int64_t n, double r) {
+    Zonotope input_set = V * r;
+    const Tensor start = like.eye_like(n) * r;
+    Interval integral = Interval::matrix(start, start);
+    // the matrix-zonotope powers
+    const auto z = static_cast<int>(series.zono_powers.size());
+    for (int i = 1; i <= z; ++i) {
+        const Zonotope term = series.zono_powers[std::size_t(i - 1)] * (r / priv_factorial(i + 1));
+        input_set = input_set + term * V;
+        integral = integral + term.interval();
+    }
+    // the interval powers
+    for (int i = z + 1; i <= z + static_cast<int>(series.int_powers.size()); ++i) {
+        const Interval term =
+            series.int_powers[std::size_t(i - z - 1)] * (r / priv_factorial(i + 1));
+        input_set = input_set + term * V;
+        integral = integral + term;
+    }
+    return {std::move(input_set), std::move(integral)};
+}
+
+/// The remainder times the box of V joins the input set and the integral.
+void aux_remainder(const LinParamSeries &series, const Zonotope &V, double r, SeriesSets &sets) {
+    const Tensor bound = V.interval().abs().sup();
+    const Zonotope V_abs = Interval(bound * (-1.0), bound).zonotope();
+    sets.input_set = sets.input_set + (series.remainder * r) * V_abs;
+    sets.integral = sets.integral + series.remainder * r;
+}
+
+/// The curvature of the constant input: none if the inputs hold the origin, else the tie.
+Zonotope aux_curvature(const LinParamSys &sys, const LinParamSeries &series, const Zonotope &V,
+                       const Tensor &v_trans, double r, int taylor_terms) {
+    const int64_t n = sys.dim();
+    const Tensor c = sys.c().expand_dims(-1);
+    if (aux_origin_contained(V, v_trans)) {
+        return Zonotope(c.zeros_like().squeeze(-1), c.zeros_like({0, n}));
+    }
+    const Zonotope point = Zonotope(v_trans.squeeze(-1), v_trans.zeros_like({0, n}));
+    return aux_input_tie(sys, series, r, taylor_terms) * point;
+}
+
+/// The integral applied to the constant input, without zero generators.
+Zonotope aux_constant_part(const Interval &integral, const Tensor &v_trans) {
+    const Tensor v = v_trans.squeeze(-1);
+    return (integral * Interval(v, v).zonotope()).compact("zeros", machine_eps());
+}
+
 } // namespace
 
 
@@ -113,45 +170,25 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
 LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &series,
                                   const Zonotope &U, const Tensor &u_trans, double r,
                                   int taylor_terms, int zonotope_order) {
+    // 1. the dimension, and the offset c as a column
     const int64_t n = sys.dim();
-    const Tensor c = sys.c().expand_dims(-1); // CORA's column inside the step
-    // the centered inputs V = B U and the constant input B u_trans + c (cora-differences.md)
+    const Tensor c = sys.c().expand_dims(-1);
+    // 2. the centered inputs V = B U
     const Zonotope V = sys.B() ? U.linear_map(*sys.B())
                                : Zonotope(c.zeros_like().squeeze(-1), c.zeros_like({0, n}));
+    // 3. the constant input B u_trans + c
     const Tensor v_trans =
         (sys.B() ? sys.B()->matmul(u_trans.expand_dims(-1)) : c.zeros_like()) + c;
-    Zonotope input_set = V * r;
-    const Tensor start = c.eye_like(n) * r;
-    Interval integral = Interval::matrix(start, start);
-    // the series: the matrix-zonotope powers, then the interval powers
-    const auto z = static_cast<int>(series.zono_powers.size());
-    for (int i = 1; i <= z; ++i) {
-        const Zonotope term = series.zono_powers[std::size_t(i - 1)] * (r / priv_factorial(i + 1));
-        input_set = input_set + term * V;
-        integral = integral + term.interval();
-    }
-    for (int i = z + 1; i <= z + static_cast<int>(series.int_powers.size()); ++i) {
-        const Interval term =
-            series.int_powers[std::size_t(i - z - 1)] * (r / priv_factorial(i + 1));
-        input_set = input_set + term * V;
-        integral = integral + term;
-    }
-    // the remainder times the box of V
-    const Tensor bound = V.interval().abs().sup();
-    const Zonotope V_abs = Interval(bound * (-1.0), bound).zonotope();
-    input_set = input_set + (series.remainder * r) * V_abs;
-    integral = integral + series.remainder * r;
-    // the constant input, and the sets without zero generators
-    const Zonotope point = Zonotope(v_trans.squeeze(-1), v_trans.zeros_like({0, n}));
-    const double eps = machine_eps();
-    const Tensor v = v_trans.squeeze(-1);
-    const Zonotope trans = (integral * Interval(v, v).zonotope()).compact("zeros", eps);
-    input_set = input_set.compact("zeros", eps);
-    Zonotope correction = Zonotope(c.zeros_like().squeeze(-1), c.zeros_like({0, n}));
-    if (!aux_origin_contained(V, v_trans)) {
-        correction = aux_input_tie(sys, series, r, taylor_terms) * point;
-    }
-    return {(input_set + trans).reduce(zonotope_order), trans, correction};
+    // 4. the series: the matrix-zonotope powers, then the interval powers
+    SeriesSets sets = aux_series(series, V, c, n, r);
+    // 5. the remainder times the box of V
+    aux_remainder(series, V, r, sets);
+    // 6. the constant part of the input solution, and the input set without zero generators
+    const Zonotope trans = aux_constant_part(sets.integral, v_trans);
+    const Zonotope input_set = sets.input_set.compact("zeros", machine_eps());
+    // 7. the input solution, its constant part and the curvature if the inputs miss the origin
+    return {(input_set + trans).reduce(zonotope_order), trans,
+            aux_curvature(sys, series, V, v_trans, r, taylor_terms)};
 }
 
 } // namespace cora::dynamics

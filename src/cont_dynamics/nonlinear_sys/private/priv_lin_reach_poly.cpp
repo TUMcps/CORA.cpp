@@ -1,15 +1,15 @@
-// priv_lin_reach_poly - one step of "lin" from a polynomial zonotope, as CORA's linReach
+// priv_lin_reach_poly - one step of "lin" from a polynomial zonotope
 //
 // As priv_lin_reach, but the set is a polynomial zonotope, so the dependency on the initial set
 // stays through the linear part: e^{A dt} maps R - x* exactly, the hull with the start set and
 // the curvature F R are enclosures that keep the factors. The linearization error is the one of
 // "lin" (priv_abstrerr_lin, over the zonotope that encloses the step), a zonotope, and it joins
-// both sets as independent generators (CORA's Rti + Rerror). The linearization point is the
+// both sets as independent generators. The linearization point is the
 // center c of the representation, which is a point of the set (all factors zero); the region of
 // the Hessian still joins the box with it (priv_abstrerr_lin).
 //
-// With a linear step of CORALean's, tensor order 2 and error_bound = loop the step is CORALean's
-// linReachPolyLoopFloat, bit for bit at nearest (priv_lin_loop): [e^{A dt}] R keeps the factors,
+// With another linear step than cora, tensor order 2 and error_bound = loop the step is bit for
+// bit at nearest (priv_lin_loop): [e^{A dt}] R keeps the factors,
 // the hull of R and [e^{A dt}] R + Pu is enclose with one new factor, [F] R and the input solutions
 // join as independent generators; the Hessian is read over zonotope(Rmax).
 //
@@ -17,8 +17,11 @@
 //           PolyNonlinearStep s = priv_lin_reach_poly(sys, R, error, U, alg);
 //
 // Inputs:
-//           R - the polynomial zonotope at the start of the step, error - the bound of the step
-//           before, U - the input set (uncentered, optional), alg - the options of "lin"
+//           sys - the system
+//           R - the polynomial zonotope at the start of the step
+//           error - the error bound of the step before
+//           U - the input set (uncentered, optional)
+//           alg - the options of "lin"
 //
 // Outputs:
 //           s - the sets over the step and at its end, and the error bound of this step
@@ -71,7 +74,7 @@ namespace cora::dynamics {
 namespace {
 // The linear step ---------------------------------------------------------------------------------
 
-/// CORALean's polyOneStepFloat at the closed-form linear step of the affine system at x*: both
+/// The closed-form linear step of the affine system at x*: both
 /// sets of one step of x' = A x + u, u in V, from the polynomial zonotope R, shifted back by x*.
 class PolyStepper {
   public:
@@ -117,8 +120,8 @@ class PolyStepper {
 
 // The step ----------------------------------------------------------------------------------------
 
-/// The step of CORALean's linReachPolyLoopFloat: CORA's loop of linReach.m on a polynomial
-/// zonotope (priv_lin_loop), the Hessian read over zonotope(Rmax).
+/// The step of the loop on a polynomial zonotope (priv_lin_loop), the Hessian read over
+/// zonotope(Rmax).
 PolyNonlinearStep aux_lean_step(const NonlinearSys &sys, const PolyZonotope &R, const Tensor &error,
                                 const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     auto out = priv_lin_loop<PolyZonotope>(
@@ -145,7 +148,7 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
       R_ti(R_delta.enclose(R_delta.linear_map(taylor.e_adt(dt)).plus(Pu.time_point[0]))
                .plus(R_delta.linear_map(lin.sys.correction_matrix_state(dt, eta)))
                .plus(PU + Pu.input_curvature[0])) {
-    // the centered input set (CORA's params.U); none for a system without inputs
+    // 1. the centered input set; none for a system without inputs
     if (const int64_t m = sys.input_dim(); m > 0) {
         U0 = U ? *U - U->center()
                : Zonotope(R.center().zeros_like({m}), R.center().zeros_like({0, m}));
@@ -155,22 +158,22 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
 PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotope &R,
                                       const Tensor &error, const std::optional<Zonotope> &U,
                                       const alg::Linearization &alg) {
-    // CORALean's loop at tensor order 2 with a linear step of CORALean's, bit for bit at nearest
+    // 1. the loop at tensor order 2 with another linear step than cora, bit for bit at nearest
     if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
         alg.error_bound == alg::ErrorBound::loop) {
         return aux_lean_step(sys, R, error, U, alg);
     }
-    const double dt = alg.time_step;
-    const int eta = alg.taylor_terms;
-    PolyStepPieces s(sys, R, U, dt, eta);
-    // the error: guessed, checked over the set it allows, and enlarged until it holds
-    const AbstractionError err =
-        priv_error_loop(s.lin, s.taylor, error, dt, eta, [&](const Zonotope &R_guess) {
+    // 2. the affine system and its step from R - x*, the sets of the input
+    PolyStepPieces s(sys, R, U, alg.time_step, alg.taylor_terms);
+    // 3. the error: guessed, checked over the set it allows, and enlarged until it holds
+    const AbstractionError err = priv_error_loop(
+        s.lin, s.taylor, error, alg.time_step, alg.taylor_terms, [&](const Zonotope &R_guess) {
             return priv_abstrerr_lin(sys, s.R_ti.plus(R_guess).zonotope(), s.lin, s.U0, alg);
         });
-    // the solution of the error joins both sets as independent generators
-    const Zonotope R_error =
-        priv_particular_time_varying(s.lin.sys, s.taylor, s.blocks, err.set, dt, eta)[0];
+    // 4. the solution of the error joins both sets as independent generators
+    const Zonotope R_error = priv_particular_time_varying(s.lin.sys, s.taylor, s.blocks, err.set,
+                                                          alg.time_step, alg.taylor_terms)[0];
+    // 5. the sets in the coordinates of the state
     return {s.R_ti.plus(s.lin.x_star).plus(R_error), s.R_tp.plus(s.lin.x_star).plus(R_error),
             err.bound};
 }
