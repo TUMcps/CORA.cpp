@@ -47,6 +47,7 @@
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -62,41 +63,29 @@ namespace cora::dynamics {
 // The System --------------------------------------------------------------------------------------
 
 /// The discrete-time nonlinear system x(k+1) = f(x(k), u(k)).
-class NonlinearSysDT {
+class NonlinearSysDT : public DiscDynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
     NonlinearSys state_;  ///< the dynamics f of the states, as a NonlinearSys
     NonlinearSys output_; ///< the output equation g, as a NonlinearSys
-    double time_step_;    ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------
 
     /// The system x(k+1) = f(x(k)) of dimension n with sampling time dt; f is called once, here.
-    NonlinearSysDT(const Dynamics &f, int64_t n, double time_step);
+    NonlinearSysDT(const VectorField &f, int64_t n, double time_step);
 
     /// The system x(k+1) = f(x(k), u(k)) with n states and m inputs; the output is y = x.
-    NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step);
+    NonlinearSysDT(const InputVectorField &f, int64_t n, int64_t m, double time_step);
 
     /// The same with the output equation y = g(x, u) of r components.
-    NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step,
-                   const InputDynamics &g, int64_t r);
+    NonlinearSysDT(const InputVectorField &f, int64_t n, int64_t m, double time_step,
+                   const InputVectorField &g, int64_t r);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
-    /// The number n of states.
-    int64_t dim() const { return state_.dim(); }
-
-    /// The number m of inputs.
-    int64_t input_dim() const { return state_.input_dim(); }
-
-    /// The number p of outputs.
-    int64_t output_dim() const { return output_.output_dim(); }
-
-    /// The sampling time of the system.
-    double time_step() const { return time_step_; }
     /// f as a NonlinearSys (its Jacobians and derivatives are those of the step map).
     const NonlinearSys &state_equation() const { return state_; }
     /// g as a NonlinearSys with r components.
@@ -206,6 +195,14 @@ class NonlinearSysDT {
              const alg::Algorithm<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
                                                  std::optional<double>)> &alg,
              const IdentifyBasis &basis = {}, std::optional<double> time_step = std::nullopt);
+
+  protected:
+    // Implementation of DiscDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return state_.dim(); }
+    int64_t input_dim_impl() const override { return state_.input_dim(); }
+    int64_t output_dim_impl() const override { return output_.output_dim(); }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
 } // namespace cora::dynamics

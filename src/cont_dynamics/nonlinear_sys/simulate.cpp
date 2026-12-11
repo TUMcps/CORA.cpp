@@ -200,6 +200,14 @@ Trajectory NonlinearSys::simulate(
     return alg.run(*this, problem);
 }
 
+
+// The default algorithm ---------------------------------------------------------------------------
+
+Trajectory NonlinearSys::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the first algorithm of the list, which is the default
+    return simulate(problem, alg::NonlinearSimulate{});
+}
+
 } // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -40,7 +40,7 @@ namespace cora::dynamics {
 /// The template functions phi(x, u) of n states and m inputs, evaluated on batches of points.
 class Templates {
   public:
-    Templates(InputDynamics generator, int64_t n, int64_t m);
+    Templates(InputVectorField generator, int64_t n, int64_t m);
 
     int64_t size() const { return int64_t(phi_.size()); } ///< q
     int64_t states() const { return n_; }                 ///< n
@@ -53,10 +53,10 @@ class Templates {
     Tensor jacobian(const Tensor &x, const std::optional<Tensor> &u) const;
 
     /// The dynamics Theta phi(x, u) of the coefficients Theta (r, q), as expressions.
-    InputDynamics dynamics(const Tensor &theta) const;
+    InputVectorField dynamics(const Tensor &theta) const;
 
   private:
-    InputDynamics generator_;
+    InputVectorField generator_;
     std::vector<tensor::Expr> phi_, jacobian_; ///< jacobian_ row-major over (i, j)
     int64_t n_, m_;
 };
@@ -106,14 +106,14 @@ Tensor priv_sparse_candidates(const Tensor &phi, const Tensor &target, double th
 
 /// CORA's priv_identifyNested: per column of target (N, r) the best of the 36 templates over
 /// v = [x, u, 1] (N, n + m + 1); the dynamics f(x, u) of r components.
-InputDynamics priv_identify_nested(const Tensor &v, const Tensor &target, int max_iterations);
+InputVectorField priv_identify_nested(const Tensor &v, const Tensor &target, int max_iterations);
 
 /// The dynamics fit by alg to the data points x (N, n), u (N, m) (undefined: no inputs) and target
 /// (N, r): "nested" over [x, u, 1]; else Theta phi(x, u) of the templates of basis, the candidates
 /// ranked and refined by runs of `model` (dt, order) on data.
-InputDynamics priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBasis &basis,
-                            const Tensor &x, const Tensor &u, const Tensor &target, PrivModel model,
-                            double dt, int64_t order, const PrivData &data);
+InputVectorField priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBasis &basis,
+                               const Tensor &x, const Tensor &u, const Tensor &target,
+                               PrivModel model, double dt, int64_t order, const PrivData &data);
 
 } // namespace cora::dynamics
 

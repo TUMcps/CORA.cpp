@@ -16,6 +16,7 @@
 #include "cora/cont_dynamics/algorithms/discrete_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tolerance.h"
@@ -224,18 +225,14 @@ void bind_identification(py::module_ &m) {
 
     // LinearARX -----------------------------------------------------------------------------------
 
-    py::class_<LinearARX>(m, "LinearARX", docs::LinearARX)
+    py::class_<LinearARX, DiscDynamics>(m, "LinearARX", docs::LinearARX)
         .def(py::init(&aux_linear_arx_from_matrices), py::arg("A_bar"), py::arg("B_bar"),
              py::arg("time_step"), docs::LinearARX_LinearARX)
         .def_property_readonly(
             "A_bar", [](const LinearARX &s) { return values(s.A_bar()); }, docs::LinearARX_A_bar)
         .def_property_readonly(
             "B_bar", [](const LinearARX &s) { return values(s.B_bar()); }, docs::LinearARX_B_bar)
-        .def_property_readonly("time_step", &LinearARX::time_step, docs::LinearARX_time_step)
         .def_property_readonly("order", &LinearARX::order, docs::LinearARX_order)
-        .def_property_readonly("output_dim", &LinearARX::output_dim, docs::LinearARX_output_dim)
-        .def_property_readonly("input_dim", &LinearARX::input_dim, docs::LinearARX_input_dim)
-        .def_property_readonly("dim", &LinearARX::dim, docs::LinearARX_dim)
         .def("simulate", &aux_linear_arx_simulate, py::arg("y0"), py::arg("t_final"),
              py::arg("u") = py::none(), docs::LinearARX_simulate)
         .def("general_output_model", &aux_linear_arx_general_output_model, py::arg("steps"),
@@ -251,16 +248,11 @@ void bind_identification(py::module_ &m) {
 
     // NonlinearARX --------------------------------------------------------------------------------
 
-    py::class_<NonlinearARX>(m, "NonlinearARX", docs::NonlinearARX)
+    py::class_<NonlinearARX, DiscDynamics>(m, "NonlinearARX", docs::NonlinearARX)
         .def(py::init(&aux_nonlinear_arx_from_function), py::arg("f"), py::arg("outputs"),
              py::arg("inputs"), py::arg("order"), py::arg("time_step"),
              docs::NonlinearARX_NonlinearARX)
-        .def_property_readonly("time_step", &NonlinearARX::time_step, docs::NonlinearARX_time_step)
         .def_property_readonly("order", &NonlinearARX::order, docs::NonlinearARX_order)
-        .def_property_readonly("output_dim", &NonlinearARX::output_dim,
-                               docs::NonlinearARX_output_dim)
-        .def_property_readonly("input_dim", &NonlinearARX::input_dim, docs::NonlinearARX_input_dim)
-        .def_property_readonly("dim", &NonlinearARX::dim, docs::NonlinearARX_dim)
         .def("next_output", &aux_nonlinear_arx_next_output, py::arg("window"),
              py::arg("inputs") = py::none(), docs::NonlinearARX_next_output)
         .def("simulate", &aux_nonlinear_arx_simulate, py::arg("y0"), py::arg("t_final"),

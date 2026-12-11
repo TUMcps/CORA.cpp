@@ -14,6 +14,7 @@
 #include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
 #include "global/python/bindings/bindings.h"
@@ -183,19 +184,13 @@ void bind_nonlinear_sys(py::module_ &m) {
     m.def("atanh", [](const Expr &a) { return atanh(a); }, py::arg("e"), docs::atanh);
     m.def("sqrt", [](const Expr &a) { return sqrt(a); }, py::arg("e"), docs::sqrt);
 
-    py::class_<NonlinearSys> cls(m, "NonlinearSys", docs::NonlinearSys);
+    py::class_<NonlinearSys, ContDynamics> cls(m, "NonlinearSys", docs::NonlinearSys);
 
 
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init(&aux_from_function), py::arg("f"), py::arg("dim"), py::arg("inputs") = 0,
             docs::NonlinearSys_NonlinearSys_2);
-
-
-    // Basic ---------------------------------------------------------------------------------------
-
-    cls.def_property_readonly("dim", &NonlinearSys::dim, docs::NonlinearSys_dim)
-        .def_property_readonly("input_dim", &NonlinearSys::input_dim, docs::NonlinearSys_input_dim);
 
 
     // Simulation ----------------------------------------------------------------------------------

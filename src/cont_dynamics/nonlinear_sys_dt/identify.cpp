@@ -113,8 +113,8 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
     // 3. the data points: the states against the next states
     const DataPoints points = T.data_points(false);
     // 4. the dynamics fitted to them
-    const InputDynamics f = priv_identify(alg, basis, points.x, points.u, points.x_next,
-                                          PrivModel::discrete, T.time_step(), 0, data);
+    const InputVectorField f = priv_identify(alg, basis, points.x, points.u, points.x_next,
+                                             PrivModel::discrete, T.time_step(), 0, data);
     // 5. the model
     return NonlinearSysDT(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0, T.time_step());
 }

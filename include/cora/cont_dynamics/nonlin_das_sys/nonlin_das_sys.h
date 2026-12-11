@@ -43,6 +43,7 @@
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -95,19 +96,17 @@ struct DaeDecomposition; // after the class: it holds a decomposition into syste
 // The System --------------------------------------------------------------------------------------
 
 /// The differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u).
-class NonlinDASys {
+class NonlinDASys : public ContDynamics {
   public:
     /// The system of n states, m inputs and p algebraic variables; f and g are called once, here.
     NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m, int64_t p);
 
-    /// The number n of states.
-    int64_t dim() const { return n_; }
-
-    /// The number m of inputs.
-    int64_t input_dim() const { return m_; }
-
     /// The number p of constraints.
     int64_t constraint_dim() const { return p_; }
+
+    /// The plain vector field f(x, u) of a continuous-time system does not exist here: the call
+    /// with two arguments raises Error::not_supported.
+    using ContDynamics::dynamics;
 
     /// f and g at the rows of x (N, n), y (N, p) and u (N, m) or one vector (m): (N, n) and
     /// (N, p); vectors x (n) and y (p) give vectors.
@@ -167,6 +166,8 @@ class NonlinDASys {
     DaeStep post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
                  const alg::DaeReach &alg, const DaeDecomposition *decomposition = nullptr) const;
 
+    using Dynamics::simulate;
+
     /// A trajectory from the state x0 with the algebraic variables made consistent from y_guess,
     /// under the constant input u (vectors n, p, m): the classical Runge-Kutta method, y solved at
     /// every stage. The Trajectory holds the states x and, as y, the algebraic variables.
@@ -203,6 +204,16 @@ class NonlinDASys {
 
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
     void validate_state(const char *op, const Tensor &x, const Tensor &y) const;
+
+  protected:
+    // Implementation of ContDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return n_; }
+    int64_t input_dim_impl() const override { return m_; }
+    /// The outputs are the states, as of every system without an output equation.
+    int64_t output_dim_impl() const override { return n_; }
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
+    Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
 
   private:
     /// The variables of the expressions: the entries of x, then y, then u.

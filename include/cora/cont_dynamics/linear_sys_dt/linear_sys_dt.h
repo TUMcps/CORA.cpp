@@ -52,6 +52,7 @@
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options_by_name.h"
@@ -72,7 +73,7 @@ class LinearARX;
 // The System --------------------------------------------------------------------------------------
 
 /// The discrete-time linear system x(k+1) = A x + B u + c + E w.
-class LinearSysDT {
+class LinearSysDT : public DiscDynamics {
   private:
     // Data ----------------------------------------------------------------------------------------
 
@@ -84,7 +85,6 @@ class LinearSysDT {
     std::optional<Tensor> k_; ///< the constant offset of the output (p); none: zero
     std::optional<Tensor> E_; ///< the disturbance matrix (n, r); none: no disturbance
     std::optional<Tensor> F_; ///< the noise matrix (p, s); none: no noise
-    double time_step_;        ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -124,18 +124,6 @@ class LinearSysDT {
     /// The noise matrix F (p, s), if there is one.
     const std::optional<Tensor> &F() const noexcept { return F_; }
 
-    /// The sampling time of the system.
-    double time_step() const noexcept { return time_step_; }
-
-    /// The number n of states.
-    int64_t dim() const { return A_.shape().back(); }
-
-    /// The number m of inputs (0 without B and D).
-    int64_t input_dim() const;
-
-    /// The number p of outputs.
-    int64_t output_dim() const;
-
     /// The number r of disturbances (0 without E).
     int64_t disturbance_dim() const;
 
@@ -152,6 +140,8 @@ class LinearSysDT {
 
 
     // Simulation ----------------------------------------------------------------------------------
+
+    using Dynamics::simulate;
 
     /// Runs from the rows of x0 (M, n) over t_final / time_step steps under the inputs u, the
     /// disturbances w and the noise v: each one vector, (steps, .) or (steps + 1, .) per step, or
@@ -234,6 +224,15 @@ class LinearSysDT {
     /// checks every horizon by Corollary 1 of [Liu et al.], which needs the measured states.
     ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                            Tol tol = std::nullopt) const;
+
+  protected:
+    // Implementation of DiscDynamics --------------------------------------------------------------
+
+    int64_t dim_impl() const override { return A_.shape().back(); }
+    /// The number m of inputs (0 without B and D).
+    int64_t input_dim_impl() const override;
+    int64_t output_dim_impl() const override;
+    Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
 } // namespace cora::dynamics

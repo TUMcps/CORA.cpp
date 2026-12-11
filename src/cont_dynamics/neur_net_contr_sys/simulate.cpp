@@ -35,6 +35,7 @@
 
 #include "cont_dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -137,6 +138,20 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
     }
     // 6. the points as a trajectory
     return Trajectory::from_points(points, std::move(times));
+}
+
+
+// The problem of every system ---------------------------------------------------------------------
+
+Trajectory NeurNetContrSys::simulate_impl(const SimulationProblem &problem) const {
+    // 1. the discrete-time fields have no meaning for a plant in continuous time
+    if (problem.input_signal || problem.with_output) {
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+    }
+    // 2. the runs, sampled every control period
+    return simulate(problem.initial_state, problem.input, problem.t_final, dt_);
 }
 
 } // namespace cora::dynamics

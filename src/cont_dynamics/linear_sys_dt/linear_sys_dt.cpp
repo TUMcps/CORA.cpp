@@ -40,6 +40,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -77,7 +78,7 @@ std::optional<Tensor> aux_vector(std::optional<Tensor> v) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::LinearSysDT are wrong.
-void aux_check_inputs(const Tensor &A_, double time_step_, const std::optional<Tensor> &C_,
+void aux_check_inputs(const Tensor &A_, double time_step, const std::optional<Tensor> &C_,
                       const std::optional<Tensor> &B_, const std::optional<Tensor> &c_,
                       const std::optional<Tensor> &E_, const std::optional<Tensor> &D_,
                       const std::optional<Tensor> &k_, const std::optional<Tensor> &F_) {
@@ -87,7 +88,7 @@ void aux_check_inputs(const Tensor &A_, double time_step_, const std::optional<T
     if (!(A_.defined() && A_.ndim() == 2 && A_.shape()[0] == A_.shape()[1])) {
         CORA_FAIL(Error::wrong_input_in_constructor, (fail("A must be a square matrix (n, n)"))());
     }
-    if (!(time_step_ > 0 && std::isfinite(time_step_))) {
+    if (!(time_step > 0 && std::isfinite(time_step))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   (fail("the sampling time must be positive"))());
     }
@@ -136,13 +137,13 @@ LinearSysDT::LinearSysDT(Tensor A, double time_step)
 LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c,
                          std::optional<Tensor> C, std::optional<Tensor> D, std::optional<Tensor> k,
                          std::optional<Tensor> E, std::optional<Tensor> F, double time_step)
-    : A_(std::move(A)), B_(std::move(B)), c_(aux_vector(std::move(c))), C_(std::move(C)),
-      D_(std::move(D)), k_(aux_vector(std::move(k))), E_(std::move(E)), F_(std::move(F)),
-      time_step_(time_step) {
+    : DiscDynamics("LinearSysDT", time_step), A_(std::move(A)), B_(std::move(B)),
+      c_(aux_vector(std::move(c))), C_(std::move(C)), D_(std::move(D)),
+      k_(aux_vector(std::move(k))), E_(std::move(E)), F_(std::move(F)) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(A_, time_step_, C_, B_, c_, E_, D_, k_, F_);
+        aux_check_inputs(A_, time_step, C_, B_, c_, E_, D_, k_, F_);
     }
 }
 

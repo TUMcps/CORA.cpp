@@ -243,13 +243,13 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
 
     // 4.a the model by Cayley-Hamilton
     if (method == "cayley_hamilton") {
-        return aux_cayley_hamilton(A_, X, CAB, time_step_);
+        return aux_cayley_hamilton(A_, X, CAB, time_step());
     }
 
     // 4.b the model by the deadbeat observer, of the observability index
     const int64_t p = aux_observability_index(CA, X.n);
     // 5. the model by deadbeat
-    return aux_deadbeat(A_, X, CA, CAB, p, time_step_);
+    return aux_deadbeat(A_, X, CA, CAB, p, time_step());
 }
 
 } // namespace cora::dynamics

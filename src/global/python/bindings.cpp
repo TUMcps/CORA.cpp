@@ -78,6 +78,8 @@ PYBIND11_MODULE(_cora, m) {
     // the operators, the problems and the systems
     bind_operators(m);
     bind_problems(m);
+    // the base classes of the systems, before the systems that derive from them
+    bind_dynamics(m);
     bind_linear_sys(m);
     bind_nonlinear_sys(m);
     bind_nonlinear_sys_dt(m);

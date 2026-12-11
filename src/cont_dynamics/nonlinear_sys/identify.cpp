@@ -108,8 +108,8 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
     // 3. their states and inputs
     const PrivData data = priv_data(T, false);
     // 4. the dynamics fitted to them
-    const InputDynamics f = priv_identify(alg, basis, points.x, points.u, points.dx,
-                                          PrivModel::continuous, T.time_step(), 0, data);
+    const InputVectorField f = priv_identify(alg, basis, points.x, points.u, points.dx,
+                                             PrivModel::continuous, T.time_step(), 0, data);
     // 5. the model
     return NonlinearSys(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0);
 }

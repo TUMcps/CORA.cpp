@@ -45,6 +45,7 @@
 #include "cora/cont_dynamics/algorithms/algorithm.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -176,6 +177,16 @@ Trajectory NonlinDASys::simulate(
 
     // 1. the trajectory, computed by the algorithm of the user
     return alg.run(*this, x0, y_guess, u, t_final);
+}
+
+
+// The simulation of every system ------------------------------------------------------------------
+
+Trajectory NonlinDASys::simulate_impl(const SimulationProblem & /*problem*/) const {
+    // 1. refused: the problem has no guess of the algebraic variables
+    CORA_FAIL(Error::not_supported,
+              "simulate: a differential-algebraic system needs a guess of the algebraic variables; "
+              "use simulate(x0, y_guess, u, t_final, alg)");
 }
 
 } // namespace cora::dynamics

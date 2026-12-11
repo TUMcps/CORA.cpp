@@ -49,7 +49,7 @@ namespace cora::dynamics {
 
 namespace {
 /// The dynamics f_i(x) = sum_j A_ij x_j on the symbolic states.
-Dynamics aux_dynamics(const Tensor &A, int64_t n) {
+VectorField aux_dynamics(const Tensor &A, int64_t n) {
     const std::vector<double> a = A.data();
     return [n, a](const std::vector<Expr> &x) {
         std::vector<Expr> out;
@@ -101,7 +101,7 @@ NonlinearSys LinearSys::nonlinear_sys() const {
     }
 
     // 1. the dynamics of the linear system on the symbolic states
-    const Dynamics f = aux_dynamics(A(), dim());
+    const VectorField f = aux_dynamics(A(), dim());
     // 2. the nonlinear system
     return NonlinearSys(f, dim());
 }

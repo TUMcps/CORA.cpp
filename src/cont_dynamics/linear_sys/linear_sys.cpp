@@ -35,6 +35,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
@@ -120,7 +121,7 @@ void aux_check_inputs(const std::shared_ptr<const SparseMatrix> &A_sparse) {
 // ===========================================  MAIN  =========================================== //
 
 /// x' = A x: A square.
-LinearSys::LinearSys(Tensor A) : A_(std::move(A)) {
+LinearSys::LinearSys(Tensor A) : ContDynamics("LinearSys"), A_(std::move(A)) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -129,7 +130,7 @@ LinearSys::LinearSys(Tensor A) : A_(std::move(A)) {
 }
 
 LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
-    : A_(std::move(A)), B_(std::move(B)), C_(std::move(C)) {
+    : ContDynamics("LinearSys"), A_(std::move(A)), B_(std::move(B)), C_(std::move(C)) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -141,7 +142,7 @@ LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
 }
 
 LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
-    : A_sparse_(std::make_shared<const SparseMatrix>(std::move(A))),
+    : ContDynamics("LinearSys"), A_sparse_(std::make_shared<const SparseMatrix>(std::move(A))),
       dense_A_(std::make_shared<DenseA>()), B_(std::move(B)), C_(std::move(C)) {
     // check inputs
     InputChecks checks;

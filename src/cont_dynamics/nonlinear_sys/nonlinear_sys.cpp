@@ -39,6 +39,7 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
@@ -61,7 +62,7 @@ namespace {
 // Steps -------------------------------------------------------------------------------------------
 
 /// The dynamics f on the symbolic states and inputs; one component per output, as CORA.
-std::vector<Expr> aux_dynamics(const InputDynamics &f, int64_t n, int64_t m, int64_t r) {
+std::vector<Expr> aux_dynamics(const InputVectorField &f, int64_t n, int64_t m, int64_t r) {
     std::vector<Expr> x, u;
     for (int64_t i = 0; i < n; ++i) {
         x.push_back(Expr::var(int(i)));
@@ -116,15 +117,15 @@ void aux_check_inputs(int64_t n, int64_t m, int64_t r) {
 // ===========================================  MAIN  =========================================== //
 
 // f(x) is f(x, u) without inputs.
-NonlinearSys::NonlinearSys(const Dynamics &f, int64_t n)
+NonlinearSys::NonlinearSys(const VectorField &f, int64_t n)
     : NonlinearSys([&f](const std::vector<Expr> &x, const std::vector<Expr> &) { return f(x); }, n,
                    0) {}
 
-NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m)
+NonlinearSys::NonlinearSys(const InputVectorField &f, int64_t n, int64_t m)
     : NonlinearSys(f, n, m, n) {}
 
-NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r)
-    : n_(n), m_(m), r_(r), third_(std::make_shared<ThirdOrder>()) {
+NonlinearSys::NonlinearSys(const InputVectorField &f, int64_t n, int64_t m, int64_t r)
+    : ContDynamics("NonlinearSys"), n_(n), m_(m), r_(r), third_(std::make_shared<ThirdOrder>()) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {

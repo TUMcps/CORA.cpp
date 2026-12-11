@@ -48,16 +48,16 @@ NonlinearSysDT NonlinearARX::nonlinear_sys_dt() const {
     // 1. the number of outputs
     const int64_t q = output_dim();
     // 2. the dynamics of the outputs
-    const InputDynamics f = fun_;
+    const InputVectorField f = fun_;
     // 3. the state-space step: shift the window, append the new output
-    const InputDynamics step = [f, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+    const InputVectorField step = [f, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {
         std::vector<Expr> next(x.begin() + q, x.end());
         const std::vector<Expr> y = f(x, u);
         next.insert(next.end(), y.begin(), y.end());
         return next;
     };
     // 4. the discrete-time system of the window
-    return NonlinearSysDT(step, dim(), (p_ + 1) * m_, time_step_);
+    return NonlinearSysDT(step, dim(), (p_ + 1) * m_, time_step());
 }
 
 } // namespace cora::dynamics

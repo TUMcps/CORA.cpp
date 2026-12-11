@@ -152,7 +152,7 @@ GeneralOutputModel LinearARX::general_output_model(int64_t steps, const std::opt
 
     // 4. the nominal outputs, if the first outputs are given
     if (y0) {
-        const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
+        const Trajectory run = simulate(*y0, double(K - 1) * time_step(), u);
         G.y = run.y()->squeeze(1);
     }
 

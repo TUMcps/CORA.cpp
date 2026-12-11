@@ -137,7 +137,7 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();
     // 3. the test suite with the windows of outputs and inputs
     const ConformSuite s =
-        priv_arx_conform_suite(test_suite, problem, p, q, m, time_step_, like, "conform");
+        priv_arx_conform_suite(test_suite, problem, p, q, m, time_step(), like, "conform");
     // 4. the general output model of every test case
     const ConformModels models = aux_general_output_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm

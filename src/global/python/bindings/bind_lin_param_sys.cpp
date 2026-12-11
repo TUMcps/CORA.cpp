@@ -13,6 +13,7 @@
 
 #include "cora/cont_dynamics/algorithms/lin_param_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -71,7 +72,7 @@ auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &k
 // ===========================================  MAIN  =========================================== //
 
 void bind_lin_param_sys(py::module_ &m) {
-    py::class_<LinParamSys> cls(m, "LinParamSys", docs::LinParamSys);
+    py::class_<LinParamSys, ContDynamics> cls(m, "LinParamSys", docs::LinParamSys);
 
 
     // Construction --------------------------------------------------------------------------------
@@ -83,8 +84,7 @@ void bind_lin_param_sys(py::module_ &m) {
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly("A", &LinParamSys::A, docs::LinParamSys_A)
-        .def_property_readonly("type", &aux_type, docs::LinParamSys_type)
-        .def_property_readonly("dim", &LinParamSys::dim, docs::LinParamSys_dim);
+        .def_property_readonly("type", &aux_type, docs::LinParamSys_type);
 
 
     // Reachability --------------------------------------------------------------------------------

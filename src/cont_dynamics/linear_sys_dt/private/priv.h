@@ -6,6 +6,7 @@
 //
 // Syntax:
 //           Tensor u = priv_signal(u, M, K, m, "u");
+//           std::optional<Tensor> u = priv_simulation_input(problem, time_step);
 //           ConformSetup s = priv_conform_setup(sys, suite, problem);
 //
 // See also: linear_sys_dt.h
@@ -42,6 +43,10 @@ namespace cora::dynamics {
 /// A signal of M runs over `length` time points of `dim` components (M, length, dim), from one
 /// vector, one per time point (length, dim), or one per run and time point.
 Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, const char *what);
+
+/// The input of a SimulationProblem as the signal a discrete-time simulate reads: one vector, (K,
+/// m) or (M, K, m); none without an input. time_step gives the K of a constant input per run.
+std::optional<Tensor> priv_simulation_input(const SimulationProblem &problem, double time_step);
 
 /// The number of steps of t_final, a multiple of the sampling time (op names the operation).
 int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);

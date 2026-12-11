@@ -58,6 +58,13 @@ class ClosedLoop(unittest.TestCase):
             lo, hi = np.asarray(box.inf), np.asarray(box.sup)
             self.assertTrue(np.all(x[k, 0] >= lo - 1e-9) and np.all(x[k, 0] <= hi + 1e-9))
 
+    def test_the_system_is_a_dynamics_with_the_sizes_of_the_base(self):
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
+        self.assertIsInstance(sys, cora.dynamics.Dynamics)
+        self.assertNotIsInstance(sys, cora.dynamics.ContDynamics)
+        self.assertEqual((sys.name, sys.dim, sys.output_dim), ("NeurNetContrSys", 2, 2))
+        self.assertEqual(sys.input_dim, 1)
+
     def test_the_polynomial_zonotope_start_completes(self):
         sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
         R = sys.reach(cora.sets.PolyZonotope(start()), 0.5, time_step=0.025, input_set=disturbance())
