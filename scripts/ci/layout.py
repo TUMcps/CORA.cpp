@@ -16,7 +16,7 @@ See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, 
 
 # Authors:       Claude Sonnet 5.5
 # Written:       06-November-2026
-# Last update:   07-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -699,8 +699,9 @@ def check_main_position(lines, lang, main, begin, end, issues):
 
 # ------------------------------------------------------------------- comments in the code
 
-def check_comments(lines, lang, issues, begin, end):
-    """At least one comment per MAX_CODE_RUN lines of code, and a block comment is one line."""
+def check_comments(lines, lang, issues, begin, end, runs=True):
+    """At least one comment per MAX_CODE_RUN lines of code (not in the bindings, whose binders have no comments but
+    their dividers), and a block comment is one line."""
     code = scan(lines, lang)
     run, start, block = 0, 0, []
     # the includes and imports are no code to comment; a function's banner and author block are no block comment
@@ -723,7 +724,7 @@ def check_comments(lines, lang, issues, begin, end):
         # a comment resets the run of code lines
         if kind:
             run = 0
-        elif text.strip() and not CLOSER.match(text):
+        elif text.strip() and not CLOSER.match(text) and runs:
             start = i if run == 0 else start
             run += 1
             if run == MAX_CODE_RUN + 1:
@@ -1284,13 +1285,15 @@ def check_file(path, lines):
         check_function_blocks(path, lines, issues)
     at = marker_lines(lines, lang)
     if len(at["BEGIN"]) == 1 and len(at["END"]) == 1:
-        check_comments(lines, lang, issues, at["BEGIN"][0], at["END"][0])
+        check_comments(lines, lang, issues, at["BEGIN"][0], at["END"][0], runs="/python/bindings/" not in path)
     check_function_docs(lines, lang, issues)
     check_sections(lines, lang, issues)
     if lang == "py":
         check_imports(path, lines, issues)
     if lang == "cpp" and path.endswith(".h"):
         issues.extend(check_header_sections(path, lines))
+    if lang == "cpp" and path.endswith(".cpp"):
+        issues.extend(check_binding_sections(path, lines))
     issues += check_namespaces(path, lines)
     issues += syntax_forms.check_file(path, lines)
     issues += docstring_rules.check(path, lines)
@@ -1303,6 +1306,13 @@ def check_header_sections(path, lines, defs=None):
     `defs` is {function name: [(file stem, parameter types)]}, read from src/ when None."""
     import header_sections  # imports this module
     return header_sections.check_header(path, lines, defs) if header_sections.is_target(path) else []
+
+
+def check_binding_sections(path, lines, declared=None):
+    """The binders of a binding file (scripts/ci/header_sections.py, #453): no comment but the dividers, no lambda of
+    several lines, and for a class the sections of its header. `declared` as header_sections.check_binding."""
+    import header_sections  # imports this module
+    return header_sections.check_binding(path, lines, declared)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

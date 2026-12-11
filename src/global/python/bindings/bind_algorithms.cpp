@@ -199,75 +199,74 @@ void aux_bind_variants(py::module_ &m) {
     (aux_bind_variant<V>(m, std::make_index_sequence<std::variant_size_v<V>>()), ...);
 }
 
+/// The Python function `_check_option`.
+auto aux_check_option(const std::string &label, const std::string &name, double value,
+                      bool integral, const py::dict &limits, const std::string &call) {
+    std::string example;
+    const option::Option o = aux_limits(limits, example);
+    const std::string wrong =
+        option::violation_of_number(o, value, integral, option::show_number(value));
+    if (!wrong.empty()) {
+        option::refuse(label, name, wrong, o, call);
+    }
+}
+
+/// The Python function `_violation_of_problem`.
+auto aux_violation_of_problem(const std::string &name, const py::dict &limits, double value,
+                              bool integral, const std::string &bound_name, double bound) {
+    std::string example;
+    const option::Option o = aux_limits(limits, example);
+    return option::violation_of_problem(name, o, value, integral, bound_name, bound);
+}
+
+/// The Python function `_check_rules`.
+auto aux_check_rules(const std::string &label,
+                     const std::vector<std::tuple<std::string, std::string, double>> &given) {
+    std::vector<option::Given> values;
+    values.reserve(given.size());
+    for (const auto &[kind, name, value] : given) {
+        values.push_back({kind, name, value});
+    }
+    option::check_rules(label, values);
+}
+
+/// The Python function `_fail`.
+auto aux_fail(const std::string &message, bool unknown) {
+    CORA_FAIL(unknown ? Error::redundant_name_value_pair : Error::wrong_value, message);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_algorithms(py::module_ &m) {
-    // 1. the submodule of the algorithm classes
+    // Algorithms ----------------------------------------------------------------------------------
+
     py::module_ algorithms = m.def_submodule("alg", "The built-in algorithms, as classes.");
-    // 2. the structs of every variant that Python runs
     aux_bind_variants<alg::LinearReach, alg::LinearSimulate, alg::LinearVerify, alg::DiscreteReach,
                       alg::LinParamReach, alg::NonlinearReach, alg::NonlinearSimulate,
                       alg::DaeReach>(algorithms);
-    // 3. what the checks of the options of a Python algorithm share with C++
+
+
+    // Option checks -------------------------------------------------------------------------------
+
     m.def("_did_you_mean", &did_you_mean, py::arg("name"), py::arg("known"),
           "\" (did you mean 'x'?)\" for the closest known name, or \"\"");
-    // 4. the limits of the common options, the check of a value and CORA's errors
     m.def("_common_option", &aux_common_option, py::arg("name"),
           "The limits of a common option (TimeStep, ...) as a dict; None for another name");
-    // the check of a number against the limits of a dict
-    m.def(
-        "_check_option",
-        [](const std::string &label, const std::string &name, double value, bool integral,
-           const py::dict &limits, const std::string &call) {
-            std::string example;
-            const option::Option o = aux_limits(limits, example);
-            const std::string wrong =
-                option::violation_of_number(o, value, integral, option::show_number(value));
-            if (!wrong.empty()) {
-                option::refuse(label, name, wrong, o, call);
-            }
-        },
-        py::arg("label"), py::arg("name"), py::arg("value"), py::arg("integral"), py::arg("limits"),
-        py::arg("call"), "Refuses a value outside the limits with the message of C++ (options.h)");
-    // 5. the bounds of the problem, the choices of a string and the rules across options
-    m.def(
-        "_violation_of_problem",
-        [](const std::string &name, const py::dict &limits, double value, bool integral,
-           const std::string &bound_name, double bound) {
-            std::string example;
-            const option::Option o = aux_limits(limits, example);
-            return option::violation_of_problem(name, o, value, integral, bound_name, bound);
-        },
-        py::arg("name"), py::arg("limits"), py::arg("value"), py::arg("integral"),
-        py::arg("bound_name"), py::arg("bound"),
-        "\"\" if the value is at most the bound of the problem, else the message of C++");
+    m.def("_check_option", &aux_check_option, py::arg("label"), py::arg("name"), py::arg("value"),
+          py::arg("integral"), py::arg("limits"), py::arg("call"),
+          "Refuses a value outside the limits with the message of C++ (options.h)");
+    m.def("_violation_of_problem", &aux_violation_of_problem, py::arg("name"), py::arg("limits"),
+          py::arg("value"), py::arg("integral"), py::arg("bound_name"), py::arg("bound"),
+          "\"\" if the value is at most the bound of the problem, else the message of C++");
     m.def("_violation_of_choice", &aux_violation_of_choice, py::arg("choices"), py::arg("value"),
           "\"\" if the value is one of the choices (name, description), else the message of C++");
-    // the rules across the common options, with the values as (kind, name, value)
-    m.def(
-        "_check_rules",
-        [](const std::string &label,
-           const std::vector<std::tuple<std::string, std::string, double>> &given) {
-            std::vector<option::Given> values;
-            values.reserve(given.size());
-            for (const auto &[kind, name, value] : given) {
-                values.push_back({kind, name, value});
-            }
-            option::check_rules(label, values);
-        },
-        py::arg("label"), py::arg("given"),
-        "Refuses values that break a rule across the common options: given (kind, name, value)");
-    // CORA's errors for the messages made in Python
-    m.def(
-        "_fail",
-        [](const std::string &message, bool unknown) {
-            CORA_FAIL(unknown ? Error::redundant_name_value_pair : Error::wrong_value, message);
-        },
-        py::arg("message"), py::arg("unknown") = false,
-        "Raises CORA's error: wrong_value, or redundant_name_value_pair for an unknown name");
+    m.def("_check_rules", &aux_check_rules, py::arg("label"), py::arg("given"),
+          "Refuses values that break a rule across the common options: given (kind, name, value)");
+    m.def("_fail", &aux_fail, py::arg("message"), py::arg("unknown") = false,
+          "Raises CORA's error: wrong_value, or redundant_name_value_pair for an unknown name");
 }
 
 // NOLINTEND(backend,clones)

@@ -42,6 +42,145 @@ std::optional<Tensor> defined_or_none(const Tensor &t) {
     return t.defined() ? std::optional<Tensor>(t) : std::nullopt;
 }
 
+/// DataPoints `dx` for Python.
+auto aux_data_points_dx(const DataPoints &P) {
+    return optional_values(P.dx.defined() ? std::optional<Tensor>(P.dx) : std::nullopt);
+}
+
+/// DataPoints `u` for Python.
+auto aux_data_points_u(const DataPoints &P) {
+    return optional_values(P.u.defined() ? std::optional<Tensor>(P.u) : std::nullopt);
+}
+
+/// A Trajectory from Python arguments.
+auto aux_trajectory_from_arrays(const py::object &u, const py::object &x, const py::object &y,
+                                std::vector<double> t, std::optional<double> time_step,
+                                std::string name) {
+    // the arrays as they come: torch keeps its device and its gradients
+    return Trajectory(optional_array(u, "u"), optional_array(x, "x"), optional_array(y, "y"),
+                      std::move(t), time_step, std::move(name));
+}
+
+/// Trajectory `points_at` for Python.
+auto aux_trajectory_points_at(const Trajectory &T, int64_t k, bool outputs) {
+    return values(T.points_at(k, outputs));
+}
+
+/// Trajectory `points` for Python.
+auto aux_trajectory_points(const Trajectory &T, bool outputs) {
+    py::list out;
+    for (const Tensor &x : T.points(outputs)) {
+        out.append(values(x));
+    }
+    return out;
+}
+
+/// Trajectory `with_locations` for Python.
+auto aux_trajectory_with_locations(const Trajectory &T, const py::object &locations) {
+    return T.with_locations(tensor_of(locations, "locations"));
+}
+
+/// Trajectory `from_points` for Python.
+auto aux_trajectory_from_points(const std::vector<py::object> &x, std::vector<double> t,
+                                std::optional<double> time_step, const std::vector<py::object> &y) {
+    // the points per time point, as the rows of C++'s from_points
+    std::vector<Tensor> xs, ys;
+    for (const py::object &a : x) {
+        xs.push_back(point_of(a, "x"));
+    }
+    for (const py::object &a : y) {
+        ys.push_back(point_of(a, "y"));
+    }
+    return Trajectory::from_points(xs, std::move(t), time_step, ys);
+}
+
+/// A LinearSysDT from Python arguments.
+auto aux_linear_sys_dt_from_matrices(const py::object &A, double time_step, const py::object &B,
+                                     const py::object &c, const py::object &C, const py::object &D,
+                                     const py::object &k, const py::object &E,
+                                     const py::object &F) {
+    // every matrix but A may be absent
+    return LinearSysDT(matrix_of(A, "A"), optional_array(B, "B"), optional_array(c, "c"),
+                       optional_array(C, "C"), optional_array(D, "D"), optional_array(k, "k"),
+                       optional_array(E, "E"), optional_array(F, "F"), time_step);
+}
+
+/// LinearSysDT `simulate` for Python.
+auto aux_linear_sys_dt_simulate(const LinearSysDT &s, const py::object &x0, double t_final,
+                                const py::object &u, const py::object &w, const py::object &v) {
+    return s.simulate(point_of(x0, "x0"), t_final, optional_array(u, "u"), optional_array(w, "w"),
+                      optional_array(v, "v"));
+}
+
+/// LinearSysDT `reach` for Python.
+auto aux_linear_sys_dt_reach(const LinearSysDT &s, const Zonotope &initial_set, double t_final,
+                             const std::optional<Zonotope> &input_set,
+                             const std::optional<Zonotope> &disturbance_set,
+                             const std::optional<Zonotope> &noise_set, const py::object &input,
+                             int zonotope_order) {
+    return s.reach(
+        reach_problem(initial_set, input_set, disturbance_set, noise_set, input, t_final),
+        alg::DiscreteStandard{.zonotope_order = zonotope_order});
+}
+
+/// LinearSysDT `output_set` for Python.
+auto aux_linear_sys_dt_output_set(const LinearSysDT &s, const ReachSet<> &R,
+                                  const std::optional<Zonotope> &input_set,
+                                  const std::optional<Zonotope> &noise_set,
+                                  const py::object &input) {
+    return s.output_set(
+        R, reach_problem(std::nullopt, input_set, std::nullopt, noise_set, input, 0.0));
+}
+
+/// LinearSysDT `general_output_model` for Python.
+auto aux_linear_sys_dt_general_output_model(const LinearSysDT &s, int64_t steps,
+                                            const py::object &x0, const py::object &u) {
+    return s.general_output_model(steps, optional_array(x0, "x0"), optional_array(u, "u"));
+}
+
+/// LinearSysDT `identify` for Python.
+auto aux_linear_sys_dt_identify(const Trajectory &trajectories, const std::string &alg,
+                                std::optional<double> time_step, const py::kwargs &kwargs) {
+    // the options of the algorithm are the keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return LinearSysDT::identify(
+        trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"), time_step);
+}
+
+/// LinearSysDT `conform` for Python.
+auto aux_linear_sys_dt_conform(const LinearSysDT &s, const Trajectory &test_suite,
+                               const Zonotope &initial_set,
+                               const std::optional<Zonotope> &input_set,
+                               const std::optional<Zonotope> &disturbance_set,
+                               const std::optional<Zonotope> &noise_set, double t_final,
+                               const std::string &alg, const py::kwargs &kwargs) {
+    // the options of the algorithm are the keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return s.conform(
+        test_suite,
+        reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(), t_final),
+        step_algorithm<alg::Conform>(alg, options, "conform"));
+}
+
+/// LinearSysDT `isconform` for Python.
+auto aux_linear_sys_dt_isconform(const LinearSysDT &s, const Trajectory &test_suite,
+                                 const Zonotope &initial_set,
+                                 const std::optional<Zonotope> &input_set,
+                                 const std::optional<Zonotope> &disturbance_set,
+                                 const std::optional<Zonotope> &noise_set, double t_final,
+                                 Tol tol) {
+    return s.isconform(
+        test_suite,
+        reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(), t_final),
+        tol);
+}
+
 } // namespace
 
 
@@ -49,36 +188,24 @@ std::optional<Tensor> defined_or_none(const Tensor &t) {
 
 /// Trajectories, the discrete-time linear system, and conformance and identification.
 void bind_conformance(py::module_ &m) {
+    // DataPoints ----------------------------------------------------------------------------------
+
     py::class_<DataPoints>(m, "DataPoints", docs::DataPoints)
         .def_property_readonly(
             "x", [](const DataPoints &P) { return values(P.x); }, docs::DataPoints_x)
         .def_property_readonly(
             "x_next", [](const DataPoints &P) { return values(P.x_next); }, docs::DataPoints_x_next)
-        // the derivatives and the inputs are absent unless asked
-        .def_property_readonly(
-            "dx",
-            [](const DataPoints &P) {
-                return optional_values(P.dx.defined() ? std::optional<Tensor>(P.dx) : std::nullopt);
-            },
-            docs::DataPoints_dx)
-        .def_property_readonly(
-            "u",
-            [](const DataPoints &P) {
-                return optional_values(P.u.defined() ? std::optional<Tensor>(P.u) : std::nullopt);
-            },
-            "the inputs (N, m), or None");
+        .def_property_readonly("dx", &aux_data_points_dx, docs::DataPoints_dx)
+        .def_property_readonly("u", &aux_data_points_u, docs::DataPoints_u);
+
+
+    // Trajectory ----------------------------------------------------------------------------------
+
     py::class_<Trajectory>(m, "Trajectory", docs::Trajectory)
-        .def(py::init([](const py::object &u, const py::object &x, const py::object &y,
-                         std::vector<double> t, std::optional<double> time_step, std::string name) {
-                 // the arrays as they come: torch keeps its device and its gradients
-                 return Trajectory(optional_array(u, "u"), optional_array(x, "x"),
-                                   optional_array(y, "y"), std::move(t), time_step,
-                                   std::move(name));
-             }),
-             py::arg("u") = py::none(), py::arg("x") = py::none(), py::arg("y") = py::none(),
+        .def(py::init(&aux_trajectory_from_arrays), py::arg("u") = py::none(),
+             py::arg("x") = py::none(), py::arg("y") = py::none(),
              py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
              py::arg("name") = "", docs::Trajectory_Trajectory)
-        // the arrays of the trajectories, as given
         .def_property_readonly(
             "u", [](const Trajectory &T) { return optional_values(T.u()); }, docs::Trajectory_u)
         .def_property_readonly(
@@ -88,7 +215,6 @@ void bind_conformance(py::module_ &m) {
         .def_property_readonly("t", &Trajectory::t, docs::Trajectory_t)
         .def_property_readonly("time_step", &Trajectory::time_step, docs::Trajectory_time_step)
         .def_property_readonly("name", &Trajectory::name, docs::Trajectory_name)
-        // the counts
         .def_property_readonly("num_trajectories", &Trajectory::num_trajectories,
                                docs::Trajectory_num_trajectories)
         .def_property_readonly("num_samples", &Trajectory::num_samples,
@@ -96,59 +222,29 @@ void bind_conformance(py::module_ &m) {
         .def_property_readonly("num_steps", &Trajectory::num_steps, docs::Trajectory_num_steps)
         .def_property_readonly("constant_time_step", &Trajectory::constant_time_step,
                                docs::Trajectory_constant_time_step)
-        // the operations of the trajectories
         .def(
             "initial_state", [](const Trajectory &T) { return values(T.initial_state()); },
             docs::Trajectory_initial_state)
-        // the points of every time point, and the locations of a hybrid run
-        .def(
-            "points_at",
-            [](const Trajectory &T, int64_t k, bool outputs) {
-                return values(T.points_at(k, outputs));
-            },
-            py::arg("k"), py::arg("outputs") = false, docs::Trajectory_points_at)
-        .def(
-            "points",
-            [](const Trajectory &T, bool outputs) {
-                py::list out;
-                for (const Tensor &x : T.points(outputs)) {
-                    out.append(values(x));
-                }
-                return out;
-            },
-            py::arg("outputs") = false, docs::Trajectory_points)
-        // the locations of a hybrid run, and building trajectories from points
+        .def("points_at", &aux_trajectory_points_at, py::arg("k"), py::arg("outputs") = false,
+             docs::Trajectory_points_at)
+        .def("points", &aux_trajectory_points, py::arg("outputs") = false, docs::Trajectory_points)
         .def_property_readonly(
             "locations", [](const Trajectory &T) { return optional_values(T.locations()); },
             docs::Trajectory_locations)
-        .def(
-            "with_locations",
-            [](const Trajectory &T, const py::object &locations) {
-                return T.with_locations(tensor_of(locations, "locations"));
-            },
-            py::arg("locations"), docs::Trajectory_with_locations)
-        .def_static(
-            "from_points",
-            [](const std::vector<py::object> &x, std::vector<double> t,
-               std::optional<double> time_step, const std::vector<py::object> &y) {
-                // the points per time point, as the rows of C++'s from_points
-                std::vector<Tensor> xs, ys;
-                for (const py::object &a : x) {
-                    xs.push_back(point_of(a, "x"));
-                }
-                for (const py::object &a : y) {
-                    ys.push_back(point_of(a, "y"));
-                }
-                return Trajectory::from_points(xs, std::move(t), time_step, ys);
-            },
-            py::arg("x"), py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
-            py::arg("y") = std::vector<py::object>(), docs::Trajectory_from_points)
+        .def("with_locations", &aux_trajectory_with_locations, py::arg("locations"),
+             docs::Trajectory_with_locations)
+        .def_static("from_points", &aux_trajectory_from_points, py::arg("x"),
+                    py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
+                    py::arg("y") = std::vector<py::object>(), docs::Trajectory_from_points)
         .def_static("concat", &Trajectory::concat, py::arg("parts"), docs::Trajectory_concat)
         .def("uniform_time_step", &Trajectory::uniform_time_step, py::arg("time_step") = py::none(),
              docs::Trajectory_uniform_time_step)
         .def("data_points", &Trajectory::data_points, py::arg("derivatives") = true,
              docs::Trajectory_data_points);
-    // the matrices that map the initial state and the inputs to the outputs, as arrays
+
+
+    // GeneralOutputModel --------------------------------------------------------------------------
+
     py::class_<GeneralOutputModel>(m, "GeneralOutputModel", docs::GeneralOutputModel)
         .def_property_readonly(
             "A", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.A)); },
@@ -162,7 +258,6 @@ void bind_conformance(py::module_ &m) {
         .def_property_readonly(
             "D", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.D)); },
             docs::GeneralOutputModel_D)
-        // the nominal run and the maps of the linearization errors
         .def_property_readonly(
             "x", [](const GeneralOutputModel &G) { return optional_values(G.x); },
             docs::GeneralOutputModel_x)
@@ -176,7 +271,9 @@ void bind_conformance(py::module_ &m) {
             "E", [](const GeneralOutputModel &G) { return optional_values(G.E); },
             docs::GeneralOutputModel_E);
 
-    // the conformant sets and the cost with its gradient
+
+    // ConformResult -------------------------------------------------------------------------------
+
     py::class_<ConformResult>(m, "ConformResult", docs::ConformResult)
         .def_readonly("sets", &ConformResult::sets, docs::ConformResult_sets)
         .def_property_readonly(
@@ -189,9 +286,11 @@ void bind_conformance(py::module_ &m) {
             docs::ConformResult_deviations)
         .def_readonly("feasible", &ConformResult::feasible, docs::ConformResult_feasible)
         .def_readonly("outliers", &ConformResult::outliers, docs::ConformResult_outliers);
-    // the result of the check
+
+
+    // ConformCheck --------------------------------------------------------------------------------
+
     py::class_<ConformCheck>(m, "ConformCheck", docs::ConformCheck)
-        // conformance synthesis and checking
         .def_readonly("conform", &ConformCheck::conform, docs::ConformCheck_conform)
         .def_property_readonly(
             "deviations", [](const ConformCheck &c) { return values(c.deviations); },
@@ -200,22 +299,15 @@ void bind_conformance(py::module_ &m) {
             "inside", [](const ConformCheck &c) { return values(c.inside); },
             docs::ConformCheck_inside)
         .def("__bool__", [](const ConformCheck &c) { return c.conform; }, "conform");
-    // the system and its operations
+
+
+    // LinearSysDT ---------------------------------------------------------------------------------
+
     py::class_<LinearSysDT>(m, "LinearSysDT", docs::LinearSysDT)
-        .def(py::init([](const py::object &A, double time_step, const py::object &B,
-                         const py::object &c, const py::object &C, const py::object &D,
-                         const py::object &k, const py::object &E, const py::object &F) {
-                 // every matrix but A may be absent
-                 return LinearSysDT(matrix_of(A, "A"), optional_array(B, "B"),
-                                    optional_array(c, "c"), optional_array(C, "C"),
-                                    optional_array(D, "D"), optional_array(k, "k"),
-                                    optional_array(E, "E"), optional_array(F, "F"), time_step);
-             }),
-             py::arg("A"), py::arg("time_step"), py::arg("B") = py::none(),
-             py::arg("c") = py::none(), py::arg("C") = py::none(), py::arg("D") = py::none(),
-             py::arg("k") = py::none(), py::arg("E") = py::none(), py::arg("F") = py::none(),
-             docs::LinearSysDT_LinearSysDT_2)
-        // the matrices
+        .def(py::init(&aux_linear_sys_dt_from_matrices), py::arg("A"), py::arg("time_step"),
+             py::arg("B") = py::none(), py::arg("c") = py::none(), py::arg("C") = py::none(),
+             py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
+             py::arg("F") = py::none(), docs::LinearSysDT_LinearSysDT_2)
         .def_property_readonly(
             "A", [](const LinearSysDT &s) { return values(s.A()); }, docs::LinearSysDT_A)
         .def_property_readonly(
@@ -232,107 +324,34 @@ void bind_conformance(py::module_ &m) {
             "E", [](const LinearSysDT &s) { return optional_values(s.E()); }, docs::LinearSysDT_E)
         .def_property_readonly(
             "F", [](const LinearSysDT &s) { return optional_values(s.F()); }, docs::LinearSysDT_F)
-        // the sampling time and the dimensions
         .def_property_readonly("time_step", &LinearSysDT::time_step, docs::LinearSysDT_time_step)
         .def_property_readonly("dim", &LinearSysDT::dim, docs::LinearSysDT_dim)
         .def_property_readonly("input_dim", &LinearSysDT::input_dim, docs::LinearSysDT_input_dim)
         .def_property_readonly("output_dim", &LinearSysDT::output_dim, docs::LinearSysDT_output_dim)
-        // runs, sets and the general output model
-        .def(
-            "simulate",
-            [](const LinearSysDT &s, const py::object &x0, double t_final, const py::object &u,
-               const py::object &w, const py::object &v) {
-                return s.simulate(point_of(x0, "x0"), t_final, optional_array(u, "u"),
-                                  optional_array(w, "w"), optional_array(v, "v"));
-            },
-            py::arg("x0"), py::arg("t_final"), py::arg("u") = py::none(), py::arg("w") = py::none(),
-            py::arg("v") = py::none(), docs::LinearSysDT_simulate)
-        // the reachable sets with the standard algorithm
-        .def(
-            "reach",
-            [](const LinearSysDT &s, const Zonotope &initial_set, double t_final,
-               const std::optional<Zonotope> &input_set,
-               const std::optional<Zonotope> &disturbance_set,
-               const std::optional<Zonotope> &noise_set, const py::object &input,
-               int zonotope_order) {
-                return s.reach(reach_problem(initial_set, input_set, disturbance_set, noise_set,
-                                             input, t_final),
-                               alg::DiscreteStandard{.zonotope_order = zonotope_order});
-            },
-            py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
-            py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("input") = py::none(), py::arg("zonotope_order") = 50, docs::LinearSysDT_reach)
-        // the outputs of those states
-        .def(
-            "output_set",
-            [](const LinearSysDT &s, const ReachSet<> &R, const std::optional<Zonotope> &input_set,
-               const std::optional<Zonotope> &noise_set, const py::object &input) {
-                return s.output_set(
-                    R, reach_problem(std::nullopt, input_set, std::nullopt, noise_set, input, 0.0));
-            },
-            py::arg("R"), py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("input") = py::none(), docs::LinearSysDT_output_set)
-        // the general output model
-        .def(
-            "general_output_model",
-            [](const LinearSysDT &s, int64_t steps, const py::object &x0, const py::object &u) {
-                return s.general_output_model(steps, optional_array(x0, "x0"),
-                                              optional_array(u, "u"));
-            },
-            py::arg("steps"), py::arg("x0") = py::none(), py::arg("u") = py::none(),
-            docs::LinearSysDT_general_output_model)
-        // identification, a static method
-        .def_static(
-            "identify",
-            [](const Trajectory &trajectories, const std::string &alg,
-               std::optional<double> time_step, const py::kwargs &kwargs) {
-                // the options of the algorithm are the keywords
-                py::dict options;
-                for (const auto &item : kwargs) {
-                    options[item.first] = item.second;
-                }
-                return LinearSysDT::identify(
-                    trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"),
-                    time_step);
-            },
-            py::arg("trajectories"), py::arg("alg") = "dmd", py::arg("time_step") = py::none(),
-            docs::LinearSysDT_identify)
-        // conformance synthesis and checking
-        .def(
-            "conform",
-            [](const LinearSysDT &s, const Trajectory &test_suite, const Zonotope &initial_set,
-               const std::optional<Zonotope> &input_set,
-               const std::optional<Zonotope> &disturbance_set,
-               const std::optional<Zonotope> &noise_set, double t_final, const std::string &alg,
-               const py::kwargs &kwargs) {
-                // the options of the algorithm are the keywords
-                py::dict options;
-                for (const auto &item : kwargs) {
-                    options[item.first] = item.second;
-                }
-                return s.conform(test_suite,
-                                 reach_problem(initial_set, input_set, disturbance_set, noise_set,
-                                               py::none(), t_final),
-                                 step_algorithm<alg::Conform>(alg, options, "conform"));
-            },
-            py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
-            py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("t_final") = 0.0, py::arg("alg") = "white", docs::LinearSysDT_conform)
-        // the check against the sets of a problem
-        .def(
-            "isconform",
-            [](const LinearSysDT &s, const Trajectory &test_suite, const Zonotope &initial_set,
-               const std::optional<Zonotope> &input_set,
-               const std::optional<Zonotope> &disturbance_set,
-               const std::optional<Zonotope> &noise_set, double t_final, Tol tol) {
-                return s.isconform(test_suite,
-                                   reach_problem(initial_set, input_set, disturbance_set, noise_set,
-                                                 py::none(), t_final),
-                                   tol);
-            },
-            py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
-            py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("t_final") = 0.0, py::arg("tol") = py::none(), docs::LinearSysDT_isconform);
+        .def("simulate", &aux_linear_sys_dt_simulate, py::arg("x0"), py::arg("t_final"),
+             py::arg("u") = py::none(), py::arg("w") = py::none(), py::arg("v") = py::none(),
+             docs::LinearSysDT_simulate)
+        .def("reach", &aux_linear_sys_dt_reach, py::arg("initial_set"), py::arg("t_final"),
+             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
+             py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
+             py::arg("zonotope_order") = 50, docs::LinearSysDT_reach)
+        .def("output_set", &aux_linear_sys_dt_output_set, py::arg("R"),
+             py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
+             py::arg("input") = py::none(), docs::LinearSysDT_output_set)
+        .def("general_output_model", &aux_linear_sys_dt_general_output_model, py::arg("steps"),
+             py::arg("x0") = py::none(), py::arg("u") = py::none(),
+             docs::LinearSysDT_general_output_model)
+        .def_static("identify", &aux_linear_sys_dt_identify, py::arg("trajectories"),
+                    py::arg("alg") = "dmd", py::arg("time_step") = py::none(),
+                    docs::LinearSysDT_identify)
+        .def("conform", &aux_linear_sys_dt_conform, py::arg("test_suite"), py::arg("initial_set"),
+             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
+             py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0, py::arg("alg") = "white",
+             docs::LinearSysDT_conform)
+        .def("isconform", &aux_linear_sys_dt_isconform, py::arg("test_suite"),
+             py::arg("initial_set"), py::arg("input_set") = py::none(),
+             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+             py::arg("t_final") = 0.0, py::arg("tol") = py::none(), docs::LinearSysDT_isconform);
 }
 
 // NOLINTEND(backend,clones)

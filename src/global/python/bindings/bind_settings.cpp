@@ -22,16 +22,57 @@
 
 using namespace cora;
 using namespace cora::python;
+using Backend = PyScope<BackendScope, std::string>;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The Python function `_default_tol`.
+auto aux_default_tol(const std::string &dtype) {
+    return default_tol(dtype == "float32" ? DType::float32 : DType::float64);
+}
+
+/// The Python function `backend`.
+auto aux_backend(const std::string &spec) {
+#ifndef CORACPP_PYTHON_TORCH
+    if (spec.substr(0, spec.find_first_of(":,")) == "torch") {
+        CORA_FAIL(Error::install, "cora: this build of the Python package has no torch; "
+                                  "use cora.backend('eigen')");
+    }
+#endif
+    // a new backend scope
+    return new Backend{spec, std::nullopt};
+}
+
+/// The Python function `tensor_ops`.
+auto aux_tensor_ops() {
+    static const char *kinds[] = {"core", "derived", "fused"};
+    static const char *grads[] = {"differentiable", "piecewise", "not_differentiable"};
+    static const char *agree[] = {"exact", "ulp", "sum", "norm"};
+    // the tensor operations with their kind and agreement
+    py::list out;
+    for (const OpInfo &op : tensor_ops()) {
+        out.append(py::dict(py::arg("name") = op.name,
+                            py::arg("kind") = kinds[static_cast<int>(op.kind)],
+                            py::arg("gradient") = grads[static_cast<int>(op.gradient)],
+                            py::arg("agreement") = agree[static_cast<int>(op.agreement)],
+                            py::arg("k") = op.k, py::arg("summary") = op.summary));
+    }
+    return out;
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_settings(py::module_ &m) {
-    // the scopes of the settings
+    // Checks --------------------------------------------------------------------------------------
+
     using Checks = PyScope<ChecksScope, bool>;
-    using Backend = PyScope<BackendScope, std::string>;
     bind_scope<ChecksScope, bool>(m, "_ChecksScope", "The checks on or off in a with block");
     bind_scope<BackendScope, std::string>(m, "_BackendScope", "A backend in a with block");
     m.def(
@@ -39,6 +80,10 @@ void bind_settings(py::module_ &m) {
         py::arg("enabled"), "with cora.checks(False): turns the input checks off in the block");
     m.def("set_checks_enabled", &set_checks_enabled, py::arg("enabled"), docs::set_checks_enabled);
     m.def("checks_enabled", &checks_enabled, docs::checks_enabled);
+
+
+    // Tolerance -----------------------------------------------------------------------------------
+
     using Tolerance = PyScope<ToleranceScope, double>;
     bind_scope<ToleranceScope, double>(m, "_ToleranceScope", "A tolerance in a with block");
     m.def(
@@ -47,34 +92,25 @@ void bind_settings(py::module_ &m) {
     m.def("set_default_tolerance", &set_default_tolerance, py::arg("tol"),
           docs::set_default_tolerance);
     m.def("current_tolerance", &current_tolerance, docs::current_tolerance);
-    // the default tolerance of a dtype
-    m.def(
-        "_default_tol",
-        [](const std::string &dtype) {
-            return default_tol(dtype == "float32" ? DType::float32 : DType::float64);
-        },
-        py::arg("dtype"), "The tolerance of a dtype ('float64' or 'float32') without any override");
+    m.def("_default_tol", &aux_default_tol, py::arg("dtype"),
+          "The tolerance of a dtype ('float64' or 'float32') without any override");
+
+
+    // Threads and backend -------------------------------------------------------------------------
+
     m.def("set_num_threads", &set_num_threads, py::arg("n"), docs::set_num_threads);
-    // the version of the library, vYEAR.MAJOR.MINOR
     m.def("version", &version, docs::version);
     m.def("num_threads", &max_threads, "The width of the thread pools");
-    m.def(
-        "backend",
-        [](const std::string &spec) {
-#ifndef CORACPP_PYTHON_TORCH
-            if (spec.substr(0, spec.find_first_of(":,")) == "torch")
-                CORA_FAIL(Error::install, "cora: this build of the Python package has no torch; "
-                                          "use cora.backend('eigen')");
-#endif
-            // a new backend scope
-            return new Backend{spec, std::nullopt};
-        },
-        py::arg("spec"), docs::backend);
+    m.def("backend", &aux_backend, py::arg("spec"), docs::backend);
     m.def("set_default_backend", &set_default_backend, py::arg("spec"), docs::set_default_backend);
     m.def("current_backend", [] { return backend().name(); }, "The name of this thread's backend");
     m.def(
         "current_device", [] { return backend().default_device(); },
         "The default device of this thread's backend: 'cpu' or e.g. 'cuda:0'");
+
+
+    // Gradients -----------------------------------------------------------------------------------
+
     using Strict = PyScope<GradientsScope, bool>;
     bind_scope<GradientsScope, bool>(m, "_GradientsScope", "Strict gradients in a with block");
     m.def(
@@ -82,24 +118,7 @@ void bind_settings(py::module_ &m) {
         py::arg("strict") = true,
         "with cora.strict_gradients(): a not differentiable operation given tensors that need "
         "gradients is an error in the block, not a warning");
-    m.def(
-        "tensor_ops",
-        [] {
-            static const char *kinds[] = {"core", "derived", "fused"};
-            static const char *grads[] = {"differentiable", "piecewise", "not_differentiable"};
-            static const char *agree[] = {"exact", "ulp", "sum", "norm"};
-            // the tensor operations with their kind and agreement
-            py::list out;
-            for (const OpInfo &op : tensor_ops()) {
-                out.append(py::dict(py::arg("name") = op.name,
-                                    py::arg("kind") = kinds[static_cast<int>(op.kind)],
-                                    py::arg("gradient") = grads[static_cast<int>(op.gradient)],
-                                    py::arg("agreement") = agree[static_cast<int>(op.agreement)],
-                                    py::arg("k") = op.k, py::arg("summary") = op.summary));
-            }
-            return out;
-        },
-        docs::tensor_ops);
+    m.def("tensor_ops", &aux_tensor_ops, docs::tensor_ops);
 }
 
 // NOLINTEND(backend,clones)

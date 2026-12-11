@@ -21,29 +21,37 @@ using namespace cora::python;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Rng `uniform` for Python.
+auto aux_rng_uniform(cora::Rng &rng, py::ssize_t count, double low, double high) {
+    py::array_t<double> out(count);
+    rng.uniform(out.mutable_data(), std::size_t(count), low, high);
+    return out;
+}
+
+/// Rng `normal` for Python.
+auto aux_rng_normal(cora::Rng &rng, py::ssize_t count, double scale) {
+    py::array_t<double> out(count);
+    rng.normal(out.mutable_data(), std::size_t(count), scale);
+    return out;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_rng(py::module_ &m) {
+    // Rng -----------------------------------------------------------------------------------------
+
     py::class_<cora::Rng>(m, "Rng", docs::Rng)
         .def(py::init<uint64_t>(), py::arg("seed") = 0)
-        .def(
-            "uniform",
-            [](cora::Rng &rng, py::ssize_t count, double low, double high) {
-                py::array_t<double> out(count);
-                rng.uniform(out.mutable_data(), std::size_t(count), low, high);
-                return out;
-            },
-            py::arg("count"), py::arg("low") = 0.0, py::arg("high") = 1.0, docs::Rng_uniform)
-        // the normal draws of the same stream
-        .def(
-            "normal",
-            [](cora::Rng &rng, py::ssize_t count, double scale) {
-                py::array_t<double> out(count);
-                rng.normal(out.mutable_data(), std::size_t(count), scale);
-                return out;
-            },
-            py::arg("count"), py::arg("scale") = 1.0, docs::Rng_normal);
+        .def("uniform", &aux_rng_uniform, py::arg("count"), py::arg("low") = 0.0,
+             py::arg("high") = 1.0, docs::Rng_uniform)
+        .def("normal", &aux_rng_normal, py::arg("count"), py::arg("scale") = 1.0, docs::Rng_normal);
 }
 
 // NOLINTEND(backend,clones)

@@ -51,13 +51,18 @@ alg::LinearReach linear_reach_algorithm(const std::string &name, py::dict kwargs
 
 /// The result structs of the steps of a linear system, with their sets as properties.
 py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
-    // its system is added once LinearSys is bound
+    // CanonicalForm -------------------------------------------------------------------------------
+
     py::class_<CanonicalForm> canonical(m, "CanonicalForm",
                                         "A system in canonical form with its input.");
     canonical.def_readonly("U", &CanonicalForm::U, "The centered input set in the state space")
         .def_property_readonly(
             "u", [](const CanonicalForm &c) { return matrix(c.u); },
             "The constant input per step (n, steps)");
+
+
+    // HomogeneousSolution -------------------------------------------------------------------------
+
     py::class_<HomogeneousSolution>(m, "HomogeneousSolution", docs::HomogeneousSolution)
         .def_readonly("time_point", &HomogeneousSolution::time_point,
                       docs::HomogeneousSolution_time_point)
@@ -65,7 +70,10 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
                       docs::HomogeneousSolution_time_interval)
         .def_readonly("state_curvature", &HomogeneousSolution::state_curvature,
                       docs::HomogeneousSolution_state_curvature);
-    // the solutions of a step
+
+
+    // ConstantSolution ----------------------------------------------------------------------------
+
     py::class_<ConstantSolution>(m, "ConstantSolution", docs::ConstantSolution)
         .def_readonly("time_point", &ConstantSolution::time_point,
                       docs::ConstantSolution_time_point)
@@ -73,7 +81,10 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
                       docs::ConstantSolution_input_curvature)
         .def_readonly("time_interval", &ConstantSolution::time_interval,
                       docs::ConstantSolution_time_interval);
-    // a step with a constant input
+
+
+    // AffineSolution ------------------------------------------------------------------------------
+
     py::class_<AffineSolution>(m, "AffineSolution", docs::AffineSolution)
         .def_readonly("time_point", &AffineSolution::time_point, docs::AffineSolution_time_point)
         .def_readonly("constant", &AffineSolution::constant, docs::AffineSolution_constant)
@@ -83,26 +94,33 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
                       docs::AffineSolution_state_curvature)
         .def_readonly("input_curvature", &AffineSolution::input_curvature,
                       docs::AffineSolution_input_curvature);
-    // one step of reach, and what it hands on
+
+
+    // OneStep -------------------------------------------------------------------------------------
+
     py::class_<OneStep>(m, "OneStep", docs::OneStep)
         .def_readonly("time_point", &OneStep::time_point, docs::OneStep_time_point)
         .def_readonly("time_interval", &OneStep::time_interval, docs::OneStep_time_interval)
-        // the parts the sets of the step are made of
         .def_readonly("homogeneous_time_point", &OneStep::homogeneous_time_point,
                       docs::OneStep_homogeneous_time_point)
         .def_readonly("homogeneous_time_interval", &OneStep::homogeneous_time_interval,
                       docs::OneStep_homogeneous_time_interval)
-        // the input solutions and the curvatures
         .def_readonly("time_varying", &OneStep::time_varying, docs::OneStep_time_varying)
         .def_readonly("constant", &OneStep::constant, docs::OneStep_constant)
         .def_readonly("state_curvature", &OneStep::state_curvature, docs::OneStep_state_curvature)
         .def_readonly("input_curvature", &OneStep::input_curvature, docs::OneStep_input_curvature);
-    // the error of a linearized trajectory
+
+
+    // TrajectoryError -----------------------------------------------------------------------------
+
     py::class_<TrajectoryError>(m, "TrajectoryError", docs::TrajectoryError)
         .def_readonly("error", &TrajectoryError::error, docs::TrajectoryError_error)
         .def_readonly("c_tilde", &TrajectoryError::c_tilde, docs::TrajectoryError_c_tilde)
         .def_readonly("d_tilde", &TrajectoryError::d_tilde, docs::TrajectoryError_d_tilde);
-    // what a step hands on to the next
+
+
+    // ReachState ----------------------------------------------------------------------------------
+
     py::class_<ReachState>(m, "ReachState", docs::ReachState)
         .def_readonly("homogeneous", &ReachState::homogeneous, docs::ReachState_homogeneous)
         .def_readonly("homogeneous_time_point", &ReachState::homogeneous_time_point,
@@ -110,12 +128,194 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
         .def_readonly("aux", &ReachState::aux, docs::ReachState_aux)
         .def_readonly("par", &ReachState::par, docs::ReachState_par)
         .def_readonly("trans", &ReachState::trans, docs::ReachState_trans);
-    // one step of init_reach or post
+
+
+    // ReachStep -----------------------------------------------------------------------------------
+
     py::class_<ReachStep>(m, "ReachStep", docs::ReachStep)
         .def_readonly("time_interval", &ReachStep::time_interval, docs::ReachStep_time_interval)
         .def_readonly("time_point", &ReachStep::time_point, docs::ReachStep_time_point)
         .def_readonly("state", &ReachStep::state, docs::ReachStep_state);
     return canonical;
+}
+
+/// A LinearSys from Python arguments.
+auto aux_from_matrices(const Array &A, const py::object &B, const py::object &C,
+                       bool custom_backward) {
+    // custom_backward: hand-written backward pass of the matrix exponential (torch)
+    const auto t = [&](const py::object &o, const char *what) {
+#ifdef CORACPP_PYTHON_TORCH
+        if (custom_backward)
+            return from_torch(py::cast<torch::Tensor>(o), true);
+#endif
+        if (custom_backward)
+            CORA_FAIL(Error::install, "custom_backward needs the torch build");
+        return matrix_of(o, what);
+    };
+    if (B.is_none()) {
+        return LinearSys(t(A, "A"));
+    }
+    // the output matrix is optional
+    return LinearSys(t(A, "A"), t(B, "B"),
+                     C.is_none() ? std::nullopt : std::optional<Tensor>(t(C, "C")));
+}
+
+/// LinearSys `B` for Python.
+std::optional<Array> aux_B(const LinearSys &sys) {
+    if (!sys.B()) {
+        return std::nullopt;
+    }
+    return matrix(*sys.B());
+}
+
+/// LinearSys `C` for Python.
+std::optional<Array> aux_C(const LinearSys &sys) {
+    // the output matrix is optional
+    if (!sys.C()) {
+        return std::nullopt;
+    }
+    return matrix(*sys.C());
+}
+
+/// LinearSys `__eq__` for Python.
+py::object aux_eq(const LinearSys &a, const py::object &b) {
+    if (!py::isinstance<LinearSys>(b)) {
+        return not_implemented();
+    }
+    return py::cast(a == b.cast<const LinearSys &>());
+}
+
+/// LinearSys `__ne__` for Python.
+py::object aux_ne(const LinearSys &a, const py::object &b) {
+    if (!py::isinstance<LinearSys>(b)) {
+        return not_implemented();
+    }
+    return py::cast(a != b.cast<const LinearSys &>());
+}
+
+/// LinearSys `simulate` for Python.
+auto aux_simulate(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    const LinearSys &sys = py::cast<const LinearSys &>(self);
+    return run_with_kwargs<SimulationProblem, alg::LinearSimulate>(
+        self, "simulate", args, kwargs, {},
+        [&](const SimulationProblem &p, const alg::LinearSimulate &a) {
+            return py::cast(sys.simulate(p, a));
+        });
+}
+
+/// LinearSys `simulate_random` for Python.
+auto aux_simulate_random(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    // random simulations from points of the sets of the problem of reach
+    const LinearSys &sys = py::cast<const LinearSys &>(self);
+    return run_simulate_random<alg::LinearSimulate>(
+        self, args, kwargs,
+        [&](const ReachProblem<Set> &p, const alg::LinearSimulate &a, int64_t num_samples,
+            cora::Rng *rng) {
+            return py::cast(rng ? sys.simulate_random(p, a, num_samples, *rng)
+                                : sys.simulate_random(p, a, num_samples));
+        });
+}
+
+/// LinearSys `affine_solution` for Python.
+auto aux_affine_solution(const LinearSys &sys, const Zonotope &X, const py::object &u,
+                         double time_step, int taylor_terms) {
+    return sys.affine_solution(X, point_of(u, "u"), time_step, taylor_terms);
+}
+
+/// LinearSys `canonical_form` for Python.
+auto aux_canonical_form(const LinearSys &sys, const Zonotope &U, const py::object &u_vec) {
+    return sys.canonical_form(
+        U, u_vec.is_none() ? std::nullopt : std::optional<Tensor>(matrix_of(u_vec, "u_vec")));
+}
+
+/// LinearSys `error_solution_adaptive` for Python.
+auto aux_error_solution_adaptive(const LinearSys &sys, const Zonotope &Vdyn, double time_step,
+                                 double zeta_tabs, const std::optional<Zonotope> &Vstat,
+                                 const std::optional<int> &taylor_terms) {
+    return sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
+}
+
+/// LinearSys `init_reach` for Python.
+auto aux_init_reach(const LinearSys &sys, const Zonotope &R_init, const std::optional<Zonotope> &U,
+                    const py::object &u_trans, const std::string &alg, const py::kwargs &kwargs) {
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return sys.init_reach(R_init, U,
+                          u_trans.is_none() ? std::nullopt
+                                            : std::optional<Tensor>(point_of(u_trans, "u_trans")),
+                          linear_reach_algorithm(alg, options, "init_reach"));
+}
+
+/// LinearSys `one_step` for Python.
+auto aux_one_step(const LinearSys &sys, const Zonotope &X, const Zonotope &U, const py::object &u,
+                  double time_step, int taylor_terms) {
+    return sys.one_step(X, U, point_of(u, "u"), time_step, taylor_terms);
+}
+
+/// LinearSys `post` for Python.
+auto aux_post(const LinearSys &sys, const ReachState &state, const std::string &alg,
+              const py::kwargs &kwargs) {
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    return sys.post(state, linear_reach_algorithm(alg, options, "post"));
+}
+
+/// LinearSys `reach` for Python.
+auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    const LinearSys &sys = py::cast<const LinearSys &>(self);
+    return run_with_kwargs<ReachProblem<>, alg::LinearReach>(
+        self, "reach", args, kwargs, {},
+        [&](const ReachProblem<> &p, const alg::LinearReach &a) {
+            return py::cast(sys.reach(p, a));
+        },
+        [&](const ReachProblem<> &p) { sys.validate(p); });
+}
+
+/// LinearSys `trajectory_error` for Python.
+auto aux_trajectory_error(const LinearSys &sys, const py::object &f, const py::object &u,
+                          const Zonotope &R0, double t_min, double t_max, double t_c, int order,
+                          const py::object &n) {
+    // one flow value, or the values at the start and the end
+    std::vector<Tensor> flows;
+    if (py::isinstance<py::list>(f) || py::isinstance<py::tuple>(f)) {
+        for (const py::handle &x : f) {
+            flows.push_back(point_of(x, "f"));
+        }
+    } else {
+        flows.push_back(point_of(f, "f"));
+    }
+    return sys.trajectory_error(flows, point_of(u, "u"), R0, t_min, t_max, t_c, order,
+                                point_of(n, "n"));
+}
+
+/// LinearSys `verify` for Python.
+auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    // verify needs the specifications
+    const LinearSys &sys = py::cast<const LinearSys &>(self);
+    const std::vector<Specification> specs =
+        py::cast<std::vector<Specification>>(required(kwargs, "specs", "verify"));
+    return run_with_kwargs<ReachProblem<>, alg::LinearVerify>(
+        self, "verify", args, kwargs, {"specs"},
+        [&](const ReachProblem<> &p, const alg::LinearVerify &a) {
+            return py::cast(sys.verify(p, specs, a));
+        });
+}
+
+/// LinearSys `identify` for Python.
+auto aux_identify(const Trajectory &trajectories, const std::string &alg,
+                  const py::kwargs &kwargs) {
+    // the options of the algorithm are the keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    const LinearFit fit = LinearSys::identify(
+        trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"));
+    return py::make_tuple(fit.sys, values(fit.c));
 }
 
 } // namespace
@@ -124,247 +324,99 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_linear_sys(py::module_ &m) {
-    // the results of the steps first, then the system
+
     py::class_<CanonicalForm> canonical = bind_linear_steps(m);
-    py::class_<LinearSys>(m, "LinearSys", docs::LinearSys)
-        .def(py::init([](const Array &A, const py::object &B, const py::object &C,
-                         bool custom_backward) {
-                 // custom_backward: hand-written backward pass of the matrix exponential (torch)
-                 const auto t = [&](const py::object &o, const char *what) {
-#ifdef CORACPP_PYTHON_TORCH
-                     if (custom_backward)
-                         return from_torch(py::cast<torch::Tensor>(o), true);
-#endif
-                     if (custom_backward)
-                         CORA_FAIL(Error::install, "custom_backward needs the torch build");
-                     return matrix_of(o, what);
-                 };
-                 if (B.is_none())
-                     return LinearSys(t(A, "A"));
-                 // the output matrix is optional
-                 return LinearSys(t(A, "A"), t(B, "B"),
-                                  C.is_none() ? std::nullopt : std::optional<Tensor>(t(C, "C")));
-             }),
-             py::arg("A"), py::arg("B") = py::none(), py::arg("C") = py::none(),
-             py::arg("custom_backward") = false, docs::LinearSys_LinearSys)
-        .def_property_readonly(
-            "A", [](const LinearSys &sys) { return matrix(sys.A()); }, docs::LinearSys_A)
-        .def_property_readonly(
-            "B",
-            [](const LinearSys &sys) -> std::optional<Array> {
-                if (!sys.B())
-                    return std::nullopt;
-                return matrix(*sys.B());
-            },
-            docs::LinearSys_B)
-        .def_property_readonly(
-            "C",
-            [](const LinearSys &sys) -> std::optional<Array> {
-                // the output matrix is optional
-                if (!sys.C())
-                    return std::nullopt;
-                return matrix(*sys.C());
-            },
-            docs::LinearSys_C)
-        .def_property_readonly("dim", &LinearSys::dim, docs::LinearSys_dim)
-        .def(
-            "reach",
-            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                const LinearSys &sys = py::cast<const LinearSys &>(self);
-                return run_with_kwargs<ReachProblem<>, alg::LinearReach>(
-                    self, "reach", args, kwargs, {},
-                    [&](const ReachProblem<> &p, const alg::LinearReach &a) {
-                        return py::cast(sys.reach(p, a));
-                    },
-                    [&](const ReachProblem<> &p) { sys.validate(p); });
-            },
-            docs::LinearSys_reach)
-        // output sets of the reachable sets
-        .def("output_set", &LinearSys::output_set, py::arg("R"), docs::LinearSys_output_set)
-        .def(
-            "simulate",
-            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                const LinearSys &sys = py::cast<const LinearSys &>(self);
-                return run_with_kwargs<SimulationProblem, alg::LinearSimulate>(
-                    self, "simulate", args, kwargs, {},
-                    [&](const SimulationProblem &p, const alg::LinearSimulate &a) {
-                        return py::cast(sys.simulate(p, a));
-                    });
-            },
-            docs::LinearSys_simulate)
-        // random trajectories from points of the sets
-        .def(
-            "simulate_random",
-            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                // random simulations from points of the sets of the problem of reach
-                const LinearSys &sys = py::cast<const LinearSys &>(self);
-                return run_simulate_random<alg::LinearSimulate>(
-                    self, args, kwargs,
-                    [&](const ReachProblem<Set> &p, const alg::LinearSimulate &a,
-                        int64_t num_samples, cora::Rng *rng) {
-                        return py::cast(rng ? sys.simulate_random(p, a, num_samples, *rng)
-                                            : sys.simulate_random(p, a, num_samples));
-                    });
-            },
-            docs::LinearSys_simulate_random)
-        // the matrices of one step
-        .def("correction_matrix_state", &LinearSys::correction_matrix_state, py::arg("time_step"),
-             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_state)
-        .def("correction_matrix_input", &LinearSys::correction_matrix_input, py::arg("time_step"),
-             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_input)
-        .def("expm_remainder", &LinearSys::expm_remainder, py::arg("time_step"),
-             py::arg("taylor_terms"), docs::LinearSys_expm_remainder)
-        // canonical form, with the constant input per step
-        .def(
-            "canonical_form",
-            [](const LinearSys &sys, const Zonotope &U, const py::object &u_vec) {
-                return sys.canonical_form(
-                    U, u_vec.is_none() ? std::nullopt
-                                       : std::optional<Tensor>(matrix_of(u_vec, "u_vec")));
-            },
-            py::arg("U"), py::arg("u_vec") = py::none(), docs::LinearSys_canonical_form)
-        // canonical form
-        .def("is_canonical_form", &LinearSys::is_canonical_form, docs::LinearSys_is_canonical_form)
-        // the solutions of one step
-        .def("homogeneous_solution", &LinearSys::homogeneous_solution, py::arg("X"),
-             py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_homogeneous_solution)
-        // the input solutions: the terms apart, and for a constant input
-        .def("particular_solution_time_varying", &LinearSys::particular_solution_time_varying,
-             py::arg("U"), py::arg("time_step"), py::arg("taylor_terms"),
-             docs::LinearSys_particular_solution_time_varying)
-        .def("particular_solution_constant", &LinearSys::particular_solution_constant, py::arg("U"),
-             py::arg("time_step"), py::arg("taylor_terms"),
-             docs::LinearSys_particular_solution_constant)
-        // the solution with a constant input u
-        .def(
-            "affine_solution",
-            [](const LinearSys &sys, const Zonotope &X, const py::object &u, double time_step,
-               int taylor_terms) {
-                return sys.affine_solution(X, point_of(u, "u"), time_step, taylor_terms);
-            },
-            py::arg("X"), py::arg("u"), py::arg("time_step"), py::arg("taylor_terms"),
-            docs::LinearSys_affine_solution)
-        // a whole step of reach
-        .def(
-            "one_step",
-            [](const LinearSys &sys, const Zonotope &X, const Zonotope &U, const py::object &u,
-               double time_step, int taylor_terms) {
-                return sys.one_step(X, U, point_of(u, "u"), time_step, taylor_terms);
-            },
-            py::arg("X"), py::arg("U"), py::arg("u"), py::arg("time_step"), py::arg("taylor_terms"),
-            docs::LinearSys_one_step)
-        // the first step and the steps after it
-        .def(
-            "init_reach",
-            [](const LinearSys &sys, const Zonotope &R_init, const std::optional<Zonotope> &U,
-               const py::object &u_trans, const std::string &alg, const py::kwargs &kwargs) {
-                py::dict options;
-                for (const auto &item : kwargs)
-                    options[item.first] = item.second;
-                return sys.init_reach(R_init, U,
-                                      u_trans.is_none()
-                                          ? std::nullopt
-                                          : std::optional<Tensor>(point_of(u_trans, "u_trans")),
-                                      linear_reach_algorithm(alg, options, "init_reach"));
-            },
-            py::arg("R_init"), py::arg("U") = py::none(), py::arg("u_trans") = py::none(),
-            py::arg("alg") = "standard", docs::LinearSys_init_reach)
-        // the steps after the first
-        .def(
-            "post",
-            [](const LinearSys &sys, const ReachState &state, const std::string &alg,
-               const py::kwargs &kwargs) {
-                py::dict options;
-                for (const auto &item : kwargs)
-                    options[item.first] = item.second;
-                return sys.post(state, linear_reach_algorithm(alg, options, "post"));
-            },
-            py::arg("state"), py::arg("alg") = "standard", docs::LinearSys_post)
-        // the adaptive error of the input solution
-        .def(
-            "error_solution_adaptive",
-            [](const LinearSys &sys, const Zonotope &Vdyn, double time_step, double zeta_tabs,
-               const std::optional<Zonotope> &Vstat, const std::optional<int> &taylor_terms) {
-                return sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
-            },
-            py::arg("Vdyn"), py::arg("time_step"), py::arg("zeta_tabs"),
-            py::arg("Vstat") = py::none(), py::arg("taylor_terms") = py::none(),
-            docs::LinearSys_error_solution_adaptive)
-        // the error of the linearization
-        .def(
-            "trajectory_error",
-            [](const LinearSys &sys, const py::object &f, const py::object &u, const Zonotope &R0,
-               double t_min, double t_max, double t_c, int order, const py::object &n) {
-                // one flow value, or the values at the start and the end
-                std::vector<Tensor> flows;
-                if (py::isinstance<py::list>(f) || py::isinstance<py::tuple>(f))
-                    for (const py::handle &x : f)
-                        flows.push_back(point_of(x, "f"));
-                else
-                    flows.push_back(point_of(f, "f"));
-                return sys.trajectory_error(flows, point_of(u, "u"), R0, t_min, t_max, t_c, order,
-                                            point_of(n, "n"));
-            },
-            py::arg("f"), py::arg("u"), py::arg("R0"), py::arg("t_min"), py::arg("t_max"),
-            py::arg("t_c"), py::arg("order"), py::arg("n"), docs::LinearSys_trajectory_error)
-        // equality, text and random systems
-        .def("isequal", &LinearSys::isequal, py::arg("other"), py::arg("tol") = py::none(),
-             docs::LinearSys_isequal)
-        // equal systems have equal matrices
-        .def("__eq__",
-             [](const LinearSys &a, const py::object &b) -> py::object {
-                 if (!py::isinstance<LinearSys>(b))
-                     return not_implemented();
-                 return py::cast(a == b.cast<const LinearSys &>());
-             })
-        .def("__ne__",
-             [](const LinearSys &a, const py::object &b) -> py::object {
-                 if (!py::isinstance<LinearSys>(b))
-                     return not_implemented();
-                 return py::cast(a != b.cast<const LinearSys &>());
-             })
-        .def("__repr__", &LinearSys::display)
+    py::class_<LinearSys> cls(m, "LinearSys", docs::LinearSys);
+    canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
+
+
+    // Construction --------------------------------------------------------------------------------
+
+    cls.def(py::init(&aux_from_matrices), py::arg("A"), py::arg("B") = py::none(),
+            py::arg("C") = py::none(), py::arg("custom_backward") = false,
+            docs::LinearSys_LinearSys);
+
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    cls.def_property_readonly(
+           "A", [](const LinearSys &sys) { return matrix(sys.A()); }, docs::LinearSys_A)
+        .def_property_readonly("B", &aux_B, docs::LinearSys_B)
+        .def_property_readonly("C", &aux_C, docs::LinearSys_C)
+        .def_property_readonly("dim", &LinearSys::dim, docs::LinearSys_dim);
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    cls.def("__repr__", &LinearSys::display)
         .def("__str__", &LinearSys::display)
-        // a random stable system
         .def_static("generate_random", &LinearSys::generate_random, py::arg("rng"),
                     py::arg("state_dimension") = py::none(),
                     py::arg("input_dimension") = py::none(),
                     py::arg("output_dimension") = py::none(), py::arg("real_interval") = py::none(),
                     py::arg("imaginary_interval") = py::none(), docs::LinearSys_generate_random)
-        // the system as a nonlinear one
-        .def("nonlinear_sys", &LinearSys::nonlinear_sys, docs::LinearSys_nonlinear_sys)
-        // sampling and identification
+        .def("is_canonical_form", &LinearSys::is_canonical_form, docs::LinearSys_is_canonical_form)
+        .def("isequal", &LinearSys::isequal, py::arg("other"), py::arg("tol") = py::none(),
+             docs::LinearSys_isequal)
+        .def("__eq__", &aux_eq)
+        .def("__ne__", &aux_ne)
         .def("linear_sys_dt", &LinearSys::linear_sys_dt, py::arg("time_step"),
              docs::LinearSys_linear_sys_dt)
-        .def_static(
-            "identify",
-            [](const Trajectory &trajectories, const std::string &alg, const py::kwargs &kwargs) {
-                // the options of the algorithm are the keywords
-                py::dict options;
-                for (const auto &item : kwargs)
-                    options[item.first] = item.second;
-                const LinearFit fit = LinearSys::identify(
-                    trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"));
-                return py::make_tuple(fit.sys, values(fit.c));
-            },
-            py::arg("trajectories"), py::arg("alg") = "dmd", docs::LinearSys_identify)
-        .def("validate", &LinearSys::validate, py::arg("problem"), docs::LinearSys_validate)
-        .def(
-            "verify",
-            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
-                // verify needs the specifications
-                const LinearSys &sys = py::cast<const LinearSys &>(self);
-                const std::vector<Specification> specs =
-                    py::cast<std::vector<Specification>>(required(kwargs, "specs", "verify"));
-                return run_with_kwargs<ReachProblem<>, alg::LinearVerify>(
-                    self, "verify", args, kwargs, {"specs"},
-                    [&](const ReachProblem<> &p, const alg::LinearVerify &a) {
-                        return py::cast(sys.verify(p, specs, a));
-                    });
-            },
-            docs::LinearSys_verify);
-    // a canonical form holds a system, bound just now
-    canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
+        .def("nonlinear_sys", &LinearSys::nonlinear_sys, docs::LinearSys_nonlinear_sys)
+        .def("validate", &LinearSys::validate, py::arg("problem"), docs::LinearSys_validate);
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    cls.def("simulate", &aux_simulate, docs::LinearSys_simulate)
+        .def("simulate_random", &aux_simulate_random, docs::LinearSys_simulate_random);
+
+
+    // Reachability --------------------------------------------------------------------------------
+
+    cls.def("affine_solution", &aux_affine_solution, py::arg("X"), py::arg("u"),
+            py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_affine_solution)
+        .def("canonical_form", &aux_canonical_form, py::arg("U"), py::arg("u_vec") = py::none(),
+             docs::LinearSys_canonical_form)
+        .def("correction_matrix_input", &LinearSys::correction_matrix_input, py::arg("time_step"),
+             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_input)
+        .def("correction_matrix_state", &LinearSys::correction_matrix_state, py::arg("time_step"),
+             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_state)
+        .def("error_solution_adaptive", &aux_error_solution_adaptive, py::arg("Vdyn"),
+             py::arg("time_step"), py::arg("zeta_tabs"), py::arg("Vstat") = py::none(),
+             py::arg("taylor_terms") = py::none(), docs::LinearSys_error_solution_adaptive)
+        .def("expm_remainder", &LinearSys::expm_remainder, py::arg("time_step"),
+             py::arg("taylor_terms"), docs::LinearSys_expm_remainder)
+        .def("homogeneous_solution", &LinearSys::homogeneous_solution, py::arg("X"),
+             py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_homogeneous_solution)
+        .def("init_reach", &aux_init_reach, py::arg("R_init"), py::arg("U") = py::none(),
+             py::arg("u_trans") = py::none(), py::arg("alg") = "standard",
+             docs::LinearSys_init_reach)
+        .def("one_step", &aux_one_step, py::arg("X"), py::arg("U"), py::arg("u"),
+             py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_one_step)
+        .def("output_set", &LinearSys::output_set, py::arg("R"), docs::LinearSys_output_set)
+        .def("particular_solution_constant", &LinearSys::particular_solution_constant, py::arg("U"),
+             py::arg("time_step"), py::arg("taylor_terms"),
+             docs::LinearSys_particular_solution_constant)
+        .def("particular_solution_time_varying", &LinearSys::particular_solution_time_varying,
+             py::arg("U"), py::arg("time_step"), py::arg("taylor_terms"),
+             docs::LinearSys_particular_solution_time_varying)
+        .def("post", &aux_post, py::arg("state"), py::arg("alg") = "standard", docs::LinearSys_post)
+        .def("reach", &aux_reach, docs::LinearSys_reach)
+        .def("trajectory_error", &aux_trajectory_error, py::arg("f"), py::arg("u"), py::arg("R0"),
+             py::arg("t_min"), py::arg("t_max"), py::arg("t_c"), py::arg("order"), py::arg("n"),
+             docs::LinearSys_trajectory_error);
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    cls.def("verify", &aux_verify, docs::LinearSys_verify);
+
+
+    // Conformance and identification --------------------------------------------------------------
+
+    cls.def_static("identify", &aux_identify, py::arg("trajectories"), py::arg("alg") = "dmd",
+                   docs::LinearSys_identify);
 }
 
 // NOLINTEND(backend,clones)

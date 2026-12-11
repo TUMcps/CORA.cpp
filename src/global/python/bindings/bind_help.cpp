@@ -83,13 +83,49 @@ void aux_register(const std::string &system, const std::string &operation, const
                                        doc, replace);
 }
 
+/// Choice `text` for Python.
+auto aux_choice_text(const Choice &c, std::size_t width) {
+    return choice_text(c, Language::python, width);
+}
+
+/// Choice `_repr_html_` for Python.
+auto aux_choice_repr_html(const Choice &c) {
+    return "<pre>" + choice_text(c, Language::python, 100) + "</pre>";
+}
+
+/// Choices `names` for Python.
+auto aux_choices_names(const Choices &c) {
+    std::vector<std::string> out;
+    for (const Choice &e : c) {
+        out.push_back(e.name);
+    }
+    return out;
+}
+
+/// Choices `__contains__` for Python.
+auto aux_choices_contains(const Choices &c, const std::string &name) {
+    return std::any_of(c.begin(), c.end(), [&](const Choice &e) { return e.name == name; });
+}
+
+/// The Python function `_help_text`.
+auto aux_help_text(const std::string &name, const std::string &argument, const std::string &entry,
+                   std::size_t width) {
+    return help_text(name, argument, entry, Language::python, width);
+}
+
+/// The Python function `_choices`.
+auto aux_choices(const std::string &name, const std::string &argument) {
+    return cora::detail::choices_for(name, argument, "cora.choices");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_help(py::module_ &m) {
-    // one entry, and the table of an argument or a group
+    // Choice --------------------------------------------------------------------------------------
+
     py::class_<Choice>(m, "Choice", docs::Choice)
         .def_readonly("name", &Choice::name, docs::Choice_name)
         .def_readonly("description", &Choice::description, docs::Choice_description)
@@ -98,65 +134,40 @@ void bind_help(py::module_ &m) {
         .def_readonly("is_default", &Choice::is_default, docs::Choice_is_default)
         .def_readonly("function", &Choice::function, docs::Choice_function)
         .def_readonly("argument", &Choice::argument, docs::Choice_argument)
-        .def(
-            "text",
-            [](const Choice &c, std::size_t width) {
-                return choice_text(c, Language::python, width);
-            },
-            py::arg("width") = 0, "The entry in detail")
-        // printed, in the REPL and in a notebook
+        .def("text", &aux_choice_text, py::arg("width") = 0, "The entry in detail")
         .def("__str__", [](const Choice &c) { return choice_text(c, Language::python); })
         .def("__repr__", [](const Choice &c) { return choice_text(c, Language::python); })
-        .def("_repr_html_", [](const Choice &c) {
-            return "<pre>" + choice_text(c, Language::python, 100) + "</pre>";
-        });
-    // the table: its entries by name, its text, and HTML for notebooks
+        .def("_repr_html_", &aux_choice_repr_html);
+
+
+    // Choices -------------------------------------------------------------------------------------
+
     py::class_<Choices>(m, "Choices", docs::Choices)
         .def_property_readonly("function", &Choices::function, docs::Choices_function)
         .def_property_readonly("argument", &Choices::argument, docs::Choices_argument)
         .def_property_readonly("entries", &Choices::entries, docs::Choices_entries)
-        .def(
-            "names",
-            [](const Choices &c) {
-                std::vector<std::string> out;
-                for (const Choice &e : c) {
-                    out.push_back(e.name);
-                }
-                return out;
-            },
-            "The names of the entries")
-        // a sequence and a mapping by name
+        .def("names", &aux_choices_names, "The names of the entries")
         .def("__len__", &Choices::size)
         .def(
             "__iter__", [](const Choices &c) { return py::make_iterator(c.begin(), c.end()); },
             py::keep_alive<0, 1>())
         .def("__getitem__", &Choices::at, py::arg("name"), py::return_value_policy::copy)
-        .def("__contains__",
-             [](const Choices &c, const std::string &name) {
-                 return std::any_of(c.begin(), c.end(),
-                                    [&](const Choice &e) { return e.name == name; });
-             })
+        .def("__contains__", &aux_choices_contains)
         .def(
             "text",
             [](const Choices &c, std::size_t width) { return c.text(Language::python, width); },
             py::arg("width") = 0, docs::Choices_text)
-        // printed, in the REPL and in a notebook
         .def("__str__", [](const Choices &c) { return c.text(Language::python); })
         .def("__repr__", [](const Choices &c) { return c.text(Language::python); })
         .def("_repr_html_", [](const Choices &c) { return c.html(Language::python); });
-    // the texts with Python's calls
-    m.def(
-        "_help_text",
-        [](const std::string &name, const std::string &argument, const std::string &entry,
-           std::size_t width) { return help_text(name, argument, entry, Language::python, width); },
-        py::arg("name") = "", py::arg("argument") = "", py::arg("entry") = "", py::arg("width") = 0,
-        "The page of cora.help with Python's calls");
-    m.def(
-        "_choices",
-        [](const std::string &name, const std::string &argument) {
-            return cora::detail::choices_for(name, argument, "cora.choices");
-        },
-        py::arg("name"), py::arg("argument") = "", "The table of cora.choices");
+
+
+    // Functions -----------------------------------------------------------------------------------
+
+    m.def("_help_text", &aux_help_text, py::arg("name") = "", py::arg("argument") = "",
+          py::arg("entry") = "", py::arg("width") = 0, "The page of cora.help with Python's calls");
+    m.def("_choices", &aux_choices, py::arg("name"), py::arg("argument") = "",
+          "The table of cora.choices");
     m.def("_help_names", &help_names, "Every name that cora.help takes");
     m.def("_register_algorithm", &aux_register, py::arg("system"), py::arg("operation"),
           py::arg("name"), py::arg("function"), py::arg("description"), py::arg("options"),

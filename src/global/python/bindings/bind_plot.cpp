@@ -269,13 +269,162 @@ region_shape_arrays(const py::array_t<double, py::array::c_style | py::array::fo
     return py::make_tuple(faces, edges);
 }
 
+/// Figure `plot` for Python.
+auto aux_figure_plot_set(Figure &fig, const ContSet &S, const std::vector<int64_t> &dims,
+                         const py::kwargs &kwargs) {
+    plot(fig, S, dims, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
+auto aux_figure_plot_reach_set(Figure &fig, const ReachSet<> &R, const std::vector<int64_t> &dims,
+                               const py::kwargs &kwargs) {
+    plot(fig, R, dims, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
+auto aux_figure_plot_specification(Figure &fig, const Specification &spec,
+                                   const std::vector<int64_t> &dims, const py::kwargs &kwargs) {
+    plot(fig, spec, dims, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
+auto aux_figure_plot_trajectory(Figure &fig, const Trajectory &T, const std::vector<int64_t> &dims,
+                                const py::kwargs &kwargs) {
+    plot(fig, T, dims, options_of(kwargs));
+}
+
+/// Figure `plot` for Python.
+auto aux_figure_plot_points(Figure &fig, const py::object &data, const std::vector<int64_t> &dims,
+                            const py::kwargs &kwargs) {
+    // points (N, n)
+    plot(fig, tensor_of(data, "the points"), dims, options_of(kwargs));
+}
+
+/// Figure `plot_over_time` for Python.
+auto aux_figure_plot_over_time_reach_set(Figure &fig, const ReachSet<> &R, int64_t dim,
+                                         const py::kwargs &kwargs) {
+    plot_over_time(fig, R, dim, options_of(kwargs));
+}
+
+/// Figure `plot_over_time` for Python.
+auto aux_figure_plot_over_time_trajectory(Figure &fig, const Trajectory &T, int64_t dim,
+                                          const py::kwargs &kwargs) {
+    // a dimension of the trajectories over their times
+    plot_over_time(fig, T, dim, options_of(kwargs));
+}
+
+/// Figure `plot_rand_point` for Python.
+auto aux_figure_plot_rand_point(Figure &fig, const ContSet &S, const std::vector<int64_t> &dims,
+                                int64_t N, Rng &rng, const py::kwargs &kwargs) {
+    plot_rand_point(fig, S, dims, N, rng, options_of(kwargs));
+}
+
+/// Figure `layers` for Python.
+auto aux_figure_layers(const Figure &fig) {
+    py::list layers;
+    for (const Figure::Layer &l : fig.layers()) {
+        layers.append(layer_dict(l));
+    }
+    return layers;
+}
+
+/// Figure `take_layers` for Python.
+auto aux_figure_take_layers(Figure &fig) {
+    py::list layers;
+    for (const Figure::Layer &l : fig.take_layers()) {
+        layers.append(layer_dict(l));
+    }
+    return layers;
+}
+
+/// Figure `limits` for Python.
+auto aux_figure_limits(const Figure &fig, double pw, double ph) {
+    const Figure::Limits l = fig.limits(pw, ph);
+    return py::make_tuple(l.x0, l.x1, l.y0, l.y1, l.z0, l.z1);
+}
+
+/// Figure `zoom` for Python.
+auto aux_figure_zoom(Figure &fig, std::array<double, 2> x, std::array<double, 2> y,
+                     const std::string &at, std::array<double, 2> size,
+                     std::optional<std::array<double, 4>> box, bool tick_labels,
+                     std::optional<std::vector<double>> xticks,
+                     std::optional<std::vector<double>> yticks) {
+    // the inset of the region x times y
+    fig.zoom({.x = x,
+              .y = y,
+              .at = corner_of(at),
+              .size = size,
+              .box = box,
+              .tick_labels = tick_labels,
+              .xticks = std::move(xticks),
+              .yticks = std::move(yticks)});
+}
+
+/// Figure `zoom_layout` for Python.
+auto aux_figure_zoom_layout(const Figure &fig, double x0, double x1, double y0, double y1) {
+    // where the zoom stands, in fractions of axes with these limits
+    const Figure::ZoomLayout l = fig.zoom_layout({x0, x1, y0, y1, 0, 0});
+    py::list links;
+    for (const std::array<int, 2> &link : l.links) {
+        links.append(py::make_tuple(link[0], link[1]));
+    }
+    return py::make_tuple(l.rect, l.inset, links);
+}
+
+/// Figure `zoom_ticks` for Python.
+py::object aux_figure_zoom_ticks(const Figure &fig) {
+    // the ticks of the inset (xticks, yticks), each None if chosen from its limits
+    if (!fig.zoomed()) {
+        return py::none();
+    }
+    return py::make_tuple(fig.zoomed()->xticks, fig.zoomed()->yticks);
+}
+
+/// Figure `zoom_limits` for Python.
+py::object aux_figure_zoom_limits(const Figure &fig) {
+    // the limits of the zoomed region (x0, x1, y0, y1), or None
+    if (!fig.zoomed()) {
+        return py::none();
+    }
+    const Figure::Zoom &z = *fig.zoomed();
+    return py::make_tuple(z.x[0], z.x[1], z.y[0], z.y[1]);
+}
+
+/// Figure `tikz` for Python.
+auto aux_figure_tikz(const Figure &fig, const py::kwargs &kwargs) {
+    // the figure as pgfplots code
+    return fig.tikz(tikz_options_of(kwargs));
+}
+
+/// Figure `save_tikz` for Python.
+auto aux_figure_save_tikz(const Figure &fig, const std::string &path, const py::kwargs &kwargs) {
+    fig.save_tikz(path, tikz_options_of(kwargs));
+}
+
+/// FigureGrid `tikz` for Python.
+auto aux_figure_grid_tikz(const FigureGrid &g, const py::kwargs &kwargs) {
+    return g.tikz(tikz_options_of(kwargs));
+}
+
+/// FigureGrid `save_tikz` for Python.
+auto aux_figure_grid_save_tikz(const FigureGrid &g, const std::string &path,
+                               const py::kwargs &kwargs) {
+    g.save_tikz(path, tikz_options_of(kwargs));
+}
+
+/// The Python function `cora_color`.
+auto aux_cora_color(const std::string &identifier, int num_colors, int cidx, double alpha) {
+    return rgb(cora_color(identifier, num_colors, cidx, alpha));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_plot(py::module_ &m) {
-    // the figure holds the layers and the axes settings
+    // Figure --------------------------------------------------------------------------------------
+
     py::class_<Figure>(m, "Figure", docs::Figure)
         .def(py::init<>())
         .def_readwrite("title", &Figure::title, docs::Figure_title)
@@ -292,119 +441,32 @@ void bind_plot(py::module_ &m) {
         .def_readwrite("xticks", &Figure::xticks, docs::Figure_xticks)
         .def_readwrite("yticks", &Figure::yticks, docs::Figure_yticks)
         .def_readonly("dimension", &Figure::dimension, docs::Figure_dimension)
-        // plot a set in the dims
-        .def(
-            "plot",
-            [](Figure &fig, const ContSet &S, const std::vector<int64_t> &dims,
-               const py::kwargs &kwargs) { plot(fig, S, dims, options_of(kwargs)); },
-            py::arg("obj"), py::arg("dims"),
-            "Draws a set, projected onto the one, two or three dimensions dims")
-        .def(
-            "plot",
-            [](Figure &fig, const ReachSet<> &R, const std::vector<int64_t> &dims,
-               const py::kwargs &kwargs) { plot(fig, R, dims, options_of(kwargs)); },
-            py::arg("obj"), py::arg("dims"), "Draws the reachable sets, projected onto dims")
-        .def(
-            "plot",
-            [](Figure &fig, const Specification &spec, const std::vector<int64_t> &dims,
-               const py::kwargs &kwargs) { plot(fig, spec, dims, options_of(kwargs)); },
-            py::arg("obj"), py::arg("dims"), "Draws the halfspaces of a specification onto dims")
-        // the trajectories of simulate, then points
-        .def(
-            "plot",
-            [](Figure &fig, const Trajectory &T, const std::vector<int64_t> &dims,
-               const py::kwargs &kwargs) { plot(fig, T, dims, options_of(kwargs)); },
-            py::arg("obj"), py::arg("dims"), "Draws the trajectories of simulate")
-        .def(
-            "plot",
-            [](Figure &fig, const py::object &data, const std::vector<int64_t> &dims,
-               const py::kwargs &kwargs) {
-                // points (N, n)
-                plot(fig, tensor_of(data, "the points"), dims, options_of(kwargs));
-            },
-            py::arg("obj"), py::arg("dims"), "Draws points (N, n)")
-        .def(
-            "plot_over_time",
-            [](Figure &fig, const ReachSet<> &R, int64_t dim, const py::kwargs &kwargs) {
-                plot_over_time(fig, R, dim, options_of(kwargs));
-            },
-            py::arg("obj"), py::arg("dim"), "Draws a dimension of a reachable set over time")
-        .def(
-            "plot_over_time",
-            [](Figure &fig, const Trajectory &T, int64_t dim, const py::kwargs &kwargs) {
-                // a dimension of the trajectories over their times
-                plot_over_time(fig, T, dim, options_of(kwargs));
-            },
-            py::arg("obj"), py::arg("dim"), "Draws a dimension of trajectories over time")
-        .def(
-            "plot_rand_point",
-            [](Figure &fig, const ContSet &S, const std::vector<int64_t> &dims, int64_t N, Rng &rng,
-               const py::kwargs &kwargs) {
-                plot_rand_point(fig, S, dims, N, rng, options_of(kwargs));
-            },
-            py::arg("obj"), py::arg("dims"), py::arg("num_points"), py::arg("rng"),
-            "Draws random points of a set as dots")
-        .def(
-            "layers",
-            [](const Figure &fig) {
-                py::list layers;
-                for (const Figure::Layer &l : fig.layers()) {
-                    layers.append(layer_dict(l));
-                }
-                return layers;
-            },
-            docs::Figure_layers)
-        // the layers are taken out of the figure
-        .def(
-            "take_layers",
-            [](Figure &fig) {
-                py::list layers;
-                for (const Figure::Layer &l : fig.take_layers()) {
-                    layers.append(layer_dict(l));
-                }
-                return layers;
-            },
-            docs::Figure_take_layers)
-        // the limits of the axes and the figure as text
-        .def(
-            "limits",
-            [](const Figure &fig, double pw, double ph) {
-                const Figure::Limits l = fig.limits(pw, ph);
-                return py::make_tuple(l.x0, l.x1, l.y0, l.y1, l.z0, l.z1);
-            },
-            py::arg("pw") = 0.0, py::arg("ph") = 0.0, docs::Figure_limits)
-        .def(
-            "zoom",
-            [](Figure &fig, std::array<double, 2> x, std::array<double, 2> y, const std::string &at,
-               std::array<double, 2> size, std::optional<std::array<double, 4>> box,
-               bool tick_labels, std::optional<std::vector<double>> xticks,
-               std::optional<std::vector<double>> yticks) {
-                // the inset of the region x times y
-                fig.zoom({.x = x,
-                          .y = y,
-                          .at = corner_of(at),
-                          .size = size,
-                          .box = box,
-                          .tick_labels = tick_labels,
-                          .xticks = std::move(xticks),
-                          .yticks = std::move(yticks)});
-            },
-            py::arg("x"), py::arg("y"), py::arg("at") = "best",
-            py::arg("size") = std::array<double, 2>{0.35, 0.3}, py::arg("box") = py::none(),
-            py::arg("tick_labels") = false, py::arg("xticks") = py::none(),
-            py::arg("yticks") = py::none(), docs::Figure_zoom)
-        .def(
-            "zoom_layout",
-            [](const Figure &fig, double x0, double x1, double y0, double y1) {
-                // where the zoom stands, in fractions of axes with these limits
-                const Figure::ZoomLayout l = fig.zoom_layout({x0, x1, y0, y1, 0, 0});
-                py::list links;
-                for (const std::array<int, 2> &link : l.links) {
-                    links.append(py::make_tuple(link[0], link[1]));
-                }
-                return py::make_tuple(l.rect, l.inset, links);
-            },
-            py::arg("x0"), py::arg("x1"), py::arg("y0"), py::arg("y1"), docs::Figure_zoom_layout)
+        .def("plot", &aux_figure_plot_set, py::arg("obj"), py::arg("dims"),
+             "Draws a set, projected onto the one, two or three dimensions dims")
+        .def("plot", &aux_figure_plot_reach_set, py::arg("obj"), py::arg("dims"),
+             "Draws the reachable sets, projected onto dims")
+        .def("plot", &aux_figure_plot_specification, py::arg("obj"), py::arg("dims"),
+             "Draws the halfspaces of a specification onto dims")
+        .def("plot", &aux_figure_plot_trajectory, py::arg("obj"), py::arg("dims"),
+             "Draws the trajectories of simulate")
+        .def("plot", &aux_figure_plot_points, py::arg("obj"), py::arg("dims"),
+             "Draws points (N, n)")
+        .def("plot_over_time", &aux_figure_plot_over_time_reach_set, py::arg("obj"), py::arg("dim"),
+             "Draws a dimension of a reachable set over time")
+        .def("plot_over_time", &aux_figure_plot_over_time_trajectory, py::arg("obj"),
+             py::arg("dim"), "Draws a dimension of trajectories over time")
+        .def("plot_rand_point", &aux_figure_plot_rand_point, py::arg("obj"), py::arg("dims"),
+             py::arg("num_points"), py::arg("rng"), "Draws random points of a set as dots")
+        .def("layers", &aux_figure_layers, docs::Figure_layers)
+        .def("take_layers", &aux_figure_take_layers, docs::Figure_take_layers)
+        .def("limits", &aux_figure_limits, py::arg("pw") = 0.0, py::arg("ph") = 0.0,
+             docs::Figure_limits)
+        .def("zoom", &aux_figure_zoom, py::arg("x"), py::arg("y"), py::arg("at") = "best",
+             py::arg("size") = std::array<double, 2>{0.35, 0.3}, py::arg("box") = py::none(),
+             py::arg("tick_labels") = false, py::arg("xticks") = py::none(),
+             py::arg("yticks") = py::none(), docs::Figure_zoom)
+        .def("zoom_layout", &aux_figure_zoom_layout, py::arg("x0"), py::arg("x1"), py::arg("y0"),
+             py::arg("y1"), docs::Figure_zoom_layout)
         .def_property_readonly(
             "zoomed", [](const Figure &fig) { return fig.zoomed().has_value(); },
             docs::Figure_zoomed)
@@ -413,46 +475,20 @@ void bind_plot(py::module_ &m) {
             [](const Figure &fig) { return fig.zoomed() && fig.zoomed()->tick_labels; },
             "Whether the ticks of the inset carry numbers")
         .def_property_readonly(
-            "zoom_ticks",
-            [](const Figure &fig) -> py::object {
-                // the ticks of the inset (xticks, yticks), each None if chosen from its limits
-                if (!fig.zoomed()) {
-                    return py::none();
-                }
-                return py::make_tuple(fig.zoomed()->xticks, fig.zoomed()->yticks);
-            },
+            "zoom_ticks", &aux_figure_zoom_ticks,
             "The ticks of the inset (xticks, yticks), each None if chosen from its limits")
-        .def_property_readonly(
-            "zoom_limits",
-            [](const Figure &fig) -> py::object {
-                // the limits of the zoomed region (x0, x1, y0, y1), or None
-                if (!fig.zoomed()) {
-                    return py::none();
-                }
-                const Figure::Zoom &z = *fig.zoomed();
-                return py::make_tuple(z.x[0], z.x[1], z.y[0], z.y[1]);
-            },
-            "The limits of the zoomed region (x0, x1, y0, y1), or None")
+        .def_property_readonly("zoom_limits", &aux_figure_zoom_limits,
+                               "The limits of the zoomed region (x0, x1, y0, y1), or None")
         .def("svg", &Figure::svg, docs::Figure_svg)
         .def("save", &Figure::save, py::arg("path"), docs::Figure_save)
-        .def(
-            "tikz",
-            [](const Figure &fig, const py::kwargs &kwargs) {
-                // the figure as pgfplots code
-                return fig.tikz(tikz_options_of(kwargs));
-            },
-            docs::Figure_tikz)
-        // the figure written to a file
-        .def(
-            "save_tikz",
-            [](const Figure &fig, const std::string &path, const py::kwargs &kwargs) {
-                fig.save_tikz(path, tikz_options_of(kwargs));
-            },
-            py::arg("path"), docs::Figure_save_tikz)
+        .def("tikz", &aux_figure_tikz, docs::Figure_tikz)
+        .def("save_tikz", &aux_figure_save_tikz, py::arg("path"), docs::Figure_save_tikz)
         .def_static("region_shape", &region_shape_arrays, py::arg("rows"), py::arg("x0"),
                     py::arg("x1"), py::arg("y0"), py::arg("y1"), docs::Figure_region_shape);
 
-    // the grid of figures, with the legend that its cells share
+
+    // FigureGrid ----------------------------------------------------------------------------------
+
     py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
         .def_readwrite("joint_legend", &FigureGrid::joint_legend, docs::FigureGrid_joint_legend)
@@ -469,35 +505,21 @@ void bind_plot(py::module_ &m) {
             "at", [](FigureGrid &g, int row, int col) -> Figure & { return g.at(row, col); },
             py::arg("row"), py::arg("col"), py::return_value_policy::reference_internal,
             docs::FigureGrid_at)
-        // cells of a grid of figures
         .def(
             "set", [](FigureGrid &g, int row, int col, const Figure &f) { g.at(row, col) = f; },
             py::arg("row"), py::arg("col"), py::arg("figure"),
             "Puts a copy of a figure into a cell")
         .def("svg", &FigureGrid::svg, docs::FigureGrid_svg)
         .def("save", &FigureGrid::save, py::arg("path"), docs::FigureGrid_save)
-        .def(
-            "tikz",
-            [](const FigureGrid &g, const py::kwargs &kwargs) {
-                return g.tikz(tikz_options_of(kwargs));
-            },
-            docs::FigureGrid_tikz)
-        .def(
-            "save_tikz",
-            [](const FigureGrid &g, const std::string &path, const py::kwargs &kwargs) {
-                g.save_tikz(path, tikz_options_of(kwargs));
-            },
-            py::arg("path"), docs::FigureGrid_save_tikz);
+        .def("tikz", &aux_figure_grid_tikz, docs::FigureGrid_tikz)
+        .def("save_tikz", &aux_figure_grid_save_tikz, py::arg("path"), docs::FigureGrid_save_tikz);
+
+
+    // Colors --------------------------------------------------------------------------------------
 
     m.def("use_cora_colors", &use_cora_colors, py::arg("scheme"), docs::use_cora_colors);
-    // the CORA colors
-    m.def(
-        "cora_color",
-        [](const std::string &identifier, int num_colors, int cidx, double alpha) {
-            return rgb(cora_color(identifier, num_colors, cidx, alpha));
-        },
-        py::arg("identifier"), py::arg("num_colors") = 1, py::arg("cidx") = 1,
-        py::arg("alpha") = 0.2, docs::cora_color);
+    m.def("cora_color", &aux_cora_color, py::arg("identifier"), py::arg("num_colors") = 1,
+          py::arg("cidx") = 1, py::arg("alpha") = 0.2, docs::cora_color);
     m.def(
         "cora_color",
         [](int number) { return rgb(cora_color("CORA:color" + std::to_string(number))); },

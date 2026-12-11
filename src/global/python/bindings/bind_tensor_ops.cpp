@@ -273,35 +273,37 @@ std::map<std::string, Operation> aux_table() {
     return t;
 }
 
+/// The Python function `_tensor_op`.
+auto aux_tensor_op(const std::string &name, const std::vector<py::object> &arrays,
+                   const std::vector<double> &numbers) {
+    static const std::map<std::string, Operation> table = aux_table();
+    const auto found = table.find(name);
+    if (found == table.end()) {
+        CORA_FAIL(Error::wrong_value, "_tensor_op: no operation '" + name + "'");
+    }
+    Operands operands;
+    for (const py::object &a : arrays) {
+        operands.push_back(tensor_of(a, "operand"));
+    }
+    py::list out;
+    for (const Tensor &r : found->second(operands, numbers)) {
+        out.append(values(r));
+    }
+    return out;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_tensor_ops(py::module_ &m) {
-    // the operation of a name on the arrays, as a list of arrays
-    m.def(
-        "_tensor_op",
-        [](const std::string &name, const std::vector<py::object> &arrays,
-           const std::vector<double> &numbers) {
-            static const std::map<std::string, Operation> table = aux_table();
-            const auto found = table.find(name);
-            if (found == table.end()) {
-                CORA_FAIL(Error::wrong_value, "_tensor_op: no operation '" + name + "'");
-            }
-            Operands operands;
-            for (const py::object &a : arrays) {
-                operands.push_back(tensor_of(a, "operand"));
-            }
-            py::list out;
-            for (const Tensor &r : found->second(operands, numbers)) {
-                out.append(values(r));
-            }
-            return out;
-        },
-        py::arg("name"), py::arg("arrays"), py::arg("numbers") = std::vector<double>{},
-        "Runs the Tensor operation `name` of ops.def on the arrays of the current backend and "
-        "returns its results as a list of arrays (for testing a backend)");
+    // Tensor operations ---------------------------------------------------------------------------
+
+    m.def("_tensor_op", &aux_tensor_op, py::arg("name"), py::arg("arrays"),
+          py::arg("numbers") = std::vector<double>{},
+          "Runs the Tensor operation `name` of ops.def on the arrays of the current backend and "
+          "returns its results as a list of arrays (for testing a backend)");
 }
 
 // NOLINTEND(backend,clones)

@@ -115,81 +115,82 @@ py::object binary(const py::object &S1, const py::object &S2) {
     return object_of(Op(set_of(S1), set_of(S2)));
 }
 
+/// The Python function `contains`.
+auto aux_contains(const py::object &S1, const py::object &S2, Tol tol) {
+    return contains(set_of(S1), set_of(S2), tol);
+}
+
+/// The Python function `is_intersecting`.
+auto aux_is_intersecting(const py::object &S1, const py::object &S2, Tol tol) {
+    return is_intersecting(set_of(S1), set_of(S2), tol);
+}
+
+/// The Python function `isequal`.
+auto aux_isequal(const py::object &S1, const py::object &S2, Tol tol) {
+    return isequal(set_of(S1), set_of(S2), tol);
+}
+
+/// The Python function `binary_pairs`.
+auto aux_binary_pairs() {
+    py::list out;
+    for (const BinaryPair &p : binary_pairs()) {
+        out.append(py::make_tuple(binary_op_name(p.op), p.left, p.right));
+    }
+    // the pairs as (op, left, right) tuples
+    return out;
+}
+
+/// The Python function `register_binary`.
+auto aux_register_binary(const std::string &op, const py::type &left, const py::type &right,
+                         const py::function &f) {
+    // the function is kept alive, and freed with the GIL held
+    auto fn = std::shared_ptr<py::object>(new py::object(f), [](py::object *o) {
+        if (!python_alive()) {
+            o->release(); // the interpreter is gone (static destruction): leak it
+            delete o;
+            return;
+        }
+        py::gil_scoped_acquire gil;
+        delete o;
+    });
+    const BinaryOp o = binary_op(op);
+    const std::string l = py::str(left.attr("__name__")), r = py::str(right.attr("__name__"));
+    const auto ref = [](const ContSet &S) {
+        return py::cast(&S, py::return_value_policy::reference);
+    };
+    if (o == BinaryOp::contains || o == BinaryOp::is_intersecting || o == BinaryOp::isequal) {
+        register_binary(o, l, r,
+                        PredicateFunction([fn, ref](const ContSet &S1, const ContSet &S2, Tol tol) {
+                            py::gil_scoped_acquire gil;
+                            // a Python function always gets a number: the repository tolerance
+                            return py::cast<bool>((*fn)(ref(S1), ref(S2), resolve_tol(tol)));
+                        }));
+    } else {
+        register_binary(o, l, r, SetFunction([fn, ref](const ContSet &S1, const ContSet &S2) {
+                            py::gil_scoped_acquire gil;
+                            return set_of((*fn)(ref(S1), ref(S2)));
+                        }));
+    }
+}
+
 /// The functions of the registry, and registering a pair from Python.
 void bind_registry(py::module_ &m) {
+    // Binary operations ---------------------------------------------------------------------------
+
     m.def("plus", &binary<&plus>, py::arg("S1"), py::arg("S2"), docs::plus);
     m.def("intersect", &binary<&intersect>, py::arg("S1"), py::arg("S2"), docs::intersect);
     m.def("unite", &binary<&unite>, py::arg("S1"), py::arg("S2"), docs::unite);
     m.def("convex_hull", &binary<&convex_hull>, py::arg("S1"), py::arg("S2"), docs::convex_hull);
     m.def("cart_prod", &binary<&cart_prod>, py::arg("S1"), py::arg("S2"), docs::cart_prod);
-    m.def(
-        "contains",
-        [](const py::object &S1, const py::object &S2, Tol tol) {
-            return contains(set_of(S1), set_of(S2), tol);
-        },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::contains);
-    // the intersection predicate of two sets
-    m.def(
-        "is_intersecting",
-        [](const py::object &S1, const py::object &S2, Tol tol) {
-            return is_intersecting(set_of(S1), set_of(S2), tol);
-        },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::is_intersecting);
-    m.def(
-        "isequal",
-        [](const py::object &S1, const py::object &S2, Tol tol) {
-            return isequal(set_of(S1), set_of(S2), tol);
-        },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::isequal);
-    m.def(
-        "binary_pairs",
-        [] {
-            py::list out;
-            for (const BinaryPair &p : binary_pairs()) {
-                out.append(py::make_tuple(binary_op_name(p.op), p.left, p.right));
-            }
-            // the pairs as (op, left, right) tuples
-            return out;
-        },
-        docs::binary_pairs);
-    m.def(
-        "register_binary",
-        [](const std::string &op, const py::type &left, const py::type &right,
-           const py::function &f) {
-            // the function is kept alive, and freed with the GIL held
-            auto fn = std::shared_ptr<py::object>(new py::object(f), [](py::object *o) {
-                if (!python_alive()) {
-                    o->release(); // the interpreter is gone (static destruction): leak it
-                    delete o;
-                    return;
-                }
-                py::gil_scoped_acquire gil;
-                delete o;
-            });
-            const BinaryOp o = binary_op(op);
-            const std::string l = py::str(left.attr("__name__")),
-                              r = py::str(right.attr("__name__"));
-            const auto ref = [](const ContSet &S) {
-                return py::cast(&S, py::return_value_policy::reference);
-            };
-            if (o == BinaryOp::contains || o == BinaryOp::is_intersecting ||
-                o == BinaryOp::isequal) {
-                register_binary(
-                    o, l, r,
-                    PredicateFunction([fn, ref](const ContSet &S1, const ContSet &S2, Tol tol) {
-                        py::gil_scoped_acquire gil;
-                        // a Python function always gets a number: the repository tolerance
-                        return py::cast<bool>((*fn)(ref(S1), ref(S2), resolve_tol(tol)));
-                    }));
-            } else {
-                register_binary(o, l, r,
-                                SetFunction([fn, ref](const ContSet &S1, const ContSet &S2) {
-                                    py::gil_scoped_acquire gil;
-                                    return set_of((*fn)(ref(S1), ref(S2)));
-                                }));
-            }
-        },
-        py::arg("op"), py::arg("left"), py::arg("right"), py::arg("f"), docs::register_binary);
+    m.def("contains", &aux_contains, py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
+          docs::contains);
+    m.def("is_intersecting", &aux_is_intersecting, py::arg("S1"), py::arg("S2"),
+          py::arg("tol") = py::none(), docs::is_intersecting);
+    m.def("isequal", &aux_isequal, py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
+          docs::isequal);
+    m.def("binary_pairs", &aux_binary_pairs, docs::binary_pairs);
+    m.def("register_binary", &aux_register_binary, py::arg("op"), py::arg("left"), py::arg("right"),
+          py::arg("f"), docs::register_binary);
 }
 
 Tensor::Norm norm_of(const py::object &type);
@@ -215,6 +216,177 @@ Tensor::Norm norm_of(const py::object &type) {
     CORA_FAIL(Error::wrong_value, "cora: the norm type must be 1, 2, inf or 'fro'");
 }
 
+/// The Python function `generate_random`.
+auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> dimension,
+                         const std::optional<std::vector<std::string>> &admissible) {
+    return object_of(admissible ? ContSet::generate_random(rng, dimension, *admissible)
+                                : ContSet::generate_random(rng, dimension));
+}
+
+/// ContSet `support_function` for Python.
+auto aux_cont_set_support_function(const ContSet &S, const py::object &d) {
+    return values(S.support_function(point_of(d, "the direction")));
+}
+
+/// ContSet `rand_point` for Python.
+auto aux_cont_set_rand_point(const ContSet &S, int64_t num_samples, const std::string &type,
+                             std::optional<std::reference_wrapper<cora::Rng>> rng) {
+    // a class with one sampler answers 'standard' only, as every class takes the type
+    if (type != "standard") {
+        CORA_FAIL(Error::not_supported,
+                  "rand_point: this class samples with type 'standard' only, got '" + type + "'");
+    }
+    return values(rng ? S.rand_point(num_samples, rng->get()) : S.rand_point(num_samples));
+}
+
+/// ContSet `project` for Python.
+auto aux_cont_set_project(const ContSet &S, const std::vector<int64_t> &dims) {
+    return object_of(S.project(dims));
+}
+
+/// ContSet `lift` for Python.
+auto aux_cont_set_lift(const ContSet &S, int64_t N,
+                       const std::optional<std::vector<int64_t>> &proj) {
+    return object_of(S.lift(N, proj));
+}
+
+/// ContSet `norm` for Python.
+auto aux_cont_set_norm(const ContSet &S, const py::object &type, const std::string &method) {
+    // the norm bound
+    return values(S.norm(norm_of(type), method));
+}
+
+/// ContSet `linear_map` for Python.
+auto aux_cont_set_linear_map(const ContSet &S, const py::object &M) {
+    return object_of(S.linear_map(tensor_of(M, "the matrix")));
+}
+
+/// ContSet `enlarge` for Python.
+auto aux_cont_set_enlarge(const ContSet &S, const py::object &factor) {
+    // enlarge by a number or per dimension
+    if (is_number(factor)) {
+        return object_of(S.enlarge(py::cast<double>(factor)));
+    }
+    return object_of(S.enlarge(point_of(factor, "the factor")));
+}
+
+/// ContSet `minus` for Python.
+auto aux_cont_set_minus(const ContSet &S, const py::object &p) {
+    return object_of(S.minus(point_of(p, "the vector")));
+}
+
+/// ContSet `times` for Python.
+auto aux_cont_set_times(const ContSet &S, const py::object &factor) {
+    if (is_number(factor)) {
+        return object_of(S.times(py::cast<double>(factor)));
+    }
+    return object_of(S.times(point_of(factor, "the factor")));
+}
+
+/// ContSet `compact` for Python.
+auto aux_cont_set_compact(const ContSet &S, const std::optional<std::string> &method, Tol tol) {
+    // compact with an optional method
+    return object_of(S.compact(method, tol));
+}
+
+/// ContSet `mink_diff` for Python.
+auto aux_cont_set_mink_diff(const ContSet &S, const py::object &S2,
+                            const std::optional<std::string> &method) {
+    return object_of(S.mink_diff(set_of(S2), method));
+}
+
+/// ContSet `decompose` for Python.
+auto aux_cont_set_decompose(const ContSet &S, const std::vector<std::array<int64_t, 2>> &blocks) {
+    py::list parts;
+    // the parts of a decomposition
+    for (const Set &part : S.decompose(blocks)) {
+        parts.append(object_of(part));
+    }
+    return parts;
+}
+
+/// ContSet `project_high_dim` for Python.
+auto aux_cont_set_project_high_dim(const ContSet &S, int64_t N, const std::vector<int64_t> &proj) {
+    return object_of(S.project_high_dim(N, proj));
+}
+
+/// ContSet `project_on_hyperplane` for Python.
+auto aux_cont_set_project_on_hyperplane(const ContSet &S, const py::object &c,
+                                        const py::object &d) {
+    const Tensor normal = point_of(c, "the normal");
+    const Tensor offset =
+        is_number(d) ? normal.full_like(Shape{}, py::cast<double>(d)) : point_of(d, "the offset");
+
+    // the projection onto a hyperplane
+    return object_of(S.project_on_hyperplane(normal, offset));
+}
+
+/// ContSet `__eq__` for Python.
+py::object aux_cont_set_eq(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return py::cast(eq(set_of(S1), set_of(S2)));
+}
+
+/// ContSet `__ne__` for Python.
+py::object aux_cont_set_ne(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return py::cast(ne(set_of(S1), set_of(S2)));
+}
+
+/// ContSet `__add__` for Python.
+py::object aux_cont_set_add(const py::object &S1, const py::object &S2) {
+    // operators with other sets
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return binary<&plus>(S1, S2);
+}
+
+/// ContSet `__and__` for Python.
+py::object aux_cont_set_and(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return binary<&intersect>(S1, S2);
+}
+
+/// ContSet `__or__` for Python.
+py::object aux_cont_set_or(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return binary<&unite>(S1, S2);
+}
+
+/// ContSet `__contains__` for Python.
+auto aux_cont_set_contains(const py::object &S1, const py::object &S2) {
+    if (py::isinstance<ContSet>(S2)) {
+        return contains(set_of(S1), set_of(S2));
+    }
+    // a point (or several) is tested by the class of the first set: all of them in
+    return set_of(S1)->contains(point_of(S2, "the points")).all();
+}
+
+/// ContSet `__le__` for Python.
+py::object aux_cont_set_le(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return py::cast(contains(set_of(S2), set_of(S1)));
+}
+
+/// ContSet `__ge__` for Python.
+py::object aux_cont_set_ge(const py::object &S1, const py::object &S2) {
+    if (!py::isinstance<ContSet>(S2)) {
+        return not_implemented();
+    }
+    return py::cast(contains(set_of(S1), set_of(S2)));
+}
+
 } // namespace
 
 
@@ -223,214 +395,71 @@ Tensor::Norm norm_of(const py::object &type) {
 /// What every set has; bound on the base class, so any set works wherever a set is expected,
 /// including the operators between sets of any classes (through the registry).
 void bind_cont_set(py::module_ &m) {
-    m.def(
-        "generate_random",
-        [](cora::Rng &rng, std::optional<int64_t> dimension,
-           const std::optional<std::vector<std::string>> &admissible) {
-            return object_of(admissible ? ContSet::generate_random(rng, dimension, *admissible)
-                                        : ContSet::generate_random(rng, dimension));
-        },
-        py::arg("rng"), py::arg("dimension") = py::none(), py::arg("admissible") = py::none(),
-        docs::generate_random);
-    // the abstract set, to be subclassed in Python
+    // Functions -----------------------------------------------------------------------------------
+
+    m.def("generate_random", &aux_generate_random, py::arg("rng"),
+          py::arg("dimension") = py::none(), py::arg("admissible") = py::none(),
+          docs::generate_random);
+
+
+    // ContSet -------------------------------------------------------------------------------------
+
     py::class_<ContSet, PyContSet>(m, "ContSet", docs::ContSet)
         .def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
             "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
         .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
-        .def(
-            "support_function",
-            [](const ContSet &S, const py::object &d) {
-                return values(S.support_function(point_of(d, "the direction")));
-            },
-            py::arg("d"), docs::ContSet_support_function)
+        .def("support_function", &aux_cont_set_support_function, py::arg("d"),
+             docs::ContSet_support_function)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
-        // the samplers
-        .def(
-            "rand_point",
-            [](const ContSet &S, int64_t num_samples, const std::string &type,
-               std::optional<std::reference_wrapper<cora::Rng>> rng) {
-                // a class with one sampler answers 'standard' only, as every class takes the type
-                if (type != "standard") {
-                    CORA_FAIL(Error::not_supported,
-                              "rand_point: this class samples with type 'standard' only, got '" +
-                                  type + "'");
-                }
-                return values(rng ? S.rand_point(num_samples, rng->get())
-                                  : S.rand_point(num_samples));
-            },
-            py::arg("num_samples") = 1, py::arg("type") = "standard", py::arg("rng") = py::none(),
-            docs::ContSet_rand_point)
-        // the projection onto some dimensions
-        .def(
-            "project",
-            [](const ContSet &S, const std::vector<int64_t> &dims) {
-                return object_of(S.project(dims));
-            },
-            py::arg("dims"), docs::ContSet_project)
+        .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
+             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::ContSet_rand_point)
+        .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
             docs::ContSet_vertices)
         .def("is_bounded", &ContSet::is_bounded, docs::ContSet_is_bounded)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),
              docs::ContSet_is_full_dim)
-        .def(
-            "lift",
-            [](const ContSet &S, int64_t N, const std::optional<std::vector<int64_t>> &proj) {
-                return object_of(S.lift(N, proj));
-            },
-            py::arg("N"), py::arg("proj") = py::none(), docs::ContSet_lift)
-        .def(
-            "norm",
-            [](const ContSet &S, const py::object &type, const std::string &method) {
-                // the norm bound
-                return values(S.norm(norm_of(type), method));
-            },
-            py::arg("type") = 2, py::arg("method") = "ub", docs::ContSet_norm)
+        .def("lift", &aux_cont_set_lift, py::arg("N"), py::arg("proj") = py::none(),
+             docs::ContSet_lift)
+        .def("norm", &aux_cont_set_norm, py::arg("type") = 2, py::arg("method") = "ub",
+             docs::ContSet_norm)
         .def(
             "enclose", [](const ContSet &S, const ContSet &S2) { return object_of(S.enclose(S2)); },
             py::arg("S2"), docs::ContSet_enclose)
         .def(
             "reduce", [](const ContSet &S, int order) { return object_of(S.reduce(order)); },
             py::arg("order") = 1, docs::ContSet_reduce)
-        .def(
-            "linear_map",
-            [](const ContSet &S, const py::object &M) {
-                return object_of(S.linear_map(tensor_of(M, "the matrix")));
-            },
-            py::arg("M"), docs::ContSet_linear_map)
-        .def(
-            "enlarge",
-            [](const ContSet &S, const py::object &factor) {
-                // enlarge by a number or per dimension
-                if (is_number(factor)) {
-                    return object_of(S.enlarge(py::cast<double>(factor)));
-                }
-                return object_of(S.enlarge(point_of(factor, "the factor")));
-            },
-            py::arg("factor"), docs::ContSet_enlarge)
-        .def(
-            "minus",
-            [](const ContSet &S, const py::object &p) {
-                return object_of(S.minus(point_of(p, "the vector")));
-            },
-            py::arg("p"), docs::ContSet_minus)
-        .def(
-            "times",
-            [](const ContSet &S, const py::object &factor) {
-                if (is_number(factor)) {
-                    return object_of(S.times(py::cast<double>(factor)));
-                }
-                return object_of(S.times(point_of(factor, "the factor")));
-            },
-            py::arg("factor"), docs::ContSet_times)
-        .def(
-            "compact",
-            [](const ContSet &S, const std::optional<std::string> &method, Tol tol) {
-                // compact with an optional method
-                return object_of(S.compact(method, tol));
-            },
-            py::arg("method") = py::none(), py::arg("tol") = py::none(), docs::ContSet_compact)
+        .def("linear_map", &aux_cont_set_linear_map, py::arg("M"), docs::ContSet_linear_map)
+        .def("enlarge", &aux_cont_set_enlarge, py::arg("factor"), docs::ContSet_enlarge)
+        .def("minus", &aux_cont_set_minus, py::arg("p"), docs::ContSet_minus)
+        .def("times", &aux_cont_set_times, py::arg("factor"), docs::ContSet_times)
+        .def("compact", &aux_cont_set_compact, py::arg("method") = py::none(),
+             py::arg("tol") = py::none(), docs::ContSet_compact)
         .def(
             "__neg__", [](const ContSet &S) { return object_of(S.uminus()); }, "-S")
         .def(
             "__pos__", [](const ContSet &S) { return object_of(S.uplus()); }, "S itself")
-        .def(
-            "mink_diff",
-            [](const ContSet &S, const py::object &S2, const std::optional<std::string> &method) {
-                return object_of(S.mink_diff(set_of(S2), method));
-            },
-            py::arg("S2"), py::arg("method") = py::none(), docs::ContSet_mink_diff)
-        .def(
-            "decompose",
-            [](const ContSet &S, const std::vector<std::array<int64_t, 2>> &blocks) {
-                py::list parts;
-                // the parts of a decomposition
-                for (const Set &part : S.decompose(blocks)) {
-                    parts.append(object_of(part));
-                }
-                return parts;
-            },
-            py::arg("blocks"), docs::ContSet_decompose)
-        .def(
-            "project_high_dim",
-            [](const ContSet &S, int64_t N, const std::vector<int64_t> &proj) {
-                return object_of(S.project_high_dim(N, proj));
-            },
-            py::arg("N"), py::arg("proj"), docs::ContSet_project_high_dim)
-        .def(
-            "project_on_hyperplane",
-            [](const ContSet &S, const py::object &c, const py::object &d) {
-                const Tensor normal = point_of(c, "the normal");
-                const Tensor offset = is_number(d) ? normal.full_like(Shape{}, py::cast<double>(d))
-                                                   : point_of(d, "the offset");
-
-                // the projection onto a hyperplane
-                return object_of(S.project_on_hyperplane(normal, offset));
-            },
-            py::arg("c"), py::arg("d"), docs::ContSet_project_on_hyperplane)
-        .def("__eq__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return py::cast(eq(set_of(S1), set_of(S2)));
-             })
-        .def("__ne__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return py::cast(ne(set_of(S1), set_of(S2)));
-             })
+        .def("mink_diff", &aux_cont_set_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
+             docs::ContSet_mink_diff)
+        .def("decompose", &aux_cont_set_decompose, py::arg("blocks"), docs::ContSet_decompose)
+        .def("project_high_dim", &aux_cont_set_project_high_dim, py::arg("N"), py::arg("proj"),
+             docs::ContSet_project_high_dim)
+        .def("project_on_hyperplane", &aux_cont_set_project_on_hyperplane, py::arg("c"),
+             py::arg("d"), docs::ContSet_project_on_hyperplane)
+        .def("__eq__", &aux_cont_set_eq)
+        .def("__ne__", &aux_cont_set_ne)
         .def("display", &ContSet::display, docs::ContSet_display)
         .def("__repr__", &ContSet::display)
         .def("__str__", &ContSet::display)
-        .def("__add__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 // operators with other sets
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return binary<&plus>(S1, S2);
-             })
-        .def("__and__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return binary<&intersect>(S1, S2);
-             })
-        .def("__or__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return binary<&unite>(S1, S2);
-             })
-        .def("__contains__",
-             [](const py::object &S1, const py::object &S2) {
-                 if (py::isinstance<ContSet>(S2)) {
-                     return contains(set_of(S1), set_of(S2));
-                 }
-                 // a point (or several) is tested by the class of the first set: all of them in
-                 return set_of(S1)->contains(point_of(S2, "the points")).all();
-             })
-        // A <= B is B.contains(A), A >= B is A.contains(B) (a class with its own <= keeps it)
-        .def("__le__",
-             [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) {
-                     return not_implemented();
-                 }
-                 return py::cast(contains(set_of(S2), set_of(S1)));
-             })
-        .def("__ge__", [](const py::object &S1, const py::object &S2) -> py::object {
-            if (!py::isinstance<ContSet>(S2)) {
-                return not_implemented();
-            }
-            return py::cast(contains(set_of(S1), set_of(S2)));
-        });
+        .def("__add__", &aux_cont_set_add)
+        .def("__and__", &aux_cont_set_and)
+        .def("__or__", &aux_cont_set_or)
+        .def("__contains__", &aux_cont_set_contains)
+        .def("__le__", &aux_cont_set_le)
+        .def("__ge__", &aux_cont_set_ge);
     bind_registry(m);
 }
 

@@ -27,6 +27,37 @@ using namespace cora::dynamics;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The Python function `powers`.
+auto aux_powers(const Zonotope &A, int64_t max_order, std::optional<int64_t> initial_order,
+                const std::optional<Zonotope> &initial_power) {
+    if (initial_order.has_value() != initial_power.has_value()) {
+        CORA_FAIL(Error::wrong_value, "powers: give initial_order and initial_power together");
+    }
+    if (initial_order) {
+        return mat_exp::powers(A, max_order, *initial_order, *initial_power);
+    }
+    return mat_exp::powers(A, max_order);
+}
+
+/// The Python function `expm_one_param`.
+auto aux_expm_one_param(const Zonotope &A, double r, int64_t max_order, const py::object &u_trans) {
+    if (u_trans.is_none()) {
+        return mat_exp::expm_one_param(A, r, max_order);
+    }
+    if (py::isinstance<Zonotope>(u_trans)) {
+        return mat_exp::expm_one_param(A, r, max_order, py::cast<Zonotope>(u_trans));
+    }
+    const Tensor u = point_of(u_trans, "u_trans"); // the zonotope (u, 0)
+    return mat_exp::expm_one_param(A, r, max_order,
+                                   Zonotope(u, u.zeros_like({0, u.shape().back()})));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -36,7 +67,10 @@ void bind_mat_zonotope(py::module_ &parent) {
     py::module_ m = parent.attr("mat_exp").cast<py::module_>();
     using mat_exp::ExpmOneParamResult;
     using mat_exp::ZonotopeExpmMixedResult;
-    // the result of the two-part series
+
+
+    // ZonotopeExpmMixedResult ---------------------------------------------------------------------
+
     py::class_<ZonotopeExpmMixedResult>(m, "ZonotopeExpmMixedResult", docs::ZonotopeExpmMixedResult)
         .def_readonly("enclosure", &ZonotopeExpmMixedResult::enclosure,
                       docs::ZonotopeExpmMixedResult_enclosure)
@@ -48,7 +82,10 @@ void bind_mat_zonotope(py::module_ &parent) {
                       docs::ZonotopeExpmMixedResult_powers2)
         .def_readonly("remainder", &ZonotopeExpmMixedResult::remainder,
                       docs::ZonotopeExpmMixedResult_remainder);
-    // the result of the one-parameter exponential
+
+
+    // ExpmOneParamResult --------------------------------------------------------------------------
+
     py::class_<ExpmOneParamResult>(m, "ExpmOneParamResult", docs::ExpmOneParamResult)
         .def_readonly("enclosure", &ExpmOneParamResult::enclosure,
                       docs::ExpmOneParamResult_enclosure)
@@ -57,28 +94,18 @@ void bind_mat_zonotope(py::module_ &parent) {
         .def_readonly("powers", &ExpmOneParamResult::powers, docs::ExpmOneParamResult_powers)
         .def_readonly("constant_input", &ExpmOneParamResult::constant_input,
                       docs::ExpmOneParamResult_constant_input);
-    // the series of a matrix zonotope
     using ZonotopePair = std::pair<Zonotope, Zonotope> (*)(const Zonotope &, double);
+
+
+    // Series and exponentials ---------------------------------------------------------------------
+
     m.def("dependent_terms", static_cast<ZonotopePair>(&mat_exp::dependent_terms), py::arg("A"),
           py::arg("r"), docs::dependent_terms);
     m.def("matrix_power", &mat_exp::matrix_power, py::arg("A"), py::arg("exponent"),
           docs::matrix_power);
-    m.def(
-        "powers",
-        [](const Zonotope &A, int64_t max_order, std::optional<int64_t> initial_order,
-           const std::optional<Zonotope> &initial_power) {
-            if (initial_order.has_value() != initial_power.has_value()) {
-                CORA_FAIL(Error::wrong_value,
-                          "powers: give initial_order and initial_power together");
-            }
-            if (initial_order) {
-                return mat_exp::powers(A, max_order, *initial_order, *initial_power);
-            }
-            return mat_exp::powers(A, max_order);
-        },
-        py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
-        py::arg("initial_power") = py::none(), docs::powers_2);
-    // the enclosures of the exponential
+    m.def("powers", &aux_powers, py::arg("A"), py::arg("max_order"),
+          py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
+          docs::powers_2);
     m.def("expm", py::overload_cast<const Zonotope &, int64_t>(&mat_exp::expm), py::arg("A"),
           py::arg("max_order") = 10, docs::expm);
     m.def("expm_independent",
@@ -91,21 +118,8 @@ void bind_mat_zonotope(py::module_ &parent) {
     m.def("expm_independent_mixed", static_cast<IndMixed>(&mat_exp::expm_independent_mixed),
           py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
           docs::expm_independent_mixed);
-    m.def(
-        "expm_one_param",
-        [](const Zonotope &A, double r, int64_t max_order, const py::object &u_trans) {
-            if (u_trans.is_none()) {
-                return mat_exp::expm_one_param(A, r, max_order);
-            }
-            if (py::isinstance<Zonotope>(u_trans)) {
-                return mat_exp::expm_one_param(A, r, max_order, py::cast<Zonotope>(u_trans));
-            }
-            const Tensor u = point_of(u_trans, "u_trans"); // the zonotope (u, 0)
-            return mat_exp::expm_one_param(A, r, max_order,
-                                           Zonotope(u, u.zeros_like({0, u.shape().back()})));
-        },
-        py::arg("A"), py::arg("r"), py::arg("max_order"), py::arg("u_trans") = py::none(),
-        docs::expm_one_param);
+    m.def("expm_one_param", &aux_expm_one_param, py::arg("A"), py::arg("r"), py::arg("max_order"),
+          py::arg("u_trans") = py::none(), docs::expm_one_param);
 }
 
 // NOLINTEND(backend,clones)

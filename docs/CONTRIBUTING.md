@@ -266,6 +266,12 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   with the reason. The public names stand in the modules `cora.sets`, `cora.dynamics`, `cora.nn`,
   `cora.nn.rl`, `cora.tensor`, `cora.specification` and `cora.plotting`, each name in one of them
   (`check_python_modules` of the convention check, `tests/python/test_modules.py`).
+  A binder reads like the header it binds (#453): `py::class_<...> cls(...)`, then one statement
+  `cls.def(...)...;` per section of the header (the same divider, the same order), each name under the
+  section of its declaration; a lambda of more than one line is a named `aux_<what>` of the `AUXILIARY`
+  section; every docstring is a `docs::` constant; the dividers are its only comments. The binders of a
+  module or of several classes have dividers by topic. `scripts/ci/header_sections.py` checks it
+  (`check_binding`); the bindings of `src/nn` are listed in `BINDINGS_UNCONVERTED` until they follow it.
 - Reinforcement learning stands one level deeper, as CORA's `nn/rl/@class`: a class folder is
   `src/nn/rl/<class>/` (`NESTED_GROUPS` in the convention check), its tests `tests/nn/rl/<class>/`; the
   free functions of a header (`losses.h`, `evaluate.h`, the `validate` of `options.h`) have a folder of

@@ -98,199 +98,224 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
                                       name + "'");
 }
 
+/// A LinearReset from Python arguments.
+auto aux_linear_reset_from_matrices(const Array &A, const py::object &B, const py::object &c) {
+    const auto opt = [](const py::object &o, const char *what,
+                        bool is_matrix) -> std::optional<Tensor> {
+        if (o.is_none()) {
+            return std::nullopt;
+        }
+        return is_matrix ? matrix_of(o, what) : point_of(o, what);
+    };
+    return LinearReset(tensor_of(A, "A"), opt(B, "B", true), opt(c, "c", false));
+}
+
+/// LinearReset `evaluate` for Python.
+auto aux_linear_reset_evaluate(const LinearReset &r, const py::object &X,
+                               const std::optional<Zonotope> &U) {
+    // a set maps to a set, points (..., n) to points
+    if (py::isinstance<ContSet>(X)) {
+        return object_of(r.evaluate(*set_of(X), U));
+    }
+    return py::object(values(r.evaluate(point_of(X, "x"))));
+}
+
+/// A Transition from Python arguments.
+auto aux_transition_from_guard(const py::object &guard, const LinearReset &reset, int64_t target) {
+    // an interval guard is held as its polytope
+    if (py::isinstance<Interval>(guard)) {
+        return Transition(py::cast<Interval>(guard), reset, target);
+    }
+    if (py::isinstance<LevelSet>(guard)) {
+        return Transition(py::cast<LevelSet>(guard), reset, target);
+    }
+    return Transition(py::cast<Polytope>(guard), reset, target);
+}
+
+/// A Location from Python arguments.
+auto aux_location_from_linear_sys(const std::string &name, const py::object &inv,
+                                  const std::vector<Transition> &trans, const LinearSys &flow,
+                                  const py::object &c) {
+    return Location(name, region_of(inv), trans, flow,
+                    c.is_none() ? std::nullopt : std::optional<Tensor>(point_of(c, "c")));
+}
+
+/// A Location from Python arguments.
+auto aux_location_from_lin_param_sys(const std::string &name, const py::object &inv,
+                                     const std::vector<Transition> &trans,
+                                     const LinParamSys &flow) {
+    return Location(name, region_of(inv), trans, flow);
+}
+
+/// A Location from Python arguments.
+auto aux_location_from_nonlinear_sys(const std::string &name, const py::object &inv,
+                                     const std::vector<Transition> &trans,
+                                     const NonlinearSys &flow) {
+    return Location(name, region_of(inv), trans, flow);
+}
+
+/// Location `flow` for Python.
+auto aux_location_flow(const Location &L) {
+    return std::visit([](const auto &f) { return py::cast(f); }, L.flow());
+}
+
+/// HybridAutomaton `reach` for Python.
+auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initial_set,
+                                double t_final, const py::object &time_step, int64_t start_location,
+                                double t_start, const py::object &input_set,
+                                const std::vector<int64_t> &final_locations, int taylor_terms,
+                                int zonotope_order, int intermediate_terms,
+                                const std::string &guard_intersect,
+                                const std::vector<std::string> &enclose, int guard_order,
+                                const std::string &box, int fm_passes, const py::list &specs) {
+    HybridReachProblem p;
+    p.initial_set = initial_set;
+    p.t_final = t_final;
+    p.start_location = start_location;
+    p.t_start = t_start;
+    p.final_locations = final_locations;
+    // one input set, or a list of one per location
+    if (py::isinstance<Zonotope>(input_set)) {
+        p.input_set = {py::cast<Zonotope>(input_set)};
+    } else if (!input_set.is_none()) {
+        p.input_set = py::cast<std::vector<Zonotope>>(input_set);
+    }
+    alg::HybridStandard a;
+    a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}
+                                       : py::cast<std::vector<double>>(time_step);
+    a.taylor_terms = taylor_terms;
+    a.zonotope_order = zonotope_order;
+    a.intermediate_terms = intermediate_terms;
+    a.guard_intersect = hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
+    // a specification, or (specification, locations)
+    std::vector<HybridSpecification> hs;
+    for (const py::handle &s : specs) {
+        if (py::isinstance<Specification>(s)) {
+            hs.push_back({py::cast<Specification>(s), {}});
+        } else {
+            hs.push_back({py::cast<Specification>(s[py::int_(0)]),
+                          py::cast<std::vector<int64_t>>(s[py::int_(1)])});
+        }
+    }
+    return HA.reach(p, a, hs);
+}
+
+/// HybridAutomaton `simulate` for Python.
+auto aux_hybrid_automaton_simulate(const HybridAutomaton &HA, const py::object &initial_state,
+                                   double t_final, const py::object &start_location, double t_start,
+                                   const py::object &input, double time_step) {
+    HybridSimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
+                              .t_start = t_start,
+                              .t_final = t_final,
+                              .input = optional_array(input, "input"),
+                              .time_step = time_step};
+    // one location for every run, or one per run
+    if (is_number(start_location)) {
+        p.start_location = py::cast<int64_t>(start_location);
+    } else {
+        p.start_locations = py::cast<std::vector<int64_t>>(start_location);
+    }
+    return HA.simulate(p);
+}
+
+/// HybridAutomaton `best_initial_location` for Python.
+auto aux_hybrid_automaton_best_initial_location(const HybridAutomaton &HA, const py::object &x,
+                                                double time_step, const py::object &u) {
+    return HA.best_initial_location(point_of(x, "x"), time_step, optional_array(u, "u"));
+}
+
+/// HybridAutomaton `identify` for Python.
+auto aux_hybrid_automaton_identify(const Trajectory &T, int max_locations, double threshold,
+                                   double jump_factor, int window, int replicates, int seed) {
+    return HybridAutomaton::identify(T, alg::HybridIdentify{.max_locations = max_locations,
+                                                            .threshold = threshold,
+                                                            .jump_factor = jump_factor,
+                                                            .window = window,
+                                                            .replicates = replicates,
+                                                            .seed = seed});
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_hybrid(py::module_ &m) {
-    // the reset of a transition
+    // LinearReset ---------------------------------------------------------------------------------
+
     py::class_<LinearReset>(m, "LinearReset", docs::LinearReset)
-        .def(py::init([](const Array &A, const py::object &B, const py::object &c) {
-                 const auto opt = [](const py::object &o, const char *what,
-                                     bool is_matrix) -> std::optional<Tensor> {
-                     if (o.is_none()) {
-                         return std::nullopt;
-                     }
-                     return is_matrix ? matrix_of(o, what) : point_of(o, what);
-                 };
-                 return LinearReset(tensor_of(A, "A"), opt(B, "B", true), opt(c, "c", false));
-             }),
-             py::arg("A"), py::arg("B") = py::none(), py::arg("c") = py::none(),
-             docs::LinearReset_LinearReset)
+        .def(py::init(&aux_linear_reset_from_matrices), py::arg("A"), py::arg("B") = py::none(),
+             py::arg("c") = py::none(), docs::LinearReset_LinearReset)
         .def_property_readonly(
             "A", [](const LinearReset &r) { return matrix(r.A()); }, docs::LinearReset_A)
-        .def(
-            "evaluate",
-            [](const LinearReset &r, const py::object &X, const std::optional<Zonotope> &U) {
-                // a set maps to a set, points (..., n) to points
-                if (py::isinstance<ContSet>(X)) {
-                    return object_of(r.evaluate(*set_of(X), U));
-                }
-                return py::object(values(r.evaluate(point_of(X, "x"))));
-            },
-            py::arg("X"), py::arg("U") = py::none(), docs::LinearReset_evaluate);
+        .def("evaluate", &aux_linear_reset_evaluate, py::arg("X"), py::arg("U") = py::none(),
+             docs::LinearReset_evaluate);
+
+
+    // Transition ----------------------------------------------------------------------------------
+
     py::class_<Transition>(m, "Transition", docs::Transition)
-        .def(py::init([](const py::object &guard, const LinearReset &reset, int64_t target) {
-                 // an interval guard is held as its polytope
-                 if (py::isinstance<Interval>(guard)) {
-                     return Transition(py::cast<Interval>(guard), reset, target);
-                 }
-                 if (py::isinstance<LevelSet>(guard)) {
-                     return Transition(py::cast<LevelSet>(guard), reset, target);
-                 }
-                 return Transition(py::cast<Polytope>(guard), reset, target);
-             }),
-             py::arg("guard"), py::arg("reset"), py::arg("target"), docs::Transition_Transition)
+        .def(py::init(&aux_transition_from_guard), py::arg("guard"), py::arg("reset"),
+             py::arg("target"), docs::Transition_Transition)
         .def_property_readonly("guard", &Transition::guard, docs::Transition_guard)
         .def_property_readonly("reset", &Transition::reset, docs::Transition_reset)
         .def_property_readonly("target", &Transition::target, docs::Transition_target);
-    // the location, with its flow and invariant (a polytope or a level set)
+
+
+    // Location ------------------------------------------------------------------------------------
+
     py::class_<Location>(m, "Location", docs::Location)
-        .def(py::init([](const std::string &name, const py::object &inv,
-                         const std::vector<Transition> &trans, const LinearSys &flow,
-                         const py::object &c) {
-                 return Location(name, region_of(inv), trans, flow,
-                                 c.is_none() ? std::nullopt
-                                             : std::optional<Tensor>(point_of(c, "c")));
-             }),
-             py::arg("name"), py::arg("invariant"), py::arg("transitions"), py::arg("flow"),
-             py::arg("c") = py::none(), docs::Location_Location)
-        // a parametric flow and a nonlinear flow take the invariant too
-        .def(py::init([](const std::string &name, const py::object &inv,
-                         const std::vector<Transition> &trans, const LinParamSys &flow) {
-                 return Location(name, region_of(inv), trans, flow);
-             }),
-             py::arg("name"), py::arg("invariant"), py::arg("transitions"), py::arg("flow"),
-             docs::Location_Location_2)
-        .def(py::init([](const std::string &name, const py::object &inv,
-                         const std::vector<Transition> &trans, const NonlinearSys &flow) {
-                 return Location(name, region_of(inv), trans, flow);
-             }),
-             py::arg("name"), py::arg("invariant"), py::arg("transitions"), py::arg("flow"),
-             docs::Location_Location_2)
-        // the parts of the location
+        .def(py::init(&aux_location_from_linear_sys), py::arg("name"), py::arg("invariant"),
+             py::arg("transitions"), py::arg("flow"), py::arg("c") = py::none(),
+             docs::Location_Location)
+        .def(py::init(&aux_location_from_lin_param_sys), py::arg("name"), py::arg("invariant"),
+             py::arg("transitions"), py::arg("flow"), docs::Location_Location_2)
+        .def(py::init(&aux_location_from_nonlinear_sys), py::arg("name"), py::arg("invariant"),
+             py::arg("transitions"), py::arg("flow"), docs::Location_Location_2)
         .def_property_readonly("name", &Location::name, docs::Location_name)
         .def_property_readonly("invariant", &Location::invariant, docs::Location_invariant)
         .def_property_readonly("transitions", &Location::transitions, docs::Location_transitions)
-        .def_property_readonly(
-            "flow",
-            [](const Location &L) {
-                return std::visit([](const auto &f) { return py::cast(f); }, L.flow());
-            },
-            docs::Location_flow)
+        .def_property_readonly("flow", &aux_location_flow, docs::Location_flow)
         .def_property_readonly(
             "c", [](const Location &L) { return values(L.c()); }, docs::Location_c)
         .def_property_readonly("dim", &Location::dim, docs::Location_dim);
+
+
+    // HybridReachSet ------------------------------------------------------------------------------
+
     py::class_<HybridReachSet>(m, "HybridReachSet", docs::HybridReachSet)
         .def_readonly("branches", &HybridReachSet::branches, docs::HybridReachSet_branches)
         .def_readonly("verified", &HybridReachSet::verified, docs::HybridReachSet_verified);
-    // the automaton, and reach with the problem and the algorithm as keywords
+
+
+    // HybridAutomaton -----------------------------------------------------------------------------
+
     py::class_<HybridAutomaton>(m, "HybridAutomaton", docs::HybridAutomaton)
         .def(py::init<std::string, std::vector<Location>>(), py::arg("name"), py::arg("locations"),
              docs::HybridAutomaton_HybridAutomaton)
         .def_property_readonly("name", &HybridAutomaton::name, docs::HybridAutomaton_name)
         .def_property_readonly("locations", &HybridAutomaton::locations,
                                docs::HybridAutomaton_locations)
-        .def(
-            "reach",
-            [](const HybridAutomaton &HA, const Zonotope &initial_set, double t_final,
-               const py::object &time_step, int64_t start_location, double t_start,
-               const py::object &input_set, const std::vector<int64_t> &final_locations,
-               int taylor_terms, int zonotope_order, int intermediate_terms,
-               const std::string &guard_intersect, const std::vector<std::string> &enclose,
-               int guard_order, const std::string &box, int fm_passes, const py::list &specs) {
-                HybridReachProblem p;
-                p.initial_set = initial_set;
-                p.t_final = t_final;
-                p.start_location = start_location;
-                p.t_start = t_start;
-                p.final_locations = final_locations;
-                // one input set, or a list of one per location
-                if (py::isinstance<Zonotope>(input_set)) {
-                    p.input_set = {py::cast<Zonotope>(input_set)};
-                } else if (!input_set.is_none()) {
-                    p.input_set = py::cast<std::vector<Zonotope>>(input_set);
-                }
-                alg::HybridStandard a;
-                a.time_step = is_number(time_step)
-                                  ? std::vector<double>{py::cast<double>(time_step)}
-                                  : py::cast<std::vector<double>>(time_step);
-                a.taylor_terms = taylor_terms;
-                a.zonotope_order = zonotope_order;
-                a.intermediate_terms = intermediate_terms;
-                a.guard_intersect =
-                    hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
-                // a specification, or (specification, locations)
-                std::vector<HybridSpecification> hs;
-                for (const py::handle &s : specs) {
-                    if (py::isinstance<Specification>(s)) {
-                        hs.push_back({py::cast<Specification>(s), {}});
-                    } else {
-                        hs.push_back({py::cast<Specification>(s[py::int_(0)]),
-                                      py::cast<std::vector<int64_t>>(s[py::int_(1)])});
-                    }
-                }
-                return HA.reach(p, a, hs);
-            },
-            // the keywords, with the defaults of HybridReachProblem and alg::HybridStandard
-            py::arg("initial_set"), py::arg("t_final"), py::arg("time_step"),
-            // where and when the analysis starts, and what it takes as input
-            py::arg("start_location") = 0, py::arg("t_start") = 0.0,
-            py::arg("input_set") = py::none(), py::arg("final_locations") = std::vector<int64_t>(),
-            py::arg("taylor_terms") = 10, py::arg("zonotope_order") = 50,
-            py::arg("intermediate_terms") = 2, py::arg("guard_intersect") = "zono_girard",
-            py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
-            py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
-            docs::HybridAutomaton_reach)
-        // runs, the start location of a run, and identification
-        .def(
-            "simulate",
-            [](const HybridAutomaton &HA, const py::object &initial_state, double t_final,
-               const py::object &start_location, double t_start, const py::object &input,
-               double time_step) {
-                HybridSimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
-                                          .t_start = t_start,
-                                          .t_final = t_final,
-                                          .input = optional_array(input, "input"),
-                                          .time_step = time_step};
-                // one location for every run, or one per run
-                if (is_number(start_location)) {
-                    p.start_location = py::cast<int64_t>(start_location);
-                } else {
-                    p.start_locations = py::cast<std::vector<int64_t>>(start_location);
-                }
-                return HA.simulate(p);
-            },
-            py::arg("initial_state"), py::arg("t_final"), py::arg("start_location") = 0,
-            py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("time_step") = 0.01,
-            docs::HybridAutomaton_simulate)
-        // the location a run starts in, and identification
-        .def(
-            "best_initial_location",
-            [](const HybridAutomaton &HA, const py::object &x, double time_step,
-               const py::object &u) {
-                return HA.best_initial_location(point_of(x, "x"), time_step,
-                                                optional_array(u, "u"));
-            },
-            py::arg("x"), py::arg("time_step"), py::arg("u") = py::none(),
-            docs::HybridAutomaton_best_initial_location)
-        // identification with the options of alg::HybridIdentify
-        .def_static(
-            "identify",
-            [](const Trajectory &T, int max_locations, double threshold, double jump_factor,
-               int window, int replicates, int seed) {
-                return HybridAutomaton::identify(T,
-                                                 alg::HybridIdentify{.max_locations = max_locations,
-                                                                     .threshold = threshold,
-                                                                     .jump_factor = jump_factor,
-                                                                     .window = window,
-                                                                     .replicates = replicates,
-                                                                     .seed = seed});
-            },
-            py::arg("trajectories"), py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
-            py::arg("jump_factor") = 10.0, py::arg("window") = 0, py::arg("replicates") = 10,
-            py::arg("seed") = 0, docs::HybridAutomaton_identify);
+        .def("reach", &aux_hybrid_automaton_reach, py::arg("initial_set"), py::arg("t_final"),
+             py::arg("time_step"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
+             py::arg("input_set") = py::none(), py::arg("final_locations") = std::vector<int64_t>(),
+             py::arg("taylor_terms") = 10, py::arg("zonotope_order") = 50,
+             py::arg("intermediate_terms") = 2, py::arg("guard_intersect") = "zono_girard",
+             py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
+             docs::HybridAutomaton_reach)
+        .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
+             py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("time_step") = 0.01,
+             docs::HybridAutomaton_simulate)
+        .def("best_initial_location", &aux_hybrid_automaton_best_initial_location, py::arg("x"),
+             py::arg("time_step"), py::arg("u") = py::none(),
+             docs::HybridAutomaton_best_initial_location)
+        .def_static("identify", &aux_hybrid_automaton_identify, py::arg("trajectories"),
+                    py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
+                    py::arg("jump_factor") = 10.0, py::arg("window") = 0,
+                    py::arg("replicates") = 10, py::arg("seed") = 0,
+                    docs::HybridAutomaton_identify);
 }
 
 // NOLINTEND(backend,clones)
