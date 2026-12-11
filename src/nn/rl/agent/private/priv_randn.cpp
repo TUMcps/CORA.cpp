@@ -21,6 +21,7 @@ namespace cora::nn::rl {
 /// Normal values of a shape from the seeded CPU generator, on the device of `options`.
 torch::Tensor priv_randn(c10::IntArrayRef shape, torch::Generator &generator,
                          const torch::TensorOptions &options) {
+    // 1. normal values from the seeded CPU generator, moved to the device of the options
     return torch::randn(shape, generator, torch::TensorOptions().dtype(torch::kFloat64))
         .to(options);
 }

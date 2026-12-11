@@ -31,7 +31,9 @@ namespace cora::nn {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> make_loss(const MethodOptions &options) {
+    // 1. the options checked
     validate(options);
+    // 2. the loss of the method the options hold
     return std::visit(
         [](const auto &o) -> std::unique_ptr<Loss> {
             using T = std::decay_t<decltype(o)>;

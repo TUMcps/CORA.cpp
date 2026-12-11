@@ -202,13 +202,14 @@ class ZonotopeBounding : public Bounding {
 // The registry ------------------------------------------------------------------------------------
 
 void priv_register_naive() {
+    // 1. the bounding by a zonotope
     register_bounding(
         "zonotope", [](const NnVerifyOptions &o) { return std::make_unique<ZonotopeBounding>(o); });
-    // the dimension of the largest radius
+    // 2. the split at the dimension of the largest radius
     register_input_split_heuristic("largest-radius",
                                    [](NnProblem &, const Tensor &lo, const Tensor &hi,
                                       const Tensor &) { return aux_argmax_rows(hi - lo); });
-    // the radius times the objective's gradient at the center (CORA's sensitivity)
+    // 3. the split at the dimension of the largest radius times the objective's gradient
     register_input_split_heuristic(
         "most-sensitive-input-radius",
         [](NnProblem &problem, const Tensor &lo, const Tensor &hi, const Tensor &cases) {

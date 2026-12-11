@@ -11,6 +11,27 @@
 // child starts at its parent's slopes and multipliers (0 for its new split). A node branches on the
 // unsplit neuron of largest chord loss (BaBSR's intercept score) in its best row.
 //
+// Syntax:
+//           int verdict = priv_crown_bab(out, net, bounds, x, rad, rows, offsets, o, check, stats);
+//           int verdict = priv_crown_bab(out, net, bounds, x, rad, rows, offsets, o, check, stats,
+//             search);
+//
+// Inputs:
+//           out - the propagation of the interval
+//           net - the network
+//           bounds - the bounds of the layers' inputs
+//           x - the interval's center (1, n)
+//           rad - the interval's radius (1, n)
+//           rows - the rows of the polytope (K, m)
+//           offsets - their offsets (K)
+//           o - the options of the search
+//           check - confirms a counterexample (points (S, n))
+//           stats - the statistics, added to
+//           search - the data of the search in another dtype (optional, default: none)
+//
+// Outputs:
+//           verdict - 1: verified, 2: confirmed counterexample, 0: open
+//
 // References:
 //    [1] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
 //        efficient bound propagation with per-neuron split constraints for neural network
@@ -675,6 +696,20 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
     return 1;
 }
 
+/// The layer's record with its input set and its bounds in the dtype.
+ZonoLayerRecord aux_record_in(const ZonoLayerRecord &rec, DType dtype) {
+    const auto to = [&](const Tensor &t) { return t.defined() ? t.to(dtype) : t; };
+    ZonoLayerRecord r;
+    r.index = rec.index;
+    r.first_id = rec.first_id;
+    r.c_in = to(rec.c_in);
+    r.dr_in = to(rec.dr_in);
+    r.G_in = to(rec.G_in);
+    r.l = to(rec.l);
+    r.u = to(rec.u);
+    return r;
+}
+
 } // namespace
 
 
@@ -686,11 +721,13 @@ int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBou
                    const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,
                    const CrownBabOptions &o, const std::function<bool(const Tensor &)> &check,
                    std::map<std::string, double> &stats, const CrownBabSearch *search) {
+    // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
         CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
-    // one polytope's search
+    // 2. one polytope's search
     CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
+    // 3. its result
     return bab.run(check);
 }
 
@@ -698,10 +735,13 @@ Tensor priv_crown_bab_roots(const ZonoPropagation &out, const ZonoNet &net,
                             const ZonoBounds &bounds, const Tensor &x, const Tensor &rad,
                             const Tensor &rows, const Tensor &offsets, const CrownBabOptions &o,
                             std::map<std::string, double> &stats, const CrownBabSearch *search) {
+    // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
         CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
+    // 2. the search over the polytope's rows
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
+    // 3. the bounds at its roots
     return bab.roots();
 }
 
@@ -711,13 +751,16 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
                                           const Tensor &offsets, const CrownBabOptions &o,
                                           std::map<std::string, double> &stats,
                                           const CrownBabSearch *search, Tensor *root) {
+    // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
         CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
     }
-    // every row takes all the steps: none stops them as a polytope's verified row would
+    // 2. every row takes all the steps: none stops them as a polytope's verified row would
     CrownBabOptions all = o;
     all.margin = kInf;
+    // 3. the search with those options
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, all, stats, search);
+    // 4. the slopes of its lines
     return bab.line_slopes(root);
 }
 
@@ -725,6 +768,7 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
 // The search dtype --------------------------------------------------------------------------------
 
 ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
+    // 1. the copy, and what converts the tensors of a list
     ZonoNet copy = net;
     const auto to = [&](std::vector<Tensor> &ts) {
         for (Tensor &t : ts) {
@@ -733,15 +777,18 @@ ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
             }
         }
     };
+    // 2. the weights, the biases and the magnitudes of the weights
     to(copy.W);
     to(copy.b);
     to(copy.abs_w);
+    // 3. the transposes
     to(copy.WT);
     to(copy.abs_wT);
-    // the maps (a residual's too), native where asked
+    // 4. the maps, native where asked
     for (NeuralNetwork::Layer &layer : copy.maps) {
         layer = native ? layer.to(dtype).native_convolution() : layer.to(dtype);
     }
+    // 5. the maps of the residuals
     for (std::vector<NeuralNetwork::Residual> &rs : copy.residuals) {
         for (NeuralNetwork::Residual &r : rs) {
             if (r.map) {
@@ -750,30 +797,25 @@ ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
             }
         }
     }
+    // 6. the converted net
     return copy;
 }
 
 ZonoPropagation priv_record_to(const ZonoPropagation &out, DType dtype) {
-    // what priv_backward_lower reads: each activation layer's input set and bounds
+    // 1. what priv_backward_lower reads: each activation layer's input set and bounds
     ZonoPropagation copy;
-    const auto to = [&](const Tensor &t) { return t.defined() ? t.to(dtype) : t; };
+    // 2. each layer's record, converted
     for (const ZonoLayerRecord &rec : out.layers) {
-        // the layer, its input set and its bounds
-        ZonoLayerRecord r;
-        r.index = rec.index;
-        r.first_id = rec.first_id;
-        r.c_in = to(rec.c_in);
-        r.dr_in = to(rec.dr_in);
-        r.G_in = to(rec.G_in);
-        r.l = to(rec.l);
-        r.u = to(rec.u);
-        copy.layers.push_back(std::move(r));
+        copy.layers.push_back(aux_record_in(rec, dtype));
     }
+    // 3. the converted record
     return copy;
 }
 
 ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype) {
+    // 1. the copy
     ZonoBounds copy = bounds;
+    // 2. the lower and the upper bounds converted
     for (std::vector<Tensor> *ts : {&copy.l, &copy.u}) {
         for (Tensor &t : *ts) {
             if (t.defined()) {
@@ -781,6 +823,7 @@ ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype) {
             }
         }
     }
+    // 3. the converted bounds
     return copy;
 }
 

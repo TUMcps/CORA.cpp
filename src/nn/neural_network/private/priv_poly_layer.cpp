@@ -123,7 +123,7 @@ void aux_new_factors(Host &h, std::size_t count) {
     }
 }
 
-/// The independent generators as dependent ones with factors of their own (CORA's remove_GI).
+/// The independent generators as dependent ones with factors of their own.
 void aux_restructure(Host &h) {
     const std::size_t q = h.GI.size();
     aux_new_factors(h, q);
@@ -148,9 +148,9 @@ void aux_add_diagonal(Host &h, const Column &d, bool keep_zero) {
 
 // The reduction -----------------------------------------------------------------------------------
 
-/// CORA's reducePolyZono: the longest generators (an all-even one counts half) stay, the others
+/// The reduction: the longest generators (an all-even one counts half) stay, the others
 /// become the box d. The shift of an all-even generator g a^e in [0, g] is g / 2 with the
-/// radius g / 2 (CORA shifts by g / 4, which misses the top of the generator).
+/// radius g / 2 (a shift by g / 4 would miss the top of the generator).
 Column aux_reduce(Host &h, double nr_gen) {
     Column d(std::size_t(h.n), 0.0);
     const double N = double(h.n);
@@ -247,7 +247,8 @@ Column aux_reduce(Host &h, double nr_gen) {
 }
 
 /// The generators of equal exponents added in the first one's place, nested to the right from
-/// zero (g1 + (g2 + (... + 0)), CORALean's compactGens), and those that are zero dropped.
+/// zero (g1 + (g2 + (... + 0)), the order of the proved compactGens), and those that are zero
+/// dropped.
 void aux_merge(Host &h) {
     // the columns of each exponent, in the order of their first occurrence
     std::map<std::vector<int>, std::size_t> place;
@@ -294,7 +295,7 @@ void aux_drop_zero_gi(Host &h) {
     h.gi_src = src;
 }
 
-/// CORA's pre-evaluation reduction: down to the number of generators that keeps the powers within
+/// The pre-evaluation reduction: down to the number of generators that keeps the powers within
 /// max_gens_post, then the independent generators as dependent ones if remove_gi.
 void aux_pre_reduce(Host &h, int max_order, bool remove_gi, const NnOptions &options) {
     double limit = double(h.G.size() + h.GI.size());
@@ -315,28 +316,35 @@ void aux_pre_reduce(Host &h, int max_order, bool remove_gi, const NnOptions &opt
     }
 }
 
-} // namespace
+/// Whether the independent generators become dependent ones: asked for, or the default of the
+/// options.
+bool aux_remove_gi(const NnOptions &options) {
+    return options.remove_gi.value_or(!options.add_approx_error_to_gi);
+}
 
-
-// ===========================================  MAIN  =========================================== //
-
-// The layer ---------------------------------------------------------------------------------------
-
-void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> &orders,
-                     bool errors_in_gi, const NnOptions &options, std::vector<double> *errors) {
-    const bool remove_gi = options.remove_gi.value_or(!options.add_approx_error_to_gi);
+/// The reduction before the powers: the rows reduced as far as the largest order allows.
+void aux_reduce_before(PrivRows &r, const std::vector<int> &orders, const NnOptions &options) {
     const int max_order = *std::max_element(orders.begin(), orders.end());
-    // the reduction before the powers, then the range of every neuron
     Host h = aux_load(r);
-    aux_pre_reduce(h, max_order, remove_gi, options);
+    aux_pre_reduce(h, max_order, aux_remove_gi(options), options);
     aux_store(r, h);
-    const auto [lower, upper] = priv_bounds(r);
+}
+
+/// The polynomial of every neuron and the largest degree among them.
+struct Polys {
+    std::vector<PrivApprox> approx;
+    int degree = 1;
+};
+
+/// The polynomial of every neuron over its range: the line of the neurons of order 1, the
+/// polynomial of the method for the others.
+Polys aux_polys(Activation activation, const std::vector<int> &orders, const Tensor &lower,
+                const Tensor &upper, const NnOptions &options) {
     const std::vector<double> lo = lower.data(), hi = upper.data();
-    // the line of the neurons of order 1 (CORALean's), the polynomial of the others
+    // the lines of all neurons at once, where the method has them
     const bool lines =
         options.poly_method == PolyMethod::singh || options.poly_method == PolyMethod::regression;
     std::vector<double> slope, middle, reach;
-    // the lines of all neurons at once
     if (lines) {
         const PrivLine line = priv_line(activation, lower, upper, options);
         const Tensor lo_t = line.offset - line.radius, hi_t = line.offset + line.radius;
@@ -346,24 +354,28 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
         reach = (hi_t - mid_t).maximum(mid_t - lo_t).data();
     }
     // the polynomial of every neuron
-    std::vector<PrivApprox> approx(orders.size());
-    int degree = 1;
+    Polys out;
+    out.approx.resize(orders.size());
     for (std::size_t i = 0; i < orders.size(); ++i) {
         if (lines && orders[i] <= 1) {
-            approx[i] = {{slope[i], middle[i]}, reach[i]};
+            out.approx[i] = {{slope[i], middle[i]}, reach[i]};
         } else {
-            approx[i] = priv_approx_poly(activation, std::min(lo[i], hi[i]), std::max(lo[i], hi[i]),
-                                         std::max(orders[i], 1), options.poly_method);
+            out.approx[i] =
+                priv_approx_poly(activation, std::min(lo[i], hi[i]), std::max(lo[i], hi[i]),
+                                 std::max(orders[i], 1), options.poly_method);
         }
-        degree = std::max(degree, int(approx[i].coeffs.size()) - 1);
+        out.degree = std::max(out.degree, int(out.approx[i].coeffs.size()) - 1);
     }
-    // the polynomial of every neuron on its row
-    h = aux_load(r);
-    // the output generators have the layout of the largest degree (a lower one's are zero)
+    return out;
+}
+
+/// The polynomial of every neuron on its row: the exponents of the powers and the generators in
+/// the layout of the largest degree (a lower one's are zero); returns the neurons' errors.
+Column aux_evaluate(Host &h, const Polys &polys) {
     const int64_t n = h.n, hd = int64_t(h.G.size()), q = int64_t(h.GI.size());
-    std::vector<Column> G(std::size_t(priv_power_dep_size(hd, degree)),
+    std::vector<Column> G(std::size_t(priv_power_dep_size(hd, polys.degree)),
                           Column(std::size_t(n), 0.0));
-    std::vector<Column> GI(std::size_t(priv_power_ind_size(hd, q, degree)),
+    std::vector<Column> GI(std::size_t(priv_power_ind_size(hd, q, polys.degree)),
                            Column(std::size_t(n), 0.0));
     Column d(std::size_t(n), 0.0);
     // the rows of the neuron i, and its polynomial
@@ -376,7 +388,7 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
             gi_row.push_back(col[std::size_t(i)]);
         }
         const PrivNeuron y =
-            priv_eval_poly(h.c[std::size_t(i)], g_row, gi_row, approx[std::size_t(i)].coeffs);
+            priv_eval_poly(h.c[std::size_t(i)], g_row, gi_row, polys.approx[std::size_t(i)].coeffs);
         // + 0.0: a zero coefficient times a negative generator is -0, the oracle's zero is +0
         h.c[std::size_t(i)] = y.c + 0.0;
         for (std::size_t k = 0; k < y.G.size(); ++k) {
@@ -385,50 +397,86 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
         for (std::size_t k = 0; k < y.GI.size(); ++k) {
             GI[k][std::size_t(i)] = y.GI[k] + 0.0;
         }
-        d[std::size_t(i)] = approx[std::size_t(i)].d;
+        d[std::size_t(i)] = polys.approx[std::size_t(i)].d;
     }
     // the exponents of the powers, the generators in their layout
-    h.E = priv_power_exponents(h.E, degree);
+    h.E = priv_power_exponents(h.E, polys.degree);
     h.G = G;
     h.GI = GI;
     h.gi_src.resize(GI.size(), -1);
-    // the reduction after the powers, or the exponents merged
+    return d;
+}
+
+/// The reduction after the powers where the generators are too many (the errors d become the
+/// reduction's box), else the exponents merged.
+void aux_reduce_after(Host &h, Column &d, const NnOptions &options) {
     const double nnz = double(std::count_if(d.begin(), d.end(), [](double v) { return v != 0.0; }));
     const double total = double(h.G.size() + h.GI.size()) + nnz;
     if (options.num_generators > 0 && double(options.num_generators) < total) {
         aux_add_diagonal(h, d, true);
         d = aux_reduce(h, double(options.num_generators));
         aux_drop_zero_gi(h);
-        if (!h.GI.empty() && remove_gi) {
+        if (!h.GI.empty() && aux_remove_gi(options)) {
             aux_restructure(h);
         }
     } else {
         aux_merge(h);
         aux_drop_zero_gi(h);
     }
-    // the errors, as independent generators or as new factors
-    if (options.use_approx_error) {
-        if (errors_in_gi) {
-            aux_add_diagonal(h, d, false);
-        } else {
-            std::size_t count = 0;
-            for (const double v : d) {
-                count += v > 0 ? 1 : 0;
-            }
-            aux_new_factors(h, count);
-            for (std::size_t i = 0; i < d.size(); ++i) {
-                if (!(d[i] > 0)) {
-                    continue;
-                }
-                Column column(std::size_t(n), 0.0);
-                column[i] = d[i];
-                h.G.push_back(column);
-            }
-        }
+}
+
+/// The approximation errors d as independent generators or as new factors, if they are used.
+void aux_add_errors(Host &h, const Column &d, bool errors_in_gi, const NnOptions &options) {
+    if (!options.use_approx_error) {
+        return;
     }
+    if (errors_in_gi) {
+        aux_add_diagonal(h, d, false);
+        return;
+    }
+    std::size_t count = 0;
+    for (const double v : d) {
+        count += v > 0 ? 1 : 0;
+    }
+    aux_new_factors(h, count);
+    for (std::size_t i = 0; i < d.size(); ++i) {
+        if (!(d[i] > 0)) {
+            continue;
+        }
+        Column column(std::size_t(h.n), 0.0);
+        column[i] = d[i];
+        h.G.push_back(column);
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The layer ---------------------------------------------------------------------------------------
+
+void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> &orders,
+                     bool errors_in_gi, const NnOptions &options, std::vector<double> *errors) {
+    // 1. the reduction before the powers
+    aux_reduce_before(r, orders, options);
+    // 2. the range of every neuron
+    const auto [lower, upper] = priv_bounds(r);
+    // 3. the polynomial of every neuron, and the largest degree
+    const Polys polys = aux_polys(activation, orders, lower, upper, options);
+    // 4. the rows reloaded
+    Host h = aux_load(r);
+    // 5. the polynomial of every neuron on its row, and the errors it leaves
+    Column d = aux_evaluate(h, polys);
+    // 6. the reduction after the powers, or the exponents merged
+    aux_reduce_after(h, d, options);
+    // 7. the errors, as independent generators or as new factors
+    aux_add_errors(h, d, errors_in_gi, options);
+    // 8. the errors, if asked for
     if (errors) {
         *errors = d;
     }
+    // 9. the rows stored
     aux_store(r, h);
 }
 

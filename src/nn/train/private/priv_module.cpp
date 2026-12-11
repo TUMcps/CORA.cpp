@@ -42,10 +42,12 @@ NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : stru
     // check inputs
     InputChecks checks;
 
+    // 1. refused for anything but dense layers in a chain
     if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "NeuralNetworkModule: the network must be dense layers in a chain");
     }
+    // 2. the weight and the bias of every layer as parameters
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         params_.push_back(register_parameter("W" + std::to_string(k),
                                              to_torch(nn.layers()[k].W).detach().clone()));
@@ -55,30 +57,36 @@ NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : stru
 }
 
 torch::Tensor NeuralNetworkModuleImpl::forward(const torch::Tensor &x) {
-    // the forward pass is the network's own
+    // 1. the forward pass is the network's own
     return to_torch(network().evaluate(from_torch(x)));
 }
 
 NeuralNetwork NeuralNetworkModuleImpl::network() const {
+    // 1. the layers of the structure
     std::vector<NeuralNetwork::Layer> layers = structure_.layers();
+    // 2. the parameters' values in them
     for (std::size_t k = 0; k < layers.size(); ++k) {
         layers[k].W = from_torch(params_[2 * k]);
         layers[k].b = from_torch(params_[2 * k + 1]);
     }
+    // 3. the network of the layers
     return NeuralNetwork(layers, structure_.activations());
 }
 
 NeuralNetwork NeuralNetworkModuleImpl::trained(const std::string &device) const {
-    // the parameters' values go into the layers of the structure
+    // 1. the layers of the structure
     std::vector<NeuralNetwork::Layer> layers = structure_.layers();
+    // 2. a parameter detached and copied, moved to the device if one is given
     const auto move = [&](const torch::Tensor &p) {
         const torch::Tensor d = p.detach().clone();
         return from_torch(device.empty() ? d : d.to(torch_device(device)));
     };
+    // 3. the parameters' values in the layers
     for (std::size_t k = 0; k < layers.size(); ++k) {
         layers[k].W = move(params_[2 * k]);
         layers[k].b = move(params_[2 * k + 1]);
     }
+    // 4. the network of the layers
     return NeuralNetwork(layers, structure_.activations());
 }
 

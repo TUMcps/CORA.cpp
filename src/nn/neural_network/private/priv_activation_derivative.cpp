@@ -1,8 +1,18 @@
 // priv_activation_derivative - the value of an activation and its derivative, neuron by neuron
 //
+// Syntax:
+//           PrivDerivative d = priv_activation_derivative(activation, z);
+//
+// Inputs:
+//           activation - the activation
+//           z - the neurons' inputs (batch..., n)
+//
+// Outputs:
+//           d - the activation's values and its derivatives at z, each (batch..., n)
+//
 // See also: priv_layers.h, sensitivity.cpp, nonlinear_sys_dt.cpp
 //
-// References: none (the derivatives of the activations, CORA's getDf(1))
+// References: none (the derivatives of the activations)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -26,9 +36,13 @@ namespace cora::nn {
 
 // The derivatives ---------------------------------------------------------------------------------
 
+// NOLINT(length): one case per activation, its value and its derivative
 PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z) {
+    // 1. the constants one and zero like the pre-activations, and the identity as the start
     const Tensor one = z.ones_like(), zero = z.zeros_like();
     Tensor derivative = one, value = z;
+
+    // 2. the value and the derivative of the activation, case by case
     switch (activation) {
     case Activation::identity:
         value = z;
@@ -107,6 +121,7 @@ PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z
         CORA_FAIL(Error::not_supported, "sensitivity: a product layer is not neuron by "
                                         "neuron; only NeuralNetwork::verify takes it");
     }
+    // 3. the value and the derivative
     return {value, derivative};
 }
 

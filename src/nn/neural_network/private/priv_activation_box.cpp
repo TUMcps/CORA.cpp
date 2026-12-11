@@ -1,5 +1,17 @@
 // priv_activation_box - the image of an interval under an activation, neuron by neuron
 //
+// Syntax:
+//           auto [lo, hi] = priv_activation_box(a, l, u);
+//
+// Inputs:
+//           a - the activation
+//           l - lower ends of the neurons' intervals (batch..., n)
+//           u - upper ends of the neurons' intervals (batch..., n)
+//
+// Outputs:
+//           lo - lower ends of the image (batch..., n)
+//           hi - upper ends of the image (batch..., n)
+//
 // See also: priv_layers.h, evaluate_interval_batch.cpp, backprop.cpp
 //
 // References: none (interval arithmetic of the activations)
@@ -27,6 +39,7 @@ namespace cora::nn {
 
 /// The image of the interval [l, u] under the activation (an interval function of each neuron).
 std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, const Tensor &u) {
+    // 1. the image by the monotonicity of the activation
     switch (a) {
     case Activation::identity:
         return {l, u};

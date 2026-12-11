@@ -12,6 +12,22 @@
 // 1-norm (weak duality, docs/nn_verification.md). The nodes of one depth share the neurons' rows
 // and differ in their signs only: a batch costs a few products with the (D, n) rows.
 //
+// Syntax:
+//           int verdict = priv_affine_bab(t, out, net, bounds, row, offset, o, stats);
+//
+// Inputs:
+//           t - the affine forms of the crossing neurons' inputs
+//           out - the propagation of the interval
+//           net - the network
+//           bounds - the bounds of the layers' inputs
+//           row - the row of the property's polytope (1, m)
+//           offset - its offset (1)
+//           o - the options of the search
+//           stats - the statistics, added to
+//
+// Outputs:
+//           verdict - 1: above o.margin on the whole interval, 0: open
+//
 // References:
 //    [1] G. Singh, T. Gehr, M. Mirman, M. Pueschel, M. Vechev. "Fast and effective robustness
 //        certification", NeurIPS 2018 (the zonotope's ReLU line).
@@ -406,34 +422,11 @@ Tensor aux_bound(const Problem &P, const Problem *search, const Tensor &sg, Tens
     return Tensor::like(sg, low, {sg.shape()[0]});
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The table ---------------------------------------------------------------------------------------
-
-AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
-                              const ZonoBounds &bounds, const Tensor &x, const Tensor &rad,
-                              const std::vector<Tensor> &slopes, int64_t max_bytes) {
-    priv_oom_site("affine_bab_table");
-    AffineTable t;
-    t.slopes = slopes;
-    t.x = x;
-    t.rad = rad;
-    t.n0 = x.shape()[1];
-    if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one interval");
-    }
-    // ReLU layers only: every other layer is linear
-    for (const Activation a : net.activations) {
-        if (a != Activation::relu && a != Activation::identity) {
-            return t;
-        }
-    }
-    // the crossing neurons per layer at the given bounds (else the record's)
+/// The crossing neurons of every layer (those with l < 0 < u) at the given bounds (else the
+/// record's) in t.pos, their number in t.U, and their bounds in ls and us.
+void aux_crossing(AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
+                  const ZonoBounds &bounds, std::vector<Tensor> &ls, std::vector<Tensor> &us) {
     t.pos.resize(net.W.size());
-    std::vector<Tensor> ls, us;
     for (const ZonoLayerRecord &rec : out.layers) {
         const auto k = std::size_t(rec.index);
         const bool given = k < bounds.l.size() && bounds.l[k].defined();
@@ -451,19 +444,13 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
         ls.push_back(l.squeeze(0).take(t.pos[k], 0));
         us.push_back(u.squeeze(0).take(t.pos[k], 0));
     }
-    t.applicable = true;
-    if (t.U == 0) {
-        return t;
-    }
-    // the rows (U, n), the order's and a batch's copies within the budget
-    const int64_t n = t.n0 + t.U;
-    if (8 * t.U * n * 4 > max_bytes) {
-        t.applicable = false;
-        return t;
-    }
-    t.l = Tensor::concat(ls, 0);
-    t.u = Tensor::concat(us, 0);
-    // every crossing neuron's input: the unit rows of its layer, in chunks of the budget
+}
+
+/// The input of every crossing neuron as an affine form of the input box (t.A, t.c): the unit
+/// rows of its layer, in chunks of the budget.
+void aux_input_forms(AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
+                     const ZonoBounds &bounds, const Tensor &x, int64_t max_bytes) {
+    // the rows per chunk the budget holds, and the forms of the chunks
     const int64_t chunk = std::max<int64_t>(1, max_bytes / aux_row_bytes(net));
     std::vector<Tensor> As, cs;
     for (std::size_t k = 0; k < t.pos.size(); ++k) {
@@ -486,7 +473,12 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     }
     t.A = Tensor::concat(As, 0);
     t.c = Tensor::concat(cs, 0);
-    // the chords' slopes and half offsets: any output row's pass reads every layer
+}
+
+/// The chords' slopes and half offsets of the crossing neurons (t.slope, t.half): any output
+/// row's pass reads every layer.
+void aux_chords(AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
+                const ZonoBounds &bounds, const Tensor &x) {
     ZonoAffineRows lines;
     aux_forms(t, out, net, bounds, x.ones_like({1, net.num_outputs}), -1, &lines);
     // per crossing neuron, layer by layer as the rows
@@ -500,12 +492,69 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     }
     t.slope = Tensor::concat(as, 0);
     t.half = Tensor::concat(hs, 0);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The table ---------------------------------------------------------------------------------------
+
+// NOLINT(length): one table, one statement per field and per condition that makes it inapplicable
+AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
+                              const ZonoBounds &bounds, const Tensor &x, const Tensor &rad,
+                              const std::vector<Tensor> &slopes, int64_t max_bytes) {
+    // 1. the site where the memory may run out in a test
+    priv_oom_site("affine_bab_table");
+    // 2. the table of the input box and the slopes
+    AffineTable t;
+    t.slopes = slopes;
+    t.x = x;
+    // 3. the radius of the input box, and its dimension
+    t.rad = rad;
+    t.n0 = x.shape()[1];
+    // 4. refused: the table bounds one interval
+    if (x.shape()[0] != 1) {
+        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one interval");
+    }
+    // 5. ReLU layers only: every other layer is linear
+    for (const Activation a : net.activations) {
+        if (a != Activation::relu && a != Activation::identity) {
+            return t;
+        }
+    }
+    // 6. the crossing neurons per layer, and their bounds
+    std::vector<Tensor> ls, us;
+    aux_crossing(t, out, net, bounds, ls, us);
+    // 7. applicable, if there is a crossing neuron
+    t.applicable = true;
+    // 8. nothing to bound without one
+    if (t.U == 0) {
+        return t;
+    }
+    // 9. the rows (U, n), the order's and a batch's copies within the budget
+    const int64_t n = t.n0 + t.U;
+    // 10. not applicable where they do not fit
+    if (8 * t.U * n * 4 > max_bytes) {
+        t.applicable = false;
+        return t;
+    }
+    // 11. the crossing neurons' bounds
+    t.l = Tensor::concat(ls, 0);
+    t.u = Tensor::concat(us, 0);
+    // 12. every crossing neuron's input as an affine form of the input box
+    aux_input_forms(t, out, net, bounds, x, max_bytes);
+    // 13. the chords' slopes and half offsets
+    aux_chords(t, out, net, bounds, x);
+    // 14. the table
     return t;
 }
 
 std::pair<Tensor, Tensor> priv_affine_rows(const AffineTable &t, const ZonoPropagation &out,
                                            const ZonoNet &net, const ZonoBounds &bounds,
                                            const Tensor &rows) {
+    // 1. the rows as affine forms of the input box
     return aux_forms(t, out, net, bounds, rows, -1, nullptr);
 }
 
@@ -513,65 +562,79 @@ Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out,
                                const ZonoBounds &bounds, const Tensor &row, const Tensor &offset,
                                const Tensor &sides, int64_t steps, std::vector<int64_t> *order,
                                int64_t polyak) {
-    // the row's problem, then the nodes' bounds from multipliers 0
+    // 1. the row as an affine form
     const auto [d, center] = priv_affine_rows(t, out, net, bounds, row);
+    // 2. the row's problem
     const Problem P =
         aux_problem(t, d.squeeze(0), (center - offset).item(), std::max<int64_t>(1, t.U));
+    // 3. the order of its splits, if asked for
     if (order) {
         *order = P.order;
     }
+    // 4. the multipliers 0
     Tensor p = sides.zeros_like(), q = sides.zeros_like();
+    // 5. the nodes' bounds
     return aux_bound(P, nullptr, sides, p, q, Ascent{steps, 8, polyak, 0.0, true});
 }
 
 
 // The branch and bound ----------------------------------------------------------------------------
 
+// NOLINT(length): the search loop and its set-up, one statement per quantity of the search
 int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const ZonoNet &net,
                     const ZonoBounds &bounds, const Tensor &row, const Tensor &offset,
                     const AffineBabOptions &o, std::map<std::string, double> &stats) {
+    // 1. the site where the memory may run out in a test
     priv_oom_site("affine_bab");
+    // 2. nothing to decide where the table is not applicable
     if (!t.applicable) {
         return 0;
     }
+    // 3. the start time, and whether the time is up
     const double started = now_seconds();
     const auto late = [&] { return now_seconds() >= std::min(o.deadline, net.deadline); };
-    // the row's form: its root bound is the form's minimum over the box
+    // 4. the row's form: its root bound is the form's minimum over the box
     const auto [d2, center] = priv_affine_rows(t, out, net, bounds, row);
     const Tensor d = d2.squeeze(0);
+    // 5. and its offset, and the minimum
     const double c0 = (center - offset).item();
     const double root = c0 - d.abs().sum().item();
-    // above the margin at the root: no split
+    // 6. above the margin at the root: no split
     stats["affine_bab_root_margin"] = std::min(
         stats.count("affine_bab_root_margin") ? stats["affine_bab_root_margin"] : kInf, root);
+    // 7. verified at the root
     if (root > o.margin) {
         return 1;
     }
+    // 8. no crossing neuron to split: not decided
     if (t.U == 0) {
         return 0;
     }
-    // a batch: about twelve (N, n) tensors at once
+    // 9. a batch: about twelve (N, n) tensors at once
     const int64_t n = t.n0 + t.U;
     const int64_t batch =
         std::max<int64_t>(2, std::min(o.batch, o.max_bytes / std::max<int64_t>(1, 8 * 12 * n)));
-    // the row's problem in the order of its splits
+    // 10. the row's problem in the order of its splits
     const Problem P = aux_problem(t, d, c0, batch);
-    // the steps' copy in the search dtype
+    // 11. the steps' copy in the search dtype
     const bool searching = o.search && o.search_dtype != d.dtype();
     const Problem Ps = searching ? aux_problem_to(P, o.search_dtype) : Problem();
     const Problem *search = searching ? &Ps : nullptr;
+    // 12. the batch and the factors in the statistics
     stats["affine_bab_batch"] = double(batch);
     stats["affine_bab_factors"] = double(n);
-    // the open nodes: parts of one depth each, the last part's children first
+    // 13. the open nodes: parts of one depth each, the last part's children first
     struct Part {
         Tensor sg, p, q;
     };
-    // the root's two children: the first neuron of the order inactive and active
+    // 14. the root's two children: the first neuron of the order inactive and active
     const Tensor one = d.ones_like({1, 1});
     std::vector<Part> stack{
         {Tensor::concat({one, one.negative()}, 0), d.zeros_like({2, 1}), d.zeros_like({2, 1})}};
+    // 15. the nodes held, and the verdict: decided until a limit is hit
     int64_t held = 2;
     int res = 1;
+    // 16. the nodes, a batch at a time
     while (!stack.empty()) {
         if (late()) {
             res = 0;
@@ -618,7 +681,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
              Tensor::concat({Tensor::concat({p, p}, 0), none}, 1),
              Tensor::concat({Tensor::concat({q, q}, 0), none}, 1)});
     }
+    // 17. the time of the search
     stats["affine_bab_seconds"] += now_seconds() - started;
+    // 18. the verdict
     return res;
 }
 

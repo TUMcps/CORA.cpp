@@ -52,6 +52,7 @@ class PointLoss final : public TorchLoss {
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Loss> priv_point_loss(const PointOptions &options) {
+    // 1. the loss of the options
     return std::make_unique<PointLoss>(options);
 }
 
