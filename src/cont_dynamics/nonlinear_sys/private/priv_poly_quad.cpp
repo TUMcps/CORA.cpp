@@ -1,25 +1,29 @@
-// priv_poly_quad - the quadratic maps of poly-adaptive, as CORALean's float layer writes them
+// priv_poly_quad - the quadratic maps of poly-adaptive
 //
-// CORALean's PolyZonotope.quadMap is the bilinear map of the set with itself after absorbRounding:
-// all (h + 1)^2 products of the columns [c G] of the set, each pair (i, j) apart (no merge of the
-// pairs (i, j) and (j, i)), at the exponent column E_i + E_j, and each product the rounded dot
-// product of column i with Q times column j. quadMapMixed pairs two sets over disjoint factors the
-// same way, reading the first against the second. The second-order error of a window is the
-// zonotope of the three products with the difference (zonotopeEven): an all-even column keeps half
-// of itself and shifts the other half into the center, a constant column moves whole into the
-// center. Structurally zero columns (the n generators absorbRounding adds for an empty error box,
-// the pairs of a mixed product with a zero block) are left out; they rank first and are boxed at
-// radius 0 in every reduction after, so nothing downstream reads them.
+// The quadratic map of a polynomial zonotope is the bilinear map of the set with itself after
+// absorbing the independent generators: all (h + 1)^2 products of the columns [c G] of the set,
+// each pair (i, j) apart (no merge of the pairs (i, j) and (j, i)), at the exponent column E_i +
+// E_j, and each product the rounded dot product of column i with Q times column j. The mixed map
+// pairs two sets over disjoint factors the same way, reading the first against the second. The
+// second-order error of a window is the zonotope of the three products with the difference: an
+// all-even column keeps half of itself and shifts the other half into the center, a constant
+// column moves whole into the center. Structurally zero columns (the n generators that absorbing
+// adds for an empty error box, the pairs of a mixed product with a zero block) are left out; they
+// rank first and are boxed at radius 0 in every reduction after, so nothing downstream reads them.
 //
 // Syntax:
 //           PolyZonotope P = priv_poly_quad_map(Z, Q);
 //           SecondOrder S = priv_second_order_error(Zdelta, Zdiff, Q);
 //
 // Inputs:
-//           Z - polynomial zonotope, Zdelta, Zdiff - zonotopes, Q - the half Hessians (n, d, d)
+//           Z - the polynomial zonotope
+//           Zdelta - the start set
+//           Zdiff - the differences to the start set
+//           Q - the half Hessians, one matrix (d, d) per component
 //
 // Outputs:
-//           the image, and the generators and the center shift of the error
+//           P - the image of Z
+//           S - the generators and the center shift of the second-order error
 //
 // See also: priv_abstrerr_poly_adaptive.cpp, quad_map.cpp
 
@@ -85,9 +89,9 @@ struct Columns {
     }
 };
 
-/// Q applied to every column of B, row by row (CORALean's mulVecDown at nearest: every dot product
-/// from the last term to the first), for each of the m matrices: the entry (b, k, r) of the result
-/// is (Q_k b)_r, at (b * m + k) * d + r.
+/// Q applied to every column of B, row by row (every dot product from the last term to the first),
+/// for each of the m matrices: the entry (b, k, r) of the result is (Q_k b)_r, at (b * m + k) * d +
+/// r.
 Vec aux_apply(const std::vector<Vec> &Q, int64_t d, const std::vector<Vec> &B) {
     const auto dd = static_cast<std::size_t>(d);
     Vec out(B.size() * Q.size() * dd);
@@ -116,8 +120,8 @@ std::vector<Vec> aux_matrices(const std::vector<Tensor> &Q) {
 }
 
 /// The products of the columns a_i (rows) against b_j (columns), all pairs i-major, as columns of m
-/// entries: a' (Q_k b) from the last term to the first (CORALean's quadDown at nearest); four
-/// columns b run side by side, each dot product keeping its own order.
+/// entries: a' (Q_k b) from the last term to the first; four columns b run side by side, each dot
+/// product keeping its own order.
 Columns aux_products(const std::vector<Vec> &Q, int64_t d, const std::vector<Vec> &A,
                      const std::vector<Vec> &B) {
     const auto dd = static_cast<std::size_t>(d), m = Q.size();
@@ -174,23 +178,12 @@ Tensor aux_matrix(const Tensor &like, const Columns &cols) {
     return Tensor::like(like, cols.data, {K, m});
 }
 
-} // namespace
 
-
-// ===========================================  MAIN  =========================================== //
-
-// The quadratic maps ------------------------------------------------------------------------------
-
-PolyZonotope priv_poly_quad_map(const PolyZonotope &Z, const std::vector<Tensor> &Q) {
-    const int64_t d = Z.dim(), m = int64_t(Q.size());
-    // the set with its independent generators made dependent, and the products of its columns
-    const PolyZonotope A = priv_absorb_independent(Z);
-    const std::vector<Vec> cols = aux_columns(A.center(), A.generators());
-    const Columns prod = aux_products(aux_matrices(Q), d, cols, cols);
-    // the exponent column of the pair: the two added, the center's being zero
+/// The exponent columns of the pairs in the order of the products: the two added, the center's
+/// being zero.
+Exponents aux_pair_exponents(const PolyZonotope &A) {
     Exponents Eext = A.exponents();
     Eext.insert(Eext.begin(), std::vector<int>(A.ids().size(), 0));
-    // the pairs in the order of the products
     Exponents E;
     for (const std::vector<int> &ei : Eext) {
         for (const std::vector<int> &ej : Eext) {
@@ -201,39 +194,36 @@ PolyZonotope priv_poly_quad_map(const PolyZonotope &Z, const std::vector<Tensor>
             E.push_back(std::move(col));
         }
     }
-    // the image: center 0, no independent generators
-    const Tensor &like = Z.center();
-    return {like.zeros_like({m}),
-            aux_matrix(like, prod),
-            like.zeros_like({0, m}),
-            std::move(E),
-            A.ids(),
-            sets::detail::Verbatim{}};
+    return E;
 }
 
-// The second-order error --------------------------------------------------------------------------
+/// The generators kept whole, in column order, and the shifts into the center.
+struct ErrorColumns {
+    explicit ErrorColumns(std::size_t m) { gens.m = m; }
+    Columns gens;
+    std::vector<Vec> shift;
+};
 
-SecondOrder priv_second_order_error(const Zonotope &Zdelta, const Zonotope &Zdiff,
-                                    const std::vector<Tensor> &Q) {
-    const int64_t d = Zdelta.dim(), m = int64_t(Q.size());
-    const std::vector<Vec> Qv = aux_matrices(Q);
-    const std::vector<Vec> cd = aux_columns(Zdelta.center(), Zdelta.generators());
-    const std::vector<Vec> cf = aux_columns(Zdiff.center(), Zdiff.generators());
-    Columns gens; // the generators kept whole, in column order
-    gens.m = std::size_t(m);
-    std::vector<Vec> shift; // the shifts into the center, in column order
-    // the two mixed products: every column is odd except the constant one
+/// The two mixed products: every column is odd except the constant one.
+void aux_mixed_products(ErrorColumns &out, const std::vector<Vec> &Qv, int64_t d,
+                        const std::vector<Vec> &cd, const std::vector<Vec> &cf) {
+    const std::size_t m = out.gens.m;
     for (int side = 0; side < 2; ++side) {
         const Columns prod = side == 0 ? aux_products(Qv, d, cd, cf) : aux_products(Qv, d, cf, cd);
-        shift.emplace_back(prod.col(0), prod.col(0) + m);
+        out.shift.emplace_back(prod.col(0), prod.col(0) + m);
         for (std::size_t l = 1; l < prod.size(); ++l) {
-            gens.push_back(prod.col(l));
+            out.gens.push_back(prod.col(l));
         }
     }
-    // the quadratic map of the difference: the squares keep half, the constant moves whole
+}
+
+/// The quadratic map of the difference: the squares keep half, the constant moves whole.
+void aux_square_products(ErrorColumns &out, const std::vector<Vec> &Qv, int64_t d,
+                         const std::vector<Vec> &cf) {
+    const std::size_t m = out.gens.m;
     const Columns prod = aux_products(Qv, d, cf, cf);
     const std::size_t N = cf.size();
-    shift.emplace_back(prod.col(0), prod.col(0) + m);
+    out.shift.emplace_back(prod.col(0), prod.col(0) + m);
     for (std::size_t i = 0; i < N; ++i) {
         for (std::size_t j = 0; j < N; ++j) {
             if (i == 0 && j == 0) {
@@ -245,21 +235,72 @@ SecondOrder priv_second_order_error(const Zonotope &Zdelta, const Zonotope &Zdif
                 for (double &v : half) {
                     v = 0.5 * v;
                 }
-                gens.push_back(half.data());
-                shift.push_back(std::move(half));
+                out.gens.push_back(half.data());
+                out.shift.push_back(std::move(half));
             } else {
-                gens.push_back(col);
+                out.gens.push_back(col);
             }
         }
     }
-    // the shift, from the last column to the first
-    Vec s(static_cast<std::size_t>(m), 0.0);
+}
+
+/// The shifts added, from the last column to the first.
+Vec aux_shift_sum(const std::vector<Vec> &shift, std::size_t m) {
+    Vec s(m, 0.0);
     for (std::size_t l = shift.size(); l-- > 0;) {
         for (std::size_t i = 0; i < s.size(); ++i) {
             s[i] = shift[l][i] + s[i];
         }
     }
-    return {aux_matrix(Zdelta.center(), gens), s};
+    return s;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The quadratic maps ------------------------------------------------------------------------------
+
+PolyZonotope priv_poly_quad_map(const PolyZonotope &Z, const std::vector<Tensor> &Q) {
+    // 1. the number of states and of components
+    const int64_t d = Z.dim(), m = int64_t(Q.size());
+    // 2. the set with its independent generators made dependent
+    const PolyZonotope A = priv_absorb_independent(Z);
+    // 3. the products of its columns
+    const std::vector<Vec> cols = aux_columns(A.center(), A.generators());
+    const Columns prod = aux_products(aux_matrices(Q), d, cols, cols);
+    // 4. the exponent column of every pair
+    Exponents E = aux_pair_exponents(A);
+    // 5. the image: center 0, no independent generators
+    const Tensor &like = Z.center();
+    return {like.zeros_like({m}),
+            aux_matrix(like, prod),
+            like.zeros_like({0, m}),
+            std::move(E),
+            A.ids(),
+            sets::detail::Verbatim{}};
+}
+
+
+// The second-order error --------------------------------------------------------------------------
+
+SecondOrder priv_second_order_error(const Zonotope &Zdelta, const Zonotope &Zdiff,
+                                    const std::vector<Tensor> &Q) {
+    // 1. the number of states and of components, and the matrices on the host
+    const int64_t d = Zdelta.dim(), m = int64_t(Q.size());
+    const std::vector<Vec> Qv = aux_matrices(Q);
+    // 2. the columns of the start set and of the differences
+    const std::vector<Vec> cd = aux_columns(Zdelta.center(), Zdelta.generators());
+    const std::vector<Vec> cf = aux_columns(Zdiff.center(), Zdiff.generators());
+    // 3. the generators and the shifts
+    ErrorColumns cols{std::size_t(m)};
+    // 4. the two mixed products
+    aux_mixed_products(cols, Qv, d, cd, cf);
+    // 5. the quadratic map of the difference
+    aux_square_products(cols, Qv, d, cf);
+    // 6. the generators, and the shifts into the center from the last column to the first
+    return {aux_matrix(Zdelta.center(), cols.gens), aux_shift_sum(cols.shift, std::size_t(m))};
 }
 
 } // namespace cora::dynamics

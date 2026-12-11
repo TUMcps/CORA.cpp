@@ -2,7 +2,7 @@
 //
 // Linearizes at x* = c + dt/2 f(c, u*), c the center of the start set R, and solves the affine
 // system from Rdelta = R - x* in a polynomial zonotope. The error loop guesses the admissible
-// error, takes the window over the step with the guess as an input (RallError), the differences
+// error, takes the window over the step with the guess as an input, the differences
 // Rdiff of that window and the region Rmax they span, and computes the dynamic error VerrorDyn over
 // Rmax (priv_abstr_err_poly_adaptive); the true error is the largest magnitude of VerrorDyn and the
 // static error together. It stops where that is within the guess, and else enlarges the guess by
@@ -15,9 +15,12 @@
 //           auto P = priv_lin_reach_poly_adaptive_pass(sys, U, alg, dt, R, error_adm);
 //
 // Inputs:
+//           sys - the system
+//           U - the input set (none: no input)
+//           alg - the options of "poly-adaptive"
+//           dt - the step size
 //           R - the start set
 //           error_adm - the admissible error (n)
-//           dt - the step size
 //
 // Outputs:
 //           P - the sets and the true error, none if the loop or a linear step fails
@@ -66,67 +69,44 @@ using namespace cora::sets;
 namespace cora::dynamics {
 
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-std::optional<PolyAdaptivePass>
-priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Zonotope> &U,
-                                  const alg::PolynomializationAdaptive &alg, double dt,
-                                  const PolyZonotope &R, const Vec &error_adm) {
-    // a step of positive width, linearized at the center of the start set
-    if (!(dt > 0)) {
-        return std::nullopt;
-    }
-    const Tensor like = R.center().expand_dims(-1);
-    const int64_t n = sys.dim();
-    const AdaptiveLinearization L = priv_linearize_adaptive(sys, U, like, dt);
-    const Vec &xs = L.xs;
-    const Tensor &xs_t = L.xs_t;
-    const Jacobians &J = L.J;
-    const Zonotope &Vbase = L.Vbase;
-    const std::optional<PolySeries> series = PolySeries::make(J.x, dt, alg.taylor_terms);
-    if (!series) {
-        return std::nullopt;
-    }
+namespace {
 
-
-    // The static error ----------------------------------------------------------------------------
-
-    // the start set relative to x*, and the static error over it
-    const PolyZonotope Rdelta = R.plus(xs_t.squeeze(-1) * -1.0);
-    const PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, alg.zeta_z, Rdelta);
-    const Zonotope Vsz = S.Vstat.zonotope();
-
-
-    // The error loop ------------------------------------------------------------------------------
-
-    // the error loop: the window with the admissible error as input, the error over its region
+/// What the error loop found: the dynamic error of its last pass and the true error that holds.
+struct PolyErrorFound {
     std::optional<Zonotope> Verror;
-    const std::optional<Vec> found =
-        priv_error_loop_adaptive(error_adm, alg.fuel, [&](const Vec &adm) {
-            Box ebox{Vec(adm.size()), adm};
-            for (std::size_t i = 0; i < adm.size(); ++i) {
-                ebox.lo[i] = -adm[i];
-            }
-            const auto window = priv_poly_window(*series, Vbase + priv_box_zonotope(like, ebox),
-                                                 Rdelta, alg.zeta_z);
-            const Zonotope Rmax = (Rdelta.zonotope() + window.second.zonotope()) + xs_t.squeeze(-1);
-            Verror =
-                priv_abstr_err_poly_adaptive(sys, xs, Rmax, S.Zdelta, window.second, U, alg.zeta_z);
-            return priv_norm_mag(priv_zonotope_box(*Verror + Vsz));
-        });
-    if (!found) {
-        return std::nullopt;
-    }
-    const Vec &true_error = *found;
+    std::optional<Vec> error;
+};
 
-    // the sets: the dynamic and the static error in the window, the dynamic error in the end set
-    const Zonotope Vdyn = *Verror;
-    const PolyZonotope Rti =
-        priv_poly_window(*series, (Vbase + Vdyn) + Vsz, Rdelta, alg.zeta_z).first;
-    const PolyZonotope Rtp = priv_poly_point(*series, Vbase + Vdyn, Rdelta, S.Vstat, alg.zeta_z);
+/// The error loop: the window with the admissible error as input, the error over its region.
+PolyErrorFound aux_poly_error_loop(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+                                   const alg::PolynomializationAdaptive &alg,
+                                   const AdaptiveLinearization &L, const Tensor &like,
+                                   const PolySeries &series, const PolyZonotope &Rdelta,
+                                   const PolyStatic &S, const Zonotope &Vsz, const Vec &error_adm) {
+    PolyErrorFound out;
+    out.error = priv_error_loop_adaptive(error_adm, alg.fuel, [&](const Vec &adm) {
+        Box ebox{Vec(adm.size()), adm};
+        for (std::size_t i = 0; i < adm.size(); ++i) {
+            ebox.lo[i] = -adm[i];
+        }
+        const auto window =
+            priv_poly_window(series, L.Vbase + priv_box_zonotope(like, ebox), Rdelta, alg.zeta_z);
+        const Zonotope Rmax = (Rdelta.zonotope() + window.second.zonotope()) + L.xs_t.squeeze(-1);
+        out.Verror =
+            priv_abstr_err_poly_adaptive(sys, L.xs, Rmax, S.Zdelta, window.second, U, alg.zeta_z);
+        return priv_norm_mag(priv_zonotope_box(*out.Verror + Vsz));
+    });
+    return out;
+}
 
-    // the radius of the error solutions, at the unraised order of CORALean's errorSolution
-    const std::optional<PolySeries> errser = PolySeries::make(J.x, dt, alg.taylor_terms, false);
+/// The radius of the error solutions of the dynamic and the static error, per row, at the unraised
+/// order.
+Vec aux_error_solutions(const AdaptiveLinearization &L, double dt,
+                        const alg::PolynomializationAdaptive &alg, const Zonotope &Vdyn,
+                        const PolyStatic &S, int64_t n) {
+    const std::optional<PolySeries> errser = PolySeries::make(L.J.x, dt, alg.taylor_terms, false);
     const Zonotope Rdyn = errser->input_solution(Vdyn);
     const PolyZonotope Rstat = priv_poly_interval_map(errser->integral(), S.Vstat);
     // one generator per row, (q, n)
@@ -141,18 +121,66 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
         }
         abstrerr[std::size_t(i)] = priv_sum_up(row);
     }
+    return abstrerr;
+}
+
+/// Whether the radius of the dynamic error is 0, per state.
+std::vector<char> aux_zero_error(const Zonotope &Vdyn, int64_t n) {
     const Vec error_radius = priv_row_sums(Vdyn);
     std::vector<char> gzero(static_cast<std::size_t>(n));
     for (std::size_t i = 0; i < gzero.size(); ++i) {
         gzero[i] = error_radius[i] <= 0;
     }
-    return PolyAdaptivePass{Rti.plus(xs_t.squeeze(-1)),
-                            Rtp.plus(xs_t.squeeze(-1)),
-                            J.x,
-                            xs,
-                            true_error,
-                            abstrerr,
-                            gzero};
+    return gzero;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// NOLINT(length): the pass, one call per step
+std::optional<PolyAdaptivePass>
+priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+                                  const alg::PolynomializationAdaptive &alg, double dt,
+                                  const PolyZonotope &R, const Vec &error_adm) {
+    // 1. a step of positive width
+    if (!(dt > 0)) {
+        return std::nullopt;
+    }
+    // 2. linearized at the center of the start set
+    const Tensor like = R.center().expand_dims(-1);
+    const AdaptiveLinearization L = priv_linearize_adaptive(sys, U, like, dt);
+    // 3. the series of the linear step
+    const std::optional<PolySeries> series = PolySeries::make(L.J.x, dt, alg.taylor_terms);
+    // 4. none if no order is admissible
+    if (!series) {
+        return std::nullopt;
+    }
+    // 5. the start set relative to x*, and the static error over it
+    const PolyZonotope Rdelta = R.plus(L.xs_t.squeeze(-1) * -1.0);
+    const PolyStatic S = priv_precomp_stat_error_adaptive(sys, L.xs, U, alg.zeta_z, Rdelta);
+    // 6. the error loop: the window with the admissible error as input, the error over its region
+    const Zonotope Vsz = S.Vstat.zonotope();
+    const PolyErrorFound loop =
+        aux_poly_error_loop(sys, U, alg, L, like, *series, Rdelta, S, Vsz, error_adm);
+    // 7. the loop gave up: no pass
+    if (!loop.error) {
+        return std::nullopt;
+    }
+    // 8. the sets: the dynamic and the static error in the window, the dynamic error in the end set
+    const Zonotope Vdyn = *loop.Verror;
+    const PolyZonotope Rti =
+        priv_poly_window(*series, (L.Vbase + Vdyn) + Vsz, Rdelta, alg.zeta_z).first;
+    const PolyZonotope Rtp = priv_poly_point(*series, L.Vbase + Vdyn, Rdelta, S.Vstat, alg.zeta_z);
+    // 9. the sets in the coordinates of the state, with the error and the radius of its solutions
+    return PolyAdaptivePass{Rti.plus(L.xs_t.squeeze(-1)),
+                            Rtp.plus(L.xs_t.squeeze(-1)),
+                            L.J.x,
+                            L.xs,
+                            *loop.error,
+                            aux_error_solutions(L, dt, alg, Vdyn, S, sys.dim()),
+                            aux_zero_error(Vdyn, sys.dim())};
 }
 
 } // namespace cora::dynamics

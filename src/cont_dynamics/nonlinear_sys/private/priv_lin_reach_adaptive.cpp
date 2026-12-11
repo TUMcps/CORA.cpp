@@ -1,19 +1,22 @@
 // priv_lin_reach_adaptive - one step of lin-adaptive: horizon, step size, gain and tensor order
 //
-// A step is passes at step sizes (priv_lin_reach_adaptive_pass) in CORA's outer loop. The first
+// A step is passes at step sizes (priv_lin_reach_adaptive_pass) in an outer loop. The first
 // run is at the finite horizon (the step size of the step before, scaled by the gain), saving its
-// pass; its errors tune the step size (aux_optimaldeltat), at which the second run takes the sets.
-// Where the step size equals the horizon the horizon's pass is taken. The first step decreases its
-// step size by the decrease factor until the gain is known, and the last one ends at t_final.
-// After a step the zero-width dimensions, the orders of the error, the gain (aux_varphiest) and
-// the tensor order are updated. A pass that fails halves the step size. CORALean's
-// linReachAdaptiveFloat, whose locals the structure Loop holds.
+// pass; its errors tune the step size (the optimal step size), at which the second run takes the
+// sets. Where the step size equals the horizon the horizon's pass is taken. The first step
+// decreases its step size by the decrease factor until the gain is known, and the last one ends at
+// t_final. After a step the zero-width dimensions, the orders of the error, the gain and the tensor
+// order are updated. A pass that fails halves the step size.
 //
 // Syntax:
 //           AdaptiveState next = priv_lin_reach_adaptive(sys, U, alg, t_final, state);
 //
 // Inputs:
-//           see the declarations in priv_adaptive.h
+//           sys - the system
+//           U - the input set (none: no input)
+//           alg - the options of "lin-adaptive"
+//           t_final - the final time
+//           st - the state before the step
 //
 // Outputs:
 //           next - the state after the step, its sets unreduced
@@ -94,7 +97,7 @@ Tensor aux_B(const Tune &c, const Tensor &like, const Vec &xs, const Vec &us) {
 
 /// The tensor order of the first step: 2 from a point, else 2 unless the third-order error is
 /// above zeta_k times the second-order one in every dimension that has one
-/// (aux_initStepTensorOrder).
+/// (the choice of the first step).
 int aux_init_tensor_order(const Tune &c, const Zonotope &R) {
     if (R.nr_generators() == 0) {
         return 2;
@@ -160,41 +163,48 @@ AdaptiveState aux_next_tensor_order(const Tune &c, const AdaptiveState &st, cons
 // The tuning --------------------------------------------------------------------------------------
 
 AdaptiveState Tune::start(const AdaptiveState &st, bool) const {
-    // the very first step chooses the tensor order from the two errors
+    // 1. the state is kept
     AdaptiveState out = st;
+    // 2. the very first step chooses the tensor order from the two errors
     if (st.i == 1) {
         out.tensor_order = aux_init_tensor_order(*this, st.R);
     }
+    // 3. the state to start from
     return out;
 }
 
 std::optional<AdaptivePass> Tune::run_pass(const AdaptiveState &st, double time_step,
                                            const Vec &err_adm) const {
+    // 1. one pass at the step size from the admissible error
     return priv_lin_reach_adaptive_pass(sys, st.tensor_order, U, alg, time_step, st.R, err_adm);
 }
 
 AdaptiveState Tune::update_orders(const AdaptiveState &st, bool veryfirststep,
                                   const AdaptivePass &P) const {
-    // the orders of the error terms from the pattern of A and the Hessian at the point
+    // 1. the orders of the error terms from the pattern of A and the Hessian at the point
     AdaptiveState out = st;
     OrdersState o{st.zero_width, st.orders, st.minorder};
+    // 2. the update
     priv_update_orders(sys, U, st.R.center().expand_dims(-1), priv_row_sums(st.R), veryfirststep,
                        P.A, P.xs, P.gzero, 0, o);
+    // 3. the state with the new orders
     out.zero_width = o.zero_width;
     out.orders = o.orders;
     out.minorder = o.minorder;
+    // 4. the new state
     return out;
 }
 
 AdaptiveState Tune::after_run(AdaptiveState st, const AdaptivePass &P, double time_step,
                               bool last_step) const {
-    // the first step records the errors of its step size, a later one may switch the tensor order
+    // 1. the first step records its errors; a later one may switch the tensor order
     if (st.i == 1) {
         st.kappa_deltat = time_step;
         st.kappa_abstrerr = priv_norm_up(P.abstrerr);
     } else if (!last_step) {
         st = aux_next_tensor_order(*this, st, P, time_step);
     }
+    // 2. the state after the run
     return st;
 }
 
@@ -204,6 +214,7 @@ AdaptiveState Tune::after_run(AdaptiveState st, const AdaptivePass &P, double ti
 AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::optional<Zonotope> &U,
                                       const alg::LinearizationAdaptive &alg, double t_final,
                                       const AdaptiveState &st) {
+    // 1. the constants of the tuning
     const Tune tune{sys,
                     U,
                     alg,
@@ -215,6 +226,7 @@ AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::option
                     alg.zeta_phi,
                     std::nullopt,
                     alg.fuel};
+    // 2. the step: passes at step sizes until the sets are taken
     return priv_adaptive_step<AdaptiveState, AdaptivePass>(tune, st);
 }
 

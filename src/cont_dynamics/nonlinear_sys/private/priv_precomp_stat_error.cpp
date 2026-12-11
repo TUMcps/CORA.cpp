@@ -10,8 +10,11 @@
 //           PolyStaticError s = priv_precomp_stat_error(sys, Rdelta, lin, has_inputs, alg);
 //
 // Inputs:
+//           sys - the system
 //           Rdelta - the set relative to lin.x_star
+//           lin - the linearization
 //           has_inputs - whether the system has inputs
+//           alg - error_order and intermediate_order
 //
 // Outputs:
 //           s - the Hessians, Zdelta and the static error
@@ -48,17 +51,21 @@ namespace cora::dynamics {
 PolyStaticError priv_precomp_stat_error(const NonlinearSys &sys, const PolyZonotope &Rdelta,
                                         const Linearized &lin, bool has_inputs,
                                         const alg::Polynomialization &alg) {
+    // 1. the sizes
     const int64_t n = sys.dim(), m = sys.input_dim();
-    // the reduced sets, with the static input 0 as a point set of dimension m
+    // 2. the reduced sets, with the static input 0 as a point set of dimension m
     const PolyZonotope Rred = Rdelta.reduce(alg.error_order);
     const Zonotope Rdelta_z = Rdelta.zonotope().reduce(alg.error_order);
     const Zonotope Ustat = Zonotope(lin.x_star.zeros_like({m}), lin.x_star.zeros_like({0, m}));
+    // 3. with the input
     const PolyZonotope Z = has_inputs ? Rred.cart_prod(Ustat) : Rred;
     const Zonotope Zdelta = has_inputs ? Rdelta_z.cart_prod(Ustat) : Rdelta_z;
-    // the Hessians at the expansion point, and 1/2 quadMap(Z, H)
+    // 4. the Hessians at the expansion point
     const std::vector<Tensor> H =
         sys.hessian(lin.x_star, has_inputs ? std::optional<Tensor>(lin.u_star) : std::nullopt);
+    // 5. 1/2 quadMap(Z, H)
     const PolyZonotope second = Z.quad_map(H).linear_map(lin.x_star.eye_like(n) * 0.5);
+    // 6. the Hessians, Zdelta and the static error, reduced
     return {H, Zdelta, second.reduce(alg.intermediate_order)};
 }
 

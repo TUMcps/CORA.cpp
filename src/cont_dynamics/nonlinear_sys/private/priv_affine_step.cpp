@@ -1,8 +1,8 @@
-// priv_affine_step - one step of the affine system of a linearization, as linReach's oneStep
+// priv_affine_step - one step of the affine system of a linearization
 //
-// The affine system x' = A x + u is solved from R - x* over one step by LinearSys's block step. The
-// powers of A and the blocks it computed are returned with the sets, because the solutions of the
-// linearization error (particularSolution_timeVarying) of the same step reuse them. The centered
+// The affine system x' = A x + u is solved from R - x* over one step by the block step of
+// LinearSys. The powers of A and the blocks it computed are returned with the sets, because the
+// solutions of the linearization error of the same step reuse them. The centered
 // input set and the check of a linearization error that exploded are the other two parts that the
 // steps of nonlinear and of algebraic systems have in common.
 //
@@ -10,8 +10,12 @@
 //           AffineStep s = priv_affine_step(sys, R_delta, U, u_const, time_step, taylor_terms);
 //
 // Inputs:
-//           sys - the affine system, R_delta - the set relative to x*, U - the input set,
-//           u_const - the constant input, time_step, taylor_terms - the step
+//           sys - the affine system
+//           R_delta - the set relative to x*
+//           U - the input set
+//           u_const - the constant input (n)
+//           time_step - the step size
+//           taylor_terms - the order of the series
 //
 // Outputs:
 //           s - the sets over the step and at its end, the Taylor data of A and the blocks
@@ -56,25 +60,33 @@ namespace cora::dynamics {
 
 AffineStep priv_affine_step(const LinearSys &sys, const Zonotope &R_delta, const Zonotope &U,
                             const Tensor &u_const, double time_step, int taylor_terms) {
-    // the powers of A are shared by every solution of the step
+    // 1. the number of states
     const int64_t n = R_delta.center().expand_dims(-1).shape()[0];
+    // 2. the powers of A are shared by every solution of the step; one block
     TaylorLinSys taylor(sys.A());
     Blocks blocks = priv_one_block(n);
+    // 3. the constant input as a point set
     const Zonotope u = Zonotope(u_const, u_const.zeros_like({0, n}));
+    // 4. the block step
     BlockStep step = priv_one_step(sys, taylor, blocks, R_delta, U, u, time_step, taylor_terms);
+    // 5. the sets of the step with the data of the powers and the blocks
     return {std::move(taylor), std::move(blocks), std::move(step.time_interval[0]),
             std::move(step.time_point[0])};
 }
 
+/// The input set without its center: none without inputs, the zero set without a set.
 std::optional<Zonotope> priv_centered_inputs(const Tensor &like, int64_t m,
                                              const std::optional<Zonotope> &U) {
+    // 1. no inputs: none
     if (m == 0) {
         return std::nullopt;
     }
+    // 2. the input set without its center, the zero set without a set
     return U ? *U - U->center() : Zonotope(like.zeros_like({m}), like.zeros_like({0, m}));
 }
 
 void priv_check_exploded(const Tensor &error) {
+    // 1. an error that exploded fails
     if (priv_exploded(error)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "cora: the linearization error exploded; the reachable set grows without "

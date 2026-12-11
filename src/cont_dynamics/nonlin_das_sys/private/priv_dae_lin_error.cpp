@@ -1,4 +1,4 @@
-// priv_dae_lin_error - the linearization error of a step of a DAE, as priv_linError_mixed_noInt
+// priv_dae_lin_error - the linearization error of a step of a DAE
 //
 // R is the set of the step relative to x*; the algebraic variables relative to y* are the set
 // R_y = -F^-1 (g0 + D R + E U + V_y), which keeps what depends on R (R_y_cor, the factors of R)
@@ -6,19 +6,23 @@
 // second order is the Lagrange remainder 1/2 dz' H_i dz of every row of f and g, with H_i the
 // Hessian over the box of z = (x, y, u) joined with the expansion point, its midpoint on the set
 // (x, y, u) (quadMap) and its radius on the box |dz|. Solving the linearized g for y turns the
-// error of g, l_g, into -C F^-1 l_g in the flow [Althoff, Krogh, TAC 2014, Cor. 1]: CORA adds it (+
-// C F^-1) and CORALean's linErrorCora counterexample shows it misses the error; the sign is
-// corrected here. With a decomposition the remainder of each subsystem is evaluated on its own
-// equations and variables (CORA's priv_linError_mixed_noInt_comp, [Althoff, TPS 2014, Sec. V-B]),
-// the parts are summed over the states and constraints they own, and -C F^-1 is that of the whole
-// system, not each subsystem's own block (CORALean's compLocalErrorCora counterexample).
+// error of g, l_g, into -C F^-1 l_g in the flow [Althoff, Krogh, TAC 2014, Cor. 1]; the sign is
+// the one that bounds the error. With a decomposition the remainder of each subsystem is
+// evaluated on its own equations and variables [Althoff, TPS 2014, Sec. V-B], the parts are summed
+// over the states and constraints they own, and -C F^-1 is that of the whole system, not each
+// subsystem's own block (see docs/cora-differences.md).
 //
 // Syntax:
 //           DaeError e = priv_dae_lin_error(sys, lin, R, V_y, U0, decomposition, alg);
 //
 // Inputs:
-//           sys, lin - the system and its linearization, R - the set relative to lin.x_star,
-//           V_y - the assumed error of g, U0 - the centered input set, decomposition - or none
+//           sys - the system
+//           lin - the linearization of the system
+//           R - the set relative to lin.x_star
+//           V_y - the assumed error of g
+//           U0 - the centered input set
+//           decomposition - the decomposition into subsystems, or none
+//           alg - the algorithm
 //
 // Outputs:
 //           e - the error set and its bounds, the algebraic variables over the step
@@ -63,13 +67,13 @@ namespace {
 // The remainder of one system ---------------------------------------------------------------------
 
 /// The second-order remainders of f and g, each as the midpoint set and the radius box: half of
-/// quadMap(R_xyu, H_mid) and of |dz|' H_rad |dz| per row (CORA's error_x_mid, error_x_rad, ...).
+/// quadMap(R_xyu, H_mid) and of |dz|' H_rad |dz| per row.
 struct Remainder {
     Zonotope x_mid, y_mid;
     Tensor x_rad, y_rad;
 };
 
-/// The box [-radius, radius] as a zonotope (CORA's zonotope(interval(-r, r))).
+/// The box [-radius, radius] as a zonotope.
 Zonotope aux_box(const Tensor &radius) {
     return Zonotope(radius.zeros_like().squeeze(-1), radius.diag());
 }
@@ -109,7 +113,7 @@ void aux_rows(const std::vector<std::optional<Range>> &H, int64_t count, int64_t
 
 /// The remainder of the system `sys` (the whole one or a subsystem) over the sets Rx of its
 /// states, Ry_cor + Ry_add of its algebraic variables and Uz of its inputs, all relative to the
-/// point (p_x, p_y, p_u): CORA's body of priv_linError_mixed_noInt for one system.
+/// point (p_x, p_y, p_u).
 Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor &p_y,
                         const Tensor &p_u, const Zonotope &Rx, const Zonotope &Ry_cor,
                         const Zonotope &Ry_add, const std::optional<Zonotope> &Uz,
@@ -126,7 +130,7 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
         Range(aux_col(dx.inf()) + p_x, aux_col(dx.sup()) + p_x),
         Range(aux_col(dy.inf()) + p_y, aux_col(dy.sup()) + p_y),
         du ? Range(aux_col(du->inf()) + p_u, aux_col(du->sup()) + p_u) : Range(p_u));
-    // the set of (x, y, u) of CORA: the center of the added y is one more generator of y
+    // the set of (x, y, u): the center of the added y is one more generator of y
     std::vector<Tensor> y_gens{Ry_cor.generators().matrix_transpose()};
     const std::vector<double> add_c = Ry_add.center().data();
     if (std::any_of(add_c.begin(), add_c.end(), [](double v) { return v != 0.0; })) {
@@ -240,6 +244,28 @@ Parts aux_composed(const DaeLinearized &lin, const Zonotope &R, const Zonotope &
             error_y};
 }
 
+/// The algebraic variables not correlated to R: the assumed error of g and the inputs, mapped by
+/// -F^-1.
+Zonotope aux_uncorrelated(const DaeLinearized &lin, const Zonotope &V_y,
+                          const std::optional<Zonotope> &U0, const Tensor &minus_F_inv) {
+    Zonotope uncorrelated = V_y;
+    if (U0) {
+        uncorrelated = uncorrelated + (*U0).linear_map(lin.E);
+    }
+    return uncorrelated.linear_map(minus_F_inv);
+}
+
+/// The algebraic variables over the step: -F^-1 (g0 + D R + E U + error of g) + y*.
+Zonotope aux_algebraic(const DaeLinearized &lin, const Zonotope &R, const Zonotope &error_y,
+                       const std::optional<Zonotope> &U0, const Tensor &minus_F_inv,
+                       const alg::DaeLinearization &alg) {
+    Zonotope u_part = R.linear_map(lin.D) + lin.g_star;
+    if (U0) {
+        u_part = u_part + (*U0).linear_map(lin.E);
+    }
+    return ((u_part + error_y).linear_map(minus_F_inv) + lin.y_star).reduce(alg.zonotope_order);
+}
+
 } // namespace
 
 
@@ -251,25 +277,19 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
                             const Zonotope &V_y, const std::optional<Zonotope> &U0,
                             const DaeDecomposition *decomposition,
                             const alg::DaeLinearization &alg) {
-    // the algebraic set: the part that depends on R, and the rest
+    // 1. -F^-1 maps the linearized g to the algebraic variables
     const Tensor minus_F_inv = lin.F_inv * -1.0;
+    // 2. the part of the algebraic variables that depends on R
     const Zonotope R_y_cor = (R.linear_map(lin.D) + lin.g_star).linear_map(minus_F_inv);
-    Zonotope uncorrelated = V_y;
-    if (U0) {
-        uncorrelated = uncorrelated + (*U0).linear_map(lin.E);
-    }
-    const Zonotope R_y_add = uncorrelated.linear_map(minus_F_inv);
-    // the error of the flow, of f and of g
+    // 3. the part that does not: the assumed error of g and the inputs
+    const Zonotope R_y_add = aux_uncorrelated(lin, V_y, U0, minus_F_inv);
+    // 4. the error of the flow, of f and of g
     const Parts error = decomposition
                             ? aux_composed(lin, R, R_y_cor, R_y_add, U0, *decomposition, alg)
                             : aux_whole(sys, lin, R, R_y_cor, R_y_add, U0, alg);
-    // the algebraic variables over the step, and the bounds
-    Zonotope u_part = R.linear_map(lin.D) + lin.g_star;
-    if (U0) {
-        u_part = u_part + (*U0).linear_map(lin.E);
-    }
-    const Zonotope algebraic =
-        ((u_part + error.y).linear_map(minus_F_inv) + lin.y_star).reduce(alg.zonotope_order);
+    // 5. the algebraic variables over the step
+    const Zonotope algebraic = aux_algebraic(lin, R, error.y, U0, minus_F_inv, alg);
+    // 6. the error set and the bounds of the errors
     return {error.set, aux_bound(error.set), aux_bound(error.x), aux_bound(error.y), algebraic};
 }
 
