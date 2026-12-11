@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
-# Last update:   09-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -331,6 +331,22 @@ class Plot(unittest.TestCase):
             cora.plotting.plot(self.X0, ax=self.ax, step=0, time_points=True) if False else \
                 cora.plotting.plot(self.sys.reach(self.X0, time_step=0.1, t_final=0.5), ax=self.ax, step=0)
         self.assertIn("step must be at least 1", str(caught.exception))
+
+    def test_zorder_and_runs_at_their_own_times(self):
+        # a reachable set, a box moved below it, and a run at uneven times
+        ax = self.ax
+        R = self.sys.reach(self.X0, time_step=0.1, t_final=1.0)
+        cora.plotting.plot_over_time(R, 0, ax=ax)
+        box = cora.sets.Interval(np.array([0.0, 0.5]), np.array([1.0, 1.5]))
+        patch = cora.plotting.plot(box, ax=ax, zorder=0)
+        run = cora.dynamics.Trajectory(x=np.array([[1.0], [2.0], [3.0]]), t=[0.0, 0.1, 1.0])
+        cora.plotting.plot_over_time(run, 0, ax=ax)
+        layers = ax._cora_figure.layers()
+        # the box goes under the reachable set, in matplotlib and in the core
+        self.assertEqual([layer["zorder"] for layer in layers], [1, 0, 4])
+        self.assertEqual(patch.get_zorder(), 0)
+        # the run is drawn at its own times, not at a mean step
+        np.testing.assert_allclose(layers[2]["polygons"][0][:, 0], [0.0, 0.1, 1.0])
 
 
 class Dimensions(unittest.TestCase):

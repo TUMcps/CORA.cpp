@@ -5,13 +5,13 @@
 // convex hull, in one as a bar; the colors come from the options, else from the scheme of
 // use_cora_colors. A reachable set draws its time-interval sets ("ti") or time-point sets ("tp"),
 // every step-th one; plot_over_time draws a dimension against time (a rectangle per time-interval
-// set, a line per trajectory). A specification is drawn in one style: red for an unsafe set, green
-// for a safe set or an invariant; the set is drawn, a polytope as a region whose edge lies on its
-// rows only and whose fill is lighter where it is unbounded, any other set with its own plot;
-// edge_overlay adds a dashed copy of every edge above all layers. Raises Error::wrong_value if dims
-// has too few or too many dimensions or names one the data lack, if the figure has the other
-// dimension (2 or 3), if options.set is neither "ti" nor "tp", if options.step is below 1, or if
-// the reachable set has no sets or no time step where the plot needs one.
+// set, a line per trajectory). A specification is red if unsafe, green if safe or an invariant; a
+// polytope is a region whose edge lies on its rows only, lighter where unbounded, any other set has
+// its own plot; edge_overlay adds a dashed copy of every edge above all layers, zorder moves the
+// layers of a call in the stack. Raises Error::wrong_value if dims has too few or too many
+// dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if
+// options.set is neither "ti" nor "tp", if options.step is below 1, or if the reachable set has no
+// sets or no step times where the plot needs them.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -21,6 +21,7 @@
 //           plot(fig, points, dims, options);
 //           plot_over_time(fig, R, dim, options);
 //           plot_over_time(fig, x, dim, time_step, options);
+//           plot_over_time(fig, T, dim, options);
 //           plot_rand_point(fig, S, dims, N, rng, options);
 //           use_cora_colors(scheme);
 //
@@ -30,6 +31,7 @@
 //           R - a reachable set
 //           spec - a specification
 //           x - trajectories, x[k] the points (N, n) at time k
+//           T - trajectories with their times, as simulate returns them
 //           points - points (N, n)
 //           dims - the one, two or three dimensions to show (0-based)
 //           dim - the dimension to show over time (0-based)
@@ -48,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
@@ -57,6 +59,7 @@
 
 #include "cora/global/plot/plot.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
@@ -350,14 +353,27 @@ std::vector<Point> aux_ranges(const std::vector<S> &sets, int64_t dim) {
     return ranges;
 }
 
-// The seconds of a ReachSet are known only if the algorithm recorded its step.
-template <class S>
-double aux_time_step(const ReachSet<S> &R) {
-    if (!(R.time_step > 0)) {
-        CORA_FAIL(Error::wrong_value, "plot_over_time: the reachable set has no time_step; the "
-                                      "algorithms of reach set it, or set R.time_step");
+// The times 0, step, ..., (count - 1) step.
+std::vector<double> aux_multiples(std::size_t count, double step) {
+    std::vector<double> times(count);
+    for (std::size_t k = 0; k < count; ++k) {
+        times[k] = static_cast<double>(k) * step;
     }
-    return R.time_step;
+    return times;
+}
+
+// The count step times: multiples of time_step, else the adaptive times R.time if recorded.
+template <class S>
+std::vector<double> aux_step_times(const ReachSet<S> &R, std::size_t count) {
+    if (R.time_step > 0) {
+        return aux_multiples(count, R.time_step);
+    }
+    if (R.time.size() < count) {
+        CORA_FAIL(Error::wrong_value, "plot_over_time: the reachable set has neither a time_step "
+                                      "nor the step times R.time; the algorithms of reach set "
+                                      "them, or set R.time_step");
+    }
+    return R.time;
 }
 
 
@@ -418,14 +434,15 @@ void aux_add_time_points(Figure &fig, const ReachSet<S> &R, const PlotDims &dims
 
 // Over its time interval a set is a rectangle; a time-point set is a vertical line.
 template <class S>
-std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim, double dt,
-                                     bool intervals, int64_t step) {
+std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim,
+                                     const std::vector<double> &times, bool intervals,
+                                     int64_t step) {
     std::vector<Outline> shapes;
     const std::vector<Point> ranges = aux_ranges(sets, dim);
     const std::size_t batch = sets.empty() ? 1 : ranges.size() / sets.size();
     for (std::size_t i = 0; i < ranges.size(); i += batch * static_cast<std::size_t>(step)) {
         const std::size_t k = i / batch;
-        const double t0 = static_cast<double>(k) * dt, t1 = t0 + dt;
+        const double t0 = times[k], t1 = intervals ? times[k + 1] : t0;
         for (std::size_t b = 0; b < batch; ++b) {
             const double lo = ranges[i + b][0], hi = ranges[i + b][1];
             if (intervals) {
@@ -474,15 +491,15 @@ std::vector<Outline> aux_lines(const std::vector<std::vector<Point>> &at) {
     return lines;
 }
 
-// A trajectory j over the time axis: the value of its first coordinate at each time.
+// A trajectory j over the time axis: the value of its first coordinate at each of the times.
 std::vector<Outline> aux_lines_over_time(const std::vector<std::vector<Point>> &at,
-                                         double time_step) {
+                                         const std::vector<double> &times) {
     std::vector<Outline> lines;
     for (std::size_t j = 0; j < at[0].size(); ++j) {
         Outline line;
         line.reserve(at.size());
         for (std::size_t k = 0; k < at.size(); ++k) {
-            line.push_back({static_cast<double>(k) * time_step, at[k][j][0]});
+            line.push_back({times[k], at[k][j][0]});
         }
         lines.push_back(std::move(line));
     }
@@ -498,18 +515,25 @@ void aux_add_lines(Figure &fig, std::vector<Outline> lines, const PlotOptions &o
     }
 }
 
-// With the option edge_overlay, adds dashed copies of the edges of the layers a plot call added.
-struct EdgeOverlay {
+// The options on all layers of a call: zorder moves them, then edge_overlay copies their edges.
+struct NewLayers {
     Figure &fig;
-    bool on;
+    const PlotOptions &options;
     std::size_t first;
     int exceptions = std::uncaught_exceptions();
-    EdgeOverlay(Figure &f, const PlotOptions &options)
-        : fig(f), on(options.edge_overlay), first(f.layers().size()) {}
-    EdgeOverlay(const EdgeOverlay &) = delete;
-    EdgeOverlay &operator=(const EdgeOverlay &) = delete;
-    ~EdgeOverlay() {
-        if (on && std::uncaught_exceptions() == exceptions) {
+    NewLayers(Figure &f, const PlotOptions &o) : fig(f), options(o), first(f.layers().size()) {}
+    NewLayers(const NewLayers &) = delete;
+    NewLayers &operator=(const NewLayers &) = delete;
+    ~NewLayers() {
+        if (std::uncaught_exceptions() != exceptions) {
+            return;
+        }
+        if (options.zorder) {
+            for (std::size_t i = first; i < fig.layers().size(); ++i) {
+                fig.layer(i).zorder = *options.zorder;
+            }
+        }
+        if (options.edge_overlay) {
             fig.edge_overlay_layers(first);
         }
     }
@@ -574,9 +598,10 @@ void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
         rows.push_back({h.normal, h.b});
     }
     const Color face = aux_bounded(plot_rows) ? style.face : style.face_light;
-    fig.add_region(std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
-                   options.face_color.value_or(options.color.value_or(face)), options.label,
-                   style.name);
+    Figure::Layer &region = fig.add_region(
+        std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
+        options.face_color.value_or(options.color.value_or(face)), options.label, style.name);
+    region.line_width = options.line_width.value_or(region.line_width);
 }
 
 } // namespace
@@ -604,7 +629,7 @@ void use_cora_colors(const std::string &scheme) {
 void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
-    const EdgeOverlay overlay(fig, options);
+    const NewLayers added(fig, options);
     // 2. outline, fill and opacity
     const SetColors colors = aux_set_colors(fig, options);
     // 3. the fill, if asked for
@@ -627,7 +652,7 @@ template <class S>
 void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims, 3, 2);
-    const EdgeOverlay overlay(fig, options);
+    const NewLayers added(fig, options);
     // 2. the sets that are drawn
     const std::vector<S> &sets = aux_sets(R, options);
     // 3. fill and outline have one color
@@ -650,17 +675,17 @@ template <class S>
 void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOptions &options) {
     // 1. the axes: time and dimension
     aux_time_axes(fig, dim);
-    const EdgeOverlay overlay(fig, options);
+    const NewLayers added(fig, options);
     // 2. the sets that are drawn
     const std::vector<S> &sets = aux_sets(R, options);
-    // 3. the length of a step
-    const double dt = aux_time_step(R);
-    // 4. fill and outline have one color
-    const Color color = aux_reach_color(fig, options);
-    // 5. rectangles over time intervals, else lines
+    // 3. rectangles over time intervals, else lines
     const bool intervals = options.set == "ti" && !R.time_interval.empty();
+    // 4. the times of the steps: a set over a step ends where the next begins
+    const std::vector<double> times = aux_step_times(R, sets.size() + (intervals ? 1 : 0));
+    // 5. fill and outline have one color
+    const Color color = aux_reach_color(fig, options);
     // 6. the shape of each set over time
-    std::vector<Outline> shapes = aux_time_shapes(sets, dim, dt, intervals, options.step);
+    std::vector<Outline> shapes = aux_time_shapes(sets, dim, times, intervals, options.step);
     // 7. rectangles are united into one region; lines are not filled
     aux_add_reach_layer(fig, std::move(shapes), color, options.filled && intervals, options);
 }
@@ -669,12 +694,24 @@ void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, doub
                     const PlotOptions &options) {
     // 1. the axes: time and dimension
     aux_time_axes(fig, dim);
+    const NewLayers added(fig, options);
     // 2. the step places the trajectories on the time axis
     aux_check_time_step(time_step);
     // 3. the values at each time
     const std::vector<std::vector<Point>> at = aux_trajectory(x, {dim, dim}, "plot_over_time");
     // 4. a line per trajectory over time
-    aux_add_lines(fig, aux_lines_over_time(at, time_step), options);
+    aux_add_lines(fig, aux_lines_over_time(at, aux_multiples(at.size(), time_step)), options);
+}
+
+void plot_over_time(Figure &fig, const Trajectory &T, int64_t dim, const PlotOptions &options) {
+    // 1. the axes: time and dimension
+    aux_time_axes(fig, dim);
+    const NewLayers added(fig, options);
+    // 2. the values at each time point
+    const std::vector<std::vector<Point>> at =
+        aux_trajectory(T.points(), {dim, dim}, "plot_over_time");
+    // 3. a line per trajectory over its own times
+    aux_add_lines(fig, aux_lines_over_time(at, T.t()), options);
 }
 
 void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
@@ -694,7 +731,7 @@ void plot(Figure &fig, const Specification &spec, const PlotDims &dims,
     const SpecStyle style = aux_spec_style(spec);
     // 3. a polytope is one region: its rows give the edge and the face
     if (spec.set().is<Polytope>()) {
-        const EdgeOverlay overlay(fig, options);
+        const NewLayers added(fig, options);
         return aux_add_spec_region(fig, spec.set().as<Polytope>(), dims, style, options);
     }
     // 4. any other set is drawn by its own plot, in the style
@@ -705,6 +742,7 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims,
           const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
+    const NewLayers added(fig, options);
     // 2. the points at each time, as plane points
     const std::vector<std::vector<Point>> at = aux_trajectory(x, dims, "plot");
     // 3. a line per trajectory through its points over time
@@ -714,6 +752,7 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims,
 void plot(Figure &fig, const Tensor &points, const PlotDims &dims, const PlotOptions &options) {
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
+    const NewLayers added(fig, options);
     // 2. points must be a matrix
     if (points.ndim() != 2) {
         CORA_FAIL(Error::wrong_value, "plot: points must be a matrix (N, n) without batch "

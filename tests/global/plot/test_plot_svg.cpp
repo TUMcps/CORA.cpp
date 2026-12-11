@@ -1,10 +1,10 @@
 // test_plot_svg - plot: sets, reachable sets, specifications and trajectories into a figure, the
 //
-// color schemes, and the layers a wrapper takes out of it
+// color schemes, the layers a wrapper takes out of it, zorder, and plots over the times given
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -12,9 +12,11 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
@@ -24,9 +26,11 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -252,6 +256,43 @@ void trajectories_and_points(const std::string &b) {
     check(has(svg, "simulations"), b + ": legend entry");
 }
 
+void zorder_moves_the_layers_of_a_call(const std::string &b) {
+    use_cora_colors("CORA:default");
+    Figure fig;
+    plot_over_time(fig, oscillator(), 0);
+    plot(fig, Zonotope(test::vec({1, 0}), Tensor({{0.5, 0}, {0, 0.1}})), {0, 1},
+         {.edge_overlay = true, .zorder = 0});
+    const std::vector<Figure::Layer> &l = fig.layers();
+    check(l.size() == 3 && l[0].zorder == 1 && l[1].zorder == 0 && l[2].zorder == 5,
+          b + ": the set goes under the reachable set, its dashed edge stays on top");
+    Figure lines;
+    plot(lines, std::vector<Tensor>{Tensor({{0, 0}}), Tensor({{1, 1}})}, {0, 1}, {.zorder = 7});
+    check(lines.layers()[0].zorder == 7, b + ": lines too");
+}
+
+void over_time_at_the_times_given(const std::string &b) {
+    // trajectories at uneven times (simulate's dense output) are drawn at those times
+    Figure fig;
+    const Trajectory T(std::nullopt, Tensor({{1}, {2}, {3}, {4}}), std::nullopt, {0, 0.1, 0.5, 2});
+    plot_over_time(fig, T, 0);
+    const Outline &line = fig.layers()[0].polygons[0];
+    check(line.size() == 4 && line[1][0] == 0.1 && line[2][0] == 0.5 && line[3] == Point{2, 4},
+          b + ": a trajectory over its own times");
+    // a reachable set of an adaptive step size spans its step times
+    const Zonotope Z(test::vec({0}), Tensor({{1}}));
+    ReachSet<> R{.time_interval = {Z, Z}, .time = {0, 0.5, 2}};
+    Figure adaptive;
+    plot_over_time(adaptive, R, 0);
+    double right = 0;
+    for (const Point &p : adaptive.layers()[0].polygons[0]) {
+        right = std::max(right, p[0]);
+    }
+    check(right == 2, b + ": the sets end at the last step time");
+    R.time.clear();
+    check(test::raises([&] { plot_over_time(adaptive, R, 0); }, Error::wrong_value),
+          b + ": without a time step or step times");
+}
+
 void a_wrapper_takes_the_layers_out(const std::string &b) {
     use_cora_colors("CORA:default");
     figure().clear();
@@ -355,6 +396,8 @@ int main() {
         a_specification_is_shaded_up_to_the_limits(b);
         trajectories_and_points(b);
         a_wrapper_takes_the_layers_out(b);
+        zorder_moves_the_layers_of_a_call(b);
+        over_time_at_the_times_given(b);
         plot_rejects_bad_dimensions(b);
         save_writes_the_file(b);
         labels_and_legend_render_in_the_svg(b);

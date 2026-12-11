@@ -14,6 +14,7 @@
 //           plot(spec, {0, 1});
 //           plot(x, {0, 1});
 //           plot_over_time(R, 0);
+//           plot_over_time(T, 0);
 //           figure().save("figure.svg");
 //           figure().save_tikz("figure.tikz");
 //           use_cora_colors("CORA:contDynamics");
@@ -23,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -120,6 +121,10 @@ struct PlotOptions {
     /// color and width, without a legend entry. The layer itself is drawn as without the option.
     bool edge_overlay = false;
 
+    /// Where the layers lie in the stack: the higher on top. Default: by what is drawn (regions 0,
+    /// reachable sets 1, their time points 2, sets 3, lines and points 4, edge overlays 5).
+    std::optional<int> zorder = std::nullopt;
+
     /// Reachable sets: which sets are drawn, "ti" (the time-interval sets) or "tp" (the time-point
     /// sets).
     std::string set = "ti";
@@ -154,7 +159,8 @@ void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotDims &dims = {0
           const PlotOptions &options = {});
 
 /// The dimension `dim` of R over time: each set is drawn as a rectangle from its time interval and
-/// its range, the time-point sets are vertical lines. Needs R.time_step.
+/// its range, the time-point sets are vertical lines. Needs R.time_step, or the step times R.time
+/// of an adaptive step size.
 template <class S>
 void plot_over_time(Figure &fig, const dynamics::ReachSet<S> &R, int64_t dim = 0,
                     const PlotOptions &options = {});
@@ -162,6 +168,11 @@ void plot_over_time(Figure &fig, const dynamics::ReachSet<S> &R, int64_t dim = 0
 /// The dimension `dim` of trajectories as `LinearSys::simulate` returns them over time, with
 /// `time_step` between two points: a line per trajectory.
 void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, double time_step,
+                    const PlotOptions &options = {});
+
+/// The dimension `dim` of trajectories over their times T.t(): a line per trajectory and
+/// realization (the dense output of simulate is drawn as it is, not at a mean step).
+void plot_over_time(Figure &fig, const dynamics::Trajectory &T, int64_t dim = 0,
                     const PlotOptions &options = {});
 
 /// N random points of S on the two dimensions `dims`, as dots.
@@ -300,6 +311,12 @@ template <class S>
 inline void plot_over_time(const dynamics::ReachSet<S> &R, int64_t dim = 0,
                            const PlotOptions &options = {}) {
     plot_over_time(figure(), R, dim, options);
+}
+
+/// The dimension dim of trajectories over time, into the current figure.
+inline void plot_over_time(const dynamics::Trajectory &T, int64_t dim = 0,
+                           const PlotOptions &options = {}) {
+    plot_over_time(figure(), T, dim, options);
 }
 
 /// Plots N random points of a set into a figure, in the dimensions dims.

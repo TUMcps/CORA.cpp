@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: SVG output has no CORA counterpart.
@@ -34,6 +34,7 @@
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -141,6 +142,21 @@ std::vector<double> aux_ticks(double lo, double hi) {
     std::vector<double> ticks;
     for (double t = std::ceil(lo / step) * step; t <= hi + numerics::kTickSlack * step; t += step) {
         ticks.push_back(t);
+    }
+    return ticks;
+}
+
+// The ticks given that lie within the limits, else about six chosen from them.
+std::vector<double> aux_ticks(const std::optional<std::vector<double>> &given, double lo,
+                              double hi) {
+    if (!given) {
+        return aux_ticks(lo, hi);
+    }
+    std::vector<double> ticks;
+    for (double t : *given) {
+        if (t >= lo && t <= hi) {
+            ticks.push_back(t);
+        }
     }
     return ticks;
 }
@@ -324,7 +340,7 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
     out << "<rect x=\"" << left << "\" y=\"" << top << "\" width=\"" << pw << "\" height=\"" << ph
         << "\" fill=\"none\" stroke=\"black\"/>\n";
     // The ticks of the x axis, with their numbers unless a grid shares them.
-    for (double t : aux_ticks(f.lim.x0, f.lim.x1)) {
+    for (double t : aux_ticks(fig.xticks, f.lim.x0, f.lim.x1)) {
         out << "<line x1=\"" << aux_num(f.X(t)) << "\" y1=\"" << top + ph << "\" x2=\""
             << aux_num(f.X(t)) << "\" y2=\"" << top + ph + 5 << "\" stroke=\"black\"/>\n";
         if (x_ticks) {
@@ -333,7 +349,7 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
         }
     }
     // The same for the y axis, on the left.
-    for (double t : aux_ticks(f.lim.y0, f.lim.y1)) {
+    for (double t : aux_ticks(fig.yticks, f.lim.y0, f.lim.y1)) {
         out << "<line x1=\"" << left - 5 << "\" y1=\"" << aux_num(f.Y(t)) << "\" x2=\"" << left
             << "\" y2=\"" << aux_num(f.Y(t)) << "\" stroke=\"black\"/>\n";
         if (y_ticks) {
@@ -355,12 +371,13 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
 
 // Zoom --------------------------------------------------------------------------------------------
 
-// The frame of an inset, with a tick on each side, and numbers if asked.
-void aux_inset_frame(std::ostringstream &out, const Frame &f, bool labels) {
+// The frame of an inset, with its ticks (the zoom's, else chosen), and numbers if asked.
+void aux_inset_frame(std::ostringstream &out, const Frame &f, const Figure::Zoom &z) {
+    const bool labels = z.tick_labels;
     out << "<rect x=\"" << aux_num(f.left) << "\" y=\"" << aux_num(f.top) << "\" width=\""
         << aux_num(f.pw) << "\" height=\"" << aux_num(f.ph)
         << "\" fill=\"none\" stroke=\"black\"/>\n";
-    for (double t : aux_ticks(f.lim.x0, f.lim.x1)) {
+    for (double t : aux_ticks(z.xticks, f.lim.x0, f.lim.x1)) {
         out << "<line x1=\"" << aux_num(f.X(t)) << "\" y1=\"" << aux_num(f.top + f.ph) << "\" x2=\""
             << aux_num(f.X(t)) << "\" y2=\"" << aux_num(f.top + f.ph + 3)
             << "\" stroke=\"black\"/>\n";
@@ -369,7 +386,7 @@ void aux_inset_frame(std::ostringstream &out, const Frame &f, bool labels) {
                 << "\" text-anchor=\"middle\" font-size=\"9\">" << aux_num(t) << "</text>\n";
         }
     }
-    for (double t : aux_ticks(f.lim.y0, f.lim.y1)) {
+    for (double t : aux_ticks(z.yticks, f.lim.y0, f.lim.y1)) {
         out << "<line x1=\"" << aux_num(f.left - 3) << "\" y1=\"" << aux_num(f.Y(t)) << "\" x2=\""
             << aux_num(f.left) << "\" y2=\"" << aux_num(f.Y(t)) << "\" stroke=\"black\"/>\n";
         if (labels) {
@@ -411,7 +428,7 @@ void aux_zoom(std::ostringstream &out, const Figure &fig, const Frame &f, const 
         aux_layer(out, zf, *layer);
     }
     out << "</g>\n";
-    aux_inset_frame(out, zf, z.tick_labels);
+    aux_inset_frame(out, zf, z);
 }
 
 
@@ -462,8 +479,9 @@ JointLegend aux_joint_legend(const FigureGrid &grid) {
         labels.push_back(l->label);
         text = std::max(text, aux_text_width(l->label));
     }
-    // columns as many as fit the width of the drawing (96 pixels to the inch)
-    j.columns = FigureGrid::legend_columns(labels, grid.width / 96 * 2.54);
+    // the columns asked for, else as many as fit the width of the drawing (96 pixels to the inch)
+    j.columns = grid.legend_ncols > 0 ? grid.legend_ncols
+                                      : FigureGrid::legend_columns(labels, grid.width / 96 * 2.54);
     j.column_width = 14 + 6 + text + 16;
     const int rows = (static_cast<int>(labels.size()) + j.columns - 1) / j.columns;
     j.w = 8 + j.column_width * j.columns;

@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -271,7 +271,7 @@ void the_tikz_has_one_style_per_region() {
           "the styles come right after \\begin{tikzpicture}");
     check(count(text, "\\pgfplotsset{") == 1, "in one block");
     check(has(text, "unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line "
-                    "width=1.2pt}"),
+                    "width=0.48pt}"),
           "unsafe: the style");
     check(has(text, "safe1/.style={draw=CORAcolorSafe, fill=CORAcolorSafeLight"),
           "safe: the style");
@@ -283,12 +283,12 @@ void the_tikz_has_one_style_per_region() {
           "the colors are written once: in the style, not in the plots");
 }
 
-// On axes about -1..1 the unsafe halfspace x <= 1 has a face beyond them and an edge at x = 1.
+// Unclipped, on axes about -0.55..0.55, the unsafe x <= 1 has a face beyond them and edge at x = 1.
 void the_tikz_edge_lies_on_the_row_only() {
     Figure fig;
     plot(fig, Zonotope(test::vec({0, 0}), Tensor({{0.5, 0}, {0, 0.5}})), {0, 1});
     plot(fig, Specification::unsafe_set(test::halfspace(test::column({1, 0}), 1)), {0, 1});
-    const std::string text = fig.tikz({.thin = false});
+    const std::string text = fig.tikz({.thin = false, .clip = false});
     const std::size_t face = text.find("draw=none"), edge = text.find("fill=none");
     check(face != std::string::npos && edge != std::string::npos, "both passes");
     const std::string edge_text = text.substr(edge, text.find("};", edge) - edge);
@@ -370,13 +370,15 @@ void a_group_writes_a_file_per_cell() {
     const std::size_t first = text.find("\\input{test_plot_region_group_0_0.tex}"),
                       second = text.find("\\input{test_plot_region_group_0_1.tex}");
     check(has(text, "legend to name=" + name + ", legend columns=2") &&
-              has(text, "\\ref{" + name + "}") && count(text, "\\addlegendentry") == 2,
+              has(text, "\\pgfplotslegendfromname{" + name + "}") &&
+              count(text, "\\addlegendentry") == 2,
           "one joint legend with two columns");
     check(second > text.find("\\addlegendentry{floor}") &&
               text.find("\\addlegendentry{wall}") < text.find("\\addlegendentry{floor}") &&
               first < text.find("\\addlegendimage{unsafe1, area legend}"),
           "its entries follow the input of the first cell, in the order they appear");
-    check(text.find("\\ref{") > text.find("\\end{groupplot}") && !has(text, "legend pos"),
+    check(text.find("\\pgfplotslegendfromname{") > text.find("\\end{groupplot}") &&
+              !has(text, "legend pos"),
           "the node is below the group, and no axes has a legend of its own");
     // per-axes legends: each cell's entries follow its input
     grid.joint_legend = false;
@@ -412,8 +414,11 @@ void a_joint_legend_names_each_label_once() {
     check(count(text, "\\addlegendentry") == 2 && has(text, "\\addlegendentry{other}") &&
               has(text, "legend to name=legend, legend columns=2"),
           "each label once, even where the legend of the cell is off");
-    check(count(text, "legend to name") == 1 && count(text, "\\ref{legend}") == 1, "one legend");
-    check(count(text, "forget plot") == 8, "no region plot has an entry of its own");
+    check(count(text, "legend to name") == 1 &&
+              count(text, "\\pgfplotslegendfromname{legend}") == 1,
+          "one legend");
+    // walls x <= 2 and x <= 3 cover the axes: their edges lie outside and are cut away
+    check(count(text, "forget plot") == 6, "no region plot has an entry of its own");
 }
 
 // The same label with another look keeps both entries and warns once.

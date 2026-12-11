@@ -1,7 +1,7 @@
 % pgfplots; CORA's colors and `plot filled` are those of cora-macs
 \begin{tikzpicture}
 \pgfplotsset{
-  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=0.48pt},
 }
 \begin{axis}[
   xlabel={$x_1$},
@@ -17,4 +17,4 @@
   \addlegendentry{unsafe set}
   \addplot[plot filled=CORAcolorBlue, forget plot] table[x=x, y=y] {snapshot_halfspace_files_3.dat};
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}%

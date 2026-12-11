@@ -18,4 +18,4 @@
   };
   \addlegendentry{reachable set}
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}%

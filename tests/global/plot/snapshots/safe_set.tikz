@@ -1,7 +1,7 @@
 % pgfplots; CORA's colors and `plot filled` are those of cora-macs
 \begin{tikzpicture}
 \pgfplotsset{
-  safe1/.style={draw=CORAcolorSafe, fill=CORAcolorSafeLight, line width=1.2pt},
+  safe1/.style={draw=CORAcolorSafe, fill=CORAcolorSafeLight, line width=0.48pt},
 }
 \begin{axis}[
   xlabel={$x_1$},
@@ -12,8 +12,8 @@
   legend cell align=left,
 ]
   \addplot[safe1, draw=none, forget plot] coordinates {
-    (-12.1,-12.1) (-11.1,-12.1) (1,0) (-11.1,12.1)
-    (-12.1,12.1) (-12.1,-12.1)
+    (-0.21,-1.21) (1,0) (-0.21,1.21) (-1.21,1.21)
+    (-1.21,-1.21) (-0.21,-1.21)
   };
   \addplot[safe1, fill=none, forget plot] coordinates {
     (-11.1,-12.1) (1,0) (-11.1,12.1)
@@ -25,4 +25,4 @@
     (-1,-1)
   };
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}%

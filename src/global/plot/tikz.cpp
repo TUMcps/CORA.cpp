@@ -3,7 +3,8 @@
 // A grid gives a groupplot. The styles of the regions (specifications) come right after
 // \begin{tikzpicture}, one named style per region, which its face and its edge both use; the face
 // is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. With
-// edge_overlay a dashed copy of the edge is a plot of its own at the end (forget plot). With
+// edge_overlay a dashed copy of the edge is a plot of its own at the end (forget plot). Paths are
+// cut to the axes with a margin (clip), then thinned. With
 // external_data a single figure writes tables of its coordinates, and a grid one file per cell
 // with the \addplot commands, which the groupplot \inputs; its legend entries follow the \input.
 //
@@ -22,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -60,7 +61,8 @@ namespace {
 
 // The colors cora-macs names, by their cora_color value, so that screen, SVG and TikZ agree.
 struct NamedColor {
-    std::string macro, identifier;
+    std::string macro;
+    Color value;
 };
 
 const std::vector<NamedColor> &aux_named_colors() {
@@ -73,12 +75,12 @@ const std::vector<NamedColor> &aux_named_colors() {
             "Highlight2 highlight2\n");
         // Each row is read into a color, with the names of CORA's and cora-macs's spelling.
         std::vector<NamedColor> colors;
-        NamedColor c;
-        while (table >> c.macro >> c.identifier) {
-            c.macro = "CORAcolor" + c.macro;
-            c.identifier = "CORA:" + c.identifier;
-            colors.push_back(c);
+        std::string macro, identifier;
+        while (table >> macro >> identifier) {
+            colors.push_back({"CORAcolor" + macro, cora_color("CORA:" + identifier)});
         }
+        // the lighter of two reachable sets (cora_color("CORA:reachSet", 2, 1))
+        colors.push_back({"CORAcolorReachSet2", cora_color("CORA:reachSet", 2, 1)});
         return colors;
     }();
     return all;
@@ -129,7 +131,7 @@ struct Writer {
     std::string style(const Figure::Layer &l) {
         const std::string name = l.style + std::to_string(++style_counts[l.style]);
         styles << "  " << name << "/.style={draw=" << color(l.edge) << ", fill=" << color(l.face)
-               << ", line width=" << aux_fixed(l.line_width, 3) << "pt},\n";
+               << ", line width=" << aux_fixed(0.4 * l.line_width, 3) << "pt},\n";
         return name;
     }
 
@@ -170,8 +172,8 @@ struct Writer {
     std::string color(const Color &c) {
         if (options.coramacs) {
             for (const NamedColor &named : aux_named_colors()) {
-                if (aux_same_color(c, cora_color(named.identifier))) {
-                    used[named.macro] = cora_color(named.identifier);
+                if (aux_same_color(c, named.value)) {
+                    used[named.macro] = named.value;
                     return named.macro;
                 }
             }
@@ -237,21 +239,95 @@ std::string aux_style(Writer &w, const Figure::Layer &l) {
     return text;
 }
 
-// The path of a polygon as the picture shows it: thinned, and closed by its first point.
-Path aux_path(const Outline &p, bool closed, const Axes &a, const TikzOptions &o) {
-    const Outline shown = o.thin ? thin_polygon(p,
-                                                {o.thin_tolerance * (a.lim.x1 - a.lim.x0),
-                                                 o.thin_tolerance * (a.lim.y1 - a.lim.y0)},
-                                                closed)
-                                 : p;
-    Path path;
-    for (const Point &v : shown) {
-        path.push_back({v[0], v[1], 0});
+
+// Clipping ----------------------------------------------------------------------------------------
+
+// The box of the axes, widened by a twentieth of each range: the edges cut there lie outside.
+struct ClipBox {
+    double x0, x1, y0, y1;
+    bool contains(const Point &v) const {
+        return v[0] >= x0 && v[0] <= x1 && v[1] >= y0 && v[1] <= y1;
     }
-    if (closed && shown.size() >= 3) {
-        path.push_back(path.front());
+};
+
+ClipBox aux_clip_box(const Axes &a) {
+    const double margin = 0.05;
+    const double mx = margin * (a.lim.x1 - a.lim.x0), my = margin * (a.lim.y1 - a.lim.y0);
+    return {a.lim.x0 - mx, a.lim.x1 + mx, a.lim.y0 - my, a.lim.y1 + my};
+}
+
+// A closed polygon cut to the box, side by side (unchanged if it lies within).
+Outline aux_clip_polygon(const Outline &p, const ClipBox &box) {
+    if (std::all_of(p.begin(), p.end(), [&](const Point &v) { return box.contains(v); })) {
+        return p;
     }
-    return path;
+    Outline cut = Figure::clip_region(p, {1, 0}, box.x0, 1);
+    cut = Figure::clip_region(cut, {1, 0}, box.x1, -1);
+    cut = Figure::clip_region(cut, {0, 1}, box.y0, 1);
+    return Figure::clip_region(cut, {0, 1}, box.y1, -1);
+}
+
+// The pieces of an open path that may show: the runs of segments whose bounding box meets the box.
+std::vector<Outline> aux_clip_line(const Outline &p, const ClipBox &box) {
+    auto meets = [&](const Point &u, const Point &v) {
+        return std::max(u[0], v[0]) >= box.x0 && std::min(u[0], v[0]) <= box.x1 &&
+               std::max(u[1], v[1]) >= box.y0 && std::min(u[1], v[1]) <= box.y1;
+    };
+    std::vector<Outline> pieces;
+    Outline piece;
+    for (std::size_t i = 0; i + 1 < p.size(); ++i) {
+        if (meets(p[i], p[i + 1])) {
+            if (piece.empty()) {
+                piece.push_back(p[i]);
+            }
+            piece.push_back(p[i + 1]);
+        } else if (!piece.empty()) {
+            pieces.push_back(std::move(piece));
+            piece.clear();
+        }
+    }
+    if (!piece.empty()) {
+        pieces.push_back(std::move(piece));
+    }
+    return pieces;
+}
+
+// The paths of a polygon as shown: cut to the axes (a line may fall apart), thinned, closed.
+std::vector<Path> aux_paths(const Outline &p, bool closed, const Axes &a, const TikzOptions &o) {
+    std::vector<Outline> parts = {p};
+    if (o.clip && a.lim.x1 > a.lim.x0 && a.lim.y1 > a.lim.y0) {
+        parts = closed ? std::vector<Outline>{aux_clip_polygon(p, aux_clip_box(a))}
+                       : aux_clip_line(p, aux_clip_box(a));
+    }
+    // each piece thinned at the tolerance relative to the axes, then as a path
+    std::vector<Path> paths;
+    for (const Outline &part : parts) {
+        if (part.empty()) {
+            continue;
+        }
+        const Outline shown = o.thin ? thin_polygon(part,
+                                                    {o.thin_tolerance * (a.lim.x1 - a.lim.x0),
+                                                     o.thin_tolerance * (a.lim.y1 - a.lim.y0)},
+                                                    closed)
+                                     : part;
+        Path path;
+        for (const Point &v : shown) {
+            path.push_back({v[0], v[1], 0});
+        }
+        if (closed && shown.size() >= 3) {
+            path.push_back(path.front());
+        }
+        paths.push_back(std::move(path));
+    }
+    return paths;
+}
+
+// Appends the paths of a polygon to `paths`.
+void aux_add_paths(std::vector<Path> &paths, const Outline &p, bool closed, const Axes &a,
+                   const TikzOptions &o) {
+    for (Path &path : aux_paths(p, closed, a, o)) {
+        paths.push_back(std::move(path));
+    }
 }
 
 // The points of a scatter layer as they are: thinning is for paths, it would drop marks.
@@ -275,6 +351,13 @@ std::string aux_coordinate(const std::array<double, 3> &p, bool three, const Axe
 void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
                  const std::vector<Path> &paths, bool three, const Axes &a,
                  const std::string &label) {
+    // everything cut away: only the legend entry, as an image of its own
+    if (paths.empty()) {
+        if (w.legend && !label.empty()) {
+            w.entry(out, options, options, label, false);
+        }
+        return;
+    }
     const std::string cmd = three ? "\\addplot3" : "\\addplot";
     const std::string names = three ? "x y z" : "x y";
     const std::string jump = paths.size() > 1 ? ", unbounded coords=jump" : "";
@@ -333,9 +416,9 @@ void aux_polygon_layer(std::ostringstream &out, Writer &w, const Figure::Layer &
     std::vector<Path> dots;
     for (const Outline &p : l.polygons) {
         if (p.size() == 1) {
-            dots.push_back(aux_path(p, false, a, w.options));
+            dots.push_back(aux_marks(p));
         } else {
-            paths.push_back(aux_path(p, p.size() >= 3, a, w.options));
+            aux_add_paths(paths, p, p.size() >= 3, a, w.options);
         }
     }
     if (!paths.empty()) {
@@ -397,10 +480,10 @@ std::vector<Path> aux_edge_paths(const Figure::RegionShape &shape, const Axes &a
     std::vector<Path> edges;
     edges.reserve(shape.lines.size() + shape.loops.size());
     for (const Outline &p : shape.lines) {
-        edges.push_back(aux_path(p, false, a, w.options));
+        aux_add_paths(edges, p, false, a, w.options);
     }
     for (const Outline &p : shape.loops) {
-        edges.push_back(aux_path(p, true, a, w.options));
+        aux_add_paths(edges, p, true, a, w.options);
     }
     return edges;
 }
@@ -413,7 +496,7 @@ void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l
     std::vector<Path> faces;
     faces.reserve(shape.faces.size());
     for (const Outline &p : shape.faces) {
-        faces.push_back(aux_path(p, true, a, w.options));
+        aux_add_paths(faces, p, true, a, w.options);
     }
     const std::vector<Path> edges = aux_edge_paths(shape, a, w);
     // the face has no edge, the edge no fill
@@ -437,7 +520,7 @@ void aux_region_edge_layer(std::ostringstream &out, Writer &w, const Figure::Lay
     const std::vector<Path> edges = aux_edge_paths(aux_region_shape(l, a), a, w);
     if (!edges.empty()) {
         aux_addplot(out, w,
-                    "draw=" + w.color(l.edge) + ", line width=" + aux_fixed(l.line_width, 3) +
+                    "draw=" + w.color(l.edge) + ", line width=" + aux_fixed(0.4 * l.line_width, 3) +
                         "pt, dashed, fill=none",
                     edges, false, a, "");
     }
@@ -477,7 +560,7 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
                             (std::abs(l.line_width - 1) > numerics::kPlotEqual
                                  ? ", line width=" + aux_fixed(0.4 * l.line_width, 3) + "pt"
                                  : ""),
-                        {aux_path(l.polygons[0], false, a, w.options)}, false, a, l.label);
+                        aux_paths(l.polygons[0], false, a, w.options), false, a, l.label);
             break;
         case Figure::Kind::points:
             aux_addplot(out, w,
@@ -513,9 +596,24 @@ std::string aux_legend_pos(const Figure &fig, const Axes &a) {
     return k == 0 ? "" : std::string("legend pos=") + names[k];
 }
 
-// The options of one axes: its texts, its limits, and what a group shares.
+// The positions of ticks as pgfplots reads them: {t1, t2, ...}.
+std::string aux_ticks(const std::vector<double> &ticks, int decimals) {
+    std::string text;
+    for (std::size_t i = 0; i < ticks.size(); ++i) {
+        text += (i ? ", " : "") + aux_fixed(ticks[i], decimals);
+    }
+    return "{" + text + "}";
+}
+
+// The style of a legend, if the options give one.
+std::string aux_legend_style(const TikzOptions &options) {
+    return options.legend_options.empty() ? "" : "legend style={" + options.legend_options + "}";
+}
+
+// The options of one axes: its texts, its limits and ticks, and what a group shares.
 std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, bool y_label,
-                             bool joint, const std::string &legend_options) {
+                             bool joint, const std::string &legend_options,
+                             const TikzOptions &options) {
     std::vector<std::string> o;
     if (!fig.title.empty()) {
         o.push_back("title={" + fig.title + "}");
@@ -531,8 +629,16 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
     }
     o.push_back("xmin=" + aux_fixed(a.lim.x0, a.dx) + ", xmax=" + aux_fixed(a.lim.x1, a.dx));
     o.push_back("ymin=" + aux_fixed(a.lim.y0, a.dy) + ", ymax=" + aux_fixed(a.lim.y1, a.dy));
+    if (fig.xticks) {
+        o.push_back("xtick=" + aux_ticks(*fig.xticks, a.dx));
+    }
+    if (fig.yticks) {
+        o.push_back("ytick=" + aux_ticks(*fig.yticks, a.dy));
+    }
     // the frame, the ticks and their labels lie above the layers (regions reach the frame)
-    o.emplace_back("axis on top");
+    if (options.axis_on_top) {
+        o.emplace_back("axis on top");
+    }
     if (fig.dimension == 3) {
         o.push_back("zmin=" + aux_fixed(a.lim.z0, a.dz) + ", zmax=" + aux_fixed(a.lim.z1, a.dz));
         o.push_back("view={" + aux_fixed(fig.azimuth, 2) + "}{" + aux_fixed(fig.elevation, 2) +
@@ -547,6 +653,9 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
     // labels left-aligned, as matplotlib and the SVG export do (pgfplots centres them)
     if (fig.legend_on && !joint) {
         o.emplace_back("legend cell align=left");
+        if (!options.legend_options.empty()) {
+            o.push_back(aux_legend_style(options));
+        }
     }
     if (!legend_options.empty()) {
         o.push_back(legend_options);
@@ -597,13 +706,19 @@ std::string aux_zoom_inset(Writer &w, const Figure &fig, const Axes &main, const
     const Figure::Zoom &z = *fig.zoomed();
     const Figure::ZoomLayout lay = fig.zoom_layout(main.lim);
     const Axes a = aux_axes({z.x[0], z.x[1], z.y[0], z.y[1], 0, 0});
+    const TikzOptions &o = w.options;
+    // the keys of every axes, and the ticks if they are given
+    std::string extra = o.axis_on_top ? ", axis on top" : "";
+    extra += z.xticks ? ", xtick=" + aux_ticks(*z.xticks, a.dx) : "";
+    extra += z.yticks ? ", ytick=" + aux_ticks(*z.yticks, a.dy) : "";
+    extra += o.axis_options.empty() ? "" : ",\n  " + o.axis_options;
     std::ostringstream out;
     // the size of the inset is the distance of its two corners in the main axes
     out << "\\pgfpointdiff{\\pgfpointanchor{zoomAt" << tag << "}{center}}{\\pgfpointanchor{zoomTo"
         << tag << "}{center}}\\pgfgetlastxy{\\coraZoomW}{\\coraZoomH}\n";
     out << "\\begin{axis}[at={(zoomAt" << tag << ")}, anchor=south west, scale only axis,\n"
-        << "  width=\\coraZoomW, height=\\coraZoomH, axis background/.style={fill=white}, axis on "
-           "top,\n"
+        << "  width=\\coraZoomW, height=\\coraZoomH, axis background/.style={fill=white}" << extra
+        << ",\n"
         << "  xmin=" << aux_fixed(z.x[0], a.dx) << ", xmax=" << aux_fixed(z.x[1], a.dx)
         << ", ymin=" << aux_fixed(z.y[0], a.dy) << ", ymax=" << aux_fixed(z.y[1], a.dy)
         << ", scaled ticks=false"
@@ -665,7 +780,7 @@ double aux_group_width(const std::string &width, int cols) {
 
 // A grid of figures (or one) as a tikzpicture, and as a document if asked.
 std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int cols, bool share_x,
-                     bool share_y, bool joint_legend, const TikzOptions &options,
+                     bool share_y, bool joint_legend, int legend_ncols, const TikzOptions &options,
                      const std::string &table_prefix,
                      std::vector<std::pair<std::string, std::string>> *tables) {
     if (options.external_data && !tables) {
@@ -703,9 +818,14 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         size +=
             "  height=" + (options.height.empty() ? std::string("4cm") : options.height) + ",\n";
     }
+    // the keys that every axes takes, after the size
+    if (!options.axis_options.empty()) {
+        size += "  " + options.axis_options + ",\n";
+    }
     if (group) {
         body << "\\begin{groupplot}[\n  group style={\n    group size=" << cols << " by " << rows
-             << ",\n    horizontal sep=1.6cm, vertical sep=1.6cm";
+             << ",\n    horizontal sep=" << options.horizontal_sep
+             << ", vertical sep=" << options.vertical_sep;
         if (share_x) {
             body << ",\n    x descriptions at=edge bottom";
         }
@@ -736,10 +856,16 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         labels.push_back(entry.second);
     }
     const int columns =
-        w.joint ? FigureGrid::legend_columns(labels, aux_group_width(options.width, cols)) : 0;
-    const std::string legend_options = "  legend to name=" + legend_name +
-                                       ", legend columns=" + std::to_string(columns) +
-                                       ", legend cell align=left";
+        !w.joint ? 0
+        : legend_ncols > 0
+            ? legend_ncols
+            : FigureGrid::legend_columns(labels, aux_group_width(options.width, cols));
+    std::string legend_options = "  legend to name=" + legend_name +
+                                 ", legend columns=" + std::to_string(columns) +
+                                 ", legend cell align=left";
+    if (!options.legend_options.empty()) {
+        legend_options += ",\n  " + aux_legend_style(options);
+    }
     // Each figure is an axes of a single picture, or the next one of the group.
     for (std::size_t k = 0; k < figures.size(); ++k) {
         const Figure &fig = *figures[k];
@@ -748,7 +874,7 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         const bool holds_legend = w.joint && k == 0;
         const std::string opts =
             aux_axis_options(fig, a, !share_x || r == rows - 1, !share_y || c == 0, w.joint,
-                             holds_legend ? legend_options : "");
+                             holds_legend ? legend_options : "", options);
         if (group) {
             body << "\\nextgroupplot[\n" << opts << "]\n";
         } else {
@@ -783,20 +909,28 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
                                    group ? std::to_string(k + 1) : "");
         }
     }
-    // the joint legend: a node centred below the group
+    // the joint legend: a node centred below the group, under the labels of its last row
     if (w.joint) {
         const std::string last = "group c" + std::to_string(cols) + "r" + std::to_string(rows);
-        body << "\\path (group c1r" << rows << ".south west) -- (" << last
-             << ".south east) coordinate[midway] (jointlegend);\n"
-             << "\\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\\ref{" << legend_name
+        if (options.legend_at.empty()) {
+            body << "\\path (group c1r" << rows << ".outer south west) -- (" << last
+                 << ".outer south east) coordinate[midway] (jointlegend);\n";
+        } else {
+            body << "\\coordinate (jointlegend) at (" << options.legend_at << ");\n";
+        }
+        body << "\\node[anchor=north] at (jointlegend) {\\pgfplotslegendfromname{" << legend_name
              << "}};\n";
     }
-    body << "\\end{tikzpicture}\n";
+    // the % keeps the end of the line from adding a space where the file is \input
+    body << "\\end{tikzpicture}%\n";
     // The picture opens with the styles of all its regions, in one block.
     const std::string styles = w.styles.str();
     std::string picture = "\\begin{tikzpicture}\n";
     if (!styles.empty()) {
         picture += "\\pgfplotsset{\n" + styles + "}\n";
+    }
+    if (!options.font.empty()) {
+        picture += options.font + "\n";
     }
     picture += body.str();
     if (options.standalone) {
@@ -841,7 +975,7 @@ std::vector<const Figure *> aux_pointers(const std::vector<Figure> &cells) {
 // One figure is a picture of one axes.
 std::string Figure::tikz(const TikzOptions &options) const {
     // 1. the picture
-    return aux_tikz({this}, 1, 1, false, false, false, options, "", nullptr);
+    return aux_tikz({this}, 1, 1, false, false, false, 0, options, "", nullptr);
 }
 
 // With the tables of its coordinates if the options ask for them.
@@ -850,7 +984,7 @@ void Figure::save_tikz(const std::string &path, const TikzOptions &options) cons
     std::vector<std::pair<std::string, std::string>> tables;
     // 2. the picture, which refers to the tables
     const std::string text =
-        aux_tikz({this}, 1, 1, false, false, false, options, aux_stem(path), &tables);
+        aux_tikz({this}, 1, 1, false, false, false, 0, options, aux_stem(path), &tables);
     // 3. the files
     aux_save(path, "Figure::save_tikz", text, tables);
 }
@@ -860,7 +994,8 @@ std::string FigureGrid::tikz(const TikzOptions &options) const {
     // 1. the cells
     const std::vector<const Figure *> figures = aux_pointers(cells_);
     // 2. the picture
-    return aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend, options, "", nullptr);
+    return aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend, legend_ncols, options,
+                    "", nullptr);
 }
 
 // The same with the tables.
@@ -871,7 +1006,7 @@ void FigureGrid::save_tikz(const std::string &path, const TikzOptions &options) 
     std::vector<std::pair<std::string, std::string>> tables;
     // 3. the picture, which refers to the tables
     const std::string text = aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend,
-                                      options, aux_stem(path), &tables);
+                                      legend_ncols, options, aux_stem(path), &tables);
     // 4. the files
     aux_save(path, "FigureGrid::save_tikz", text, tables);
 }

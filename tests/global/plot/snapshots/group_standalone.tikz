@@ -13,7 +13,7 @@
 \begin{document}
 \begin{tikzpicture}
 \pgfplotsset{
-  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=0.48pt},
 }
 \begin{groupplot}[
   group style={
@@ -34,8 +34,8 @@
     legend to name=legend, legend columns=2, legend cell align=left,
 ]
   \addplot[unsafe1, draw=none, forget plot] coordinates {
-    (1.1,-6.60649) (7.23396,-6.60649) (7.23396,5.81979) (1.1,5.81979)
-    (1.1,-6.60649)
+    (1.22469,-1.01466) (1.22469,0.22796) (1.1,0.22796) (1.1,-1.01466)
+    (1.22469,-1.01466)
   };
   \addplot[unsafe1, fill=none, forget plot] coordinates {
     (1.1,5.81979) (1.1,-6.60649)
@@ -103,7 +103,7 @@
     (0.8,0.643141) (1,0.488886)
   };
 \end{groupplot}
-\path (group c1r2.south west) -- (group c2r2.south east) coordinate[midway] (jointlegend);
-\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\ref{legend}};
-\end{tikzpicture}
+\path (group c1r2.outer south west) -- (group c2r2.outer south east) coordinate[midway] (jointlegend);
+\node[anchor=north] at (jointlegend) {\pgfplotslegendfromname{legend}};
+\end{tikzpicture}%
 \end{document}
