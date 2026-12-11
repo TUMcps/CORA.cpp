@@ -212,8 +212,7 @@ int main(int argc, char **argv) {
                              : name == "DTN02" || name == "DTN05" ? 0.3
                                                                   : 1.0;
         alg::HybridStandard a;
-        a.taylor_terms = 20;
-        a.zonotope_order = 20;
+        a.flow = {alg::Standard{.taylor_terms = 20, .zonotope_order = 20}};
         a.guard_intersect = alg::ZonoGirard{{alg::Enclose::pca}};
         a.time_step = name <= "DTN03"   ? std::vector<double>{5e-4}
                       : name == "DTN04" ? std::vector<double>{2e-4}

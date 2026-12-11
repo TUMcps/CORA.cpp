@@ -7,11 +7,12 @@
 // of R^n) and output maps are not supported.
 //
 // Raises Error::wrong_value if the problem has not exactly one initial set, the initial set has
-// another dimension than n, polynomialization is set without a polynomial initial set,
+// another dimension than n, a flow alg::Polynomialization has no polynomial initial set,
 // start_location is no location, the horizon is not finite with t_final > t_start, the number of
-// input sets or step sizes is neither one nor the number of locations, a specification names no
-// location, or an option is out of range; Error::dimension_mismatch if an input set has another
-// dimension than the inputs of its flow.
+// input sets, step sizes or flows is neither one nor the number of locations, a flow has no steps
+// for the class of its location or a time_step of its own, a specification names no location, or
+// an option is out of range; Error::dimension_mismatch if an input set has another dimension than
+// the inputs of its flow.
 //
 // Syntax:
 //           R = HA.reach(problem, alg);
@@ -28,11 +29,9 @@
 //             the set, numbered from 0; t_start and t_final the time horizon, t_final > t_start;
 //             input_set the input sets of the flows, none, one for all locations or one per
 //             location; final_locations the locations where the analysis stops
-//           alg - alg::HybridStandard (default): reads time_step (one, or one per location),
-//             taylor_terms, zonotope_order, intermediate_terms, tensor_order, error_order,
-//             intermediate_order, polynomialization, guard_intersect, linear_step, check_flow,
-//             time_point_swap, check_flow_certified and error_bound, as far as the flow of a
-//             location uses them
+//           alg - alg::HybridStandard (default): reads time_step (one, or one per location), flow
+//             (the algorithm of the flows: none for the default of each class, one, or one per
+//             location), guard_intersect, check_flow, time_point_swap and check_flow_certified
 //           specs - the specifications, each with the locations where it holds (none listed:
 //             everywhere); optional, default: none
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
@@ -46,7 +45,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   08-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -55,8 +54,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/algorithms/flow.h"
 #include "cora/dynamics/algorithms/hybrid_reach.h"
 #include "cora/dynamics/algorithms/hybrid_standard.h"
+#include "cora/dynamics/algorithms/polynomialization.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/global/error.h"
@@ -74,6 +75,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora::sets;
@@ -97,6 +99,45 @@ struct Pending {
 
 // The checks --------------------------------------------------------------------------------------
 
+/// Whether a flow of the algorithm is alg::Polynomialization.
+bool aux_polynomialization(const alg::HybridStandard &a) {
+    return std::any_of(a.flow.begin(), a.flow.end(), [](const alg::FlowAlgorithm &f) {
+        return f.get<alg::Polynomialization>() != nullptr;
+    });
+}
+
+/// Raises if the flows of the algorithm do not fit the locations: their number, the class of each
+/// flow, and a step size of their own that is not the location's.
+void aux_check_flows(const HybridAutomaton &HA, const alg::HybridStandard &a) {
+    // none, one for all, or one per location
+    const std::size_t count = HA.locations().size();
+    if (!(a.flow.size() <= 1 || a.flow.size() == count)) {
+        CORA_FAIL(Error::wrong_value, "reach: flow must hold none, one, or one algorithm per "
+                                      "location (" +
+                                          std::to_string(count) + "), got " +
+                                          std::to_string(a.flow.size()));
+    }
+    // each with steps for the class of its location, and with the step size of the location
+    for (std::size_t i = 0; i < count && !a.flow.empty(); ++i) {
+        const alg::FlowAlgorithm &flow = a.flow[a.flow.size() == 1 ? 0 : i];
+        const double dt = a.time_step[a.time_step.size() == 1 ? 0 : i];
+        const bool fits =
+            std::visit([&](const auto &sys) { return flow.fits(sys); }, HA.locations()[i].flow());
+        if (!fits) {
+            CORA_FAIL(Error::wrong_value, "reach: the flow " + flow.name() +
+                                              " has no steps for the class of the flow of "
+                                              "location " +
+                                              std::to_string(i));
+        }
+        if (!(flow.time_step() == 0 || flow.time_step() == dt)) {
+            CORA_FAIL(Error::wrong_value,
+                      "reach: the flow " + flow.name() + " of location " + std::to_string(i) +
+                          " has a time_step of its own; a flow takes that of the location, "
+                          "time_step of alg::HybridStandard");
+        }
+    }
+}
+
 /// Raises if the inputs of aux_validate are wrong.
 void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
                       const alg::HybridStandard *a, const std::vector<HybridSpecification> &specs) {
@@ -115,9 +156,9 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
                   "reach: the initial set must be one set of the dimension " + std::to_string(n));
     }
     // the algorithm goes with the class of the initial set
-    if (!(a == nullptr || !a->polynomialization || p.initial_poly_set.has_value())) {
+    if (!(a == nullptr || !aux_polynomialization(*a) || p.initial_poly_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("reach: polynomialization = true needs initial_poly_set (the "
+                  std::string("reach: the flow alg::Polynomialization needs initial_poly_set (the "
                               "polynomial zonotope alg \"poly\" starts from one)"));
     }
     if (!(p.start_location >= 0 && p.start_location < count)) {
@@ -152,6 +193,10 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
         CORA_FAIL(Error::wrong_value,
                   "reach: time_step must hold one step size or one per location (" +
                       std::to_string(count) + "), got " + std::to_string(a->time_step.size()));
+    }
+    // the flows: none, one or one per location, each fits its location and takes its step size
+    if (a != nullptr) {
+        aux_check_flows(HA, *a);
     }
     for (const HybridSpecification &s : specs) {
         for (int64_t loc : s.locations) {

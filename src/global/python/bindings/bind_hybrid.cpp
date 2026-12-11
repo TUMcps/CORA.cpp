@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -13,14 +13,27 @@
 
 #include "cora/dynamics/algorithms/con_zonotope_guard.h"
 #include "cora/dynamics/algorithms/cut_box.h"
+#include "cora/dynamics/algorithms/decomposition.h"
 #include "cora/dynamics/algorithms/enclose.h"
+#include "cora/dynamics/algorithms/flow.h"
+#include "cora/dynamics/algorithms/from_start.h"
 #include "cora/dynamics/algorithms/guard_intersect.h"
 #include "cora/dynamics/algorithms/hybrid_identify.h"
 #include "cora/dynamics/algorithms/hybrid_standard.h"
+#include "cora/dynamics/algorithms/lin_param_standard.h"
+#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/algorithms/nondet_guard.h"
+#include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/algorithms/steps.h"
+#include "cora/dynamics/algorithms/wrapping_free.h"
 #include "cora/dynamics/algorithms/zono_girard.h"
+#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/location/location.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/region.h"
 #include "cora/dynamics/transition/transition.h"
 #include "cora/global/error.h"
@@ -32,8 +45,12 @@
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
+#include <typeinfo>
+#include <utility>
+#include <variant>
 #include <vector>
 
 using namespace cora;
@@ -159,12 +176,129 @@ auto aux_location_flow(const Location &L) {
     return std::visit([](const auto &f) { return py::cast(f); }, L.flow());
 }
 
+/// The flow of an algorithm written in Python that goes step by step (a generator function): it
+/// runs in the locations of the class whose reach it is registered for.
+class PythonFlow final : public alg::FlowAlgorithm::Concept {
+  public:
+    /// The flow of the configured algorithm `configured` (my_steps(time_step=0.1)).
+    explicit PythonFlow(py::object configured) : configured_(std::move(configured)) {}
+
+    /// The name it is registered under.
+    std::string name() const override { return py::cast<std::string>(configured_.attr("name")); }
+
+    /// Nothing: its options were checked when it was configured.
+    void validate(double) const override {}
+
+    /// Its option time_step, 0 without one.
+    double time_step() const override {
+        const py::dict options = configured_.attr("options");
+        return options.contains("time_step") ? py::cast<double>(options["time_step"]) : 0.0;
+    }
+
+    /// No C++ struct.
+    const void *target(const std::type_info &) const override { return nullptr; }
+
+    /// Whether it is an algorithm of LinearSys.reach.
+    bool fits(const LinearSys &) const override { return owner() == "LinearSys.reach"; }
+
+    /// Whether it is an algorithm of LinParamSys.reach.
+    bool fits(const LinParamSys &) const override { return owner() == "LinParamSys.reach"; }
+
+    /// Whether it is an algorithm of NonlinearSys.reach.
+    bool fits(const NonlinearSys &) const override { return owner() == "NonlinearSys.reach"; }
+
+    /// The steps that its function yields on `sys`.
+    alg::Steps<> start(const LinearSys &sys, const ReachProblem<> &problem,
+                       double time_step) const override {
+        return steps(py::cast(sys), problem, time_step);
+    }
+
+    /// The steps that its function yields on `sys`.
+    alg::Steps<> start(const LinParamSys &sys, const ReachProblem<> &problem,
+                       double time_step) const override {
+        return steps(py::cast(sys), problem, time_step);
+    }
+
+    /// The steps that its function yields on `sys`.
+    alg::Steps<> start(const NonlinearSys &sys, const ReachProblem<> &problem,
+                       double time_step) const override {
+        return steps(py::cast(sys), problem, time_step);
+    }
+
+  private:
+    /// The operation it is registered for, "LinearSys.reach".
+    std::string owner() const { return py::cast<std::string>(configured_.attr("_cora_owner")); }
+
+    /// The generator of its function on the system with its options, time_step that of the
+    /// location, after the checks of its own.
+    alg::Steps<> steps(const py::object &sys, const ReachProblem<> &problem,
+                       double time_step) const {
+        py::dict options = py::dict(configured_.attr("options"));
+        if (options.contains("time_step")) {
+            options["time_step"] = time_step;
+        }
+        const py::object algorithm = configured_.attr("algorithm");
+        const py::object call = py::cast(problem);
+        algorithm.attr("check_call")(sys, call, options);
+        return GeneratorSteps(algorithm.attr("function")(sys, call, **options),
+                              *problem.initial_set);
+    }
+
+    /// The algorithm with its options, as my_steps(time_step=0.1) returns it.
+    py::object configured_;
+};
+
+/// The algorithms of C++ that a location runs as its flow.
+using FlowStructs =
+    std::variant<alg::Standard, alg::WrappingFree, alg::FromStart, alg::Decomposition,
+                 alg::LinParamStandard, alg::Linearization, alg::LinearizationAdaptive>;
+
+/// The algorithm of a flow from Python: an object of cora.dynamics.alg, or one's own that goes step
+/// by step; one with run only, or anything else, is refused with what is needed.
+alg::FlowAlgorithm aux_flow_algorithm(const py::handle &flow) {
+    if (const std::optional<FlowStructs> chosen = variant_of_object<FlowStructs>(flow)) {
+        return std::visit([](const auto &a) { return alg::FlowAlgorithm(a); }, *chosen);
+    }
+    const std::string shown = py::str(py::repr(flow));
+    if (!py::hasattr(flow, "_cora_owner")) {
+        CORA_FAIL(Error::wrong_value,
+                  "reach: flow takes algorithms that go step by step (cora.dynamics.alg.Standard, "
+                  "alg.Linearization, ... or one's own whose function yields its steps), got " +
+                      shown);
+    }
+    if (!py::cast<bool>(flow.attr("_cora_steps"))) {
+        CORA_FAIL(Error::wrong_value,
+                  "reach: the flow " + shown +
+                      " has run only; a flow goes step by step: its function must yield "
+                      "cora.dynamics.Step(time_point=..., time_interval=...) for each step instead "
+                      "of returning the sets");
+    }
+    return alg::FlowAlgorithm(
+        std::make_shared<const PythonFlow>(py::reinterpret_borrow<py::object>(flow)));
+}
+
+/// The flows from Python: none, one algorithm for every location, or a list of one per location.
+std::vector<alg::FlowAlgorithm> aux_flows(const py::object &flow) {
+    std::vector<alg::FlowAlgorithm> flows;
+    if (flow.is_none()) {
+        return flows;
+    }
+    if (!py::isinstance<py::list>(flow) && !py::isinstance<py::tuple>(flow)) {
+        flows.push_back(aux_flow_algorithm(flow));
+        return flows;
+    }
+    for (const py::handle &f : flow) {
+        flows.push_back(aux_flow_algorithm(f));
+    }
+    return flows;
+}
+
 /// HybridAutomaton `reach` for Python.
 auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initial_set,
                                 double t_final, const py::object &time_step, int64_t start_location,
                                 double t_start, const py::object &input_set,
-                                const std::vector<int64_t> &final_locations, int taylor_terms,
-                                int zonotope_order, int intermediate_terms,
+                                const std::vector<int64_t> &final_locations,
+                                const std::string &algorithm, const py::object &flow,
                                 const std::string &guard_intersect,
                                 const std::vector<std::string> &enclose, int guard_order,
                                 const std::string &box, int fm_passes, const py::list &specs) {
@@ -180,12 +314,17 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
     } else if (!input_set.is_none()) {
         p.input_set = py::cast<std::vector<Zonotope>>(input_set);
     }
+    // the one algorithm, "standard", with the algorithm of the flows
+    if (algorithm != alg::HybridStandard::name) {
+        CORA_FAIL(
+            Error::wrong_value,
+            "reach: alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
+                algorithm + "'");
+    }
     alg::HybridStandard a;
     a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}
                                        : py::cast<std::vector<double>>(time_step);
-    a.taylor_terms = taylor_terms;
-    a.zonotope_order = zonotope_order;
-    a.intermediate_terms = intermediate_terms;
+    a.flow = aux_flows(flow);
     a.guard_intersect = hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
     // a specification, or (specification, locations)
     std::vector<HybridSpecification> hs;
@@ -299,8 +438,8 @@ void bind_hybrid(py::module_ &m) {
         .def("reach", &aux_hybrid_automaton_reach, py::arg("initial_set"), py::arg("t_final"),
              py::arg("time_step"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
              py::arg("input_set") = py::none(), py::arg("final_locations") = std::vector<int64_t>(),
-             py::arg("taylor_terms") = 10, py::arg("zonotope_order") = 50,
-             py::arg("intermediate_terms") = 2, py::arg("guard_intersect") = "zono_girard",
+             py::arg("alg") = "standard", py::arg("flow") = py::none(),
+             py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
              docs::HybridAutomaton_reach)

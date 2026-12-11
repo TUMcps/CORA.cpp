@@ -131,7 +131,11 @@ std::vector<Spec> aux_specs(test::oracle::Random &rnd, double dt) {
 std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
                                                 const HybridReachProblem &problem,
                                                 alg::HybridStandard alg, bool check_flow = false) {
-    alg.linear_step = alg::LinearStep::coralean;
+    // the flow's alg::Standard (none: the defaults) with the verified float steps
+    alg::Standard standard =
+        alg.flow.empty() ? alg::Standard{} : *alg.flow.front().get<alg::Standard>();
+    standard.linear_step = alg::LinearStep::coralean;
+    alg.flow = {standard};
     alg.check_flow = check_flow;
     alg.check_flow_certified = true;
     alg.time_point_swap = false;
@@ -199,7 +203,8 @@ int main() {
             const HybridAutomaton HA = aux_build(aux_specs(rnd, dt));
             const Zonotope R0(Tensor::from_data({0.0, 0.0}, {2}),
                               rnd.matrix(2, 2).matrix_transpose() * 0.05);
-            alg::HybridStandard alg{{dt}, 6, 8};
+            alg::HybridStandard alg{
+                .time_step = {dt}, .flow = {alg::Standard{.taylor_terms = 6, .zonotope_order = 8}}};
             const auto [n, m] = aux_compare(HA, {.initial_set = R0, .t_final = 6.0}, alg);
             stays += n;
             sets += m;
@@ -217,7 +222,9 @@ int main() {
             const HybridAutomaton HA = aux_build(aux_flow_specs(flow, bounded));
             const Zonotope R0(Tensor::from_data({centre, 0.0}, {2}),
                               Tensor::from_data({0.0625, 0.0, 0.0, 0.0}, {2, 2}));
-            alg::HybridStandard alg{{0.25}, 3, 10};
+            alg::HybridStandard alg{
+                .time_step = {0.25},
+                .flow = {alg::Standard{.taylor_terms = 3, .zonotope_order = 10}}};
             const auto [n, m] = aux_compare(HA, {.initial_set = R0, .t_final = 1.0}, alg, true);
             test::check(n == std::size_t(branches), "hybridAutomaton.reach: checkFlow branches");
             sets += m;

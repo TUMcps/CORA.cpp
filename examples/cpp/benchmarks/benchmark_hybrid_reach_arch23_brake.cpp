@@ -28,6 +28,7 @@
 #include "benchmark_hybrid.h"
 #include "benchmark_run.h"
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/algorithms/flow.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
@@ -210,11 +211,10 @@ Cycle aux_cycle() {
 /// The options of both: conZonotope guards of order 5, enclosed by box and pca; the cuts are
 /// boxed by the dual certificates of linear programs (`CutBox::cert`, as tight as CORA's ranges):
 /// the Fourier-Motzkin boxes lose the verdict of BRKNC01.
-alg::HybridStandard aux_options(int taylor_terms) {
+alg::HybridStandard aux_options(alg::FlowAlgorithm flow) {
     alg::HybridStandard a;
     a.time_step = {T_sample / 5};
-    a.taylor_terms = taylor_terms;
-    a.zonotope_order = 20;
+    a.flow = {std::move(flow)};
     a.guard_intersect =
         alg::ConZonotopeGuard{{alg::Enclose::box, alg::Enclose::pca}, 5, alg::CutBox::cert};
     return a;
@@ -229,7 +229,8 @@ bool aux_brknc01() {
     HybridReachProblem problem;
     problem.initial_set = Zonotope(vec({0, 0, 0, 0, 0}), Tensor::eye(5) * 1e-8);
     problem.t_final = 0.1;
-    const HybridReachSet Rs = HA.reach(problem, aux_options(5));
+    const HybridReachSet Rs =
+        HA.reach(problem, aux_options(alg::Standard{.taylor_terms = 5, .zonotope_order = 20}));
     std::cerr << "  " << Rs.branches.size() << " branches\n";
     return Rs.verified && aux_below(cora::bench::all_sets(Rs));
 }
@@ -250,8 +251,8 @@ bool aux_brknp01() {
     problem.initial_set = Zonotope(vec({0, 0, 0, 0, 0}), Tensor::eye(5) * 1e-8);
     problem.input_set = {Zonotope(vec({1}), Tensor::zeros({0, 1}))};
     problem.t_final = 0.1;
-    alg::HybridStandard a = aux_options(10);
-    a.intermediate_terms = 3;
+    const alg::HybridStandard a = aux_options(
+        alg::LinParamStandard{.taylor_terms = 10, .zonotope_order = 20, .intermediate_terms = 3});
     // the curvature of U = {1} is unbounded here (cora-differences.md): no verdict "verified"
     std::optional<HybridReachSet> reached;
     try {

@@ -109,11 +109,11 @@ HybridAutomaton aux_automaton(bool back = false) {
 alg::HybridStandard aux_hybrid_alg() {
     alg::HybridStandard a;
     a.time_step = {kFinal / 165};
-    a.taylor_terms = 3;
-    a.zonotope_order = 20;
-    a.tensor_order = 3;
-    a.error_order = 5;
-    a.intermediate_order = 20;
+    a.flow = {alg::Linearization{.taylor_terms = 3,
+                                 .zonotope_order = 20,
+                                 .tensor_order = 3,
+                                 .error_order = 5,
+                                 .intermediate_order = 20}};
     return a;
 }
 
@@ -378,13 +378,8 @@ Zonotope aux_start(double lo, double hi) {
 /// The interval at x3 = T of the flow alone (no jumps) from the piece, with the options of the
 /// automaton; none if it does not reach T. The ring is then a property of the position.
 std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStandard &a) {
-    alg::Linearization lin;
+    alg::Linearization lin = *a.flow.front().get<alg::Linearization>();
     lin.time_step = a.time_step[0];
-    lin.taylor_terms = a.taylor_terms;
-    lin.zonotope_order = a.zonotope_order;
-    lin.tensor_order = a.tensor_order;
-    lin.error_order = a.error_order;
-    lin.intermediate_order = a.intermediate_order;
     const ReachSet<> flow = aux_flow().reach(
         {.initial_set = aux_start(lo, hi), .t_final = kFinal + lin.time_step}, lin);
     std::optional<Interval> hull;

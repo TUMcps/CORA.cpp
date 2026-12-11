@@ -30,7 +30,10 @@
 #include "cora/dynamics/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/algorithms/steps.h"
+#include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstddef>
@@ -230,6 +233,11 @@ auto aux_check_rules(const std::string &label,
     option::check_rules(label, values);
 }
 
+/// The Python function `_collect_steps`: the sets of the steps that a generator yields.
+ReachSet<> aux_collect_steps(const py::object &generator, const sets::Zonotope &initial_set) {
+    return alg::collect(GeneratorSteps(generator, initial_set));
+}
+
 /// The Python function `_fail`.
 auto aux_fail(const std::string &message, bool unknown) {
     CORA_FAIL(unknown ? Error::redundant_name_value_pair : Error::wrong_value, message);
@@ -265,6 +273,8 @@ void bind_algorithms(py::module_ &m) {
           "\"\" if the value is one of the choices (name, description), else the message of C++");
     m.def("_check_rules", &aux_check_rules, py::arg("label"), py::arg("given"),
           "Refuses values that break a rule across the common options: given (kind, name, value)");
+    m.def("_collect_steps", &aux_collect_steps, py::arg("generator"), py::arg("initial_set"),
+          "The ReachSet of the steps that a generator of cora.dynamics.Step yields");
     m.def("_fail", &aux_fail, py::arg("message"), py::arg("unknown") = false,
           "Raises CORA's error: wrong_value, or redundant_name_value_pair for an unknown name");
 }

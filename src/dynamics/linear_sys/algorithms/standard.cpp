@@ -8,6 +8,9 @@
 //    Htp <- e^{A dt} Htp + Pu;  Hti <- e^{A dt} Hti + Pu;  PU <- PU + e^{A dt k} PU_1
 //    R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
 //
+// With linear_step = coralean the steps are those of the verified float implementation of x' = A x
+// + u with u in B U (FloatStepper::Run), for one system and one initial set.
+//
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem);
 //           std::optional<alg::Step<>> step = steps.next();
@@ -27,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   09-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -36,14 +39,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/algorithms/linear_step.h"
 #include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
+#include "dynamics/linear_sys/private/priv_float_step.h"
 
+#include <memory>
 #include <optional>
 #include <utility>
 
@@ -54,6 +61,7 @@ namespace cora::dynamics::alg {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The steps of the matrix exponential -------------------------------------------------------------
 
 /// The steps of the algorithm: e^{A dt}, the curvature matrix, the input solution of one step, and
 /// the sets that the next step starts from.
@@ -131,13 +139,78 @@ class StandardStepper {
     Zonotope X_, Htp_, Hti_, PUnext_, PU_;
 };
 
+
+// The steps of the verified float implementation --------------------------------------------------
+
+/// The input set in the state space, B U (none: the point 0).
+Zonotope aux_state_input(const LinearSys &sys, const ReachProblem<> &problem) {
+    if (!problem.input_set) {
+        const Tensor zero = problem.initial_set->center().zeros_like();
+        return Zonotope(zero, zero.zeros_like({0, sys.dim()}));
+    }
+    return sys.B() ? problem.input_set->linear_map(*sys.B()) : *problem.input_set;
+}
+
+/// The steps of the verified float implementation (linear_step = coralean): the matrices of the
+/// step once, then the windows and the sets at the ends of the steps.
+class FloatSteps {
+  public:
+    FloatSteps(const LinearSys &sys, const ReachProblem<> &problem, const Standard &options)
+        : stepper_(
+              std::make_unique<FloatStepper>(sys.A(), options.time_step, options.taylor_terms)),
+          steps_(priv_num_steps(problem.t_final, options.time_step)), dt_(options.time_step),
+          start_(*problem.initial_set) {
+        if (!(sys.A().ndim() == 2 && start_.center().ndim() == 1)) {
+            CORA_FAIL(Error::not_supported,
+                      "reach: linear_step = coralean takes one system and one initial set, not a "
+                      "batch");
+        }
+        if (!stepper_->admissible()) {
+            CORA_FAIL(Error::wrong_value,
+                      "reach: no Taylor order admits the step; shorten the time step");
+        }
+        run_.emplace(stepper_->run(aux_state_input(sys, problem), start_, options.zonotope_order));
+    }
+
+    /// The initial set.
+    Zonotope initial() const { return start_; }
+
+    /// The step size.
+    double time_step() const { return dt_; }
+
+    /// The number of steps.
+    int step_count() const { return steps_; }
+
+    /// The next step, none after the last.
+    std::optional<Step<>> next() {
+        if (k_ >= steps_) {
+            return std::nullopt;
+        }
+        ++k_;
+        Zonotope window = run_->next();
+        return std::optional<Step<>>(std::in_place, run_->time_point(), std::move(window), dt_);
+    }
+
+  private:
+    std::unique_ptr<FloatStepper> stepper_;
+    int steps_;
+    double dt_;
+    Zonotope start_;
+    std::optional<FloatStepper::Run> run_;
+    int k_ = 0;
+};
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Steps<> Standard::start(const LinearSys &sys, const ReachProblem<> &problem) const {
-    // 1. the matrices of the step and the input solution, once for every step
+    // 1. the steps of the verified float implementation, if chosen
+    if (linear_step == LinearStep::coralean) {
+        return Steps<>(FloatSteps(sys, problem, *this));
+    }
+    // 2. the matrices of the step and the input solution, once for every step
     return Steps<>(StandardStepper(sys, problem, *this));
 }
 

@@ -67,7 +67,7 @@ from .._cora import (
 )
 from .._home import adopt
 from . import alg
-from .extend import Algorithm, register_algorithm
+from .extend import Algorithm, Step, register_algorithm
 from .options import (
     ErrorOrder,
     IntermediateOrder,
@@ -127,6 +127,7 @@ __all__ = [
     "ReachSetSet",
     "ReachState",
     "ReachStep",
+    "Step",
     "Trajectory",
     "TrajectoryError",
     "Transition",

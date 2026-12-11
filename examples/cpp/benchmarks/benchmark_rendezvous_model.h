@@ -188,8 +188,7 @@ options(const std::string &name) {
     problem.t_final = 300;
     dynamics::alg::HybridStandard a;
     a.time_step = v.timed ? std::vector<double>{2e-1, 2e-2, 2e-1} : std::vector<double>{2e-1, 2e-2};
-    a.zonotope_order = 10;
-    a.taylor_terms = 3;
+    a.flow = {dynamics::alg::Standard{.taylor_terms = 3, .zonotope_order = 10}};
     // the guard intersection of each script
     using dynamics::alg::Enclose;
     if (name == "SRA01" || name == "SRNA01" || name == "SRU01") {

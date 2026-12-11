@@ -59,8 +59,8 @@ namespace cora::dynamics {
 /// What reach of a hybrid automaton is asked.
 struct HybridReachProblem {
     std::optional<sets::Zonotope> initial_set = std::nullopt; ///< the initial set
-    /// Instead of initial_set: R0 as a polynomial zonotope, with the algorithm
-    /// alg::HybridStandard::polynomialization (the nonlinear flows run alg "poly").
+    /// Instead of initial_set: R0 as a polynomial zonotope, for nonlinear flows that run
+    /// alg::Polynomialization or alg::Linearization on polynomial zonotopes.
     std::optional<sets::PolyZonotope> initial_poly_set = std::nullopt;
     int64_t start_location = 0; ///< the location of the initial set, 0-based
     double t_start = 0;         ///< the start time

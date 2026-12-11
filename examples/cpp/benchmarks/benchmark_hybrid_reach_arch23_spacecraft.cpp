@@ -160,11 +160,11 @@ cora::bench::HybridInstance aux_instance(const std::string &name) {
     if (const char *tune = std::getenv("CORACPP_SPACECRAFT_STEPS")) {
         std::sscanf(tune, "%lf,%lf,%lf", &a.time_step[0], &a.time_step[1], &a.time_step[2]);
     }
-    a.taylor_terms = 10;
-    a.zonotope_order = 10;
-    a.tensor_order = 2;
-    a.linear_step = cora::bench::linear_step();
-    a.error_bound = cora::bench::error_bound();
+    a.flow = {alg::Linearization{.taylor_terms = 10,
+                                 .zonotope_order = 10,
+                                 .tensor_order = 2,
+                                 .linear_step = cora::bench::linear_step(),
+                                 .error_bound = cora::bench::error_bound()}};
     a.guard_intersect = alg::NondetGuard{{alg::Enclose::pca}};
     return {"Spacecraft", name, aux_automaton(), problem, a, aux_specs(), nullptr, true};
 }
