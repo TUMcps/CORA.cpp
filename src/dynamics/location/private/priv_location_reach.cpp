@@ -1,13 +1,14 @@
 // priv_location_reach - the reachable sets of one location and its jumps
 //
-// The flow x' = A x + B u + c runs as the canonical system x' = A x + u with the input set
-// B U + c, step by step with the algorithm "standard", until a time-interval set leaves the
-// invariant or t_final is reached; a LinParamSys flow runs its initial and next step with the
-// center of its input set as the constant input, a NonlinearSys flow its init_reach and post
-// (alg "lin") with the input set U. Every time-interval set is checked against the
-// specifications; a violation ends the analysis. The guards that the sets meet are intersected and
-// each intersection is mapped by its reset. A start time [t0, t1] computes from t0 and widens the
-// times of the sets by t1 - t0.
+// The flow runs step by step with the algorithm of the location (alg.flow; by default "standard"
+// for a linear flow, "lin" for a nonlinear one) until a time-interval set leaves the invariant or
+// t_final is reached. A linear flow x' = A x + B u + c runs as the canonical system x' = A x + u
+// with the input set B U + c; a LinParamSys flow runs its initial and next step with the center of
+// its input set as the constant input, a NonlinearSys flow its init_reach and post with the input
+// set U; a flow of one's own takes the steps of its start. Every time-interval set is checked
+// against the specifications; a violation ends the analysis. The guards that the sets meet are
+// intersected and each intersection is mapped by its reset. A start time [t0, t1] computes from t0
+// and widens the times of the sets by t1 - t0.
 //
 // Syntax:
 //           out = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
@@ -20,7 +21,7 @@
 //           t_final - the time horizon
 //           U - the input set of the flow's B, optional
 //           dt - the step size of the location
-//           alg - the algorithm (taylor_terms, zonotope_order, the guard intersection)
+//           alg - the algorithm (the flows, the guard intersection)
 //           specs - the specifications active in the location
 //           final - locations that are not entered
 //
@@ -31,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -40,12 +41,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/algorithms/flow.h"
 #include "cora/dynamics/algorithms/hybrid_standard.h"
 #include "cora/dynamics/algorithms/lin_param_standard.h"
 #include "cora/dynamics/algorithms/linear_step.h"
 #include "cora/dynamics/algorithms/linearization.h"
 #include "cora/dynamics/algorithms/poly_nonlinear_reach.h"
 #include "cora/dynamics/algorithms/polynomialization.h"
+#include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_reset/linear_reset.h"
@@ -54,6 +58,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/transition/transition.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"
@@ -73,6 +78,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -87,72 +93,48 @@ namespace cora::dynamics {
 namespace {
 // The flow ----------------------------------------------------------------------------------------
 
-/// The steps of the location, one stepper per zonotope of the initial set (a bundle propagates
-/// zonotope by zonotope), by the flow's own algorithm; a
-/// nonlinear flow starts from a single zonotope.
+/// The flow algorithm of the location `index`: the one given for it (one for all, or one per
+/// location), else the default of the class of its flow, with today's taylor_terms of 10.
+alg::FlowAlgorithm aux_flow_of(const Location &loc, int64_t index, const alg::HybridStandard &alg) {
+    if (!alg.flow.empty()) {
+        return alg.flow[alg.flow.size() == 1 ? 0 : std::size_t(index)];
+    }
+    if (std::holds_alternative<NonlinearSys>(loc.flow())) {
+        return alg::Linearization{.taylor_terms = 10};
+    }
+    if (std::holds_alternative<LinParamSys>(loc.flow())) {
+        return alg::LinParamStandard{.taylor_terms = 10};
+    }
+    return alg::Standard{};
+}
+
+/// The steps of the location by its flow algorithm: one stepper per zonotope of a bundle for the
+/// built-in linear ones, a single zonotope for the others; a flow of one's own runs its start
+/// (on a LinearSys as x' = A x + u with u in B U + c).
 class BundleSteps {
   public:
     BundleSteps(const Location &loc, const Set &R0, const std::optional<Zonotope> &U,
-                const Zonotope &U_state, double dt, const alg::HybridStandard &alg)
-        : start_(priv_zonotopes(R0)) {
+                const Zonotope &U_state, double dt, const alg::FlowAlgorithm &flow, double horizon)
+        : start_(priv_zonotopes(R0)), dt_(dt) {
         if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow())) {
-            // polynomial zonotopes: alg "poly" by choice, alg "lin" for a polynomial start set
-            if (alg.polynomialization || R0.is<PolyZonotope>()) {
-                alg::PolyNonlinearReach poly_alg = alg::Linearization{dt,
-                                                                      alg.taylor_terms,
-                                                                      alg.zonotope_order,
-                                                                      alg.tensor_order,
-                                                                      alg.error_order,
-                                                                      alg.intermediate_order};
-                if (alg.polynomialization) {
-                    poly_alg = alg::Polynomialization{dt, alg.taylor_terms, alg.zonotope_order,
-                                                      3,  alg.error_order,  alg.intermediate_order};
-                }
-                // the polynomial start set and the algorithm chosen above
-                poly_ = {sys, U, poly_alg, R0.as<PolyZonotope>()};
-                return;
-            }
-            if (start_.size() != 1) {
-                CORA_FAIL(Error::not_supported,
-                          "reach: a nonlinear flow starts from one zonotope, not a bundle; enclose "
-                          "the guard intersections with a single method");
-            }
-            nonlinear_ = {sys,
-                          U,
-                          {dt, alg.taylor_terms, alg.zonotope_order, alg.tensor_order,
-                           alg.error_order, alg.intermediate_order, alg.linear_step,
-                           alg.error_bound}};
+            init_nonlinear(*sys, R0, U, flow, horizon);
             return;
         }
         if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
-            // the float step with an input set on a single zonotope, window by window
-            if (alg.linear_step == alg::LinearStep::coralean) {
-                if (start_.size() != 1) {
-                    CORA_FAIL(Error::not_supported,
-                              "reach: linear_step = coralean starts from one zonotope, not a "
-                              "bundle");
-                }
-                float_stepper_ = std::make_unique<FloatStepper>(sys->A(), dt, alg.taylor_terms);
-                if (!float_stepper_->admissible()) {
-                    CORA_FAIL(Error::wrong_value,
-                              "reach: no Taylor order admits the step; shorten the time step");
-                }
-                float_run_.emplace(float_stepper_->run(U_state, start_[0], alg.zonotope_order));
-                return;
-            }
-            // x' = A x + u with u in B U + c
-            const LinearSys canonical(sys->A(), sys->A().eye_like());
-            const Tensor e_adt = (canonical.A() * dt).expm();
-            const Interval F = canonical.correction_matrix_state(dt, alg.taylor_terms);
-            const InputSolution in = canonical.input_solution(U_state, dt, alg.taylor_terms);
-            for (const Zonotope &Z : start_) {
-                steps_.emplace_back(Z, e_adt, F, in, alg.zonotope_order);
-            }
+            init_linear(*sys, U_state, flow, horizon);
             return;
         }
         // a LinParamSys: the input without its center, which is the constant input
         const auto &sys = std::get<LinParamSys>(loc.flow());
-        param_alg_ = {dt, alg.taylor_terms, alg.zonotope_order, alg.intermediate_terms, true};
+        const auto *lp = flow.get<alg::LinParamStandard>();
+        if (lp == nullptr) {
+            init_own(sys, U, flow, horizon);
+            return;
+        }
+        param_alg_ = *lp;
+        param_alg_->time_step = dt;
+        // a location needs the sets at the ends of the steps
+        param_alg_->comp_time_point = true;
         const int64_t m = sys.B() ? sys.input_dim() : 1;
         const Tensor &c = sys.c();
         Zonotope Uc = U ? *U : Zonotope(c.zeros_like({m}), c.zeros_like({0, m}));
@@ -161,8 +143,9 @@ class BundleSteps {
         mappings_.emplace(priv_mappings(sys, Uc, u_trans, *param_alg_));
     }
 
-    /// The time-interval set of the next step; time_point() is then its end.
-    Set next() {
+    /// The time-interval set of the next step, time_point() is then its end; none if the flow
+    /// ended by itself.
+    std::optional<Set> next() {
         // polynomial zonotopes first, then the zonotopes of the nonlinear and linear flows
         if (poly_) {
             Poly &f = *poly_;
@@ -184,6 +167,9 @@ class BundleSteps {
         if (float_run_) {
             return float_run_->next();
         }
+        if (own_) {
+            return next_own();
+        }
         // the linear flows step every zonotope of the bundle
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
@@ -193,6 +179,7 @@ class BundleSteps {
             }
             return priv_bundle(std::move(parts));
         }
+        // a LinParamSys: the first step of each zonotope, then the next ones
         if (param_.empty()) {
             // F times the first zonotope of a bundle is added to every one
             const Zonotope curvature = mappings_->correction * start_.front();
@@ -204,6 +191,7 @@ class BundleSteps {
                 step = priv_next_step(step, *param_alg_);
             }
         }
+        // the time-interval sets of the zonotopes as one bundle
         for (const LinParamStep &step : param_) {
             parts.push_back(step.time_interval);
         }
@@ -221,6 +209,10 @@ class BundleSteps {
         if (float_run_) {
             return float_run_->time_point();
         }
+        if (own_) {
+            return own_step_ ? own_step_->time_point : own_->initial();
+        }
+        // the linear flows: the time points of the zonotopes as one bundle
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
@@ -253,7 +245,111 @@ class BundleSteps {
         PolyZonotope start;
     };
 
+    /// A nonlinear flow: alg::Polynomialization, or alg::Linearization on polynomial zonotopes or
+    /// on one zonotope; else the flow's own start.
+    void init_nonlinear(const NonlinearSys &sys, const Set &R0, const std::optional<Zonotope> &U,
+                        const alg::FlowAlgorithm &flow, double horizon) {
+        const auto *poly = flow.get<alg::Polynomialization>();
+        const auto *lin = flow.get<alg::Linearization>();
+        // polynomial zonotopes: alg "poly" by choice, alg "lin" for a polynomial start set
+        if (poly != nullptr || (lin != nullptr && R0.is<PolyZonotope>())) {
+            alg::PolyNonlinearReach poly_alg =
+                poly != nullptr ? alg::PolyNonlinearReach(*poly) : alg::PolyNonlinearReach(*lin);
+            std::visit([&](auto &a) { a.time_step = dt_; }, poly_alg);
+            // the polynomial start set and the algorithm chosen above
+            poly_ = {&sys, U, poly_alg, R0.as<PolyZonotope>()};
+            return;
+        }
+        if (lin == nullptr) {
+            init_own(sys, U, flow, horizon);
+            return;
+        }
+        if (start_.size() != 1) {
+            CORA_FAIL(Error::not_supported,
+                      "reach: a nonlinear flow starts from one zonotope, not a bundle; enclose "
+                      "the guard intersections with a single method");
+        }
+        nonlinear_ = {&sys, U, *lin};
+        nonlinear_->alg.time_step = dt_;
+    }
+
+    /// A linear flow: alg::Standard by the float steps (linear_step = coralean) on a single
+    /// zonotope, else by e^{A dt} on every zonotope; else the flow's own start.
+    void init_linear(const LinearSys &sys, const Zonotope &U_state, const alg::FlowAlgorithm &flow,
+                     double horizon) {
+        const auto *standard = flow.get<alg::Standard>();
+        if (standard == nullptr) {
+            // x' = A x + u with u in B U + c
+            canonical_.emplace(sys.A(), sys.A().eye_like());
+            init_own(*canonical_, U_state, flow, horizon);
+            return;
+        }
+        // the float step with an input set on a single zonotope, window by window
+        if (standard->linear_step == alg::LinearStep::coralean) {
+            if (start_.size() != 1) {
+                CORA_FAIL(Error::not_supported,
+                          "reach: linear_step = coralean starts from one zonotope, not a "
+                          "bundle");
+            }
+            float_stepper_ = std::make_unique<FloatStepper>(sys.A(), dt_, standard->taylor_terms);
+            if (!float_stepper_->admissible()) {
+                CORA_FAIL(Error::wrong_value,
+                          "reach: no Taylor order admits the step; shorten the time step");
+            }
+            float_run_.emplace(float_stepper_->run(U_state, start_[0], standard->zonotope_order));
+            return;
+        }
+        // x' = A x + u with u in B U + c
+        const LinearSys canonical(sys.A(), sys.A().eye_like());
+        const Tensor e_adt = (canonical.A() * dt_).expm();
+        const Interval F = canonical.correction_matrix_state(dt_, standard->taylor_terms);
+        const InputSolution in = canonical.input_solution(U_state, dt_, standard->taylor_terms);
+        for (const Zonotope &Z : start_) {
+            steps_.emplace_back(Z, e_adt, F, in, standard->zonotope_order);
+        }
+    }
+
+    /// A flow of one's own (or a built-in algorithm the location has no steps of its own for): its
+    /// start on the flow from a single zonotope, with the input set U.
+    template <class Sys>
+    void init_own(const Sys &sys, const std::optional<Zonotope> &U, const alg::FlowAlgorithm &flow,
+                  double horizon) {
+        // one zonotope, the problem that the steps refer to, then the steps
+        if (start_.size() != 1) {
+            CORA_FAIL(Error::not_supported,
+                      "reach: the flow " + flow.name() +
+                          " starts from one zonotope, not a bundle or a polynomial zonotope");
+        }
+        // the problem lives as long as the steps that refer to it
+        own_problem_ = std::make_unique<ReachProblem<>>(
+            ReachProblem<>{.initial_set = start_[0], .input_set = U, .t_final = horizon});
+        own_ = flow.start(sys, *own_problem_, dt_);
+        own_name_ = flow.name();
+    }
+
+    /// The next step of a flow of one's own: its set over the step, which must be a step of dt.
+    std::optional<Set> next_own() {
+        // the step, which needs a set over it and the length dt
+        own_step_ = own_->next();
+        if (!own_step_) {
+            return std::nullopt;
+        }
+        if (!own_step_->time_interval) {
+            CORA_FAIL(Error::not_supported,
+                      "reach: the flow " + own_name_ +
+                          " gives no set over its steps (time_interval), which a location needs");
+        }
+        if (own_step_->length > 0 && !within_tol(own_step_->length, dt_, numerics::kTimeRound)) {
+            CORA_FAIL(Error::not_supported, "reach: the flow " + own_name_ +
+                                                " took a step of another length than the "
+                                                "time_step of the location");
+        }
+        return Set(*own_step_->time_interval);
+    }
+
+    // the zonotopes of the start set and the step size, then the state of each kind of flow
     std::vector<Zonotope> start_;
+    double dt_;
     std::optional<Poly> poly_;
     std::optional<PolyNonlinearStep> poly_step_;
     std::optional<Nonlinear> nonlinear_;
@@ -264,6 +360,12 @@ class BundleSteps {
     std::optional<alg::LinParamStandard> param_alg_;
     std::optional<LinParamMappings> mappings_;
     std::vector<LinParamStep> param_;
+    // a flow of one's own: the canonical system and the problem its steps refer to, and its steps
+    std::optional<LinearSys> canonical_;
+    std::unique_ptr<ReachProblem<>> own_problem_;
+    std::optional<alg::Steps<>> own_;
+    std::optional<alg::Step<>> own_step_;
+    std::string own_name_;
 };
 
 
@@ -298,13 +400,17 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
         return {R, true};
     }
     const int steps = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
-    BundleSteps step(loc, R0, U, U_state, dt, alg);
+    BundleSteps step(loc, R0, U, U_state, dt, aux_flow_of(loc, index, alg), t_final - t0);
     // without the time-point swap the invariant test is the row test
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
     const bool rows = inv != nullptr && !alg.time_point_swap;
     for (int k = 0; k < steps; ++k) {
-        // one step: the enclosure of [t_k, t_k+1], then the set at t_k+1
-        const Set ti = step.next();
+        // one step: the enclosure of [t_k, t_k+1], then the set at t_k+1; a flow may end earlier
+        std::optional<Set> next = step.next();
+        if (!next) {
+            break;
+        }
+        const Set ti = std::move(*next);
         R.time_interval.push_back(ti);
         R.time_interval_times.push_back({t0 + k * dt, t0 + (k + 1) * dt});
         R.time_point.push_back(step.time_point());
@@ -366,10 +472,13 @@ Zonotope aux_zero_input(const Location &loc) {
 
 /// The jumps of the location: the intersection of each crossing of a guard with the sets, mapped by
 /// the reset of its transition; the times of a crossing of time-interval sets widened by `widen`.
-std::vector<GuardJump> aux_jumps(const Location &loc, const GuardHits &hits, const ReachSet<Set> &R,
-                                 const Zonotope &U_state, const std::optional<Zonotope> &U,
-                                 const alg::HybridStandard &alg, double widen) {
+std::vector<GuardJump> aux_jumps(const Location &loc, int64_t index, const GuardHits &hits,
+                                 const ReachSet<Set> &R, const Zonotope &U_state,
+                                 const std::optional<Zonotope> &U, const alg::HybridStandard &alg,
+                                 double widen) {
     std::vector<GuardJump> jumps;
+    // the sets of alg::Polynomialization are polynomial zonotopes
+    const bool polynomial = aux_flow_of(loc, index, alg).get<alg::Polynomialization>() != nullptr;
     // without the time-point swap the intervals of the enclosures are dense
     const bool dense = !alg.time_point_swap;
     for (const GuardIntersection &g :
@@ -381,9 +490,8 @@ std::vector<GuardJump> aux_jumps(const Location &loc, const GuardHits &hits, con
         const TimeRange time{times[std::size_t(g.first)][0],
                              times[std::size_t(g.last)][1] + (hits.time_point ? 0 : widen)};
         // the zonotope of a guard intersection is turned back into a polynomial zonotope
-        const Set before = alg.polynomialization && g.set.is<Zonotope>()
-                               ? Set(PolyZonotope(g.set.as<Zonotope>()))
-                               : g.set;
+        const Set before =
+            polynomial && g.set.is<Zonotope>() ? Set(PolyZonotope(g.set.as<Zonotope>())) : g.set;
         jumps.push_back({aux_reset(trans.reset(), before, U, dense), trans.target(), time});
     }
     return jumps;
@@ -446,7 +554,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     // 6. an uncertain start time widens the times of the sets
     const double widen = t_start[1] - t_start[0];
     // 7. the jumps: the intersections of the guards, each mapped by its reset
-    out.jumps = aux_jumps(loc, hits, out.R, U_state, U, alg, widen);
+    out.jumps = aux_jumps(loc, index, hits, out.R, U_state, U, alg, widen);
     // 8. the times of the sets widened
     aux_widen_times(out.R, widen);
     // 9. the sets and the jumps

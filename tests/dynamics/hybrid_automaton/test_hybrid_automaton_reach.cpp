@@ -6,11 +6,12 @@
 // time range holds that time (the stated property). A clock that reaches a hyperplane exactly at
 // a step jumps with the time-point set; specifications stop the analysis where they fail. The
 // ball with a LinParamSys flow (x' = (1 +- 0.001) v) bounces the same way, and so does the ball
-// written as a NonlinearSys.
+// written as a NonlinearSys. A flow of one's own runs in the location like the built-in one, on
+// every class of flow; the flows a location cannot take are refused.
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   12-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Stefan Liu
@@ -37,6 +38,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/algorithms/flow.h"
+#include "cora/dynamics/algorithms/linear_step.h"
+#include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
@@ -45,6 +50,7 @@
 #include "cora/dynamics/transition/transition.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -60,6 +66,8 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <optional>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -112,11 +120,97 @@ HybridReachProblem aux_drop() {
     return p;
 }
 
-alg::HybridStandard aux_alg(alg::GuardIntersect method) {
+/// The algorithm of the flow of the ball of `kind`, six Taylor terms and the order 20.
+alg::FlowAlgorithm aux_flow(BallFlow kind) {
+    if (kind == BallFlow::nonlinear) {
+        return alg::Linearization{.taylor_terms = 6, .zonotope_order = 20};
+    }
+    if (kind == BallFlow::parametric) {
+        return alg::LinParamStandard{.taylor_terms = 6, .zonotope_order = 20};
+    }
+    return alg::Standard{.taylor_terms = 6, .zonotope_order = 20};
+}
+
+/// A flow of one's own: the steps of alg::Standard, through a struct the library does not know.
+struct MyFlow {
+    double time_step = 0; ///< the step size, that of the location
+    int taylor_terms = 6; ///< the order of the Taylor series
+
+    static constexpr const char *name = "my_flow";
+
+    static constexpr auto fields() {
+        return std::make_tuple(
+            field("time_step", &MyFlow::time_step, alg::options::time_step),
+            field("taylor_terms", &MyFlow::taylor_terms, alg::options::taylor_terms));
+    }
+
+    alg::Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const {
+        const alg::Standard standard{
+            .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = 20};
+        return standard.start(sys, problem);
+    }
+};
+
+/// An algorithm with run only: it cannot be a flow, which goes step by step.
+struct RunOnly {
+    static constexpr const char *name = "run_only";
+    static constexpr auto fields() { return std::make_tuple(); }
+    ReachSet<> run(const LinearSys &, const ReachProblem<> &) const { return {}; }
+};
+static_assert(alg::IsFlowAlgorithm<MyFlow> && alg::IsFlowAlgorithm<alg::Standard> &&
+              alg::IsFlowAlgorithm<alg::LinParamStandard> && !alg::IsFlowAlgorithm<RunOnly>);
+
+/// How the steps of FrozenFlow end, or what is wrong with them.
+enum class Frozen { full, early, no_interval, long_steps };
+
+/// The steps of FrozenFlow: `count` steps of `length`, each the start set itself.
+struct FrozenSteps {
+    Zonotope start;
+    int count;
+    double length;
+    bool interval;
+
+    Zonotope initial() const { return start; }
+
+    std::optional<alg::Step<>> next() {
+        if (count-- <= 0) {
+            return std::nullopt;
+        }
+        alg::Step<> step{.time_point = start, .length = length};
+        if (interval) {
+            step.time_interval = start;
+        }
+        return step;
+    }
+};
+
+/// A flow of one's own on every class of flow: the start set stays where it is, up to the horizon
+/// (full), for three steps (early), without sets over the steps, or with steps of twice the length.
+struct FrozenFlow {
+    double time_step = 0;         ///< the step size, that of the location
+    Frozen frozen = Frozen::full; ///< how the steps end
+
+    static constexpr const char *name = "frozen";
+
+    static constexpr auto fields() {
+        return std::make_tuple(field("time_step", &FrozenFlow::time_step, alg::options::time_step));
+    }
+
+    template <class Sys>
+    alg::Steps<> start(const Sys & /*sys*/, const ReachProblem<> &problem) const {
+        const int all = int(std::lround(problem.t_final / time_step));
+        return FrozenSteps{.start = *problem.initial_set,
+                           .count = frozen == Frozen::early ? 3 : all,
+                           .length = frozen == Frozen::long_steps ? 2 * time_step : time_step,
+                           .interval = frozen != Frozen::no_interval};
+    }
+};
+
+/// The options of the tests: 100 steps per second, the flow of `kind` and the guard method.
+alg::HybridStandard aux_alg(alg::GuardIntersect method, BallFlow kind = BallFlow::linear) {
     alg::HybridStandard a;
     a.time_step = {0.01};
-    a.taylor_terms = 6;
-    a.zonotope_order = 20;
+    a.flow = {aux_flow(kind)};
     a.guard_intersect = std::move(method);
     return a;
 }
@@ -159,7 +253,7 @@ bool aux_covered(const HybridReachSet &R, double t, const Tensor &p) {
 /// The first jump at the hit times sqrt(2 x0 / g) of [1, 1.2], with the speed 0.75 sqrt(2 g x0)
 /// up; the exact trajectories of random heights lie in the sets of their times.
 void ball(const std::string &name, alg::GuardIntersect method, BallFlow kind = BallFlow::linear) {
-    const HybridReachSet R = aux_ball(kind).reach(aux_drop(), aux_alg(std::move(method)));
+    const HybridReachSet R = aux_ball(kind).reach(aux_drop(), aux_alg(std::move(method), kind));
     check(R.verified && R.branches.size() >= 3, name + ": the ball bounces twice by 1.5 s");
     const ReachSet<Set> &second = R.branches[1];
     const double t_lo = std::sqrt(2 * 1.0 / kG), t_hi = std::sqrt(2 * 1.2 / kG);
@@ -186,10 +280,8 @@ void ball(const std::string &name, alg::GuardIntersect method, BallFlow kind = B
 /// bounce lies between the hit times, and exact trajectories lie in the intervals of their times.
 void ball_poly() {
     alg::HybridStandard a = aux_alg(alg::ZonoGirard{{alg::Enclose::box}});
-    a.polynomialization = true;
-    a.tensor_order = 3;
-    a.error_order = 5;
-    a.intermediate_order = 10;
+    a.flow = {alg::Polynomialization{
+        .taylor_terms = 6, .zonotope_order = 20, .error_order = 5, .intermediate_order = 10}};
     HybridReachProblem p = aux_drop();
     p.initial_poly_set = PolyZonotope(*p.initial_set);
     p.initial_set.reset();
@@ -221,20 +313,17 @@ void ball_poly() {
         missed += covered ? 0 : 1;
     }
     check(missed == 0, "poly ball: exact states lie in the intervals");
-    // exactly one initial set, and polynomialization goes with the polynomial one
+    // exactly one initial set, and alg::Polynomialization goes with the polynomial one
     HybridReachProblem both = p;
     both.initial_set = aux_drop().initial_set;
     check(test::raises([&] { aux_ball(BallFlow::nonlinear).reach(both, a); }, Error::wrong_value),
           "poly ball: two initial sets");
-    // without polynomialization a polynomial start set runs "lin" on it (CORA's reach with alg lin)
-    alg::HybridStandard lin = aux_alg(alg::ZonoGirard{});
-    lin.polynomialization = false;
+    // with alg::Linearization a polynomial start set runs "lin" on it (CORA's reach with alg lin)
+    const alg::HybridStandard lin = aux_alg(alg::ZonoGirard{}, BallFlow::nonlinear);
     check(aux_ball(BallFlow::nonlinear).reach(p, lin).branches.size() >= 2,
           "poly ball: a polynomial set runs lin without polynomialization");
-    // and polynomialization needs the polynomial start set
-    alg::HybridStandard poly = aux_alg(alg::ZonoGirard{});
-    poly.polynomialization = true;
-    check(test::raises([&] { aux_ball(BallFlow::nonlinear).reach(aux_drop(), poly); },
+    // and alg::Polynomialization needs the polynomial start set
+    check(test::raises([&] { aux_ball(BallFlow::nonlinear).reach(aux_drop(), a); },
                        Error::wrong_value),
           "poly ball: polynomialization needs a polynomial set");
 }
@@ -280,6 +369,127 @@ void specifications() {
         sets += b.time_interval.size();
     }
     check(all.verified && std::size_t(asked) == sets, "specs: a custom check on every set");
+}
+
+/// A flow of one's own runs in the location like the built-in one it calls: the same sets. The
+/// flows must fit the locations: their number, the class of each, and their step size.
+void flows() {
+    const HybridAutomaton HA = aux_ball();
+    const HybridReachSet builtin = HA.reach(aux_drop(), aux_alg(alg::ZonoGirard{}));
+    alg::HybridStandard mine = aux_alg(alg::ZonoGirard{});
+    mine.flow = {MyFlow{}};
+    const HybridReachSet own = HA.reach(aux_drop(), mine);
+    bool same = own.branches.size() == builtin.branches.size();
+    for (std::size_t b = 0; same && b < own.branches.size(); ++b) {
+        const ReachSet<Set> &o = own.branches[b], &i = builtin.branches[b];
+        same = o.time_interval.size() == i.time_interval.size();
+        for (std::size_t k = 0; same && k < o.time_interval.size(); ++k) {
+            const auto &Zo = o.time_interval[k].as<Zonotope>(),
+                       &Zi = i.time_interval[k].as<Zonotope>();
+            same = close(Zo.center(), Zi.center(), 1e-12) &&
+                   close(Zo.generators(), Zi.generators(), 1e-12);
+        }
+    }
+    check(same && own.branches.size() >= 3, "flows: one's own flow gives the sets of Standard");
+    // a flow of another class, one too many, and a step size of its own are refused
+    alg::HybridStandard wrong = aux_alg(alg::ZonoGirard{});
+    wrong.flow = {alg::Linearization{}};
+    check(test::raises([&] { HA.reach(aux_drop(), wrong); }, Error::wrong_value),
+          "flows: a flow of another class");
+    wrong.flow = {alg::Standard{}, alg::Standard{}};
+    check(test::raises([&] { HA.reach(aux_drop(), wrong); }, Error::wrong_value),
+          "flows: one per location");
+    wrong.flow = {alg::Standard{.time_step = 0.02}};
+    check(test::raises([&] { HA.reach(aux_drop(), wrong); }, Error::wrong_value),
+          "flows: a step size of its own");
+}
+
+/// The defaults of the classes, and a flow of one's own on each class: with no flow given a
+/// LinParamSys runs LinParamStandard with ten Taylor terms; a frozen flow keeps its start set up to
+/// the horizon, or up to its last step if that comes earlier.
+void flows_of_every_class() {
+    const HybridAutomaton param = aux_ball(BallFlow::parametric);
+    alg::HybridStandard none;
+    none.time_step = {0.01};
+    alg::HybridStandard ten = none;
+    ten.flow = {alg::LinParamStandard{.taylor_terms = 10}};
+    const HybridReachSet by_default = param.reach(aux_drop(), none);
+    const HybridReachSet given = param.reach(aux_drop(), ten);
+    check(by_default.branches.size() == given.branches.size() &&
+              close(by_default.branches.back().time_interval.back().as<Zonotope>().center(),
+                    given.branches.back().time_interval.back().as<Zonotope>().center(), 0),
+          "flows: a LinParamSys runs LinParamStandard with ten Taylor terms by default");
+    // the other classes run their defaults too
+    check(!aux_ball().reach(aux_drop(), none).branches.empty() &&
+              !aux_ball(BallFlow::nonlinear).reach(aux_drop(), none).branches.empty(),
+          "flows: a LinearSys and a NonlinearSys run their defaults");
+    // the frozen flow on each class: 150 steps of the start set
+    for (const BallFlow kind : {BallFlow::linear, BallFlow::parametric, BallFlow::nonlinear}) {
+        alg::HybridStandard frozen = none;
+        frozen.flow = {FrozenFlow{}};
+        const HybridReachSet R = aux_ball(kind).reach(aux_drop(), frozen);
+        const ReachSet<Set> &b = R.branches.front();
+        check(R.branches.size() == 1 && b.time_interval.size() == 150 &&
+                  close(b.time_interval.back().as<Zonotope>().center(), vec({1.1, 0.0}), 1e-12),
+              "flows: a frozen flow of one's own stays put");
+    }
+    // steps that end before the horizon end the branch
+    alg::HybridStandard early = none;
+    early.flow = {FrozenFlow{.frozen = Frozen::early}};
+    const HybridReachSet R = aux_ball().reach(aux_drop(), early);
+    check(R.branches.size() == 1 && R.branches.front().time_interval.size() == 3,
+          "flows: the steps of a flow end the branch when they end");
+}
+
+/// What a location refuses of a flow: no steps for the class of the system, steps without sets
+/// over them or of another length, a bundle (box and pca at the bounce) for a nonlinear, float or
+/// own flow, and a step that no Taylor order admits.
+void flow_refusals() {
+    const HybridAutomaton HA = aux_ball();
+    const NonlinearSys sys(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], Expr(-kG)}; }, 2);
+    const ReachProblem<> problem{.initial_set = aux_drop().initial_set, .t_final = 1};
+    // called directly, a flow starts from the initial set of the problem
+    const LinearSys lin(Tensor({{0.0, 1.0}, {0.0, 0.0}}));
+    alg::Steps<> steps = alg::FlowAlgorithm(MyFlow{}).start(lin, problem, 0.1);
+    check(close(steps.initial().center(), problem.initial_set->center(), 0) &&
+              steps.next().has_value(),
+          "flow: the steps of MyFlow, called directly");
+    check(test::raises([&] { (void)alg::FlowAlgorithm(MyFlow{}).start(sys, problem, 0.01); },
+                       Error::not_supported),
+          "flow: no steps of MyFlow for a NonlinearSys");
+    // the steps of one's own flow that a location cannot take
+    alg::HybridStandard a = aux_alg(alg::ZonoGirard{});
+    a.flow = {FrozenFlow{.frozen = Frozen::no_interval}};
+    check(test::raises([&] { HA.reach(aux_drop(), a); }, Error::not_supported),
+          "flow: steps without sets over them");
+    a.flow = {FrozenFlow{.frozen = Frozen::long_steps}};
+    check(test::raises([&] { HA.reach(aux_drop(), a); }, Error::not_supported),
+          "flow: steps of another length");
+    // a bundle after the bounce, which three kinds of flow do not start from
+    const alg::GuardIntersect bundle = alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}};
+    check(test::raises(
+              [&] {
+                  aux_ball(BallFlow::nonlinear)
+                      .reach(aux_drop(), aux_alg(bundle, BallFlow::nonlinear));
+              },
+              Error::not_supported),
+          "flow: a nonlinear flow from a bundle");
+    alg::HybridStandard b = aux_alg(bundle);
+    b.flow = {alg::Standard{.taylor_terms = 6, .linear_step = alg::LinearStep::coralean}};
+    check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
+          "flow: the float steps from a bundle");
+    b.flow = {MyFlow{}};
+    check(test::raises([&] { HA.reach(aux_drop(), b); }, Error::not_supported),
+          "flow: one's own flow from a bundle");
+    // the float steps of 2500 s: no Taylor order admits them
+    HybridReachProblem long_drop = aux_drop();
+    long_drop.t_final = 3000;
+    b = aux_alg(alg::ZonoGirard{});
+    b.time_step = {2500};
+    b.flow = {alg::Standard{.taylor_terms = 2, .linear_step = alg::LinearStep::coralean}};
+    check(test::raises([&] { HA.reach(long_drop, b); }, Error::wrong_value),
+          "flow: the float steps of a step no Taylor order admits");
 }
 
 /// The constructor and reach refuse wrong input; with the checks off reach is the same.
@@ -363,6 +573,9 @@ int main() {
     ball_poly();
     time_triggered();
     specifications();
+    flows();
+    flows_of_every_class();
+    flow_refusals();
     checks_and_their_switch();
     return test::finish("hybrid_automaton reach");
 }

@@ -15,6 +15,7 @@
 
 // IWYU pragma: begin_exports
 #include "cora/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
@@ -576,6 +577,41 @@ inline dynamics::ReachProblem<> reach_problem(const std::optional<sets::Zonotope
     return dynamics::ReachProblem<>{initial_set,     input_set, t_final,
                                     disturbance_set, noise_set, optional_array(input, "input")};
 }
+
+/// The steps of an algorithm written in Python as a generator: each object it yields has the set
+/// time_point and, optionally, time_interval and length (cora.dynamics.Step); it ends with the
+/// generator.
+class GeneratorSteps {
+  public:
+    /// The steps of `generator` from the initial set `initial`.
+    GeneratorSteps(py::object generator, sets::Zonotope initial)
+        : generator_(std::move(generator)), initial_(std::move(initial)) {}
+
+    /// The set before the first step.
+    sets::Zonotope initial() const { return initial_; }
+
+    /// The next step the generator yields, none after its last.
+    std::optional<dynamics::alg::Step<>> next() {
+        // None after the last step
+        const py::object step =
+            py::module_::import("builtins").attr("next")(generator_, py::none());
+        if (step.is_none()) {
+            return std::nullopt;
+        }
+        dynamics::alg::Step<> out{py::cast<sets::Zonotope>(step.attr("time_point"))};
+        if (py::hasattr(step, "time_interval") && !step.attr("time_interval").is_none()) {
+            out.time_interval = py::cast<sets::Zonotope>(step.attr("time_interval"));
+        }
+        if (py::hasattr(step, "length") && !step.attr("length").is_none()) {
+            out.length = py::cast<double>(step.attr("length"));
+        }
+        return out;
+    }
+
+  private:
+    py::object generator_;
+    sets::Zonotope initial_;
+};
 
 // The binders: each one registers one class or module of the package.
 } // namespace cora::python

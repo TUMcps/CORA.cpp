@@ -17,6 +17,8 @@
 //             default: 10
 //           zonotope_order - with an input set, the order the sets are reduced to per step; >= 1;
 //             default: 50
+//           linear_step - coralean: the steps of the verified float implementation (one system,
+//             one initial set); else those of e^{A dt}; default: closed_form
 //
 // See also: linear_sys.h, wrapping_free.h, from_start.h
 //
@@ -26,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   11-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -37,6 +39,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/algorithms/linear_step.h"
 #include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
@@ -53,6 +56,7 @@ struct Standard {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
     int zonotope_order = 50; ///< with an input set, the order the sets are reduced to per step
+    LinearStep linear_step = LinearStep::closed_form; ///< coralean: the verified float steps
 
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
@@ -67,7 +71,8 @@ struct Standard {
         return std::make_tuple(
             field("time_step", &Standard::time_step, options::time_step),
             field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
-            field("zonotope_order", &Standard::zonotope_order, options::zonotope_order));
+            field("zonotope_order", &Standard::zonotope_order, options::zonotope_order),
+            field("linear_step", &Standard::linear_step));
     }
 
 

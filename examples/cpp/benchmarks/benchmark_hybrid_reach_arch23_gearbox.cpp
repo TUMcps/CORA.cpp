@@ -110,8 +110,7 @@ cora::bench::HybridInstance aux_instance(const std::string &name) {
     problem.t_final = 0.2;
     alg::HybridStandard a;
     a.time_step = {0.2 / 182};
-    a.zonotope_order = 20;
-    a.taylor_terms = 3;
+    a.flow = {alg::Standard{.taylor_terms = 3, .zonotope_order = 20}};
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}};
     // the script's check: the impulse x5 stays below 20 on every set
     auto check = [](const HybridReachSet &R) {

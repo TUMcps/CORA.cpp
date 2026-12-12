@@ -13,6 +13,17 @@ building block (sys.correction_matrix_state, Zonotope.linear_map, ...).
     R = sys.reach(problem, my_euler(time_step=0.05))
     R = sys.reach(problem, "my_euler", time_step=0.05)
 
+An algorithm that goes step by step yields its steps instead (a generator): what it keeps between
+them stays in its local variables, reach collects them, and a location of a hybrid automaton takes
+them until its sets leave the invariant, as the flow of HybridAutomaton.reach (flow=...).
+
+    @register_algorithm(LinearSys.reach, "my_steps")
+    def my_steps(sys, problem, time_step: TimeStep = 0.1):
+        ...                          # once, before the first step
+        while True:
+            ...                      # one step
+            yield Step(time_point=Rtp, time_interval=Rti, length=time_step)
+
 The parameters after (sys, problem) are its options, checked before it runs (options.py): an
 unknown one with the closest name, a missing one by its name, the types of the annotations (a
 Literal is a choice of strings), the limits of Option, the bound by the problem (TimeStep: at
@@ -24,7 +35,7 @@ its options.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   09-December-2026
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -53,6 +64,19 @@ def register_algorithm(operation: Any, name: str,
                                   replace)
         return algorithm
     return register
+
+
+class Step:
+    """One step of an algorithm that goes step by step: the set at its end (time_point), the set
+    over it (time_interval, optional) and its length (0: not said)."""
+
+    def __init__(self, time_point, time_interval=None, length=0.0):
+        self.time_point = time_point
+        self.time_interval = time_interval
+        self.length = length
+
+    def __repr__(self):
+        return f"Step(length={self.length!r})"
 
 
 class Algorithm:
@@ -156,14 +180,23 @@ class Configured:
         return self.algorithm.owner
 
     @property
+    def _cora_steps(self):
+        """Whether it goes step by step: its function yields the steps (a generator)."""
+        return inspect.isgeneratorfunction(self.algorithm.function)
+
+    @property
     def _cora_options(self):
         """The names of its options."""
         return [o.name for o in self.algorithm.options]
 
     def _cora_run(self, sys, problem):
-        """Runs it: the system calls this after its problem checks."""
+        """Runs it: the system calls this after its problem checks; the steps of one that goes
+        step by step are collected into its ReachSet."""
         self.algorithm.check_call(sys, problem, self.options)
-        return self.algorithm.function(sys, problem, **self.options)
+        result = self.algorithm.function(sys, problem, **self.options)
+        if self._cora_steps:
+            return _cora._collect_steps(result, problem.initial_set)
+        return result
 
     def __repr__(self):
         shown = ", ".join(f"{k}={v!r}" for k, v in self.options.items())

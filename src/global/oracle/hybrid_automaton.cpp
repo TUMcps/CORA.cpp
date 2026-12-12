@@ -33,7 +33,9 @@
 
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/dynamics/algorithms/enclose.h"
+#include "cora/dynamics/algorithms/flow.h"
 #include "cora/dynamics/algorithms/hybrid_standard.h"
+#include "cora/dynamics/algorithms/standard.h"
 #include "cora/dynamics/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
@@ -104,6 +106,14 @@ void aux_require(bool ok, const char *message) {
     if (!ok) {
         CORA_FAIL(Error::not_supported, message);
     }
+}
+
+/// The options of the one flow of all locations: an alg::Standard, the step of the oracle.
+cora::dynamics::alg::Standard aux_standard_flow(const cora::dynamics::alg::FlowAlgorithm &flow,
+                                                std::size_t count) {
+    const auto *standard = flow.get<cora::dynamics::alg::Standard>();
+    aux_require(standard != nullptr && count == 1, "lean reach: one alg::Standard for every flow");
+    return *standard;
 }
 
 /// The time m*2^e of the oracle, rounded to the nearest double: a time k dt of a step size that is
@@ -221,14 +231,18 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAut
                 "lean reach: zonoGirard with the one basis box or pca");
     const std::vector<std::string> names{
         girard->enclose[0] == cora::dynamics::alg::Enclose::box ? "box" : "pca"};
+    // one alg::Standard for every flow (none: its defaults)
+    const cora::dynamics::alg::Standard standard =
+        alg.flow.empty() ? cora::dynamics::alg::Standard{}
+                         : aux_standard_flow(alg.flow.front(), alg.flow.size());
     // the final location and the call
     std::optional<int64_t> final_loc;
     if (!problem.final_locations.empty()) {
         final_loc = problem.final_locations.front();
     }
     return reach(locations, problem.start_location, *problem.initial_set, problem.t_start,
-                 problem.t_final, alg.taylor_terms, alg.zonotope_order, final_loc, alg.check_flow,
-                 names);
+                 problem.t_final, standard.taylor_terms, standard.zonotope_order, final_loc,
+                 alg.check_flow, names);
 }
 
 } // namespace cora::lean

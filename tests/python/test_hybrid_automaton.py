@@ -3,7 +3,7 @@
 
 # Authors:       Claude Opus 5.5
 # Written:       09-November-2026
-# Last update:   ---
+# Last update:   11-December-2026
 # Reviewed:      ---
 
 # CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Stefan Liu, Viktor Kotsev
@@ -49,7 +49,7 @@ class HybridAutomaton(unittest.TestCase):
         # each method lets the ball bounce, the first jump between the fastest and slowest drop
         for method, enclose, order in [("zono_girard", ["box"], 0), ("nondet_guard", ["pca"], 0),
                                        ("con_zonotope", ["box", "pca"], 5)]:
-            R = HA.reach(DROP, t_final=1.5, time_step=0.01, taylor_terms=6, zonotope_order=20,
+            R = HA.reach(DROP, t_final=1.5, time_step=0.01, flow=STANDARD,
                          guard_intersect=method, enclose=enclose, guard_order=order)
             self.assertTrue(R.verified)
             self.assertIsInstance(R.branches[0], cora.dynamics.ReachSetSet)
@@ -63,7 +63,7 @@ class HybridAutomaton(unittest.TestCase):
         # a cut is boxed by passes (fm_passes), by certificates (box "cert"), or by both
         for options in [{"fm_passes": 1}, {"fm_passes": 3}, {"box": "cert"},
                         {"box": "both", "fm_passes": 2}]:
-            R = HA.reach(DROP, t_final=1.5, time_step=0.01, taylor_terms=6, zonotope_order=20,
+            R = HA.reach(DROP, t_final=1.5, time_step=0.01, flow=STANDARD,
                          guard_intersect="nondet_guard", enclose=["pca"], **options)
             self.assertTrue(R.verified)
             self.assertGreaterEqual(len(R.branches), 3, options)
@@ -80,6 +80,32 @@ class HybridAutomaton(unittest.TestCase):
         self.assertEqual(custom.type, "custom")
         self.assertTrue(ball().reach(DROP, t_final=0.2, time_step=0.01, specs=[custom]).verified)
         self.assertEqual(set(seen), {2})
+
+    def test_a_flow_of_ones_own_goes_step_by_step(self):
+        # the steps of init_reach and post, yielded one at a time, give the sets of alg.Standard
+        HA = ball()
+        own = HA.reach(DROP, t_final=1.5, time_step=0.01, alg="standard",
+                       flow=stepwise_standard(time_step=0.01))
+        builtin = HA.reach(DROP, t_final=1.5, time_step=0.01, flow=STANDARD)
+        self.assertGreaterEqual(len(own.branches), 3)
+        self.assertEqual(len(own.branches), len(builtin.branches))
+        for mine, theirs in zip(own.branches, builtin.branches, strict=True):
+            self.assertEqual(len(mine.time_interval), len(theirs.time_interval))
+            for a, b in zip(mine.time_interval, theirs.time_interval, strict=True):
+                np.testing.assert_allclose(a.interval().inf, b.interval().inf, atol=1e-12)
+                np.testing.assert_allclose(a.interval().sup, b.interval().sup, atol=1e-12)
+        # the same algorithm runs as reach of the flow alone: its steps collected
+        R = HA.locations[0].flow.reach(cora.dynamics.ReachProblem(initial_set=DROP, t_final=0.05),
+                                       stepwise_standard(time_step=0.01))
+        self.assertEqual(len(R.time_interval), 5)
+
+    def test_a_flow_with_run_only_is_refused(self):
+        with self.assertRaisesRegex(cora.errors.WrongValue, "run only.*yield"):
+            ball().reach(DROP, t_final=1.0, time_step=0.1, flow=at_once())
+        with self.assertRaises(cora.errors.WrongValue):
+            ball().reach(DROP, t_final=1.0, time_step=0.1, flow="standard")
+        with self.assertRaises(cora.errors.WrongValue):
+            ball().reach(DROP, t_final=1.0, time_step=0.1, alg="lin")
 
     def test_wrong_input_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):
@@ -108,6 +134,31 @@ def ball():
 
 
 DROP = cora.sets.Interval(np.array([1.0, 0.0]), np.array([1.2, 0.0])).zonotope()
+
+STANDARD = cora.dynamics.alg.Standard(taylor_terms=6, zonotope_order=20)
+
+
+@cora.dynamics.register_algorithm(cora.dynamics.LinearSys.reach, "test_stepwise", replace=True)
+def stepwise_standard(sys, problem, time_step: cora.dynamics.TimeStep = 0.01):
+    """The steps of alg.Standard one at a time, from init_reach and post."""
+    options = {"time_step": time_step, "taylor_terms": 6, "zonotope_order": 20}
+    # the input set around 0 and its center as the constant input (a location's B U + c)
+    U = problem.input_set
+    if U is None:
+        step = sys.init_reach(problem.initial_set, **options)
+    else:
+        step = sys.init_reach(problem.initial_set, U + (-U.center), u_trans=U.center, **options)
+    for _ in range(int(problem.t_final / time_step + 1e-9)):
+        yield cora.dynamics.Step(time_point=step.time_point, time_interval=step.time_interval,
+                                 length=time_step)
+        step = sys.post(step.state, **options)
+
+
+@cora.dynamics.register_algorithm(cora.dynamics.LinearSys.reach, "test_at_once", replace=True)
+def at_once(sys, problem, time_step: cora.dynamics.TimeStep = 0.01):
+    """All sets at once: no flow."""
+    return cora.dynamics.ReachSet(time_interval=[problem.initial_set],
+                                  time_point=[problem.initial_set])
 
 
 if __name__ == "__main__":
