@@ -1202,12 +1202,14 @@ def check_namespaces_match_python(issues_by_file):
 
 
 # The collecting headers are for users (#485): no file of src/ or include/ includes one but the umbrella header.
-COLLECTING_HEADERS = ("include/cora/dynamics/algorithms.h",)
+COLLECTING_HEADERS = ("include/cora/dynamics/algorithms.h", "include/cora/nn/train/options.h",
+                      "include/cora/nn/rl/options.h")
 COLLECTING_USERS = ("include/cora/cora.h",)
 
-# The folders whose headers hold one struct with fields() each, named after it in snake_case (#485).
-ONE_STRUCT_FOLDERS = ("include/cora/dynamics/algorithms/",)
-HEADERS_WITH_SEVERAL = {}  # header -> the reason it holds several; the folders of nn, train and rl follow
+# The folders whose headers hold one options struct each, named after it in snake_case (#485).
+ONE_STRUCT_FOLDERS = ("include/cora/dynamics/algorithms/", "include/cora/nn/neural_network/options/",
+                      "include/cora/nn/train/options/", "include/cora/nn/rl/options/")
+HEADERS_WITH_SEVERAL = {}  # header -> the reason it holds several
 
 
 def check_collecting_headers(issues_by_file):
@@ -1230,13 +1232,16 @@ def check_collecting_headers(issues_by_file):
 
 
 def check_one_struct_per_header(issues_by_file):
-    """A struct with fields() stands in the header of its name, as Standard in standard.h, unless the header is
-    listed in HEADERS_WITH_SEVERAL with its reason."""
+    """A struct with fields(), or an options struct of nn (named ...Options), stands in the header of its name, as
+    Standard in standard.h and RefineOptions in refine_options.h, unless the header is listed in
+    HEADERS_WITH_SEVERAL with its reason."""
     for folder in ONE_STRUCT_FOLDERS:
         for path in files(folder + "*.h"):
             text = "\n".join(read_lines(path))
-            structs = [name for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S)
-                       if "fields()" in body]
+            bodies = {name: body for name, body in re.findall(r"^struct (\w+)(?: : [\w:]+)? \{\n(.*?)^\};", text,
+                                                              re.M | re.S)}
+            heads = re.findall(r"^struct (\w+)(?: : [\w:]+)? \{", text, re.M)
+            structs = [name for name in heads if "fields()" in bodies.get(name, "") or name.endswith("Options")]
             stem = os.path.splitext(os.path.basename(path))[0]
             if rel(path) in HEADERS_WITH_SEVERAL:
                 continue
@@ -1244,7 +1249,7 @@ def check_one_struct_per_header(issues_by_file):
                 snake = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
                 if snake != stem or len(structs) > 1:
                     issues_by_file.setdefault(rel(path), []).append(
-                        f"struct {name} has fields(): it stands alone in {snake}.h (or the header is listed in "
+                        f"struct {name} is an options struct: it stands alone in {snake}.h (or the header is listed in "
                         "HEADERS_WITH_SEVERAL with the reason)")
 
 

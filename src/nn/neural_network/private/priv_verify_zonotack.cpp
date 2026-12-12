@@ -34,6 +34,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_layers.h"

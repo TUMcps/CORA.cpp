@@ -24,8 +24,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/custom_backward.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/gowal_options.h"
+#include "cora/nn/train/options/objective.h"
+#include "cora/nn/train/options/optimizer_options.h"
+#include "cora/nn/train/options/train_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include "cora/global/backend/torch.h"

@@ -18,6 +18,7 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

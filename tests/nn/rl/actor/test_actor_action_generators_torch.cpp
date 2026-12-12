@@ -19,7 +19,9 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/noise.h"
+#include "cora/nn/rl/options/set_propagation.h"
 #include "nn/rl/rl_testing.h"
 #include "testing.h"
 

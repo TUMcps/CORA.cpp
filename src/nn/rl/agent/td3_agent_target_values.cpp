@@ -32,7 +32,7 @@
 #include "cora/global/settings.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/td3_options.h"
 #include "cora/nn/rl/replay_buffer.h"
 #include "nn/rl/agent/private/priv_randn.h"
 

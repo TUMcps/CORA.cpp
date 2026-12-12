@@ -47,7 +47,7 @@
 
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/train_options.h"
 #include "cora/nn/train/train.h"
 
 #include <chrono>

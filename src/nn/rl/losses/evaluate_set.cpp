@@ -30,8 +30,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/set_propagation.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/train/custom_backward.h"

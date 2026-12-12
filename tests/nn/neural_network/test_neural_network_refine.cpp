@@ -25,6 +25,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/refine_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "testing.h"
 

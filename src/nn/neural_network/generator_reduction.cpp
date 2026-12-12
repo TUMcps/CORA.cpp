@@ -38,6 +38,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "global/format.h"
 
 #include <cstdint>

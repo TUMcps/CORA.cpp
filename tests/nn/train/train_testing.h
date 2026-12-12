@@ -17,6 +17,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 
 #include <cmath>
 #include <cstddef>
@@ -33,7 +34,7 @@ namespace train_test {
 inline std::vector<std::string> devices() {
     std::vector<std::string> all{"cpu"};
     if (torch::cuda::is_available()) {
-        all.push_back("cuda");
+        all.emplace_back("cuda");
     }
     return all;
 }

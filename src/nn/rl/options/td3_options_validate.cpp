@@ -26,9 +26,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/nn/rl/options.h"
 
 #include "cora/global/error.h"
+#include "cora/nn/rl/options/agent_options.h"
+#include "cora/nn/rl/options/td3_options.h"
 
 namespace cora::nn::rl {
 

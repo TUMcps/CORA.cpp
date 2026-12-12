@@ -29,7 +29,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/nn/rl/agent.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/exploration.h"
 #include "nn/rl/agent/private/priv_randn.h"
 
 #include "cora/global/error.h"

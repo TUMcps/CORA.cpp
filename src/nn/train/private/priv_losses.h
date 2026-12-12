@@ -20,7 +20,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/loss.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/gowal_options.h"
+#include "cora/nn/train/options/madry_options.h"
+#include "cora/nn/train/options/point_options.h"
+#include "cora/nn/train/options/sabr_options.h"
+#include "cora/nn/train/options/set_options.h"
+#include "cora/nn/train/options/trades_options.h"
 
 #include <memory>
 

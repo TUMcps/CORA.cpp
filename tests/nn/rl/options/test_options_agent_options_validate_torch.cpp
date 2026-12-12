@@ -15,7 +15,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/agent_options.h"
+#include "cora/nn/rl/options/critic_options.h"
 #include "testing.h"
 
 using namespace cora;

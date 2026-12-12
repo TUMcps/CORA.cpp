@@ -28,7 +28,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/optimizer.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/optimizer_options.h"
 
 #include <memory>
 #include <vector>

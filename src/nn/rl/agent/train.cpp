@@ -39,7 +39,7 @@
 #include "cora/global/settings.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/rl_train_options.h"
 #include "nn/rl/agent/private/priv_thread_scope.h"
 
 #include "cora/global/error.h"

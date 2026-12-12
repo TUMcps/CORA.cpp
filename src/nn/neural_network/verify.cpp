@@ -54,6 +54,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "global/format.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_layers.h"

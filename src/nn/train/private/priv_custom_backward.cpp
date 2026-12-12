@@ -28,6 +28,8 @@
 
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/train/custom_backward.h"
 
 #include "cora/global/backend/torch.h"

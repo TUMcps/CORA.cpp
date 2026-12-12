@@ -37,10 +37,16 @@
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/critic_options.h"
+#include "cora/nn/rl/options/exploration.h"
+#include "cora/nn/rl/options/rl_train_options.h"
+#include "cora/nn/rl/options/set_propagation.h"
+#include "cora/nn/rl/options/td3_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <algorithm>

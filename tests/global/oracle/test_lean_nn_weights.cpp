@@ -26,6 +26,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/random_options.h"
+#include "cora/nn/neural_network/options/refine_options.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

@@ -27,7 +27,8 @@
 
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/actor_options.h"
+#include "cora/nn/rl/options/noise.h"
 
 #include <cstdint>
 #include <variant>

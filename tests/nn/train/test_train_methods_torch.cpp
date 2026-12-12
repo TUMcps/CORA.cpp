@@ -22,10 +22,21 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
 #include "cora/nn/train/optimizer.h"
-#include "cora/nn/train/options.h"
+#include "cora/nn/train/options/gowal_options.h"
+#include "cora/nn/train/options/madry_options.h"
+#include "cora/nn/train/options/method_options.h"
+#include "cora/nn/train/options/objective.h"
+#include "cora/nn/train/options/optimizer_options.h"
+#include "cora/nn/train/options/perturbation.h"
+#include "cora/nn/train/options/point_options.h"
+#include "cora/nn/train/options/sabr_options.h"
+#include "cora/nn/train/options/set_options.h"
+#include "cora/nn/train/options/trades_options.h"
+#include "cora/nn/train/options/train_options.h"
 #include "cora/nn/train/train.h"
 #include "testing.h"
 #include "train_testing.h"
@@ -162,10 +173,10 @@ int main() {
         }
 
         // the network given is not changed; the result is on its device and in its dtype
-        const NeuralNetwork before = nn;
+        const NeuralNetwork old = nn; // NOLINT(performance-unnecessary-copy-initialization): a copy
         const TrainResult r =
             train(nn, from_torch(x), from_torch(t), Tensor(), Tensor(), PointOptions{ce}, o);
-        check(aux_weights_gap(before, nn) == 0.0, "the network given is immutable" + at);
+        check(aux_weights_gap(old, nn) == 0.0, "the network given is immutable" + at);
         // the given network's device as torch reports it ("cuda:0" for "cuda")
         const torch::Device given = to_torch(nn.layers()[0].W).device();
         check(given.type() == torch::Device(device).type() &&

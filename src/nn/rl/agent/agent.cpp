@@ -44,7 +44,10 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/critic.h"
-#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/options/agent_options.h"
+#include "cora/nn/rl/options/critic_options.h"
+#include "cora/nn/rl/options/ddpg_options.h"
+#include "cora/nn/rl/options/td3_options.h"
 #include "cora/nn/rl/replay_buffer.h"
 
 #include "cora/global/backend/torch.h"
