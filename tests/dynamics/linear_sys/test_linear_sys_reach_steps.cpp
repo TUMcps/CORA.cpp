@@ -1,10 +1,10 @@
 // test_linear_sys_reach_steps - linear_sys reach: the time points are exact, the number of steps,
 //
-// and a system that does not move
+// a system that does not move, and the verified float steps (linear_step = coralean)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   12-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -13,6 +13,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/dynamics/algorithms/linear_step.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
 #include "cora/global/error.h"
@@ -97,6 +98,39 @@ void counts_steps_up(const std::string &b) {
           b + ": a step longer than t_final");
 }
 
+/// The verified float steps (linear_step = coralean) enclose the closed form, which they are
+/// close to, with and without an input set; they take one system and one initial set, and a step
+/// that some Taylor order admits.
+void float_steps() {
+    const LinearSys sys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}), Tensor({{1.0}, {0.0}}));
+    const Zonotope X0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+    const Zonotope U(Tensor({0.2}), Tensor({{0.05}}));
+    const alg::Standard exact{.time_step = 0.1, .taylor_terms = 8};
+    alg::Standard verified = exact;
+    verified.linear_step = alg::LinearStep::coralean;
+    const Eigen::VectorXd d = (Eigen::VectorXd(2) << 0.3, -1.0).finished();
+    for (const std::optional<Zonotope> &input : {std::optional<Zonotope>(), std::optional(U)}) {
+        const ReachProblem<> problem{.initial_set = X0, .input_set = input, .t_final = 1};
+        const ReachSet<> e = sys.reach(problem, exact), v = sys.reach(problem, verified);
+        bool ok = v.time_interval.size() == 10 && v.time_point.size() == 11 && v.time_step == 0.1;
+        for (std::size_t k = 0; ok && k < v.time_point.size(); ++k) {
+            const double inner = support(e.time_point[k], d), outer = support(v.time_point[k], d);
+            ok = outer >= inner - 1e-12 && outer <= inner + 1e-6;
+        }
+        check(ok, input ? "float steps: with an input set" : "float steps: without input");
+    }
+    // a batch of initial sets, and a step of 2500 s that no Taylor order admits
+    const ReachProblem<> batch{.initial_set = Zonotope::stack({X0, X0}), .t_final = 1};
+    check(test::raises([&] { (void)sys.reach(batch, verified); }, Error::not_supported),
+          "float steps: a batch of initial sets");
+    alg::Standard too_long = verified;
+    too_long.time_step = 2500;
+    too_long.taylor_terms = 2;
+    check(test::raises([&] { (void)sys.reach({.initial_set = X0, .t_final = 3000}, too_long); },
+                       Error::wrong_value),
+          "float steps: a step no Taylor order admits");
+}
+
 /// t_final 0 and time_step 0 are refused; with the checks off the sets are the same.
 void checks_and_their_switch() {
     const LinearSys sys = LinearSys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}));
@@ -132,6 +166,7 @@ int main() {
         a_zero_system_stays_put(b);
         counts_steps_up(b);
     });
+    float_steps();
     checks_and_their_switch();
     return test::finish("linear_sys reach (steps)");
 }
