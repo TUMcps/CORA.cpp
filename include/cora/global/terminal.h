@@ -151,12 +151,18 @@ std::string paint(std::string_view text, Role role, const Style &style);
 std::string block(std::string_view header, Role role, const std::vector<std::string> &lines,
                   const Style &style);
 
-/// The block of a message: its header, its text, and the line of its help call (in `language`).
-std::string render(const Message &message, const Style &style, Language language = Language::cpp);
+/// The block of a message: its header, its text, the line of its help call (in `language`), then
+/// the lines of `trailer` dimmed (Python's traceback under an error).
+std::string render(const Message &message, const Style &style, Language language = Language::cpp,
+                   const std::vector<std::string> &trailer = {});
 
-/// The call of help that a message's `help` arguments name, in the language:
-/// cora::help("LinearSys.reach", "alg", "standard"), cora.help(LinearSys.reach, "alg", "standard").
+/// The call of help that a message's `help` arguments name, the call's name as a string:
+/// cora::help("LinearSys.reach", "alg", "standard"), cora.help("LinearSys.reach", "alg").
 std::string help_call(const std::vector<std::string> &help, Language language);
+
+/// What an uncaught error prints before the program ends: its block, the header followed by
+/// "cora::Error" dimmed, then the place of the user's call; its JSON line with OutputFormat::json.
+std::string uncaught(const Error &error, const Style &style);
 
 /// The message as the output format asks: its block in the style of the stream, or a JSON line.
 std::string format(const Message &message, Stream stream, Language language = Language::cpp);

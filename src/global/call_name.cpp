@@ -262,6 +262,27 @@ CallNames aux_join(const std::string &first, const std::string &hint) {
     return {first, hint.empty() || hint == first ? "" : hint};
 }
 
+/// The symbols of the operators table with a word ("mtimes" is "*").
+std::vector<std::string> aux_symbols(std::string_view word) {
+    std::vector<std::string> out;
+    for (const auto &[symbol, name] : kOperators) {
+        if (name == word) {
+            out.emplace_back(symbol);
+        }
+    }
+    return out;
+}
+
+/// The outermost active call of the thread that is no helper; nullptr if none.
+const Call *aux_outermost_call() {
+    const Call *outermost = nullptr;
+    for (const Call *call = calls.innermost; call != nullptr; call = call->caller) {
+        const CallName n = aux_name(*call);
+        outermost = n.helper || n.name.empty() ? outermost : call;
+    }
+    return outermost;
+}
+
 } // namespace
 
 
@@ -285,6 +306,11 @@ std::string folder_class(std::string_view file) {
     }
     // 4. result
     return "";
+}
+
+std::vector<std::string> symbols_of_word(std::string_view word) {
+    // 1. result: every symbol of the table with this word
+    return aux_symbols(word);
 }
 
 CallName call_name(std::string_view function, std::string_view file) {
@@ -327,6 +353,16 @@ CallNames active_call_names() {
     const std::string outermost = aux_active(true), innermost = aux_active(false);
     // 2. result
     return aux_join(outermost, innermost);
+}
+
+std::string active_call_place() {
+    // 1. the outermost public function of the thread
+    const Call *outermost = aux_outermost_call();
+    // 2. result: the file below the library's roots and the line of its guard
+    return outermost == nullptr || outermost->name != nullptr
+               ? ""
+               : aux_library_path(outermost->where.file_name()) + ":" +
+                     std::to_string(outermost->where.line());
 }
 
 std::string call_prefix(const std::source_location &where) {

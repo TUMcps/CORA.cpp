@@ -5,8 +5,10 @@ Python's machinery. A CORAWarning is shown as "CORA warning (<id>):" and its tex
 warnings as before. Infos and results go to the logging logger of their call, a child of the
 logger "cora" named by the call, whose handler prints the block on sys.stdout, so that
 `logging.getLogger("cora").getChild("LinearSys.reach").setLevel(logging.WARNING)` silences one
-function. An
-error gets its help call as a note under the traceback.
+function. An uncaught CORAError is shown as "CORA error (<id>):", its class dimmed, its text and
+help call, and under them the user's frames of the traceback, dimmed (every frame with
+CORA_TRACEBACK=full); through sys.excepthook and IPython's handler of CORAError, in colour only on
+a terminal, as its JSON record with set_output("json"). str(e) stays one line.
 
     cora.set_verbose(False)                          # no verbose output at all
     cora.set_verbose("progress", False)              # no progress lines
@@ -24,12 +26,14 @@ error gets its help call as a note under the traceback.
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import logging
+import os
 import sys
+import traceback
 import warnings
 
 from . import _cora
 from ._help import _name_of
-from .errors import CORAWarning
+from .errors import CORAError, CORAWarning
 
 
 _KINDS = ("info", "table", "progress", "result", "banner")
@@ -103,7 +107,7 @@ def install():
     def formatwarning(message, category, filename, lineno, line=None):
         if issubclass(category, CORAWarning) and hasattr(message, "id"):
             return _cora._format("warning", message.id, message.call, message.inner_call,
-                                 message.text, list(message.help), "err")
+                                 message.text, list(message.help or ()), "err")
         return previous(message, category, filename, lineno, line)
 
     warnings.formatwarning = formatwarning
@@ -112,6 +116,7 @@ def install():
         logger.addHandler(_Handler())
     logger.setLevel(logging.INFO)
     logger.propagate = False
+    _install_excepthook()
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -132,6 +137,61 @@ def _log(kind, id, call, inner_call, text, output):  # noqa: A002  the field of 
     logger = logging.getLogger("cora." + call if call else "cora")
     fields = (kind, id, call, inner_call, text, [])
     logger.info("%s", text, extra={"cora": fields, "cora_output": output})
+
+
+def _install_excepthook():
+    """Shows uncaught CORAErrors as CORA blocks: sys.excepthook, and IPython's handler if any."""
+    if not getattr(sys.excepthook, "_cora", False):
+        sys.excepthook = _chained(sys.excepthook)
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return
+    shell = get_ipython()
+    if shell is not None and hasattr(shell, "set_custom_exc"):
+        shell.set_custom_exc((CORAError,), _ipython_handler)
+
+
+def _chained(previous):
+    """The excepthook that writes a CORAError's traceback and block, any other as `previous`."""
+
+    def excepthook(kind, error, trace):
+        if isinstance(error, CORAError) and hasattr(error, "id"):
+            sys.stderr.write(_traceback_text(kind, error, trace))
+            sys.stderr.flush()
+        else:
+            previous(kind, error, trace)
+
+    excepthook._cora = True
+    return excepthook
+
+
+def _ipython_handler(shell, kind, error, trace, tb_offset=None):
+    """IPython's handler of CORAError: the same text as the excepthook (plain in a notebook)."""
+    sys.stderr.write(_traceback_text(kind, error, trace))
+
+
+def _traceback_text(kind, error, trace):
+    """A chained exception in Python's form, then the CORA block with the user's frames under it."""
+    whole = traceback.TracebackException(kind, error, trace)
+    alone = "".join(traceback.TracebackException(kind, error, trace).format(chain=False))
+    chained = "".join(whole.format())[: -len(alone)]
+    name = kind.__module__ + "." + kind.__qualname__
+    return chained + _cora._error_block(error.id, error.call, error.inner_call, error.text,
+                                        list(error.help or ()), name, _frames(trace))
+
+
+def _frames(trace):
+    """The lines of the traceback under the block: the user's frames (every one with
+    CORA_TRACEBACK=full), after an empty line; none if no frame is left."""
+    package = os.path.dirname(os.path.abspath(__file__)) + os.sep
+    frames = traceback.extract_tb(trace)
+    if os.environ.get("CORA_TRACEBACK") != "full":
+        frames = [f for f in frames if not os.path.abspath(f.filename).startswith(package)]
+    if not frames:
+        return []
+    lines = "".join(traceback.format_list(frames)).rstrip("\n").split("\n")
+    return ["", "Traceback (most recent call last):", *lines]
 
 
 def _noted(error):

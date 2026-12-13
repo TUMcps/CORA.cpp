@@ -33,7 +33,7 @@ def printed(*args):
 class Objects(unittest.TestCase):
     def test_help_and_choices_say_how_to_use_them(self):
         self.assertIn('cora.help("Zonotope")', repr(cora.help))
-        self.assertIn('cora.help(LinearSys.reach, "alg")', repr(cora.help))
+        self.assertIn('cora.help("LinearSys.reach", "alg")', repr(cora.help))
         self.assertIn("returns", repr(cora.choices))
         self.assertIn("Syntax", cora.help.__doc__)
 
@@ -54,7 +54,7 @@ class Tables(unittest.TestCase):
         for header in ("Name", "Description", "Options", "Registered in"):
             self.assertIn(header, text)
         self.assertIn("standard (default)", text)
-        self.assertIn('cora.help(LinearSys.reach, "alg", "<name>") for one of them.', text)
+        self.assertIn('cora.help("LinearSys.reach", "alg", "<name>") for one of them.', text)
         self.assertEqual(text, printed("LinearSys.reach", "alg"))
         self.assertEqual(text, printed("cora.dynamics.LinearSys.reach", "alg"))
 

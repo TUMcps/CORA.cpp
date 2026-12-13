@@ -49,7 +49,7 @@ void aux_attributes(const py::object &target, const Message &m) {
     target.attr("call") = m.call;
     target.attr("inner_call") = m.inner_call;
     target.attr("text") = m.text;
-    target.attr("help") = py::tuple(py::cast(m.help));
+    target.attr("help") = m.help.empty() ? py::object(py::none()) : py::tuple(py::cast(m.help));
     target.attr("description") = id_description(m.kind, m.id);
 }
 
@@ -184,13 +184,16 @@ void aux_warn_by_name(const std::string &name, const std::string &message) {
     CORA_FAIL(Error::wrong_value, "unknown warning '" + name + "'");
 }
 
-/// The Python function `_format`: the block of a message for sys.stdout or sys.stderr.
+/// The Python function `_format`: the block of a message in the style of sys.stdout or sys.stderr
+/// (as Python replaced them), or its JSON line.
 std::string aux_format(const std::string &kind, const std::string &id, const std::string &call,
                        const std::string &inner_call, const std::string &text,
                        const std::vector<std::string> &help, const std::string &stream) {
-    return terminal::format(aux_record(kind, id, call, inner_call, text, help),
-                            stream == "out" ? terminal::Stream::out : terminal::Stream::err,
-                            Language::python);
+    const Message record = aux_record(kind, id, call, inner_call, text, help);
+    return output_format() == OutputFormat::json
+               ? record.json() + "\n"
+               : terminal::render(record, aux_style(stream == "out" ? "stdout" : "stderr"),
+                                  Language::python);
 }
 
 /// The Python function `_json`: the record of a message as one JSON object.
@@ -198,6 +201,23 @@ std::string aux_json(const std::string &kind, const std::string &id, const std::
                      const std::string &inner_call, const std::string &text,
                      const std::vector<std::string> &help) {
     return aux_record(kind, id, call, inner_call, text, help).json();
+}
+
+/// The Python function `_error_block`: the block of an uncaught error on sys.stderr, its class
+/// dimmed after the header, the lines of its traceback dimmed under its text; its JSON line with
+/// set_output("json").
+std::string aux_error_block(const std::string &id, const std::string &call,
+                            const std::string &inner_call, const std::string &text,
+                            const std::vector<std::string> &help, const std::string &class_name,
+                            const std::vector<std::string> &trace) {
+    const Message record = aux_record("error", id, call, inner_call, text, help);
+    if (output_format() == OutputFormat::json) {
+        return record.json() + "\n";
+    }
+    const terminal::Style style = aux_style("stderr");
+    std::string out = terminal::render(record, style, Language::python, trace);
+    out.insert(out.find('\n'), "  " + terminal::paint(class_name, terminal::Role::dim, style));
+    return out;
 }
 
 /// The Python function `_help_call`: the call of help in Python.
@@ -281,6 +301,9 @@ void bind_errors(py::module_ &m) {
     m.def("_json", &aux_json, py::arg("kind"), py::arg("id"), py::arg("call"),
           py::arg("inner_call"), py::arg("text"), py::arg("help"),
           "The record of a message as one JSON object");
+    m.def("_error_block", &aux_error_block, py::arg("id"), py::arg("call"), py::arg("inner_call"),
+          py::arg("text"), py::arg("help"), py::arg("class_name"), py::arg("trace"),
+          "The block of an uncaught error on sys.stderr with its traceback, or its JSON line");
     m.def("_help_call", &aux_help_call, py::arg("help"),
           "The call of help of a message's help arguments, in Python");
     m.def("set_output", py::overload_cast<const std::string &>(&set_output), py::arg("format"),

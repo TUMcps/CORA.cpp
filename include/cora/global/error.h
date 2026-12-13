@@ -57,8 +57,9 @@ class Error : public std::runtime_error {
     /// An error of the identifier id with a message that names no call.
     Error(Id id, const std::string &message);
 
-    /// An error of the identifier id with its record (the kind and the id are set from `id`).
-    Error(Id id, Message record);
+    /// An error of the identifier id with its record (the kind and the id are set from `id`) and
+    /// the place of the user's call, "sets/cont_set/plus.cpp:41" ("" if unknown).
+    Error(Id id, Message record, const std::string &place = "");
 
     /// The identifier of the error.
     Id id() const noexcept { return id_; }
@@ -71,6 +72,10 @@ class Error : public std::runtime_error {
 
     /// The record: kind, id, call, inner call, text and help.
     const Message &record() const noexcept { return *record_; }
+
+    /// The place of the guard of the user's call in the library, "sets/cont_set/plus.cpp:41"; ""
+    /// if it is unknown.
+    const std::string &place() const noexcept { return *place_; }
 
     /// The identifier string of `id`, e.g. "CORA:dimensionMismatch".
     static const char *identifier(Id id) noexcept;
@@ -88,6 +93,7 @@ class Error : public std::runtime_error {
     Id id_;
     std::shared_ptr<const Message> record_; ///< shared, so that copying the error cannot throw
     std::shared_ptr<const std::string> line_;
+    std::shared_ptr<const std::string> place_;
 };
 
 

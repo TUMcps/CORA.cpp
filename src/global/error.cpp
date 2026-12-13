@@ -93,11 +93,12 @@ Error::Error(Id id, const std::string &message) : Error(id, Message{{}, {}, {}, 
     // the record of a message that names no call
 }
 
-Error::Error(Id id, Message record)
+Error::Error(Id id, Message record, const std::string &place)
     : std::runtime_error(
           terminal::render(aux_of_error(id, record), terminal::Style{0, true, false})),
       id_(id), record_(std::make_shared<const Message>(aux_of_error(id, std::move(record)))),
-      line_(std::make_shared<const std::string>(record_->line())) {
+      line_(std::make_shared<const std::string>(record_->line())),
+      place_(std::make_shared<const std::string>(place)) {
     // what() is the block without colour, message() the line
 }
 
@@ -118,7 +119,8 @@ namespace detail {
 void raise(Error::Id id, const std::string &message, const std::source_location &where,
            const std::vector<std::string> &topic) {
     // 1. the error, with the names of the call and its help in its record
-    throw Error(id, aux_record(MessageKind::error, Error::identifier(id), message, where, topic));
+    throw Error(id, aux_record(MessageKind::error, Error::identifier(id), message, where, topic),
+                active_call_place());
 }
 
 } // namespace detail

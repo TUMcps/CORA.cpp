@@ -4,7 +4,8 @@ Every error the library raises is a cora.CORAError; its class names CORA's ident
 (`cora.errors.DimensionMismatch` for CORA:dimensionMismatch) and also derives from the built-in
 exception that fits, so `except ValueError` catches a wrong value as it would in numpy. Every
 warning is a cora.CORAWarning of the subclass of its kind (`cora.errors.ApproximationWarning`, ...).
-Both carry the record of the message: `id`, `call`, `inner_call`, `text`, `help`, `description`.
+Both carry the record of the message: `id`, `call`, `inner_call`, `text`, `help` (the arguments
+of cora.help, None where help has no page of the call), `description`.
 
     try:
         Z + Zonotope(np.zeros(3), np.eye(3))

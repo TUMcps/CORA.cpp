@@ -116,7 +116,7 @@ class Warnings(unittest.TestCase):
         self.assertTrue(text.startswith("CORA warning (approximation):\n"))
         self.assertIn(" Zonotope.mink_diff: the subtrahend is not a zonotope; enclosing it with one\n",
                       text)
-        self.assertTrue(text.endswith(" help: cora.help(Zonotope.mink_diff)\n"), text)
+        self.assertTrue(text.endswith(" help: cora.help(\"Zonotope.mink_diff\")\n"), text)
         other = warnings.formatwarning(UserWarning("x"), UserWarning, "f.py", 1)
         self.assertIn("UserWarning: x", other)
 

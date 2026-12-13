@@ -164,8 +164,8 @@ std::string aux_last_line(const Choices &list, Language language) {
         const std::string target = module ? "<name>" : list.function() + ".<name>";
         return detail::help_call(language, "\"" + target + "\"") + " for one of them.";
     }
-    return detail::help_call(language, detail::function_argument(language, list.function()) +
-                                           ", \"" + list.argument() + "\", \"<name>\"") +
+    return detail::help_call(language, detail::function_argument(list.function()) + ", \"" +
+                                           list.argument() + "\", \"<name>\"") +
            " for one of them.";
 }
 

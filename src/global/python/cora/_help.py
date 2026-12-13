@@ -58,7 +58,7 @@ class Help:
 
     def __repr__(self):
         return ('Type cora.help() for an overview, cora.help("Zonotope") for a class or function, '
-                'or cora.help(LinearSys.reach, "alg") for the choices of an argument.')
+                'or cora.help("LinearSys.reach", "alg") for the choices of an argument.')
 
 
 help = Help()  # noqa: A001  cora.help, as Python's own help

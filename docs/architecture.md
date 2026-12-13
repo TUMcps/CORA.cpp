@@ -376,7 +376,7 @@ Registering is only for names: an own algorithm passed as it is runs without it.
   `run_with_kwargs` takes a name, an object of `cora.dynamics.alg` (the built-in structs, bound
   generically from their `fields()`) or one's own algorithm with its options.
 - Listing: `cora.choices(LinearSys.reach, "alg")`, `cora::choices("LinearSys.reach", "alg")`, and
-  `cora.help(LinearSys.reach, "alg")` / `cora::help(...)` print the same table.
+  `cora.help("LinearSys.reach", "alg")` / `cora::help(...)` print the same table.
 - Files: `include/cora/global/registry.h`, `include/cora/global/help.h`,
   `include/cora/dynamics/algorithms/register_algorithm.h`, `src/dynamics/algorithms/`.
 

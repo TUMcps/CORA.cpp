@@ -33,6 +33,7 @@
 #include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -93,7 +94,8 @@ void aux_bind(py::module_ &m) {
     const std::string label = dynamics::detail::type_label(typeid(A));
     py::class_<A> cls(m, label.c_str(), dynamics::detail::first_sentence(label).c_str());
     // built from keywords: the fields of the struct, any other is refused
-    cls.def(py::init([label](const py::kwargs &kwargs) {
+    cls.def(py::init([label, call = "alg." + label](const py::kwargs &kwargs) {
+                const cora::detail::NamedCall named(call.c_str()); // the messages name alg.<label>
                 py::dict rest;
                 for (const auto &item : kwargs) {
                     rest[item.first] = item.second;

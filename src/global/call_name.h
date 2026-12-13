@@ -27,6 +27,7 @@
 #include <source_location>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace cora::detail {
 
@@ -46,6 +47,9 @@ CallName call_name(std::string_view function, std::string_view file);
 /// folder above), "" if it has none or is not in the library.
 std::string folder_class(std::string_view file);
 
+/// The operators that a message names by `word` ("plus" is "+" and "+="), none for another word.
+std::vector<std::string> symbols_of_word(std::string_view word);
+
 /// The names of a message raised at `where`: the user's call (the outermost public function of
 /// the thread), and the one that raised, if another (for a helper or a check, the innermost public
 /// function); both empty if nothing has a name.
@@ -60,6 +64,10 @@ CallNames call_names(const std::source_location &where);
 /// The names of the active public function of the thread, for a message that is not raised in a
 /// guarded function (an info of a verbose run).
 CallNames active_call_names();
+
+/// The place of the guard of the user's call (the outermost public function of the thread) below
+/// the library's roots, "sets/cont_set/plus.cpp:41"; empty if there is none or it is named by hand.
+std::string active_call_place();
 
 /// What a message raised at `where` starts with: the user's call (the outermost public function
 /// of the thread), then the one that raised, if another, in parentheses (for a helper or a check,

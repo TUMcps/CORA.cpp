@@ -108,7 +108,7 @@ void the_help_line() {
               "╰ help: cora::help(\"LinearSys.reach\", \"alg\", \"standard\")\n",
           "the help line in C++");
     check(terminal::help_call(m.help, Language::python) ==
-              "cora.help(LinearSys.reach, \"alg\", \"standard\")",
+              "cora.help(\"LinearSys.reach\", \"alg\", \"standard\")",
           "the help call in Python");
     // a call that help knows gets the line, another one not
     const cora::detail::NamedCall reach("LinearSys.reach");

@@ -173,10 +173,9 @@ std::string aux_overview(Language language, std::size_t width) {
     }
     // how to go on
     out += "\nNext:\n";
-    for (const std::string &args :
-         {std::string("\"Zonotope\""), std::string("\"sets\""),
-          detail::function_argument(language, "LinearSys.reach"),
-          detail::function_argument(language, "LinearSys.reach") + ", \"alg\""}) {
+    for (const std::string &args : {std::string("\"Zonotope\""), std::string("\"sets\""),
+                                    detail::function_argument("LinearSys.reach"),
+                                    detail::function_argument("LinearSys.reach") + ", \"alg\""}) {
         out += "  " + detail::help_call(language, args) + "\n";
     }
     return out;
@@ -212,7 +211,7 @@ std::string aux_register_page(Language language, std::size_t width) {
         // how to register one, list them and replace one
         out += "\n" + (py ? doc.python : doc.cpp) +
                "\n\n  list them:   " + (py ? "cora.choices(" : "cora::choices(") +
-               detail::function_argument(language, example) + ", \"" + registry->argument() +
+               detail::function_argument(example) + ", \"" + registry->argument() +
                "\")\n  replace one: register it again with " +
                (py ? "replace=True" : "replace = true") + "; a built-in one is never replaced\n";
     }

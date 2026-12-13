@@ -34,6 +34,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <functional>
 #include <iostream>
 #include <mutex>
@@ -379,6 +380,34 @@ std::atomic<int> &aux_output() {
     return format;
 }
 
+/// The handler of std::terminate before the library's.
+std::terminate_handler aux_previous_terminate = nullptr;
+
+/// std::terminate: an uncaught cora::Error prints its block on stderr, then the program aborts;
+/// anything else goes to the handler before.
+[[noreturn]] void aux_terminate() {
+    try {
+        if (const std::exception_ptr thrown = std::current_exception()) {
+            std::rethrow_exception(thrown);
+        }
+    } catch (const Error &error) {
+        terminal::write(terminal::Stream::err,
+                        terminal::uncaught(error, terminal::style(terminal::Stream::err)));
+        std::abort();
+    } catch (...) { // NOLINT(bugprone-empty-catch): not a cora::Error, for the handler before
+    }
+    if (aux_previous_terminate != nullptr) {
+        aux_previous_terminate();
+    }
+    std::abort();
+}
+
+/// The library's handler, installed when the library is loaded.
+const bool aux_terminate_installed = [] {
+    aux_previous_terminate = std::set_terminate(&aux_terminate);
+    return true;
+}();
+
 } // namespace
 
 
@@ -458,11 +487,12 @@ std::string block(std::string_view header, Role role, const std::vector<std::str
     // 1. the header line in the colour of the role
     std::string out = paint(std::string(header) + ":", role, style) + "\n";
     // 2. the pipe and the corner, grey, in Unicode or ASCII
-    const std::string pipe = paint(style.unicode ? "│" : "|", Role::border, style) + " ";
-    const std::string corner = paint(style.unicode ? "╰" : "`", Role::border, style) + " ";
-    // 3. every line after the pipe, the last after the corner
+    const std::string pipe = paint(style.unicode ? "│" : "|", Role::border, style);
+    const std::string corner = paint(style.unicode ? "╰" : "`", Role::border, style);
+    // 3. every line after the pipe and a space (an empty one bare), the last after the corner
     for (std::size_t i = 0; i < lines.size(); ++i) {
-        out += (i + 1 == lines.size() ? corner : pipe) + lines[i] + "\n";
+        out += (i + 1 == lines.size() ? corner : pipe) + (lines[i].empty() ? "" : " " + lines[i]) +
+               "\n";
     }
     // 4. result
     return out;
@@ -470,7 +500,7 @@ std::string block(std::string_view header, Role role, const std::vector<std::str
 
 std::string help_call(const std::vector<std::string> &help, Language language) {
     // 1. the function as the language passes it, then the argument and the entry as strings
-    std::string args = detail::function_argument(language, help.front());
+    std::string args = detail::function_argument(help.front());
     // 2. the argument and the entry as strings
     for (std::size_t k = 1; k < help.size(); ++k) {
         args += ", \"" + help[k] + "\"";
@@ -479,7 +509,8 @@ std::string help_call(const std::vector<std::string> &help, Language language) {
     return detail::help_call(language, args);
 }
 
-std::string render(const Message &message, const Style &style, Language language) {
+std::string render(const Message &message, const Style &style, Language language,
+                   const std::vector<std::string> &trailer) {
     // 1. the header: the kind, and the id in parentheses
     const std::string header =
         std::string("CORA ") + kind_name(message.kind) + " (" + message.id + ")";
@@ -489,8 +520,27 @@ std::string render(const Message &message, const Style &style, Language language
     if (!message.help.empty()) {
         lines.push_back("help: " + paint(help_call(message.help, language), Role::code, style));
     }
-    // 4. result: the header in the colour of the kind, a result's of its verdict
+    // 4. the trailer, dimmed
+    for (const std::string &line : trailer) {
+        lines.push_back(line.empty() ? line : paint(line, Role::dim, style));
+    }
+    // 5. result: the header in the colour of the kind, a result's of its verdict
     return block(header, aux_role_of(message), lines, style);
+}
+
+std::string uncaught(const Error &error, const Style &style) {
+    // 1. a JSON line for programs
+    if (output_format() == OutputFormat::json) {
+        return error.record().json() + "\n";
+    }
+    // 2. the place of the user's call under the text, as Python's frames are
+    const std::vector<std::string> place =
+        error.place().empty()
+            ? std::vector<std::string>{}
+            : std::vector<std::string>{"", "at " + error.place() + " in " + error.record().call};
+    // 3. result: the block, "cora::Error" dimmed after the header
+    std::string out = render(error.record(), style, Language::cpp, place);
+    return out.insert(out.find('\n'), "  " + paint("cora::Error", Role::dim, style));
 }
 
 std::string format(const Message &message, Stream stream, Language language) {

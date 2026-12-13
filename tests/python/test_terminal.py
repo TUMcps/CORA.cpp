@@ -18,9 +18,13 @@ import contextlib
 import io
 import json
 import logging
+import os
+import sys
 import unittest
+from unittest import mock
 
 import cora
+import numpy as np
 from cora.dynamics import LinearSys
 
 
@@ -88,8 +92,7 @@ class Output(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             cora._cora._print_info("example", "example_a.py")
         record = json.loads(out.getvalue())
-        self.assertEqual((record["kind"], record["id"], record["text"]),
-                         ("info", "example", "example_a.py"))
+        self.assertEqual((record["kind"], record["id"], record["text"]), ("info", "example", "example_a.py"))
         with self.assertRaises(ValueError):
             cora.set_output("yaml")
 
@@ -98,19 +101,146 @@ class Output(unittest.TestCase):
         error = cora.errors.WrongValue("LinearSys.reach: x")
         error.help = ("LinearSys.reach", "alg", "standard")
         cora._terminal._noted(error)
-        self.assertEqual(getattr(error, "__notes__", ["help: cora.help(LinearSys.reach, \"alg\", "
-                                                      "\"standard\")"]),
-                         ["help: cora.help(LinearSys.reach, \"alg\", \"standard\")"])
+        self.assertEqual(getattr(error, "__notes__", None),
+                         ['help: cora.help("LinearSys.reach", "alg", "standard")'])
 
     # the record as json
     def test_the_record_as_json(self):
-        record = json.loads(cora._cora._json("warning", "approximation", "Zonotope.mink_diff", "",
-                                             "t", []))
+        record = json.loads(cora._cora._json("warning", "approximation", "Zonotope.mink_diff", "", "t", []))
         self.assertTrue(record["description"])
 
 
 # the file also runs as a script, not only under ctest
 if __name__ == "__main__":
     unittest.main()
+
+
+class _Stream(io.StringIO):
+    """A stream of UTF-8 that may claim to be a terminal."""
+
+    def __init__(self, tty=False):
+        super().__init__()
+        self.tty = tty
+
+    @property
+    def encoding(self):
+        return "utf-8"
+
+    def isatty(self):
+        return self.tty
+
+
+def _sum_of_different_dimensions():
+    """Raises the DimensionMismatch of ContSet.plus from this file's frame."""
+    return cora.sets.Zonotope(np.zeros(2), np.eye(2)) + cora.sets.Zonotope(np.zeros(3), np.eye(3))
+
+
+class ExceptHook(unittest.TestCase):
+    # an uncaught CORAError is its block with the user's frames, any other error Python's
+    def setUp(self):
+        clean = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("NO_COLOR", "FORCE_COLOR", "CORA_OUTPUT", "CORA_TRACEBACK", "TERM")
+        }
+        self.enterContext(mock.patch.dict(os.environ, clean, clear=True))
+        self.addCleanup(cora.set_output, "text")
+
+    def shown(self, tty=False, raiser=_sum_of_different_dimensions):
+        """What sys.excepthook writes on a stderr of UTF-8 for the error `raiser` raises."""
+        try:
+            raiser()
+        except Exception as caught:  # noqa: BLE001  any error, as the hook gets it
+            error = caught
+        err = _Stream(tty)
+        with mock.patch.object(sys, "stderr", err):
+            sys.excepthook(type(error), error, error.__traceback__)
+        return err.getvalue()
+
+    # plain: the error first, then the frames of this file, none of the package
+    def test_plain_the_error_first_then_the_users_frames(self):
+        text = self.shown()
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "CORA error (dimensionMismatch):  cora.errors.DimensionMismatch")
+        self.assertEqual(lines[1], "\u2502 ContSet.plus: the sets differ in dimension, "
+                                   "Zonotope of 2 and Zonotope of 3")
+        self.assertEqual(lines[2], '\u2502 help: cora.help("ContSet.plus")')
+        self.assertEqual(lines[3:5], ["\u2502", "\u2502 Traceback (most recent call last):"])
+        self.assertTrue(lines[-1].startswith("\u2570 "))
+        self.assertIn("test_terminal.py", text)
+        self.assertNotIn(os.sep + "cora" + os.sep + "__init__", text)
+        self.assertNotIn("\x1b[", text)
+        self.assertNotIn("\u2502 \n", text)
+
+    # every frame with CORA_TRACEBACK=full: also those of the package
+    def test_every_frame_with_cora_traceback_full(self):
+        def unknown_name():
+            cora.help("no_such_name_of_the_library")
+
+        self.assertNotIn("_help.py", self.shown(raiser=unknown_name))
+        os.environ["CORA_TRACEBACK"] = "full"
+        self.assertIn("_help.py", self.shown(raiser=unknown_name))
+
+    # coloured on a terminal: the header in the colour of errors, the frames dimmed
+    def test_coloured_on_a_terminal(self):
+        text = self.shown(tty=True)
+        self.assertTrue(text.startswith("\x1b["), repr(text[:20]))
+        self.assertIn("\x1b[2m  File ", text)
+
+    # json: the record alone
+    def test_json_the_record(self):
+        cora.set_output("json")
+        record = json.loads(self.shown())
+        self.assertEqual((record["kind"], record["id"], record["call"]),
+                         ("error", "dimensionMismatch", "ContSet.plus"))
+
+    # another error goes to the hook before
+    def test_another_error_passes_through(self):
+        previous = mock.Mock()
+        hook = cora._terminal._chained(previous)
+        error = KeyError("k")
+        hook(KeyError, error, None)
+        previous.assert_called_once_with(KeyError, error, None)
+
+    # a chained error in Python's form, then the block
+    def test_a_chained_error_first(self):
+        def chained():
+            try:
+                raise KeyError("first")
+            except KeyError:
+                _sum_of_different_dimensions()
+
+        text = self.shown(raiser=chained)
+        self.assertLess(text.index("KeyError: 'first'"), text.index("CORA error (dimensionMismatch):"))
+
+    # an error without a frame of the user's: no traceback part
+    def test_no_traceback_without_frames_of_the_user(self):
+        error = cora.errors.WrongValue("x")
+        error.id, error.call, error.inner_call, error.text, error.help = ("wrongValue", "", "", "x", None)
+        self.assertNotIn("Traceback", cora._terminal._traceback_text(type(error), error, None))
+
+
+class Records(unittest.TestCase):
+    # the pointers of help run as they are pasted; no page is None
+    def test_help_runs_as_pasted_and_is_none_without_a_page(self):
+        with self.assertRaises(cora.errors.DimensionMismatch) as caught:
+            _sum_of_different_dimensions()
+        self.assertEqual(caught.exception.help, ("ContSet.plus",))
+        with contextlib.redirect_stdout(io.StringIO()):
+            cora.help(*caught.exception.help)
+        with self.assertRaises(cora.errors.WrongValue) as caught:
+            cora.help("no_such_name_of_the_library")
+        self.assertIsNone(caught.exception.help)
+
+    # an unknown keyword of an algorithm names alg.<name> and has its help line
+    def test_an_unknown_keyword_names_the_algorithm(self):
+        from cora.dynamics import alg
+
+        with self.assertRaises(cora.errors.RedundantNameValuePair) as caught:
+            alg.Standard(time_stepp=0.01)
+        self.assertEqual(str(caught.exception),
+                         "alg.Standard: unknown keyword 'time_stepp'; did you mean 'time_step'?")
+        self.assertEqual(caught.exception.help, ("alg.Standard",))
+
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

@@ -43,6 +43,11 @@ const DocRecord *class_record(const std::string &name);
 /// Whether help has a page of the name as it is written ("LinearSys.reach", "Zonotope").
 bool has_page(const std::string &name);
 
+/// The name of help's page of a call name of a message: the name itself, the operator of a word
+/// ("Zonotope.mtimes" is "Zonotope.operator*"), a free function ("ContSet.plus" is "plus"), a
+/// base's member, else the class of a member without a page; "" if help has none.
+std::string documented_name(const std::string &call);
+
 /// The modules that help knows: "sets", "dynamics", "dynamics.alg", ...
 std::vector<std::string> modules();
 
@@ -114,9 +119,9 @@ std::string html_table(const std::vector<std::string> &header,
 /// The call of help in the language: cora.help(...) or cora::help(...); `args` as written.
 std::string help_call(Language language, const std::string &args);
 
-/// The name of a function as an argument of help: LinearSys.reach in Python (the object;
-/// cora.backend for a free function), the string "LinearSys.reach" in C++.
-std::string function_argument(Language language, const std::string &function);
+/// The name of a function as an argument of help, the string "LinearSys.reach" in both languages,
+/// so that a printed call of help runs as it is pasted.
+std::string function_argument(const std::string &function);
 
 /// The error of a name that is not among `known`: `who: "name" is no <what>; did you mean "x"?`
 /// and the list.

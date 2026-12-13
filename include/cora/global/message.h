@@ -72,7 +72,7 @@ struct Message {
     /// The text, without the names in front; a line break starts a new line of the block.
     std::string text;
     /// The arguments of help that explain it, {"LinearSys.reach", "alg", "standard"}; empty if
-    /// none.
+    /// help has no page of the call (Python: None).
     std::vector<std::string> help;
 
     /// The names in front of the text: "LinearSys.reach (in Zonotope.plus)", "" if none.

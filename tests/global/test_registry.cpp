@@ -218,7 +218,7 @@ void the_table_of_an_argument() {
     check(aux_has(text, "cora::help(\"LinearSys.reach\", \"alg\", \"<name>\") for one of them."),
           "the last line, in C++");
     check(aux_has(table.text(Language::python, 100),
-                  "cora.help(LinearSys.reach, \"alg\", \"<name>\")"),
+                  "cora.help(\"LinearSys.reach\", \"alg\", \"<name>\")"),
           "and in Python");
     // printed and as HTML
     std::ostringstream printed;
