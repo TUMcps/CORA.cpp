@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -131,8 +132,7 @@ void mink_diff_refuses() {
 /// An interval as subtrahend is enclosed by a zonotope, with a warning.
 void mink_diff_of_a_box(const std::string &b) {
     int warnings = 0;
-    const WarningHandler previous =
-        set_warning_handler([&](const std::string &, const std::string &) { ++warnings; });
+    const WarningHandler previous = set_warning_handler([&](const Message &) { ++warnings; });
     const Zonotope D = square(2.0).mink_diff(Interval(vec({-0.5, -0.5}), vec({0.5, 0.5})));
     set_warning_handler(previous);
     check(warnings == 1, b + ": an interval as subtrahend warns once");

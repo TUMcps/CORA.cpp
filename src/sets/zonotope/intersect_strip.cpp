@@ -47,7 +47,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -227,7 +227,7 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     // 1. "bravo" builds the zonotope itself; the others differ in the gain only
     if (method == "bravo") {
         if (C.shape()[0] > 1) {
-            warn("CORA:contSet", "'bravo' only uses the first strip");
+            warn(Warning::ignored_input, "'bravo' only uses the first strip");
         }
         return aux_bravo(*this, C, phi.expand_dims(-1), y.expand_dims(-1));
     }

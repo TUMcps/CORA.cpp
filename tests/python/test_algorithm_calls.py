@@ -81,7 +81,7 @@ class CallForms(unittest.TestCase):
         # an unknown key with the closest name, a value of the wrong type
         self.assertMessage(RedundantNameValuePair, lambda: self.sys.reach(
             {"initial_set": self.X0, "t_finl": 0.4}, "standard", time_step=0.05),
-            "LinearSys.reach: unknown keyword 't_finl' (did you mean 't_final'?)")
+            "LinearSys.reach: unknown keyword 't_finl'; did you mean 't_final'?")
         self.assertMessage(WrongValue, lambda: self.sys.reach(
             {"initial_set": self.X0, "t_final": "a"}, "standard", time_step=0.05),
             "LinearSys.reach: t_final must be a float, got 'a'")
@@ -177,7 +177,7 @@ class OwnAlgorithm(unittest.TestCase):
         # the names first: unknown with the closest, missing by its name
         label = "alg 'test_damped'"
         self.assertMessage(RedundantNameValuePair, lambda: test_damped(time_stp=0.1),
-                           f"{label}: unknown option 'time_stp' (did you mean 'time_step'?); the "
+                           f"{label}: unknown option 'time_stp'; did you mean 'time_step'? The "
                            "options are time_step, terms, damping, order, label")
         self.assertMessage(WrongValue, lambda: test_required(),
                            "alg 'test_required': the option gain is missing; give it, "

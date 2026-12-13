@@ -131,7 +131,7 @@ class ErrorsAndSettings(unittest.TestCase):
         with warnings.catch_warnings(record=True) as caught:
             # warnings are recorded
             warnings.simplefilter("always")
-            cora._cora._warn("CORA:deprecated", "a test warning")
+            cora._cora._warn("deprecated", "a test warning")
         self.assertTrue(any(issubclass(w.category, cora.CORAWarning) for w in caught))
 
     def test_scopes_nest_and_restore(self):

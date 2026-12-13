@@ -7,7 +7,7 @@
 // not changed.
 //
 // Syntax:
-//           TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, log);
+//           TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, verbose);
 //
 // Inputs:
 //           nn - the network to train
@@ -17,7 +17,7 @@
 //           val_t - the validation targets (V, m), or undefined
 //           method - the method of the loss
 //           options - the trainer's options
-//           log - the stream of the progress lines, or null
+//           verbose - whether the CORA table of the losses is printed
 //
 // Outputs:
 //           r - the trained network and the history of the training
@@ -26,9 +26,9 @@
 //
 // References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   30-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -54,7 +54,6 @@
 #include <cstdint>
 #include <mutex>
 #include <optional>
-#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -142,15 +141,15 @@ torch::Tensor aux_rows_on(const NeuralNetworkModule &model, const Tensor &a) {
 template <class Loader>
 TrainHistory aux_fit(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &optimizer,
                      Loader &loader, const Tensor &val_x, const Tensor &val_t,
-                     const TrainOptions &options, int64_t per_epoch, std::ostream *log) {
+                     const TrainOptions &options, int64_t per_epoch, bool verbose) {
     if (!(val_x.defined() && val_t.defined() && val_x.numel() > 0)) {
-        return fit(model, loss, optimizer, loader, nullptr, options, per_epoch, log);
+        return fit(model, loss, optimizer, loader, nullptr, options, per_epoch, verbose);
     }
     const RowsDataset val_set(aux_rows_on(model, val_x), aux_rows_on(model, val_t));
     auto val_loader = torch::data::make_data_loader<torch::data::samplers::SequentialSampler>(
         val_set, torch::data::DataLoaderOptions().batch_size(size_t(options.mini_batch_size)));
     // the training runs with or without validation data
-    return fit(model, loss, optimizer, loader, val_loader.get(), options, per_epoch, log);
+    return fit(model, loss, optimizer, loader, val_loader.get(), options, per_epoch, verbose);
 }
 
 } // namespace
@@ -163,7 +162,7 @@ TrainHistory aux_fit(NeuralNetworkModule &model, Loss &loss, torch::optim::Optim
 // NOLINT(length): the setup of torch's data pipeline, one statement per object
 TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t,
                        const Tensor &val_x, const Tensor &val_t, const MethodOptions &method,
-                       const TrainOptions &options, std::ostream *log) {
+                       const TrainOptions &options, bool verbose) {
     // 1. the data must be tensors of the torch backend
     aux_check_torch_data(x, t, val_x, val_t);
     // 2. the module of the network, and the device its parameters start on
@@ -194,13 +193,15 @@ TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t
         auto loader = torch::data::make_data_loader<torch::data::samplers::RandomSampler>(
             dataset, loader_options);
         // 10.b the fit over it
-        history = aux_fit(model, *loss, *optimizer, *loader, val_x, val_t, options, per_epoch, log);
+        history =
+            aux_fit(model, *loss, *optimizer, *loader, val_x, val_t, options, per_epoch, verbose);
     } else {
         // 10.a the loader of the batches in order
         auto loader = torch::data::make_data_loader<torch::data::samplers::SequentialSampler>(
             dataset, loader_options);
         // 10.b the fit over it
-        history = aux_fit(model, *loss, *optimizer, *loader, val_x, val_t, options, per_epoch, log);
+        history =
+            aux_fit(model, *loss, *optimizer, *loader, val_x, val_t, options, per_epoch, verbose);
     }
     // 11. the trained network on the device it came from, with the history
     return {model->trained(home.is_cpu() ? "cpu" : home.str()), history};

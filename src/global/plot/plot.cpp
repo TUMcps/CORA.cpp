@@ -340,7 +340,7 @@ const std::vector<S> &aux_sets(const ReachSet<S> &R, const PlotOptions &options)
                   "step must be at least 1, but is " + std::to_string(options.step));
     }
     if (options.set == "ti" && R.time_interval.empty()) {
-        warn("CORA:plot",
+        warn(Warning::fallback,
              "no time-interval reachable set; the time-point reachable set is plotted instead");
         return R.time_point;
     }

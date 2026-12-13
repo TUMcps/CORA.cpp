@@ -13,7 +13,7 @@
 //           r = train(nn, x, t, val_x, val_t);
 //           r = train(nn, x, t, val_x, val_t, method);
 //           r = train(nn, x, t, val_x, val_t, method, options);
-//           r = train(nn, x, t, val_x, val_t, method, options, log);
+//           r = train(nn, x, t, val_x, val_t, method, options, verbose);
 //           ok = can_train();
 //
 // Inputs:
@@ -25,8 +25,8 @@
 //           method - the method and its options, one of PointOptions (default), SetOptions,
 //             MadryOptions, GowalOptions, TradesOptions, SabrOptions
 //           options - the trainer's: optimizer, epochs, batch size, schedules, see TrainOptions
-//           log - where the table of the losses is printed every print_freq iterations (default:
-//             none)
+//           verbose - whether the CORA table of the losses is printed every print_freq
+//             iterations (default: false)
 //
 // Outputs:
 //           r - r.network, the trained network (the dtype and device of nn); r.loss, the
@@ -39,9 +39,9 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -59,7 +59,6 @@
 #include "cora/nn/train/options/train_options.h"
 
 #include <cstdint>
-#include <ostream>
 #include <vector>
 
 namespace cora::nn {
@@ -96,11 +95,11 @@ struct TrainResult {
     TrainHistory loss;
 };
 
-/// Trains `nn` on (x, t) with validation on (val_x, val_t) by the method of `method`; with `log`
-/// the table of the losses is printed every print_freq iterations.
+/// Trains `nn` on (x, t) with validation on (val_x, val_t) by the method of `method`; with
+/// `verbose` the CORA table of the losses is printed every print_freq iterations.
 TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, const Tensor &val_x,
                   const Tensor &val_t, const MethodOptions &method = PointOptions{},
-                  const TrainOptions &options = {}, std::ostream *log = nullptr);
+                  const TrainOptions &options = {}, bool verbose = false);
 
 /// Whether this build can train (it has libtorch).
 bool can_train();

@@ -8,13 +8,13 @@
 //           candidates - the names there are
 //
 // Outputs:
-//           hint - " (did you mean 'time_step'?)", or "" if no candidate is close
+//           hint - "; did you mean 'time_step'?", or "" if no candidate is close
 //
 // See also: cora/global/options.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the message of a mistyped option; CORA's validateOptions has the checks only.
@@ -74,7 +74,7 @@ std::string did_you_mean(const std::string &name, const std::vector<std::string>
         return "";
     }
     // 5. the hint
-    return " (did you mean '" + best + "'?)";
+    return "; did you mean '" + best + "'?";
 }
 
 } // namespace cora

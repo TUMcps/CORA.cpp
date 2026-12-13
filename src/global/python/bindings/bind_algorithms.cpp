@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -33,6 +33,7 @@
 #include "cora/dynamics/algorithms/steps.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -93,7 +94,8 @@ void aux_bind(py::module_ &m) {
     const std::string label = dynamics::detail::type_label(typeid(A));
     py::class_<A> cls(m, label.c_str(), dynamics::detail::first_sentence(label).c_str());
     // built from keywords: the fields of the struct, any other is refused
-    cls.def(py::init([label](const py::kwargs &kwargs) {
+    cls.def(py::init([label, call = "alg." + label](const py::kwargs &kwargs) {
+                const cora::detail::NamedCall named(call.c_str()); // the messages name alg.<label>
                 py::dict rest;
                 for (const auto &item : kwargs) {
                     rest[item.first] = item.second;
@@ -260,7 +262,7 @@ void bind_algorithms(py::module_ &m) {
     // Option checks -------------------------------------------------------------------------------
 
     m.def("_did_you_mean", &did_you_mean, py::arg("name"), py::arg("known"),
-          "\" (did you mean 'x'?)\" for the closest known name, or \"\"");
+          "\"; did you mean 'x'?\" for the closest known name, or \"\"");
     m.def("_common_option", &aux_common_option, py::arg("name"),
           "The limits of a common option (TimeStep, ...) as a dict; None for another name");
     m.def("_check_option", &aux_check_option, py::arg("label"), py::arg("name"), py::arg("value"),

@@ -10,6 +10,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/settings.h"
 #include "global/call_name.h"
 #include "testing.h"
@@ -106,7 +107,7 @@ void Probe::outer_check() {
 
 void Probe::warns() {
     InputChecks checks;
-    warn("CORA:test", "a warning");
+    warn(Warning::deprecated, "a warning");
 }
 
 void Probe::outer_warns() {
@@ -317,28 +318,28 @@ void a_worker_thread_names_its_own_calls() {
     check(message == "Probe.inner: text", "a worker thread");
 }
 
-/// Warnings are named the same way; the handler gets the identifier on its own, the default one
-/// prints "CORA warning: ".
+/// Warnings are named the same way; the handler gets the record, the default one prints the
+/// block "CORA warning (<id>):".
 void warnings_name_the_call() {
     std::vector<std::pair<std::string, std::string>> got;
-    WarningHandler previous =
-        set_warning_handler([&got](const std::string &id, const std::string &message) {
-            got.emplace_back(id, message);
-        });
+    WarningHandler previous = set_warning_handler(
+        [&got](const Message &warning) { got.emplace_back(warning.id, warning.line()); });
     Probe::warns();
     Probe::outer_warns();
     set_warning_handler(std::move(previous));
-    check(got.size() == 2 && got[0].first == "CORA:test" &&
+    check(got.size() == 2 && got[0].first == "deprecated" &&
               got[0].second == "Probe.warns: a warning",
           "a warning raised directly");
     check(got.size() == 2 && got[1].second == "Probe.outer_warns (in Probe.warns): a warning",
           "a warning raised inside another public function");
-    // the default handler: one line on stderr
+    // the default handler: the block on stderr, plain where stderr is no terminal
     std::ostringstream err;
     std::streambuf *old = std::cerr.rdbuf(err.rdbuf());
     Probe::warns();
     std::cerr.rdbuf(old);
-    check(err.str() == "CORA warning: Probe.warns: a warning\n", "the default handler's line");
+    check(err.str().starts_with("CORA warning (deprecated):\n") &&
+              err.str().ends_with(" Probe.warns: a warning\n"),
+          "the default handler's block");
 }
 
 } // namespace

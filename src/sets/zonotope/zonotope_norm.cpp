@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -102,8 +102,8 @@ std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) con
             .all(-2)
             .all(-1)
             .item() == 0.0) {
-        warn("CORA:contSet", "the minimizer might not be valid as the "
-                             "zonotope is not zero-centered");
+        warn(Warning::unreliable, "the minimizer might not be valid as the "
+                                  "zonotope is not zero-centered");
     }
     // 4. number of factors
     const int64_t m = int64_t(solution.minimizer.size());

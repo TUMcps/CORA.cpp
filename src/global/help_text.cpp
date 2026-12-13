@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -24,10 +24,13 @@
 #include "cora/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
+#include "cora/global/table.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/version.h"
+#include "global/call_name.h"
 #include "global/doc_index.h"
 
 #include <algorithm>
@@ -35,7 +38,9 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -45,9 +50,6 @@ namespace cora::detail {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The space between two columns of a table.
-constexpr std::size_t kGap = 3;
 
 /// The parts of a text between the separators.
 std::vector<std::string> aux_parts_by(const std::string &text, char separator) {
@@ -268,6 +270,44 @@ std::vector<std::string> aux_all_names() {
     return known;
 }
 
+/// The page of `owner.word`, a call name of a message that is no name as it is written: the
+/// operator that the word names ("Zonotope.mtimes" is Zonotope.operator*), the free function of
+/// the word ("ContSet.plus" is plus), the member of a base, else the class; "" if none.
+std::string aux_page_of_member(const std::string &owner, const std::string &word) {
+    // 1. the operator of the word
+    for (const std::string &symbol : symbols_of_word(word)) {
+        if (!records_of(owner + ".operator" + symbol).empty()) {
+            return owner + ".operator" + symbol;
+        }
+    }
+    // 2. the free function of the folder of a class or a namespace ("mat_exp.expm" is expm)
+    if (!records_of(word).empty()) {
+        return word;
+    }
+    const DocRecord *record = class_record(owner);
+    // 3. the member of the first base that has a page of it
+    for (const std::string &base : record ? aux_list(record->bases) : std::vector<std::string>{}) {
+        if (std::string found = documented_name(base + "." + word); !found.empty()) {
+            return found;
+        }
+    }
+    // 4. result: else the page of the class itself (a member without a page of its own)
+    return record != nullptr ? owner : "";
+}
+
+/// The one class documented as `namespace.name` for a class `name` that a message names without
+/// its namespace ("DTypeScope" is lean.DTypeScope); "" if there is none or several.
+std::string aux_class_in_namespace(const std::string &name) {
+    std::set<std::string> found;
+    for (std::size_t k = 0; k < doc_record_count; ++k) {
+        const std::string full = doc_records[k].name;
+        if (std::strcmp(doc_records[k].kind, "class") == 0 && full.ends_with("." + name)) {
+            found.insert(full);
+        }
+    }
+    return found.size() == 1 ? *found.begin() : "";
+}
+
 /// The classes or free functions of a module, a name once.
 std::vector<Choice> aux_module_entries(const Resolved &what, const std::string &group) {
     std::vector<Choice> out;
@@ -301,49 +341,6 @@ std::vector<Choice> aux_class_entries(const Resolved &what, const std::string &g
     return out;
 }
 
-/// The widths of the columns: each its widest cell, then the widest gives up width while the row
-/// is wider than `width`, down to 12.
-std::vector<std::size_t> aux_widths(const std::vector<std::vector<std::string>> &all,
-                                    std::size_t width) {
-    std::vector<std::size_t> widths(all.front().size(), 0);
-    for (const auto &row : all) {
-        for (std::size_t c = 0; c < row.size(); ++c) {
-            widths[c] = std::max(widths[c], row[c].size());
-        }
-    }
-    std::size_t total = kGap * (widths.size() - 1);
-    for (const std::size_t w : widths) {
-        total += w;
-    }
-    for (auto widest = std::max_element(widths.begin(), widths.end());
-         total > width && *widest > 12; widest = std::max_element(widths.begin(), widths.end())) {
-        --*widest;
-        --total;
-    }
-    return widths;
-}
-
-/// One row of a table: each cell wrapped in its column, the lines side by side.
-std::string aux_row(const std::vector<std::string> &row, const std::vector<std::size_t> &widths) {
-    std::vector<std::vector<std::string>> cells;
-    std::size_t height = 1;
-    for (std::size_t c = 0; c < row.size(); ++c) {
-        cells.push_back(wrap(row[c], widths[c]));
-        height = std::max(height, cells.back().size());
-    }
-    std::string out;
-    for (std::size_t line = 0; line < height; ++line) {
-        std::string text;
-        for (std::size_t c = 0; c < row.size(); ++c) {
-            const std::string cell = line < cells[c].size() ? cells[c][line] : "";
-            text +=
-                cell + std::string(c + 1 < row.size() ? widths[c] - cell.size() + kGap : 0, ' ');
-        }
-        out += text.substr(0, text.find_last_not_of(' ') + 1) + "\n";
-    }
-    return out;
-}
-
 /// A text with <, > and & escaped for HTML.
 std::string aux_escape(const std::string &text) {
     std::string out;
@@ -371,6 +368,42 @@ std::string aux_joined(const std::vector<std::string> &names) {
     return out;
 }
 
+/// The widths of the columns of a table: of their widest cells.
+std::vector<std::size_t> aux_widths(const std::vector<std::string> &header,
+                                    const std::vector<std::vector<std::string>> &rows) {
+    std::vector<std::size_t> widths(header.size(), 0);
+    for (const auto &row : rows) {
+        for (std::size_t c = 0; c < row.size() && c < widths.size(); ++c) {
+            widths[c] = std::max(widths[c], row[c].size());
+        }
+    }
+    return widths;
+}
+
+/// A call name with the namespace of its class, if the class is named without it and only one
+/// namespace has it ("DTypeScope" is "lean.DTypeScope"); "" otherwise.
+std::string aux_with_namespace(const std::string &call) {
+    const std::size_t first = call.find('.');
+    const std::string named = call.substr(0, first);
+    const std::string cls = class_record(named) ? "" : aux_class_in_namespace(named);
+    return cls.empty() ? "" : cls + (first == std::string::npos ? "" : call.substr(first));
+}
+
+/// The page of a call name of a message, else of a bare method name (one part): the one class
+/// that has it, or the classes that do; none if neither.
+std::optional<Resolved> aux_call_or_method(const std::string &name, std::size_t parts) {
+    if (const std::string page = documented_name(name); !page.empty()) {
+        return Resolved{aux_kind_of(page), page, {}, ""};
+    }
+    const std::vector<std::string> having =
+        parts == 1 ? aux_having(name) : std::vector<std::string>{};
+    if (having.empty()) {
+        return std::nullopt;
+    }
+    return having.size() == 1 ? Resolved{"function", having.front(), {}, ""}
+                              : Resolved{"several", name, having, ""};
+}
+
 } // namespace
 
 
@@ -378,6 +411,28 @@ std::string aux_joined(const std::vector<std::string> &names) {
 
 
 // The records -------------------------------------------------------------------------------------
+
+bool has_page(const std::string &name) {
+    // 1. result: whether the name has a page, as help resolves it
+    return !name.empty() && !documented_name(name).empty();
+}
+
+std::string documented_name(const std::string &call) {
+    // 1. the name as help reads it: without leading namespaces, a class in any case
+    const auto [kind, rest] = aux_known_any_case(aux_parts(aux_dotted(call)));
+    // 2. a known name is its own page
+    if (!kind.empty()) {
+        return rest;
+    }
+    // 3. a class named without its namespace, with the rest of the name
+    if (const std::string full = aux_with_namespace(call); !full.empty()) {
+        return documented_name(full);
+    }
+    // 4. result: owner.word as an operator, a free function, a member of a base or the class
+    const std::size_t dot = call.rfind('.');
+    return dot == std::string::npos ? ""
+                                    : aux_page_of_member(call.substr(0, dot), call.substr(dot + 1));
+}
 
 std::vector<const DocRecord *> records_of(const std::string &name) {
     // 1. the first record of the name, by binary search
@@ -448,15 +503,11 @@ Resolved resolve(const std::string &raw, const std::string &who) {
     if (!kind.empty()) {
         return {kind, rest, {}, aux_other_spelling(raw, name, rest) ? raw : ""};
     }
-    // 3. a bare method name: one class that has it, or the list
-    const std::vector<std::string> having =
-        parts.size() == 1 ? aux_having(name) : std::vector<std::string>{};
-    // 4. one class that has it, or several
-    if (!having.empty()) {
-        return having.size() == 1 ? Resolved{"function", having.front(), {}, ""}
-                                  : Resolved{"several", name, having, ""};
+    // 3. a call name of a message, else a bare method name: one class that has it, or several
+    if (const std::optional<Resolved> found = aux_call_or_method(name, parts.size()); found) {
+        return *found;
     }
-    // 5. else the closest topic, module or name
+    // 4. else the closest topic, module or name
     refuse_name(who, raw, "name of the library", aux_all_names());
 }
 
@@ -527,20 +578,24 @@ std::vector<std::string> wrap(const std::string &text, std::size_t width) {
     return lines;
 }
 
-std::string table(const std::vector<std::string> &header,
-                  const std::vector<std::vector<std::string>> &rows, std::size_t width) {
-    // 1. the header row and the rows, the columns fitted to the width
-    std::vector<std::vector<std::string>> all{header};
-    all.insert(all.end(), rows.begin(), rows.end());
-    const std::vector<std::size_t> widths = aux_widths(all, width);
-    // 2. each row with its cells wrapped in their columns
-    std::string out;
-    // 3. each row, its cells side by side
-    for (const auto &row : all) {
-        out += aux_row(row, widths);
+std::string table(const std::string &title, const std::vector<std::string> &header,
+                  const std::vector<std::vector<std::string>> &rows, std::size_t width,
+                  const std::string &summary) {
+    // 1. a table of text columns as wide as their widest cells, wrapped to the width
+    std::ostringstream sink;
+    Table t(title, header, std::vector<std::string>(header.size(), "s"),
+            {.design = "cora",
+             .column_widths = aux_widths(header, rows),
+             .out = &sink,
+             .width = width});
+    // 2. the rows
+    for (const auto &row : rows) {
+        t.print_row(std::vector<TableCell>(row.begin(), row.end()));
     }
-    // 4. result
-    return out;
+    // 3. closed by the summary, else a rule
+    t.print_footer(summary);
+    // 4. result: the whole table, in the style of the page
+    return t.text(help_style());
 }
 
 std::string html_table(const std::vector<std::string> &header,
@@ -568,22 +623,15 @@ std::string help_call(Language language, const std::string &args) {
     return help_name(language) + "(" + args + ")";
 }
 
-std::string function_argument(Language language, const std::string &function) {
-    // 1. the object in Python (cora.backend for a free function), the string in C++
-    const bool member = function.find('.') != std::string::npos;
-    // 2. Python: the object
-    if (language == Language::python) {
-        return member ? function : "cora." + function;
-    }
-    // 3. result: C++, the string
+std::string function_argument(const std::string &function) {
+    // 1. result: the name as a string, which help resolves in both languages without an import
     return "\"" + function + "\"";
 }
 
 void refuse_name(const std::string &who, const std::string &name, const std::string &what,
                  const std::vector<std::string> &known) {
-    // 1. the closest name, in double quotes: " (did you mean 'x'?)" becomes "; did you mean "x"?"
+    // 1. the closest name, in double quotes: "; did you mean "x"?"
     std::string hint = did_you_mean(name, known);
-    hint = hint.empty() ? "" : "; " + hint.substr(2, hint.size() - 3);
     std::replace(hint.begin(), hint.end(), '\'', '"');
     // 2. the list, unless it is long
     const std::string tail = known.size() <= 30 ? ". Use one of: " + aux_joined(known) : "";

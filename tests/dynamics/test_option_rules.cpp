@@ -142,8 +142,8 @@ void the_messages_of_linear_reach() {
                  "t_final."),
         "the bound by the problem");
     check(aux_says([&] { (void)sys.reach(p, "standard", {{"time_stp", 0.1}}); },
-                   "LinearSys.reach: alg 'standard': unknown option 'time_stp' (did you mean "
-                   "'time_step'?)"),
+                   "LinearSys.reach: alg 'standard': unknown option 'time_stp'; did you mean "
+                   "'time_step'?"),
           "an unknown option by name");
 }
 
@@ -215,7 +215,7 @@ void options_by_name_conversion_and_errors() {
           "an enum by its text");
     // a choice not among the choices, with the closest one; a list of the wrong size or entry
     check(says({{"mode", "exakt"}},
-               "Test: alg 'mixed': the option 'mode' is not 'exakt' (did you mean 'exact'?); use "
+               "Test: alg 'mixed': the option 'mode' is not 'exakt'; did you mean 'exact'? Use "
                "'fast', 'exact'"),
           "an unknown choice");
     check(says({{"pair", std::vector<double>{1.0}}},
@@ -233,7 +233,7 @@ void options_by_name_conversion_and_errors() {
                "Test: alg 'mixed': the option 'tensor' needs an object of its own type, got a "
                "object"),
           "an object of the wrong type");
-    check(says({{"cont", 1}}, "Test: alg 'mixed': unknown option 'cont' (did you mean 'count'?)"),
+    check(says({{"cont", 1}}, "Test: alg 'mixed': unknown option 'cont'; did you mean 'count'?"),
           "an unknown name");
 }
 

@@ -84,7 +84,9 @@ def main():
     check_algorithms_registered(issues_by_file)
     check_algorithms_by_name(issues_by_file)
     check_message_names(issues_by_file)
+    check_id_descriptions(issues_by_file)
     check_call_classes(issues_by_file)
+    check_colour_literals(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -1275,10 +1277,10 @@ def check_algorithms_registered(issues_by_file):
 def check_message_names(issues_by_file):
     """A message of CORA_FAIL, CORA_FAIL_AT or warn holds only its text: the names of the call
     ("LinearSys.reach: ") are put in front automatically (error.h), so no literal starts with one."""
-    call = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+    call = re.compile(r"\b(?:CORA_FAIL(?:_AT|_HELP)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*Warning::\w+\s*,)"
                       r"[\s(]*(?:std::string\()?\"([A-Za-z_][\w:.]*(?:\(\))?): ")
     # a name in a variable as well (not `who`, help's spelling, nor `label`, a name of options)
-    named = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+    named = re.compile(r"\b(?:CORA_FAIL(?:_AT|_HELP)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*Warning::\w+\s*,)"
                        r"[\s(]*(?:std::string\()?((?!who\b|label\b)[A-Za-z_][\w.]*(?:\(\))?)\)? \+ \": ")
     for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
         text = "\n".join(read_lines(path))
@@ -1287,6 +1289,22 @@ def check_message_names(issues_by_file):
             issues_by_file.setdefault(rel(path), []).append(
                 f"line {line}: the message starts with the name '{found.group(1)}: '; the name is "
                 "put in front automatically, so leave it out")
+
+
+def check_id_descriptions(issues_by_file):
+    """Every row of errors.def and warnings.def has its one-line description (the meaning column),
+    which help, the records and the Python classes show: the one source of it."""
+    row = re.compile(r'^CORA_(?:ERROR|WARNING)\((\w+),\s*"[^"]*",\s*"([^"]*)"\)', re.M)
+    for name in ("errors.def", "warnings.def"):
+        path = os.path.join(ROOT, "include", "cora", "global", name)
+        text = "\n".join(read_lines(path))
+        rows = row.findall(text)
+        if len(rows) != len(re.findall(r"^CORA_(?:ERROR|WARNING)\(", text, re.M)):
+            issues_by_file.setdefault(rel(path), []).append("a row is not (name, \"id\", \"meaning\")")
+        for ident, meaning in rows:
+            if len(meaning.split()) < 3:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"{ident} has no description of at least three words")
 
 
 def check_call_classes(issues_by_file):
@@ -1304,6 +1322,37 @@ def check_call_classes(issues_by_file):
     for folder in sorted(folders - listed):
         issues_by_file.setdefault("src/global/call_classes.def", []).append(
             f"the folder {folder} has no row CORA_FOLDER(\"{folder}\", \"Class\")")
+
+
+def check_colour_literals(issues_by_file):
+    """Every colour is a name of cora_color (src/global/plot/color.cpp, its one list): no "#rrggbb",
+    0xrrggbb or Color(<numbers>) in the code of src/, include/ or the Python package elsewhere
+    (comments may name a value; the tests may use any)."""
+    literal = re.compile(r"(?<![\w&])#[0-9A-Fa-f]{6}\b|\b0x[0-9A-Fa-f]{6}\b|\bColor(?:\s+\w+)?\s*[({]\s*[-\d.]")
+    paths = files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h")
+    for path in paths + files("src/global/python/cora/**/*.py"):
+        if rel(path) == "src/global/plot/color.cpp":
+            continue
+        comment = "#" if path.endswith(".py") else "//"
+        for k, line in enumerate(read_lines(path), 1):
+            found = literal.search(_without_comment(line, comment))
+            if found:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"line {k}: the colour literal '{found.group(0)}'; name it in "
+                    "src/global/plot/color.cpp and use cora_color(\"CORA:<name>\")")
+
+
+def _without_comment(line, comment):
+    """A line without its comment: the text before the first `comment` outside a string."""
+    quote = None
+    for i, c in enumerate(line):
+        if quote:
+            quote = None if c == quote and line[i - 1] != "\\" else quote
+        elif c in "\"'":
+            quote = c
+        elif line.startswith(comment, i) and not (comment == "#" and i > 0 and line[i - 1] in "\"'"):
+            return line[:i]
+    return line
 
 
 def check_algorithms_by_name(issues_by_file):

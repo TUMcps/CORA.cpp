@@ -2,9 +2,9 @@
 //
 // See also: lean/tensor.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   07-November-2026
+// Last update:   13-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -222,8 +222,9 @@ DTypeScope::DTypeScope(const std::string &dtype) : dtype_(dtype), previous_(scop
     }
 
     if (dtype == "nearest") {
-        warn("CORA:lean", "the dtype 'nearest' rounds to nearest without any guarantee; use it "
-                          "only to compare with the lean backend");
+        warn(Warning::unsound,
+             "the dtype 'nearest' rounds to nearest without any guarantee; use it "
+             "only to compare with the lean backend");
     }
     scoped_dtype = &dtype_;
 }

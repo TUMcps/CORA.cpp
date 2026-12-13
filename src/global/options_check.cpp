@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   09-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the message of a refused option; CORA's validateOptions has the checks only.
@@ -274,7 +274,7 @@ std::string violation_of_choice(const Option &limits, const std::string &value) 
     const std::string hint = did_you_mean(value, names);
     const std::size_t quote = hint.find('\'');
     return "must be one of " + aux_choice_list(choices, ", ") + ", got '" + value + "'" +
-           (hint.empty() ? "" : ". Did you mean " + hint.substr(quote, hint.size() - quote - 1));
+           (hint.empty() ? "" : ". Did you mean " + hint.substr(quote));
 }
 
 std::string violation_of_problem(const std::string &name, const Option &limits, double value,

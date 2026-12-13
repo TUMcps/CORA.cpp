@@ -17,6 +17,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
+#include "cora/global/message.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
@@ -430,8 +431,8 @@ void a_label_with_two_looks_is_warned_about() {
          {.label = "set"});
     grid.at(0, 0).legend();
     std::vector<std::string> warnings;
-    const WarningHandler previous = set_warning_handler(
-        [&](const std::string &, const std::string &message) { warnings.push_back(message); });
+    const WarningHandler previous =
+        set_warning_handler([&](const Message &warning) { warnings.push_back(warning.line()); });
     const std::string text = grid.tikz();
     set_warning_handler(previous);
     check(count(text, "\\addlegendentry{set}") == 2, "both looks keep their entry");

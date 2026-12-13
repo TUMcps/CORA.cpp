@@ -1,12 +1,13 @@
-// test_plot_color - cora_color: the shades of a reach set, the cycling palette, refused indices
+// test_plot_color - cora_color: shades, palette, refused indices, output colors, ":text"
 //
 // The shade of "CORA:reachSet" moves linearly from light to full blue as the index runs from 1 to
 // the number of colors, "CORA:next" cycles through the seven colors of the palette, and an index
-// below 1 or beyond the number of colors is refused, as CORA's positive integers.
+// below 1 or beyond the number of colors is refused, as CORA's positive integers. The named
+// colors of messages and figures have their values, and ":text" darkens a color to read on white.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   09-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -55,6 +56,29 @@ void light_colors() {
           "safeLight: its triple");
     // cora-macs's unsafeLight is that rule for unsafe, up to its rounding
     check(std::abs(unsafe_light.g - (0.2 * unsafe.g + 0.8)) < 1e-3, "unsafeLight: the same rule");
+    // unknownLight by the rule of safeLight
+    const Color unknown = cora_color("CORA:unknown"),
+                unknown_light = cora_color("CORA:unknownLight");
+    check(std::abs(unknown_light.r - (0.2 * unknown.r + 0.8)) < 5e-5 &&
+              std::abs(unknown_light.g - (0.2 * unknown.g + 0.8)) < 5e-5 &&
+              std::abs(unknown_light.b - (0.2 * unknown.b + 0.8)) < 5e-5,
+          "unknownLight: unknown mixed 20% with white");
+}
+
+/// The colors of messages and figures, and ":text", the color darkened to read on white.
+void output_colors() {
+    check(cora_color("CORA:error").hex() == "#ff3300", "error: the red of the logo");
+    check(cora_color("CORA:muted").hex() == "#6b7280", "muted: the grey of the borders");
+    check(cora_color("CORA:legendFill").hex() == "#ffffff" &&
+              cora_color("CORA:legendEdge").hex() == "#cccccc" &&
+              cora_color("CORA:frame").hex() == "#bbbbbb",
+          "the legend and the frame of a figure");
+    check(cora_color("CORA:safe:text").hex() == "#2f7c3a" &&
+              cora_color("CORA:unsafe:text").hex() == "#a2464d" &&
+              cora_color("CORA:unknown:text").hex() == "#957609",
+          "text: the verdicts darker");
+    check(test::raises([] { cora_color("CORA:safe:bright"); }, Error::wrong_value),
+          "an unknown variant");
 }
 
 /// "CORA:next" takes the palette color of its index and cycles after seven.
@@ -92,6 +116,7 @@ int main() {
     shades();
     light_colors();
     palette();
+    output_colors();
     refused_indices();
     return test::finish("plot color");
 }

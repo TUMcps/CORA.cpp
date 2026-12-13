@@ -24,9 +24,9 @@
 //
 // See also: scripts/cmake/docs.cmake, docs/CONTRIBUTING.md (Hover and help), src/global/doc_index.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -86,7 +86,8 @@ struct Decl {
 
 // One record of the help.
 struct Record {
-    std::string qualified, name, parent, kind, module, group, bases, comment, block, signature;
+    std::string qualified, name, parent, kind, module, group, bases, comment, block, marks,
+        signature;
     std::size_t order =
         0; // the place in the table of names, which keeps the overloads of a name in header order
 };
@@ -1338,6 +1339,58 @@ class Generator {
         return out;
     }
 
+    // The looks of a block's parts per line, "k|b|d<from>-<to>" (doc_index.h), from its layout.
+    static std::string block_marks(const std::string &block) {
+        std::vector<std::string> out;
+        std::string section;
+        const std::vector<std::string> lines = split_lines(block);
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            const std::string &l = lines[i];
+            std::string m;
+            auto span = [&m](char look, std::size_t from, std::size_t to) {
+                if (to > from) {
+                    m += (m.empty() ? "" : ",") + std::string(1, look) + std::to_string(from) +
+                         "-" + std::to_string(to);
+                }
+            };
+            const std::size_t colon = l.find(':');
+            const bool label =
+                !l.empty() && std::isupper(static_cast<unsigned char>(l[0])) &&
+                colon != std::string::npos &&
+                l.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ") ==
+                    colon;
+            if (i == 0) {
+                // the name in front of " - "
+                const std::size_t dash = l.find(" - ");
+                span('k', 0, dash == std::string::npos ? l.size() : dash);
+            } else if (label) {
+                // a section's label
+                section = l.substr(0, colon);
+                span('b', 0, colon + 1);
+            } else if (l.size() > 10 && l.compare(0, 10, std::string(10, ' ')) == 0) {
+                if (section == "Syntax") {
+                    span('k', 10, l.size());
+                } else if (section == "Inputs" || section == "Outputs") {
+                    // an entry's name, and its notes
+                    const std::size_t dash = l.find(" - ", 10);
+                    if (l[10] != ' ' && dash != std::string::npos) {
+                        span('b', 10, dash);
+                    }
+                    std::size_t note = std::string::npos;
+                    for (const char *word : {"(default)", "(required)", "optional"}) {
+                        note = std::min(note, l.find(word, 10));
+                    }
+                    if (note != std::string::npos) {
+                        const bool paren = l[note] == '(';
+                        span('d', note, paren ? l.find(')', note) + 1 : l.size());
+                    }
+                }
+            }
+            out.push_back(m);
+        }
+        return join(out, "\n");
+    }
+
     // The record of one declaration; kind "" if the help does not show it.
     Record record_of(const std::string &qualified, const Decl &d,
                      const std::map<std::string, std::string> &primary) const {
@@ -1395,6 +1448,7 @@ class Generator {
         r.comment = clean(d.raw);
         if (kind == "method" || kind == "function" || kind == "constructor" || kind == "class") {
             r.block = file_block(rel, parent, member, kind);
+            r.marks = block_marks(r.block);
         }
         if (kind == "method" || kind == "function" || kind == "constructor" || kind == "operator") {
             std::vector<std::string> types;
@@ -1420,6 +1474,7 @@ class Generator {
                 }
             }
         }
+        // the records of every documented declaration, in the order of the table of names
         std::vector<Record> records;
         for (const std::string &name : table_.order) {
             for (const Decl &d : table_.names.at(name)) {
@@ -1439,8 +1494,10 @@ class Generator {
         for (Record &r : records) {
             if (!shown.insert({r.name, r.block}).second) {
                 r.block.clear();
+                r.marks.clear();
             }
         }
+        // the file: one initializer per record, its fields in the order of DocRecord
         std::string out = banner("doc_records.cpp",
                                  "the records of help, one per documented declaration (generated)");
         out +=
@@ -1448,8 +1505,9 @@ class Generator {
         out += "// the records, sorted by name\nconst DocRecord doc_records[] = {\n";
         for (const Record &r : records) {
             out += "    // " + r.name + " (" + r.kind + ")\n    {\n";
-            for (const std::string *field : {&r.name, &r.parent, &r.kind, &r.module, &r.group,
-                                             &r.bases, &r.comment, &r.block, &r.signature}) {
+            for (const std::string *field :
+                 {&r.name, &r.parent, &r.kind, &r.module, &r.group, &r.bases, &r.comment, &r.block,
+                  &r.marks, &r.signature}) {
                 out += (field->empty() ? "    \"\"" : literal(*field)) + ",\n";
             }
             out +=

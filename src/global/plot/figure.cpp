@@ -13,9 +13,9 @@
 //
 // See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   10-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a MATLAB figure's axes, as a value.
@@ -308,7 +308,7 @@ void aux_join_entry(std::vector<const Figure::Layer *> &entries, std::vector<std
     if (std::any_of(entries.begin(), entries.end(), same_label) &&
         std::find(warned.begin(), warned.end(), l->label) == warned.end()) {
         warned.push_back(l->label);
-        warn("CORA:plot",
+        warn(Warning::ambiguous_label,
              "the label '" + l->label + "' stands for different looks; give them different labels");
     }
     entries.push_back(l);

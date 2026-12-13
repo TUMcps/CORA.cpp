@@ -32,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -41,7 +41,9 @@
 
 #include "cora/global/help.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/registry.h"
+#include "cora/global/terminal.h"
 #include "global/doc_index.h"
 #include "global/help_text.h"
 
@@ -49,7 +51,6 @@
 #include <cctype>
 #include <cstddef>
 #include <cstring>
-#include <iostream>
 #include <set>
 #include <string>
 #include <vector>
@@ -172,10 +173,9 @@ std::string aux_overview(Language language, std::size_t width) {
     }
     // how to go on
     out += "\nNext:\n";
-    for (const std::string &args :
-         {std::string("\"Zonotope\""), std::string("\"sets\""),
-          detail::function_argument(language, "LinearSys.reach"),
-          detail::function_argument(language, "LinearSys.reach") + ", \"alg\""}) {
+    for (const std::string &args : {std::string("\"Zonotope\""), std::string("\"sets\""),
+                                    detail::function_argument("LinearSys.reach"),
+                                    detail::function_argument("LinearSys.reach") + ", \"alg\""}) {
         out += "  " + detail::help_call(language, args) + "\n";
     }
     return out;
@@ -211,7 +211,7 @@ std::string aux_register_page(Language language, std::size_t width) {
         // how to register one, list them and replace one
         out += "\n" + (py ? doc.python : doc.cpp) +
                "\n\n  list them:   " + (py ? "cora.choices(" : "cora::choices(") +
-               detail::function_argument(language, example) + ", \"" + registry->argument() +
+               detail::function_argument(example) + ", \"" + registry->argument() +
                "\")\n  replace one: register it again with " +
                (py ? "replace=True" : "replace = true") + "; a built-in one is never replaced\n";
     }
@@ -256,39 +256,23 @@ std::string aux_class_page(const detail::Resolved &what, Language language, std:
     return out;
 }
 
-/// The documentation block as Python shows it: the ";" that ends a line of Syntax dropped.
-std::string aux_python_block(const std::string &block) {
-    std::string out;
-    bool syntax = false;
-    std::size_t at = 0;
-    while (at <= block.size()) {
-        const std::size_t end = std::min(block.find('\n', at), block.size());
-        std::string line = block.substr(at, end - at);
-        syntax = line.rfind("Syntax:", 0) == 0 || (syntax && (line.empty() || line[0] == ' '));
-        if (syntax && !line.empty() && line.back() == ';') {
-            line.pop_back();
-        }
-        out += line + (end < block.size() ? "\n" : "");
-        at = end + 1;
-    }
-    return out;
-}
-
 /// A function: the block of its file, or the comments of its overloads; then the tables of its
 /// arguments with choices.
 std::string aux_function_page(const std::string &name, Language language, std::size_t width) {
     std::string out;
-    std::string block;
+    const detail::DocRecord *with_block = nullptr;
     const std::vector<const detail::DocRecord *> records = detail::records_of(name);
     for (const detail::DocRecord *r : records) {
-        block = block.empty() ? r->block : block;
+        with_block = with_block == nullptr && r->block[0] != '\0' ? r : with_block;
     }
-    if (!block.empty()) {
-        out += (language == Language::python ? aux_python_block(block) : block) + "\n";
+    if (with_block != nullptr) {
+        out += detail::styled_block(with_block->block, with_block->marks, language) + "\n";
     } else {
-        out += name + "\n";
+        out += detail::help_paint(name, terminal::Role::code) + "\n";
         for (const detail::DocRecord *r : records) {
-            out += "\n" + name + std::string(r->signature) + "\n";
+            out += "\n" +
+                   detail::help_paint(name + std::string(r->signature), terminal::Role::code) +
+                   "\n";
             for (const std::string &line : detail::wrap(r->comment, width - 4)) {
                 out += "    " + line + "\n";
             }
@@ -378,8 +362,11 @@ std::string help_text(const std::string &name, const std::string &argument,
 }
 
 void help(const std::string &name, const std::string &argument, const std::string &entry) {
-    // 1. the page with the C++ calls, printed
-    std::cout << help_text(name, argument, entry, Language::cpp);
+    // 1. the page with the C++ calls, in the looks the terminal shows
+    const detail::HelpStyleScope scope(terminal::style(terminal::Stream::out));
+    const std::string text = help_text(name, argument, entry, Language::cpp);
+    // 2. printed
+    terminal::write(terminal::Stream::out, text);
 }
 
 } // namespace cora

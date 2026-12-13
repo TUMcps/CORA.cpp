@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -29,7 +29,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/python/bindings/bindings.h"
-#include "cora/global/error.h"
 
 using namespace cora;
 using namespace cora::python;
@@ -52,15 +51,8 @@ PYBIND11_MODULE(_cora, m) {
     set_default_backend(
         "eigen"); // the Python package has no torch tensors, whatever the library has
 #endif
-    m.def(
-        "_warn",
-        [](const std::string &identifier, const std::string &message) {
-            warn(identifier, message);
-        },
-        py::arg("identifier"), py::arg("message"),
-        "Hands a warning to the hook (for the tests of the hook)");
-
     bind_errors(m);
+    bind_table(m);
     bind_settings(m);
     bind_backend(m);
     bind_tensor_ops(m);

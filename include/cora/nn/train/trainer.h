@@ -12,7 +12,7 @@
 //
 // Syntax:
 //           history = fit(model, loss, optimizer, loader, val_loader, options, per_epoch);
-//           history = fit(model, loss, optimizer, loader, val_loader, options, per_epoch, log);
+//           history = fit(model, loss, optimizer, loader, val_loader, options, per_epoch, verbose);
 //
 // Inputs:
 //           model - the NeuralNetworkModule whose parameters are trained
@@ -22,7 +22,7 @@
 //           val_loader - the data loader of the validation batches, or nullptr
 //           options - the trainer's options; they are validated
 //           per_epoch - the number of batches per epoch (for the schedules)
-//           log - where the table of the losses is printed (default: none)
+//           verbose - whether the CORA table of the losses is printed (default: false)
 //
 // Outputs:
 //           history - the loss of the center, the volume and the total of every iteration, the
@@ -33,9 +33,9 @@
 //
 // References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   30-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -45,6 +45,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/table.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
 #include "cora/nn/train/options/train_options.h"
@@ -52,7 +53,7 @@
 
 #include <chrono>
 #include <cstdint>
-#include <ostream>
+#include <memory>
 #include <set>
 #include <type_traits>
 #include <vector>
@@ -65,7 +66,7 @@ class FitRun {
     /// The state of a training run of a model, a loss and an optimizer.
     FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &optimizer,
            const TrainOptions &options, int64_t iterations_per_epoch, bool validating,
-           std::ostream *log);
+           bool verbose);
     /// Starts the next epoch; false after the last one or an early stop.
     bool next_epoch();
     /// One iteration on the batch: the loss, its gradients, the clipping and the optimizer's step.
@@ -95,7 +96,7 @@ class FitRun {
     TrainHistory history_;
     double min_val_;
     int64_t non_decreasing_ = 0;
-    std::ostream *log_;
+    std::unique_ptr<Table> table_; ///< the table of the losses, if it is printed
     std::chrono::steady_clock::time_point started_;
     /// The (center, vol, total) of the iterations not yet in history_, on the device: they are
     /// copied to the host at once where a value is printed and at the end (no sync per iteration).
@@ -109,10 +110,10 @@ class FitRun {
 template <class Loader, class ValLoader>
 TrainHistory fit(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &optimizer,
                  Loader &loader, ValLoader val_loader, const TrainOptions &options,
-                 int64_t iterations_per_epoch, std::ostream *log = nullptr) {
+                 int64_t iterations_per_epoch, bool verbose = false) {
     options.validate();
     constexpr bool validating = !std::is_null_pointer_v<ValLoader>;
-    FitRun run(model, loss, optimizer, options, iterations_per_epoch, validating, log);
+    FitRun run(model, loss, optimizer, options, iterations_per_epoch, validating, verbose);
     const torch::Device device = model->parameters().front().device();
     while (run.next_epoch()) {
         for (auto &batch : loader) {

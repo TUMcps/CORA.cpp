@@ -38,7 +38,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -282,7 +282,7 @@ Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
 
 /// The subtrahend as a zonotope, warning when an interval has to be enclosed.
 Zonotope aux_subtrahend_of_box(const Interval &I) {
-    warn("CORA:contSet", "the subtrahend is not a zonotope; enclosing it with one");
+    warn(Warning::approximation, "the subtrahend is not a zonotope; enclosing it with one");
     return I.zonotope();
 }
 

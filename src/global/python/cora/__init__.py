@@ -20,7 +20,9 @@ every call that is given none; default: `cora.default_tol(dtype)`). cora.tensor.
 the Tensor operations with their tags. cora.set_num_threads(n) sets the width of the thread pools
 (default: the CPU quota, the affinity mask and the physical cores; env CORACPP_NUM_THREADS or
 OMP_NUM_THREADS). Errors are cora.errors classes (cora.errors.DimensionMismatch, ...), warnings
-cora.CORAWarning. A Python subclass of cora.sets.ContSet, a pair registered with
+one cora.CORAWarning subclass per kind (cora.errors.ApproximationWarning, ...); cora.set_verbose
+and `with cora.verbose(False):` switch verbose output, cora.set_output("json") prints it for
+programs. A Python subclass of cora.sets.ContSet, a pair registered with
 cora.sets.register_binary and an algorithm registered with cora.dynamics.register_algorithm work
 like the built-in ones.
 
@@ -62,7 +64,7 @@ Outputs:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   08-December-2026
+# Last update:   13-December-2026
 #                30-November-2026 (training, reinforcement learning)
 #                30-November-2026 (conformance)
 #                07-December-2026 (the submodules)
@@ -75,10 +77,12 @@ try:
 except ImportError:  # numpy and Eigen only
     pass
 
-from . import banner, errors
+from . import _terminal, banner, errors
 from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
+    ParameterTable,
     Rng,
+    Table,
     _default_tol,
     backend,
     checks,
@@ -86,14 +90,19 @@ from ._cora import (
     current_backend,
     current_device,
     current_tolerance,
+    format_duration,
     has_torch,
     lean,
     num_threads,
+    output_format,
+    reset_verbose,
     set_checks_enabled,
     set_default_backend,
     set_default_tolerance,
     set_num_threads,
+    set_table_design,
     strict_gradients,
+    table_design,
     tolerance,
     version,
 )
@@ -101,6 +110,7 @@ from ._dtypes import _dtype
 from ._help import help  # noqa: A004, F401  cora.help, not exported by `from cora import *`
 from ._home import adopt
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
+from ._terminal import set_output, set_verbose, verbose
 from .errors import CORAError, CORAWarning
 from .tensor import Tensor
 
@@ -119,7 +129,10 @@ __version__ = version()[1:]
 from . import dynamics, nn, plotting, sets, specification, tensor  # isort: skip  # noqa: E402
 
 
-# An example prints its CORA START block here and its CORA END block on exit.
+# CORAWarnings and infos are shown in CORA's form
+_terminal.install()
+
+# An example prints its opening "CORA info (example):" block here and its closing one on exit.
 banner.install(current_backend, version)
 
 __all__ = [
@@ -127,7 +140,9 @@ __all__ = [
     "ArrayApiBackend",
     "CORAError",
     "CORAWarning",
+    "ParameterTable",
     "Rng",
+    "Table",
     "Tensor",
     "backend",
     "checks",
@@ -138,21 +153,29 @@ __all__ = [
     "default_tol",
     "dynamics",
     "errors",
+    "format_duration",
     "has_torch",
     "lean",
     "nn",
     "num_threads",
+    "output_format",
     "plotting",
     "register_backend",
+    "reset_verbose",
     "sets",
     "set_checks_enabled",
     "set_default_backend",
     "set_default_tolerance",
     "set_num_threads",
+    "set_output",
+    "set_table_design",
+    "set_verbose",
     "specification",
     "strict_gradients",
+    "table_design",
     "tensor",
     "tolerance",
+    "verbose",
     "version",
 ]
 
@@ -162,5 +185,6 @@ adopt(
 )
 CORAError.__module__ = CORAWarning.__module__ = __name__
 ArrayApiBackend.__module__ = register_backend.__module__ = __name__
+set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

@@ -21,6 +21,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"
@@ -209,7 +210,7 @@ void the_table_of_an_argument() {
     check(table.at("krylov").source == "built-in", "krylov is built in");
     // the text: header line, column headers, the default marked, the last line per language
     const std::string text = table.text(Language::cpp, 100);
-    check(text.rfind("LinearSys.reach: alg\n", 0) == 0, "the header line");
+    check(text.rfind("CORA table (LinearSys.reach: alg):\n", 0) == 0, "the header line");
     check(aux_has(text, "Name") && aux_has(text, "Description") && aux_has(text, "Options") &&
               aux_has(text, "Registered in"),
           "the column headers");
@@ -217,7 +218,7 @@ void the_table_of_an_argument() {
     check(aux_has(text, "cora::help(\"LinearSys.reach\", \"alg\", \"<name>\") for one of them."),
           "the last line, in C++");
     check(aux_has(table.text(Language::python, 100),
-                  "cora.help(LinearSys.reach, \"alg\", \"<name>\")"),
+                  "cora.help(\"LinearSys.reach\", \"alg\", \"<name>\")"),
           "and in Python");
     // printed and as HTML
     std::ostringstream printed;
@@ -261,7 +262,7 @@ void the_pages_of_help() {
     check(aux_has(zonotope, "Zonotope - "), "a class page");
     const std::string methods =
         help_text("cora::sets::Zonotope", "methods", "", Language::cpp, 100);
-    check(methods.rfind("Zonotope: methods (", 0) == 0 &&
+    check(methods.rfind("CORA table (Zonotope: methods (", 0) == 0 &&
               aux_has(methods, "inherited from ContSet)"),
           "the header of a group counts own and inherited methods");
     check(aux_has(methods, "(ContSet)"), "an inherited method is marked");

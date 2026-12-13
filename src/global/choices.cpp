@@ -32,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA lists the admissible values of an option only in its documentation.
@@ -41,6 +41,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "global/doc_index.h"
@@ -163,8 +164,8 @@ std::string aux_last_line(const Choices &list, Language language) {
         const std::string target = module ? "<name>" : list.function() + ".<name>";
         return detail::help_call(language, "\"" + target + "\"") + " for one of them.";
     }
-    return detail::help_call(language, detail::function_argument(language, list.function()) +
-                                           ", \"" + list.argument() + "\", \"<name>\"") +
+    return detail::help_call(language, detail::function_argument(list.function()) + ", \"" +
+                                           list.argument() + "\", \"<name>\"") +
            " for one of them.";
 }
 
@@ -236,8 +237,9 @@ std::string aux_options_table(const Choice &choice, Language language, std::size
     if (rows.empty()) {
         return "";
     }
-    return "\n" +
-           detail::table({"Option", "Type", "Default", "Allowed", "Description"}, rows, width);
+    return "\n" + detail::table(choice.name + ": options",
+                                {"Option", "Type", "Default", "Allowed", "Description"}, rows,
+                                width);
 }
 
 /// A group of a class or module; an unknown group raises with the closest one.
@@ -288,8 +290,7 @@ std::string Choices::text(Language language, std::size_t width) const {
     const auto [header, rows] = aux_rows(*this);
     const std::size_t columns = detail::text_width(width);
     // 2. result
-    return aux_title(*this) + "\n\n" + detail::table(header, rows, columns) + "\n" +
-           aux_last_line(*this, language) + "\n";
+    return detail::table(aux_title(*this), header, rows, columns, aux_last_line(*this, language));
 }
 
 std::string Choices::html(Language language) const {

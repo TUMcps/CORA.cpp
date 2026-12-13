@@ -10,7 +10,7 @@
 //           r = train(nn, x, t, val_x, val_t);
 //           r = train(nn, x, t, val_x, val_t, method);
 //           r = train(nn, x, t, val_x, val_t, method, options);
-//           r = train(nn, x, t, val_x, val_t, method, options, log);
+//           r = train(nn, x, t, val_x, val_t, method, options, verbose);
 //           ok = can_train();
 //
 // Inputs:
@@ -21,7 +21,7 @@
 //           val_t - the validation targets (M, out)
 //           method - the method and its options (default PointOptions)
 //           options - the trainer's options (default TrainOptions)
-//           log - where the table of the losses is printed (default: none)
+//           verbose - whether the CORA table of the losses is printed (default: false)
 //
 // Outputs:
 //           r - the trained network (r.network) and the loss history (r.loss)
@@ -33,9 +33,9 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Lukas Koller
@@ -52,7 +52,6 @@
 
 #include "nn/train/private/priv_train.h"
 
-#include <ostream>
 
 namespace cora::nn {
 
@@ -61,7 +60,7 @@ namespace cora::nn {
 
 TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, const Tensor &val_x,
                   const Tensor &val_t, const MethodOptions &method, const TrainOptions &options,
-                  std::ostream *log) {
+                  bool verbose) {
     // check inputs
     InputChecks checks;
 
@@ -70,7 +69,7 @@ TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, con
     // 2. validate the method
     validate(method);
     // 3. the training
-    return priv_train(nn, x, t, val_x, val_t, method, options, log);
+    return priv_train(nn, x, t, val_x, val_t, method, options, verbose);
 }
 
 bool can_train() { return priv_can_train(); }

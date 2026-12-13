@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -20,6 +20,7 @@
 
 #include "cora/global/help.h"
 #include "cora/global/registry.h"
+#include "cora/global/terminal.h"
 #include "global/doc_index.h"
 
 #include <cstddef>
@@ -38,6 +39,14 @@ std::vector<const DocRecord *> members_of(const std::string &parent);
 
 /// The record of a class, null if the name is none.
 const DocRecord *class_record(const std::string &name);
+
+/// Whether help has a page of the name as it is written ("LinearSys.reach", "Zonotope").
+bool has_page(const std::string &name);
+
+/// The name of help's page of a call name of a message: the name itself, the operator of a word
+/// ("Zonotope.mtimes" is "Zonotope.operator*"), a free function ("ContSet.plus" is "plus"), a
+/// base's member, else the class of a member without a page; "" if help has none.
+std::string documented_name(const std::string &call);
 
 /// The modules that help knows: "sets", "dynamics", "dynamics.alg", ...
 std::vector<std::string> modules();
@@ -97,9 +106,11 @@ std::size_t text_width(std::size_t width);
 /// The text cut into lines of at most `width` characters at spaces.
 std::vector<std::string> wrap(const std::string &text, std::size_t width);
 
-/// A table with a header row; the columns are wrapped to fit `width`, the widest first.
-std::string table(const std::vector<std::string> &header,
-                  const std::vector<std::vector<std::string>> &rows, std::size_t width);
+/// A CORA table (table.h) of a title, a header row and the rows, the text columns wrapped to fit
+/// `width`, the widest first; closed by `summary`, else a rule.
+std::string table(const std::string &title, const std::vector<std::string> &header,
+                  const std::vector<std::vector<std::string>> &rows, std::size_t width,
+                  const std::string &summary = "");
 
 /// The same table in HTML.
 std::string html_table(const std::vector<std::string> &header,
@@ -108,9 +119,9 @@ std::string html_table(const std::vector<std::string> &header,
 /// The call of help in the language: cora.help(...) or cora::help(...); `args` as written.
 std::string help_call(Language language, const std::string &args);
 
-/// The name of a function as an argument of help: LinearSys.reach in Python (the object;
-/// cora.backend for a free function), the string "LinearSys.reach" in C++.
-std::string function_argument(Language language, const std::string &function);
+/// The name of a function as an argument of help, the string "LinearSys.reach" in both languages,
+/// so that a printed call of help runs as it is pasted.
+std::string function_argument(const std::string &function);
 
 /// The error of a name that is not among `known`: `who: "name" is no <what>; did you mean "x"?`
 /// and the list.
@@ -119,6 +130,36 @@ std::string function_argument(Language language, const std::string &function);
 
 /// The version of the library, "v2027.0.0".
 std::string version_text();
+
+/// The style of the pages of help written on this thread while it lives (help_style.cpp); plain
+/// with Unicode outside of one.
+class HelpStyleScope {
+  public:
+    /// Writes the pages in `style` until the scope ends.
+    explicit HelpStyleScope(const terminal::Style &style);
+    /// The style before.
+    ~HelpStyleScope();
+    /// A scope is not copied.
+    HelpStyleScope(const HelpStyleScope &) = delete;
+    /// A scope is not assigned.
+    HelpStyleScope &operator=(const HelpStyleScope &) = delete;
+
+  private:
+    terminal::Style previous_;
+};
+
+/// The style of the page being written.
+const terminal::Style &help_style();
+
+/// The text in a look of the page's style: Role::code, Role::bold or Role::dim.
+std::string help_paint(const std::string &text, terminal::Role role);
+
+/// A line of Syntax in Python: `Zonotope Z(c, G);` is `Z = Zonotope(c, G)`.
+std::string python_syntax(const std::string &line);
+
+/// A documentation block in the looks of its marks (DocRecord::marks), its calls of Syntax in
+/// the language.
+std::string styled_block(const std::string &block, const std::string &marks, Language language);
 
 } // namespace cora::detail
 
