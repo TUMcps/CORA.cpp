@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   13-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -26,11 +26,7 @@
 #include "cora/nn/train/options/train_options.h"
 #include "global/python/bindings/bindings.h"
 
-#include <cstddef>
-#include <ios>
 #include <optional>
-#include <ostream>
-#include <streambuf>
 #include <type_traits>
 #include <vector>
 
@@ -49,23 +45,6 @@ using namespace cora::nn;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// std::ostream into Python's sys.stdout (the table of train's losses while it runs).
-class PyStdout : public std::streambuf {
-  protected:
-    int_type overflow(int_type c) override {
-        const py::gil_scoped_acquire acquire;
-        if (c != traits_type::eof()) {
-            py::module_::import("sys").attr("stdout").attr("write")(std::string(1, char(c)));
-        }
-        return c;
-    }
-    std::streamsize xsputn(const char *s, std::streamsize n) override {
-        const py::gil_scoped_acquire acquire;
-        py::module_::import("sys").attr("stdout").attr("write")(std::string(s, size_t(n)));
-        return n;
-    }
-};
 
 /// The objective of the keyword `loss`: 'mse', 'softmax+log' or a function of (t, c, G).
 Objective objective_from(const py::object &loss) {
@@ -276,8 +255,6 @@ void bind_train(py::module_ &m) {
            const py::object &val_x, const py::object &val_t, const std::string &method,
            bool verbose, const py::kwargs &kwargs) {
             const TrainKeywords k = train_keywords(method, kwargs, true);
-            PyStdout buffer;
-            std::ostream stream(&buffer);
             // the arrays; autograd's engine then runs without the GIL (callbacks take it back)
             const Tensor tx = point_of(x, "x"), tt = point_of(t, "t");
             const Tensor tvx = val_x.is_none() ? Tensor() : point_of(val_x, "val_x");
@@ -285,8 +262,7 @@ void bind_train(py::module_ &m) {
             std::optional<TrainResult> result;
             {
                 const py::gil_scoped_release release;
-                result =
-                    train(nn, tx, tt, tvx, tvt, k.method, k.train, verbose ? &stream : nullptr);
+                result = train(nn, tx, tt, tvx, tvt, k.method, k.train, verbose);
             }
             // the trained network and the losses, back in Python
             const TrainResult &r = *result;

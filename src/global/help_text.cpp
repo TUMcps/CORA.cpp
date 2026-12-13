@@ -27,7 +27,9 @@
 #include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
+#include "cora/global/table.h"
 #include "cora/global/tensor/backend_registry.h"
+#include "cora/global/terminal.h"
 #include "cora/global/version.h"
 #include "global/doc_index.h"
 
@@ -37,6 +39,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -46,9 +49,6 @@ namespace cora::detail {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The space between two columns of a table.
-constexpr std::size_t kGap = 3;
 
 /// The parts of a text between the separators.
 std::vector<std::string> aux_parts_by(const std::string &text, char separator) {
@@ -302,49 +302,6 @@ std::vector<Choice> aux_class_entries(const Resolved &what, const std::string &g
     return out;
 }
 
-/// The widths of the columns: each its widest cell, then the widest gives up width while the row
-/// is wider than `width`, down to 12.
-std::vector<std::size_t> aux_widths(const std::vector<std::vector<std::string>> &all,
-                                    std::size_t width) {
-    std::vector<std::size_t> widths(all.front().size(), 0);
-    for (const auto &row : all) {
-        for (std::size_t c = 0; c < row.size(); ++c) {
-            widths[c] = std::max(widths[c], row[c].size());
-        }
-    }
-    std::size_t total = kGap * (widths.size() - 1);
-    for (const std::size_t w : widths) {
-        total += w;
-    }
-    for (auto widest = std::max_element(widths.begin(), widths.end());
-         total > width && *widest > 12; widest = std::max_element(widths.begin(), widths.end())) {
-        --*widest;
-        --total;
-    }
-    return widths;
-}
-
-/// One row of a table: each cell wrapped in its column, the lines side by side.
-std::string aux_row(const std::vector<std::string> &row, const std::vector<std::size_t> &widths) {
-    std::vector<std::vector<std::string>> cells;
-    std::size_t height = 1;
-    for (std::size_t c = 0; c < row.size(); ++c) {
-        cells.push_back(wrap(row[c], widths[c]));
-        height = std::max(height, cells.back().size());
-    }
-    std::string out;
-    for (std::size_t line = 0; line < height; ++line) {
-        std::string text;
-        for (std::size_t c = 0; c < row.size(); ++c) {
-            const std::string cell = line < cells[c].size() ? cells[c][line] : "";
-            text +=
-                cell + std::string(c + 1 < row.size() ? widths[c] - cell.size() + kGap : 0, ' ');
-        }
-        out += text.substr(0, text.find_last_not_of(' ') + 1) + "\n";
-    }
-    return out;
-}
-
 /// A text with <, > and & escaped for HTML.
 std::string aux_escape(const std::string &text) {
     std::string out;
@@ -370,6 +327,18 @@ std::string aux_joined(const std::vector<std::string> &names) {
         out += (out.empty() ? "" : ", ") + n;
     }
     return out;
+}
+
+/// The widths of the columns of a table: of their widest cells.
+std::vector<std::size_t> aux_widths(const std::vector<std::string> &header,
+                                    const std::vector<std::vector<std::string>> &rows) {
+    std::vector<std::size_t> widths(header.size(), 0);
+    for (const auto &row : rows) {
+        for (std::size_t c = 0; c < row.size() && c < widths.size(); ++c) {
+            widths[c] = std::max(widths[c], row[c].size());
+        }
+    }
+    return widths;
 }
 
 } // namespace
@@ -533,20 +502,24 @@ std::vector<std::string> wrap(const std::string &text, std::size_t width) {
     return lines;
 }
 
-std::string table(const std::vector<std::string> &header,
-                  const std::vector<std::vector<std::string>> &rows, std::size_t width) {
-    // 1. the header row and the rows, the columns fitted to the width
-    std::vector<std::vector<std::string>> all{header};
-    all.insert(all.end(), rows.begin(), rows.end());
-    const std::vector<std::size_t> widths = aux_widths(all, width);
-    // 2. each row with its cells wrapped in their columns
-    std::string out;
-    // 3. each row, its cells side by side
-    for (const auto &row : all) {
-        out += aux_row(row, widths);
+std::string table(const std::string &title, const std::vector<std::string> &header,
+                  const std::vector<std::vector<std::string>> &rows, std::size_t width,
+                  const std::string &summary) {
+    // 1. a table of text columns as wide as their widest cells, wrapped to the width
+    std::ostringstream sink;
+    Table t(title, header, std::vector<std::string>(header.size(), "s"),
+            {.design = "cora",
+             .column_widths = aux_widths(header, rows),
+             .out = &sink,
+             .width = width});
+    // 2. the rows
+    for (const auto &row : rows) {
+        t.print_row(std::vector<TableCell>(row.begin(), row.end()));
     }
-    // 4. result
-    return out;
+    // 3. closed by the summary, else a rule
+    t.print_footer(summary);
+    // 4. result: the whole table, plain
+    return t.text(terminal::Style{0, true, false});
 }
 
 std::string html_table(const std::vector<std::string> &header,

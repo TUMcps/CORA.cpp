@@ -27,6 +27,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/terminal.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
@@ -47,8 +48,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace cora;
@@ -326,12 +327,17 @@ int main() {
             RlTrainOptions run;
             run.episodes = 5;
             run.vis_rate = 2;
-            std::ostringstream log;
+            std::string log;
             run.print_freq = 2;
-            const RlHistory h = agent.train(three, run, &log);
-            // three environments store a transition each per step, and the loop prints
+            terminal::set_writer(
+                terminal::Stream::out, [&log](std::string_view text) { log += text; },
+                [] { return terminal::Style{0, true, false}; });
+            const RlHistory h = agent.train(three, run, true);
+            terminal::set_writer(terminal::Stream::out, {}, {});
+            // three environments store a transition each per step, and the loop prints its table
             check(h.reward.size() == 5 && agent.buffer().size() == 150 &&
-                      log.str().find("Reward") != std::string::npos,
+                      log.find("CORA table (reinforcement learning):") != std::string::npos &&
+                      log.find("done: 5 episodes") != std::string::npos,
                   "three environments store a transition each per step, and the loop prints");
             check(agent.buffer().visual_episodes() == std::vector<int64_t>({2, 4}),
                   "the trajectories of every second episode are stored");

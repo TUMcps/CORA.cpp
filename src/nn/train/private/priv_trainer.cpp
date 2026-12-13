@@ -15,9 +15,9 @@
 //
 // References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   30-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -26,6 +26,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
+#include "cora/global/table.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/loss.h"
@@ -41,8 +42,11 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
-#include <ostream>
+#include <memory>
 #include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::nn {
 
@@ -97,25 +101,20 @@ torch::Tensor aux_values(const LossValue &v) {
     return torch::stack({value(v.center), value(v.vol), value(v.total)});
 }
 
-/// The line of an iteration: epoch, iteration, time since the start, the training loss.
-void aux_print_iteration(std::ostream &log, int64_t epoch, int64_t iter,
-                         std::chrono::steady_clock::time_point started, double train) {
-    char line[160];
-    std::snprintf(
-        line, sizeof line, "%6lld %10lld %9.1fs %14.4e\n", (long long)epoch, (long long)iter,
-        std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count(), train);
-    log << line;
+/// The row of an iteration: epoch, iteration, the time since the start, the losses (none: "–").
+std::vector<TableCell> aux_row(int64_t epoch, int64_t iter,
+                               std::chrono::steady_clock::time_point started, double train,
+                               TableCell val) {
+    const double seconds =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+    return {epoch, iter, seconds, train, std::move(val)};
 }
 
-/// The line of a validation: the iteration's line with the validation loss.
-void aux_print_validation(std::ostream &log, int64_t epoch, int64_t iter,
-                          std::chrono::steady_clock::time_point started, double train, double v) {
-    char line[160];
-    std::snprintf(line, sizeof line, "%6lld %10lld %9.1fs %14.4e %14.4e\n", (long long)epoch,
-                  (long long)iter,
-                  std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count(),
-                  train, v);
-    log << line;
+/// ", best val loss 4.9902e-02" for the best validation loss.
+std::string aux_best(double v) {
+    char line[64];
+    std::snprintf(line, sizeof line, ", best val loss %.4e", v);
+    return line;
 }
 
 /// The validation loss v of the iteration, in every column of the validation record.
@@ -133,10 +132,10 @@ void aux_record_validation(TrainHistory &history, int64_t iter, double v) {
 
 FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &optimizer,
                const TrainOptions &options, int64_t iterations_per_epoch, bool validating,
-               std::ostream *log)
+               bool verbose)
     : model_(model), loss_(loss), optimizer_(optimizer), options_(options),
       per_epoch_(iterations_per_epoch), min_val_(std::numeric_limits<double>::infinity()),
-      log_(log), started_(std::chrono::steady_clock::now()) {
+      started_(std::chrono::steady_clock::now()) {
     // 1. the number of iterations, and those that print
     const int64_t total = options.max_epoch * per_epoch_;
     print_at_ = aux_iterations(options.print_freq, total);
@@ -144,9 +143,13 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
     if (validating) {
         validate_at_ = aux_iterations(options.val_freq, total);
     }
-    // 3. the header of the log
-    if (log_) {
-        *log_ << "Epoch  Iteration      Time   Loss (train)     Loss (val)\n";
+    // 3. the table of the losses, if it is printed
+    if (verbose) {
+        table_ = std::make_unique<Table>(
+            "training",
+            std::vector<std::string>{"epoch", "iteration", "time [s]", "train loss", "val loss"},
+            std::vector<std::string>{"i", "i", ".1f", ".4e", ".4e"}, TableOptions{.verbose = true});
+        table_->print_header();
     }
 }
 
@@ -190,9 +193,9 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     // 8. the scale of the noise in the history
     history_.iter_scale.push_back(scale);
     // 9. a printed iteration that is not validated: its line, the only output of the loop
-    if (log_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
+    if (table_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
         flush();
-        aux_print_iteration(*log_, epoch_, iter_, started_, history_.train.back());
+        table_->print_row(aux_row(epoch_, iter_, started_, history_.train.back(), TableCell{}));
     }
 }
 
@@ -215,9 +218,9 @@ void FitRun::record_validation(double v) {
     non_decreasing_ = min_val_ > v ? 0 : non_decreasing_ + 1;
     min_val_ = std::min(min_val_, v);
     // 3. the line of the validation
-    if (log_) {
+    if (table_) {
         flush();
-        aux_print_validation(*log_, epoch_, iter_, started_, history_.train.back(), v);
+        table_->print_row(aux_row(epoch_, iter_, started_, history_.train.back(), v));
     }
     // 4. stop early after more validations than early_stop that did not decrease
     if (double(non_decreasing_) > options_.early_stop) {
@@ -254,7 +257,16 @@ TrainHistory FitRun::finish() {
     // 2. the time since the start
     history_.train_time =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count();
-    // 3. the history of the run
+    // 3. the closing line of the table: the iterations, the time, the best validation loss
+    if (table_) {
+        char line[160];
+        std::snprintf(line, sizeof line, "done: %lld iterations in %.1f s", (long long)iter_,
+                      history_.train_time);
+        const std::string best = std::isfinite(min_val_) ? aux_best(min_val_) : "";
+        table_->print_footer(line + best);
+        table_.reset();
+    }
+    // 4. the history of the run
     return history_;
 }
 

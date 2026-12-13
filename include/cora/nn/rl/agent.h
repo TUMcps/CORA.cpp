@@ -45,7 +45,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -74,7 +74,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <vector>
 
@@ -177,8 +176,7 @@ class Agent {
     UpdateResult update();
     /// The loop of the training: `episodes` episodes of the environment, an update after every
     /// step once the buffer has a batch.
-    RlHistory train(Environment &env, const RlTrainOptions &options = {},
-                    std::ostream *log = nullptr);
+    RlHistory train(Environment &env, const RlTrainOptions &options = {}, bool verbose = false);
     /// The temporal-difference targets (B, 1) of a batch with the target networks.
     virtual torch::Tensor target_values(const Batch &batch) = 0;
     /// The noise of the exploration, advanced one step per call.

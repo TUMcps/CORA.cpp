@@ -5,7 +5,7 @@ An own algorithm in them, the forms of the names, the errors and the commands of
 
 # Authors:       Claude Opus 5.5
 # Written:       09-December-2026
-# Last update:   ---
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -50,7 +50,7 @@ class Objects(unittest.TestCase):
 class Tables(unittest.TestCase):
     def test_the_choices_of_alg(self):
         text = printed(LinearSys.reach, "alg")
-        self.assertTrue(text.startswith("LinearSys.reach: alg\n"))
+        self.assertTrue(text.startswith("CORA table (LinearSys.reach: alg):\n"))
         for header in ("Name", "Description", "Options", "Registered in"):
             self.assertIn(header, text)
         self.assertIn("standard (default)", text)
@@ -98,7 +98,7 @@ class Pages(unittest.TestCase):
         Z = Zonotope(np.zeros(2), np.eye(2))
         self.assertEqual(printed(Zonotope), printed(Z))
         methods = printed(Zonotope, "methods")
-        self.assertTrue(methods.startswith("Zonotope: methods ("))
+        self.assertTrue(methods.startswith("CORA table (Zonotope: methods ("))
         self.assertIn("inherited from ContSet)", methods)
         self.assertIn('cora.help("Zonotope.<name>") for one of them.', methods)
         self.assertIn("reduce", cora.choices(Zonotope, "methods").names())

@@ -470,7 +470,7 @@ CMake compiles every C++ example with `-include cora/global/banner.h`, which pri
 ## Terminal output
 
 Everything the library prints goes through `cora/global/terminal.h`: errors, warnings, infos and
-results as records (`message.h`); no `std::cout`, `printf` or
+results as records (`message.h`), tables as `Table` (`table.h`); no `std::cout`, `printf` or
 `print` of a feature's own. Verbose output (infos, tables, progress, results, the banner) is
 switched per call, per function (`set_verbose("LinearSys.reach", false)`), per kind
 (`set_verbose(Output::progress, false)`), globally, in a scope (`VerboseScope`), or with

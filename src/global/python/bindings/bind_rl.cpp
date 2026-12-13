@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -553,15 +553,11 @@ void bind_rl(py::module_ &m) {
                 o.print_freq = print_freq;
                 o.vis_rate = vis_rate;
                 o.early_stop = early_stop;
-                std::ostringstream log;
                 RlHistory h;
                 {
-                    // the loop runs without the GIL; the callbacks of the environment take it back
+                    // the loop runs without the GIL; the callbacks and the table take it back
                     const py::gil_scoped_release release;
-                    h = a.train(env, o, verbose ? &log : nullptr);
-                }
-                if (verbose) {
-                    py::print(log.str(), py::arg("end") = "");
+                    h = a.train(env, o, verbose);
                 }
                 return aux_history(h);
             },

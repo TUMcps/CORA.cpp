@@ -2,12 +2,12 @@
 //
 // Every line the library prints goes through here: the blocks of errors, warnings, infos and
 // results ("CORA error (dimensionMismatch):" and the text under it, every line but the last after
-// "│ ", the last after "╰ ") and, later, the tables, the display of objects and the progress line.
-// Colour is only on the header line (error #FF3300, warning #FFAE4C, info and tables #4596FF, the
-// verdicts in the colours of the plots' safe, unsafe and unknown sets); every border is the
-// terminal's grey. It is used when the stream is a terminal, NO_COLOR is unset and TERM is not
-// dumb, or when FORCE_COLOR is set; 24-bit with COLORTERM=truecolor, else the nearest of 256 or 16
-// colours. A light terminal (COLORFGBG, or CORA_THEME=light) gets each colour darker: its OKLCH
+// "│ ", the last after "╰ "), the tables (table.h) and, later, the display of objects and the
+// progress line. Colour is only on the header line (error #FF3300, warning #FFAE4C, info and tables
+// #4596FF, the verdicts in the colours of the plots' safe, unsafe and unknown sets); every border
+// is the terminal's grey. It is used when the stream is a terminal, NO_COLOR is unset and TERM is
+// not dumb, or when FORCE_COLOR is set; 24-bit with COLORTERM=truecolor, else the nearest of 256 or
+// 16 colours. A light terminal (COLORFGBG, or CORA_THEME=light) gets each colour darker: its OKLCH
 // lightness 0.233 lower, the same chroma and hue. Without UTF-8 the borders are "| " and "` ".
 // With set_output(OutputFormat::json) (or CORA_OUTPUT=json) a message is one JSON object per line.
 //
@@ -46,7 +46,7 @@
 //           text - the text to print, with the escape sequences of the style
 //           call - the call of help, as the language writes it
 //
-// See also: cora/global/message.h, cora/global/verbose.h
+// See also: cora/global/message.h, cora/global/verbose.h, cora/global/table.h
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026

@@ -100,9 +100,11 @@ std::size_t text_width(std::size_t width);
 /// The text cut into lines of at most `width` characters at spaces.
 std::vector<std::string> wrap(const std::string &text, std::size_t width);
 
-/// A table with a header row; the columns are wrapped to fit `width`, the widest first.
-std::string table(const std::vector<std::string> &header,
-                  const std::vector<std::vector<std::string>> &rows, std::size_t width);
+/// A CORA table (table.h) of a title, a header row and the rows, the text columns wrapped to fit
+/// `width`, the widest first; closed by `summary`, else a rule.
+std::string table(const std::string &title, const std::vector<std::string> &header,
+                  const std::vector<std::vector<std::string>> &rows, std::size_t width,
+                  const std::string &summary = "");
 
 /// The same table in HTML.
 std::string html_table(const std::vector<std::string> &header,

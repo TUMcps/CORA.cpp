@@ -9,12 +9,12 @@
 // Syntax:
 //           RlHistory h = agent.train(env);
 //           RlHistory h = agent.train(env, options);
-//           RlHistory h = agent.train(env, options, log);
+//           RlHistory h = agent.train(env, options, verbose);
 //
 // Inputs:
 //           env - an Environment of the agent's sizes
 //           options - RlTrainOptions; optional
-//           log - where the table of the learning goes (nullptr: nowhere); optional
+//           verbose - whether the CORA table of the learning is printed; optional, default: false
 //
 // Outputs:
 //           h - the history of the training
@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -37,6 +37,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/global/table.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/options/rl_train_options.h"
@@ -49,7 +50,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <ostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -85,15 +86,12 @@ bool aux_stalled(const std::vector<double> &reward, double early_stop) {
 }
 
 
-// The log -----------------------------------------------------------------------------------------
+// The table -------------------------------------------------------------------------------------
 
-/// A row of the table of the learning: the episode, the time, the losses, return and Q0.
-void aux_print_row(std::ostream &log, int64_t episode, double seconds, const RlHistory &h) {
-    char line[160];
-    std::snprintf(line, sizeof line, "%8lld %9.1fs %12.4g %12.4g %12.4g %12.4g\n",
-                  static_cast<long long>(episode), seconds, h.actor_center.back(),
-                  h.critic_center.back(), h.reward.back(), h.q0.back());
-    log << line;
+/// The row of an episode: its number, the time, the losses, the return and Q0.
+std::vector<TableCell> aux_row(int64_t episode, double seconds, const RlHistory &h) {
+    return {episode,         seconds,    h.actor_center.back(), h.critic_center.back(),
+            h.reward.back(), h.q0.back()};
 }
 
 
@@ -185,15 +183,24 @@ void aux_record_episode(RlHistory &history, const EpisodeStats &s) {
 /// The episodes of the training: the weights of the sets ramp up, the exploration decays, until
 /// the return stops changing.
 RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions &options,
-                           std::ostream *log, std::chrono::steady_clock::time_point started) {
+                           bool verbose, std::chrono::steady_clock::time_point started) {
     const auto elapsed = [&] {
         return std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     };
     RlHistory history;
     double factor = 1.0;
-    if (log) {
-        *log << "   Epoch      Time   Actor loss  Critic loss       Reward           Q0\n";
+    // the table of the episodes, if verbose
+    std::unique_ptr<Table> table;
+    if (verbose) {
+        table = std::make_unique<Table>(
+            "reinforcement learning",
+            std::vector<std::string>{"episode", "time [s]", "actor loss", "critic loss", "reward",
+                                     "Q0"},
+            std::vector<std::string>{"i", ".1f", ".4g", ".4g", ".4g", ".4g"},
+            TableOptions{.verbose = true});
+        table->print_header();
     }
+    // the episodes
     for (int64_t episode = 1; episode <= options.episodes; ++episode) {
         // the ramp of the weights of the sizes of the sets
         const double ramp =
@@ -203,18 +210,26 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
         aux_scale_weights(agent, ramp);
         factor = aux_exploration_factor(factor, agent.options().exploration.decay);
         aux_record_episode(history, aux_run_episode(agent, env, options, episode, factor));
-        if (log && episode % options.print_freq == 0) {
-            aux_print_row(*log, episode, elapsed(), history);
+        // a row every print_freq episodes; the end when the return stalls
+        if (table && episode % options.print_freq == 0) {
+            table->print_row(aux_row(episode, elapsed(), history));
         }
         if (aux_stalled(history.reward, options.early_stop)) {
             history.stopped_early = true;
-            if (log) {
-                *log << "Stopped early: the return of the last episodes did not change.\n";
-            }
             break;
         }
     }
+    // the time, and the closing line of the table
     history.train_time = elapsed();
+    if (table) {
+        char line[96];
+        std::snprintf(line, sizeof line, "done: %zu episodes in %.1f s", history.reward.size(),
+                      history.train_time);
+        table->print_footer(std::string(line) + (history.stopped_early
+                                                     ? ", stopped early: the return of the last "
+                                                       "episodes did not change"
+                                                     : ""));
+    }
     return history;
 }
 
@@ -234,7 +249,7 @@ void aux_check_environment(const Environment &env, const NeuralNetwork &actor) {
 
 // ===========================================  MAIN  =========================================== //
 
-RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ostream *log) {
+RlHistory Agent::train(Environment &env, const RlTrainOptions &options, bool verbose) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -245,12 +260,12 @@ RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ost
     aux_check_environment(env, actor_->network());
     // 2. the threads of the run
     const ThreadScope threads(options_.threads);
-    // 3. the clock of the log
+    // 3. the clock of the table
     const auto started = std::chrono::steady_clock::now();
     // 4. the buffer starts empty
     buffer_->reset();
     // 5. the episodes, until the return stops changing
-    RlHistory history = aux_run_episodes(*this, env, options, log, started);
+    RlHistory history = aux_run_episodes(*this, env, options, verbose, started);
     // 6. the weights are back to their full size
     aux_scale_weights(*this, 1.0);
     // 7. the history of the training

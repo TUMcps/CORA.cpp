@@ -52,6 +52,7 @@ PYBIND11_MODULE(_cora, m) {
         "eigen"); // the Python package has no torch tensors, whatever the library has
 #endif
     bind_errors(m);
+    bind_table(m);
     bind_settings(m);
     bind_backend(m);
     bind_tensor_ops(m);

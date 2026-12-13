@@ -80,7 +80,9 @@ except ImportError:  # numpy and Eigen only
 from . import _terminal, banner, errors
 from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
+    ParameterTable,
     Rng,
+    Table,
     _default_tol,
     backend,
     checks,
@@ -97,7 +99,9 @@ from ._cora import (
     set_default_backend,
     set_default_tolerance,
     set_num_threads,
+    set_table_design,
     strict_gradients,
+    table_design,
     tolerance,
     version,
 )
@@ -135,7 +139,9 @@ __all__ = [
     "ArrayApiBackend",
     "CORAError",
     "CORAWarning",
+    "ParameterTable",
     "Rng",
+    "Table",
     "Tensor",
     "backend",
     "checks",
@@ -160,9 +166,11 @@ __all__ = [
     "set_default_tolerance",
     "set_num_threads",
     "set_output",
+    "set_table_design",
     "set_verbose",
     "specification",
     "strict_gradients",
+    "table_design",
     "tensor",
     "tolerance",
     "verbose",
