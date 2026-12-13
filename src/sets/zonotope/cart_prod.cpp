@@ -76,9 +76,9 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c) {
     if (!(elem_rank == 1 && Z2.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(Z2.center(), 1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the zonotopes must have the same batch shape, got " +
-                      shape_text(c.shape()) + " and " + shape_text(Z2.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the zonotopes must have the same batch shape, got " +
+                                                 shape_text(c.shape()) + " and " +
+                                                 shape_text(Z2.center().shape()));
     }
 }
 
@@ -87,7 +87,7 @@ void aux_check_inputs(int64_t elem_rank, const Interval &I, const Tensor &c) {
     // an interval of column bounds, as its zonotope
     if (!(elem_rank == 1 && I.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(I.inf(), 1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the interval must be an interval of the batch shape of the "
+                  "the interval must be an interval of the batch shape of the "
                   "zonotope, got the shape " +
                       shape_text(I.inf().shape()));
     }
@@ -98,8 +98,7 @@ void aux_check_inputs(int64_t elem_rank, const Tensor &p) {
     // a point (..., n2); the product adds its coordinates
     if (!(elem_rank == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the point must be a vector (n), got the shape " +
-                      shape_text(p.shape()));
+                  "the point must be a vector (n), got the shape " + shape_text(p.shape()));
     }
 }
 
@@ -107,8 +106,7 @@ void aux_check_inputs(int64_t elem_rank, const Tensor &p) {
 void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
     if (!(Z.elem_rank() == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the point must be a vector (n), got the shape " +
-                      shape_text(p.shape()));
+                  "the point must be a vector (n), got the shape " + shape_text(p.shape()));
     }
 }
 

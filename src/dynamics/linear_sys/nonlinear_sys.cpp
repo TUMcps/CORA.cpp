@@ -72,18 +72,17 @@ void aux_check_inputs(const LinearSys &self, const std::optional<Tensor> &B,
                       const std::optional<Tensor> &C) {
     // the dense A: a system built from a SparseMatrix has none stored, so ask the accessor
     if (!(self.A().ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("nonlinear_sys: it supports a single system, not a batch of "
-                              "matrices A"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single system, not a batch of "
+                                                    "matrices A"));
     }
     if (!(!B)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("nonlinear_sys: a system with inputs does not convert; NonlinearSys "
+                  std::string("a system with inputs does not convert; NonlinearSys "
                               "has no inputs"));
     }
     if (!(!C || priv_is_identity(*C))) {
         CORA_FAIL(Error::not_supported,
-                  std::string("nonlinear_sys: an output matrix C other than the identity does not "
+                  std::string("an output matrix C other than the identity does not "
                               "convert; NonlinearSys has no output map"));
     }
 }

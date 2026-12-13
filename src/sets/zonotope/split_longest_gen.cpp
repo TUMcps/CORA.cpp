@@ -46,7 +46,7 @@ namespace {
 void aux_check_inputs(const Tensor &G) {
     if (!(G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("split_longest_gen: a generator per zonotope: it supports a single "
+                  std::string("a generator per zonotope: it supports a single "
                               "zonotope, not a batch"));
     }
 }

@@ -47,9 +47,8 @@ namespace {
 /// Raises if the inputs of EmptySet::plus are wrong.
 void aux_check_inputs(const ContSet &S, int64_t n) {
     if (!(S.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S.dim()));
     }
 }
 
@@ -57,7 +56,7 @@ void aux_check_inputs(const ContSet &S, int64_t n) {
 void aux_check_inputs(const Tensor &v, int64_t n) {
     if (!(is_vector(v, n))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "plus: the point must be a vector of the dimension " + std::to_string(n) +
+                  "the point must be a vector of the dimension " + std::to_string(n) +
 
                       " of the set, got the shape " + shape_text(v.shape()));
     }

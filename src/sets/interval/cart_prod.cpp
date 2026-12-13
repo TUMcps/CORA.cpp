@@ -73,7 +73,7 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
     }
     if (!(aux_join_dim(self, I2) != 0)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the intervals must both be vectors or both rows of one batch shape, "
+                  "the intervals must both be vectors or both rows of one batch shape, "
                   "got the bounds " +
                       shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
     }

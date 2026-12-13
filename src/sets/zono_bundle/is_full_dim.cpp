@@ -43,8 +43,8 @@ namespace {
 
 /// Raises if the inputs of ZonoBundle::is_full_dim are wrong.
 void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z) {
-    check_tol(tol_arg, Z.front().center().dtype(), "is_full_dim");
-    priv_check_batch(Z.front().center().expand_dims(-1), "is_full_dim");
+    check_tol(tol_arg, Z.front().center().dtype());
+    priv_check_batch(Z.front().center().expand_dims(-1));
 }
 
 } // namespace
@@ -74,7 +74,7 @@ bool ZonoBundle::is_full_dim(Tol tol_arg) const {
 
 bool ZonoBundle::is_full_dim_impl(Tol tol) const {
     // 1. a batch cannot be decided, checks on or off
-    priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
+    priv_check_batch(Z_.front().center().expand_dims(-1));
     // 2. the same as for one set
     return is_full_dim(tol);
 }

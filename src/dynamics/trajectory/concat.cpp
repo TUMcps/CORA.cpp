@@ -73,7 +73,7 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
     for (const Trajectory &T : parts) {
         if (!(T.*get)()) {
             CORA_FAIL(Error::wrong_value,
-                      std::string("concat: every part needs ") + what + " if one has it");
+                      std::string("every part needs ") + what + " if one has it");
         }
         // the time points a part lacks to the longest are added to its own
         const int64_t have = (T.*get)()->shape()[axis];
@@ -97,12 +97,11 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
 /// Raises if there is no part, or the parts differ in sampling time.
 void aux_check_inputs(const std::vector<Trajectory> &parts) {
     if (!(!parts.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("concat: give at least one trajectory"));
+        CORA_FAIL(Error::wrong_value, std::string("give at least one trajectory"));
     }
     for (const Trajectory &T : parts) {
         if (!(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch)) {
-            CORA_FAIL(Error::wrong_value,
-                      std::string("concat: the parts must share the sampling time"));
+            CORA_FAIL(Error::wrong_value, std::string("the parts must share the sampling time"));
         }
     }
 }

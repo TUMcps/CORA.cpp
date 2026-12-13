@@ -59,7 +59,7 @@ Exponents aux_identity(int64_t h) {
 void aux_check_inputs(const Zonotope &Z) {
     if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("poly_zonotope: a zonotope converts one at a time, not as a batch"));
+                  std::string("a zonotope converts one at a time, not as a batch"));
     }
 }
 

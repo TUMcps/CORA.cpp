@@ -42,7 +42,7 @@ Tensor Tensor::diag() const {
     // 1. a column is needed
     if (ndim() < 2 || shape().back() != 1) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "CoraTensor::diag: needs a column (..., n, 1), got " + priv_text(shape()));
+                  "needs a column (..., n, 1), got " + priv_text(shape()));
     }
     // 2. the backend puts it on the diagonal
     return Tensor(impl_->diag());

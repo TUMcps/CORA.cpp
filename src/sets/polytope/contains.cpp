@@ -75,7 +75,7 @@ void aux_check_method(const std::string &method) {
         method == "approx") {
         return;
     }
-    CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
+    CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
 }
 
 /// Whether every entry of a 0/1 mask is 1 (true for none).
@@ -168,7 +168,7 @@ double aux_support(const ContSet &S, const Tensor &like, const Row &direction) {
     }
     const Tensor value = S.support_function(priv_vector_tensor(like, direction));
     if (value.numel() != 1) {
-        CORA_FAIL(Error::not_supported, "contains: the set must be a single set, not a batch");
+        CORA_FAIL(Error::not_supported, "the set must be a single set, not a batch");
     }
     return value.item();
 }
@@ -225,7 +225,7 @@ const Tensor &aux_like(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V();
 /// Fails for a batch of polytopes.
 void aux_require_single(const Tensor &like) {
     if (like.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "contains: a single polytope is supported, not a batch");
+        CORA_FAIL(Error::not_supported, "a single polytope is supported, not a batch");
     }
 }
 
@@ -247,7 +247,7 @@ std::optional<bool> aux_trivial(const Polytope &P, const ContSet &S, const std::
     }
     if (method == "approx" && S.class_id() != ClassId::interval &&
         S.class_id() != ClassId::zonotope) {
-        CORA_FAIL(Error::not_supported, "contains: 'approx' needs a zonotope or an interval");
+        CORA_FAIL(Error::not_supported, "'approx' needs a zonotope or an interval");
     }
     return std::nullopt;
 }
@@ -281,10 +281,10 @@ bool aux_contains_by_form(const Polytope &P, const ContSet &S, const std::string
 /// Raises if the inputs of Polytope::contains are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const std::string &method, const Tensor &p) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "contains");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
     aux_check_method(method);
     if (!(p.defined() && is_vector(p, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the points must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
@@ -294,10 +294,10 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
 /// Raises if the inputs of Polytope::contains are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const std::string &method, const ContSet &S) {
-    check_tol(tol_arg, like.dtype(), "contains");
+    check_tol(tol_arg, like.dtype());
     aux_check_method(method);
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

@@ -84,7 +84,7 @@ void aux_check_inputs(const Zonotope &self, int64_t N, const std::vector<int64_t
                       int64_t elem_rank) {
     const std::string problem = aux_problem(N, dims, self.dim());
     if (!(problem.empty() && elem_rank == 1)) {
-        CORA_FAIL(Error::wrong_value, "project_high_dim: " + problem);
+        CORA_FAIL(Error::wrong_value, problem);
     }
 }
 

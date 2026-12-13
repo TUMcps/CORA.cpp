@@ -43,7 +43,7 @@ namespace {
 /// Raises if the inputs of Interval::less_equal are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
     if (!(I2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "less_equal: the intervals differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
     }

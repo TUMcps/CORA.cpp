@@ -148,10 +148,10 @@ class Algorithm<R(Args...)> {
         /// Refuses invalid values of the options, as validate_options does for a struct.
         virtual void validate() const = 0;
 
-        /// Refuses invalid values of the options for a call of `operation` with `problem`: also
-        /// a value above the field of the problem its option names. validate() by default.
-        virtual void validate_call(const std::string &operation, const Problem &problem) const {
-            (void)operation, (void)problem;
+        /// Refuses invalid values of the options for a call with `problem`: also a value above
+        /// the field of the problem its option names. validate() by default.
+        virtual void validate_call(const Problem &problem) const {
+            (void)problem;
             validate();
         }
 
@@ -169,7 +169,7 @@ class Algorithm<R(Args...)> {
         /// algorithm from another language gets unless it overrides this.
         virtual Steps<Set> start(Args...) const {
             CORA_FAIL(Error::not_supported,
-                      name() + ": the algorithm has no steps (it has run only)");
+                      "the algorithm '" + name() + "' has no steps (it has run only)");
         }
     };
 
@@ -192,9 +192,7 @@ class Algorithm<R(Args...)> {
 
     /// Refuses invalid values of the options for a call of `operation` ("LinearSys.reach") with
     /// `problem`: also those above the bounds the problem sets.
-    void validate_call(const std::string &operation, const Problem &problem) const {
-        model_->validate_call(operation, problem);
-    }
+    void validate_call(const Problem &problem) const { model_->validate_call(problem); }
 
     /// The options of the algorithm.
     std::vector<OptionInfo> options() const { return model_->options(); }
@@ -229,8 +227,8 @@ class Algorithm<R(Args...)> {
 
         /// The checks of validate() under the name of the operation, with the bounds of the
         /// problem.
-        void validate_call(const std::string &operation, const Problem &problem) const override {
-            validate_options(algorithm_, problem, operation);
+        void validate_call(const Problem &problem) const override {
+            validate_options(algorithm_, problem);
         }
 
         /// The options of the fields, with the defaults of the struct.
@@ -255,9 +253,9 @@ class Algorithm<R(Args...)> {
                 if constexpr (Stepwise<std::decay_t<decltype(a)>, Args...>) {
                     return Steps<Set>(a.start(args...));
                 } else {
-                    CORA_FAIL(Error::not_supported,
-                              std::string(std::decay_t<decltype(a)>::name) +
-                                  ": the algorithm has no steps (it has run only)");
+                    CORA_FAIL(Error::not_supported, std::string("the algorithm '") +
+                                                        std::decay_t<decltype(a)>::name +
+                                                        "' has no steps (it has run only)");
                 }
             });
         }
@@ -319,11 +317,10 @@ void validate_options(const Algorithm<Signature> &algorithm) {
     algorithm.validate();
 }
 
-/// The checks of validate_options(s, problem, operation) for an algorithm without its type.
+/// The checks of validate_options(s, problem) for an algorithm without its type.
 template <class Signature, class P>
-void validate_options(const Algorithm<Signature> &algorithm, const P &problem,
-                      const std::string &operation) {
-    algorithm.validate_call(operation, problem);
+void validate_options(const Algorithm<Signature> &algorithm, const P &problem) {
+    algorithm.validate_call(problem);
 }
 
 } // namespace cora::dynamics::alg

@@ -102,15 +102,14 @@ Trajectory aux_default_seeded(const LinearSys &sys, const ReachProblem<sets::Set
 /// Raises if the inputs of LinearSys::simulate_random are wrong.
 void aux_check_inputs(const ReachProblem<sets::Set> &problem, int64_t num_samples) {
     if (!(problem.initial_set.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate_random: the problem needs an initial_set"));
+        CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
     }
     if (!(num_samples >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "simulate_random: needs at least one sample, got " + std::to_string(num_samples));
+                  "needs at least one sample, got " + std::to_string(num_samples));
     }
     // a field that a simulation does not use would be ignored without a word
-    reject_unused("simulate_random", problem, Uses::nothing);
+    reject_unused(problem, Uses::nothing);
 }
 
 /// Raises if the inputs of LinearSys::simulate_random with an algorithm of one's own are wrong.

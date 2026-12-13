@@ -49,7 +49,7 @@ Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) con
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_point("enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
+        validate_point(x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
     }
 
     // 1. the enclosures: lower and upper bounds

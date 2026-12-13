@@ -42,7 +42,7 @@ namespace cora {
 // The backend's factors, with the signs that make diag(R) nonnegative.
 std::pair<Tensor, Tensor> Tensor::qr() const {
     // 1. a matrix is needed
-    priv_require_matrix(*this, "qr");
+    priv_require_matrix(*this);
     // 2. the backend factors
     const auto [q, r] = impl_->qr();
     // 3. the factors as tensors

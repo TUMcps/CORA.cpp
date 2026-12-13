@@ -2,15 +2,14 @@
 //
 // Syntax:
 //           priv_check_members(zonotopes);
-//           priv_check_operand(bundle, n, like, "intersect", same_dimension);
-//           priv_check_operand(bundle, n, like, "intersect");
+//           priv_check_operand(bundle, n, like, same_dimension);
+//           priv_check_operand(bundle, n, like);
 //
 // Inputs:
 //           zonotopes - the members
 //           bundle - a bundle
 //           n - the dimension of the other operand
 //           like - a tensor of the batch shape of the other operand (..., r, c)
-//           who - the name of the operation, for the message
 //           same_dimension - whether the dimensions must agree; optional, default: true
 //
 // See also: ZonoBundle::ZonoBundle
@@ -49,7 +48,7 @@ std::vector<int64_t> aux_batch(const Tensor &t) {
 
 /// Raises Error::wrong_input_in_constructor with the text.
 [[noreturn]] void aux_fail(const std::string &text) {
-    CORA_FAIL(Error::wrong_input_in_constructor, "ZonoBundle: " + text);
+    CORA_FAIL(Error::wrong_input_in_constructor, text);
 }
 
 /// Raises unless the member Z has the dimension and the batch shape of the first member.
@@ -82,34 +81,31 @@ void priv_check_members(const std::vector<Zonotope> &zonotopes) {
     }
 }
 
-void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like, const char *who,
+void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like,
                         bool same_dimension) {
-    // 1. the message prefix
-    const std::string name(who);
-    // 2. the dimension first
+    // 1. the dimension first
     if (same_dimension && n != bundle.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, name + ": the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(bundle.dim()) + " and " +
                                                  std::to_string(n));
     }
-    // 3. then the batch shape
+    // 2. then the batch shape
     if (aux_batch(like) != aux_batch((bundle.zonotopes().front()).center().expand_dims(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  name + ": the sets must have the same batch shape, got " +
+                  "the sets must have the same batch shape, got " +
                       shape_text(aux_batch((bundle.zonotopes().front()).center().expand_dims(-1))) +
                       " and " + shape_text(aux_batch(like)));
     }
 }
 
-void priv_check_batch(const Tensor &like, const char *who) {
+void priv_check_batch(const Tensor &like) {
     // 1. a single set is fine
     if (like.ndim() == 2) {
         return;
     }
     // 2. a batch is refused
-    CORA_FAIL(Error::not_supported, std::string(who) +
-                                        ": a linear program per set: it supports a single "
-                                        "set, not a batch");
+    CORA_FAIL(Error::not_supported, std::string("a linear program per set: it supports a single "
+                                                "set, not a batch"));
 }
 
 } // namespace cora::sets

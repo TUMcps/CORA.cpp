@@ -266,7 +266,7 @@ class BundleSteps {
         }
         if (start_.size() != 1) {
             CORA_FAIL(Error::not_supported,
-                      "reach: a nonlinear flow starts from one zonotope, not a bundle; enclose "
+                      "a nonlinear flow starts from one zonotope, not a bundle; enclose "
                       "the guard intersections with a single method");
         }
         nonlinear_ = {&sys, U, *lin};
@@ -288,13 +288,13 @@ class BundleSteps {
         if (standard->linear_step == alg::LinearStep::coralean) {
             if (start_.size() != 1) {
                 CORA_FAIL(Error::not_supported,
-                          "reach: linear_step = coralean starts from one zonotope, not a "
+                          "linear_step = coralean starts from one zonotope, not a "
                           "bundle");
             }
             float_stepper_ = std::make_unique<FloatStepper>(sys.A(), dt_, standard->taylor_terms);
             if (!float_stepper_->admissible()) {
                 CORA_FAIL(Error::wrong_value,
-                          "reach: no Taylor order admits the step; shorten the time step");
+                          "no Taylor order admits the step; shorten the time step");
             }
             float_run_.emplace(float_stepper_->run(U_state, start_[0], standard->zonotope_order));
             return;
@@ -317,7 +317,7 @@ class BundleSteps {
         // one zonotope, the problem that the steps refer to, then the steps
         if (start_.size() != 1) {
             CORA_FAIL(Error::not_supported,
-                      "reach: the flow " + flow.name() +
+                      "the flow " + flow.name() +
                           " starts from one zonotope, not a bundle or a polynomial zonotope");
         }
         // the problem lives as long as the steps that refer to it
@@ -336,11 +336,11 @@ class BundleSteps {
         }
         if (!own_step_->time_interval) {
             CORA_FAIL(Error::not_supported,
-                      "reach: the flow " + own_name_ +
+                      "the flow " + own_name_ +
                           " gives no set over its steps (time_interval), which a location needs");
         }
         if (own_step_->length > 0 && !within_tol(own_step_->length, dt_, numerics::kTimeRound)) {
-            CORA_FAIL(Error::not_supported, "reach: the flow " + own_name_ +
+            CORA_FAIL(Error::not_supported, "the flow " + own_name_ +
                                                 " took a step of another length than the "
                                                 "time_step of the location");
         }

@@ -120,8 +120,7 @@ Tensor Zonotope::rand_point_impl(int64_t num_samples, Rng &rng, const std::strin
         return (c + G.matmul(aux_factors(c, G, num_samples, rng, true))).matrix_transpose();
     }
     // 4. other types are not known
-    CORA_FAIL(Error::wrong_value,
-              "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
+    CORA_FAIL(Error::wrong_value, "unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }
 
 } // namespace cora::sets

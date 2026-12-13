@@ -72,12 +72,12 @@ std::vector<uint8_t> aux_broadcast(const Shape &shape, const std::vector<uint8_t
                                    const Shape &batch) {
     const int64_t rank = batch.size(), offset = rank - shape.size();
     if (offset < 0) {
-        CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batch " + shape_text(shape) +
-                                                 " does not broadcast to " + shape_text(batch));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the batch " + shape_text(shape) + " does not broadcast to " + shape_text(batch));
     }
     for (int64_t a = 0; a < shape.size(); ++a) {
         if (shape[a] != 1 && shape[a] != batch[a + offset]) {
-            CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batch " + shape_text(shape) +
+            CORA_FAIL(Error::dimension_mismatch, "the batch " + shape_text(shape) +
                                                      " does not broadcast to " + shape_text(batch));
         }
     }
@@ -107,8 +107,8 @@ Shape aux_joint(const Shape &a, const Shape &b) {
         const int64_t x = i - (rank - a.size()) >= 0 ? a[i - (rank - a.size())] : 1;
         const int64_t y = i - (rank - b.size()) >= 0 ? b[i - (rank - b.size())] : 1;
         if (x != y && x != 1 && y != 1) {
-            CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batches " + shape_text(a) +
-                                                     " and " + shape_text(b) + " do not broadcast");
+            CORA_FAIL(Error::dimension_mismatch, "the batches " + shape_text(a) + " and " +
+                                                     shape_text(b) + " do not broadcast");
         }
         out.push_back(x == 1 ? y : x);
     }
@@ -136,8 +136,8 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
 
     // 1. a flag per member
     if (static_cast<int64_t>(flags.size()) != batch.numel()) {
-        CORA_FAIL(Error::dimension_mismatch, "EmptyMask: " + std::to_string(flags.size()) +
-                                                 " flags for the batch " + shape_text(batch));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::to_string(flags.size()) + " flags for the batch " + shape_text(batch));
     }
     // 2. the members that are empty
     const auto set = std::count_if(flags.begin(), flags.end(), [](uint8_t f) { return f != 0; });

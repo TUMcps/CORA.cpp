@@ -60,9 +60,8 @@ namespace {
 /// Raises if the inputs of powers are wrong.
 void aux_check_inputs(const Zonotope &A) {
     if (!(A.center().size(-2) == A.center().size(-1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "powers: the matrix zonotope must be square, got the shape " +
-                      shape_text(A.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix zonotope must be square, got the shape " +
+                                                 shape_text(A.center().shape()));
     }
 }
 
@@ -72,14 +71,14 @@ void aux_check_inputs(const Zonotope &A, const Zonotope &initial_power, int64_t 
           initial_power.center().size(-2) == A.center().size(-2) &&
           initial_power.center().size(-1) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "powers: the matrix zonotope and the initial power must be square of one "
+                  "the matrix zonotope and the initial power must be square of one "
                   "size, got " +
                       shape_text(A.center().shape()) + " and " +
                       shape_text(initial_power.center().shape()));
     }
     if (!(initial_order >= 1)) {
-        CORA_FAIL(Error::wrong_value, "powers: the initial order must be at least 1, got " +
-                                          std::to_string(initial_order));
+        CORA_FAIL(Error::wrong_value,
+                  "the initial order must be at least 1, got " + std::to_string(initial_order));
     }
 }
 

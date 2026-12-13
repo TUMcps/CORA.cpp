@@ -324,16 +324,15 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
 void aux_check_inputs(const NeurNetContrSys &self, const Interval &box) {
     // the box must be a single box of the system's dimension
     if (!(box.elem_rank() == 1 && box.inf().shape() == std::vector<int64_t>({self.dim()}))) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            std::string("split_dimension: the box must be a single box of the system's dimension"));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("the box must be a single box of the system's dimension"));
     }
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
 void aux_check_inputs(int64_t num_samples) {
     if (!(num_samples >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+        CORA_FAIL(Error::wrong_value, std::string("needs at least one simulated run"));
     }
 }
 
@@ -341,7 +340,7 @@ void aux_check_inputs(int64_t num_samples) {
 void aux_check_verify_points(int64_t num_samples) {
     // the same for a zonotope, which is its own set of start points
     if (!(num_samples >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+        CORA_FAIL(Error::wrong_value, std::string("needs at least one simulated run"));
     }
 }
 

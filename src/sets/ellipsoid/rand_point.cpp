@@ -67,12 +67,12 @@ Tensor aux_fresh_points(const Ellipsoid &S, int64_t num_samples, const std::stri
 void aux_check_inputs(int64_t num_samples, const std::string &type) {
     // the count and the type are checked here, the sampling is rand_point_impl
     if (!(num_samples >= 0)) {
-        CORA_FAIL(Error::wrong_value, "rand_point: the number of points must be nonnegative, got " +
-                                          std::to_string(num_samples));
+        CORA_FAIL(Error::wrong_value,
+                  "the number of points must be nonnegative, got " + std::to_string(num_samples));
     }
     if (!(type == "standard" || type == "uniform" || type == "extreme")) {
-        CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type +
-                                              "'; use \"standard\", \"uniform\" or \"extreme\"");
+        CORA_FAIL(Error::no_specific_alg,
+                  "unknown type '" + type + "'; use \"standard\", \"uniform\" or \"extreme\"");
     }
 }
 
@@ -82,10 +82,10 @@ void aux_check_inputs(int64_t num_samples, const std::string &type) {
 /// Fails for a set without points: empty (the rank decides the dimension of the ball), or a batch.
 void aux_require_single(const Ellipsoid &E) {
     if (priv_is_empty(E)) {
-        CORA_FAIL(Error::empty_set, "rand_point: the ellipsoid is empty");
+        CORA_FAIL(Error::empty_set, "the ellipsoid is empty");
     }
     if (E.Q().ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "rand_point: it supports a single ellipsoid, not a batch");
+        CORA_FAIL(Error::not_supported, "it supports a single ellipsoid, not a batch");
     }
 }
 

@@ -59,16 +59,13 @@ Tensor aux_same(const Tensor &a, const Tensor &b, double tol) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::isequal are wrong.
-void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) {
-    check_tol(tol_arg, inf.dtype(), "isequal");
-}
+void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) { check_tol(tol_arg, inf.dtype()); }
 
 /// Raises if the inputs of Interval::isequal are wrong.
 void aux_check_inputs(const Tensor &p, int elem_rank) {
     if (!(p.ndim() >= elem_rank)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "isequal: the point must be a vector or a matrix, got the shape " +
-                      shape_text(p.shape()));
+                  "the point must be a vector or a matrix, got the shape " + shape_text(p.shape()));
     }
 }
 

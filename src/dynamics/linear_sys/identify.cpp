@@ -128,8 +128,7 @@ template <class Alg>
 void aux_check_inputs(const Trajectory &trajectories, const Alg &alg) {
     validate_options(alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("identify: needs states and times at two or more points"));
+        CORA_FAIL(Error::wrong_value, std::string("needs states and times at two or more points"));
     }
 }
 

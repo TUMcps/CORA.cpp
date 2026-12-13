@@ -6,7 +6,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -29,6 +29,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <limits>
+#include <optional>
 #include <string>
 
 using namespace cora;
@@ -110,6 +113,58 @@ void wrong_sets_are_refused(const std::string &b) {
           b + ": the checks off");
 }
 
+/// Reach, output_set and simulate refuse sets and signals that do not fit the system; each message
+/// names the function the user called.
+void refusals() {
+    const LinearSysDT sys = aux_system(), bare(Tensor({{0.9, 0.0}, {0.0, 0.8}}), 0.1);
+    const Zonotope three(test::vec({0.0, 0.0, 0.0}), Tensor::eye(3)),
+        two(test::vec({0.0, 0.0}), Tensor::eye(2));
+    const Tensor x0 = Tensor::zeros({1, 2});
+    const auto with = [](const std::function<void(ReachProblem<> &)> &change) {
+        ReachProblem<> P = aux_problem();
+        change(P);
+        return P;
+    };
+    const Error::Id size = Error::dimension_mismatch, no = Error::not_supported;
+    const alg::DiscreteStandard alg{};
+    test::refuses_all({
+        // U of three inputs, and the cases below it
+        {"U of three inputs", [&] { sys.reach(with([&](auto &P) { P.input_set = three; }), alg); },
+         size, "LinearSysDT.reach"},
+        {"W of two disturbances",
+         [&] { sys.reach(with([&](auto &P) { P.disturbance_set = two; }), alg); }, size,
+         "LinearSysDT.reach"},
+        {"inputs of three entries",
+         [&] { sys.reach(with([&](auto &P) { P.input = Tensor::zeros({6, 3}); }), alg); }, size,
+         "LinearSysDT.reach"},
+        {"an infinite horizon",
+         [&] {
+             sys.reach(with([&](auto &P) { P.t_final = std::numeric_limits<double>::infinity(); }),
+                       alg);
+         },
+         Error::wrong_value, "LinearSysDT.reach"},
+        // V of three entries, and the cases below it
+        {"V of three entries",
+         [&] {
+             sys.output_set(*aux_problem().initial_set,
+                            with([&](auto &P) { P.noise_set = three; }));
+         },
+         size, "LinearSysDT.output_set"},
+        {"u without inputs", [&] { bare.simulate(x0, 0.2, Tensor::zeros({1})); }, no,
+         "LinearSysDT.simulate"},
+        {"w without E", [&] { bare.simulate(x0, 0.2, std::nullopt, Tensor::zeros({1})); }, no,
+         "LinearSysDT.simulate"},
+        {"v without F",
+         [&] { bare.simulate(x0, 0.2, std::nullopt, std::nullopt, Tensor::zeros({1})); }, no,
+         "LinearSysDT.simulate"},
+    });
+    // one constant input per run is held over the horizon
+    const Trajectory T = sys.simulate(SimulationProblem{.initial_state = Tensor::zeros({2, 3}),
+                                                        .input = Tensor({{1.0, 0.0}, {0.0, 1.0}}),
+                                                        .t_final = 0.2});
+    check(T.u() && T.u()->shape()[0] == 2, "simulate: a constant input per run");
+}
+
 } // namespace
 
 
@@ -120,6 +175,7 @@ int main() {
         runs_lie_in_the_sets(b);
         wrong_sets_are_refused(b);
     });
+    refusals();
     return test::finish("linearSysDT reach");
 }
 

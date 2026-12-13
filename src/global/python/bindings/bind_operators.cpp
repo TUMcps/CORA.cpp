@@ -52,7 +52,7 @@ void aux_method(const py::object &cls, const char *name, F f) {
 
 /// The error of * with a matrix or a set: * scales by a number, @ maps.
 [[noreturn]] void aux_star_refused(const char *name) {
-    CORA_FAIL(Error::noops, std::string("cora: * multiplies a ") + name +
+    CORA_FAIL(Error::noops, std::string("* multiplies a ") + name +
                                 " by a number only; use M @ S (or S @ M) for a linear map");
 }
 

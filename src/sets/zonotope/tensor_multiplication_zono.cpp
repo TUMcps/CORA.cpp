@@ -41,9 +41,9 @@ namespace {
 /// Raises if the inputs of Zonotope::tensor_multiplication_zono are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &M_center,
                       const Zonotope::TensorLists &list, const std::vector<Tensor> &M_generators) {
-    priv_check_tensor_multiplication(self, M_center, list, "tensor_multiplication_zono");
+    priv_check_tensor_multiplication(self, M_center, list);
     for (const Tensor &M : M_generators) {
-        priv_check_tensor_multiplication(self, M, list, "tensor_multiplication_zono: a generator");
+        priv_check_tensor_multiplication(self, M, list);
     }
 }
 

@@ -129,8 +129,7 @@ void aux_add_agent(Statistics &out, const std::vector<std::vector<const Agent *>
 void aux_check_histories(const std::vector<std::vector<const Agent *>> &agents,
                          const std::vector<std::vector<RlHistory>> &histories) {
     if (!(!agents.empty() && agents.size() == histories.size())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("evaluate_agents_statistically: one history per agent"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("one history per agent"));
     }
 }
 

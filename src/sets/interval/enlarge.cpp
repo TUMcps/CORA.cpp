@@ -60,8 +60,7 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor unbounded = r.equal(r.full_like(r.shape(), kInf));
     if (unbounded.multiply(factor.less(factor.ones_like())).max().item() != 0) {
-        CORA_FAIL(Error::not_supported,
-                  "enlarge: an unbounded interval needs a factor of at least 1");
+        CORA_FAIL(Error::not_supported, "an unbounded interval needs a factor of at least 1");
     }
     const Tensor scaled = r.multiply(factor);
     const Tensor grows = unbounded.multiply(factor.greater(factor.ones_like()));
@@ -80,11 +79,11 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
 void aux_check_inputs(const Interval &self, const Tensor &factor) {
     if (!(aux_fits(factor, self))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "enlarge: the factor must be a number or of the shape of the elements " +
+                  "the factor must be a number or of the shape of the elements " +
                       shape_text(self.elem_shape()) + ", got " + shape_text(factor.shape()));
     }
     if (!(!(factor.min().item() < 0))) {
-        CORA_FAIL(Error::wrong_value, std::string("enlarge: the factor must be nonnegative"));
+        CORA_FAIL(Error::wrong_value, std::string("the factor must be nonnegative"));
     }
 }
 
@@ -92,7 +91,7 @@ void aux_check_inputs(const Interval &self, const Tensor &factor) {
 void aux_check_inputs(double factor) {
     if (!(!(factor < 0))) {
         CORA_FAIL(Error::wrong_value,
-                  "enlarge: the factor must be nonnegative, got " + std::to_string(factor));
+                  "the factor must be nonnegative, got " + std::to_string(factor));
     }
 }
 

@@ -88,23 +88,21 @@ bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item()
 /// comparison with the type is not supported.
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c, int64_t elem_rank) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes))) {
-        CORA_FAIL(Error::wrong_value, "representsa: '" + type + "' is no class of sets");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is no class of sets");
     }
-    check_tol(tol, c.dtype(), "representsa");
+    check_tol(tol, c.dtype());
     if (elem_rank == 2) {
         if (!(c.ndim() == 2)) {
-            CORA_FAIL(Error::not_supported,
-                      std::string("representsa: not supported for a batch of sets"));
+            CORA_FAIL(Error::not_supported, std::string("not supported for a batch of sets"));
         }
         return;
     }
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("representsa: it supports a single zonotope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single zonotope, not a batch"));
     }
     if (!(type != "conHyperplane" && type != "ellipsoid" && type != "polygon")) {
         CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a zonotope with '" + type + "' is not supported");
+                  "the comparison of a zonotope with '" + type + "' is not supported");
     }
 }
 

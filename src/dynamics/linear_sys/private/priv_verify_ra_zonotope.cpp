@@ -404,7 +404,7 @@ bool aux_polytope_hull(Poly &P) {
                 return false;
             }
             if (r.status == LinProgResult::Status::infeasible) {
-                CORA_FAIL(Error::wrong_value, "LinearSys::verify: an unsafe set is empty");
+                CORA_FAIL(Error::wrong_value, "an unsafe set is empty");
             }
             (s > 0 ? P.lo[d] : P.hi[d]) = s * r.fval;
         }
@@ -438,7 +438,7 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
             }
             break;
         default:
-            CORA_FAIL(Error::wrong_value, "LinearSys::verify: unknown specification type");
+            CORA_FAIL(Error::wrong_value, "unknown specification type");
         }
     }
     // Every set is verified over the whole horizon; an axis-aligned halfspace needs no inner set.
@@ -1242,8 +1242,7 @@ struct RaRun {
     void count_iteration() {
         ++res.iterations;
         if (!(emax > 0) || !std::isfinite(emax)) {
-            CORA_FAIL(Error::special_error,
-                      "LinearSys::verify: the error bound left the valid range");
+            CORA_FAIL(Error::special_error, "the error bound left the valid range");
         }
     }
 
@@ -1460,8 +1459,7 @@ struct RaRun {
             d = d_go, ind = ind_go;
         }
         if (ind < 0) {
-            CORA_FAIL(Error::special_error,
-                      "LinearSys::verify: no step to refine the error bound by");
+            CORA_FAIL(Error::special_error, "no step to refine the error bound by");
         }
         emax = std::max(0.1 * emax, std::min(d * emax / R.time_interval_error[ind], 0.9 * emax));
     }

@@ -69,8 +69,7 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
         per_member = per_member.any(-1);
     }
     if (per_member.min().item() == 0) {
-        CORA_FAIL(Error::not_supported,
-                  "mink_diff: the members of a batch must all be empty or none");
+        CORA_FAIL(Error::not_supported, "the members of a batch must all be empty or none");
     }
     return priv_empty(I);
 }
@@ -81,7 +80,7 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
 /// Raises if the inputs of Interval::mink_diff are wrong.
 void aux_check_inputs(const Interval &self, const Interval &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the intervals differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -91,9 +90,8 @@ void aux_check_inputs(const Interval &self, const Interval &S) {
 void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &p) {
     if (!(elem_rank == 1 && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "mink_diff: the point must be a vector of the dimension " +
-                      std::to_string(self.dim()) + " of the interval, got the shape " +
-                      shape_text(p.shape()));
+                  "the point must be a vector of the dimension " + std::to_string(self.dim()) +
+                      " of the interval, got the shape " + shape_text(p.shape()));
     }
 }
 
@@ -102,18 +100,16 @@ void aux_check_inputs(const Interval &self, const ContSet &S,
                       const std::optional<std::string> &method) {
     // CORA raises for these as for the other operands
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
     if (!(!method || *method == "exact" || *method == "inner")) {
-        CORA_FAIL(Error::wrong_value,
-                  "mink_diff: method must be 'exact' or 'inner', got '" + *method + "'");
+        CORA_FAIL(Error::wrong_value, "method must be 'exact' or 'inner', got '" + *method + "'");
     }
     // there is no exact algorithm for a set that is no interval
     if (!(!method || *method != "exact")) {
-        CORA_FAIL(Error::no_exact_alg,
-                  "mink_diff: there is no exact algorithm for a " + S.class_name());
+        CORA_FAIL(Error::no_exact_alg, "there is no exact algorithm for a " + S.class_name());
     }
 }
 

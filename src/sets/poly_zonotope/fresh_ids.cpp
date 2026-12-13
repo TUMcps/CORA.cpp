@@ -48,8 +48,7 @@ namespace {
 void aux_check_inputs(int64_t count) {
     if (!(count >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "fresh_ids: the number of identifiers must be nonnegative, got " +
-                      std::to_string(count));
+                  "the number of identifiers must be nonnegative, got " + std::to_string(count));
     }
 }
 

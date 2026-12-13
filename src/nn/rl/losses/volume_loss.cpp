@@ -48,7 +48,7 @@ namespace {
 void aux_check_inputs(const torch::Tensor &G) {
     if (!(G.dim() == 3 && G.size(0) >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("volume_loss: the generators are (B, q, k) with B >= 1"));
+                  std::string("the generators are (B, q, k) with B >= 1"));
     }
 }
 

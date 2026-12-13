@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <initializer_list>
+#include <source_location>
 #include <string>
 #include <utility>
 
@@ -33,36 +34,37 @@ namespace cora {
 
 namespace {
 
-void aux_require_matrix(const Tensor &t, const char *op) {
+void aux_require_matrix(const Tensor &t,
+                        const std::source_location &where = std::source_location::current()) {
     if (t.ndim() < 2) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("CoraTensor::") + op + ": needs matrices (..., n, m)");
+        CORA_FAIL_AT(Error::dimension_mismatch, "needs matrices (..., n, m)", where);
     }
 }
 
 /// A center c (..., n) and generators G (..., m, n) whose rows have n entries.
-void aux_require_rows(const Tensor &c, const Tensor &G, int64_t n, const char *op) {
+void aux_require_rows(const Tensor &c, const Tensor &G, int64_t n,
+                      const std::source_location &where = std::source_location::current()) {
     if (c.ndim() < 1 || G.ndim() < 2 || c.size(-1) != n || G.size(-1) != n) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            std::string("CoraTensor::") + op +
-                ": needs a center (..., n) and generators (..., m, n) for a matrix (..., k, n)");
+        CORA_FAIL_AT(Error::dimension_mismatch,
+                     "needs a center (..., n) and generators (..., m, n) for a matrix (..., k, n)",
+                     where);
     }
 }
 
 /// The bounds of an interval matrix must agree in shape.
-void aux_require_bounds(const Tensor &inf, const Tensor &sup, const char *op) {
-    detail::check_pair(inf, sup, op);
-    aux_require_matrix(inf, op);
+void aux_require_bounds(const Tensor &inf, const Tensor &sup,
+                        const std::source_location &where = std::source_location::current()) {
+    detail::check_pair(inf, sup, where);
+    aux_require_matrix(inf, where);
     if (inf.shape() != sup.shape()) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("CoraTensor::") + op + ": the bounds differ in shape");
+        CORA_FAIL_AT(Error::dimension_mismatch, "the bounds differ in shape", where);
     }
 }
 
 /// The batch axes of centers (..., n) and matrices (..., m, n), broadcast as in numpy; a tensor of
 /// rank r has r - 1 element axes if `vector` holds for it, else 2. No heap memory.
-Shape aux_common_batch(std::initializer_list<std::pair<const Tensor *, bool>> ts, const char *op) {
+Shape aux_common_batch(std::initializer_list<std::pair<const Tensor *, bool>> ts,
+                       const std::source_location &where = std::source_location::current()) {
     int64_t rank = 0;
     for (const auto &[t, vector] : ts) {
         rank = std::max<int64_t>(rank, t->ndim() - (vector ? 1 : 2));
@@ -77,8 +79,7 @@ Shape aux_common_batch(std::initializer_list<std::pair<const Tensor *, bool>> ts
             int64_t &o = out[rank - r + i];
             const int64_t d = t->shape()[i];
             if (d != 1 && o != 1 && d != o) {
-                CORA_FAIL(Error::dimension_mismatch,
-                          std::string("CoraTensor::") + op + ": the batch axes do not broadcast");
+                CORA_FAIL_AT(Error::dimension_mismatch, "the batch axes do not broadcast", where);
             }
             if (o == 1) {
                 o = d;
@@ -257,13 +258,13 @@ Tensor derived::abs_sum_rows(const Tensor &x) {
 std::pair<Tensor, Tensor> Tensor::zonotope_linear_map(const Tensor &M, const Tensor &c,
                                                       const Tensor &G) {
     // 1. the map and the center are on one backend
-    detail::check_pair(M, c, "zonotope_linear_map");
+    detail::check_pair(M, c);
     // 2. the map and the generators are on one backend
-    detail::check_pair(M, G, "zonotope_linear_map");
+    detail::check_pair(M, G);
     // 3. the map is a matrix
-    aux_require_matrix(M, "zonotope_linear_map");
+    aux_require_matrix(M);
     // 4. the center and the generators fit the map
-    aux_require_rows(c, G, M.size(-1), "zonotope_linear_map");
+    aux_require_rows(c, G, M.size(-1));
     // 5. the backend maps
     const auto [Mc, MG] = M.impl().zonotope_linear_map(c.impl(), G.impl());
     // 6. result
@@ -274,13 +275,13 @@ std::pair<Tensor, Tensor> Tensor::zonotope_linear_map(const Tensor &M, const Ten
 std::pair<Tensor, Tensor> Tensor::zonotope_interval_map(const Tensor &inf, const Tensor &sup,
                                                         const Tensor &c, const Tensor &G) {
     // 1. the bounds are alike
-    aux_require_bounds(inf, sup, "zonotope_interval_map");
+    aux_require_bounds(inf, sup);
     // 2. the bounds and the center are on one backend
-    detail::check_pair(inf, c, "zonotope_interval_map");
+    detail::check_pair(inf, c);
     // 3. the bounds and the generators are on one backend
-    detail::check_pair(inf, G, "zonotope_interval_map");
+    detail::check_pair(inf, G);
     // 4. the center and the generators fit the bounds
-    aux_require_rows(c, G, inf.size(-1), "zonotope_interval_map");
+    aux_require_rows(c, G, inf.size(-1));
     // 5. the backend maps
     const auto [Tc, TG] = inf.impl().zonotope_interval_map(sup.impl(), c.impl(), G.impl());
     // 6. result
@@ -291,24 +292,22 @@ std::pair<Tensor, Tensor> Tensor::zonotope_linear_combination(const Tensor &c1, 
                                                               const Tensor &c2, const Tensor &G2) {
     // 1. all operands are on one backend
     for (const Tensor *t : {&G1, &c2, &G2}) {
-        detail::check_pair(c1, *t, "zonotope_linear_combination");
+        detail::check_pair(c1, *t);
     }
     // 2. the generators are matrices
     for (const Tensor *t : {&G1, &G2}) {
-        aux_require_matrix(*t, "zonotope_linear_combination");
+        aux_require_matrix(*t);
     }
     // 3. both sets of one dimension and one number of generators
     const int64_t n = G1.size(-1), m = G1.size(-2);
     // 4. the sets fit
     if (G2.size(-1) != n || G2.size(-2) != m || c1.ndim() < 1 || c2.ndim() < 1 ||
         c1.size(-1) != n || c2.size(-1) != n) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "CoraTensor::zonotope_linear_combination: needs centers (..., n) and "
-                  "generators (..., m, n) alike");
+        CORA_FAIL(Error::dimension_mismatch, "needs centers (..., n) and "
+                                             "generators (..., m, n) alike");
     }
     // 5. the shift (c1 - c2)/2 becomes a generator: all four take one batch, broadcast
-    const Shape batch = aux_common_batch({{&c1, true}, {&G1, false}, {&c2, true}, {&G2, false}},
-                                         "zonotope_linear_combination");
+    const Shape batch = aux_common_batch({{&c1, true}, {&G1, false}, {&c2, true}, {&G2, false}});
     // 6. the first set with the batch
     const Tensor a = aux_with_batch(c1, batch, true), A = aux_with_batch(G1, batch);
     // 7. the second set with the batch
@@ -323,14 +322,14 @@ std::pair<Tensor, Tensor> Tensor::zonotope_linear_combination(const Tensor &c1, 
 std::pair<Tensor, Tensor> Tensor::interval_matmul(const Tensor &inf, const Tensor &sup,
                                                   const Tensor &M) {
     // 1. the bounds are alike
-    aux_require_bounds(inf, sup, "interval_matmul");
+    aux_require_bounds(inf, sup);
     // 2. the bounds and the matrix are on one backend
-    detail::check_pair(inf, M, "interval_matmul");
+    detail::check_pair(inf, M);
     // 3. the matrix is a matrix
-    aux_require_matrix(M, "interval_matmul");
+    aux_require_matrix(M);
     // 4. the inner sizes agree
     if (inf.size(-1) != M.size(-2)) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::interval_matmul: inner sizes differ");
+        CORA_FAIL(Error::dimension_mismatch, "the inner sizes of the product differ");
     }
     // 5. the backend multiplies
     const auto [lo, hi] = inf.impl().interval_matmul(sup.impl(), M.impl());
@@ -341,14 +340,14 @@ std::pair<Tensor, Tensor> Tensor::interval_matmul(const Tensor &inf, const Tenso
 std::pair<Tensor, Tensor> Tensor::matmul_interval(const Tensor &M, const Tensor &inf,
                                                   const Tensor &sup) {
     // 1. the bounds are alike
-    aux_require_bounds(inf, sup, "matmul_interval");
+    aux_require_bounds(inf, sup);
     // 2. the matrix and the bounds are on one backend
-    detail::check_pair(M, inf, "matmul_interval");
+    detail::check_pair(M, inf);
     // 3. the matrix is a matrix
-    aux_require_matrix(M, "matmul_interval");
+    aux_require_matrix(M);
     // 4. the inner sizes agree
     if (M.size(-1) != inf.size(-2)) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::matmul_interval: inner sizes differ");
+        CORA_FAIL(Error::dimension_mismatch, "the inner sizes of the product differ");
     }
     // 5. the backend multiplies
     const auto [lo, hi] = M.impl().matmul_interval(inf.impl(), sup.impl());
@@ -362,11 +361,11 @@ std::pair<Tensor, Tensor> Tensor::matmul_interval(const Tensor &M, const Tensor 
 // Indices carry no gradient: a tensor that needs them is detached first.
 std::pair<Tensor, Tensor> Tensor::girard_split(int64_t keep) const {
     // 1. the generators are a matrix
-    aux_require_matrix(*this, "girard_split");
+    aux_require_matrix(*this);
     // 2. keep at most all of them
     if (keep < 0 || keep > size(-2)) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::girard_split: keep " + std::to_string(keep) +
-                                          " of " + std::to_string(size(-2)) + " generators");
+        CORA_FAIL(Error::wrong_value, "keep " + std::to_string(keep) + " of " +
+                                          std::to_string(size(-2)) + " generators");
     }
     // 3. the operation has no gradient
     const Tensor G = detail::without_gradient(TensorOp::girard_split, *this);
@@ -379,7 +378,7 @@ std::pair<Tensor, Tensor> Tensor::girard_split(int64_t keep) const {
 Tensor Tensor::abs_sum() const {
     // 1. an axis to sum over is needed
     if (ndim() < 1) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::abs_sum: needs an axis");
+        CORA_FAIL(Error::dimension_mismatch, "needs an axis to sum over, not a scalar");
     }
     // 2. the backend sums
     return Tensor(impl_->abs_sum());
@@ -388,8 +387,7 @@ Tensor Tensor::abs_sum() const {
 Tensor Tensor::abs_sum_rows() const {
     // 1. a matrix is needed
     if (ndim() < 2) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "CoraTensor::abs_sum_rows: needs a matrix (..., m, n)");
+        CORA_FAIL(Error::dimension_mismatch, "needs a matrix (..., m, n)");
     }
     // 2. the backend sums
     return Tensor(impl_->abs_sum_rows());

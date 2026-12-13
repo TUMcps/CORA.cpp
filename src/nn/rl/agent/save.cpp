@@ -164,7 +164,7 @@ void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetw
         // only the activations without parameters of their own: a dense chain of them
         if (f == Activation::softplus || f == Activation::group_sort) {
             CORA_FAIL(Error::not_supported,
-                      "Agent::save: activations with parameters (softplus, group_sort) are not "
+                      "activations with parameters (softplus, group_sort) are not "
                       "saved");
         }
         activations.push_back(int64_t(f));
@@ -228,7 +228,7 @@ const Td3Agent *aux_td3_or_ddpg(const Agent &agent) {
     }
     if (typeid(agent) != typeid(DdpgAgent)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("Agent::save: only a DdpgAgent and a Td3Agent can be saved, not a ") +
+                  std::string("only a DdpgAgent and a Td3Agent can be saved, not a ") +
                       typeid(agent).name());
     }
     return nullptr;

@@ -66,7 +66,7 @@ bool aux_same(const std::optional<Tensor> &a, const std::optional<Tensor> &b, do
 
 /// Raises if the inputs of LinearSys::isequal are wrong.
 void aux_check_inputs(const LinearSys &self, const Tol &tol_arg) {
-    check_tol(tol_arg, self.A().dtype(), "isequal");
+    check_tol(tol_arg, self.A().dtype());
 }
 
 } // namespace

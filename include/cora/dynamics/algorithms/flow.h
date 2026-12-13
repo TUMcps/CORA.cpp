@@ -230,8 +230,8 @@ class FlowAlgorithm {
                 auto steps = algorithm->start(sys, problem);
                 return Steps<>(Kept<decltype(steps)>{std::move(algorithm), std::move(steps)});
             } else {
-                CORA_FAIL(Error::not_supported, std::string(A::name) +
-                                                    ": no steps on zonotopes for a " + system +
+                CORA_FAIL(Error::not_supported, std::string("the algorithm '") + A::name +
+                                                    "' has no steps on zonotopes for a " + system +
                                                     " flow; it needs start(const " + system +
                                                     " &, const ReachProblem<> &)");
             }

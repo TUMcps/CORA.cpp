@@ -113,7 +113,7 @@ void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S) {
     if (cz.c().ndim() == 1 && S.c().ndim() == 1) {
         return;
     }
-    CORA_FAIL(Error::not_supported, std::string("isequal: it supports single sets, not a batch"));
+    CORA_FAIL(Error::not_supported, std::string("it supports single sets, not a batch"));
 }
 
 /// The answer for two checked sets: a different dimension is false, empty sets are equal only to
@@ -136,16 +136,15 @@ bool aux_isequal(const ConZonotope &cz, const ConZonotope &S, double tol) {
 /// Raises if the inputs of ConZonotope::isequal are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c,
                       const ConZonotope &S) {
-    check_tol(tol, c.dtype(), "isequal");
+    check_tol(tol, c.dtype());
     aux_check_inputs(self, S);
 }
 
 /// Raises if the inputs of ConZonotope::isequal are wrong.
 void aux_check_inputs(const Tol &tol, const Tensor &c, const Zonotope &Z) {
-    check_tol(tol, c.dtype(), "isequal");
+    check_tol(tol, c.dtype());
     if (!(c.ndim() == 1 && Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("isequal: it supports single sets, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single sets, not a batch"));
     }
 }
 

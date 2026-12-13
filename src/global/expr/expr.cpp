@@ -67,7 +67,7 @@ Expr::Expr(double value)
 Expr Expr::var(int i) {
     // 1. variables are numbered from 0
     if (i < 0) {
-        CORA_FAIL(Error::wrong_value, "cora: the index of a variable is 0, 1, 2, ...");
+        CORA_FAIL(Error::wrong_value, "the index of a variable is 0, 1, 2, ...");
     }
     // 2. the variable
     return ExprMaker::make(ExprOp::var, Expr(), Expr(), 0, i);
@@ -83,7 +83,7 @@ Expr Expr::function(ExprOp op, const Expr &a) {
         return found->second(a);
     }
     // 4. other operations are no function of one operand
-    CORA_FAIL(Error::wrong_value, "Expr::function: the operation is not a function of one operand");
+    CORA_FAIL(Error::wrong_value, "the operation is not a function of one operand");
 }
 
 } // namespace cora::tensor

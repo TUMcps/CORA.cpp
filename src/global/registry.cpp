@@ -134,7 +134,7 @@ std::string aux_quoted(const std::vector<std::string> &names) {
 void aux_check_name(const Owner &owner, const std::string &name, const std::string &noun) {
     if (!aux_valid_name(name)) {
         CORA_FAIL(Error::wrong_value,
-                  owner.name() + ": '" + name + "' is no name of " + noun +
+                  "'" + name + "' is no name of " + noun + " of " + owner.name() +
                       "; use letters, digits, '_', '-' and '.', not starting with a digit");
     }
 }
@@ -142,7 +142,7 @@ void aux_check_name(const Owner &owner, const std::string &name, const std::stri
 /// Raises Error::wrong_value unless the entry may be replaced: a built-in one never, else only
 /// with `replace`.
 void aux_check_replace(const Entry &entry, bool built_in, bool replace, const std::string &noun) {
-    const std::string what = entry.owner.name() + ": the " + noun + " '" + entry.name + "'";
+    const std::string what = "the " + noun + " '" + entry.name + "' of " + entry.owner.name();
     if (entry.built_in || built_in) {
         CORA_FAIL(Error::wrong_value, what + " is built in and cannot be replaced");
     }
@@ -301,7 +301,7 @@ std::string RegistryBase::unknown(const Owner &owner, const std::string &name) c
     // 1. the names there are
     const std::vector<std::string> known = names(owner);
     // 2. result: the name, the closest one and all of them
-    return owner.name() + ": unknown " + noun_ + " '" + name + "'" + did_you_mean(name, known) +
+    return "unknown " + noun_ + " '" + name + "' of " + owner.name() + did_you_mean(name, known) +
            (known.empty() ? "; none is registered" : "; use " + aux_quoted(known));
 }
 

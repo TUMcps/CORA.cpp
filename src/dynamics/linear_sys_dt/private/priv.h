@@ -49,9 +49,9 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
 std::optional<Tensor> priv_simulation_input(const SimulationProblem &problem, double time_step);
 
 /// The number of steps of t_final, a multiple of the sampling time (op names the operation).
-int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);
+int64_t priv_steps(const LinearSysDT &sys, double t_final);
 /// The same for the sampling time dt.
-int64_t priv_steps(double dt, double t_final, const char *op);
+int64_t priv_steps(double dt, double t_final);
 
 
 // The Data of Conformance -------------------------------------------------------------------------
@@ -77,7 +77,7 @@ struct ConformSuite {
 /// The suite of a conformance problem (CORA's aux_preprocessTestSuite); x0 replaces the initial
 /// states of the test cases (the first window of an ARX model).
 ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
-                                const ConformDims &dims, const Tensor &like, const char *op,
+                                const ConformDims &dims, const Tensor &like,
                                 const std::optional<Tensor> &x0 = std::nullopt);
 
 /// The suite and the augmented linear system x+ = A x + [B E 0] u', y = C x + [D 0 F] u'.
@@ -87,7 +87,7 @@ struct ConformSetup : ConformSuite {
 
 /// The setup of a linear system (CORA's aux_updateSys).
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
-                                const ReachProblem<> &problem, const char *op);
+                                const ReachProblem<> &problem);
 
 /// What the program needs (CORA's p_GO, union_y_a): the generators G (Mg, K, p, eta_x + K eta_u),
 /// Mg = 1 (shared) or M; the maps Q (Mg, K, p, n + m') of the center moves (none: they stay); the

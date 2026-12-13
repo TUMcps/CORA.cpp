@@ -60,7 +60,7 @@ namespace {
 /// Raises if the inputs of Ellipsoid::mink_diff are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
     if (!(v.defined() && is_vector(v, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the vector must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the vector must be (..., " +
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  (v.defined() ? shape_text(v.shape()) : "()"));
     }
@@ -74,7 +74,7 @@ Ellipsoid aux_equal_shapes(const Ellipsoid &S1, const Ellipsoid &S2) {
         return {S1.q() - S2.q(), S1.Q().zeros_like(), S1.tol()};
     }
     CORA_FAIL(Error::not_supported,
-              "mink_diff: the difference of two ellipsoids needs directions of the equal-area "
+              "the difference of two ellipsoids needs directions of the equal-area "
               "partition of the sphere (eq_point_set)");
 }
 
@@ -102,7 +102,7 @@ Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_pair(*this, S2, "mink_diff");
+        priv_check_pair(*this, S2);
     }
 
     // 1. ranks
@@ -133,8 +133,7 @@ Set Ellipsoid::mink_diff_impl(const ContSet &S2, const std::optional<std::string
     const std::string method = type.value_or("outer");
     // 2. only outer and inner
     if (method != "outer" && method != "inner") {
-        CORA_FAIL(Error::wrong_value,
-                  "mink_diff: the type must be 'outer' or 'inner', got '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "the type must be 'outer' or 'inner', got '" + method + "'");
     }
     // 3. only ellipsoids
     if (S2.class_id() != ClassId::ellipsoid) {

@@ -47,18 +47,18 @@ void EnvOptions::validate(int64_t n) const {
     // 1. fail if the initial interval has the wrong size
     if (int64_t(x0_inf.size()) != n || int64_t(x0_sup.size()) != n) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "EnvOptions: x0_inf and x0_sup have " + std::to_string(n) + " entries");
+                  "x0_inf and x0_sup have " + std::to_string(n) + " entries");
     }
     // 2. fail if a bound is reversed
     for (int64_t i = 0; i < n; ++i) {
         if (!(x0_inf[size_t(i)] <= x0_sup[size_t(i)])) {
-            CORA_FAIL(Error::wrong_value, "EnvOptions: x0_inf must not exceed x0_sup");
+            CORA_FAIL(Error::wrong_value, "x0_inf must not exceed x0_sup");
         }
     }
     // 3. fail if the time or step options are out of range
     if (!(dt > 0 && time_step > 0 && time_step <= dt && max_step > 0 && max_steps >= 1 &&
           num_envs >= 1)) {
-        CORA_FAIL(Error::out_of_domain, "EnvOptions: dt > 0, 0 < time_step <= dt, max_step > 0, "
+        CORA_FAIL(Error::out_of_domain, "dt > 0, 0 < time_step <= dt, max_step > 0, "
                                         "max_steps >= 1 and num_envs >= 1");
     }
 }

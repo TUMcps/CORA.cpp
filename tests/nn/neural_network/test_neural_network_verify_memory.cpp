@@ -289,12 +289,13 @@ void last_resort(const std::string &b) {
     const NnVerifyResult prep = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
     check(prep.status == "unknown" && prep.stats.count("prepare_oom"),
           b + ": a prepare out of memory leaves the attack alone, the verdict open");
-    // the note of a CORA error is its text, without the identifier
+    // the note of a CORA error is its text with the names of the call, without the identifier
     register_bounding("oom-cora",
                       [](const NnVerifyOptions &) { return std::make_unique<CoraOomBounding>(); });
     o.bounding_method = "oom-cora";
     const NnVerifyResult noted = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
-    check(noted.note == "no room left", b + ": the note has the message alone");
+    check(noted.note.starts_with("NeuralNetwork.verify") && noted.note.ends_with(": no room left"),
+          b + ": the note has the message alone");
     // the root check first, out of memory: the attack goes on
     o.bounding_method = "oom";
     o.root_check_first = true;

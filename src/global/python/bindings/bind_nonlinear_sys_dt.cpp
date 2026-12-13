@@ -95,8 +95,8 @@ auto aux_output_set(const NonlinearSysDT &sys, const Zonotope &R, const std::opt
         options[item.first] = item.second;
     }
     return sys.output_set(R, U,
-                          std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
-                              "linearization", options, "output_set")));
+                          std::get<alg::DiscreteLinearization>(
+                              step_algorithm<alg::DiscreteReach>("linearization", options)));
 }
 
 /// NonlinearSysDT `output_set` for Python.
@@ -108,8 +108,8 @@ auto aux_output_set_of_reach_set(const NonlinearSysDT &sys, const ReachSet<> &R,
         options[item.first] = item.second;
     }
     return sys.output_set(R, problem,
-                          std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
-                              "linearization", options, "output_set")));
+                          std::get<alg::DiscreteLinearization>(
+                              step_algorithm<alg::DiscreteReach>("linearization", options)));
 }
 
 /// NonlinearSysDT `reach` for Python.
@@ -131,7 +131,7 @@ auto aux_post(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<
     }
     return sys.post(R, U,
                     std::get<alg::DiscreteLinearization>(
-                        step_algorithm<alg::DiscreteReach>("linearization", options, "post")));
+                        step_algorithm<alg::DiscreteReach>("linearization", options)));
     // the output set takes the same options
 }
 

@@ -55,7 +55,7 @@ ConZonotope con_zonotope_of(const py::handle &o) {
     if (py::isinstance<Interval>(o)) {
         return ConZonotope(py::cast<Interval>(o));
     }
-    CORA_FAIL(Error::wrong_value, "cora: expected a ConZonotope, a Zonotope or an Interval");
+    CORA_FAIL(Error::wrong_value, "expected a ConZonotope, a Zonotope or an Interval");
 }
 
 /// A ConZonotope from Python arguments.
@@ -64,7 +64,7 @@ auto aux_from_constraints(const py::object &c, const py::object &G, const py::ob
     // constraints are given together or not at all
     if (A.is_none() != b.is_none()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "ConZonotope: give the constraint matrix and the offset together");
+                  "give the constraint matrix and the offset together");
     }
     if (A.is_none()) {
         return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"));
@@ -182,7 +182,7 @@ auto aux_intersect_strip(const ConZonotope &Z, const py::object &C, const py::ob
         const auto field = [&](const char *key) {
             if (!d.contains(key)) {
                 CORA_FAIL(Error::wrong_field_value,
-                          std::string("intersect_strip: the observer needs the key '") + key + "'");
+                          std::string("the observer needs the key '") + key + "'");
             }
             return tensor_of(d[key], key);
         };

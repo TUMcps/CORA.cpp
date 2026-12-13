@@ -46,7 +46,7 @@ Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        check_tol(tol, a.dtype(), "within_tol");
+        check_tol(tol, a.dtype());
     }
 
     // 1. the absolute difference

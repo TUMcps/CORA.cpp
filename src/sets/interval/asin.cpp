@@ -38,7 +38,7 @@ Interval Interval::asin() const {
     InputChecks checks;
 
     // 1. the domain
-    priv_check_domain("asin", *this, -1, 1);
+    priv_check_domain(*this, -1, 1);
 
     // 2. increasing
     return with(inf_.asin(), sup_.asin());

@@ -89,16 +89,15 @@ double aux_bounded_distance(const Polytope &P1, const Polytope &P2) {
 void aux_check_inputs(const Polytope &self, const Tensor &points) {
     if (!(points.defined() && points.ndim() == 2 && points.shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "hausdorff_distance: the points must be a matrix (N, " +
-                      std::to_string(self.dim()) + "), one per row, got the shape " +
-                      shape_text(points.shape()));
+                  "the points must be a matrix (N, " + std::to_string(self.dim()) +
+                      "), one per row, got the shape " + shape_text(points.shape()));
     }
 }
 
 /// Raises if the inputs of Polytope::hausdorff_distance are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &P2) {
     if (!(P2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "hausdorff_distance: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(P2.dim()));
     }
@@ -107,7 +106,7 @@ void aux_check_inputs(const Polytope &self, const Polytope &P2) {
 /// Raises if the inputs of Polytope::hausdorff_distance are wrong.
 void aux_check_inputs(const Polytope &self, const Interval &I) {
     if (!(I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "hausdorff_distance: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I.dim()));
     }

@@ -308,8 +308,8 @@ void aux_join_entry(std::vector<const Figure::Layer *> &entries, std::vector<std
     if (std::any_of(entries.begin(), entries.end(), same_label) &&
         std::find(warned.begin(), warned.end(), l->label) == warned.end()) {
         warned.push_back(l->label);
-        warn("CORA:plot", "legend: the label '" + l->label +
-                              "' stands for different looks; give them different labels");
+        warn("CORA:plot",
+             "the label '" + l->label + "' stands for different looks; give them different labels");
     }
     entries.push_back(l);
 }
@@ -389,7 +389,7 @@ Figure::Layer &Figure::add_surface(std::vector<std::vector<Point3>> faces, Color
                                    const std::string &label) {
     // 1. a surface needs a 3-D figure
     if (dimension != 3 && !layers_.empty()) {
-        CORA_FAIL(Error::wrong_value, "Figure: a surface needs a three-dimensional figure, but "
+        CORA_FAIL(Error::wrong_value, "a surface needs a three-dimensional figure, but "
                                       "this one has two-dimensional layers");
     }
     // 2. the figure is three-dimensional from now on; a later 2-D plot is refused
@@ -526,22 +526,22 @@ Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double 
 void Figure::zoom(const Zoom &z) {
     // 1. only axes of two dimensions can be zoomed
     if (dimension == 3) {
-        CORA_FAIL(Error::wrong_value, "Figure::zoom: a three-dimensional figure cannot be zoomed");
+        CORA_FAIL(Error::wrong_value, "a three-dimensional figure cannot be zoomed");
     }
     // 2. the region has an extent
     if (!(z.x[0] < z.x[1]) || !(z.y[0] < z.y[1])) {
         CORA_FAIL(Error::wrong_value,
-                  "Figure::zoom: the limits x and y of the region must each be (lower, upper) "
+                  "the limits x and y of the region must each be (lower, upper) "
                   "with lower < upper");
     }
     // 3. the size is a fraction of the axes
     if (!(z.size[0] > 0 && z.size[0] <= 1 && z.size[1] > 0 && z.size[1] <= 1)) {
-        CORA_FAIL(Error::wrong_value, "Figure::zoom: size is the width and height of the inset in "
+        CORA_FAIL(Error::wrong_value, "size is the width and height of the inset in "
                                       "fractions of the axes, each in (0, 1]");
     }
     // 4. a box has an extent
     if (z.box && !((*z.box)[0] < (*z.box)[2] && (*z.box)[1] < (*z.box)[3])) {
-        CORA_FAIL(Error::wrong_value, "Figure::zoom: box is {x0, y0, x1, y1} with x0 < x1 and "
+        CORA_FAIL(Error::wrong_value, "box is {x0, y0, x1, y1} with x0 < x1 and "
                                       "y0 < y1, in fractions of the axes");
     }
     // 5. the zoom
@@ -556,7 +556,7 @@ Point Figure::box_corner(const std::array<double, 4> &box, int corner) {
 Figure::ZoomLayout Figure::zoom_layout(const Limits &lim) const {
     // 1. only a zoomed figure has one
     if (!zoom_) {
-        CORA_FAIL(Error::wrong_value, "Figure::zoom_layout: the figure is not zoomed");
+        CORA_FAIL(Error::wrong_value, "the figure is not zoomed");
     }
     // 2. the region in fractions of the axes
     const double wx = lim.x1 - lim.x0, wy = lim.y1 - lim.y0;
@@ -641,7 +641,7 @@ Point Figure::view(const Point3 &p, double *depth) const {
 FigureGrid::FigureGrid(int rows, int cols) : rows_(rows), cols_(cols) {
     // 1. a grid needs a cell
     if (rows < 1 || cols < 1) {
-        CORA_FAIL(Error::wrong_value, "FigureGrid: needs at least one row and one column, got " +
+        CORA_FAIL(Error::wrong_value, "needs at least one row and one column, got " +
                                           std::to_string(rows) + " x " + std::to_string(cols));
     }
     // 2. the cells
@@ -669,7 +669,7 @@ int FigureGrid::legend_columns(const std::vector<std::string> &labels, double wi
 const Figure &FigureGrid::at(int row, int col) const {
     // 1. the cell must exist
     if (row < 0 || row >= rows_ || col < 0 || col >= cols_) {
-        CORA_FAIL(Error::wrong_value, "FigureGrid: the cell (" + std::to_string(row) + ", " +
+        CORA_FAIL(Error::wrong_value, "the cell (" + std::to_string(row) + ", " +
                                           std::to_string(col) + ") does not exist in " +
                                           std::to_string(rows_) + " x " + std::to_string(cols_));
     }

@@ -48,7 +48,7 @@ Device aux_device(Device::Type type, const std::string &name, std::size_t colon)
                         text.find_first_not_of("0123456789") == std::string::npos;
     const int index = digits ? std::atoi(text.c_str()) : -1;
     if (index < 0 || index > 127 || (type == Device::Type::cpu && index != 0)) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor: unknown device '" + name +
+        CORA_FAIL(Error::wrong_value, "unknown device '" + name +
                                           "'; the index is a number from 0 to 127, none for cpu");
     }
     return {type, static_cast<int8_t>(index)};
@@ -84,8 +84,7 @@ Device parse_device(const std::string &name) {
     const auto type = priv_device_type(name.substr(0, colon), false);
     // 4. else the error lists the known types
     if (!type) {
-        CORA_FAIL(Error::wrong_value,
-                  "CoraTensor: unknown device '" + name + "'; use " + aux_known());
+        CORA_FAIL(Error::wrong_value, "unknown device '" + name + "'; use " + aux_known());
     }
     // 5. the device of that type and index
     return aux_device(*type, name, colon);

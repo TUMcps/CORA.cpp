@@ -80,7 +80,7 @@ PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
 /// Raises if the inputs of PolyZonotope::stack are wrong.
 void aux_check_inputs(const std::vector<PolyZonotope> &sets) {
     if (!(!sets.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("stack: at least one set is needed"));
+        CORA_FAIL(Error::wrong_value, std::string("at least one set is needed"));
     }
 }
 

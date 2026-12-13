@@ -79,7 +79,7 @@ namespace {
 void aux_check_inputs(const PolyLevelSet &cons_, const PolyZonotope &poly_) {
     if (!(cons_.num_vars() == poly_.num_factors())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "ConPolyZono: the constraint is on " + std::to_string(cons_.num_vars()) +
+                  "the constraint is on " + std::to_string(cons_.num_vars()) +
                       " factors, the set has " + std::to_string(poly_.num_factors()));
     }
 }

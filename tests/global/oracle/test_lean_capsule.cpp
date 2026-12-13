@@ -92,7 +92,7 @@ void aux_inexact_answer() {
     answer.set("E", lean::Interval(Interval(test::vec({0.0}), test::vec({1.0}))).to_json());
     test::check(!lean::Capsule::from_json(dtype, answer).exact(), "an answer with an error");
     test::check(test::raises([&] { lean::Capsule::from_json(dtype, answer).gather(); },
-                             Error::wrong_value, "lean: the oracle's capsule"),
+                             Error::wrong_value, "Capsule.gather: the oracle's capsule"),
                 "gather: a nonempty error interval");
 }
 

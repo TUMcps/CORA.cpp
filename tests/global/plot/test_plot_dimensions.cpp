@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -12,6 +12,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
@@ -20,10 +21,14 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
 #include "testing.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -186,6 +191,41 @@ void random_points_of_a_set(const std::string &b) {
     plot_rand_point(fig, box_set(), {0, 2}, 3, rng);
 }
 
+/// Plotting refuses trajectory points that are no matrix, dimensions a halfspace lacks, and a
+/// surface in a plane figure; each message names the function the user called.
+void refusals() {
+    const Color blue = cora_color("CORA:simulations");
+    const Polytope half(Tensor({{1.0, 0.0}}), Tensor({1.0}));
+    test::refuses_all({
+        {"trajectory points of three axes",
+         [] {
+             Figure fig;
+             plot(fig, std::vector<Tensor>{Tensor::zeros({1, 2, 2})}, {0, 1});
+         },
+         Error::wrong_value, "plot"},
+        {"points of three axes",
+         [] {
+             Figure fig;
+             plot(fig, Tensor::zeros({1, 2, 2}), {0, 1});
+         },
+         Error::wrong_value, "plot"},
+        // a halfspace without dimension 5, and the cases below it
+        {"a halfspace without dimension 5",
+         [&] {
+             Figure fig;
+             plot(fig, specification::Specification::unsafe_set(Set(half)), {0, 5});
+         },
+         Error::wrong_value, "plot"},
+        {"a surface in a plane figure",
+         [&] {
+             Figure fig;
+             fig.add_points({{0.0, 0.0}}, blue, 1.0, "");
+             fig.add_surface({}, blue, std::nullopt, 1.0, "");
+         },
+         Error::wrong_value, "Figure.add_surface"},
+    });
+}
+
 } // namespace
 
 
@@ -201,6 +241,7 @@ int main() {
         time_point_sets_instead(b);
         random_points_of_a_set(b);
     });
+    refusals();
     return test::finish("plot dimensions");
 }
 

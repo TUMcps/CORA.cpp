@@ -99,7 +99,7 @@ void aux_check_inputs(const NonlinDASys &sys, const DaeDecomposition &dec) {
     // the subsystems and the voltages
     if (!(!dec.subsystems.empty() && dec.v_gen.defined() && dec.v_gen.ndim() == 1)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("reach: a decomposition needs subsystems and the voltages "
+                  std::string("a decomposition needs subsystems and the voltages "
                               "v_gen as a vector (nv)"));
     }
     const int64_t nv = dec.v_gen.shape()[0];
@@ -110,7 +110,7 @@ void aux_check_inputs(const NonlinDASys &sys, const DaeDecomposition &dec) {
               aux_has_shape(s.Uv, mi, nv) && aux_has_shape(s.Uy, mi, p) &&
               aux_has_shape(s.Uu, mi, m))) {
             CORA_FAIL(Error::dimension_mismatch,
-                      std::string("reach: the selection matrices of a subsystem must be "
+                      std::string("the selection matrices of a subsystem must be "
                                   "X (n_i, n), Y (p_i, p), Uv (m_i, nv), Uy (m_i, p) and "
                                   "Uu (m_i, m) for its n_i, p_i and m_i"));
         }
@@ -130,13 +130,13 @@ void aux_check_inputs(const NonlinDASys &sys, const DaeDecomposition &dec) {
     for (const double v : owned_x) {
         if (!(v > 0)) {
             CORA_FAIL(Error::wrong_value,
-                      std::string("reach: a state of the system is owned by no subsystem"));
+                      std::string("a state of the system is owned by no subsystem"));
         }
     }
     for (const double v : owned_y) {
         if (!(v > 0)) {
             CORA_FAIL(Error::wrong_value,
-                      std::string("reach: a constraint of the system is owned by no subsystem"));
+                      std::string("a constraint of the system is owned by no subsystem"));
         }
     }
 }
@@ -156,39 +156,38 @@ void aux_validate_decomposition(const NonlinDASys &sys, const DaeDecomposition &
 void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem) {
     const int64_t n = sys.dim(), p = sys.constraint_dim(), m = sys.input_dim();
     // the fields the system uses, what the problem needs, then the shapes of its sets
-    reject_unused("reach", problem, Uses::input | Uses::y0_guess | Uses::t_start);
+    reject_unused(problem, Uses::input | Uses::y0_guess | Uses::t_start);
     if (!(problem.initial_set.has_value() && problem.y0_guess.has_value())) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("reach: the problem needs an initial_set and a y0_guess"));
+                  std::string("the problem needs an initial_set and a y0_guess"));
     }
     // the horizon
     if (!(problem.t_final > problem.t_start && problem.t_final < 1e300 && problem.t_start >= 0)) {
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be above t_start >= 0, got " +
+        CORA_FAIL(Error::wrong_value, "t_final must be above t_start >= 0, got " +
                                           std::to_string(problem.t_start) + " and " +
                                           std::to_string(problem.t_final));
     }
     if (!(aux_has_shape(problem.initial_set->center().expand_dims(-1), n, 1) &&
           problem.initial_set->generators().matrix_transpose().shape().size() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  "reach: the initial set must be one zonotope of the dimension " +
-                      std::to_string(n) + "; batches are not supported");
+        CORA_FAIL(Error::not_supported, "the initial set must be one zonotope of the dimension " +
+                                            std::to_string(n) + "; batches are not supported");
     }
     // the guess of y, the input set and the constant inputs
     if (!(problem.y0_guess->shape() == std::vector<int64_t>({p}))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "reach: y0_guess must be a vector (" + std::to_string(p) + ")");
+                  "y0_guess must be a vector (" + std::to_string(p) + ")");
     }
     if (!(!problem.input_set ||
           (m > 0 && aux_has_shape(problem.input_set->center().expand_dims(-1), m, 1)))) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: the input set must be one zonotope of the " +
+        CORA_FAIL(Error::dimension_mismatch, "the input set must be one zonotope of the " +
                                                  std::to_string(m) + " inputs (the system has " +
                                                  (m == 0 ? "none" : "them") + ")");
     }
     if (!(!problem.input || (m > 0 && (problem.input->ndim() == 1 || problem.input->ndim() == 2) &&
                              problem.input->shape().back() == m))) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: input must be one input (" +
-                                                 std::to_string(m) + ") or one row per step (K, " +
-                                                 std::to_string(m) + ")");
+        CORA_FAIL(Error::dimension_mismatch, "input must be one input (" + std::to_string(m) +
+                                                 ") or one row per step (K, " + std::to_string(m) +
+                                                 ")");
     }
 }
 
@@ -215,10 +214,10 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const alg::DaeReach &alg,
                       const DaeStep &step, int64_t n, int64_t p) {
     aux_validate_problem(self, problem, decomposition);
-    validate_options(alg, problem, "NonlinDASys.reach");
+    validate_options(alg, problem);
     if (!(step.error_x.defined() && step.error_x.shape() == std::vector<int64_t>({n, 1}) &&
           step.error_y.defined() && step.error_y.shape() == std::vector<int64_t>({p, 1}))) {
-        CORA_FAIL(Error::dimension_mismatch, "post: the errors of the step must be columns (" +
+        CORA_FAIL(Error::dimension_mismatch, "the errors of the step must be columns (" +
                                                  std::to_string(n) + ", 1) and (" +
                                                  std::to_string(p) + ", 1)");
     }
@@ -229,7 +228,7 @@ template <class Alg>
 void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const Alg &alg) {
     aux_validate_problem(sys, problem, decomposition);
-    validate_options(alg, problem, "NonlinDASys.reach");
+    validate_options(alg, problem);
 }
 } // namespace
 

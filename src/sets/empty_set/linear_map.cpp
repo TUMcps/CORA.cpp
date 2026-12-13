@@ -53,13 +53,12 @@ namespace {
 void aux_check_inputs(const Tensor &M, int64_t n) {
     if (!(M.ndim() >= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix must have two dimensions, got the shape " +
-                      shape_text(M.shape()));
+                  "the matrix must have two dimensions, got the shape " + shape_text(M.shape()));
     }
     // a number leaves the set as it is; a matrix needs the dimension of the set
     if (!(M.shape() == std::vector<int64_t>({1, 1}) || M.size(-1) == n)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(n) +
+                  "the matrix needs " + std::to_string(n) +
                       " columns (the dimension of the set), got the shape " +
                       shape_text(M.shape()));
     }

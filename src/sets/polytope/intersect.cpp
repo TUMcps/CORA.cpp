@@ -59,15 +59,14 @@ const Tensor &aux_data(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V();
 /// Raises if the intersection is refused: the sets must share a dimension and a batch shape.
 void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
     if (P1.dim() != P2.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(P1.dim()) + " and " +
                                                  std::to_string(P2.dim()));
     }
     const std::vector<int64_t> a = aux_data(P1).shape(), b = aux_data(P2).shape();
     if (a.size() != b.size() || !std::equal(a.begin(), a.end() - 2, b.begin())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "intersect: the sets must have the same batch shape, got " + shape_text(a) +
-                      " and " + shape_text(b));
+        CORA_FAIL(Error::dimension_mismatch, "the sets must have the same batch shape, got " +
+                                                 shape_text(a) + " and " + shape_text(b));
     }
 }
 
@@ -89,11 +88,11 @@ Polytope aux_intersect(const Polytope &P, const Polytope &S) {
 
 /// Raises if the inputs of Polytope::intersect are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &p) {
-    check_tol(tol_arg, aux_data(self).dtype(), "intersect");
+    check_tol(tol_arg, aux_data(self).dtype());
     const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == self.dim();
     if (!(point)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "intersect: the point must be a vector (" + std::to_string(self.dim()) +
+                  "the point must be a vector (" + std::to_string(self.dim()) +
                       "), got the shape " +
                       (p.defined() ? shape_text(p.shape()) : std::string("()")));
     }

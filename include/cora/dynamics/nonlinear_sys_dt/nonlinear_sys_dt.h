@@ -145,8 +145,7 @@ class NonlinearSysDT : public DiscDynamics {
 
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs.
-    void validate_sets(const char *op, const sets::Zonotope &R,
-                       const std::optional<sets::Zonotope> &U) const;
+    void validate_sets(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U) const;
 
 
     // Conformance and identification --------------------------------------------------------------

@@ -456,8 +456,7 @@ class LinearSys : public ContDynamics {
 
     /// Checks the arguments that every step operation shares: X in the state space, time_step > 0,
     /// taylor_terms >= 1; op names the operation in the message.
-    void validate_step(const char *op, const sets::Zonotope &X, double time_step,
-                       int taylor_terms) const;
+    void validate_step(const sets::Zonotope &X, double time_step, int taylor_terms) const;
 
 
     // Verification --------------------------------------------------------------------------------

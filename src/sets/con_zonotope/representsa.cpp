@@ -96,19 +96,16 @@ bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) 
 /// Raises if the inputs of ConZonotope::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &c) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
-    check_tol(tol_arg, c.dtype(), "representsa");
+    check_tol(tol_arg, c.dtype());
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("representsa: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
     if (!(type != "conHyperplane" && type != "capsule" && type != "ellipsoid" &&
           type != "levelSet" && type != "parallelotope" && type != "polygon")) {
         CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a constrained zonotope with '" + type +
-                      "' is not supported");
+                  "the comparison of a constrained zonotope with '" + type + "' is not supported");
     }
 }
 

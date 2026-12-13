@@ -42,7 +42,7 @@ namespace {
 
 /// Raises if the inputs of EmptySet::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const ContSet &S) {
-    check_tol(tol_arg, S.center().dtype(), "isequal");
+    check_tol(tol_arg, S.center().dtype());
 }
 
 } // namespace

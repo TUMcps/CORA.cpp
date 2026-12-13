@@ -54,7 +54,7 @@ Tensor aux_point(const ConZonotope &cz, const std::vector<double> &x) {
 Tensor aux_center_flat(const ConZonotope &cz, const HostConZonotope &H) {
     const auto x = H.factors.chebyshev_center();
     if (!x) {
-        CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+        CORA_FAIL(Error::solver_issue, "the linear program of the center failed");
     }
     return aux_point(cz, *x);
 }
@@ -78,7 +78,7 @@ Tensor aux_center_full(const ConZonotope &cz) {
                                      std::vector<double>(std::size_t(k), kInf))
                        .chebyshev_center();
     if (!y) {
-        CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+        CORA_FAIL(Error::solver_issue, "the linear program of the center failed");
     }
     const Tensor x = N.matmul(Tensor::like(N, *y, {k, 1})) + x0;
     return cz.c().expand_dims(-1) + cz.generators().matrix_transpose().matmul(x);

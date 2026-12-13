@@ -54,7 +54,8 @@ comparisons, `isnan`, `isinf` and `isfinite` are piecewise: a mask is a step fun
 `floor`), so it carries no graph and raises no warning, and `where` through a mask passes the
 gradient of its branches.
 **not_differentiable**: on torch, given tensors that need gradients, the operation computes on the
-detached tensors and warns once per operation (`CORA:notDifferentiable`, a `cora.CORAWarning`);
+detached tensors and warns once per operation (identifier `CORA:notDifferentiable`, a
+`cora.CORAWarning`);
 `GradientsScope` (Python: `with cora.strict_gradients():`) makes that an error. Every operation that
 passes gradients has a float64 gradcheck against central differences
 (`tests/global/tensor/test_tensor_gradcheck_torch.cpp`, required by the conventions test).

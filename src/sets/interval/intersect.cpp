@@ -50,7 +50,7 @@ namespace {
 /// Raises if the inputs of Interval::intersect are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
     if (!(I2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the intervals differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
     }
@@ -68,9 +68,8 @@ std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, con
         return std::nullopt;
     }
     if (!(meet.min().item() != 0)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("intersect: the members of a batch must all meet or all be disjoint"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the members of a batch must all meet or all be disjoint"));
     }
     return std::make_pair(lb, ub);
 }

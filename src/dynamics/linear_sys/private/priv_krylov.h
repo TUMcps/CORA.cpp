@@ -188,7 +188,7 @@ KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<doubl
                                     double t_final, const Tensor &like);
 
 /// Fails with not_converged if the subspace does not meet the tolerance.
-void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error, const char *caller);
+void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error);
 
 
 // The Lyapunov weight of the carried error --------------------------------------------------------

@@ -51,17 +51,16 @@ namespace {
 /// Raises if the inputs of Ellipsoid::distance are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &p, const Tensor &Q) {
     if (!(p.defined() && is_vector(p, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "distance: the points must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
     }
     if (!(!priv_is_empty(self))) {
-        CORA_FAIL(Error::empty_set, std::string("distance: the ellipsoid is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the ellipsoid is empty"));
     }
     if (!(Q.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("distance: it supports a single ellipsoid, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single ellipsoid, not a batch"));
     }
 }
 

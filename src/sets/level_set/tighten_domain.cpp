@@ -390,23 +390,21 @@ Interval aux_interval_of(const std::vector<Iv> &box, const Tensor &like) {
 void aux_check_inputs(const LevelSet &self, const std::string &type, const std::vector<CompOp> &ops,
                       const Interval &I) {
     if (!(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear")) {
-        CORA_FAIL(Error::wrong_value,
-                  "tighten_domain: the type must be forwardBackward, split, taylor or "
-                  "linear, got '" +
-                      type + "'");
+        CORA_FAIL(Error::wrong_value, "the type must be forwardBackward, split, taylor or "
+                                      "linear, got '" +
+                                          type + "'");
     }
     if (!(type == "forwardBackward")) {
-        CORA_FAIL(Error::not_supported, "tighten_domain: the contractor '" + type +
-                                            "' is not ported, only forwardBackward");
+        CORA_FAIL(Error::not_supported,
+                  "the contractor '" + type + "' is not ported, only forwardBackward");
     }
     if (!(std::all_of(ops.begin(), ops.end(), [](CompOp op) { return op == CompOp::eq; }))) {
-        CORA_FAIL(Error::noops, std::string("tighten_domain: all constraints must be equalities"));
+        CORA_FAIL(Error::noops, std::string("all constraints must be equalities"));
     }
     if (!(!I.is_empty() && I.elem_rank() == 1 &&
           I.inf().shape() == std::vector<int64_t>({self.dim()}))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "tighten_domain: the interval must be a single nonempty interval of " +
-                      std::to_string(self.dim()) + " states");
+        CORA_FAIL(Error::dimension_mismatch, "the interval must be a single nonempty interval of " +
+                                                 std::to_string(self.dim()) + " states");
     }
 }
 

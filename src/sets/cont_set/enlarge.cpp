@@ -50,7 +50,7 @@ namespace {
 void aux_check_inputs(const ContSet &self, const Tensor &factor) {
     if (!(is_vector(factor, self.dim()) || factor.numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "enlarge: the factor must be a number or a vector of the set's dimension " +
+                  "the factor must be a number or a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(factor.shape()));
     }
 }

@@ -49,11 +49,11 @@ namespace {
 void aux_check_inputs(int64_t digits, const std::string &type) {
     if (!(digits >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "round: the number of digits must be nonnegative, got " + std::to_string(digits));
+                  "the number of digits must be nonnegative, got " + std::to_string(digits));
     }
     if (!(type == "decimals" || type == "significant")) {
         CORA_FAIL(Error::wrong_value,
-                  "round: the type must be 'decimals' or 'significant', got '" + type + "'");
+                  "the type must be 'decimals' or 'significant', got '" + type + "'");
     }
 }
 
@@ -71,7 +71,7 @@ Interval Interval::round(int64_t digits, const std::string &type) const {
 
     // 1. the type significant is not supported
     if (type == "significant") {
-        CORA_FAIL(Error::not_supported, "round: the type 'significant' is not supported");
+        CORA_FAIL(Error::not_supported, "the type 'significant' is not supported");
     }
     // 2. no digits
     if (digits == 0) {

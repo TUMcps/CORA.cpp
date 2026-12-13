@@ -98,7 +98,7 @@ bool aux_has_inf(const Tensor &t) { return t.numel() > 0 && t.detach().isinf().s
 /// Why the halfspaces are no polytope, if they are none.
 void aux_check_h(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tensor &be) {
     const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
+        CORA_FAIL(Error::wrong_input_in_constructor, text);
     };
     if (!A.defined() || !b.defined() || !Ae.defined() || !be.defined()) {
         return fail("the constraints must be tensors");
@@ -135,7 +135,7 @@ void aux_check_h(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tenso
 /// Why the vertices are no polytope, if they are none.
 void aux_check_v(const Tensor &V) {
     const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
+        CORA_FAIL(Error::wrong_input_in_constructor, text);
     };
     if (!V.defined()) {
         return fail("the vertices must be a tensor");
@@ -193,8 +193,7 @@ std::pair<Tensor, Tensor> aux_without_infinite_rows(const Tensor &A, const Tenso
         return {A, b};
     }
     if (A.ndim() > 2) {
-        CORA_FAIL(Error::not_supported,
-                  "Polytope: a batch with an infinite offset is not supported");
+        CORA_FAIL(Error::not_supported, "a batch with an infinite offset is not supported");
     }
     return {keep.empty() ? zeros_block(A, 0, A.shape().back()) : A.take(keep, -2),
             keep.empty() ? b.zeros_like({0}) : b.take(keep, -1)};
@@ -223,14 +222,14 @@ void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
     // the equalities are matrices over the same dimension
     if (!(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Polytope: the equalities must be a matrix (..., k, n) and "
+                  std::string("the equalities must be a matrix (..., k, n) and "
                               "a vector (..., k)"));
     }
     const auto [A, b] = aux_inequality_block(Ae, be);
     aux_check_h(A, b, Ae, be);
     if (!(!aux_has_inf(be))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Polytope: the equality offsets must be finite"));
+                  std::string("the equality offsets must be finite"));
     }
 }
 

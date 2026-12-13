@@ -62,7 +62,7 @@ bool Polygon::representsa(const std::string &type, Tol) const {
     }
     // 3. not supported
     CORA_FAIL(Error::not_supported,
-              "representsa: a polygon answers 'emptySet' and 'polygon' only, got '" + type + "'");
+              "a polygon answers 'emptySet' and 'polygon' only, got '" + type + "'");
 }
 
 } // namespace cora::sets

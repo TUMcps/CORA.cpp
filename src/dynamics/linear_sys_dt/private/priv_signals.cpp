@@ -7,8 +7,8 @@
 //
 // Syntax:
 //           Tensor u = priv_signal(a, M, length, dim, what);
-//           int64_t steps = priv_steps(sys, t_final, op);
-//           int64_t steps = priv_steps(dt, t_final, op);
+//           int64_t steps = priv_steps(sys, t_final);
+//           int64_t steps = priv_steps(dt, t_final);
 //
 // Inputs:
 //           a - the signal (dim), (length, dim) or (M, length, dim)
@@ -19,7 +19,6 @@
 //           sys - the discrete-time system
 //           dt - the sampling time
 //           t_final - the horizon, a multiple of the sampling time
-//           op - the name of the operation in the error message: any string
 //
 // Outputs:
 //           u - the signal (M, length, dim)
@@ -90,22 +89,22 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
     return a.broadcast_to(Shape{M, length, dim});
 }
 
-int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op) {
+int64_t priv_steps(const LinearSysDT &sys, double t_final) {
     // 1. the steps of the horizon at the sampling time of the system
-    return priv_steps(sys.time_step(), t_final, op);
+    return priv_steps(sys.time_step(), t_final);
 }
 
-int64_t priv_steps(double dt, double t_final, const char *op) {
+int64_t priv_steps(double dt, double t_final) {
     // 1. the horizon is finite and not negative
     if (!(t_final >= 0) || !std::isfinite(t_final)) {
-        CORA_FAIL(Error::wrong_value, std::string(op) + ": t_final must be finite and >= 0");
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be finite and >= 0"));
     }
     // 2. the number of steps of the sampling time
     const auto steps = int64_t(std::floor(t_final / dt + numerics::kStepCount));
     // 3. the final time is a multiple of the sampling time
     if (std::abs(double(steps) * dt - t_final) > numerics::kStepCount * dt) {
         CORA_FAIL(Error::wrong_value,
-                  std::string(op) + ": the final time has to be a multiple of the sampling time");
+                  std::string("the final time has to be a multiple of the sampling time"));
     }
     // 4. the number of steps
     return steps;

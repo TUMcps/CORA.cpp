@@ -289,13 +289,12 @@ bool aux_by_type(const Polytope &P, const std::string &type, double tol, const T
 void aux_check_inputs(const Polytope &self, const std::string &type, const Tol &tol_arg,
                       const Tensor &A, const Tensor &V) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "representsa");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
     if (!(type != "zonotope" && type != "parallelotope")) {
         CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a polytope with '" + type + "' is not supported");
+                  "the comparison of a polytope with '" + type + "' is not supported");
     }
 }
 

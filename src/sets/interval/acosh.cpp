@@ -40,7 +40,7 @@ Interval Interval::acosh() const {
     InputChecks checks;
 
     // 1. the domain
-    priv_check_domain("acosh", *this, 1, std::numeric_limits<double>::infinity());
+    priv_check_domain(*this, 1, std::numeric_limits<double>::infinity());
 
     // 2. increasing
     return with(inf_.acosh(), sup_.acosh());

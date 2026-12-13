@@ -72,29 +72,27 @@ void aux_check_inputs(const LinearSysDT &self, const ReachProblem<> &problem,
                       const alg::ReachOf<LinearSysDT> &alg) {
     validate_options(alg);
     // the fields the system uses, then the sets of the states, the inputs and the disturbance
-    reject_unused("reach", problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
+    reject_unused(problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: the initial set of the states is required"));
+                  std::string("the initial set of the states is required"));
     }
     if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: U needs B and the input dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("U needs B and the input dimension"));
     }
     if (!(!problem.disturbance_set ||
           (E && problem.disturbance_set->dim() == self.disturbance_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("reach: W needs E and its dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("W needs E and its dimension"));
     }
     // the horizon and the options of the algorithm
     if (!(problem.t_final > 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("reach: t_final must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be positive"));
     }
     // the nominal input has one row per step
-    const int64_t m = self.input_dim(), steps = priv_steps(self, problem.t_final, "reach");
+    const int64_t m = self.input_dim(), steps = priv_steps(self, problem.t_final);
     if (!(!problem.input || (problem.input->shape().back() == m &&
                              (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps)))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: input must be (m) or one row per step"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("input must be (m) or one row per step"));
     }
 }
 

@@ -50,7 +50,7 @@ namespace {
 void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
     // the union is taken on the constrained zonotopes and converted back
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -59,7 +59,7 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
 /// Raises if the inputs of ZonoBundle::unite are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
     if (!(Z.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z.dim()));
     }
@@ -68,7 +68,7 @@ void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
 /// Raises if the inputs of ZonoBundle::unite are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     if (!(I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I.dim()));
     }

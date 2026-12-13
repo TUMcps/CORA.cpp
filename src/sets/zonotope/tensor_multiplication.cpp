@@ -41,7 +41,7 @@ Zonotope Zonotope::tensor_multiplication(const Tensor &M, const TensorLists &lis
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_tensor_multiplication(*this, M, list, "tensor_multiplication");
+        priv_check_tensor_multiplication(*this, M, list);
     }
 
     // 1. product

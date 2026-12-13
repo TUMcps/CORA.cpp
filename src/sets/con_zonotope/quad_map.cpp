@@ -90,7 +90,7 @@ ConZonotope aux_outputs(const std::vector<QuadRow> &rows, const Polytope &F) {
 void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
 }
 
@@ -99,9 +99,9 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q,
                       const ConZonotope &cz2) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
-    priv_check_pair("quad_map", self, cz2, true);
+    priv_check_pair(self, cz2, true);
 }
 
 } // namespace

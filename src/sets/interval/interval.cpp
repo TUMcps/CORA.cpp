@@ -82,22 +82,19 @@ bool aux_ordered(const Tensor &inf, const Tensor &sup) {
 void aux_check_inputs(const Tensor &inf_, const Tensor &sup_, int elem_rank_) {
     // tensors of one shape with the element axes
     if (!(inf_.defined() && sup_.defined())) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Interval: the bounds must be tensors"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("the bounds must be tensors"));
     }
     if (!(inf_.ndim() >= elem_rank_ && inf_.shape() == sup_.shape())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Interval: the bounds must be ") +
+                  std::string("the bounds must be ") +
                       (elem_rank_ == 1 ? "vectors (..., n)" : "matrices (..., r, c)") +
                       " of one shape, got " + shape_text(inf_.shape()) + " and " +
                       shape_text(sup_.shape()));
     }
     // the bounds must be ordered
     if (!(aux_ordered(inf_, sup_))) {
-        CORA_FAIL(
-            Error::wrong_input_in_constructor,
-            std::string(
-                "Interval: the lower bound exceeds the upper one somewhere; give inf <= sup"));
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("the lower bound exceeds the upper one somewhere; give inf <= sup"));
     }
 }
 

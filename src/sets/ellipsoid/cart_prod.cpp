@@ -65,21 +65,21 @@ void aux_check_mode(const std::string &method) {
         CORA_FAIL(Error::not_supported,
                   "cart_prod supports only method = 'outer' for ellipsoids, got '" + method + "'");
     }
-    CORA_FAIL(Error::wrong_value, "cart_prod: the method must be 'exact', 'outer' or 'inner'");
+    CORA_FAIL(Error::wrong_value, "the method must be 'exact', 'outer' or 'inner'");
 }
 
 /// The refusal of operands of different batch shapes or an empty one, if any.
 void aux_check_operand(const Ellipsoid &E1, const Ellipsoid &E2) {
     if (priv_is_empty(E1) || priv_is_empty(E2)) {
-        CORA_FAIL(Error::empty_set, std::string("cart_prod: an ellipsoid is empty"));
+        CORA_FAIL(Error::empty_set, std::string("an ellipsoid is empty"));
     }
     const auto batch = [](const Ellipsoid &E) {
         return std::vector<int64_t>(E.Q().shape().begin(), E.Q().shape().end() - 2);
     };
     if (batch(E1) != batch(E2)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "cart_prod: the ellipsoids must have the same batch shape, got " +
-                      shape_text(E1.Q().shape()) + " and " + shape_text(E2.Q().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the ellipsoids must have the same batch shape, got " +
+                                                 shape_text(E1.Q().shape()) + " and " +
+                                                 shape_text(E2.Q().shape()));
     }
 }
 
@@ -89,7 +89,7 @@ void aux_check_point(const Tensor &p) {
         return;
     }
     CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the point must be a vector (..., n), got the shape " +
+              "the point must be a vector (..., n), got the shape " +
                   (p.defined() ? shape_text(p.shape()) : std::string("()")));
 }
 

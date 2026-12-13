@@ -50,7 +50,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   11-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
@@ -80,6 +80,7 @@
 #include <cstdint>
 #include <exception>
 #include <optional>
+#include <source_location>
 #include <string>
 #include <utility>
 #include <vector>
@@ -143,7 +144,7 @@ Color aux_reach_color(Figure &fig, const PlotOptions &options) {
 // The figure must have the dimension (2 or 3) that the plot needs; it takes it if it is empty.
 void aux_check_figure(Figure &fig, int dimension) {
     if (fig.dimension != dimension && !fig.layers().empty()) {
-        CORA_FAIL(Error::wrong_value, "plot: this figure is " + std::to_string(fig.dimension) +
+        CORA_FAIL(Error::wrong_value, "this figure is " + std::to_string(fig.dimension) +
                                           "-dimensional, but this plot needs " +
                                           std::to_string(dimension) + "; use a figure of its own");
     }
@@ -154,7 +155,7 @@ void aux_check_figure(Figure &fig, int dimension) {
 void aux_check_dims(Figure &fig, const PlotDims &dims, std::size_t most = 3,
                     std::size_t fewest = 1) {
     if (dims.size() < fewest || dims.size() > most) {
-        CORA_FAIL(Error::wrong_value, "plot: dims must name " + std::to_string(fewest) +
+        CORA_FAIL(Error::wrong_value, "dims must name " + std::to_string(fewest) +
                                           (fewest == most ? "" : " to " + std::to_string(most)) +
                                           " dimensions, e.g. {0, 1}, but " +
                                           std::to_string(dims.size()) + " were given");
@@ -258,18 +259,24 @@ std::vector<std::vector<Point3>> aux_faces(const ContSet &S, const PlotDims &dim
 }
 
 // The values of a point set (N, n) or of x[k] over time, as the plane points of dims.
-std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims) {
+std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims,
+                              const std::source_location &where = std::source_location::current()) {
+    // the points must be a matrix with the dimensions dims
     const std::vector<int64_t> shape = points.shape();
     if (shape.size() != 2) {
-        CORA_FAIL(Error::wrong_value, "plot: points must be a matrix (N, n) without batch "
-                                      "dimensions, but have " +
-                                          std::to_string(shape.size()) + " dimensions");
+        CORA_FAIL_AT(Error::wrong_value,
+                     "points must be a matrix (N, n) without batch dimensions, but have " +
+                         std::to_string(shape.size()) + " dimensions",
+                     where);
     }
     if (dims[0] >= shape[1] || dims[1] >= shape[1] || dims[0] < 0 || dims[1] < 0) {
-        CORA_FAIL(Error::wrong_value, "plot: the dimensions " + std::to_string(dims[0]) + " and " +
-                                          std::to_string(dims[1]) + " do not exist in " +
-                                          std::to_string(shape[1]) + "-dimensional points");
+        CORA_FAIL_AT(Error::wrong_value,
+                     "the dimensions " + std::to_string(dims[0]) + " and " +
+                         std::to_string(dims[1]) + " do not exist in " + std::to_string(shape[1]) +
+                         "-dimensional points",
+                     where);
     }
+    // the plane point of each row
     const std::vector<double> v = points.data();
     const int64_t N = shape[0], n = shape[1];
     std::vector<Point> out;
@@ -288,13 +295,15 @@ struct PlotRow {
 };
 
 // The rows of the polytope A x <= b, Ae x = be (an equality as two rows), on the dimensions dims.
-std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
+std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims,
+                              const std::source_location &where = std::source_location::current()) {
     const Polytope::Constraints C = P.constraints();
     const int64_t n = P.dim();
     if (dims[0] >= n || dims[1] >= n || dims[0] < 0 || dims[1] < 0) {
-        CORA_FAIL(Error::wrong_value, "plot: the dimensions " + std::to_string(dims[0]) + " and " +
-                                          std::to_string(dims[1]) +
-                                          " do not exist in the halfspace");
+        CORA_FAIL_AT(Error::wrong_value,
+                     "the dimensions " + std::to_string(dims[0]) + " and " +
+                         std::to_string(dims[1]) + " do not exist in the halfspace",
+                     where);
     }
     std::vector<PlotRow> rows;
     // a matrix with its offsets, times sign, as rows on the two dimensions
@@ -322,17 +331,17 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
 template <class S>
 const std::vector<S> &aux_sets(const ReachSet<S> &R, const PlotOptions &options) {
     if (options.set != "ti" && options.set != "tp") {
-        CORA_FAIL(Error::wrong_value, "plot: set must be \"ti\" (the time-interval sets) or "
+        CORA_FAIL(Error::wrong_value, "set must be \"ti\" (the time-interval sets) or "
                                       "\"tp\" (the time-point sets), but is \"" +
                                           options.set + "\"");
     }
     if (options.step < 1) {
         CORA_FAIL(Error::wrong_value,
-                  "plot: step must be at least 1, but is " + std::to_string(options.step));
+                  "step must be at least 1, but is " + std::to_string(options.step));
     }
     if (options.set == "ti" && R.time_interval.empty()) {
         warn("CORA:plot",
-             "No time-interval reachable set. Time-point reachable set plotted instead.");
+             "no time-interval reachable set; the time-point reachable set is plotted instead");
         return R.time_point;
     }
     return options.set == "ti" ? R.time_interval : R.time_point;
@@ -369,7 +378,7 @@ std::vector<double> aux_step_times(const ReachSet<S> &R, std::size_t count) {
         return aux_multiples(count, R.time_step);
     }
     if (R.time.size() < count) {
-        CORA_FAIL(Error::wrong_value, "plot_over_time: the reachable set has neither a time_step "
+        CORA_FAIL(Error::wrong_value, "the reachable set has neither a time_step "
                                       "nor the step times R.time; the algorithms of reach set "
                                       "them, or set R.time_step");
     }
@@ -458,21 +467,22 @@ std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim,
 // Trajectories need points, and a step to place them on the time axis.
 void aux_check_time_step(double time_step) {
     if (!(time_step > 0)) {
-        CORA_FAIL(Error::wrong_value, "plot_over_time: time_step must be positive, but is " +
-                                          std::to_string(time_step));
+        CORA_FAIL(Error::wrong_value,
+                  "time_step must be positive, but is " + std::to_string(time_step));
     }
 }
 
 // The points of the dimensions dims at each time of a trajectory list.
-std::vector<std::vector<Point>> aux_trajectory(const std::vector<Tensor> &x, const PlotDims &dims,
-                                               const std::string &name) {
+std::vector<std::vector<Point>>
+aux_trajectory(const std::vector<Tensor> &x, const PlotDims &dims,
+               const std::source_location &where = std::source_location::current()) {
     if (x.empty()) {
-        CORA_FAIL(Error::wrong_value, name + ": no trajectory points given");
+        CORA_FAIL_AT(Error::wrong_value, "no trajectory points given", where);
     }
     std::vector<std::vector<Point>> at;
     at.reserve(x.size());
     for (const Tensor &xk : x) {
-        at.push_back(aux_points(xk, dims));
+        at.push_back(aux_points(xk, dims, where));
     }
     return at;
 }
@@ -556,7 +566,7 @@ SpecStyle aux_spec_style(const Specification &spec) {
         return {"unsafe", cora_color("CORA:unsafe"), cora_color("CORA:unsafe"),
                 cora_color("CORA:unsafeLight")};
     default:
-        CORA_FAIL(Error::wrong_value, "plot: unknown specification type; expected SafeSet, "
+        CORA_FAIL(Error::wrong_value, "unknown specification type; expected SafeSet, "
                                       "UnsafeSet or Invariant");
     }
 }
@@ -590,9 +600,10 @@ PlotOptions aux_spec_set_options(const SpecStyle &style, const PlotOptions &opti
 
 // The rows of a polytope as the region of the style: the user's colors win over the style's.
 void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
-                         const SpecStyle &style, const PlotOptions &options) {
+                         const SpecStyle &style, const PlotOptions &options,
+                         const std::source_location &where = std::source_location::current()) {
     std::vector<Figure::Row> rows;
-    std::vector<PlotRow> plot_rows = aux_rows(P, dims);
+    std::vector<PlotRow> plot_rows = aux_rows(P, dims, where);
     rows.reserve(plot_rows.size());
     for (const PlotRow &h : plot_rows) {
         rows.push_back({h.normal, h.b});
@@ -618,7 +629,7 @@ void use_cora_colors(const std::string &scheme) {
     } else if (scheme == "CORA:contDynamics") {
         aux_scheme() = Scheme::cont_dynamics;
     } else {
-        CORA_FAIL(Error::wrong_value, "use_cora_colors: unknown color scheme '" + scheme +
+        CORA_FAIL(Error::wrong_value, "unknown color scheme '" + scheme +
                                           "'; use \"CORA:default\" or \"CORA:contDynamics\"");
     }
 }
@@ -698,7 +709,7 @@ void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, doub
     // 2. the step places the trajectories on the time axis
     aux_check_time_step(time_step);
     // 3. the values at each time
-    const std::vector<std::vector<Point>> at = aux_trajectory(x, {dim, dim}, "plot_over_time");
+    const std::vector<std::vector<Point>> at = aux_trajectory(x, {dim, dim});
     // 4. a line per trajectory over time
     aux_add_lines(fig, aux_lines_over_time(at, aux_multiples(at.size(), time_step)), options);
 }
@@ -708,8 +719,7 @@ void plot_over_time(Figure &fig, const Trajectory &T, int64_t dim, const PlotOpt
     aux_time_axes(fig, dim);
     const NewLayers added(fig, options);
     // 2. the values at each time point
-    const std::vector<std::vector<Point>> at =
-        aux_trajectory(T.points(), {dim, dim}, "plot_over_time");
+    const std::vector<std::vector<Point>> at = aux_trajectory(T.points(), {dim, dim});
     // 3. a line per trajectory over its own times
     aux_add_lines(fig, aux_lines_over_time(at, T.t()), options);
 }
@@ -744,7 +754,7 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims,
     aux_check_dims(fig, dims);
     const NewLayers added(fig, options);
     // 2. the points at each time, as plane points
-    const std::vector<std::vector<Point>> at = aux_trajectory(x, dims, "plot");
+    const std::vector<std::vector<Point>> at = aux_trajectory(x, dims);
     // 3. a line per trajectory through its points over time
     aux_add_lines(fig, aux_lines(at), options);
 }
@@ -755,7 +765,7 @@ void plot(Figure &fig, const Tensor &points, const PlotDims &dims, const PlotOpt
     const NewLayers added(fig, options);
     // 2. points must be a matrix
     if (points.ndim() != 2) {
-        CORA_FAIL(Error::wrong_value, "plot: points must be a matrix (N, n) without batch "
+        CORA_FAIL(Error::wrong_value, "points must be a matrix (N, n) without batch "
                                       "dimensions, but have " +
                                           std::to_string(points.ndim()) + " dimensions");
     }

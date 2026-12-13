@@ -176,8 +176,7 @@ Tensor aux_fit_slope(const Tensor &S, const Tensor &l, const Tensor &u) {
 void aux_check_inputs(Activation activation) {
     if (!(activation == Activation::softplus || activation == Activation::root ||
           activation == Activation::inv_sqrt_root)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("priv_monotone_line: softplus, root or inv_sqrt_root"));
+        CORA_FAIL(Error::wrong_value, std::string("softplus, root or inv_sqrt_root"));
     }
 }
 
@@ -188,10 +187,9 @@ void aux_check_domain(Activation activation, const Tensor &l) {
                                                          : l.greater(l.zeros_like());
     if (activation != Activation::softplus && inside.numel() > 0 &&
         inside.reshape({inside.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::out_of_domain,
-                  activation == Activation::root
-                      ? "evaluate: root needs x >= 0 at every neuron"
-                      : "evaluate: inv_sqrt_root needs x > 0 at every neuron");
+        CORA_FAIL(Error::out_of_domain, activation == Activation::root
+                                            ? "root needs x >= 0 at every neuron"
+                                            : "inv_sqrt_root needs x > 0 at every neuron");
     }
 }
 

@@ -845,7 +845,7 @@ LinProgResult aux_quadratic(const Tensor &like, LinProg lp, const std::vector<do
     }
     if (!aux_active_set(like, lp, h, n_a, res)) {
         CORA_FAIL(Error::not_converged,
-                  "conform: the active-set method of the \"frob\" cost did not converge");
+                  "the active-set method of the \"frob\" cost did not converge");
     }
     fval = 0;
     for (int64_t a = 0; a < n_a; ++a) {
@@ -873,7 +873,7 @@ Layout aux_layout(const ConformData &d, const Sizes &z, const std::string &const
             std::optional<Tensor> N = aux_normals(d, mg, k);
             if (!N && L.kind == "half") {
                 CORA_FAIL(Error::not_supported,
-                          "conform: the output set at step " + std::to_string(k) +
+                          "the output set at step " + std::to_string(k) +
                               " is not full-dimensional; use constraints = 'gen'");
             }
             if (!N) {
@@ -944,10 +944,10 @@ struct Built {
 void aux_check_options(const Sizes &z, const alg::ConformWhite &alg) {
     if (!alg.weights.empty() && int64_t(alg.weights.size()) < z.K) {
         CORA_FAIL(Error::wrong_value,
-                  "conform: weights needs one entry per time point (" + std::to_string(z.K) + ")");
+                  "weights needs one entry per time point (" + std::to_string(z.K) + ")");
     }
     if (!alg.P.empty() && int64_t(alg.P.size()) != z.p * z.p) {
-        CORA_FAIL(Error::dimension_mismatch, "conform: P must be (p, p), row-major");
+        CORA_FAIL(Error::dimension_mismatch, "P must be (p, p), row-major");
     }
 }
 

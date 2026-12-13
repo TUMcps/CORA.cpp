@@ -89,16 +89,16 @@ void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_constraints) {
     // the sizes are checked before anything is drawn
     if (!(!dimension || *dimension >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1, got " + std::to_string(*dimension));
     }
     if (!(!nr_generators || *nr_generators >= 0)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: nr_generators must be nonnegative, got " +
-                                          std::to_string(*nr_generators));
+        CORA_FAIL(Error::wrong_value,
+                  "nr_generators must be nonnegative, got " + std::to_string(*nr_generators));
     }
     if (!(!nr_constraints || *nr_constraints >= 0)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: nr_constraints must be nonnegative, got " +
-                                          std::to_string(*nr_constraints));
+        CORA_FAIL(Error::wrong_value,
+                  "nr_constraints must be nonnegative, got " + std::to_string(*nr_constraints));
     }
 }
 

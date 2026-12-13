@@ -72,30 +72,29 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64
                       double time_step, const alg::ReachOf<NonlinearARX> &alg) {
     validate_options(alg);
     // the fields the system uses, and the initial window
-    reject_unused("reach", problem, Uses::input);
+    reject_unused(problem, Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "reach: the initial set is the window of the first p outputs (" +
-                      std::to_string(n) + ")");
+                  "the initial set is the window of the first p outputs (" + std::to_string(n) +
+                      ")");
     }
     // the sets, the options, the horizon and the nominal input
     if (!(!problem.input_set || (m > 0 && problem.input_set->dim() == m))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("U must have the input dimension"));
     }
     if (!(!problem.disturbance_set && !problem.noise_set)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("reach: no disturbance or noise sets for nonlinearARX"));
+                  std::string("no disturbance or noise sets for nonlinearARX"));
     }
     // the horizon holds the given outputs, the nominal input has a row per time point
-    const int64_t K = priv_steps(time_step, problem.t_final, "reach") + 1;
+    const int64_t K = priv_steps(time_step, problem.t_final) + 1;
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("reach: the horizon must hold the given outputs"));
+        CORA_FAIL(Error::wrong_value, std::string("the horizon must hold the given outputs"));
     }
     if (!(!problem.input || (m > 0 && problem.input->shape().back() == m &&
                              (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: input must be (m) or one row per time point"));
+                  std::string("input must be (m) or one row per time point"));
     }
 }
 

@@ -77,8 +77,7 @@ template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be >= 0 (0: the whole suite)"));
     }
 }
 
@@ -97,7 +96,7 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
 
     // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
-                                                  input_dim(), time_step(), A_bar_, "conform");
+                                                  input_dim(), time_step(), A_bar_);
     // 2. the data of the conformance problem
     const ConformData data = priv_arx_conform_data(*this, s);
     // 3. the white-noise algorithm

@@ -215,8 +215,7 @@ ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tens
 
     // 1. refused for anything but a dense chain
     if (!(nn.is_dense() && nn.is_chain())) {
-        CORA_FAIL(Error::not_supported,
-                  "evaluate_zonotope_batch_custom: the layers must be a dense chain");
+        CORA_FAIL(Error::not_supported, "the layers must be a dense chain");
     }
     // 2. the sets come out of the function, the radius only if there is one
     const tensor_list out = ZonotopeFunction::apply(aux_theta(nn), aux_spec(nn, options, exact),
@@ -233,8 +232,7 @@ std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn
 
     // 1. refused for anything but a dense chain
     if (!(nn.is_dense() && nn.is_chain())) {
-        CORA_FAIL(Error::not_supported,
-                  "evaluate_interval_batch_custom: the layers must be a dense chain");
+        CORA_FAIL(Error::not_supported, "the layers must be a dense chain");
     }
     // 2. the interval comes out of the interval function
     const tensor_list out =

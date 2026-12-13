@@ -206,7 +206,7 @@ TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &
         const std::string name = item.first.cast<std::string>();
         if (!used.count(name)) {
             CORA_FAIL(Error::wrong_field_value,
-                      "train: the method '" + method_name_ + "' has no option '" + name + "'");
+                      "the method '" + method_name_ + "' has no option '" + name + "'");
         }
     }
     return out;

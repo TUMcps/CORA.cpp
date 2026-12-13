@@ -106,7 +106,7 @@ Expr aux_rename(const Expr &e, const std::vector<int64_t> &dims, Memo &memo) {
             out = Expr::function(v.op, a);
             break;
         default:
-            CORA_FAIL(Error::report_to_dev, "lift: an expression node of an unknown operation");
+            CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
         }
     }
     memo.emplace(e.id(), out);

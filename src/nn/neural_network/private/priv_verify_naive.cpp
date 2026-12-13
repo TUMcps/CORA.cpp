@@ -150,7 +150,7 @@ class ZonotopeBounding : public Bounding {
             const int64_t N = lo.shape()[0], take = std::min(batch, N);
             if (o_.verify_dequeue_type != "front" && o_.verify_dequeue_type != "back") {
                 CORA_FAIL(Error::wrong_field_value,
-                          "verify: the zonotope bounding takes the verify_dequeue_type 'front' or "
+                          "the zonotope bounding takes the verify_dequeue_type 'front' or "
                           "'back', not '" +
                               o_.verify_dequeue_type + "'");
             }

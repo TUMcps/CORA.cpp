@@ -52,7 +52,7 @@ namespace {
 void aux_check_inputs(const Interval &I) {
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "polytope: the interval must not be an n-d array with n > 1, got the shape " +
+                  "the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(I.inf().shape()));
     }
 }

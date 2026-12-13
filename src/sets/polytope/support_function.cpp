@@ -66,7 +66,7 @@ Tensor aux_vertices(const Tensor &V, const Tensor &d) {
 /// The value of the linear program along a single direction.
 Tensor aux_program(const Polytope &P, const Tensor &d) {
     if (d.ndim() != 1) {
-        CORA_FAIL(Error::not_supported, "support_function: a linear program per direction: it "
+        CORA_FAIL(Error::not_supported, "a linear program per direction: it "
                                         "supports a single direction for halfspaces");
     }
     const HostH H = priv_host_h(P.constraints());

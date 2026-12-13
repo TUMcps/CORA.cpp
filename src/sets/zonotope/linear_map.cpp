@@ -54,12 +54,12 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, 
     const int64_t inner = elem_rank == 1 ? self.dim() : c.size(-2);
     if (!(M.shape().size() >= 2 && M.shape().back() == inner)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(inner) +
+                  "the matrix needs " + std::to_string(inner) +
                       " columns (the rows of the elements of Z), got the shape " +
                       shape_text(M.shape()));
     }
     if (!(elem_rank <= 2)) {
-        CORA_FAIL(Error::not_supported, std::string("linear_map: elements of rank 1 or 2 only"));
+        CORA_FAIL(Error::not_supported, std::string("elements of rank 1 or 2 only"));
     }
 }
 
@@ -67,7 +67,7 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, 
 void aux_check_inputs(const Tensor &M, const Tensor &c, int64_t elem_rank) {
     if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "matmul: the matrix needs " + std::to_string(c.size(-1)) +
+                  "the matrix needs " + std::to_string(c.size(-1)) +
                       " rows (the last element dim of Z), got the shape " + shape_text(M.shape()));
     }
 }
@@ -75,11 +75,10 @@ void aux_check_inputs(const Tensor &M, const Tensor &c, int64_t elem_rank) {
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
     if (!(elem_rank == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("linear_map: an interval matrix maps a vector zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("an interval matrix maps a vector zonotope"));
     }
     if (!(I.elem_rank() == 2 && I.inf().shape().back() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "linear_map: the interval matrix needs " +
+        CORA_FAIL(Error::dimension_mismatch, "the interval matrix needs " +
                                                  std::to_string(self.dim()) +
                                                  " columns (the dimension of Z), got the shape " +
                                                  shape_text(I.inf().shape()));

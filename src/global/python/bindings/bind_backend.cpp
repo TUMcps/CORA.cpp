@@ -160,7 +160,7 @@ std::optional<Shape> aux_broadcast(const Shape &a, const Shape &b) {
         }
     }
     const std::string type = py::cast<std::string>(e.type().attr("__name__"));
-    CORA_FAIL(id, where + ": " + type + ": " + std::string(py::str(value)));
+    CORA_FAIL(id, where + " raised " + type + ": " + std::string(py::str(value)));
 }
 
 class PyTensor;
@@ -189,7 +189,7 @@ class PythonBackend final : public Tensor::Backend {
         try {
             return self_->get().attr(method)(std::forward<A>(args)...);
         } catch (py::error_already_set &e) {
-            aux_raise(e, "backend '" + name() + "': " + method);
+            aux_raise(e, std::string("the method ") + method + " of the backend '" + name() + "'");
         }
     }
 
@@ -442,7 +442,8 @@ Tensor::Ptr PythonBackend::wrap(py::object value, const std::optional<Shape> &sh
     const Shape actual = aux_shape(described[0]);
     const std::string kind = py::cast<std::string>(described[1]);
     // 2. it must be float64 or float32, the one that was expected, on the expected device
-    const std::string prefix = "backend '" + name() + "': " + what + " returned ";
+    const std::string prefix =
+        std::string("the method ") + what + " of the backend '" + name() + "' returned ";
     if (kind != dtype_name(dtype)) {
         CORA_FAIL(Error::wrong_value,
                   prefix + "an array of dtype " + kind + ", expected " + dtype_name(dtype));
@@ -555,7 +556,7 @@ uint8_t aux_register(const std::string &name, const py::object &cls, const py::o
             return std::shared_ptr<Tensor::Backend>(
                 std::make_shared<PythonBackend>(owned->get()(spec.device, given)));
         } catch (py::error_already_set &e) {
-            aux_raise(e, "backend '" + name + "'");
+            aux_raise(e, "the backend '" + name + "'");
         }
     };
     // 3. registered: a taken name is an error here, before the array type is entered

@@ -92,26 +92,24 @@ Zonotope aux_of_vectors(const Tensor &C, const Tensor &G, const Tensor &c, const
 void aux_check_inputs(const Zonotope &self, const Zonotope &B) {
     if (!(self.elem_rank() == 2 && B.elem_rank() <= 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("matmul: a matrix zonotope times a matrix or a vector zonotope"));
+                  std::string("a matrix zonotope times a matrix or a vector zonotope"));
     }
 
     // the inner dimensions, the scalar expansion of a 1 x 1 factor, and the batches
     const Tensor &c = self.center();
     const int64_t inner = B.elem_rank() == 2 ? B.center().size(-2) : B.center().size(-1);
     if (!(c.size(-1) == inner || aux_scalar(self) || (B.elem_rank() == 2 && aux_scalar(B)))) {
-        CORA_FAIL(Error::dimension_mismatch, "matmul: the inner dimensions differ, " +
+        CORA_FAIL(Error::dimension_mismatch, "the inner dimensions differ, " +
                                                  shape_text(c.shape()) + " times " +
                                                  shape_text(B.center().shape()));
     }
     if (!(c.size(-1) == inner)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("matmul: a 1 x 1 matrix zonotope as a scalar factor is not supported"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("a 1 x 1 matrix zonotope as a scalar factor is not supported"));
     }
     if (!(self.batch_shape() == B.batch_shape())) {
-        CORA_FAIL(Error::dimension_mismatch, "matmul: the batches differ, " +
-                                                 shape_text(c.shape()) + " and " +
-                                                 shape_text(B.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the batches differ, " + shape_text(c.shape()) +
+                                                 " and " + shape_text(B.center().shape()));
     }
 }
 

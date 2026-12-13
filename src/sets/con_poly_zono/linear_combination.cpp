@@ -42,8 +42,7 @@ namespace {
 /// Raises if the inputs of ConPolyZono::linear_combination are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("linear_combination: the sets differ in dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the sets differ in dimension"));
     }
 }
 

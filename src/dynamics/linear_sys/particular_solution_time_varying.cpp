@@ -52,7 +52,7 @@ Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double t
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
+        validate_step(U, time_step, taylor_terms);
     }
 
     // 1. the powers of A

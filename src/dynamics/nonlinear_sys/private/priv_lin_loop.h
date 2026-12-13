@@ -106,7 +106,7 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
         }
         abstrerr = true_error;
     }
-    CORA_FAIL(Error::not_converged, "cora: the error loop of the step did not converge");
+    CORA_FAIL(Error::not_converged, "the error loop of the step did not converge");
 }
 
 } // namespace cora::dynamics

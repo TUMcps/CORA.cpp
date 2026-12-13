@@ -15,10 +15,12 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <source_location>
 
 namespace cora {
 
-void priv_require_matrix(const Tensor &t, const char *op);
+void priv_require_matrix(const Tensor &t,
+                         const std::source_location &where = std::source_location::current());
 
 } // namespace cora
 

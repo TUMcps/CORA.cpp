@@ -43,7 +43,7 @@ namespace cora {
 // sort and topk are stable: equal entries keep their order.
 Tensor Tensor::sort(int axis, bool descending) const {
     // 1. the backend sorts along the axis
-    return Tensor(impl_->sort(detail::axis_of(axis, ndim(), "sort"), descending));
+    return Tensor(impl_->sort(detail::axis_of(axis, ndim()), descending));
 }
 
 Tensor::Ptr Tensor::Impl::sort(int axis, bool descending) const {

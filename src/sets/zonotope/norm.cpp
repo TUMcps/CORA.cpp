@@ -72,7 +72,7 @@ Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
 Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
     // 1. only the upper bound is computed
     if (method != "ub") {
-        CORA_FAIL(Error::not_supported, "norm: the method '" + method + "' needs a " +
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs a " +
                                             (method == "exact" ? "mixed-integer" : "semidefinite") +
                                             " solver");
     }
@@ -80,7 +80,7 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
     if (elem_rank_ == 2) {
         if (type == Tensor::Norm::two) {
             CORA_FAIL(Error::wrong_value,
-                      "norm: the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
+                      "the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
         }
         return interval_impl().norm(type);
     }

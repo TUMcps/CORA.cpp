@@ -47,8 +47,7 @@ namespace {
 /// Raises if the inputs of PolyZonotope::cart_prod are wrong.
 void aux_check_inputs(const Zonotope &Z) {
     if (!(Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("cart_prod: the zonotope must be a single set"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the zonotope must be a single set"));
     }
 }
 

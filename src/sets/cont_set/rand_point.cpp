@@ -60,8 +60,8 @@ Tensor aux_fresh_points(const ContSet &S, int64_t num_samples) {
 /// Raises if the inputs of ContSet::rand_point are wrong.
 void aux_check_inputs(int64_t num_samples) {
     if (!(num_samples >= 0)) {
-        CORA_FAIL(Error::wrong_value, "rand_point: the number of points must be nonnegative, got " +
-                                          std::to_string(num_samples));
+        CORA_FAIL(Error::wrong_value,
+                  "the number of points must be nonnegative, got " + std::to_string(num_samples));
     }
 }
 

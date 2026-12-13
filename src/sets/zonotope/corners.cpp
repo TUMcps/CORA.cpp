@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(const Zonotope &Z) {
     const int64_t m = Z.nr_generators();
     if (!(m <= 30)) {
-        CORA_FAIL(Error::not_supported, "corners: " + std::to_string(m) + " generators give 2^" +
+        CORA_FAIL(Error::not_supported, std::to_string(m) + " generators give 2^" +
                                             std::to_string(m) +
                                             " corners, at most 30 generators are supported");
     }

@@ -8,7 +8,7 @@
 //
 // Syntax:
 //           Tensor E = derived::expm(A);
-//           detail::check_pair(a, b, "add");
+//           detail::check_pair(a, b);
 //
 // See also: tensor.h, derived.cpp, fused.cpp
 
@@ -25,6 +25,7 @@
 
 #include <array>
 #include <cstdint>
+#include <source_location>
 #include <utility>
 #include <vector>
 
@@ -33,14 +34,17 @@ namespace cora {
 namespace detail {
 
 /// An error unless a and b share backend, device and dtype; it says which is where.
-void check_pair(const Tensor &a, const Tensor &b, const char *op);
+void check_pair(const Tensor &a, const Tensor &b,
+                const std::source_location &where = std::source_location::current());
 
 /// The axis (negative counts from the end) of a tensor of `rank` axes, checked.
-int axis_of(int axis, int64_t rank, const char *op);
+int axis_of(int axis, int64_t rank,
+            const std::source_location &where = std::source_location::current());
 
 /// t as it may enter the not_differentiable `op`: detached, with a warning once per op (an error
-/// under GradientsScope), when it needs gradients; else t itself.
-Tensor without_gradient(TensorOp op, const Tensor &t);
+/// under GradientsScope) named after the operation at `where`, when it needs gradients; else t.
+Tensor without_gradient(TensorOp op, const Tensor &t,
+                        const std::source_location &where = std::source_location::current());
 
 /// Sets the thread pools of the compiled-in backends (libtorch) to `n`.
 void set_backend_threads(int n);

@@ -52,11 +52,10 @@ namespace {
 void aux_check_inputs(const Tol &tol, const Tensor &x, int64_t p) {
     // points of the p variables, and a valid tolerance
     if (!(is_vector(x, p))) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the points must be (..., " +
-                                                 std::to_string(p) + "), got the shape " +
-                                                 shape_text(x.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " + std::to_string(p) +
+                                                 "), got the shape " + shape_text(x.shape()));
     }
-    check_tol(tol, x.dtype(), "contains");
+    check_tol(tol, x.dtype());
 }
 
 } // namespace

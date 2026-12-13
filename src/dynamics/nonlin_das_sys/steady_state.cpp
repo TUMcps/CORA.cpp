@@ -65,7 +65,7 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_state("steady_state", x0, y0);
+        validate_state(x0, y0);
     }
 
     // 1. the iteration runs on columns: the states and the algebraic variables
@@ -82,7 +82,7 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
         }
     }
     // 4. no convergence
-    CORA_FAIL(Error::not_converged, "steady_state: Newton's method did not converge in 100 steps");
+    CORA_FAIL(Error::not_converged, "Newton's method did not converge in 100 steps");
 }
 
 } // namespace cora::dynamics

@@ -58,14 +58,13 @@ void aux_one_of(const std::string &field, const std::string &value,
         list += (list.empty() ? "" : ", ") + k;
     }
     CORA_FAIL(Error::wrong_field_value,
-              "NnVerifyOptions: the " + field + " '" + value + "' is unknown; known: " + list);
+              "the " + field + " '" + value + "' is unknown; known: " + list);
 }
 
 /// Fails unless the count is at least `least`.
 void aux_at_least(const std::string &field, double value, double least) {
     if (!(value >= least)) {
-        CORA_FAIL(Error::wrong_field_value,
-                  "NnVerifyOptions: " + field + " must be at least " + std::to_string(least));
+        CORA_FAIL(Error::wrong_field_value, field + " must be at least " + std::to_string(least));
     }
 }
 
@@ -85,9 +84,8 @@ void aux_check_strategies(const NnVerifyOptions &o) {
         aux_one_of("input_generator_heuristic", o.input_generator_heuristic, neuron);
     } else {
         if (o.neuron_split_heuristic != "none") {
-            CORA_FAIL(Error::wrong_field_value,
-                      "NnVerifyOptions: neuron splits need the latent-space verifier "
-                      "(bounding_method 'conzonotope')");
+            CORA_FAIL(Error::wrong_field_value, "neuron splits need the latent-space verifier "
+                                                "(bounding_method 'conzonotope')");
         }
     }
 }
@@ -183,14 +181,14 @@ void aux_check_pgd(const NnVerifyOptions &o) {
     // PGD's step sizes, decay and momentum
     for (const double f : o.pgd_step_sizes) {
         if (!(f > 0)) {
-            CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_step_sizes must be positive");
+            CORA_FAIL(Error::wrong_field_value, "pgd_step_sizes must be positive");
         }
     }
     if (!(o.pgd_step_decay > 0 && o.pgd_step_decay <= 1)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_step_decay must be in (0, 1]");
+        CORA_FAIL(Error::wrong_field_value, "pgd_step_decay must be in (0, 1]");
     }
     if (!(o.pgd_momentum >= 0 && o.pgd_momentum < 1)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_momentum must be in [0, 1)");
+        CORA_FAIL(Error::wrong_field_value, "pgd_momentum must be in [0, 1)");
     }
     // PGD's hops and polish
     aux_at_least("pgd_hops", double(o.pgd_hops), 0);
@@ -199,19 +197,18 @@ void aux_check_pgd(const NnVerifyOptions &o) {
     // each jump positive
     for (const double j : o.pgd_hop_jumps) {
         if (!(j > 0)) {
-            CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_hop_jumps must be positive");
+            CORA_FAIL(Error::wrong_field_value, "pgd_hop_jumps must be positive");
         }
     }
     aux_at_least("pgd_polish_steps", double(o.pgd_polish_steps), 0);
     aux_at_least("pgd_polish_keep", double(o.pgd_polish_keep), 1);
     aux_at_least("pgd_polish_every", double(o.pgd_polish_every), 1);
     if (!(o.pgd_polish_step > 0)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_polish_step must be positive");
+        CORA_FAIL(Error::wrong_field_value, "pgd_polish_step must be positive");
     }
     for (const double w : o.pgd_sign_windows) {
         if (!(w > 0)) {
-            CORA_FAIL(Error::wrong_field_value,
-                      "NnVerifyOptions: pgd_sign_windows must be positive");
+            CORA_FAIL(Error::wrong_field_value, "pgd_sign_windows must be positive");
         }
     }
 }
@@ -220,16 +217,16 @@ void aux_check_pgd(const NnVerifyOptions &o) {
 void aux_check_margins(const NnVerifyOptions &o) {
     // the folded properties' margin
     if (!(o.folded_margin > 0)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: folded_margin must be positive");
+        CORA_FAIL(Error::wrong_field_value, "folded_margin must be positive");
     }
     if (!(o.dual_step_size > 0)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: dual_step_size must be positive");
+        CORA_FAIL(Error::wrong_field_value, "dual_step_size must be positive");
     }
     if (!(o.alpha_step_size > 0)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: alpha_step_size must be positive");
+        CORA_FAIL(Error::wrong_field_value, "alpha_step_size must be positive");
     }
     if (!(o.attack_time_share >= 0 && o.attack_time_share <= 1)) {
-        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: attack_time_share must be in [0, 1]");
+        CORA_FAIL(Error::wrong_field_value, "attack_time_share must be in [0, 1]");
     }
 }
 

@@ -49,8 +49,7 @@ namespace {
 void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &cols) {
     const int64_t n = self.dim();
     if (!(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; }))) {
-        CORA_FAIL(Error::wrong_value,
-                  "select_cols: the positions must be in [0, " + std::to_string(n) + ")");
+        CORA_FAIL(Error::wrong_value, "the positions must be in [0, " + std::to_string(n) + ")");
     }
 }
 

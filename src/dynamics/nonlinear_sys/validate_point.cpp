@@ -3,11 +3,10 @@
 // Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
-//           sys.validate_point(op, x, u);
+//           sys.validate_point(x, u);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
-//           op - the name of the operation, for the message
 //           x - the point of the states, expected as a column (n, 1)
 //           u - the point of the inputs, expected as a column (m, 1); required if m > 0
 //
@@ -53,15 +52,13 @@ std::string aux_column_message(const Tensor &x, int64_t n, const std::string &wh
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::validate_point are wrong.
-void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
-                      const std::optional<Tensor> &u) {
+void aux_check_inputs(const Tensor &x, int64_t n, int64_t m, const std::optional<Tensor> &u) {
     if (!(priv_is_matrix(x, n, 1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  aux_column_message(x, n, std::string(op) + ": the point"));
+        CORA_FAIL(Error::dimension_mismatch, aux_column_message(x, n, "the point"));
     }
     if (!(m == 0 || (u && priv_is_matrix(*u, m, 1)))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(op) + ": the input must be a column (" + std::to_string(m) + ", 1)");
+                  std::string("the input must be a column (") + std::to_string(m) + ", 1)");
     }
 }
 
@@ -70,12 +67,11 @@ void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
 
 // ===========================================  MAIN  =========================================== //
 
-void NonlinearSys::validate_point(const char *op, const Tensor &x,
-                                  const std::optional<Tensor> &u) const {
+void NonlinearSys::validate_point(const Tensor &x, const std::optional<Tensor> &u) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(x, n_, op, m_, u);
+        aux_check_inputs(x, n_, m_, u);
     }
 }
 

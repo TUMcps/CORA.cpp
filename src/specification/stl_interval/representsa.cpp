@@ -52,9 +52,9 @@ namespace {
 
 /// Raises if the inputs of StlInterval::representsa are wrong.
 void aux_check_inputs(const Tol &tol, const std::string &type) {
-    check_tol(tol, "representsa");
+    check_tol(tol);
     if (!(type == "emptySet" || type == "stlInterval" || type == "point" || type == "origin")) {
-        CORA_FAIL(Error::not_supported, "representsa: the type '" + type + "' is not supported");
+        CORA_FAIL(Error::not_supported, "the type '" + type + "' is not supported");
     }
 }
 

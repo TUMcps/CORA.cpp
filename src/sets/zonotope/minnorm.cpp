@@ -50,7 +50,7 @@ namespace {
 void aux_check_inputs(const Tensor &c) {
     if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("minnorm: facets of one zonotope at a time; it supports a single "
+                  std::string("facets of one zonotope at a time; it supports a single "
                               "zonotope, not a batch"));
     }
 }

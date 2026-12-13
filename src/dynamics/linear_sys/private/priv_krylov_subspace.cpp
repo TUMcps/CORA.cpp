@@ -145,14 +145,14 @@ std::pair<std::vector<double>, std::vector<double>> priv_krylov_basis(const Arno
     return {std::move(V), std::move(H)};
 }
 
-void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error, const char *caller) {
+void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error) {
     // 1. a subspace within the tolerance is fine
     if (S.ok) {
         return;
     }
     // 2. any other is refused, with its order and bound
     CORA_FAIL(Error::not_converged,
-              std::string(caller) + ": the Krylov subspace of order " + std::to_string(S.order) +
+              std::string("the Krylov subspace of order ") + std::to_string(S.order) +
                   " has the error bound " + std::to_string(S.bound) + ", above krylov_error " +
                   std::to_string(krylov_error) + " (e^{t mu} of its growth rate mu is large)");
 }

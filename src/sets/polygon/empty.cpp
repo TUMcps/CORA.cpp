@@ -44,8 +44,7 @@ namespace {
 /// Raises if the inputs of Polygon::empty are wrong.
 void aux_check_inputs(int64_t n) {
     if (!(n == 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  "empty: a polygon is two-dimensional, got n = " + std::to_string(n));
+        CORA_FAIL(Error::wrong_value, "a polygon is two-dimensional, got n = " + std::to_string(n));
     }
 }
 

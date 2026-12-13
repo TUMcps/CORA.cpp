@@ -43,9 +43,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::is_full_dim are wrong.
-void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) {
-    check_tol(tol_arg, inf.dtype(), "is_full_dim");
-}
+void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) { check_tol(tol_arg, inf.dtype()); }
 
 } // namespace
 

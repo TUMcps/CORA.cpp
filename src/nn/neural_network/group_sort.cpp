@@ -82,7 +82,7 @@ Tensor aux_rows(const Tensor &groups, int64_t n) {
 void aux_check_inputs(int64_t group) {
     if (!(group >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "group_sort: the group size must be at least 1, got " + std::to_string(group));
+                  "the group size must be at least 1, got " + std::to_string(group));
     }
 }
 

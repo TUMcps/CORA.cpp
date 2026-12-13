@@ -39,7 +39,7 @@ namespace {
 /// Raises if the inputs of Zonotope::box are wrong.
 void aux_check_inputs(int64_t elem_rank) {
     if (!(elem_rank == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("box: not for a matrix zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
     }
 }
 

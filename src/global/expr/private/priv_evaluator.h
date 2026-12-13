@@ -69,7 +69,7 @@ struct Evaluator {
         if (n.op == ExprOp::var) {
             if (n.index >= static_cast<int>(x.size())) {
                 CORA_FAIL(Error::wrong_value,
-                          "cora: the expression uses a variable the point does not have");
+                          "the expression uses a variable the point does not have");
             }
             return x[n.index];
         }

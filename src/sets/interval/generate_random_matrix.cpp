@@ -111,12 +111,10 @@ void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
                       const std::optional<Tensor> &center,
                       const std::optional<Tensor> &max_radius) {
     if (!(!dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random_matrix: the dimension needs rows, columns >= 1"));
+        CORA_FAIL(Error::wrong_value, std::string("the dimension needs rows, columns >= 1"));
     }
     if (!(!max_radius || max_radius->min().item() >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random_matrix: max_radius must be nonnegative"));
+        CORA_FAIL(Error::wrong_value, std::string("max_radius must be nonnegative"));
     }
     // the given center and radius are matrices of one shape (a single radius is repeated)
     const std::optional<std::array<int64_t, 2>> n = aux_given_size(dimension, center, max_radius);
@@ -127,11 +125,10 @@ void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
     const Shape c_shape = center ? center->shape() : drawn;
     const Shape r_shape = max_radius && max_radius->numel() != 1 ? max_radius->shape() : drawn;
     if (!(c_shape.size() == 2 && c_shape == r_shape)) {
-        CORA_FAIL(
-            Error::wrong_input_in_constructor,
-            "generate_random_matrix: the center and the radius must be matrices of one shape, "
-            "got " +
-                shape_text(c_shape) + " and " + shape_text(r_shape));
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "the center and the radius must be matrices of one shape, "
+                  "got " +
+                      shape_text(c_shape) + " and " + shape_text(r_shape));
     }
 }
 

@@ -183,8 +183,8 @@ bool aux_unsupported(const std::string &method) {
 /// Raises if the order leaves fewer than `least` generators (`what` names the use).
 void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
     if (!(kept >= least)) {
-        CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
-                                          " leaves no generator" + what);
+        CORA_FAIL(Error::wrong_value,
+                  "the order " + format_number(order) + " leaves no generator" + what);
     }
 }
 
@@ -222,20 +222,16 @@ void aux_check_inputs(const std::string &method, double order, const Tensor &c) 
     // a method of CORA, then one this port has; an order; a single zonotope
     if (!(method == "yang" || method == "raghuraman" || method == "kochdumper" || method == "sum" ||
           aux_unsupported(method))) {
-        CORA_FAIL(Error::wrong_value,
-                  "reduce_under_approx: '" + method + "' is not a method of CORA");
+        CORA_FAIL(Error::wrong_value, "'" + method + "' is not a method of CORA");
     }
     if (aux_unsupported(method)) {
-        CORA_FAIL(Error::not_supported,
-                  "reduce_under_approx: the method '" + method + "' is not supported");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
     if (!(!std::isnan(order) && order > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "reduce_under_approx: the order must be positive, got " + format_number(order));
+        CORA_FAIL(Error::wrong_value, "the order must be positive, got " + format_number(order));
     }
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reduce_under_approx: it supports a single zonotope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single zonotope, not a batch"));
     }
 }
 

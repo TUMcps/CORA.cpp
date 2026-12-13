@@ -99,7 +99,7 @@ auto aux_evaluate_network(const py::object &layers, const LZ &Z, const std::stri
         } else if (kind == "tanh") {
             out.push_back(lean::NnLayer::tanh());
         } else {
-            CORA_FAIL(Error::wrong_value, "evaluate_network: unknown layer " + kind);
+            CORA_FAIL(Error::wrong_value, "unknown layer " + kind);
         }
     }
     // nnLayer.evaluateZonotope per layer at the poly_method
@@ -116,7 +116,7 @@ auto aux_linear_sys_reach(const lean::LinearSys &sys, const lean::Zonotope &init
     alg::Standard standard;
     standard.zonotope_order = 10;
     const alg::Standard a = fill(standard, rest);
-    refuse_leftovers(rest, field_names<alg::Standard>(), "lean reach");
+    refuse_leftovers(rest, field_names<alg::Standard>());
     return sys.reach(initial_set, t_final, a);
 }
 

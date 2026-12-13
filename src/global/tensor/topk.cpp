@@ -49,11 +49,11 @@ namespace cora {
 
 std::pair<Tensor, Tensor> Tensor::topk(int64_t k, int axis, bool largest) const {
     // 1. the axis, counted from the back if negative
-    const int a = detail::axis_of(axis, ndim(), "topk");
+    const int a = detail::axis_of(axis, ndim());
     // 2. k entries at most
     if (k < 0 || k > shape()[a]) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::topk: k = " + std::to_string(k) +
-                                          " is outside 0.." + std::to_string(shape()[a]));
+        CORA_FAIL(Error::wrong_value,
+                  "k = " + std::to_string(k) + " is outside 0.." + std::to_string(shape()[a]));
     }
     // 3. the backend selects
     const auto [values, indices] = impl_->topk(k, a, largest);

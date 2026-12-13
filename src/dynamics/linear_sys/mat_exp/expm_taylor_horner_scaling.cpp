@@ -134,24 +134,23 @@ void aux_check_inputs(const Interval &A, int64_t style, bool allow_expm, int64_t
                       int64_t scaling_exponent) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
     // the styles 0, 1, 2; 4 only where expm is one of them
     if (!(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4))) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm: the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +
-                      std::string(allow_expm ? " or 4 (expm)" : "") + ", got " +
-                      std::to_string(style));
+        CORA_FAIL(Error::wrong_value, "the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +
+                                          std::string(allow_expm ? " or 4 (expm)" : "") + ", got " +
+                                          std::to_string(style));
     }
     // Horner divides by the order
     const int64_t lowest = style == 1 || style == 2 ? 1 : 0;
     if (!(max_order >= lowest)) {
-        CORA_FAIL(Error::wrong_value, "expm: the order must be at least " + std::to_string(lowest) +
+        CORA_FAIL(Error::wrong_value, "the order must be at least " + std::to_string(lowest) +
                                           ", got " + std::to_string(max_order));
     }
     if (!(scaling_exponent >= 0 && scaling_exponent <= 20)) {
-        CORA_FAIL(Error::wrong_value, "expm: the scaling exponent must be in 0..20, got " +
-                                          std::to_string(scaling_exponent));
+        CORA_FAIL(Error::wrong_value,
+                  "the scaling exponent must be in 0..20, got " + std::to_string(scaling_exponent));
     }
 }
 

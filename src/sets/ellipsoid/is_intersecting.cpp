@@ -59,9 +59,9 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Tensor &p) {
-    check_tol(tol_arg, Q.dtype(), "is_intersecting");
+    check_tol(tol_arg, Q.dtype());
     if (!(p.defined() && is_vector(p, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the points must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
@@ -75,15 +75,14 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_arg,
                       const Tensor &Q) {
     if (!(Q.ndim() == 2 && S.Q().ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_intersecting: it supports single ellipsoids, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single ellipsoids, not a batch"));
     }
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the ellipsoids differ in dimension, " +
-                      std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the ellipsoids differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
     }
-    check_tol(tol_arg, Q.dtype(), "is_intersecting");
+    check_tol(tol_arg, Q.dtype());
 }
 
 } // namespace
@@ -132,8 +131,7 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
         return contains(S.q_, "exact", tol).all();
     }
     // 6. not supported
-    CORA_FAIL(Error::not_supported,
-              "is_intersecting: the distance of two ellipsoids needs a solver");
+    CORA_FAIL(Error::not_supported, "the distance of two ellipsoids needs a solver");
 }
 
 } // namespace cora::sets

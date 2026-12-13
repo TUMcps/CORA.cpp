@@ -69,6 +69,7 @@
 #include "cora/global/options_by_name.h"
 #include "cora/global/registry.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/specification/specification.h"
@@ -450,7 +451,7 @@ struct Caller {
                     const std::string &doc = "", bool replace = false,
                     std::source_location where = std::source_location::current()) const {
         const Owner owner = owner_of<Op>();
-        const std::string label = owner.name() + ": alg '" + name + "'";
+        const std::string label = "alg '" + name + "'";
         const std::string description = doc.empty() ? first_sentence(type_label(typeid(A))) : doc;
         register_entry(
             owner, name,
@@ -517,8 +518,10 @@ inline constexpr detail::Registrar<A, std::make_index_sequence<std::tuple_size_v
 /// unknown name or option raises Error::wrong_value with the names there are.
 template <class Op>
 typename Op::Alg algorithm_by_name(const std::string &name, const Options &options = {}) {
-    // 1. the entry of the name, for this class or one of its bases
+    // 1. the entry of the name, for this class or one of its bases; the messages name the call
     const Owner owner = owner_of<Op>();
+    const std::string called = owner.name();
+    const cora::detail::NamedCall named(called.c_str());
     const AlgorithmEntry entry = algorithm_registry().find(owner, name);
     // 2. its factory for this overload
     const AlgorithmFactory<typename Op::Alg> *make = entry.factory<typename Op::Alg>();
@@ -534,9 +537,11 @@ typename Op::Alg algorithm_by_name(const std::string &name, const Options &optio
 /// name. An unknown name or option raises Error::wrong_value with the names there are.
 template <class... Ops, class Call>
 decltype(auto) call_by_name(std::string_view name, const Options &options, const Call &call) {
-    // 1. the entry of the name, for this class or one of its bases
+    // 1. the entry of the name, for this class or one of its bases; the messages name the call
     using First = std::tuple_element_t<0, std::tuple<Ops...>>;
     const Owner owner = owner_of<First>();
+    const std::string called = owner.name();
+    const cora::detail::NamedCall named(called.c_str());
     const AlgorithmEntry entry = algorithm_registry().find(owner, std::string(name));
     // 2. result: the operation with the algorithm of the first operation that has a factory
     return detail::call_first<Ops...>(owner, std::string(name), entry, options, call);

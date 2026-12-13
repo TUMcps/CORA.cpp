@@ -107,9 +107,8 @@ void aux_steps(ReachSet<> &out, LinParamStep R, const LinParamStandard &options,
 /// Raises if the horizon is below one step.
 void aux_check_horizon(const ReachProblem<> &problem, const LinParamStandard &options) {
     if (!(problem.t_final >= options.time_step)) {
-        CORA_FAIL(Error::wrong_value,
-                  "reach: t_final must be finite and at least one time_step, got " +
-                      std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value, "t_final must be finite and at least one time_step, got " +
+                                          std::to_string(problem.t_final));
     }
 }
 

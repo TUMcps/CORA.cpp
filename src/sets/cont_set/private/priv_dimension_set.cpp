@@ -1,7 +1,7 @@
 // priv_dimension_set - why a lift of a set given by its dimension alone is refused
 //
 // Syntax:
-//           check_lift(n, N, dims, "lift");
+//           check_lift(n, N, dims);
 //
 // Inputs:
 //           n - the dimension of the set
@@ -31,26 +31,24 @@ namespace cora::sets::detail {
 
 // ===========================================  MAIN  =========================================== //
 
-void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims, const char *operation) {
-    // 1. the message prefix
-    const std::string name = std::string(operation) + ": ";
-    // 2. the larger space is not smaller than the set
+void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
+    // 1. the larger space is not smaller than the set
     if (N < n) {
-        CORA_FAIL(Error::wrong_value, name + "the space of " + std::to_string(N) +
+        CORA_FAIL(Error::wrong_value, "the space of " + std::to_string(N) +
                                           " dimensions must not be smaller than the set of " +
                                           std::to_string(n));
     }
-    // 3. one position per dimension of the set
+    // 2. one position per dimension of the set
     if (static_cast<int64_t>(dims.size()) != n) {
-        CORA_FAIL(Error::wrong_value,
-                  name + "one position per dimension of the set is needed, got " +
-                      std::to_string(dims.size()) + " for " + std::to_string(n));
+        CORA_FAIL(Error::wrong_value, "one position per dimension of the set is needed, got " +
+                                          std::to_string(dims.size()) + " for " +
+                                          std::to_string(n));
     }
-    // 4. every position lies in the larger space
+    // 3. every position lies in the larger space
     for (const int64_t d : dims) {
         if (d < 0 || d >= N) {
-            CORA_FAIL(Error::wrong_value, name + "the position " + std::to_string(d) +
-                                              " is not in [0, " + std::to_string(N) + ")");
+            CORA_FAIL(Error::wrong_value, "the position " + std::to_string(d) + " is not in [0, " +
+                                              std::to_string(N) + ")");
         }
     }
 }

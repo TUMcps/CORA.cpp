@@ -89,8 +89,7 @@ Exponents aux_remaining_exponents(const Exponents &E, const std::vector<std::siz
 void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t> &id) {
     if (!(std::all_of(ids.begin(), ids.end(),
                       [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("rm_id: ids must only contain identifiers of the set"));
+        CORA_FAIL(Error::wrong_value, std::string("ids must only contain identifiers of the set"));
     }
 }
 

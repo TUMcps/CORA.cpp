@@ -47,7 +47,7 @@ void aux_check_inputs(const torch::Tensor &reward, const torch::Tensor &terminat
     if (!(q.dim() == 2 && q.size(1) == 1 && reward.numel() == q.size(0) &&
           terminated.numel() == q.size(0))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("td_target: the rewards and flags are (B) and the values (B, 1)"));
+                  std::string("the rewards and flags are (B) and the values (B, 1)"));
     }
 }
 

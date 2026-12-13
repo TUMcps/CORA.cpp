@@ -56,7 +56,7 @@ bool aux_known(const std::string &dtype) {
 
 /// The message of an unknown dtype.
 std::string aux_unknown(const std::string &dtype) {
-    return "lean: unknown dtype '" + dtype +
+    return "unknown dtype '" + dtype +
            "'; use 'binary64', 'ieee:<format>', 'dyadic:<p>', "
            "'fixedpoint:<f>', 'float' or 'nearest'";
 }
@@ -78,7 +78,7 @@ Process oracle_process;
 const char *aux_command() {
     const char *command = std::getenv("CORACPP_ORACLE");
     if (!command || !*command) {
-        CORA_FAIL(Error::special_error, "lean: set CORACPP_ORACLE to the command that starts the "
+        CORA_FAIL(Error::special_error, "set CORACPP_ORACLE to the command that starts the "
                                         "CORALean oracle, e.g. 'cd CORALean && lake exe oracle'");
     }
     return command;
@@ -93,7 +93,7 @@ void aux_start(Process &oracle) {
     HANDLE child_in, parent_out, parent_in, child_out;
     if (!CreatePipe(&child_in, &parent_out, &inheritable, 0) ||
         !CreatePipe(&parent_in, &child_out, &inheritable, 0)) {
-        CORA_FAIL(Error::special_error, "lean: cannot create pipes");
+        CORA_FAIL(Error::special_error, "cannot create the pipes to the oracle");
     }
     // the parent's ends must not be inherited by the child
     SetHandleInformation(parent_out, HANDLE_FLAG_INHERIT, 0);
@@ -110,7 +110,7 @@ void aux_start(Process &oracle) {
     std::string mutable_command = command;
     if (!CreateProcessA(nullptr, mutable_command.data(), nullptr, nullptr, TRUE, 0, nullptr,
                         nullptr, &startup, &info)) {
-        CORA_FAIL(Error::special_error, "lean: cannot start the oracle process: " + command);
+        CORA_FAIL(Error::special_error, "cannot start the oracle process: " + command);
     }
     CloseHandle(child_in);
     CloseHandle(child_out);
@@ -135,11 +135,11 @@ void aux_start(Process &oracle) {
     const char *command = aux_command();
     int to_child[2], from_child[2];
     if (pipe(to_child) || pipe(from_child)) {
-        CORA_FAIL(Error::special_error, "lean: cannot create pipes");
+        CORA_FAIL(Error::special_error, "cannot create the pipes to the oracle");
     }
     oracle.pid = fork();
     if (oracle.pid < 0) {
-        CORA_FAIL(Error::special_error, "lean: cannot start the oracle process");
+        CORA_FAIL(Error::special_error, "cannot start the oracle process");
     }
     if (oracle.pid == 0) {
         dup2(to_child[0], 0);
@@ -170,7 +170,7 @@ std::string aux_read_line(Process &oracle) {
         line += static_cast<char>(ch);
     }
     if (ch == EOF && line.empty()) {
-        CORA_FAIL(Error::special_error, "lean: the oracle process ended without answering");
+        CORA_FAIL(Error::special_error, "the oracle process ended without answering");
     }
     if (!line.empty() && line.back() == '\r') {
         line.pop_back();
@@ -248,7 +248,7 @@ Json call(const Json &request) {
     const Json *error = response.find("error");
     if (!ok || (!ok->boolean && error)) {
         const std::string message = error ? error->text : "no message";
-        CORA_FAIL(Error::special_error, "lean: the oracle failed: " + message);
+        CORA_FAIL(Error::special_error, "the oracle failed: " + message);
     }
     return response;
 }

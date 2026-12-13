@@ -47,7 +47,7 @@ namespace {
 /// Raises if the inputs of PolyZonotope::restore_id are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids) {
     if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size())) {
-        CORA_FAIL(Error::wrong_value, std::string("restore_id: ids must not contain duplicates"));
+        CORA_FAIL(Error::wrong_value, std::string("ids must not contain duplicates"));
     }
 }
 

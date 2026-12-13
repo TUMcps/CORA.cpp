@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(const Zonotope &Z) {
     if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("Capsule: a zonotope converts one at a time, not as a batch"));
+                  std::string("a zonotope converts one at a time, not as a batch"));
     }
 }
 

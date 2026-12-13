@@ -45,7 +45,7 @@ namespace cora {
 
 Tensor Tensor::reduce(Reduce op, int axis, bool keepdims) const {
     // 1. the axis, counted from the back if negative
-    const int a = detail::axis_of(axis, ndim(), "reduce");
+    const int a = detail::axis_of(axis, ndim());
     // 2. the index of the extreme has no gradient
     if (op == Reduce::argmax || op == Reduce::argmin) {
         const TensorOp which = op == Reduce::argmax ? TensorOp::argmax : TensorOp::argmin;

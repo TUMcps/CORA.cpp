@@ -42,7 +42,7 @@ std::vector<Zonotope> zonotopes_of(const py::handle &list) {
     for (const py::handle &o : py::reinterpret_borrow<py::sequence>(list)) {
         if (!py::isinstance<Zonotope>(o)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "ZonoBundle: the first input argument has to be a list of Zonotope objects.");
+                      "the first input argument has to be a list of Zonotope objects.");
         }
         out.push_back(py::cast<Zonotope>(o));
     }

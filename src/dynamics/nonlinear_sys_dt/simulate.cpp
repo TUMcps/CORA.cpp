@@ -103,14 +103,13 @@ aux_run(const NonlinearSysDT &self, const SimulationProblem &problem, int steps)
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
 void aux_check_steps(int steps, double time_step, const SimulationProblem &problem) {
     if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: the final time has to be a multiple of the "
-                              "sampling time"));
+        CORA_FAIL(Error::wrong_value, std::string("the final time has to be a multiple of the "
+                                                  "sampling time"));
     }
     const std::size_t needed = std::size_t(steps) + (problem.with_output ? 1 : 0);
     if (!(!problem.input_signal || problem.input_signal->size() == needed)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: input_signal must hold one input per " +
+                  "input_signal must hold one input per " +
                       std::string(problem.with_output ? "time point" : "step") + " (" +
                       std::to_string(needed) + ")");
     }
@@ -120,20 +119,18 @@ void aux_check_steps(int steps, double time_step, const SimulationProblem &probl
 void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
                       const SimulationProblem &problem, double time_step) {
     if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
-                                                 std::to_string(self.dim()) + ")");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the start points must be rows (N, " + std::to_string(self.dim()) + ")");
     }
     if (!(m > 0 || (!problem.input && !problem.input_signal))) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("simulate: the system has no inputs; leave input empty"));
+        CORA_FAIL(Error::not_supported, std::string("the system has no inputs; leave input empty"));
     }
     if (!(!(problem.input && problem.input_signal))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: give input or input_signal, not both"));
+        CORA_FAIL(Error::wrong_value, std::string("give input or input_signal, not both"));
     }
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
     aux_check_steps(aux_steps(problem, time_step), time_step, problem);
 }

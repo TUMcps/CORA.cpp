@@ -88,7 +88,7 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
     // a shade or a palette index is a positive integer, as CORA's
     if (name == "reachSet" || name == "next") {
         if (cidx < 1 || num_colors < 1) {
-            CORA_FAIL(Error::wrong_value, "cora_color: the color index and the number of colors "
+            CORA_FAIL(Error::wrong_value, "the color index and the number of colors "
                                           "must be at least 1, got " +
                                               std::to_string(cidx) + " and " +
                                               std::to_string(num_colors));
@@ -96,7 +96,7 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
     }
     if (name == "reachSet") {
         if (cidx > num_colors) {
-            CORA_FAIL(Error::wrong_value, "cora_color: the color index must not exceed the number "
+            CORA_FAIL(Error::wrong_value, "the color index must not exceed the number "
                                           "of colors");
         }
         // the first and last color are the extremes
@@ -124,7 +124,7 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
             return palette[i].second;
         }
     }
-    CORA_FAIL(Error::wrong_value, "cora_color: not a CORA color: '" + identifier +
+    CORA_FAIL(Error::wrong_value, "not a CORA color: '" + identifier +
                                       "' is not a CORA color; see the "
                                       "list in cora/global/plot/color.h");
 }
@@ -134,7 +134,7 @@ std::vector<std::string> aux_color_parts(const std::string &identifier) {
     const std::vector<std::string> parts = aux_split(identifier);
     if (parts.size() < 2 || parts[0] != "CORA") {
         CORA_FAIL(Error::wrong_value,
-                  "cora_color: not a CORA color: '" + identifier +
+                  "not a CORA color: '" + identifier +
                       "' is not a CORA color; use \"CORA:<name>\", e.g. \"CORA:blue\"");
     }
     return parts;
@@ -151,8 +151,8 @@ Color aux_variant(Color c, const std::string &variant, double alpha) {
     } else if (variant == "dark") {
         mix(0.0);
     } else if (variant != "none") {
-        CORA_FAIL(Error::wrong_value, "cora_color: unknown color variant '" + variant +
-                                          "'; use \":light\" or \":dark\"");
+        CORA_FAIL(Error::wrong_value,
+                  "unknown color variant '" + variant + "'; use \":light\" or \":dark\"");
     }
     return c;
 }

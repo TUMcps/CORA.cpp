@@ -59,9 +59,9 @@ bool aux_members_equal(const ZonoBundle &bundle, const ZonoBundle &S, double tol
 
 /// Raises if the inputs of ZonoBundle::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z, const ZonoBundle &S) {
-    check_tol(tol_arg, Z.front().center().dtype(), "isequal");
-    priv_check_batch(Z.front().center().expand_dims(-1), "isequal");
-    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "isequal");
+    check_tol(tol_arg, Z.front().center().dtype());
+    priv_check_batch(Z.front().center().expand_dims(-1));
+    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1));
 }
 
 } // namespace

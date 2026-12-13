@@ -46,7 +46,7 @@ Polytope polytope_of(const py::object &first, const py::object &b, const py::obj
                      const py::object &be) {
     if (Ae.is_none() != be.is_none()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Polytope: give the equality matrix and the offset together");
+                  "give the equality matrix and the offset together");
     }
     if (py::isinstance<Interval>(first)) {
         return Polytope(py::cast<Interval>(first));
@@ -75,7 +75,7 @@ Polytope polytope_arg(const py::handle &o) {
     if (py::isinstance<Interval>(o)) {
         return Polytope(py::cast<Interval>(o));
     }
-    CORA_FAIL(Error::wrong_value, "cora: expected a Polytope or an Interval");
+    CORA_FAIL(Error::wrong_value, "expected a Polytope or an Interval");
 }
 
 /// A Polytope from Python arguments.

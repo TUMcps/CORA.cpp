@@ -40,7 +40,7 @@ namespace cora {
 
 Tensor Tensor::matmul(const Tensor &o) const {
     // 1. both operands are on one backend
-    detail::check_pair(*this, o, "matmul");
+    detail::check_pair(*this, o);
     // 2. the backend multiplies
     return Tensor(impl_->matmul(*o.impl_));
 }

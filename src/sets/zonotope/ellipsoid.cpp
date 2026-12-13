@@ -57,11 +57,11 @@ namespace {
 void aux_check_inputs(const Zonotope &Z, const std::string &method) {
     if (!(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
           method == "inner:exact" || method == "inner:norm")) {
-        CORA_FAIL(Error::wrong_value, "Ellipsoid: unknown method '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("Ellipsoid: a zonotope converts one at a time, not as a batch"));
+                  std::string("a zonotope converts one at a time, not as a batch"));
     }
 }
 
@@ -71,8 +71,7 @@ void aux_require_independent(const Tensor &G, int64_t n) {
     if (!(G.size(-2) == n && G.matrix_rank() == n)) {
         CORA_FAIL(
             Error::not_supported,
-            std::string(
-                "Ellipsoid: only a zonotope of n independent generators converts without an SDP"));
+            std::string("only a zonotope of n independent generators converts without an SDP"));
     }
 }
 

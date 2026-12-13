@@ -39,7 +39,7 @@ namespace cora {
 
 Tensor Tensor::matrix_transpose() const {
     // 1. a matrix is needed
-    priv_require_matrix(*this, "matrix_transpose");
+    priv_require_matrix(*this);
     // 2. the axes in order
     std::vector<int> axes(static_cast<std::size_t>(ndim()));
     // 3. the identity permutation

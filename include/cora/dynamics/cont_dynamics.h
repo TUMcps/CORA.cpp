@@ -170,11 +170,11 @@ constexpr Uses operator|(Uses a, Uses b) {
 /// Fails if the problem sets a field that the system of `op` does not use (an input of its own
 /// would otherwise be ignored without a word); called where the entry point checks.
 template <class S>
-void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
+void reject_unused(const ReachProblem<S> &p, Uses uses) {
     const auto reject = [&](bool set, Uses u, const char *name) {
         if (set && (static_cast<unsigned>(uses) & static_cast<unsigned>(u)) == 0) {
             CORA_FAIL(Error::not_supported,
-                      std::string(op) + ": the system does not use the field " + name);
+                      std::string("the system does not use the field ") + name);
         }
     };
     reject(p.disturbance_set.has_value(), Uses::disturbance_set, "disturbance_set");

@@ -59,12 +59,12 @@ namespace {
 void aux_check_inputs(const Tensor &B, int64_t n, const std::optional<Tensor> &C) {
     if (!(B.shape().size() == 2 && B.shape()[0] == n)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinearSys: B must be a matrix (n, m) with the n = " + std::to_string(n) +
+                  "B must be a matrix (n, m) with the n = " + std::to_string(n) +
                       " rows of A, got the shape " + shape_text(B.shape()));
     }
     if (!(!C || (C->shape().size() == 2 && C->shape()[1] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinearSys: C must be a matrix (p, n) with the n = " + std::to_string(n) +
+                  "C must be a matrix (p, n) with the n = " + std::to_string(n) +
                       " columns of A, got the shape " + shape_text(C->shape()));
     }
 }
@@ -91,8 +91,7 @@ bool aux_square(const Tensor &A) {
 void aux_check_inputs(const Tensor &A_) {
     if (!(A_.defined() && aux_square(A_))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinearSys: A must be a square matrix (..., n, n), got the shape " +
-                      shape_text(A_.shape()));
+                  "A must be a square matrix (..., n, n), got the shape " + shape_text(A_.shape()));
     }
 }
 
@@ -101,15 +100,14 @@ void aux_check_system_matrices(const Tensor &A_) {
     // A square, B with the rows of A, C with its columns
     if (!(A_.defined() && aux_square(A_))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinearSys: A must be a square matrix (..., n, n), got the shape " +
-                      shape_text(A_.shape()));
+                  "A must be a square matrix (..., n, n), got the shape " + shape_text(A_.shape()));
     }
 }
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.
 void aux_check_inputs(const std::shared_ptr<const SparseMatrix> &A_sparse) {
     if (!(A_sparse->rows() == A_sparse->cols())) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "LinearSys: A must be square, got " +
+        CORA_FAIL(Error::wrong_input_in_constructor, "A must be square, got " +
                                                          std::to_string(A_sparse->rows()) + " x " +
                                                          std::to_string(A_sparse->cols()));
     }

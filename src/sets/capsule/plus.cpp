@@ -55,7 +55,7 @@ namespace {
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the capsules differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -64,7 +64,7 @@ void aux_check_inputs(const Capsule &self, const Capsule &S) {
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Tensor &v) {
     if (!(is_vector(v, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the point must be a vector of the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the point must be a vector of the dimension " +
                                                  std::to_string(self.dim()) + ", got the shape " +
                                                  shape_text(v.shape()));
     }
@@ -73,7 +73,7 @@ void aux_check_inputs(const Capsule &self, const Tensor &v) {
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Interval &I) {
     if (!(I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the interval differs in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the interval differs in dimension, " +
                                                  std::to_string(I.dim()) + " and " +
                                                  std::to_string(self.dim()));
     }

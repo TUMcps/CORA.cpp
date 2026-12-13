@@ -36,8 +36,7 @@ namespace cora {
 double Tensor::item() const {
     // 1. there is one entry
     if (numel() != 1) {
-        CORA_FAIL(Error::wrong_value,
-                  "CoraTensor::item: needs one entry, got " + priv_text(shape()));
+        CORA_FAIL(Error::wrong_value, "needs one entry, got " + priv_text(shape()));
     }
     // 2. the entry
     return data()[0];

@@ -45,8 +45,7 @@ namespace {
 /// Raises if the inputs of Polytope::complement are wrong.
 void aux_check_inputs(const Tensor &like) {
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("complement: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 
@@ -79,7 +78,7 @@ Polytope Polytope::complement() const {
         return empty(dim());
     }
     // 6. not supported
-    CORA_FAIL(Error::not_supported, "complement: it is supported for a single inequality, the "
+    CORA_FAIL(Error::not_supported, "it is supported for a single inequality, the "
                                     "empty set and the whole space only");
 }
 

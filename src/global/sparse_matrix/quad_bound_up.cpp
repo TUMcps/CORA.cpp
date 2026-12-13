@@ -54,9 +54,9 @@ double aux_absolute(double a) { return a <= -a ? -a : a; }
 /// Raises if the inputs of SparseMatrix::quad_bound_up are wrong.
 void aux_check_inputs(int64_t rows, int64_t cols) {
     if (!(rows == cols)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "SparseMatrix::quad_bound_up: a square matrix is needed, got " +
-                      std::to_string(rows) + " x " + std::to_string(cols));
+        CORA_FAIL(Error::dimension_mismatch, "a square matrix is needed, got " +
+                                                 std::to_string(rows) + " x " +
+                                                 std::to_string(cols));
     }
 }
 

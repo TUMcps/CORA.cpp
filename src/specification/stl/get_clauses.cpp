@@ -57,8 +57,7 @@ void aux_split(const Stl &phi, StlKind kind, std::vector<Stl> &list) {
 /// Raises if the inputs of Stl::get_clauses are wrong.
 void aux_check_inputs(const std::string &type) {
     if (!(type == "cnf" || type == "dnf")) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("get_clauses: the type must be \"cnf\" or \"dnf\""));
+        CORA_FAIL(Error::wrong_value, std::string("the type must be \"cnf\" or \"dnf\""));
     }
 }
 

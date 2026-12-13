@@ -90,7 +90,7 @@ void aux_inexact_answer() {
     answer.set("E", lean::Interval(Interval(test::vec({0.0}), test::vec({1.0}))).to_json());
     test::check(!lean::Polytope::from_json(dtype, answer).exact(), "an answer with an error");
     test::check(test::raises([&] { lean::Polytope::from_json(dtype, answer).gather(); },
-                             Error::wrong_value, "lean: the oracle's polytope"),
+                             Error::wrong_value, "Polytope.gather: the oracle's polytope"),
                 "gather: a nonempty error interval");
 }
 

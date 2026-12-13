@@ -1,14 +1,13 @@
 // priv_trace - a sampled trace of states read against the variables of a formula
 //
 // Syntax:
-//           StlTrace tr = priv_trace(phi, x, t, "robustness");
+//           StlTrace tr = priv_trace(phi, x, t);
 //           double v = priv_eval(e, tr.names, tr.row(i));
 //
 // Inputs:
 //           phi - the formula
 //           x - the states (m, n), one per row
 //           t - the m times
-//           op - the name of the operation, for messages
 //
 // Outputs:
 //           tr - the checked trace with the names of its columns
@@ -48,7 +47,7 @@ struct StlTrace {
 std::vector<std::string> priv_trace_names(const Stl &phi);
 
 /// The trace of x and t read for phi; Error::wrong_value if the sizes do not fit the formula.
-StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &t, const char *op);
+StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &t);
 
 /// The value of the expression at a state, the variables read by their column in names.
 double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const double *state);

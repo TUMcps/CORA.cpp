@@ -56,7 +56,7 @@ bool StlExpr::is_linear() const {
         return false;
     }
     // 2. any other kind is a bug
-    CORA_FAIL(Error::report_to_dev, "is_linear: an unknown expression kind");
+    CORA_FAIL(Error::report_to_dev, "an unknown expression kind");
 }
 
 } // namespace cora::specification

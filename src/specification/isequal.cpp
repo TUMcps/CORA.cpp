@@ -4,9 +4,9 @@
 // window up to tol, the same locations and equal sets (cora::sets::isequal with tol). Two logic
 // specifications are equal if their formulas are (the times inside a formula exactly) and their
 // windows, up to tol, and locations are the same. A custom predicate cannot be compared
-// (Error::not_supported). Two lists are equal
-// if they have the same length and every specification of the first has its own equal one in the
-// second, in any order.
+// (Error::not_supported; in a list, the error names its position). Two lists are equal if they have
+// the same length and every specification of the first has its own equal one in the second, in any
+// order.
 //
 // Syntax:
 //           res = spec1.isequal(spec2);
@@ -30,6 +30,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   08-December-2026
+//                13-December-2026 (a list is checked up front, #497)
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -59,10 +60,24 @@ namespace {
 
 /// Raises if the tolerance is negative, or a predicate is to be compared.
 void aux_check_inputs(const Tol &tol, SpecType type, SpecType other) {
-    check_tol(tol, "isequal");
+    check_tol(tol);
     if (!(type != SpecType::custom && other != SpecType::custom)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("isequal: custom predicates cannot be compared"));
+        CORA_FAIL(Error::not_supported, std::string("custom predicates cannot be compared"));
+    }
+}
+
+/// Raises if the tolerance is negative, or a list holds a predicate, named by its position.
+void aux_check_inputs(const Tol &tol, const std::vector<Specification> &specs1,
+                      const std::vector<Specification> &specs2) {
+    check_tol(tol);
+    for (const auto *specs : {&specs1, &specs2}) {
+        for (std::size_t k = 0; k < specs->size(); ++k) {
+            if (!((*specs)[k].type() != SpecType::custom)) {
+                CORA_FAIL(Error::not_supported, "specification " + std::to_string(k) + " of the " +
+                                                    (specs == &specs1 ? "first" : "second") +
+                                                    " list: custom predicates cannot be compared");
+            }
+        }
     }
 }
 
@@ -95,7 +110,7 @@ bool Specification::isequal(const Specification &other, Tol tol) const {
     if (type_ == SpecType::logic) {
         return formula_->isequal(*other.formula_);
     }
-    // 5. the sets check their operands
+    // 5. the classes of the sets check what only they know
     checks.hand_over();
     // 6. the same set
     return cora::sets::isequal(set_->get(), other.set_->get(), tol);
@@ -105,8 +120,11 @@ bool isequal(const std::vector<Specification> &specs1, const std::vector<Specifi
              Tol tol) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(tol, specs1, specs2);
+    }
 
-    // 1. each pair checks its own operands
+    // 1. the classes of the sets check what only they know, pair by pair
     checks.hand_over();
     // 2. lists of different length differ
     if (specs1.size() != specs2.size()) {

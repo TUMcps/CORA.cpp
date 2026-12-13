@@ -171,7 +171,7 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tens
     // 8. an error beyond the largest allowed would split the set
     if (g.perf > 1) {
         CORA_FAIL(Error::not_supported,
-                  "reach: the linearization error exceeds max_error_x or max_error_y, where CORA "
+                  "the linearization error exceeds max_error_x or max_error_y, where CORA "
                   "splits the set; its split reads an undefined variable and aborts, and is not "
                   "ported");
     }

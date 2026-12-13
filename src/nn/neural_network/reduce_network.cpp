@@ -241,8 +241,8 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
         // bisect the tolerance until the rate is met (or once, without a rate)
         for (int round = 0;; ++round) {
             if (round >= kMaxSearches) {
-                CORA_FAIL(Error::not_converged, "compute_reduced_network: the rate of layer " +
-                                                    std::to_string(j) + " was not reached");
+                CORA_FAIL(Error::not_converged,
+                          "the rate of layer " + std::to_string(j) + " was not reached");
             }
             --searches;
             std::tie(merged, used) = aux_merge(lo, hi, buckets, tol_j);
@@ -345,12 +345,12 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
 /// negative.
 void aux_check_inputs(const Zonotope &X, int64_t input_dim, int64_t min_searches) {
     if (!(X.dim() == input_dim && X.center().ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "compute_reduced_network: the set must be a single zonotope of dimension " +
-                      std::to_string(input_dim) + ", got dimension " + std::to_string(X.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the set must be a single zonotope of dimension " +
+                                                 std::to_string(input_dim) + ", got dimension " +
+                                                 std::to_string(X.dim()));
     }
     if (!(min_searches >= 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("compute_reduced_network: min_searches >= 0"));
+        CORA_FAIL(Error::wrong_value, std::string("min_searches >= 0"));
     }
 }
 
@@ -362,7 +362,7 @@ void aux_check_activations(const std::vector<Activation> &activations) {
               a == Activation::exp || a == Activation::softplus ||
               (a == Activation::identity && k + 1 == activations.size()))) {
             CORA_FAIL(Error::not_supported,
-                      std::string("compute_reduced_network: the activations must be ReLU, "
+                      std::string("the activations must be ReLU, "
                                   "sigmoid, tanh, exp or softplus (the last may be none)"));
         }
     }
@@ -373,10 +373,10 @@ void aux_check_rates(const std::vector<double> &bucket_tol, const std::vector<do
                      std::size_t layers) {
     for (const std::vector<double> *values : {&bucket_tol, &rate}) {
         if (!(values->size() <= 1 || values->size() == layers)) {
-            CORA_FAIL(Error::wrong_value,
-                      "compute_reduced_network: BucketTol and ReductionRate take one value or one "
-                      "per layer (" +
-                          std::to_string(layers) + "), got " + std::to_string(values->size()));
+            CORA_FAIL(Error::wrong_value, "BucketTol and ReductionRate take one value or one "
+                                          "per layer (" +
+                                              std::to_string(layers) + "), got " +
+                                              std::to_string(values->size()));
         }
     }
 }
@@ -384,7 +384,7 @@ void aux_check_rates(const std::vector<double> &bucket_tol, const std::vector<do
 /// Raises if the input interval has a negative entry (input compression needs a positive input).
 void aux_check_positive(const Box &box) {
     if (!(!box.first.less(box.first.zeros_like()).any(0).item())) {
-        CORA_FAIL(Error::special_error, std::string("compute_reduced_network: the input has to be "
+        CORA_FAIL(Error::special_error, std::string("the input has to be "
                                                     "positive for input compression."));
     }
 }

@@ -49,8 +49,8 @@ namespace {
 /// Raises if the inputs of PolyLevelSet::get_subset are wrong.
 void aux_check_inputs(int64_t k, int64_t p) {
     if (!(k >= 0 && k < p)) {
-        CORA_FAIL(Error::wrong_value, "get_subset: the factor " + std::to_string(k) +
-                                          " is not in [0, " + std::to_string(p) + ")");
+        CORA_FAIL(Error::wrong_value,
+                  "the factor " + std::to_string(k) + " is not in [0, " + std::to_string(p) + ")");
     }
 }
 

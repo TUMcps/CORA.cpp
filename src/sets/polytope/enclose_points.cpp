@@ -46,11 +46,10 @@ namespace {
 /// Raises if the inputs of Polytope::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points) {
     if (!(points.defined() && points.ndim() == 2)) {
-        CORA_FAIL(
-            Error::wrong_value,
-            "enclose_points: the points must be a matrix (N, n), one per row, got the shape " +
-                (points.defined() ? shape_text(points.shape())
-                                  : std::string("of an empty tensor")));
+        CORA_FAIL(Error::wrong_value,
+                  "the points must be a matrix (N, n), one per row, got the shape " +
+                      (points.defined() ? shape_text(points.shape())
+                                        : std::string("of an empty tensor")));
     }
 }
 

@@ -161,7 +161,7 @@ void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturba
 /// Raises if the perturbation is negative.
 void aux_check_perturbation(double perturbation) {
     if (!(perturbation >= 0)) {
-        CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
+        CORA_FAIL(Error::out_of_domain, std::string("the perturbation is not negative"));
     }
 }
 

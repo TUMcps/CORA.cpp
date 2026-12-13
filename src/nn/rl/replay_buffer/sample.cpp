@@ -32,7 +32,6 @@
 #include "cora/global/settings.h"
 
 #include <cstdint>
-#include <string>
 
 namespace cora::nn::rl {
 
@@ -46,8 +45,7 @@ Batch ReplayBuffer::sample(int64_t batch) {
     // 1. fail if there is nothing to sample
     if (!(size_ > 0 && batch > 0)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("ReplayBuffer::sample: ") +
-                      (size_ == 0 ? "the buffer is empty" : "the batch size must be positive"));
+                  size_ == 0 ? "the buffer is empty" : "the batch size must be positive");
     }
     // 2. the indices come from a seeded CPU generator, moved to the device
     const torch::Tensor at =

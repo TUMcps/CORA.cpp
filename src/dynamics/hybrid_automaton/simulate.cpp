@@ -79,7 +79,7 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
     for (int jumps = 0; jumps <= kJumpsPerStep; ++jumps) {
         const Location &L = HA.locations()[std::size_t(loc)];
         const Tensor end = priv_flow_step(L, x, u, left);
-        if (priv_region_contains(L.invariant(), end, kRegionTol, "simulate")) {
+        if (priv_region_contains(L.invariant(), end, kRegionTol)) {
             x = end;
             return true;
         }
@@ -87,8 +87,7 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
         double lo = 0, hi = left;
         for (int i = 0; i < kBisections; ++i) {
             const double mid = 0.5 * (lo + hi);
-            if (priv_region_contains(L.invariant(), priv_flow_step(L, x, u, mid), kRegionTol,
-                                     "simulate")) {
+            if (priv_region_contains(L.invariant(), priv_flow_step(L, x, u, mid), kRegionTol)) {
                 lo = mid;
             } else {
                 hi = mid;
@@ -98,7 +97,7 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
         // the first transition whose guard holds the point fires
         const Transition *fired = nullptr;
         for (const Transition &T : L.transitions()) {
-            if (priv_region_contains(T.guard(), at, kGuardTol, "simulate")) {
+            if (priv_region_contains(T.guard(), at, kGuardTol)) {
                 fired = &T;
                 break;
             }
@@ -157,28 +156,27 @@ void aux_check_inputs(const Tensor &x0, int64_t n, const HybridSimulationProblem
                       int64_t L) {
     if (!(x0.defined() && (x0.ndim() == 1 || x0.ndim() == 2) && x0.shape().back() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: initial_state must be (n) or (M, n), n = " + std::to_string(n));
+                  "initial_state must be (n) or (M, n), n = " + std::to_string(n));
     }
     if (!(problem.time_step > 0 && problem.t_final > problem.t_start)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: need time_step > 0 and t_final > t_start"));
+        CORA_FAIL(Error::wrong_value, std::string("need time_step > 0 and t_final > t_start"));
     }
     // one start location per run, each a location of the automaton
     const int64_t M = x0.ndim() == 1 ? 1 : x0.shape()[0];
     const std::vector<int64_t> starts = aux_starts(problem, M);
     if (!(int64_t(starts.size()) == M)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("simulate: one start location per run"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("one start location per run"));
     }
     for (const int64_t s : starts) {
         if (!(s >= 0 && s < L)) {
-            CORA_FAIL(Error::wrong_value, "simulate: no location " + std::to_string(s));
+            CORA_FAIL(Error::wrong_value, "no location " + std::to_string(s));
         }
     }
     // the input needs one row per step
     const auto &u = problem.input;
     if (!(!u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= aux_steps(problem))) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the input needs one row per step (" +
-                                                 std::to_string(aux_steps(problem)) + ")");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the input needs one row per step (" + std::to_string(aux_steps(problem)) + ")");
     }
 }
 

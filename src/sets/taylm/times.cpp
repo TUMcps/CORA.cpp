@@ -119,9 +119,8 @@ void aux_multiply_terms(std::map<Taylm::Monomial, double> &out,
 /// Raises if the inputs of Taylm::times are wrong.
 void aux_check_inputs(int64_t vars, const Taylm &S) {
     if (!(vars == S.num_vars())) {
-        CORA_FAIL(Error::dimension_mismatch, "times: the models have " + std::to_string(vars) +
-                                                 " and " + std::to_string(S.num_vars()) +
-                                                 " variables");
+        CORA_FAIL(Error::dimension_mismatch, "the models have " + std::to_string(vars) + " and " +
+                                                 std::to_string(S.num_vars()) + " variables");
     }
 }
 

@@ -323,7 +323,7 @@ class Interval : public ContSet {
     /// Whether each member intersects the interval I2, by the method.
     Mask is_intersecting(const Interval &I2, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(I2, tol);
     }
 
@@ -332,7 +332,7 @@ class Interval : public ContSet {
 
     /// Whether each member intersects the point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(p, tol);
     }
 

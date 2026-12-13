@@ -283,6 +283,8 @@ class InputChecks(unittest.TestCase):
                 "    if (checks.on()) aux_check_late(x);\n")
         self.fails(late, "a late input check")
         self.fails(self.GOOD + "    if (checks.on()) aux_check_late(x);\n", "a late input check")
+        # a guard in the name of the caller's place is a guard too
+        self.assertEqual(check(self.with_body(self.GOOD.replace("checks;", "checks(where);"))), [])
 
     def test_the_comment_stands_above_the_guard(self):
         self.fails(self.GOOD.replace("    // check inputs\n", ""), "stands under the line")

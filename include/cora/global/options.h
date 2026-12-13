@@ -14,7 +14,7 @@
 //             options::range(0.0, 1.0))); }
 //           options::time_step.but({.min = 0.5})
 //           validate_options(alg);
-//           validate_options(alg, problem, "LinearSys.reach");
+//           validate_options(alg, problem);
 //           options::one_of({{"half", "halfspaces"}, {"gen", "generators"}})
 //           std::vector<OptionInfo> infos = describe_fields<S>();
 //           std::string hint = did_you_mean("time_stp", {"time_step", "t_final"});
@@ -493,6 +493,17 @@ void check_problem_relations(const std::string &label, const S &s, const P &prob
         S::fields());
 }
 
+/// The name of the options of S in the messages: "alg 'standard'" for an algorithm, else its
+/// label ("ConformWhite").
+template <class S>
+std::string options_label() {
+    if constexpr (requires { S::name; }) {
+        return std::string("alg '") + S::name + "'";
+    } else {
+        return label_of<S>();
+    }
+}
+
 /// The checks of `s` under `label`: each field, the problem's bounds (if there is a problem), the
 /// rules across the common options, then its own validate_across().
 template <class S, class... P>
@@ -528,31 +539,25 @@ void validate_options(const S &s) {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        detail::validate_labelled(s, detail::label_of<S>());
+        detail::validate_labelled(s, detail::options_label<S>());
     }
 }
 
-/// The checks of validate_options for a call of `operation` ("LinearSys.reach") with `problem`:
-/// also a value above the field of the problem its option names (time_step at most t_final); the
-/// messages name the operation and the algorithm, LinearSys.reach("standard").
+/// The checks of validate_options for a call with `problem`: also a value above the field of the
+/// problem its option names (time_step at most t_final); an algorithm is named "alg 'standard'".
 template <class S, class P>
-void validate_options(const S &s, const P &problem, const std::string &operation) {
+void validate_options(const S &s, const P &problem) {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        std::string label = detail::label_of<S>();
-        if constexpr (requires { S::name; }) {
-            label = operation + "(\"" + S::name + "\")";
-        }
-        detail::validate_labelled(s, label, problem);
+        detail::validate_labelled(s, detail::options_label<S>(), problem);
     }
 }
 
-/// The checks of validate_options(s, problem, operation) for the algorithm that a variant holds.
+/// The checks of validate_options(s, problem) for the algorithm that a variant holds.
 template <class P, class... Alternatives>
-void validate_options(const std::variant<Alternatives...> &algorithm, const P &problem,
-                      const std::string &operation) {
-    std::visit([&](const auto &a) { validate_options(a, problem, operation); }, algorithm);
+void validate_options(const std::variant<Alternatives...> &algorithm, const P &problem) {
+    std::visit([&](const auto &a) { validate_options(a, problem); }, algorithm);
 }
 
 /// The options of the algorithm that a variant holds, checked as validate_options does for a

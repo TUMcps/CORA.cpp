@@ -92,11 +92,11 @@ void aux_check_inputs(const NeurNetContrSys &self, const Tensor &x0, double t_fi
                       double time_step, const std::optional<Tensor> &u) {
     const int64_t n_ext = self.num_external_inputs();
     if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
-                                                 std::to_string(self.dim()) + ")");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the start points must be rows (N, " + std::to_string(self.dim()) + ")");
     }
     if (!(t_final > 0 && t_final < 1e300 && time_step > 0)) {
-        CORA_FAIL(Error::wrong_value, "simulate: t_final and time_step must be positive, got " +
+        CORA_FAIL(Error::wrong_value, "t_final and time_step must be positive, got " +
                                           std::to_string(t_final) + " and " +
                                           std::to_string(time_step));
     }
@@ -105,7 +105,7 @@ void aux_check_inputs(const NeurNetContrSys &self, const Tensor &x0, double t_fi
                                    (u->shape().size() == 2 && u->shape()[1] == n_ext &&
                                     (u->shape()[0] == 1 || u->shape()[0] == x0.shape()[0]))))))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the external input must be rows (N, " + std::to_string(n_ext) +
+                  "the external input must be rows (N, " + std::to_string(n_ext) +
                       ") or one vector, exactly when the system " + "has external inputs");
     }
 }
@@ -146,9 +146,8 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
 Trajectory NeurNetContrSys::simulate_impl(const SimulationProblem &problem) const {
     // 1. the discrete-time fields have no meaning for a plant in continuous time
     if (problem.input_signal || problem.with_output) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("input_signal and with_output are for discrete-time systems"));
     }
     // 2. the runs, sampled every control period
     return simulate(problem.initial_state, problem.input, problem.t_final, dt_);

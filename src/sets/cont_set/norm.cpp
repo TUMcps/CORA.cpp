@@ -55,7 +55,7 @@ namespace {
 void aux_check_inputs(const std::string &method) {
     if (!(method == "exact" || method == "ub" || method == "ub_convex")) {
         CORA_FAIL(Error::wrong_value,
-                  "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+                  "the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
     }
 }
 

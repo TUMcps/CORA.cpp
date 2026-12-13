@@ -102,8 +102,7 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
 /// Raises if the inputs of Polytope::volume are wrong.
 void aux_check_inputs(const Tensor &like) {
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("volume: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 

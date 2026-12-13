@@ -1,11 +1,13 @@
 // priv_require_matrix - the refusal of a tensor that is no matrix
 //
 // Syntax:
-//           priv_require_matrix(t, op);
+//           priv_require_matrix(t);
+//           priv_require_matrix(t, where);
 //
 // Inputs:
 //           t - the tensor, a matrix (..., n, m)
-//           op - the name of the operation, for the message
+//           where - the place of the call, whose function the message names; optional (default:
+//             the call)
 //
 // Outputs:
 //           -
@@ -28,7 +30,7 @@
 
 #include <cmath>
 #include <cstdlib>
-#include <string>
+#include <source_location>
 
 namespace cora {
 
@@ -36,11 +38,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 /// Refuses a tensor of less than two axes: `op` needs a matrix (..., n, m).
-void priv_require_matrix(const Tensor &t, const char *op) {
+void priv_require_matrix(const Tensor &t, const std::source_location &where) {
     // 1. no matrix without two axes
     if (t.ndim() < 2) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("CoraTensor::") + op + ": needs a matrix (..., n, m)");
+        CORA_FAIL_AT(Error::dimension_mismatch, "needs a matrix (..., n, m)", where);
     }
 }
 

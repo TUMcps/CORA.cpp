@@ -279,7 +279,7 @@ auto aux_tensor_op(const std::string &name, const std::vector<py::object> &array
     static const std::map<std::string, Operation> table = aux_table();
     const auto found = table.find(name);
     if (found == table.end()) {
-        CORA_FAIL(Error::wrong_value, "_tensor_op: no operation '" + name + "'");
+        CORA_FAIL(Error::wrong_value, "no operation '" + name + "'");
     }
     Operands operands;
     for (const py::object &a : arrays) {

@@ -6,7 +6,7 @@
 // I. A disturbance W is refused for ARX models.
 //
 // Syntax:
-//           ConformSuite s = priv_arx_conform_suite(suite, problem, p, q, m, dt, like, op);
+//           ConformSuite s = priv_arx_conform_suite(suite, problem, p, q, m, dt, like);
 //           ConformData d = priv_arx_conform_data(sys, s);
 //
 // See also: linear_arx/conform.cpp, nonlinear_arx/conform.cpp
@@ -36,7 +36,6 @@
 
 #include <cstdint>
 #include <optional>
-#include <string>
 #include <vector>
 
 namespace cora::dynamics {
@@ -74,26 +73,23 @@ std::optional<Tensor> aux_nominal_input(const ConformSuite &s) {
 
 ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                     int64_t p, int64_t q, int64_t m, double time_step,
-                                    const Tensor &like, const char *op) {
-    // 1. the name of the operation, for the messages
-    const std::string name = op;
-    // 2. a disturbance W is refused: the noise enters the output
+                                    const Tensor &like) {
+    // 1. a disturbance W is refused: the noise enters the output
     if (problem.disturbance_set) {
-        CORA_FAIL(Error::not_supported, name + ": an ARX model has no disturbance W");
+        CORA_FAIL(Error::not_supported, "an ARX model has no disturbance W");
     }
-    // 3. the test cases need the outputs of p time points for the initial window
+    // 2. the test cases need the outputs of p time points for the initial window
     if (!suite.y() || suite.y()->shape()[2] < p) {
-        CORA_FAIL(Error::wrong_value,
-                  name + ": the test cases need the outputs of at least p time points");
+        CORA_FAIL(Error::wrong_value, "the test cases need the outputs of at least p time points");
     }
-    // 4. the number of test cases
+    // 3. the number of test cases
     const int64_t M = suite.num_trajectories();
-    // 5. the window of the first p outputs of the first sample of every test case
+    // 4. the window of the first p outputs of the first sample of every test case
     const Tensor window = suite.y()->slice(1, 0, 1).slice(2, 0, p).reshape(Shape{M, p * q});
-    // 6. the dimensions: the state is the window, the noise has q components
+    // 5. the dimensions: the state is the window, the noise has q components
     const ConformDims dims{.n = p * q, .p = q, .m = m, .r = 0, .s = q, .time_step = time_step};
-    // 7. the suite with that initial window
-    return priv_conform_suite(suite, problem, dims, like, op, window);
+    // 6. the suite with that initial window
+    return priv_conform_suite(suite, problem, dims, like, window);
 }
 
 ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s) {

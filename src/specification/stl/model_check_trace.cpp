@@ -164,7 +164,7 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
         return aux_until(lhs, rhs, tr.t, phi.from(), phi.to());
     }
     if (k != StlKind::release) {
-        CORA_FAIL(Error::not_supported, "model_check_trace: unknown node");
+        CORA_FAIL(Error::not_supported, "the formula has a node of an unknown kind");
     }
     Bools res = aux_not(aux_until(aux_not(lhs), aux_not(rhs), tr.t, phi.from(), phi.to()));
     // the last samples, from the first one at the end of the window on, do not satisfy it
@@ -192,9 +192,8 @@ void aux_check_inputs(const std::vector<double> &t) {
             hi = std::max(hi, t[i] - t[i - 1]);
         }
         if (!(std::abs(lo - hi) <= machine_eps())) {
-            CORA_FAIL(
-                Error::not_supported,
-                std::string("model_check_trace: only uniformly sampled traces are supported"));
+            CORA_FAIL(Error::not_supported,
+                      std::string("only uniformly sampled traces are supported"));
         }
     }
 }
@@ -213,7 +212,7 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     }
 
     // 1. the trace as a matrix, one row per time
-    const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");
+    const StlTrace tr = priv_trace(*this, x, t);
     // 2. the values of the formula at the samples, the first is the verdict
     return aux_recursive(*this, tr)[0] != 0;
 }

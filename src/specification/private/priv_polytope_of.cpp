@@ -65,8 +65,7 @@ Polytope priv_polytope_of(const Set &S) {
     case ClassId::fullspace:
         return Polytope(S.as<Fullspace>());
     default:
-        CORA_FAIL(Error::noops,
-                  "specification: no conversion of a " + S.class_name() + " to a polytope");
+        CORA_FAIL(Error::noops, "no conversion of a " + S.class_name() + " to a polytope");
     }
 }
 

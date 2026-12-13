@@ -50,16 +50,16 @@ namespace {
 /// Raises if the inputs of PolyZonotope::linear_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Tensor &M) {
     if (!(M.ndim() == 2 && M.shape()[1] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
-                      " columns, got the shape " + shape_text(M.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix needs " + std::to_string(self.dim()) +
+                                                 " columns, got the shape " +
+                                                 shape_text(M.shape()));
     }
 }
 
 /// Raises if the inputs of PolyZonotope::linear_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Interval &M) {
     if (!(M.elem_rank() == 2 && M.inf().ndim() == 2 && M.inf().shape()[1] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "linear_map: the interval matrix needs " +
+        CORA_FAIL(Error::dimension_mismatch, "the interval matrix needs " +
                                                  std::to_string(self.dim()) + " columns, got " +
                                                  shape_text(M.inf().shape()));
     }

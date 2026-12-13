@@ -42,7 +42,7 @@ namespace {
 /// Raises if the inputs of Trajectory::initial_state are wrong.
 void aux_check_inputs(const std::optional<Tensor> &x) {
     if (!(x.has_value())) {
-        CORA_FAIL(Error::empty_property, std::string("trajectory: the states x are not given"));
+        CORA_FAIL(Error::empty_property, std::string("the states x are not given"));
     }
 }
 

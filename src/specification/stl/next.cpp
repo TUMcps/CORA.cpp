@@ -42,7 +42,7 @@ namespace {
 void aux_check_inputs(double a) {
     if (!(std::isfinite(a) && a >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("next: the time must be finite and non-negative"));
+                  std::string("the time must be finite and non-negative"));
     }
 }
 

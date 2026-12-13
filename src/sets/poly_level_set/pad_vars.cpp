@@ -47,8 +47,7 @@ namespace {
 void aux_check_inputs(int64_t r) {
     if (!(r >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "pad_vars: the number of new factors must be nonnegative, got " +
-                      std::to_string(r));
+                  "the number of new factors must be nonnegative, got " + std::to_string(r));
     }
 }
 

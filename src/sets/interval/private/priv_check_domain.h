@@ -4,10 +4,9 @@
 // is outside.
 //
 // Syntax:
-//           priv_check_domain("acos", I, -1, 1);
+//           priv_check_domain(I, -1, 1);
 //
 // Inputs:
-//           name - the function, for the message
 //           I - an interval (its empty members are not checked)
 //           low - the lower end of the domain [low, high]
 //           high - the upper end of the domain (may be +Inf)
@@ -29,7 +28,7 @@
 
 namespace cora::sets {
 
-void priv_check_domain(const std::string &name, const Interval &I, double low, double high);
+void priv_check_domain(const Interval &I, double low, double high);
 
 } // namespace cora::sets
 

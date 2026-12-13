@@ -71,7 +71,7 @@ double aux_exit_step(const HostZonotope &Z, const std::vector<double> &dir,
     lp.ub[0] = std::numeric_limits<double>::infinity();
     const LinProgResult r = linprog(lp);
     if (r.status != LinProgResult::Status::optimal) {
-        CORA_FAIL(Error::solver_issue, "boundary_point: the linear program has no solution");
+        CORA_FAIL(Error::solver_issue, "the linear program has no solution");
     }
     // the program minimizes -t, so the largest step t along the direction is -fval
     return -r.fval;
@@ -99,20 +99,18 @@ void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir,
                       const Tensor &start) {
     if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("boundary_point: a linear program per zonotope; it supports a single "
+                  std::string("a linear program per zonotope; it supports a single "
                               "zonotope, not a batch"));
     }
     if (!(is_vector(dir, self.dim()) && dir.ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "boundary_point: dir must be a vector of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
-                      shape_text(dir.shape()));
+                  "dir must be a vector of the dimension " + std::to_string(self.dim()) +
+                      " of the zonotope, got the shape " + shape_text(dir.shape()));
     }
     if (!(is_vector(start, self.dim()) && start.ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "boundary_point: start must be a vector of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
-                      shape_text(start.shape()));
+                  "start must be a vector of the dimension " + std::to_string(self.dim()) +
+                      " of the zonotope, got the shape " + shape_text(start.shape()));
     }
     // a zero direction has no boundary point, a start outside no ray
     bool zero = true;
@@ -120,12 +118,10 @@ void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir,
         zero = zero && within_tol(x, 0.0);
     }
     if (!(!zero)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("boundary_point: dir has to be a nonzero vector"));
+        CORA_FAIL(Error::wrong_value, std::string("dir has to be a nonzero vector"));
     }
     if (!(self.contains(start, "exact"))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("boundary_point: start has to be a point of the zonotope"));
+        CORA_FAIL(Error::wrong_value, std::string("start has to be a point of the zonotope"));
     }
 }
 

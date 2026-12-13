@@ -460,7 +460,7 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
             add(halfspaces[0], -1.0); // one halfspace (checked by verify)
             break;
         default:
-            CORA_FAIL(Error::wrong_value, "LinearSys::verify: unknown specification type");
+            CORA_FAIL(Error::wrong_value, "unknown specification type");
         }
     }
     return rows;

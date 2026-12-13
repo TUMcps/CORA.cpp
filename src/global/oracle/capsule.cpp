@@ -74,7 +74,7 @@ cora::sets::Capsule Capsule::nominal() const {
 
 cora::sets::Capsule Capsule::gather() const {
     if (!exact()) {
-        CORA_FAIL(Error::wrong_value, "lean: the oracle's capsule has a nonempty error interval");
+        CORA_FAIL(Error::wrong_value, "the oracle's capsule has a nonempty error interval");
     }
     return nominal();
 }

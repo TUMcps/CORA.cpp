@@ -79,9 +79,9 @@ namespace {
 /// The array brought to `rank` axes by leading axes of size 1; a higher rank is refused.
 Tensor aux_batched(const Tensor &a, int64_t rank, const char *what) {
     if (a.ndim() < 1 || a.ndim() > rank) {
-        CORA_FAIL(Error::wrong_input_in_constructor, std::string("trajectory: ") + what +
-                                                         " must have 1 to " + std::to_string(rank) +
-                                                         " axes, got " + std::to_string(a.ndim()));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string(what) + " must have 1 to " +
+                                                         std::to_string(rank) + " axes, got " +
+                                                         std::to_string(a.ndim()));
     }
     std::vector<int64_t> shape = a.shape();
     // a vector is one component per time point: (K) is read as (K, 1)
@@ -168,7 +168,7 @@ bool aux_is_constant(const std::vector<double> &t, double time_step) {
 void aux_check_sampling(const std::optional<double> &time_step, double mean) {
     if (!(!time_step || std::abs(*time_step - mean) <= numerics::kSamplingMatch)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: time points and average sampling time do not match"));
+                  std::string("time points and average sampling time do not match"));
     }
 }
 
@@ -178,40 +178,38 @@ void aux_check_formats(const std::optional<Tensor> &u, const std::optional<Tenso
                        int64_t M) {
     if (!(!u || (u->shape()[1] == K || u->shape()[1] == K - 1))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: u must have K or K - 1 time points"));
+                  std::string("u must have K or K - 1 time points"));
     }
     if (!(!x || x->shape()[2] == K || x->shape()[2] == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: x must have every time point or only the first"));
+                  std::string("x must have every time point or only the first"));
     }
     if (!(!y || y->shape()[2] == K)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: y must have every time point"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("y must have every time point"));
     }
     for (const auto *a : {&u, &x, &y}) {
         if (!(!*a || (*a)->shape()[0] == M)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      std::string("trajectory: u, x and y must have M trajectories"));
+                      std::string("u, x and y must have M trajectories"));
         }
     }
     if (!(!x || !y || x->shape()[1] == y->shape()[1] || x->shape()[1] == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: x and y must have the same realizations"));
+                  std::string("x and y must have the same realizations"));
     }
 
     // the realizations of a trajectory start from one state
     if (!(!x || aux_initial_spread(*x) < numerics::kSamplingMatch)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: the realizations must share the initial state"));
+                  std::string("the realizations must share the initial state"));
     }
     if (!(t.empty() || int64_t(t.size()) == K)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: t must have K time points"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("t must have K time points"));
     }
     for (std::size_t i = 0; i < t.size(); ++i) {
         if (!(t[i] >= 0 && (i == 0 || t[i] >= t[i - 1]))) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      std::string("trajectory: t must be nonnegative and increasing"));
+                      std::string("t must be nonnegative and increasing"));
         }
     }
 }
@@ -223,7 +221,7 @@ void aux_check_inputs(const std::optional<Tensor> &u, const std::optional<Tensor
                       const std::optional<double> &time_step) {
     if (!(u || x || y)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: give at least one of u, x and y"));
+                  std::string("give at least one of u, x and y"));
     }
     // the arrays batched, the counts and the time points that follow from them
     const std::optional<Tensor> ub = u ? std::optional(aux_batched(*u, 3, "u")) : std::nullopt;

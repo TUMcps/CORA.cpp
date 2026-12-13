@@ -81,7 +81,7 @@ class CallForms(unittest.TestCase):
         # an unknown key with the closest name, a value of the wrong type
         self.assertMessage(RedundantNameValuePair, lambda: self.sys.reach(
             {"initial_set": self.X0, "t_finl": 0.4}, "standard", time_step=0.05),
-            "LinearSys.reach: the problem: unknown keyword 't_finl' (did you mean 't_final'?)")
+            "LinearSys.reach: unknown keyword 't_finl' (did you mean 't_final'?)")
         self.assertMessage(WrongValue, lambda: self.sys.reach(
             {"initial_set": self.X0, "t_final": "a"}, "standard", time_step=0.05),
             "LinearSys.reach: t_final must be a float, got 'a'")
@@ -175,12 +175,12 @@ class OwnAlgorithm(unittest.TestCase):
 
     def test_names_types_and_limits_are_checked(self):
         # the names first: unknown with the closest, missing by its name
-        label = 'LinearSys.reach("test_damped")'
+        label = "alg 'test_damped'"
         self.assertMessage(RedundantNameValuePair, lambda: test_damped(time_stp=0.1),
                            f"{label}: unknown option 'time_stp' (did you mean 'time_step'?); the "
                            "options are time_step, terms, damping, order, label")
         self.assertMessage(WrongValue, lambda: test_required(),
-                           'LinearSys.reach("test_required"): the option gain is missing; give it, '
+                           "alg 'test_required': the option gain is missing; give it, "
                            "e.g. test_required(gain=...)")
         # the types of the annotations
         self.assertMessage(WrongValue, lambda: test_damped(time_step="a"),
@@ -239,9 +239,9 @@ class RulesAndBounds(unittest.TestCase):
                                     t_final=1.2)
 
     def test_each_kind_of_message_in_full(self):
-        label = 'LinearSys.reach("test_rules")'
-        # the bound by the problem, by object and by name
-        bound = (f"{label}: time_step must be positive and at most t_final (1.2), got 2.\n"
+        label = "alg 'test_rules'"
+        # the bound by the problem, by object and by name; a message of a call starts with its name
+        bound = (f"LinearSys.reach: {label}: time_step must be positive and at most t_final (1.2), got 2.\n"
                  "  Use a smaller time_step, e.g. time_step=0.01, or a larger t_final.")
         self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(time_step=2.0)),
                            bound)
@@ -249,7 +249,8 @@ class RulesAndBounds(unittest.TestCase):
                            bound)
         # a rule across options, matched by the kinds of TensorOrder, ErrorOrder, IntermediateOrder
         self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(tensor_order=3)),
-                           f"{label}: tensor_order=3 needs error_order and intermediate_order.\n"
+                           f"LinearSys.reach: {label}: tensor_order=3 needs error_order and "
+                           "intermediate_order.\n"
                            "  Set both, e.g. error_order=10, intermediate_order=10, or use "
                            "tensor_order=2.")
         self.sys.reach(self.problem, test_rules(tensor_order=3, error_order=5, intermediate_order=5))
@@ -260,12 +261,12 @@ class RulesAndBounds(unittest.TestCase):
                            "got 'halfs'. Did you mean 'half'?")
         # the check of its own runs last, named after the algorithm
         self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, test_rules(first=2, last=1)),
-                           f"{label}: first must not exceed last, got first=2, last=1.\n"
+                           f"LinearSys.reach: {label}: first must not exceed last, got first=2, last=1.\n"
                            "  Use first <= last.")
 
     def test_a_built_in_algorithm_has_the_same_bound(self):
         self.assertMessage(WrongValue, lambda: self.sys.reach(self.problem, alg.Standard(time_step=2.0)),
-                           'LinearSys.reach("standard"): time_step must be positive and at most '
+                           "LinearSys.reach: alg 'standard': time_step must be positive and at most "
                            "t_final (1.2), got 2.\n  Use a smaller time_step, e.g. time_step=0.01, "
                            "or a larger t_final.")
 

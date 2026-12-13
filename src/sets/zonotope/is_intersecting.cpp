@@ -82,12 +82,12 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
 /// Raises if the inputs of Zonotope::is_intersecting are wrong.
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
                       const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    check_tol(tol_arg, c.dtype());
     // two zonotopes: a program on the sum, or their interval enclosures
-    priv_check_zonotopes(self, S, "is_intersecting");
+    priv_check_zonotopes(self, S);
     // the method, then the batch: the centers as columns
     const Tensor mine = c.expand_dims(-1), theirs = S.center().expand_dims(-1);
-    priv_check_intersecting(method, mine, theirs, "is_intersecting");
+    priv_check_intersecting(method, mine, theirs);
 }
 
 /// Raises if the inputs of Zonotope::is_intersecting are wrong.
@@ -95,16 +95,16 @@ void aux_check_inputs(const Zonotope &self, const Interval &I, const Tol &tol_ar
                       const std::string &method) {
     // an interval is the zonotope of its axes
     priv_check_box(self, I, "is_intersecting");
-    check_tol(tol_arg, c.dtype(), "is_intersecting");
-    priv_check_intersecting(method, c.expand_dims(-1), I.inf().expand_dims(-1), "is_intersecting");
+    check_tol(tol_arg, c.dtype());
+    priv_check_intersecting(method, c.expand_dims(-1), I.inf().expand_dims(-1));
 }
 
 /// Raises if the inputs of Zonotope::is_intersecting are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method,
                       const Tensor &p) {
-    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    check_tol(tol_arg, c.dtype());
     // points are in the set or not: both types decide by containment
-    priv_check_intersecting_points(method, c, p, "is_intersecting");
+    priv_check_intersecting_points(method, c, p);
 }
 
 } // namespace

@@ -67,9 +67,9 @@ Tensor aux_series(const Tensor &Aabs, double time_step, int taylor_terms) {
 /// Raises if the inputs of LinearSys::expm_remainder are wrong.
 void aux_check_inputs(double time_step, int taylor_terms) {
     if (!(time_step > 0 && taylor_terms >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm_remainder: needs time_step > 0 and taylor_terms >= 1, got " +
-                      std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+        CORA_FAIL(Error::wrong_value, "needs time_step > 0 and taylor_terms >= 1, got " +
+                                          std::to_string(time_step) + " and " +
+                                          std::to_string(taylor_terms));
     }
 }
 

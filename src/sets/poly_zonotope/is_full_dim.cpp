@@ -176,9 +176,7 @@ bool aux_ball_cert(const std::vector<double> &gi, std::size_t n, std::size_t q, 
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::is_full_dim are wrong.
-void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
-    check_tol(tol_arg, c.dtype(), "is_full_dim");
-}
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) { check_tol(tol_arg, c.dtype()); }
 
 } // namespace
 

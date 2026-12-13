@@ -96,7 +96,7 @@ class PyEnvironment : public Environment {
         const py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const Environment *>(this), "reset");
         if (!f) {
-            CORA_FAIL(Error::not_supported, "Environment: reset is not implemented");
+            CORA_FAIL(Error::not_supported, "reset is not implemented");
         }
         // the result of the Python reset
         return aux_tensor(f());
@@ -105,7 +105,7 @@ class PyEnvironment : public Environment {
         const py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const Environment *>(this), "step");
         if (!f) {
-            CORA_FAIL(Error::not_supported, "Environment: step is not implemented");
+            CORA_FAIL(Error::not_supported, "step is not implemented");
         }
         const py::tuple r = f(action);
         if (r.size() != 4) {

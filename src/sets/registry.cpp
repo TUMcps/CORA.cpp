@@ -70,6 +70,7 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <source_location>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -768,34 +769,31 @@ bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     CORA_FAIL(Error::noops, aux_noops(op, S1, S2));
 }
 
-void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context) {
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     // 1. the product is the one operation of sets of different dimensions
     if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) {
         return;
     }
     // 2. the dimensions differ
-    CORA_FAIL(Error::dimension_mismatch, std::string(context) + binary_op_name(op) +
-                                             ": the sets differ in dimension, " + S1.class_name() +
+    CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + S1.class_name() +
                                              " of " + std::to_string(S1.dim()) + " and " +
                                              S2.class_name() + " of " + std::to_string(S2.dim()));
 }
 
-void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
-                    const char *context) {
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     // 1. the operands
-    check_operands(op, S1, S2, context);
+    check_operands(op, S1, S2);
     // 2. an unset tol is resolved by the class
     if (!tol || *tol >= 0) {
         return;
     }
     // 3. a negative tol
-    CORA_FAIL(Error::wrong_value, std::string(context) + binary_op_name(op) +
-                                      ": tol must be nonnegative, got " + std::to_string(*tol));
+    CORA_FAIL(Error::wrong_value, "tol must be nonnegative, got " + std::to_string(*tol));
 }
 
-Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
+Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, std::source_location where) {
     // check inputs
-    InputChecks checks;
+    InputChecks checks(where);
     if (checks.on()) {
         aux_check_inputs(op, S1, S2);
     }
@@ -806,9 +804,10 @@ Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     return lookup(op, S1, S2);
 }
 
-bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
+bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
+              std::source_location where) {
     // check inputs
-    InputChecks checks;
+    InputChecks checks(where);
     if (checks.on()) {
         aux_check_inputs(op, S1, S2, tol);
     }

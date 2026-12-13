@@ -40,7 +40,7 @@ Zonotope ZonoBundle::zonotope() const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_batch(Z_.front().center().expand_dims(-1), "zonotope");
+        priv_check_batch(Z_.front().center().expand_dims(-1));
     }
 
     // 1. the member of the least volume: its index is a host decision, the member is unchanged

@@ -36,12 +36,12 @@ void priv_check_members(const std::vector<Zonotope> &zonotopes);
 /// Why `bundle` and a set of dimension n whose tensors are like `like` cannot be combined by the
 /// operation `who`, if they cannot: the dimension (unless `same_dimension` is false, for a
 /// product) or the batch shape differs.
-void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like, const char *who,
+void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like,
                         bool same_dimension = true);
 
 /// Why a linear program per set cannot run on a set whose tensors are like `like` (a batch), if it
 /// cannot: Error::not_supported.
-void priv_check_batch(const Tensor &like, const char *who);
+void priv_check_batch(const Tensor &like);
 
 
 // Linear programs ---------------------------------------------------------------------------------

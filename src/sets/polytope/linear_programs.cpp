@@ -183,8 +183,7 @@ HostH aux_halfspaces(const LinProg &lp) {
 /// Fails unless the programs run on one polytope in halfspace form.
 void aux_require_single_h(const Polytope &P) {
     if (!P.is_h_rep() || P.A().ndim() != 2) {
-        CORA_FAIL(Error::not_supported,
-                  "LinearPrograms: a single polytope in halfspace form, not a batch");
+        CORA_FAIL(Error::not_supported, "a single polytope in halfspace form, not a batch");
     }
 }
 

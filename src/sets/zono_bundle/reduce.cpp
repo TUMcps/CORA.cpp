@@ -63,11 +63,11 @@ ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
 void aux_check_inputs(int order, const std::string &method) {
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+                  "the zonotope order must be at least 1, got " + std::to_string(order));
     }
     if (!(method == "girard")) {
         CORA_FAIL(Error::not_supported,
-                  "reduce: the method '" + method + "' is not supported; use \"girard\"");
+                  "the method '" + method + "' is not supported; use \"girard\"");
     }
 }
 

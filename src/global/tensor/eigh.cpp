@@ -42,7 +42,7 @@ namespace cora {
 
 std::pair<Tensor, Tensor> Tensor::eigh() const {
     // 1. a matrix is needed
-    priv_require_matrix(*this, "eigh");
+    priv_require_matrix(*this);
     // 2. the eigenvalues and eigenvectors by the backend
     const auto [w, v] = impl_->eigh();
     // 3. the eigenvectors as a tensor

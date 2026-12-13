@@ -34,9 +34,8 @@ Range priv_div(const Range &a, const Range &b) {
     // 2. no enclosure where the divisor range contains 0
     for (std::size_t i = 0; i < lo.size(); ++i) {
         if (lo[i] <= 0 && hi[i] >= 0) {
-            CORA_FAIL(Error::out_of_domain,
-                      "cora: an expression divides by a range that contains 0; "
-                      "the interval is too large for this dynamics");
+            CORA_FAIL(Error::out_of_domain, "an expression divides by a range that contains 0; "
+                                            "the interval is too large for this dynamics");
         }
     }
     // 3. the numerator 1 of the reciprocal

@@ -339,7 +339,7 @@ cora::sets::PolyZonotope PolyZonotope::gather() const {
     };
     if (!zero(inf) || !zero(sup)) {
         CORA_FAIL(Error::wrong_value,
-                  "lean: a polynomial zonotope with an error interval does not cross");
+                  "a polynomial zonotope with an error interval does not cross");
     }
     // the rows of CORA's columns
     return {c_.gather().squeeze(-1),

@@ -51,15 +51,14 @@ void aux_check_inputs(const Tensor &x, int64_t n, int64_t m, const std::optional
     if (!(x.defined() && (x.shape().size() == 1 || x.shape().size() == 2) &&
           x.shape().back() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "dynamics: the points must be rows (N, " + std::to_string(n) + ") or a vector (" +
+                  "the points must be rows (N, " + std::to_string(n) + ") or a vector (" +
                       std::to_string(n) + "), got " +
                       (x.defined() ? shape_text(x.shape()) : std::string("none")));
     }
     if (!(m == 0 || (u && u->defined() && (u->shape().size() == 1 || u->shape().size() == 2) &&
                      u->shape().back() == m))) {
-        CORA_FAIL(Error::dimension_mismatch, "dynamics: the inputs must be rows (N, " +
-                                                 std::to_string(m) + ") or a vector (" +
-                                                 std::to_string(m) + ")");
+        CORA_FAIL(Error::dimension_mismatch, "the inputs must be rows (N, " + std::to_string(m) +
+                                                 ") or a vector (" + std::to_string(m) + ")");
     }
 }
 

@@ -60,7 +60,7 @@ namespace {
 void aux_check_inputs(double time_step) {
     if (!(time_step > 0 && time_step < 1e300)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NonlinearSysDT: the sampling time must be positive and finite, got " +
+                  "the sampling time must be positive and finite, got " +
                       std::to_string(time_step));
     }
 }

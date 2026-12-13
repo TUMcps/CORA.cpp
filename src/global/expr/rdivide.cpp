@@ -37,7 +37,7 @@ namespace cora::tensor {
 Expr rdivide(const Expr &a, const Expr &b) {
     // 1. a division by 0 has no value
     if (ExprMaker::is_const(b, 0)) {
-        CORA_FAIL(Error::out_of_domain, "cora: an expression divides by the constant 0");
+        CORA_FAIL(Error::out_of_domain, "an expression divides by the constant 0");
     }
     // 2. 0 / b is 0
     if (ExprMaker::is_const(a, 0)) {

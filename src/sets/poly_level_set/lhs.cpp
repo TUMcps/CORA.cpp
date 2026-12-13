@@ -48,11 +48,11 @@ namespace {
 /// Raises if the inputs of PolyLevelSet::lhs are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids, int64_t p) {
     if (!(int64_t(ids.size()) == p)) {
-        CORA_FAIL(Error::wrong_value, "lhs: one identifier per factor (" + std::to_string(p) +
+        CORA_FAIL(Error::wrong_value, "one identifier per factor (" + std::to_string(p) +
                                           "), got " + std::to_string(ids.size()));
     }
     if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size())) {
-        CORA_FAIL(Error::wrong_value, std::string("lhs: the identifiers must be distinct"));
+        CORA_FAIL(Error::wrong_value, std::string("the identifiers must be distinct"));
     }
 }
 

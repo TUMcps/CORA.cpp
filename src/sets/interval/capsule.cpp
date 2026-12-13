@@ -47,16 +47,15 @@ namespace {
 /// Raises if the inputs of Interval::capsule are wrong.
 void aux_check_inputs(const Interval &I) {
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("Capsule: the interval is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the interval is empty"));
     }
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("Capsule: the interval must be a vector, not an interval matrix"));
+                  std::string("the interval must be a vector, not an interval matrix"));
     }
     if (!I.is_bounded().all()) {
         CORA_FAIL(Error::wrong_value,
-                  std::string(
-                      "Capsule: an interval with an infinite bound has no center, so no capsule"));
+                  std::string("an interval with an infinite bound has no center, so no capsule"));
     }
 }
 

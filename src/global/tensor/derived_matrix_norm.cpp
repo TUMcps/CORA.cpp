@@ -42,7 +42,7 @@ namespace cora {
 // 1: the largest column sum of |A|; inf: the largest row sum; 2: the largest singular value.
 Tensor derived::matrix_norm(const Tensor &A, Tensor::Norm ord) {
     // 1. A is a matrix
-    priv_require_matrix(A, "matrix_norm");
+    priv_require_matrix(A);
     // 2. the norm by its order
     switch (ord) {
     case Tensor::Norm::one:
@@ -55,7 +55,7 @@ Tensor derived::matrix_norm(const Tensor &A, Tensor::Norm ord) {
         return A.svd()[1].max(-2, true);
     }
     // 3. other orders are unknown
-    CORA_FAIL(Error::wrong_value, "CoraTensor::matrix_norm: unknown norm");
+    CORA_FAIL(Error::wrong_value, "the norm is not one of the known ones");
 }
 
 } // namespace cora

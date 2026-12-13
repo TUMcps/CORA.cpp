@@ -3,11 +3,10 @@
 // Raises Error::dimension_mismatch if x or y has another shape.
 //
 // Syntax:
-//           sys.validate_state(op, x, y);
+//           sys.validate_state(x, y);
 //
 // Inputs:
 //           sys - a differential-algebraic system with n states and p algebraic variables
-//           op - the name of the operation, for the message
 //           x - the state, expected as a vector (n)
 //           y - the guess of the algebraic variables, expected as a vector (p)
 //
@@ -43,11 +42,11 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::validate_state are wrong.
-void aux_check_inputs(const Tensor &x, const Tensor &y, int64_t n, int64_t p, const char *op) {
+void aux_check_inputs(const Tensor &x, const Tensor &y, int64_t n, int64_t p) {
     if (!(x.defined() && y.defined() && x.shape() == std::vector<int64_t>({n}) &&
           y.shape() == std::vector<int64_t>({p}))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(op) + ": the state must be a vector (" + std::to_string(n) +
+                  std::string("the state must be a vector (") + std::to_string(n) +
                       ") and the algebraic variables (" + std::to_string(p) + ")");
     }
 }
@@ -57,11 +56,11 @@ void aux_check_inputs(const Tensor &x, const Tensor &y, int64_t n, int64_t p, co
 
 // ===========================================  MAIN  =========================================== //
 
-void NonlinDASys::validate_state(const char *op, const Tensor &x, const Tensor &y) const {
+void NonlinDASys::validate_state(const Tensor &x, const Tensor &y) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(x, y, n_, p_, op);
+        aux_check_inputs(x, y, n_, p_);
     }
 }
 

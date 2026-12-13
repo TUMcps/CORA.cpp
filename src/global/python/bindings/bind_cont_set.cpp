@@ -213,7 +213,7 @@ Tensor::Norm norm_of(const py::object &type) {
             return Tensor::Norm::inf;
         }
     }
-    CORA_FAIL(Error::wrong_value, "cora: the norm type must be 1, 2, inf or 'fro'");
+    CORA_FAIL(Error::wrong_value, "the norm type must be 1, 2, inf or 'fro'");
 }
 
 /// The Python function `generate_random`.
@@ -234,7 +234,7 @@ auto aux_cont_set_rand_point(const ContSet &S, int64_t num_samples, const std::s
     // a class with one sampler answers 'standard' only, as every class takes the type
     if (type != "standard") {
         CORA_FAIL(Error::not_supported,
-                  "rand_point: this class samples with type 'standard' only, got '" + type + "'");
+                  "this class samples with type 'standard' only, got '" + type + "'");
     }
     return values(rng ? S.rand_point(num_samples, rng->get()) : S.rand_point(num_samples));
 }

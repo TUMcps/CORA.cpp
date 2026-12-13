@@ -54,14 +54,14 @@ namespace {
 
 /// Raises if the inputs of Capsule::is_intersecting are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Tensor &p) {
-    check_tol(tol_arg, cc.dtype(), "is_intersecting");
-    priv_check_points(self, p, "is_intersecting");
+    check_tol(tol_arg, cc.dtype());
+    priv_check_points(self, p);
 }
 
 /// Raises if the inputs of Capsule::is_intersecting are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Capsule &S) {
-    check_tol(tol_arg, cc.dtype(), "is_intersecting");
-    priv_check_capsules(self, S, "is_intersecting");
+    check_tol(tol_arg, cc.dtype());
+    priv_check_capsules(self, S);
 }
 
 } // namespace

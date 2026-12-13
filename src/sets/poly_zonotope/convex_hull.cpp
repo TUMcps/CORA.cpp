@@ -56,7 +56,7 @@ namespace {
 /// Raises if the inputs of PolyZonotope::convex_hull are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

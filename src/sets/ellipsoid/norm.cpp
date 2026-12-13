@@ -41,7 +41,7 @@ namespace cora::sets {
 Tensor Ellipsoid::norm_impl(Tensor::Norm type, const std::string &) const {
     // 1. only the 2-norm
     if (type != Tensor::Norm::two) {
-        CORA_FAIL(Error::no_exact_alg, "norm: the ellipsoid has only the Euclidean norm");
+        CORA_FAIL(Error::no_exact_alg, "the ellipsoid has only the Euclidean norm");
     }
     // 2. empty
     if (priv_is_empty(*this)) {
@@ -49,7 +49,7 @@ Tensor Ellipsoid::norm_impl(Tensor::Norm type, const std::string &) const {
     }
     // 3. not a point
     if (q_.abs().max().item() != 0.0) {
-        CORA_FAIL(Error::not_supported, "norm: not yet implemented for a nonzero center");
+        CORA_FAIL(Error::not_supported, "not yet implemented for a nonzero center");
     }
     // 4. the eigenvalues ascend, so the last is the largest
     return Q_.eigh().first.max(static_cast<int>(Q_.ndim()) - 2).squeeze(-1).sqrt();

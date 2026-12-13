@@ -169,7 +169,7 @@ void the_enclosure_is_around_the_circle(const std::string &b) {
 void an_inequality_guard_is_refused_by_the_intersection(const std::string &b) {
     const LevelSet disc(circle(), 2, CompOp::le);
     check(test::raises([&] { priv_guard_intersect_level_set({box_at(0.5, 0.0)}, disc); },
-                       Error::not_supported, "LevelSet::intersect"),
+                       Error::not_supported, "LevelSet.intersect: "),
           b + ": the intersection refuses an inequality, not the tightening");
 }
 

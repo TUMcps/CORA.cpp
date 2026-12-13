@@ -142,7 +142,7 @@ ReachSet<> DiscreteLinearization::run(const NonlinearARX &sys,
     // 1. the sizes: order, outputs, inputs, window
     const int64_t p = sys.order(), q = sys.output_dim(), m = sys.input_dim();
     // 2. the number of time points
-    const int64_t K = priv_steps(sys.time_step(), problem.t_final, "reach") + 1;
+    const int64_t K = priv_steps(sys.time_step(), problem.t_final) + 1;
     // 3. the state-space form [window; u(k-p..k-1)] and its initial set
     const NonlinearSysDT form = sys.state_space();
     const Zonotope R = aux_initial_state(problem, p, m);

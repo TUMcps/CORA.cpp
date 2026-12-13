@@ -62,10 +62,10 @@ Tensor aux_sqrtm(const Tensor &Q) {
 void aux_check_inputs(const std::string &method) {
     if (!(method == "outer" || method == "inner" || method == "exact")) {
         CORA_FAIL(Error::wrong_value,
-                  "zonotope: the method must be exact, outer or inner, got '" + method + "'");
+                  "the method must be exact, outer or inner, got '" + method + "'");
     }
     if (!(method == "outer")) {
-        CORA_FAIL(Error::not_supported, "zonotope: the method '" + method + "' is not supported");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
 }
 
@@ -91,7 +91,7 @@ Zonotope Polytope::zonotope(const std::string &method) const {
     // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
     // 2. the source must be a single, bounded set
-    priv_require_enclosable(*this, "zonotope", "a zonotope");
+    priv_require_enclosable(*this, "a zonotope");
     // 3. that is not empty
     aux_require_points(*this);
     // 4. the vertices as columns

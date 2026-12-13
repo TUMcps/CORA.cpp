@@ -50,7 +50,7 @@ StlCmp stl_cmp_negate(StlCmp op) {
         return StlCmp::lt;
     }
     // 2. any other comparison is a bug
-    CORA_FAIL(Error::report_to_dev, "stl_cmp_negate: an unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
 } // namespace cora::specification

@@ -8,7 +8,7 @@
 // Syntax:
 //           Region r = polytope;
 //           Region r = LevelSet(f, n, CompOp::eq);
-//           const Polytope &P = region_polytope(r, "potInt");
+//           const Polytope &P = region_polytope(r);
 //
 // See also: cora/dynamics/location/location.h, transition.h
 
@@ -42,12 +42,12 @@ inline int64_t region_dim(const Region &r) {
 }
 
 /// The polytope of a region; a level set is refused with Error::not_supported naming `what`.
-inline const sets::Polytope &region_polytope(const Region &r, const char *what) {
+inline const sets::Polytope &region_polytope(const Region &r) {
     if (const auto *P = std::get_if<sets::Polytope>(&r)) {
         return *P;
     }
     CORA_FAIL(Error::not_supported,
-              std::string(what) + ": a level set invariant or guard is not supported here");
+              std::string("a level set invariant or guard is not supported here"));
 }
 
 /// The level set of a region, or null for a polytope.

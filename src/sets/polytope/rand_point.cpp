@@ -235,21 +235,19 @@ Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t num_sam
 void aux_check_inputs(int64_t num_samples, const std::string &type, const Tensor &like) {
     // the count and the type are checked before the set is read
     if (!(num_samples >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "rand_point: the number of points must be a positive integer, got " +
-                      std::to_string(num_samples));
+        CORA_FAIL(Error::wrong_value, "the number of points must be a positive integer, got " +
+                                          std::to_string(num_samples));
     }
     if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun" ||
           type == "uniform" || type == "uniform:billiardWalk" || type == "uniform:ballWalk")) {
-        CORA_FAIL(Error::no_specific_alg, "rand_point: no algorithm '" + type + "' for a polytope");
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + type + "' for a polytope");
     }
     if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun")) {
         CORA_FAIL(Error::not_supported,
-                  "rand_point: the walk '" + type + "' is not ported; use uniform:hitAndRun");
+                  "the walk '" + type + "' is not ported; use uniform:hitAndRun");
     }
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("rand_point: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 

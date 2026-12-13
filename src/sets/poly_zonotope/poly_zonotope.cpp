@@ -125,36 +125,35 @@ void aux_check_inputs(const Tensor &c_, const Tensor &G, const Tensor &GI_, cons
     // the tensors, then the shapes of the center and of both generator matrices
     if (!(c_.defined() && G.defined() && GI_.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("PolyZonotope: the center and the generators must be tensors"));
+                  std::string("the center and the generators must be tensors"));
     }
     if (!(c_.ndim() == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "PolyZonotope: the center must be a vector (n), got the shape " +
-                      shape_text(c_.shape()));
+                  "the center must be a vector (n), got the shape " + shape_text(c_.shape()));
     }
     const int64_t n = c_.shape()[0];
     // one generator per row: G (h, n), GI (q, n)
     if (!(G.ndim() == 2 && G.shape()[1] == n && GI_.ndim() == 2 && GI_.shape()[1] == n)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "PolyZonotope: the generator rows need " + std::to_string(n) +
+                  "the generator rows need " + std::to_string(n) +
                       " entries (the dimension of the center), got the shapes " +
                       shape_text(G.shape()) + " and " + shape_text(GI_.shape()));
     }
     // the exponents: one column per dependent generator, one entry per identifier, nonnegative
     if (!(int64_t(E.size()) == G.shape()[0])) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "PolyZonotope: the exponent matrix needs one column per dependent generator (" +
+                  "the exponent matrix needs one column per dependent generator (" +
                       std::to_string(G.shape()[0]) + "), got " + std::to_string(E.size()));
     }
     for (const std::vector<int> &col : E) {
         if (!(col.size() == id_.size())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "PolyZonotope: every exponent column needs one entry per identifier (" +
+                      "every exponent column needs one entry per identifier (" +
                           std::to_string(id_.size()) + "), got " + std::to_string(col.size()));
         }
         if (!(std::all_of(col.begin(), col.end(), [](int e) { return e >= 0; }))) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      std::string("PolyZonotope: the exponents must be nonnegative"));
+                      std::string("the exponents must be nonnegative"));
         }
     }
 }

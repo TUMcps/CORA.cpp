@@ -5,7 +5,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -74,6 +74,36 @@ void wrong_formats_are_refused(const std::string &b) {
     check(T.num_steps() == 2, b + ": the checks off");
 }
 
+/// The constructor and the operations refuse wrong arguments; each message names the function the
+/// user called.
+void refusals() {
+    // states at three points, sampled at 0.1 and at 0.2, one state only, and inputs only
+    const Trajectory T(std::nullopt, Tensor::zeros({3, 2}), std::nullopt, {}, 0.1);
+    const Trajectory slower(std::nullopt, Tensor::zeros({3, 2}), std::nullopt, {}, 0.2);
+    const Trajectory one(std::nullopt, Tensor::zeros({1, 2}), std::nullopt, {}, 0.1);
+    const Trajectory inputs(Tensor::zeros({3, 1}), std::nullopt, std::nullopt, {}, 0.1);
+    const Error::Id ctor = Error::wrong_input_in_constructor, value = Error::wrong_value;
+    test::refuses_all({
+        {"inputs of four axes",
+         [] { Trajectory(Tensor::zeros({1, 1, 1, 1}), std::nullopt, std::nullopt, {}, 0.1); }, ctor,
+         "Trajectory"},
+        {"outputs at two of three points",
+         [] { Trajectory(std::nullopt, Tensor::zeros({3, 2}), Tensor::zeros({2, 1}), {}, 0.1); },
+         ctor, "Trajectory"},
+        // two times for three points, and the cases below it
+        {"two times for three points",
+         [] { Trajectory(std::nullopt, Tensor::zeros({3, 2}), std::nullopt, {0.0, 1.0}); }, ctor,
+         "Trajectory"},
+        {"concat of two sampling times", [&] { Trajectory::concat({T, slower}); }, value,
+         "Trajectory.concat"},
+        {"data_points of one point", [&] { one.data_points(); }, value, "Trajectory.data_points"},
+        {"initial_state without states", [&] { inputs.initial_state(); }, Error::empty_property,
+         "Trajectory.initial_state"},
+        {"uniform_time_step of one point", [&] { one.uniform_time_step(); }, value,
+         "Trajectory.uniform_time_step"},
+    });
+}
+
 } // namespace
 
 
@@ -84,6 +114,7 @@ int main() {
         ranks_and_times(b);
         wrong_formats_are_refused(b);
     });
+    refusals();
     return test::finish("trajectory");
 }
 

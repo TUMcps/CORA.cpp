@@ -127,23 +127,20 @@ Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
 void aux_check_inputs(const std::string &method, const Capsule &self) {
     if (!(method == "exact" || method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
+                  "the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
     }
     if (!(self.c().ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("polytope: it supports a single capsule, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single capsule, not a batch"));
     }
     // a point, an interval and a segment are polytopes whatever the method
     if (self.is_empty() || self.dim() == 1 || aux_zero(self.r())) {
         return;
     }
     if (!(method != "exact")) {
-        CORA_FAIL(Error::no_exact_alg,
-                  std::string("polytope: a capsule is no polytope, use 'outer'"));
+        CORA_FAIL(Error::no_exact_alg, std::string("a capsule is no polytope, use 'outer'"));
     }
     if (!(method != "inner")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("polytope: the method 'inner' is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("the method 'inner' is not supported"));
     }
 }
 

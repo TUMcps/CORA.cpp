@@ -56,14 +56,13 @@ namespace {
 void aux_check_inputs(int64_t n, const ContSet &S, const Tol &tol) {
     if (!(n > 0)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("is_intersecting: the intersection check of R^0 is not supported"));
+                  std::string("the intersection check of R^0 is not supported"));
     }
     if (!(S.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S.dim()));
     }
-    check_tol(tol, "is_intersecting");
+    check_tol(tol);
 }
 
 } // namespace

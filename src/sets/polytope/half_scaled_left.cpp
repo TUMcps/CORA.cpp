@@ -47,8 +47,7 @@ namespace {
 void aux_check_inputs(int64_t k) {
     if (!(k >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "half_scaled_left: the coordinates of the other set must be nonnegative, got " +
-                      std::to_string(k));
+                  "the coordinates of the other set must be nonnegative, got " + std::to_string(k));
     }
 }
 

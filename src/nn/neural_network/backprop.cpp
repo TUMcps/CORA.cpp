@@ -102,15 +102,13 @@ void aux_check_inputs(const Tensor &l, const Tensor &u, const NeuralNetwork &nn,
           gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
           gl.shape()[1] == nn.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "backprop_interval_batch: the interval is rows (B, " +
-                      std::to_string(nn.input_dim()) + ") and the gradient bounds (B, " +
-                      std::to_string(nn.output_dim()) + "), got " + shape_text(l.shape()) +
-                      " and " + shape_text(gl.shape()));
+                  "the interval is rows (B, " + std::to_string(nn.input_dim()) +
+                      ") and the gradient bounds (B, " + std::to_string(nn.output_dim()) +
+                      "), got " + shape_text(l.shape()) + " and " + shape_text(gl.shape()));
     }
     if (!(nn.is_chain() && (!weights || nn.is_dense()))) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("backprop_interval_batch: the layers must be a chain (dense with "
-                              "weights), no residuals or skips"));
+        CORA_FAIL(Error::not_supported, std::string("the layers must be a chain (dense with "
+                                                    "weights), no residuals or skips"));
     }
 }
 
@@ -203,13 +201,13 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, const Tensor &
     if (!(x.ndim() == 2 && x.shape()[1] == self.input_dim() && grad_out.ndim() == 2 &&
           grad_out.shape()[0] == x.shape()[0] && grad_out.shape()[1] == self.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "backprop: the points are rows (B, " + std::to_string(self.input_dim()) +
+                  "the points are rows (B, " + std::to_string(self.input_dim()) +
                       ") and the gradients (B, " + std::to_string(self.output_dim()) + "), got " +
                       shape_text(x.shape()) + " and " + shape_text(grad_out.shape()));
     }
     if (!(self.is_chain())) {
         CORA_FAIL(Error::not_supported,
-                  std::string("backprop: the layers must be a chain (no residuals or skips)"));
+                  std::string("the layers must be a chain (no residuals or skips)"));
     }
 }
 
@@ -218,14 +216,13 @@ void aux_check_inputs(const NeuralNetwork &self, const std::vector<NeuralNetwork
                       int64_t i, const std::vector<NnBounds> &bounds) {
     const int64_t K = int64_t(layers.size());
     if (!(i >= 0 && i < K && int64_t(bounds.size()) == K)) {
-        CORA_FAIL(Error::wrong_value, "propagate_bounds: the layer " + std::to_string(i) +
+        CORA_FAIL(Error::wrong_value, "the layer " + std::to_string(i) +
                                           " and one bound per layer (" + std::to_string(K) +
                                           "), got " + std::to_string(bounds.size()));
     }
     if (!(self.is_chain())) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("propagate_bounds: the layers must be a chain (no residuals or skips)"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the layers must be a chain (no residuals or skips)"));
     }
 }
 

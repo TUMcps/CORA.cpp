@@ -41,7 +41,7 @@ namespace {
 /// Raises if the inputs of Zonotope::mat_zonotope are wrong.
 void aux_check_inputs(int64_t elem_rank) {
     if (!(elem_rank == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("mat_zonotope: a vector zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("a vector zonotope"));
     }
 }
 

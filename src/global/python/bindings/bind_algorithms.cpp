@@ -98,8 +98,8 @@ void aux_bind(py::module_ &m) {
                 for (const auto &item : kwargs) {
                     rest[item.first] = item.second;
                 }
-                A a = fill_checked(A{}, rest, "alg." + label);
-                refuse_leftovers(rest, field_names<A>(), "alg." + label);
+                A a = fill_checked(A{}, rest);
+                refuse_leftovers(rest, field_names<A>());
                 return a;
             }),
             "The algorithm with the options given by keyword; the others keep their defaults.");

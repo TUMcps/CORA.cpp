@@ -87,8 +87,7 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
         } else if (e == "flow") {
             methods.push_back(alg::Enclose::flow);
         } else {
-            CORA_FAIL(Error::wrong_value,
-                      "reach: enclose is 'box', 'pca' or 'flow', got '" + e + "'");
+            CORA_FAIL(Error::wrong_value, "enclose is 'box', 'pca' or 'flow', got '" + e + "'");
         }
     }
     // how a cut by a polytope guard is boxed
@@ -98,7 +97,7 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
     } else if (box == "both") {
         boxing = alg::CutBox::both;
     } else if (box != "fm") {
-        CORA_FAIL(Error::wrong_value, "reach: box is 'fm', 'cert' or 'both', got '" + box + "'");
+        CORA_FAIL(Error::wrong_value, "box is 'fm', 'cert' or 'both', got '" + box + "'");
     }
     // the guard intersection by its name
     if (name == "zono_girard") {
@@ -110,7 +109,7 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
     if (name == "con_zonotope") {
         return alg::ConZonotopeGuard{methods, guard_order, boxing, fm_passes};
     }
-    CORA_FAIL(Error::wrong_value, "reach: guard_intersect is 'zono_girard', 'nondet_guard' or "
+    CORA_FAIL(Error::wrong_value, "guard_intersect is 'zono_girard', 'nondet_guard' or "
                                   "'con_zonotope', got '" +
                                       name + "'");
 }
@@ -262,13 +261,13 @@ alg::FlowAlgorithm aux_flow_algorithm(const py::handle &flow) {
     const std::string shown = py::str(py::repr(flow));
     if (!py::hasattr(flow, "_cora_owner")) {
         CORA_FAIL(Error::wrong_value,
-                  "reach: flow takes algorithms that go step by step (cora.dynamics.alg.Standard, "
+                  "flow takes algorithms that go step by step (cora.dynamics.alg.Standard, "
                   "alg.Linearization, ... or one's own whose function yields its steps), got " +
                       shown);
     }
     if (!py::cast<bool>(flow.attr("_cora_steps"))) {
         CORA_FAIL(Error::wrong_value,
-                  "reach: the flow " + shown +
+                  "the flow " + shown +
                       " has run only; a flow goes step by step: its function must yield "
                       "cora.dynamics.Step(time_point=..., time_interval=...) for each step instead "
                       "of returning the sets");
@@ -316,10 +315,9 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
     }
     // the one algorithm, "standard", with the algorithm of the flows
     if (algorithm != alg::HybridStandard::name) {
-        CORA_FAIL(
-            Error::wrong_value,
-            "reach: alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
-                algorithm + "'");
+        CORA_FAIL(Error::wrong_value,
+                  "alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
+                      algorithm + "'");
     }
     alg::HybridStandard a;
     a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}

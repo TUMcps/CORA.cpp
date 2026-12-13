@@ -11,11 +11,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/oracle/oracle_testing.h"
 #include "global/tensor/derived.h"
@@ -201,6 +202,14 @@ int main(int argc, char **argv) {
         aux_overrides(b);
         aux_abs_sum_bits(b);
     }
+    // the portable expm, which only the toy backend leaves in place, refuses non-square matrices
+    const BackendScope toy("toy");
+    test::refuses_all({
+        {"expm of a vector", [] { test::vec({1.0, 2.0}).expm(); }, Error::dimension_mismatch,
+         "Tensor.expm"},
+        {"expm of a 2 x 3 matrix", [] { Tensor::ones({2, 3}).expm(); }, Error::dimension_mismatch,
+         "Tensor.expm"},
+    });
     return test::finish("tensor overrides");
 }
 

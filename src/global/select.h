@@ -28,7 +28,7 @@ inline Tensor select_dims(const Tensor &like, const std::vector<int64_t> &dims, 
     std::vector<double> data(static_cast<std::size_t>(k * n), 0.0);
     for (int64_t i = 0; i < k; ++i) {
         if (dims[i] < 0 || dims[i] >= n) {
-            CORA_FAIL(Error::wrong_value, "project: the dimension " + std::to_string(dims[i]) +
+            CORA_FAIL(Error::wrong_value, "the dimension " + std::to_string(dims[i]) +
                                               " is outside 0.." + std::to_string(n - 1) +
                                               " (dimensions are 0-based)");
         }

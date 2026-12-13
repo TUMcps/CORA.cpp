@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -12,7 +12,11 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "testing.h"
 
@@ -85,6 +89,46 @@ void errors(const std::string &b) {
     check(test::raises([&] { inverse({}); }, Error::not_supported), b + ": none");
 }
 
+/// The checks that intersect and the conversions to polytopes made before #497, now up front.
+void checks_up_front(const std::string &b) {
+    const Polytope sq = box(0, 1, 0, 1);
+    const Polytope cube(Tensor({{1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}}), vec({1.0, 0.0}));
+    // sets of two dimensions, safe (intersect refused them) and unsafe
+    check(
+        test::raises([&] { inverse({Specification::safe_set(sq), Specification::safe_set(cube)}); },
+                     Error::dimension_mismatch,
+                     "Specification.inverse: the sets differ in dimension, 2 and 3"),
+        b + ": safe sets of two dimensions");
+    check(test::raises(
+              [&] { inverse({Specification::unsafe_set(sq), Specification::unsafe_set(cube)}); },
+              Error::dimension_mismatch, "Specification.inverse: the sets differ in dimension"),
+          b + ": unsafe sets of two dimensions");
+    // a class without a conversion to a polytope
+    const Ellipsoid E(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    check(test::raises([&] { inverse({Specification::safe_set(sq), Specification::safe_set(E)}); },
+                       Error::noops, "Specification.inverse: specification 1: no conversion"),
+          b + ": an ellipsoid");
+    // a batch, refused by the conversions of the zonotope and the interval
+    const Zonotope Zb(Tensor({{0.0, 0.0}, {1.0, 1.0}}),
+                      Tensor::from_data({1.0, 0.0, 0.0, 1.0}, {2, 1, 2}));
+    check(test::raises([&] { inverse({Specification::safe_set(Zb)}); }, Error::not_supported,
+                       "Specification.inverse: specification 0: the set must be a single"),
+          b + ": a batch of zonotopes");
+    const Interval Ib(Tensor({{0.0, 0.0}, {1.0, 1.0}}), Tensor({{1.0, 1.0}, {2.0, 2.0}}));
+    check(test::raises([&] { inverse({Specification::unsafe_set(Ib)}); }, Error::not_supported,
+                       "specification 0: the set must be a single Interval"),
+          b + ": a batch of intervals");
+    // a capsule with a radius is no polytope (its exact conversion refused it)
+    const Capsule C(vec({0.0, 0.0}), vec({1.0, 0.0}), 0.5);
+    check(test::raises([&] { inverse({Specification::safe_set(C)}); }, Error::no_exact_alg,
+                       "Specification.inverse: specification 0: a capsule is no polytope"),
+          b + ": a capsule");
+    check(
+        inverse({Specification::safe_set(Capsule(vec({0.0, 0.0}), vec({1.0, 0.0}), 0.0))}).size() ==
+            1,
+        b + ": a segment is a polytope");
+}
+
 } // namespace
 
 
@@ -94,6 +138,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         inverses(b);
         errors(b);
+        checks_up_front(b);
     });
     return test::finish("test_specification_inverse");
 }

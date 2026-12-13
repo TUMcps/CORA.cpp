@@ -111,13 +111,13 @@ void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
                       const Trajectory &trajectories, const Alg &alg) {
     validate_options(alg);
     if (!(order >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
+        CORA_FAIL(Error::wrong_value, std::string("the order p must be >= 1"));
     }
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
-        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("time_step must be positive"));
     }
     if (!(trajectories.u() && trajectories.u()->shape()[2] > 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("identify: a linear ARX model needs inputs"));
+        CORA_FAIL(Error::wrong_value, std::string("a linear ARX model needs inputs"));
     }
 }
 

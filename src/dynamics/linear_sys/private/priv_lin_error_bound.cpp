@@ -386,8 +386,7 @@ void aux_fit_coefficients(LinErrorBound &b, int k, int kIter, double dt, bool fu
     const double dt_prev = b.time_steps[k][kIter - 1];
     const double m11 = dt_prev * dt_prev, m12 = dt_prev, m21 = dt * dt, m22 = dt;
     if (std::abs(1 / aux_cond2x2(m11, m12, m21, m22)) < machine_eps()) {
-        CORA_FAIL(Error::special_error,
-                  "LinearSys::verify: estimation of the time step size failed");
+        CORA_FAIL(Error::special_error, "estimation of the time step size failed");
     }
     aux_solve2x2(m11, m12, m21, m22, b.idv_pu_tkplus1[k][kIter - 1], b.idv_pu_tkplus1[k][kIter],
                  b.coeff_pu_tkplus1_a, b.coeff_pu_tkplus1_b);
@@ -561,11 +560,11 @@ bool aux_proposal_refused(const LinErrorBound &b, double time_step) {
 LinErrorBound::LinErrorBound(double emax_, double t_final_) : emax(emax_), t_final(t_final_) {
     // 1. the error margin is a positive number
     if (!std::isfinite(emax_) || emax_ <= 0) {
-        CORA_FAIL(Error::wrong_value, "linErrorBound: the error margin must be a positive number");
+        CORA_FAIL(Error::wrong_value, "the error margin must be a positive number");
     }
     // 2. the time horizon is not negative
     if (!std::isfinite(t_final_) || t_final_ < 0) {
-        CORA_FAIL(Error::wrong_value, "linErrorBound: the time horizon must be non-negative");
+        CORA_FAIL(Error::wrong_value, "the time horizon must be non-negative");
     }
 }
 

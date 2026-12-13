@@ -51,16 +51,15 @@ void aux_check_inputs(const ContSet &self, ClassId id, const std::vector<int64_t
     // only an interval is projected here as a matrix: a matrix zonotope refuses in its own project
     if (!(id != ClassId::interval || !priv_is_matrix_set(self))) {
         CORA_FAIL(Error::not_supported,
-                  std::string("project: needs a set of vectors, not an interval matrix"));
+                  std::string("needs a set of vectors, not an interval matrix"));
     }
     if (!(!dims.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("project: name at least one dimension, e.g. {0, 1}"));
+        CORA_FAIL(Error::wrong_value, std::string("name at least one dimension, e.g. {0, 1}"));
     }
     for (const int64_t d : dims) {
         if (!(d >= 0 && d < self.dim())) {
-            CORA_FAIL(Error::wrong_value, "project: the dimension " + std::to_string(d) +
-                                              " is outside 0.." + std::to_string(self.dim() - 1) +
+            CORA_FAIL(Error::wrong_value, "the dimension " + std::to_string(d) + " is outside 0.." +
+                                              std::to_string(self.dim() - 1) +
                                               " (dimensions are 0-based)");
         }
     }

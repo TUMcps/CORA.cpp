@@ -1,12 +1,11 @@
 // detail_axis_of - the axis of a tensor, a negative one counted from the end
 //
 // Syntax:
-//           a = detail::axis_of(axis, rank, op);
+//           a = detail::axis_of(axis, rank);
 //
 // Inputs:
 //           axis - the axis, -rank to rank - 1
 //           rank - the number of axes of the tensor
-//           op - the name of the operation that is named in the error
 //
 // Outputs:
 //           a - the axis, 0 to rank - 1; an axis outside raises Error::wrong_value
@@ -28,6 +27,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <source_location>
 #include <string>
 
 namespace cora {
@@ -35,14 +35,15 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-int detail::axis_of(int axis, int64_t rank, const char *op) {
+int detail::axis_of(int axis, int64_t rank, const std::source_location &where) {
     // 1. a negative axis counts from the back
     const int64_t a = axis < 0 ? axis + rank : axis;
     // 2. the axis must exist
     if (a < 0 || a >= rank) {
-        CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": no axis " +
-                                          std::to_string(axis) + " in a tensor of " +
-                                          std::to_string(rank) + " axes");
+        CORA_FAIL_AT(Error::wrong_value,
+                     "no axis " + std::to_string(axis) + " in a tensor of " + std::to_string(rank) +
+                         " axes",
+                     where);
     }
     // 3. result
     return static_cast<int>(a);

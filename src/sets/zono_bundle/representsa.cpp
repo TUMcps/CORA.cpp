@@ -73,15 +73,14 @@ namespace {
 /// Raises if the inputs of ZonoBundle::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const std::vector<Zonotope> &Z) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
-    check_tol(tol_arg, Z.front().center().dtype(), "representsa");
-    priv_check_batch(Z.front().center().expand_dims(-1), "representsa");
+    check_tol(tol_arg, Z.front().center().dtype());
+    priv_check_batch(Z.front().center().expand_dims(-1));
     if (!(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
                                "parallelotope", "polygon"}))) {
-        CORA_FAIL(Error::not_supported, "representsa: the comparison of a zonotope bundle with '" +
-                                            type + "' is not supported");
+        CORA_FAIL(Error::not_supported,
+                  "the comparison of a zonotope bundle with '" + type + "' is not supported");
     }
 }
 

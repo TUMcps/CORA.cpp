@@ -164,7 +164,7 @@ Tensor aux_apply(Activation activation, const Tensor &x, int axis = -1) {
     case Activation::group_sort:
         break;
     }
-    CORA_FAIL(Error::not_supported, "evaluate: group_sort sorts the neurons of a layer; only "
+    CORA_FAIL(Error::not_supported, "group_sort sorts the neurons of a layer; only "
                                     "NeuralNetwork::evaluate at points takes it (its group size)");
 }
 
@@ -246,7 +246,7 @@ Line aux_line_singh(Activation activation, const Tensor &l, const Tensor &u) {
     case Activation::group_sort:
         break;
     }
-    CORA_FAIL(Error::not_supported, "evaluate: a product or group_sort layer has no line of its "
+    CORA_FAIL(Error::not_supported, "a product or group_sort layer has no line of its "
                                     "bounds; a product only NeuralNetwork::verify takes it, a "
                                     "group sort only points");
 }
@@ -373,7 +373,7 @@ Line aux_line(Activation activation, const Tensor &l, const Tensor &u, const NnO
     if (options.poly_method == PolyMethod::regression) {
         return aux_line_regression(activation, l, u, options.regression_error);
     }
-    CORA_FAIL(Error::not_supported, "evaluate: this poly_method is for polynomial zonotopes");
+    CORA_FAIL(Error::not_supported, "this poly_method is for polynomial zonotopes");
 }
 
 
@@ -470,12 +470,12 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
         // a set goes through a chain of matrices only (a convolution, a graph: points or verify)
         if (layers[k].plan) {
             CORA_FAIL(Error::not_supported,
-                      "evaluate: layer " + std::to_string(k) +
+                      "layer " + std::to_string(k) +
                           " is a convolution or a gather; sets take matrices (Layer::dense)");
         }
         if (layers[k].source != int64_t(k) - 1 || !layers[k].residuals.empty()) {
             CORA_FAIL(Error::not_supported,
-                      "evaluate: layer " + std::to_string(k) +
+                      "layer " + std::to_string(k) +
                           " reads another layer than the one before; sets take a chain");
         }
         r.c = layers[k].W.matmul(r.c) + layers[k].b.expand_dims(-1);
@@ -672,13 +672,12 @@ void aux_check_options(const NnOptions &options) {
         for (const int order : layer) {
             if (order < 1) {
                 CORA_FAIL(Error::wrong_value,
-                          "evaluate: the order of a neuron must be at least 1, got " +
-                              std::to_string(order));
+                          "the order of a neuron must be at least 1, got " + std::to_string(order));
             }
         }
     }
     if (options.num_generators < 0) {
-        CORA_FAIL(Error::wrong_value, "evaluate: num_generators must not be negative, got " +
+        CORA_FAIL(Error::wrong_value, "num_generators must not be negative, got " +
                                           std::to_string(options.num_generators));
     }
 }
@@ -758,7 +757,7 @@ Tensor aux_layer_forward(const std::vector<NeuralNetwork::Layer> &layers,
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
     if (!(x.shape().size() == 2 && x.shape()[1] == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the points must be rows (N, " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be rows (N, " +
                                                  std::to_string(self.input_dim()) +
                                                  "), got the shape " + shape_text(x.shape()));
     }
@@ -767,21 +766,21 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Zonotope &X, const NnOptions &options) {
     if (!(X.dim() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
     if (!(options.poly_method == PolyMethod::singh ||
           options.poly_method == PolyMethod::regression)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("evaluate: a zonotope takes the poly_method singh or regression"));
+                  std::string("a zonotope takes the poly_method singh or regression"));
     }
 }
 
 /// Raises if the inputs of NeuralNetwork::evaluate_with_input are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const PolyZonotope &X) {
     if (!(X.dim() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate_with_input: the set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
@@ -790,7 +789,7 @@ void aux_check_inputs(const NeuralNetwork &self, const PolyZonotope &X) {
 /// Raises if the inputs of NeuralNetwork::approx_errors are wrong.
 void aux_check_approx_errors(const NeuralNetwork &self, const PolyZonotope &X) {
     if (!(X.dim() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "approx_errors: the set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
     }
@@ -880,7 +879,7 @@ Tensor priv_derivative(Activation activation, const Tensor &x) {
     case Activation::inv_sqrt_root:
         return x.ones_like().divide(x.square().multiply(x).sqrt()).negative() * 0.5;
     case Activation::group_sort:
-        CORA_FAIL(Error::not_supported, "verify: group_sort permutes the neurons of its group; "
+        CORA_FAIL(Error::not_supported, "group_sort permutes the neurons of its group; "
                                         "only backprop at points takes it");
     case Activation::product: {
         // d(a b) / da = b, d(a b) / db = a
@@ -888,7 +887,7 @@ Tensor priv_derivative(Activation activation, const Tensor &x) {
         return Tensor::concat({b, a}, -1);
     }
     }
-    CORA_FAIL(Error::wrong_value, "verify: an unknown activation");
+    CORA_FAIL(Error::wrong_value, "an unknown activation");
 }
 
 PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
@@ -941,7 +940,7 @@ void priv_check_finite(const Tensor &l, const Tensor &u) {
     // one flag for the whole batch: a bound beyond the float range has no line
     const Tensor finite = l.isfinite().multiply(u.isfinite());
     if (finite.numel() > 0 && finite.reshape({finite.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::out_of_float_range, "verify: a bound left the float range");
+        CORA_FAIL(Error::out_of_float_range, "a bound left the float range");
     }
 }
 
@@ -991,7 +990,7 @@ PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
     // 1 / x for x > 0 only: a bound at or below 0 (or NaN) has no line
     const Tensor positive = l.zeros_like().less(l);
     if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::out_of_float_range, "verify: a bound left the float range");
+        CORA_FAIL(Error::out_of_float_range, "a bound left the float range");
     }
     const Tensor one = l.ones_like(), il = one.divide(l), iu = one.divide(u);
     // the chord's slope -1 / (l u); g convex: at most g(l) or g(u), at least 2 sqrt(-m)

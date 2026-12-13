@@ -192,27 +192,26 @@ std::pair<Tensor, double> priv_hyperplane(const Polytope &guard) {
 
 /// The matrix A of a LinearSys flow; a LinParamSys has none to evaluate during reach, nor a
 /// NonlinearSys, so `what` fails with Error::not_supported.
-const Tensor &priv_flow_matrix(const Location &loc, const char *what) {
+const Tensor &priv_flow_matrix(const Location &loc) {
     // 1. the matrix of a linear flow
     if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
         return sys->A();
     }
     // 2. no other flow has one
     CORA_FAIL(Error::not_supported,
-              std::string(what) + ": the flow of a LinParamSys cannot be evaluated during reach, "
-                                  "nor a nonlinear flow as a matrix");
+              std::string("the flow of a LinParamSys cannot be evaluated during reach, "
+                          "nor a nonlinear flow as a matrix"));
 }
 
 /// The flow at the point x (n) with the input at the center of U_state: f(x, u) for a nonlinear
 /// flow, A x plus the center of the input set for a linear one.
-Tensor priv_flow_at(const Location &loc, const Tensor &x, const Zonotope &U_state,
-                    const char *what) {
+Tensor priv_flow_at(const Location &loc, const Tensor &x, const Zonotope &U_state) {
     // 1. a nonlinear flow evaluates f
     if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow())) {
         return sys->input_dim() == 0 ? sys->dynamics(x) : sys->dynamics(x, U_state.center());
     }
     // 2. a linear flow is A x plus the center of its input
-    return priv_flow_matrix(loc, what).matmul(x.expand_dims(-1)).squeeze(-1) + U_state.center();
+    return priv_flow_matrix(loc).matmul(x.expand_dims(-1)).squeeze(-1) + U_state.center();
 }
 
 } // namespace cora::dynamics

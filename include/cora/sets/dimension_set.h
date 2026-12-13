@@ -33,15 +33,14 @@ namespace cora::sets::detail {
 inline void check_dimension(ClassId id, int64_t n) {
     if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string(::cora::sets::class_name(id)) +
-                      ": the dimension must be a nonnegative integer, got " + std::to_string(n));
+                  std::string("the dimension of a ") + ::cora::sets::class_name(id) +
+                      " must be a nonnegative integer, got " + std::to_string(n));
     }
 }
 
 /// Raises Error::wrong_value if lift(N, dims) of a set of dimension n is refused: it needs N >= n
-/// and one position per dimension, each in [0, N). `operation` names it in the message.
-void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims,
-                const char *operation = "lift");
+/// and one position per dimension, each in [0, N).
+void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims);
 
 /// The base of the sets that are given by their dimension alone, the empty set and the whole space.
 class DimensionSet : public ContSet {

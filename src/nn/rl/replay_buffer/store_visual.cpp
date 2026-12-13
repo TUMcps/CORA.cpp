@@ -45,8 +45,7 @@ namespace {
 /// Raises if the inputs of ReplayBuffer::store_visual are wrong.
 void aux_check_inputs(const torch::Tensor &trajectory) {
     if (!(trajectory.dim() == 2)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("ReplayBuffer::store_visual: a trajectory is (T, n)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("a trajectory is (T, n)"));
     }
 }
 

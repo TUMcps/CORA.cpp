@@ -64,13 +64,12 @@ std::vector<Polytope> aux_pieces(const Polytope::Constraints &C1, const Polytope
 /// Raises if the inputs of Polytope::set_difference are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, const Tensor &V) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "set_difference: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
     if (!((self.is_h_rep() ? A : V).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("set_difference: it supports single polytopes, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single polytopes, not a batch"));
     }
 }
 
@@ -78,10 +77,9 @@ void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, 
 /// ported).
 void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
     if (!(P1.is_full_dim() && P2.is_full_dim())) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("set_difference: only full-dimensional operands are supported (CORA's "
-                        "lower-dimensional branches are not ported)"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("only full-dimensional operands are supported (CORA's "
+                              "lower-dimensional branches are not ported)"));
     }
 }
 

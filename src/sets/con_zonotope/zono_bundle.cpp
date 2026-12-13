@@ -111,8 +111,7 @@ std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
 /// Raises if the inputs of ConZonotope::zono_bundle are wrong.
 void aux_check_inputs(const Tensor &c) {
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("zono_bundle: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
 }
 

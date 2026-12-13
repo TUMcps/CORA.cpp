@@ -58,7 +58,7 @@ Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_expm(A, max_order, "expm");
+        priv_check_expm(A, max_order);
     }
 
     // 1. the series with independent terms

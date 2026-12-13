@@ -132,7 +132,7 @@ struct ConformWhite {
     void validate_across() const {
         if (!(a_max >= a_min)) {
             CORA_FAIL(Error::wrong_value,
-                      std::string(type) + ": a_max must be at least a_min, got a_min = " +
+                      "a_max of " + std::string(type) + " must be at least a_min, got a_min = " +
                           std::to_string(a_min) + " and a_max = " + std::to_string(a_max));
         }
     }

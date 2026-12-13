@@ -75,7 +75,7 @@ std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
 /// Raises if the inputs of Zonotope::reduce_pca are wrong.
 void aux_check_inputs(const Tensor &c, const Tensor &G) {
     if (!(c.ndim() == 1 && G.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported, std::string("reduce_pca: not for a batch of zonotopes"));
+        CORA_FAIL(Error::not_supported, std::string("not for a batch of zonotopes"));
     }
 }
 

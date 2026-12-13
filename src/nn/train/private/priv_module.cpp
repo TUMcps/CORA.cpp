@@ -44,8 +44,7 @@ NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : stru
 
     // 1. refused for anything but dense layers in a chain
     if (!(nn.is_dense() && nn.is_chain())) {
-        CORA_FAIL(Error::not_supported,
-                  "NeuralNetworkModule: the network must be dense layers in a chain");
+        CORA_FAIL(Error::not_supported, "the network must be dense layers in a chain");
     }
     // 2. the weight and the bias of every layer as parameters
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {

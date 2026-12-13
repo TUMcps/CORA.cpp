@@ -87,35 +87,29 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
 
 /// Why the method is refused for the strips, if it is: an unknown one, one that needs an optimizer
 /// or an observer, one for a single strip, or 'bravo' for a batch.
-void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string &method,
-                      const char *operation) {
+void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string &method) {
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "wang-FRad" || method == "bravo";
     if (!known) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string(operation) + ": " + "unknown method '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     // the methods that need more than the set
     if (method == "svd" || method == "radius") {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      ("the method '" + method + "' needs an unconstrained optimizer"));
+                  ("the method '" + method + "' needs an unconstrained optimizer"));
     }
     if (method == "wang-FRad") {
         CORA_FAIL(Error::wrong_value,
-                  std::string(operation) + ": " +
-                      (std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "
-                                   "observer: pass a StripObserver")));
+                  (std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "
+                               "observer: pass a StripObserver")));
     }
     if (method == "alamo-FRad" && C.shape()[0] != 1) {
-        CORA_FAIL(Error::special_error,
-                  std::string(operation) + ": " + "'" + method + "' is for a single strip");
+        CORA_FAIL(Error::special_error, "'" + method + "' is for a single strip");
     }
     if (method == "bravo" && cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("'bravo' chooses among candidates per set; it supports a "
-                                   "single set, not a batch")));
+                  (std::string("'bravo' chooses among candidates per set; it supports a "
+                               "single set, not a batch")));
     }
 }
 
@@ -125,24 +119,24 @@ void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string 
 /// Raises if the inputs of ConZonotope::intersect_strip are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const std::string &method) {
-    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
-    aux_check_method(self, C, method, "intersect_strip");
+    priv_check_strip(self.dim(), C, phi, y);
+    aux_check_method(self, C, method);
 }
 
 /// Raises if the inputs of ConZonotope::intersect_strip are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const Tensor &lambda) {
     // a given gain: any matrix of the right size gives an enclosure
-    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
-    priv_check_gain(self.dim(), C, lambda, "intersect_strip");
+    priv_check_strip(self.dim(), C, phi, y);
+    priv_check_gain(self.dim(), C, lambda);
 }
 
 /// Raises if the inputs of ConZonotope::intersect_strip are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const ConZonotope::StripObserver &aux) {
     // the gain of "wang-FRad" from the observer's matrices
-    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
-    priv_check_observer(self.dim(), aux, "intersect_strip");
+    priv_check_strip(self.dim(), C, phi, y);
+    priv_check_observer(self.dim(), aux);
 }
 
 } // namespace

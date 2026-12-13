@@ -275,7 +275,7 @@ class PolyZonotope : public ContSet {
     /// Whether the set may meet the polytope P; both methods give the same answer.
     bool is_intersecting(const Polytope &P, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(P, tol);
     }
 

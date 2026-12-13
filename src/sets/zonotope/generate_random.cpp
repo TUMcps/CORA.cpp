@@ -95,22 +95,21 @@ void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_generators,
                       const std::optional<Tensor> &center, const std::string &distribution) {
     if (!(!dimension || *dimension >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1, got " + std::to_string(*dimension));
     }
     if (!(!nr_generators || *nr_generators >= 0)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: nr_generators must be nonnegative, got " +
-                                          std::to_string(*nr_generators));
+        CORA_FAIL(Error::wrong_value,
+                  "nr_generators must be nonnegative, got " + std::to_string(*nr_generators));
     }
     if (!(distribution == "uniform" || distribution == "exp" || distribution == "gamma")) {
-        CORA_FAIL(Error::wrong_value,
-                  "generate_random: the distribution must be 'uniform', 'exp' or "
-                  "'gamma', got '" +
-                      distribution + "'");
+        CORA_FAIL(Error::wrong_value, "the distribution must be 'uniform', 'exp' or "
+                                      "'gamma', got '" +
+                                          distribution + "'");
     }
     if (!(!center || center->shape() == Shape{dimension ? *dimension : center->size(-1)})) {
         CORA_FAIL(Error::wrong_value,
-                  "generate_random: the center must be a vector of the dimension " +
+                  "the center must be a vector of the dimension " +
                       std::to_string(dimension ? *dimension : center->size(-1)));
     }
 }

@@ -49,7 +49,7 @@ Color color_of(const py::handle &value) {
     }
     const std::vector<double> rgb = py::cast<std::vector<double>>(value);
     if (rgb.size() != 3) {
-        CORA_FAIL(Error::wrong_value, "cora.plotting.plot: a color is a CORA identifier such as "
+        CORA_FAIL(Error::wrong_value, "a color is a CORA identifier such as "
                                       "'CORA:red' or an (r, g, b) triple");
     }
     return Color(rgb[0], rgb[1], rgb[2]);
@@ -100,8 +100,8 @@ PlotOptions options_of(const py::kwargs &kwargs) {
         } else if (key == "zorder") {
             o.zorder = py::cast<int>(item.second);
         } else {
-            CORA_FAIL(Error::redundant_name_value_pair, "cora.plotting.plot: unknown option '" +
-                                                            key + "'" + did_you_mean(key, known));
+            CORA_FAIL(Error::redundant_name_value_pair,
+                      "unknown option '" + key + "'" + did_you_mean(key, known));
         }
     }
     return o;
@@ -151,7 +151,7 @@ TikzOptions tikz_options_of(const py::kwargs &kwargs) {
             o.clip = py::cast<bool>(item.second);
         } else {
             CORA_FAIL(Error::redundant_name_value_pair,
-                      "save_tikz: unknown option '" + key + "'" + did_you_mean(key, known));
+                      "unknown option '" + key + "'" + did_you_mean(key, known));
         }
     }
     return o;
@@ -174,7 +174,7 @@ Corner corner_of(std::string name) {
         }
         known.push_back(key);
     }
-    CORA_FAIL(Error::wrong_value, "cora.plotting.zoom: at is one of 'best', 'upper left', "
+    CORA_FAIL(Error::wrong_value, "at is one of 'best', 'upper left', "
                                   "'upper right', 'lower left', 'lower right', not '" +
                                       name + "'" + did_you_mean(name, known));
 }

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -13,7 +13,9 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <string>
@@ -50,6 +52,29 @@ void merge_known(const std::string &b) {
     check(Z.num_dependent() == 2 && Z.num_factors() == 2, b + ": a zonotope has E = I");
 }
 
+/// The operations refuse wrong arguments; each message names the operation the user called.
+void operations_refuse() {
+    // a polynomial zonotope from a zonotope, and a batch of zonotopes
+    const PolyZonotope P(Zonotope(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})));
+    const Zonotope B(Tensor::zeros({3, 2}), Tensor::ones({3, 1, 2}));
+    const Interval wide = Interval::matrix(Tensor::zeros({2, 3}), Tensor::ones({2, 3}));
+    test::refuses_all({
+        {"get_subset at the empty interval",
+         [&] { P.get_subset({P.ids()[0]}, Interval::empty(1)); }, Error::wrong_value,
+         "PolyZonotope.get_subset"},
+        {"an interval matrix of 3 columns", [&] { P.linear_map(wide); }, Error::dimension_mismatch,
+         "PolyZonotope.linear_map"},
+        {"plus of a batch of zonotopes", [&] { P.plus(B); }, Error::dimension_mismatch,
+         "PolyZonotope.plus"},
+        {"a batch of centers",
+         [] {
+             PolyZonotope(Tensor::zeros({3, 2}), Tensor::ones({3, 1, 2}), Tensor::zeros({3, 0, 2}),
+                          {{1}}, {1});
+         },
+         Error::wrong_input_in_constructor, "PolyZonotope"},
+    });
+}
+
 } // namespace
 
 
@@ -80,6 +105,7 @@ int main() {
               },
               Error::wrong_input_in_constructor),
           "constructor: negative exponents");
+    operations_refuse();
     ChecksScope off(false);
     check(
         known().dim() == 2 &&

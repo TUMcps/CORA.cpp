@@ -44,7 +44,7 @@ namespace {
 /// Raises if the inputs of ZonoBundle::from are wrong.
 void aux_check_inputs(const Interval &I) {
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported, std::string("from: the empty interval has no zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("the empty interval has no zonotope"));
     }
 }
 

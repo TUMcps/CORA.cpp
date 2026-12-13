@@ -52,20 +52,20 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the inputs of aux_same_vars are wrong.
-void aux_check_inputs(const Taylm &a, const Taylm &b, const char *operation) {
+void aux_check_inputs(const Taylm &a, const Taylm &b) {
     if (!(a.num_vars() == b.num_vars())) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": the models have " +
+        CORA_FAIL(Error::dimension_mismatch, std::string("the models have ") +
                                                  std::to_string(a.num_vars()) + " and " +
                                                  std::to_string(b.num_vars()) + " variables");
     }
 }
 
 /// Both models range over the same variables, else their sum has no meaning.
-void aux_same_vars(const Taylm &a, const Taylm &b, const char *operation) {
+void aux_same_vars(const Taylm &a, const Taylm &b) {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(a, b, operation);
+        aux_check_inputs(a, b);
     }
 }
 
@@ -79,7 +79,7 @@ Taylm Taylm::plus(const Taylm &S) const {
     InputChecks checks;
 
     // 1. both models range over the same variables
-    aux_same_vars(*this, S, "plus");
+    aux_same_vars(*this, S);
     // 2. the sum starts as this model
     Taylm out = *this;
     // 3. the coefficients add monomial by monomial, the remainders as intervals
@@ -114,7 +114,7 @@ Taylm Taylm::minus(const Taylm &S) const {
     InputChecks checks;
 
     // 1. both models range over the same variables
-    aux_same_vars(*this, S, "minus");
+    aux_same_vars(*this, S);
     // 2. the difference is the sum with the negation
     return plus(S.uminus());
 }

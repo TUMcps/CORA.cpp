@@ -100,8 +100,7 @@ template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be >= 0 (0: the whole suite)"));
     }
 }
 
@@ -128,7 +127,7 @@ ConformResult NonlinearSysDT::conform(const Trajectory &test_suite, const ReachP
                            .s = output_dim(),
                            .time_step = time_step()};
     // 3. the test suite with its sets
-    const ConformSuite s = priv_conform_suite(test_suite, problem, dims, like, "conform");
+    const ConformSuite s = priv_conform_suite(test_suite, problem, dims, like);
     // 4. the general output model of every test case
     const ConformModels models = aux_general_output_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm

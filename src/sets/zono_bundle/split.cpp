@@ -51,11 +51,10 @@ namespace {
 /// Raises if the split is refused: a batch, or an empty set.
 void aux_check_inputs(const ZonoBundle &bundle) {
     if ((bundle.zonotopes().front()).center().expand_dims(-1).ndim() != 2) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("split: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
     if (priv_bundle_is_empty(bundle)) {
-        CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the set is empty"));
     }
 }
 
@@ -79,7 +78,7 @@ std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const 
 
 /// Raises if the inputs of ZonoBundle::split are wrong.
 void aux_check_inputs(const ZonoBundle &self, int64_t N) {
-    priv_check_coordinate(N, self.dim(), "split");
+    priv_check_coordinate(N, self.dim());
     aux_check_inputs(self);
 }
 

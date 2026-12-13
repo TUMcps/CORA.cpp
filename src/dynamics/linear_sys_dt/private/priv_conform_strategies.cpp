@@ -254,10 +254,10 @@ std::vector<std::vector<double>> aux_points(const std::vector<double> &A,
 /// The recursive identification: the batches of test cases one after the other.
 ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &alg) {
     if (alg.cost != "interval") {
-        CORA_FAIL(Error::not_supported, "conform: the recursion needs cost = 'interval'");
+        CORA_FAIL(Error::not_supported, "the recursion needs cost = 'interval'");
     }
     if (alg.recursive == "unsico" && alg.constraints == "gen") {
-        CORA_FAIL(Error::not_supported, "conform: recursive 'unsico' needs constraints 'half'");
+        CORA_FAIL(Error::not_supported, "recursive 'unsico' needs constraints 'half'");
     }
     ConformData d = data; // the recursion keeps the centers (CORA's n_c = 0)
     d.Q = std::nullopt;

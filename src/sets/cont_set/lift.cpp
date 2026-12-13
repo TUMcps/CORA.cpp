@@ -56,7 +56,7 @@ namespace {
 
 /// Raises if the inputs of ContSet::lift are wrong.
 void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &positions) {
-    detail::check_project_high_dim(self.dim(), N, positions, "lift");
+    detail::check_project_high_dim(self.dim(), N, positions);
 }
 
 } // namespace
@@ -71,11 +71,11 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     // 1. the plan
     LiftPlan plan;
     // 2. the dimensions are checked
-    check_project_high_dim(n, N, dims, "lift");
+    check_project_high_dim(n, N, dims);
     // 3. the number of dimensions
     if (int64_t(dims.size()) != N) {
         CORA_FAIL(Error::not_defined,
-                  std::string("lift: the new dimensions cannot be unbounded, as the "
+                  std::string("the new dimensions cannot be unbounded, as the "
                               "set is always bounded; dims must be a permutation of "
                               "all N states"));
     }
@@ -85,7 +85,7 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     for (int64_t i = 0; i < N; ++i) {
         if (plan.source[dims[i]] >= 0) {
             CORA_FAIL(Error::wrong_value,
-                      "lift: the position " + std::to_string(dims[i]) + " is used twice");
+                      "the position " + std::to_string(dims[i]) + " is used twice");
         }
         plan.source[dims[i]] = i;
     }

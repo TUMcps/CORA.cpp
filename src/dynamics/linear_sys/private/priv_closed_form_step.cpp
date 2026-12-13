@@ -312,7 +312,7 @@ bool aux_entrywise_variant() {
     const bool entrywise = choice != nullptr && std::string(choice) == "entrywise";
     if (choice != nullptr && !entrywise) {
         CORA_FAIL(Error::wrong_value,
-                  "CORACPP_TAYLOR: the only value is entrywise, got " + std::string(choice));
+                  "the only value of CORACPP_TAYLOR is entrywise, got " + std::string(choice));
     }
     return entrywise;
 }

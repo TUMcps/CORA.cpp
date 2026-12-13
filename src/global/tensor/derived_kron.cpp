@@ -43,9 +43,9 @@ namespace cora {
 // Each entry is one product a_ij b_kl, at (i p + k, j q + l).
 Tensor derived::kron(const Tensor &A, const Tensor &B) {
     // 1. A is a matrix
-    priv_require_matrix(A, "kron");
+    priv_require_matrix(A);
     // 2. B is a matrix
-    priv_require_matrix(B, "kron");
+    priv_require_matrix(B);
     // 3. the sizes of the factors
     const int64_t n = A.size(-2), m = A.size(-1), p = B.size(-2), q = B.size(-1);
     // 4. A with a broadcast axis after each of its axes

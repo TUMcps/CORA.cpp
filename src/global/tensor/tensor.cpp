@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: Tensor replaces MATLAB's matrices.
@@ -22,6 +22,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/tensor/derived.h"
 #include "global/tensor/private/priv_batch_with.h"
 #include "global/tensor/private/priv_default.h"
@@ -46,10 +47,10 @@ template <class It>
 Tensor aux_concat(It first, It last, int axis) {
     const std::size_t count = static_cast<std::size_t>(last - first);
     if (count == 0) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::concat: no tensors given");
+        CORA_FAIL(Error::wrong_value, "give at least one tensor to join");
     }
     const Tensor &head = *first;
-    const int a = detail::axis_of(axis, head.ndim(), "concat");
+    const int a = detail::axis_of(axis, head.ndim());
     if (count == 1) {
         return head;
     }
@@ -63,9 +64,9 @@ Tensor aux_concat(It first, It last, int axis) {
     // the parts, which must agree in type and rank
     std::size_t i = 0;
     for (It it = first; it != last; ++it, ++i) {
-        detail::check_pair(head, *it, "concat");
+        detail::check_pair(head, *it);
         if (it->ndim() != head.ndim()) {
-            CORA_FAIL(Error::dimension_mismatch, "CoraTensor::concat: the parts differ in rank");
+            CORA_FAIL(Error::dimension_mismatch, "the parts differ in rank");
         }
         impls[i] = &it->impl();
     }
@@ -77,7 +78,7 @@ Tensor aux_concat(It first, It last, int axis) {
 int64_t aux_total_width(const std::vector<Tensor> &blocks) {
     int64_t total = 0;
     for (const Tensor &b : blocks) {
-        priv_require_matrix(b, "block_diag");
+        priv_require_matrix(b);
         total += b.size(-1);
     }
     return total;
@@ -137,7 +138,7 @@ Tensor::Tensor(std::initializer_list<std::initializer_list<double>> rows,
     // 2. row by row, all of one length
     for (const auto &row : rows) {
         if (row.size() != rows.begin()->size()) {
-            CORA_FAIL(Error::wrong_value, "CoraTensor: the rows of a matrix differ in length");
+            CORA_FAIL(Error::wrong_value, "the rows of a matrix differ in length");
         }
         data.insert(data.end(), row.begin(), row.end());
     }
@@ -153,11 +154,13 @@ Tensor::Tensor(std::initializer_list<std::initializer_list<double>> rows,
 // Host data of a shape, on the current backend.
 Tensor Tensor::from_data(const std::vector<double> &data, const Shape &shape,
                          const std::string &device, DType dtype) {
-    // 1. the data fills the shape
+    // 1. the messages of the backend name this call
+    const detail::NamedCall call("Tensor.from_data");
+    // 2. the data fills the shape
     if (static_cast<int64_t>(data.size()) != shape.numel()) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor: the data does not fill the shape");
+        CORA_FAIL(Error::wrong_value, "the data does not fill the shape");
     }
-    // 2. the backend makes the tensor
+    // 3. the backend makes the tensor
     return Tensor(backend().make(data, shape, device, dtype));
 }
 
@@ -181,7 +184,7 @@ Tensor Tensor::eye(int64_t n, const std::string &device) {
 Tensor Tensor::like(const Tensor &like, const std::vector<double> &data, const Shape &shape) {
     // 1. the data fills the shape
     if (static_cast<int64_t>(data.size()) != shape.numel()) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor: the data does not fill the shape");
+        CORA_FAIL(Error::wrong_value, "the data does not fill the shape");
     }
     // 2. the backend makes a tensor like the given one
     return Tensor(like.impl().like(data.data(), shape));
@@ -190,9 +193,9 @@ Tensor Tensor::like(const Tensor &like, const std::vector<double> &data, const S
 // the selection and the joins, which are named constructors of a batch of tensors
 Tensor Tensor::where(const Tensor &cond, const Tensor &a, const Tensor &b) {
     // 1. the condition fits the first operand
-    detail::check_pair(cond, a, "where");
+    detail::check_pair(cond, a);
     // 2. the condition fits the second operand
-    detail::check_pair(cond, b, "where");
+    detail::check_pair(cond, b);
     // 3. the backend selects by the condition
     return Tensor(cond.detach().impl().where(*a.impl_, *b.impl_));
 }
@@ -212,14 +215,14 @@ Tensor Tensor::concat(std::initializer_list<Tensor> parts, int axis) {
 Tensor Tensor::stack(const std::vector<Tensor> &parts, int axis) {
     // 1. tensors are needed
     if (parts.empty()) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::stack: no tensors given");
+        CORA_FAIL(Error::wrong_value, "give at least one tensor to join");
     }
     // 2. the parts with the new axis
     std::vector<Tensor> lifted;
     // 3. each part gets the axis, all of one shape
     for (const Tensor &p : parts) {
         if (p.shape() != parts[0].shape()) {
-            CORA_FAIL(Error::dimension_mismatch, "CoraTensor::stack: the tensors differ in shape");
+            CORA_FAIL(Error::dimension_mismatch, "the tensors differ in shape");
         }
         lifted.push_back(p.expand_dims(axis));
     }
@@ -231,7 +234,7 @@ Tensor Tensor::stack(const std::vector<Tensor> &parts, int axis) {
 Tensor Tensor::block_diag(const std::vector<Tensor> &blocks) {
     // 1. blocks are needed
     if (blocks.empty()) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::block_diag: no blocks given");
+        CORA_FAIL(Error::wrong_value, "give at least one block of the diagonal");
     }
     // 2. the width of all blocks
     const int64_t total = aux_total_width(blocks);

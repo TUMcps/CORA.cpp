@@ -199,13 +199,12 @@ void aux_check_inputs(const std::vector<int64_t> &idu, int64_t nu, const std::ve
               return priv_find_id(id, v) >= 0;
           }))) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("subs: the number of coordinates of inner must match the "
+                  std::string("the number of coordinates of inner must match the "
                               "number of factors ids"));
     }
     if (!(inner.independent_generators().shape()[0] == 0 ||
           inner.independent_generators().abs().max().item() == 0.0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("subs: inner must not have independent generators"));
+        CORA_FAIL(Error::wrong_value, std::string("inner must not have independent generators"));
     }
 }
 

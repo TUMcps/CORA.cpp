@@ -52,18 +52,18 @@ void aux_check_inputs(const Tensor &A_bar_, const Tensor &B_bar_, double time_st
     if (!(A_bar_.defined() && A_bar_.ndim() == 3 && A_bar_.shape()[0] >= 1 &&
           A_bar_.shape()[1] == A_bar_.shape()[2])) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("linearARX: A_bar must be (p, q, q) with p >= 1"));
+                  std::string("A_bar must be (p, q, q) with p >= 1"));
     }
     // the input matrices: one more lag than the outputs, their rows
     if (!(B_bar_.defined() && B_bar_.ndim() == 3 && A_bar_.ndim() == 3 &&
           B_bar_.shape()[0] == A_bar_.shape()[0] + 1 && B_bar_.shape()[1] == A_bar_.shape()[1] &&
           B_bar_.shape()[2] >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("linearARX: B_bar must be (p + 1, q, m) with m >= 1"));
+                  std::string("B_bar must be (p + 1, q, m) with m >= 1"));
     }
     if (!(time_step > 0 && std::isfinite(time_step))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("linearARX: the sampling time must be positive"));
+                  std::string("the sampling time must be positive"));
     }
 }
 

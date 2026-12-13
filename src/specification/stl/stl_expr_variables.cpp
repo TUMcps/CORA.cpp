@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(const std::string &name, int64_t n) {
     if (!(!name.empty() && n >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("stl: the name must be non-empty and n at least 1"));
+                  std::string("the name must be non-empty and n at least 1"));
     }
 }
 

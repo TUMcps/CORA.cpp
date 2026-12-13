@@ -44,10 +44,10 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::is_bad_dir are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &E2, const Tensor &L) {
-    priv_check_pair(self, E2, "is_bad_dir");
+    priv_check_pair(self, E2);
     if (!(L.defined() && L.ndim() == 2 && L.shape()[1] == self.dim())) {
-        CORA_FAIL(Error::wrong_value, "is_bad_dir: L must have " + std::to_string(self.dim()) +
-                                          " columns, one row per direction");
+        CORA_FAIL(Error::wrong_value,
+                  "L must have " + std::to_string(self.dim()) + " columns, one row per direction");
     }
 }
 

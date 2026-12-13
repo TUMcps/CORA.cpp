@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -13,6 +13,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -24,6 +25,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <limits>
 #include <string>
 
 using namespace cora;
@@ -135,6 +137,34 @@ void conversion_refusals() {
           "Ellipsoid(I): works with the checks off");
 }
 
+/// The operations refuse a batch where they take a single ellipsoid, and wrong arguments; each
+/// message names the operation the user called.
+void operations_refuse() {
+    // an ellipsoid and a batch of three
+    const Ellipsoid E(Tensor({{2.0, 0.0}, {0.0, 1.0}}));
+    const Ellipsoid B(
+        Tensor::zeros({3, 2}),
+        Tensor::from_data({2.0, 0.0, 0.0, 1.0, 2.0, 0.0, 0.0, 1.0, 2.0, 0.0, 0.0, 1.0}, {3, 2, 2}));
+    Rng rng(1);
+    const Error::Id no = Error::not_supported;
+    test::refuses_all({
+        {"distance of a batch", [&] { B.distance(Tensor({0.0, 0.0})); }, no, "Ellipsoid.distance"},
+        {"a center as a matrix", [&] { Ellipsoid::generate_random(rng, 2, Tensor::zeros({1, 2})); },
+         Error::wrong_value, "Ellipsoid.generate_random"},
+        {"an infinite sigma_sq_prev",
+         [&] {
+             E.intersect_strip(Tensor({{1.0, 0.0}}), 0.1, Tensor({0.0}),
+                               std::numeric_limits<double>::infinity());
+         },
+         Error::wrong_value, "Ellipsoid.intersect_strip"},
+        {"is_intersecting of a batch", [&] { B.is_intersecting(E); }, no,
+         "Ellipsoid.is_intersecting"},
+        {"plus of a batch", [&] { B.plus(E); }, no, "Ellipsoid.plus"},
+        {"unite of a batch", [&] { B.unite(E); }, no, "Ellipsoid.unite"},
+        {"zonotope of a batch", [&] { B.zonotope(); }, no, "Ellipsoid.zonotope"},
+    });
+}
+
 } // namespace
 
 
@@ -148,6 +178,7 @@ int main() {
     });
     refusals();
     conversion_refusals();
+    operations_refuse();
     return test::finish("ellipsoid class");
 }
 

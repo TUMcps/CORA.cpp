@@ -55,10 +55,10 @@ namespace mat_exp {
 void check_series_input(const sets::Interval &A, int64_t max_order, int64_t style,
                         int64_t scaling_exponent, bool allow_expm);
 /// The checks of a series from the start: a square matrix and a nonnegative order.
-void check_square_order(const std::string &name, const sets::Interval &A, int64_t max_order);
+void check_square_order(const sets::Interval &A, int64_t max_order);
 /// The checks of a series continued from a computed power: square, one size, nonnegative orders.
-void check_continued_input(const std::string &name, const sets::Interval &A, int64_t max_order,
-                           int64_t initial_order, const sets::Interval &initial_power);
+void check_continued_input(const sets::Interval &A, int64_t max_order, int64_t initial_order,
+                           const sets::Interval &initial_power);
 } // namespace mat_exp
 
 /// [a] + [b], the sum of two interval matrices.

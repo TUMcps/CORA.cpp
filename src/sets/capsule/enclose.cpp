@@ -48,7 +48,7 @@ namespace {
 /// Raises if the inputs of Capsule::enclose are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: the capsules differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -58,8 +58,8 @@ void aux_check_inputs(const Capsule &self, const Capsule &S) {
 void aux_check_inputs(const Capsule &self, const Tensor &M, const Capsule &Cplus) {
     // M maps the space of Cplus into that of C
     if (!(M.defined() && M.ndim() >= 2 && M.size(-2) == self.dim() && M.size(-1) == Cplus.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(self.dim()) +
-                                                 ", " + std::to_string(Cplus.dim()) +
+        CORA_FAIL(Error::dimension_mismatch, "M must be (" + std::to_string(self.dim()) + ", " +
+                                                 std::to_string(Cplus.dim()) +
                                                  "), the dimensions of C and Cplus");
     }
 }

@@ -60,7 +60,7 @@ Exponents exponents_or_none(const py::object &E, std::size_t cols, std::size_t p
     for (const std::vector<int> &col : out) {
         if (col.size() != p) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "ConPolyZono: every exponent column needs one entry per factor");
+                      "every exponent column needs one entry per factor");
         }
     }
     return out;

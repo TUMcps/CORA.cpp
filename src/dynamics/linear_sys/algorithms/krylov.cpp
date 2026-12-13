@@ -115,7 +115,7 @@ std::vector<std::optional<Projected>> aux_subspaces(const HostMatVec &A, const Z
         }
         const KrylovSubspace S =
             priv_krylov_subspace(A, *v, order, alg.krylov_error, alg.krylov_step, t_final, C);
-        priv_krylov_require_ok(S, alg.krylov_error, "reach");
+        priv_krylov_require_ok(S, alg.krylov_error);
         bound += S.bound;
         out.emplace_back(Projected{C.matmul(S.V) * S.norm, S.H});
     }
@@ -310,7 +310,7 @@ Setup aux_setup(const LinearSys &sys, const ReachProblem<> &problem, const alg::
 void aux_check_inputs(const LinearSys &sys, const ReachProblem<> &problem) {
     if (!(problem.initial_set->center().ndim() == 1 && (sys.A_sparse() || sys.A().ndim() == 2))) {
         CORA_FAIL(Error::not_supported,
-                  std::string("reach: alg::Krylov takes a single system and initial set"));
+                  std::string("alg::Krylov takes a single system and initial set"));
     }
 }
 

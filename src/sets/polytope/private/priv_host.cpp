@@ -178,7 +178,7 @@ Rows aux_endpoints_1d(const HostH &H) {
 HostH priv_host_h(const Polytope::Constraints &C) {
     // 1. a batch has no single constraint matrix
     if (C.A.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "Polytope: a linear program per set: it supports a "
+        CORA_FAIL(Error::not_supported, "a linear program per set: it supports a "
                                         "single polytope, not a batch");
     }
     // 2. the host form, and the dimension
@@ -204,7 +204,7 @@ Rows priv_host_points(const Tensor &V) {
     // 1. a batch has no single list of points
     if (V.ndim() != 2) {
         CORA_FAIL(Error::not_supported,
-                  "Polytope: the vertices of a batch are not supported by this operation");
+                  "the vertices of a batch are not supported by this operation");
     }
     // 2. row k of V (p, n) is the point k
     return aux_rows_of(V);
@@ -304,12 +304,12 @@ Rows priv_polytope_vertices(const Polytope &P) {
     return priv_vertices(H);
 }
 
-void priv_require_enclosable(const Polytope &P, const std::string &op, const std::string &target) {
+void priv_require_enclosable(const Polytope &P, const std::string &target) {
     // 1. the tensor of the polytope, which shows a batch
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     // 2. a batch has no enclosure
     if (like.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, op + ": it supports a single polytope, not a batch");
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
     // 3. nor has an unbounded set
     if (priv_is_fullspace(P) || !priv_polytope_is_bounded(P)) {

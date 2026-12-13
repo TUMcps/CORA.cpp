@@ -57,7 +57,7 @@ Zonotope mat_exp::expm_independent(const Zonotope &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_expm(A, max_order, "expm_independent");
+        priv_check_expm(A, max_order);
     }
 
     // 1. the sum and the power, from the identity

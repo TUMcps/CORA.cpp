@@ -61,11 +61,10 @@ namespace {
 /// Raises if the inputs of LinearSys::particular_solution_constant are wrong.
 void aux_check_inputs(const LinearSys &self, const Zonotope &U, double time_step,
                       int taylor_terms) {
-    self.validate_step("particular_solution_constant", U, time_step, taylor_terms);
+    self.validate_step(U, time_step, taylor_terms);
     if (!(self.A().ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("particular_solution_constant: it supports a single system, not a "
-                              "batch of matrices A"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single system, not a "
+                                                    "batch of matrices A"));
     }
 }
 

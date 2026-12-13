@@ -232,19 +232,18 @@ std::optional<bool> aux_by_kind(const Polytope &P, const ContSet &S, double tol)
 
 /// Raises if the inputs of Polytope::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like, const Polytope &S) {
-    check_tol(tol_arg, like.dtype(), "isequal");
+    check_tol(tol_arg, like.dtype());
     if (!(like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("isequal: it supports single polytopes, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single polytopes, not a batch"));
     }
 }
 
 /// Raises if the inputs of Polytope::isequal are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const Tensor &p) {
-    check_tol(tol_arg, like.dtype(), "isequal");
+    check_tol(tol_arg, like.dtype());
     if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1 && like.ndim() == 2)) {
-        CORA_FAIL(Error::dimension_mismatch, "isequal: a point must be a vector (" +
+        CORA_FAIL(Error::dimension_mismatch, "a point must be a vector (" +
                                                  std::to_string(self.dim()) +
                                                  ") and the polytope single");
     }
@@ -252,10 +251,9 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
 
 /// Raises if the inputs of Polytope::isequal with a set are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
-    check_tol(tol_arg, like.dtype(), "isequal");
+    check_tol(tol_arg, like.dtype());
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("isequal: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 

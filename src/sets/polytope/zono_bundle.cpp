@@ -58,8 +58,7 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
 /// Raises if the inputs of Polytope::zono_bundle are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &like) {
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("zono_bundle: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
     if (!(!priv_is_fullspace(self) && priv_polytope_is_bounded(self))) {
         CORA_FAIL(Error::special_error,

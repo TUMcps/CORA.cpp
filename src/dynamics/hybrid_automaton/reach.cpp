@@ -112,7 +112,7 @@ void aux_check_flows(const HybridAutomaton &HA, const alg::HybridStandard &a) {
     // none, one for all, or one per location
     const std::size_t count = HA.locations().size();
     if (!(a.flow.size() <= 1 || a.flow.size() == count)) {
-        CORA_FAIL(Error::wrong_value, "reach: flow must hold none, one, or one algorithm per "
+        CORA_FAIL(Error::wrong_value, "flow must hold none, one, or one algorithm per "
                                       "location (" +
                                           std::to_string(count) + "), got " +
                                           std::to_string(a.flow.size()));
@@ -124,14 +124,14 @@ void aux_check_flows(const HybridAutomaton &HA, const alg::HybridStandard &a) {
         const bool fits =
             std::visit([&](const auto &sys) { return flow.fits(sys); }, HA.locations()[i].flow());
         if (!fits) {
-            CORA_FAIL(Error::wrong_value, "reach: the flow " + flow.name() +
+            CORA_FAIL(Error::wrong_value, "the flow " + flow.name() +
                                               " has no steps for the class of the flow of "
                                               "location " +
                                               std::to_string(i));
         }
         if (!(flow.time_step() == 0 || flow.time_step() == dt)) {
             CORA_FAIL(Error::wrong_value,
-                      "reach: the flow " + flow.name() + " of location " + std::to_string(i) +
+                      "the flow " + flow.name() + " of location " + std::to_string(i) +
                           " has a time_step of its own; a flow takes that of the location, "
                           "time_step of alg::HybridStandard");
         }
@@ -145,7 +145,7 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
     // exactly one initial set, of the dimension, and the algorithm that goes with its class
     if (!(p.initial_set.has_value() != p.initial_poly_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("reach: the problem needs exactly one of initial_set and "
+                  std::string("the problem needs exactly one of initial_set and "
                               "initial_poly_set"));
     }
     if (!(p.initial_poly_set
@@ -153,46 +153,46 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
               : (p.initial_set->center().expand_dims(-1).shape() == std::vector<int64_t>({n, 1}) &&
                  p.initial_set->generators().matrix_transpose().ndim() == 2))) {
         CORA_FAIL(Error::wrong_value,
-                  "reach: the initial set must be one set of the dimension " + std::to_string(n));
+                  "the initial set must be one set of the dimension " + std::to_string(n));
     }
     // the algorithm goes with the class of the initial set
     if (!(a == nullptr || !aux_polynomialization(*a) || p.initial_poly_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("reach: the flow alg::Polynomialization needs initial_poly_set (the "
+                  std::string("the flow alg::Polynomialization needs initial_poly_set (the "
                               "polynomial zonotope alg \"poly\" starts from one)"));
     }
     if (!(p.start_location >= 0 && p.start_location < count)) {
-        CORA_FAIL(Error::wrong_value, "reach: start_location must be a location from 0 to " +
+        CORA_FAIL(Error::wrong_value, "start_location must be a location from 0 to " +
                                           std::to_string(count - 1) + ", got " +
                                           std::to_string(p.start_location));
     }
     if (!(std::isfinite(p.t_start) && std::isfinite(p.t_final) && p.t_final > p.t_start)) {
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be finite and after t_start, got " +
+        CORA_FAIL(Error::wrong_value, "t_final must be finite and after t_start, got " +
                                           std::to_string(p.t_start) + " and " +
                                           std::to_string(p.t_final));
     }
     // one input set for all locations or one each, of the columns of each B
     const std::size_t inputs = p.input_set.size();
     if (!(inputs <= 1 || inputs == std::size_t(count))) {
-        CORA_FAIL(Error::wrong_value,
-                  "reach: input_set must hold none, one, or one per location (" +
-                      std::to_string(count) + "), got " + std::to_string(inputs));
+        CORA_FAIL(Error::wrong_value, "input_set must hold none, one, or one per location (" +
+                                          std::to_string(count) + "), got " +
+                                          std::to_string(inputs));
     }
     for (std::size_t i = 0; i < std::size_t(count) && inputs > 0; ++i) {
         const Zonotope &U = p.input_set[inputs == 1 ? 0 : i];
         if (!(U.center().ndim() == 1 && U.dim() == HA.locations()[i].input_dim())) {
-            CORA_FAIL(Error::dimension_mismatch,
-                      "reach: the input set of location " + std::to_string(i) +
-                          " must have the dimension " +
-                          std::to_string(HA.locations()[i].input_dim()) +
-                          " of the columns of its B, got " + std::to_string(U.dim()));
+            CORA_FAIL(Error::dimension_mismatch, "the input set of location " + std::to_string(i) +
+                                                     " must have the dimension " +
+                                                     std::to_string(HA.locations()[i].input_dim()) +
+                                                     " of the columns of its B, got " +
+                                                     std::to_string(U.dim()));
         }
     }
     // the step sizes, and the locations the specifications name
     if (a != nullptr && !(a->time_step.size() == 1 || a->time_step.size() == std::size_t(count))) {
-        CORA_FAIL(Error::wrong_value,
-                  "reach: time_step must hold one step size or one per location (" +
-                      std::to_string(count) + "), got " + std::to_string(a->time_step.size()));
+        CORA_FAIL(Error::wrong_value, "time_step must hold one step size or one per location (" +
+                                          std::to_string(count) + "), got " +
+                                          std::to_string(a->time_step.size()));
     }
     // the flows: none, one or one per location, each fits its location and takes its step size
     if (a != nullptr) {
@@ -201,7 +201,7 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
     for (const HybridSpecification &s : specs) {
         for (int64_t loc : s.locations) {
             if (!(loc >= 0 && loc < count)) {
-                CORA_FAIL(Error::wrong_value, "reach: a specification names the location " +
+                CORA_FAIL(Error::wrong_value, "a specification names the location " +
                                                   std::to_string(loc) + ", but there are " +
                                                   std::to_string(count));
             }

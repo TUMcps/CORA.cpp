@@ -60,7 +60,7 @@ void aux_check_point(const Tensor &p) {
         return;
     }
     CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
+              "the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
 
 /// The bundle of f(Z) for every member Z.
@@ -78,21 +78,19 @@ ZonoBundle aux_map(const ZonoBundle &bundle, F f) {
 
 /// Raises if the inputs of ZonoBundle::cart_prod are wrong.
 void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
-    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "cart_prod",
-                       false);
+    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), false);
 }
 
 /// Raises if the inputs of ZonoBundle::cart_prod are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
-    priv_check_operand(self, Z.dim(), Z.center().expand_dims(-1), "cart_prod", false);
+    priv_check_operand(self, Z.dim(), Z.center().expand_dims(-1), false);
 }
 
 /// Raises if the inputs of ZonoBundle::cart_prod are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
-    priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "cart_prod", false);
+    priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), false);
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("cart_prod: the empty interval has no zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("the empty interval has no zonotope"));
     }
 }
 

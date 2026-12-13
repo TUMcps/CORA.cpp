@@ -63,7 +63,7 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
         return static_cast<const ZonoBundle &>(S).contains(points, "exact", tol).all();
     default:
         CORA_FAIL(Error::not_supported,
-                  "less_equal: no containment of a polytope in a " + S.class_name() + " yet");
+                  "no containment of a polytope in a " + S.class_name() + " yet");
     }
 }
 
@@ -94,15 +94,14 @@ std::optional<bool> aux_decided(const Polytope &P, const ContSet &S, double tol)
 /// Raises if the inputs of Polytope::less_equal are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const ContSet &S) {
-    check_tol(tol_arg, like.dtype(), "less_equal");
+    check_tol(tol_arg, like.dtype());
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "less_equal: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("less_equal: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 

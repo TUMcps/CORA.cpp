@@ -68,7 +68,7 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
     case CompOp::eq:
         return (hi > 0 || within_tol(hi, 0.0, tol)) && (lo < 0 || within_tol(lo, 0.0, tol));
     }
-    CORA_FAIL(Error::report_to_dev, "is_intersecting: an unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
 
@@ -76,9 +76,9 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
 
 /// Raises if the inputs of LevelSet::is_intersecting are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const ContSet &S) {
-    check_tol(tol_arg, S.interval().inf().dtype(), "is_intersecting");
+    check_tol(tol_arg, S.interval().inf().dtype());
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

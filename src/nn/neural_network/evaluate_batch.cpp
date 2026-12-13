@@ -60,10 +60,9 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &c, const Tensor &
     if (!(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == self.input_dim() &&
           G.shape()[0] == c.shape()[0] && G.shape()[2] == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "evaluate_zonotope_batch: the centers are (B, " +
-                      std::to_string(self.input_dim()) + ") and the generators (B, q, " +
-                      std::to_string(self.input_dim()) + "), got " + shape_text(c.shape()) +
-                      " and " + shape_text(G.shape()));
+                  "the centers are (B, " + std::to_string(self.input_dim()) +
+                      ") and the generators (B, q, " + std::to_string(self.input_dim()) +
+                      "), got " + shape_text(c.shape()) + " and " + shape_text(G.shape()));
     }
 }
 

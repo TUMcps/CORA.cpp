@@ -147,20 +147,19 @@ void aux_check_inputs(const NeuralNetwork &self, const std::string &method,
                       const std::vector<int64_t> &input_size) {
     // the method and the sizes
     if (!(method == "in-order" || method == "snake" || method == "sensitivity")) {
-        CORA_FAIL(Error::wrong_value, "input_neuron_order: the method is 'in-order', 'snake' or "
+        CORA_FAIL(Error::wrong_value, "the method is 'in-order', 'snake' or "
                                       "'sensitivity', got '" +
                                           method + "'");
     }
     if (!(input_size.empty() ||
           (input_size.size() == 3 &&
            input_size[0] * input_size[1] * input_size[2] == self.input_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "input_neuron_order: the input size (C, H, W) " + shape_text(input_size) +
-                      " must have the network's " + std::to_string(self.input_dim()) + " inputs");
+        CORA_FAIL(Error::dimension_mismatch, "the input size (C, H, W) " + shape_text(input_size) +
+                                                 " must have the network's " +
+                                                 std::to_string(self.input_dim()) + " inputs");
     }
     if (!(method != "snake" || !input_size.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("input_neuron_order: a snake needs the input size"));
+        CORA_FAIL(Error::wrong_value, std::string("a snake needs the input size"));
     }
 }
 
@@ -168,7 +167,7 @@ void aux_check_inputs(const NeuralNetwork &self, const std::string &method,
 void aux_check_inputs(const NeuralNetwork &self) {
     if (!(self.is_chain())) {
         CORA_FAIL(Error::not_supported,
-                  std::string("normal_form: the layers must be a chain (no residuals or skips)"));
+                  std::string("the layers must be a chain (no residuals or skips)"));
     }
 }
 

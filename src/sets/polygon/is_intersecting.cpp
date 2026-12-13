@@ -77,8 +77,7 @@ bool aux_separated(const Piece &p, const Piece &q) {
 /// Raises if the inputs of Polygon::is_intersecting are wrong.
 void aux_check_inputs(const Tol &tol) {
     if (!(!tol || *tol == 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_intersecting: only tol = 0 is supported, as in CORALean"));
+        CORA_FAIL(Error::not_supported, std::string("only tol = 0 is supported, as in CORALean"));
     }
 }
 

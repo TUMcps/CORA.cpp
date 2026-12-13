@@ -43,9 +43,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::isequal are wrong.
-void aux_check_inputs(const Tol &tol_arg, const Tensor &cc) {
-    check_tol(tol_arg, cc.dtype(), "isequal");
-}
+void aux_check_inputs(const Tol &tol_arg, const Tensor &cc) { check_tol(tol_arg, cc.dtype()); }
 
 } // namespace
 

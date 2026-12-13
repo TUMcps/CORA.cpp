@@ -51,13 +51,11 @@ namespace {
 void aux_check_inputs(const std::string &method) {
     if (!(method == "outer" || method == "outer:min-vol" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "ellipsoid: the method must be outer, outer:min-vol or inner, got '" + method +
-                      "'");
+                  "the method must be outer, outer:min-vol or inner, got '" + method + "'");
     }
     if (!(method == "outer")) {
         CORA_FAIL(Error::not_supported,
-                  "ellipsoid: '" + method +
-                      "' is a semidefinite program, which has no solver here");
+                  "'" + method + "' is a semidefinite program, which has no solver here");
     }
 }
 
@@ -76,7 +74,7 @@ Ellipsoid Polytope::ellipsoid(const std::string &method) const {
     // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
     // 2. a single, bounded set
-    priv_require_enclosable(*this, "ellipsoid", "an ellipsoid");
+    priv_require_enclosable(*this, "an ellipsoid");
     // 3. the empty set has the empty ellipsoid
     if (representsa("emptySet", machine_eps(like.dtype()))) {
         return Ellipsoid::empty(dim());

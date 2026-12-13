@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -37,6 +37,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -175,6 +177,52 @@ void wrong_problems_are_refused(const std::string &b) {
           b + ": the checks off");
 }
 
+/// Conform refuses suites and sets that do not fit the system; each message names conform.
+void conform_refusals() {
+    const LinearSysDT sys = test::conform::pedestrian();
+    Rng rng(4);
+    const Zonotope R0(Tensor::zeros({4}), Tensor::eye(4) * 0.01);
+    const Zonotope U(Tensor::zeros({4}), Tensor::eye(4) * 0.1);
+    const Trajectory suite = aux_suite(sys, R0, U, 2, 2, 3, rng);
+    const ReachProblem<> P = test::conform::estimate(4, 4);
+    const auto with = [&](const std::function<void(ReachProblem<> &)> &change) {
+        ReachProblem<> Q = P;
+        change(Q);
+        return Q;
+    };
+    const Tensor u = Tensor::zeros({3, 4});
+    const Trajectory states_only(u, Tensor::zeros({3, 4}), std::nullopt, {}, 0.01);
+    const Trajectory wide(u, Tensor::zeros({3, 4}), Tensor::zeros({3, 3}), {}, 0.01);
+    const Trajectory slow(u, Tensor::zeros({3, 4}), Tensor::zeros({3, 2}), {}, 0.02);
+    const Error::Id size = Error::dimension_mismatch;
+    test::refuses_all({
+        // U of three inputs, and the cases below it
+        {"U of three inputs",
+         [&] {
+             sys.conform(suite, with([](auto &Q) {
+                             Q.input_set = Zonotope(Tensor::zeros({3}), Tensor::eye(3));
+                         }));
+         },
+         size, "LinearSysDT.conform"},
+        {"a suite without outputs", [&] { sys.conform(states_only, P); }, Error::wrong_value,
+         "LinearSysDT.conform"},
+        {"outputs of three entries", [&] { sys.conform(wide, P); }, size, "LinearSysDT.conform"},
+        {"a suite sampled at 0.02", [&] { sys.conform(slow, P); }, Error::wrong_value,
+         "LinearSysDT.conform"},
+        // V without F, and the cases below it
+        {"V without F",
+         [&] {
+             sys.conform(suite, with([](auto &Q) {
+                             Q.noise_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1));
+                         }));
+         },
+         size, "LinearSysDT.conform"},
+    });
+    // a finite horizon shortens the suite to its time points
+    check(sys.conform(suite, with([](auto &Q) { Q.t_final = 0.01; })).cost.defined(),
+          "conform: a horizon of one step");
+}
+
 } // namespace
 
 
@@ -186,6 +234,7 @@ int main() {
         matches_matlab_cora(b);
         wrong_problems_are_refused(b);
     });
+    conform_refusals();
     return test::finish("linearSysDT conform");
 }
 

@@ -46,7 +46,7 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, double tol_, const Ellipsoid &S, const Tensor &Q) {
-    check_tol(tol_arg ? tol_arg : Tol(std::min(tol_, S.tol())), Q.dtype(), "isequal");
+    check_tol(tol_arg ? tol_arg : Tol(std::min(tol_, S.tol())), Q.dtype());
 }
 
 } // namespace

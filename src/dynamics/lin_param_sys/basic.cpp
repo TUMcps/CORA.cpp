@@ -32,7 +32,7 @@ namespace cora::dynamics {
 
 /// Refused: the matrix is any of a set, so there is no single solution from a start point.
 Trajectory LinParamSys::simulate_impl(const SimulationProblem & /*problem*/) const {
-    CORA_FAIL(Error::not_supported, "simulate: a linear parametric system has no single solution");
+    CORA_FAIL(Error::not_supported, "a linear parametric system has no single solution");
 }
 
 
@@ -44,8 +44,7 @@ Trajectory LinParamSys::simulate_impl(const SimulationProblem & /*problem*/) con
 
 /// Refused: the matrix is any of a set, so there is no single vector field.
 Tensor LinParamSys::dynamics_impl(const Tensor & /*x*/, const std::optional<Tensor> & /*u*/) const {
-    CORA_FAIL(Error::not_supported,
-              "dynamics: a linear parametric system has no single vector field");
+    CORA_FAIL(Error::not_supported, "a linear parametric system has no single vector field");
 }
 
 
@@ -58,8 +57,7 @@ Tensor LinParamSys::dynamics_impl(const Tensor & /*x*/, const std::optional<Tens
 /// Refused: the matrix is any of a set, so there is no single state after a time.
 Tensor LinParamSys::flow_impl(const Tensor & /*x*/, const std::optional<Tensor> & /*u*/,
                               double /*tau*/, const Tensor & /*offset*/) const {
-    CORA_FAIL(Error::not_supported,
-              "simulate: a location of a linear parametric system has no single flow");
+    CORA_FAIL(Error::not_supported, "a location of a linear parametric system has no single flow");
 }
 
 } // namespace cora::dynamics

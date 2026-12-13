@@ -3,13 +3,14 @@
 // A test written against `Tensor` runs once per backend with `for_each_backend`, so a
 // property is checked on Eigen, on libtorch, and on the GPU when there is one — the same
 // source, which is what "written once" promises. `raises(f, Error::dimension_mismatch)` checks
-// that a wrong input is refused with the right identifier; a `cora::ChecksScope off(false)`
+// that a wrong input is refused with the right identifier, `refuses_all` a table of such calls
+// with the function each message names; a `cora::ChecksScope off(false)`
 // block runs a valid call without the checks. `test::long_tier()` guards the slow extra cases of a
 // test, which only the nightly runs (label `long`).
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   09-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -27,6 +28,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
+#include <functional>
 #include <initializer_list>
 #include <iostream>
 #include <stdlib.h>
@@ -219,6 +221,44 @@ bool raises(F f, cora::Error::Id id, const std::string &text) {
         return false;
     }
     return false;
+}
+
+/// Whether calling f raises a cora::Error `id` whose message starts with the function the user
+/// called, `name` ("ConZonotope.split: ..." or "ConZonotope.split (in ...): ...").
+template <class F>
+bool refuses(const F &f, cora::Error::Id id, const std::string &name) {
+    try {
+        f();
+    } catch (const cora::Error &e) {
+        const std::string message = e.message();
+        const bool named =
+            message.rfind(name + ": ", 0) == 0 || message.rfind(name + " (in ", 0) == 0;
+        if (e.id() != id || !named) {
+            std::cerr << "  raised " << e.what() << ", not " << cora::Error::identifier(id)
+                      << " of " << name << "\n";
+        }
+        return e.id() == id && named;
+    } catch (const std::exception &e) {
+        std::cerr << "  raised a non-CORA error: " << e.what() << "\n";
+        return false;
+    }
+    std::cerr << "  raised nothing, not " << cora::Error::identifier(id) << " of " << name << "\n";
+    return false;
+}
+
+/// A call that is refused: what it tests, the call, the error and the function the message names.
+struct Refusal {
+    std::string what;
+    std::function<void()> call;
+    cora::Error::Id id;
+    std::string name;
+};
+
+/// Checks every refusal of the table.
+inline void refuses_all(const std::vector<Refusal> &calls) {
+    for (const Refusal &r : calls) {
+        check(refuses(r.call, r.id, r.name), r.what);
+    }
 }
 
 #ifdef CORACPP_TORCH

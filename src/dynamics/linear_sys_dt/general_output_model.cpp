@@ -136,19 +136,17 @@ void aux_set_nominal(GeneralOutputModel &G, const Trajectory &run, int64_t K) {
 void aux_check_inputs(const LinearSysDT &self, int64_t steps, const std::optional<Tensor> &x0,
                       const std::optional<Tensor> &u) {
     if (!(steps >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("general_output_model: needs at least one time point"));
+        CORA_FAIL(Error::wrong_value, std::string("needs at least one time point"));
     }
     if (!(!x0 || (x0->ndim() == 2 && x0->shape()[1] == self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("general_output_model: x0 must be rows (M, n)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("x0 must be rows (M, n)"));
     }
     // the input of the nominal run: M runs of at least K steps, with the inputs of the system
     if (x0 && u) {
         if (!(u->ndim() == 3 && u->shape()[0] == x0->shape()[0] && u->shape()[1] >= steps &&
               u->shape()[2] == self.input_dim())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      std::string("general_output_model: u must be (M, K_u, m) with K_u >= K"));
+                      std::string("u must be (M, K_u, m) with K_u >= K"));
         }
     }
 }

@@ -60,8 +60,7 @@ Zonotope aux_intersect_boxes(const Zonotope &Z1, const Zonotope &Z2) {
     const Interval I1 = Z1.interval(), I2 = Z2.interval();
     const Tensor lower = I1.inf().maximum(I2.inf()), upper = I1.sup().minimum(I2.sup());
     if ((lower - upper).detach().max().item() > resolve_tol({}, Z1.center().dtype())) {
-        CORA_FAIL(Error::empty_set,
-                  "intersect: the boxes do not intersect and CORA.cpp has no empty set yet");
+        CORA_FAIL(Error::empty_set, "the boxes do not intersect and CORA.cpp has no empty set yet");
     }
     return Interval(lower.minimum(upper), lower.maximum(upper)).zonotope();
 }
@@ -93,7 +92,7 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
     if (method == "averaging") {
         return aux_average(Z1, Z2);
     }
-    CORA_FAIL(Error::not_supported, "intersect: method 'conZonotope' for zonotopes that are not "
+    CORA_FAIL(Error::not_supported, "method 'conZonotope' for zonotopes that are not "
                                     "boxes needs the class ConZonotope, which does not exist yet");
 }
 
@@ -103,14 +102,13 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
 /// Raises if the inputs of Zonotope::intersect are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, const std::string &method) {
     if (!(Z2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the zonotopes differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }
     if (!(method == "conZonotope" || method == "averaging")) {
         CORA_FAIL(Error::wrong_value,
-                  "intersect: the method must be 'conZonotope' or 'averaging', got '" + method +
-                      "'");
+                  "the method must be 'conZonotope' or 'averaging', got '" + method + "'");
     }
 }
 
@@ -119,8 +117,7 @@ void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string
     priv_check_box(self, I, "intersect");
     if (!(method == "conZonotope" || method == "averaging")) {
         CORA_FAIL(Error::wrong_value,
-                  "intersect: the method must be 'conZonotope' or 'averaging', got '" + method +
-                      "'");
+                  "the method must be 'conZonotope' or 'averaging', got '" + method + "'");
     }
 }
 

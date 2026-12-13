@@ -69,17 +69,16 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
 void aux_check_inputs(const std::vector<std::string> &admissible,
                       const std::optional<int64_t> &dimension) {
     if (!(!admissible.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random: name at least one admissible class"));
+        CORA_FAIL(Error::wrong_value, std::string("name at least one admissible class"));
     }
     if (!(!dimension || *dimension >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1, got " + std::to_string(*dimension));
     }
     for (const std::string &name : admissible) {
         if (!(name == "interval" || name == "zonotope")) {
             CORA_FAIL(Error::not_supported,
-                      "generate_random: the class '" + name +
+                      "the class '" + name +
                           "' is not implemented; admissible are 'interval' and 'zonotope'");
         }
     }

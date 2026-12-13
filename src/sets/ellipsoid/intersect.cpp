@@ -69,24 +69,24 @@ Ellipsoid aux_point(const Ellipsoid &like, const Tensor &p) {
 void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
     if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "intersect: the point must be a vector (" + std::to_string(self.dim()) + ")");
+                  "the point must be a vector (" + std::to_string(self.dim()) + ")");
     }
-    priv_check_unbatched(self, "intersect");
+    priv_check_unbatched(self);
 }
 
 /// Raises if the inputs of Ellipsoid::intersect are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the ellipsoids differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the ellipsoids differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
     if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "intersect: the method must be 'outer' or 'inner', got '" + method + "'");
+                  "the method must be 'outer' or 'inner', got '" + method + "'");
     }
-    priv_check_unbatched(self, "intersect");
-    priv_check_unbatched(S, "intersect");
+    priv_check_unbatched(self);
+    priv_check_unbatched(S);
 }
 
 } // namespace
@@ -132,7 +132,7 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     }
     // 5. the other cases need a solver
     CORA_FAIL(Error::not_supported,
-              "intersect: two ellipsoids that are no points are intersected by SDP solvers, which "
+              "two ellipsoids that are no points are intersected by SDP solvers, which "
               "are not available");
 }
 

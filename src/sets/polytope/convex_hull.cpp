@@ -58,7 +58,7 @@ Rows aux_corners(const Interval &I) {
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     for (int64_t i = 0; i < n; ++i) {
         if (std::isinf(lo[std::size_t(i)]) || std::isinf(hi[std::size_t(i)])) {
-            CORA_FAIL(Error::not_supported, "convex_hull: the interval is unbounded");
+            CORA_FAIL(Error::not_supported, "the interval is unbounded");
         }
     }
     Rows corners;
@@ -136,7 +136,7 @@ void aux_check_inputs(const Polytope &P, int64_t n2) {
     if (P.dim() == n2) {
         return;
     }
-    CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+    CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                              std::to_string(P.dim()) + " and " +
                                              std::to_string(n2));
 }
@@ -149,7 +149,7 @@ void aux_check_inputs(const Polytope &self, const Tensor &p) {
     const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == self.dim();
     if (!(point)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "convex_hull: the point must be a vector (" + std::to_string(self.dim()) + ")");
+                  "the point must be a vector (" + std::to_string(self.dim()) + ")");
     }
 }
 

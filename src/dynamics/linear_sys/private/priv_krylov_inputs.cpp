@@ -106,7 +106,7 @@ void aux_add_generator(InputTerms &sum, const HostMatVec &A, const std::vector<d
     const HostMatVec integrator = priv_integrator_matvec(A, u);
     const KrylovSubspace S = priv_krylov_subspace(integrator, aux_last_unit(n), order,
                                                   alg.krylov_error, alg.krylov_step, t_final, like);
-    priv_krylov_require_ok(S, alg.krylov_error, "reach (input solution)");
+    priv_krylov_require_ok(S, alg.krylov_error);
     sum.bound += S.bound;
     // the Taylor terms V H^i e_1 dt^i / i!, i = 1..eta+1, of the state rows
     Tensor power = S.H;
@@ -176,7 +176,7 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
         priv_krylov_subspace(priv_integrator_matvec(A, u), aux_last_unit(n), order,
                              alg.krylov_error, alg.krylov_step, t_final, C);
     // 3. the error of the subspace is within the tolerance
-    priv_krylov_require_ok(S, alg.krylov_error, "reach (constant input)");
+    priv_krylov_require_ok(S, alg.krylov_error);
     // 4. the state rows of the basis
     const Tensor V_state = S.V.slice(0, 0, n);
     // 5. the curvature of the constant input, |e_{n+1}| = 1

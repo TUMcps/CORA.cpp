@@ -43,7 +43,7 @@ namespace cora {
 
 std::array<Tensor, 3> Tensor::svd() const {
     // 1. a matrix is needed
-    priv_require_matrix(*this, "svd");
+    priv_require_matrix(*this);
     // 2. the backend factors
     const auto [u, s, v] = impl_->svd();
     // 3. the signs of the singular vectors fixed

@@ -48,8 +48,7 @@ Set Polygon::project_impl(const std::vector<int64_t> &dims) const {
     }
     // 2. only two dimensions
     if (dims.size() != 2) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "project: a polygon keeps one or two of its coordinates");
+        CORA_FAIL(Error::dimension_mismatch, "a polygon keeps one or two of its coordinates");
     }
     // 3. the pieces
     std::vector<Polytope> pieces;

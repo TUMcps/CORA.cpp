@@ -44,7 +44,7 @@ namespace {
 void aux_check_inputs(const Polytope &self, const Tensor &d) {
     if (!(d.defined() && is_vector(d, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "scale_cols: the scales must be a vector (..., " + std::to_string(self.dim()) +
+                  "the scales must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (d.defined() ? shape_text(d.shape()) : std::string("()")));
     }

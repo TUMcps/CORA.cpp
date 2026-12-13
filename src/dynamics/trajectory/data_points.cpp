@@ -75,17 +75,14 @@ Tensor aux_derivatives(const Tensor &x, const std::vector<double> &t, int64_t N)
 void aux_check_inputs(const std::optional<Tensor> &x, int64_t K, int64_t S, bool derivatives,
                       const std::vector<double> &t) {
     if (!(x && x->shape()[2] == K && K >= 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("data_points: needs the states at two or more time points"));
+        CORA_FAIL(Error::wrong_value, std::string("needs the states at two or more time points"));
     }
     if (!(S == 1)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("data_points: trajectories with more than one realization (n_s > 1)"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("trajectories with more than one realization (n_s > 1)"));
     }
     if (!(!derivatives || int64_t(t.size()) == K)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("data_points: the derivatives need the time points"));
+        CORA_FAIL(Error::wrong_value, std::string("the derivatives need the time points"));
     }
 }
 

@@ -65,7 +65,7 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
 
 Ellipsoid::Ellipsoid(const PolyZonotope &)
     : Ellipsoid(detail::refuse_conversion<Ellipsoid>(
-          "Ellipsoid(PolyZonotope): CORA bounds the radius by a global optimization of the "
+          "from a PolyZonotope, CORA bounds the radius by a global optimization of the "
           "support function (contSet/@polyZonotope/ellipsoid.m)")) {}
 
 Ellipsoid::Ellipsoid(const Polytope &P, const std::string &method)

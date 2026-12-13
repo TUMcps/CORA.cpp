@@ -82,13 +82,12 @@ Set aux_matrix_image(const Fullspace &S, const Tensor &M) {
 /// Raises if the inputs of Fullspace::linear_map are wrong.
 void aux_check_inputs(const Tensor &M, bool scalar, int64_t n) {
     if (!(M.ndim() == 2 && (scalar || M.size(-1) == n))) {
-        CORA_FAIL(Error::dimension_mismatch, "linear_map: the matrix must have " +
-                                                 std::to_string(n) + " columns, got the shape " +
+        CORA_FAIL(Error::dimension_mismatch, "the matrix must have " + std::to_string(n) +
+                                                 " columns, got the shape " +
                                                  shape_text(M.shape()));
     }
     if (!(n > 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("linear_map: the linear map of R^0 is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("the linear map of R^0 is not supported"));
     }
 }
 
@@ -120,7 +119,7 @@ Set Fullspace::linear_map(const Interval &) const {
     InputChecks checks;
 
     // 1. not supported
-    CORA_FAIL(Error::noops, "linear_map: the product of an interval matrix and the whole space "
+    CORA_FAIL(Error::noops, "the product of an interval matrix and the whole space "
                             "is not implemented (CORA: CORA:noops)");
 }
 

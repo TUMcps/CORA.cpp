@@ -122,7 +122,7 @@ inline Tensor host_tensor(const py::handle &o, bool column) {
     const uint8_t id = backend().id() == backend_id::lean ? backend_id::lean : backend_id::eigen;
     py::array a = py::array::ensure(o);
     if (!a) {
-        CORA_FAIL(Error::wrong_value, "cora: expected a numpy array");
+        CORA_FAIL(Error::wrong_value, "expected a numpy array");
     }
     const bool f32 = a.dtype().is(py::dtype::of<float>()) && id == backend_id::eigen;
     const bool usable = f32 || a.dtype().is(py::dtype::of<double>());
@@ -173,8 +173,7 @@ inline Array matrix(const Tensor &t) {
     if (is_host(t)) {
         return host_array(t, t.shape());
     }
-    CORA_FAIL(Error::not_supported, std::string("cora: a tensor of the backend '") +
-                                        t.backend_name() +
+    CORA_FAIL(Error::not_supported, std::string("a tensor of the backend '") + t.backend_name() +
                                         "' has no array type in Python; use the eigen, torch or "
                                         "lean backend");
 }
@@ -232,7 +231,7 @@ inline Tensor point_of(const py::handle &o, const char *what) {
         }
     }
     CORA_FAIL(Error::wrong_value,
-              std::string("cora: ") + what +
+              std::string(what) +
                   " must be a point: a torch tensor (..., n), a numpy array or a number");
 }
 
@@ -266,8 +265,7 @@ inline py::object values(const Tensor &t) {
     if (is_host(t)) {
         return host_array(t, t.shape());
     }
-    CORA_FAIL(Error::not_supported, std::string("cora: a tensor of the backend '") +
-                                        t.backend_name() +
+    CORA_FAIL(Error::not_supported, std::string("a tensor of the backend '") + t.backend_name() +
                                         "' has no array type in Python; use the eigen, torch or "
                                         "lean backend");
 }
@@ -277,8 +275,7 @@ inline Tensor tensor_of(const py::handle &o, const char *what) {
     if (std::optional<Tensor> t = as_tensor(o)) {
         return *t;
     }
-    CORA_FAIL(Error::wrong_value,
-              std::string("cora: ") + what + " must be a numpy array or a torch tensor");
+    CORA_FAIL(Error::wrong_value, std::string(what) + " must be a numpy array or a torch tensor");
 }
 
 /// A matrix (rows, cols) from Python as it is: a torch tensor, a numpy array or a list of rows.
@@ -287,7 +284,7 @@ inline Tensor matrix_of(const py::handle &o, const char *what) {
     const Tensor t = point_of(o, what);
     if (t.ndim() < 2) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("cora: ") + what + " must be a matrix (rows, cols), not a vector");
+                  std::string(what) + " must be a matrix (rows, cols), not a vector");
     }
     return t;
 }
@@ -352,12 +349,11 @@ inline sets::Set set_of(const py::handle &o) {
         return sets::Set(std::shared_ptr<const sets::ContSet>(S, release));
     }
     // anything else is not a set
-    CORA_FAIL(
-        Error::wrong_value,
-        "cora: expected a set (Zonotope, ConZonotope, ZonoBundle, Polytope, Polygon, Ellipsoid, "
-        "Capsule, PolyZonotope, ConPolyZono, LevelSet, "
-        "Interval, EmptySet, Fullspace, a ContSet), got " +
-            std::string(py::str(py::type::of(o).attr("__name__"))));
+    CORA_FAIL(Error::wrong_value,
+              "expected a set (Zonotope, ConZonotope, ZonoBundle, Polytope, Polygon, Ellipsoid, "
+              "Capsule, PolyZonotope, ConPolyZono, LevelSet, "
+              "Interval, EmptySet, Fullspace, a ContSet), got " +
+                  std::string(py::str(py::type::of(o).attr("__name__"))));
 }
 
 /// A Set as the Python object of its class.
@@ -427,7 +423,7 @@ T value_of(const py::handle &o, const char *name) {
         if (text == "coralean") {
             return dynamics::alg::LinearStep::coralean;
         }
-        CORA_FAIL(Error::wrong_value, std::string("cora: ") + name +
+        CORA_FAIL(Error::wrong_value, std::string(name) +
                                           " must be 'cora', 'closed_form' or 'coralean', got '" +
                                           text + "'");
     } else if constexpr (std::is_same_v<T, dynamics::alg::ErrorBound>) {
@@ -440,7 +436,7 @@ T value_of(const py::handle &o, const char *name) {
             return dynamics::alg::ErrorBound::loop;
         }
         CORA_FAIL(Error::wrong_value,
-                  std::string("cora: ") + name + " must be 'region' or 'loop', got '" + text + "'");
+                  std::string(name) + " must be 'region' or 'loop', got '" + text + "'");
     } else {
         return py::cast<T>(o);
     }
@@ -505,27 +501,27 @@ std::optional<Variant> algorithm(const std::string &name, py::dict &kwargs) {
 /// An Error for keywords that no field took: an option of another algorithm is named so, any
 /// other keyword gets the closest known name.
 inline void refuse_leftovers(const py::dict &kwargs, const std::vector<std::string> &known,
-                             const std::string &where, const std::vector<std::string> &others = {},
+                             const std::vector<std::string> &others = {},
                              const std::string &alg = "") {
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         if (std::find(others.begin(), others.end(), key) != others.end()) {
             CORA_FAIL(Error::redundant_name_value_pair,
-                      where + ": '" + key + "' is not an option of the algorithm '" + alg + "'");
+                      "'" + key + "' is not an option of the algorithm '" + alg + "'");
         }
         CORA_FAIL(Error::redundant_name_value_pair,
-                  where + ": unknown keyword '" + key + "'" + did_you_mean(key, known));
+                  "unknown keyword '" + key + "'" + did_you_mean(key, known));
     }
 }
 
 /// The message of an unknown algorithm name.
-inline std::string unknown_algorithm(const std::string &name, const std::vector<std::string> &known,
-                                     const std::string &where) {
+inline std::string unknown_algorithm(const std::string &name,
+                                     const std::vector<std::string> &known) {
     std::string list;
     for (const std::string &k : known) {
         list += (list.empty() ? "'" : ", '") + k + "'";
     }
-    return where + ": unknown alg '" + name + "'" + did_you_mean(name, known) + "; use " + list;
+    return "unknown alg '" + name + "'" + did_you_mean(name, known) + "; use " + list;
 }
 
 /// The position of `value` among the `choices` of an option given as a string; Error::wrong_value
@@ -540,7 +536,7 @@ inline std::size_t choice_of(const std::string &option, const std::string &value
     for (const std::string &c : choices) {
         list += (list.empty() ? "'" : ", '") + c + "'";
     }
-    CORA_FAIL(Error::wrong_value, option + ": '" + value + "' is not an option" +
+    CORA_FAIL(Error::wrong_value, "'" + value + "' is not an option of " + option +
                                       did_you_mean(value, choices) + "; use " + list);
 }
 

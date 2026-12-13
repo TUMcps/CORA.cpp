@@ -61,16 +61,16 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
 /// Raises if the inputs of Zonotope::rotate are wrong.
 void aux_check_inputs(const Zonotope &self, const std::vector<int64_t> &dims, double angle) {
     if (!(dims.size() == 2 && dims[0] != dims[1])) {
-        CORA_FAIL(Error::wrong_value, std::string("rotate: dims must be two different states"));
+        CORA_FAIL(Error::wrong_value, std::string("dims must be two different states"));
     }
     for (const int64_t d : dims) {
         if (!(d >= 0 && d < self.dim())) {
-            CORA_FAIL(Error::wrong_value, "rotate: the state " + std::to_string(d) +
-                                              " is not in [0, " + std::to_string(self.dim()) + ")");
+            CORA_FAIL(Error::wrong_value, "the state " + std::to_string(d) + " is not in [0, " +
+                                              std::to_string(self.dim()) + ")");
         }
     }
     if (!(!std::isnan(angle))) {
-        CORA_FAIL(Error::wrong_value, std::string("rotate: the angle must not be NaN"));
+        CORA_FAIL(Error::wrong_value, std::string("the angle must not be NaN"));
     }
 }
 

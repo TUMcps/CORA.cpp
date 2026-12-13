@@ -42,7 +42,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Fullspace::isequal are wrong.
-void aux_check_inputs(const Tol &tol) { check_tol(tol, "isequal"); }
+void aux_check_inputs(const Tol &tol) { check_tol(tol); }
 
 } // namespace
 

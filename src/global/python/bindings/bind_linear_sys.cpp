@@ -45,9 +45,8 @@ using namespace cora::specification;
 namespace {
 
 /// The linear reach algorithm named `name`, filled from kwargs.
-alg::LinearReach linear_reach_algorithm(const std::string &name, py::dict kwargs,
-                                        const std::string &where) {
-    return step_algorithm<alg::LinearReach>(name, std::move(kwargs), where);
+alg::LinearReach linear_reach_algorithm(const std::string &name, py::dict kwargs) {
+    return step_algorithm<alg::LinearReach>(name, std::move(kwargs));
 }
 
 /// The result structs of the steps of a linear system, with their sets as properties.
@@ -246,7 +245,7 @@ auto aux_init_reach(const LinearSys &sys, const Zonotope &R_init, const std::opt
     return sys.init_reach(R_init, U,
                           u_trans.is_none() ? std::nullopt
                                             : std::optional<Tensor>(point_of(u_trans, "u_trans")),
-                          linear_reach_algorithm(alg, options, "init_reach"));
+                          linear_reach_algorithm(alg, options));
 }
 
 /// LinearSys `one_step` for Python.
@@ -262,7 +261,7 @@ auto aux_post(const LinearSys &sys, const ReachState &state, const std::string &
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    return sys.post(state, linear_reach_algorithm(alg, options, "post"));
+    return sys.post(state, linear_reach_algorithm(alg, options));
 }
 
 /// LinearSys `reach` for Python.
@@ -298,7 +297,7 @@ auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &
     // verify needs the specifications
     const LinearSys &sys = py::cast<const LinearSys &>(self);
     const std::vector<Specification> specs =
-        py::cast<std::vector<Specification>>(required(kwargs, "specs", "verify"));
+        py::cast<std::vector<Specification>>(required(kwargs, "specs"));
     return run_with_kwargs<ReachProblem<>, alg::LinearVerify>(
         self, "verify", args, kwargs, {"specs"},
         [&](const ReachProblem<> &p, const alg::LinearVerify &a) {
@@ -314,8 +313,8 @@ auto aux_identify(const Trajectory &trajectories, const std::string &alg,
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    const LinearFit fit = LinearSys::identify(
-        trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"));
+    const LinearFit fit =
+        LinearSys::identify(trajectories, step_algorithm<alg::LinearIdentify>(alg, options));
     return py::make_tuple(fit.sys, values(fit.c));
 }
 

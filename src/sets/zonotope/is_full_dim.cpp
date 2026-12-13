@@ -45,11 +45,10 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the call is refused: a batch (a rank per zonotope).
-void aux_check_inputs(const Tensor &G, const char *operation) {
+void aux_check_inputs(const Tensor &G) {
     if (G.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
-                                            (std::string("a rank per zonotope: it supports a "
-                                                         "single zonotope, not a batch")));
+        CORA_FAIL(Error::not_supported, (std::string("a rank per zonotope: it supports a "
+                                                     "single zonotope, not a batch")));
     }
 }
 
@@ -58,8 +57,8 @@ void aux_check_inputs(const Tensor &G, const char *operation) {
 
 /// Raises if the inputs of Zonotope::is_full_dim are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
-    check_tol(tol_arg, G.dtype(), "is_full_dim");
-    aux_check_inputs(G, "is_full_dim");
+    check_tol(tol_arg, G.dtype());
+    aux_check_inputs(G);
 }
 
 } // namespace

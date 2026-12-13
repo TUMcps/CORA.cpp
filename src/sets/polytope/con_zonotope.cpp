@@ -134,14 +134,13 @@ ConZonotope aux_by_box(const Polytope &P, const std::optional<Interval> &box) {
 /// Raises if the inputs of Polytope::con_zonotope are wrong.
 void aux_check_inputs(const std::string &method, const std::optional<Interval> &box, int64_t n) {
     if (!(method == "exact:vertices" || method == "exact:supportFunc")) {
-        CORA_FAIL(Error::wrong_value, "con_zonotope: the method must be 'exact:vertices' or "
+        CORA_FAIL(Error::wrong_value, "the method must be 'exact:vertices' or "
                                       "'exact:supportFunc', got '" +
                                           method + "'");
     }
     if (!(!box || box->dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "con_zonotope: the interval must have the dimension of the polytope, " +
-                      std::to_string(n));
+                  "the interval must have the dimension of the polytope, " + std::to_string(n));
     }
 }
 

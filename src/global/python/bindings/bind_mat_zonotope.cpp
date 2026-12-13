@@ -35,7 +35,7 @@ namespace {
 auto aux_powers(const Zonotope &A, int64_t max_order, std::optional<int64_t> initial_order,
                 const std::optional<Zonotope> &initial_power) {
     if (initial_order.has_value() != initial_power.has_value()) {
-        CORA_FAIL(Error::wrong_value, "powers: give initial_order and initial_power together");
+        CORA_FAIL(Error::wrong_value, "give initial_order and initial_power together");
     }
     if (initial_order) {
         return mat_exp::powers(A, max_order, *initial_order, *initial_power);

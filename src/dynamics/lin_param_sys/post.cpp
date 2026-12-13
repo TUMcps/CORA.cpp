@@ -54,7 +54,7 @@ void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
     // the step must be one of this system
     if (!(R.time_interval.dim() == self.dim() &&
           R.mappings.mapping.center().size(-2) == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "post: the step must be of the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the step must be of the dimension " +
                                                  std::to_string(self.dim()) + ", got " +
                                                  std::to_string(R.time_interval.dim()));
     }

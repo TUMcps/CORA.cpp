@@ -90,7 +90,7 @@ void aux_train_actor(Actor &actor, const std::vector<std::unique_ptr<Critic>> &c
 /// Raises if the buffer holds fewer transitions than a batch.
 void aux_check_ready(bool ready, int64_t batch_size) {
     if (!(ready)) {
-        CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
+        CORA_FAIL(Error::wrong_value, "the buffer holds fewer than batch_size = " +
                                           std::to_string(batch_size) + " transitions");
     }
 }

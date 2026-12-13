@@ -55,27 +55,25 @@ bool aux_has_zonotope(const Interval &I) { return I.is_bounded().all() && I.elem
 /// Raises if the inputs of Interval::quad_map are wrong.
 void aux_check_inputs(const Interval &self, const std::vector<Tensor> &Q) {
     if (!(aux_has_zonotope(self))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("quad_map: the interval must be a bounded vector"));
+        CORA_FAIL(Error::wrong_value, std::string("the interval must be a bounded vector"));
     }
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
 }
 
 /// Raises if the inputs of Interval::quad_map are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2, const std::vector<Tensor> &Q) {
     if (!(aux_has_zonotope(self) && aux_has_zonotope(I2))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("quad_map: the intervals must be bounded vectors"));
+        CORA_FAIL(Error::wrong_value, std::string("the intervals must be bounded vectors"));
     }
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
     if (!(I2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: the intervals differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
     }

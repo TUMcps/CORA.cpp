@@ -35,8 +35,7 @@ namespace {
 /// A EmptySet from Python arguments.
 auto aux_from_dimension(const std::optional<int64_t> &n) {
     if (!n) {
-        CORA_FAIL(Error::no_input_in_set_constructor,
-                  "EmptySet: give the dimension, e.g. EmptySet(2)");
+        CORA_FAIL(Error::no_input_in_set_constructor, "give the dimension, e.g. EmptySet(2)");
     }
     return EmptySet(*n);
 }

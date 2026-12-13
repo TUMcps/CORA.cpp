@@ -43,9 +43,8 @@ namespace {
 /// Raises if the inputs of Fullspace::intersect are wrong.
 void aux_check_inputs(const Set &S, int64_t n) {
     if (!(S->dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S->dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S->dim()));
     }
 }
 

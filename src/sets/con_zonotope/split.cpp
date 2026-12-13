@@ -52,11 +52,10 @@ namespace {
 /// Raises if the split is refused: a batch, or an empty set.
 void aux_check_inputs(const ConZonotope &cz) {
     if (cz.c().ndim() != 1) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("split: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
     if (priv_is_empty(priv_host_con_zonotope(cz))) {
-        CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the set is empty"));
     }
 }
 
@@ -73,7 +72,7 @@ std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const I
 
 /// Raises if the inputs of ConZonotope::split are wrong.
 void aux_check_inputs(const ConZonotope &self, int64_t N) {
-    priv_check_coordinate(N, self.dim(), "split");
+    priv_check_coordinate(N, self.dim());
     aux_check_inputs(self);
 }
 

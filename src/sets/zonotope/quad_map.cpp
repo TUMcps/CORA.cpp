@@ -98,7 +98,7 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
 void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
 }
 
@@ -106,10 +106,10 @@ void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q) {
 void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q, const Zonotope &Z2) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
     if (!(Z2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: the zonotopes differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }

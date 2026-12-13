@@ -82,17 +82,17 @@ double resolve_tol(Tol tol, DType dtype) noexcept {
     return default_tol(dtype);
 }
 
-void check_tol(Tol tol, DType dtype, const char *operation) {
+void check_tol(Tol tol, DType dtype) {
     // 1. the tolerance that applies
     const double resolved = resolve_tol(tol, dtype);
     // 2. NaN fails the comparison too
     if (!(resolved >= 0)) {
-        CORA_FAIL(Error::wrong_value, std::string(operation) + ": tol must be nonnegative, got " +
-                                          std::to_string(resolved));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("tol must be nonnegative, got ") + std::to_string(resolved));
     }
 }
 
-void check_tol(Tol tol, const char *operation) { check_tol(tol, DType::float64, operation); }
+void check_tol(Tol tol) { check_tol(tol, DType::float64); }
 
 ToleranceScope::ToleranceScope(double tol) noexcept : previous_(aux_scope) { aux_scope = tol; }
 

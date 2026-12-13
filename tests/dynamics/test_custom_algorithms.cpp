@@ -172,11 +172,10 @@ std::string aux_message(F f) {
     return "";
 }
 
-/// Whether `message` names the algorithm "mine" (alone or in the call of the operation) and says
-/// `what`.
+/// Whether `message` names the algorithm "mine" (alg 'mine', after the call of the operation)
+/// and says `what`.
 bool aux_names(const std::string &message, const std::string &what) {
-    return (message.find("mine: " + what) != std::string::npos ||
-            message.find("(\"mine\"): " + what) != std::string::npos);
+    return message.find("alg 'mine': " + what) != std::string::npos;
 }
 
 /// The checks of one operation, for the algorithm of one's own and for a built-in one:

@@ -40,7 +40,7 @@ namespace {
 /// Raises if the inputs of Stl::finally are wrong.
 void aux_check_inputs(const StlInterval &time) {
     if (!(!time.is_empty_object())) {
-        CORA_FAIL(Error::wrong_value, std::string("finally: the time window must not be empty"));
+        CORA_FAIL(Error::wrong_value, std::string("the time window must not be empty"));
     }
 }
 

@@ -113,19 +113,17 @@ std::optional<PolyZonotope> aux_sum_terms(const PolyZonotope &D, const Tensor &c
 /// Raises if the inputs of PolyZonotope::polynomial_map are wrong.
 void aux_check_inputs(const Tensor &coeff, const Exponents &E, int64_t n) {
     if (!(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size()))) {
-        CORA_FAIL(Error::wrong_value, "polynomial_map: coeff must have one column per term (" +
+        CORA_FAIL(Error::wrong_value, "coeff must have one column per term (" +
                                           std::to_string(E.size()) + "), got " +
                                           shape_text(coeff.shape()));
     }
     for (const std::vector<int> &term : E) {
         if (!(int64_t(term.size()) == n)) {
             CORA_FAIL(Error::wrong_value,
-                      "polynomial_map: every term needs one exponent per coordinate (" +
-                          std::to_string(n) + ")");
+                      "every term needs one exponent per coordinate (" + std::to_string(n) + ")");
         }
         if (!(std::all_of(term.begin(), term.end(), [](int e) { return e >= 0; }))) {
-            CORA_FAIL(Error::wrong_value,
-                      std::string("polynomial_map: the exponents must be nonnegative"));
+            CORA_FAIL(Error::wrong_value, std::string("the exponents must be nonnegative"));
         }
     }
 }

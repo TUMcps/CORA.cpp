@@ -134,12 +134,12 @@ ConZonotope aux_inner_vinod(const ConZonotope &cz, const Zonotope &S) {
 ConZonotope aux_difference(const ConZonotope &cz, const Zonotope &S, const std::string &method) {
     // the generic entry has checked the dimension; the rest is this class's own
     if (method != "exact" && method != "inner:vertices" && method != "inner:Vinod") {
-        CORA_FAIL(Error::wrong_value, "mink_diff: the method must be exact, "
+        CORA_FAIL(Error::wrong_value, "the method must be exact, "
                                       "inner:vertices or inner:Vinod, got '" +
                                           method + "'");
     }
     if (cz.c().ndim() != 1 || S.center().ndim() != 1) {
-        CORA_FAIL(Error::not_supported, "mink_diff: it supports single sets, not a batch");
+        CORA_FAIL(Error::not_supported, "it supports single sets, not a batch");
     }
     if (method == "inner:vertices") {
         return aux_inner_vertices(cz, S);
@@ -149,9 +149,8 @@ ConZonotope aux_difference(const ConZonotope &cz, const Zonotope &S, const std::
     }
     const Zonotope compacted = S.compact();
     if (compacted.nr_generators() > Zonotope::kMaxCornerGenerators) {
-        CORA_FAIL(Error::not_supported,
-                  "mink_diff: a set of more than 12 generators has too many vertices "
-                  "to intersect one by one");
+        CORA_FAIL(Error::not_supported, "a set of more than 12 generators has too many vertices "
+                                        "to intersect one by one");
     }
     return aux_exact(cz, compacted);
 }

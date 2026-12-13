@@ -82,9 +82,7 @@ void aux_check_inputs(const Tensor &A_, double time_step, const std::optional<Te
                       const std::optional<Tensor> &B_, const std::optional<Tensor> &c_,
                       const std::optional<Tensor> &E_, const std::optional<Tensor> &D_,
                       const std::optional<Tensor> &k_, const std::optional<Tensor> &F_) {
-    const auto fail = [](const std::string &what) {
-        return [what] { return "linearSysDT: " + what; };
-    };
+    const auto fail = [](const std::string &what) { return [what] { return what; }; };
     if (!(A_.defined() && A_.ndim() == 2 && A_.shape()[0] == A_.shape()[1])) {
         CORA_FAIL(Error::wrong_input_in_constructor, (fail("A must be a square matrix (n, n)"))());
     }
@@ -97,7 +95,7 @@ void aux_check_inputs(const Tensor &A_, double time_step, const std::optional<Te
     // the matrices of the states, then those of the outputs
     if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "linearSysDT: B must have the n rows of A, got " + aux_shape(*B_));
+                  "B must have the n rows of A, got " + aux_shape(*B_));
     }
     if (!(!c_ || (c_->ndim() == 1 && c_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
@@ -108,7 +106,7 @@ void aux_check_inputs(const Tensor &A_, double time_step, const std::optional<Te
     }
     if (!(!C_ || (C_->ndim() == 2 && C_->shape()[1] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "linearSysDT: C must have the n columns of A, got " + aux_shape(*C_));
+                  "C must have the n columns of A, got " + aux_shape(*C_));
     }
     if (!(!D_ ||
           (D_->ndim() == 2 && D_->shape()[0] == p && (!B_ || D_->shape()[1] == B_->shape()[1])))) {

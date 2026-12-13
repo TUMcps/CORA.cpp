@@ -273,7 +273,7 @@ std::vector<std::pair<Row, double>> aux_facets(const Rows &y, std::size_t r) {
     }
     if (aux_choose(p, int64_t(r)) > kMaxCombinations) {
         CORA_FAIL(Error::not_supported,
-                  "Polytope: too many vertices for the halfspaces of their hull by combinations");
+                  "too many vertices for the halfspaces of their hull by combinations");
     }
     double scale = 1.0;
     for (const Row &q : y) {
@@ -375,11 +375,10 @@ std::optional<HostH> aux_compacted(const HostH &H) {
 int64_t aux_subset_size(int64_t n, std::size_t independent, int64_t count) {
     const int64_t k = n - int64_t(independent);
     if (k < 0 || k > count) {
-        CORA_FAIL(Error::not_supported, "Polytope: no vertex enumeration for this polytope");
+        CORA_FAIL(Error::not_supported, "no vertex enumeration for this polytope");
     }
     if (aux_choose(count, k) > kMaxCombinations) {
-        CORA_FAIL(Error::not_supported,
-                  "Polytope: too many rows for the vertex enumeration by combinations");
+        CORA_FAIL(Error::not_supported, "too many rows for the vertex enumeration by combinations");
     }
     return k;
 }

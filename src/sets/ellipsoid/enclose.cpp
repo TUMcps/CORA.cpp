@@ -52,7 +52,7 @@ namespace {
 /// caller has code after it).
 [[noreturn]] void aux_no_sdp_solver() {
     CORA_FAIL(Error::not_supported,
-              "enclose: the outer union of two ellipsoids is a minimum-volume problem for an SDP "
+              "the outer union of two ellipsoids is a minimum-volume problem for an SDP "
               "solver, which is not available");
 }
 
@@ -63,17 +63,17 @@ namespace {
 void aux_check_inputs(const Ellipsoid &self, const Tensor &M, const Ellipsoid &Eplus) {
     if (!(M.defined() && M.ndim() == 2 && M.shape()[0] == self.dim() &&
           M.shape()[1] == Eplus.dim())) {
-        CORA_FAIL(Error::wrong_value, "enclose: M must be a matrix (" + std::to_string(self.dim()) +
-                                          ", " + std::to_string(Eplus.dim()) + ")");
+        CORA_FAIL(Error::wrong_value, "M must be a matrix (" + std::to_string(self.dim()) + ", " +
+                                          std::to_string(Eplus.dim()) + ")");
     }
-    priv_check_unbatched(Eplus, "enclose");
+    priv_check_unbatched(Eplus);
     if (!(!priv_is_empty(Eplus))) {
-        CORA_FAIL(Error::empty_set, std::string("enclose: Eplus is empty"));
+        CORA_FAIL(Error::empty_set, std::string("Eplus is empty"));
     }
     // the second ellipsoid is M Eplus
     const Ellipsoid E2(M.matmul(Eplus.q().expand_dims(-1)).squeeze(-1),
                        priv_congruence(M, Eplus.Q()), Eplus.tol());
-    priv_check_pair(self, E2, "enclose");
+    priv_check_pair(self, E2);
 }
 
 } // namespace
@@ -85,7 +85,7 @@ Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_pair(*this, E2, "enclose");
+        priv_check_pair(*this, E2);
     }
 
     // 1. no solver

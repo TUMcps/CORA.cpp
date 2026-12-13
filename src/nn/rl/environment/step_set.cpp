@@ -70,7 +70,7 @@ Zonotope aux_project(const Zonotope &Z, int64_t n) {
 /// entry has the checks: it raises either way.
 void aux_check_set_functions(const SetRewardFn &reward, const SetCollisionFn &collision) {
     if (!(reward && collision)) {
-        CORA_FAIL(Error::wrong_value, "CtrlEnvironment::step_set: set the functions of the "
+        CORA_FAIL(Error::wrong_value, "set the functions of the "
                                       "set-valued steps (set_set_functions)");
     }
 }

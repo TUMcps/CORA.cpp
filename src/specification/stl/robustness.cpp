@@ -107,7 +107,7 @@ void aux_linear(const StlExpr &e, const std::vector<std::string> &names, std::ve
         }
         d *= a;
     } else {
-        CORA_FAIL(Error::not_supported, "robustness: the comparison is not linear");
+        CORA_FAIL(Error::not_supported, "the comparison is not linear");
     }
 }
 
@@ -119,7 +119,7 @@ void aux_cube(const Stl &clause, std::vector<Stl> &comps) {
         aux_cube(clause.lhs(), comps);
         aux_cube(clause.rhs(), comps);
     } else {
-        CORA_FAIL(Error::not_supported, "robustness: conversion to a set is not supported");
+        CORA_FAIL(Error::not_supported, "conversion to a set is not supported");
     }
 }
 
@@ -281,7 +281,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
         A.insert(A.end(), row.c.begin(), row.c.end()), b.push_back(row.d);
     }
     if (!priv_project_polytope(A, b, n, pt, q)) {
-        CORA_FAIL(Error::solver_issue, "robustness: the quadratic program is infeasible");
+        CORA_FAIL(Error::solver_issue, "the quadratic program is infeasible");
     }
     double sum = 0;
     for (std::size_t i = 0; i < n; ++i) {
@@ -320,7 +320,7 @@ StlTrace aux_resample(const StlTrace &tr) {
         }
     }
     if (uniq.size() < 2) {
-        CORA_FAIL(Error::wrong_value, "robustness: the trace needs two different times");
+        CORA_FAIL(Error::wrong_value, "the trace needs two different times");
     }
     // the grid 0:dt:t_end, as MATLAB's colon counts it
     const double tend = tr.t[order.back()];
@@ -361,7 +361,7 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
     }
     const StlKind k = phi.kind();
     if (k == StlKind::not_) {
-        CORA_FAIL(Error::not_supported, "robustness: a negation of a temporal operator");
+        CORA_FAIL(Error::not_supported, "a negation of a temporal operator");
     }
     Row1 r1 =
         aux_logic(phi.lhs(), r, time, k == StlKind::and_ || k == StlKind::or_ ? depth : depth + 1);
@@ -448,7 +448,7 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     InputChecks checks;
 
     // 1. the trace as a matrix
-    const StlTrace tr0 = priv_trace(*this, x, t, "robustness");
+    const StlTrace tr0 = priv_trace(*this, x, t);
     // 2. negation normal form, predicates numbered
     const auto [phi, preds] = negation_normal_form().assign_identifiers();
     // 3. the unsafe regions of each predicate

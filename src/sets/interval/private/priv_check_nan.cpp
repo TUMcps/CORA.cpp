@@ -3,10 +3,9 @@
 // Error::out_of_domain if a bound of the result is NaN.
 //
 // Syntax:
-//           priv_check_nan("power", lo, hi, "base >= 0");
+//           priv_check_nan(lo, hi, "base >= 0");
 //
 // Inputs:
-//           name - any string: the operation, for the message
 //           lo - lower bounds of the result (batch..., n)
 //           hi - upper bounds of the result (batch..., n)
 //           domain - any string: the valid domain, for the message
@@ -34,14 +33,13 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-void priv_check_nan(const std::string &name, const Tensor &lo, const Tensor &hi,
-                    const std::string &domain) {
+void priv_check_nan(const Tensor &lo, const Tensor &hi, const std::string &domain) {
     // 1. a result without a NaN bound is fine
     if (lo.numel() == 0 || lo.isnan().maximum(hi.isnan()).max().item() == 0) {
         return;
     }
     // 2. else the out-of-domain error
-    CORA_FAIL(Error::out_of_domain, name + ": a bound is NaN (validDomain " + domain + ")");
+    CORA_FAIL(Error::out_of_domain, "a bound is NaN (validDomain " + domain + ")");
 }
 
 } // namespace cora::sets

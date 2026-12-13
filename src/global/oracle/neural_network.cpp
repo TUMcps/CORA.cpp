@@ -127,7 +127,7 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
         j = layer.geometry;
         j.set("kind", layer.kind);
     } else if (layer.kind != "relu" && layer.kind != "sign" && layer.kind != "square") {
-        CORA_FAIL(Error::wrong_value, "lean: the layer kind '" + layer.kind + "' is unknown");
+        CORA_FAIL(Error::wrong_value, "the layer kind '" + layer.kind + "' is unknown");
     }
     // the order of evaluate_taylm: one number for all neurons, else one per neuron
     if (layer.order.size() == 1) {
@@ -184,7 +184,7 @@ std::string aux_activation_name(Activation a) {
     case Activation::tanh:
         return "tanh";
     default:
-        CORA_FAIL(Error::not_supported, "lean: the forms and passes take identity, relu, sigmoid "
+        CORA_FAIL(Error::not_supported, "the forms and passes take identity, relu, sigmoid "
                                         "and tanh activations");
     }
 }
@@ -192,7 +192,7 @@ std::string aux_activation_name(Activation a) {
 // A chain of dense layers as the wire's list {W, b, activation}, and the dtype of its weights.
 Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
     if (!nn.is_dense() || !nn.is_chain()) {
-        CORA_FAIL(Error::not_supported, "lean: the forms and passes take a chain of dense layers");
+        CORA_FAIL(Error::not_supported, "the forms and passes take a chain of dense layers");
     }
     Json list = Json::array();
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
@@ -313,7 +313,7 @@ NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
 // an activation with a line of its own: no weights, the line's depths on the wire
 NnLayer NnLayer::line(const std::string &kind) {
     if (!aux_is_line(kind)) {
-        CORA_FAIL(Error::wrong_value, "lean: '" + kind + "' is not an activation with a line");
+        CORA_FAIL(Error::wrong_value, "'" + kind + "' is not an activation with a line");
     }
     NnLayer layer;
     layer.kind = kind;

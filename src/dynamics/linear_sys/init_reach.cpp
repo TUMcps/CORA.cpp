@@ -146,23 +146,21 @@ void aux_check_inputs(const LinearSys &self, const Zonotope &R_init,
                       const std::optional<Zonotope> &U, const std::optional<Tensor> &u_trans,
                       const std::optional<Tensor> &B, const alg::LinearReach &alg) {
     // the algorithm first, then its options and the arguments against the system
-    const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
+    const StepAlgorithm o = priv_step_algorithm(alg);
     validate_options(alg);
-    self.validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
+    self.validate_step(R_init, o.time_step, o.taylor_terms);
     if (!(!(U || u_trans) || B.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("init_reach: an input needs B; use LinearSys(A, B)"));
+        CORA_FAIL(Error::wrong_value, std::string("an input needs B; use LinearSys(A, B)"));
     }
     if (!((!U || U->dim() == B->shape().back()) &&
           (!u_trans || u_trans->shape() == std::vector<int64_t>({B->shape().back()})))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("init_reach: U and u_trans must have the dimension of the "
+                  std::string("U and u_trans must have the dimension of the "
                               "columns of B"));
     }
     if (!(self.A().ndim() == 2)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("init_reach: it supports a single system, not a batch of matrices A"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("it supports a single system, not a batch of matrices A"));
     }
 }
 
@@ -181,7 +179,7 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     }
 
     // 1. the algorithm and its options
-    const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
+    const StepAlgorithm o = priv_step_algorithm(alg);
     // 2. the powers of A
     TaylorLinSys taylor(A());
     // 3. the remainder of the series

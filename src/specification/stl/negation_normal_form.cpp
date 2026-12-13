@@ -75,7 +75,7 @@ Stl aux_push(const Stl &phi, bool neg) {
     case StlKind::false_:
         return Stl(neg);
     }
-    CORA_FAIL(Error::report_to_dev, "negation_normal_form: unknown formula kind");
+    CORA_FAIL(Error::report_to_dev, "unknown formula kind");
 }
 
 } // namespace

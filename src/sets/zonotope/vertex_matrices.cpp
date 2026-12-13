@@ -75,12 +75,11 @@ Tensor aux_signed_sums(const Tensor &S, const Tensor &Gt, int64_t entries) {
 /// Raises if the inputs of Zonotope::vertex_matrices are wrong.
 void aux_check_inputs(const Zonotope &self) {
     if (!(self.elem_rank() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("vertex_matrices: a matrix zonotope (Zonotope::matrix)"));
+        CORA_FAIL(Error::not_supported, std::string("a matrix zonotope (Zonotope::matrix)"));
     }
     const int64_t h = self.nr_generators();
     if (!(h <= kMaxCornerCoordinates)) {
-        CORA_FAIL(Error::not_supported, "vertices: " + std::to_string(h) + " generators give 2^" +
+        CORA_FAIL(Error::not_supported, std::to_string(h) + " generators give 2^" +
                                             std::to_string(h) + " corners, at most " +
                                             std::to_string(kMaxCornerCoordinates) +
                                             " are supported");

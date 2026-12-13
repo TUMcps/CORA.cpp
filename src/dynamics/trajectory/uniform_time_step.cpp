@@ -106,12 +106,10 @@ Tensor aux_resample_inputs(const Tensor &u, const std::vector<double> &W, int64_
 /// Raises if the inputs of Trajectory::uniform_time_step are wrong.
 void aux_check_inputs(const std::vector<double> &t, double dt) {
     if (!(t.size() >= 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("uniform_time_step: needs at least two time points"));
+        CORA_FAIL(Error::wrong_value, std::string("needs at least two time points"));
     }
     if (!(dt > 0 && std::isfinite(dt))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("uniform_time_step: the time step must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("the time step must be positive"));
     }
 }
 

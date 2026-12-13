@@ -167,8 +167,7 @@ void aux_expand_powers(const std::vector<std::vector<double>> &columns, const Ex
 /// Raises if the identifier is not a factor of the set.
 void aux_check_inputs(const std::vector<int64_t> &ids, int64_t id) {
     if (!(std::find(ids.begin(), ids.end(), id) != ids.end())) {
-        CORA_FAIL(Error::wrong_value,
-                  "split_dep_factor: the identifier " + std::to_string(id) + " is not a factor");
+        CORA_FAIL(Error::wrong_value, "the identifier " + std::to_string(id) + " is not a factor");
     }
 }
 

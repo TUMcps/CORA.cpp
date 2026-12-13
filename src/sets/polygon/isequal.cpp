@@ -64,8 +64,7 @@ bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
 /// Raises if the inputs of Polygon::isequal are wrong.
 void aux_check_inputs(const Tol &tol) {
     if (!(!tol || *tol == 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("isequal: only tol = 0 is supported, as in CORALean"));
+        CORA_FAIL(Error::not_supported, std::string("only tol = 0 is supported, as in CORALean"));
     }
 }
 

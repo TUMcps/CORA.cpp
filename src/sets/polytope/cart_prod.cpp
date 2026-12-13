@@ -66,21 +66,20 @@ void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
     if (aux_batch(P1) == aux_batch(P2)) {
         return;
     }
-    CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the sets must have the same batch shape, got " +
-                  shape_text(aux_data(P1).shape()) + " and " + shape_text(aux_data(P2).shape()));
+    CORA_FAIL(Error::dimension_mismatch, "the sets must have the same batch shape, got " +
+                                             shape_text(aux_data(P1).shape()) + " and " +
+                                             shape_text(aux_data(P2).shape()));
 }
 
 /// Raises if the point is refused: it must be a vector (..., n).
 void aux_check_point(const Tensor &p) {
     if (!p.defined() || p.ndim() < 1) {
-        CORA_FAIL(Error::dimension_mismatch, "cart_prod: the point must be a vector (n)");
+        CORA_FAIL(Error::dimension_mismatch, "the point must be a vector (n)");
     }
     if (p.ndim() != 1) {
-        CORA_FAIL(
-            Error::not_supported,
-            "cart_prod: the Cartesian product is only supported for single points, got the shape " +
-                shape_text(p.shape()));
+        CORA_FAIL(Error::not_supported,
+                  "the Cartesian product is only supported for single points, got the shape " +
+                      shape_text(p.shape()));
     }
 }
 

@@ -41,7 +41,7 @@ Tensor NonlinDASys::dynamics(const Tensor &x, const Tensor &y, const Tensor &u) 
 /// Refused: f depends on the algebraic variables, f(x, y, u); use dynamics(x, y, u).
 Tensor NonlinDASys::dynamics_impl(const Tensor & /*x*/, const std::optional<Tensor> & /*u*/) const {
     CORA_FAIL(Error::not_supported,
-              "dynamics: a differential-algebraic system has f(x, y, u), not f(x, u); use "
+              "a differential-algebraic system has f(x, y, u), not f(x, u); use "
               "dynamics(x, y, u)");
 }
 

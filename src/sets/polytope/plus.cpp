@@ -130,15 +130,14 @@ std::tuple<Tensor, Tensor, Tensor, Tensor> aux_shifted_halfspaces(const Polytope
 /// Raises if the inputs of Polytope::plus are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
     // a batch: all sums of the vertices
     if (!(aux_is_single(self, S) || (self.is_v_rep() && S.is_v_rep()))) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("plus: the sum of halfspaces supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the sum of halfspaces supports a single polytope, not a batch"));
     }
 }
 
@@ -146,7 +145,7 @@ void aux_check_inputs(const Polytope &self, const Polytope &S) {
 void aux_check_inputs(const Polytope &self, const Tensor &v) {
     if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "plus: the point must be a vector (..., " + std::to_string(self.dim()) +
+                  "the point must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (v.defined() ? shape_text(v.shape()) : std::string("()")));
     }

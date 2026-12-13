@@ -68,7 +68,7 @@ Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
     const Tensor G = aux_nonzero_generators(G_rows.matrix_transpose());
     const int64_t count = G.shape().back();
     if (!(count >= n)) {
-        CORA_FAIL(Error::degenerate_set, "dominant_directions: " + std::to_string(count) +
+        CORA_FAIL(Error::degenerate_set, std::to_string(count) +
                                              " nonzero generators span "
                                              "fewer than the " +
                                              std::to_string(n) + " dimensions of the zonotope");
@@ -140,13 +140,13 @@ void aux_check_inputs(std::optional<int> length1, std::optional<int> length2, co
     const int filter_length1 = length1.value_or(int(n) + 5);
     const int filter_length2 = length2.value_or(int(n) + 3);
     if (!(filter_length1 >= 1 && filter_length2 >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "dominant_directions: the filter lengths must be at least 1, got " +
-                      std::to_string(filter_length1) + " and " + std::to_string(filter_length2));
+        CORA_FAIL(Error::wrong_value, "the filter lengths must be at least 1, got " +
+                                          std::to_string(filter_length1) + " and " +
+                                          std::to_string(filter_length2));
     }
     if (!(G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("dominant_directions: the choice of generators is made per zonotope; "
+                  std::string("the choice of generators is made per zonotope; "
                               "it supports a single zonotope, not a batch"));
     }
 }

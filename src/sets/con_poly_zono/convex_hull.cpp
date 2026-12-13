@@ -79,8 +79,7 @@ Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
 /// Raises if the inputs of ConPolyZono::convex_hull are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("convex_hull: the sets differ in dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the sets differ in dimension"));
     }
 }
 

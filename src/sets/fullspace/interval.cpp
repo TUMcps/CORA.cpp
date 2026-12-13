@@ -35,7 +35,7 @@ namespace cora::sets {
 Interval Fullspace::interval_impl() const {
     // 1. R^0 has no interval
     if (n_ == 0) {
-        CORA_FAIL(Error::out_of_domain, "interval: the dimension must be positive in R^0");
+        CORA_FAIL(Error::out_of_domain, "the dimension must be positive in R^0");
     }
     // 2. the unbounded interval
     return Interval::unbounded(n_);

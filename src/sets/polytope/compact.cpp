@@ -95,7 +95,7 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
         bool minimal = false;
         return priv_compact_all(H, tol, minimal);
     }
-    CORA_FAIL(Error::wrong_value, "compact: unknown method '" + method + "'");
+    CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
 }
 
 
@@ -143,15 +143,14 @@ Compacted aux_compacted(const Polytope &P, const std::string &method, double tol
 /// Raises if the method is unknown, the tolerance is negative, or "V" asks for vertices the
 /// polytope does not have.
 void aux_check_inputs(const std::string &method, const Tol &tol, const Tensor &like, bool v_rep) {
-    check_tol(tol, like.dtype(), "compact");
+    check_tol(tol, like.dtype());
     if (!(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods))) {
-        CORA_FAIL(Error::wrong_value, "compact: the method must be 'all', 'A', 'Ae', 'aligned', "
+        CORA_FAIL(Error::wrong_value, "the method must be 'all', 'A', 'Ae', 'aligned', "
                                       "'zeros', 'AtoAe' or 'V', got '" +
                                           method + "'");
     }
     if (!(method != "V" || v_rep)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("compact: the vertex representation is not provided"));
+        CORA_FAIL(Error::not_supported, std::string("the vertex representation is not provided"));
     }
 }
 

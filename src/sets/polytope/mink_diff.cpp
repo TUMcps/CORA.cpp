@@ -126,7 +126,7 @@ Polytope aux_by_vertices(const Polytope &P, const ContSet &S) {
         return result;
     }
     default:
-        CORA_FAIL(Error::noops, "mink_diff: no 'exact:vertices' for a " + S.class_name());
+        CORA_FAIL(Error::noops, "no 'exact:vertices' for a " + S.class_name());
     }
 }
 
@@ -144,11 +144,11 @@ Set Polytope::mink_diff_impl(const ContSet &S2,
     // 2. the generic entry checks only the dimension: the method and the batch are this class's
     if (method != "exact" && method != "exact:vertices") {
         CORA_FAIL(Error::wrong_value,
-                  "mink_diff: the method must be exact or exact:vertices, got '" + method + "'");
+                  "the method must be exact or exact:vertices, got '" + method + "'");
     }
     // 3. a single polytope
     if ((is_h_rep() ? A_ : V_).ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "mink_diff: it supports a single polytope, not a batch");
+        CORA_FAIL(Error::not_supported, "it supports a single polytope, not a batch");
     }
     // 4. R^n
     if (priv_is_fullspace(*this)) {

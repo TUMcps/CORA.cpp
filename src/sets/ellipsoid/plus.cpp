@@ -64,7 +64,7 @@ namespace {
 /// Raises if the inputs of Ellipsoid::plus are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
     if (!(v.defined() && is_vector(v, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the vector must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the vector must be (..., " +
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  (v.defined() ? shape_text(v.shape()) : "()"));
     }
@@ -74,11 +74,10 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
     if (!(method == "outer" || method == "outer:halder" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "plus: the method must be 'outer', 'outer:halder' or 'inner', got '" + method +
-                      "'");
+                  "the method must be 'outer', 'outer:halder' or 'inner', got '" + method + "'");
     }
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the ellipsoids differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the ellipsoids differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -89,8 +88,7 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
                       bool single) {
     aux_check_inputs(self, S, method);
     if (!(single)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("plus: it supports single ellipsoids, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single ellipsoids, not a batch"));
     }
 }
 
@@ -101,11 +99,11 @@ double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::s
                          double tol) {
     if (!(method == "outer:halder")) {
         CORA_FAIL(Error::not_supported,
-                  "plus: the method '" + method + "' needs an SDP solver; use 'outer:halder'");
+                  "the method '" + method + "' needs an SDP solver; use 'outer:halder'");
     }
     if (!(self.is_full_dim() && S.is_full_dim())) {
         CORA_FAIL(Error::not_supported,
-                  std::string("plus: the enclosure of two degenerate ellipsoids is not supported"));
+                  std::string("the enclosure of two degenerate ellipsoids is not supported"));
     }
     // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
     const std::vector<double> l = priv_simdiag(self.Q(), S.Q(), tol).second.diagonal().data();
@@ -123,12 +121,12 @@ double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::s
         }
         if (step >= numerics::kFixedPointSteps) {
             CORA_FAIL(Error::not_supported,
-                      std::string("plus: the fixed point of Halder did not converge"));
+                      std::string("the fixed point of Halder did not converge"));
         }
         beta = next;
     }
     if (!(next > 0.0 && !within_tol(next, 0.0, tol))) {
-        CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
+        CORA_FAIL(Error::special_error, std::string("the weight of Halder is almost zero"));
     }
     return next;
 }

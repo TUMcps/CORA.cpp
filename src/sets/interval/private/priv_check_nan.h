@@ -3,10 +3,9 @@
 // Error::out_of_domain if a bound of the result is NaN.
 //
 // Syntax:
-//           priv_check_nan("power", lo, hi, "base >= 0");
+//           priv_check_nan(lo, hi, "base >= 0");
 //
 // Inputs:
-//           name - the operation, for the message
 //           lo - the lower bounds of the result
 //           hi - the upper bounds of the result
 //           domain - the valid domain, for the message
@@ -28,8 +27,7 @@
 
 namespace cora::sets {
 
-void priv_check_nan(const std::string &name, const Tensor &lo, const Tensor &hi,
-                    const std::string &domain);
+void priv_check_nan(const Tensor &lo, const Tensor &hi, const std::string &domain);
 
 } // namespace cora::sets
 

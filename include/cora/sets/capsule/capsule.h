@@ -151,7 +151,7 @@ class Capsule : public ContSet {
 
     /// Whether the capsule contains each point p, by the method.
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(p, tol);
     }
 
@@ -160,7 +160,7 @@ class Capsule : public ContSet {
 
     /// Whether the capsule contains the capsule S, by the method.
     bool contains(const Capsule &S, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(S, tol);
     }
 
@@ -169,7 +169,7 @@ class Capsule : public ContSet {
 
     /// Whether the capsule contains the zonotope Z, by the method.
     bool contains(const Zonotope &Z, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(Z, tol);
     }
 
@@ -178,7 +178,7 @@ class Capsule : public ContSet {
 
     /// Whether the capsule contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(I, tol);
     }
 
@@ -217,7 +217,7 @@ class Capsule : public ContSet {
 
     /// Whether the capsule intersects each point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(p, tol);
     }
 
@@ -227,7 +227,7 @@ class Capsule : public ContSet {
     /// Whether the capsule intersects the capsule S, by the method.
     bool is_intersecting(const Capsule &S, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
 

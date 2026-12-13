@@ -83,6 +83,8 @@ def main():
     check_one_struct_per_header(issues_by_file)
     check_algorithms_registered(issues_by_file)
     check_algorithms_by_name(issues_by_file)
+    check_message_names(issues_by_file)
+    check_call_classes(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -1270,6 +1272,40 @@ def check_algorithms_registered(issues_by_file):
                     "src/dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
 
 
+def check_message_names(issues_by_file):
+    """A message of CORA_FAIL, CORA_FAIL_AT or warn holds only its text: the names of the call
+    ("LinearSys.reach: ") are put in front automatically (error.h), so no literal starts with one."""
+    call = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+                      r"[\s(]*(?:std::string\()?\"([A-Za-z_][\w:.]*(?:\(\))?): ")
+    # a name in a variable as well (not `who`, help's spelling, nor `label`, a name of options)
+    named = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+                       r"[\s(]*(?:std::string\()?((?!who\b|label\b)[A-Za-z_][\w.]*(?:\(\))?)\)? \+ \": ")
+    for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
+        text = "\n".join(read_lines(path))
+        for found in list(call.finditer(text)) + list(named.finditer(text)):
+            line = text.count("\n", 0, found.start()) + 1
+            issues_by_file.setdefault(rel(path), []).append(
+                f"line {line}: the message starts with the name '{found.group(1)}: '; the name is "
+                "put in front automatically, so leave it out")
+
+
+def check_call_classes(issues_by_file):
+    """Every folder with sources has its row in src/global/call_classes.def, the class that names
+    its free functions in messages (private/ and algorithms/ count as the folder above them)."""
+    table = os.path.join(ROOT, "src", "global", "call_classes.def")
+    listed = set(re.findall(r'^CORA_FOLDER\("([^"]*)"', "\n".join(read_lines(table)), re.M))
+    folders = set()
+    for root in ("src", "include/cora"):
+        for path in files(f"{root}/**/*.cpp") + files(f"{root}/**/*.h"):
+            folder = os.path.dirname(os.path.relpath(path, os.path.join(ROOT, root))).replace(os.sep, "/")
+            folder = re.sub(r"(^|/)(private|algorithms)(?=/|$)", "", folder).strip("/")
+            if folder and not folder.startswith("global/python"):
+                folders.add(folder)
+    for folder in sorted(folders - listed):
+        issues_by_file.setdefault("src/global/call_classes.def", []).append(
+            f"the folder {folder} has no row CORA_FOLDER(\"{folder}\", \"Class\")")
+
+
 def check_algorithms_by_name(issues_by_file):
     """Every operation that takes an algorithm (an Operation of register_algorithm.h) has the
     overload that takes it by name, `std::string_view name` among its parameters, in the header of
@@ -1317,14 +1353,6 @@ def check_layout_of_other_files(issues_by_file):
             issues_by_file.setdefault(rel(path), []).extend(found)
 
 
-def moved(text):
-    """The paths of a list of origin/main with the folders of #525 renamed (cont_set -> sets, cont_dynamics and
-    hybrid_dynamics -> dynamics), until that rename has landed on origin/main.
-    TEMPORARY: delete once #525 is on main."""
-    return re.sub(r"\b(src|tests|include/cora)/(?:(cont_set)|(cont_dynamics|hybrid_dynamics))/",
-                  lambda m: f"{m.group(1)}/{'sets' if m.group(2) else 'dynamics'}/", text)
-
-
 def check_docstring_list(issues_by_file):
     """The list of the library files that do not follow the docstring rules yet (scripts/ci/docstring_rules.py)
     holds existing files once each, in order, and only shrinks: it adds nothing to the list of origin/main."""
@@ -1337,7 +1365,7 @@ def check_docstring_list(issues_by_file):
     base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
     if base.returncode == 0:
         found += [f"{path} is new on the list: a new or touched file follows the docstring rules instead"
-                  for path in listed if path not in moved(base.stdout).split("\n")]
+                  for path in listed if path not in base.stdout.split("\n")]
     if found:
         issues_by_file[name] = found
 
@@ -1354,7 +1382,7 @@ def check_steps_list(issues_by_file):
     base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
     if base.returncode == 0:
         found += [f"{path} is new on the list: a new or touched file follows the step rules instead"
-                  for path in listed if path not in moved(base.stdout).split("\n")]
+                  for path in listed if path not in base.stdout.split("\n")]
     if found:
         issues_by_file[name] = found
 

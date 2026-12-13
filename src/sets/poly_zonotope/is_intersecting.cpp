@@ -100,9 +100,9 @@ bool aux_equalities_hold(const Zonotope &Z, const Polytope &P, double tol) {
 /// Raises if the inputs of PolyZonotope::is_intersecting are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Tol &tol_arg, const Tensor &c,
                       const Polytope &P) {
-    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    check_tol(tol_arg, c.dtype());
     if (!(P.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(P.dim()));
     }

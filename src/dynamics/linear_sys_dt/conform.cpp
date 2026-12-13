@@ -81,8 +81,7 @@ template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be >= 0 (0: the whole suite)"));
     }
 }
 
@@ -99,7 +98,7 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
         aux_check_inputs(problem, alg);
     }
     // 1. the setup of the conformance problem
-    const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
+    const ConformSetup setup = priv_conform_setup(*this, test_suite, problem);
     // 2. its data
     const ConformData data = priv_conform_data(setup);
     // 3. the algorithm decides
@@ -109,7 +108,7 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
             if constexpr (std::is_same_v<A, alg::ConformWhite>) {
                 return priv_conform_result(problem, setup, data, priv_conform_program(data, a));
             } else {
-                CORA_FAIL(Error::wrong_value, "conform: unknown algorithm");
+                CORA_FAIL(Error::wrong_value, "the algorithm is not one of conform");
             }
         },
         alg);

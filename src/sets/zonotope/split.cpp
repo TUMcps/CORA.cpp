@@ -107,9 +107,9 @@ Tensor aux_perpendicular(const Tensor &orig_dir, const Tensor &aux_dir) {
 Zonotope aux_reduced(const Zonotope &self, int64_t N, int max_order) {
     const Zonotope reduced = self.reduce(max_order);
     if (!(N >= 0 && N < reduced.nr_generators())) {
-        CORA_FAIL(Error::wrong_value,
-                  "split: the generator " + std::to_string(N) + " is not in [0, " +
-                      std::to_string(reduced.nr_generators()) + ") of the reduced zonotope");
+        CORA_FAIL(Error::wrong_value, "the generator " + std::to_string(N) + " is not in [0, " +
+                                          std::to_string(reduced.nr_generators()) +
+                                          ") of the reduced zonotope");
     }
     return reduced;
 }
@@ -120,8 +120,8 @@ Zonotope aux_reduced(const Zonotope &self, int64_t N, int max_order) {
 /// Raises if the inputs of Zonotope::split are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t N) {
     if (!(N >= 0 && N < self.dim())) {
-        CORA_FAIL(Error::wrong_value, "split: the coordinate " + std::to_string(N) +
-                                          " is not in [0, " + std::to_string(self.dim()) + ")");
+        CORA_FAIL(Error::wrong_value, "the coordinate " + std::to_string(N) + " is not in [0, " +
+                                          std::to_string(self.dim()) + ")");
     }
 }
 
@@ -129,7 +129,7 @@ void aux_check_inputs(const Zonotope &self, int64_t N) {
 void aux_check_inputs(int max_order) {
     if (!(max_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "split: max_order must be at least 1, got " + std::to_string(max_order));
+                  "max_order must be at least 1, got " + std::to_string(max_order));
     }
 }
 
@@ -137,17 +137,17 @@ void aux_check_inputs(int max_order) {
 void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir) {
     if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("split: a split by a direction supports a single zonotope"));
+                  std::string("a split by a direction supports a single zonotope"));
     }
     if (!(is_vector(dir, self.dim()) && dir.ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch, "split: dir must be a vector of " +
+        CORA_FAIL(Error::dimension_mismatch, "dir must be a vector of " +
                                                  std::to_string(self.dim()) +
                                                  " entries, got the "
                                                  "shape " +
                                                  shape_text(dir.shape()));
     }
     if (!(dir.abs().sum().item() > 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("split: dir must not be zero"));
+        CORA_FAIL(Error::wrong_value, std::string("dir must not be zero"));
     }
 }
 
@@ -158,17 +158,16 @@ void aux_check_split_directions(const Zonotope &self, const Tensor &orig_dir,
           is_vector(aux_dir, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, ([&] {
                       // both directions must be (dim) vectors, or the split is undefined
-                      return "split: the directions must be vectors of " +
-                             std::to_string(self.dim()) + " entries";
+                      return "the directions must be vectors of " + std::to_string(self.dim()) +
+                             " entries";
                   })());
     }
     // the split direction is not zero
     if (!(orig_dir.expand_dims(-1).abs().sum().item() > 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("split: orig_dir must not be zero"));
+        CORA_FAIL(Error::wrong_value, std::string("orig_dir must not be zero"));
     }
     if (!(aux_perpendicular(orig_dir, aux_dir).abs().sum().item() > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("split: aux_dir must not be parallel to orig_dir"));
+        CORA_FAIL(Error::wrong_value, std::string("aux_dir must not be parallel to orig_dir"));
     }
 }
 
@@ -176,17 +175,16 @@ void aux_check_split_directions(const Zonotope &self, const Tensor &orig_dir,
 void aux_check_split_plane(const Zonotope &self, const Tensor &c, const Tensor &a) {
     if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("split: a split by a halfspace supports a single zonotope"));
+                  std::string("a split by a halfspace supports a single zonotope"));
     }
     if (!(is_vector(a, self.dim()) && a.ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch, "split: a must be a vector of " +
-                                                 std::to_string(self.dim()) +
+        CORA_FAIL(Error::dimension_mismatch, "a must be a vector of " + std::to_string(self.dim()) +
                                                  " entries, got the "
                                                  "shape " +
                                                  shape_text(a.shape()));
     }
     if (!(a.abs().sum().item() > 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("split: a must not be zero"));
+        CORA_FAIL(Error::wrong_value, std::string("a must not be zero"));
     }
 }
 

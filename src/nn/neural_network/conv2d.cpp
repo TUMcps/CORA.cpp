@@ -214,19 +214,18 @@ void aux_check_inputs(const std::vector<int64_t> &k, const Tensor &bias, bool ch
     if (!(k.size() == 4 && input.size() == 3 && spec.groups >= 1 &&
           input[0] == k[1] * spec.groups && k[0] % spec.groups == 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::conv2d: the kernel (out, in / groups, kh, kw) " + shape_text(k) +
+                  "the kernel (out, in / groups, kh, kw) " + shape_text(k) +
                       " does not fit the input (channels, height, width) " + shape_text(input) +
                       " with " + std::to_string(spec.groups) + " groups");
     }
     const auto [Ho, Wo] = aux_output_size(k, input, spec);
     if (!(Ho >= 1 && Wo >= 1)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::conv2d: the output has no pixel"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("the output has no pixel"));
     }
     const int64_t out = k[0] * Ho * Wo;
     if (!(!check_bias || bias.shape() == std::vector<int64_t>({out}))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::conv2d: the bias must be a vector (" + std::to_string(out) +
+                  "the bias must be a vector (" + std::to_string(out) +
                       "), one entry per output, got " + shape_text(bias.shape()));
     }
 }
@@ -240,16 +239,14 @@ void aux_check_inputs(const Tensor &bias, const std::vector<int64_t> &output) {
     }
     if (!(bias.shape() == std::vector<int64_t>({size}))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::conv_transpose2d: the bias must be a vector (" + std::to_string(size) +
-                      "), one entry per output");
+                  "the bias must be a vector (" + std::to_string(size) + "), one entry per output");
     }
 }
 
 /// Raises if the inputs of Layer::conv_reads are wrong.
 void aux_check_inputs(const NeuralNetwork::Layer &self) {
     if (!(self.conv_pixels(true) > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Layer::conv_reads: the layer is no convolution"));
+        CORA_FAIL(Error::wrong_value, std::string("the layer is no convolution"));
     }
 }
 
@@ -263,7 +260,7 @@ void aux_check_inputs(const NeuralNetwork::Layer &conv, int64_t m_out, int64_t m
           int64_t(in_pixels.size()) / m_in == int64_t(out_pixels.size()) / m_out &&
           int64_t(in_pixels.size()) % m_in == 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::conv_windows: a convolution and as many windows of "
+                  std::string("a convolution and as many windows of "
                               "output pixels as of input pixels are needed"));
     }
 }
@@ -273,7 +270,7 @@ void aux_check_inputs(const std::vector<int64_t> &shape, const NeuralNetwork::Li
                       bool transposed) {
     const int64_t B = p.windows, from = transposed ? p.out : p.in;
     if (!((shape.size() == 2 || shape.size() == 3) && shape[0] == B && shape.back() == from)) {
-        CORA_FAIL(Error::dimension_mismatch, "Layer: the rows of " + std::to_string(B) +
+        CORA_FAIL(Error::dimension_mismatch, "the rows of " + std::to_string(B) +
                                                  " windows need the shape (" + std::to_string(B) +
                                                  ", ..., " + std::to_string(from) + "), got " +
                                                  shape_text(shape));
@@ -286,17 +283,17 @@ void aux_check_gather(const std::vector<int64_t> &index, int64_t inputs, const T
     for (const int64_t j : index) {
         if (!(j < inputs)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "Layer::gather: the index " + std::to_string(j) + " is out of range");
+                      "the index " + std::to_string(j) + " is out of range");
         }
     }
     const std::vector<int64_t> out({int64_t(index.size())});
     if (!(bias.shape() == out)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::gather: the bias needs one entry per output"));
+                  std::string("the bias needs one entry per output"));
     }
     if (scale.defined() && !(scale.shape() == out)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::gather: the scale needs one entry per output"));
+                  std::string("the scale needs one entry per output"));
     }
 }
 
@@ -304,12 +301,11 @@ void aux_check_gather(const std::vector<int64_t> &index, int64_t inputs, const T
 void aux_check_windows(const std::vector<int64_t> &index, int64_t m, int64_t inputs) {
     if (!(m > 0 && inputs > 0 && int64_t(index.size()) % m == 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::gather_windows: the index needs m entries a window"));
+                  std::string("the index needs m entries a window"));
     }
     for (const int64_t e : index) {
         if (!(e < inputs)) {
-            CORA_FAIL(Error::wrong_input_in_constructor,
-                      std::string("Layer::gather_windows: an index is out of range"));
+            CORA_FAIL(Error::wrong_input_in_constructor, std::string("an index is out of range"));
         }
     }
 }

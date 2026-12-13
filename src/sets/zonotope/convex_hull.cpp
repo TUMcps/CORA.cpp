@@ -49,7 +49,7 @@ namespace {
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2) {
     if (!(Z2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }
@@ -57,16 +57,15 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2) {
 
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
-    priv_check_box(self, I, "convex_hull", elem_rank == 1);
+    priv_check_box(self, I, elem_rank == 1);
 }
 
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &p) {
     if (!(is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "convex_hull: the point must be a vector of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
-                      shape_text(p.shape()));
+                  "the point must be a vector of the dimension " + std::to_string(self.dim()) +
+                      " of the zonotope, got the shape " + shape_text(p.shape()));
     }
 }
 

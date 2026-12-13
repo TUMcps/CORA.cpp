@@ -44,7 +44,7 @@ namespace {
 /// Raises if the inputs of Capsule::zonotope are wrong.
 void aux_check_inputs(const Capsule &self) {
     if (!(!self.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("zonotope: the capsule is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the capsule is empty"));
     }
 }
 

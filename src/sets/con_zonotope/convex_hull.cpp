@@ -183,7 +183,7 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
 
 void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::string &method) {
     if (other_dim != cz.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(cz.dim()) + " and " +
                                                  std::to_string(other_dim));
     }
@@ -191,7 +191,7 @@ void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::strin
         return;
     }
     CORA_FAIL(Error::wrong_value,
-              "convex_hull: the method '" + method +
+              "the method '" + method +
                   "' is unknown; use 'exact', 'exact:Raghuraman' or 'exact:Kochdumper'");
 }
 

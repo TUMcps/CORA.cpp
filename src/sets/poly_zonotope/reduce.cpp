@@ -136,8 +136,7 @@ PolyZonotope aux_box_shortest(const PolyZonotope &S, int order) {
 /// Raises if the inputs of PolyZonotope::reduce are wrong.
 void aux_check_inputs(int order) {
     if (!(order >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "reduce: the order must be at least 1, got " + std::to_string(order));
+        CORA_FAIL(Error::wrong_value, "the order must be at least 1, got " + std::to_string(order));
     }
 }
 

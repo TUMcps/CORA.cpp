@@ -51,9 +51,8 @@ namespace {
 Tensor aux_positive(const Tensor &one_minus) {
     const Tensor positive = one_minus.zeros_like().less(one_minus);
     if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::out_of_domain,
-                  "expm_norm_infinity: the formula needs ||A||_inf t < 2 for the interval matrix "
-                  "(it is a bound only there)");
+        CORA_FAIL(Error::out_of_domain, "the formula needs ||A||_inf t < 2 for the interval matrix "
+                                        "(it is a bound only there)");
     }
     return one_minus;
 }
@@ -64,8 +63,7 @@ Tensor aux_positive(const Tensor &one_minus) {
 /// Raises if the inputs of expm_norm_infinity are wrong.
 void aux_check_inputs(double t) {
     if (!(t >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm_norm_infinity: the time must be nonnegative, got " + std::to_string(t));
+        CORA_FAIL(Error::wrong_value, "the time must be nonnegative, got " + std::to_string(t));
     }
 }
 

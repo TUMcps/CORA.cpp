@@ -46,7 +46,7 @@ namespace {
 void aux_check_inputs(const NeuralNetworkModule &target, const NeuralNetworkModule &source,
                       double tau) {
     if (!(target->parameters().size() == source->parameters().size() && tau >= 0 && tau <= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("soft_update: the networks have the same "
+        CORA_FAIL(Error::wrong_value, std::string("the networks have the same "
                                                   "parameters and tau lies in [0, 1]"));
     }
 }

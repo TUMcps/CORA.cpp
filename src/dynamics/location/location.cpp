@@ -72,15 +72,14 @@ void aux_check_inputs(const Location &loc) {
     const int64_t n = loc.dim();
     if (!(region_dim(loc.invariant()) == n)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Location: the invariant has the dimension " +
-                      std::to_string(region_dim(loc.invariant())) + ", the flow " +
-                      std::to_string(n));
+                  "the invariant has the dimension " + std::to_string(region_dim(loc.invariant())) +
+                      ", the flow " + std::to_string(n));
     }
     for (const Transition &t : loc.transitions()) {
         if (!(region_dim(t.guard()) == n && t.reset().post_state_dim() == n)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "Location: every guard and reset must have the dimension " +
-                          std::to_string(n) + " of the flow");
+                      "every guard and reset must have the dimension " + std::to_string(n) +
+                          " of the flow");
         }
     }
 }
@@ -102,11 +101,11 @@ void aux_check_inputs(const LinearSys &sys, const std::optional<Tensor> &c) {
     const int64_t n = sys.dim();
     if (!(sys.A().ndim() == 2 && !sys.C())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Location: the flow must be one system without an output map C"));
+                  std::string("the flow must be one system without an output map C"));
     }
     if (!(!c || c->shape() == std::vector<int64_t>({n}))) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "Location: c must be a vector (" +
-                                                         std::to_string(n) + "), got the shape " +
+        CORA_FAIL(Error::wrong_input_in_constructor, "c must be a vector (" + std::to_string(n) +
+                                                         "), got the shape " +
                                                          shape_text(c->shape()));
     }
 }

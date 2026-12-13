@@ -80,7 +80,7 @@ Halfspaces aux_halfspaces(const Polytope &P) {
     const Polytope unit =
         Polytope(Tensor::concat(A, 0), Tensor::concat(b, 0)).normalize_constraints("A");
     if (unit.b().numel() == 0) {
-        CORA_FAIL(Error::wrong_value, "robustness: the set of the specification has no halfspaces");
+        CORA_FAIL(Error::wrong_value, "the set of the specification has no halfspaces");
     }
     return {unit.A().shape()[1], unit.A().data(), unit.b().data()};
 }
@@ -155,7 +155,7 @@ double aux_distance_one_norm(const Halfspaces &H, const std::vector<double> &p) 
     }
     const LinProgResult r = linprog(lp);
     if (r.status != LinProgResult::Status::optimal) {
-        CORA_FAIL(Error::solver_issue, "robustness: the distance to the set could not be computed");
+        CORA_FAIL(Error::solver_issue, "the distance to the set could not be computed");
     }
     return r.fval;
 }
@@ -245,7 +245,7 @@ void aux_window(const Specification &spec, const Tensor &points, const std::vect
     std::sort(order.begin(), order.end(),
               [&](std::size_t a, std::size_t b) { return times[a] < times[b]; });
     if (N < 2 || center < times[order.front()] || center > times[order.back()]) {
-        CORA_FAIL(Error::special_error, "robustness: the window lies outside the times given");
+        CORA_FAIL(Error::special_error, "the window lies outside the times given");
     }
     std::size_t hi = 1;
     while (hi + 1 < N && times[order[hi]] < center) {
@@ -267,15 +267,13 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
                                const std::vector<double> &times, double tol) {
     // the inputs, which the public entries pass on
     if (spec.type() == SpecType::custom || spec.type() == SpecType::logic) {
-        CORA_FAIL(Error::not_supported,
-                  "robustness: not supported for custom or logic specifications");
+        CORA_FAIL(Error::not_supported, "not supported for custom or logic specifications");
     }
     if (points.ndim() != 2) {
-        CORA_FAIL(Error::wrong_value, "robustness: give the points as (N, n), one per row");
+        CORA_FAIL(Error::wrong_value, "give the points as (N, n), one per row");
     }
     if (spec.time() && times.size() != static_cast<std::size_t>(points.shape()[0])) {
-        CORA_FAIL(Error::special_error,
-                  "robustness: a timed specification needs one time per point");
+        CORA_FAIL(Error::special_error, "a timed specification needs one time per point");
     }
     const Polytope P = priv_polytope_of(spec.set());
     const Halfspaces H = aux_halfspaces(P);
@@ -305,8 +303,7 @@ std::vector<double> aux_least_values(const std::vector<Specification> &specs, co
         }
         // not an input check: the number of points follows from the windows
         if (v.size() != val.size()) {
-            CORA_FAIL(Error::special_error,
-                      "robustness: the specifications are active for different points");
+            CORA_FAIL(Error::special_error, "the specifications are active for different points");
         }
         for (std::size_t i = 0; i < v.size(); ++i) {
             val[i] = std::min(val[i], v[i]);
@@ -319,13 +316,13 @@ std::vector<double> aux_least_values(const std::vector<Specification> &specs, co
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of robustness are wrong.
-void aux_check_inputs() { check_tol(std::nullopt, "robustness"); }
+void aux_check_inputs() { check_tol(std::nullopt); }
 
 /// Raises if the inputs of robustness are wrong.
 void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
-    check_tol(std::nullopt, "robustness");
+    check_tol(std::nullopt);
     if (!(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0))) {
-        CORA_FAIL(Error::special_error, std::string("robustness: give one time per point"));
+        CORA_FAIL(Error::special_error, std::string("give one time per point"));
     }
 }
 

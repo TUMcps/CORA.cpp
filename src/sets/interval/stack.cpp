@@ -43,12 +43,12 @@ namespace {
 /// Raises if the inputs of Interval::stack are wrong.
 void aux_check_inputs(const std::vector<Interval> &Is) {
     if (!(!Is.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one interval"));
+        CORA_FAIL(Error::wrong_value, std::string("give at least one interval"));
     }
     for (const Interval &I : Is) {
         if (!(I.inf().shape() == Is[0].inf().shape() && I.elem_rank() == Is[0].elem_rank())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      "stack: the intervals must have one shape, got the bounds " +
+                      "the intervals must have one shape, got the bounds " +
                           shape_text(Is[0].inf().shape()) + " and " + shape_text(I.inf().shape()));
         }
     }

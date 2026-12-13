@@ -68,7 +68,7 @@ void aux_check_inputs(const ConPolyZono &self, int64_t N, const std::vector<int6
     }
     if (!(perm)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
+                  std::string("only a permutation of the coordinates (N = n), as CORALean's "
                               "reindex"));
     }
 }

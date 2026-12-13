@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -14,6 +14,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -65,6 +66,28 @@ void checks_and_their_switch() {
     check(ZonoBundle({Z1, Z1}).parallel_sets() == 2, "ZonoBundle: the same with the checks off");
 }
 
+/// The operations refuse wrong arguments; each message names the operation the user called.
+void operations_refuse() {
+    // a bundle, an empty one (two disjoint boxes), a batch and a bundle in 3-D
+    const Zonotope box(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    const Zonotope far(Tensor({5.0, 5.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    const ZonoBundle S({box, box});
+    const ZonoBundle empty({box, far});
+    const ZonoBundle B({Zonotope(Tensor::zeros({3, 2}), Tensor::ones({3, 1, 2}))});
+    const ZonoBundle three({Zonotope(Tensor({0.0, 0.0, 0.0}), Tensor({{1.0, 0.0, 0.0}}))});
+    const Error::Id size = Error::dimension_mismatch;
+    test::refuses_all({
+        {"enclose with an empty bundle",
+         [&] { S.enclose(Tensor({{1.0, 0.0}, {0.0, 1.0}}), empty); }, Error::not_supported,
+         "ZonoBundle.enclose"},
+        {"split of a batch", [&] { B.split(); }, Error::not_supported, "ZonoBundle.split"},
+        {"unite of other dimensions", [&] { S.unite(three); }, size, "ZonoBundle.unite"},
+        {"unite with an interval of 3 dimensions",
+         [&] { S.unite(Interval(Tensor({0.0, 0.0, 0.0}), Tensor({1.0, 1.0, 1.0}))); }, size,
+         "ZonoBundle.unite"},
+    });
+}
+
 } // namespace
 
 
@@ -73,6 +96,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) { members_and_class(b); });
     checks_and_their_switch();
+    operations_refuse();
     return test::finish("zono_bundle class");
 }
 

@@ -45,7 +45,7 @@ CompOp comp_op_of(const std::string &op) {
     if (op == "==") {
         return CompOp::eq;
     }
-    CORA_FAIL(Error::wrong_value, "LevelSet: a comparison is '<=', '<' or '==', got '" + op + "'");
+    CORA_FAIL(Error::wrong_value, "a comparison is '<=', '<' or '==', got '" + op + "'");
 }
 
 /// The CORA string of a comparison.

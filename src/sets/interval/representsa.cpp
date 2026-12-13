@@ -129,14 +129,12 @@ bool aux_by_type(const Interval &box, const std::string &type, double tol) {
 /// Raises if the inputs of Interval::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &inf) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
     if (!(type != "polygon")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("representsa: the type 'polygon' is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("the type 'polygon' is not supported"));
     }
-    check_tol(tol_arg, inf.dtype(), "representsa");
+    check_tol(tol_arg, inf.dtype());
 }
 
 } // namespace

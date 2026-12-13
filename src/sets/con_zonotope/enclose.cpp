@@ -85,7 +85,7 @@ std::string aux_problem(const ConZonotope &cz, const ConZonotope &cz2) {
 /// Fails if the second set is refused: another dimension, or no image of the first set.
 void aux_require_enclosable(const ConZonotope &cz, const ConZonotope &cz2) {
     if (cz2.dim() != cz.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(cz.dim()) + " and " +
                                                  std::to_string(cz2.dim()));
     }
@@ -115,9 +115,9 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
 /// Raises if the inputs of ConZonotope::enclose are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotope &S) {
     if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && M.shape()[M.ndim() - 2] == S.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(S.dim()) +
-                                                 ", " + std::to_string(self.dim()) +
-                                                 "), got the shape " + shape_text(M.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "M must be (" + std::to_string(S.dim()) + ", " +
+                                                 std::to_string(self.dim()) + "), got the shape " +
+                                                 shape_text(M.shape()));
     }
 }
 
@@ -125,10 +125,10 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotop
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const Tensor &t) {
     if (!(M.ndim() >= 2 && M.shape().back() == self.dim() &&
           is_vector(t, M.shape()[M.ndim() - 2]))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "enclose: M must be (k, " + std::to_string(self.dim()) +
-                      ") and t a vector (k), got the shapes " + shape_text(M.shape()) + " and " +
-                      shape_text(t.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "M must be (k, " + std::to_string(self.dim()) +
+                                                 ") and t a vector (k), got the shapes " +
+                                                 shape_text(M.shape()) + " and " +
+                                                 shape_text(t.shape()));
     }
 }
 

@@ -149,8 +149,7 @@ struct Table {
     /// table is being made.
     uint8_t add(const std::string &name, BackendFactory factory, const BackendDoc &doc) {
         if (entries.size() >= 256) {
-            CORA_FAIL(Error::not_supported,
-                      "register_backend: at most 256 backends, replaced ones included");
+            CORA_FAIL(Error::not_supported, "at most 256 backends, replaced ones included");
         }
         const auto id = static_cast<uint8_t>(entries.size());
         entries.push_back({name, name + " (replaced)", doc, std::move(factory), false, true});
@@ -217,10 +216,10 @@ void aux_refuse_reserved(const Table &table, const std::string &name) {
                                       [&](const Entry &e) { return e.built_in && e.name == name; });
     if (reserved) {
         CORA_FAIL(Error::wrong_value,
-                  "backend: the backend '" + name + "' is built in and cannot be replaced");
+                  "the backend '" + name + "' is built in and cannot be replaced");
     }
     if (table.entries.size() >= 256) {
-        CORA_FAIL(Error::not_supported, "backend: at most 256 backends, replaced ones included");
+        CORA_FAIL(Error::not_supported, "at most 256 backends, replaced ones included");
     }
 }
 
@@ -242,7 +241,7 @@ void aux_retire(Table &table, uint8_t id, const std::string &name) {
 /// name).
 void aux_check_registration(const std::string &name, const BackendFactory &factory) {
     if (!factory) {
-        CORA_FAIL(Error::wrong_value, "backend: the backend '" + name + "' has no factory");
+        CORA_FAIL(Error::wrong_value, "the backend '" + name + "' has no factory");
     }
 }
 

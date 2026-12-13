@@ -87,7 +87,7 @@ struct Parser {
 
     [[noreturn]] void fail(const std::string &what) const {
         CORA_FAIL(Error::special_error,
-                  "lean: malformed JSON at offset " + std::to_string(i) + ": " + what);
+                  "malformed JSON at offset " + std::to_string(i) + ": " + what);
     }
 
     void skip() {
@@ -213,7 +213,7 @@ const Json *Json::find(const std::string &key) const {
 const Json &Json::at(const std::string &key) const {
     const Json *j = find(key);
     if (!j) {
-        CORA_FAIL(Error::special_error, "lean: the response has no member '" + key + "'");
+        CORA_FAIL(Error::special_error, "the response has no member '" + key + "'");
     }
     return *j;
 }

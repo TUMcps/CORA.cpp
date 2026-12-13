@@ -41,7 +41,7 @@ namespace cora {
 // The batches of A and B broadcast.
 Tensor Tensor::solve(const Tensor &B) const {
     // 1. both operands are on one backend
-    detail::check_pair(*this, B, "solve");
+    detail::check_pair(*this, B);
     // 2. the backend solves
     return Tensor(impl_->solve(*B.impl_));
 }

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -26,6 +26,23 @@ using namespace cora::sets;
 using test::check;
 using test::close;
 using test::vec;
+
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The constructors refuse wrong arguments; each message names the function the user called.
+void constructors_refuse() {
+    test::refuses_all({
+        {"a batch of zonotopes",
+         [] { Taylm::from_zonotope(Zonotope(Tensor::zeros({3, 2}), Tensor::ones({3, 1, 2}))); },
+         Error::wrong_value, "Taylm.from_zonotope"},
+        {"-1 variables", [] { Taylm::constant(1.0, -1, 2); }, Error::wrong_value, "Taylm.constant"},
+    });
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -60,6 +77,7 @@ int main() {
     check(test::raises([] { Taylm::constant(1.0, 1, 0); }, Error::wrong_value), "constant: order");
     check(test::raises([] { Taylm::from_range(2.0, 1.0, 1); }, Error::wrong_value),
           "from_range: order");
+    constructors_refuse();
     ChecksScope off(false);
     check(Taylm::constant(1.0, 2).num_vars() == 2, "constant: valid with checks off");
     return test::finish("taylm taylm");

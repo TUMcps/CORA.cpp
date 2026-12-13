@@ -122,8 +122,7 @@ std::string aux_power_json(ExprOp op, const Expr &a, double value, int index, in
                "],\"exponent\":" + std::to_string(index) + "}";
     }
     if (value != 0.5) {
-        CORA_FAIL(Error::not_supported,
-                  "Expr::to_json: the oracle has no real power other than sqrt");
+        CORA_FAIL(Error::not_supported, "the oracle has no real power other than sqrt");
     }
     return "{\"op\":\"sqrt\",\"args\":[" + a.to_json(states, number) + "]}";
 }

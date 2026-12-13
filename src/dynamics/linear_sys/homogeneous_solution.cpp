@@ -53,7 +53,7 @@ HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double ti
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_step("homogeneous_solution", X, time_step, taylor_terms);
+        validate_step(X, time_step, taylor_terms);
     }
 
     // 1. the powers of A

@@ -123,8 +123,8 @@ void aux_window(GeneralOutputModel &G, const Tensor &A_bar, int64_t K, int64_t p
 /// Raises if the inputs of LinearARX::general_output_model are wrong.
 void aux_check_inputs(int64_t K, int64_t p) {
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value, "general_output_model: needs at least the " +
-                                          std::to_string(p) + " given time points");
+        CORA_FAIL(Error::wrong_value,
+                  "needs at least the " + std::to_string(p) + " given time points");
     }
 }
 

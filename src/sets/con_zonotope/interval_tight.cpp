@@ -186,11 +186,10 @@ Interval aux_image_box(const Tensor &c, const Tensor &G, const FactorBox &box) {
 /// Raises if the inputs of ConZonotope::interval_tight are wrong.
 void aux_check_inputs(const Tensor &c, int passes) {
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("interval_tight: a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("a single set, not a batch"));
     }
     if (!(passes >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "interval_tight: passes must be nonnegative, got " + std::to_string(passes));
+        CORA_FAIL(Error::wrong_value, "passes must be nonnegative, got " + std::to_string(passes));
     }
 }
 

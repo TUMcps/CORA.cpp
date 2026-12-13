@@ -42,7 +42,7 @@ namespace {
 /// Raises if the inputs of StlExpr::power are wrong.
 void aux_check_inputs(double k) {
     if (!(k == std::floor(k) && std::fabs(k) < 1e15)) {
-        CORA_FAIL(Error::not_supported, std::string("power: only integer exponents are supported"));
+        CORA_FAIL(Error::not_supported, std::string("only integer exponents are supported"));
     }
 }
 

@@ -50,9 +50,9 @@ namespace {
 /// Raises if the inputs of Interval::linear_map are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
     if (!(M.shape().size() >= 2 && M.shape().back() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
-                      " columns (the dimension of I), got the shape " + shape_text(M.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix needs " + std::to_string(self.dim()) +
+                                                 " columns (the dimension of I), got the shape " +
+                                                 shape_text(M.shape()));
     }
 }
 

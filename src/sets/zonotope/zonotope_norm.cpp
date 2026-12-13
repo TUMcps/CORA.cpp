@@ -52,18 +52,16 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the call is refused: a batch, or a point that is not a column of the dimension.
-void aux_check_inputs(const Zonotope &Z, const Tensor &p, const char *operation) {
+void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
     if (Z.center().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("a linear program per zonotope: it supports a single "
-                                   "zonotope, not a batch")));
+                  (std::string("a linear program per zonotope: it supports a single "
+                               "zonotope, not a batch")));
     }
     if (p.shape() != Shape{Z.dim()}) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("the point must be a vector (" + std::to_string(Z.dim()) +
-                       "), got the shape " + shape_text(p.shape())));
+                  ("the point must be a vector (" + std::to_string(Z.dim()) + "), got the shape " +
+                   shape_text(p.shape())));
     }
 }
 
@@ -81,7 +79,7 @@ Tensor Zonotope::zonotope_norm(const Tensor &p) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p, "zonotope_norm");
+        aux_check_inputs(*this, p);
     }
 
     // 1. norm: the optimum of the program
@@ -92,7 +90,7 @@ std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) con
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, p, "zonotope_norm_minimizer");
+        aux_check_inputs(*this, p);
     }
 
     // 1. the optimum of the program
@@ -104,7 +102,7 @@ std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) con
             .all(-2)
             .all(-1)
             .item() == 0.0) {
-        warn("CORA:contSet", "zonotope_norm_minimizer: the minimizer might not be valid as the "
+        warn("CORA:contSet", "the minimizer might not be valid as the "
                              "zonotope is not zero-centered");
     }
     // 4. number of factors

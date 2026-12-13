@@ -65,9 +65,8 @@ namespace {
 /// Raises if the input has neither K time points nor one per step (without a feedthrough D).
 void aux_check_length(int64_t length, int64_t K, int64_t steps, bool has_D) {
     if (!(length == K || (length == steps && !has_D))) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: u needs " + std::to_string(K) +
-                                                 " time points (" + std::to_string(steps) +
-                                                 " without D)");
+        CORA_FAIL(Error::dimension_mismatch, "u needs " + std::to_string(K) + " time points (" +
+                                                 std::to_string(steps) + " without D)");
     }
 }
 
@@ -77,21 +76,21 @@ void aux_check_inputs(const LinearSysDT &self, const Tensor &x0, double t_final,
                       const std::optional<Tensor> &u, const std::optional<Tensor> &w,
                       const std::optional<Tensor> &v) {
     if (!(x0.defined() && x0.ndim() == 2 && x0.shape()[1] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the initial states must be rows (M, " +
-                                                 std::to_string(self.dim()) + ")");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the initial states must be rows (M, " + std::to_string(self.dim()) + ")");
     }
     if (!(!u || self.input_dim() > 0)) {
-        CORA_FAIL(Error::not_supported, std::string("simulate: the system has no inputs"));
+        CORA_FAIL(Error::not_supported, std::string("the system has no inputs"));
     }
     if (!(!w || self.E().has_value())) {
-        CORA_FAIL(Error::not_supported, std::string("simulate: w needs the disturbance matrix E"));
+        CORA_FAIL(Error::not_supported, std::string("w needs the disturbance matrix E"));
     }
     if (!(!v || self.F().has_value())) {
-        CORA_FAIL(Error::not_supported, std::string("simulate: v needs the noise matrix F"));
+        CORA_FAIL(Error::not_supported, std::string("v needs the noise matrix F"));
     }
     // the length of the input, for the steps of the horizon
     if (u) {
-        const int64_t steps = priv_steps(self, t_final, "simulate"), K = steps + 1;
+        const int64_t steps = priv_steps(self, t_final), K = steps + 1;
         aux_check_length(u->ndim() == 1 ? K : u->shape()[u->ndim() - 2], K, steps,
                          self.D().has_value());
     }
@@ -194,7 +193,7 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
     }
 
     // 1. the steps, and the signals of every time point
-    const int64_t steps = priv_steps(*this, t_final, "simulate");
+    const int64_t steps = priv_steps(*this, t_final);
     // 2. the signals of the runs
     const Signals signals = aux_signals(*this, x0.shape()[0], steps, u, w, v);
 

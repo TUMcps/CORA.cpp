@@ -80,12 +80,10 @@ Zonotope aux_add_input(const Zonotope &Y, const LinearSysDT &self, const ReachPr
 void aux_check_inputs(const LinearSysDT &self, const Zonotope &R, const ReachProblem<> &problem,
                       const std::optional<Tensor> &F) {
     if (!(R.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("output_set: R must be a set of the states"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("R must be a set of the states"));
     }
     if (!(!problem.noise_set || (F && problem.noise_set->dim() == self.noise_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("output_set: V needs F and its dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("V needs F and its dimension"));
     }
 }
 

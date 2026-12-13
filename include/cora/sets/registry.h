@@ -50,6 +50,7 @@
 
 #include <functional>
 #include <optional>
+#include <source_location>
 #include <string>
 #include <vector>
 
@@ -186,18 +187,19 @@ bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
 /// Raises if the operands of a binary entry differ in dimension (cart_prod excepted);
 /// `context` leads the message (an operation that calls the registry names itself).
-void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context = "");
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2);
 
 /// Raises if the operands of a binary predicate differ in dimension, or tol is negative.
-void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
-                    const char *context = "");
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
 /// lookup behind the checks: the checked entry of the operations that have no unchecked form of
-/// their own.
-Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2);
+/// their own; `where` is the public function that calls it, which the messages name.
+Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2,
+             std::source_location where = std::source_location::current());
 
-/// The result of the predicate of op for two sets: the table, else the fallbacks.
-bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
+/// The result of the predicate of op for two sets: the table, else the fallbacks; `where` as above.
+bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
+              std::source_location where = std::source_location::current());
 
 /// The intersection of S1 and S2 by the table's function for the classes of the operands, with no
 /// check of the dimensions.

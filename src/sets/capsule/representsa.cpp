@@ -65,16 +65,15 @@ namespace {
 /// Raises if the inputs of Capsule::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &cc) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value, "representsa: '" + type + "' is no class of sets");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is no class of sets");
     }
-    check_tol(tol_arg, cc.dtype(), "representsa");
+    check_tol(tol_arg, cc.dtype());
     if (!(cc.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("representsa: it supports a single capsule, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single capsule, not a batch"));
     }
     if (!(!priv_type_in(type, {"conPolyZono", "levelSet", "polyZonotope", "parallelotope"}))) {
         CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a capsule with '" + type + "' is not supported");
+                  "the comparison of a capsule with '" + type + "' is not supported");
     }
 }
 

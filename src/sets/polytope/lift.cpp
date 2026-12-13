@@ -52,13 +52,12 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the lift to N dimensions with these positions is refused.
-void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
-                      const char *operation) {
-    detail::check_project_high_dim(n, N, dims, operation);
+void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
+    detail::check_project_high_dim(n, N, dims);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end()) {
-        CORA_FAIL(Error::wrong_value, std::string(operation) + ": a position is used twice");
+        CORA_FAIL(Error::wrong_value, std::string("a position is used twice"));
     }
 }
 
@@ -74,7 +73,7 @@ Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(dim(), N, dims, "lift");
+        aux_check_inputs(dim(), N, dims);
     }
 
     // 1. the vertices of a set that does not grow are permuted

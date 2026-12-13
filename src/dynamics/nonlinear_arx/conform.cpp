@@ -113,8 +113,7 @@ template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+        CORA_FAIL(Error::wrong_value, std::string("t_final must be >= 0 (0: the whole suite)"));
     }
 }
 
@@ -136,8 +135,7 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
     // 2. the backend of the data (a suite without outputs is refused below)
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();
     // 3. the test suite with the windows of outputs and inputs
-    const ConformSuite s =
-        priv_arx_conform_suite(test_suite, problem, p, q, m, time_step(), like, "conform");
+    const ConformSuite s = priv_arx_conform_suite(test_suite, problem, p, q, m, time_step(), like);
     // 4. the general output model of every test case
     const ConformModels models = aux_general_output_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm

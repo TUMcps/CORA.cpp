@@ -62,29 +62,24 @@ void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t>
 
 namespace detail {
 
-
-void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj,
-                            const char *operation) {
-    // 1. the name of the operation
-    const std::string name = std::string(operation) + ": ";
-    // 2. the checks, in this order: space, number and range of the coordinates
+void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj) {
+    // 1. the checks, in this order: space, number and range of the coordinates
     if (N < n) {
-        CORA_FAIL(Error::wrong_value, name + "the space of " + std::to_string(N) +
+        CORA_FAIL(Error::wrong_value, "the space of " + std::to_string(N) +
                                           " dimensions must not be smaller than the set of " +
                                           std::to_string(n));
     }
-    // 3. the number of coordinates
+    // 2. the number of coordinates
     if (static_cast<int64_t>(proj.size()) != n) {
-        CORA_FAIL(Error::wrong_value, name +
-                                          "one coordinate per dimension of the set is needed, "
-                                          "got " +
+        CORA_FAIL(Error::wrong_value, "one coordinate per dimension of the set is needed, "
+                                      "got " +
                                           std::to_string(proj.size()) + " for " +
                                           std::to_string(n));
     }
-    // 4. each coordinate
+    // 3. each coordinate
     for (const int64_t d : proj) {
         if (d < 0 || d >= N) {
-            CORA_FAIL(Error::wrong_value, name + "the coordinate " + std::to_string(d) +
+            CORA_FAIL(Error::wrong_value, "the coordinate " + std::to_string(d) +
                                               " is not in [0, " + std::to_string(N) + ")");
         }
     }

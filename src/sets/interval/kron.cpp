@@ -50,16 +50,14 @@ namespace {
 /// Raises if the inputs of Interval::kron are wrong.
 void aux_check_inputs(const Tensor &B) {
     if (!(B.ndim() >= 2)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("kron: the numeric factor must be a matrix"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the numeric factor must be a matrix"));
     }
 }
 
 /// Raises if the inputs of Interval::kron are wrong.
 void aux_check_kron_matrix(const Tensor &A) {
     if (!(A.ndim() >= 2)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("kron: the numeric factor must be a matrix"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the numeric factor must be a matrix"));
     }
 }
 

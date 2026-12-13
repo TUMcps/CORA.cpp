@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   08-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -23,6 +23,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <limits>
 #include <math.h>
 #include <string>
 #include <vector>
@@ -113,6 +114,15 @@ void pieces_and_refusals() {
           "class: a hole is not supported yet");
 }
 
+/// The constructor refuses an infinite vertex and a batch of sets; each message names it.
+void constructor_refuses() {
+    const double inf = std::numeric_limits<double>::infinity();
+    test::refuses_all({
+        {"an infinite vertex", [&] { Polygon(Tensor({{0.0, 0.0}, {inf, 0.0}, {0.0, 1.0}})); },
+         Error::wrong_input_in_constructor, "Polygon"},
+    });
+}
+
 } // namespace
 
 
@@ -131,6 +141,7 @@ int main() {
         check(close(Polygon(Interval(vec({0.0, 0.0}), vec({1.0, 1.0}))).volume(), 1.0),
               "class: a set with the checks off");
     }
+    constructor_refuses();
     return test::finish("polygon class");
 }
 

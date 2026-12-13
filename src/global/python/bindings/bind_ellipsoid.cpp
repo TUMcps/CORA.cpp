@@ -42,14 +42,14 @@ namespace {
 /// The measurement model of the method of Liu from a Python dict with the keys V and bar_V.
 Ellipsoid::StripMeasurement strip_measurement_of(const py::handle &o) {
     if (!py::isinstance<py::dict>(o)) {
-        CORA_FAIL(Error::wrong_value, "intersect_strip: the method 'Liu2016' takes a dict with "
+        CORA_FAIL(Error::wrong_value, "the method 'Liu2016' takes a dict with "
                                       "the matrices V and bar_V as the width");
     }
     const py::dict d = py::cast<py::dict>(o);
     for (const char *key : {"V", "bar_V"}) {
         if (!d.contains(key)) {
             CORA_FAIL(Error::wrong_field_value,
-                      std::string("intersect_strip: the model needs the key '") + key + "'");
+                      std::string("the model needs the key '") + key + "'");
         }
     }
     return {tensor_of(d["V"], "V"), tensor_of(d["bar_V"], "bar_V")};
@@ -151,7 +151,7 @@ auto aux_intersect_strip(const Ellipsoid &E, const py::object &C, const py::obje
     const bool liu = py::isinstance<py::dict>(phi);
     if (method && *method != (liu ? "Liu2016" : "Gollamudi1996")) {
         CORA_FAIL(Error::wrong_value,
-                  "intersect_strip: the method '" + *method +
+                  "the method '" + *method +
                       "' does not go with this width (a number: 'Gollamudi1996', "
                       "a dict of V and bar_V: 'Liu2016')");
     }

@@ -4,7 +4,7 @@
 //
 // Syntax:
 //           Tensor x1 = priv_flow_step(loc, x, u, tau);
-//           bool in = priv_region_contains(loc.invariant(), x, tol, "simulate");
+//           bool in = priv_region_contains(loc.invariant(), x, tol);
 //
 // See also: hybrid_automaton.h
 
@@ -41,7 +41,7 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
 
 /// Whether the region holds the point x (n), each inequality up to tol (relative to its bound)
 /// and each equality up to tol as well; a level set is refused (op names the operation).
-bool priv_region_contains(const Region &R, const Tensor &x, double tol, const char *op);
+bool priv_region_contains(const Region &R, const Tensor &x, double tol);
 
 
 // The Steps of Identify ---------------------------------------------------------------------------

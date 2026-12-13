@@ -116,21 +116,17 @@ Series aux_series(const LinearSys &sys, const Zonotope &Vdyn, double time_step, 
 void aux_check_inputs(const LinearSys &self, const Zonotope &Vdyn,
                       const std::optional<Zonotope> &Vstat, double time_step, double zeta_tabs,
                       const std::optional<int> &taylor_terms) {
-    self.validate_step("error_solution_adaptive", Vdyn, time_step, 1);
+    self.validate_step(Vdyn, time_step, 1);
     if (!(!Vstat || Vstat->dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("error_solution_adaptive: Vstat must have the dimension of A"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("Vstat must have the dimension of A"));
     }
     if (!(zeta_tabs >= 0 && zeta_tabs < 1 && (!taylor_terms || *taylor_terms >= 2))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("error_solution_adaptive: needs zeta_tabs in [0, 1) and "
-                              "taylor_terms of at least 2"));
+        CORA_FAIL(Error::wrong_value, std::string("needs zeta_tabs in [0, 1) and "
+                                                  "taylor_terms of at least 2"));
     }
     if (!(self.A().ndim() == 2)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("error_solution_adaptive: it supports a single system, not a batch of "
-                        "matrices A"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single system, not a batch of "
+                                                    "matrices A"));
     }
 }
 

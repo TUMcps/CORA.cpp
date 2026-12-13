@@ -45,7 +45,7 @@ namespace {
 
 /// Raises if the inputs of ContSet::is_full_dim are wrong.
 void aux_check_inputs(const Tol &tol, const Tensor &center_impl) {
-    check_tol(tol, center_impl.dtype(), "is_full_dim");
+    check_tol(tol, center_impl.dtype());
 }
 
 } // namespace

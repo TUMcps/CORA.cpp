@@ -65,9 +65,9 @@ void aux_check_batch(const Tensor &c1, const Tensor &c2) {
     if (aux_batch(c1.expand_dims(-1)) == aux_batch(c2.expand_dims(-1))) {
         return;
     }
-    CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the sets must have the same batch shape, got " + shape_text(c1.shape()) +
-                  " and " + shape_text(c2.shape()));
+    CORA_FAIL(Error::dimension_mismatch, "the sets must have the same batch shape, got " +
+                                             shape_text(c1.shape()) + " and " +
+                                             shape_text(c2.shape()));
 }
 
 /// Raises if the product with a constrained zonotope is refused.
@@ -96,7 +96,7 @@ void aux_check_point(const Tensor &p) {
         return;
     }
     CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
+              "the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
 
 /// Raises if the product with a point is refused.

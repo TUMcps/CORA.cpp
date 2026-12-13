@@ -47,10 +47,10 @@ namespace {
 
 /// Raises if the dimensions of project_high_dim are wrong, or the whole space cannot grow.
 void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &proj) {
-    detail::check_lift(n, N, proj, "project_high_dim");
+    detail::check_lift(n, N, proj);
     if (!(N == n)) {
         CORA_FAIL(Error::not_defined,
-                  std::string("project_high_dim: the new dimensions cannot be bounded at 0 for the "
+                  std::string("the new dimensions cannot be bounded at 0 for the "
                               "whole space (see lift)"));
     }
 }

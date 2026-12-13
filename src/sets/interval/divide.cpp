@@ -48,7 +48,7 @@ std::pair<Tensor, Tensor> aux_quotients(const Tensor &inf, const Tensor &sup, do
     const Tensor q1 = inf / d, q2 = sup / d;
     if (!(q1.isnan().maximum(q2.isnan()).max().item() == 0)) {
         CORA_FAIL(Error::out_of_domain,
-                  std::string("divide: a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)"));
+                  std::string("a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)"));
     }
     return {q1, q2};
 }

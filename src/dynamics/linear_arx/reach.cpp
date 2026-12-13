@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -132,34 +132,28 @@ ReachSet<> aux_time_points(const GeneralOutputModel &G, const Zonotope &Y0, cons
 void aux_check_inputs(const ReachProblem<> &problem, int64_t p, int64_t q, int64_t m,
                       double time_step) {
     // the fields the system uses, and the initial window
-    reject_unused("reach", problem, Uses::noise_set | Uses::input);
+    reject_unused(problem, Uses::noise_set | Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == p * q)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "reach: the initial set is the window of the first p outputs (" +
-                      std::to_string(p * q) + ")");
+                  "the initial set is the window of the first p outputs (" + std::to_string(p * q) +
+                      ")");
     }
     // the sets of the inputs and of the noise, then the horizon and the nominal input
     if (!(!problem.input_set || problem.input_set->dim() == m)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("U must have the input dimension"));
     }
     if (!(!problem.noise_set || problem.noise_set->dim() == q)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: V must have the output dimension"));
-    }
-    if (!(!problem.disturbance_set)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reach: a linear ARX model has no disturbance W"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("V must have the output dimension"));
     }
     // the horizon holds the given outputs, the nominal input has a row per time point
-    const int64_t K = priv_steps(time_step, problem.t_final, "reach") + 1;
+    const int64_t K = priv_steps(time_step, problem.t_final) + 1;
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("reach: the horizon must hold the given outputs"));
+        CORA_FAIL(Error::wrong_value, std::string("the horizon must hold the given outputs"));
     }
     if (!(!problem.input || (problem.input->shape().back() == m &&
                              (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("reach: input must be (m) or one row per time point"));
+                  std::string("input must be (m) or one row per time point"));
     }
 }
 
@@ -179,7 +173,7 @@ ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();
     // 2. the number of time points
-    const int64_t K = priv_steps(time_step(), problem.t_final, "reach") + 1;
+    const int64_t K = priv_steps(time_step(), problem.t_final) + 1;
     // 3. the initial window of outputs
     const Zonotope &Y0 = *problem.initial_set;
     // 4. the set of the inputs

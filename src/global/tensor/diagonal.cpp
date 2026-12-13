@@ -40,7 +40,7 @@ namespace cora {
 // Entry (i, i) of an (n, m) matrix is entry i (m + 1) of its rows laid end to end.
 Tensor Tensor::diagonal() const {
     // 1. a matrix is needed
-    priv_require_matrix(*this, "diagonal");
+    priv_require_matrix(*this);
     // 2. the length of the diagonal
     const int64_t n = size(-2), m = size(-1), k = std::min(n, m);
     // 3. the entries in one row, row by row

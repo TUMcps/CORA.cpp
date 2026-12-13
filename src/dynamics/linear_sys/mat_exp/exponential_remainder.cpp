@@ -90,12 +90,11 @@ Interval aux_series(const Tensor &M, int64_t size, int64_t max_order) {
 void aux_check_inputs(const Interval &A, int64_t max_order) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "exponential_remainder: the matrix must be square, got the shape " +
-                      shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
     if (!(max_order >= 0)) {
-        CORA_FAIL(Error::wrong_value, "exponential_remainder: the order must be nonnegative, got " +
-                                          std::to_string(max_order));
+        CORA_FAIL(Error::wrong_value,
+                  "the order must be nonnegative, got " + std::to_string(max_order));
     }
 }
 

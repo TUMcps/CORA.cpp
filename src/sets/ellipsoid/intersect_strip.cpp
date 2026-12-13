@@ -161,28 +161,24 @@ Ellipsoid::StripResult aux_liu(const Ellipsoid &E, const Tensor &C,
 void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, double sigma_sq_prev) {
     const int64_t n = E.dim();
     if (priv_is_empty(E)) {
-        CORA_FAIL(Error::empty_set, std::string("intersect_strip: E is empty"));
+        CORA_FAIL(Error::empty_set, std::string("E is empty"));
     }
     if (E.Q().ndim() != 2) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("intersect_strip: it updates one ellipsoid, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it updates one ellipsoid, not a batch"));
     }
     if (!E.is_full_dim()) {
-        CORA_FAIL(Error::degenerate_set,
-                  std::string("intersect_strip: the ellipsoid must be full-dimensional"));
+        CORA_FAIL(Error::degenerate_set, std::string("the ellipsoid must be full-dimensional"));
     }
     if (!C.defined() || C.ndim() != 2 || C.shape()[1] != n) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "intersect_strip: C must be a matrix (m, " + std::to_string(n) + ")");
+        CORA_FAIL(Error::dimension_mismatch, "C must be a matrix (m, " + std::to_string(n) + ")");
     }
     if (!y.defined() || y.ndim() != 1 || !is_vector(y, C.shape()[0])) {
-        CORA_FAIL(Error::dimension_mismatch, "intersect_strip: y must be a vector (" +
-                                                 std::to_string(C.shape()[0]) +
+        CORA_FAIL(Error::dimension_mismatch, "y must be a vector (" + std::to_string(C.shape()[0]) +
                                                  "), one center per row of C");
     }
     // sigma_sq_prev must be finite
     if (!std::isfinite(sigma_sq_prev)) {
-        CORA_FAIL(Error::wrong_value, std::string("intersect_strip: sigma_sq_prev must be finite"));
+        CORA_FAIL(Error::wrong_value, std::string("sigma_sq_prev must be finite"));
     }
 }
 
@@ -194,7 +190,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, d
                       double phi) {
     aux_check_inputs(self, C, y, sigma_sq_prev);
     if (!(std::isfinite(phi))) {
-        CORA_FAIL(Error::wrong_value, std::string("intersect_strip: phi must be finite"));
+        CORA_FAIL(Error::wrong_value, std::string("phi must be finite"));
     }
 }
 
@@ -208,8 +204,8 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, d
         return M.defined() && M.ndim() == 2 && M.shape()[0] == m && M.shape()[1] == m;
     };
     if (!(is_square(sys.V) && is_square(sys.bar_V))) {
-        CORA_FAIL(Error::wrong_value, "intersect_strip: V and bar_V must be matrices (" +
-                                          std::to_string(m) + ", " + std::to_string(m) + ")");
+        CORA_FAIL(Error::wrong_value, "V and bar_V must be matrices (" + std::to_string(m) + ", " +
+                                          std::to_string(m) + ")");
     }
 }
 

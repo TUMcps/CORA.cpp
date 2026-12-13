@@ -110,9 +110,7 @@ Row aux_unit(Rng &rng, int64_t n) {
 void aux_check_consistency(const std::optional<int64_t> &n, const std::optional<int64_t> &rows,
                            const std::optional<bool> &degenerate,
                            const std::optional<bool> &bounded) {
-    const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_value, "generate_random: " + text);
-    };
+    const auto fail = [](const std::string &text) { CORA_FAIL(Error::wrong_value, text); };
     if (rows && *rows == 1) {
         if (bounded && *bounded) {
             fail("is_bounded cannot be true if only one constraint is given");
@@ -151,9 +149,9 @@ Options aux_options(Rng &rng, std::optional<int64_t> n, std::optional<int64_t> r
         if (bounded && *bounded) {
             const int64_t need = o.n + (degenerate && *degenerate ? 2 : 1);
             if (*rows < need) {
-                CORA_FAIL(Error::wrong_value,
-                          "generate_random: a bounded polytope needs at least " +
-                              std::to_string(need) + " constraints in this dimension");
+                CORA_FAIL(Error::wrong_value, "a bounded polytope needs at least " +
+                                                  std::to_string(need) +
+                                                  " constraints in this dimension");
             }
         } else if (!bounded) {
             // not asked for: bounded if there are enough rows for a simplex
@@ -310,13 +308,11 @@ void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_constraints) {
     if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "generate_random: the dimension must be a positive integer, got " +
-                      std::to_string(*dimension));
+                  "the dimension must be a positive integer, got " + std::to_string(*dimension));
     }
     if (!(!nr_constraints || *nr_constraints >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "generate_random: the number of constraints must be a positive integer, got " +
-                      std::to_string(*nr_constraints));
+        CORA_FAIL(Error::wrong_value, "the number of constraints must be a positive integer, got " +
+                                          std::to_string(*nr_constraints));
     }
 }
 

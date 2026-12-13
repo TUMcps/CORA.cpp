@@ -131,13 +131,13 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &G,
                       const std::optional<std::string> &method_arg) {
     const std::string method = method_arg.value_or("zeros");
-    check_tol(tol_arg, c.dtype(), "compact");
+    check_tol(tol_arg, c.dtype());
     if (!(method == "zeros" || method == "all" || method == "aligned")) {
         CORA_FAIL(Error::wrong_value,
-                  "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
+                  "the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
     }
     if (method == "all" && G.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "compact: method 'all' merges generators member by "
+        CORA_FAIL(Error::not_supported, "method 'all' merges generators member by "
                                         "member; it supports a single zonotope, not a batch");
     }
 }

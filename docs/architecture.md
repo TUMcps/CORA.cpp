@@ -24,10 +24,20 @@ then calls the unchecked implementation. For a set operation that is the protect
 `<operation>_impl`, which corresponds to CORA's `supportFunc_` behind `supportFunc`.
 - `InputChecks` counts the public entries active on the thread. Only the outermost one checks,
   so an operation that the library calls from inside another one never validates again (CORA's
-  `and`/`and_` split). A generic entry (`ContSet::enclose`, `detail::dispatch`) that has checked
-  what it owns calls `checks.hand_over()` before it hands over to the class, so the class's own entry
-  is outermost and checks as for a direct call; with the checks off nothing checks, and the input
-  is trusted.
+  `and`/`and_` split): the outermost function checks everything it can up front. Only a
+  function that passes its arguments on to the same operation of another class
+  (`ContSet::contains` to `Zonotope::contains`, `detail::dispatch`), after checking what it owns,
+  calls `checks.hand_over()`: from there on the called functions check their own inputs, as if the
+  user had called them; with the checks off nothing checks, and the input is trusted.
+- Every message names the user's call, `LinearSys.reach: ...`, the Python spelling in both
+  languages; an error raised further inside adds that function as a hint,
+  `Specification.project (in Polygon.project): ...`. The names come from `std::source_location`:
+  `InputChecks` and `Validation` remember the active public functions of the thread (a pointer
+  each), `CORA_FAIL` and `warn` where they stand, and the text is put together only when one is
+  raised; a check (`validate_...`) inside the user's call is not named as a hint. A free
+  function takes the class of its folder (`src/global/call_classes.def`); helpers (`aux_`,
+  `priv_`, `detail`, `private/`) never appear. A worker thread does not see the names of its
+  caller. Python bindings name their call with `detail::NamedCall`.
 - The checks are a helper (`aux_check_inputs`, in the file's AUXILIARY section) that raises with
   `if (!(cond)) CORA_FAIL(Error::id, message);`; with the checks off the helper is not called.
 - `CORA_FAIL(id, message)` raises a failure that is not an input error (an option switch with
@@ -53,7 +63,7 @@ then calls the unchecked implementation. For a set operation that is the protect
 **Errors with CORA's identifiers.**
 - `cora::Error` (a `std::runtime_error`) carries one of CORA's identifiers (`Error::Id`) in
   CORA's order: `wrong_value` is `CORA:wrongValue`, `noops` is `CORA:noops`, and so on.
-  `what()` starts with the identifier, as MATLAB shows it (`CORA:wrongValue: reach: unknown alg ...`), so
+  `what()` starts with the identifier, as MATLAB shows it (`CORA:wrongValue: LinearSys.reach: unknown alg ...`), so
   that a program that prints what() of a `std::exception` shows where the error came from;
   `message()` is the text alone and `identifier()` the identifier. A caller that tells errors
   apart uses `id()`, never the text. Two identifiers are CORA.cpp's own (`deadline`,
@@ -61,8 +71,11 @@ then calls the unchecked implementation. For a set operation that is the protect
 - Python gets one class per identifier in `cora.errors`. Each derives from `cora.CORAError` and
   from the matching builtin: `DimensionMismatch` is a `ValueError`, `RedundantNameValuePair` a
   `TypeError`. Existing `except ValueError` code keeps working.
-- Warnings go through one hook (`set_warning_handler`, by default one line on stderr), which
-  Python sets to `warnings.warn` with `cora.CORAWarning`.
+- Warnings go through one hook (`set_warning_handler`, by default one line on stderr,
+  `CORA warning: Zonotope.mink_diff: ...`), which Python sets to `warnings.warn` with
+  `cora.CORAWarning`. The hook gets the identifier (`CORA:contSet`) as its own argument; the text
+  holds only the names and the message, so Python filters on the category or the names:
+  `warnings.filterwarnings("ignore", message="Zonotope.mink_diff", category=cora.CORAWarning)`.
 - Files: `include/cora/global/error.h`, `src/global/error.cpp`,
   `src/global/python/cora/errors.py`.
 

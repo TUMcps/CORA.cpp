@@ -56,13 +56,13 @@ namespace {
 
 /// Raises if the inputs of expm_independent are wrong.
 void aux_check_inputs(const Interval &A, int64_t max_order) {
-    mat_exp::check_square_order("expm_independent", A, max_order);
+    mat_exp::check_square_order(A, max_order);
 }
 
 /// Raises if the inputs of expm_independent are wrong.
 void aux_check_inputs(const Interval &A, int64_t max_order, int64_t initial_order,
                       const Interval &initial_power) {
-    mat_exp::check_continued_input("expm_independent", A, max_order, initial_order, initial_power);
+    mat_exp::check_continued_input(A, max_order, initial_order, initial_power);
 }
 
 } // namespace

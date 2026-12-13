@@ -140,10 +140,10 @@ KMeans aux_replicate(const Tensor &points, int64_t k, int iterations, Rng &rng) 
 void aux_check_kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
     const int64_t N = points.ndim() == 2 ? points.shape()[0] : 0;
     if (points.ndim() != 2 || k < 1 || k > N) {
-        CORA_FAIL(Error::wrong_value, "kmeans: needs points (N, d) and 1 <= k <= N");
+        CORA_FAIL(Error::wrong_value, "needs points (N, d) and 1 <= k <= N");
     }
     if (options.distance != "sqeuclidean" && options.distance != "cosine") {
-        CORA_FAIL(Error::wrong_value, "kmeans: distance must be 'sqeuclidean' or 'cosine'");
+        CORA_FAIL(Error::wrong_value, "distance must be 'sqeuclidean' or 'cosine'");
     }
 }
 

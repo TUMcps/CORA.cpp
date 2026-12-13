@@ -98,7 +98,7 @@ Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachPr
 
 ReachSet<> DiscreteStandard::run(const LinearSysDT &sys, const ReachProblem<> &problem) const {
     // 1. the number of steps
-    const int64_t steps = priv_steps(sys, problem.t_final, "reach");
+    const int64_t steps = priv_steps(sys, problem.t_final);
     // 2. the reach set of the time points, with the sampling time
     ReachSet<> R;
     R.time_step = sys.time_step();

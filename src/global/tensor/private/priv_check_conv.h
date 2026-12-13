@@ -15,12 +15,14 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <source_location>
 
 namespace cora {
 
 /// The shapes of a convolution's operands, checked: the input's channels and the kernel's.
 void priv_check_conv(const Tensor &x, const Tensor &kernel, const Tensor::ConvSpec &spec,
-                     bool transposed);
+                     bool transposed,
+                     const std::source_location &where = std::source_location::current());
 
 } // namespace cora
 

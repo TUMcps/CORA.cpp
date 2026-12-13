@@ -41,7 +41,7 @@ namespace {
 void aux_check_inputs(const Tensor &points) {
     if (!(points.ndim() >= 2 && points.size(-2) >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "enclose_points: give at least one point, as rows (..., N, n), got the shape " +
+                  "give at least one point, as rows (..., N, n), got the shape " +
                       shape_text(points.shape()));
     }
 }
