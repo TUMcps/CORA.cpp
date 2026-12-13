@@ -86,6 +86,7 @@ def main():
     check_message_names(issues_by_file)
     check_id_descriptions(issues_by_file)
     check_call_classes(issues_by_file)
+    check_colour_literals(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -1321,6 +1322,37 @@ def check_call_classes(issues_by_file):
     for folder in sorted(folders - listed):
         issues_by_file.setdefault("src/global/call_classes.def", []).append(
             f"the folder {folder} has no row CORA_FOLDER(\"{folder}\", \"Class\")")
+
+
+def check_colour_literals(issues_by_file):
+    """Every colour is a name of cora_color (src/global/plot/color.cpp, its one list): no "#rrggbb",
+    0xrrggbb or Color(<numbers>) in the code of src/, include/ or the Python package elsewhere
+    (comments may name a value; the tests may use any)."""
+    literal = re.compile(r"(?<![\w&])#[0-9A-Fa-f]{6}\b|\b0x[0-9A-Fa-f]{6}\b|\bColor(?:\s+\w+)?\s*[({]\s*[-\d.]")
+    paths = files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h")
+    for path in paths + files("src/global/python/cora/**/*.py"):
+        if rel(path) == "src/global/plot/color.cpp":
+            continue
+        comment = "#" if path.endswith(".py") else "//"
+        for k, line in enumerate(read_lines(path), 1):
+            found = literal.search(_without_comment(line, comment))
+            if found:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"line {k}: the colour literal '{found.group(0)}'; name it in "
+                    "src/global/plot/color.cpp and use cora_color(\"CORA:<name>\")")
+
+
+def _without_comment(line, comment):
+    """A line without its comment: the text before the first `comment` outside a string."""
+    quote = None
+    for i, c in enumerate(line):
+        if quote:
+            quote = None if c == quote and line[i - 1] != "\\" else quote
+        elif c in "\"'":
+            quote = c
+        elif line.startswith(comment, i) and not (comment == "#" and i > 0 and line[i - 1] in "\"'"):
+            return line[:i]
+    return line
 
 
 def check_algorithms_by_name(issues_by_file):

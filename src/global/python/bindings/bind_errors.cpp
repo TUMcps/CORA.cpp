@@ -92,7 +92,7 @@ void aux_info(const Message &message, Output kind) {
     py::gil_scoped_acquire gil;
     py::module_::import("cora._terminal")
         .attr("_log")(kind_name(message.kind), message.id, message.call, message.inner_call,
-                      message.text, output_name(kind));
+                      message.text, output_name(kind), message.time_s);
 }
 
 /// The style of a Python stream: whether it is a terminal, and its encoding.
@@ -140,12 +140,12 @@ Output aux_output(const std::string &name) {
 /// The record of the fields Python gives.
 Message aux_record(const std::string &kind, const std::string &id, const std::string &call,
                    const std::string &inner_call, const std::string &text,
-                   const std::vector<std::string> &help) {
+                   const std::vector<std::string> &help, std::optional<double> time_s = {}) {
     const MessageKind k = kind == "error"     ? MessageKind::error
                           : kind == "warning" ? MessageKind::warning
                           : kind == "result"  ? MessageKind::result
                                               : MessageKind::info;
-    return {k, id, call, inner_call, text, help};
+    return {k, id, call, inner_call, text, help, time_s};
 }
 
 /// The rows (name, identifier, meaning) of a table of identifiers.
@@ -188,8 +188,9 @@ void aux_warn_by_name(const std::string &name, const std::string &message) {
 /// (as Python replaced them), or its JSON line.
 std::string aux_format(const std::string &kind, const std::string &id, const std::string &call,
                        const std::string &inner_call, const std::string &text,
-                       const std::vector<std::string> &help, const std::string &stream) {
-    const Message record = aux_record(kind, id, call, inner_call, text, help);
+                       const std::vector<std::string> &help, const std::string &stream,
+                       std::optional<double> time_s) {
+    const Message record = aux_record(kind, id, call, inner_call, text, help, time_s);
     return output_format() == OutputFormat::json
                ? record.json() + "\n"
                : terminal::render(record, aux_style(stream == "out" ? "stdout" : "stderr"),
@@ -243,16 +244,18 @@ bool aux_verbose(const std::string &kind, const std::string &function) {
 }
 
 /// The Python function `_print_info`.
-void aux_print_info(const std::string &topic, const std::string &text, const std::string &kind) {
-    print_info(topic, text, std::nullopt, aux_output(kind));
+void aux_print_info(const std::string &topic, const std::string &text, const std::string &kind,
+                    std::optional<double> time_s) {
+    print_info(topic, text, std::nullopt, aux_output(kind), time_s);
 }
 
 /// The Python function `_print_result`.
-void aux_print_result(const std::string &verdict, const std::string &text) {
+void aux_print_result(const std::string &verdict, const std::string &text,
+                      std::optional<double> time_s) {
     print_result(verdict == "verified"    ? ResultVerdict::verified
                  : verdict == "falsified" ? ResultVerdict::falsified
                                           : ResultVerdict::unknown,
-                 text);
+                 text, std::nullopt, time_s);
 }
 
 /// A scope of `_VerboseScope`, not yet entered.
@@ -297,6 +300,7 @@ void bind_errors(py::module_ &m) {
     terminal::set_writer(terminal::Stream::out, &aux_write_stdout, &aux_style_stdout);
     m.def("_format", &aux_format, py::arg("kind"), py::arg("id"), py::arg("call"),
           py::arg("inner_call"), py::arg("text"), py::arg("help"), py::arg("stream"),
+          py::arg("time_s") = py::none(),
           "The block of a message for sys.stdout or sys.stderr, or its JSON line");
     m.def("_json", &aux_json, py::arg("kind"), py::arg("id"), py::arg("call"),
           py::arg("inner_call"), py::arg("text"), py::arg("help"),
@@ -320,9 +324,12 @@ void bind_errors(py::module_ &m) {
     m.def("_verbose", &aux_verbose, py::arg("kind"), py::arg("function") = "",
           "Whether the verbose output of a kind and function is shown");
     m.def("_print_info", &aux_print_info, py::arg("topic"), py::arg("text"),
-          py::arg("kind") = "info", "Prints an info, if its kind is shown");
+          py::arg("kind") = "info", py::arg("time_s") = py::none(),
+          "Prints an info, if its kind is shown; time_s: a duration its text states");
     m.def("_print_result", &aux_print_result, py::arg("verdict"), py::arg("text"),
-          "Prints a result, if results are shown");
+          py::arg("time_s") = py::none(),
+          "Prints a result, if results are shown; time_s: a duration its text states");
+    m.def("format_duration", &format_duration, py::arg("seconds"), docs::format_duration);
     py::class_<PyVerboseScope>(m, "_VerboseScope",
                                "A switch of verbose output for a with block (cora.verbose)")
         .def(py::init(&aux_scope), py::arg("function"), py::arg("kind"), py::arg("on"))

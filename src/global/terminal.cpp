@@ -1,10 +1,10 @@
 // terminal - the blocks of messages, their colours, and the detection of what a stream can show
 //
-// The colours are the named colours of the plots (plot/color.cpp) and the red of the logo. On a
-// light background each is darker: the lightness of OKLCH 0.233 lower at the same chroma and hue
-// (the chroma lowered until the colour is in sRGB), which turns safe #78C57F into #2F7C3A, unsafe
-// #F18D91 into #A2464D and unknown #E1BE5C into #957609. Without 24-bit colour the nearest of the
-// 256 (or 16) colours of xterm is taken.
+// The colours are named colours of plot/color.cpp: error, highlight1, reachSet, safe, unsafe,
+// unknown and muted (the borders). On a light background each is its ":text" variant, darker
+// (safe #78C57F is #2F7C3A). Without 24-bit colour the nearest of the 256 (or 16) colours of xterm
+// is taken. A light background is CORA_THEME=light, else COLORFGBG, else the terminal's answer to
+// an OSC 11 query (once per process, at most 50 ms, only with stdin and stdout on a terminal).
 //
 // Syntax:
 //           terminal::Style s = terminal::detect(tty, encoding);
@@ -31,6 +31,7 @@
 #include <array>
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -53,6 +54,8 @@
 #include <io.h>
 #include <windows.h>
 #else
+#include <sys/poll.h>
+#include <termios.h>
 #include <unistd.h>
 #endif
 
@@ -93,13 +96,108 @@ bool aux_utf8(std::string_view encoding) {
     return name.find("utf-8") != std::string::npos || name.find("utf8") != std::string::npos;
 }
 
-/// Whether the background is light: CORA_THEME=light|dark, else the background of COLORFGBG.
+#ifndef _WIN32
+/// The settings of the terminal on stdin, raw (no echo, no line buffer) while the guard lives and
+/// restored when it ends, on every path.
+struct RawMode {
+    termios saved{};
+    bool active = false;
+
+    RawMode() {
+        if (tcgetattr(STDIN_FILENO, &saved) != 0) {
+            return;
+        }
+        termios raw = saved;
+        raw.c_lflag &= ~static_cast<tcflag_t>(ICANON | ECHO);
+        raw.c_cc[VMIN] = 0;
+        raw.c_cc[VTIME] = 0;
+        active = tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0;
+    }
+
+    ~RawMode() {
+        if (active) {
+            tcsetattr(STDIN_FILENO, TCSANOW, &saved);
+        }
+    }
+
+    RawMode(const RawMode &) = delete;
+    RawMode &operator=(const RawMode &) = delete;
+};
+
+/// The terminal's answer to the OSC 11 query of its background, read within 50 ms; "" if none.
+std::string aux_osc11_answer() {
+    const RawMode raw;
+    const std::string query = "\x1b]11;?\x1b\\";
+    if (!raw.active || ::write(STDOUT_FILENO, query.data(), query.size()) < 0) {
+        return "";
+    }
+    std::string answer;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(50);
+    while (answer.find('\a') == std::string::npos && answer.find("\x1b\\") == std::string::npos) {
+        const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+                              deadline - std::chrono::steady_clock::now())
+                              .count();
+        pollfd in{STDIN_FILENO, POLLIN, 0};
+        std::array<char, 64> buffer{};
+        const auto n = left > 0 && poll(&in, 1, static_cast<int>(left)) > 0
+                           ? ::read(STDIN_FILENO, buffer.data(), buffer.size())
+                           : 0;
+        if (n <= 0) {
+            break;
+        }
+        answer.append(buffer.data(), static_cast<std::size_t>(n));
+    }
+    return answer;
+}
+#endif
+
+/// Whether an answer "rgb:RRRR/GGGG/BBBB" names a light background: luminance above one half.
+bool aux_light_answer(const std::string &answer) {
+    const std::size_t at = answer.find("rgb:");
+    std::array<double, 3> c{};
+    std::size_t from = at == std::string::npos ? answer.size() : at + 4;
+    for (double &part : c) {
+        std::size_t digits = 0;
+        while (from + digits < answer.size() &&
+               std::isxdigit(static_cast<unsigned char>(answer[from + digits]))) {
+            ++digits;
+        }
+        if (digits == 0 || digits > 4) {
+            return false;
+        }
+        part = static_cast<double>(std::stoul(answer.substr(from, digits), nullptr, 16)) /
+               (std::pow(16.0, static_cast<double>(digits)) - 1);
+        from += digits + 1;
+    }
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.5;
+}
+
+/// The background by the OSC 11 query, asked once per process and only with stdin and stdout on a
+/// terminal, not under CI or TERM=dumb, and not on Windows; dark without an answer.
+bool aux_queried_light() {
+#ifdef _WIN32
+    return false;
+#else
+    static const bool light = [] {
+        const bool ask = isatty(STDIN_FILENO) != 0 && isatty(STDOUT_FILENO) != 0 &&
+                         aux_env("CI").empty() && aux_env("TERM") != "dumb";
+        return ask && aux_light_answer(aux_osc11_answer());
+    }();
+    return light;
+#endif
+}
+
+/// Whether the background is light: CORA_THEME=light|dark, else the background of COLORFGBG, else
+/// the terminal's answer to the OSC 11 query.
 bool aux_light() {
     const std::string theme = aux_lower(aux_env("CORA_THEME"));
     if (theme == "light" || theme == "dark") {
         return theme == "light";
     }
     const std::string fgbg = aux_env("COLORFGBG");
+    if (fgbg.empty()) {
+        return aux_queried_light();
+    }
     const std::string background = fgbg.substr(fgbg.rfind(';') + 1);
     return background == "7" || background == "15";
 }
@@ -120,85 +218,32 @@ int aux_depth(const std::string &force) {
 
 // The colours -------------------------------------------------------------------------------------
 
-/// A colour in OKLab.
-struct Lab {
-    double l, a, b;
-};
-
-/// sRGB in [0, 1] to linear light, and back.
-double aux_linear(double c) {
-    return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
-}
-
-double aux_gamma(double c) {
-    return c <= 0.0031308 ? 12.92 * c : 1.055 * std::pow(c, 1 / 2.4) - 0.055;
-}
-
-/// sRGB to OKLab (Ottosson 2020).
-Lab aux_oklab(const Color &c) {
-    const double r = aux_linear(c.r), g = aux_linear(c.g), b = aux_linear(c.b);
-    const double l = std::cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-    const double m = std::cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-    const double s = std::cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-    return {0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s};
-}
-
-/// OKLab to linear sRGB, which may lie outside [0, 1].
-std::array<double, 3> aux_linear_rgb(const Lab &c) {
-    const double l = std::pow(c.l + 0.3963377774 * c.a + 0.2158037573 * c.b, 3);
-    const double m = std::pow(c.l - 0.1055613458 * c.a - 0.0638541728 * c.b, 3);
-    const double s = std::pow(c.l - 0.0894841775 * c.a - 1.2914855480 * c.b, 3);
-    return {4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s};
-}
-
-/// The colour for a light background: the lightness 0.233 lower, the chroma lowered into sRGB.
-Color aux_darker(const Color &c) {
-    Lab lab = aux_oklab(c);
-    lab.l -= 0.233;
-    for (int step = 0; step < 100; ++step) {
-        const std::array<double, 3> rgb = aux_linear_rgb(lab);
-        const double edge = 1e-9; // NOLINT(tolerance): the rounding at the edge of sRGB
-        if (std::all_of(rgb.begin(), rgb.end(),
-                        [edge](double v) { return v >= -edge && v <= 1 + edge; })) {
-            return {aux_gamma(std::clamp(rgb[0], 0.0, 1.0)),
-                    aux_gamma(std::clamp(rgb[1], 0.0, 1.0)),
-                    aux_gamma(std::clamp(rgb[2], 0.0, 1.0))};
-        }
-        lab.a *= 0.98;
-        lab.b *= 0.98;
-    }
-    return {0.0, 0.0, 0.0};
-}
-
-/// The colour of a role on a dark background; false for a role without one.
-bool aux_role_colour(terminal::Role role, Color &out) {
+/// The name of the colour of a role (plot/color.cpp); "" for a role without one.
+std::string aux_role_name(terminal::Role role) {
     switch (role) {
     case terminal::Role::error:
-        out = Color(1.0, 0.2, 0.0); // the red of the CORA logo, #FF3300
-        return true;
+        return "CORA:error";
     case terminal::Role::warning:
-        out = cora_color("CORA:highlight1");
-        return true;
+        return "CORA:highlight1";
     case terminal::Role::info:
     case terminal::Role::code:
-        out = cora_color("CORA:reachSet");
-        return true;
+        return "CORA:reachSet";
     case terminal::Role::safe:
-        out = cora_color("CORA:safe");
-        return true;
+        return "CORA:safe";
     case terminal::Role::unsafe:
-        out = cora_color("CORA:unsafe");
-        return true;
+        return "CORA:unsafe";
     case terminal::Role::unknown:
-        out = cora_color("CORA:unknown");
-        return true;
+        return "CORA:unknown";
+    case terminal::Role::border:
+        return "CORA:muted";
     default:
-        return false;
+        return "";
     }
+}
+
+/// The colour of a role on the background of a style: its name, as text on white if light.
+Color aux_role_colour(terminal::Role role, bool light) {
+    return cora_color(aux_role_name(role) + (light ? ":text" : ""));
 }
 
 /// The byte of a component in [0, 1].
@@ -265,18 +310,13 @@ std::string aux_start(terminal::Role role, const terminal::Style &style) {
     if (style.colours == 0) {
         return "";
     }
-    if (role == terminal::Role::border) {
-        return "\x1b[90m";
-    }
     if (role == terminal::Role::bold) {
         return "\x1b[1m";
     }
     if (role == terminal::Role::dim) {
         return "\x1b[2m";
     }
-    Color c(0.0, 0.0, 0.0);
-    aux_role_colour(role, c);
-    c = style.light ? aux_darker(c) : c;
+    const Color c = aux_role_colour(role, style.light);
     const std::array<int, 3> rgb = {aux_byte(c.r), aux_byte(c.g), aux_byte(c.b)};
     if (style.colours > 256) {
         return "\x1b[38;2;" + std::to_string(rgb[0]) + ";" + std::to_string(rgb[1]) + ";" +
@@ -408,6 +448,63 @@ const bool aux_terminate_installed = [] {
     return true;
 }();
 
+/// The units of format_duration, from the smallest: a count per second, the count below which
+/// the unit is used, and how the count is shown.
+struct DurationUnit {
+    double per_second;
+    long long below;
+    int form; // 0 µs, 1 ms, 2 tenths of s, 3 s, 4 min s, 5 h min, 6 d h
+};
+
+/// A rounded count of a unit of format_duration as text.
+std::string aux_duration_text(long long n, int form, bool unicode) {
+    char out[48];
+    // the form of the unit: one count, a fraction, or two units
+    switch (form) {
+    case 0:
+        std::snprintf(out, sizeof out, "%lld %s", n, unicode ? "\u00b5s" : "us");
+        break;
+    case 1:
+        std::snprintf(out, sizeof out, "%lld ms", n);
+        break;
+    case 2:
+        std::snprintf(out, sizeof out, "%lld.%lld s", n / 10, n % 10);
+        break;
+    case 3:
+        std::snprintf(out, sizeof out, "%lld s", n);
+        break;
+    // two units: minutes and seconds, hours and minutes, days and hours
+    case 4:
+        std::snprintf(out, sizeof out, "%lld min %lld s", n / 60, n % 60);
+        break;
+    case 5:
+        std::snprintf(out, sizeof out, "%lld h %02lld min", n / 60, n % 60);
+        break;
+    default:
+        std::snprintf(out, sizeof out, "%lld d %lld h", n / 24, n % 24);
+    }
+    return out;
+}
+
+/// A non-negative finite duration in the first unit whose rounded count is below its limit, so
+/// that a count rounded up to the limit carries over into the next unit.
+std::string aux_duration(double seconds, bool unicode) {
+    static constexpr std::array<DurationUnit, 7> units = {{{1e6, 1000, 0},
+                                                           {1e3, 1000, 1},
+                                                           {10.0, 100, 2},
+                                                           {1.0, 60, 3},
+                                                           {1.0, 3600, 4},
+                                                           {1.0 / 60, 1440, 5},
+                                                           {1.0 / 3600, 0, 6}}};
+    for (const DurationUnit &unit : units) {
+        const long long n = std::llround(seconds * unit.per_second);
+        if (unit.form == 6 || n < unit.below) {
+            return aux_duration_text(n, unit.form, unicode);
+        }
+    }
+    return "";
+}
+
 } // namespace
 
 
@@ -439,6 +536,17 @@ OutputFormat output_format() {
                                                          : OutputFormat::text;
 }
 
+std::string format_duration(double seconds) {
+    // 1. the look of standard output: "µs" and "–" need UTF-8
+    const bool unicode = terminal::style(terminal::Stream::out).unicode;
+    // 2. none for a negative or undefined duration
+    if (!(seconds >= 0) || !std::isfinite(seconds)) {
+        return unicode ? "\u2013" : "-";
+    }
+    // 3. result: the count of the unit that reads best
+    return aux_duration(seconds, unicode);
+}
+
 void print_error(const Error &e) {
     // 1. the block of the record, or its JSON line, on stderr
     terminal::write(terminal::Stream::err, terminal::format(e.record(), terminal::Stream::err));
@@ -464,11 +572,10 @@ Style style(Stream stream) {
 }
 
 std::string colour_hex(Role role, bool light) {
-    // 1. the colour of the role, if it has one
-    Color c(0.0, 0.0, 0.0);
-    const bool coloured = aux_role_colour(role, c);
-    // 2. result: darker on a light background
-    return !coloured ? "" : (light ? aux_darker(c) : c).hex();
+    // 1. the name of the colour of the role, if it has one
+    const std::string name = aux_role_name(role);
+    // 2. result: as text on white on a light background
+    return name.empty() ? "" : aux_role_colour(role, light).hex();
 }
 
 std::string paint(std::string_view text, Role role, const Style &style) {

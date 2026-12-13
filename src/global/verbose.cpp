@@ -154,7 +154,7 @@ InfoHandler &aux_handler() {
 
 /// Hands a message of the active call to the handler, if its kind is shown.
 void aux_emit(MessageKind kind, const std::string &id, const std::string &text,
-              std::optional<bool> call, Output output) {
+              std::optional<bool> call, Output output, std::optional<double> time_s) {
     const detail::CallNames names = detail::active_call_names();
     if (!verbose(output, names.call, call)) {
         return;
@@ -165,7 +165,7 @@ void aux_emit(MessageKind kind, const std::string &id, const std::string &text,
         handler = aux_handler();
     }
     if (handler) {
-        handler(Message{kind, id, names.call, names.inner_call, text, {}}, output);
+        handler(Message{kind, id, names.call, names.inner_call, text, {}, time_s}, output);
     }
 }
 
@@ -268,14 +268,15 @@ InfoHandler set_info_handler(InfoHandler handler) {
 }
 
 void print_info(const std::string &topic, const std::string &text, std::optional<bool> call,
-                Output kind) {
+                Output kind, std::optional<double> time_s) {
     // 1. the info, to the handler, if its kind is shown
-    aux_emit(MessageKind::info, topic, text, call, kind);
+    aux_emit(MessageKind::info, topic, text, call, kind, time_s);
 }
 
-void print_result(ResultVerdict verdict, const std::string &text, std::optional<bool> call) {
+void print_result(ResultVerdict verdict, const std::string &text, std::optional<bool> call,
+                  std::optional<double> time_s) {
     // 1. the result, to the handler, if results are shown
-    aux_emit(MessageKind::result, verdict_name(verdict), text, call, Output::result);
+    aux_emit(MessageKind::result, verdict_name(verdict), text, call, Output::result, time_s);
 }
 
 } // namespace cora

@@ -9,7 +9,7 @@ block, as the C++ examples (cora/global/banner.h) do not either. Both are infos 
     CORA info (example):
     ╰ <example> · CORA++ <version> · backend <name> · <n> threads
     CORA info (example):
-    ╰ <example> done in <seconds> s
+    ╰ <example> done in <duration>
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -48,8 +48,9 @@ def install(backend_name, version):
 
     def footer():
         if not failed:
-            _cora._print_info("example", f"{program} done in {time.perf_counter() - start:.3g} s",
-                              "banner")
+            seconds = time.perf_counter() - start
+            _cora._print_info("example", f"{program} done in {_cora.format_duration(seconds)}",
+                              "banner", seconds)
 
     atexit.register(footer)
 

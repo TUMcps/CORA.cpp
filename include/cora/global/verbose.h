@@ -145,12 +145,15 @@ using InfoHandler = std::function<void(const Message &message, Output kind)>;
 /// OutputFormat::json); an empty one silences them. Returns the previous one.
 InfoHandler set_info_handler(InfoHandler handler);
 
-/// Prints "CORA info (<topic>):" and the text, if the output `kind` of the active call is shown.
+/// Prints "CORA info (<topic>):" and the text, if the output `kind` of the active call is shown;
+/// `time_s` is a duration the text states (format_duration), kept as a number in its record.
 void print_info(const std::string &topic, const std::string &text, std::optional<bool> call = {},
-                Output kind = Output::info);
+                Output kind = Output::info, std::optional<double> time_s = {});
 
-/// Prints "CORA result (<verdict>):" and the text, if the results of the active call are shown.
-void print_result(ResultVerdict verdict, const std::string &text, std::optional<bool> call = {});
+/// Prints "CORA result (<verdict>):" and the text, if the results of the active call are shown;
+/// `time_s` as for print_info.
+void print_result(ResultVerdict verdict, const std::string &text, std::optional<bool> call = {},
+                  std::optional<double> time_s = {});
 
 } // namespace cora
 

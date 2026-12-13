@@ -481,7 +481,9 @@ message and table row as one JSON object per line. A warning has a kind of `warn
 message's help line is a call to paste (`cora.help("Zonotope.plus")`); every call name a message
 carries resolves in help (`test_help_call_names`). An uncaught error prints the same block in both
 languages (Python: `sys.excepthook`, frames of the cora package hidden unless `CORA_TRACEBACK=full`;
-C++: a terminate handler); `test_output_parity` compares the blocks of C++ and Python.
+C++: a terminate handler); `test_output_parity` compares the blocks of C++ and Python. A duration in running
+text is `format_duration(seconds)` ("1 min 12 s"); table columns keep `time` (HH:mm:ss). Every
+colour is a name of `cora_color` (`plot/color.cpp`), never a literal elsewhere (checked).
 
 ## Design principles
 

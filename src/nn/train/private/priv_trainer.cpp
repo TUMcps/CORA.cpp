@@ -28,6 +28,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/table.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/terminal.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
@@ -147,8 +148,9 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
     if (verbose) {
         table_ = std::make_unique<Table>(
             "training",
-            std::vector<std::string>{"epoch", "iteration", "time [s]", "train loss", "val loss"},
-            std::vector<std::string>{"i", "i", ".1f", ".4e", ".4e"}, TableOptions{.verbose = true});
+            std::vector<std::string>{"epoch", "iteration", "time", "train loss", "val loss"},
+            std::vector<std::string>{"i", "i", "time", ".4e", ".4e"},
+            TableOptions{.verbose = true});
         table_->print_header();
     }
 }
@@ -259,11 +261,9 @@ TrainHistory FitRun::finish() {
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count();
     // 3. the closing line of the table: the iterations, the time, the best validation loss
     if (table_) {
-        char line[160];
-        std::snprintf(line, sizeof line, "done: %lld iterations in %.1f s", (long long)iter_,
-                      history_.train_time);
         const std::string best = std::isfinite(min_val_) ? aux_best(min_val_) : "";
-        table_->print_footer(line + best);
+        table_->print_footer("done: " + std::to_string(iter_) + " iterations in " +
+                             format_duration(history_.train_time) + best);
         table_.reset();
     }
     // 4. the history of the run

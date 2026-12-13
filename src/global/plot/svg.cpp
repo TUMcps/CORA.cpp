@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   11-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: SVG output has no CORA counterpart.
@@ -23,6 +23,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/geometry.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -497,7 +498,8 @@ void aux_joint_legend_draw(std::ostringstream &out, const JointLegend &j, double
     }
     const double x = (width - j.w) / 2, y = height - j.h - 8;
     out << "<rect x=\"" << x << "\" y=\"" << y << "\" width=\"" << j.w << "\" height=\"" << j.h
-        << "\" rx=\"3\" fill=\"#ffffff\" stroke=\"#cccccc\"/>\n";
+        << "\" rx=\"3\" fill=\"" << cora_color("CORA:legendFill").hex() << "\" stroke=\""
+        << cora_color("CORA:legendEdge").hex() << "\"/>\n";
     for (std::size_t i = 0; i < j.layers.size(); ++i) {
         const int k = static_cast<int>(i), row = k / j.columns, column = k % j.columns;
         aux_legend_entry(out, *j.layers[i], x + column * j.column_width, y + 20 + 16 * row);
@@ -530,7 +532,8 @@ void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
     const double x = k == 1 || k == 2 ? f.left + margin : f.left + f.pw - margin - w;
     const double y = k <= 1 ? f.top + margin : f.top + f.ph - margin - h;
     out << "<rect x=\"" << x << "\" y=\"" << y << "\" width=\"" << w << "\" height=\"" << h
-        << "\" rx=\"3\" fill=\"#ffffff\" fill-opacity=\"0.85\" stroke=\"#cccccc\"/>\n";
+        << "\" rx=\"3\" fill=\"" << cora_color("CORA:legendFill").hex()
+        << "\" fill-opacity=\"0.85\" stroke=\"" << cora_color("CORA:legendEdge").hex() << "\"/>\n";
     double row = y + 4 + 16;
     for (const Figure::Layer *l : rows) {
         aux_legend_entry(out, *l, x, row);
@@ -549,7 +552,7 @@ void aux_box(std::ostringstream &out, const Figure &fig, const Frame &f, const F
             Point3 a = {k & 1 ? l.x1 : l.x0, k & 2 ? l.y1 : l.y0, k & 4 ? l.z1 : l.z0}, b = a;
             b[static_cast<std::size_t>(axis)] = axis == 0 ? l.x1 : axis == 1 ? l.y1 : l.z1;
             out << "<path d=\"" << aux_path(f, {at(a[0], a[1], a[2]), at(b[0], b[1], b[2])}, false)
-                << "\" fill=\"none\" stroke=\"#bbbbbb\"/>\n";
+                << "\" fill=\"none\" stroke=\"" << cora_color("CORA:frame").hex() << "\"/>\n";
         }
     }
     const std::string names[3] = {fig.xlabel, fig.ylabel, fig.zlabel};

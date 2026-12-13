@@ -1,4 +1,4 @@
-// test_terminal - the blocks of messages, their colours, the detection and the JSON output
+// test_terminal - the blocks of messages, their colours, the detection, JSON and durations
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
@@ -15,11 +15,13 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -113,7 +115,8 @@ void the_colours() {
               aux_hex_distance(colour_hex(Role::unsafe, true), "#a2464d") <= 3 &&
               aux_hex_distance(colour_hex(Role::unknown, true), "#957609") <= 3,
           "the darker shades of the verdicts, as decided");
-    check(colour_hex(Role::border, false).empty() && colour_hex(Role::bold, true).empty(),
+    check(colour_hex(Role::border, false) == "#6b7280", "the border is CORA:muted");
+    check(colour_hex(Role::bold, true).empty() && colour_hex(Role::dim, false).empty(),
           "a look has no colour");
     check(aux_hex_distance(colour_hex(Role::error, true), "#ff3300") > 40,
           "the red is darker on a light background (its chroma kept inside sRGB)");
@@ -128,6 +131,8 @@ void painting() {
     check(paint("x", Role::info, c256) == "\x1b[38;5;69mx\x1b[0m", "the nearest of 256");
     check(paint("x", Role::error, c16) == "\x1b[91mx\x1b[0m", "the nearest of 16");
     check(paint("x", Role::border, c16) == "\x1b[90mx\x1b[0m", "the border is grey");
+    check(paint("x", Role::border, c24) == "\x1b[38;2;107;114;128mx\x1b[0m",
+          "the border is CORA:muted");
     check(paint("x", Role::bold, c256) == "\x1b[1mx\x1b[0m" &&
               paint("x", Role::dim, c256) == "\x1b[2mx\x1b[0m",
           "bold and dim");
@@ -190,7 +195,7 @@ void the_streams() {
     // print_error: the coloured block, then the JSON line
     print_error(Error(Error::wrong_value, "a text"));
     check(got.starts_with("\x1b[38;2;255;51;0mCORA error (wrongValue):\x1b[0m\n") &&
-              got.ends_with("\x1b[90m`\x1b[0m a text\n"),
+              got.ends_with("\x1b[38;2;107;114;128m`\x1b[0m a text\n"),
           "print_error writes the coloured block");
     set_output(OutputFormat::json);
     got.clear();
@@ -209,6 +214,37 @@ void the_streams() {
     check(style(Stream::out).colours >= 0, "the style of stdout");
 }
 
+/// format_duration on standard output of a style: UTF-8 or not.
+std::string aux_duration(double seconds, bool unicode) {
+    set_writer(
+        Stream::out, [](std::string_view) {}, [unicode] { return Style{0, unicode, false}; });
+    const std::string text = format_duration(seconds);
+    set_writer(Stream::out, {}, {});
+    return text;
+}
+
+void the_durations() {
+    // every unit, below and at the limit to the next one (rounded up, it carries over)
+    const std::vector<std::pair<double, std::string>> cases = {
+        {0.0, "0 \u00b5s"},      {0.00042, "420 \u00b5s"}, {0.0009994, "999 \u00b5s"},
+        {0.0009996, "1 ms"},     {0.83, "830 ms"},         {0.9994, "999 ms"},
+        {0.9996, "1.0 s"},       {3.14, "3.1 s"},          {9.94, "9.9 s"},
+        {9.96, "10 s"},          {41.0, "41 s"},           {59.4, "59 s"},
+        {59.96, "1 min 0 s"},    {72.0, "1 min 12 s"},     {3599.4, "59 min 59 s"},
+        {3599.6, "1 h 00 min"},  {7500.0, "2 h 05 min"},   {86369.0, "23 h 59 min"},
+        {86399.0, "1 d 0 h"},    {97200.0, "1 d 3 h"},     {-1.0, "\u2013"},
+        {std::nan(""), "\u2013"}};
+    for (const auto &[seconds, text] : cases) {
+        check(aux_duration(seconds, true) == text, "the duration " + text);
+    }
+    // without UTF-8: "us" and "-"
+    check(aux_duration(0.00042, false) == "420 us", "microseconds in ASCII");
+    check(aux_duration(-1.0, false) == "-", "none in ASCII");
+    // the record keeps the seconds as a number
+    Message info{MessageKind::info, "example", "", "", "done in 1 min 12 s", {}, 72.0};
+    check(info.json().find("\"time_s\":72}") != std::string::npos, "time_s in the JSON record");
+}
+
 } // namespace
 
 
@@ -222,6 +258,7 @@ int main() {
     the_blocks();
     the_output_format();
     the_streams();
+    the_durations();
     return test::finish("terminal");
 }
 

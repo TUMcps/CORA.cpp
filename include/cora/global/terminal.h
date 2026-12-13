@@ -68,6 +68,7 @@
 #include <vector>
 
 namespace cora {
+// The output format -------------------------------------------------------------------------------
 
 /// What the messages and tables print as: text for people, or one JSON object per line.
 enum class OutputFormat {
@@ -86,11 +87,19 @@ void set_output(const std::string &format);
 /// What messages and tables print as: set_output, else CORA_OUTPUT, else text.
 OutputFormat output_format();
 
+/// A duration in the unit that reads best, for running text: "420 µs", "830 ms", "3.1 s", "41 s",
+/// "1 min 12 s", "2 h 05 min", "1 d 3 h", carried over at the limits (59.96 s is "1 min 0 s");
+/// "–" if negative or undefined; "us", "-" without UTF-8. Tables keep "time" (HH:mm:ss).
+std::string format_duration(double seconds);
+
 /// Prints the block of an error on stderr (a JSON line with OutputFormat::json), for the catch of
 /// a program's main.
 void print_error(const Error &e);
 
 namespace terminal {
+// The streams and styles --------------------------------------------------------------------------
+
+// The streams and styles --------------------------------------------------------------------------
 
 /// The streams the library prints on.
 enum class Stream {

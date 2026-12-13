@@ -2,9 +2,11 @@
 //
 // A color is three components in [0, 1]. A name converts to a color implicitly, so that options
 // read `{.color = "CORA:red"}`. The names are "CORA:<name>" with <name> one of reachSet, next,
-// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, safeLight, unknown, invariant,
-// highlight1, highlight2, the palette names blue, red, yellow, purple, green, light-blue, dark-red
-// or their numbers color1 ... color7. A name may end in ":light" or ":dark".
+// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, safeLight, unknown, unknownLight,
+// invariant, highlight1, highlight2, error, muted, legendFill, legendEdge, frame, the palette
+// names blue, red, yellow, purple, green, light-blue, dark-red or their numbers color1 ... color7.
+// A name may end in ":light" or ":dark" (mixed with white or black) or ":text" (darker, to read on
+// white). Every color of the library is one of these names (color.cpp lists their values).
 //
 // Syntax:
 //           Color c;
@@ -20,8 +22,8 @@
 //           r - the red component in [0, 1]
 //           g - the green component in [0, 1]
 //           b - the blue component in [0, 1]
-//           identifier - the name of a color, "CORA:<name>" or "CORA:<name>:light" or
-//             "CORA:<name>:dark"
+//           identifier - the name of a color, "CORA:<name>", or with ":light", ":dark" or
+//             ":text"
 //           num_colors - the number of shades of "CORA:reachSet" (default 1)
 //           cidx - the shade of "CORA:reachSet" or the palette index of "CORA:next" (default 1)
 //           alpha - the share of the color in the mix with white (":light") or black (":dark")
@@ -72,8 +74,9 @@ struct Color {
     std::string hex() const;
 };
 
-/// The color of `identifier`: a CORA name ("CORA:reachSet", "CORA:next", ...), a palette name
-/// ("CORA:blue") or its number ("CORA:color3"); ":light" or ":dark" mixes it by `alpha`.
+/// The color of `identifier`: a CORA name ("CORA:reachSet", "CORA:unknownLight", "CORA:muted",
+/// ...), a palette name ("CORA:blue") or its number ("CORA:color3"); ":light" or ":dark" mixes it
+/// by `alpha`, ":text" darkens it to read on white.
 Color cora_color(const std::string &identifier, int num_colors = 1, int cidx = 1,
                  double alpha = 0.2);
 

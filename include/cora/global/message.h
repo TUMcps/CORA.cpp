@@ -32,6 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -74,6 +75,8 @@ struct Message {
     /// The arguments of help that explain it, {"LinearSys.reach", "alg", "standard"}; empty if
     /// help has no page of the call (Python: None).
     std::vector<std::string> help;
+    /// The duration the text states, in seconds (JSON: "time_s"); none if it states none.
+    std::optional<double> time_s = std::nullopt;
 
     /// The names in front of the text: "LinearSys.reach (in Zonotope.plus)", "" if none.
     std::string names() const;

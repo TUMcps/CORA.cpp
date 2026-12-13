@@ -38,6 +38,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/global/table.h"
+#include "cora/global/terminal.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/options/rl_train_options.h"
@@ -49,7 +50,6 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 #include <string>
 #include <vector>
@@ -194,9 +194,9 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
     if (verbose) {
         table = std::make_unique<Table>(
             "reinforcement learning",
-            std::vector<std::string>{"episode", "time [s]", "actor loss", "critic loss", "reward",
+            std::vector<std::string>{"episode", "time", "actor loss", "critic loss", "reward",
                                      "Q0"},
-            std::vector<std::string>{"i", ".1f", ".4g", ".4g", ".4g", ".4g"},
+            std::vector<std::string>{"i", "time", ".4g", ".4g", ".4g", ".4g"},
             TableOptions{.verbose = true});
         table->print_header();
     }
@@ -222,13 +222,11 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
     // the time, and the closing line of the table
     history.train_time = elapsed();
     if (table) {
-        char line[96];
-        std::snprintf(line, sizeof line, "done: %zu episodes in %.1f s", history.reward.size(),
-                      history.train_time);
-        table->print_footer(std::string(line) + (history.stopped_early
-                                                     ? ", stopped early: the return of the last "
-                                                       "episodes did not change"
-                                                     : ""));
+        table->print_footer("done: " + std::to_string(history.reward.size()) + " episodes in " +
+                            format_duration(history.train_time) +
+                            (history.stopped_early ? ", stopped early: the return of the last "
+                                                     "episodes did not change"
+                                                   : ""));
     }
     return history;
 }

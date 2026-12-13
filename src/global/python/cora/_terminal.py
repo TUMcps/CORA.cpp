@@ -126,16 +126,17 @@ class _Handler(logging.Handler):
 
     def emit(self, record):
         fields = getattr(record, "cora", None)
-        text = (_cora._format(*fields, "out") if fields is not None
+        text = (_cora._format(*fields[:6], "out", fields[6]) if fields is not None
                 else self.format(record) + "\n")
         sys.stdout.write(text)
         sys.stdout.flush()
 
 
-def _log(kind, id, call, inner_call, text, output):  # noqa: A002  the field of the record
-    """Logs an info or a result of the library under the logger of its call."""
+def _log(kind, id, call, inner_call, text, output, time_s=None):  # noqa: A002  the record's field
+    """Logs an info or a result of the library under the logger of its call; time_s is a duration
+    its text states, kept as a number in its JSON record."""
     logger = logging.getLogger("cora." + call if call else "cora")
-    fields = (kind, id, call, inner_call, text, [])
+    fields = (kind, id, call, inner_call, text, [], time_s)
     logger.info("%s", text, extra={"cora": fields, "cora_output": output})
 
 

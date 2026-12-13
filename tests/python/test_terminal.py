@@ -104,6 +104,18 @@ class Output(unittest.TestCase):
         self.assertEqual(getattr(error, "__notes__", None),
                          ['help: cora.help("LinearSys.reach", "alg", "standard")'])
 
+    # a duration in running text, its seconds kept in the record
+    def test_a_duration_in_the_best_unit(self):
+        with mock.patch.object(sys, "stdout", _Stream()):
+            shown = [cora.format_duration(s) for s in (0.00042, 0.83, 3.14, 59.96, 7500.0, -1.0)]
+        self.assertEqual(shown, ["420 \u00b5s", "830 ms", "3.1 s", "1 min 0 s", "2 h 05 min", "\u2013"])
+        cora.set_output("json")
+        self.addCleanup(cora.set_output, "text")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cora._cora._print_info("example", "done in 1 min 12 s", "info", 72.0)
+        self.assertEqual(json.loads(out.getvalue())["time_s"], 72.0)
+
     # the record as json
     def test_the_record_as_json(self):
         record = json.loads(cora._cora._json("warning", "approximation", "Zonotope.mink_diff", "", "t", []))

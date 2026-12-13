@@ -22,6 +22,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -88,6 +89,15 @@ std::string aux_array(const std::vector<std::string> &items) {
     return out + "]";
 }
 
+/// Adds the field "time_s", the seconds as a JSON number, if there are any.
+void aux_time(std::string &out, std::optional<double> time_s) {
+    if (time_s) {
+        char seconds[32];
+        std::snprintf(seconds, sizeof seconds, "%.17g", *time_s);
+        aux_field(out, "time_s", seconds);
+    }
+}
+
 } // namespace
 
 
@@ -142,7 +152,9 @@ std::string Message::json() const {
     // 4. the text and the arguments of help
     aux_field(out, "text", json_string(text));
     aux_field(out, "help", aux_array(help));
-    // 5. result
+    // 5. the duration as a number, if any
+    aux_time(out, time_s);
+    // 6. result
     return out + "}";
 }
 

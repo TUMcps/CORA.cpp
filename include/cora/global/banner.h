@@ -10,7 +10,7 @@
 //
 // Output:
 //           CORA info (example): <program> · CORA++ <version> · backend <name> · <n> threads;
-//           CORA info (example): <program> done in <seconds> s
+//           CORA info (example): <program> done in <duration>
 //
 // See also: Makefile (the example rule), cora/global/verbose.h
 
@@ -24,12 +24,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/terminal.h"
 #include "cora/global/threads.h"
 #include "cora/global/verbose.h"
 #include "cora/global/version.h"
 
 #include <chrono>
-#include <cstdio>
 #include <iostream> // IWYU pragma: keep  (std::cout is constructed before the banner prints)
 #include <string>
 
@@ -56,10 +56,9 @@ struct Banner {
     /// Prints the closing block, with the time the program took.
     ~Banner() {
         const std::chrono::duration<double> run = std::chrono::steady_clock::now() - start;
-        char seconds[32];
-        std::snprintf(seconds, sizeof seconds, "%.3g", run.count());
-        print_info("example", std::string(CORACPP_PROGRAM) + " done in " + seconds + " s", {},
-                   Output::banner);
+        print_info("example",
+                   std::string(CORACPP_PROGRAM) + " done in " + format_duration(run.count()), {},
+                   Output::banner, run.count());
     }
 
     /// A banner cannot be copied.
