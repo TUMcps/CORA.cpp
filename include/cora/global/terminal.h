@@ -22,6 +22,7 @@
 //           std::string text = terminal::paint(text, role, s);
 //           std::string call = terminal::help_call(help, language);
 //           terminal::write(terminal::Stream::out, text);
+//           terminal::write_unhooked(terminal::Stream::out, text);
 //           terminal::set_writer(terminal::Stream::out, write, style);
 //           print_error(e);
 //
@@ -141,6 +142,8 @@ struct Style {
     bool unicode = true;
     /// Whether the background is light, so that the colours are darker.
     bool light = false;
+    /// Whether the stream is a terminal that takes escape sequences (the progress line redraws).
+    bool tty = false;
 };
 
 /// The style of a stream that is a terminal or not, of an encoding, from the environment.
@@ -176,8 +179,13 @@ std::string uncaught(const Error &error, const Style &style);
 /// The message as the output format asks: its block in the style of the stream, or a JSON line.
 std::string format(const Message &message, Stream stream, Language language = Language::cpp);
 
-/// Prints text on a stream of the library.
+/// Prints text on a stream of the library; a progress line that is shown (progress.h) is cleared
+/// first and drawn again after the text.
 void write(Stream stream, std::string_view text);
+
+/// Prints text on a stream of the library at once, whatever is shown. Library-internal: the
+/// progress line draws itself with it.
+void write_unhooked(Stream stream, std::string_view text);
 
 /// What receives the text of a stream.
 using Writer = std::function<void(std::string_view text)>;

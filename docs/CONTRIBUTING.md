@@ -485,6 +485,19 @@ C++: a terminate handler); `test_output_parity` compares the blocks of C++ and P
 text is `format_duration(seconds)` ("1 min 12 s"); table columns keep `time` (HH:mm:ss). Every
 colour is a name of `cora_color` (`plot/color.cpp`), never a literal elsewhere (checked).
 
+A loop that may take seconds shows its progress (`cora/global/progress.h`), on standard error (Python:
+`sys.stderr`; stdout stays clean for results and CSV), in both languages:
+`for (std::size_t k : progress(n, "steps"))` and `for (const auto &x : progress(container, "regions"))`
+(Python: `cora.progress(n, "steps")`, the same C++ counter), `Progress p(n, "regions"); p.step();` in a
+parallel loop, `progress(std::nullopt, "iterations")` for a length that is not known. A library loop
+wraps only its loop line, and a numbered step of the main function still says what the loop does. A
+loop inside another one's loop is a level under it (at most `CORA_PROGRESS_DEPTH`, default 3), shown
+only after the first second; `keep` leaves an inner level's final line; without a terminal only the
+outermost level writes a line every `CORA_PROGRESS_INTERVAL` seconds (default 10), and under
+`CORA_OUTPUT=json` every level writes a record. It is the kind `progress` of the verbose switches. A
+training loop that prints a CORA table shows no progress line. `test_progress` sets the clock and
+the writers of both streams (`detail::set_progress_clock`, `terminal::set_writer`), so a test takes no real time.
+
 ## Design principles
 
 Any system, any algorithm, any set representation, without changing the code around it.

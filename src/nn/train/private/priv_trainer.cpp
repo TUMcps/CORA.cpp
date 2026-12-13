@@ -144,7 +144,7 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
     if (validating) {
         validate_at_ = aux_iterations(options.val_freq, total);
     }
-    // 3. the table of the losses, if it is printed
+    // 3. the table of the losses if it is printed, else the progress line of the iterations
     if (verbose) {
         table_ = std::make_unique<Table>(
             "training",
@@ -152,6 +152,8 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
             std::vector<std::string>{"i", "i", "time", ".4e", ".4e"},
             TableOptions{.verbose = true});
         table_->print_header();
+    } else {
+        progress_ = std::make_unique<Progress>(total, "iterations");
     }
 }
 
@@ -194,7 +196,11 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     }
     // 8. the scale of the noise in the history
     history_.iter_scale.push_back(scale);
-    // 9. a printed iteration that is not validated: its line, the only output of the loop
+    // 9. the iteration counted, if the progress line shows it
+    if (progress_) {
+        progress_->step();
+    }
+    // 10. a printed iteration that is not validated: its line, the only output of the loop
     if (table_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
         flush();
         table_->print_row(aux_row(epoch_, iter_, started_, history_.train.back(), TableCell{}));
@@ -253,6 +259,9 @@ void FitRun::flush() {
     pending_.clear();
 }
 
+
+// The end -----------------------------------------------------------------------------------------
+
 TrainHistory FitRun::finish() {
     // 1. the values still held on the device
     flush();
@@ -266,7 +275,9 @@ TrainHistory FitRun::finish() {
                              format_duration(history_.train_time) + best);
         table_.reset();
     }
-    // 4. the history of the run
+    // 4. the progress line of the iterations ends
+    progress_.reset();
+    // 5. the history of the run
     return history_;
 }
 

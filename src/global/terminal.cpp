@@ -25,6 +25,7 @@
 #include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/plot/color.h"
+#include "cora/global/progress.h"
 #include "global/help_text.h"
 
 #include <algorithm>
@@ -387,6 +388,7 @@ terminal::Style aux_console_style(terminal::Stream stream) {
     const bool tty = aux_tty(stream, escapes);
     terminal::Style s = terminal::detect(tty, aux_console_encoding());
     s.colours = escapes ? s.colours : 0;
+    s.tty = tty && escapes;
     return s;
 }
 
@@ -561,7 +563,7 @@ Style detect(bool tty, std::string_view encoding) {
     const bool forced = !force.empty() && force != "0" && aux_lower(force) != "false";
     const bool on = forced || (tty && aux_env("NO_COLOR").empty() && aux_env("TERM") != "dumb");
     // 2. result: the colours, Unicode and the background
-    return {on ? aux_depth(force) : 0, aux_utf8(encoding), aux_light()};
+    return {on ? aux_depth(force) : 0, aux_utf8(encoding), aux_light(), tty};
 }
 
 Style style(Stream stream) {
@@ -660,6 +662,13 @@ std::string format(const Message &message, Stream stream, Language language) {
 // The streams -------------------------------------------------------------------------------------
 
 void write(Stream stream, std::string_view text) {
+    // 1. a progress line that is shown makes room for the text, and takes it
+    if (!cora::detail::progress_write(stream, text)) {
+        write_unhooked(stream, text);
+    }
+}
+
+void write_unhooked(Stream stream, std::string_view text) {
     // 1. the writer that replaced the stream
     const Sink sink = aux_sink(stream);
     // 2. the text to it, else to stdout or stderr at once

@@ -57,6 +57,7 @@
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/progress.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -194,6 +195,8 @@ template <class S>
 void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Zonotope> &U,
                   double t_final, const ClosedLoopOptions &options,
                   const TimedSpecifications &specs, const VerifySplit &split, Tree &tree) {
+    // the pieces reached, counted by every thread; the reach of a piece shows under them
+    Progress pieces(std::nullopt, "pieces");
     const auto work = [&] {
         for (;;) {
             Tree::Piece piece{aux_box(X0), 0};
@@ -212,6 +215,7 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
             try {
                 const ReachSet<S> R = sys.reach(aux_set(X0, piece.box), U, t_final, options, specs);
                 const bool ok = aux_verified(specs, R);
+                pieces.step();
                 std::unique_lock lock(tree.mutex);
                 --tree.running;
                 ++tree.reached;

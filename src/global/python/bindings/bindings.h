@@ -617,6 +617,7 @@ class GeneratorSteps {
 void bind_rng(py::module_ &m);
 void bind_errors(py::module_ &m);
 void bind_table(py::module_ &m);
+void bind_progress(py::module_ &m);
 void bind_settings(py::module_ &m);
 void bind_backend(py::module_ &m);
 void bind_tensor_ops(py::module_ &m);

@@ -45,6 +45,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -59,6 +60,7 @@
 #include <cstdint>
 #include <limits>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -635,7 +637,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     // 15. the nodes held, and the verdict: decided until a limit is hit
     int64_t held = 2;
     int res = 1;
-    // 16. the nodes, a batch at a time
+    // 16. the nodes bounded, counted by the progress line
+    Progress regions(std::nullopt, "regions");
+    // 17. the nodes, a batch at a time
     while (!stack.empty()) {
         if (late()) {
             res = 0;
@@ -659,6 +663,7 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
         // open unless its bound is above the margin (not a number: open)
         const std::vector<int64_t> open =
             (1.0 - low.greater(low.full_like({1}, o.margin))).nonzero();
+        regions.step(N);
         stats["affine_bab_nodes"] += double(N);
         stats["affine_bab_depth"] = std::max(stats["affine_bab_depth"], double(D));
         if (open.empty()) {
@@ -682,9 +687,9 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
              Tensor::concat({Tensor::concat({p, p}, 0), none}, 1),
              Tensor::concat({Tensor::concat({q, q}, 0), none}, 1)});
     }
-    // 17. the time of the search
+    // 18. the time of the search
     stats["affine_bab_seconds"] += now_seconds() - started;
-    // 18. the verdict
+    // 19. the verdict
     return res;
 }
 

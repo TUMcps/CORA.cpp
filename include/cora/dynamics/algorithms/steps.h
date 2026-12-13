@@ -31,6 +31,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/cont_dynamics.h"
+#include "cora/global/progress.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstddef>
@@ -245,15 +246,19 @@ auto collect(T steps) {
     if (record_times) {
         reach_set.time.push_back(time);
     }
-    // 2. the set before the first step, then the sets of each step
+    // 2. the set before the first step, and room for the others if their number is known
+    std::optional<std::size_t> count;
     if constexpr (requires { steps.step_count(); }) {
         // room for all of them, if the algorithm knows their number
-        const std::size_t count = steps.step_count();
-        reach_set.time_point.reserve(count + 1);
-        reach_set.time_interval.reserve(count);
+        count = static_cast<std::size_t>(steps.step_count());
+        reach_set.time_point.reserve(static_cast<std::size_t>(*count) + 1);
+        reach_set.time_interval.reserve(static_cast<std::size_t>(*count));
     }
     reach_set.time_point.push_back(steps.initial());
+    // 3. the sets of each step, counted by the progress line
+    Progress progress(count, "steps");
     while (auto step = steps.next()) {
+        progress.step();
         if constexpr (requires { step->time_interval; }) {
             detail::append(reach_set.time_interval, step->time_interval);
         }
@@ -275,7 +280,7 @@ auto collect(T steps) {
         }
         reach_set.time_point.push_back(std::move(step->time_point));
     }
-    // 3. how the algorithm ended, if it says
+    // 4. how the algorithm ended, if it says
     if constexpr (requires { steps.ending(); }) {
         reach_set.exploded = steps.ending() == Ending::exploded;
         reach_set.completed = steps.ending() == Ending::completed;

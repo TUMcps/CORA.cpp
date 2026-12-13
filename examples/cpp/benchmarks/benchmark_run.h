@@ -28,6 +28,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
+#include "cora/global/progress.h"
 
 #include <cstdlib>
 #include <exception>
@@ -115,7 +116,7 @@ inline int run_family(int argc, char **argv, const std::vector<std::string> &fam
         argc < 2 ? family : std::vector<std::string>(argv + 1, argv + argc);
     int differ = 0;
     std::size_t skipped = 0;
-    for (const std::string &name : names) {
+    for (const std::string &name : progress(names, "instances", {.name = "benchmark"})) {
         try {
             if (!run(name)) {
                 ++differ;

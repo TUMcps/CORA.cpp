@@ -92,6 +92,12 @@ never holds colour.
   scope or with `CORA_VERBOSE`; the most specific setting wins. Python routes infos and results
   through the `logging` logger of the call, a child of `cora` named by it
   (`logging.getLogger("cora").getChild("LinearSys.reach")`).
+- A long loop shows a progress line (`cora/global/progress.h`, `cora.progress` in Python): the header
+  `CORA progress (<call>):` and one line per nested loop (a bar in the reach-set colour, the count,
+  the time and an estimate), redrawn in place on a terminal after the first second, a plain line every
+  10 s elsewhere, a record per level with `CORA_OUTPUT=json`; a message printed meanwhile clears the
+  lines, prints and draws them again. A step costs one atomic increment; the clock is read only
+  every few steps.
 - `cora.help` uses the same looks on a terminal: names and calls in the blue of infos, the labels
   of sections and the names of arguments bold, the notes (optional, defaults) dimmed; plain in a pipe,
   with `NO_COLOR` and in a notebook. Which part is which comes from the marks that

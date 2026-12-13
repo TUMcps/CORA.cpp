@@ -81,6 +81,7 @@ from . import _terminal, banner, errors
 from ._choices import choices  # noqa: F401  cora.choices, as cora.help not in __all__
 from ._cora import (
     ParameterTable,
+    Progress,
     Rng,
     Table,
     _default_tol,
@@ -109,6 +110,7 @@ from ._cora import (
 from ._dtypes import _dtype
 from ._help import help  # noqa: A004, F401  cora.help, not exported by `from cora import *`
 from ._home import adopt
+from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
 from ._terminal import set_output, set_verbose, verbose
 from .errors import CORAError, CORAWarning
@@ -141,6 +143,7 @@ __all__ = [
     "CORAError",
     "CORAWarning",
     "ParameterTable",
+    "Progress",
     "Rng",
     "Table",
     "Tensor",
@@ -160,6 +163,7 @@ __all__ = [
     "num_threads",
     "output_format",
     "plotting",
+    "progress",
     "register_backend",
     "reset_verbose",
     "sets",
@@ -185,6 +189,6 @@ adopt(
 )
 CORAError.__module__ = CORAWarning.__module__ = __name__
 ArrayApiBackend.__module__ = register_backend.__module__ = __name__
-set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
+progress.__module__ = set_output.__module__ = set_verbose.__module__ = verbose.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #
