@@ -4,12 +4,13 @@
 counters, runs the label, and reads them with `gcov --json-format`, also for the objects that no test
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
-lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json (docs/CONTRIBUTING.md).
+lines only, by either suite) by --min percent, or that at most --allow-missed of them are not (#560); `ratchet` compares
+the totals with docs/coverage/lines.json (docs/CONTRIBUTING.md).
 
 Syntax:
           python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file> [--names <file>]
           python scripts/coverage/lines.py report <file>... [--summary]
-          python scripts/coverage/lines.py changed <file>... --base <ref> [--min 90]
+          python scripts/coverage/lines.py changed <file>... --base <ref> [--min 90] [--allow-missed 3]
           python scripts/coverage/lines.py ratchet <file>... [--update]
 
 Inputs:
@@ -54,6 +55,7 @@ def main():
     changed.add_argument("files", nargs="+")
     changed.add_argument("--base", required=True)
     changed.add_argument("--min", type=float, default=90.0)
+    changed.add_argument("--allow-missed", type=int, default=MISSED_ALLOWED)
     # the commands and their arguments
     ratchet = sub.add_parser("ratchet")
     ratchet.add_argument("files", nargs="+")
@@ -70,6 +72,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / coverage.FOLDER / "lines.json"
 
 TOLERANCE = 0.1  # percentage points that a run may lose against the baseline: the tests of threads
+
+MISSED_ALLOWED = 3  # uncovered added lines that never fail a change: 90% of 30 lines, a small change's slack
 
 FILE_LIMIT = 70.0  # a file below it counts as thin
 
@@ -205,8 +209,15 @@ def command_report(args):
     return 0
 
 
+def changed_passes(covered, total, minimum, allowed):
+    """Does a change pass: at least `minimum` percent of its `total` executable added lines covered, or
+    at most `allowed` of them not covered?"""
+    return percent(covered, total) >= minimum or total - covered <= allowed
+
+
 def command_changed(args):
-    """Fails if the lines that the branch adds are covered by less than --min percent."""
+    """Fails if the lines that the branch adds are covered by less than --min percent and more than
+    --allow-missed of them are not covered."""
     files = merge(load(args.files).values())
     covered = total = 0
     missed = []
@@ -219,11 +230,12 @@ def command_changed(args):
             else:
                 missed.append(f"{name}:{line}")
     share = percent(covered, total)
-    print(f"changed lines: {covered}/{total} covered ({share:.1f}%), the limit is {args.min:.0f}%")
-    if share < args.min:
+    print(f"changed lines: {covered}/{total} covered ({share:.1f}%), the limit is {args.min:.0f}% "
+          f"or at most {args.allow_missed} lines not covered")
+    # the uncovered lines are listed even when the change passes, so a reviewer sees them
+    if missed:
         print("not covered: " + ", ".join(missed[:60]) + (" ..." if len(missed) > 60 else ""))
-        return 1
-    return 0
+    return 0 if changed_passes(covered, total, args.min, args.allow_missed) else 1
 
 
 def command_ratchet(args):

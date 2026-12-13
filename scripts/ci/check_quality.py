@@ -1,7 +1,7 @@
 """check_quality - clang-format, clang-tidy and ruff over the changed files, or over everything.
 
 Syntax:
-          python scripts/ci/check_quality.py format|tidy|lint [--base REV | --all] [--fix] [-j N]
+          python scripts/ci/check_quality.py format|tidy|lint [--base REV | --all] [--fix] [-j N] [--isystem DIR]
 
 Checks:
           format  clang-format (.clang-format) on the C++ files: the file is what clang-format prints.
@@ -15,6 +15,8 @@ Scope:
 
 Options:
           --fix rewrites the files (format, lint) or applies the fixes of clang-tidy (tidy).
+          --isystem DIR (tidy, repeatable) adds a system include folder, e.g. one that holds only GCC's omp.h
+          (scripts/check_local.py makes it); never GCC's whole include folder: clang aborts on its intrinsics.
 
 Exit code:
           0 if clean, 1 with the findings, 2 if a tool or the compile database is missing.
@@ -48,6 +50,7 @@ def main():
     parser.add_argument("--base", default="origin/main", help="the revision the change is measured from")
     parser.add_argument("--all", action="store_true", help="every tracked file, not only the changed ones")
     parser.add_argument("--fix", action="store_true")
+    parser.add_argument("--isystem", action="append", default=[], help="a system include folder for clang-tidy")
     parser.add_argument("--build-dir", default=os.path.join(ROOT, "build", "python"))
     parser.add_argument("-j", "--jobs", type=int, help="parallel clang-tidy runs (default: all CPUs)",
                         default=int(os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", os.cpu_count() or 1)))
@@ -57,7 +60,7 @@ def main():
         return check_format(files, args.fix)
     if args.what == "lint":
         return check_lint(files, args.fix)
-    return check_tidy(files, args.all, args.fix, args.build_dir, args.jobs)
+    return check_tidy(files, args.all, args.fix, args.build_dir, args.jobs, args.isystem)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -171,7 +174,7 @@ def closure(graph, root):
     return seen
 
 
-def check_tidy(files, everything, fix, build_dir, jobs):
+def check_tidy(files, everything, fix, build_dir, jobs, isystem=()):
     database = os.path.join(build_dir, "compile_commands.json")
     if not os.path.exists(database):
         print(f"check_quality: {database} is missing; configure first: cmake --preset python", file=sys.stderr)
@@ -184,6 +187,7 @@ def check_tidy(files, everything, fix, build_dir, jobs):
     def analyse(unit):
         # GCC's flags the compile database holds, and OpenMP (clang-tidy has no omp.h), are dropped
         extra = ["-extra-arg=-Wno-unknown-warning-option", "-extra-arg=-fno-openmp"]
+        extra += [f"-extra-arg=-isystem{folder}" for folder in isystem]
         repair = ["--fix", "--warnings-as-errors=-*"] if fix else []  # a fix is not applied to an error
         result = run([exe, "-p", build_dir, "--quiet", *extra, *repair, unit])
         return unit, result.returncode, result.stdout

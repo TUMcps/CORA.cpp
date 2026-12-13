@@ -18,6 +18,7 @@ src/                       the implementation, one operation per file, mirroring
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
 scripts/gen_docs.cpp       the program that writes the help and the docstrings from the headers during the build (Hover and help)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
+scripts/check_local.py     the local check before a push (Before you push); its checks are listed in scripts/ci/checks.txt
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
 docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python), CONTRIBUTING.md (this file)
@@ -422,6 +423,7 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/inventory.py` regenerates the rows from a CORA checkout (`~/CORA` or `CORA_DIR`);
   `scripts/coverage/import_coralean.py <CORALean>` refreshes what CORALean has. Both run on demand.
 - `tests/global/test_coverage.py` tests the checker.
+- A change passes `lines.py changed` with 90% of its added executable lines covered **or at most 3 of them not covered** (`MISSED_ALLOWED`: what 90% allows at 30 lines, so a small change with one unreachable `default:` passes); the summary still lists the uncovered lines.
 - `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
   `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
   changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
@@ -736,10 +738,30 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
   that includes it uses all of them. `// IWYU pragma: keep` keeps an include that is needed for its effect.
 - **ruff** checks pyflakes, pycodestyle errors, bugbear and import order at 120 columns; `lint --fix` repairs most findings.
 
+## Before you push
+
+One command runs what CI would find, in minutes instead of a queue (`scripts/with_env.sh` enters the environment):
+
+```bash
+scripts/with_env.sh python scripts/check_local.py [--base origin/main] [--build build/python] [--full] [--coverage] [--skip STEP]
+```
+
+It prints OK or FAIL (with the failing output) per step and stops after the first failing step:
+
+1. **checks**: the commands of CI's `checks` job, from `scripts/ci/checks.txt`: the one list that `ci.yml` and the script both read. Add a check there and both run it. They run in parallel; `conventions` takes about two minutes.
+2. **tests**: the tests the change affects (`scripts/ci/affected_tests.py` on the committed, uncommitted and untracked files since `--base`), without the tests of 10 s or more (`SLOW_SECONDS`, from `scripts/ci/test_times.txt`; `affected_tests.py --quick` prints their regex for `ctest -E`) and without the label `benchmark`. It builds `--build` first. `--full` runs the whole selection.
+3. **tidy**: clang-tidy on the changed sources, whole files, as the merge queue does (`check_quality.py tidy`). GCC's `omp.h` is linked into a temporary folder and passed with `-isystem` automatically; never pass GCC's whole include folder (clang aborts and reports nothing).
+4. **shadow**: the changed `.cpp` files compiled with `-fsyntax-only -Wshadow`, from `compile_commands.json`; a "shadows a member" warning fails (MSVC's C4458 is an error on Windows CI).
+5. **coverage** (only with `--coverage`; needs a build of the preset `coverage`, `build/coverage`): the lines the change adds, with the limit of the merge queue (`lines.py changed`: at least 90% of the added lines covered, or at most 3 not covered; commit first, the lines come from `git diff`). The global floors of #560 (nightly in CI) belong in this step too (`coverage_global` in `check_local.py`).
+
+A missing tool or build folder is a FAIL that names the command which fixes it, never a silent pass. `--skip tidy` skips a step, `--skip clang-format` one named check. Only CI runs the full suite (the tests of 10 s or more are 90% of its time), the other platforms and the nightly matrix (sanitizers, the global coverage floors). The VS Code task `check before push` runs the script. `scripts/setup_local.sh` offers an optional git `pre-push` hook (off by default) that runs step 1 alone (`check_local.py --only checks`).
+
 ## CI
 
+Run what `checks` and the merge queue can find yourself first: [Before you push](#before-you-push).
+
 Three tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
-- **Every push to a pull request** (`ci.yml`, about 2 minutes to `ci-gate`): `checks` (whitespace, clang-format,
+- **Every push to a pull request** (`ci.yml`, about 2 minutes to `ci-gate`): `checks` (its commands are the lines of `scripts/ci/checks.txt`, which `scripts/check_local.py` runs too: whitespace, clang-format,
   ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current) is the only job `ci-gate` waits for,
   so a pull request can be queued as soon as it is green. Beside it, as feedback that blocks nothing, `feedback-core`
   (labels `unit`, `oracle`, `backend-eigen`, `example`) and `feedback-python` (`python`) build and run the tests the

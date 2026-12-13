@@ -1,0 +1,18 @@
+# the checks of CI's `checks` job, one per line: <name> | <command>; read by .github/workflows/ci.yml and
+# scripts/check_local.py through `scripts/check_local.py --only checks`, so the two cannot drift.
+# `python3` stands for the interpreter that runs check_local.py; {base} is the revision the change is measured from
+# (CI: the base of the pull request or the merge group; locally --base, default origin/main).
+format          | python3 scripts/ci/check_format.py
+clang-format    | python3 scripts/ci/check_quality.py format --base {base}
+ruff            | python3 scripts/ci/check_quality.py lint --base {base}
+layout rules    | python3 tests/global/test_layout.py
+review self-test | python3 scripts/review.py --self-test
+conventions     | python3 tests/global/test_coding_conventions.py
+coverage rows   | python3 scripts/coverage/coverage.py --check
+benchmark files | python3 scripts/coverage/benchmarks.py --files
+vnncomp files   | python3 scripts/coverage/vnncomp.py --files
+paper table     | python3 scripts/paper/arch_table.py --check
+paper figures   | python3 scripts/paper/status_figure.py --check
+paper VNN-COMP tables | python3 scripts/paper/vnn_table.py --check
+main steps      | python3 scripts/ci/main_steps.py
+syntax forms    | python3 scripts/ci/generate_syntax_forms.py --check

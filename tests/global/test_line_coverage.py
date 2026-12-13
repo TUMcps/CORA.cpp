@@ -6,7 +6,8 @@ Syntax:
 Checks:
           gcov JSON gives executable and executed lines of src/ and include/ only; a line is executed
           if one suite ran it; the lines a branch adds are counted against the covered ones; the
-          ratchet fails below the baseline and only raises it.
+          ratchet fails below the baseline and only raises it; a change passes with 90% of its added lines covered
+          or with at most 3 of them not covered (#560).
 
 Exit code:
           0 if all pass.
@@ -72,6 +73,20 @@ class Lines(unittest.TestCase):
         git(self.root, "commit", "-q", "-am", "head")
         added = lines.added_lines("HEAD~1", self.root)
         self.assertEqual(added, {"src/a.cpp": {3, 4}})
+
+    def test_a_change_passes_by_its_share_or_by_the_allowance(self):
+        # 8 of 10 covered: below 90%, but the 2 missed lines are within the allowance of 3
+        self.assertTrue(lines.changed_passes(8, 10, 90.0, lines.MISSED_ALLOWED))
+        self.assertTrue(lines.changed_passes(7, 10, 90.0, lines.MISSED_ALLOWED))
+        # 4 missed of 10 fails; 27 of 30 passes by the share alone; 26 of 30 fails with an allowance of 2
+        self.assertFalse(lines.changed_passes(6, 10, 90.0, lines.MISSED_ALLOWED))
+        self.assertTrue(lines.changed_passes(27, 30, 90.0, 0))
+        self.assertFalse(lines.changed_passes(26, 30, 90.0, 3 - 1))
+        # a large change is bound by the share alone
+        self.assertFalse(lines.changed_passes(890, 1000, 90.0, lines.MISSED_ALLOWED))
+        self.assertTrue(lines.changed_passes(900, 1000, 90.0, lines.MISSED_ALLOWED))
+        # nothing added passes
+        self.assertTrue(lines.changed_passes(0, 0, 90.0, 0))
 
     def test_the_ratchet_fails_below_the_baseline_and_only_rises(self):
         suites = {"unit": {"src/a.cpp": ([1, 2, 3, 4], [1, 2, 3])}}
