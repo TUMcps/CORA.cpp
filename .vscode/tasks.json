@@ -56,6 +56,14 @@
             "problemMatcher": []
         },
         {
+            "label": "check before push",
+            "type": "shell",
+            "command": "scripts/with_env.sh python scripts/check_local.py",
+            "windows": { "command": "${config:coracpp.python} scripts/check_local.py" },
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
             "label": "conventions",
             "type": "shell",
             "command": "scripts/with_env.sh python tests/global/test_codingConventions.py",

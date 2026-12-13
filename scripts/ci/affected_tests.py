@@ -7,11 +7,17 @@ Syntax:
                                                                  libtorch runs (torch-tests, python-torch-tests)?
           python scripts/ci/affected_tests.py --units <base> <head>   the translation units to measure the
                                                                  changed lines with (line-coverage.yml)
+          python scripts/ci/affected_tests.py --since <base>     the files changed since <base> in the working
+                                                                 tree: committed, uncommitted and untracked
+          python scripts/ci/affected_tests.py --quick            the regex of the slow tests, for `ctest -E`
 
 Output:
           a regex such as ^(sets/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
           test), or NONE (nothing to run: the change is documentation only). --units: the library sources and
           C++ tests that are or include a changed C++ file, separated by `;` (a CMake list), or ALL or NONE.
+          --quick: `^(a|b|...)$`, the ctest names that scripts/ci/test_times.txt times at SLOW_SECONDS or more
+          (nothing matches if none is that slow). The quick selection of scripts/check_local.py is
+          `ctest -R <the selection> -E <this> -LE benchmark`; the slow tests are left to CI.
 
 Method:
           the #include graph of src/, include/, tests/ and examples/ gives, for every test and
@@ -40,8 +46,16 @@ def main():
     parser.add_argument("revisions", nargs="*", help="<base> <head>")
     parser.add_argument("--files", nargs="+", help="changed files instead of two commits")
     parser.add_argument("--torch", action="store_true", help="print true or false: do the libtorch runs apply?")
+    parser.add_argument("--since", metavar="BASE", help="print the files changed since BASE, working tree included")
+    parser.add_argument("--quick", action="store_true", help="print the regex of the slow tests (ctest -E)")
     parser.add_argument("--units", action="store_true", help="print the translation units that see a changed file")
     args = parser.parse_args()
+    if args.quick:
+        print(slow_regex())
+        return
+    if args.since:
+        print("\n".join(changed_since(args.since)))
+        return
     # the changed files: given, or the diff of two commits
     if args.files:
         changed = args.files
@@ -90,6 +104,10 @@ NO_TORCH_PATTERNS = NO_TEST_PATTERNS + (r"^scripts/(ci|coverage)/",
                                         r"^tests/global/test_[^/]+\.py$")
 
 CPP_SUFFIXES = (".cpp", ".h")
+
+SLOW_SECONDS = 10.0  # a test of at least this time (scripts/ci/test_times.txt) is not in the quick selection
+
+TIMES = "scripts/ci/test_times.txt"
 
 BACKEND_COPY = "(:[a-z]+)?"  # the suffix of a test's run on another backend (CMakeLists.txt)
 
@@ -251,6 +269,34 @@ def units(changed, files, read):
 def needs_torch(changed):
     """Does a change touch what the libtorch runs build or test (see NO_TORCH_PATTERNS)? Then CI runs them."""
     return any(not matches(NO_TORCH_PATTERNS, c) for c in changed)
+
+
+def slow_tests(path=None, limit=SLOW_SECONDS):
+    """The ctest names that the times file lists at `limit` seconds or more."""
+    names = []
+    with open(path or os.path.join(ROOT, TIMES), encoding="utf-8") as handle:
+        for line in handle:
+            fields = line.split()
+            if len(fields) == 2 and not line.startswith("#") and float(fields[0]) >= limit:
+                names.append(fields[1])
+    return names
+
+
+def slow_regex(path=None, limit=SLOW_SECONDS):
+    """A regex of exactly the slow tests (`ctest -E`); one that matches nothing if there are none."""
+    names = slow_tests(path, limit)
+    return "^(" + "|".join(re.escape(n) for n in names) + ")$" if names else "^$"
+
+
+def changed_since(base):
+    """The files that differ from the merge base with `base` in the working tree (committed and uncommitted
+    changes, deleted files included) and the untracked ones not ignored by git."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split("\n")
+
+    merge_base = git("merge-base", base, "HEAD")[0]
+    names = git("diff", "--name-only", merge_base) + git("ls-files", "--others", "--exclude-standard")
+    return sorted({n for n in names if n})
 
 
 def changed_files(base, head):

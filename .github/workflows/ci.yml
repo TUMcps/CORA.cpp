@@ -42,37 +42,13 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -m pip install --quiet pyyaml -r scripts/requirements-quality.txt
-      - name: format
-        run: python3 scripts/ci/check_format.py
-      - name: clang-format
+      # the commands live in scripts/ci/checks.txt, which scripts/check_local.py runs before a push as well
+      - name: checks (scripts/ci/checks.txt)
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-        run: python3 scripts/ci/check_quality.py format --base "$BASE"
-      - name: ruff
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-        run: python3 scripts/ci/check_quality.py lint --base "$BASE"
-      - name: layout rules
-        run: |
-          python3 tests/global/test_layout.py
-          python3 scripts/review.py --self-test
-      - name: conventions
-        run: python3 tests/global/test_coding_conventions.py
-      - name: coverage
-        run: |
-          if [ -f scripts/coverage/coverage.py ]; then python3 scripts/coverage/coverage.py --check
-            python3 scripts/coverage/coverage.py --summary >> "$GITHUB_STEP_SUMMARY"
-          else echo "scripts/coverage/coverage.py is absent: skipped"; fi
-      - name: backing report files
-        run: |
-          python3 scripts/coverage/benchmarks.py --files
-          python3 scripts/coverage/vnncomp.py --files
-      - name: paper table
-        run: python3 scripts/paper/arch_table.py --check
-      - name: paper figures
-        run: python3 scripts/paper/status_figure.py --check
-      - name: paper VNN-COMP tables
-        run: python3 scripts/paper/vnn_table.py --check
+        run: python3 scripts/check_local.py --only checks --base "$BASE"
+      - name: coverage summary
+        run: python3 scripts/coverage/coverage.py --summary >> "$GITHUB_STEP_SUMMARY"
       - name: select the affected tests
         id: select
         env:
