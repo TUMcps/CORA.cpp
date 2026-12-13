@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -260,7 +260,7 @@ void bind_algorithms(py::module_ &m) {
     // Option checks -------------------------------------------------------------------------------
 
     m.def("_did_you_mean", &did_you_mean, py::arg("name"), py::arg("known"),
-          "\" (did you mean 'x'?)\" for the closest known name, or \"\"");
+          "\"; did you mean 'x'?\" for the closest known name, or \"\"");
     m.def("_common_option", &aux_common_option, py::arg("name"),
           "The limits of a common option (TimeStep, ...) as a dict; None for another name");
     m.def("_check_option", &aux_check_option, py::arg("label"), py::arg("name"), py::arg("value"),

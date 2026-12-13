@@ -131,7 +131,7 @@ from . import dynamics, nn, plotting, sets, specification, tensor  # isort: skip
 # CORAWarnings and infos are shown in CORA's form
 _terminal.install()
 
-# An example prints its CORA START block here and its CORA END block on exit.
+# An example prints its opening "CORA info (example):" block here and its closing one on exit.
 banner.install(current_backend, version)
 
 __all__ = [

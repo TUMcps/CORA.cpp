@@ -37,7 +37,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA chooses its methods by fixed strings.
@@ -301,8 +301,10 @@ std::string RegistryBase::unknown(const Owner &owner, const std::string &name) c
     // 1. the names there are
     const std::vector<std::string> known = names(owner);
     // 2. result: the name, the closest one and all of them
-    return "unknown " + noun_ + " '" + name + "' of " + owner.name() + did_you_mean(name, known) +
-           (known.empty() ? "; none is registered" : "; use " + aux_quoted(known));
+    const std::string hint = did_you_mean(name, known);
+    return "unknown " + noun_ + " '" + name + "' of " + owner.name() + hint +
+           (known.empty() ? "; none is registered"
+                          : (hint.empty() ? "; use " : " Use ") + aux_quoted(known));
 }
 
 

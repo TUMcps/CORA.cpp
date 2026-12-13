@@ -26,10 +26,10 @@ const std::vector<std::string> kNames{"time_step", "t_final", "taylor_terms"};
 
 /// A name one letter off is answered with the closest candidate.
 void names_the_closest_candidate() {
-    check(did_you_mean("time_stp", kNames) == " (did you mean 'time_step'?)", "one letter missing");
-    check(did_you_mean("t_finl", kNames) == " (did you mean 't_final'?)", "another candidate");
-    check(did_you_mean("taylor_term", kNames) == " (did you mean 'taylor_terms'?)", "a plural");
-    check(did_you_mean("time_step", kNames) == " (did you mean 'time_step'?)", "an exact name");
+    check(did_you_mean("time_stp", kNames) == "; did you mean 'time_step'?", "one letter missing");
+    check(did_you_mean("t_finl", kNames) == "; did you mean 't_final'?", "another candidate");
+    check(did_you_mean("taylor_term", kNames) == "; did you mean 'taylor_terms'?", "a plural");
+    check(did_you_mean("time_step", kNames) == "; did you mean 'time_step'?", "an exact name");
 }
 
 /// A name far from every candidate, or without candidates, gets no hint.

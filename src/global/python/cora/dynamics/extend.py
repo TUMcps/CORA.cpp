@@ -35,7 +35,7 @@ its options.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   11-December-2026
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -113,9 +113,10 @@ class Algorithm:
         known = [o.name for o in self.options]
         for key in options:
             if key not in known:
-                _cora._fail(f"{label}: unknown option '{key}'" + _cora._did_you_mean(key, known)
-                            + (f"; the options are {', '.join(known)}" if known
-                               else "; it has no options"), True)
+                hint = _cora._did_you_mean(key, known)
+                _cora._fail(f"{label}: unknown option '{key}'" + hint
+                            + ((" The" if hint else "; the") + f" options are {', '.join(known)}"
+                               if known else "; it has no options"), True)
         out = {}
         for o in self.options:
             if o.name in options:

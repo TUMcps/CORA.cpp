@@ -588,8 +588,8 @@ std::vector<OptionInfo> describe_fields() {
     return infos;
 }
 
-/// " (did you mean 'x'?)" for the candidate closest to `name` by edit distance, if one is close
-/// enough, else "".
+/// The hint that names the candidate closest to `name` by edit distance, if one is close enough
+/// (options.cpp has its form), else "".
 std::string did_you_mean(const std::string &name, const std::vector<std::string> &candidates);
 
 } // namespace cora

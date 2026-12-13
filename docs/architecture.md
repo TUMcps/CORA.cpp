@@ -92,6 +92,11 @@ never holds colour.
   scope or with `CORA_VERBOSE`; the most specific setting wins. Python routes infos and results
   through the `logging` logger of the call, a child of `cora` named by it
   (`logging.getLogger("cora").getChild("LinearSys.reach")`).
+- `cora.help` uses the same looks on a terminal: names and calls in the blue of infos, the labels
+  of sections and the names of arguments bold, the notes (optional, defaults) dimmed; plain in a pipe,
+  with `NO_COLOR` and in a notebook. Which part is which comes from the marks that
+  `scripts/gen_docs.cpp` writes from the layout of the docstrings, never from the rendered text;
+  Python's pages write the calls of Syntax in Python (`src/global/help_style.cpp`).
 - Files: `include/cora/global/terminal.h`, `verbose.h`, `message.h`, `src/global/terminal.cpp`,
   `src/global/verbose.cpp`, `src/global/python/cora/_terminal.py`.
 

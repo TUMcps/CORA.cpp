@@ -18,7 +18,7 @@ import *`.
 
 # Authors:       Claude Opus 5.5
 # Written:       09-December-2026
-# Last update:   ---
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -54,7 +54,7 @@ class Help:
 
     def __call__(self, name=None, argument=None, entry=None):
         """Prints the page (see the description of cora.help)."""
-        print(_cora._help_text(_name_of(name), argument or "", entry or "", _width()), end="")
+        print(_cora._help_text(_name_of(name), argument or "", entry or "", _width(), True), end="")
 
     def __repr__(self):
         return ('Type cora.help() for an overview, cora.help("Zonotope") for a class or function, '

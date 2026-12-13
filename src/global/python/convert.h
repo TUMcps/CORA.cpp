@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -521,7 +521,8 @@ inline std::string unknown_algorithm(const std::string &name,
     for (const std::string &k : known) {
         list += (list.empty() ? "'" : ", '") + k + "'";
     }
-    return "unknown alg '" + name + "'" + did_you_mean(name, known) + "; use " + list;
+    const std::string hint = did_you_mean(name, known);
+    return "unknown alg '" + name + "'" + hint + (hint.empty() ? "; use " : " Use ") + list;
 }
 
 /// The position of `value` among the `choices` of an option given as a string; Error::wrong_value
@@ -536,8 +537,9 @@ inline std::size_t choice_of(const std::string &option, const std::string &value
     for (const std::string &c : choices) {
         list += (list.empty() ? "'" : ", '") + c + "'";
     }
-    CORA_FAIL(Error::wrong_value, "'" + value + "' is not an option of " + option +
-                                      did_you_mean(value, choices) + "; use " + list);
+    const std::string hint = did_you_mean(value, choices);
+    CORA_FAIL(Error::wrong_value, "'" + value + "' is not an option of " + option + hint +
+                                      (hint.empty() ? "; use " : " Use ") + list);
 }
 
 // NOLINTEND(backend,clones)

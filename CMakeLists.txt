@@ -323,7 +323,7 @@ endforeach()
 
 # ------------------------------------------ examples ----------------------------------------------
 # One small file per topic in examples/cpp; the ones that name libtorch types need it. Every example
-# starts with the CORA START block: it is injected here, not written in each file.
+# starts with its "CORA info (example):" block: it is injected here, not written in each file.
 
 file(GLOB example_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/examples/cpp/example_*.cpp")
 foreach(source IN LISTS example_sources)

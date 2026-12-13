@@ -112,9 +112,10 @@ std::size_t choice_index(const std::string &label, const std::string &name,
         return static_cast<std::size_t>(found - choices.begin());
     }
     // 4. else refused, with the closest one and all of them
+    const std::string hint = did_you_mean(text, choices);
     CORA_FAIL_HELP(Error::wrong_value,
-                   label + ": the option '" + name + "' is not '" + text + "'" +
-                       did_you_mean(text, choices) + "; use " + aux_quoted(choices),
+                   label + ": the option '" + name + "' is not '" + text + "'" + hint +
+                       (hint.empty() ? "; use " : " Use ") + aux_quoted(choices),
                    aux_topic(label));
 }
 

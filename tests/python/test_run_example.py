@@ -35,10 +35,10 @@ class RunExample(unittest.TestCase):
             result = run(path)
         # the block markers and the header frame the output of the example
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("CORA START", result.stdout)
-        self.assertIn(" | example_run_check.py | default backend:", result.stdout)
+        self.assertIn("CORA info (example):", result.stdout)
+        self.assertIn("example_run_check.py \u00b7 CORA++ ", result.stdout)
         self.assertIn("example body", result.stdout)
-        self.assertIn("CORA END", result.stdout)
+        self.assertIn("example_run_check.py done in ", result.stdout)
 
     @unittest.skipUnless(CONFIGURED, "no configured CORACPP_BUILD to build the examples in")
     def test_a_failing_python_example_fails(self):
@@ -60,9 +60,9 @@ class RunExample(unittest.TestCase):
     def test_a_cpp_example_is_built_and_run(self):
         result = run(os.path.join(ROOT, "examples", "cpp", "example_linear_reach_03_specification.cpp"))
         self.assertEqual(result.returncode, 0, result.stderr)
-        header = " | example_linear_reach_03_specification.cpp | default backend:"
+        header = "example_linear_reach_03_specification.cpp \u00b7 CORA++ "
         self.assertIn(header, result.stdout)
-        self.assertIn("CORA END", result.stdout)
+        self.assertIn("example_linear_reach_03_specification.cpp done in ", result.stdout)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

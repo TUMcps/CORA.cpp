@@ -93,6 +93,14 @@ class Pages(unittest.TestCase):
         Z = Zonotope(np.zeros(2), np.eye(2))
         self.assertEqual(text, printed(Z.reduce))
 
+    def test_the_syntax_is_written_in_python(self):
+        # a typed declaration, a designated initializer and name-value pairs in Python's form
+        text = printed(LinearSys.reach)
+        self.assertIn("R = sys.reach(problem, alg.Standard(time_step=0.01))\n", text)
+        self.assertIn('R = sys.reach(problem, "standard", {"time_step": 0.01})\n', text)
+        self.assertNotIn("ReachSet<>", text)
+        self.assertNotIn("\x1b[", text)  # plain, as printed into a pipe
+
     # an instance names its class; a group counts own and inherited members
     def test_a_class_with_its_groups(self):
         Z = Zonotope(np.zeros(2), np.eye(2))

@@ -6,7 +6,7 @@ Syntax:
 Checks:
           on a small fake repository with one header, one source file and one binding: a documented class, constructor,
           method with two overloads, property, enum, free function and class of namespace lean give their records
-          (name, parent, kind, module, bases, comment, block, signature, bound); a docstring constant is named
+          (name, parent, kind, module, bases, comment, block, marks, signature, bound); a docstring constant is named
           <Class>_<name> with _2 for the second declaration; a `///<` comment wins over the one above and
           continues over the lines below; the comment of a private member is not read; a binding that names a
           constant without a commented declaration is refused; an unchanged file is not written again.
@@ -15,9 +15,9 @@ Exit code:
           0 if all pass.
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       10-December-2026
-# Last update:   ---
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -56,7 +56,7 @@ class GenDocs(unittest.TestCase):
             return f.read()
 
     def records(self):
-        """{"name (kind)": [[the nine text fields and the flag of a record] ...]} of doc_records.cpp."""
+        """{"name (kind)": [[the ten text fields and the flag of a record] ...]} of doc_records.cpp."""
         text = self.generated("global/doc_records.cpp")
         found = {}
         for name, body in re.findall(r"    // (.+? \(\w+\))\n    \{\n(.*?)\},\n", text, re.S):
@@ -75,25 +75,29 @@ class GenDocs(unittest.TestCase):
     def test_the_records_of_a_class_and_its_members(self):
         self.assertEqual(self.run_program().returncode, 0)
         records = self.records()
-        # name, parent, kind, module, group, bases, comment, block, signature, bound
+        # name, parent, kind, module, group, bases, comment, block, marks, signature, bound
         self.assertEqual(records["Foo (class)"][0][:7], ["Foo", "", "class", "sets", "", "Base,Other", "A foo."])
         self.assertEqual(records["Foo.Foo (constructor)"][0][6], "A foo of a size.")
-        self.assertEqual(records["Foo.Foo (constructor)"][0][8], "(int64_t)")
+        self.assertEqual(records["Foo.Foo (constructor)"][0][9], "(int64_t)")
         plus = records["Foo.plus (method)"]
         self.assertEqual([p[6] for p in plus], ["The sum with an integer.", "The sum with a double."])
-        self.assertEqual([p[8] for p in plus], ["(int)", "(double, std::string)"])
+        self.assertEqual([p[9] for p in plus], ["(int)", "(double, std::string)"])
         self.assertIn("Syntax:", plus[0][7])
         # the block of a file is on the first overload only; the binding names Foo_plus, so the name is bound
         self.assertEqual(plus[1][7], "")
-        self.assertEqual(plus[0][9], "true")
+        self.assertEqual(plus[0][10], "true")
+        # the marks of the block: the name code, the label of a section bold, one line of marks per line
+        self.assertTrue(plus[0][8].startswith("k0-"))
+        self.assertIn("\nb0-7\n", plus[0][8])
+        self.assertEqual(plus[0][8].count("\n"), plus[0][7].count("\n"))
         # a ///< comment goes on over the lines of ///< below it
         size = "The size, on the line after the comment that continues it."
         self.assertEqual(records["Foo.size (property)"][0][6], size)
         self.assertEqual(records["Foo.Kind (class)"][0][6], "The kinds.")
         # the free function has the types of its parameters, without const and &
-        self.assertEqual(records["free_fn (function)"][0][8], "(Foo, int)")
+        self.assertEqual(records["free_fn (function)"][0][9], "(Foo, int)")
         self.assertEqual(records["lean.Vertices (class)"][0][6], "The vertices of a set.")
-        self.assertEqual(records["Foo.operator+ (operator)"][0][8], "(int)")
+        self.assertEqual(records["Foo.operator+ (operator)"][0][9], "(int)")
 
     def test_nothing_private_is_a_record(self):
         # the private method of the fake class is in no record

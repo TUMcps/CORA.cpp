@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -21,6 +21,7 @@
 #include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
+#include "cora/global/terminal.h"
 #include "global/help_text.h"
 #include "global/python/bindings/bindings.h"
 
@@ -110,7 +111,9 @@ auto aux_choices_contains(const Choices &c, const std::string &name) {
 
 /// The Python function `_help_text`.
 auto aux_help_text(const std::string &name, const std::string &argument, const std::string &entry,
-                   std::size_t width) {
+                   std::size_t width, bool styled) {
+    const cora::detail::HelpStyleScope scope(styled ? terminal::style(terminal::Stream::out)
+                                                    : terminal::Style{0, true, false});
     return help_text(name, argument, entry, Language::python, width);
 }
 
@@ -166,7 +169,8 @@ void bind_help(py::module_ &m) {
     // Functions -----------------------------------------------------------------------------------
 
     m.def("_help_text", &aux_help_text, py::arg("name") = "", py::arg("argument") = "",
-          py::arg("entry") = "", py::arg("width") = 0, "The page of cora.help with Python's calls");
+          py::arg("entry") = "", py::arg("width") = 0, py::arg("styled") = false,
+          "The page of cora.help with Python's calls; in the looks of sys.stdout if styled");
     m.def("_choices", &aux_choices, py::arg("name"), py::arg("argument") = "",
           "The table of cora.choices");
     m.def("_help_names", &help_names, "Every name that cora.help takes");

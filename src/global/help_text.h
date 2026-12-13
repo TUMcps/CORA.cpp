@@ -20,6 +20,7 @@
 
 #include "cora/global/help.h"
 #include "cora/global/registry.h"
+#include "cora/global/terminal.h"
 #include "global/doc_index.h"
 
 #include <cstddef>
@@ -124,6 +125,36 @@ std::string function_argument(Language language, const std::string &function);
 
 /// The version of the library, "v2027.0.0".
 std::string version_text();
+
+/// The style of the pages of help written on this thread while it lives (help_style.cpp); plain
+/// with Unicode outside of one.
+class HelpStyleScope {
+  public:
+    /// Writes the pages in `style` until the scope ends.
+    explicit HelpStyleScope(const terminal::Style &style);
+    /// The style before.
+    ~HelpStyleScope();
+    /// A scope is not copied.
+    HelpStyleScope(const HelpStyleScope &) = delete;
+    /// A scope is not assigned.
+    HelpStyleScope &operator=(const HelpStyleScope &) = delete;
+
+  private:
+    terminal::Style previous_;
+};
+
+/// The style of the page being written.
+const terminal::Style &help_style();
+
+/// The text in a look of the page's style: Role::code, Role::bold or Role::dim.
+std::string help_paint(const std::string &text, terminal::Role role);
+
+/// A line of Syntax in Python: `Zonotope Z(c, G);` is `Z = Zonotope(c, G)`.
+std::string python_syntax(const std::string &line);
+
+/// A documentation block in the looks of its marks (DocRecord::marks), its calls of Syntax in
+/// the language.
+std::string styled_block(const std::string &block, const std::string &marks, Language language);
 
 } // namespace cora::detail
 

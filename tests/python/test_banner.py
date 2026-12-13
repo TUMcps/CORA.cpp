@@ -1,9 +1,9 @@
-"""test_banner - the CORA START and CORA END blocks of the Python examples
+"""test_banner - the two "CORA info (example):" blocks of the Python examples
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       29-September-2026
-# Last update:   ---
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -18,29 +18,27 @@ import cora
 
 
 class Banner(unittest.TestCase):
-    # the START block names the version, the example and the backend; the END block the runtime
+    # the opening block names the example, version, backend and threads; the closing one the time
     def test_an_example_prints_header_and_footer(self):
         out = run("example_banner_check.py", "print('body')").stdout
-        self.assertIn("CORA START", out)
-        start = f"CORA.cpp {cora.version()} | example_banner_check.py | default backend: "
-        self.assertIn(start + cora.current_backend(), out)
+        start = (f"CORA info (example):\n\u2570 example_banner_check.py \u00b7 CORA++ {cora.version()}"
+                 f" \u00b7 backend {cora.current_backend()} \u00b7 ")
+        self.assertTrue(out.startswith(start), out)
         self.assertIn("body", out)
-        self.assertIn("CORA END", out)
-        self.assertIn("CORA.cpp | example_banner_check.py | runtime: ", out)
-        self.assertLess(out.index("CORA START"), out.index("body"))
-        self.assertLess(out.index("body"), out.index("CORA END"))
+        self.assertIn("example_banner_check.py done in ", out)
+        self.assertLess(out.index("body"), out.index("done in"))
 
-    def test_the_blocks_are_as_wide_as_the_cpp_ones(self):
-        lines = run("example_banner_check.py", "").stdout.splitlines()
-        self.assertTrue(all(len(line) == 70 for line in lines if line.startswith("=")))
+    def test_the_banner_can_be_switched_off(self):
+        out = run("example_banner_check.py", "print('body')", CORA_VERBOSE="banner=0").stdout
+        self.assertEqual(out, "body\n")
 
     def test_another_script_prints_nothing(self):
         self.assertEqual(run("analysis.py", "print('only this')").stdout, "only this\n")
 
     def test_an_example_that_fails_prints_no_footer(self):
         result = run("example_banner_fails.py", "raise RuntimeError('broken on purpose')")
-        self.assertIn("CORA START", result.stdout)
-        self.assertNotIn("CORA END", result.stdout)
+        self.assertIn("CORA info (example):", result.stdout)
+        self.assertNotIn("done in", result.stdout)
         self.assertIn("broken on purpose", result.stderr)
 
 
@@ -49,13 +47,13 @@ class Banner(unittest.TestCase):
 PACKAGE_PARENT = os.path.dirname(os.path.dirname(os.path.abspath(cora.__file__)))
 
 
-def run(name, code):
+def run(name, code, **env_vars):
     """Runs a script called `name` that imports cora and then executes `code`; returns the result."""
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, name)
         with open(path, "w", encoding="utf-8") as f:
             f.write("import cora\n" + code + "\n")
-        env = dict(os.environ, PYTHONPATH=PACKAGE_PARENT)
+        env = dict(os.environ, PYTHONPATH=PACKAGE_PARENT, PYTHONIOENCODING="utf-8", **env_vars)
         return subprocess.run([sys.executable, path], capture_output=True, text=True, env=env)
 
 

@@ -464,8 +464,9 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 
 ## Examples
 
-CMake compiles every C++ example with `-include cora/global/banner.h`, which prints the
-`CORA START` block before `main` and a `CORA END` block after it; an example does not include or call it.
+CMake compiles every C++ example with `-include cora/global/banner.h`, which prints a
+`CORA info (example):` block before `main` and another after it; an example does not include or
+call it. Both are verbose output of the kind `banner` (`CORA_VERBOSE=banner=0` switches them off).
 
 ## Terminal output
 

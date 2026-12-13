@@ -29,7 +29,6 @@
 #include "cora/global/registry.h"
 #include "cora/global/table.h"
 #include "cora/global/tensor/backend_registry.h"
-#include "cora/global/terminal.h"
 #include "cora/global/version.h"
 #include "global/doc_index.h"
 
@@ -518,8 +517,8 @@ std::string table(const std::string &title, const std::vector<std::string> &head
     }
     // 3. closed by the summary, else a rule
     t.print_footer(summary);
-    // 4. result: the whole table, plain
-    return t.text(terminal::Style{0, true, false});
+    // 4. result: the whole table, in the style of the page
+    return t.text(help_style());
 }
 
 std::string html_table(const std::vector<std::string> &header,
@@ -560,9 +559,8 @@ std::string function_argument(Language language, const std::string &function) {
 
 void refuse_name(const std::string &who, const std::string &name, const std::string &what,
                  const std::vector<std::string> &known) {
-    // 1. the closest name, in double quotes: " (did you mean 'x'?)" becomes "; did you mean "x"?"
+    // 1. the closest name, in double quotes: "; did you mean "x"?"
     std::string hint = did_you_mean(name, known);
-    hint = hint.empty() ? "" : "; " + hint.substr(2, hint.size() - 3);
     std::replace(hint.begin(), hint.end(), '\'', '"');
     // 2. the list, unless it is long
     const std::string tail = known.size() <= 30 ? ". Use one of: " + aux_joined(known) : "";

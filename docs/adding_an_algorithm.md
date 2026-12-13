@@ -112,7 +112,7 @@ The messages are CORA's errors, as for the built-in algorithms:
 
 ```
 LinearSys.reach("my_euler"): time_step must be positive and finite, got 0; e.g. my_euler(time_step=0.01)
-LinearSys.reach("my_euler"): unknown option 'time_stp' (did you mean 'time_step'?); the options are ...
+LinearSys.reach("my_euler"): unknown option 'time_stp'; did you mean 'time_step'?; the options are ...
 LinearSys.reach("my_euler"): time_step must be positive and at most t_final (1.2), got 2.
   Use a smaller time_step, e.g. time_step=0.01, or a larger t_final.
 ```

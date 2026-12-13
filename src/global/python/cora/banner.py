@@ -1,17 +1,20 @@
-"""banner - the CORA START and CORA END blocks that every Python example prints
+"""banner - the two "CORA info (example):" blocks that every Python example prints
 
 `import cora` calls `install()`; when the script being run is an example (a file named
-`example_*.py`), the START block is printed at once and the END block when the interpreter exits.
-The examples contain no code for it. A script that ends on an exception prints no END block, as
-the C++ examples (cora/global/banner.h) do not either.
+`example_*.py`), the opening block is printed at once and the closing one when the interpreter
+exits. The examples contain no code for it. A script that ends on an exception prints no closing
+block, as the C++ examples (cora/global/banner.h) do not either. Both are infos of the library
+(verbose output of the kind "banner"), switched off like any other: CORA_VERBOSE=banner=0.
 
-    ==== CORA START ====   CORA.cpp <version> | <example> | default backend: <name>
-    ==== CORA END ====     CORA.cpp | <example> | runtime: <seconds>
+    CORA info (example):
+    ╰ <example> · CORA++ <version> · backend <name> · <n> threads
+    CORA info (example):
+    ╰ <example> done in <seconds> s
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   09-December-2026
+# Last update:   13-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -21,25 +24,19 @@ import os
 import sys
 import time
 
-
-def block(title):
-    """A line of `=` of the block's width with the title in its middle."""
-    text = f" {title} "
-    left = (WIDTH - len(text)) // 2
-    return "=" * left + text + "=" * (WIDTH - left - len(text))
+from . import _cora
 
 
 def install(backend_name, version):
-    """Prints the START block now and registers the END block, if an example is running."""
+    """Prints the opening block now and registers the closing one, if an example is running."""
     main = getattr(sys.modules.get("__main__"), "__file__", None)
     program = os.path.basename(main) if main else ""
     if not program.startswith("example_"):
         return
     start = time.perf_counter()
     failed = []
-    print(block("CORA START"))
-    print(f"CORA.cpp {version()} | {program} | default backend: {backend_name()}")
-    print("=" * WIDTH + "\n", flush=True)
+    _cora._print_info("example", f"{program} \u00b7 CORA++ {version()} \u00b7 backend "
+                      f"{backend_name()} \u00b7 {_cora.num_threads()} threads", "banner")
 
     hook = sys.excepthook
 
@@ -51,15 +48,9 @@ def install(backend_name, version):
 
     def footer():
         if not failed:
-            print("\n" + block("CORA END"))
-            print(f"CORA.cpp | {program} | runtime: {time.perf_counter() - start:.6g} s")
-            print("=" * WIDTH, flush=True)
+            _cora._print_info("example", f"{program} done in {time.perf_counter() - start:.3g} s",
+                              "banner")
 
     atexit.register(footer)
-
-
-# -----------------------------------------  AUXILIARY  ------------------------------------------ #
-
-WIDTH = 70
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #
