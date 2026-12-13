@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   11-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -163,9 +163,9 @@ struct Writer {
         joint_entries.emplace_back(image, label);
         joint_looks.push_back(look);
         if (other_look && warned.insert(label).second) {
-            warn("CORA:plot", "the label '" + label +
-                                  "' stands for different looks; give "
-                                  "them different labels");
+            warn(Warning::ambiguous_label, "the label '" + label +
+                                               "' stands for different looks; give "
+                                               "them different labels");
         }
     }
 

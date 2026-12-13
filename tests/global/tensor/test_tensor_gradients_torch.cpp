@@ -12,6 +12,7 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
@@ -28,12 +29,11 @@ using test::check;
 int main() {
     const BackendScope scope("torch");
     int warnings = 0;
-    const WarningHandler previous =
-        set_warning_handler([&](const std::string &id, const std::string &) {
-            if (id == "CORA:notDifferentiable") {
-                ++warnings;
-            }
-        });
+    const WarningHandler previous = set_warning_handler([&](const Message &warning) {
+        if (warning.id == "notDifferentiable") {
+            ++warnings;
+        }
+    });
     const Tensor x = from_torch(torch::randn({3, 4}, torch::kDouble).requires_grad_(true));
     check(x.requires_grad(), "a tensor that needs gradients");
     const Tensor order = x.argsort(-1);

@@ -24,9 +24,9 @@
 //
 // See also: ops.def, tensor.h, docs/tensor.md
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
@@ -104,7 +104,7 @@ Tensor detail::without_gradient(TensorOp op, const Tensor &t, const std::source_
     }
     // 4. else it warns once
     if (!aux_warned[static_cast<std::size_t>(op)].exchange(true)) {
-        warn("CORA:notDifferentiable", message, where);
+        warn(Warning::not_differentiable, message, where);
     }
     // 5. the tensor without gradient
     return t.detach();

@@ -18,6 +18,7 @@
 
 #include "cora/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "global/help_text.h"

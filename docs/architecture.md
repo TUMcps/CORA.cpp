@@ -63,21 +63,51 @@ then calls the unchecked implementation. For a set operation that is the protect
 **Errors with CORA's identifiers.**
 - `cora::Error` (a `std::runtime_error`) carries one of CORA's identifiers (`Error::Id`) in
   CORA's order: `wrong_value` is `CORA:wrongValue`, `noops` is `CORA:noops`, and so on.
-  `what()` starts with the identifier, as MATLAB shows it (`CORA:wrongValue: LinearSys.reach: unknown alg ...`), so
-  that a program that prints what() of a `std::exception` shows where the error came from;
-  `message()` is the text alone and `identifier()` the identifier. A caller that tells errors
-  apart uses `id()`, never the text. Two identifiers are CORA.cpp's own (`deadline`,
-  `out_of_float_range`), which the verifier recognizes.
+  `what()` is the block a terminal shows, without colour: `CORA error (wrongValue):` and the
+  text under it (`╰ LinearSys.reach: unknown alg ...`), so that a program that prints what() of a
+  `std::exception` shows where the error came from; `message()` is the text on one line and
+  `identifier()` the identifier. A caller that tells errors apart uses `id()`, never the text. Two
+  identifiers are CORA.cpp's own (`deadline`, `out_of_float_range`), which the verifier recognizes.
 - Python gets one class per identifier in `cora.errors`. Each derives from `cora.CORAError` and
   from the matching builtin: `DimensionMismatch` is a `ValueError`, `RedundantNameValuePair` a
-  `TypeError`. Existing `except ValueError` code keeps working.
-- Warnings go through one hook (`set_warning_handler`, by default one line on stderr,
-  `CORA warning: Zonotope.mink_diff: ...`), which Python sets to `warnings.warn` with
-  `cora.CORAWarning`. The hook gets the identifier (`CORA:contSet`) as its own argument; the text
-  holds only the names and the message, so Python filters on the category or the names:
-  `warnings.filterwarnings("ignore", message="Zonotope.mink_diff", category=cora.CORAWarning)`.
-- Files: `include/cora/global/error.h`, `src/global/error.cpp`,
+  `TypeError`. Existing `except ValueError` code keeps working. `str(e)` is the one line.
+- Warnings have kinds (`Warning::Id`, the rows of `warnings.def`: `approximation`, `tolerance`,
+  `unsound`, ...), never areas: `warn(Warning::approximation, "...")`, so that a typo does not
+  compile. They go through one hook (`set_warning_handler`, which gets the record; by default the
+  block `CORA warning (approximation):` on stderr), which Python sets to `warnings.warn` with the
+  `cora.CORAWarning` subclass of the kind: `warnings.filterwarnings("ignore",
+  category=cora.errors.ApproximationWarning)`, or on the names, `message="Zonotope.mink_diff"`.
+- Files: `include/cora/global/error.h`, `errors.def`, `warnings.def`, `src/global/error.cpp`,
   `src/global/python/cora/errors.py`.
+
+**One terminal style for everything CORA++ prints.** Errors, warnings, infos, tables and results
+share one form: a header line `CORA <kind> (<id>):`, then the lines of the message, each after a
+grey `│ `, the last after `╰ ` (`| ` and `` ` `` where the stream cannot encode them). Colour is
+only on the header (error `#FF3300`, warning `#FFAE4C`, info and table `#4596FF`, results in the
+plots' safe, unsafe and unknown colours; darker on a light terminal) and only where the stream is
+a terminal, `NO_COLOR` is unset and `TERM` is not `dumb`, or `FORCE_COLOR` is set. The text itself
+never holds colour.
+- Verbose output (infos, tables, progress, results, the examples' banner) can be switched off per
+  call (the `verbose` of its options), per function by its call name, per kind, globally, in a
+  scope or with `CORA_VERBOSE`; the most specific setting wins. Python routes infos and results
+  through the `logging` logger of the call, a child of `cora` named by it
+  (`logging.getLogger("cora").getChild("LinearSys.reach")`).
+- Files: `include/cora/global/terminal.h`, `verbose.h`, `message.h`, `src/global/terminal.cpp`,
+  `src/global/verbose.cpp`, `src/global/python/cora/_terminal.py`.
+
+**AI-native.** Everything CORA++ shows people is first data that a program, or an AI through the
+MCP server, reads as easily as a person reads `cora.help`.
+- A message is a record `{kind, id, call, inner_call, text, help}` (`cora::Message`;
+  `e.record()` in C++, the attributes `e.id`, `e.call`, ... in Python, the same on a warning); a
+  table gives its header and rows. The coloured block is one rendering; `set_output("json")` (or
+  `CORA_OUTPUT=json`) prints one JSON object per line instead, without colour.
+- Names are stable: one spelling of a function (`LinearSys.reach`), fixed ids of errors and
+  warnings. Every id has its description in the meaning column of `errors.def` and
+  `warnings.def`, from which the enums, the Python classes and the records are generated; a test
+  refuses an id without one.
+- Every fact has one source; whatever else shows it is generated from that source (the docstrings
+  through `scripts/gen_docs.cpp`, the `.def` tables, the registries), never written twice.
+- An error leads somewhere: it names the call and ends with its help call.
 
 **One registry for the binary operations.** plus, intersect (CORA's `and`), unite (`or`),
 convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of both operands.

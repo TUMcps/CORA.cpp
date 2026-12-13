@@ -84,6 +84,7 @@ def main():
     check_algorithms_registered(issues_by_file)
     check_algorithms_by_name(issues_by_file)
     check_message_names(issues_by_file)
+    check_id_descriptions(issues_by_file)
     check_call_classes(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
@@ -1275,10 +1276,10 @@ def check_algorithms_registered(issues_by_file):
 def check_message_names(issues_by_file):
     """A message of CORA_FAIL, CORA_FAIL_AT or warn holds only its text: the names of the call
     ("LinearSys.reach: ") are put in front automatically (error.h), so no literal starts with one."""
-    call = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+    call = re.compile(r"\b(?:CORA_FAIL(?:_AT|_HELP)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*Warning::\w+\s*,)"
                       r"[\s(]*(?:std::string\()?\"([A-Za-z_][\w:.]*(?:\(\))?): ")
     # a name in a variable as well (not `who`, help's spelling, nor `label`, a name of options)
-    named = re.compile(r"\b(?:CORA_FAIL(?:_AT)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*\"[^\"]*\"\s*,)"
+    named = re.compile(r"\b(?:CORA_FAIL(?:_AT|_HELP)?\s*\(\s*[\w:]+\s*,|\bwarn\s*\(\s*Warning::\w+\s*,)"
                        r"[\s(]*(?:std::string\()?((?!who\b|label\b)[A-Za-z_][\w.]*(?:\(\))?)\)? \+ \": ")
     for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
         text = "\n".join(read_lines(path))
@@ -1287,6 +1288,22 @@ def check_message_names(issues_by_file):
             issues_by_file.setdefault(rel(path), []).append(
                 f"line {line}: the message starts with the name '{found.group(1)}: '; the name is "
                 "put in front automatically, so leave it out")
+
+
+def check_id_descriptions(issues_by_file):
+    """Every row of errors.def and warnings.def has its one-line description (the meaning column),
+    which help, the records and the Python classes show: the one source of it."""
+    row = re.compile(r'^CORA_(?:ERROR|WARNING)\((\w+),\s*"[^"]*",\s*"([^"]*)"\)', re.M)
+    for name in ("errors.def", "warnings.def"):
+        path = os.path.join(ROOT, "include", "cora", "global", name)
+        text = "\n".join(read_lines(path))
+        rows = row.findall(text)
+        if len(rows) != len(re.findall(r"^CORA_(?:ERROR|WARNING)\(", text, re.M)):
+            issues_by_file.setdefault(rel(path), []).append("a row is not (name, \"id\", \"meaning\")")
+        for ident, meaning in rows:
+            if len(meaning.split()) < 3:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"{ident} has no description of at least three words")
 
 
 def check_call_classes(issues_by_file):

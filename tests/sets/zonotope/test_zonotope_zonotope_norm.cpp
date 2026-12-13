@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -85,8 +86,7 @@ void checks_and_their_switch() {
     check(test::raises([&] { Z.zonotope_norm(vec({1.0, 0.0, 0.0})); }, Error::dimension_mismatch),
           "zonotope_norm: a point of dimension 3");
     int warnings = 0;
-    const WarningHandler previous =
-        set_warning_handler([&](const std::string &, const std::string &) { ++warnings; });
+    const WarningHandler previous = set_warning_handler([&](const Message &) { ++warnings; });
     Zonotope(vec({1.0, 0.0}), Tensor({{1.0, 0.0}})).zonotope_norm_minimizer(vec({1.0, 0.0}));
     Z.zonotope_norm_minimizer(vec({1.0, 0.0}));
     set_warning_handler(previous);

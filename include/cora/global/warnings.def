@@ -1,0 +1,27 @@
+// warnings - the table of cora::Warning identifiers: C++ name, identifier, what it means
+//
+// One row per kind of warning: CORA_WARNING(name, identifier, meaning). error.h turns the rows into
+// the enum Warning::Id, error.cpp into the table of names, the Python package into one CORAWarning
+// subclass per row. The meaning is the one-line description that help, the JSON records and the
+// MCP server show; tests/global/test_error.cpp refuses a row without one.
+
+// Authors:       Claude Opus 5.5
+// Written:       13-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB's CORAwarning names the area of a warning ('CORA:contSet'), not its kind.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+CORA_WARNING(approximation, "CORA:approximation", "an operand or result was enclosed by a coarser set to go on")
+CORA_WARNING(unreliable, "CORA:unreliable", "a result may be wrong for this input; the message says why")
+CORA_WARNING(ignored_input, "CORA:ignoredInput", "a part of the input was not used")
+CORA_WARNING(tolerance, "CORA:tolerance", "a computed error exceeds the tolerance that was asked for")
+CORA_WARNING(unsound, "CORA:unsound", "the result holds without a guarantee (no outward rounding)")
+CORA_WARNING(fallback, "CORA:fallback", "what was asked for is missing; something close to it was used")
+CORA_WARNING(ambiguous_label, "CORA:ambiguousLabel", "one legend label stands for different looks")
+CORA_WARNING(not_differentiable, "CORA:notDifferentiable", "a gradient was taken where the function has none")
+CORA_WARNING(deprecated, "CORA:deprecated", "the function or option will be removed; the message names the replacement")
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

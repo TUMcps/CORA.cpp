@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -38,6 +38,9 @@ std::vector<const DocRecord *> members_of(const std::string &parent);
 
 /// The record of a class, null if the name is none.
 const DocRecord *class_record(const std::string &name);
+
+/// Whether help has a page of the name as it is written ("LinearSys.reach", "Zonotope").
+bool has_page(const std::string &name);
 
 /// The modules that help knows: "sets", "dynamics", "dynamics.alg", ...
 std::vector<std::string> modules();

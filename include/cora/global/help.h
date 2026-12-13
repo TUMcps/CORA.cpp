@@ -46,7 +46,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -55,6 +55,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/message.h"
 #include "cora/global/registry.h"
 
 #include <cstddef>
@@ -63,14 +64,6 @@
 #include <vector>
 
 namespace cora {
-
-/// The language whose call forms, type names and literals a text uses.
-enum class Language {
-    /// C++: sys.reach(problem, alg::Standard{...}), double, true.
-    cpp,
-    /// Python: sys.reach(X0, alg="standard"), float, True.
-    python,
-};
 
 /// The entries of one table: the choices of an argument, or a group of a class or namespace.
 class Choices {

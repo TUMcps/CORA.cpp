@@ -301,7 +301,7 @@ changed, and the reasons are listed below.
 | `params.startLoc`, `params.finalLoc`, `params.tStart` | `HybridReachProblem::start_location`, `final_locations`, `t_start` | the same keywords |
 | `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order` |
 | `CORAerror('CORA:wrongValue', ...)` | `cora::Error`, id `Error::wrong_value` | `cora.errors.WrongValue` (a `ValueError`) |
-| `CORAwarning('CORA:...', ...)` | `cora::warn(identifier, message)` | `cora.CORAWarning` |
+| `CORAwarning('CORA:...', ...)` | `cora::warn(Warning::approximation, message)` (kinds of `warnings.def`) | `cora.CORAWarning`, one subclass per kind (`cora.errors.ApproximationWarning`) |
 | `CHECKS_ENABLED` | `ChecksScope`, `set_checks_enabled`, CMake `CORACPP_CHECKS` | `with cora.checks(False):` |
 | `withinTol(a, b, tol)` | `within_tol(a, b, tol)` | — |
 | default `tol` of each function (eps, 100*eps, 1e-8, ...) | `ToleranceScope`, `set_default_tolerance`, `default_tol(dtype)` | `with cora.tolerance(1e-10):`, `cora.set_default_tolerance`, `cora.default_tol(dtype)` |

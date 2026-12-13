@@ -2,9 +2,9 @@
 //
 // A color is three components in [0, 1]. A name converts to a color implicitly, so that options
 // read `{.color = "CORA:red"}`. The names are "CORA:<name>" with <name> one of reachSet, next,
-// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, safeLight, invariant, highlight1,
-// highlight2, the palette names blue, red, yellow, purple, green, light-blue, dark-red or their
-// numbers color1 ... color7. A name may end in ":light" or ":dark".
+// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, safeLight, unknown, invariant,
+// highlight1, highlight2, the palette names blue, red, yellow, purple, green, light-blue, dark-red
+// or their numbers color1 ... color7. A name may end in ":light" or ":dark".
 //
 // Syntax:
 //           Color c;
@@ -33,9 +33,9 @@
 //
 // See also: cora/global/plot/plot.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -60,7 +60,7 @@ struct Color {
     Color() = default;
 
     /// The color of the red, green and blue parts in [0, 1].
-    Color(double r, double g, double b) : r(r), g(g), b(b) {}
+    Color(double red, double green, double blue) : r(red), g(green), b(blue) {}
 
     /// The color with the CORA identifier.
     Color(const char *identifier);

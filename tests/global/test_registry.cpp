@@ -21,6 +21,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"

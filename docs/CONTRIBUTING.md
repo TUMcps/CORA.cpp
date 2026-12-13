@@ -167,6 +167,9 @@ review with the diff, `--commit` commits each stamp). Unit tests (`tests/`) are 
 toward the 5% goal without the unit tests, the unit tests on a line of their own, and per folder; the
 workflow `review-status` shows it on every pull request and on main. Each function of a `basic.cpp` and `operators.cpp` is its
 own item (its banner and author block, shown alone, stamped alone, counted alone).
+A reviewer also checks that the change is AI-native (docs/architecture.md): what it prints comes
+from a record or a table with a JSON form, through `cora/global/terminal.h` (never `std::cout` or
+`print` of its own), with ids and descriptions from their one source, never written a second time.
 
 ## Namespaces
 
@@ -463,6 +466,17 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 
 CMake compiles every C++ example with `-include cora/global/banner.h`, which prints the
 `CORA START` block before `main` and a `CORA END` block after it; an example does not include or call it.
+
+## Terminal output
+
+Everything the library prints goes through `cora/global/terminal.h`: errors, warnings, infos and
+results as records (`message.h`); no `std::cout`, `printf` or
+`print` of a feature's own. Verbose output (infos, tables, progress, results, the banner) is
+switched per call, per function (`set_verbose("LinearSys.reach", false)`), per kind
+(`set_verbose(Output::progress, false)`), globally, in a scope (`VerboseScope`), or with
+`CORA_VERBOSE` (`0`, or `progress=0,LinearSys.reach=0,LinearSys.reach:info=0`); the most specific
+setting wins, the environment last. `CORA_OUTPUT=json` (or `set_output("json")`) prints every
+message and table row as one JSON object per line. A warning has a kind of `warnings.def`.
 
 ## Design principles
 

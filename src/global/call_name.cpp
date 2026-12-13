@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's CORAerror reads the class and the function from dbstack.
@@ -251,15 +251,15 @@ std::string aux_active(bool outermost) {
     return found;
 }
 
-/// The prefix of the user's call `first` and the function `hint` that raises: "first (in hint)",
-/// or the hint alone for ContSet.op handed over to the op of a class (the class says more).
-std::string aux_join(const std::string &first, const std::string &hint) {
+/// The names of the user's call `first` and the function `hint` that raises: both, or the hint
+/// alone for ContSet.op handed over to the op of a class (the class says more).
+CallNames aux_join(const std::string &first, const std::string &hint) {
     const std::size_t dot = hint.rfind('.');
     if (first.starts_with("ContSet.") && dot != std::string::npos &&
         first.substr(first.rfind('.')) == hint.substr(dot)) {
-        return hint;
+        return {hint, ""};
     }
-    return hint.empty() || hint == first ? first : first + " (in " + hint + ")";
+    return {first, hint.empty() || hint == first ? "" : hint};
 }
 
 } // namespace
@@ -309,7 +309,7 @@ CallName call_name(std::string_view function, std::string_view file) {
     return {owner.empty() ? fn : owner + "." + fn, helper};
 }
 
-std::string call_prefix(const std::source_location &where) {
+CallNames call_names(const std::source_location &where) {
     // 1. the function that raises
     const CallName here = call_name(where.function_name(), where.file_name());
     // 2. if a helper or a check, the public function it works for: the innermost active one
@@ -320,6 +320,20 @@ std::string call_prefix(const std::source_location &where) {
         !outermost.empty() ? outermost : (hint.empty() && !here.helper ? here.name : hint);
     // 4. result: the user's call, and the one that raises as a hint
     return aux_join(first, hint);
+}
+
+CallNames active_call_names() {
+    // 1. the outermost and the innermost public function of the thread
+    const std::string outermost = aux_active(true), innermost = aux_active(false);
+    // 2. result
+    return aux_join(outermost, innermost);
+}
+
+std::string call_prefix(const std::source_location &where) {
+    // 1. the names
+    const CallNames names = call_names(where);
+    // 2. result: "call (in inner)", the call alone, or nothing
+    return names.inner_call.empty() ? names.call : names.call + " (in " + names.inner_call + ")";
 }
 
 } // namespace cora::detail

@@ -20,6 +20,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -82,8 +83,7 @@ void regions(const std::string &b) {
     check(finer.size() > R.size(), b + ": a finer tolerance, more regions");
     // an outer radius above the tolerance warns, and the loop is silent about it
     int warnings = 0;
-    const WarningHandler previous =
-        set_warning_handler([&](const std::string &, const std::string &) { ++warnings; });
+    const WarningHandler previous = set_warning_handler([&](const Message &) { ++warnings; });
     NeuralNetwork::find_region_polys(Activation::sigmoid, tol, 1, -3.0, 3.0, {0.0}, 0.2, {1.0},
                                      0.2);
     set_warning_handler(previous);

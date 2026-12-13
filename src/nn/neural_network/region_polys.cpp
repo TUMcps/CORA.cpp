@@ -38,7 +38,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -203,13 +203,15 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
 
     // 1. warned if the polynomial of the outer region below l_max is off by more than tol
     if (d_start > tol) {
-        warn("CORA:nn", "the error radius of the region below l_max, " + format_number(d_start) +
-                            ", exceeds the tolerance " + format_number(tol));
+        warn(Warning::tolerance, "the error radius of the region below l_max, " +
+                                     format_number(d_start) + ", exceeds the tolerance " +
+                                     format_number(tol));
     }
     // 2. warned if the polynomial of the outer region above u_max is off by more than tol
     if (d_end > tol) {
-        warn("CORA:nn", "the error radius of the region above u_max, " + format_number(d_end) +
-                            ", exceeds the tolerance " + format_number(tol));
+        warn(Warning::tolerance, "the error radius of the region above u_max, " +
+                                     format_number(d_end) + ", exceeds the tolerance " +
+                                     format_number(tol));
     }
 
     // 3. the outer regions, and those between them from both sides

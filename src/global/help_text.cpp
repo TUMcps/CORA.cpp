@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -24,6 +24,7 @@
 #include "cora/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/options.h"
 #include "cora/global/registry.h"
 #include "cora/global/tensor/backend_registry.h"
@@ -378,6 +379,11 @@ std::string aux_joined(const std::vector<std::string> &names) {
 
 
 // The records -------------------------------------------------------------------------------------
+
+bool has_page(const std::string &name) {
+    // 1. result: a class or a function with records
+    return !name.empty() && (class_record(name) != nullptr || !records_of(name).empty());
+}
 
 std::vector<const DocRecord *> records_of(const std::string &name) {
     // 1. the first record of the name, by binary search

@@ -41,6 +41,7 @@
 
 #include "cora/global/help.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/registry.h"
 #include "global/doc_index.h"
 #include "global/help_text.h"

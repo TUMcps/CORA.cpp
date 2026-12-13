@@ -1,0 +1,228 @@
+// test_terminal - the blocks of messages, their colours, the detection and the JSON output
+
+// Authors:       Claude Opus 5.5
+// Written:       13-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB prints its messages in the colours of its command window.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/message.h"
+#include "cora/global/terminal.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <vector>
+
+using namespace cora;
+using namespace cora::terminal;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Removes the variables the detection reads, so that a test sets only its own.
+void aux_clean_env() {
+    for (const char *name : {"NO_COLOR", "FORCE_COLOR", "TERM", "COLORTERM", "WT_SESSION",
+                             "COLORFGBG", "CORA_THEME", "CORA_OUTPUT", "LC_ALL", "LC_CTYPE"}) {
+        test::unset_env(name);
+    }
+    test::set_env("LANG", "en_US.UTF-8");
+}
+
+/// The distance of two "#rrggbb" colours: the largest difference of a component.
+int aux_hex_distance(const std::string &a, const std::string &b) {
+    int worst = 0;
+    for (int i = 1; i < 7; i += 2) {
+        const int x = std::stoi(a.substr(i, 2), nullptr, 16);
+        const int y = std::stoi(b.substr(i, 2), nullptr, 16);
+        worst = std::max(worst, std::abs(x - y));
+    }
+    return worst;
+}
+
+/// When colour is used: a terminal without NO_COLOR and TERM=dumb, or FORCE_COLOR.
+void colour_only_on_a_terminal() {
+    aux_clean_env();
+    check(detect(false, "utf-8").colours == 0, "no colour when the stream is no terminal");
+    check(detect(true, "utf-8").colours == 16, "16 colours on a plain terminal");
+    test::set_env("NO_COLOR", "1");
+    check(detect(true, "utf-8").colours == 0, "NO_COLOR switches colour off");
+    test::set_env("FORCE_COLOR", "1");
+    // FORCE_COLOR beats the terminal and NO_COLOR
+    check(detect(false, "utf-8").colours == 16, "FORCE_COLOR switches it on");
+    test::set_env("FORCE_COLOR", "0");
+    check(detect(true, "utf-8").colours == 0, "FORCE_COLOR=0 forces nothing");
+    aux_clean_env();
+    // the depth from TERM, COLORTERM and FORCE_COLOR
+    test::set_env("TERM", "dumb");
+    check(detect(true, "utf-8").colours == 0, "TERM=dumb has no colour");
+    test::set_env("TERM", "xterm-256color");
+    check(detect(true, "utf-8").colours == 256, "256 colours from TERM");
+    test::set_env("COLORTERM", "truecolor");
+    check(detect(true, "utf-8").colours == 16777216, "24-bit colour from COLORTERM");
+    aux_clean_env();
+    test::set_env("FORCE_COLOR", "3");
+    check(detect(false, "").colours == 16777216, "FORCE_COLOR=3 is 24-bit");
+    test::set_env("FORCE_COLOR", "2");
+    check(detect(false, "").colours == 256, "FORCE_COLOR=2 is 256 colours");
+    aux_clean_env();
+}
+
+/// Unicode where the encoding (or the locale) is UTF-8; a light background from the environment.
+void unicode_and_background() {
+    aux_clean_env();
+    check(detect(false, "UTF-8").unicode && detect(false, "utf8").unicode, "UTF-8 streams");
+    check(!detect(false, "cp1252").unicode && !detect(false, "ascii").unicode, "other encodings");
+    check(detect(false, "").unicode, "the locale's UTF-8");
+    test::set_env("LANG", "C");
+    check(!detect(false, "").unicode, "LANG=C has no Unicode");
+    test::set_env("LC_ALL", "de_DE.utf8");
+    check(detect(false, "").unicode, "LC_ALL comes before LANG");
+    aux_clean_env();
+    check(!detect(false, "").light, "dark without a hint");
+    test::set_env("COLORFGBG", "0;15");
+    check(detect(false, "").light, "COLORFGBG with a white background");
+    test::set_env("COLORFGBG", "15;0");
+    check(!detect(false, "").light, "COLORFGBG with a black background");
+    test::set_env("CORA_THEME", "light");
+    check(detect(false, "").light, "CORA_THEME=light comes first");
+    aux_clean_env();
+}
+
+/// The colours: CORA's, and darker ones on a light background, by the rule of OKLCH.
+void the_colours() {
+    check(colour_hex(Role::error, false) == "#ff3300", "the red of the logo");
+    check(colour_hex(Role::warning, false) == "#ffae4c", "the warning is highlight1");
+    check(colour_hex(Role::info, false) == "#4596ff" && colour_hex(Role::code, false) == "#4596ff",
+          "infos and code are reachSet");
+    check(colour_hex(Role::safe, false) == "#78c57f" &&
+              colour_hex(Role::unsafe, false) == "#f18d91" &&
+              colour_hex(Role::unknown, false) == "#e1be5c",
+          "the verdicts are safe, unsafe and unknown");
+    check(aux_hex_distance(colour_hex(Role::safe, true), "#2f7c3a") <= 3 &&
+              aux_hex_distance(colour_hex(Role::unsafe, true), "#a2464d") <= 3 &&
+              aux_hex_distance(colour_hex(Role::unknown, true), "#957609") <= 3,
+          "the darker shades of the verdicts, as decided");
+    check(colour_hex(Role::border, false).empty() && colour_hex(Role::bold, true).empty(),
+          "a look has no colour");
+    check(aux_hex_distance(colour_hex(Role::error, true), "#ff3300") > 40,
+          "the red is darker on a light background (its chroma kept inside sRGB)");
+}
+
+/// paint: the escape sequence of each depth and look, nothing without colour.
+void painting() {
+    const Style none{0, true, false}, c16{16, true, false}, c256{256, true, false};
+    const Style c24{16777216, true, false};
+    check(paint("x", Role::error, none) == "x", "no colour: the text alone");
+    check(paint("x", Role::info, c24) == "\x1b[38;2;69;150;255mx\x1b[0m", "24-bit");
+    check(paint("x", Role::info, c256) == "\x1b[38;5;69mx\x1b[0m", "the nearest of 256");
+    check(paint("x", Role::error, c16) == "\x1b[91mx\x1b[0m", "the nearest of 16");
+    check(paint("x", Role::border, c16) == "\x1b[90mx\x1b[0m", "the border is grey");
+    check(paint("x", Role::bold, c256) == "\x1b[1mx\x1b[0m" &&
+              paint("x", Role::dim, c256) == "\x1b[2mx\x1b[0m",
+          "bold and dim");
+    check(paint("", Role::error, c24).empty(), "an empty text stays empty");
+    check(paint("x", Role::unknown, Style{256, true, true}).starts_with("\x1b[38;5;"),
+          "a darker shade on a light background");
+    check(paint("x", Role::warning, Style{256, true, false}) == "\x1b[38;5;215mx\x1b[0m",
+          "the orange of the warning in 256 colours");
+}
+
+/// The blocks: the header coloured, the pipe and the corner grey; ASCII without Unicode.
+void the_blocks() {
+    const Style plain{0, true, false}, ascii{0, false, false}, colour{16, true, false};
+    check(block("CORA info (x)", Role::info, {"a", "b"}, plain) == "CORA info (x):\n│ a\n╰ b\n",
+          "the pipe and the corner");
+    check(block("CORA info (x)", Role::info, {"a", "b"}, ascii) == "CORA info (x):\n| a\n` b\n",
+          "the ASCII fallback");
+    check(block("CORA info (x)", Role::info, {"a"}, colour) ==
+              "\x1b[94mCORA info (x):\x1b[0m\n\x1b[90m╰\x1b[0m a\n",
+          "colour only on the header, the corner grey");
+    const Message verified{MessageKind::result, "verified", "", "", "safe", {}};
+    const Message falsified{MessageKind::result, "falsified", "", "", "unsafe", {}};
+    const Message unknown{MessageKind::result, "unknown", "", "", "open", {}};
+    const Style c24{16777216, true, false};
+    check(render(verified, c24).starts_with("\x1b[38;2;120;197;127m"), "verified is safe");
+    check(render(falsified, c24).starts_with("\x1b[38;2;241;141;145m"), "falsified is unsafe");
+    check(render(unknown, c24).starts_with("\x1b[38;2;225;190;92m"), "unknown is unknown");
+    const Message warning{MessageKind::warning, "approximation", "Zonotope.mink_diff", "", "t", {}};
+    check(render(warning, plain) == "CORA warning (approximation):\n╰ Zonotope.mink_diff: t\n",
+          "the block of a warning");
+}
+
+/// The output format: set_output, else CORA_OUTPUT, else text; JSON lines carry no colour.
+void the_output_format() {
+    aux_clean_env();
+    check(output_format() == OutputFormat::text, "text by default");
+    test::set_env("CORA_OUTPUT", "json");
+    check(output_format() == OutputFormat::json, "CORA_OUTPUT=json");
+    set_output("text");
+    check(output_format() == OutputFormat::text, "set_output comes before the environment");
+    set_output(OutputFormat::json);
+    const Message m{MessageKind::info, "example", "", "", "t", {}};
+    check(format(m, Stream::out) == m.json() + "\n", "a JSON line");
+    set_output("text");
+    check(format(m, Stream::out) == "CORA info (example):\n╰ t\n" ||
+              format(m, Stream::out) == "CORA info (example):\n` t\n",
+          "the block, plain where stdout is no terminal");
+    check(test::raises([] { set_output("yaml"); }, Error::wrong_value), "an unknown format");
+    aux_clean_env();
+}
+
+/// The streams: stdout and stderr, or a writer with its own style; print_error on stderr.
+void the_streams() {
+    std::string got;
+    set_writer(
+        Stream::err, [&got](std::string_view text) { got += text; },
+        [] { return Style{16777216, false, false}; });
+    check(style(Stream::err).colours == 16777216 && !style(Stream::err).unicode,
+          "the style of the writer");
+    // print_error: the coloured block, then the JSON line
+    print_error(Error(Error::wrong_value, "a text"));
+    check(got.starts_with("\x1b[38;2;255;51;0mCORA error (wrongValue):\x1b[0m\n") &&
+              got.ends_with("\x1b[90m`\x1b[0m a text\n"),
+          "print_error writes the coloured block");
+    set_output(OutputFormat::json);
+    got.clear();
+    print_error(Error(Error::wrong_value, "a text"));
+    check(got.starts_with("{\"kind\":\"error\",\"id\":\"" +
+                          std::string(Error::identifier(Error::wrong_value)).substr(5) + "\"") &&
+              got.ends_with("}\n"),
+          "print_error as a JSON line");
+    set_output(OutputFormat::text);
+    set_writer(Stream::err, {}, {});
+    std::ostringstream err;
+    std::streambuf *old = std::cerr.rdbuf(err.rdbuf());
+    write(Stream::err, "to stderr");
+    std::cerr.rdbuf(old);
+    check(err.str() == "to stderr", "without a writer, stderr");
+    check(style(Stream::out).colours >= 0, "the style of stdout");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    colour_only_on_a_terminal();
+    unicode_and_background();
+    the_colours();
+    painting();
+    the_blocks();
+    the_output_format();
+    the_streams();
+    return test::finish("terminal");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
