@@ -374,8 +374,13 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
   entry points: a user must not construct one, since it changes which call counts as the outermost
   one; a user switches the checks with `ChecksScope`. Only the outermost operation on a thread
   checks, so operations that the library calls internally never validate again (CORA's `and`/`and_`
-  split). `checks.hand_over()` ends the guard early, for a generic operation whose class checks the
-  rest. The calls to the unchecked implementation (`<operation>_impl`, or private code) follow.
+  split), and it checks everything it can up front. `checks.hand_over()` is allowed only where a
+  function passes its arguments on to the same operation of another class (`ContSet::contains` to
+  `Zonotope::contains`, a specification's set) and only that class knows its limits: from there on
+  the called functions check their own inputs, as if the user had called them. A message never
+  names its function by hand (`"reach: ..."`, a `const char *operation` parameter): the names of
+  the user's call are put in front automatically (`LinearSys.reach: ...`), and
+  test_coding_conventions refuses a message that starts with a name. The calls to the unchecked implementation (`<operation>_impl`, or private code) follow.
 - The checks are a helper, never inline: a free function of the file's AUXILIARY section,
   `aux_check_inputs`, or `aux_check_<what>` where the file has several; a helper that several files
   share is `priv_check_<what>` in `private/`. It returns `void` and raises, with

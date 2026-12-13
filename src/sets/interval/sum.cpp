@@ -48,8 +48,7 @@ namespace {
 void aux_check_inputs(const Interval &self, std::optional<int> dim) {
     const int along = dim.value_or(self.dim(1) == 1 ? 2 : 1);
     if (!(along == 1 || along == 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("sum: the second argument must be either 1 or 2"));
+        CORA_FAIL(Error::wrong_value, std::string("the second argument must be either 1 or 2"));
     }
 }
 

@@ -48,7 +48,7 @@ namespace {
 /// Raises if the inputs of NonlinDASys::dynamics_columns are wrong.
 void aux_check_inputs(const Tensor &x, const Tensor &y, const Tensor &u, int64_t n, int64_t p,
                       int64_t m) {
-    priv_validate_points("dynamics", x, y, u, n, p, m, -1);
+    priv_validate_points(x, y, u, n, p, m, -1);
 }
 
 } // namespace

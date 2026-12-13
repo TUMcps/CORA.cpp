@@ -39,6 +39,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <source_location>
 #include <string>
 #include <vector>
 
@@ -90,25 +91,22 @@ GradientsScope::~GradientsScope() {
 }
 
 // One warning per operation and process; strict, an error.
-Tensor detail::without_gradient(TensorOp op, const Tensor &t) {
+Tensor detail::without_gradient(TensorOp op, const Tensor &t, const std::source_location &where) {
     // 1. a tensor without gradient passes
     if (!t.requires_grad()) {
         return t;
     }
-    // 2. the row of the operation
-    const OpInfo &info = op_info(op);
-    // 3. what to say about it
-    const std::string message = std::string("CoraTensor::") + info.name +
-                                " is not differentiable: its result carries no gradient";
-    // 4. strict mode fails
+    // 2. what to say about it
+    const std::string message = "not differentiable: its result carries no gradient";
+    // 3. strict mode fails
     if (aux_strict) {
-        CORA_FAIL(Error::not_supported, message + " (strict_gradients is on)");
+        CORA_FAIL_AT(Error::not_supported, message + " (strict_gradients is on)", where);
     }
-    // 5. else it warns once
+    // 4. else it warns once
     if (!aux_warned[static_cast<std::size_t>(op)].exchange(true)) {
-        warn("CORA:notDifferentiable", message);
+        warn("CORA:notDifferentiable", message, where);
     }
-    // 6. the tensor without gradient
+    // 5. the tensor without gradient
     return t.detach();
 }
 

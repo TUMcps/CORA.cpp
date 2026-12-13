@@ -38,10 +38,10 @@ namespace cora {
 
 Tensor Tensor::squeeze(int axis) const {
     // 1. the axis, counted from the back if negative
-    const int a = detail::axis_of(axis, ndim(), "squeeze");
+    const int a = detail::axis_of(axis, ndim());
     // 2. the axis must have size 1
     if (shape()[a] != 1) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::squeeze: the axis is not 1");
+        CORA_FAIL(Error::wrong_value, "the axis to remove has a size other than 1");
     }
     // 3. the shape without it
     Shape s;

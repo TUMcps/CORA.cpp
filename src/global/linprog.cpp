@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -34,6 +34,7 @@
 
 #include "cora/global/linprog.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
@@ -195,7 +196,7 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
         const double lo = lp.lb.empty() ? -kInf : lp.lb[j];
         const double hi = lp.ub.empty() ? kInf : lp.ub[j];
         if (lo > hi) {
-            CORA_FAIL(Error::wrong_value, "linprog: a lower bound exceeds its upper bound");
+            CORA_FAIL(Error::wrong_value, "a lower bound exceeds its upper bound");
         }
         if (std::isfinite(lo)) {
             map[j] = {lo, cols, -1, 1.0, 0.0};
@@ -323,7 +324,7 @@ Prepared aux_prepare(const LinProg &lp) {
     if (P.n_art > 0) {
         std::vector<char> all(s.N + P.n_art, 1);
         if (aux_simplex(T, basis, s.m, W, phase1, all) == 2) {
-            CORA_FAIL(Error::special_error, "linprog: the simplex method did not finish (phase 1)");
+            CORA_FAIL(Error::special_error, "the simplex method did not finish (phase 1)");
         }
         double infeasibility = 0, scale = 1;
         for (int i = 0; i < s.m; ++i) {
@@ -376,7 +377,7 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
     std::fill(real.begin(), real.begin() + s.N, 1);
     const int status = aux_simplex(T, basis, s.m, W, cost, real);
     if (status == 2) {
-        CORA_FAIL(Error::special_error, "linprog: the simplex method did not finish (phase 2)");
+        CORA_FAIL(Error::special_error, "the simplex method did not finish (phase 2)");
     }
     if (status == 1) {
         result.status = LinProgResult::Status::unbounded;
@@ -426,7 +427,9 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
 // Linear programs ---------------------------------------------------------------------------------
 
 LinProgResult linprog(const LinProg &lp) {
-    // 1. the program with its own cost
+    // 1. the messages of linprog_costs name this call
+    const detail::NamedCall call("linprog");
+    // 2. the program with its own cost
     return linprog_costs(lp, {lp.f}).front();
 }
 
@@ -434,7 +437,7 @@ std::vector<LinProgResult> linprog_costs(const LinProg &lp,
                                          const std::vector<std::vector<double>> &costs) {
     // 1. the program has a variable
     if (lp.n <= 0) {
-        CORA_FAIL(Error::wrong_value, "linprog: the program needs at least one variable");
+        CORA_FAIL(Error::wrong_value, "the program needs at least one variable");
     }
     // 2. the constraints prepared once for all costs
     const Prepared P = aux_prepare(lp);

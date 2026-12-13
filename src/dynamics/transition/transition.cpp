@@ -58,13 +58,12 @@ void aux_check_inputs(const Region &guard_, const LinearReset &reset_, int64_t t
     // the guard lives where the reset starts, and the target is a location number
     if (!(region_dim(guard_) == reset_.pre_state_dim())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Transition: the guard has the dimension " + std::to_string(region_dim(guard_)) +
+                  "the guard has the dimension " + std::to_string(region_dim(guard_)) +
                       ", the reset maps " + std::to_string(reset_.pre_state_dim()));
     }
     if (!(target_ >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Transition: the target must be a location number from 0, got " +
-                      std::to_string(target_));
+                  "the target must be a location number from 0, got " + std::to_string(target_));
     }
 }
 

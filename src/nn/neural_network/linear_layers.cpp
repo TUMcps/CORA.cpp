@@ -108,9 +108,8 @@ void aux_check_inputs(const Tensor &scale, int64_t n, const Tensor &offset) {
     // CORA: scale and offset are scalars or vectors of the size of the input
     if (!(aux_fits(scale, n) && aux_fits(offset, n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::elementwise_affine: scale and offset need one entry or " +
-                      std::to_string(n) + " entries, got " + shape_text(scale.shape()) + " and " +
-                      shape_text(offset.shape()));
+                  "scale and offset need one entry or " + std::to_string(n) + " entries, got " +
+                      shape_text(scale.shape()) + " and " + shape_text(offset.shape()));
     }
 }
 
@@ -119,14 +118,13 @@ void aux_check_inputs(const Tensor &scale, const Tensor &offset, const Tensor &m
                       const Tensor &var, const std::vector<int64_t> &input, double epsilon) {
     if (!(input.size() == 3 && epsilon >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::batch_norm: the input is (channels, height, width), got " +
-                      shape_text(input));
+                  "the input is (channels, height, width), got " + shape_text(input));
     }
     const int64_t C = input[0];
     if (!(aux_fits(scale, C) && aux_fits(offset, C) && aux_fits(mean, C) && aux_fits(var, C))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::batch_norm: scale, offset, mean and variance need one entry or " +
-                      std::to_string(C) + " entries (one per channel)");
+                  "scale, offset, mean and variance need one entry or " + std::to_string(C) +
+                      " entries (one per channel)");
     }
 }
 
@@ -134,7 +132,7 @@ void aux_check_inputs(const Tensor &scale, const Tensor &offset, const Tensor &m
 void aux_check_inputs(const std::vector<int64_t> &input, const std::array<int64_t, 2> &pool) {
     if (!(input.size() == 3 && pool[0] >= 1 && pool[1] >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "Layer::avg_pool2d: the pool size is positive and the input (channels, "
+                  "the pool size is positive and the input (channels, "
                   "height, width), got " +
                       shape_text(input));
     }
@@ -143,17 +141,14 @@ void aux_check_inputs(const std::vector<int64_t> &input, const std::array<int64_
 /// Raises if the inputs of Layer::lip_constr_linear are wrong.
 void aux_check_inputs(double lambda) {
     if (!(lambda > 0)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Layer::lip_constr_linear: lambda must be positive"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("lambda must be positive"));
     }
 }
 
 /// Raises if the inputs of NeuralNetwork::num_params are wrong.
 void aux_check_inputs(const NeuralNetwork &self) {
     if (!(self.is_dense())) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("NeuralNetwork::num_params: only dense layers keep their parameters"));
+        CORA_FAIL(Error::not_supported, std::string("only dense layers keep their parameters"));
     }
 }
 

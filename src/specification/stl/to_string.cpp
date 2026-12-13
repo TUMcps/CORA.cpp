@@ -117,7 +117,7 @@ std::string Stl::to_string() const {
         return aux_connective(*this);
     }
     // 3. no such kind
-    CORA_FAIL(Error::report_to_dev, "to_string: unknown formula kind");
+    CORA_FAIL(Error::report_to_dev, "unknown formula kind");
 }
 
 } // namespace cora::specification

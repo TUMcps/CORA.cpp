@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -24,8 +24,10 @@
 
 #include "con_poly_zono_testing.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -38,6 +40,36 @@ using namespace cora::sets;
 using namespace test::cpz;
 using test::check;
 using test::close;
+
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The operations refuse wrong arguments; each message names the operation the user called.
+void operations_refuse() {
+    // a set with constraints, and sets of one and three dimensions from zonotopes
+    const ConPolyZono S = known();
+    const ConPolyZono one(Zonotope(Tensor({0.0}), Tensor({{1.0}})));
+    const ConPolyZono three(Zonotope(Tensor({0.0, 0.0, 0.0}), Tensor({{1.0, 0.0, 0.0}})));
+    test::refuses_all({
+        {"exact_plus of other dimensions", [&] { one.exact_plus(three); },
+         Error::dimension_mismatch, "ConPolyZono.exact_plus"},
+        {"get_subset at the empty interval",
+         [&] { one.get_subset(one.ids()[0], Interval::empty(1)); }, Error::wrong_value,
+         "ConPolyZono.get_subset"},
+        {"plus of other dimensions", [&] { one.plus(three); }, Error::dimension_mismatch,
+         "ConPolyZono.plus"},
+        {"an unknown contractor unchecked",
+         [&] {
+             const ChecksScope off(false);
+             S.zonotope("bogus");
+         },
+         Error::wrong_value, "ConPolyZono.zonotope"},
+    });
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -71,6 +103,7 @@ int main() {
         "plus: another dimension");
     check(test::raises([] { (void)known().representsa("zonotope"); }, Error::not_supported),
           "representsa: an unsupported type");
+    operations_refuse();
     return test::finish("con_poly_zono");
 }
 

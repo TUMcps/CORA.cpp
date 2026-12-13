@@ -43,7 +43,7 @@ namespace {
 /// Raises if the inputs of StlInterval::to_left are wrong.
 void aux_check_inputs(bool empty) {
     if (!(!empty)) {
-        CORA_FAIL(Error::empty_set, std::string("to_left: the interval is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the interval is empty"));
     }
 }
 

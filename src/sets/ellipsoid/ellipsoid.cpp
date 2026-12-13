@@ -94,7 +94,7 @@ bool aux_finite(const Tensor &t) {
 /// Why the data are no ellipsoid, if they are none.
 void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
     const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "Ellipsoid: " + text);
+        CORA_FAIL(Error::wrong_input_in_constructor, text);
     };
     if (Q.ndim() < 2) {
         return fail("the shape matrix must be a matrix (..., n, n)");
@@ -139,9 +139,9 @@ void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
 void aux_check_constructor(const Tensor &q, const Tensor &Q, const Tol &tol) {
     if (!(Q.defined() && q.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Ellipsoid: the shape matrix and the center must be tensors"));
+                  std::string("the shape matrix and the center must be tensors"));
     }
-    check_tol(tol, Q.dtype(), "Ellipsoid");
+    check_tol(tol, Q.dtype());
     aux_check_inputs(q, Q, resolve_tol(tol, Q.dtype()));
 }
 

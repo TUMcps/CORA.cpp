@@ -74,8 +74,8 @@ namespace {
 void aux_check_inputs(double t0, double t1) {
     if (!(std::isfinite(t0) && std::isfinite(t1) && t0 <= t1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "with_time: the window [t0, t1] needs finite t0 <= t1, got [" +
-                      std::to_string(t0) + ", " + std::to_string(t1) + "]");
+                  "the window [t0, t1] needs finite t0 <= t1, got [" + std::to_string(t0) + ", " +
+                      std::to_string(t1) + "]");
     }
 }
 
@@ -84,8 +84,7 @@ void aux_check_inputs(const std::vector<int64_t> &locations) {
     for (const int64_t l : locations) {
         if (!(l >= 0)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      "with_locations: locations are 0-based and nonnegative, got " +
-                          std::to_string(l));
+                      "locations are 0-based and nonnegative, got " + std::to_string(l));
         }
     }
 }
@@ -93,24 +92,21 @@ void aux_check_inputs(const std::vector<int64_t> &locations) {
 /// Raises if the inputs of Specification::custom are wrong.
 void aux_check_inputs(const std::function<bool(const ContSet &)> &holds) {
     if (!(static_cast<bool>(holds))) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("custom: give the predicate on the set"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("give the predicate on the set"));
     }
 }
 
 /// Raises if the inputs of Specification::formula are wrong.
 void aux_check_inputs(const std::optional<Stl> &formula) {
     if (!(formula.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("formula: only a logic specification has a formula"));
+        CORA_FAIL(Error::wrong_value, std::string("only a logic specification has a formula"));
     }
 }
 
 /// Raises if the inputs of Specification::set are wrong.
 void aux_check_inputs(const std::optional<Set> &set) {
     if (!(set.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("set: a custom or logic specification has no set"));
+        CORA_FAIL(Error::wrong_value, std::string("a custom or logic specification has no set"));
     }
 }
 

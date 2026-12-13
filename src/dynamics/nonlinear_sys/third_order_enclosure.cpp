@@ -88,8 +88,7 @@ NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_point("third_order_enclosure", x.lo,
-                       u ? std::optional<Tensor>(u->lo) : std::nullopt);
+        validate_point(x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
     }
 
     // 1. the number of variables: states and inputs

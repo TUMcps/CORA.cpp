@@ -311,7 +311,7 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
     // 4. too many bases to enumerate
     if (aux_count(H.m, e.rank) > double(numerics::kVertexCandidates)) {
         CORA_FAIL(Error::not_supported,
-                  "vertices: the set has too many bases (more than 2^20) to list its vertices");
+                  "the set has too many bases (more than 2^20) to list its vertices");
     }
     // 5. the factor vectors x: every basis of the constraints with every sign vector for the others
     const std::vector<double> points = aux_factor_vectors(e, H.m);

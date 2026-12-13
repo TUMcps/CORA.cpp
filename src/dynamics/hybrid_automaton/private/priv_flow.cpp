@@ -7,7 +7,7 @@
 //
 // Syntax:
 //           Tensor x1 = priv_flow_step(loc, x, u, tau);
-//           bool in = priv_region_contains(region, x, tol, "simulate");
+//           bool in = priv_region_contains(region, x, tol);
 //
 // See also: hybrid_automaton/simulate.cpp
 
@@ -84,11 +84,11 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
 
 /// Whether the point x lies in the invariant or guard R, up to the relative tolerance tol; a level
 /// set region is refused with Error::not_supported, naming `op`.
-bool priv_region_contains(const Region &R, const Tensor &x, double tol, const char *op) {
+bool priv_region_contains(const Region &R, const Tensor &x, double tol) {
     // 1. refused for a level set region
     if (region_level_set(R)) {
         CORA_FAIL(Error::not_supported,
-                  std::string(op) + ": a level set invariant or guard is not supported");
+                  std::string("a level set invariant or guard is not supported"));
     }
     // 2. the inequalities and the equalities of the polytope
     const Polytope::Constraints C = std::get<Polytope>(R).constraints();

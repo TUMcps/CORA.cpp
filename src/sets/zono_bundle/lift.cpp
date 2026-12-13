@@ -44,7 +44,7 @@ namespace {
 
 /// Raises if the inputs of ZonoBundle::lift are wrong.
 void aux_check_inputs(const ZonoBundle &self, int64_t N, const std::vector<int64_t> &dims) {
-    detail::check_project_high_dim(self.dim(), N, dims, "lift");
+    detail::check_project_high_dim(self.dim(), N, dims);
 }
 
 } // namespace

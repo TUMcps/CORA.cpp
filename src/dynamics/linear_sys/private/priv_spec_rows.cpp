@@ -68,12 +68,12 @@ const Polytope &aux_polytope(const Specification &spec) {
     if (spec.type() == SpecType::custom || spec.type() == SpecType::logic ||
         spec.type() == SpecType::invariant) {
         CORA_FAIL(Error::not_supported,
-                  "verify: decides safe and unsafe sets, not custom specifications or invariants");
+                  "decides safe and unsafe sets, not custom specifications or invariants");
     }
     const Set &S = spec.set();
     if (!S.is<Polytope>()) {
         CORA_FAIL(Error::not_supported,
-                  "verify: the set of a specification must be a Polytope, got a " + S.class_name());
+                  "the set of a specification must be a Polytope, got a " + S.class_name());
     }
     return S.as<Polytope>();
 }
@@ -96,7 +96,7 @@ std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
     aux_append(rows, C.Ae, C.be, -1.0);
     // 5. a polytope without constraints is refused
     if (rows.empty()) {
-        CORA_FAIL(Error::wrong_value, "verify: the polytope of a specification has no constraints");
+        CORA_FAIL(Error::wrong_value, "the polytope of a specification has no constraints");
     }
     // 6. the halfspaces
     return rows;

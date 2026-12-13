@@ -15,7 +15,7 @@
 // Syntax:
 //           R = sys.reach(problem, alg);
 //           [X, error] = sys.post(R, U, alg);
-//           sys.validate_sets(op, R, U);
+//           sys.validate_sets(R, U);
 //
 // Inputs:
 //           sys - a discrete-time nonlinear system with n states and m inputs
@@ -26,7 +26,6 @@
 //           U - the set of the inputs, one zonotope of dimension m; none for no input
 //           alg - alg::DiscreteLinearization: reads zonotope_order, tensor_order (2 or 3) and
 //             error_order
-//           op - the name of the operation, for the message
 //
 // Outputs:
 //           R - time_point[k] encloses the states at k dt and error[k] is the error added in step k
@@ -73,23 +72,20 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::validate_sets are wrong.
-void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char *op,
+void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
                       const std::optional<Zonotope> &U) {
     // one zonotope of the states and, if any, one of the inputs
     if (!(R.center().shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::not_supported,
-                  std::string(op) +
-                      ": the set of a nonlinear system is one zonotope of the dimension " +
+                  "the set of a nonlinear system is one zonotope of the dimension " +
                       std::to_string(self.dim()) + "; batches are not supported");
     }
     // the input set exists only for a system with inputs, and has their number
     if (!(!U || self.input_dim() > 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string(op) + ": the system has no inputs; leave the input set empty");
+        CORA_FAIL(Error::not_supported, "the system has no inputs; leave the input set empty");
     }
     if (!(!U || U->center().shape() == std::vector<int64_t>({self.input_dim()}))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(op) +
-                                                 ": the input set must be one zonotope of the " +
+        CORA_FAIL(Error::dimension_mismatch, "the input set must be one zonotope of the " +
                                                  std::to_string(self.input_dim()) + " inputs");
     }
 }
@@ -97,7 +93,7 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char 
 /// Raises if the inputs of NonlinearSysDT::post are wrong.
 void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
                       const std::optional<Zonotope> &U, const alg::DiscreteLinearization &alg) {
-    self.validate_sets("post", R, U);
+    self.validate_sets(R, U);
     validate_options(alg);
 }
 
@@ -105,16 +101,16 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
 void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
                       const alg::ReachOf<NonlinearSysDT> &alg) {
     // the fields the system uses, and the start set
-    reject_unused("reach", problem, Uses::nothing);
+    reject_unused(problem, Uses::nothing);
     if (!(problem.initial_set.has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("reach: the initial set is required"));
+        CORA_FAIL(Error::wrong_value, std::string("the initial set is required"));
     }
     // the sets against the system and the options, then the horizon
-    self.validate_sets("reach", *problem.initial_set, problem.input_set);
+    self.validate_sets(*problem.initial_set, problem.input_set);
     validate_options(alg);
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
 }
 
@@ -123,12 +119,11 @@ void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
 
 // ===========================================  MAIN  =========================================== //
 
-void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
-                                   const std::optional<Zonotope> &U) const {
+void NonlinearSysDT::validate_sets(const Zonotope &R, const std::optional<Zonotope> &U) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(*this, R, op, U);
+        aux_check_inputs(*this, R, U);
     }
 }
 

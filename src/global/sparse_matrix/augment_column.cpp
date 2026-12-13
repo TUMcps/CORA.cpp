@@ -49,9 +49,7 @@ namespace {
 /// Raises if the inputs of SparseMatrix::augment_column are wrong.
 void aux_check_inputs(int64_t rows, int64_t cols, const std::vector<double> &u) {
     if (!(rows == cols && int64_t(u.size()) == rows)) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            "SparseMatrix::augment_column: a square matrix and a column of its size are needed");
+        CORA_FAIL(Error::dimension_mismatch, "a square matrix and a column of its size are needed");
     }
 }
 

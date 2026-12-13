@@ -167,16 +167,16 @@ void aux_check_inputs(const NeurNetContrSys &sys, const S &X0, const std::option
                       double t_final) {
     if (!(t_final > 0 && t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value,
-                  "reach: t_final must be positive and finite, got " + std::to_string(t_final));
+                  "t_final must be positive and finite, got " + std::to_string(t_final));
     }
     if (!(X0.dim() == sys.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: the initial set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the initial set has the dimension " +
                                                  std::to_string(X0.dim()) + ", the system " +
                                                  std::to_string(sys.dim()));
     }
     if (!(bool(U) == (sys.num_external_inputs() > 0))) {
         CORA_FAIL(Error::wrong_value,
-                  "reach: the system has " + std::to_string(sys.num_external_inputs()) +
+                  "the system has " + std::to_string(sys.num_external_inputs()) +
                       " external inputs; the input set must be given exactly then");
     }
 }

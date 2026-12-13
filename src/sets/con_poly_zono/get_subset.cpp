@@ -49,11 +49,10 @@ namespace {
 void aux_check_inputs(const ConPolyZono &self, int64_t id, const Interval &val) {
     const int64_t k = priv_find_id(self.ids(), id);
     if (!(k >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "get_subset: " + std::to_string(id) + " is not an identifier of the set");
+        CORA_FAIL(Error::wrong_value, std::to_string(id) + " is not an identifier of the set");
     }
     if (!(!val.is_empty() && val.inf().numel() == 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("get_subset: val must be one nonempty interval"));
+        CORA_FAIL(Error::wrong_value, std::string("val must be one nonempty interval"));
     }
 }
 

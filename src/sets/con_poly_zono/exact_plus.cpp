@@ -46,13 +46,11 @@ namespace {
 /// Raises if the inputs of ConPolyZono::exact_plus are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("exact_plus: the sets differ in dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the sets differ in dimension"));
     }
     if (!(S.ids() == self.ids())) {
-        CORA_FAIL(
-            Error::wrong_value,
-            std::string("exact_plus: both sets need the same identifiers, in the same order"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("both sets need the same identifiers, in the same order"));
     }
 }
 
@@ -64,7 +62,7 @@ void aux_require_same_constraints(const ConPolyZono &self, const ConPolyZono &S)
                             S.constraints());
     if (!(other.isequal(self, 0.0))) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("exact_plus: only defined for sets with identical constraints"));
+                  std::string("only defined for sets with identical constraints"));
     }
 }
 

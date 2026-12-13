@@ -86,7 +86,7 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
 void aux_check_inputs(const ZonoBundle &self, const Tensor &v) {
     if (!(is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "plus: the point must be a vector of " + std::to_string(self.dim()) +
+                  "the point must be a vector of " + std::to_string(self.dim()) +
                       " entries, got the shape " + shape_text(v.shape()));
     }
 }

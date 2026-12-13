@@ -134,12 +134,12 @@ Independent aux_independent_part(const PolyZonotope &S, const std::vector<Tensor
 /// Raises if the inputs of PolyZonotope::quad_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const std::vector<Tensor> &Q) {
     if (!(!Q.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("quad_map: Q needs at least one matrix"));
+        CORA_FAIL(Error::wrong_value, std::string("Q needs at least one matrix"));
     }
     for (const Tensor &Qi : Q) {
         if (!(Qi.ndim() == 2 && Qi.shape()[0] == self.dim() && Qi.shape()[1] == self.dim())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      "quad_map: every matrix must be (" + std::to_string(self.dim()) + ", " +
+                      "every matrix must be (" + std::to_string(self.dim()) + ", " +
                           std::to_string(self.dim()) + "), got " + shape_text(Qi.shape()));
         }
     }

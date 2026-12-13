@@ -42,8 +42,7 @@ namespace {
 /// Raises if the inputs of StlInterval::empty are wrong.
 void aux_check_inputs(int64_t n) {
     if (!(n == 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("empty: STL intervals are always one-dimensional"));
+        CORA_FAIL(Error::wrong_value, std::string("STL intervals are always one-dimensional"));
     }
 }
 

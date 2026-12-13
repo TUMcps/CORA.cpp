@@ -113,7 +113,7 @@ void aux_check_methods(const ActorMethod &actor_method, const CriticMethod &crit
     if (!(!std::holds_alternative<SetCritic>(critic_method) ||
           std::holds_alternative<SetActor>(actor_method))) {
         CORA_FAIL(Error::wrong_field_value,
-                  "actor_loss: a set-based critic needs a set-based actor (SetActor)");
+                  "a set-based critic needs a set-based actor (SetActor)");
     }
 }
 

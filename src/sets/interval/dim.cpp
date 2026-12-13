@@ -44,7 +44,7 @@ namespace {
 void aux_check_inputs(int rc) {
     if (!(rc == 1 || rc == 2)) {
         CORA_FAIL(Error::wrong_value,
-                  "dim: rc must be 1 (rows) or 2 (columns), got " + std::to_string(rc));
+                  "rc must be 1 (rows) or 2 (columns), got " + std::to_string(rc));
     }
 }
 

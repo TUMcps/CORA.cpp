@@ -127,18 +127,17 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
 /// Raises if the inputs of NeuralNetwork::evaluate_taylm are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const std::vector<Taylm> &x) {
     if (!(int64_t(x.size()) == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate_taylm: " + std::to_string(x.size()) +
+        CORA_FAIL(Error::dimension_mismatch, std::to_string(x.size()) +
                                                  " models, the network takes " +
                                                  std::to_string(self.input_dim()));
     }
     if (!(self.is_chain())) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("evaluate_taylm: it supports a chain of layers, not a graph"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a chain of layers, not a graph"));
     }
     for (const Taylm &t : x) {
         if (!(t.num_vars() == x[0].num_vars())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      std::string("evaluate_taylm: the models must be over the same variables"));
+                      std::string("the models must be over the same variables"));
         }
     }
 }

@@ -53,7 +53,7 @@ Stl aux_desugar_temporal(const Stl &phi) {
     case StlKind::next:
         return Stl(true).until(phi.lhs().desugar(), phi.interval());
     default:
-        CORA_FAIL(Error::report_to_dev, "desugar: unknown formula kind");
+        CORA_FAIL(Error::report_to_dev, "unknown formula kind");
     }
 }
 

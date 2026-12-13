@@ -275,7 +275,7 @@ class Ellipsoid : public ContSet {
 
     /// Whether the ellipsoid intersects each point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(p, tol);
     }
 
@@ -285,7 +285,7 @@ class Ellipsoid : public ContSet {
     /// Whether the ellipsoid intersects the ellipsoid S, by the method.
     bool is_intersecting(const Ellipsoid &S, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
 

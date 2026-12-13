@@ -56,10 +56,9 @@ namespace {
 /// Raises if the inputs of ConPolyZono::compact are wrong.
 void aux_check_inputs(const ConPolyZono &self, const Tol &tol,
                       const std::optional<std::string> &method) {
-    check_tol(tol, self.c().dtype(), "compact");
+    check_tol(tol, self.c().dtype());
     if (!(!method || *method == "all")) {
-        CORA_FAIL(Error::no_specific_alg,
-                  "compact: the method must be \"all\", got \"" + *method + "\"");
+        CORA_FAIL(Error::no_specific_alg, "the method must be \"all\", got \"" + *method + "\"");
     }
 }
 

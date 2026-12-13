@@ -114,13 +114,13 @@ void aux_check_inputs(const NonlinDASys &self, const Tensor &x0, const Tensor &y
                       const Tensor &u, double t_final, const Alg &alg) {
     if (!(self.input_dim() == 0 ||
           (u.defined() && u.shape() == std::vector<int64_t>({self.input_dim()})))) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be a vector (" +
-                                                 std::to_string(self.input_dim()) + ")");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the input must be a vector (" + std::to_string(self.input_dim()) + ")");
     }
-    self.validate_state("simulate", x0, y_guess);
+    self.validate_state(x0, y_guess);
     if (!(t_final > 0 && t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value,
-                  "simulate: t_final must be positive and finite, got " + std::to_string(t_final));
+                  "t_final must be positive and finite, got " + std::to_string(t_final));
     }
     validate_options(alg);
 }
@@ -185,7 +185,7 @@ Trajectory NonlinDASys::simulate(
 Trajectory NonlinDASys::simulate_impl(const SimulationProblem & /*problem*/) const {
     // 1. refused: the problem has no guess of the algebraic variables
     CORA_FAIL(Error::not_supported,
-              "simulate: a differential-algebraic system needs a guess of the algebraic variables; "
+              "a differential-algebraic system needs a guess of the algebraic variables; "
               "use simulate(x0, y_guess, u, t_final, alg)");
 }
 

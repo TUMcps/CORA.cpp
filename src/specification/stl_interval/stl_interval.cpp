@@ -59,12 +59,11 @@ namespace {
 /// Raises if the inputs of StlInterval::StlInterval are wrong.
 void aux_check_inputs(double lb, double ub) {
     if (!(!std::isnan(lb) && !std::isnan(ub))) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("StlInterval: the bounds must not be NaN"));
+        CORA_FAIL(Error::wrong_input_in_constructor, std::string("the bounds must not be NaN"));
     }
     if (!(lb >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("StlInterval: the lower bound must be non-negative"));
+                  std::string("the lower bound must be non-negative"));
     }
 }
 

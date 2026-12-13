@@ -126,38 +126,35 @@ void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const 
     // the method and its options first, then the operands
     if (!(method == "linprog" || method == "tedrake" || method == "iterative" ||
           method == "althoff" || method == "parallelotope")) {
-        CORA_FAIL(Error::wrong_value,
-                  "unite: the method must be linprog, tedrake, iterative, althoff or "
-                  "parallelotope, got '" +
-                      method + "'");
+        CORA_FAIL(Error::wrong_value, "the method must be linprog, tedrake, iterative, althoff or "
+                                      "parallelotope, got '" +
+                                          method + "'");
     }
     if (!(method != "tedrake" && method != "althoff")) {
-        CORA_FAIL(Error::not_supported, "unite: the method '" + method + "' is not supported");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
     if (order) {
         CORA_FAIL(Error::not_supported,
-                  std::string("unite: reducing the order needs the reduction methods 'methC' and "
+                  std::string("reducing the order needs the reduction methods 'methC' and "
                               "'pca', which are not supported"));
     }
     if (!(Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("unite: it supports a single zonotope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single zonotope, not a batch"));
     }
 
     // the operands, the interval as one more set
     std::vector<Zonotope> sets = Zs;
     if (box) {
         if (!(box->is_bounded().all() && box->elem_rank() == 1)) {
-            CORA_FAIL(Error::wrong_value,
-                      std::string("unite: the interval must be bounded and a vector"));
+            CORA_FAIL(Error::wrong_value, std::string("the interval must be bounded and a vector"));
         }
         sets.push_back(box->zonotope());
     }
     for (const Zonotope &Z2 : sets) {
         if (!(Z2.dim() == Z.dim() && Z2.center().ndim() == 1)) {
-            CORA_FAIL(Error::dimension_mismatch,
-                      "unite: the sets must be single and of dimension " + std::to_string(Z.dim()) +
-                          ", got " + std::to_string(Z2.dim()));
+            CORA_FAIL(Error::dimension_mismatch, "the sets must be single and of dimension " +
+                                                     std::to_string(Z.dim()) + ", got " +
+                                                     std::to_string(Z2.dim()));
         }
     }
 }

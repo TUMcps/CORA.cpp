@@ -51,7 +51,7 @@ Interval priv_box_cut(const ConZonotope::Cut &cut, alg::CutBox box, int fm_passe
         return cut.interval_cert_tight(fm_passes);
     }
     // 2. no other method exists
-    CORA_FAIL(Error::wrong_value, "priv_box_cut: unknown box method");
+    CORA_FAIL(Error::wrong_value, "the box method is not one of the known ones");
 }
 
 } // namespace cora::dynamics

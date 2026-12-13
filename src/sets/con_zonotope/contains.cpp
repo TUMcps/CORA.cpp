@@ -74,61 +74,54 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method is refused: an unknown one, or one that is not ported.
-void aux_check_method(const std::string &method, const char *operation) {
+void aux_check_method(const std::string &method) {
     const bool exact = method == "exact" || method == "exact:venum";
     const bool known = exact || method == "exact:polymax" || method == "approx" ||
                        method == "approx:st" || method == "sampling" ||
                        method == "sampling:primal" || method == "sampling:dual";
     if (!known) {
         CORA_FAIL(Error::no_specific_alg,
-                  std::string(operation) + ": no algorithm '" + method + "' for this set");
+                  std::string("no algorithm '") + method + "' for this set");
     }
     if (!exact) {
-        CORA_FAIL(Error::not_supported, std::string(operation) + ": the method '" + method +
-                                            "' is not ported; use 'exact'");
+        CORA_FAIL(Error::not_supported,
+                  std::string("the method '") + method + "' is not ported; use 'exact'");
     }
 }
 
 /// Raises if the call is refused: a batch (a program per set), points of another dimension, or
 /// a method.
-void aux_check_points(const ConZonotope &cz, const Tensor &p, const std::string &method,
-                      const char *operation) {
+void aux_check_points(const ConZonotope &cz, const Tensor &p, const std::string &method) {
     if (!is_vector(p, cz.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("the points must be (..., " + std::to_string(cz.dim()) +
-                       "), one per row, got the shape " + shape_text(p.shape())));
+                  ("the points must be (..., " + std::to_string(cz.dim()) +
+                   "), one per row, got the shape " + shape_text(p.shape())));
     }
     if (cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("a linear program per set: it supports a single set, "
-                                   "not a batch")));
+                  (std::string("a linear program per set: it supports a single set, "
+                               "not a batch")));
     }
-    aux_check_method(method, operation);
+    aux_check_method(method);
 }
 
 /// The same for a zonotope: also, one with more generators than the corners can be tested for.
-void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::string &method,
-                        const char *operation) {
+void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::string &method) {
     if (Z.dim() != cz.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("the sets differ in dimension, " + std::to_string(cz.dim()) + " and " +
-                       std::to_string(Z.dim())));
+                  ("the sets differ in dimension, " + std::to_string(cz.dim()) + " and " +
+                   std::to_string(Z.dim())));
     }
     if (cz.c().ndim() != 1 || Z.center().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("a linear program per set: it supports a single set, "
-                                   "not a batch")));
+                  (std::string("a linear program per set: it supports a single set, "
+                               "not a batch")));
     }
-    aux_check_method(method, operation);
+    aux_check_method(method);
     if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("a set of more than 12 generators has too many corners to "
-                                   "test one by one")));
+                  (std::string("a set of more than 12 generators has too many corners to "
+                               "test one by one")));
     }
 }
 
@@ -173,27 +166,27 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
 /// Raises if the inputs of ConZonotope::contains are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c, const Tensor &p,
                       const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "contains");
-    aux_check_points(self, p, method, "contains");
+    check_tol(tol_arg, c.dtype());
+    aux_check_points(self, p, method);
 }
 
 /// Raises if the inputs of ConZonotope::contains are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c,
                       const Zonotope &S, const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "contains");
-    aux_check_zonotope(self, S, method, "contains");
+    check_tol(tol_arg, c.dtype());
+    aux_check_zonotope(self, S, method);
 }
 
 /// Raises if the inputs of ConZonotope::contains are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c,
                       const Interval &I, const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "contains");
+    check_tol(tol_arg, c.dtype());
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must have column bounds, got the shape " +
+                  "the interval must have column bounds, got the shape " +
                       shape_text(I.inf().shape()));
     }
-    aux_check_zonotope(self, I.zonotope(), method, "contains");
+    aux_check_zonotope(self, I.zonotope(), method);
 }
 
 } // namespace

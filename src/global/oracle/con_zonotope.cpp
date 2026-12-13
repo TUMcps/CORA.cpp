@@ -129,7 +129,7 @@ CORA_FROM_NUMBERS std::pair<cora::Tensor, cora::Tensor> ConZonotope::inequalitie
 cora::sets::ConZonotope ConZonotope::gather() const {
     if (!exact()) {
         CORA_FAIL(Error::wrong_value,
-                  "lean: the oracle's set has an inequality row or a nonempty error interval");
+                  "the oracle's set has an inequality row or a nonempty error interval");
     }
     return nominal();
 }

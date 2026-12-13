@@ -4,8 +4,10 @@
 // timed or mixed list, another type or no specification). Safe sets hold on their intersection,
 // whose specification is one unsafe set. One unsafe set gives its set as a safe set. Several unsafe
 // sets give the unsafe sets that cover the complement of their union: the intersections of one
-// complement halfspace of each set, without the empty ones. The sets are converted to polytopes
-// (Error::noops for a class without a conversion).
+// complement halfspace of each set, without the empty ones. The sets are converted to polytopes:
+// Error::noops for a class without a conversion, Error::not_supported for a batch,
+// Error::no_exact_alg for a capsule that is no polytope, Error::dimension_mismatch for sets of
+// different dimensions; the message names the specification by its position.
 //
 // Syntax:
 //           specs2 = inverse(specs);
@@ -22,6 +24,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   02-December-2026
+//                13-December-2026 (checks its sets up front, #497)
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -31,13 +34,19 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/cont_set.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -48,6 +57,7 @@ namespace cora::specification {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Polytopes ---------------------------------------------------------------------------------------
 
 /// The complements of the halfspaces of the set, whose union is the complement of the set.
 std::vector<Polytope> aux_unsafe_sets(const Set &S) {
@@ -104,28 +114,79 @@ std::vector<Specification> aux_unsafe_specifications(const std::vector<Set> &uns
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// Raises if the set of specification k is no single set that converts to a polytope exactly.
+void aux_check_set(const Set &S, std::size_t k) {
+    const std::string which = "specification " + std::to_string(k) + ": ";
+    const ClassId id = S.class_id();
+    // the classes with a conversion to a polytope
+    if (!(id == ClassId::polytope || id == ClassId::interval || id == ClassId::zonotope ||
+          id == ClassId::con_zonotope || id == ClassId::zono_bundle || id == ClassId::capsule ||
+          id == ClassId::empty_set || id == ClassId::fullspace)) {
+        CORA_FAIL(Error::noops, which + "no conversion of a " + S.class_name() + " to a polytope");
+    }
+    // a single set, not a batch (nor an interval matrix)
+    const auto rank = [&]() -> int64_t {
+        switch (id) {
+        case ClassId::polytope: {
+            const Polytope &P = S.as<Polytope>();
+            return (P.is_h_rep() ? P.A().ndim() : P.V().ndim()) - 1;
+        }
+        case ClassId::interval:
+            return S.as<Interval>().inf().ndim();
+        case ClassId::zonotope:
+            return S.as<Zonotope>().center().ndim();
+        case ClassId::con_zonotope:
+            return S.as<ConZonotope>().c().ndim();
+        case ClassId::capsule:
+            return S.as<Capsule>().c().ndim();
+        default:
+            return 1;
+        }
+    };
+    // the number of axes of its center: 1 for a single set
+    if (!(rank() == 1)) {
+        CORA_FAIL(Error::not_supported,
+                  which + "the set must be a single " + S.class_name() + ", not a batch");
+    }
+    // a capsule is a polytope only if it is a point, an interval or a segment
+    if (id == ClassId::capsule) {
+        const Capsule &C = S.as<Capsule>();
+        if (!(C.is_empty() || C.dim() == 1 || C.r().data()[0] == 0)) {
+            CORA_FAIL(Error::no_exact_alg, which + "a capsule is no polytope");
+        }
+    }
+}
+
 /// Raises if a specification is timed or neither safe nor unsafe, the sets are mixed, or none is
-/// given.
+/// given, or a set is no single set that converts to a polytope, or the sets differ in dimension.
 void aux_check_inputs(const std::vector<Specification> &specs) {
+    // untimed safe sets or untimed unsafe sets, not both
     bool safe = false, unsafe = false;
     for (const Specification &spec : specs) {
         if (!(!spec.time())) {
-            CORA_FAIL(
-                Error::not_supported,
-                std::string("inverse: the inverse of a timed specification is not supported"));
+            CORA_FAIL(Error::not_supported,
+                      std::string("the inverse of a timed specification is not supported"));
         }
         if (!(spec.type() == SpecType::safe_set || spec.type() == SpecType::unsafe_set)) {
             CORA_FAIL(Error::not_supported,
-                      std::string("inverse: only safe sets and unsafe sets are supported"));
+                      std::string("only safe sets and unsafe sets are supported"));
         }
         (spec.type() == SpecType::safe_set ? safe : unsafe) = true;
     }
     if (!(!safe || !unsafe)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("inverse: mixed safe sets and unsafe sets are not supported"));
+                  std::string("mixed safe sets and unsafe sets are not supported"));
     }
     if (!(safe || unsafe)) {
-        CORA_FAIL(Error::not_supported, std::string("inverse: give at least one specification"));
+        CORA_FAIL(Error::not_supported, std::string("give at least one specification"));
+    }
+    for (std::size_t k = 0; k < specs.size(); ++k) {
+        aux_check_set(specs[k].set(), k);
+        if (!(specs[k].set()->dim() == specs[0].set()->dim())) {
+            CORA_FAIL(Error::dimension_mismatch,
+                      "the sets differ in dimension, " + std::to_string(specs[0].set()->dim()) +
+                          " and " + std::to_string(specs[k].set()->dim()));
+        }
     }
 }
 
@@ -147,17 +208,15 @@ std::vector<Specification> inverse(const std::vector<Specification> &specs) {
     for (const Specification &spec : specs) {
         (spec.type() == SpecType::safe_set ? safe : unsafe).push_back(spec.set());
     }
-    // 3. the polytope operations check their operands
-    checks.hand_over();
-    // 4. safe sets: they hold on their intersection, one unsafe set
+    // 3. safe sets: they hold on their intersection, one unsafe set
     if (!safe.empty()) {
         return {Specification::unsafe_set(aux_intersection(safe))};
     }
-    // 5. one unsafe set: its complement is safe
+    // 4. one unsafe set: its complement is safe
     if (unsafe.size() == 1) {
         return {Specification::safe_set(unsafe[0])};
     }
-    // 6. unsafe sets: the unsafe sets that cover the complement of their union
+    // 5. unsafe sets: the unsafe sets that cover the complement of their union
     return aux_unsafe_specifications(unsafe);
 }
 

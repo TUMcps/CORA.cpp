@@ -67,8 +67,7 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "intersect");
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("intersect: the empty interval has no zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("the empty interval has no zonotope"));
     }
 }
 

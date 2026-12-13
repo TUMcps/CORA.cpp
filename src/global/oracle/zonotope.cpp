@@ -39,7 +39,7 @@ namespace {
 
 void aux_same_dtype(const std::string &a, const std::string &b) {
     if (a != b) {
-        CORA_FAIL(Error::wrong_value, "lean: an operation on the dtypes '" + a + "' and '" + b +
+        CORA_FAIL(Error::wrong_value, "an operation on the dtypes '" + a + "' and '" + b +
                                           "' is not allowed; round one with roundTo first");
     }
 }
@@ -147,8 +147,8 @@ Zonotope Zonotope::exact_plus(const Zonotope &Z2, int k) const {
 
 Zonotope Zonotope::reduce(int order, const std::string &method) const {
     if (method != "girard" && method != "combastel") {
-        CORA_FAIL(Error::wrong_value, "lean: the reduction method '" + method +
-                                          "' is unknown; use 'girard' or 'combastel'");
+        CORA_FAIL(Error::wrong_value,
+                  "the reduction method '" + method + "' is unknown; use 'girard' or 'combastel'");
     }
     return aux_set("zonotope.reduce", {{"Z", *this}, {"order", order}, {"method", method}});
 }

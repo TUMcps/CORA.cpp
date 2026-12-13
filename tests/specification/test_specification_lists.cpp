@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -18,6 +18,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -69,8 +70,25 @@ void projection(const std::string &b) {
               [&] { Specification::custom([](const ContSet &) { return true; }).project({0}); },
               Error::not_supported),
           b + ": custom");
-    check(test::raises([&] { spec.project({5}); }, Error::wrong_value),
+    check(test::raises([&] { spec.project({5}); }, Error::wrong_value,
+                       "Specification.project: the dimension 5 is outside 0..1"),
           b + ": a dimension outside");
+    // a list names the specification; the checks of ContSet.project are made up front (#497)
+    const Specification custom = Specification::custom([](const ContSet &) { return true; });
+    check(test::raises([&] { project({spec, custom}, {0}); }, Error::not_supported,
+                       "Specification.project: specification 1: only a set specification"),
+          b + ": a list with a custom predicate");
+    check(test::raises([&] { project({spec, spec}, {2}); }, Error::wrong_value,
+                       "Specification.project: specification 0: the dimension 2 is outside"),
+          b + ": a list and a dimension outside");
+    check(test::raises([&] { project({spec}, {}); }, Error::wrong_value,
+                       "Specification.project: specification 0: name at least one dimension"),
+          b + ": a list and no dimension");
+    // what only the class knows is still checked inside, with the user's call first
+    const Polygon P(Tensor({{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}}));
+    check(test::raises([&] { Specification::safe_set(P).project({0, 1, 1}); },
+                       Error::dimension_mismatch, "Specification.project (in Polygon.project)"),
+          b + ": a polygon keeps one or two coordinates");
 }
 
 void equality(const std::string &b) {
@@ -98,6 +116,20 @@ void equality(const std::string &b) {
     check(!isequal({a, u}, {u, u}), b + ": a list with a different member");
     check(!isequal({a}, {a, u}), b + ": lists of different length");
     check(test::raises([&] { a.isequal(a, -1.0); }, Error::wrong_value), b + ": negative tol");
+    // a list names the specification, and checks tol up front (#497)
+    const Specification c = Specification::custom([](const ContSet &) { return true; });
+    check(test::raises([&] { isequal({a, u}, {u, c}); }, Error::not_supported,
+                       "Specification.isequal: specification 1 of the second list: custom"),
+          b + ": a list with a custom predicate");
+    check(test::raises([&] { isequal({a}, {a}, -1.0); }, Error::wrong_value,
+                       "Specification.isequal: tol must be nonnegative"),
+          b + ": a list and a negative tol");
+    // sets of two dimensions: the user's call first, the inner generic isequal as the hint
+    const Specification cube = Specification::safe_set(
+        Polytope(Tensor({{1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}}), vec({1.0, 0.0})));
+    check(test::raises([&] { isequal({a}, {cube}); }, Error::dimension_mismatch,
+                       "Specification.isequal (in ContSet.isequal): the sets differ in dimension"),
+          b + ": a list of sets of two dimensions");
 }
 
 } // namespace

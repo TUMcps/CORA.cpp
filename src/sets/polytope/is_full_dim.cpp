@@ -255,19 +255,17 @@ std::pair<bool, Tensor> aux_span_halfspaces(const Polytope &P) {
 
 /// Raises if the inputs of Polytope::is_full_dim_subspace are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
-    check_tol(tol_arg, like.dtype(), "is_full_dim");
+    check_tol(tol_arg, like.dtype());
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_full_dim: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 
 /// Raises if the inputs of Polytope::is_full_dim are wrong.
 void aux_check_is_full_dim(const Tol &tol_arg, const Tensor &like) {
-    check_tol(tol_arg, like.dtype(), "is_full_dim");
+    check_tol(tol_arg, like.dtype());
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_full_dim: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 

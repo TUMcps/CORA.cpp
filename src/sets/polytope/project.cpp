@@ -60,13 +60,12 @@ std::vector<int64_t> aux_all_dims(int64_t n) {
 /// Raises if the inputs of Polytope::project are wrong.
 void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &dims) {
     if (!(!dims.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("project: name at least one dimension, e.g. {0, 1}"));
+        CORA_FAIL(Error::wrong_value, std::string("name at least one dimension, e.g. {0, 1}"));
     }
     for (const int64_t d : dims) {
         if (!(d >= 0 && d < self.dim())) {
-            CORA_FAIL(Error::wrong_value, "project: the dimension " + std::to_string(d) +
-                                              " is outside 0.." + std::to_string(self.dim() - 1) +
+            CORA_FAIL(Error::wrong_value, "the dimension " + std::to_string(d) + " is outside 0.." +
+                                              std::to_string(self.dim() - 1) +
                                               " (dimensions are 0-based)");
         }
     }
@@ -74,9 +73,8 @@ void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &dims) {
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     if (!(self.is_v_rep() || std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end())) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("project: a repeated dimension is not supported for "
-                              "halfspaces"));
+        CORA_FAIL(Error::not_supported, std::string("a repeated dimension is not supported for "
+                                                    "halfspaces"));
     }
 }
 

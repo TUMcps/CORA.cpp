@@ -260,8 +260,7 @@ Tensor aux_flow_basis(const Location &loc, const std::vector<Set> &R, const Poly
         const auto [a, d] = priv_hyperplane(guard);
         c = aux_onto_hyperplane(guard, c) + a * d;
     }
-    const Tensor dir =
-        priv_flow_at(loc, c.squeeze(-1), U_state, "calcBasis 'flow'").expand_dims(-1);
+    const Tensor dir = priv_flow_at(loc, c.squeeze(-1), U_state).expand_dims(-1);
     return priv_basis_of(dir / std::sqrt(dir.square().sum().item()));
 }
 
@@ -279,7 +278,7 @@ Tensor aux_basis(alg::Enclose method, const Location &loc, const std::vector<Set
     case alg::Enclose::flow:
         return aux_flow_basis(loc, R, guard, hyperplane, U_state);
     default:
-        CORA_FAIL(Error::wrong_value, "calcBasis: enclose is box, pca or flow");
+        CORA_FAIL(Error::wrong_value, "enclose is box, pca or flow");
     }
 }
 

@@ -68,11 +68,11 @@ Tensor aux_stack(const std::vector<Tensor> &points) {
 void aux_check_inputs(const std::vector<Tensor> &x, const std::vector<Tensor> &y) {
     if (!(!x.empty() && x[0].ndim() >= 2)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: from_points needs points (..., N, n) per time"));
+                  std::string("from_points needs points (..., N, n) per time"));
     }
     if (!(y.empty() || y.size() == x.size())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("trajectory: from_points needs as many outputs as points"));
+                  std::string("from_points needs as many outputs as points"));
     }
 }
 

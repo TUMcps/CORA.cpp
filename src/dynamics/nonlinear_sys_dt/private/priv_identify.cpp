@@ -288,7 +288,7 @@ Expr aux_row_sum(const std::vector<double> &values, const std::vector<Expr> &phi
 void aux_check_kind(const std::string &kind) {
     if (kind != "quad" && kind != "cubic" && kind != "trig" && kind != "all") {
         CORA_FAIL(Error::wrong_value,
-                  "identify: basis must be 'quad', 'cubic', 'trig' or 'all', got '" + kind + "'");
+                  "basis must be 'quad', 'cubic', 'trig' or 'all', got '" + kind + "'");
     }
 }
 
@@ -673,7 +673,7 @@ std::vector<double> aux_best_template(const NestedSymbols &sym, const std::vecto
         }
     }
     if (best_a.empty()) {
-        CORA_FAIL(Error::wrong_value, "identify: no nested template fits the data");
+        CORA_FAIL(Error::wrong_value, "no nested template fits the data");
     }
     best_a.push_back(double(best_t));
     return best_a;
@@ -758,7 +758,7 @@ Templates::Templates(InputVectorField generator, int64_t n, int64_t m)
     phi_ = generator_(x, u);
     // 2. the templates are not empty
     if (phi_.empty()) {
-        CORA_FAIL(Error::wrong_value, "identify: the templates phi are empty");
+        CORA_FAIL(Error::wrong_value, "the templates phi are empty");
     }
     // 3. and their derivatives by the states
     jacobian_ = aux_state_derivatives(phi_, n);
@@ -821,7 +821,7 @@ PrivData priv_data(const Trajectory &T, bool outputs) {
     // 2. at two or more time points
     if (!s || s->shape()[2] != T.num_steps() || T.num_steps() < 2) {
         CORA_FAIL(Error::wrong_value,
-                  "identify: needs the measured states (or outputs) at two or more time points");
+                  "needs the measured states (or outputs) at two or more time points");
     }
     // 3. the first realization of every trajectory
     PrivData d{s->slice(1, 0, 1).squeeze(1), std::nullopt};
@@ -838,7 +838,7 @@ std::vector<Tensor> priv_finite_rows(const std::vector<Tensor> &parts) {
     const std::vector<int64_t> keep = aux_finite_indices(parts);
     // 2. some row is
     if (keep.empty()) {
-        CORA_FAIL(Error::wrong_value, "identify: no data point is finite");
+        CORA_FAIL(Error::wrong_value, "no data point is finite");
     }
     // 3. the kept rows of every part
     std::vector<Tensor> out;

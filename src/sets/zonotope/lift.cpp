@@ -48,7 +48,7 @@ namespace {
 void aux_check_inputs(int64_t elem_rank) {
     // lift_plan fails checks on or off: the generic checks do not see the permutation
     if (!(elem_rank == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("lift: not for a matrix zonotope"));
+        CORA_FAIL(Error::not_supported, std::string("not for a matrix zonotope"));
     }
 }
 

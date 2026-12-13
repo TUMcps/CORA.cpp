@@ -136,7 +136,7 @@ ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64
     const int64_t K = u ? std::min(y.shape()[1], u->shape()[1]) : y.shape()[1];
     // 2. the trajectories need more time points than the order
     if (K <= p) {
-        CORA_FAIL(Error::wrong_value, "identify: the trajectories are too short for an ARX model");
+        CORA_FAIL(Error::wrong_value, "the trajectories are too short for an ARX model");
     }
     // 3. the points of every time point k >= p of all runs, stacked
     return aux_stack_points(y, u, p, K);

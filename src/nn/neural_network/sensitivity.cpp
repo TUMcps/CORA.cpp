@@ -74,14 +74,13 @@ std::vector<Tensor> aux_slopes(const std::vector<NeuralNetwork::Layer> &layers,
 /// Raises if the inputs of NeuralNetwork::sensitivity are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
     if (!(x.shape() == std::vector<int64_t>({self.input_dim()}))) {
-        CORA_FAIL(Error::dimension_mismatch, "sensitivity: the point must be a vector (" +
+        CORA_FAIL(Error::dimension_mismatch, "the point must be a vector (" +
                                                  std::to_string(self.input_dim()) +
                                                  "), got the shape " + shape_text(x.shape()));
     }
     if (!(self.is_dense() && self.is_chain())) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("sensitivity: the layers must be a chain of matrices (Layer::dense)"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the layers must be a chain of matrices (Layer::dense)"));
     }
 }
 

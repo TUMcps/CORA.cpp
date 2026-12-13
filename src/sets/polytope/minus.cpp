@@ -48,7 +48,7 @@ void aux_check_inputs(const Polytope &self, const Tensor &v) {
     // the checks of plus are off inside this entry
     if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "minus: the point must be a vector (..., " + std::to_string(self.dim()) +
+                  "the point must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (v.defined() ? shape_text(v.shape()) : std::string("()")));
     }

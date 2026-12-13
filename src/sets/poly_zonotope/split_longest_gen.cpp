@@ -49,8 +49,7 @@ namespace {
 /// Raises if the inputs of PolyZonotope::split_longest_gen are wrong.
 void aux_check_inputs(const PolyZonotope &self) {
     if (!(self.num_dependent() > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("split_longest_gen: the set has no dependent generator"));
+        CORA_FAIL(Error::wrong_value, std::string("the set has no dependent generator"));
     }
 }
 

@@ -26,6 +26,7 @@
 #include <memory>
 #include <numeric>
 #include <optional>
+#include <source_location>
 #include <string>
 #include <utility>
 #include <vector>
@@ -211,11 +212,11 @@ void aux_products_bt(const T *a, const Shape &sa, const T *b, const Shape &sb, T
 }
 
 /// The batch pairs of a product, with its inner sizes checked.
-host::BatchPairs aux_pairs(const Shape &a, const Shape &b, const char *op) {
-    host::BatchPairs bp = host::batch_pairs(a, b, op);
+host::BatchPairs aux_pairs(const Shape &a, const Shape &b,
+                           const std::source_location &where = std::source_location::current()) {
+    host::BatchPairs bp = host::batch_pairs(a, b, where);
     if (aux_rows(b) != a.back()) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("CoraTensor::") + op + ": the inner sizes of the product differ");
+        CORA_FAIL_AT(Error::dimension_mismatch, "the inner sizes of the product differ", where);
     }
     return bp;
 }
@@ -250,7 +251,7 @@ struct EigenBackend : Tensor::Backend {
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
         if (!device.empty() && device != "cpu") {
-            CORA_FAIL(Error::wrong_value, "CoraTensor: the eigen backend runs on the CPU only");
+            CORA_FAIL(Error::wrong_value, "the eigen backend runs on the CPU only");
         }
         if (dtype == DType::float32) {
             auto t = H<float>::make(shape, backend_id::eigen);
@@ -282,7 +283,7 @@ Tensor::Ptr matmul(const HostTensor<T> &a, const HostTensor<T> &b) {
         aux_product(a.p, b.p, r->p, a.shape[0], a.shape[1], b.shape[1]);
         return r;
     }
-    const BatchPairs bp = aux_pairs(a.shape, b.shape, "matmul");
+    const BatchPairs bp = aux_pairs(a.shape, b.shape);
     auto r = a.fresh(aux_matrix_shape(bp.batch, aux_rows(a.shape), b.shape.back()));
     aux_products(a.p, a.shape, b.p, b.shape, r->p, bp);
     return r;
@@ -360,7 +361,7 @@ zonotope_linear_map(const HostTensor<T> &M, const HostTensor<T> &c, const HostTe
     // a center (..., n) is the rows (..., 1, n) in memory; its image keeps the rank of c
     const auto product = [&](const HostTensor<T> &a, bool center) -> Tensor::Ptr {
         const Shape as = center ? aux_row_shape(a.shape) : a.shape;
-        const BatchPairs bp = host::batch_pairs(as, M.shape, "zonotope_linear_map");
+        const BatchPairs bp = host::batch_pairs(as, M.shape);
         Shape out = bp.batch;
         if (!center) {
             out.push_back(aux_rows(as));
@@ -379,8 +380,8 @@ std::pair<Tensor::Ptr, Tensor::Ptr> interval_matmul(const HostTensor<T> &inf,
                                                     const HostTensor<T> &sup,
                                                     const HostTensor<T> &M, bool point_left) {
     const int64_t count = M.shape.numel();
-    const BatchPairs bp = point_left ? aux_pairs(M.shape, inf.shape, "matmul_interval")
-                                     : aux_pairs(inf.shape, M.shape, "interval_matmul");
+    const BatchPairs bp =
+        point_left ? aux_pairs(M.shape, inf.shape) : aux_pairs(inf.shape, M.shape);
     const Shape &left = point_left ? M.shape : inf.shape, &right = point_left ? inf.shape : M.shape;
     const Shape out = aux_matrix_shape(bp.batch, aux_rows(left), right.back());
     const int64_t n = out.numel();
@@ -414,7 +415,7 @@ template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const HostTensor<T> &c,
                       const HostTensor<T> &G) {
-    const BatchPairs bp = host::batch_pairs(inf.shape, G.shape, "zonotope_interval_map");
+    const BatchPairs bp = host::batch_pairs(inf.shape, G.shape);
     const int64_t n = aux_rows(inf.shape), k = inf.shape.back(), m = aux_rows(G.shape);
     const int64_t count = bp.batch.numel();
     Shape tc = bp.batch; // the image of the center (..., n)
@@ -623,7 +624,7 @@ Tensor from_eigen(const Eigen::MatrixXd &m) {
 
 Eigen::MatrixXd to_eigen(const Tensor &t) {
     if (!is_host(t) || t.ndim() != 2 || t.dtype() != DType::float64) {
-        CORA_FAIL(Error::wrong_value, "to_eigen: takes a float64 matrix of a host backend");
+        CORA_FAIL(Error::wrong_value, "takes a float64 matrix of a host backend");
     }
     const auto &h = static_cast<const H<double> &>(t.impl());
     return MapC<double>(h.p, h.shape[0], h.shape[1]);
@@ -641,7 +642,7 @@ bool is_host(const Tensor &t) {
 Tensor host_borrow(const void *data, DType dtype, const Shape &shape,
                    const std::shared_ptr<const void> &owner, uint8_t backend) {
     if (backend == backend_id::lean && dtype != DType::float64) {
-        CORA_FAIL(Error::not_supported, "CoraTensor: the lean backend computes in float64 only");
+        CORA_FAIL(Error::not_supported, "the lean backend computes in float64 only");
     }
     if (dtype == DType::float32) {
         return Tensor(H<float>::borrow(static_cast<const float *>(data), shape, backend, owner));
@@ -652,7 +653,7 @@ Tensor host_borrow(const void *data, DType dtype, const Shape &shape,
 // Unique: the memory is the tensor's own and the caller's tensor is its only holder.
 HostView host_view(const Tensor &t) {
     if (!is_host(t)) {
-        CORA_FAIL(Error::wrong_value, "host_view: not a tensor of a host backend");
+        CORA_FAIL(Error::wrong_value, "not a tensor of a host backend");
     }
     const bool alone = t.ptr().use_count() == 1;
     if (t.dtype() == DType::float32) {

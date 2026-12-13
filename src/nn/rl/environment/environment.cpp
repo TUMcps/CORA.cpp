@@ -82,7 +82,7 @@ CtrlEnvironment::CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, Col
     // 1. fail without inputs or reward and collision
     if (!(plant.input_dim() > 0 && reward_ && collision_)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("CtrlEnvironment: the plant needs inputs (the action), and a reward "
+                  std::string("the plant needs inputs (the action), and a reward "
                               "and a collision function"));
     }
     // 2. validate the options

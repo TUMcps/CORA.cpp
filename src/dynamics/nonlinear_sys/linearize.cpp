@@ -62,10 +62,10 @@ namespace {
 /// Raises if the inputs of NonlinearSys::linearize are wrong.
 void aux_check_inputs(const NonlinearSys &self, const Zonotope &R, const std::optional<Zonotope> &U,
                       double time_step) {
-    self.validate_sets("linearize", R, U);
+    self.validate_sets(R, U);
     if (!(time_step > 0 && time_step < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
-                                          std::to_string(time_step));
+        CORA_FAIL(Error::wrong_value,
+                  "time_step must be positive and finite, got " + std::to_string(time_step));
     }
 }
 

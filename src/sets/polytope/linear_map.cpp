@@ -125,7 +125,7 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
 void aux_require_single(bool single) {
     if (!(single)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("linear_map: the image of halfspaces by a non-invertible matrix "
+                  std::string("the image of halfspaces by a non-invertible matrix "
                               "supports a single set and matrix, not a batch"));
     }
 }
@@ -163,7 +163,7 @@ Polytope aux_image_by_decomposition(const Polytope &P, const Tensor &M) {
 void aux_check_inputs(const Polytope &self, const Tensor &M) {
     if (!(M.defined() && M.ndim() >= 2 && M.shape().back() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
+                  "the matrix needs " + std::to_string(self.dim()) +
                       " columns (the dimension of the set), got the shape " +
                       shape_text(M.defined() ? M.shape() : Shape{}));
     }

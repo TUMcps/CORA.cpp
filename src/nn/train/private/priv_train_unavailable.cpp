@@ -36,8 +36,7 @@ TrainResult priv_train(const NeuralNetwork &, const Tensor &, const Tensor &, co
                        const Tensor &, const MethodOptions &, const TrainOptions &,
                        std::ostream *) {
     // 1. refused: this build has no libtorch
-    CORA_FAIL(Error::not_supported,
-              "train: training needs libtorch (autograd); this build has none");
+    CORA_FAIL(Error::not_supported, "training needs libtorch (autograd); this build has none");
 }
 
 bool priv_can_train() {

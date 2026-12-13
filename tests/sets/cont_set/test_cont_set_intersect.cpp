@@ -35,7 +35,10 @@ void an_unknown_pair_is_noops() {
                    Z3 = Zonotope(Tensor({1.0, 0.0, 0.0}),
                                  Tensor({{0.5, 0.0, 0.0}, {0.0, 0.5, 0.0}}));
     const test::UnregisteredSet U;
-    check(test::raises([&] { intersect(Z, Z3); }, Error::dimension_mismatch), "dimensions 2 and 3");
+    check(test::refuses([&] { intersect(Z, Z3); }, Error::dimension_mismatch, "ContSet.intersect"),
+          "dimensions 2 and 3, named by the generic call");
+    check(test::refuses([&] { plus(Z, Z3); }, Error::dimension_mismatch, "ContSet.plus"),
+          "plus of dimensions 2 and 3, named by the generic call");
     check(test::raises([&] { intersect(Z, U); }, Error::noops), "zonotope and unregistered set");
     ChecksScope off(false);
     check(test::raises([&] { intersect(U, Z); }, Error::noops), "the checks off");

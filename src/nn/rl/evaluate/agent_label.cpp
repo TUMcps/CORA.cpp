@@ -55,7 +55,7 @@ std::string aux_attack_label(AttackActor::Kind kind) {
     case AttackActor::Kind::grad:
         return "Grad";
     }
-    CORA_FAIL(Error::wrong_value, "agent_label: an unknown attack");
+    CORA_FAIL(Error::wrong_value, "the attack is not one of the known ones");
 }
 
 /// The label of a set-based actor by its critic and omega.

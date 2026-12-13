@@ -451,7 +451,7 @@ Reply ask(const char *op, const std::vector<Operand> &operands) {
             continue;
         }
         if (!dtype.empty() && dtype != o.wire.dtype) {
-            CORA_FAIL(Error::wrong_value, "lean: an operation on the dtypes '" + dtype + "' and '" +
+            CORA_FAIL(Error::wrong_value, "an operation on the dtypes '" + dtype + "' and '" +
                                               o.wire.dtype + "' is not allowed; round one with " +
                                               "round_to first");
         }

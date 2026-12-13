@@ -91,11 +91,10 @@ bool aux_isequal(const Zonotope &Z, const Zonotope &S, double tol) {
 }
 
 /// Raises if the call is refused: a batch (the generators are compared one set at a time).
-void aux_check_inputs(const Tensor &c, const Tensor &c2, const char *operation) {
+void aux_check_inputs(const Tensor &c, const Tensor &c2) {
     if (c.ndim() != 2 || c2.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
-                                            (std::string("it supports a single zonotope, not a "
-                                                         "batch")));
+        CORA_FAIL(Error::not_supported, (std::string("it supports a single zonotope, not a "
+                                                     "batch")));
     }
 }
 
@@ -104,23 +103,23 @@ void aux_check_inputs(const Tensor &c, const Tensor &c2, const char *operation) 
 
 /// Raises if the inputs of Zonotope::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Zonotope &S) {
-    check_tol(tol_arg, c.dtype(), "isequal");
-    aux_check_inputs(c.expand_dims(-1), S.center().expand_dims(-1), "isequal");
+    check_tol(tol_arg, c.dtype());
+    aux_check_inputs(c.expand_dims(-1), S.center().expand_dims(-1));
 }
 
 /// Raises if the inputs of Zonotope::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Interval &I) {
-    check_tol(tol_arg, c.dtype(), "isequal");
-    aux_check_inputs(c.expand_dims(-1), I.inf().expand_dims(-1), "isequal");
+    check_tol(tol_arg, c.dtype());
+    aux_check_inputs(c.expand_dims(-1), I.inf().expand_dims(-1));
 }
 
 /// Raises if the inputs of Zonotope::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &p) {
-    check_tol(tol_arg, c.dtype(), "isequal");
+    check_tol(tol_arg, c.dtype());
     if (!(p.ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("isequal: a point must be a vector (n)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("a point must be a vector (n)"));
     }
-    aux_check_inputs(c.expand_dims(-1), p.expand_dims(-1), "isequal");
+    aux_check_inputs(c.expand_dims(-1), p.expand_dims(-1));
 }
 
 } // namespace

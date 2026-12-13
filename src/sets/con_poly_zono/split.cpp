@@ -52,7 +52,7 @@ namespace {
 /// Raises if the inputs of ConPolyZono::split are wrong.
 void aux_check_inputs(const ConPolyZono &self, int64_t d) {
     if (!(d >= 0 && d < self.dim())) {
-        CORA_FAIL(Error::wrong_value, "split: the coordinate " + std::to_string(d) +
+        CORA_FAIL(Error::wrong_value, "the coordinate " + std::to_string(d) +
                                           " is not one of the " + std::to_string(self.dim()) +
                                           " dimensions");
     }

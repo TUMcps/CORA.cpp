@@ -70,7 +70,7 @@ bool Stl::isequal(const Stl &other) const {
         return lhs().isequal(other.lhs());
     }
     // 4. no such kind
-    CORA_FAIL(Error::report_to_dev, "isequal: an unknown formula kind");
+    CORA_FAIL(Error::report_to_dev, "an unknown formula kind");
 }
 
 } // namespace cora::specification

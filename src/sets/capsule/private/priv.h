@@ -23,10 +23,10 @@
 namespace cora::sets {
 
 /// Why p is no matrix of points (..., n, N) of the dimension n of C, if it is none.
-void priv_check_points(const Capsule &C, const Tensor &p, const char *operation);
+void priv_check_points(const Capsule &C, const Tensor &p);
 
 /// Raises Error::dimension_mismatch unless the capsules C and S have one dimension.
-void priv_check_capsules(const Capsule &C, const Capsule &S, const char *operation);
+void priv_check_capsules(const Capsule &C, const Capsule &S);
 
 /// 1 for the empty members of C (its empty_mask()), else 0, as (..., 1, 1).
 Tensor priv_empty_mask(const Capsule &C);

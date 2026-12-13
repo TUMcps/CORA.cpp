@@ -787,7 +787,7 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
         trajectories.constant_time_step() ? trajectories : trajectories.uniform_time_step();
     // 2. refused without states
     if (!T.x()) {
-        CORA_FAIL(Error::wrong_value, "identify: the trajectories need the states");
+        CORA_FAIL(Error::wrong_value, "the trajectories need the states");
     }
     // 3. the runs: states, inputs, sampling time and valid points
     HybridData d = aux_runs(T);
@@ -818,8 +818,8 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
     const auto [local, points] = aux_local_models(d, Z, W);
     // 4. refused where no stretch between jumps holds a window
     if (points.empty()) {
-        CORA_FAIL(Error::wrong_value, "identify: no stretch between jumps holds a window of " +
-                                          std::to_string(W) + " points");
+        CORA_FAIL(Error::wrong_value,
+                  "no stretch between jumps holds a window of " + std::to_string(W) + " points");
     }
     // 5. the models standardized, to cluster them
     const Tensor F = aux_standardized(local);

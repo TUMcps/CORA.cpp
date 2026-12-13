@@ -43,7 +43,7 @@ namespace cora {
 
 Tensor Tensor::argsort(int axis, bool descending) const {
     // 1. the axis, counted from the back if negative
-    const int a = detail::axis_of(axis, ndim(), "argsort");
+    const int a = detail::axis_of(axis, ndim());
     // 2. the backend sorts the indices
     return Tensor(detail::without_gradient(TensorOp::argsort, *this).impl().argsort(a, descending));
 }

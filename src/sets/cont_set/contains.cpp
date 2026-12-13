@@ -71,7 +71,7 @@ void aux_check_inputs(const ContSet &S1, const ContSet &S2, const std::optional<
 }
 
 /// Raises if the inputs of ContSet::contains are wrong: the class checks the points and the method.
-void aux_check_inputs(const Tensor &p, const Tol &tol) { check_tol(tol, p.dtype(), "contains"); }
+void aux_check_inputs(const Tensor &p, const Tol &tol) { check_tol(tol, p.dtype()); }
 
 } // namespace
 

@@ -123,22 +123,21 @@ template <class Alg>
 void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem, const Alg &alg) {
     // the other discrete-time fields have no meaning for a flow
     if (!(!problem.input_signal && !problem.with_output)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("input_signal and with_output are for discrete-time systems"));
     }
     // the start points as rows of the system's dimension
     const Tensor &points = problem.initial_state;
     if (!(points.defined() && points.shape().size() >= 2 && points.shape().back() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the initial states must be rows (..., N, " +
-                      std::to_string(self.dim()) + "), got the shape " +
+                  "the initial states must be rows (..., N, " + std::to_string(self.dim()) +
+                      "), got the shape " +
                       (points.defined() ? shape_text(points.shape()) : std::string("(none)")));
     }
     // a positive, finite horizon, and the options
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
     validate_options(alg);
     // a constant input: B, and one row per trajectory or one vector for all
@@ -149,15 +148,14 @@ void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem, c
     const Tensor &u = *problem.input;
     const int64_t N = points.shape()[points.shape().size() - 2];
     if (!(B.has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: an input needs B; use LinearSys(A, B)"));
+        CORA_FAIL(Error::wrong_value, std::string("an input needs B; use LinearSys(A, B)"));
     }
     const int64_t m = B->shape().back();
     if (!(u.defined() && ((u.shape().size() == 1 && u.shape()[0] == m) ||
                           (u.shape().size() == 2 && u.shape()[1] == m &&
                            (u.shape()[0] == N || u.shape()[0] == 1))))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the input must be (N, m) or (m) with m = " + std::to_string(m) +
+                  "the input must be (N, m) or (m) with m = " + std::to_string(m) +
                       " and N = " + std::to_string(N) + ", got " +
                       (u.defined() ? shape_text(u.shape()) : std::string("(none)")));
     }

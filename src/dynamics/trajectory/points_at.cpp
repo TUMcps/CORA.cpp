@@ -48,13 +48,13 @@ namespace {
 /// point against its length.
 void aux_check_inputs(const std::optional<Tensor> &a, int64_t k, bool outputs) {
     if (!(a.has_value())) {
-        CORA_FAIL(Error::empty_property, std::string("trajectory: points_at needs the ") +
+        CORA_FAIL(Error::empty_property, std::string("points_at needs the ") +
                                              (outputs ? "outputs y" : "states x") +
                                              " of the trajectories");
     }
     if (!(k >= 0 && k < a->shape()[2])) {
-        CORA_FAIL(Error::wrong_value, "trajectory: the time point " + std::to_string(k) +
-                                          " is not in 0.." + std::to_string(a->shape()[2] - 1));
+        CORA_FAIL(Error::wrong_value, "the time point " + std::to_string(k) + " is not in 0.." +
+                                          std::to_string(a->shape()[2] - 1));
     }
 }
 

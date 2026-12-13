@@ -101,14 +101,13 @@ Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the points are refused: they must be a nonempty matrix of rows.
-void aux_check_inputs(const Tensor &points, const char *operation) {
+void aux_check_inputs(const Tensor &points) {
     if (points.ndim() == 2 && points.shape()[0] >= 1 && points.shape()[1] >= 1) {
         return;
     }
     CORA_FAIL(Error::wrong_value,
-              std::string(operation) + ": " +
-                  ("the points must be a nonempty matrix (N, n) of rows, got the shape " +
-                   shape_text(points.shape())));
+              ("the points must be a nonempty matrix (N, n) of rows, got the shape " +
+               shape_text(points.shape())));
 }
 
 /// The box around the points (columns (n, N)) in the frame U, as a zonotope.
@@ -153,24 +152,23 @@ Zonotope aux_least_trace(const Tensor &columns) {
 
 /// Raises if the inputs of Zonotope::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points, const Tensor &U) {
-    aux_check_inputs(points, "enclose_points");
+    aux_check_inputs(points);
     const int64_t n = points.shape()[1];
     // the frame must be square
     if (!(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose_points: the frame must be a matrix (" +
-                                                 std::to_string(n) + ", " + std::to_string(n) +
-                                                 "), got the shape " + shape_text(U.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the frame must be a matrix (" + std::to_string(n) +
+                                                 ", " + std::to_string(n) + "), got the shape " +
+                                                 shape_text(U.shape()));
     }
 }
 
 /// Raises if the inputs of Zonotope::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points, const std::string &method) {
-    aux_check_inputs(points, "enclose_points");
+    aux_check_inputs(points);
     // the two methods
     if (!(method == "maiga" || method == "stursberg")) {
         CORA_FAIL(Error::wrong_value,
-                  "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method +
-                      "'");
+                  "the method must be 'maiga' or 'stursberg', got '" + method + "'");
     }
 }
 

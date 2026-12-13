@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the dual solutions of the linear programs of interval are checked by weak duality
@@ -305,31 +305,31 @@ Interval aux_intersection(const Interval &cert, const Interval &tight, const Ten
 /// Raises if the inputs of Cut::certificate are wrong.
 void aux_check_inputs(const Tensor &c) {
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("certificate: a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("a single set, not a batch"));
     }
 }
 
 /// Raises if the inputs of Cut::interval_cert are wrong.
 void aux_check_inputs(const ConZonotope::Cut &K, const ConZonotope::Certificate &w) {
     if (!(K.c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported, std::string("interval_cert: a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("a single set, not a batch"));
     }
     // a multiplier per end of each coordinate, of the sizes of the rows
     const int64_t n = K.c.shape()[0], m = K.C.shape()[0], p = K.A.shape()[0];
     if (!(int64_t(w.up.size()) == n && int64_t(w.lo.size()) == n)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "interval_cert: " + std::to_string(n) + " coordinates need " + std::to_string(n) +
-                      " multipliers per end, got " + std::to_string(w.up.size()) + " and " +
-                      std::to_string(w.lo.size()));
+        CORA_FAIL(Error::dimension_mismatch, std::to_string(n) + " coordinates need " +
+                                                 std::to_string(n) + " multipliers per end, got " +
+                                                 std::to_string(w.up.size()) + " and " +
+                                                 std::to_string(w.lo.size()));
     }
     for (const auto *ends : {&w.up, &w.lo}) {
         for (const ConZonotope::CertWeights &e : *ends) {
             if (!(int64_t(e.y.size()) == m && int64_t(e.zu.size()) == p &&
                   int64_t(e.zl.size()) == p)) {
-                CORA_FAIL(Error::dimension_mismatch,
-                          "interval_cert: the multipliers need " + std::to_string(m) +
-                              " values for the rows and " + std::to_string(p) +
-                              " for each half of the equalities");
+                CORA_FAIL(Error::dimension_mismatch, "the multipliers need " + std::to_string(m) +
+                                                         " values for the rows and " +
+                                                         std::to_string(p) +
+                                                         " for each half of the equalities");
             }
         }
     }
@@ -395,11 +395,18 @@ Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
 }
 
 Interval ConZonotope::interval_cert(const Certificate &w) const {
-    // 1. via the cut
+    // 1. the messages of the cut name this call
+    const cora::detail::NamedCall call("ConZonotope.interval_cert");
+    // 2. via the cut
     return aux_cut(*this).interval_cert(w);
 }
 
-Interval ConZonotope::interval_cert() const { return aux_cut(*this).interval_cert(); }
+Interval ConZonotope::interval_cert() const {
+    // 1. the messages of the cut name this call
+    const cora::detail::NamedCall call("ConZonotope.interval_cert");
+    // 2. via the cut
+    return aux_cut(*this).interval_cert();
+}
 
 } // namespace cora::sets
 

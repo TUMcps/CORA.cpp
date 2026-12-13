@@ -45,13 +45,12 @@ namespace {
 /// Raises if the inputs of Zonotope::filter_out are wrong.
 void aux_check_inputs(const std::vector<Zonotope> &Zs) {
     if (!(!Zs.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("filter_out: the list of zonotopes must not be empty"));
+        CORA_FAIL(Error::wrong_value, std::string("the list of zonotopes must not be empty"));
     }
     for (const Zonotope &Z : Zs) {
         if (!(Z.dim() == Zs.front().dim() && Z.center().ndim() == 1)) {
             CORA_FAIL(Error::wrong_value,
-                      "filter_out: the zonotopes must be single sets of one dimension, got " +
+                      "the zonotopes must be single sets of one dimension, got " +
                           shape_text(Z.center().shape()));
         }
     }

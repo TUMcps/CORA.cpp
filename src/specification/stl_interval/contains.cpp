@@ -47,7 +47,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of StlInterval::contains are wrong.
-void aux_check_inputs(const Tol &tol) { check_tol(tol, "contains"); }
+void aux_check_inputs(const Tol &tol) { check_tol(tol); }
 
 } // namespace
 

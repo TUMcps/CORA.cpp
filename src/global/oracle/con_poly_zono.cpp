@@ -90,7 +90,7 @@ cora::sets::ConPolyZono ConPolyZono::gather() const {
     if (const Json *slack = json_.find("b_error")) {
         for (const double v : Tensor::from_json(dtype_, *slack).gather().data()) {
             if (v != 0.0) {
-                CORA_FAIL(Error::wrong_value, "lean: a constraint row with a slack does not cross");
+                CORA_FAIL(Error::wrong_value, "a constraint row with a slack does not cross");
             }
         }
     }

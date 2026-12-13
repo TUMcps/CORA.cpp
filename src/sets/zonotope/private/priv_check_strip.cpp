@@ -12,7 +12,6 @@
 //           y - the strip centers (k)
 //           lambda - the gain (n, k)
 //           aux - the matrices E, F, A, C of an observer
-//           operation - the name of the operation in the message
 //
 // See also: Zonotope::intersect_strip, ConZonotope::intersect_strip
 //
@@ -52,45 +51,40 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y,
-                      const char *operation) {
+void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y) {
     // 1. C is a matrix (k, n)
     if (C.ndim() != 2 || C.shape()[1] != n) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
-                                                 ("C must be a matrix (k, " + std::to_string(n) +
-                                                  "), got the shape " + shape_text(C.shape())));
+        CORA_FAIL(Error::dimension_mismatch, ("C must be a matrix (k, " + std::to_string(n) +
+                                              "), got the shape " + shape_text(C.shape())));
     }
     // 2. the number k of strips
     const int64_t k = C.shape()[0];
     // 3. one width per strip
     if (phi.ndim() != 1 || !is_vector(phi, k)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("phi must be a vector (" + std::to_string(k) +
-                       "), one width per strip, got the shape " + shape_text(phi.shape())));
+                  ("phi must be a vector (" + std::to_string(k) +
+                   "), one width per strip, got the shape " + shape_text(phi.shape())));
     }
     // 4. one center per strip
     if (y.ndim() != 1 || !is_vector(y, k)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("y must be a vector (" + std::to_string(k) +
-                       "), one center per strip, got the shape " + shape_text(y.shape())));
+                  ("y must be a vector (" + std::to_string(k) +
+                   "), one center per strip, got the shape " + shape_text(y.shape())));
     }
 }
 
-void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda, const char *operation) {
+void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda) {
     // 1. the gain has the shape (n, number of rows of C)
     if (lambda.ndim() == 2 && lambda.shape()[0] == n && lambda.shape()[1] == C.shape()[0]) {
         return;
     }
     // 2. else it is refused
-    CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
-                                             ("the gain must be a matrix (" + std::to_string(n) +
-                                              ", " + std::to_string(C.shape()[0]) +
-                                              "), got the shape " + shape_text(lambda.shape())));
+    CORA_FAIL(Error::dimension_mismatch,
+              ("the gain must be a matrix (" + std::to_string(n) + ", " +
+               std::to_string(C.shape()[0]) + "), got the shape " + shape_text(lambda.shape())));
 }
 
-void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const char *operation) {
+void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux) {
     // 1. the number of rows and of columns of a matrix, -1 if it is no matrix
     const auto rows = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[0] : -1; };
     const auto cols = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[1] : -1; };
@@ -101,8 +95,7 @@ void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const ch
     }
     // 3. else it is refused
     CORA_FAIL(Error::dimension_mismatch,
-              std::string(operation) + ": " +
-                  (std::string("the observer needs A (n, n), E (n, .), C (p, n) and F (p, .)")));
+              (std::string("the observer needs A (n, n), E (n, .), C (p, n) and F (p, .)")));
 }
 
 } // namespace cora::sets

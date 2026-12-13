@@ -88,7 +88,7 @@ std::vector<Expr> aux_jacobian(const std::vector<Expr> &f, const std::vector<Exp
 void aux_check_inputs(int64_t n, int64_t m, int64_t p) {
     if (!(n >= 1 && m >= 0 && p >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NonlinDASys: needs at least one state and one algebraic variable and m >= 0 "
+                  "needs at least one state and one algebraic variable and m >= 0 "
                   "inputs, got n = " +
                       std::to_string(n) + ", m = " + std::to_string(m) +
                       ", p = " + std::to_string(p));
@@ -122,7 +122,7 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     // 6. f and g give a component per state and per constraint
     if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NonlinDASys: f returned " + std::to_string(f_.size()) + " components for " +
+                  "f returned " + std::to_string(f_.size()) + " components for " +
                       std::to_string(n) + " states and g " + std::to_string(g_.size()) + " for " +
                       std::to_string(p) + " constraints");
     }

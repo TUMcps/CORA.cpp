@@ -87,7 +87,7 @@ std::vector<Tensor> aux_outputs(const Tensor &Y0, const Tensor &U, const Tensor 
 void aux_check_inputs(int64_t K, int64_t p) {
     if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
-                  "simulate: the horizon must hold the " + std::to_string(p) + " given outputs");
+                  "the horizon must hold the " + std::to_string(p) + " given outputs");
     }
 }
 
@@ -101,13 +101,13 @@ Trajectory LinearARX::simulate(const Tensor &y0, double t_final,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(priv_steps(time_step(), t_final, "simulate") + 1, order());
+        aux_check_inputs(priv_steps(time_step(), t_final) + 1, order());
     }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();
     // 2. the number of time points
-    const int64_t K = priv_steps(time_step(), t_final, "simulate") + 1;
+    const int64_t K = priv_steps(time_step(), t_final) + 1;
     // 3. the initial window of outputs
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     // 4. the number of runs

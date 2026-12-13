@@ -93,13 +93,13 @@ void aux_check_inputs(const PolyZonotope &self, int64_t n, int64_t k, int64_t m,
                       const PolyZonotope &S) {
     if (!(n >= 0 && k >= 0 && m >= 0 && self.dim() == n * k)) {
         CORA_FAIL(Error::wrong_value,
-                  "matrix_map: the dimension of the first set must be n * k = " +
-                      std::to_string(n * k) + ", it is " + std::to_string(self.dim()));
+                  "the dimension of the first set must be n * k = " + std::to_string(n * k) +
+                      ", it is " + std::to_string(self.dim()));
     }
     if (!(S.dim() == k * m)) {
         CORA_FAIL(Error::wrong_value,
-                  "matrix_map: the dimension of the second set must be k * m = " +
-                      std::to_string(k * m) + ", it is " + std::to_string(S.dim()));
+                  "the dimension of the second set must be k * m = " + std::to_string(k * m) +
+                      ", it is " + std::to_string(S.dim()));
     }
 }
 

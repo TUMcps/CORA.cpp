@@ -12,12 +12,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
 #include <optional>
-#include <string>
 #include <utility>
 
 using namespace cora;
@@ -61,11 +61,9 @@ void bind_expm_results(py::module_ &m) {
 }
 
 /// An optional initial order and power, given together or not at all.
-bool initial_given(const std::optional<int64_t> &order, const std::optional<Interval> &power,
-                   const char *what) {
+bool initial_given(const std::optional<int64_t> &order, const std::optional<Interval> &power) {
     if (order.has_value() != power.has_value()) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string(what) + ": give initial_order and initial_power together");
+        CORA_FAIL(Error::wrong_value, "give initial_order and initial_power together");
     }
     return order.has_value();
 }
@@ -73,7 +71,8 @@ bool initial_given(const std::optional<int64_t> &order, const std::optional<Inte
 /// The Python function `powers`.
 auto aux_powers(const Interval &A, int64_t max_order, Opt initial_order,
                 const OptI &initial_power) {
-    if (initial_given(initial_order, initial_power, "powers")) {
+    const cora::detail::NamedCall call("mat_exp.powers"); // the messages name the Python call
+    if (initial_given(initial_order, initial_power)) {
         return mat_exp::powers(A, max_order, *initial_order, *initial_power);
     }
     return mat_exp::powers(A, max_order);
@@ -82,7 +81,8 @@ auto aux_powers(const Interval &A, int64_t max_order, Opt initial_order,
 /// The Python function `expm`.
 auto aux_expm(const Interval &A, int64_t max_order, std::optional<double> r, Opt initial_order,
               const OptI &initial_power) {
-    if (initial_given(initial_order, initial_power, "expm")) {
+    const cora::detail::NamedCall call("mat_exp.expm"); // the messages name the Python call
+    if (initial_given(initial_order, initial_power)) {
         return mat_exp::expm(A, r.value_or(1.0), max_order, *initial_order, *initial_power);
     }
     return r ? mat_exp::expm(A, *r, max_order) : mat_exp::expm(A, max_order);
@@ -91,7 +91,8 @@ auto aux_expm(const Interval &A, int64_t max_order, std::optional<double> r, Opt
 /// The Python function `expm_independent`.
 auto aux_expm_independent(const Interval &A, int64_t max_order, Opt initial_order,
                           const OptI &initial_power) {
-    if (initial_given(initial_order, initial_power, "expm_independent")) {
+    const cora::detail::NamedCall call("mat_exp.expm_independent"); // the Python call
+    if (initial_given(initial_order, initial_power)) {
         return mat_exp::expm_independent(A, max_order, *initial_order, *initial_power);
     }
     return mat_exp::expm_independent(A, max_order);

@@ -68,11 +68,10 @@ template <class Alg>
 void aux_check_inputs(const Trajectory &trajectories, const Alg &alg) {
     validate_options(alg);
     if (!(trajectories.x().has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("identify: the trajectories need the states x"));
+        CORA_FAIL(Error::wrong_value, std::string("the trajectories need the states x"));
     }
     if (!(trajectories.num_steps() >= 3)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("identify: the trajectories need three time points"));
+        CORA_FAIL(Error::wrong_value, std::string("the trajectories need three time points"));
     }
 }
 

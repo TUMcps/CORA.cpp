@@ -118,7 +118,7 @@ struct TorchTensor : Tensor::Impl {
                        backend_id::torch),
           t(std::move(x)), custom_backward(custom) {}
 
-    Ptr wrap(torch::Tensor r) const {
+    Ptr wrap(const torch::Tensor &r) const {
         return std::make_shared<TorchTensor>(aux_floating(r), custom_backward);
     }
     static const torch::Tensor &of(const Impl &o) { return static_cast<const TorchTensor &>(o).t; }
@@ -192,7 +192,7 @@ struct TorchTensor : Tensor::Impl {
         case Binary::greater_equal:
             return torch::ge(a, b).to(a.scalar_type());
         }
-        CORA_FAIL(Error::wrong_value, "CoraTensor: unknown elementwise operation");
+        CORA_FAIL(Error::wrong_value, "unknown elementwise operation");
     }
     Ptr binary(Binary op, const Impl &o) const override { return wrap(apply(op, t, of(o))); }
     // the operations whose values and type do not depend on the form of the number
@@ -269,7 +269,7 @@ struct TorchTensor : Tensor::Impl {
             return values(t.isfinite());
         }
         // an unknown function is refused
-        CORA_FAIL(Error::wrong_value, "CoraTensor: unknown elementwise function");
+        CORA_FAIL(Error::wrong_value, "unknown elementwise function");
     }
     Ptr where(const Impl &a, const Impl &b) const override {
         return wrap(torch::where(t != 0, of(a), of(b)));
@@ -291,7 +291,7 @@ struct TorchTensor : Tensor::Impl {
         case Reduce::argmin:
             return values(t.argmin(axis, keepdims));
         }
-        CORA_FAIL(Error::wrong_value, "CoraTensor: unknown reduction");
+        CORA_FAIL(Error::wrong_value, "the reduction is not one of the known ones");
     }
     Ptr cumsum(int axis) const override { return wrap(t.cumsum(axis)); }
 
@@ -415,8 +415,8 @@ struct TorchTensor : Tensor::Impl {
 struct TorchBackend : Tensor::Backend {
     torch::Device device;
     bool custom_backward;
-    TorchBackend(torch::Device device, bool custom)
-        : Backend(backend_id::torch, "torch"), device(device), custom_backward(custom) {}
+    TorchBackend(torch::Device d, bool custom)
+        : Backend(backend_id::torch, "torch"), device(d), custom_backward(custom) {}
 
     std::string default_device() const override { return device.str(); }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &where,
@@ -500,7 +500,7 @@ Tensor from_torch(const torch::Tensor &t, bool custom_backward) {
 
 torch::Tensor to_torch(const Tensor &t) {
     if (!is_torch(t)) {
-        CORA_FAIL(Error::wrong_value, "to_torch: not a tensor of the torch backend");
+        CORA_FAIL(Error::wrong_value, "not a tensor of the torch backend");
     }
     return static_cast<const TorchTensor &>(t.impl()).t;
 }
@@ -510,9 +510,10 @@ void torch_set_threads(int n) {
     static const bool inter_op = [n] {
         try {
             at::set_num_interop_threads(n);
+            return true;
         } catch (const c10::Error &) { // the host program has used the pool already
+            return false;
         }
-        return true;
     }();
     (void)inter_op;
 }
@@ -529,7 +530,7 @@ torch::Device torch_device(const std::string &name) {
         return torch::Device(name);
     } catch (const c10::Error &) {
         CORA_FAIL(Error::wrong_value,
-                  "CoraTensor: unknown device '" + name +
+                  "unknown device '" + name +
                       "'; use cpu, gpu, cuda, cuda:<index> or a device type of libtorch");
     }
 }

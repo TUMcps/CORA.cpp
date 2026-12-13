@@ -17,7 +17,7 @@
 //
 // Inputs:
 //           options - the options by name
-//           label - the name in the messages, "LinearSys.reach: alg 'standard'"
+//           label - the name in the messages, "alg 'standard'"
 //
 // Outputs:
 //           s - the struct with its defaults and the options given

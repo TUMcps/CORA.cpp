@@ -70,15 +70,15 @@ namespace {
 /// Raises if the call is refused: a batch, a method that is unknown, needs Polytope, or is
 /// not supported for a set.
 void aux_check_inputs(const ZonoBundle &bundle, const std::string &method, bool points) {
-    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1), "contains");
+    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1));
     const bool known = method == "exact" || method == "exact:zonotope" ||
                        method == "exact:polytope" || method == "approx";
     if (!known) {
-        CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
     }
     if (method == "approx" && !points) {
         CORA_FAIL(Error::not_supported,
-                  std::string("contains: the method 'approx' is not supported for a set; "
+                  std::string("the method 'approx' is not supported for a set; "
                               "use 'exact'"));
     }
 }
@@ -89,7 +89,7 @@ void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
         return;
     }
     CORA_FAIL(Error::dimension_mismatch,
-              "contains: the points must be (..., " + std::to_string(bundle.dim()) +
+              "the points must be (..., " + std::to_string(bundle.dim()) +
                   "), one per row, got the shape " + shape_text(p.shape()));
 }
 
@@ -124,7 +124,7 @@ Mask aux_members_points(const ZonoBundle &bundle, const Tensor &p, double tol) {
 /// Raises if the inputs of ZonoBundle::contains are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const Tensor &p, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    check_tol(tol_arg, Z.front().center().dtype());
     aux_check_points(self, p);
     aux_check_inputs(self, method, true);
 }
@@ -132,7 +132,7 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 /// Raises if the inputs of ZonoBundle::contains are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const Zonotope &S, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    check_tol(tol_arg, Z.front().center().dtype());
     priv_check_operand(self, S.dim(), S.center().expand_dims(-1), "contains");
     aux_check_inputs(self, method, false);
 }
@@ -140,7 +140,7 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 /// Raises if the inputs of ZonoBundle::contains are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const Interval &I, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    check_tol(tol_arg, Z.front().center().dtype());
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "contains");
     aux_check_inputs(self, method, false);
 }
@@ -148,10 +148,10 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 /// Raises if the inputs of ZonoBundle::contains are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const ZonoBundle &S, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    check_tol(tol_arg, Z.front().center().dtype());
     priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "contains");
     aux_check_inputs(self, method, false);
-    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "contains");
+    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1));
 }
 
 } // namespace

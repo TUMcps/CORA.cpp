@@ -1,13 +1,12 @@
 // priv_trace - a sampled trace of states read against the variables of a formula
 //
 // Syntax:
-//           StlTrace tr = priv_trace(phi, x, t, "robustness");
+//           StlTrace tr = priv_trace(phi, x, t);
 //
 // Inputs:
 //           phi - the formula whose variables name the columns
 //           x - the states, one row per time (m, n)
 //           t - the times, one per row of x
-//           op - the name of the operation, for the messages
 //
 // Outputs:
 //           tr - the trace on the host: the names of the columns, the sizes, the numbers
@@ -93,15 +92,13 @@ void aux_formula_vars(const Stl &phi, std::map<std::string, int64_t> &stems,
 
 /// Refuses a trace of the wrong shape: x is (m, n) with one time per row, m >= 1, and has a column
 /// for every variable of the formula.
-void aux_check_trace(const Tensor &x, const std::vector<double> &t, std::size_t variables,
-                     const char *op) {
+void aux_check_trace(const Tensor &x, const std::vector<double> &t, std::size_t variables) {
     if (!(x.ndim() == 2 && static_cast<std::size_t>(x.shape()[0]) == t.size() && !t.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string(op) + ": give x as (m, n) and one time per row, m >= 1");
+        CORA_FAIL(Error::wrong_value, std::string("give x as (m, n) and one time per row, m >= 1"));
     }
     if (static_cast<std::size_t>(x.shape()[1]) < variables) {
         CORA_FAIL(Error::wrong_value,
-                  std::string(op) + ": x has fewer columns than the formula has variables");
+                  std::string("x has fewer columns than the formula has variables"));
     }
 }
 
@@ -141,12 +138,12 @@ std::vector<std::string> priv_trace_names(const Stl &phi) {
 }
 
 /// A sampled trace x (m, n) at the times t, with the columns named by the variables of phi.
-StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &t, const char *op) {
+StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &t) {
     // 1. the trace, with one column for each variable
     StlTrace tr;
     tr.names = priv_trace_names(phi);
     // 2. refused unless x is (m, n) with one time per row and a column per variable
-    aux_check_trace(x, t, tr.names.size(), op);
+    aux_check_trace(x, t, tr.names.size());
     // 3. the sizes
     tr.m = t.size();
     tr.n = static_cast<std::size_t>(x.shape()[1]);

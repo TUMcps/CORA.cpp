@@ -19,8 +19,8 @@
 namespace cora::dynamics {
 
 /// The checks of the points of an evaluation: the columns x, y and the inputs u.
-void priv_validate_points(const char *op, const Tensor &x, const Tensor &y, const Tensor &u,
-                          int64_t n, int64_t p, int64_t m, int64_t columns);
+void priv_validate_points(const Tensor &x, const Tensor &y, const Tensor &u, int64_t n, int64_t p,
+                          int64_t m, int64_t columns);
 
 } // namespace cora::dynamics
 

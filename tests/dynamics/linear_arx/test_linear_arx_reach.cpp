@@ -8,7 +8,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -121,6 +121,26 @@ void wrong_problems_are_refused(const std::string &b) {
           b + ": the checks off");
 }
 
+/// Reach refuses sets of other dimensions and a horizon shorter than the window; each message
+/// names reach.
+void refusals() {
+    const LinearARX sys = test::arx::linear();
+    const Zonotope Y0(test::vec({1, 2, -1, 0.5}), Tensor::zeros({0, 4}));
+    const Zonotope two(test::vec({0.0, 0.0}), Tensor::eye(2)),
+        three(test::vec({0, 0, 0}), Tensor::eye(3));
+    const Error::Id size = Error::dimension_mismatch;
+    test::refuses_all({
+        {"U of two inputs",
+         [&] { sys.reach({.initial_set = Y0, .input_set = two, .t_final = 0.9}); }, size,
+         "LinearARX.reach"},
+        {"V of three outputs",
+         [&] { sys.reach({.initial_set = Y0, .t_final = 0.9, .noise_set = three}); }, size,
+         "LinearARX.reach"},
+        {"a horizon of one point", [&] { sys.reach({.initial_set = Y0, .t_final = 0.0}); },
+         Error::wrong_value, "LinearARX.reach"},
+    });
+}
+
 } // namespace
 
 
@@ -132,6 +152,7 @@ int main() {
         encloses_runs(b);
         wrong_problems_are_refused(b);
     });
+    refusals();
     return test::finish("linearARX reach");
 }
 

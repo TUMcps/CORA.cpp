@@ -46,7 +46,7 @@ namespace {
 void aux_check_inputs(const Interval &A) {
     // an empty interval has no members, a matrix zonotope always has its center
     if (!(!A.is_empty())) {
-        CORA_FAIL(Error::not_supported, "from_interval_matrix: the empty interval of the shape " +
+        CORA_FAIL(Error::not_supported, "the empty interval of the shape " +
                                             shape_text(A.inf().shape()) +
                                             " has no matrix zonotope");
     }

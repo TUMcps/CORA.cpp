@@ -104,35 +104,31 @@ template <class Alg>
 void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m, const Alg &alg) {
     // the other discrete-time fields have no meaning for a flow
     if (!(!problem.input_signal && !problem.with_output)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("input_signal and with_output are for discrete-time systems"));
     }
     // rows of start points of the system's dimension
     const Tensor &points = problem.initial_state;
     if (!(points.defined() && points.shape().size() == 2 && points.shape()[1] == n)) {
-        CORA_FAIL(Error::not_supported,
-                  "simulate: the start points of a nonlinear system are rows (N, " +
-                      std::to_string(n) + "); batches are not supported");
+        CORA_FAIL(Error::not_supported, "the start points of a nonlinear system are rows (N, " +
+                                            std::to_string(n) + "); batches are not supported");
     }
     // an input only for a system with inputs: N rows or one vector
     const std::optional<Tensor> &input = problem.input;
     if (!(m > 0 || !input)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("simulate: the system has no inputs; leave input empty"));
+        CORA_FAIL(Error::not_supported, std::string("the system has no inputs; leave input empty"));
     }
     if (!(m == 0 || (input && input->defined() &&
                      ((input->shape().size() == 1 && input->shape()[0] == m) ||
                       (input->shape().size() == 2 && input->shape()[1] == m &&
                        (input->shape()[0] == 1 || input->shape()[0] == points.shape()[0])))))) {
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be rows (N, " +
-                                                 std::to_string(m) + ") or one vector (" +
-                                                 std::to_string(m) + ")");
+        CORA_FAIL(Error::dimension_mismatch, "the input must be rows (N, " + std::to_string(m) +
+                                                 ") or one vector (" + std::to_string(m) + ")");
     }
     // a positive, finite horizon, and the options
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
     validate_options(alg);
 }

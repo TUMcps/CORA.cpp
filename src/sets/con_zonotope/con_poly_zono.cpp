@@ -50,7 +50,7 @@ namespace {
 void aux_check_inputs(const ConZonotope &cz) {
     if (!(cz.c().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("con_poly_zono: a constrained polynomial zonotope is a single set, "
+                  std::string("a constrained polynomial zonotope is a single set, "
                               "not a batch"));
     }
 }

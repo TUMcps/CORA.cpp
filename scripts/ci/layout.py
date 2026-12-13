@@ -1336,7 +1336,7 @@ BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few sta
 CHECKS_OPEN = "// ---"  # ends the guard line, which opens the block of the input checks
 CHECKS_END = "// end of input checks ---"  # closes the block; an empty line follows
 
-GUARD_LINE = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(?:InputChecks|Validation) checks;$")
+GUARD_LINE = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(?:InputChecks|Validation) checks(?:\(where\))?;$")
 
 CHECKS_COMMENT = "// check inputs"  # stands above the guard
 

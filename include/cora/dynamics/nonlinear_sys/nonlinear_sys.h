@@ -82,8 +82,7 @@ using InputVectorField = std::function<std::vector<tensor::Expr>(
 inline void check_basis_kind(const std::string &kind, bool has_phi) {
     if (!(has_phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all")) {
         CORA_FAIL(Error::wrong_value,
-                  "identify: basis.kind must be 'quad', 'cubic', 'trig' or 'all', got '" + kind +
-                      "'");
+                  "basis.kind must be 'quad', 'cubic', 'trig' or 'all', got '" + kind + "'");
     }
 }
 
@@ -333,23 +332,21 @@ class NonlinearSys : public ContDynamics {
 
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs, as for reach, linearize, init_reach and post.
-    void validate_sets(const char *op, const sets::Zonotope &R,
-                       const std::optional<sets::Zonotope> &U) const;
+    void validate_sets(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of the input set U of the operation `op`: only for a system with inputs, one
     /// zonotope of them.
-    void validate_inputs(const char *op, const std::optional<sets::Zonotope> &U) const;
+    void validate_inputs(const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of the sets of the operation `op` on polynomial zonotopes: R of the dimension of
     /// the system, and the input set U.
-    void validate_poly_sets(const char *op, const sets::PolyZonotope &R,
+    void validate_poly_sets(const sets::PolyZonotope &R,
                             const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of a step of the operation `op` on polynomial zonotopes for either algorithm:
     /// the set R, the input set U, the algorithm alg and the error of the step (post only).
     template <class Alg>
-    void validate_poly_step(const char *op, const sets::PolyZonotope &R,
-                            const std::optional<Tensor> &error,
+    void validate_poly_step(const sets::PolyZonotope &R, const std::optional<Tensor> &error,
                             const std::optional<sets::Zonotope> &U, const Alg &alg) const;
 
     /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
@@ -408,10 +405,10 @@ class NonlinearSys : public ContDynamics {
                                          const std::optional<tensor::Range> &u) const;
 
     /// The checks of a point x (n) and an input u (m) of the derivatives.
-    void validate_vectors(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
+    void validate_vectors(const Tensor &x, const std::optional<Tensor> &u) const;
 
     /// The checks of the boxes (n, 1) and (m, 1) of the ranges.
-    void validate_point(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
+    void validate_point(const Tensor &x, const std::optional<Tensor> &u) const;
 };
 
 } // namespace cora::dynamics

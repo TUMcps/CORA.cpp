@@ -56,12 +56,12 @@ namespace {
 void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_zonotopes) {
     if (!(!dimension || *dimension >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1, got " + std::to_string(*dimension));
     }
     if (!(!nr_zonotopes || *nr_zonotopes >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: nr_zonotopes must be at least 1, got " +
-                                          std::to_string(*nr_zonotopes));
+        CORA_FAIL(Error::wrong_value,
+                  "nr_zonotopes must be at least 1, got " + std::to_string(*nr_zonotopes));
     }
 }
 

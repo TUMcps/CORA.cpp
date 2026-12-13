@@ -75,18 +75,16 @@ namespace {
 
 /// Raises if the inputs of Taylm::constant are wrong.
 void aux_check_inputs(int64_t vars, int max_order) {
-    priv_check_order(max_order, "Taylm::constant");
+    priv_check_order(max_order);
     if (!(vars >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Taylm::constant: the number of variables must be nonnegative"));
+        CORA_FAIL(Error::wrong_value, std::string("the number of variables must be nonnegative"));
     }
 }
 
 /// Raises if the inputs of Taylm::from_range are wrong.
 void aux_check_inputs(double lo, double hi) {
     if (!(lo <= hi)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Taylm::from_range: the lower bound must not exceed the upper one"));
+        CORA_FAIL(Error::wrong_value, std::string("the lower bound must not exceed the upper one"));
     }
 }
 

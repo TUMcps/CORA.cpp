@@ -58,16 +58,13 @@ namespace {
 /// Raises if the inputs of NeuralNetwork::evaluate_interval_batch are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &l, const Tensor &u) {
     if (!(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate_interval_batch: the interval is rows (B, " +
-                                                 std::to_string(self.input_dim()) + "), got " +
-                                                 shape_text(l.shape()) + " and " +
-                                                 shape_text(u.shape()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the interval is rows (B, " + std::to_string(self.input_dim()) + "), got " +
+                      shape_text(l.shape()) + " and " + shape_text(u.shape()));
     }
     if (!(self.is_chain())) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string(
-                "evaluate_interval_batch: the layers must be a chain (no residuals or skips)"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the layers must be a chain (no residuals or skips)"));
     }
 }
 

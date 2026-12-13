@@ -48,8 +48,8 @@ namespace {
 /// Raises if the inputs of EmptySet::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension) {
     if (!(!dimension || *dimension >= 0)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be nonnegative, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be nonnegative, got " + std::to_string(*dimension));
     }
 }
 

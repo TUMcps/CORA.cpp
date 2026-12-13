@@ -50,7 +50,7 @@ namespace {
 void aux_check_inputs(const ContSet &self, const Tensor &d) {
     if (!(is_vector(d, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "support_function: the direction must be a vector of the set's dimension " +
+                  "the direction must be a vector of the set's dimension " +
 
                       std::to_string(self.dim()) + ", got the shape " + shape_text(d.shape()));
     }

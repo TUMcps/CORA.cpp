@@ -315,11 +315,10 @@ PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
 /// Raises if the inputs of LevelSet::intersect are wrong.
 void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops, const PolyZonotope &S) {
     if (!(self.num_equations() == 1 && ops[0] == CompOp::eq)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("LevelSet::intersect: one constraint f(x) == 0 is supported"));
+        CORA_FAIL(Error::not_supported, std::string("one constraint f(x) == 0 is supported"));
     }
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "LevelSet::intersect: the set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(S.dim()) + ", the level set " +
                                                  std::to_string(self.dim()));
     }

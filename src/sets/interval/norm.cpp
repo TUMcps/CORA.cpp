@@ -72,12 +72,12 @@ void aux_check_inputs(const std::string &method, int elem_rank, const Tensor &in
                       Tensor::Norm type) {
     if (!(method == "exact" || method == "ub" || method == "ub_convex")) {
         CORA_FAIL(Error::wrong_value,
-                  "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+                  "the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
     }
     const bool column = elem_rank == 1 || inf.size(-1) == 1;
     if (!(type != Tensor::Norm::two || column)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("norm: the 2-norm of an interval matrix is not supported, "
+                  std::string("the 2-norm of an interval matrix is not supported, "
                               "use 1, Inf or 'fro'"));
     }
 }

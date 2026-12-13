@@ -169,8 +169,7 @@ std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::
 void aux_check_inputs(const RandomOptions &options) {
     if (!(options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 &&
           options.hidden >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("NeuralNetwork::random: the sizes are positive, or 0 to draw"));
+        CORA_FAIL(Error::wrong_value, std::string("the sizes are positive, or 0 to draw"));
     }
 }
 
@@ -178,12 +177,11 @@ void aux_check_inputs(const RandomOptions &options) {
 void aux_check_inputs(const std::string &method, const std::vector<int64_t> &which,
                       int64_t num_layers) {
     if (!(method == "glorot" || method == "shi")) {
-        CORA_FAIL(Error::wrong_value,
-                  "init_weights: the method is 'glorot' or 'shi', got '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "the method is 'glorot' or 'shi', got '" + method + "'");
     }
     for (const int64_t k : which) {
         if (!(k >= 0 && k < num_layers)) {
-            CORA_FAIL(Error::wrong_value, "init_weights: the layer " + std::to_string(k) + " of " +
+            CORA_FAIL(Error::wrong_value, "the layer " + std::to_string(k) + " of " +
                                               std::to_string(num_layers) + " layers");
         }
     }

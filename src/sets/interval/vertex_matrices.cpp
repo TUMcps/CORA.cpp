@@ -66,10 +66,10 @@ Tensor aux_corners(const Interval &v, int64_t n) {
 void aux_check_inputs(const Interval &self) {
     const int64_t n = self.dim(1) * self.dim(2);
     if (!(n <= kMaxCornerCoordinates)) {
-        CORA_FAIL(Error::not_supported,
-                  "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
-                      " vertices, at most " + std::to_string(kMaxCornerCoordinates) +
-                      " entries are supported");
+        CORA_FAIL(Error::not_supported, std::to_string(n) + " entries give 2^" + std::to_string(n) +
+                                            " vertices, at most " +
+                                            std::to_string(kMaxCornerCoordinates) +
+                                            " entries are supported");
     }
 }
 

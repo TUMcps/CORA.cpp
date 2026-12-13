@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -33,6 +33,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <source_location>
 #include <vector>
 
 namespace cora {
@@ -43,12 +44,13 @@ namespace cora {
 namespace {
 
 // Raises if there is not one repetition per axis, or too many axes for the lifted shape.
-void aux_check_reps(const std::vector<int64_t> &reps, int64_t ndim) {
+void aux_check_reps(const std::vector<int64_t> &reps, int64_t ndim,
+                    const std::source_location &where = std::source_location::current()) {
     if (static_cast<int64_t>(reps.size()) != ndim) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::tile: give one repetition per axis");
+        CORA_FAIL_AT(Error::wrong_value, "give one repetition per axis", where);
     }
     if (ndim * 2 > Shape::kMaxRank) {
-        CORA_FAIL(Error::not_supported, "CoraTensor::tile: too many axes");
+        CORA_FAIL_AT(Error::not_supported, "the tiled tensor would have too many axes", where);
     }
 }
 

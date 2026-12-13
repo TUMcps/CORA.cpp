@@ -49,7 +49,7 @@ namespace {
 void aux_check_inputs(const ContSet &self) {
     if (!(self.dim() >= 1 && !priv_is_matrix_set(self))) {
         CORA_FAIL(Error::not_supported,
-                  "vertices: needs a set of vectors of at least one dimension, this one has " +
+                  "needs a set of vectors of at least one dimension, this one has " +
                       std::to_string(self.dim()) + " dimensions or holds matrices");
     }
 }

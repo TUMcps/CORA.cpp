@@ -77,7 +77,7 @@ auto aux_E(const PolyZonotope &P) {
 /// PolyZonotope `compact` for Python.
 auto aux_compact(const PolyZonotope &P, const std::optional<std::string> &method, Tol) {
     if (method && *method != "all") {
-        CORA_FAIL(Error::no_specific_alg, "compact: a polynomial zonotope has the "
+        CORA_FAIL(Error::no_specific_alg, "a polynomial zonotope has the "
                                           "method 'all' only, got '" +
                                               *method + "'");
     }

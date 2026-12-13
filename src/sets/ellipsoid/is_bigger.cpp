@@ -80,7 +80,7 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_pair(*this, E2, "is_bigger");
+        priv_check_pair(*this, E2);
     }
 
     // 1. tolerance

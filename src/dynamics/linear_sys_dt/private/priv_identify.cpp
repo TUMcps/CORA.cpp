@@ -219,7 +219,7 @@ Tensor priv_dmd_candidates_of(const Tensor &z, const Tensor &next) {
     const int64_t rank = aux_numerical_rank(z, S);
     // 3. data points that are all zero have no candidate
     if (rank == 0) {
-        CORA_FAIL(Error::wrong_value, "identify: the data points are all zero");
+        CORA_FAIL(Error::wrong_value, "the data points are all zero");
     }
     // 4. the factors of the rank
     const Tensor Vr = V.slice(1, 0, rank), Wr = W.slice(1, 0, rank);

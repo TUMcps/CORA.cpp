@@ -74,12 +74,12 @@ std::optional<Device::Type> aux_find(const Names &names, const std::string &name
 /// A new type called `name`; the mutex is held.
 Device::Type aux_add(Names &names, const std::string &name) {
     if (!aux_valid(name)) {
-        CORA_FAIL(Error::wrong_value, "device_type: '" + name +
+        CORA_FAIL(Error::wrong_value, "'" + name +
                                           "' is no name; use letters, digits and '_', starting "
                                           "with a letter");
     }
     if (names.list.size() >= 256) {
-        CORA_FAIL(Error::not_supported, "device_type: at most 256 device types");
+        CORA_FAIL(Error::not_supported, "at most 256 device types");
     }
     names.list.push_back(name);
     return static_cast<Device::Type>(names.list.size() - 1);

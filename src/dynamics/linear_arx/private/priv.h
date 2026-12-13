@@ -55,7 +55,7 @@ ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64
 /// components, a disturbance W is refused (as CORA's augment_u_with_w).
 ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                     int64_t p, int64_t q, int64_t m, double time_step,
-                                    const Tensor &like, const char *op);
+                                    const Tensor &like);
 
 /// The data of a linear ARX model at the centers of the sets, V entering as B_0 = I.
 ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s);

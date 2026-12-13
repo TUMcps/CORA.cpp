@@ -166,9 +166,7 @@ PolyZonotope aux_on_ids_of(const PolyZonotope &P, const PolyZonotope &S) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::isequal are wrong.
-void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
-    check_tol(tol_arg, c.dtype(), "isequal");
-}
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) { check_tol(tol_arg, c.dtype()); }
 
 } // namespace
 

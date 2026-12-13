@@ -89,7 +89,7 @@ void priv_check_exploded(const Tensor &error) {
     // 1. an error that exploded fails
     if (priv_exploded(error)) {
         CORA_FAIL(Error::reach_set_explosion,
-                  "cora: the linearization error exploded; the reachable set grows without "
+                  "the linearization error exploded; the reachable set grows without "
                   "bound (the time_step may be too large)");
     }
 }

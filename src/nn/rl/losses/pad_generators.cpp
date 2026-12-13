@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(const torch::Tensor &G, int64_t q_total) {
     if (!(G.dim() == 3 && q_total >= 0)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("pad_generators: the generators are (B, q, k) and q_total >= 0"));
+                  std::string("the generators are (B, q, k) and q_total >= 0"));
     }
 }
 

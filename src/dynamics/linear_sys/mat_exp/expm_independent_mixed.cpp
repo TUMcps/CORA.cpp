@@ -67,13 +67,10 @@ namespace {
 void aux_check_inputs(const Interval &A, int64_t intermediate_order, int64_t max_order) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "expm_independent_mixed: the matrix must be square, got the shape " +
-                      shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
     if (!(intermediate_order >= 1 && max_order >= 0)) {
-        CORA_FAIL(
-            Error::wrong_value,
-            std::string("expm_independent_mixed: needs intermediate_order >= 1, max_order >= 0"));
+        CORA_FAIL(Error::wrong_value, std::string("needs intermediate_order >= 1, max_order >= 0"));
     }
 }
 

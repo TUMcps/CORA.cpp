@@ -150,14 +150,12 @@ void aux_check_inputs(const std::optional<int64_t> &state_dimension,
     if (!((!state_dimension || *state_dimension >= 1) &&
           (!input_dimension || *input_dimension >= 1) &&
           (!output_dimension || *output_dimension >= 1))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random: the dimensions must be at least 1"));
+        CORA_FAIL(Error::wrong_value, std::string("the dimensions must be at least 1"));
     }
     if (!((!real_interval || real_interval->dim() == 1) &&
           (!imaginary_interval || imaginary_interval->dim() == 1))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random: real_interval and imaginary_interval "
-                              "must be boxes of one dimension"));
+        CORA_FAIL(Error::wrong_value, std::string("real_interval and imaginary_interval "
+                                                  "must be boxes of one dimension"));
     }
 }
 

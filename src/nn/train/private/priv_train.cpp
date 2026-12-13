@@ -118,9 +118,8 @@ void aux_check_torch_data(const Tensor &x, const Tensor &t, const Tensor &val_x,
                             (!val_t.defined() || is_torch(val_t));
     // NOLINTEND(backend)
     if (!torch_data) {
-        CORA_FAIL(Error::not_supported,
-                  "train: the data must be tensors of the torch backend (autograd); "
-                  "use BackendScope(\"torch\")");
+        CORA_FAIL(Error::not_supported, "the data must be tensors of the torch backend (autograd); "
+                                        "use BackendScope(\"torch\")");
     }
 }
 
@@ -128,7 +127,7 @@ void aux_check_torch_data(const Tensor &x, const Tensor &t, const Tensor &val_x,
 void aux_check_rows(const NeuralNetwork &nn, const Tensor &x, const Tensor &t) {
     if (!(x.ndim() == 2 && t.ndim() == 2 && x.shape()[0] == t.shape()[0] &&
           x.shape()[1] == nn.input_dim() && t.shape()[1] == nn.output_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "train: the data are rows, x (N, " +
+        CORA_FAIL(Error::dimension_mismatch, "the data are rows, x (N, " +
                                                  std::to_string(nn.input_dim()) + ") and t (N, " +
                                                  std::to_string(nn.output_dim()) + ")");
     }

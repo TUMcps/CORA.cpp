@@ -67,10 +67,10 @@ constexpr double kTheta13 = 5.371920351148152;
 
 // Raises if A is no square matrix.
 void aux_check_square(const Tensor &A) {
-    priv_require_matrix(A, "expm");
+    priv_require_matrix(A);
     const int64_t n = A.size(-1);
     if (A.size(-2) != n) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::expm: needs n x n");
+        CORA_FAIL(Error::dimension_mismatch, "needs square matrices (..., n, n)");
     }
 }
 

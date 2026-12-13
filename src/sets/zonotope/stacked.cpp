@@ -41,8 +41,7 @@ namespace {
 /// Raises if the inputs of Zonotope::stacked are wrong.
 void aux_check_inputs(int64_t elem_rank) {
     if (!(elem_rank == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("stacked: a matrix zonotope (Zonotope::matrix)"));
+        CORA_FAIL(Error::not_supported, std::string("a matrix zonotope (Zonotope::matrix)"));
     }
 }
 

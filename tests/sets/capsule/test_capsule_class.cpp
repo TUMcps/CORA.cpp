@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -20,13 +20,16 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -164,6 +167,30 @@ void conversion_refusals() {
           "Capsule(I): works with the checks off");
 }
 
+/// The operations refuse a batch where they take a single capsule, and wrong arguments; each
+/// message names the operation the user called.
+void operations_refuse() {
+    // a capsule and a batch of three
+    const Capsule C(Tensor({0.0, 0.0}), Tensor({1.0, 0.0}), 0.5);
+    const Capsule B(Tensor::zeros({3, 2}), Tensor::ones({3, 2}), 0.5);
+    Rng rng(1);
+    test::refuses_all({
+        {"ellipsoid of a batch", [&] { B.ellipsoid("outer"); }, Error::not_supported,
+         "Capsule.ellipsoid"},
+        {"a center without an axis",
+         [&] { Capsule::generate_random(rng, std::nullopt, Tensor::from_data({1.0}, Shape{})); },
+         Error::wrong_value, "Capsule.generate_random"},
+        {"polytope of a batch", [&] { B.polytope("outer"); }, Error::not_supported,
+         "Capsule.polytope"},
+        {"an unknown point type unchecked",
+         [&] {
+             const ChecksScope off(false);
+             C.rand_point(2, "bogus");
+         },
+         Error::no_specific_alg, "Capsule.rand_point"},
+    });
+}
+
 } // namespace
 
 
@@ -179,6 +206,7 @@ int main() {
     });
     refusals();
     conversion_refusals();
+    operations_refuse();
     return test::finish("capsule class");
 }
 

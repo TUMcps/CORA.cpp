@@ -42,11 +42,10 @@ namespace {
 
 /// Raises if the inputs of Zonotope::rank are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
-    check_tol(tol_arg, G.dtype(), "rank");
+    check_tol(tol_arg, G.dtype());
     if (!(G.ndim() == 2)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("rank: a rank per zonotope: it supports a single zonotope, not a batch"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("a rank per zonotope: it supports a single zonotope, not a batch"));
     }
 }
 

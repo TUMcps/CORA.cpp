@@ -52,8 +52,13 @@ PYBIND11_MODULE(_cora, m) {
     set_default_backend(
         "eigen"); // the Python package has no torch tensors, whatever the library has
 #endif
-    m.def("_warn", &warn, py::arg("identifier"), py::arg("message"),
-          "Hands a warning to the hook (for the tests of the hook)");
+    m.def(
+        "_warn",
+        [](const std::string &identifier, const std::string &message) {
+            warn(identifier, message);
+        },
+        py::arg("identifier"), py::arg("message"),
+        "Hands a warning to the hook (for the tests of the hook)");
 
     bind_errors(m);
     bind_settings(m);

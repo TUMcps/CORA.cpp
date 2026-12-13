@@ -47,7 +47,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -113,8 +113,8 @@ bool aux_is_zonotope(const PolyZonotope &P) {
 /// Fails if the test of the set for the type is not ported (a set that is no zonotope).
 void aux_require_ported(const PolyZonotope &P, const std::string &type) {
     if (!(P.dim() == 1 || aux_is_zonotope(P))) {
-        CORA_FAIL(Error::not_supported, "representsa: the test of a polynomial zonotope for '" +
-                                            type + "' (a vertex and cone test) is not available");
+        CORA_FAIL(Error::not_supported, "the test of a polynomial zonotope for '" + type +
+                                            "' (a vertex and cone test) is not available");
     }
 }
 
@@ -165,22 +165,16 @@ void aux_check_comparison(const std::string &type) {
     if (!(type != "conHyperplane" && type != "levelSet" && type != "polygon" &&
           type != "convexSet")) {
         CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a polynomial zonotope with '" + type +
-                      "' is not supported");
+                  "the comparison of a polynomial zonotope with '" + type + "' is not supported");
     }
 }
 
-/// Raises if the type is unknown, the tolerance is negative, or the set is a batch.
+/// Raises if the type is unknown or the tolerance is negative (the constructor refuses a batch).
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
-    check_tol(tol, c.dtype(), "representsa");
-    if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("representsa: it supports a single set, not a batch"));
-    }
+    check_tol(tol, c.dtype());
     aux_check_comparison(type);
 }
 

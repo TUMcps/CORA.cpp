@@ -44,7 +44,7 @@ namespace {
 void aux_check_inputs(int order) {
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+                  "the zonotope order must be at least 1, got " + std::to_string(order));
     }
 }
 

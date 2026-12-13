@@ -97,7 +97,7 @@ double aux_step_time(const ReachSet<S> &R, std::size_t j) {
 bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
     const BinaryOp op = type == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
     // not under the input checks: a nested entry does not check, and the operands must fit
-    sets::detail::check_operands(op, S, R, std::nullopt, "check: ");
+    sets::detail::check_operands(op, S, R, std::nullopt);
     if (type == SpecType::safe_set) {
         return sets::detail::contains_impl(S, R, std::nullopt);
     }
@@ -166,32 +166,29 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
 void aux_check_inputs(SpecType type, const Tensor &points, const std::vector<double> &times,
                       const std::optional<TimeSpan> &time) {
     if (!(type != SpecType::custom && type != SpecType::logic)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("check_points: only a set specification has a points form"));
+        CORA_FAIL(Error::not_supported, std::string("only a set specification has a points form"));
     }
     if (!(points.ndim() == 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("check_points: give the points as (N, n), one per row"));
+        CORA_FAIL(Error::wrong_value, std::string("give the points as (N, n), one per row"));
     }
     if (!(times.size() <= 1 || times.size() == static_cast<std::size_t>(points.shape()[0]))) {
-        CORA_FAIL(Error::special_error,
-                  std::string("check_points: the times are empty, one, or one per point"));
+        CORA_FAIL(Error::special_error, std::string("the times are empty, one, or one per point"));
     }
     if (!(!time || !times.empty())) {
         CORA_FAIL(Error::special_error,
-                  std::string("check: a timed specification requires a time interval"));
+                  std::string("a timed specification requires a time interval"));
     }
-    check_tol(std::nullopt, "check_points");
+    check_tol(std::nullopt);
 }
 
 /// Raises if the inputs of Specification::check are wrong.
 template <class S>
 void aux_check_inputs(const Tol &tol_arg, const ReachSet<S> &R,
                       const std::optional<TimeSpan> &time) {
-    check_tol(tol_arg, "check");
+    check_tol(tol_arg);
     if (!(!time || R.time_step > 0 || !R.time.empty())) {
         CORA_FAIL(Error::special_error,
-                  std::string("check: the times of the reach set are unknown (time_step is 0)"));
+                  std::string("the times of the reach set are unknown (time_step is 0)"));
     }
 }
 
@@ -199,8 +196,7 @@ void aux_check_inputs(const Tol &tol_arg, const ReachSet<S> &R,
 /// the checks off as well (the dereference of its empty set would be undefined).
 Polytope aux_polytope_of(const std::optional<sets::Set> &set) {
     if (!set) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("check_points: only a set specification has a points form"));
+        CORA_FAIL(Error::not_supported, std::string("only a set specification has a points form"));
     }
     return priv_polytope_of(*set);
 }
@@ -208,8 +204,7 @@ Polytope aux_polytope_of(const std::optional<sets::Set> &set) {
 /// Raises if the time window [t0, t1] has t0 > t1.
 void aux_check_window(const TimeSpan &time) {
     if (!(time.first <= time.second)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("check: the time window [t0, t1] needs t0 <= t1"));
+        CORA_FAIL(Error::wrong_value, std::string("the time window [t0, t1] needs t0 <= t1"));
     }
 }
 
@@ -224,7 +219,7 @@ bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &ti
                              double tol) const {
     // 1. a timed specification needs the time of the set
     if (time_ && !time) {
-        CORA_FAIL(Error::special_error, "check: a timed specification requires a time interval");
+        CORA_FAIL(Error::special_error, "a timed specification requires a time interval");
     }
     // 2. outside the window of the specification, it holds
     if (time_ && !aux_overlap(*time_, *time, tol)) {
@@ -236,7 +231,7 @@ bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &ti
     }
     // 4. logic is checked on traces
     if (type_ == SpecType::logic) {
-        CORA_FAIL(Error::not_supported, "check: a logic specification is checked on traces");
+        CORA_FAIL(Error::not_supported, "a logic specification is checked on traces");
     }
     // 5. a set specification: the set classes decide
     return aux_check_set(set_->get(), R, type_);

@@ -14,7 +14,7 @@
 
 namespace cora::sets {
 
-void priv_check_order(int max_order, const char *operation);
+void priv_check_order(int max_order);
 
 } // namespace cora::sets
 

@@ -32,25 +32,24 @@ namespace {
 /// refused.
 void wrong_arguments_are_refused(const std::string &b) {
     const LinearSys sys(diagonal());
-    sys.validate_step("op", initial_set(), kStep, kTerms);
-    check(test::raises([&] { sys.validate_step("op", origin(3), kStep, kTerms); },
+    sys.validate_step(initial_set(), kStep, kTerms);
+    check(test::raises([&] { sys.validate_step(origin(3), kStep, kTerms); },
                        Error::dimension_mismatch),
           b + ": a set of three dimensions");
-    check(test::raises([&] { sys.validate_step("op", initial_set(), 0.0, kTerms); },
-                       Error::wrong_value),
+    check(test::raises([&] { sys.validate_step(initial_set(), 0.0, kTerms); }, Error::wrong_value),
           b + ": time_step 0");
-    check(
-        test::raises([&] { sys.validate_step("op", initial_set(), kStep, 0); }, Error::wrong_value),
-        b + ": no terms");
-    // the message names the operation that asked
+    check(test::raises([&] { sys.validate_step(initial_set(), kStep, 0); }, Error::wrong_value),
+          b + ": no terms");
+    // the message names the call of the user
     try {
-        sys.validate_step("one_step", initial_set(), kStep, 0);
+        sys.validate_step(initial_set(), kStep, 0);
     } catch (const Error &e) {
-        check(std::string(e.what()).find("one_step") != std::string::npos, b + ": the message");
+        check(std::string(e.message()).starts_with("LinearSys.validate_step: "),
+              b + ": the message");
     }
     // the checks switch off for a caller that does not check
     ChecksScope off(false);
-    sys.validate_step("op", origin(3), 0.0, 0);
+    sys.validate_step(origin(3), 0.0, 0);
 }
 
 } // namespace

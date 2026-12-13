@@ -102,10 +102,10 @@ namespace cora::dynamics {
 namespace {
 
 /// The fixed-step algorithm of init_reach and post: the adaptive one has no such steps.
-const alg::Linearization &aux_fixed(const alg::NonlinearReach &alg, const char *op) {
+const alg::Linearization &aux_fixed(const alg::NonlinearReach &alg) {
     const auto *fixed = std::get_if<alg::Linearization>(&alg);
     if (fixed == nullptr) {
-        CORA_FAIL(Error::not_supported, std::string(op) + ": the algorithm " + alg::name_of(alg) +
+        CORA_FAIL(Error::not_supported, std::string("the algorithm ") + alg::name_of(alg) +
                                             " chooses its step sizes itself; use reach");
     }
     return *fixed;
@@ -127,37 +127,35 @@ PolyNonlinearStep aux_poly_step(const NonlinearSys &sys, const PolyZonotope &R, 
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::validate_inputs are wrong.
-void aux_check_inputs(const std::optional<Zonotope> &U, int64_t m, const char *op) {
+void aux_check_inputs(const std::optional<Zonotope> &U, int64_t m) {
     if (!(!U || m > 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string(op) + ": the system has no inputs; leave the input set empty");
+        CORA_FAIL(Error::not_supported, "the system has no inputs; leave the input set empty");
     }
     // and it is one zonotope of the m inputs
     if (!(!U || (U->center().expand_dims(-1).shape() == std::vector<int64_t>({m, 1}) &&
                  U->generators().matrix_transpose().shape().size() == 2))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(op) +
-                                                 ": the input set must be one zonotope of the " +
-                                                 std::to_string(m) + " inputs");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the input set must be one zonotope of the " + std::to_string(m) + " inputs");
     }
 }
 
 /// Raises if the inputs of NonlinearSys::validate_sets are wrong.
-void aux_check_inputs(const Zonotope &R, int64_t n, const char *op) {
+void aux_check_inputs(const Zonotope &R, int64_t n) {
     if (!(R.center().expand_dims(-1).shape() == std::vector<int64_t>({n, 1}) &&
           R.generators().matrix_transpose().shape().size() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string(op) + ": the set of a nonlinear system is one zonotope of " +
-                      "the dimension " + std::to_string(n) + "; batches are not supported");
+                  "the set of a nonlinear system is one zonotope of the dimension " +
+                      std::to_string(n) + "; batches are not supported");
     }
 }
 
 /// Raises if the inputs of NonlinearSys::validate_poly_sets are wrong.
-void aux_check_inputs(const PolyZonotope &R, int64_t n, const char *op) {
+void aux_check_inputs(const PolyZonotope &R, int64_t n) {
     // the dimension of the set and the input set, as for a zonotope
     if (!(R.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string(op) + ": the polynomial zonotope has the dimension " +
-                      std::to_string(R.dim()) + ", the system " + std::to_string(n));
+        CORA_FAIL(Error::dimension_mismatch, "the polynomial zonotope has the dimension " +
+                                                 std::to_string(R.dim()) + ", the system " +
+                                                 std::to_string(n));
     }
 }
 
@@ -165,55 +163,54 @@ void aux_check_inputs(const PolyZonotope &R, int64_t n, const char *op) {
 /// set, and a positive, finite horizon.
 template <class S>
 void aux_check_problem(const ReachProblem<S> &problem) {
-    reject_unused("reach", problem, Uses::nothing);
+    reject_unused(problem, Uses::nothing);
     if (!(problem.initial_set.has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
+        CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
     }
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
 }
 
 /// Raises if the error of a step is no column of the system's dimension.
-void aux_check_error(const std::optional<Tensor> &error, int64_t n, const char *op) {
+void aux_check_error(const std::optional<Tensor> &error, int64_t n) {
     if (!(!error || (error->defined() && error->shape() == std::vector<int64_t>({n, 1})))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(op) +
-                                                 ": the error of the step must be a column (" +
-                                                 std::to_string(n) + ", 1)");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the error of the step must be a column (" + std::to_string(n) + ", 1)");
     }
 }
 /// Raises if the inputs of NonlinearSys::init_reach are wrong.
 void aux_check_inputs(const NonlinearSys &self, const Zonotope &R0,
                       const std::optional<Zonotope> &U, const alg::NonlinearReach &alg) {
-    self.validate_sets("init_reach", R0, U);
+    self.validate_sets(R0, U);
     validate_options(alg);
 }
 /// Raises if the inputs of NonlinearSys::post are wrong.
 void aux_check_inputs(const NonlinearSys &self, const NonlinearStep &step,
                       const std::optional<Zonotope> &U, const alg::NonlinearReach &alg) {
-    self.validate_sets("post", step.time_point, U);
+    self.validate_sets(step.time_point, U);
     validate_options(alg);
-    aux_check_error(step.error, self.dim(), "post");
+    aux_check_error(step.error, self.dim());
 }
 /// Raises if the inputs of NonlinearSys::reach are wrong.
 template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem, const Alg &alg) {
     aux_check_problem(problem);
-    self.validate_sets("reach", *problem.initial_set, problem.input_set);
-    validate_options(alg, problem, "NonlinearSys.reach");
+    self.validate_sets(*problem.initial_set, problem.input_set);
+    validate_options(alg, problem);
 }
 /// Raises if the inputs of NonlinearSys::reach on polynomial zonotopes are wrong.
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem) {
     aux_check_problem(problem);
-    self.validate_poly_sets("reach", *problem.initial_set, problem.input_set);
+    self.validate_poly_sets(*problem.initial_set, problem.input_set);
 }
 /// Raises if the inputs of NonlinearSys::reach with the adaptive algorithm are wrong.
 template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem,
                       const Alg &alg) {
     aux_check_inputs(self, problem);
-    validate_options(alg, problem, "NonlinearSys.reach");
+    validate_options(alg, problem);
 }
 } // namespace
 
@@ -222,24 +219,23 @@ void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope>
 
 // The checks --------------------------------------------------------------------------------------
 
-void NonlinearSys::validate_inputs(const char *op, const std::optional<Zonotope> &U) const {
+void NonlinearSys::validate_inputs(const std::optional<Zonotope> &U) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(U, m_, op);
+        aux_check_inputs(U, m_);
     }
 }
 
-void NonlinearSys::validate_sets(const char *op, const Zonotope &R,
-                                 const std::optional<Zonotope> &U) const {
+void NonlinearSys::validate_sets(const Zonotope &R, const std::optional<Zonotope> &U) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(R, n_, op);
+        aux_check_inputs(R, n_);
     }
 
     // 1. the input set
-    validate_inputs(op, U);
+    validate_inputs(U);
 }
 
 
@@ -254,7 +250,7 @@ NonlinearStep NonlinearSys::init_reach(const Zonotope &R0, const std::optional<Z
     }
 
     // 1. the algorithm and its options
-    const alg::Linearization &options = aux_fixed(alg, "init_reach");
+    const alg::Linearization &options = aux_fixed(alg);
     // 2. the first step from the error 0
     return priv_lin_reach(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, options);
 }
@@ -269,7 +265,7 @@ NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<
     }
 
     // 1. the algorithm and its options
-    const alg::Linearization &options = aux_fixed(alg, "post");
+    const alg::Linearization &options = aux_fixed(alg);
     // 2. the step from the end of the one before
     NonlinearStep next = priv_lin_reach(*this, step.time_point, step.error, U, options);
     // 3. the set at the end of the step, reduced
@@ -298,29 +294,28 @@ ReachSet<> NonlinearSys::reach(const ReachProblem<> &problem,
 
 // The reachable sets of polynomial zonotopes ------------------------------------------------------
 
-void NonlinearSys::validate_poly_sets(const char *op, const PolyZonotope &R,
+void NonlinearSys::validate_poly_sets(const PolyZonotope &R,
                                       const std::optional<Zonotope> &U) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(R, n_, op);
+        aux_check_inputs(R, n_);
     }
 
     // 1. the input set
-    validate_inputs(op, U);
+    validate_inputs(U);
 }
 
 // The checks of a step on polynomial zonotopes: the set, the input, the algorithm, the error.
 template <class Alg>
-void NonlinearSys::validate_poly_step(const char *op, const PolyZonotope &R,
-                                      const std::optional<Tensor> &error,
+void NonlinearSys::validate_poly_step(const PolyZonotope &R, const std::optional<Tensor> &error,
                                       const std::optional<Zonotope> &U, const Alg &alg) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        validate_poly_sets(op, R, U);
+        validate_poly_sets(R, U);
         validate_options(alg);
-        aux_check_error(error, n_, op);
+        aux_check_error(error, n_);
     }
 }
 
@@ -330,7 +325,7 @@ PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::op
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_poly_step("init_reach", R0, std::nullopt, U, alg);
+        validate_poly_step(R0, std::nullopt, U, alg);
     }
 
     // 1. CORA starts from the error 0
@@ -342,7 +337,7 @@ PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::op
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_poly_step("init_reach", R0, std::nullopt, U, alg);
+        validate_poly_step(R0, std::nullopt, U, alg);
     }
 
     // 1. the first step from the error 0
@@ -356,7 +351,7 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_poly_step("post", step.time_point, step.error, U, alg);
+        validate_poly_step(step.time_point, step.error, U, alg);
     }
 
     // 1. the step from the end of the one before
@@ -372,7 +367,7 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_poly_step("post", step.time_point, step.error, U, alg);
+        validate_poly_step(step.time_point, step.error, U, alg);
     }
 
     // 1. the same step as for polynomialization

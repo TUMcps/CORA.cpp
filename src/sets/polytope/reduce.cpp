@@ -75,11 +75,11 @@ std::vector<double> aux_offsets(const Polytope &P, const Tensor &like,
 /// Raises if the inputs of Polytope::reduce are wrong.
 void aux_check_inputs(const std::string &method, int order) {
     if (!(method == "rand")) {
-        CORA_FAIL(Error::wrong_value, "reduce: the method must be rand, got '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "the method must be rand, got '" + method + "'");
     }
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "reduce: the order must be a positive integer, got " + std::to_string(order));
+                  "the order must be a positive integer, got " + std::to_string(order));
     }
 }
 

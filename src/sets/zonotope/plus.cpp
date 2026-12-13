@@ -73,12 +73,12 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank) {
     if (!(Z2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the zonotopes differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }
     if (!(Z2.elem_rank() == elem_rank && Z2.elem_shape() == self.elem_shape())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the elements differ in shape, " +
+        CORA_FAIL(Error::dimension_mismatch, "the elements differ in shape, " +
                                                  shape_text(self.elem_shape()) + " and " +
                                                  shape_text(Z2.elem_shape()));
     }
@@ -86,13 +86,13 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_ran
 
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
-    priv_check_box(self, I, "plus", elem_rank == 1);
+    priv_check_box(self, I, elem_rank == 1);
 }
 
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &v) {
     if (!(aux_is_point(v, self))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("plus: the point must be (..., ") +
+        CORA_FAIL(Error::dimension_mismatch, std::string("the point must be (..., ") +
                                                  shape_text(self.elem_shape()).substr(1) +
                                                  ", got the shape " + shape_text(v.shape()));
     }

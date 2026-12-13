@@ -60,21 +60,18 @@ std::vector<int64_t> aux_positions(const Tensor &keep, int64_t count) {
 
 // Pairs and corners -------------------------------------------------------------------------------
 
-void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonotope &b,
-                     bool same_dim) {
-    // 1. the message prefix
-    const std::string name = std::string(operation) + ": ";
-    // 2. the shapes of the centers; their leading axes are the batch
+void priv_check_pair(const ConZonotope &a, const ConZonotope &b, bool same_dim) {
+    // 1. the shapes of the centers; their leading axes are the batch
     const Shape shape_a = a.c().shape(), shape_b = b.c().shape();
-    // 3. the sets have one batch shape
+    // 2. the sets have one batch shape
     if (!std::equal(shape_a.begin(), shape_a.end() - 1, shape_b.begin(), shape_b.end() - 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  name + "the sets must have the same batch shape, got " + shape_text(shape_a) +
-                      " and " + shape_text(shape_b));
+        CORA_FAIL(Error::dimension_mismatch, "the sets must have the same batch shape, got " +
+                                                 shape_text(shape_a) + " and " +
+                                                 shape_text(shape_b));
     }
-    // 4. the sets have one dimension, where required
+    // 3. the sets have one dimension, where required
     if (same_dim && a.dim() != b.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, name + "the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(a.dim()) + " and " +
                                                  std::to_string(b.dim()));
     }

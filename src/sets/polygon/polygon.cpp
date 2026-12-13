@@ -128,16 +128,16 @@ void aux_check_inputs(const std::vector<Polytope> &pieces) {
     for (const Polytope &P : pieces) {
         if (!(P.dim() == 2)) {
             CORA_FAIL(Error::dimension_mismatch,
-                      "polygon: every piece must be two-dimensional, got one of dimension " +
+                      "every piece must be two-dimensional, got one of dimension " +
                           std::to_string(P.dim()));
         }
         if (!((P.is_v_rep() ? P.V() : P.A()).ndim() == 2)) {
             CORA_FAIL(Error::not_supported,
-                      std::string("polygon: a piece must be a single polytope, not a batch"));
+                      std::string("a piece must be a single polytope, not a batch"));
         }
         if (!(P.is_bounded())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
-                      std::string("polygon: every piece must be bounded"));
+                      std::string("every piece must be bounded"));
         }
     }
 }
@@ -146,8 +146,7 @@ void aux_check_inputs(const std::vector<Polytope> &pieces) {
 void aux_check_inputs(const ContSet &S) {
     if (!(S.dim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "polygon: a polygon is two-dimensional, the set has dimension " +
-                      std::to_string(S.dim()));
+                  "a polygon is two-dimensional, the set has dimension " + std::to_string(S.dim()));
     }
 }
 
@@ -155,13 +154,12 @@ void aux_check_inputs(const ContSet &S) {
 void aux_check_inputs(const Tensor &V) {
     if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "polygon: the boundary must be a matrix (p, 2), one vertex per row");
+                  "the boundary must be a matrix (p, 2), one vertex per row");
     }
     for (const double x : V.data()) {
         if (!(std::isfinite(x) || std::isnan(x))) {
-            CORA_FAIL(
-                Error::wrong_input_in_constructor,
-                std::string("polygon: the boundary must be finite (NaN rows separate regions)"));
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      std::string("the boundary must be finite (NaN rows separate regions)"));
         }
     }
 }
@@ -178,9 +176,8 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
     for (std::size_t i = 0; i < split.size(); ++i) {
         for (std::size_t j = 0; j < regions.size(); ++j) {
             if (!(i == j || !aux_inside(regions[j], split[i]))) {
-                CORA_FAIL(
-                    Error::not_supported,
-                    std::string("polygon: a region inside another (a hole) is not supported"));
+                CORA_FAIL(Error::not_supported,
+                          std::string("a region inside another (a hole) is not supported"));
             }
         }
     }
@@ -192,8 +189,7 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
 Tensor aux_single_outline(const ContSet &S) {
     Tensor V = S.vertices();
     if (!(V.ndim() <= 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("polygon: the set must be a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("the set must be a single set, not a batch"));
     }
     return V;
 }

@@ -60,27 +60,27 @@ PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(I.zonotope()) {}
 // the other sets are refused: their conversion needs the vertices or a Taylor model
 PolyZonotope::PolyZonotope(const ConZonotope &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(ConZonotope): the conversion goes through the vertices of the polytope "
+          "the conversion of a ConZonotope goes through the vertices of the polytope "
           "(contSet/@conZonotope/polyZonotope.m)")) {}
 
 PolyZonotope::PolyZonotope(const Capsule &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(Capsule): the conversion parametrizes the capsule by "
+          "the conversion of a Capsule parametrizes the capsule by "
           "Taylor models (contSet/@capsule/polyZonotope.m)")) {}
 
 PolyZonotope::PolyZonotope(const Ellipsoid &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(Ellipsoid): the conversion parametrizes the ellipsoid by Taylor models "
+          "the conversion of an Ellipsoid parametrizes the ellipsoid by Taylor models "
           "(contSet/@ellipsoid/polyZonotope.m)")) {}
 
 PolyZonotope::PolyZonotope(const Polytope &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(Polytope): the conversion goes through the "
-          "vertices (contSet/@polytope/polyZonotope.m)")) {}
+    : PolyZonotope(
+          detail::refuse_conversion<PolyZonotope>("the conversion of a Polytope goes through the "
+                                                  "vertices (contSet/@polytope/polyZonotope.m)")) {}
 
 PolyZonotope::PolyZonotope(const ZonoBundle &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(ZonoBundle): the conversion goes through the vertices of the polytope "
+          "the conversion of a ZonoBundle goes through the vertices of the polytope "
           "(contSet/@zonoBundle/polyZonotope.m)")) {}
 
 } // namespace cora::sets

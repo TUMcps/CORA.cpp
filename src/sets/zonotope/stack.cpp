@@ -68,12 +68,12 @@ int64_t aux_most_generators(const std::vector<Zonotope> &Zs) {
 /// Raises if the inputs of Zonotope::stack are wrong.
 void aux_check_inputs(const std::vector<Zonotope> &Zs) {
     if (!(!Zs.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one zonotope"));
+        CORA_FAIL(Error::wrong_value, std::string("give at least one zonotope"));
     }
     for (const Zonotope &Z : Zs) {
         if (!(Z.center().shape() == Zs[0].center().shape())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      "stack: the zonotopes must have one dimension and batch shape, got the "
+                      "the zonotopes must have one dimension and batch shape, got the "
                       "centers " +
                           shape_text(Zs[0].center().shape()) + " and " +
                           shape_text(Z.center().shape()));
@@ -82,7 +82,7 @@ void aux_check_inputs(const std::vector<Zonotope> &Zs) {
     for (const Zonotope &Z : Zs) {
         if (!(Z.elem_rank() == Zs[0].elem_rank())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      std::string("stack: the zonotopes differ in element rank"));
+                      std::string("the zonotopes differ in element rank"));
         }
     }
 }

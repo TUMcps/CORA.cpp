@@ -100,7 +100,7 @@ Tensor aux_center_sum(const Tensor &c, const std::vector<PolyZonotope> &list) {
 void aux_check_inputs(const PolyZonotope &self, const std::vector<PolyZonotope> &list) {
     for (const PolyZonotope &S : list) {
         if (!(S.dim() == self.dim())) {
-            CORA_FAIL(Error::dimension_mismatch, "sum: the sets differ in dimension, " +
+            CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                      std::to_string(self.dim()) + " and " +
                                                      std::to_string(S.dim()));
         }

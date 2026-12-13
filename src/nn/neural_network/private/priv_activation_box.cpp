@@ -54,10 +54,9 @@ std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, con
         return {Tensor::where(crosses, lo.zeros_like(), lo), hi};
     }
     case Activation::product:
-        CORA_FAIL(Error::not_supported,
-                  "NeuralNetwork: a product layer has no interval image here");
+        CORA_FAIL(Error::not_supported, "a product layer has no interval image here");
     case Activation::group_sort:
-        CORA_FAIL(Error::not_supported, "NeuralNetwork: a group sort has no gradient bounds; CORA "
+        CORA_FAIL(Error::not_supported, "a group sort has no gradient bounds; CORA "
                                         "takes its derivative as 1 (unsound), backprop at points");
     default:
         // relu, sigmoid, tanh, exp, sign, floor, softplus, root and inv_sqrt_root rise

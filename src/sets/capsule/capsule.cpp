@@ -82,9 +82,7 @@ Tensor aux_radius_like(const Tensor &c, double value) {
 
 /// Why the data are no capsule, if they are none.
 void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
-    const auto wrong_value = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_value, "Capsule: " + text);
-    };
+    const auto wrong_value = [](const std::string &text) { CORA_FAIL(Error::wrong_value, text); };
     if (!c.defined() || !g.defined() || !r.defined()) {
         return wrong_value("the center, the generator and the radius must be tensors");
     }
@@ -98,7 +96,7 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
     }
     if (c.shape() != g.shape()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("Capsule: Dimension of center and generator do "
+                  std::string("Dimension of center and generator do "
                               "not match."));
     }
     // one radius per capsule of the batch

@@ -132,14 +132,15 @@ void the_messages_of_linear_reach() {
     const ReachProblem<> p{.initial_set = sets::Zonotope(Tensor({1.0}), Tensor({{0.1}})),
                            .t_final = 1.2};
     check(aux_says([&] { (void)sys.reach(p, alg::Standard{.time_step = 0}); },
-                   "LinearSys.reach(\"standard\"): time_step must be positive and finite, got 0; "
+                   "LinearSys.reach: alg 'standard': time_step must be positive and finite, got 0; "
                    "e.g. alg::Standard{.time_step = 0.01}"),
           "a limit");
-    check(aux_says([&] { (void)sys.reach(p, alg::Standard{.time_step = 2.0}); },
-                   "LinearSys.reach(\"standard\"): time_step must be positive and at most t_final "
-                   "(1.2), got 2.\n  Use a smaller time_step, e.g. time_step=0.01, or a larger "
-                   "t_final."),
-          "the bound by the problem");
+    check(
+        aux_says([&] { (void)sys.reach(p, alg::Standard{.time_step = 2.0}); },
+                 "LinearSys.reach: alg 'standard': time_step must be positive and at most t_final "
+                 "(1.2), got 2.\n  Use a smaller time_step, e.g. time_step=0.01, or a larger "
+                 "t_final."),
+        "the bound by the problem");
     check(aux_says([&] { (void)sys.reach(p, "standard", {{"time_stp", 0.1}}); },
                    "LinearSys.reach: alg 'standard': unknown option 'time_stp' (did you mean "
                    "'time_step'?)"),
@@ -150,12 +151,11 @@ void the_messages_of_linear_reach() {
 void the_rules_across_options() {
     const ReachProblem<> p{.initial_set = sets::Zonotope(Tensor({1.0}), Tensor({{0.1}})),
                            .t_final = 1.0};
-    check(
-        aux_says([&] { validate_options(MyAlgorithm{.tensor_order = 3}, p, "NonlinearSys.reach"); },
-                 "NonlinearSys.reach(\"mine\"): tensor_order=3 needs error_order and "
-                 "intermediate_order.\n  Set both, e.g. error_order=10, intermediate_order=10, "
-                 "or use tensor_order=2."),
-        "a rule across options");
+    check(aux_says([&] { validate_options(MyAlgorithm{.tensor_order = 3}, p); },
+                   "validate_options: alg 'mine': tensor_order=3 needs error_order and "
+                   "intermediate_order.\n  Set both, e.g. error_order=10, intermediate_order=10, "
+                   "or use tensor_order=2."),
+          "a rule across options");
     check(aux_message([&] {
               validate_options(
                   MyAlgorithm{.tensor_order = 3, .error_order = 5, .intermediate_order = 5});
@@ -163,18 +163,19 @@ void the_rules_across_options() {
           "the rule holds with both set");
     check(aux_message([] { validate_options(ByNameOnly{}); }).empty(),
           "options matched by name only get no rule");
-    check(aux_says(
-              [&] { validate_options(MyAlgorithm{.first = 2, .last = 1}, p, "LinearSys.reach"); },
-              "mine: first must not exceed last, got first=2, last=1.\n  Use first <= last."),
+    check(aux_says([&] { validate_options(MyAlgorithm{.first = 2, .last = 1}, p); },
+                   "validate_options: mine: first must not exceed last, got first=2, last=1.\n  "
+                   "Use first <= last."),
           "the rule of one's own runs after the common ones");
 }
 
 /// A string choice: the choices with their descriptions and the closest one.
 void a_string_choice() {
-    check(aux_says([] { validate_options(alg::ConformWhite{.constraints = "halfs"}); },
-                   "ConformWhite: constraints must be one of 'gen' (generators of the "
-                   "disturbance), 'half' (halfspaces), 'auto' (chosen by the dimension), got "
-                   "'halfs'. Did you mean 'half'?"),
+    check(aux_says(
+              [] { validate_options(alg::ConformWhite{.constraints = "halfs"}); },
+              "validate_options: alg 'white': constraints must be one of 'gen' (generators of the "
+              "disturbance), 'half' (halfspaces), 'auto' (chosen by the dimension), got "
+              "'halfs'. Did you mean 'half'?"),
           "a string choice");
 }
 

@@ -72,7 +72,7 @@ namespace {
 /// Why the factor polytope does not fit the center and the generators, if it does not.
 void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
+        CORA_FAIL(Error::wrong_input_in_constructor, text);
     };
     if (!F.is_h_rep() || F.A().shape()[F.A().ndim() - 2] != 0) {
         return fail("the factor polytope must be equalities A x = b only");

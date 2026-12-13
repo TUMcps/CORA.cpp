@@ -63,7 +63,7 @@ Certified aux_disjoint(const char *op, std::initializer_list<Operand> operands) 
 
 Interval::Interval(Tensor inf, Tensor sup) : inf_(std::move(inf)), sup_(std::move(sup)) {
     if (inf_.dtype() != sup_.dtype()) {
-        CORA_FAIL(Error::wrong_value, "lean: the bounds of an interval must share one dtype");
+        CORA_FAIL(Error::wrong_value, "the bounds of an interval must share one dtype");
     }
 }
 

@@ -97,7 +97,7 @@ void aux_check_inputs(const std::vector<int64_t> &id,
     for (const int64_t one : ids ? *ids : id) {
         if (!(priv_find_id(id, one) >= 0)) {
             CORA_FAIL(Error::wrong_value,
-                      "jacobian: the identifier " + std::to_string(one) + " is not in the set");
+                      "the identifier " + std::to_string(one) + " is not in the set");
         }
     }
 }

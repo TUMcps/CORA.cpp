@@ -67,15 +67,14 @@ namespace {
 void aux_check_inputs(const Interval &A, double r, int64_t intermediate_order) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "expm_mixed: the matrix must be square, got the shape " +
-                      shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
     if (!(r != 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("expm_mixed: the step must not be 0"));
+        CORA_FAIL(Error::wrong_value, std::string("the step must not be 0"));
     }
     if (!(intermediate_order >= 2)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("expm_mixed: the intermediate order is too low, give at least 2"));
+                  std::string("the intermediate order is too low, give at least 2"));
     }
 }
 

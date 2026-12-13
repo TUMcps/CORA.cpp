@@ -44,8 +44,7 @@ SetValue Agent::act_set(const torch::Tensor &observation) const {
     const auto *set = std::get_if<SetActor>(&options_.actor.method);
     // 2. fail if the agent has no set actor
     if (!(set)) {
-        CORA_FAIL(Error::wrong_field_value,
-                  std::string("Agent::act_set: the actor is not set-based"));
+        CORA_FAIL(Error::wrong_field_value, std::string("the actor is not set-based"));
     }
     // 3. no gradient for acting
     torch::NoGradGuard no_grad;

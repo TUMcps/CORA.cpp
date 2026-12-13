@@ -54,8 +54,7 @@ namespace {
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
     if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2))) {
-        CORA_FAIL(Error::dimension_mismatch, "matmul: the matrix needs " +
-                                                 std::to_string(self.dim(2)) +
+        CORA_FAIL(Error::dimension_mismatch, "the matrix needs " + std::to_string(self.dim(2)) +
                                                  " rows, got the shape " + shape_text(M.shape()));
     }
 }
@@ -66,7 +65,7 @@ void aux_check_inputs(const Interval &self, const Tensor &M) {
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Interval &B, const Tensor &inf) {
     if (!(self.dim(2) == B.dim(1))) {
-        CORA_FAIL(Error::dimension_mismatch, "matmul: the inner dimensions differ, " +
+        CORA_FAIL(Error::dimension_mismatch, "the inner dimensions differ, " +
                                                  shape_text(inf.shape()) + " times " +
                                                  shape_text(B.inf().shape()));
     }

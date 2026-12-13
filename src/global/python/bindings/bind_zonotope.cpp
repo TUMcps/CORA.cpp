@@ -192,7 +192,7 @@ auto aux_intersect_strip(const Zonotope &Z, const py::object &C, const py::objec
         const auto field = [&](const char *key) {
             if (!d.contains(key)) {
                 CORA_FAIL(Error::wrong_field_value,
-                          std::string("intersect_strip: the observer needs the key '") + key + "'");
+                          std::string("the observer needs the key '") + key + "'");
             }
             return tensor_of(d[key], key);
         };

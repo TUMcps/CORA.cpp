@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller, Sebastian Sigl
@@ -24,6 +24,10 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/nn_options.h"
+#include "cora/nn/neural_network/options/nn_verify_options.h"
+#include "cora/nn/neural_network/verify.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -280,6 +284,49 @@ void checks_and_their_switch() {
     check(test::close(net.evaluate(x), on, 0), "evaluate: the same with the checks off");
 }
 
+/// The evaluations and verify refuse sets of another dimension, a batch, an option out of range,
+/// and a method for another set; each message names the function the user called.
+void refusals() {
+    // a network 2-2-1 with ReLU, one with sigmoid, and sets of three dimensions
+    const std::vector<NeuralNetwork::Layer> layers = {
+        {Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
+        {Tensor({{1.0, 1.0}}), Tensor({0.0})}};
+    const NeuralNetwork relu(layers, {Activation::relu, Activation::identity});
+    const NeuralNetwork sigmoid(layers, {Activation::sigmoid, Activation::identity});
+    const PolyZonotope three(Zonotope(Tensor::zeros({3}), Tensor::eye(3)));
+    const ConZonotope batch(Tensor::zeros({3, 2}), Tensor::ones({3, 2, 2}),
+                            Tensor::zeros({3, 1, 2}), Tensor::zeros({3, 1}));
+    const NnProperty property{Tensor({{-1.0, -1.0}}),
+                              Tensor({{1.0, 1.0}}),
+                              {0},
+                              Tensor::ones({1, 1, 1}),
+                              Tensor({{5.0}})};
+    const Error::Id size = Error::dimension_mismatch;
+    test::refuses_all({
+        // evaluate of three dimensions, and the cases below it
+        {"evaluate of three dimensions", [&] { relu.evaluate(three); }, size,
+         "NeuralNetwork.evaluate"},
+        {"approx_errors of three dimensions", [&] { relu.approx_errors(three); }, size,
+         "NeuralNetwork.approx_errors"},
+        {"a batch of constrained zonotopes", [&] { relu.evaluate_con_zonotope(batch); },
+         Error::not_supported, "NeuralNetwork.evaluate_con_zonotope"},
+        {"a dual step of 0",
+         [&] {
+             NnVerifyOptions o;
+             o.dual_step_size = 0.0;
+             relu.verify(property, 1.0, o);
+         },
+         Error::wrong_field_value, "NeuralNetwork.verify"},
+        // ridge regression for a zonotope, and the cases below it
+        {"ridge regression for a zonotope",
+         [&] {
+             sigmoid.evaluate(Zonotope(Tensor::zeros({2}), Tensor::eye(2)),
+                              {.poly_method = PolyMethod::ridge_regression});
+         },
+         Error::not_supported, "NeuralNetwork.evaluate"},
+    });
+}
+
 } // namespace
 
 
@@ -298,6 +345,7 @@ int main() {
         wrong_arguments_are_described(b);
     });
     checks_and_their_switch();
+    refusals();
     return test::finish("neuralNetwork evaluate");
 }
 

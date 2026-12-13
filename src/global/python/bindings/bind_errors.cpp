@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -42,14 +42,15 @@ void aux_translate_error(std::exception_ptr p) {
     }
 }
 
-/// Hands a warning of CORA to Python's warnings module, with the category cora.CORAWarning.
-void aux_warn(const std::string &identifier, const std::string &message) {
+/// Hands a warning of CORA to Python's warnings module, with the category cora.CORAWarning; the
+/// identifier is not shown, the category and the function in front of the message say more.
+void aux_warn(const std::string & /*identifier*/, const std::string &message) {
     if (!Py_IsInitialized()) {
         return;
     }
     py::gil_scoped_acquire gil;
     const py::object category = py::module_::import("cora.errors").attr("CORAWarning");
-    py::module_::import("warnings").attr("warn")(identifier + ": " + message, category, 2);
+    py::module_::import("warnings").attr("warn")(message, category, 2);
 }
 
 } // namespace

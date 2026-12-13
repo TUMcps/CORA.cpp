@@ -50,12 +50,11 @@ namespace {
 void aux_check_inputs(const Interval &self, const Tensor &inf, int64_t exponent) {
     if (!(self.dim(1) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "matrix_power: the base must be a square matrix, got the shape " +
-                      shape_text(inf.shape()));
+                  "the base must be a square matrix, got the shape " + shape_text(inf.shape()));
     }
     if (!(exponent >= 0)) {
-        CORA_FAIL(Error::wrong_value, "matrix_power: the exponent must be nonnegative, got " +
-                                          std::to_string(exponent));
+        CORA_FAIL(Error::wrong_value,
+                  "the exponent must be nonnegative, got " + std::to_string(exponent));
     }
 }
 

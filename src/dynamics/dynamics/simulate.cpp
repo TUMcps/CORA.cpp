@@ -51,11 +51,10 @@ namespace {
 /// Raises if the inputs of Dynamics::simulate are wrong.
 void aux_check_inputs(const SimulationProblem &problem) {
     if (problem.input && problem.input_signal) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: give input or input_signal, not both"));
+        CORA_FAIL(Error::wrong_value, std::string("give input or input_signal, not both"));
     }
     if (problem.input_signal && problem.input_signal->empty()) {
-        CORA_FAIL(Error::wrong_value, std::string("simulate: input_signal has no step"));
+        CORA_FAIL(Error::wrong_value, std::string("input_signal has no step"));
     }
 }
 

@@ -89,7 +89,7 @@ CORA_FROM_NUMBERS cora::sets::Polytope Polytope::nominal() const {
 
 cora::sets::Polytope Polytope::gather() const {
     if (!exact()) {
-        CORA_FAIL(Error::wrong_value, "lean: the oracle's polytope has a nonempty error interval");
+        CORA_FAIL(Error::wrong_value, "the oracle's polytope has a nonempty error interval");
     }
     return nominal();
 }

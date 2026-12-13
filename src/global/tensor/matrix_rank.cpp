@@ -50,7 +50,7 @@ int64_t Tensor::matrix_rank(double tol) const {
     const Tensor x = detail::without_gradient(TensorOp::matrix_rank, *this);
     // 2. one matrix is needed
     if (x.ndim() != 2) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::matrix_rank: one matrix (n, m)");
+        CORA_FAIL(Error::wrong_value, "needs one matrix (n, m), not a batch");
     }
     // 3. the singular values, descending
     const std::vector<double> s = x.svd()[1].data();

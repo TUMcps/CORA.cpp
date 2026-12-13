@@ -67,7 +67,7 @@ void aux_check_inputs(const std::string &method) {
     const std::vector<std::string> known = {
         "linearize", "forwardBackward", "polynomial", "interval", "all", "none", "drop"};
     if (std::find(known.begin(), known.end(), method) == known.end()) {
-        CORA_FAIL(Error::wrong_value, "zonotope: unknown method '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
 }
 
@@ -85,7 +85,7 @@ Interval aux_domain(const ConPolyZono &S, const std::string &method) {
     const std::optional<Interval> cut =
         priv_contract_poly(S.A(), S.b(), S.constraint_exponents(), p, method);
     if (!cut) {
-        CORA_FAIL(Error::empty_set, "zonotope: the constraints leave no point of the domain");
+        CORA_FAIL(Error::empty_set, "the constraints leave no point of the domain");
     }
     return *cut;
 }

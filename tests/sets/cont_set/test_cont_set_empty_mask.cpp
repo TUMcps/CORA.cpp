@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
@@ -79,6 +79,17 @@ void refusals() {
           "the same with the checks off");
 }
 
+/// Masks of batches that do not broadcast are refused; each message names the operation.
+void batches_that_do_not_broadcast() {
+    const EmptyMask two(Shape{2}, {1, 0}), three(Shape{3}, {1, 0, 0});
+    test::refuses_all({
+        {"either of batches 2 and 3", [&] { two.either(three); }, Error::dimension_mismatch,
+         "EmptyMask.either"},
+        {"the flags of a smaller batch", [&] { two.flags(Shape{}); }, Error::dimension_mismatch,
+         "EmptyMask.flags"},
+    });
+}
+
 } // namespace
 
 
@@ -89,6 +100,7 @@ int main() {
     either_and_both();
     sets_carry_the_mask();
     refusals();
+    batches_that_do_not_broadcast();
     return test::finish("cont_set empty_mask");
 }
 

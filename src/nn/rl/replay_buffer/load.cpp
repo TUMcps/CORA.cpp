@@ -41,9 +41,8 @@ namespace {
 /// Raises if the n rows do not fit a buffer of the capacity.
 void aux_check_rows(int64_t n, int64_t capacity) {
     if (!(n >= 0 && n <= capacity)) {
-        CORA_FAIL(Error::wrong_value, "ReplayBuffer::load: " + std::to_string(n) +
-                                          " rows do not fit a buffer of " +
-                                          std::to_string(capacity));
+        CORA_FAIL(Error::wrong_value,
+                  std::to_string(n) + " rows do not fit a buffer of " + std::to_string(capacity));
     }
 }
 

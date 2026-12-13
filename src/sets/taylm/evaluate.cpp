@@ -86,7 +86,7 @@ CORA_FROM_NUMBERS Taylm aux_range_op(const ExprView &v, const Taylm &a, const Ta
         e = pow(x, v.index);
         break;
     default:
-        CORA_FAIL(Error::report_to_dev, "Taylm::evaluate: an operation without a range rule");
+        CORA_FAIL(Error::report_to_dev, "an operation without a range rule");
     }
     // the ranges of the operands, a unary operation repeats the first
     const auto ra = a.bounds();
@@ -160,13 +160,12 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
 /// Raises if the inputs of Taylm::evaluate are wrong.
 void aux_check_inputs(const std::vector<Taylm> &x) {
     if (!(!x.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("Taylm::evaluate: at least one model is needed"));
+        CORA_FAIL(Error::wrong_value, std::string("at least one model is needed"));
     }
     for (const Taylm &t : x) {
         if (!(t.num_vars() == x.front().num_vars())) {
-            CORA_FAIL(
-                Error::dimension_mismatch,
-                std::string("Taylm::evaluate: the models must range over the same variables"));
+            CORA_FAIL(Error::dimension_mismatch,
+                      std::string("the models must range over the same variables"));
         }
     }
 }

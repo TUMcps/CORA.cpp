@@ -89,7 +89,7 @@ class Algorithm:
         self.function = function
         self.options = _options(function)
         self.__doc__ = function.__doc__
-        self.label = f'{owner}("{name}")'
+        self.label = f"alg '{name}'"
         self.own_check = None
 
     def __call__(self, **options):

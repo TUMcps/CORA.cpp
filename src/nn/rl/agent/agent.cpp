@@ -95,7 +95,7 @@ Agent::Agent(const AgentOptions &options, const NeuralNetwork &actor,
     // 3. the critics fit the actor
     for (const NeuralNetwork &c : critics) {
         if (!(c.input_dim() == n + m && c.output_dim() == 1)) {
-            CORA_FAIL(Error::dimension_mismatch, "Agent: a critic maps the state and the action (" +
+            CORA_FAIL(Error::dimension_mismatch, "a critic maps the state and the action (" +
                                                      std::to_string(n + m) +
                                                      " inputs) to a value (1 output)");
         }

@@ -44,7 +44,7 @@ namespace {
 void aux_check_inputs(int64_t a) {
     if (!(a >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "copies: the number of copies must be nonnegative, got " + std::to_string(a));
+                  "the number of copies must be nonnegative, got " + std::to_string(a));
     }
 }
 

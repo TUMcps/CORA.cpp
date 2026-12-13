@@ -50,10 +50,9 @@ namespace {
 
 /// Raises if the inputs of Taylm::from_interval are wrong.
 void aux_check_inputs(const Interval &I, int max_order) {
-    priv_check_order(max_order, "Taylm::from_interval");
+    priv_check_order(max_order);
     if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Taylm::from_interval: the interval must be one bounded interval"));
+        CORA_FAIL(Error::wrong_value, std::string("the interval must be one bounded interval"));
     }
 }
 

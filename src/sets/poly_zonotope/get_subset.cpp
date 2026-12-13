@@ -65,7 +65,7 @@ struct State {
 std::size_t aux_position(const std::vector<int64_t> &ids, int64_t id) {
     const int64_t at = priv_find_id(ids, id);
     if (at < 0) {
-        CORA_FAIL(Error::wrong_value, "get_subset: ids must contain the identifiers of the "
+        CORA_FAIL(Error::wrong_value, "ids must contain the identifiers of the "
                                       "factors that are changed");
     }
     return std::size_t(at);
@@ -168,19 +168,17 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
 /// Raises if the inputs of PolyZonotope::get_subset are wrong.
 void aux_check_inputs(const Tensor &val, const std::vector<int64_t> &ids) {
     if (!(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size()))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("get_subset: val needs one value per identifier"));
+        CORA_FAIL(Error::wrong_value, std::string("val needs one value per identifier"));
     }
 }
 
 /// Raises if the inputs of PolyZonotope::get_subset are wrong.
 void aux_check_inputs(const Interval &val, const std::vector<int64_t> &ids) {
     if (!(!val.is_empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("get_subset: val should not be empty"));
+        CORA_FAIL(Error::wrong_value, std::string("val should not be empty"));
     }
     if (!(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size()))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("get_subset: val needs one interval per identifier"));
+        CORA_FAIL(Error::wrong_value, std::string("val needs one interval per identifier"));
     }
 }
 

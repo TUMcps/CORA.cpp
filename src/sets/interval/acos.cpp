@@ -38,7 +38,7 @@ Interval Interval::acos() const {
     InputChecks checks;
 
     // 1. the domain
-    priv_check_domain("acos", *this, -1, 1);
+    priv_check_domain(*this, -1, 1);
 
     // 2. decreasing: the ends swap
     return with(sup_.acos(), inf_.acos());

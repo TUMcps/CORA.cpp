@@ -50,8 +50,8 @@ namespace {
 /// Raises if the inputs of Interval::times are wrong.
 void aux_check_inputs(const Tensor &inf, const Interval &I2) {
     if (!(priv_broadcastable(inf.shape(), I2.inf().shape()))) {
-        CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
-                                                 " and " + shape_text(I2.inf().shape()) +
+        CORA_FAIL(Error::dimension_mismatch, "the shapes " + shape_text(inf.shape()) + " and " +
+                                                 shape_text(I2.inf().shape()) +
                                                  " do not broadcast");
     }
 }
@@ -59,9 +59,8 @@ void aux_check_inputs(const Tensor &inf, const Interval &I2) {
 /// Raises if the inputs of Interval::times are wrong.
 void aux_check_inputs(const Tensor &inf, const Tensor &factor) {
     if (!(priv_broadcastable(inf.shape(), factor.shape()))) {
-        CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
-                                                 " and " + shape_text(factor.shape()) +
-                                                 " do not broadcast");
+        CORA_FAIL(Error::dimension_mismatch, "the shapes " + shape_text(inf.shape()) + " and " +
+                                                 shape_text(factor.shape()) + " do not broadcast");
     }
 }
 

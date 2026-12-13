@@ -121,7 +121,7 @@ cora::dynamics::alg::Standard aux_standard_flow(const cora::dynamics::alg::FlowA
 double aux_time(const std::string &text) {
     const std::size_t star = text.find("*2^");
     if (star == std::string::npos) {
-        CORA_FAIL(Error::wrong_value, "lean: expected a time m*2^e, got '" + text + "'");
+        CORA_FAIL(Error::wrong_value, "expected a time m*2^e, got '" + text + "'");
     }
     return static_cast<double>(
         std::ldexp(std::stold(text.substr(0, star)), std::stoi(text.substr(star + 3))));

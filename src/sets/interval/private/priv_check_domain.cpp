@@ -4,10 +4,9 @@
 // is outside.
 //
 // Syntax:
-//           priv_check_domain("acos", I, -1, 1);
+//           priv_check_domain(I, -1, 1);
 //
 // Inputs:
-//           name - any string: the function, for the message
 //           I - an interval (its empty members are not checked)
 //           low - the lower end of the domain [low, high]
 //           high - the upper end of the domain (may be +Inf)
@@ -61,7 +60,7 @@ bool aux_inside(const Interval &I, double low, double high) {
 
 // ===========================================  MAIN  =========================================== //
 
-void priv_check_domain(const std::string &name, const Interval &I, double low, double high) {
+void priv_check_domain(const Interval &I, double low, double high) {
     // 1. an empty interval has no bounds to check
     if (I.is_empty()) {
         return;
@@ -73,8 +72,8 @@ void priv_check_domain(const std::string &name, const Interval &I, double low, d
         return;
     }
     // 4. else the out-of-domain error
-    CORA_FAIL(Error::out_of_domain, name + ": the bounds must lie in [" + std::to_string(low) +
-                                        ", " + std::to_string(high) + "] (validDomain)");
+    CORA_FAIL(Error::out_of_domain, "the bounds must lie in [" + std::to_string(low) + ", " +
+                                        std::to_string(high) + "] (validDomain)");
 }
 
 } // namespace cora::sets

@@ -53,8 +53,7 @@ namespace {
 void aux_check_inputs(const Interval &self, const Tensor &inf) {
     if (!(self.dim(1) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "exact_square: the matrix must be square, got the shape " +
-                      shape_text(inf.shape()));
+                  "the matrix must be square, got the shape " + shape_text(inf.shape()));
     }
 }
 

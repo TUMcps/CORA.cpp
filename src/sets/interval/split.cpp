@@ -60,18 +60,18 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, co
                       int64_t n) {
     if (!(elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "split: the interval must not be an n-d array with n > 1, got the shape " +
+                  "the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(inf.shape()));
     }
     if (!(n >= 0 && n < self.dim())) {
-        CORA_FAIL(Error::wrong_value, "split: the coordinate must be in [0, " +
+        CORA_FAIL(Error::wrong_value, "the coordinate must be in [0, " +
                                           std::to_string(self.dim()) + "), got " +
                                           std::to_string(n));
     }
     const Tensor infinite =
         inf.slice(-1, n, n + 1).isinf().maximum(sup.slice(-1, n, n + 1).isinf());
     if (infinite.multiply(priv_present(self).expand_dims(-1)).sum().item() > 0) {
-        CORA_FAIL(Error::wrong_value, "split: coordinate " + std::to_string(n) +
+        CORA_FAIL(Error::wrong_value, "coordinate " + std::to_string(n) +
                                           " has an infinite bound, so it has no center to cut at");
     }
 }

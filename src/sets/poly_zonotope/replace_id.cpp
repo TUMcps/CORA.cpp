@@ -100,9 +100,8 @@ void aux_check_inputs(const std::vector<int64_t> &old_ids, const std::vector<int
     if (!(old_ids.size() == new_ids.size() &&
           std::all_of(old_ids.begin(), old_ids.end(),
                       [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("replace_id: old_ids and new_ids must have the same length, "
-                              "and old_ids only identifiers of the set"));
+        CORA_FAIL(Error::wrong_value, std::string("old_ids and new_ids must have the same length, "
+                                                  "and old_ids only identifiers of the set"));
     }
 }
 

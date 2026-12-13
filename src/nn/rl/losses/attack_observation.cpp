@@ -136,7 +136,7 @@ torch::Tensor aux_least_valued(const AttackActor &attack, const Noise &noise,
 void aux_check_inputs(const torch::Tensor &observation, const NeuralNetwork &actor) {
     if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("attack_observation: the observations are (N, n) of the actor's n"));
+                  std::string("the observations are (N, n) of the actor's n"));
     }
 }
 

@@ -42,7 +42,7 @@ namespace cora {
 
 Tensor Tensor::vector_norm(Norm ord, int axis, bool keepdims) const {
     // 1. the backend takes the norm along the axis
-    return Tensor(impl_->vector_norm(ord, detail::axis_of(axis, ndim(), "vector_norm"), keepdims));
+    return Tensor(impl_->vector_norm(ord, detail::axis_of(axis, ndim()), keepdims));
 }
 
 Tensor::Ptr Tensor::Impl::vector_norm(Tensor::Norm ord, int axis, bool keepdims) const {

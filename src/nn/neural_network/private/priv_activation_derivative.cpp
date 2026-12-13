@@ -115,10 +115,10 @@ PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z
         derivative = value.divide(z).negative() * 0.5;
         break;
     case Activation::group_sort:
-        CORA_FAIL(Error::not_supported, "sensitivity: a group sort permutes its neurons; only "
+        CORA_FAIL(Error::not_supported, "a group sort permutes its neurons; only "
                                         "backprop at points takes it");
     case Activation::product:
-        CORA_FAIL(Error::not_supported, "sensitivity: a product layer is not neuron by "
+        CORA_FAIL(Error::not_supported, "a product layer is not neuron by "
                                         "neuron; only NeuralNetwork::verify takes it");
     }
     // 3. the value and the derivative

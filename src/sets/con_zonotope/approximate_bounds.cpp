@@ -174,7 +174,7 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
         return aux_exact(c, G, A, b, dr);
     }
     if (options.method != "fourier-motzkin") {
-        CORA_FAIL(Error::not_supported, "approximate_bounds: the method '" + options.method +
+        CORA_FAIL(Error::not_supported, "the method '" + options.method +
                                             "' is not supported; use 'fourier-motzkin' or 'exact'");
     }
     const auto [bl, bu] = aux_fourier_motzkin(A, b, options.max_iter, options.order);
@@ -286,7 +286,7 @@ void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const T
                       const ConZonotope::BoundsOptions &options) {
     if (!(c.ndim() >= 1 && G.ndim() >= 2 && A.ndim() >= 2 && b.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "approximate_bounds: c (..., n), G (..., m, n), A (..., p, q) and b "
+                  "c (..., n), G (..., m, n), A (..., p, q) and b "
                   "(..., p) are needed, got the shapes " +
                       shape_text(c.shape()) + ", " + shape_text(G.shape()) + ", " +
                       shape_text(A.shape()) + " and " + shape_text(b.shape()));
@@ -297,52 +297,48 @@ void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const T
           aux_batch(c, 1) == aux_batch(b, 1) &&
           (!dr_arg ||
            (aux_batch(*dr_arg, 1) == aux_batch(c, 1) && is_vector(*dr_arg, c.shape().back()))))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("approximate_bounds: the sets need one batch shape and dr a "
-                              "vector of the dimension"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the sets need one batch shape and dr a "
+                                                         "vector of the dimension"));
     }
 
     // the shapes of the parts fit each other
     if (!(G.shape().back() == c.shape().back() && A.shape().back() >= G.shape()[G.ndim() - 2] &&
           b.shape().back() == A.shape()[A.ndim() - 2])) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "approximate_bounds: G needs the dimension of c, A at least the rows of "
-                  "G, b the rows of A; got " +
-                      shape_text(G.shape()) + ", " + shape_text(A.shape()) + " and " +
-                      shape_text(b.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "G needs the dimension of c, A at least the rows of "
+                                             "G, b the rows of A; got " +
+                                                 shape_text(G.shape()) + ", " +
+                                                 shape_text(A.shape()) + " and " +
+                                                 shape_text(b.shape()));
     }
 
     const int64_t p = A.shape()[A.ndim() - 2];
 
     if (!(p == 0 || (num_union_const >= 1 && num_union_const <= p))) {
-        CORA_FAIL(Error::wrong_value, "approximate_bounds: num_union_const must be in [1, " +
-                                          std::to_string(p) + "], got " +
-                                          std::to_string(num_union_const));
+        CORA_FAIL(Error::wrong_value, "num_union_const must be in [1, " + std::to_string(p) +
+                                          "], got " + std::to_string(num_union_const));
     }
 
     // the method and the number of passes
     if (!(options.method == "fourier-motzkin" || options.method == "exact" ||
           options.method == "dual-iter")) {
         CORA_FAIL(Error::wrong_field_value,
-                  "approximate_bounds: the method '" + options.method +
+                  "the method '" + options.method +
                       "' is unknown; use 'fourier-motzkin', 'dual-iter' or 'exact'");
     }
 
     if (!(options.method != "dual-iter")) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("approximate_bounds: the method 'dual-iter' (a quasi-Newton iteration "
-                        "on the dual) is not ported"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("the method 'dual-iter' (a quasi-Newton iteration "
+                              "on the dual) is not ported"));
     }
 
     if (!(options.order == "cora" || options.order == "coralean")) {
-        CORA_FAIL(Error::wrong_field_value, "approximate_bounds: the order '" + options.order +
-                                                "' is unknown; use 'cora' or 'coralean'");
+        CORA_FAIL(Error::wrong_field_value,
+                  "the order '" + options.order + "' is unknown; use 'cora' or 'coralean'");
     }
 
     if (!(options.max_iter >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("approximate_bounds: max_iter must be nonnegative"));
+        CORA_FAIL(Error::wrong_value, std::string("max_iter must be nonnegative"));
     }
 }
 

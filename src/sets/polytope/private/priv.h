@@ -192,7 +192,7 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H);
 
 /// Refuses a batch and an unbounded set (R^n too) as the source of an enclosure by `target`
 /// ("an ellipsoid", "a zonotope"); `op` names the caller.
-void priv_require_enclosable(const Polytope &P, const std::string &op, const std::string &target);
+void priv_require_enclosable(const Polytope &P, const std::string &target);
 
 /// The vertices of a single polytope as rows: a vertex polytope's without the
 /// vertices that are not extreme, a halfspace polytope's by enumeration; none for the empty set.

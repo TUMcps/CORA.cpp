@@ -1,13 +1,12 @@
 // priv_check_extremum - why the other operand of min or max is refused
 //
 // Syntax:
-//           priv_check_extremum(I, Y, "min");
+//           priv_check_extremum(I, Y);
 //
 // Inputs:
 //           I - interval
 //           Y - the other operand: a set of the dimension of I, or an array that is a number or a
 //               point of the shape of I
-//           operation - "min" or "max", for the message
 //
 // See also: Interval::min, Interval::max
 
@@ -26,9 +25,9 @@
 
 namespace cora::sets {
 
-void priv_check_extremum(const Interval &I, const ContSet &Y, const char *operation);
+void priv_check_extremum(const Interval &I, const ContSet &Y);
 
-void priv_check_extremum(const Interval &I, const Tensor &Y, const char *operation);
+void priv_check_extremum(const Interval &I, const Tensor &Y);
 
 } // namespace cora::sets
 

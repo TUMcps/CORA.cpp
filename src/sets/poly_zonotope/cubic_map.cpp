@@ -121,32 +121,30 @@ Exponents aux_triple_exponents(const Exponents &Ee) {
 void aux_check_inputs(const std::vector<std::vector<Tensor>> &T, int64_t n,
                       const std::vector<std::vector<int64_t>> &ind) {
     if (!(!T.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("cubic_map: T needs at least one output"));
+        CORA_FAIL(Error::wrong_value, std::string("T needs at least one output"));
     }
     // the matrices: one per output and coordinate, each (n, n)
     for (const std::vector<Tensor> &Ti : T) {
         if (!(int64_t(Ti.size()) == n)) {
-            CORA_FAIL(Error::dimension_mismatch, "cubic_map: every output needs " +
-                                                     std::to_string(n) + " matrices, got " +
-                                                     std::to_string(Ti.size()));
+            CORA_FAIL(Error::dimension_mismatch, "every output needs " + std::to_string(n) +
+                                                     " matrices, got " + std::to_string(Ti.size()));
         }
         for (const Tensor &M : Ti) {
             if (!(M.ndim() == 2 && M.shape()[0] == n && M.shape()[1] == n)) {
-                CORA_FAIL(Error::dimension_mismatch,
-                          "cubic_map: the matrices must be (" + std::to_string(n) + ", " +
-                              std::to_string(n) + "), got " + shape_text(M.shape()));
+                CORA_FAIL(Error::dimension_mismatch, "the matrices must be (" + std::to_string(n) +
+                                                         ", " + std::to_string(n) + "), got " +
+                                                         shape_text(M.shape()));
             }
         }
     }
     if (!(ind.empty() || ind.size() == T.size())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("cubic_map: ind needs one list per output"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("ind needs one list per output"));
     }
     // a k outside the matrices is refused
     for (const std::vector<int64_t> &list : ind) {
         for (const int64_t k : list) {
             if (!(k >= 0 && k < n)) {
-                CORA_FAIL(Error::wrong_value, std::string("cubic_map: ind outside the matrices"));
+                CORA_FAIL(Error::wrong_value, std::string("ind outside the matrices"));
             }
         }
     }

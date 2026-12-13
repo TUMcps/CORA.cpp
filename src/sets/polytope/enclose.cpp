@@ -49,7 +49,7 @@ namespace {
 /// Raises if the inputs of Polytope::enclose are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &P2) {
     if (!(P2.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(P2.dim()));
     }
@@ -76,7 +76,7 @@ Polytope Polytope::enclose(const Tensor &, const Polytope &) const {
     InputChecks checks;
 
     // 1. not supported
-    CORA_FAIL(Error::not_supported, "enclose: the form enclose(M, Pplus) needs the image M P and "
+    CORA_FAIL(Error::not_supported, "the form enclose(M, Pplus) needs the image M P and "
                                     "the sum with Pplus of polytopes, which are not ported yet");
 }
 

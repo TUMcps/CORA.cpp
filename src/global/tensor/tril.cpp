@@ -44,7 +44,7 @@ Tensor Tensor::tril(int64_t k) const {
     // 1. matrices are needed
     if (ndim() < 2) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "CoraTensor::tril: needs matrices (..., n, m), got " + priv_text(shape()));
+                  "needs matrices (..., n, m), got " + priv_text(shape()));
     }
     // 2. the size of the matrix
     const int64_t n = size(-2), m = size(-1);

@@ -103,7 +103,7 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
 void aux_check_inputs(const Tensor &A_) {
     if (!(A_.rows() == A_.cols())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("lean::LinearSys: the dynamics matrix must be square"));
+                  std::string("the dynamics matrix must be square"));
     }
 }
 

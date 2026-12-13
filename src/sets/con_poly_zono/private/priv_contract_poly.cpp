@@ -567,7 +567,7 @@ MaybeBox aux_contract(const Rows &R, const Tensor &like, const std::string &meth
     const std::vector<std::string> known = {"forwardBackward", "linearize", "interval",
                                             "polynomial", "all"};
     if (std::find(known.begin(), known.end(), method) == known.end()) {
-        CORA_FAIL(Error::wrong_value, "priv_contract_poly: unknown method '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     const bool all = method == "all";
     MaybeBox cur = Box(std::size_t(R.p), Iv{-1, 1});

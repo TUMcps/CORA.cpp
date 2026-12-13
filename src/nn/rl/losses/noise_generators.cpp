@@ -51,7 +51,7 @@ void aux_check_inputs(const Noise &noise, int64_t n, int64_t batch) {
           (!noise.generators.defined() ||
            (noise.generators.shape().size() == 2 && noise.generators.shape()[0] == n)))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("noise_generators: n, batch >= 1 and the generators of the noise "
+                  std::string("n, batch >= 1 and the generators of the noise "
                               "are (n, q)"));
     }
 }

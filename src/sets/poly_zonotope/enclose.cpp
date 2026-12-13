@@ -138,7 +138,7 @@ PolyZonotope aux_enclose_other_factors(const PolyZonotope &A, const PolyZonotope
 /// Raises if the inputs of PolyZonotope::enclose are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

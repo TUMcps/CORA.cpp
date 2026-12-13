@@ -71,7 +71,7 @@ namespace {
 ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suite,
                                   const ReachProblem<> &problem, Tol tol) {
     if (!suite.x() || suite.x()->shape()[2] < 2 || !suite.y()) {
-        CORA_FAIL(Error::wrong_value, "isconform: an infinite horizon needs the measured states "
+        CORA_FAIL(Error::wrong_value, "an infinite horizon needs the measured states "
                                       "at two time points and the outputs");
     }
     const int64_t M = suite.num_trajectories(), S = suite.num_samples();
@@ -125,7 +125,7 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
         return aux_infinite_horizon(*this, test_suite, problem, tol);
     }
     // 2. the setup of the conformance problem
-    const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "isconform");
+    const ConformSetup setup = priv_conform_setup(*this, test_suite, problem);
     // 3. its data
     const ConformData data = priv_conform_data(setup);
     // 4. the result

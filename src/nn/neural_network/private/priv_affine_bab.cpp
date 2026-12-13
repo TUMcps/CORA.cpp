@@ -517,7 +517,7 @@ AffineTable priv_affine_table(const ZonoPropagation &out, const ZonoNet &net,
     t.n0 = x.shape()[1];
     // 4. refused: the table bounds one interval
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: affine-bab bounds one interval");
+        CORA_FAIL(Error::wrong_value, "affine-bab bounds one interval");
     }
     // 5. ReLU layers only: every other layer is linear
     for (const Activation a : net.activations) {

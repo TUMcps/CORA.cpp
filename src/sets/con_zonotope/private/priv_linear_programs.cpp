@@ -85,7 +85,7 @@ std::vector<double> aux_point(const HostConZonotope &H, const std::vector<double
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz) {
     // 1. the programs run on one set; a batch has no single constraint matrix
     if (cz.c().ndim() != 1) {
-        CORA_FAIL(Error::not_supported, "ConZonotope: a linear program per set supports a single "
+        CORA_FAIL(Error::not_supported, "a linear program per set supports a single "
                                         "set, not a batch");
     }
     // 2. the dimension, the numbers of generators and constraints, the values and the programs

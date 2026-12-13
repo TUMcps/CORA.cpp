@@ -67,7 +67,7 @@ Triangles aux_triangles(const Polygon &P) {
         }
     }
     if (triangles.corners.empty()) {
-        CORA_FAIL(Error::empty_set, "rand_point: the polygon has no area to sample");
+        CORA_FAIL(Error::empty_set, "the polygon has no area to sample");
     }
     return triangles;
 }

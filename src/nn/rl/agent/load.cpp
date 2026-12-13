@@ -71,7 +71,7 @@ template <typename T>
 T aux_get(InputArchive &archive, const std::string &key) {
     c10::IValue value;
     if (!(archive.try_read(key, value))) {
-        CORA_FAIL(Error::wrong_value, "Agent::load: the file has no entry '" + key + "'");
+        CORA_FAIL(Error::wrong_value, "the file has no entry '" + key + "'");
     }
     if constexpr (std::is_same_v<T, std::string>) {
         return value.toStringRef();
@@ -88,7 +88,7 @@ T aux_get(InputArchive &archive, const std::string &key) {
 torch::Tensor aux_tensor(InputArchive &archive, const std::string &key) {
     torch::Tensor t;
     if (!(archive.try_read(key, t))) {
-        CORA_FAIL(Error::wrong_value, "Agent::load: the file has no tensor '" + key + "'");
+        CORA_FAIL(Error::wrong_value, "the file has no tensor '" + key + "'");
     }
     return t;
 }
@@ -182,7 +182,7 @@ void aux_load_options(InputArchive &a, AgentOptions &o) {
 NeuralNetwork aux_load_network(InputArchive &archive, const std::string &key) {
     InputArchive net;
     if (!(archive.try_read(key, net))) {
-        CORA_FAIL(Error::wrong_value, "Agent::load: the file has no network '" + key + "'");
+        CORA_FAIL(Error::wrong_value, "the file has no network '" + key + "'");
     }
     const torch::Tensor codes = aux_tensor(net, "activations").cpu();
     std::vector<Activation> activations;
@@ -219,12 +219,12 @@ InputArchive aux_open(const std::string &path) {
     try {
         archive.load_from(path, torch::Device(torch::kCPU));
     } catch (const c10::Error &) {
-        CORA_FAIL(Error::wrong_value, "Agent::load: '" + path + "' is not a file of Agent::save");
+        CORA_FAIL(Error::wrong_value, "'" + path + "' is not a file of Agent::save");
     }
     if (!(aux_get<std::string>(archive, "format") == kFormat &&
           aux_get<int64_t>(archive, "version") == kVersion)) {
-        CORA_FAIL(Error::wrong_value, "Agent::load: '" + path + "' is not an agent of version " +
-                                          std::to_string(kVersion));
+        CORA_FAIL(Error::wrong_value,
+                  "'" + path + "' is not an agent of version " + std::to_string(kVersion));
     }
     return archive;
 }

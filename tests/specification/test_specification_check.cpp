@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -21,6 +21,8 @@
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "testing.h"
 
 #include <cstdint>
@@ -94,6 +96,23 @@ void checks_and_their_switch() {
           "check: the same with the checks off");
 }
 
+/// The checks refuse points that are no matrix, a reversed window and a logic specification on a
+/// set; each message names the check the user called.
+void refusals() {
+    const Interval box(Tensor({-1.0, -1.0}), Tensor({1.0, 1.0}));
+    const Specification safe = Specification::safe_set(Set(box));
+    const auto x = StlExpr::variables("x", 2);
+    const Specification logic = Specification::logic((x[0] < 5.0).finally(StlInterval(0, 2)));
+    test::refuses_all({
+        {"points as a vector", [&] { safe.check_points(Tensor({0.0, 0.0})); }, Error::wrong_value,
+         "Specification.check_points"},
+        {"the window [1, 0]", [&] { safe.check(box, TimeSpan{1.0, 0.0}); }, Error::wrong_value,
+         "Specification.check"},
+        {"a logic specification on a set", [&] { logic.check(box); }, Error::not_supported,
+         "Specification.check"},
+    });
+}
+
 } // namespace
 
 
@@ -105,6 +124,7 @@ int main() {
         on_a_reachable_set(b);
     });
     checks_and_their_switch();
+    refusals();
     return test::finish("specification check");
 }
 

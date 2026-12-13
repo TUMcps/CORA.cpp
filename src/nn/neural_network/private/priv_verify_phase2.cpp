@@ -345,7 +345,7 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
 
     // 5. given bounds are for one set only (relu-bab's root), which stays while it is open
     if (bounds && xi_.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: given bounds of one set only");
+        CORA_FAIL(Error::wrong_value, "given bounds of one set only");
     }
 
     // 6. the propagation at the start, recorded, and the slopes' start with their Adam moments

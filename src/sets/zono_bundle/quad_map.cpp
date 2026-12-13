@@ -48,7 +48,7 @@ namespace {
 void aux_check_inputs(const ZonoBundle &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+        CORA_FAIL(Error::dimension_mismatch, problem);
     }
 }
 

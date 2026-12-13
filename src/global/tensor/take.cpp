@@ -49,13 +49,13 @@ namespace cora {
 
 Tensor Tensor::take(const Tensor &idx, int axis) const {
     // 1. both are on one backend
-    detail::check_pair(*this, idx, "take");
+    detail::check_pair(*this, idx);
     // 2. the indices are a vector
     if (idx.ndim() != 1) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::take: the indices must be a 1-D tensor");
+        CORA_FAIL(Error::wrong_value, "the indices must be a 1-D tensor");
     }
     // 3. the backend takes the entries
-    return Tensor(impl_->take(*idx.detach().impl_, detail::axis_of(axis, ndim(), "take")));
+    return Tensor(impl_->take(*idx.detach().impl_, detail::axis_of(axis, ndim())));
 }
 
 // Host indices become a tensor like this one.

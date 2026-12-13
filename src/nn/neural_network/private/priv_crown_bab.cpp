@@ -724,7 +724,7 @@ int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBou
                    std::map<std::string, double> &stats, const CrownBabSearch *search) {
     // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
+        CORA_FAIL(Error::wrong_value, "crown-bab bounds one interval");
     }
     // 2. one polytope's search
     CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
@@ -738,7 +738,7 @@ Tensor priv_crown_bab_roots(const ZonoPropagation &out, const ZonoNet &net,
                             std::map<std::string, double> &stats, const CrownBabSearch *search) {
     // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
+        CORA_FAIL(Error::wrong_value, "crown-bab bounds one interval");
     }
     // 2. the search over the polytope's rows
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
@@ -754,7 +754,7 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
                                           const CrownBabSearch *search, Tensor *root) {
     // 1. refused: the search bounds one interval
     if (x.shape()[0] != 1) {
-        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one interval");
+        CORA_FAIL(Error::wrong_value, "crown-bab bounds one interval");
     }
     // 2. every row takes all the steps: none stops them as a polytope's verified row would
     CrownBabOptions all = o;

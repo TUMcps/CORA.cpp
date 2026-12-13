@@ -194,7 +194,7 @@ struct Rescaling {
 HostConZonotope aux_nonempty_host(const ConZonotope &self) {
     HostConZonotope H = priv_host_con_zonotope(self);
     if (priv_is_empty(H)) {
-        CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the constrained zonotope is empty"));
     }
     return H;
 }
@@ -225,7 +225,7 @@ Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H)
         {},
         {}};
     if (!aux_iterate(e.M, p, m, s.lo, s.hi)) {
-        CORA_FAIL(Error::empty_set, "rescale: the set is empty");
+        CORA_FAIL(Error::empty_set, "the constrained zonotope is empty");
     }
     return s;
 }
@@ -236,17 +236,15 @@ Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H)
 /// Raises if the inputs of ConZonotope::rescale are wrong.
 void aux_check_inputs(const std::string &method, const ConZonotope &self) {
     if (!(method == "exact" || method == "iter")) {
-        CORA_FAIL(Error::wrong_value,
-                  "rescale: the method must be 'exact' or 'iter', got '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "the method must be 'exact' or 'iter', got '" + method + "'");
     }
     if (!(self.c().ndim() == 1)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("rescale: a linear program per factor; it supports a single set, not a "
-                        "batch"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("a linear program per factor; it supports a single set, not a "
+                              "batch"));
     }
     if (!(self.A().numel() != 0)) {
-        CORA_FAIL(Error::special_error, std::string("rescale: no constraints left!"));
+        CORA_FAIL(Error::special_error, std::string("no constraints left!"));
     }
 }
 

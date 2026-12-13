@@ -86,12 +86,12 @@ void aux_check_inputs(const Tensor &x, const std::vector<int64_t> &id,
                       const std::vector<int64_t> &id_) {
     if (!(x.ndim() == 1 && x.shape()[0] == int64_t(id.size()))) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("resolve: the length of ids should match the length of x"));
+                  std::string("the length of ids should match the length of x"));
     }
     if (!(std::set<int64_t>(id.begin(), id.end()).size() == id.size() &&
           std::all_of(id.begin(), id.end(),
                       [&](int64_t v) { return priv_find_id(id_, v) >= 0; }))) {
-        CORA_FAIL(Error::wrong_value, std::string("resolve: invalid ids"));
+        CORA_FAIL(Error::wrong_value, std::string("invalid ids"));
     }
 }
 

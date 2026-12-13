@@ -107,7 +107,7 @@ std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t
 void aux_check_inputs(const std::vector<Expr> &eq_, int64_t n, const std::vector<CompOp> &ops_) {
     const std::string why = aux_check_inputs(eq_, n, ops_.size());
     if (!(why.empty())) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "LevelSet: " + why);
+        CORA_FAIL(Error::wrong_input_in_constructor, why);
     }
 }
 

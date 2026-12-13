@@ -45,7 +45,7 @@ Tensor NonlinDASys::consistent_initial_state(const Tensor &x0, const Tensor &y0,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_state("consistent_initial_state", x0, y0);
+        validate_state(x0, y0);
     }
 
     // 1. Newton's method runs on columns

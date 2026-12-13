@@ -61,16 +61,16 @@ void aux_check_inputs(double dt, const NeuralNetwork &nn, const NonlinearSys &pl
     // the sampling time, and the sizes of the network and the plant
     if (!(dt > 0 && dt < 1e300)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NeurNetContrSys: the sampling time must be positive, got " + std::to_string(dt));
+                  "the sampling time must be positive, got " + std::to_string(dt));
     }
     if (!(nn.input_dim() == plant.dim())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NeurNetContrSys: the network takes " + std::to_string(nn.input_dim()) +
+                  "the network takes " + std::to_string(nn.input_dim()) +
                       " inputs, the plant has " + std::to_string(plant.dim()) + " states");
     }
     if (!(plant.input_dim() >= nn.output_dim())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NeurNetContrSys: the network gives " + std::to_string(nn.output_dim()) +
+                  "the network gives " + std::to_string(nn.output_dim()) +
                       " outputs, the plant takes " + std::to_string(plant.input_dim()) + " inputs");
     }
 }

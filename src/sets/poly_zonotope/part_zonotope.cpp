@@ -146,8 +146,8 @@ Blocks aux_blocks(const Exponents &E_, const std::vector<Pattern> &pattern,
 void aux_check_inputs(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
     for (const int64_t one : ids) {
         if (!(priv_find_id(id, one) >= 0)) {
-            CORA_FAIL(Error::wrong_value, "part_zonotope: the identifier " + std::to_string(one) +
-                                              " is not in the set");
+            CORA_FAIL(Error::wrong_value,
+                      "the identifier " + std::to_string(one) + " is not in the set");
         }
     }
 }

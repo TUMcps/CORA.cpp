@@ -84,7 +84,7 @@ class PolyStepper {
           X_(priv_poly_plus(R, Zonotope((xs * -1.0).squeeze(-1), xs.zeros_like({0, xs.size(0)})))) {
         if (!stepper_.admissible()) {
             CORA_FAIL(Error::not_converged,
-                      "cora: no admissible Taylor order for the linearized system (the time_step "
+                      "no admissible Taylor order for the linearized system (the time_step "
                       "may be too large)");
         }
     }

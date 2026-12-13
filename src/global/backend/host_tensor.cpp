@@ -27,6 +27,7 @@
 #include <cstring>
 #include <memory>
 #include <numeric>
+#include <source_location>
 #include <span>
 #include <string>
 #include <utility>
@@ -131,7 +132,7 @@ auto aux_with_binary(Binary op, G &&g) {
     case Binary::greater_equal:
         return g([](T a, T b) { return T(a >= b); });
     }
-    CORA_FAIL(Error::wrong_value, "CoraTensor: unknown elementwise operation");
+    CORA_FAIL(Error::wrong_value, "unknown elementwise operation");
 }
 
 /// -1, 0 or 1; NaN stays.
@@ -196,7 +197,7 @@ auto aux_with_unary(Unary op, G &&g) {
     case Unary::isfinite:
         return g([](T x) { return T(std::isfinite(x)); });
     }
-    CORA_FAIL(Error::wrong_value, "CoraTensor: unknown elementwise function");
+    CORA_FAIL(Error::wrong_value, "unknown elementwise function");
 }
 
 /// The strides of `s` aligned to the last axes of `out`, zero where s is broadcast.
@@ -435,15 +436,14 @@ Shape aux_batch(const Shape &s) {
 /// The number of matrices of a tensor.
 int64_t aux_matrices(const Shape &s) { return aux_batch(s).numel(); }
 
-void aux_require_matrix(const Shape &s, const char *op, bool square) {
+void aux_require_matrix(const Shape &s, bool square,
+                        const std::source_location &where = std::source_location::current()) {
     if (s.size() < 2) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("CoraTensor::") + op +
-                                                 ": needs a matrix (..., n, m), got " +
-                                                 aux_text(s));
+        CORA_FAIL_AT(Error::dimension_mismatch, "needs a matrix (..., n, m), got " + aux_text(s),
+                     where);
     }
     if (square && s[s.size() - 1] != s[s.size() - 2]) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("CoraTensor::") + op + ": needs square matrices, got " + aux_text(s));
+        CORA_FAIL_AT(Error::dimension_mismatch, "needs square matrices, got " + aux_text(s), where);
     }
 }
 
@@ -492,12 +492,13 @@ Shape strides_of(const Shape &shape) {
     return st;
 }
 
-int axis_of(int axis, int64_t rank, const char *op) {
+int axis_of(int axis, int64_t rank, const std::source_location &where) {
     const int64_t a = axis < 0 ? axis + rank : axis;
     if (a < 0 || a >= rank) {
-        CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": no axis " +
-                                          std::to_string(axis) + " in a tensor of " +
-                                          std::to_string(rank) + " axes");
+        CORA_FAIL_AT(Error::wrong_value,
+                     "no axis " + std::to_string(axis) + " in a tensor of " + std::to_string(rank) +
+                         " axes",
+                     where);
     }
     return static_cast<int>(a);
 }
@@ -510,8 +511,8 @@ Shape broadcast_shapes(const Shape &a, const Shape &b) {
         const int64_t da = d - (rank - a.size()), db = d - (rank - b.size());
         const int64_t x = da >= 0 ? a[da] : 1, y = db >= 0 ? b[db] : 1;
         if (x != y && x != 1 && y != 1) {
-            CORA_FAIL(Error::dimension_mismatch, "CoraTensor: the shapes " + aux_text(a) + " and " +
-                                                     aux_text(b) + " do not broadcast");
+            CORA_FAIL(Error::dimension_mismatch,
+                      "the shapes " + aux_text(a) + " and " + aux_text(b) + " do not broadcast");
         }
         r.push_back(x == 1 ? y : x);
     }
@@ -519,9 +520,9 @@ Shape broadcast_shapes(const Shape &a, const Shape &b) {
 }
 
 // The batch axes broadcast; each result matrix names its operands' matrices.
-BatchPairs batch_pairs(const Shape &a, const Shape &b, const char *op) {
-    aux_require_matrix(a, op, false);
-    aux_require_matrix(b, op, false);
+BatchPairs batch_pairs(const Shape &a, const Shape &b, const std::source_location &where) {
+    aux_require_matrix(a, false, where);
+    aux_require_matrix(b, false, where);
     if (a.size() == 2 && b.size() == 2) {
         return {}; // two matrices: one pair, nothing to broadcast
     }
@@ -534,8 +535,8 @@ BatchPairs batch_pairs(const Shape &a, const Shape &b, const char *op) {
 // Construction ------------------------------------------------------------------------------------
 
 template <class T>
-HostTensor<T>::HostTensor(const Shape &shape, uint8_t backend)
-    : Tensor::Impl(shape, aux_dtype<T>(), Device{}, backend) {}
+HostTensor<T>::HostTensor(const Shape &s, uint8_t b)
+    : Tensor::Impl(s, aux_dtype<T>(), Device{}, b) {}
 
 template <class T>
 std::shared_ptr<HostTensor<T>> HostTensor<T>::make(const Shape &shape, uint8_t backend) {
@@ -569,7 +570,7 @@ std::vector<double> HostTensor<T>::data() const {
 template <class T>
 Tensor::Ptr HostTensor<T>::to(Device target) const {
     if (target.type != Device::Type::cpu) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor: the host backends run on the CPU only");
+        CORA_FAIL(Error::wrong_value, "the host backends run on the CPU only");
     }
     return self();
 }
@@ -581,7 +582,7 @@ Tensor::Ptr HostTensor<T>::to(DType target) const {
         return self();
     }
     if (backend == backend_id::lean) {
-        CORA_FAIL(Error::not_supported, "CoraTensor: the lean backend computes in float64 only");
+        CORA_FAIL(Error::not_supported, "the lean backend computes in float64 only");
     }
     const int64_t n = shape.numel();
     if (target == DType::float32) {
@@ -744,7 +745,7 @@ bool HostTensor<T>::unary_inplace(Unary op) {
 // Sums and products nest to the right from 0 and 1; max, min and their indices take the first.
 template <class T>
 Tensor::Ptr HostTensor<T>::reduce(Reduce op, int axis, bool keepdims) const {
-    axis = axis_of(axis, shape.size(), "reduce");
+    axis = axis_of(axis, shape.size());
     if (backend == backend_id::eigen && op == Reduce::sum && axis + 1 == shape.size()) {
         return eigen::sum_last(*this, keepdims);
     }
@@ -755,7 +756,7 @@ Tensor::Ptr HostTensor<T>::reduce(Reduce op, int axis, bool keepdims) const {
     const Extents e = aux_extents(shape, axis);
     auto r = fresh(aux_reduced(shape, axis, keepdims));
     if (e.len == 0 && op != Reduce::sum && op != Reduce::prod) {
-        CORA_FAIL(Error::empty_set, "CoraTensor: the max, min or arg of an empty axis");
+        CORA_FAIL(Error::empty_set, "the max, min or arg of an empty axis");
     }
     T *none = nullptr;
     const auto above = [](T a, T b) { return a > b; };
@@ -787,7 +788,7 @@ Tensor::Ptr HostTensor<T>::reduce(Reduce op, int axis, bool keepdims) const {
 // The running sum from the first entry: c_0 = x_0, c_l = c_{l-1} + x_l.
 template <class T>
 Tensor::Ptr HostTensor<T>::cumsum(int axis) const {
-    axis = axis_of(axis, shape.size(), "cumsum");
+    axis = axis_of(axis, shape.size());
     const Extents e = aux_extents(shape, axis);
     auto r = fresh(shape);
     for (int64_t o = 0; o < e.outer; ++o) {
@@ -808,9 +809,8 @@ Tensor::Ptr HostTensor<T>::cumsum(int axis) const {
 template <class T>
 Tensor::Ptr HostTensor<T>::reshape(const Shape &s) const {
     if (s.numel() != shape.numel()) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::reshape: " + aux_text(shape) +
-                                                 " has another number of entries than " +
-                                                 aux_text(s));
+        CORA_FAIL(Error::dimension_mismatch,
+                  aux_text(shape) + " has another number of entries than " + aux_text(s));
     }
     return borrow(p, s, backend, self());
 }
@@ -841,8 +841,8 @@ Tensor::Ptr HostTensor<T>::permute_dims(const std::vector<int> &axes) const {
 template <class T>
 Tensor::Ptr HostTensor<T>::broadcast_to(const Shape &s) const {
     if (broadcast_shapes(shape, s) != s) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::broadcast_to: " + aux_text(shape) +
-                                                 " does not broadcast to " + aux_text(s));
+        CORA_FAIL(Error::dimension_mismatch,
+                  aux_text(shape) + " does not broadcast to " + aux_text(s));
     }
     if (s == shape) {
         return self();
@@ -878,8 +878,8 @@ Tensor::Ptr HostTensor<T>::take(const Tensor::Impl &idx, int axis) const {
     for (int64_t j = 0; j < k; ++j) {
         const int64_t l = static_cast<int64_t>(ix[j]);
         if (l < 0 || l >= e.len) {
-            CORA_FAIL(Error::wrong_value, "CoraTensor::take: the index " + std::to_string(l) +
-                                              " is outside 0.." + std::to_string(e.len - 1));
+            CORA_FAIL(Error::wrong_value, "the index " + std::to_string(l) + " is outside 0.." +
+                                              std::to_string(e.len - 1));
         }
         at[static_cast<std::size_t>(j)] = l;
     }
@@ -920,9 +920,8 @@ Tensor::Ptr HostTensor<T>::take_along_axis(const Tensor::Impl &idx, int axis) co
     const T *ix = of(idx).p;
     const int64_t len = shape[axis];
     const auto outside = [&](int64_t l) {
-        CORA_FAIL(Error::wrong_value, "CoraTensor::take_along_axis: the index " +
-                                          std::to_string(l) + " is outside 0.." +
-                                          std::to_string(len - 1));
+        CORA_FAIL(Error::wrong_value,
+                  "the index " + std::to_string(l) + " is outside 0.." + std::to_string(len - 1));
     };
     // whole rows of matrices, one index per row (the generators a reduction keeps): row copies
     const int64_t nd = shape.size();
@@ -964,9 +963,9 @@ Tensor::Ptr HostTensor<T>::concat(std::span<const Tensor::Impl *const> parts, in
         Shape probe = q->shape;
         probe[axis] = shape[axis];
         if (probe != shape) {
-            CORA_FAIL(Error::dimension_mismatch,
-                      "CoraTensor::concat: " + aux_text(shape) + " and " + aux_text(q->shape) +
-                          " differ outside the axis " + std::to_string(axis));
+            CORA_FAIL(Error::dimension_mismatch, aux_text(shape) + " and " + aux_text(q->shape) +
+                                                     " differ outside the axis " +
+                                                     std::to_string(axis));
         }
         out[axis] += q->shape[axis];
     }
@@ -1020,11 +1019,11 @@ Tensor::Ptr HostTensor<T>::matmul(const Tensor::Impl &o) const {
     if (backend == backend_id::eigen) {
         return eigen::matmul(*this, of(o));
     }
-    const BatchPairs bp = batch_pairs(shape, o.shape, "matmul");
+    const BatchPairs bp = batch_pairs(shape, o.shape);
     const int64_t n = shape[shape.size() - 2], k = shape.back(), m = o.shape.back();
     if (o.shape[o.shape.size() - 2] != k) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::matmul: " + aux_text(shape) + " times " +
-                                                 aux_text(o.shape) + ": inner sizes differ");
+        CORA_FAIL(Error::dimension_mismatch,
+                  aux_text(shape) + " times " + aux_text(o.shape) + ": inner sizes differ");
     }
     auto r = fresh(aux_with_matrix(bp.batch, n, m));
     const T *b = of(o).p;
@@ -1051,12 +1050,12 @@ Tensor::Ptr HostTensor<T>::matmul(const Tensor::Impl &o) const {
 // LU with partial pivoting per matrix, as LAPACK's gesv and torch.
 template <class T>
 Tensor::Ptr HostTensor<T>::solve(const Tensor::Impl &rhs) const {
-    aux_require_matrix(shape, "solve", true);
-    const BatchPairs bp = batch_pairs(shape, rhs.shape, "solve");
+    aux_require_matrix(shape, true);
+    const BatchPairs bp = batch_pairs(shape, rhs.shape);
     const int64_t n = shape.back(), m = rhs.shape.back();
     if (rhs.shape[rhs.shape.size() - 2] != n) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::solve: A " + aux_text(shape) + " and B " +
-                                                 aux_text(rhs.shape) + " differ in rows");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "A " + aux_text(shape) + " and B " + aux_text(rhs.shape) + " differ in rows");
     }
     auto r = fresh(aux_with_matrix(bp.batch, n, m));
     const T *b = of(rhs).p;
@@ -1071,14 +1070,13 @@ Tensor::Ptr HostTensor<T>::solve(const Tensor::Impl &rhs) const {
 // The lower factor; a matrix that is not positive definite is an error.
 template <class T>
 Tensor::Ptr HostTensor<T>::cholesky() const {
-    aux_require_matrix(shape, "cholesky", true);
+    aux_require_matrix(shape, true);
     const int64_t n = shape.back(), count = aux_matrices(shape);
     auto r = fresh(shape);
     for (int64_t z = 0; z < count; ++z) {
         const Eigen::LLT<RowMat<T>> llt(aux_matrix(p, z, n, n));
         if (llt.info() != Eigen::Success) {
-            CORA_FAIL(Error::wrong_value,
-                      "CoraTensor::cholesky: the matrix is not positive definite");
+            CORA_FAIL(Error::wrong_value, "the matrix is not positive definite");
         }
         Map<T>(r->p + z * n * n, n, n) = llt.matrixL();
     }
@@ -1088,7 +1086,7 @@ Tensor::Ptr HostTensor<T>::cholesky() const {
 // Householder QR, reduced: Q (n, k), R (k, m).
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::qr() const {
-    aux_require_matrix(shape, "qr", false);
+    aux_require_matrix(shape, false);
     const int64_t n = shape[shape.size() - 2], m = shape.back(), k = std::min(n, m);
     const int64_t count = aux_matrices(shape);
     const Shape batch = aux_batch(shape);
@@ -1105,7 +1103,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::qr() const {
 // One-sided Jacobi, the most accurate of Eigen's; thin U and V.
 template <class T>
 std::array<Tensor::Ptr, 3> HostTensor<T>::svd() const {
-    aux_require_matrix(shape, "svd", false);
+    aux_require_matrix(shape, false);
     const int64_t n = shape[shape.size() - 2], m = shape.back(), k = std::min(n, m);
     const int64_t count = aux_matrices(shape);
     const Shape batch = aux_batch(shape);
@@ -1130,7 +1128,7 @@ std::array<Tensor::Ptr, 3> HostTensor<T>::svd() const {
 // The symmetric eigensolver: ascending eigenvalues.
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::eigh() const {
-    aux_require_matrix(shape, "eigh", true);
+    aux_require_matrix(shape, true);
     const int64_t n = shape.back(), count = aux_matrices(shape);
     auto W = fresh(aux_with_matrix(aux_batch(shape), n, 1)), V = fresh(shape);
     for (int64_t z = 0; z < count; ++z) {
@@ -1165,7 +1163,7 @@ Tensor::Ptr HostTensor<T>::expm() const {
         return eigen::expm(*this);
     }
     CORA_FAIL(Error::special_error,
-              "CoraTensor: the lean backend has no expm; CORALean's exponential is an interval "
+              "the lean backend has no expm; CORALean's exponential is an interval "
               "Taylor series (1/i! as bounds), which no point function reproduces");
 }
 

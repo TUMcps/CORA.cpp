@@ -64,7 +64,7 @@ std::vector<Polytope> aux_shifted(const std::vector<Polytope> &pieces, const Ten
 /// Raises if the inputs of Polygon::plus are wrong.
 void aux_check_inputs(const Tensor &p) {
     if (!(p.defined() && p.numel() == 2)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("plus: the point must have two entries"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the point must have two entries"));
     }
 }
 

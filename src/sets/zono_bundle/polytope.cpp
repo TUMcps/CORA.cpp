@@ -49,7 +49,7 @@ Polytope ZonoBundle::polytope() const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_batch(Z_.front().center().expand_dims(-1), "polytope");
+        priv_check_batch(Z_.front().center().expand_dims(-1));
     }
 
     // 1. the polytope of the first member

@@ -88,18 +88,15 @@ std::optional<Tensor> aux_free_generators(const ConZonotope &cz) {
 
 /// Raises if the inputs of ConZonotope::is_full_dim_subspace are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
-    check_tol(tol_arg, c.dtype(), "is_full_dim");
+    check_tol(tol_arg, c.dtype());
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("is_full_dim: a rank per set; it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("a rank per set; it supports a single set, not a batch"));
     }
 }
 
 /// Raises if the inputs of ConZonotope::is_full_dim are wrong.
-void aux_check_is_full_dim(const Tol &tol, const Tensor &c) {
-    check_tol(tol, c.dtype(), "is_full_dim");
-}
+void aux_check_is_full_dim(const Tol &tol, const Tensor &c) { check_tol(tol, c.dtype()); }
 
 } // namespace
 

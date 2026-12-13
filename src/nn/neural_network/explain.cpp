@@ -325,14 +325,12 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, const Tensor &
     if (!(x.ndim() == 2 && t.ndim() == 2 && x.shape()[1] == self.input_dim() &&
           t.shape()[0] == x.shape()[0] && t.shape()[1] == self.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "compute_fgsm_attack: the points are rows (B, " +
-                      std::to_string(self.input_dim()) + ") and the targets (B, " +
-                      std::to_string(self.output_dim()) + "), got " + shape_text(x.shape()) +
-                      " and " + shape_text(t.shape()));
+                  "the points are rows (B, " + std::to_string(self.input_dim()) +
+                      ") and the targets (B, " + std::to_string(self.output_dim()) + "), got " +
+                      shape_text(x.shape()) + " and " + shape_text(t.shape()));
     }
     if (!(!mask.defined() || mask.numel() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("compute_fgsm_attack: the mask has one entry per input"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the mask has one entry per input"));
     }
 }
 
@@ -341,47 +339,44 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
                       double epsilon, const ExplainOptions &o) {
     // the arguments
     if (!(x.ndim() == 1 && x.numel() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "explain: x has the network's " +
+        CORA_FAIL(Error::dimension_mismatch, "x has the network's " +
                                                  std::to_string(self.input_dim()) +
                                                  " inputs, got " + shape_text(x.shape()));
     }
     if (!(label >= 0 && (m == 1 || label < m))) {
-        CORA_FAIL(Error::wrong_value,
-                  "explain: the label must be a class below " + std::to_string(m));
+        CORA_FAIL(Error::wrong_value, "the label must be a class below " + std::to_string(m));
     }
     // the radii, the methods and the sizes
     if (!(epsilon >= 0.0 && o.output_threshold >= 0.0 && o.timeout >= 0.0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("explain: epsilon, the threshold and timeout are >= 0"));
+        CORA_FAIL(Error::wrong_value, std::string("epsilon, the threshold and timeout are >= 0"));
     }
     if (!(o.method == "standard" || o.method == "abstract+refine")) {
         CORA_FAIL(Error::wrong_value,
-                  "explain: the method is 'standard' or 'abstract+refine', got '" + o.method + "'");
+                  "the method is 'standard' or 'abstract+refine', got '" + o.method + "'");
     }
     if (!(o.refine_method == "all" || o.refine_method == "rand" ||
           o.refine_method == "sensitivity")) {
         CORA_FAIL(Error::wrong_value,
-                  "explain: the refine method is 'all' or 'rand', got '" + o.refine_method + "'");
+                  "the refine method is 'all' or 'rand', got '" + o.refine_method + "'");
     }
     if (!(o.refine_method != "sensitivity" || o.method == "standard")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("explain: refinement by sensitivity is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("refinement by sensitivity is not supported"));
     }
     // the buckets and the ladder of reduction rates
     if (!(o.bucket_type == "static" || o.bucket_type == "dynamic")) {
         CORA_FAIL(Error::wrong_value,
-                  "explain: the bucket type is 'static' or 'dynamic', got '" + o.bucket_type + "'");
+                  "the bucket type is 'static' or 'dynamic', got '" + o.bucket_type + "'");
     }
     const std::vector<double> steps = aux_rates(o.refine_steps);
     if (!(std::is_sorted(steps.begin(), steps.end()) && steps.front() > 0.0 &&
           steps.back() <= 1.0)) {
-        CORA_FAIL(Error::wrong_value, std::string("explain: refine_steps ascend within (0, 1]"));
+        CORA_FAIL(Error::wrong_value, std::string("refine_steps ascend within (0, 1]"));
     }
     if (!(o.input_size.empty() ||
           (o.input_size.size() == 3 &&
            o.input_size[0] * o.input_size[1] * o.input_size[2] == self.input_dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "explain: the input size (C, H, W) " + shape_text(o.input_size) +
+                  "the input size (C, H, W) " + shape_text(o.input_size) +
                       " must have the network's " + std::to_string(self.input_dim()) + " inputs");
     }
     // the order's method (input_neuron_order has no checks of its own inside this call)
@@ -389,10 +384,9 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
           ((o.feat_order_method == "in-order" || o.feat_order_method == "snake" ||
             o.feat_order_method == "sensitivity") &&
            (o.feat_order_method != "snake" || !o.input_size.empty())))) {
-        CORA_FAIL(Error::wrong_value,
-                  "explain: the order is 'in-order', 'snake' (with the input size) or "
-                  "'sensitivity', got '" +
-                      o.feat_order_method + "'");
+        CORA_FAIL(Error::wrong_value, "the order is 'in-order', 'snake' (with the input size) or "
+                                      "'sensitivity', got '" +
+                                          o.feat_order_method + "'");
     }
     // the reduction takes ReLU, sigmoid and tanh
     if (!(o.method == "standard" ||
@@ -401,7 +395,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
                      a == Activation::identity;
           }))) {
         CORA_FAIL(Error::not_supported,
-                  std::string("explain: abstract+refine needs ReLU, sigmoid or tanh activations"));
+                  std::string("abstract+refine needs ReLU, sigmoid or tanh activations"));
     }
 }
 
@@ -417,10 +411,10 @@ std::vector<int64_t> aux_feature_order(const NeuralNetwork &self, const NeuralNe
     if (!(std::all_of(order.begin(), order.end(),
                       [&](int64_t f) { return f >= 0 && f < pixels; }))) {
         CORA_FAIL(Error::wrong_value,
-                  "explain: the feature order lists values below " + std::to_string(pixels));
+                  "the feature order lists values below " + std::to_string(pixels));
     }
     if (!(!order.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("explain: the feature order is empty"));
+        CORA_FAIL(Error::wrong_value, std::string("the feature order is empty"));
     }
     return order;
 }

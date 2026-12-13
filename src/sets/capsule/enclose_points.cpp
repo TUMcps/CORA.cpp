@@ -47,7 +47,7 @@ namespace {
 void aux_check_inputs(const Tensor &rows) {
     if (!(rows.defined() && rows.ndim() >= 2)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("enclose_points: the points must be a matrix (..., N, n) of rows"));
+                  std::string("the points must be a matrix (..., N, n) of rows"));
     }
 }
 

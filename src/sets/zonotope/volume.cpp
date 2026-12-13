@@ -113,15 +113,15 @@ Tensor aux_zero_volumes(const Tensor &c) {
 void aux_check_inputs(const std::string &method, int order) {
     if (!(method == "exact" || method == "reduce" || method == "alamo")) {
         CORA_FAIL(Error::wrong_value,
-                  "volume: the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'");
+                  "the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'");
     }
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "volume: the order must be a positive integer, got " + std::to_string(order));
+                  "the order must be a positive integer, got " + std::to_string(order));
     }
     if (!(method != "reduce")) {
         CORA_FAIL(Error::not_supported,
-                  std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
+                  std::string("the method 'reduce' needs the order reduction 'pca', which "
                               "reduce does not have"));
     }
 }

@@ -1,0 +1,55 @@
+// call_name - the name of a function as a message shows it, from its place in the code
+//
+// Errors and warnings start with the function the user called, as Python writes it
+// ("LinearSys.reach"), and, if another public function inside it raised, that one as a hint
+// ("LinearSys.reach (in Zonotope.plus)"). The names come from std::source_location: the class and
+// the function from the compiler's name of the function, a free function's class from the folder
+// of its file (call_classes.def). The text is put together only when a message is raised.
+//
+// Syntax:
+//           CallName n = call_name(where.function_name(), where.file_name());
+//           std::string prefix = call_prefix(where);
+//
+// See also: cora/global/error.h, cora/global/settings.h (InputChecks), call_classes.def
+
+// Authors:       Claude Opus 5.5
+// Written:       13-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB CORA's CORAerror reads the class and the function from dbstack.
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <source_location>
+#include <string>
+#include <string_view>
+
+namespace cora::detail {
+
+/// The name of a function in a message, and whether the function is a helper (aux_, priv_, of an
+/// anonymous namespace, detail, a private/ or Python binding file), whose errors are named by the
+/// public function it works for.
+struct CallName {
+    std::string name; ///< "Zonotope.contains", "Zonotope" (a constructor), "mat_exp.expm"
+    bool helper;      ///< whether the function only helps a public one
+};
+
+/// The name of the function `function` (a compiler's std::source_location::function_name(), of
+/// GCC, Clang or MSVC) in the file `file`; no part of the path is in the name.
+CallName call_name(std::string_view function, std::string_view file);
+
+/// The class of the folder of `file` (call_classes.def; private/ and algorithms/ count as the
+/// folder above), "" if it has none or is not in the library.
+std::string folder_class(std::string_view file);
+
+/// What a message raised at `where` starts with: the user's call (the outermost public function
+/// of the thread), then the one that raised, if another, in parentheses (for a helper or a check,
+/// the innermost public function); empty if nothing has a name.
+std::string call_prefix(const std::source_location &where);
+
+} // namespace cora::detail
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

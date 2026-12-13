@@ -56,8 +56,8 @@ void aux_check_inputs(const Polytope &self, const Tensor &mid, const Tensor &rad
     const int64_t n = self.dim();
     if (!(mid.defined() && rad.defined() && is_vector(mid, n) && is_vector(rad, n))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "rescale_cols: the center and the radius must be vectors (..., " +
-                      std::to_string(n) + "), got the shapes " +
+                  "the center and the radius must be vectors (..., " + std::to_string(n) +
+                      "), got the shapes " +
                       (mid.defined() ? shape_text(mid.shape()) : std::string("()")) + " and " +
                       (rad.defined() ? shape_text(rad.shape()) : std::string("()")));
     }

@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(int64_t n) {
     if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "empty: the dimension must be nonnegative, got " + std::to_string(n));
+                  "the dimension must be nonnegative, got " + std::to_string(n));
     }
 }
 
@@ -63,7 +63,7 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::empty(int64_t n) {
 
     // 1. not supported
     return detail::refuse_conversion<PolyZonotope>(
-        "PolyZonotope::empty: a polynomial zonotope has no empty member (its center has n "
+        "a polynomial zonotope has no empty member (its center has n "
         "entries); use EmptySet");
 }
 

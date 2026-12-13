@@ -47,6 +47,7 @@
 #include <cstdlib>
 #include <map>
 #include <set>
+#include <source_location>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -162,7 +163,7 @@ struct Writer {
         joint_entries.emplace_back(image, label);
         joint_looks.push_back(look);
         if (other_look && warned.insert(label).second) {
-            warn("CORA:plot", "legend: the label '" + label +
+            warn("CORA:plot", "the label '" + label +
                                   "' stands for different looks; give "
                                   "them different labels");
         }
@@ -569,8 +570,7 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
                         {aux_marks(l.polygons[0])}, false, a, l.label);
             break;
         default:
-            CORA_FAIL(Error::report_to_dev,
-                      "Figure::tikz: unknown layer kind; this is a bug in Figure");
+            CORA_FAIL(Error::report_to_dev, "unknown layer kind; this is a bug in Figure");
         }
     }
 }
@@ -784,7 +784,7 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
                      const std::string &table_prefix,
                      std::vector<std::pair<std::string, std::string>> *tables) {
     if (options.external_data && !tables) {
-        CORA_FAIL(Error::wrong_value, "tikz: external_data writes tables, so use save_tikz; tikz "
+        CORA_FAIL(Error::wrong_value, "external_data writes tables, so use save_tikz; tikz "
                                       "returns the text only");
     }
     Writer w{options, {}, table_prefix, tables};
@@ -949,11 +949,12 @@ std::string aux_stem(const std::string &path) {
 }
 
 // Writes the text and the tables of an export.
-void aux_save(const std::string &path, const std::string &who, const std::string &text,
-              const std::vector<std::pair<std::string, std::string>> &tables) {
-    write_text_file(path, text, who);
+void aux_save(const std::string &path, const std::string &text,
+              const std::vector<std::pair<std::string, std::string>> &tables,
+              const std::source_location &where = std::source_location::current()) {
+    write_text_file(path, text, where);
     for (const auto &[file, content] : tables) {
-        write_text_file(file, content, who);
+        write_text_file(file, content, where);
     }
 }
 
@@ -986,7 +987,7 @@ void Figure::save_tikz(const std::string &path, const TikzOptions &options) cons
     const std::string text =
         aux_tikz({this}, 1, 1, false, false, false, 0, options, aux_stem(path), &tables);
     // 3. the files
-    aux_save(path, "Figure::save_tikz", text, tables);
+    aux_save(path, text, tables);
 }
 
 // A grid of several figures is one groupplot.
@@ -1008,7 +1009,7 @@ void FigureGrid::save_tikz(const std::string &path, const TikzOptions &options) 
     const std::string text = aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend,
                                       legend_ncols, options, aux_stem(path), &tables);
     // 4. the files
-    aux_save(path, "FigureGrid::save_tikz", text, tables);
+    aux_save(path, text, tables);
 }
 
 } // namespace cora::plotting

@@ -174,11 +174,10 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
 
 /// Raises if the call is refused: a batch, a method not known for the operand (points or a
 /// set) or not supported.
-void aux_check_inputs(bool batch, const std::string &method, bool points, const char *operation) {
-    const std::string name = operation;
+void aux_check_inputs(bool batch, const std::string &method, bool points) {
     if (batch) {
-        CORA_FAIL(Error::not_supported, name + ": a linear program per set: it supports a single "
-                                               "zonotope, not a batch");
+        CORA_FAIL(Error::not_supported, "a linear program per set: it supports a single "
+                                        "zonotope, not a batch");
     }
     const bool for_sets = method == "approx:st" || method == "approx:stDual" ||
                           method == "sampling" || method == "sampling:primal" ||
@@ -186,10 +185,10 @@ void aux_check_inputs(bool batch, const std::string &method, bool points, const 
     const bool known = method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
                        method == "approx" || (!points && for_sets);
     if (!known) {
-        CORA_FAIL(Error::no_specific_alg, name + ": no algorithm '" + method + "' for this set");
+        CORA_FAIL(Error::no_specific_alg, "no algorithm '" + method + "' for this set");
     }
     if (method == "approx:stDual" || method == "opt" || method.rfind("sampling", 0) == 0) {
-        CORA_FAIL(Error::not_supported, name + ": the method '" + method + "' is not supported");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' is not supported");
     }
 }
 
@@ -214,52 +213,51 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
 /// Raises if the inputs of Zonotope::contains are wrong.
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
                       const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "contains");
+    check_tol(tol_arg, c.dtype());
     // the dimensions, then the batch and the method
-    priv_check_zonotopes(self, S, "contains");
-    aux_check_inputs(c.ndim() != 1 || S.center().ndim() != 1, method, false, "contains");
+    priv_check_zonotopes(self, S);
+    aux_check_inputs(c.ndim() != 1 || S.center().ndim() != 1, method, false);
 }
 
 /// Raises if the inputs of Zonotope::contains are wrong.
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Interval &I,
                       const std::string &method) {
-    check_tol(tol_arg, c.dtype(), "contains");
+    check_tol(tol_arg, c.dtype());
     priv_check_box(self, I, "contains");
-    aux_check_inputs(c.ndim() != 1 || I.inf().ndim() != 1, method, false, "contains");
+    aux_check_inputs(c.ndim() != 1 || I.inf().ndim() != 1, method, false);
 }
 
 /// Raises if the points or the method of Zonotope::contains are wrong for the zonotope.
 void aux_check_points(const Zonotope &self, const Tensor &p, const std::string &method,
                       const Tol &tol_arg) {
     const Tensor &c = self.center();
-    check_tol(tol_arg, c.dtype(), "contains");
+    check_tol(tol_arg, c.dtype());
     if (self.elem_rank() == 2) {
         if (!(method == "exact" || method == "approx")) {
             CORA_FAIL(Error::wrong_value,
-                      "contains: the type must be 'exact' or 'approx', got '" + method + "'");
+                      "the type must be 'exact' or 'approx', got '" + method + "'");
         }
         if (!(c.ndim() == 2)) {
-            CORA_FAIL(Error::not_supported,
-                      std::string("contains: not supported for a batch of sets"));
+            CORA_FAIL(Error::not_supported, std::string("not supported for a batch of sets"));
         }
 
         // matrices of the shape of the set, one or a list
         const int64_t rows = c.size(-2), cols = c.size(-1);
         if (!((p.ndim() == 2 || p.ndim() == 3) && p.numel() > 0 && p.size(-2) == rows &&
               p.size(-1) == cols)) {
-            CORA_FAIL(Error::dimension_mismatch,
-                      "contains: the matrices must be (" + std::to_string(rows) + ", " +
-                          std::to_string(cols) + ") or (p, rows, cols), got the shape " +
-                          shape_text(p.shape()));
+            CORA_FAIL(Error::dimension_mismatch, "the matrices must be (" + std::to_string(rows) +
+                                                     ", " + std::to_string(cols) +
+                                                     ") or (p, rows, cols), got the shape " +
+                                                     shape_text(p.shape()));
         }
         return;
     }
     if (!is_vector(p, self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the points must be (..., " + std::to_string(self.dim()) +
+                  "the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " + shape_text(p.shape()));
     }
-    aux_check_inputs(c.ndim() != 1, method, true, "contains");
+    aux_check_inputs(c.ndim() != 1, method, true);
 }
 
 } // namespace

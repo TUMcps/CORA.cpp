@@ -452,16 +452,20 @@ def code_text(path, lines, skip=0):
     return "\n".join(["\n".join(lines[skip:])] + parts)
 
 
+# the predicates whose method check_predicate_method refuses: "exact" and "approx"
+PREDICATES = ("contains", "is_intersecting")
+
+
 def code_values(name, text, stem=""):
     """The values that the code compares the input `name` with: `name == "v"`, `name != "v"`,
     `name.rfind("v", 0)`, `priv_type_in(name, {...})`, and the two values of
-    `check_predicate_method(name, "<stem>")`."""
+    `check_predicate_method(name)` in the file of a predicate (contains, is_intersecting)."""
     found = set(re.findall(rf'\b{re.escape(name)}\s*[=!]=\s*"([^"]*)"|"([^"]*)"\s*[=!]=\s*{re.escape(name)}\b', text))
     values = {v for pair in found for v in pair if v}
     values |= set(re.findall(rf'\b{re.escape(name)}\.rfind\("([^"]*)"', text))
     for group in re.findall(rf"priv_type_in\(\s*{re.escape(name)}\s*,\s*\{{([^}}]*)\}}", text):
         values |= set(re.findall(r'"([^"]*)"', group))
-    if re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*,\s*\"{re.escape(stem)}\"", text):
+    if stem in PREDICATES and re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*\)", text):
         values |= {"exact", "approx"}
     return values
 
@@ -485,7 +489,7 @@ def value_mismatches(path, lines):
         issues += [f"the value \"{v}\" of '{name}' does not occur in the code" for v in values
                    if f'"{v}"' not in text]
         # a list that the code holds as a whole (the predicates' methods) is documented as a whole
-        if re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*,\s*\"{re.escape(stem)}\"", text) \
+        if stem in PREDICATES and re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*\)", text) \
                 and set(values) != known:
             issues.append(f"'{name}' lists {sorted(values)}, the code accepts {sorted(known)}")
     return issues

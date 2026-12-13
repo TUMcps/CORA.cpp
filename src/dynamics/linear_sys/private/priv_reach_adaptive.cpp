@@ -237,8 +237,7 @@ Tensor aux_particular_constant(TaylorLinSys &taylor, const Tensor &u, double tim
         (void)max_sum;
         // Too large a step size diverges: the sum has not converged after 75 terms.
         if (std::isinf(max_abs) || eta == kMaxEta) {
-            CORA_FAIL(Error::special_error,
-                      "LinearSys::verify: the particular solution of u diverges");
+            CORA_FAIL(Error::special_error, "the particular solution of u diverges");
         }
         if (small) {
             break;
@@ -654,8 +653,7 @@ VerifyTime aux_unverified_times(const std::vector<VerifyTime> &spec_times, bool 
     }
     VerifyTime unsat = VerifyTime::unify(spec_times);
     if (unsat.empty()) {
-        CORA_FAIL(Error::report_to_dev,
-                  "priv_reach_adaptive: every specification is verified already");
+        CORA_FAIL(Error::report_to_dev, "every specification is verified already");
     }
     return unsat;
 }
@@ -958,8 +956,7 @@ struct AdaptiveRun {
     /// The output sets, after the check that the errors respect their bounds (a failure is a bug).
     AdaptiveResult finish() {
         if (!errs.check_errors(RcontError, RcontTpError, out.internal_checks_ok)) {
-            CORA_FAIL(Error::report_to_dev,
-                      "priv_reach_adaptive: the error bounds were not respected");
+            CORA_FAIL(Error::report_to_dev, "the error bounds were not respected");
         }
         return std::move(out);
     }

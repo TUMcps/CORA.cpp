@@ -58,7 +58,7 @@ namespace {
 void aux_check_inputs(const LevelSet &self, const Tensor &x) {
     if (!(is_vector(x, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "fun_han: the points must be (..., " + std::to_string(self.dim()) +
+                  "the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " + shape_text(x.shape()));
     }
 }
@@ -67,7 +67,7 @@ void aux_check_inputs(const LevelSet &self, const Tensor &x) {
 void aux_check_inputs(const LevelSet &self, const Interval &I) {
     // the bounds of the interval as the ranges of the states
     if (!(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({self.dim()}))) {
-        CORA_FAIL(Error::dimension_mismatch, "fun_han: the interval must be a single interval of " +
+        CORA_FAIL(Error::dimension_mismatch, "the interval must be a single interval of " +
                                                  std::to_string(self.dim()) + " states");
     }
 }

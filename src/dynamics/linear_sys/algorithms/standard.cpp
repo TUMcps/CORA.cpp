@@ -162,12 +162,11 @@ class FloatSteps {
           start_(*problem.initial_set) {
         if (!(sys.A().ndim() == 2 && start_.center().ndim() == 1)) {
             CORA_FAIL(Error::not_supported,
-                      "reach: linear_step = coralean takes one system and one initial set, not a "
+                      "linear_step = coralean takes one system and one initial set, not a "
                       "batch");
         }
         if (!stepper_->admissible()) {
-            CORA_FAIL(Error::wrong_value,
-                      "reach: no Taylor order admits the step; shorten the time step");
+            CORA_FAIL(Error::wrong_value, "no Taylor order admits the step; shorten the time step");
         }
         run_.emplace(stepper_->run(aux_state_input(sys, problem), start_, options.zonotope_order));
     }

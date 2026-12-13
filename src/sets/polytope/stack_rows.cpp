@@ -47,14 +47,13 @@ void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
     const Shape a = (P1.is_h_rep() ? P1.A() : P1.V()).shape(),
                 b = (P2.is_h_rep() ? P2.A() : P2.V()).shape();
     if (P1.dim() != P2.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, "stack_rows: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(P1.dim()) + " and " +
                                                  std::to_string(P2.dim()));
     }
     if (a.size() != b.size() || !std::equal(a.begin(), a.end() - 2, b.begin())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "stack_rows: the sets must have the same batch shape, got " + shape_text(a) +
-                      " and " + shape_text(b));
+        CORA_FAIL(Error::dimension_mismatch, "the sets must have the same batch shape, got " +
+                                                 shape_text(a) + " and " + shape_text(b));
     }
 }
 

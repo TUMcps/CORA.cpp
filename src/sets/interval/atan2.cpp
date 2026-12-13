@@ -46,9 +46,9 @@ namespace {
 /// Raises if the inputs of Interval::atan2 are wrong.
 void aux_check_inputs(const Interval &I2, const Tensor &inf) {
     if (!(I2.inf().shape() == inf.shape())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "atan2: the intervals must have one shape, got the bounds " +
-                      shape_text(inf.shape()) + " and " + shape_text(I2.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the intervals must have one shape, got the bounds " +
+                                                 shape_text(inf.shape()) + " and " +
+                                                 shape_text(I2.inf().shape()));
     }
 }
 

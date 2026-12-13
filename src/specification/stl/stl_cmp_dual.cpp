@@ -50,7 +50,7 @@ StlCmp stl_cmp_dual(StlCmp op) {
         return StlCmp::le;
     }
     // 2. any other comparison is a bug
-    CORA_FAIL(Error::report_to_dev, "stl_cmp_dual: an unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
 } // namespace cora::specification

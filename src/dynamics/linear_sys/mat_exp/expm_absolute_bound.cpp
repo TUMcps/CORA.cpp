@@ -72,12 +72,10 @@ bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
 void aux_check_inputs(const Interval &A, double t) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "expm_absolute_bound: the matrix must be square, got the shape " +
-                      shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
     if (!(t >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm_absolute_bound: the time must be nonnegative, got " + std::to_string(t));
+        CORA_FAIL(Error::wrong_value, "the time must be nonnegative, got " + std::to_string(t));
     }
 }
 
@@ -104,8 +102,7 @@ Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
 
     // 5. the spectral radius of (|C| + S) t / 2 is below 1
     if (!(aux_spectral_radius_below_one(B2, I))) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1");
+        CORA_FAIL(Error::wrong_value, "the spectral radius of (|C| + S) t / 2 must be below 1");
     }
     // 6. the sum of the first sequence
     const Tensor Y = (I - B1).solve(abs_C * t);

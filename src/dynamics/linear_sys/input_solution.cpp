@@ -92,18 +92,17 @@ Tensor aux_constant(const Tensor &A, const Tensor &u, double time_step) {
 void aux_check_inputs(const std::optional<Tensor> &B, const Zonotope &U, double time_step,
                       int taylor_terms) {
     if (!(B.has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("input_solution: needs B; use LinearSys(A, B)"));
+        CORA_FAIL(Error::wrong_value, std::string("needs B; use LinearSys(A, B)"));
     }
     if (!(U.center().shape() == Shape{B->shape().back()})) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "input_solution: U must be one zonotope of the dimension " +
-                      std::to_string(B->shape().back()) + " of the columns of B, got the center " +
-                      shape_text(U.center().shape()));
+                  "U must be one zonotope of the dimension " + std::to_string(B->shape().back()) +
+                      " of the columns of B, got the center " + shape_text(U.center().shape()));
     }
     if (!(time_step > 0 && taylor_terms >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "input_solution: needs time_step > 0 and taylor_terms >= 1, got " +
-                      std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+        CORA_FAIL(Error::wrong_value, "needs time_step > 0 and taylor_terms >= 1, got " +
+                                          std::to_string(time_step) + " and " +
+                                          std::to_string(taylor_terms));
     }
 }
 

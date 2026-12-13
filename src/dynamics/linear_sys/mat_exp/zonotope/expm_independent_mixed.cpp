@@ -67,19 +67,16 @@ namespace {
 /// Raises if the inputs of expm_independent_mixed are wrong.
 void aux_check_inputs(const Zonotope &A, int64_t intermediate_order, int64_t max_order) {
     if (!(A.center().size(-2) == A.center().size(-1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "expm_independent_mixed: the matrix zonotope must be square, got the shape " +
-                      shape_text(A.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix zonotope must be square, got the shape " +
+                                                 shape_text(A.center().shape()));
     }
     if (!(intermediate_order >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "expm_independent_mixed: the intermediate order must be at least 1, got " +
-                      std::to_string(intermediate_order));
+        CORA_FAIL(Error::wrong_value, "the intermediate order must be at least 1, got " +
+                                          std::to_string(intermediate_order));
     }
     if (!(max_order >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "expm_independent_mixed: the order must be nonnegative, got " +
-                      std::to_string(max_order));
+                  "the order must be nonnegative, got " + std::to_string(max_order));
     }
 }
 

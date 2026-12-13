@@ -50,19 +50,19 @@ namespace {
 /// Raises if the inputs of LinearSys::validate are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
     // the fields the system uses
-    reject_unused("reach", problem, Uses::nothing);
+    reject_unused(problem, Uses::nothing);
     // the initial set of the system's dimension and a positive, finite horizon
     if (!(problem.initial_set.has_value())) {
-        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
+        CORA_FAIL(Error::wrong_value, std::string("the problem needs an initial_set"));
     }
     if (!(problem.initial_set->dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: the initial set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the initial set has the dimension " +
                                                  std::to_string(problem.initial_set->dim()) +
                                                  ", the system " + std::to_string(self.dim()));
     }
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
+        CORA_FAIL(Error::wrong_value,
+                  "t_final must be positive and finite, got " + std::to_string(problem.t_final));
     }
     // an input set: B, the dimension of its columns, and no batch
     if (!problem.input_set) {
@@ -70,18 +70,16 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
     }
     const Zonotope &U = *problem.input_set;
     if (!(self.B().has_value())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("reach: an input_set needs B; use LinearSys(A, B)"));
+        CORA_FAIL(Error::wrong_value, std::string("an input_set needs B; use LinearSys(A, B)"));
     }
     if (!(U.dim() == self.B()->shape().back())) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: the input set needs the dimension " +
-                                                 std::to_string(self.B()->shape().back()) +
-                                                 " of the columns of B, got " +
-                                                 std::to_string(U.dim()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the input set needs the dimension " + std::to_string(self.B()->shape().back()) +
+                      " of the columns of B, got " + std::to_string(U.dim()));
     }
     if (!((self.A_sparse() || self.A().ndim() == 2) && problem.initial_set->center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("reach: with an input set, one system and one initial set"));
+                  std::string("with an input set, one system and one initial set"));
     }
 }
 

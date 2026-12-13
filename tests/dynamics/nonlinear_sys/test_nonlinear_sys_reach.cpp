@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -36,6 +36,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -258,6 +259,20 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
+/// Post continues init_reach, and refuses an error that is no column of the states.
+void post_continues_init_reach() {
+    const NonlinearSys sys = van_der_pol();
+    const alg::Linearization alg{.time_step = 0.01};
+    const NonlinearStep first = sys.init_reach(van_der_pol_start(), std::nullopt, alg);
+    const NonlinearStep second = sys.post(first, std::nullopt, alg);
+    check(second.time_point.dim() == 2, "post: a step of the states");
+    NonlinearStep wrong = first;
+    wrong.error = Tensor::zeros({3, 1});
+    check(test::refuses([&] { sys.post(wrong, std::nullopt, alg); }, Error::dimension_mismatch,
+                        "NonlinearSys.post"),
+          "post: an error of three entries");
+}
+
 } // namespace
 
 
@@ -275,6 +290,7 @@ int main() {
         wrong_arguments_are_described(b);
     });
     checks_and_their_switch();
+    post_continues_init_reach();
     return test::finish("nonlinearSys reach");
 }
 

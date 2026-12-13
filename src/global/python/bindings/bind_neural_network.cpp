@@ -16,6 +16,13 @@
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/options/explain_options.h"
+#include "cora/nn/neural_network/options/nn_options.h"
+#include "cora/nn/neural_network/options/random_options.h"
+#include "cora/nn/neural_network/options/reduce_options.h"
+#include "cora/nn/neural_network/options/refine_options.h"
+#include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -104,7 +111,7 @@ Activation activation_of(const std::string &name) {
         return Activation::group_sort;
     }
     CORA_FAIL(Error::wrong_value,
-              "NeuralNetwork: the activation must be identity, relu, sigmoid, "
+              "the activation must be identity, relu, sigmoid, "
               "tanh, square, sign, exp, reciprocal, product, floor, cube, "
               "inverse, sin, cos, softplus, root, inv_sqrt_root or group_sort, got " +
                   name);
@@ -192,10 +199,10 @@ NnOptions nn_options_of(const py::kwargs &kwargs) {
 /// The options of the plant's alg "lin" and of the network from keyword arguments. The plant takes
 /// every field of alg::Linearization (time_step is required); `extra` names the keywords of the
 /// caller, and any other keyword is refused.
-ClosedLoopOptions closed_loop_options(const py::kwargs &kwargs, const char *operation,
+ClosedLoopOptions closed_loop_options(const py::kwargs &kwargs,
                                       const std::vector<std::string> &extra) {
     ClosedLoopOptions options;
-    required(kwargs, "time_step", operation);
+    required(kwargs, "time_step");
     py::dict rest; // a copy: the keys used are removed
     for (const auto &item : kwargs) {
         rest[item.first] = item.second;
@@ -226,7 +233,7 @@ ClosedLoopOptions closed_loop_options(const py::kwargs &kwargs, const char *oper
             PyDict_DelItemString(rest.ptr(), k.c_str());
         }
     }
-    refuse_leftovers(rest, known, operation);
+    refuse_leftovers(rest, known);
     return options;
 }
 
@@ -783,7 +790,7 @@ void bind_neural_network(py::module_ &m) {
                 "to",
                 [](const NeuralNetwork &nn, const std::string &dtype, const std::string &device) {
                     if (dtype != "float32" && dtype != "float64") {
-                        CORA_FAIL(Error::wrong_value, "to: dtype is 'float32' or 'float64'");
+                        CORA_FAIL(Error::wrong_value, "dtype is 'float32' or 'float64'");
                     }
                     return nn.to(dtype == "float32" ? DType::float32 : DType::float64, device);
                 },
@@ -824,17 +831,15 @@ void bind_neural_network(py::module_ &m) {
                     // the type and the heuristic by name
                     RefineOptions options{.max_order = max_order, .gamma = gamma};
                     if (type != "all" && type != "layer" && type != "neuron") {
-                        CORA_FAIL(Error::wrong_value,
-                                  "refine: type must be 'all', 'layer' or 'neuron'");
+                        CORA_FAIL(Error::wrong_value, "type must be 'all', 'layer' or 'neuron'");
                     }
                     options.type = type == "all"     ? RefineType::all
                                    : type == "layer" ? RefineType::layer
                                                      : RefineType::neuron;
                     if (heuristic_name != "approx_error" && heuristic_name != "layer_bias" &&
                         heuristic_name != "all") {
-                        CORA_FAIL(
-                            Error::wrong_value,
-                            "refine: heuristic must be 'approx_error', 'layer_bias' or 'all'");
+                        CORA_FAIL(Error::wrong_value,
+                                  "heuristic must be 'approx_error', 'layer_bias' or 'all'");
                     }
                     // the heuristic by name
                     options.heuristic =
@@ -862,7 +867,7 @@ void bind_neural_network(py::module_ &m) {
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
                         : std::nullopt;
                 const ClosedLoopOptions options =
-                    closed_loop_options(kwargs, "reach", {"input_set", "spec", "spec_time"});
+                    closed_loop_options(kwargs, {"input_set", "spec", "spec_time"});
                 const std::optional<TimedSpecification> spec = timed_specification(kwargs);
                 if (py::isinstance<PolyZonotope>(X0)) {
                     return py::cast(
@@ -898,14 +903,13 @@ void bind_neural_network(py::module_ &m) {
                     kwargs.contains("input_set") && !kwargs["input_set"].is_none()
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
                         : std::nullopt;
-                const ClosedLoopOptions options = closed_loop_options(
-                    kwargs, "verify",
-                    {"input_set", "spec", "spec_time", "specs", "split_depth", "split_threads"});
+                const ClosedLoopOptions options =
+                    closed_loop_options(kwargs, {"input_set", "spec", "spec_time", "specs",
+                                                 "split_depth", "split_threads"});
                 const TimedSpecifications specs = timed_specifications(kwargs);
                 // the specification is required, the verdict of either kind of start set
                 if (specs.empty()) {
-                    CORA_FAIL(Error::wrong_value,
-                              "verify: give the specification as spec= or specs=");
+                    CORA_FAIL(Error::wrong_value, "give the specification as spec= or specs=");
                 }
                 // the splitting of the initial set, then the verdict of either kind of start set
                 VerifySplit split;

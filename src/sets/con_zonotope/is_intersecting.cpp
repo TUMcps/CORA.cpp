@@ -78,10 +78,9 @@ bool aux_meets(const ConZonotope &cz, const ConZonotope &S, const std::string &m
 }
 
 /// Raises if two sets are refused: the method and batch, then the dimension.
-void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::string &method,
-                      const char *operation) {
-    priv_check_intersecting(method, cz.c().expand_dims(-1), S.c().expand_dims(-1), operation);
-    priv_check_pair("is_intersecting", cz, S, true);
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::string &method) {
+    priv_check_intersecting(method, cz.c().expand_dims(-1), S.c().expand_dims(-1));
+    priv_check_pair(cz, S, true);
 }
 
 
@@ -90,38 +89,38 @@ void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::st
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c,
                       const ConZonotope &S, const std::string &method) {
-    check_tol(tol, c.dtype(), "is_intersecting");
-    aux_check_inputs(self, S, method, "is_intersecting");
+    check_tol(tol, c.dtype());
+    aux_check_inputs(self, S, method);
 }
 
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c, const Zonotope &Z,
                       const std::string &method) {
-    check_tol(tol, c.dtype(), "is_intersecting");
-    aux_check_inputs(self, ConZonotope(Z), method, "is_intersecting");
+    check_tol(tol, c.dtype());
+    aux_check_inputs(self, ConZonotope(Z), method);
 }
 
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c, const Interval &I,
                       const std::string &method) {
-    check_tol(tol, c.dtype(), "is_intersecting");
+    check_tol(tol, c.dtype());
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the interval must have column bounds, got the shape " +
+                  "the interval must have column bounds, got the shape " +
                       shape_text(I.inf().shape()));
     }
     // an empty interval meets nothing, and is not checked against the set
     if (!I.is_empty()) {
-        aux_check_inputs(self, ConZonotope(I), method, "is_intersecting");
+        aux_check_inputs(self, ConZonotope(I), method);
     }
 }
 
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method,
                       const Tensor &p) {
-    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    check_tol(tol_arg, c.dtype());
     // points are in the set or not: both types decide by containment, after the checks on p
-    priv_check_intersecting_points(method, c, p, "is_intersecting");
+    priv_check_intersecting_points(method, c, p);
 }
 
 } // namespace

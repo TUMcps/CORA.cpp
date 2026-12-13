@@ -100,7 +100,7 @@ class LeanStepper {
         }
         if (!(closed_form_ ? closed_->admissible() : lean_->admissible())) {
             CORA_FAIL(Error::not_converged,
-                      "cora: no admissible Taylor order for the linearized system (the time_step "
+                      "no admissible Taylor order for the linearized system (the time_step "
                       "may be too large)");
         }
     }
@@ -185,7 +185,7 @@ NonlinearStep aux_region_step(const NonlinearSys &sys, const Zonotope &R,
     const std::optional<Box> Omega = aux_region(sys, like, X, Ub, alg.time_step);
     if (!Omega) {
         CORA_FAIL(Error::not_converged,
-                  "cora: the region check of the step failed (the time_step may be too large)");
+                  "the region check of the step failed (the time_step may be too large)");
     }
     // x*, A, B and f(x*, u*) + B (U - u*)
     const AdaptiveLinearization L = priv_linearize_adaptive(sys, Uz, like, alg.time_step);
@@ -251,7 +251,7 @@ void aux_check_differentiable(const Zonotope &R, const std::optional<Zonotope> &
         (U && (U->center().expand_dims(-1).requires_grad() ||
                U->generators().matrix_transpose().requires_grad()))) {
         CORA_FAIL(Error::not_supported,
-                  "linearization: the closed_form, region and coralean steps compute on host "
+                  "the closed_form, region and coralean steps compute on host "
                   "numbers and are not differentiable; use linear_step cora and error_bound "
                   "loop for gradients");
     }

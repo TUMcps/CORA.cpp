@@ -42,8 +42,7 @@ void Td3Options::validate() const {
     AgentOptions::validate();
     // 2. fail if a TD3 option is out of range
     if (!(target_noise >= 0 && target_clip >= 0 && policy_delay >= 1)) {
-        CORA_FAIL(Error::out_of_domain,
-                  "Td3Options: target_noise, target_clip >= 0 and policy_delay >= 1");
+        CORA_FAIL(Error::out_of_domain, "target_noise, target_clip >= 0 and policy_delay >= 1");
     }
 }
 

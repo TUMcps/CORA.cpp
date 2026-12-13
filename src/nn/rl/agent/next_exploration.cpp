@@ -48,8 +48,7 @@ namespace {
 /// Raises if the inputs of Agent::next_exploration are wrong.
 void aux_check_inputs(const torch::Tensor &previous, int64_t m) {
     if (!(previous.dim() == 2 && previous.size(1) == m)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("Agent::next_exploration: the previous noise is (N, m)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the previous noise is (N, m)"));
     }
 }
 

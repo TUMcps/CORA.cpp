@@ -41,7 +41,7 @@ namespace {
 void aux_check_inputs(int64_t n) {
     if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "empty: the dimension must be nonnegative, got " + std::to_string(n));
+                  "the dimension must be nonnegative, got " + std::to_string(n));
     }
 }
 

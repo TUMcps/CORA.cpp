@@ -94,9 +94,8 @@ std::pair<Tensor, Tensor> aux_square(const Zonotope &A, double r) {
 /// Raises if the inputs of dependent_terms are wrong.
 void aux_check_inputs(const Zonotope &A) {
     if (!(A.center().size(-2) == A.center().size(-1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "dependent_terms: the matrix zonotope must be square, got the shape " +
-                      shape_text(A.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix zonotope must be square, got the shape " +
+                                                 shape_text(A.center().shape()));
     }
 }
 

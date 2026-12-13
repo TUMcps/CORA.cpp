@@ -1,0 +1,85 @@
+// call_classes - the class of each folder of src/ (and include/cora/), for the names in messages
+//
+// One row per folder: CORA_FOLDER(folder, name). A message names a free function by the class of
+// its folder ("ContSet.contains", "Specification.inverse"); a folder without a class gives its
+// namespace or module ("mat_exp", "lean"), or nothing (""). The class of a member function comes
+// from the function itself, except in global/backend, whose classes implement the operations of
+// Tensor. private/ and algorithms/ count as the folder above them.
+// test_coding_conventions.py checks that every folder with sources has its row.
+
+// Authors:       Claude Opus 5.5
+// Written:       13-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB CORA reads the class from the call stack (dbstack).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+// dynamics
+CORA_FOLDER("dynamics", "")
+CORA_FOLDER("dynamics/dynamics", "Dynamics")
+CORA_FOLDER("dynamics/hybrid_automaton", "HybridAutomaton")
+CORA_FOLDER("dynamics/lin_param_sys", "LinParamSys")
+CORA_FOLDER("dynamics/linear_arx", "LinearARX")
+CORA_FOLDER("dynamics/linear_reset", "LinearReset")
+CORA_FOLDER("dynamics/linear_sys", "LinearSys")
+CORA_FOLDER("dynamics/linear_sys/mat_exp", "mat_exp")
+CORA_FOLDER("dynamics/linear_sys/mat_exp/zonotope", "mat_exp")
+CORA_FOLDER("dynamics/linear_sys_dt", "LinearSysDT")
+CORA_FOLDER("dynamics/location", "Location")
+CORA_FOLDER("dynamics/neur_net_contr_sys", "NeurNetContrSys")
+CORA_FOLDER("dynamics/nonlin_das_sys", "NonlinDASys")
+CORA_FOLDER("dynamics/nonlinear_arx", "NonlinearARX")
+CORA_FOLDER("dynamics/nonlinear_sys", "NonlinearSys")
+CORA_FOLDER("dynamics/nonlinear_sys_dt", "NonlinearSysDT")
+CORA_FOLDER("dynamics/trajectory", "Trajectory")
+CORA_FOLDER("dynamics/transition", "Transition")
+// global
+CORA_FOLDER("global", "")
+CORA_FOLDER("global/backend", "Tensor")
+CORA_FOLDER("global/expr", "Expr")
+CORA_FOLDER("global/oracle", "lean")
+CORA_FOLDER("global/plot", "")
+CORA_FOLDER("global/rng", "Rng")
+CORA_FOLDER("global/sparse_matrix", "SparseMatrix")
+CORA_FOLDER("global/tensor", "Tensor")
+// nn
+CORA_FOLDER("nn", "")
+CORA_FOLDER("nn/neural_network", "NeuralNetwork")
+CORA_FOLDER("nn/neural_network/options", "")
+CORA_FOLDER("nn/rl", "")
+CORA_FOLDER("nn/rl/actor", "Actor")
+CORA_FOLDER("nn/rl/agent", "Agent")
+CORA_FOLDER("nn/rl/critic", "Critic")
+CORA_FOLDER("nn/rl/environment", "Environment")
+CORA_FOLDER("nn/rl/evaluate", "")
+CORA_FOLDER("nn/rl/losses", "")
+CORA_FOLDER("nn/rl/options", "")
+CORA_FOLDER("nn/rl/replay_buffer", "ReplayBuffer")
+CORA_FOLDER("nn/train", "")
+CORA_FOLDER("nn/train/options", "")
+// sets
+CORA_FOLDER("sets", "")
+CORA_FOLDER("sets/capsule", "Capsule")
+CORA_FOLDER("sets/con_poly_zono", "ConPolyZono")
+CORA_FOLDER("sets/con_zonotope", "ConZonotope")
+CORA_FOLDER("sets/cont_set", "ContSet")
+CORA_FOLDER("sets/ellipsoid", "Ellipsoid")
+CORA_FOLDER("sets/empty_set", "EmptySet")
+CORA_FOLDER("sets/fullspace", "Fullspace")
+CORA_FOLDER("sets/interval", "Interval")
+CORA_FOLDER("sets/level_set", "LevelSet")
+CORA_FOLDER("sets/poly_level_set", "PolyLevelSet")
+CORA_FOLDER("sets/poly_zonotope", "PolyZonotope")
+CORA_FOLDER("sets/polygon", "Polygon")
+CORA_FOLDER("sets/polytope", "Polytope")
+CORA_FOLDER("sets/taylm", "Taylm")
+CORA_FOLDER("sets/zono_bundle", "ZonoBundle")
+CORA_FOLDER("sets/zonotope", "Zonotope")
+// specification
+CORA_FOLDER("specification", "Specification")
+CORA_FOLDER("specification/stl", "Stl")
+CORA_FOLDER("specification/stl_interval", "StlInterval")
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -46,7 +46,7 @@ namespace {
 Rows aux_vertices(const Polytope &P) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     if (like.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, "vertices: it supports a single polytope, not a batch");
+        CORA_FAIL(Error::not_supported, "it supports a single polytope, not a batch");
     }
     if (!priv_polytope_is_bounded(P)) {
         CORA_FAIL(Error::special_error, "The vertices of an unbounded polytope are not defined.");

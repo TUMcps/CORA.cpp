@@ -72,7 +72,7 @@ bool aux_fits(const Tensor &n, const Interval &I) {
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_inputs(const Tensor &inf, const Tensor &denominator) {
     if (!(priv_broadcastable(inf.shape(), denominator.shape()))) {
-        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the bounds " +
+        CORA_FAIL(Error::special_error, "the input size is wrong, got the bounds " +
                                             shape_text(inf.shape()) + " and the denominator " +
                                             shape_text(denominator.shape()));
     }
@@ -81,19 +81,17 @@ void aux_check_inputs(const Tensor &inf, const Tensor &denominator) {
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_numerator(const Tensor &numerator, const Interval &denominator) {
     if (!(aux_fits(numerator, denominator))) {
-        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the numerator " +
-                                            shape_text(numerator.shape()) +
-                                            " and the denominator " +
-                                            shape_text(denominator.inf().shape()));
+        CORA_FAIL(Error::special_error,
+                  "the input size is wrong, got the numerator " + shape_text(numerator.shape()) +
+                      " and the denominator " + shape_text(denominator.inf().shape()));
     }
 }
 
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_inputs(const Tensor &inf, const Interval &denominator) {
     if (!(priv_broadcastable(inf.shape(), denominator.inf().shape()))) {
-        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got " +
-                                            shape_text(inf.shape()) + " and " +
-                                            shape_text(denominator.inf().shape()));
+        CORA_FAIL(Error::special_error, "the input size is wrong, got " + shape_text(inf.shape()) +
+                                            " and " + shape_text(denominator.inf().shape()));
     }
 }
 
@@ -109,7 +107,7 @@ std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Ten
             .multiply(aux_compare(b, Tensor::Binary::equal, 0))
             .max()
             .item() != 0) {
-        CORA_FAIL(Error::out_of_domain, "rdivide: the denominator [0, 0] has no quotient");
+        CORA_FAIL(Error::out_of_domain, "the denominator [0, 0] has no quotient");
     }
     const Tensor q1 = numerator.divide(b), q2 = numerator.divide(a);
     const Tensor positive = aux_compare(numerator, Tensor::Binary::greater, 0);
@@ -159,7 +157,7 @@ Interval Interval::rdivide(const Tensor &denominator) const {
     // 5. upper bound
     const Tensor hi = Tensor::where(zero, aux_fill(q1, kInf), q1.maximum(q2));
     // 6. nan
-    priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 7. the quotient
     return with(lo, hi);
 }
@@ -184,7 +182,7 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
     // 3. the quotient bounds
     const auto [lo, hi] = aux_quotient_bounds(numerator, a, b);
     // 4. nan
-    priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 5. the quotient
     return denominator.with(lo, hi);
 }
@@ -209,7 +207,7 @@ Interval Interval::rdivide(const Interval &denominator) const {
     // 4. its product
     const auto [lo, hi] = priv_times(inf_, sup_, y.inf(), y.sup());
     // 5. nan
-    priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    priv_check_nan(lo, hi, "inf ~= 0 && sup ~= 0");
     // 6. the quotient
     return with(lo, hi);
 }

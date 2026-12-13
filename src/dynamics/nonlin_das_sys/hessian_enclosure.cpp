@@ -75,7 +75,7 @@ std::vector<Expr> aux_second_derivatives(const std::vector<Expr> &jacobian, int6
 /// Raises if the inputs of NonlinDASys::hessian_enclosure are wrong.
 void aux_check_inputs(const Range &x, const Range &y, const Range &u, int64_t n, int64_t p,
                       int64_t m) {
-    priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n, p, m, 1);
+    priv_validate_points(x.lo, y.lo, u.lo, n, p, m, 1);
 }
 
 } // namespace

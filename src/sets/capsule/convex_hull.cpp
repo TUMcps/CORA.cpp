@@ -45,7 +45,7 @@ namespace {
 /// Raises if the inputs of Capsule::convex_hull are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the capsules differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

@@ -76,18 +76,16 @@ Zonotope aux_axis_generators(const Tensor &c, const Tensor &r, const std::vector
 /// Raises if the inputs of Interval::zonotope are wrong.
 void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
     if (!(!self.is_empty())) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("zonotope: the empty interval has no zonotope here"));
+        CORA_FAIL(Error::not_supported, std::string("the empty interval has no zonotope here"));
     }
     if (!(elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
+                  "the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(inf.shape()));
     }
     if (!self.is_bounded().all()) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("zonotope: an interval with an infinite bound has no "
-                              "center, so no zonotope"));
+        CORA_FAIL(Error::wrong_value, std::string("an interval with an infinite bound has no "
+                                                  "center, so no zonotope"));
     }
 }
 

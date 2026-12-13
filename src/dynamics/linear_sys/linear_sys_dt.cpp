@@ -55,10 +55,10 @@ namespace {
 /// Raises if the inputs of LinearSys::linear_sys_dt are wrong.
 void aux_check_inputs(const LinearSys &self, double time_step) {
     if (!(self.A().ndim() == 2)) {
-        CORA_FAIL(Error::not_supported, std::string("linear_sys_dt: a single system, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("a single system, not a batch"));
     }
     if (!(time_step > 0 && std::isfinite(time_step))) {
-        CORA_FAIL(Error::wrong_value, std::string("linear_sys_dt: time_step must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("time_step must be positive"));
     }
 }
 

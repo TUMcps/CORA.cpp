@@ -46,7 +46,7 @@ namespace cora::sets {
 CORA_FROM_NUMBERS Tensor Fullspace::rand_point_impl(int64_t num_samples, Rng &rng) const {
     // 1. R^0 has no points
     if (n_ == 0) {
-        CORA_FAIL(Error::not_supported, "rand_point: sampling of R^0 is not supported");
+        CORA_FAIL(Error::not_supported, "sampling of R^0 is not supported");
     }
     // 2. room for the points
     std::vector<double> points(n_ * num_samples);

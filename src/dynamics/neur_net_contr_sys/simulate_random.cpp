@@ -81,13 +81,13 @@ Tensor aux_start_points(const Zonotope &X0, int64_t num_samples, double fraction
 void aux_check_inputs(const NeurNetContrSys &self, const std::optional<Zonotope> &U,
                       int64_t num_samples, double fraction_vertices) {
     if (!(num_samples >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "simulate_random: needs at least one point and a fraction in [0, 1], got " +
-                      std::to_string(num_samples) + " and " + std::to_string(fraction_vertices));
+        CORA_FAIL(Error::wrong_value, "needs at least one point and a fraction in [0, 1], got " +
+                                          std::to_string(num_samples) + " and " +
+                                          std::to_string(fraction_vertices));
     }
     if (!(self.num_external_inputs() == 0 || U.has_value())) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("simulate_random: the system has external inputs; give their set"));
+                  std::string("the system has external inputs; give their set"));
     }
 }
 

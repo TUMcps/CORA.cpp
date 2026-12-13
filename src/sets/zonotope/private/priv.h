@@ -38,20 +38,17 @@ Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &colum
 
 /// Raises where is_intersecting refuses a call: a method other than "exact" and "approx", or a
 /// batch (a linear program per pair); c and other are the centers of the two sets.
-void priv_check_intersecting(const std::string &method, const Tensor &c, const Tensor &other,
-                             const char *operation);
+void priv_check_intersecting(const std::string &method, const Tensor &c, const Tensor &other);
 
 /// Raises Error::dimension_mismatch unless the interval I has the dimension of Z; with
 /// `vector_zonotope` false (Z is a matrix zonotope) it always raises.
-void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
-                    bool vector_zonotope = true);
+void priv_check_box(const Zonotope &Z, const Interval &I, bool vector_zonotope = true);
 
 /// Raises Error::dimension_mismatch unless the zonotopes Z and S have one dimension.
-void priv_check_zonotopes(const Zonotope &Z, const Zonotope &S, const char *operation);
+void priv_check_zonotopes(const Zonotope &Z, const Zonotope &S);
 
 /// The same for points p (..., n) of a set of center c (..., n): p must have n coordinates.
-void priv_check_intersecting_points(const std::string &method, const Tensor &c, const Tensor &p,
-                                    const char *operation);
+void priv_check_intersecting_points(const std::string &method, const Tensor &c, const Tensor &p);
 
 /// The generators (..., keep + r, r) after Girard's reduction of the rows G (..., m, r): the keep
 /// generators of the largest score ||g||_1 - ||g||_inf, then a box generator per dimension.
@@ -92,10 +89,9 @@ std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
 
 /// Why the strips |C x - y| <= phi (C (k, n), phi and y (k)) of a set of dimension n, a gain
 /// (n, k) or the matrices of an observer are refused by intersect_strip, if they are.
-void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y,
-                      const char *operation);
-void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda, const char *operation);
-void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const char *operation);
+void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y);
+void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda);
+void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux);
 
 /// The n-subsets of {0, ..., total - 1} in lexicographic order, produced in blocks:
 /// next(count) returns up to `count` subsets as one flat list, empty when done.
@@ -155,7 +151,7 @@ std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j)
 /// Raises where tensor_multiplication refuses Z, M and list: the center is not the origin, M is
 /// not a third-order tensor (n, n, n, n), or a list is not consistent.
 void priv_check_tensor_multiplication(const Zonotope &Z, const Tensor &M,
-                                      const Zonotope::TensorLists &list, const char *operation);
+                                      const Zonotope::TensorLists &list);
 
 /// The zonotope (0, H) of the third-order tensor image for a checked input, batch-aware.
 Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,

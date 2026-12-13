@@ -43,7 +43,7 @@ Jacobians NonlinearSys::jacobian(const Tensor &x, const std::optional<Tensor> &u
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_vectors("jacobian", x, u);
+        validate_vectors(x, u);
     }
 
     // 1. the point is one column of the evaluation

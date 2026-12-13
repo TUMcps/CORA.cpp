@@ -166,21 +166,19 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
 /// are decided with "approx" (exactly); for a set it needs an SDP.
 void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
     if (E.Q().ndim() != 2) {
-        CORA_FAIL(Error::not_supported, std::string("contains: it decides one ellipsoid; "
+        CORA_FAIL(Error::not_supported, std::string("it decides one ellipsoid; "
                                                     "a batch is not supported"));
     }
     if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value,
-                  "contains: the method must be 'exact' or 'approx', got '" + method + "'");
+                  "the method must be 'exact' or 'approx', got '" + method + "'");
     }
     if (is_set && method == "approx") {
-        CORA_FAIL(Error::not_supported,
-                  std::string("contains: the method 'approx' needs an SDP solver"));
+        CORA_FAIL(Error::not_supported, std::string("the method 'approx' needs an SDP solver"));
     }
     if (n != E.dim()) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the set has dimension " +
-                                                 std::to_string(n) + ", the ellipsoid " +
-                                                 std::to_string(E.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the set has dimension " + std::to_string(n) +
+                                                 ", the ellipsoid " + std::to_string(E.dim()));
     }
 }
 
@@ -206,10 +204,10 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Tensor &p,
                       const std::string &method) {
-    check_tol(tol_arg, Q.dtype(), "contains");
+    check_tol(tol_arg, Q.dtype());
     if (!(p.defined() && p.ndim() >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  std::string("contains: the points must be (..., n), one point per row"));
+                  std::string("the points must be (..., n), one point per row"));
     }
     aux_check_inputs(self, p.size(-1), method, false);
 }
@@ -217,25 +215,25 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Zonotope &S,
                       const std::string &method) {
-    check_tol(tol_arg, Q.dtype(), "contains");
+    check_tol(tol_arg, Q.dtype());
     aux_check_inputs(self, S.dim(), method, true);
 }
 
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Interval &S,
                       const std::string &method) {
-    check_tol(tol_arg, Q.dtype(), "contains");
+    check_tol(tol_arg, Q.dtype());
     aux_check_inputs(self, S.dim(), method, true);
 }
 
 /// Raises if the inputs of Ellipsoid::contains are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q,
                       const Ellipsoid &S, const std::string &method) {
-    check_tol(tol_arg, Q.dtype(), "contains");
+    check_tol(tol_arg, Q.dtype());
     aux_check_inputs(self, S.dim(), method, true);
     if (!(S.Q().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("contains: it decides one ellipsoid; a batch is not supported"));
+                  std::string("it decides one ellipsoid; a batch is not supported"));
     }
 }
 
@@ -334,9 +332,8 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
         return aux_contains_points(*this, c, tol);
     }
     // 7. an ellipsoid in an ellipsoid needs an SDP
-    CORA_FAIL(
-        Error::not_supported,
-        "contains: an ellipsoid in an ellipsoid is decided by an SDP, which is not available");
+    CORA_FAIL(Error::not_supported,
+              "an ellipsoid in an ellipsoid is decided by an SDP, which is not available");
 }
 
 Mask Ellipsoid::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

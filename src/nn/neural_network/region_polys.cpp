@@ -54,6 +54,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
+#include "global/format.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -85,10 +86,10 @@ void aux_check_inputs(double tol, int order, double l_max, double u_max, double 
                       const std::vector<double> &p_end) {
     if (!(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
           !p_start.empty() && !p_end.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
-                  "outer polynomials, got tol = " +
-                      std::to_string(tol) + ", order = " + std::to_string(order));
+        CORA_FAIL(Error::wrong_value, "tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
+                                      "outer polynomials, got tol = " +
+                                          std::to_string(tol) +
+                                          ", order = " + std::to_string(order));
     }
 }
 
@@ -104,9 +105,9 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
         if (std::isfinite(d)) {
             u_i = l + (u_i - l) * 0.5;
             if (u_i - l < tol) {
-                CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
-                                                    std::to_string(l) + ", " + std::to_string(u) +
-                                                    "], reached " + std::to_string(u_i));
+                CORA_FAIL(Error::not_converged, "no polynomial at [" + std::to_string(l) + ", " +
+                                                    std::to_string(u) + "], reached " +
+                                                    std::to_string(u_i));
             }
         }
         const PrivApprox fit = aux_fit(activation, l, u_i, order);
@@ -133,9 +134,9 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
         if (std::isfinite(d)) {
             l_i = u - (u - l_i) / 2;
             if (u - l_i < tol) {
-                CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
-                                                    std::to_string(l) + ", " + std::to_string(u) +
-                                                    "], reached " + std::to_string(l_i));
+                CORA_FAIL(Error::not_converged, "no polynomial at [" + std::to_string(l) + ", " +
+                                                    std::to_string(u) + "], reached " +
+                                                    std::to_string(l_i));
             }
         }
         // the polynomial, then its error again (CORA calls computeApproxError on it)
@@ -200,13 +201,15 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
         aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
     }
 
-    // 1. the start and end polynomials are expected to be within tol
+    // 1. warned if the polynomial of the outer region below l_max is off by more than tol
     if (d_start > tol) {
-        warn("CORA:nn", "findRegionPolys: dStart > tol.");
+        warn("CORA:nn", "the error radius of the region below l_max, " + format_number(d_start) +
+                            ", exceeds the tolerance " + format_number(tol));
     }
-    // 2. fail if the end polynomial is off
+    // 2. warned if the polynomial of the outer region above u_max is off by more than tol
     if (d_end > tol) {
-        warn("CORA:nn", "findRegionPolys: dEnd > tol.");
+        warn("CORA:nn", "the error radius of the region above u_max, " + format_number(d_end) +
+                            ", exceeds the tolerance " + format_number(tol));
     }
 
     // 3. the outer regions, and those between them from both sides

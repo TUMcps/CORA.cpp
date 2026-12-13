@@ -77,9 +77,8 @@ inline std::vector<int64_t> priv_positions(int64_t first, int64_t n) {
 // Pairs and compaction ---------------------------------------------------------------------------
 
 /// Raises if a binary operation of two constrained zonotopes is refused: the sets must have
-/// one batch shape and, if same_dim, one dimension. `operation` names it in the message.
-void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonotope &b,
-                     bool same_dim);
+/// one batch shape and, if same_dim, one dimension.
+void priv_check_pair(const ConZonotope &a, const ConZonotope &b, bool same_dim);
 
 /// The rows of [A, b] that are not all zero, as host indices (of a batch, those that some member
 /// keeps).
@@ -162,7 +161,7 @@ std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const Hos
 /// Raises Error::dimension_mismatch unless the polytope P has the dimension of Z, and
 /// Error::not_supported (`single` is the rest of the message) if the center c is a batch.
 void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
-                         const char *operation, const char *single);
+                         const char *single);
 
 } // namespace cora::sets
 

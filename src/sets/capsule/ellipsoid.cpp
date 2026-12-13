@@ -51,12 +51,10 @@ namespace {
 void aux_check_inputs(const std::string &method, const Capsule &self, const Tensor &cc) {
     if (!(method == "exact" || method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "ellipsoid: the method must be 'exact', 'outer' or 'inner', got '" + method +
-                      "'");
+                  "the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
     }
     if (!(cc.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("ellipsoid: it supports a single capsule, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single capsule, not a batch"));
     }
     if (self.is_empty()) {
         return;
@@ -66,12 +64,11 @@ void aux_check_inputs(const std::string &method, const Capsule &self, const Tens
         self.generator().expand_dims(-1).equal(self.generator().expand_dims(-1).zeros_like()));
     if (!ball) {
         if (!(method != "exact")) {
-            CORA_FAIL(
-                Error::no_exact_alg,
-                std::string("ellipsoid: a capsule with a generator is no ellipsoid, use 'outer'"));
+            CORA_FAIL(Error::no_exact_alg,
+                      std::string("a capsule with a generator is no ellipsoid, use 'outer'"));
         }
-        CORA_FAIL(Error::not_supported, "ellipsoid: the method '" + method +
-                                            "' needs the union of two ellipsoids (an SDP)");
+        CORA_FAIL(Error::not_supported,
+                  "the method '" + method + "' needs the union of two ellipsoids (an SDP)");
     }
 }
 

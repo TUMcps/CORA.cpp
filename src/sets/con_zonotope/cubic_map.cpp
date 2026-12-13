@@ -78,7 +78,7 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<std::vector<Ten
                       const std::vector<std::vector<int64_t>> &ind) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+        CORA_FAIL(Error::wrong_value, problem);
     }
 }
 
@@ -88,11 +88,11 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<std::vector<Ten
                       const ConZonotope &cz3) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
     if (!(problem.empty())) {
-        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+        CORA_FAIL(Error::wrong_value, problem);
     }
     if (!(cz2.dim() == self.dim() && cz3.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "cubic_map: the sets differ in dimension, " + std::to_string(self.dim()) + ", " +
+                  "the sets differ in dimension, " + std::to_string(self.dim()) + ", " +
                       std::to_string(cz2.dim()) + " and " + std::to_string(cz3.dim()));
     }
 }

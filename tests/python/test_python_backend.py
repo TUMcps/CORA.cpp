@@ -249,7 +249,8 @@ class Errors(unittest.TestCase):
 
         a = np.ones((2, 2)).view(Arr)
         with cora.backend("npy_wrong"):
-            with self.assertRaisesRegex(cora.errors.WrongValue, r"add returned an array of shape \(1, 2\)"):
+            wrong_shape = r"add of the backend 'npy_wrong' returned an array of shape \(1, 2\)"
+            with self.assertRaisesRegex(cora.errors.WrongValue, wrong_shape):
                 _tensor_op("add", [a, a])
             # the dtype, the shape of a reduction and the device are checked as well
             with self.assertRaisesRegex(cora.errors.WrongValue, "dtype float32, expected float64"):

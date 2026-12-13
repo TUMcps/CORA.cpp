@@ -74,7 +74,7 @@ std::vector<Expr> aux_dynamics(const InputVectorField &f, int64_t n, int64_t m, 
     // not an input check: the number of components follows from evaluating f
     if (!(static_cast<int64_t>(out.size()) == r)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NonlinearSys: the dynamics returned " + std::to_string(out.size()) +
+                  "the dynamics returned " + std::to_string(out.size()) +
                       " components for a system of dimension " + std::to_string(n) +
                       (r == n ? "" : " with " + std::to_string(r) + " components"));
     }
@@ -104,10 +104,10 @@ std::pair<std::vector<Expr>, std::vector<Expr>> aux_derivatives(const std::vecto
 /// Raises if the inputs of NonlinearSys::NonlinearSys are wrong.
 void aux_check_inputs(int64_t n, int64_t m, int64_t r) {
     if (!(n >= 1 && m >= 0 && r >= 1)) {
-        CORA_FAIL(
-            Error::wrong_input_in_constructor,
-            "NonlinearSys: needs at least one state, m >= 0 inputs and one component, got n = " +
-                std::to_string(n) + ", m = " + std::to_string(m) + ", r = " + std::to_string(r));
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "needs at least one state, m >= 0 inputs and one component, got n = " +
+                      std::to_string(n) + ", m = " + std::to_string(m) +
+                      ", r = " + std::to_string(r));
     }
 }
 

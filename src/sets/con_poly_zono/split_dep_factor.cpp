@@ -45,8 +45,7 @@ namespace {
 /// Raises if the inputs of ConPolyZono::split_dep_factor are wrong.
 void aux_check_inputs(const ConPolyZono &self, int64_t id) {
     if (!(priv_find_id(self.ids(), id) >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "split_dep_factor: " + std::to_string(id) + " is not an identifier of the set");
+        CORA_FAIL(Error::wrong_value, std::to_string(id) + " is not an identifier of the set");
     }
 }
 

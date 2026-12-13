@@ -51,7 +51,7 @@ namespace {
 void aux_check_inputs(const ContDynamics &self, const Tensor &x) {
     if (!(x.defined() && x.shape().size() == 1 && x.shape()[0] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "flow: the state must be a vector (" + std::to_string(self.dim()) + "), got " +
+                  "the state must be a vector (" + std::to_string(self.dim()) + "), got " +
                       (x.defined() ? shape_text(x.shape()) : std::string("none")));
     }
 }

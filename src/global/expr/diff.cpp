@@ -54,7 +54,7 @@ Expr aux_diff_binary(ExprOp op, const Expr &a, const Expr &b, int i, const Expr 
     default:
         break;
     }
-    CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+    CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
 }
 
 /// The derivative of an operation of one argument by the chain rule, given the derivative da of
@@ -102,7 +102,7 @@ Expr aux_diff_unary(ExprOp op, const Expr &a, int index, double value, const Exp
     default:
         break;
     }
-    CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+    CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
 }
 
 } // namespace

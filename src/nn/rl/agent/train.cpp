@@ -223,7 +223,7 @@ void aux_check_environment(const Environment &env, const NeuralNetwork &actor) {
     const int64_t n = actor.input_dim(), m = actor.output_dim();
     if (!(env.observation_dim() == n && env.action_dim() == m)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "Agent::train: the environment has " + std::to_string(env.observation_dim()) +
+                  "the environment has " + std::to_string(env.observation_dim()) +
                       " observations and " + std::to_string(env.action_dim()) +
                       " actions, the actor " + std::to_string(n) + " and " + std::to_string(m));
     }

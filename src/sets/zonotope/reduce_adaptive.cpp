@@ -198,13 +198,11 @@ Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> 
 /// Raises if the inputs of Zonotope::reduce_adaptive are wrong.
 void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
     if (!(diag_percent >= 0 && diag_percent < 1e300)) {
-        CORA_FAIL(Error::wrong_value,
-                  "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
-                      std::to_string(diag_percent));
+        CORA_FAIL(Error::wrong_value, "diag_percent must be nonnegative and finite, got " +
+                                          std::to_string(diag_percent));
     }
     if (!(c.ndim() == 1 && G.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reduce_adaptive: a batch of zonotopes is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("a batch of zonotopes is not supported"));
     }
 }
 

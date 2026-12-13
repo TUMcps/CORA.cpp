@@ -73,8 +73,7 @@ sets::Zonotope priv_state_input(const Location &loc, const std::optional<sets::Z
 /// The flow at the point x (n) with the input at the center of U_state (priv_state_input):
 /// A x + center of B U + c, or f(x, u).
 /// A LinParamSys flow fails with Error::not_supported, naming `what`.
-Tensor priv_flow_at(const Location &loc, const Tensor &x, const sets::Zonotope &U_state,
-                    const char *what);
+Tensor priv_flow_at(const Location &loc, const Tensor &x, const sets::Zonotope &U_state);
 
 /// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
 /// the flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
@@ -214,7 +213,7 @@ std::pair<Tensor, double> priv_hyperplane(const sets::Polytope &guard);
 
 /// The matrix A of a LinearSys flow; a LinParamSys has none to evaluate, nor a NonlinearSys, so
 /// `what` fails with Error::not_supported.
-const Tensor &priv_flow_matrix(const Location &loc, const char *what);
+const Tensor &priv_flow_matrix(const Location &loc);
 
 } // namespace cora::dynamics
 

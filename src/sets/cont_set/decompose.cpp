@@ -47,15 +47,13 @@ namespace {
 /// Raises if the inputs of ContSet::decompose are wrong.
 void aux_check_inputs(const ContSet &self, const std::vector<std::array<int64_t, 2>> &blocks) {
     if (!(!blocks.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("decompose: name at least one block, e.g. {{0, 1}}"));
+        CORA_FAIL(Error::wrong_value, std::string("name at least one block, e.g. {{0, 1}}"));
     }
     for (const std::array<int64_t, 2> &block : blocks) {
         if (!(0 <= block[0] && block[0] <= block[1] && block[1] < self.dim())) {
-            CORA_FAIL(Error::wrong_value, "decompose: the block {" + std::to_string(block[0]) +
-                                              ", " + std::to_string(block[1]) +
-                                              "} must satisfy 0 <= first <= last < " +
-                                              std::to_string(self.dim()));
+            CORA_FAIL(Error::wrong_value,
+                      "the block {" + std::to_string(block[0]) + ", " + std::to_string(block[1]) +
+                          "} must satisfy 0 <= first <= last < " + std::to_string(self.dim()));
         }
     }
 }

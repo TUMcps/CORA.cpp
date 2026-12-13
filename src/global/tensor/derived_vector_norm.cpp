@@ -52,7 +52,7 @@ Tensor derived::vector_norm(const Tensor &x, Tensor::Norm ord, int axis, bool ke
         return x.square().sum(axis, keepdims).sqrt();
     }
     // 2. other orders are unknown
-    CORA_FAIL(Error::wrong_value, "CoraTensor::vector_norm: unknown norm");
+    CORA_FAIL(Error::wrong_value, "the norm is not one of the known ones");
 }
 
 } // namespace cora

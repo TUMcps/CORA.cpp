@@ -119,7 +119,7 @@ std::pair<Tensor, Tensor> aux_pass(FmOrder order, const Tensor &A, const CoraPar
     case FmOrder::coralean:
         return aux_pass_coralean(A, b, bl, bu);
     default:
-        CORA_FAIL(Error::wrong_value, "fourier_motzkin: an unknown order");
+        CORA_FAIL(Error::wrong_value, "the elimination order is not one of the known ones");
     }
 }
 

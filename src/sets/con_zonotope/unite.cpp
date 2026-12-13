@@ -77,23 +77,22 @@ void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &oth
                       const std::string &method, std::optional<int> order) {
     if (method != "linprog" && method != "tedrake") {
         CORA_FAIL(Error::wrong_value,
-                  "unite: the method must be 'linprog' or 'tedrake', got '" + method + "'");
+                  "the method must be 'linprog' or 'tedrake', got '" + method + "'");
     }
     if (method == "tedrake") {
-        CORA_FAIL(Error::not_supported,
-                  std::string("unite: the method 'tedrake' fails in CORA and is not "
-                              "supported"));
+        CORA_FAIL(Error::not_supported, std::string("the method 'tedrake' fails in CORA and is not "
+                                                    "supported"));
     }
     if (order) {
         CORA_FAIL(Error::not_supported,
-                  std::string("unite: reducing the order needs the reduction methods "
+                  std::string("reducing the order needs the reduction methods "
                               "'methC' and 'pca', which are not supported"));
     }
     if (cz.c().ndim() != 1) {
-        CORA_FAIL(Error::not_supported, std::string("unite: it supports single sets, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single sets, not a batch"));
     }
     for (const ConZonotope &S : others) {
-        priv_check_pair("unite", cz, S, true);
+        priv_check_pair(cz, S, true);
     }
 }
 

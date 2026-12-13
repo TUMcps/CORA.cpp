@@ -106,7 +106,7 @@ std::string StlExpr::to_string() const {
         return aux_power(*this);
     }
     // 2. no such kind
-    CORA_FAIL(Error::report_to_dev, "to_string: an unknown expression kind");
+    CORA_FAIL(Error::report_to_dev, "an unknown expression kind");
 }
 
 } // namespace cora::specification

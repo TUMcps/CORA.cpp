@@ -27,6 +27,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <source_location>
 #include <span>
 #include <utility>
 #include <vector>
@@ -38,7 +39,8 @@ namespace cora::host {
 Shape strides_of(const Shape &shape);
 
 /// The axis `axis` of a tensor of `rank` axes (negative counts from the end), checked.
-int axis_of(int axis, int64_t rank, const char *op);
+int axis_of(int axis, int64_t rank,
+            const std::source_location &where = std::source_location::current());
 
 /// The shape that a and b broadcast to, as numpy; an error that names both if none.
 Shape broadcast_shapes(const Shape &a, const Shape &b);
@@ -57,7 +59,7 @@ struct HostTensor : Tensor::Impl {
     static std::shared_ptr<HostTensor> borrow(const T *data, const Shape &shape, uint8_t backend,
                                               std::shared_ptr<const void> owner);
 
-    HostTensor(const Shape &shape, uint8_t backend);
+    HostTensor(const Shape &s, uint8_t b);
     ~HostTensor() override = default;
 
     T *p = nullptr;                       ///< the entries, row-major
@@ -183,7 +185,8 @@ struct BatchPairs {
         return {l, r};
     }
 };
-BatchPairs batch_pairs(const Shape &a, const Shape &b, const char *op);
+BatchPairs batch_pairs(const Shape &a, const Shape &b,
+                       const std::source_location &where = std::source_location::current());
 
 /// f(i) for i in [0, count), in threads when `work` (all of it, in scalar operations) pays.
 template <class F>

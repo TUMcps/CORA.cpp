@@ -49,7 +49,7 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::representsa are wrong.
 void aux_check_inputs(const ConPolyZono &self, const Tol &tol_arg) {
-    check_tol(tol_arg, self.c().dtype(), "representsa");
+    check_tol(tol_arg, self.c().dtype());
 }
 
 } // namespace
@@ -86,7 +86,7 @@ bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
         return false;
     }
     // 4. other types are not supported
-    CORA_FAIL(Error::not_supported, "representsa: the type \"" + type +
+    CORA_FAIL(Error::not_supported, "the type \"" + type +
                                         "\" is not supported for a constrained polynomial "
                                         "zonotope (\"point\", \"emptySet\")");
 }

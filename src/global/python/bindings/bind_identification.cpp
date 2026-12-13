@@ -70,11 +70,10 @@ void def_conform(py::class_<S> &c, const char *doc) {
            const std::optional<Zonotope> &input_set, const std::optional<Zonotope> &disturbance_set,
            const std::optional<Zonotope> &noise_set, double t_final, const std::string &alg,
            const py::kwargs &kwargs) {
-            return s.conform(
-                test_suite,
-                reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(),
-                              t_final),
-                step_algorithm<alg::Conform>(alg, algorithm_options(kwargs), "conform"));
+            return s.conform(test_suite,
+                             reach_problem(initial_set, input_set, disturbance_set, noise_set,
+                                           py::none(), t_final),
+                             step_algorithm<alg::Conform>(alg, algorithm_options(kwargs)));
         },
         py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
         py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
@@ -86,7 +85,7 @@ auto aux_nonlinear_sys_identify(const Trajectory &T, const std::string &alg,
                                 const std::string &basis, bool input_affine, const py::object &phi,
                                 const py::kwargs &kwargs) {
     return NonlinearSys::identify(
-        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs), "identify"),
+        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs)),
         identify_basis(basis, input_affine, phi));
 }
 
@@ -96,7 +95,7 @@ auto aux_nonlinear_sys_dt_identify(const Trajectory &T, const std::string &alg,
                                    const py::object &phi, std::optional<double> time_step,
                                    const py::kwargs &kwargs) {
     return NonlinearSysDT::identify(
-        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs), "identify"),
+        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs)),
         identify_basis(basis, input_affine, phi), time_step);
 }
 
@@ -129,8 +128,7 @@ auto aux_linear_arx_reach(const LinearARX &s, const Zonotope &initial_set, doubl
 auto aux_linear_arx_identify(const Trajectory &T, const std::string &alg, int64_t order,
                              std::optional<double> time_step, const py::kwargs &kwargs) {
     return LinearARX::identify(
-        T, step_algorithm<alg::LinearIdentify>(alg, algorithm_options(kwargs), "identify"), order,
-        time_step);
+        T, step_algorithm<alg::LinearIdentify>(alg, algorithm_options(kwargs)), order, time_step);
 }
 
 /// A NonlinearARX from Python arguments.
@@ -168,8 +166,8 @@ auto aux_nonlinear_arx_reach(const NonlinearARX &s, const Zonotope &initial_set,
                              const py::kwargs &kwargs) {
     return s.reach(
         reach_problem(initial_set, input_set, std::nullopt, std::nullopt, input, t_final),
-        std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
-            "linearization", algorithm_options(kwargs), "reach")));
+        std::get<alg::DiscreteLinearization>(
+            step_algorithm<alg::DiscreteReach>("linearization", algorithm_options(kwargs))));
 }
 
 /// NonlinearARX `identify` for Python.
@@ -177,8 +175,8 @@ auto aux_nonlinear_arx_identify(const Trajectory &T, const std::string &alg, int
                                 const std::string &basis, bool input_affine, const py::object &phi,
                                 std::optional<double> time_step, const py::kwargs &kwargs) {
     return NonlinearARX::identify(
-        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs), "identify"),
-        order, identify_basis(basis, input_affine, phi), time_step);
+        T, step_algorithm<alg::NonlinearIdentify>(alg, algorithm_options(kwargs)), order,
+        identify_basis(basis, input_affine, phi), time_step);
 }
 
 /// identification `isconform` for Python.

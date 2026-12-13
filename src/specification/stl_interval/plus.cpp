@@ -45,20 +45,19 @@ void aux_check_inputs(bool empty, double lower, double c) {
     // a negative lower bound is CORA's constructor error (the checks of nested calls are off)
     if (!(empty || lower + c >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("plus: the lower bound must stay non-negative"));
+                  std::string("the lower bound must stay non-negative"));
     }
 }
 
 /// Raises if the inputs of StlInterval::plus are wrong.
 void aux_check_inputs(const Interval &J, bool empty, double lower) {
     if (!(J.inf().numel() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("plus: the Interval must be one-dimensional"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the Interval must be one-dimensional"));
     }
     // a negative lower bound is CORA's constructor error, unless there is nothing to add
     if (!(empty || J.sup().item() < J.inf().item() || lower + J.inf().item() >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("plus: the lower bound must stay non-negative"));
+                  std::string("the lower bound must stay non-negative"));
     }
 }
 

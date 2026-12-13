@@ -38,7 +38,7 @@ namespace cora {
 
 Tensor Tensor::kron(const Tensor &o) const {
     // 1. both operands are on one backend
-    detail::check_pair(*this, o, "kron");
+    detail::check_pair(*this, o);
     // 2. the backend takes the product
     return Tensor(impl_->kron(*o.impl_));
 }

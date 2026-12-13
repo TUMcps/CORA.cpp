@@ -1,14 +1,14 @@
 // error - the identifiers of cora::Error, its one raise, and the warning hook
 //
 // Syntax:
-//           detail::raise(Error::wrong_value, "...");
+//           detail::raise(Error::wrong_value, "...", std::source_location::current());
 //           warn("CORA:deprecated", "...");
 //
-// See also: cora/global/error.h
+// See also: cora/global/error.h, global/call_name.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's error and warning identifiers are raised through this hook.
@@ -16,9 +16,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "global/call_name.h"
 
 #include <iostream>
 #include <mutex>
+#include <source_location>
 #include <string>
 #include <utility>
 
@@ -45,10 +47,17 @@ std::mutex &aux_warning_mutex() {
 }
 
 WarningHandler &aux_warning_handler() {
-    static WarningHandler handler = [](const std::string &identifier, const std::string &message) {
-        std::cerr << "Warning (" << identifier << "): " << message << "\n";
+    static WarningHandler handler = [](const std::string & /*identifier*/,
+                                       const std::string &message) {
+        std::cerr << "CORA warning: " << message << "\n";
     };
     return handler;
+}
+
+/// `message` with the function the user called in front, for a message raised at `where`.
+std::string aux_named(const std::string &message, const std::source_location &where) {
+    const std::string prefix = detail::call_prefix(where);
+    return prefix.empty() ? message : prefix + ": " + message;
 }
 
 } // namespace
@@ -62,7 +71,10 @@ const char *Error::name(Id id) noexcept { return kNames[id].name; }
 
 namespace detail {
 
-void raise(Error::Id id, const std::string &message) { throw Error(id, message); }
+void raise(Error::Id id, const std::string &message, const std::source_location &where) {
+    // 1. the error, with the names of the call in front
+    throw Error(id, aux_named(message, where));
+}
 
 } // namespace detail
 
@@ -77,7 +89,8 @@ WarningHandler set_warning_handler(WarningHandler handler) {
     return previous;
 }
 
-void warn(const std::string &identifier, const std::string &message) {
+void warn(const std::string &identifier, const std::string &message,
+          const std::source_location &where) {
     // 1. the handler
     WarningHandler handler;
     // 2. a copy of it, taken under the lock, so that it can be replaced meanwhile
@@ -87,7 +100,7 @@ void warn(const std::string &identifier, const std::string &message) {
     }
     // 3. the handler reports, if there is one
     if (handler) {
-        handler(identifier, message);
+        handler(identifier, aux_named(message, where));
     }
 }
 

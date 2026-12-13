@@ -67,7 +67,7 @@ struct StepAlgorithm {
 
 /// The step options of "standard" or "wrapping_free"; the others (their steps are not those of
 /// init_reach and post) are refused with Error::not_supported, naming the operation.
-StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg);
+StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg);
 
 /// dt E, the remainder of the series of e^{A dt} that enters the input solutions.
 sets::Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms);

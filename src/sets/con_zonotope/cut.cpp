@@ -107,14 +107,14 @@ std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tens
 
 /// Raises if the inputs of ConZonotope::cut are wrong.
 void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &c) {
-    priv_check_polytope(self, P, c, "cut", "a single set, not a batch");
+    priv_check_polytope(self, P, c, "a single set, not a batch");
 }
 
 /// Raises if the inputs of Cut::linear_map are wrong.
 void aux_check_inputs(const Tensor &M, const Tensor &c) {
     if (!(M.ndim() == 2 && M.shape()[1] == c.shape().back())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "linear_map: the matrix needs " + std::to_string(c.shape().back()) +
+                  "the matrix needs " + std::to_string(c.shape().back()) +
                       " columns, got the shape " + shape_text(M.shape()));
     }
 }

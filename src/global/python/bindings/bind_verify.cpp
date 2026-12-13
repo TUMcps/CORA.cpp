@@ -39,7 +39,7 @@ NnVerifyOptions verify_options_of(const NnVerifyOptions &o, const py::kwargs &kw
     for (const auto &[key, value] : kwargs) {
         const std::string name = py::cast<std::string>(key);
         if (!py::hasattr(holder, name.c_str())) {
-            CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: no option '" + name + "'");
+            CORA_FAIL(Error::wrong_field_value, "no option '" + name + "'");
         }
         py::setattr(holder, name.c_str(), value);
     }
@@ -66,8 +66,7 @@ void bind_verify(py::module_ &m) {
             "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
             [](NnVerifyOptions &o, const std::string &name) {
                 if (name != "float32" && name != "float64") {
-                    CORA_FAIL(Error::wrong_field_value,
-                              "NnVerifyOptions: dtype must be 'float32' or 'float64'");
+                    CORA_FAIL(Error::wrong_field_value, "dtype must be 'float32' or 'float64'");
                 }
                 o.dtype = name == "float32" ? DType::float32 : DType::float64;
             },

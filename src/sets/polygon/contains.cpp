@@ -55,11 +55,10 @@ namespace {
 /// Raises if the inputs of Polygon::contains are wrong.
 void aux_check_inputs(const Tensor &p, const Tol &tol) {
     if (!(p.defined() && p.ndim() >= 1 && p.size(-1) == 2)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("contains: the points must be (..., 2)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the points must be (..., 2)"));
     }
     if (!(!tol || *tol == 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("contains: only tol = 0 is supported, as in CORALean"));
+        CORA_FAIL(Error::not_supported, std::string("only tol = 0 is supported, as in CORALean"));
     }
 }
 
@@ -99,7 +98,7 @@ Mask Polygon::contains(const Tensor &p, Tol tol) const {
 
 Mask Polygon::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
     // 1. the method is checked, the polygon has one algorithm
-    detail::check_predicate_method(method, "contains");
+    detail::check_predicate_method(method);
     // 2. the points
     return contains(p, tol);
 }

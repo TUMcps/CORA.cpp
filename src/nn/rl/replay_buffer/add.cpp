@@ -65,14 +65,12 @@ void aux_check_transition(const ReplayTransition &t, const torch::Tensor &gens) 
     const int64_t N = t.state.size(0);
     if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
           t.terminated.numel() == N)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("ReplayBuffer::add: the rows of a transition differ"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the rows of a transition differ"));
     }
     if (!(!gens.defined() || (t.action_gens.defined() && t.action_gens.size(0) == N &&
                               t.action_gens.size(1) == gens.size(1)))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("ReplayBuffer::add: the buffer of set-based critics stores "
-                              "the generators of the actions"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the buffer of set-based critics stores "
+                                                         "the generators of the actions"));
     }
 }
 

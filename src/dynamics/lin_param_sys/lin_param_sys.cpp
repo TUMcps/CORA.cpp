@@ -65,7 +65,7 @@ void aux_check_inputs(const Zonotope &A_, const std::optional<Tensor> &B_,
     if (!(A_.center().ndim() == 2 && A_.elem_rank() == 2 &&
           A_.center().size(-2) == A_.center().size(-1) && A_.center().size(-1) > 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinParamSys: A must be one square matrix zonotope (n, n), got the "
+                  "A must be one square matrix zonotope (n, n), got the "
                   "center shape " +
                       shape_text(A_.center().shape()));
     }
@@ -73,12 +73,12 @@ void aux_check_inputs(const Zonotope &A_, const std::optional<Tensor> &B_,
     const int64_t n = A_.center().size(-2);
     if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinParamSys: B must be a matrix (n, m) with the " + std::to_string(n) +
+                  "B must be a matrix (n, m) with the " + std::to_string(n) +
                       " rows of A, got the shape " + shape_text(B_->shape()));
     }
     if (!(!c || c->shape() == std::vector<int64_t>({n}))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  "LinParamSys: c must be a vector (n) with the " + std::to_string(n) +
+                  "c must be a vector (n) with the " + std::to_string(n) +
                       " rows of A, got the shape " + shape_text(c->shape()));
     }
 }

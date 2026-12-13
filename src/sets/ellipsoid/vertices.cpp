@@ -98,7 +98,7 @@ Tensor aux_ball(const Tensor &like) {
 Tensor Ellipsoid::vertices_impl() const {
     // 1. empty: refused
     if (priv_is_empty(*this)) {
-        CORA_FAIL(Error::empty_set, "vertices: the ellipsoid is empty");
+        CORA_FAIL(Error::empty_set, "the ellipsoid is empty");
     }
     // 2. the symmetric root G of Q, E = q + G B; its determinant is not negative
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());

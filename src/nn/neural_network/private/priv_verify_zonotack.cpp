@@ -170,7 +170,7 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
         return e.multiply(((hi - lo) * 0.5).expand_dims(-1));
     }
     if (position != "zero") {
-        CORA_FAIL(Error::wrong_field_value, "verify: the neuron_split_position '" + position +
+        CORA_FAIL(Error::wrong_field_value, "the neuron_split_position '" + position +
                                                 "' is unknown; use 'zero' or 'middle'");
     }
     // the pieces of [lo, 0] and of [0, hi], with zero itself for an even count
@@ -320,7 +320,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
             case Activation::product:
                 break;
             }
-            CORA_FAIL(Error::wrong_value, "verify: an unknown activation");
+            CORA_FAIL(Error::wrong_value, "an unknown activation");
         };
         if (net.activations[k] == Activation::square) {
             // x^2 is not monotone: hi is the larger end's square, lo the smaller's (0 across 0)
@@ -456,8 +456,7 @@ std::vector<int64_t> ConZonotopeBounding::aux_pop(int64_t size) const {
             idx[std::size_t(i)] += size - take;
         }
     } else if (o_.verify_dequeue_type != "front") {
-        CORA_FAIL(Error::wrong_field_value, "verify: the verify_dequeue_type '" +
-                                                o_.verify_dequeue_type +
+        CORA_FAIL(Error::wrong_field_value, "the verify_dequeue_type '" + o_.verify_dequeue_type +
                                                 "' is unknown; use 'front' or 'half-half'");
     }
     return idx;
@@ -574,7 +573,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
             cases = Tensor::concat({c.cases, cases}, 0);
             splits = aux_cat_splits(c.splits, splits, false);
         } else {
-            CORA_FAIL(Error::wrong_field_value, "verify: the verify_enqueue_type '" +
+            CORA_FAIL(Error::wrong_field_value, "the verify_enqueue_type '" +
                                                     o_.verify_enqueue_type +
                                                     "' is unknown; use 'prepend' or 'append'");
         }
@@ -677,8 +676,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         return step;
     }
     if (o_.refinement_method != "zonotack") {
-        CORA_FAIL(Error::wrong_field_value, "verify: the refinement_method '" +
-                                                o_.refinement_method +
+        CORA_FAIL(Error::wrong_field_value, "the refinement_method '" + o_.refinement_method +
                                                 "' is unknown; use 'zonotack' or 'naive'");
     }
     // 3. the split and ReLU constraints, 4. the refinement of every child
@@ -808,7 +806,7 @@ bool ConZonotopeBounding::aux_falsify(const Tensor &xi, const Tensor &ri, const 
         return priv_check_points(*problem_, x.reshape({B * P_ * K_, n0}).take(rows, 0),
                                  ci.take(priv_rows_of(rows, P_ * K_), 0), *found_);
     }
-    CORA_FAIL(Error::wrong_field_value, "verify: the bab_falsification_method '" + method +
+    CORA_FAIL(Error::wrong_field_value, "the bab_falsification_method '" + method +
                                             "' is unknown; use 'zonotack', 'center' or 'fgsm'");
 }
 

@@ -47,13 +47,12 @@ namespace {
 void aux_check_inputs(const Interval &I) {
     if (!(!I.is_empty())) {
         CORA_FAIL(Error::not_supported,
-                  std::string("con_poly_zono: the empty interval has no constrained polynomial "
+                  std::string("the empty interval has no constrained polynomial "
                               "zonotope here"));
     }
     if (!(I.elem_rank() == 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  "con_poly_zono: the interval must be a vector interval, got the shape " +
-                      shape_text(I.inf().shape()));
+        CORA_FAIL(Error::wrong_value, "the interval must be a vector interval, got the shape " +
+                                          shape_text(I.inf().shape()));
     }
 }
 

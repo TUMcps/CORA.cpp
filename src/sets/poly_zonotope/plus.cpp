@@ -57,9 +57,8 @@ namespace {
 void aux_check_inputs(const PolyZonotope &self, const Zonotope &Z) {
     // a single set of the dimension of this one
     if (!(Z.dim() == self.dim() && Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "plus: the zonotope must be a single set of the dimension " +
-                      std::to_string(self.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the zonotope must be a single set of the dimension " +
+                                                 std::to_string(self.dim()));
     }
 }
 
@@ -67,15 +66,15 @@ void aux_check_inputs(const PolyZonotope &self, const Zonotope &Z) {
 void aux_check_inputs(const PolyZonotope &self, const Tensor &v) {
     // a point moves the center
     if (!(v.ndim() == 1 && v.shape()[0] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the point must be a vector of the dimension " +
-                                                 std::to_string(self.dim()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "the point must be a vector of the dimension " + std::to_string(self.dim()));
     }
 }
 
 /// Raises if the inputs of PolyZonotope::plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }

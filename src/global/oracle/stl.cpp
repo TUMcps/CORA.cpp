@@ -67,7 +67,7 @@ const char *aux_cmp(StlCmp op) {
     case StlCmp::ge:
         return ">=";
     }
-    CORA_FAIL(Error::report_to_dev, "stl_json: unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "the comparison is not one of the known ones");
 }
 
 /// The largest variable index below an expression, -1 for none.
@@ -119,7 +119,7 @@ Json stl_json(const StlExpr &e) {
     case StlExprKind::pow:
         return aux_node("pow", {stl_json(e.left())}, {{"exponent", Json(e.exponent())}});
     }
-    CORA_FAIL(Error::report_to_dev, "stl_json: unknown expression kind");
+    CORA_FAIL(Error::report_to_dev, "unknown expression kind");
 }
 
 Json stl_json(const Stl &phi) {
@@ -156,7 +156,7 @@ Json stl_json(const Stl &phi) {
     case StlKind::next:
         return aux_node("next", {stl_json(phi.lhs())}, window(false));
     }
-    CORA_FAIL(Error::report_to_dev, "stl_json: unknown formula kind");
+    CORA_FAIL(Error::report_to_dev, "unknown formula kind");
 }
 
 

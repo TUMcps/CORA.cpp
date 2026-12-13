@@ -51,8 +51,7 @@ namespace {
 /// Raises if the inputs of Td3Agent::target_values are wrong.
 void aux_check_inputs(const Batch &batch, int64_t n) {
     if (!(batch.next_state.dim() == 2 && batch.next_state.size(1) == n)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("Td3Agent::target_values: the next states are (B, n)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the next states are (B, n)"));
     }
 }
 

@@ -70,10 +70,10 @@ Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
 /// Raises if the inputs of Interval::contains are wrong.
 void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &inf,
                       const Tensor &p) {
-    check_tol(tol_arg, inf.dtype(), "contains");
+    check_tol(tol_arg, inf.dtype());
     // a point of an interval, or a matrix of an interval matrix
     if (!(priv_fits_elements(p, self))) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the point must have the shape " +
+        CORA_FAIL(Error::dimension_mismatch, "the point must have the shape " +
                                                  shape_text(self.elem_shape()) +
                                                  " of the elements, got " + shape_text(p.shape()));
     }
@@ -83,9 +83,9 @@ void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &in
 void aux_check_method(const std::string &method, const Tol &tol, DType dtype) {
     if (!(method == "exact" || method == "approx")) {
         CORA_FAIL(Error::wrong_value,
-                  "contains: the method must be 'exact' or 'approx', got '" + method + "'");
+                  "the method must be 'exact' or 'approx', got '" + method + "'");
     }
-    check_tol(tol, dtype, "contains");
+    check_tol(tol, dtype);
 }
 
 /// Raises if the inputs of Interval::contains with a method are wrong: the method and the points.

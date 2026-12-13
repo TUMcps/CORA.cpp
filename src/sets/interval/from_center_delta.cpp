@@ -50,7 +50,7 @@ void aux_check_inputs(const Tensor &center, const Tensor &delta) {
           center.shape() == delta.shape())) {
         CORA_FAIL(
             Error::wrong_input_in_constructor,
-            "from_center_delta: the center and the delta must be matrices of one "
+            "the center and the delta must be matrices of one "
             "shape" +
                 (center.defined() && delta.defined()
                      ? ", got " + shape_text(center.shape()) + " and " + shape_text(delta.shape())

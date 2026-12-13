@@ -16,6 +16,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
@@ -42,13 +43,14 @@ namespace cora {
 // ====================================  aux_too_many_axes  =================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 /// Raises the error that a shape has more than kMaxRank axes.
 void Shape::aux_too_many_axes() {
-    CORA_FAIL(Error::not_supported,
-              "CoraTensor: at most " + std::to_string(kMaxRank) + " axes are supported");
+    // the message names the shape, which the user's call made
+    const detail::NamedCall call("Shape");
+    CORA_FAIL(Error::not_supported, "at most " + std::to_string(kMaxRank) + " axes are supported");
 }
 
 
@@ -113,7 +115,7 @@ Tensor Tensor::arange_like(int64_t n) const { return Tensor(impl_->arange(n)); }
 // Reviewed:      ---
 
 /// The size of `axis` (negative counts from the end).
-int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis, ndim(), "size")]; }
+int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis, ndim())]; }
 
 
 // ======================================  backend_name  ====================================== //
@@ -224,8 +226,8 @@ Tensor Tensor::argmin(int axis, bool keepdims) const {
 // A view where the backend can (the host backends always), else a copy.
 Tensor Tensor::reshape(const Shape &s) const {
     if (s.numel() != numel()) {
-        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::reshape: " + priv_text(shape()) +
-                                                 " cannot hold the shape " + priv_text(s));
+        CORA_FAIL(Error::dimension_mismatch,
+                  priv_text(shape()) + " cannot hold the shape " + priv_text(s));
     }
     return Tensor(impl_->reshape(s));
 }
@@ -254,11 +256,16 @@ Tensor Tensor::cholesky() const { return Tensor(impl_->cholesky()); }
 // ==========================================  expm  ========================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 /// The matrix exponential.
-Tensor Tensor::expm() const { return Tensor(impl_->expm()); }
+Tensor Tensor::expm() const {
+    // 1. the messages of the backend's expm name this call
+    const detail::NamedCall call("Tensor.expm");
+    // 2. the backend's matrix exponential
+    return Tensor(impl_->expm());
+}
 
 
 // =======================================  matrix_norm  ====================================== //
@@ -324,7 +331,7 @@ Tensor Tensor::count_nonzero(int axis, bool keepdims) const {
 
 // Views through reshape.
 Tensor Tensor::expand_dims(int axis) const {
-    const int a = detail::axis_of(axis, ndim() + 1, "expand_dims");
+    const int a = detail::axis_of(axis, ndim() + 1);
     Shape s;
     for (int d = 0; d <= ndim(); ++d) {
         s.push_back(d == a ? 1 : shape()[d < a ? d : d - 1]);
@@ -352,7 +359,7 @@ Tensor Tensor::trace() const { return diagonal().sum(-2, true); }
 // The running sum along the axis, done by the backend.
 Tensor Tensor::cumsum(int axis) const {
     // 1. the backend sums along the axis
-    return Tensor(impl_->cumsum(detail::axis_of(axis, ndim(), "cumsum")));
+    return Tensor(impl_->cumsum(detail::axis_of(axis, ndim())));
 }
 
 

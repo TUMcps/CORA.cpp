@@ -45,8 +45,8 @@ namespace {
 /// Raises if the inputs of Ellipsoid::semi_axes are wrong.
 void aux_check_inputs(const Ellipsoid &self, int64_t i) {
     if (!(i >= 1 && i <= self.dim())) {
-        CORA_FAIL(Error::wrong_value, "semi_axes: i must be in 1.." + std::to_string(self.dim()) +
-                                          ", got " + std::to_string(i));
+        CORA_FAIL(Error::wrong_value,
+                  "i must be in 1.." + std::to_string(self.dim()) + ", got " + std::to_string(i));
     }
 }
 

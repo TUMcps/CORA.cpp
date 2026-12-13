@@ -107,12 +107,11 @@ Elimination aux_eliminate(const NonlinDASys &sys, const ExpansionPoint &point,
 /// Raises if the inputs of NonlinDASys::linearize are wrong.
 void aux_check_inputs(double time_step, const std::optional<Zonotope> &U, int64_t m) {
     if (!(time_step > 0 && time_step < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
-                                          std::to_string(time_step));
+        CORA_FAIL(Error::wrong_value,
+                  "time_step must be positive and finite, got " + std::to_string(time_step));
     }
     if (!(!U || m > 0)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("linearize: the system has no inputs; leave U empty"));
+        CORA_FAIL(Error::not_supported, std::string("the system has no inputs; leave U empty"));
     }
 }
 

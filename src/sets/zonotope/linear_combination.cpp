@@ -44,11 +44,11 @@ namespace {
 void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c, const Tensor &G) {
     if (!(elem_rank == 1 && Z2.elem_rank() == 1 && Z2.center().shape() == c.shape() &&
           Z2.generators().shape() == G.shape())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "linear_combination: Z2 must have the shapes of Z (center " +
-                      shape_text(c.shape()) + ", generators " + shape_text(G.shape()) + "), got " +
-                      shape_text(Z2.center().shape()) + " and " +
-                      shape_text(Z2.generators().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "Z2 must have the shapes of Z (center " +
+                                                 shape_text(c.shape()) + ", generators " +
+                                                 shape_text(G.shape()) + "), got " +
+                                                 shape_text(Z2.center().shape()) + " and " +
+                                                 shape_text(Z2.generators().shape()));
     }
 }
 

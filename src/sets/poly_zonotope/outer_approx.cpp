@@ -227,7 +227,7 @@ Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
 /// Raises if the inputs of PolyZonotope::outer_approx are wrong.
 void aux_check_inputs(double tol) {
     if (!(tol >= 0.0 && !std::isnan(tol))) {
-        CORA_FAIL(Error::wrong_value, std::string("outer_approx: tol must be nonnegative"));
+        CORA_FAIL(Error::wrong_value, std::string("tol must be nonnegative"));
     }
 }
 

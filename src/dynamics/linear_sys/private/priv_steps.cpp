@@ -65,7 +65,7 @@ BlockSets aux_integral(const LinearSys &sys, TaylorLinSys &taylor, const Blocks 
 
 // Options -----------------------------------------------------------------------------------------
 
-StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg) {
+StepAlgorithm priv_step_algorithm(const alg::LinearReach &alg) {
     // 1. the algorithm standard: its own options
     if (const auto *a = std::get_if<alg::Standard>(&alg)) {
         return {a->time_step, a->taylor_terms, a->zonotope_order, false};
@@ -75,9 +75,8 @@ StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg) {
         return {a->time_step, a->taylor_terms, alg::Standard{}.zonotope_order, true};
     }
     // 3. any other algorithm is refused
-    CORA_FAIL(Error::not_supported, std::string(op) +
-                                        ": it serves the algorithms standard and "
-                                        "wrapping_free, not " +
+    CORA_FAIL(Error::not_supported, std::string("it serves the algorithms standard and "
+                                                "wrapping_free, not ") +
                                         alg::name_of(alg));
 }
 

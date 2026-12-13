@@ -21,6 +21,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <source_location>
 #include <string>
 #include <vector>
 
@@ -45,12 +46,12 @@ inline std::string format_number(double x) {
     return buffer;
 }
 
-/// Writes `text` to the file `path`; `who` names the caller in the error.
+/// Writes `text` to the file `path`; the error is named after the caller (`where`).
 inline void write_text_file(const std::string &path, const std::string &text,
-                            const std::string &who) {
+                            const std::source_location &where = std::source_location::current()) {
     std::ofstream file(path);
     if (!file) {
-        CORA_FAIL(Error::special_error, who + ": cannot write '" + path + "'");
+        CORA_FAIL_AT(Error::special_error, "cannot write '" + path + "'", where);
     }
     file << text;
 }

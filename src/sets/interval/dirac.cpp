@@ -55,8 +55,7 @@ Tensor aux_where(const Tensor &mask, double value) {
 void aux_check_inputs(int64_t n) {
     if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
-                  "dirac: the order of the derivative must be nonnegative, got " +
-                      std::to_string(n));
+                  "the order of the derivative must be nonnegative, got " + std::to_string(n));
     }
 }
 

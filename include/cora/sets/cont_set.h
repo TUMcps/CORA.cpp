@@ -39,6 +39,7 @@
 #include <cstdint>
 #include <optional>
 #include <ostream>
+#include <source_location>
 #include <string>
 #include <utility>
 #include <vector>
@@ -329,25 +330,24 @@ S operator&(const S &A, const S &B) {
 namespace detail {
 
 /// The refusal of project_high_dim(N, proj) for a set of dimension n; the entries of every set
-/// class that has the operation raise it. `operation` names it in the message
-/// (lift has the same checks).
-void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj,
-                            const char *operation = "project_high_dim");
+/// class that has the operation raise it (lift has the same checks).
+void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj);
 
 /// The refusal of a conversion that is not ported, as an expression of the target class T, so
-/// that a delegating constructor can raise it: it never returns.
+/// that a delegating constructor can raise it: it never returns; the message names the caller.
 template <class T>
-[[noreturn]] T refuse_conversion(const std::string &message) {
-    CORA_FAIL(Error::not_supported, message);
+[[noreturn]] T
+refuse_conversion(const std::string &message,
+                  const std::source_location &where = std::source_location::current()) {
+    CORA_FAIL_AT(Error::not_supported, message, where);
 }
 
 /// Refuses a method of contains or is_intersecting other than "exact" and "approx" (a
-/// class with one algorithm answers both alike); `operation` names the predicate.
-inline void check_predicate_method(const std::string &method, const char *operation) {
+/// class with one algorithm answers both alike).
+inline void check_predicate_method(const std::string &method) {
     if (method != "exact" && method != "approx") {
-        CORA_FAIL(Error::wrong_value, std::string(operation) +
-                                          ": the method must be 'exact' or 'approx', got '" +
-                                          method + "'");
+        CORA_FAIL(Error::wrong_value,
+                  std::string("the method must be 'exact' or 'approx', got '") + method + "'");
     }
 }
 

@@ -49,9 +49,9 @@ namespace {
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotope &cz2) {
     if (!(M.ndim() >= 2 && M.shape().back() == self.dim() &&
           M.shape()[M.ndim() - 2] == cz2.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "con_intersect: M must be (" + std::to_string(cz2.dim()) + ", " +
-                      std::to_string(self.dim()) + "), got the shape " + shape_text(M.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "M must be (" + std::to_string(cz2.dim()) + ", " +
+                                                 std::to_string(self.dim()) + "), got the shape " +
+                                                 shape_text(M.shape()));
     }
 }
 

@@ -99,13 +99,12 @@ std::pair<std::vector<double>, std::vector<double>> aux_cuts(int64_t piece, int6
 /// are too many.
 void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
     if (!(splits >= 1)) {
-        CORA_FAIL(Error::wrong_value, "partition: the number of splits must be positive, got " +
-                                          std::to_string(splits));
+        CORA_FAIL(Error::wrong_value,
+                  "the number of splits must be positive, got " + std::to_string(splits));
     }
     if (!(!self.is_empty() && elem_rank == 1)) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("partition: only a nonempty interval (not a matrix) can be partitioned"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("only a nonempty interval (not a matrix) can be partitioned"));
     }
 
     // splits^n pieces
@@ -113,8 +112,8 @@ void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
     int64_t count = 1;
     for (int64_t i = 0; i < n; ++i) {
         if (!(count <= numerics::kMaxPieces / splits)) {
-            CORA_FAIL(Error::out_of_memory, "partition: " + std::to_string(splits) + "^" +
-                                                std::to_string(n) + " intervals are more than " +
+            CORA_FAIL(Error::out_of_memory, std::to_string(splits) + "^" + std::to_string(n) +
+                                                " intervals are more than " +
                                                 std::to_string(numerics::kMaxPieces));
         }
         count *= splits;

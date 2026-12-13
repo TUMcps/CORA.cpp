@@ -52,11 +52,10 @@ namespace {
 /// Raises if the inputs of EmptySet::is_intersecting are wrong.
 void aux_check_inputs(const ContSet &S, int64_t n, const Tol &tol_arg) {
     if (!(S.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S.dim()));
     }
-    check_tol(tol_arg, S.center().dtype(), "is_intersecting");
+    check_tol(tol_arg, S.center().dtype());
 }
 
 } // namespace

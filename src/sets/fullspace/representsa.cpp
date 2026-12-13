@@ -58,14 +58,13 @@ namespace {
 /// Raises if the inputs of Fullspace::representsa are wrong.
 void aux_check_inputs(const std::string &type, int64_t n, const Tol &tol) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "'" + type + "' is not a type of set that CORA knows");
     }
     if (!(n == 0 || !priv_type_in(type, {"levelSet", "polygon"}))) {
-        CORA_FAIL(Error::not_supported, "representsa: the comparison of the whole space to '" +
-                                            type + "' is not supported");
+        CORA_FAIL(Error::not_supported,
+                  "the comparison of the whole space to '" + type + "' is not supported");
     }
-    check_tol(tol, "representsa");
+    check_tol(tol);
 }
 
 } // namespace

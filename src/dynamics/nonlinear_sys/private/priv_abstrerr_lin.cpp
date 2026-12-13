@@ -94,7 +94,7 @@ void aux_check_finite(const Tensor &l) {
     for (const double v : l.data()) {
         if (!std::isfinite(v)) {
             CORA_FAIL(Error::reach_set_explosion,
-                      "cora: the Lagrange remainder exploded (the time_step may be too large)");
+                      "the Lagrange remainder exploded (the time_step may be too large)");
         }
     }
 }

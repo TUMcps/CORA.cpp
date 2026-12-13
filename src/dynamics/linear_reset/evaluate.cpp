@@ -95,17 +95,17 @@ void aux_check_inputs(const LinearReset &self, const ContSet &X, const std::opti
     if (!(X.class_id() == ClassId::zonotope || X.class_id() == ClassId::zono_bundle ||
           X.class_id() == ClassId::poly_zonotope)) {
         CORA_FAIL(Error::not_supported,
-                  "evaluate: maps a zonotope, a polynomial zonotope or a zonotope bundle, "
+                  "maps a zonotope, a polynomial zonotope or a zonotope bundle, "
                   "got a " +
                       X.class_name());
     }
     if (!(X.dim() == self.pre_state_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the reset maps " +
                                                  std::to_string(self.pre_state_dim()));
     }
     if (!(!U || !B || U->dim() == self.input_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the input set has the dimension " +
+        CORA_FAIL(Error::dimension_mismatch, "the input set has the dimension " +
                                                  std::to_string(U->dim()) + ", B has " +
                                                  std::to_string(self.input_dim()) + " columns");
     }
@@ -116,12 +116,12 @@ void aux_check_inputs(const LinearReset &self, const Tensor &x, const std::optio
                       const std::optional<Tensor> &B) {
     // points as rows (..., n), the inputs as rows (..., m) or one input (m) for all points
     if (!(x.ndim() >= 1 && x.shape().back() == self.pre_state_dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the points must be rows (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be rows (..., " +
                                                  std::to_string(self.pre_state_dim()) +
                                                  "), got the shape " + shape_text(x.shape()));
     }
     if (!(!u || !B || (u->ndim() >= 1 && u->shape().back() == self.input_dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "evaluate: the inputs must be rows (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the inputs must be rows (..., " +
                                                  std::to_string(self.input_dim()) +
                                                  "), got the shape " + shape_text(u->shape()));
     }

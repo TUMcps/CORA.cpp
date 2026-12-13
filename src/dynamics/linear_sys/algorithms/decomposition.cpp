@@ -74,7 +74,7 @@ BlockSets aux_reduce(const BlockSets &PU, const Blocks &blocks, int order) {
 /// Raises if the partition does not cover the state of the system.
 void aux_check_partition(const Decomposition &options, const LinearSys &sys) {
     if (!(options.partition.back()[1] == sys.dim() - 1)) {
-        CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
+        CORA_FAIL(Error::wrong_value, "the partition must end at the last state " +
                                           std::to_string(sys.dim() - 1) + ", got " +
                                           std::to_string(options.partition.back()[1]));
     }

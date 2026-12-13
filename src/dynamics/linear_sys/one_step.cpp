@@ -71,17 +71,17 @@ namespace {
 /// Raises if the inputs of LinearSys::one_step are wrong.
 void aux_check_inputs(const LinearSys &self, const Zonotope &X, const Zonotope &U, const Tensor &u,
                       double time_step, int taylor_terms) {
-    self.validate_step("one_step", X, time_step, taylor_terms);
+    self.validate_step(X, time_step, taylor_terms);
     // the input set and the constant input live in the state space
     if (!(U.dim() == self.dim() && u.shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "one_step: U must have the dimension " + std::to_string(self.dim()) +
-                      " and u the shape (" + std::to_string(self.dim()) + "), got " +
-                      std::to_string(U.dim()) + " and " + shape_text(u.shape()));
+                  "U must have the dimension " + std::to_string(self.dim()) + " and u the shape (" +
+                      std::to_string(self.dim()) + "), got " + std::to_string(U.dim()) + " and " +
+                      shape_text(u.shape()));
     }
     if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("one_step: it supports a single system, not a batch of matrices A"));
+                  std::string("it supports a single system, not a batch of matrices A"));
     }
 }
 

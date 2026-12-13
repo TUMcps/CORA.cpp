@@ -189,7 +189,7 @@ Tensor aux_center_chebyshev(const Polytope &P) {
 void aux_check_inputs(const std::string &method) {
     if (!(method == "chebyshev" || method == "avg")) {
         CORA_FAIL(Error::wrong_value,
-                  "center: the method must be 'chebyshev' or 'avg', got '" + method + "'");
+                  "the method must be 'chebyshev' or 'avg', got '" + method + "'");
     }
 }
 

@@ -42,7 +42,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::is_full_dim are wrong.
-void aux_check_inputs(const Tol &tol, const Tensor &Q) { check_tol(tol, Q.dtype(), "is_full_dim"); }
+void aux_check_inputs(const Tol &tol, const Tensor &Q) { check_tol(tol, Q.dtype()); }
 
 } // namespace
 

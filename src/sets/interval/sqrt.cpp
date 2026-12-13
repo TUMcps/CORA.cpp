@@ -40,7 +40,7 @@ Interval Interval::sqrt() const {
     InputChecks checks;
 
     // 1. the domain
-    priv_check_domain("sqrt", *this, 0, std::numeric_limits<double>::infinity());
+    priv_check_domain(*this, 0, std::numeric_limits<double>::infinity());
 
     // 2. increasing
     return with(inf_.sqrt(), sup_.sqrt());

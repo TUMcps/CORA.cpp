@@ -136,7 +136,7 @@ Choice aux_order(ArnoldiFloat &state, const HostMatVec &A, double dt, int64_t re
     const Choice chosen = aux_pick(aux_tries(state, A, dt, remaining, tol, first_order, step));
     if (chosen.m < 1) {
         CORA_FAIL(Error::not_converged,
-                  "Krylov: not even one step of " + std::to_string(dt) +
+                  "not even one step of " + std::to_string(dt) +
                       " meets the error bound krylov_error = " + std::to_string(tol) +
                       " with order " + std::to_string(chosen.k) + " (growth rate " +
                       std::to_string(KrylovBoundFn(state, A.quad_bound(), chosen.k).mu()) +

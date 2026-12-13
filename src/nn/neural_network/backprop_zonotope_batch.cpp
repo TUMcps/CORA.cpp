@@ -82,10 +82,10 @@ void aux_check_inputs(WeightGradients *weights, const NeuralNetwork &nn, const T
     }
     if (!(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == nn.input_dim() &&
           G.shape()[2] == nn.input_dim() && G.shape()[0] == c.shape()[0])) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "backprop_zonotope_batch: the input sets are (B, n) and (B, q, n) with n = " +
-                      std::to_string(nn.input_dim()) + ", not " + shape_text(c.shape()) + " and " +
-                      shape_text(G.shape()));
+        CORA_FAIL(
+            Error::dimension_mismatch,
+            "the input sets are (B, n) and (B, q, n) with n = " + std::to_string(nn.input_dim()) +
+                ", not " + shape_text(c.shape()) + " and " + shape_text(G.shape()));
     }
 }
 
@@ -96,8 +96,8 @@ void aux_check_gradients(const Tensor &grad_c, const ZonoPropagation &out, const
     if (!(grad_c.shape() == out.c.shape() && grad_gen.shape() == out.G.shape() &&
           (!grad_dr.defined() || (out.dr.defined() && grad_dr.shape() == out.dr.shape())))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "backprop_zonotope_batch: the output's gradients are " +
-                      shape_text(out.c.shape()) + " and " + shape_text(out.G.shape()) +
+                  "the output's gradients are " + shape_text(out.c.shape()) + " and " +
+                      shape_text(out.G.shape()) +
                       " (and the radius's, if an error has no generator), got " +
                       shape_text(grad_c.shape()) + " and " + shape_text(grad_gen.shape()));
     }

@@ -73,7 +73,7 @@ bool aux_point_holds(CompOp op, double v, double tol) {
     case CompOp::eq:
         return std::abs(v) < tol || within_tol(std::abs(v), tol);
     }
-    CORA_FAIL(Error::report_to_dev, "contains: an unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
 /// Whether the values [lo, hi] of a constraint over an interval all satisfy the comparison.
@@ -86,7 +86,7 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
     case CompOp::eq:
         return within_tol(lo, 0.0, tol) && within_tol(hi, 0.0, tol);
     }
-    CORA_FAIL(Error::report_to_dev, "contains: an unknown comparison");
+    CORA_FAIL(Error::report_to_dev, "an unknown comparison");
 }
 
 
@@ -116,21 +116,20 @@ std::vector<double> aux_point_flags(const LevelSet &L, const Tensor &points, dou
 
 /// Raises if the inputs of LevelSet::contains are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Tensor &points) {
-    check_tol(tol_arg, points.dtype(), "contains");
+    check_tol(tol_arg, points.dtype());
     if (!(is_vector(points, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the points must be (..., " + std::to_string(self.dim()) +
+                  "the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " + shape_text(points.shape()));
     }
 }
 
 /// Raises if the inputs of LevelSet::contains are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Interval &I) {
-    check_tol(tol_arg, I.inf().dtype(), "contains");
+    check_tol(tol_arg, I.inf().dtype());
     if (!(I.elem_rank() == 1 && I.inf().ndim() == 1 && I.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must be a single interval of " +
-                      std::to_string(self.dim()) + " states");
+        CORA_FAIL(Error::dimension_mismatch, "the interval must be a single interval of " +
+                                                 std::to_string(self.dim()) + " states");
     }
 }
 

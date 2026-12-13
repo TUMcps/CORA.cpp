@@ -50,10 +50,9 @@ namespace {
 
 /// Raises if the inputs of Taylm::from_zonotope are wrong.
 void aux_check_inputs(const Zonotope &Z, int max_order) {
-    priv_check_order(max_order, "Taylm::from_zonotope");
+    priv_check_order(max_order);
     if (!(Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Taylm::from_zonotope: the zonotope must not be a batch"));
+        CORA_FAIL(Error::wrong_value, std::string("the zonotope must not be a batch"));
     }
 }
 

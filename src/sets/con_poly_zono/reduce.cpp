@@ -165,7 +165,7 @@ PolyZonotope aux_reduced_zonotope(const ConPolyZono &X, const Kept &kept,
 /// Raises if the inputs of ConPolyZono::reduce are wrong.
 void aux_check_inputs(int order) {
     if (!(order >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("reduce: the order must be at least 1"));
+        CORA_FAIL(Error::wrong_value, std::string("the order must be at least 1"));
     }
 }
 

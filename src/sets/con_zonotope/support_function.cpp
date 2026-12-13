@@ -47,9 +47,9 @@ namespace {
 /// Raises if the inputs of ConZonotope::support_function_range are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &d) {
     if (!(d.ndim() == 1 && d.shape()[0] == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "support_function_range: the direction must be a vector (" +
-                      std::to_string(self.dim()) + "), got " + shape_text(d.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the direction must be a vector (" +
+                                                 std::to_string(self.dim()) + "), got " +
+                                                 shape_text(d.shape()));
     }
 }
 
@@ -65,7 +65,7 @@ Tensor ConZonotope::support_function_impl(const Tensor &d) const {
     }
     // 2. a single direction
     if (d.ndim() != 1) {
-        CORA_FAIL(Error::not_supported, "support_function: a constrained set takes one direction");
+        CORA_FAIL(Error::not_supported, "a constrained set takes one direction");
     }
     // 3. the best point
     const std::optional<PrivSupport> best = priv_support(priv_host_con_zonotope(*this), d.data());

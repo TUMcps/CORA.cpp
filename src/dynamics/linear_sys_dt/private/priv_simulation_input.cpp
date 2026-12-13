@@ -52,7 +52,7 @@ std::optional<Tensor> aux_constant(const std::optional<Tensor> &input, double t_
     if (!input || input->ndim() == 1) {
         return input;
     }
-    const int64_t K = priv_steps(time_step, t_final, "simulate") + 1;
+    const int64_t K = priv_steps(time_step, t_final) + 1;
     return input->expand_dims(1).broadcast_to(Shape{input->shape()[0], K, input->shape()[1]});
 }
 

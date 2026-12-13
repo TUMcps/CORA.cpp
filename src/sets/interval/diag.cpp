@@ -88,8 +88,7 @@ void aux_check_inputs(const Interval &self, int64_t k) {
     const int64_t rows = self.dim(1), cols = self.dim(2);
     const bool vector = rows == 1 || cols == 1;
     if (!(vector || (k < cols && -k < rows))) {
-        CORA_FAIL(Error::not_supported, "diag: the " + std::to_string(k) +
-                                            "-th diagonal of the bounds " +
+        CORA_FAIL(Error::not_supported, "the " + std::to_string(k) + "-th diagonal of the bounds " +
                                             shape_text(self.inf().shape()) + " is empty");
     }
 }

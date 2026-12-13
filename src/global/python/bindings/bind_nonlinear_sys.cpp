@@ -98,7 +98,7 @@ auto aux_init_reach(const NonlinearSys &sys, const Zonotope &R0, const std::opti
         options[item.first] = item.second;
     }
     // the options as keywords, as LinearSys.init_reach takes them
-    return sys.init_reach(R0, U, step_algorithm<alg::NonlinearReach>(alg, options, "init_reach"));
+    return sys.init_reach(R0, U, step_algorithm<alg::NonlinearReach>(alg, options));
 }
 
 /// NonlinearSys `post` for Python.
@@ -108,7 +108,7 @@ auto aux_post(const NonlinearSys &sys, const NonlinearStep &step, const std::opt
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    return sys.post(step, U, step_algorithm<alg::NonlinearReach>(alg, options, "post"));
+    return sys.post(step, U, step_algorithm<alg::NonlinearReach>(alg, options));
 }
 
 } // namespace

@@ -46,7 +46,7 @@ Interval Interval::max(const ContSet &Y) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_extremum(*this, Y, "max");
+        priv_check_extremum(*this, Y);
     }
 
     // 1. the interval
@@ -59,7 +59,7 @@ Interval Interval::max(const Tensor &Y) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        priv_check_extremum(*this, Y, "max");
+        priv_check_extremum(*this, Y);
     }
 
     // 1. the maxima

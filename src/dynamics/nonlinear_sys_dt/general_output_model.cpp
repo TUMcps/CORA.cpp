@@ -67,17 +67,14 @@ namespace {
 void aux_check_inputs(int64_t K, const Tensor &x0, int64_t n, int64_t m,
                       const std::optional<Tensor> &u) {
     if (!(K >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("general_output_model: needs at least one time point"));
+        CORA_FAIL(Error::wrong_value, std::string("needs at least one time point"));
     }
     if (!(x0.ndim() == 1 && x0.shape()[0] == n)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("general_output_model: x0 must be one state (n)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("x0 must be one state (n)"));
     }
     if (!(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
                            (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("general_output_model: u must be (m) or (K, m)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("u must be (m) or (K, m)"));
     }
 }
 

@@ -49,8 +49,8 @@ namespace {
 /// Raises if the inputs of LevelSet::gradient are wrong.
 void aux_check_inputs(const LevelSet &self, int64_t i, int64_t j) {
     if (!(i >= 0 && i < self.num_equations() && j >= 0 && j < self.dim())) {
-        CORA_FAIL(Error::wrong_value, "gradient: the constraint " + std::to_string(i) +
-                                          " and state " + std::to_string(j) + " must lie in " +
+        CORA_FAIL(Error::wrong_value, "the constraint " + std::to_string(i) + " and state " +
+                                          std::to_string(j) + " must lie in " +
                                           std::to_string(self.num_equations()) + " x " +
                                           std::to_string(self.dim()));
     }

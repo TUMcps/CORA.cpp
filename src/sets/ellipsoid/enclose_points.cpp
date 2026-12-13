@@ -65,8 +65,7 @@ std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &m
         return {radius.multiply(radius), (high + low) * 0.5};
     }
     if (method != "cov") {
-        CORA_FAIL(Error::not_supported,
-                  "enclose_points: the method '" + method + "' needs an SDP solver");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs an SDP solver");
     }
     // the sample covariance of the points, normalized by p - 1
     const Tensor deviations = points - points.mean(1, true);
@@ -133,12 +132,11 @@ Ellipsoid aux_rank_deficient(const Tensor &c, const Tensor &centered, const Tens
 /// Raises if the inputs of Ellipsoid::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points_rows, const std::string &method) {
     if (!(points_rows.defined() && points_rows.ndim() == 2 && points_rows.numel() > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("enclose_points: points must be a nonempty matrix (p, n)"));
+        CORA_FAIL(Error::wrong_value, std::string("points must be a nonempty matrix (p, n)"));
     }
     if (!(method == "cov" || method == "min-vol")) {
         CORA_FAIL(Error::wrong_value,
-                  "enclose_points: the method must be 'cov' or 'min-vol', got '" + method + "'");
+                  "the method must be 'cov' or 'min-vol', got '" + method + "'");
     }
 }
 

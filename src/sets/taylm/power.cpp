@@ -42,8 +42,7 @@ namespace {
 /// Raises if the inputs of Taylm::power are wrong.
 void aux_check_inputs(int n) {
     if (!(n >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "power: the exponent must be nonnegative, got " + std::to_string(n));
+        CORA_FAIL(Error::wrong_value, "the exponent must be nonnegative, got " + std::to_string(n));
     }
 }
 

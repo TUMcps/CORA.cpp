@@ -86,8 +86,7 @@ void aux_check_inputs(const Polytope &self, const std::string &type) {
                   std::string("Halfspace representation not computed... nothing to normalize!"));
     }
     if (!(type == "b" || type == "be" || type == "A" || type == "Ae")) {
-        CORA_FAIL(Error::wrong_value,
-                  "normalize_constraints: the type must be b, be, A or Ae, got '" + type + "'");
+        CORA_FAIL(Error::wrong_value, "the type must be b, be, A or Ae, got '" + type + "'");
     }
 }
 

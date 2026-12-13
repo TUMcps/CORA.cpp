@@ -41,12 +41,12 @@ namespace {
 /// Raises if the inputs of Capsule::stack are wrong.
 void aux_check_inputs(const std::vector<Capsule> &Cs) {
     if (!(!Cs.empty())) {
-        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one capsule"));
+        CORA_FAIL(Error::wrong_value, std::string("give at least one capsule"));
     }
     for (const Capsule &C : Cs) {
         if (!(C.c().shape() == Cs[0].c().shape())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      "stack: the capsules must have one shape, got the centers " +
+                      "the capsules must have one shape, got the centers " +
                           shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape()));
         }
     }

@@ -144,8 +144,7 @@ void aux_check_scalar(const char *name, double v) {
 /// The moment decays of Adam: below 1.
 void aux_check_decays(double beta1, double beta2) {
     if (beta1 >= 1.0 || beta2 >= 1.0) {
-        CORA_FAIL(Error::wrong_value,
-                  "optim: the moment decays beta1 and beta2 have to be below 1");
+        CORA_FAIL(Error::wrong_value, "the moment decays beta1 and beta2 have to be below 1");
     }
 }
 
@@ -158,13 +157,12 @@ void aux_check_set(const SetOptions &o) {
     aux_count_or_inf("num_init_gens", o.num_init_gens);
     if (o.poly_method != "bounds" && o.poly_method != "singh") {
         CORA_FAIL(Error::not_supported,
-                  "options.nn.train: poly_method '" + o.poly_method +
+                  "poly_method '" + o.poly_method +
                       "' is not supported; use 'bounds' or 'singh' (CORA's 'center' is "
                       "not ported)");
     }
     if (o.approx_error_order != "sequential" && o.approx_error_order != "length") {
-        CORA_FAIL(Error::not_supported, "options.nn.train: approx_error_order '" +
-                                            o.approx_error_order +
+        CORA_FAIL(Error::not_supported, "approx_error_order '" + o.approx_error_order +
                                             "' is not supported; use 'sequential' or 'length'");
     }
 }

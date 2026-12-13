@@ -100,12 +100,12 @@ Propagated aux_standard(const ReachState &state, const Tensor &e_at, const Zonot
 /// Raises if the inputs of LinearSys::post are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachState &state, const alg::LinearReach &alg) {
     // the algorithm first, then its options and the state against the system
-    const StepAlgorithm o = priv_step_algorithm("post", alg);
+    const StepAlgorithm o = priv_step_algorithm(alg);
     validate_options(alg);
-    self.validate_step("post", state.homogeneous, o.time_step, o.taylor_terms);
+    self.validate_step(state.homogeneous, o.time_step, o.taylor_terms);
     if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("post: it supports a single system, not a batch of matrices A"));
+                  std::string("it supports a single system, not a batch of matrices A"));
     }
 }
 
@@ -122,7 +122,7 @@ ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) 
     }
 
     // 1. the algorithm and its options
-    const StepAlgorithm o = priv_step_algorithm("post", alg);
+    const StepAlgorithm o = priv_step_algorithm(alg);
     // 2. the powers of A
     TaylorLinSys taylor(A());
     // 3. the propagation matrix of the step

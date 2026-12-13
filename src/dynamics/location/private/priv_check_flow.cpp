@@ -186,7 +186,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
         const Tensor P = a.eye_like(a.shape()[0]) - a.matmul(a.matrix_transpose());
         const Tensor c = P.matmul(S->center().expand_dims(-1)) + a * d;
         if (a.matrix_transpose()
-                .matmul(priv_flow_at(loc, c.squeeze(-1), U_state, "checkFlow").expand_dims(-1))
+                .matmul(priv_flow_at(loc, c.squeeze(-1), U_state).expand_dims(-1))
                 .item() > 0) {
             return true;
         }
@@ -196,7 +196,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
         return aux_nonlinear_flow_bound(*sys, a, R, U_state) > 0;
     }
     // a linear flow is tested on each zonotope of the set
-    const Tensor &A = priv_flow_matrix(loc, "checkFlow");
+    const Tensor &A = priv_flow_matrix(loc);
     const Tensor P = A.eye_like() - a.matmul(a.matrix_transpose());
     const int64_t n = A.shape()[0];
     const std::vector<double> flow = A.data(), uc = U_state.center().data(), nv = a.data();
@@ -259,8 +259,7 @@ bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double out
                           const Zonotope &U_state) {
     const auto *sys = std::get_if<NonlinearSys>(&loc.flow());
     if (sys == nullptr) {
-        CORA_FAIL(Error::not_supported,
-                  "checkFlow: a level set guard is supported for a nonlinear flow only");
+        CORA_FAIL(Error::not_supported, "a level set guard is supported for a nonlinear flow only");
     }
     if (aux_level_flow_at(*sys, guard, outside, S->center(), U_state) > 0) {
         return true;
@@ -322,8 +321,7 @@ std::vector<Set> priv_check_flow(const Location &loc, const LevelSet &guard,
                                  const std::vector<Set> &R, const Zonotope &U_state) {
     // 1. refused unless the guard is one constraint
     if (guard.num_equations() != 1) {
-        CORA_FAIL(Error::not_supported,
-                  "checkFlow: a level set guard needs exactly one constraint");
+        CORA_FAIL(Error::not_supported, "a level set guard needs exactly one constraint");
     }
     // 2. the orientation of the guard by the first set
     const double outside = aux_outside(loc, guard, R.front());

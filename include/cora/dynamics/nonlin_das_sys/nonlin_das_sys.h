@@ -203,7 +203,7 @@ class NonlinDASys : public ContDynamics {
                                                      const Tensor &u) const;
 
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
-    void validate_state(const char *op, const Tensor &x, const Tensor &y) const;
+    void validate_state(const Tensor &x, const Tensor &y) const;
 
   protected:
     // Implementation of ContDynamics --------------------------------------------------------------

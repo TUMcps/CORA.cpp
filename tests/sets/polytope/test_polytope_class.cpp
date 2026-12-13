@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -20,6 +20,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
@@ -190,6 +191,51 @@ void the_forms_agree(const std::string &b) {
     }
 }
 
+/// The operations refuse a batch where they take a single polytope, and wrong arguments; each
+/// message names the operation the user called.
+void operations_refuse() {
+    // a polytope (a triangle), a batch of three halfspaces and a batch of zonotopes
+    const Polytope P(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}), Tensor({0.0, 0.0, 1.0}));
+    const Polytope B(Tensor::ones({3, 1, 2}), Tensor::ones({3, 1}));
+    const Zonotope Z(Tensor::zeros({3, 2}), Tensor::ones({3, 1, 2}));
+    Rng rng(1);
+    // a call with the checks off reaches the operation's own refusal
+    const auto unchecked = [](auto f) {
+        return [f] {
+            const ChecksScope off(false);
+            f();
+        };
+    };
+    const Error::Id no = Error::not_supported;
+    test::refuses_all({
+        {"an unknown compaction unchecked", unchecked([&] { P.compact("bogus"); }),
+         Error::wrong_value, "Polytope.compact"},
+        {"complement of a batch", [&] { B.complement(); }, no, "Polytope.complement"},
+        {"contains a batch of zonotopes", [&] { P.contains(Z); }, no, "Polytope.contains"},
+        // distance of a batch, and the cases below it
+        {"distance of a batch", [&] { B.distance(P); }, no, "Polytope.distance"},
+        {"no constraints", [&] { Polytope::generate_random(rng, 2, 0); }, Error::wrong_value,
+         "Polytope.generate_random"},
+        {"is_full_dim of a batch", [&] { B.is_full_dim(); }, no, "Polytope.is_full_dim"},
+        {"is_intersecting of a batch", [&] { B.is_intersecting(P); }, no,
+         "Polytope.is_intersecting"},
+        {"points in a batch", [&] { B.is_intersecting(Tensor({0.0, 0.0})); }, no,
+         "Polytope.is_intersecting"},
+        {"isequal with a matrix as the point", [&] { P.isequal(Tensor({{0.0, 0.0}})); },
+         Error::dimension_mismatch, "Polytope.isequal"},
+        {"isequal of a batch", [&] { B.isequal(P); }, no, "Polytope.isequal"},
+        {"less_equal of a batch", [&] { B.less_equal(P); }, no, "Polytope.less_equal"},
+        // plus of halfspace batches, and the cases below it
+        {"plus of halfspace batches", [&] { B.plus(P); }, no, "Polytope.plus"},
+        {"zonotope of a batch", [&] { B.zonotope(); }, no, "Polytope.zonotope"},
+        {"project on no dimension", [&] { P.project({}); }, Error::wrong_value, "Polytope.project"},
+        {"rand_point of a batch", [&] { B.rand_point(2, "standard"); }, no, "Polytope.rand_point"},
+        {"set_difference of a batch", [&] { B.set_difference(P); }, no, "Polytope.set_difference"},
+        {"vertices of a batch", [&] { B.vertices(); }, no, "ContSet.vertices"},
+        {"zono_bundle of a batch", [&] { B.zono_bundle(); }, no, "Polytope.zono_bundle"},
+    });
+}
+
 } // namespace
 
 
@@ -204,6 +250,7 @@ int main() {
         the_forms_agree(b);
     });
     refusals();
+    operations_refuse();
     return test::finish("polytope class");
 }
 

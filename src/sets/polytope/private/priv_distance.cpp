@@ -230,7 +230,7 @@ Row aux_residual(const Columns &E, const Row &f, const Row &u) {
 double aux_shift_norm(const Row &r, std::size_t n) {
     const double last = -r[n];
     if (std::abs(last) <= numerics::kPolytopeRank) {
-        CORA_FAIL(Error::solver_issue, "Polytope: the least-distance program found no solution");
+        CORA_FAIL(Error::solver_issue, "the least-distance program found no solution");
     }
     double norm = 0.0;
     for (std::size_t i = 0; i < n; ++i) {

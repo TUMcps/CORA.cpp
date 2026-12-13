@@ -66,7 +66,7 @@ ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t ac
     : capacity_(capacity), generator_(torch::make_generator<torch::CPUGeneratorImpl>(seed)) {
     // 1. fail for an empty buffer
     if (!(capacity > 0 && observation_dim > 0 && action_dim > 0 && gens >= 0)) {
-        CORA_FAIL(Error::wrong_value, std::string("ReplayBuffer: sizes must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("sizes must be positive"));
     }
     // 2. the states
     state_ = torch::empty(aux_shape(capacity, {observation_dim}), options);

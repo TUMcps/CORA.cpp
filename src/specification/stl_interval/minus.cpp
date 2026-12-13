@@ -52,8 +52,7 @@ StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
 /// Raises if the inputs of StlInterval::minus are wrong.
 void aux_check_inputs(const Interval &J) {
     if (!(J.inf().numel() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("minus: the Interval must be one-dimensional"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the Interval must be one-dimensional"));
     }
 }
 

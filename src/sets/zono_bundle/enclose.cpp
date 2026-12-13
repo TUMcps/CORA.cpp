@@ -69,7 +69,7 @@ void aux_check_matrix(const ZonoBundle &bundle, const Tensor &M) {
         return;
     }
     CORA_FAIL(Error::dimension_mismatch,
-              "enclose: M must be square of the dimension " + std::to_string(bundle.dim()) +
+              "M must be square of the dimension " + std::to_string(bundle.dim()) +
                   " of the bundle, got the shape " + shape_text(M.shape()));
 }
 
@@ -78,10 +78,9 @@ void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
     if (S.parallel_sets() == bundle.parallel_sets()) {
         return;
     }
-    CORA_FAIL(Error::wrong_value,
-              "enclose: the bundles must have the same number of zonotopes, got " +
-                  std::to_string(bundle.parallel_sets()) + " and " +
-                  std::to_string(S.parallel_sets()));
+    CORA_FAIL(Error::wrong_value, "the bundles must have the same number of zonotopes, got " +
+                                      std::to_string(bundle.parallel_sets()) + " and " +
+                                      std::to_string(S.parallel_sets()));
 }
 
 
@@ -110,7 +109,7 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor 
 Zonotope aux_box_zonotope(const ZonoBundle &S) {
     const Interval box = S.interval();
     if (!(!box.is_empty())) {
-        CORA_FAIL(Error::not_supported, std::string("enclose: the second bundle is empty"));
+        CORA_FAIL(Error::not_supported, std::string("the second bundle is empty"));
     }
     return box.zonotope();
 }

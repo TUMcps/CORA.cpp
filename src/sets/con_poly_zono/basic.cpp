@@ -28,7 +28,7 @@ namespace cora::sets {
 // Refuses: random points of a constrained polynomial zonotope are not ported.
 Tensor ConPolyZono::rand_point_impl(int64_t, Rng &) const {
     CORA_FAIL(Error::not_supported,
-              "rand_point: a point of a constrained polynomial zonotope needs a solution of the "
+              "a point of a constrained polynomial zonotope needs a solution of the "
               "polynomial constraints (CORA's randPoint_ is not ported)");
 }
 

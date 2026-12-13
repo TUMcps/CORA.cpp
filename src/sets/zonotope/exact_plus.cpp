@@ -49,13 +49,12 @@ namespace {
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank,
                       const std::optional<int64_t> &k) {
     if (!(Z2.dim() == self.dim() && elem_rank == 1 && Z2.elem_rank() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch, "exact_plus: the zonotopes differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
     }
     if (!(!k || *k >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  "exact_plus: k must be nonnegative, got " + std::to_string(*k));
+        CORA_FAIL(Error::wrong_value, "k must be nonnegative, got " + std::to_string(*k));
     }
 }
 

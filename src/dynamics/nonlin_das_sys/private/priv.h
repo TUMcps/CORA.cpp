@@ -70,7 +70,7 @@ inline Tensor priv_dae_input(const ReachProblem<> &problem, const Tensor &like, 
     }
     const int64_t steps = problem.input->shape()[0];
     if (k >= steps && steps != 1) {
-        CORA_FAIL(Error::dimension_mismatch, "reach: input has " + std::to_string(steps) +
+        CORA_FAIL(Error::dimension_mismatch, "input has " + std::to_string(steps) +
                                                  " rows, one per step, and step " +
                                                  std::to_string(k + 1) + " has none");
     }

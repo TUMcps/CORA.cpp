@@ -291,7 +291,7 @@ void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) 
         }
         break;
     default:
-        CORA_FAIL(Error::report_to_dev, "Figure::svg: unknown layer kind; this is a bug in Figure");
+        CORA_FAIL(Error::report_to_dev, "unknown layer kind; this is a bug in Figure");
     }
 }
 
@@ -691,7 +691,7 @@ std::string Figure::svg() const {
 
 void Figure::save(const std::string &path) const {
     // 1. the picture in a file
-    write_text_file(path, svg(), "Figure::save");
+    write_text_file(path, svg());
 }
 
 // The cells side by side; a shared axis has the union of its cells' limits, labels on the last row.
@@ -716,7 +716,7 @@ std::string FigureGrid::svg() const {
 
 void FigureGrid::save(const std::string &path) const {
     // 1. the picture in a file
-    write_text_file(path, svg(), "FigureGrid::save");
+    write_text_file(path, svg());
 }
 
 } // namespace cora::plotting

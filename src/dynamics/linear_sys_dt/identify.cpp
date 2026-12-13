@@ -104,11 +104,10 @@ void aux_check_inputs(const Trajectory &trajectories, const std::optional<double
                       const Alg &alg) {
     validate_options(alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("identify: needs states at two or more time points"));
+        CORA_FAIL(Error::wrong_value, std::string("needs states at two or more time points"));
     }
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
-        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("time_step must be positive"));
     }
 }
 

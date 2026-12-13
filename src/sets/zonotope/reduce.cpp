@@ -63,13 +63,12 @@ namespace {
 void aux_check_inputs(const Zonotope &self, int order) {
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+                  "the zonotope order must be at least 1, got " + std::to_string(order));
     }
     // a matrix zonotope as its stacked matrices, back column by column
     const bool reduced = self.nr_generators() > order * self.dim();
     if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("reduce: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
 }
 

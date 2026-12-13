@@ -53,7 +53,7 @@ void aux_check_inputs(const torch::Tensor &observation, const torch::Tensor &noi
     if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim() && noise.dim() == 2 &&
           noise.size(0) == observation.size(0) && noise.size(1) == actor.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string("Agent::explore: the observations are (N, n) and the noise (N, m)"));
+                  std::string("the observations are (N, n) and the noise (N, m)"));
     }
 }
 

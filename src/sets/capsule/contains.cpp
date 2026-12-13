@@ -62,18 +62,16 @@ namespace {
 // Sets --------------------------------------------------------------------------------------------
 
 /// Raises if the set is refused: another dimension, or a zonotope with too many corners.
-void aux_check_zonotope(const Capsule &C, const Zonotope &Z, const char *operation) {
+void aux_check_zonotope(const Capsule &C, const Zonotope &Z) {
     if (Z.dim() != C.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("the sets differ in dimension, " + std::to_string(C.dim()) + " and " +
-                       std::to_string(Z.dim())));
+                  ("the sets differ in dimension, " + std::to_string(C.dim()) + " and " +
+                   std::to_string(Z.dim())));
     }
     if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
-                  std::string(operation) + ": " +
-                      (std::string("a set of more than 12 generators has too many corners to "
-                                   "test one by one")));
+                  (std::string("a set of more than 12 generators has too many corners to "
+                               "test one by one")));
     }
 }
 
@@ -94,35 +92,34 @@ Tensor aux_points_inside(const Capsule &C, const Tensor &p, double tol) {
 
 /// Raises if the inputs of Capsule::contains are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Tensor &p) {
-    check_tol(tol_arg, cc.dtype(), "contains");
-    priv_check_points(self, p, "contains");
+    check_tol(tol_arg, cc.dtype());
+    priv_check_points(self, p);
 }
 
 /// Raises if the inputs of Capsule::contains are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Capsule &S) {
-    check_tol(tol_arg, cc.dtype(), "contains");
-    priv_check_capsules(self, S, "contains");
+    check_tol(tol_arg, cc.dtype());
+    priv_check_capsules(self, S);
 }
 
 /// Raises if the inputs of Capsule::contains are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
                       const Zonotope &Z) {
-    check_tol(tol_arg, cc.dtype(), "contains");
-    aux_check_zonotope(self, Z, "contains");
+    check_tol(tol_arg, cc.dtype());
+    aux_check_zonotope(self, Z);
 }
 
 /// Raises if the inputs of Capsule::contains are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
                       const Interval &I) {
-    check_tol(tol_arg, cc.dtype(), "contains");
+    check_tol(tol_arg, cc.dtype());
     if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must have column bounds of dimension " +
-                      std::to_string(self.dim()) + ", got the shape " +
-                      shape_text(I.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the interval must have column bounds of dimension " +
+                                                 std::to_string(self.dim()) + ", got the shape " +
+                                                 shape_text(I.inf().shape()));
     }
     if (!I.is_empty()) {
-        aux_check_zonotope(self, I.zonotope(), "contains");
+        aux_check_zonotope(self, I.zonotope());
     }
 }
 

@@ -269,7 +269,7 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
         if (!(a != Activation::softplus && a != Activation::root &&
               a != Activation::inv_sqrt_root && a != Activation::group_sort)) {
             CORA_FAIL(Error::not_supported,
-                      std::string("verify: softplus, root, inv_sqrt_root and group_sort "
+                      std::string("softplus, root, inv_sqrt_root and group_sort "
                                   "layers are not in the verifier's activations"));
         }
     }
@@ -277,9 +277,9 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
     // the intervals have the input dimension, the polytopes the output dimension
     if (!(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
           property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "verify: the intervals must be (C, " + std::to_string(n_in) + "), got " +
-                      shape_text(property.lo.shape()) + " and " + shape_text(property.hi.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the intervals must be (C, " + std::to_string(n_in) +
+                                                 "), got " + shape_text(property.lo.shape()) +
+                                                 " and " + shape_text(property.hi.shape()));
     }
 
     if (!(property.A.ndim() == 3 && property.A.shape()[2] == n_out && property.b.ndim() == 2 &&
@@ -287,7 +287,7 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
           property.b.shape()[1] == property.A.shape()[1] &&
           int64_t(property.poly_case.size()) == property.A.shape()[0])) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "verify: the polytopes must be A (P, K, " + std::to_string(n_out) +
+                  "the polytopes must be A (P, K, " + std::to_string(n_out) +
                       ") and b (P, K) with a case each, got " + shape_text(property.A.shape()) +
                       " and " + shape_text(property.b.shape()));
     }
@@ -297,13 +297,13 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
 
     for (const int64_t k : property.poly_case) {
         if (!(k >= 0 && k < C)) {
-            CORA_FAIL(Error::wrong_value, "verify: a polytope of the case " + std::to_string(k) +
-                                              " of " + std::to_string(C) + " cases");
+            CORA_FAIL(Error::wrong_value, "a polytope of the case " + std::to_string(k) + " of " +
+                                              std::to_string(C) + " cases");
         }
     }
 
     if (!(timeout >= 0 && !std::isnan(timeout))) {
-        CORA_FAIL(Error::wrong_value, std::string("verify: the timeout must not be negative"));
+        CORA_FAIL(Error::wrong_value, std::string("the timeout must not be negative"));
     }
 }
 

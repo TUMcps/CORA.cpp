@@ -61,16 +61,15 @@ namespace {
 void aux_check_inputs(int64_t initial_order, int64_t max_order, const Interval &A,
                       const Interval &initial_power) {
     if (!(initial_order >= 1)) {
-        CORA_FAIL(Error::wrong_value, "powers: the initial order must be at least 1, got " +
-                                          std::to_string(initial_order));
+        CORA_FAIL(Error::wrong_value,
+                  "the initial order must be at least 1, got " + std::to_string(initial_order));
     }
     if (!(max_order <= initial_order || (A.inf().size(-2) == A.inf().size(-1) &&
                                          initial_power.inf().size(-1) == A.inf().size(-2)))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "powers: A must be square and the initial power must have " +
-                      std::to_string(A.inf().size(-2)) + " columns, got " +
-                      shape_text(A.inf().shape()) + " and " +
-                      shape_text(initial_power.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "A must be square and the initial power must have " +
+                                                 std::to_string(A.inf().size(-2)) +
+                                                 " columns, got " + shape_text(A.inf().shape()) +
+                                                 " and " + shape_text(initial_power.inf().shape()));
     }
 }
 

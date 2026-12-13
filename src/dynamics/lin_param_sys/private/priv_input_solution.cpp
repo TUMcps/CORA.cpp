@@ -96,7 +96,7 @@ Interval aux_input_tie(const LinParamSys &sys, const LinParamSeries &series, dou
     if (epsilon >= 1) {
         // the remainder has no bound (cora-differences.md)
         CORA_FAIL(Error::reach_set_explosion,
-                  "priv_inputTie: Taylor order not high enough (norm(A) r / (taylor_terms + 2) = " +
+                  "Taylor order not high enough (norm(A) r / (taylor_terms + 2) = " +
                       std::to_string(epsilon) +
                       " >= 1); the curvature of the constant input is "
                       "unbounded");

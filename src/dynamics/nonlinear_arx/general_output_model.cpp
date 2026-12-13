@@ -192,13 +192,12 @@ void aux_recursion(Run &r, const Tensor &Y0, const NonlinearSys &f, const std::o
 /// Raises if the inputs of NonlinearARX::general_output_model are wrong.
 void aux_check_inputs(int64_t K, int64_t p, int64_t q, const Tensor &y0) {
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value, "general_output_model: needs at least the " +
-                                          std::to_string(p) + " given time points");
+        CORA_FAIL(Error::wrong_value,
+                  "needs at least the " + std::to_string(p) + " given time points");
     }
     // one run: the initial window is (p, q)
     if (!(priv_arx_initial(y0, p, q).shape()[0] == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("general_output_model: one run: y0 must be (p, q)"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("one run: y0 must be (p, q)"));
     }
 }
 

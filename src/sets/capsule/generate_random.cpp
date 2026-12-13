@@ -56,20 +56,18 @@ namespace {
 void aux_check_inputs(const std::optional<int64_t> &dimension, const std::optional<Tensor> &center,
                       const std::optional<double> &radius) {
     if (!(!dimension || *dimension >= 1)) {
-        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
-                                          std::to_string(*dimension));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1, got " + std::to_string(*dimension));
     }
     if (!(!center || center->ndim() >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("generate_random: the center must be a vector (..., n)"));
+        CORA_FAIL(Error::wrong_value, std::string("the center must be a vector (..., n)"));
     }
     if (!(!(dimension && center) || center->size(-1) == *dimension)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("generate_random: the center and the dimension differ"));
+        CORA_FAIL(Error::dimension_mismatch, std::string("the center and the dimension differ"));
     }
     if (!(!radius || *radius >= 0.0)) {
         CORA_FAIL(Error::wrong_value,
-                  "generate_random: the radius must be nonnegative, got " + format_number(*radius));
+                  "the radius must be nonnegative, got " + format_number(*radius));
     }
 }
 

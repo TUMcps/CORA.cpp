@@ -52,13 +52,12 @@ namespace {
 /// Raises if the inputs of aux_checked are wrong.
 void aux_check_inputs(int64_t q, int64_t m, int64_t p, double time_step) {
     if (!(q >= 1 && m >= 0 && p >= 1)) {
-        CORA_FAIL(
-            Error::wrong_input_in_constructor,
-            std::string("nonlinearARX: needs q >= 1 outputs, m >= 0 inputs and order p >= 1"));
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("needs q >= 1 outputs, m >= 0 inputs and order p >= 1"));
     }
     if (!(time_step > 0 && std::isfinite(time_step))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("nonlinearARX: the sampling time must be positive"));
+                  std::string("the sampling time must be positive"));
     }
 }
 

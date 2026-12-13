@@ -39,7 +39,7 @@ auto aux_default_tol(const std::string &dtype) {
 auto aux_backend(const std::string &backend) {
 #ifndef CORACPP_PYTHON_TORCH
     if (backend.substr(0, backend.find_first_of(":,")) == "torch") {
-        CORA_FAIL(Error::install, "cora: this build of the Python package has no torch; "
+        CORA_FAIL(Error::install, "this build of the Python package has no torch; "
                                   "use cora.backend('eigen')");
     }
 #endif

@@ -59,30 +59,29 @@ namespace {
 
 /// Raises if the inputs of Fullspace::contains are wrong.
 void aux_check_inputs(const Tol &tol, const ContSet &S, int64_t n) {
-    check_tol(tol, "contains");
+    check_tol(tol);
     if (!(S.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S.dim()));
     }
     if (!(n > 0)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("contains: the containment check for R^0 is not supported"));
+                  std::string("the containment check for R^0 is not supported"));
     }
 }
 
 /// Raises if the inputs of Fullspace::contains are wrong.
 void aux_check_inputs(const Tol &tol, const Tensor &p, const std::string &method, int64_t n) {
-    detail::check_predicate_method(method, "contains");
-    check_tol(tol, p.dtype(), "contains");
+    detail::check_predicate_method(method);
+    check_tol(tol, p.dtype());
     if (!is_vector(p, n)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the points must be (..., " + std::to_string(n) +
-                      "), one per row, got the shape " + shape_text(p.shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " + std::to_string(n) +
+                                                 "), one per row, got the shape " +
+                                                 shape_text(p.shape()));
     }
     if (!(n > 0)) {
         CORA_FAIL(Error::not_supported,
-                  std::string("contains: the containment check for R^0 is not supported"));
+                  std::string("the containment check for R^0 is not supported"));
     }
 }
 

@@ -65,10 +65,10 @@ namespace {
 void aux_check_inputs(const ZonoBundle &bundle, const Tensor &other, const std::string &method) {
     if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value,
-                  "is_intersecting: the method must be 'exact' or 'approx', got '" + method + "'");
+                  "the method must be 'exact' or 'approx', got '" + method + "'");
     }
-    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1), "is_intersecting");
-    priv_check_batch(other, "is_intersecting");
+    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1));
+    priv_check_batch(other);
 }
 
 
@@ -77,7 +77,7 @@ void aux_check_inputs(const ZonoBundle &bundle, const Tensor &other, const std::
 /// Raises if the inputs of ZonoBundle::is_intersecting are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const ZonoBundle &S, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "is_intersecting");
+    check_tol(tol_arg, Z.front().center().dtype());
     // the operand's first member is the shape to compare with
     const Tensor other = (S.zonotopes().front()).center().expand_dims(-1);
     priv_check_operand(self, S.dim(), other, "is_intersecting");
@@ -87,7 +87,7 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 /// Raises if the inputs of ZonoBundle::is_intersecting are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z_,
                       const Zonotope &Z, const std::string &method) {
-    check_tol(tol_arg, Z_.front().center().dtype(), "is_intersecting");
+    check_tol(tol_arg, Z_.front().center().dtype());
     priv_check_operand(self, Z.dim(), Z.center().expand_dims(-1), "is_intersecting");
     aux_check_inputs(self, Z.center().expand_dims(-1), method);
 }
@@ -95,7 +95,7 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 /// Raises if the inputs of ZonoBundle::is_intersecting are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
                       const Interval &I, const std::string &method) {
-    check_tol(tol_arg, Z.front().center().dtype(), "is_intersecting");
+    check_tol(tol_arg, Z.front().center().dtype());
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "is_intersecting");
     aux_check_inputs(self, I.inf().expand_dims(-1), method);
 }

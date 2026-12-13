@@ -10,8 +10,8 @@
 // priv_general_output_time_varying gives the general output matrices of a linearized run.
 //
 // Syntax:
-//           ConformSuite s = priv_conform_suite(suite, problem, dims, like, "conform");
-//           ConformData d = priv_conform_data(priv_conform_setup(sys, suite, problem, "conform"));
+//           ConformSuite s = priv_conform_suite(suite, problem, dims, like);
+//           ConformData d = priv_conform_data(priv_conform_setup(sys, suite, problem));
 //
 // See also: conform, isconform, priv_conform_white
 //
@@ -74,14 +74,14 @@ std::optional<Tensor> aux_columns(const std::vector<std::optional<Tensor>> &part
 /// The nominal inputs (M, K, m + extra): the given ones padded with zeros to m components and K
 /// time points, then zeros for w and v.
 Tensor aux_inputs(const Trajectory &suite, const Tensor &like, int64_t M, int64_t K, int64_t m,
-                  int64_t extra, const std::string &name) {
+                  int64_t extra) {
     Tensor u = like.zeros_like(Shape{M, K, m + extra});
     if (m == 0 || !suite.u()) {
         return u;
     }
     if (suite.u()->shape()[2] > m) {
         CORA_FAIL(Error::dimension_mismatch,
-                  name + ": the test inputs have more components than the system");
+                  std::string("the test inputs have more components than the system"));
     }
     // the given inputs, padded with zeros to m components and K time points
     Tensor given = suite.u()->slice(1, 0, std::min(K, suite.u()->shape()[1]));
@@ -97,44 +97,41 @@ Tensor aux_inputs(const Trajectory &suite, const Tensor &like, int64_t M, int64_
 
 /// Refuses a conformance problem whose sets, test cases or sampling time do not fit the system.
 void aux_check_suite(const Trajectory &suite, const ReachProblem<> &problem,
-                     const ConformDims &dims, const std::optional<Tensor> &x0, const char *op) {
-    const std::string name = op;
+                     const ConformDims &dims, const std::optional<Tensor> &x0) {
     const int64_t n = dims.n, p = dims.p, m = dims.m;
     if (!problem.initial_set || problem.initial_set->dim() != n) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  name + ": the initial set R0 of the states is required");
+        CORA_FAIL(Error::dimension_mismatch, "the initial set R0 of the states is required");
     }
     if (problem.input_set && problem.input_set->dim() != m) {
-        CORA_FAIL(Error::dimension_mismatch, name + ": U must have the input dimension");
+        CORA_FAIL(Error::dimension_mismatch, "U must have the input dimension");
     }
     if ((!x0 && !suite.x()) || !suite.y()) {
-        CORA_FAIL(Error::wrong_value,
-                  name + ": the test cases need the initial states and outputs");
+        CORA_FAIL(Error::wrong_value, "the test cases need the initial states and outputs");
     }
     // the test cases: dimensions and sampling time
     if (suite.y()->shape()[3] != p || (!x0 && suite.x()->shape()[3] != n)) {
-        CORA_FAIL(Error::dimension_mismatch, name + ": the test cases have other dimensions");
+        CORA_FAIL(Error::dimension_mismatch, "the test cases have other dimensions");
     }
     if (suite.num_steps() > 1 &&
         std::abs(suite.time_step() - dims.time_step) > numerics::kSamplingMatch) {
-        CORA_FAIL(Error::wrong_value, name + ": the test cases have another sampling time (" +
+        CORA_FAIL(Error::wrong_value, "the test cases have another sampling time (" +
                                           std::to_string(suite.time_step()) + ")");
     }
     const std::optional<Zonotope> &W = problem.disturbance_set, &V = problem.noise_set;
     if (W && W->dim() != dims.r) {
-        CORA_FAIL(Error::dimension_mismatch, name + ": W must have the columns of E");
+        CORA_FAIL(Error::dimension_mismatch, "W must have the columns of E");
     }
     if (V && V->dim() != dims.s) {
-        CORA_FAIL(Error::dimension_mismatch, name + ": V must have the columns of F");
+        CORA_FAIL(Error::dimension_mismatch, "V must have the columns of F");
     }
 }
 
 /// The number of time points of the test cases, at most those of the final time of the problem.
 int64_t aux_time_points(const Trajectory &suite, const ReachProblem<> &problem,
-                        const ConformDims &dims, const char *op) {
+                        const ConformDims &dims) {
     int64_t K = suite.num_steps();
     if (problem.t_final > 0 && std::isfinite(problem.t_final)) {
-        K = std::min(K, priv_steps(dims.time_step, problem.t_final, op) + 1);
+        K = std::min(K, priv_steps(dims.time_step, problem.t_final) + 1);
     }
     return K;
 }
@@ -167,12 +164,12 @@ std::optional<Zonotope> aux_joint_input_set(const ReachProblem<> &problem, const
 
 /// The nominal data of the test cases: the initial states, the outputs and the inputs.
 void aux_nominal_data(ConformSuite &s, const Trajectory &suite, const std::optional<Tensor> &x0,
-                      const Tensor &like, const char *op) {
+                      const Tensor &like) {
     const int64_t M = suite.num_trajectories(), K = s.K;
     s.x0 = x0 ? *x0 : suite.initial_state();
     s.y = suite.y()->slice(2, 0, K);
     if (s.m + s.r + s.s > 0) {
-        s.u = aux_inputs(suite, like, M, K, s.m, s.r + s.s, op);
+        s.u = aux_inputs(suite, like, M, K, s.m, s.r + s.s);
     }
 }
 
@@ -374,10 +371,10 @@ Tensor aux_group_flags(const ConformData &data, int64_t k, int64_t mg, Tol tol) 
 // The Suite ---------------------------------------------------------------------------------------
 
 ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
-                                const ConformDims &dims, const Tensor &like, const char *op,
+                                const ConformDims &dims, const Tensor &like,
                                 const std::optional<Tensor> &x0) {
     // 1. the sets, the test cases and the sampling time fit the system
-    aux_check_suite(suite, problem, dims, x0, op);
+    aux_check_suite(suite, problem, dims, x0);
     // 2. the suite starts with the initial set
     ConformSuite s{.X0 = *problem.initial_set};
     // 3. the numbers of inputs, disturbances and noises
@@ -385,11 +382,11 @@ ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &p
     s.r = problem.disturbance_set ? dims.r : 0;
     s.s = problem.noise_set ? dims.s : 0;
     // 4. the time points of the test cases, up to the final time
-    s.K = aux_time_points(suite, problem, dims, op);
+    s.K = aux_time_points(suite, problem, dims);
     // 5. U' = U x W x V, the zero set standing in for an absent U of a system with inputs
     s.U = aux_joint_input_set(problem, like, dims.m);
     // 6. the nominal data of the test cases
-    aux_nominal_data(s, suite, x0, like, op);
+    aux_nominal_data(s, suite, x0, like);
     // 7. the suite
     return s;
 }
@@ -398,7 +395,7 @@ ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &p
 // The Augmented Problem ---------------------------------------------------------------------------
 
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
-                                const ReachProblem<> &problem, const char *op) {
+                                const ReachProblem<> &problem) {
     // 1. the dimensions of the system
     const int64_t n = sys.dim(), p = sys.output_dim(), m = sys.input_dim();
     // 2. W and V: their matrices, or the identity when the system has none
@@ -411,7 +408,7 @@ ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
                            .s = F ? F->shape()[1] : 0,
                            .time_step = sys.time_step()};
     // 4. the suite of the test cases
-    ConformSuite s = priv_conform_suite(suite, problem, dims, sys.A(), op);
+    ConformSuite s = priv_conform_suite(suite, problem, dims, sys.A());
     // 5. the augmented matrices B' = [B E 0] and D' = [D 0 F]
     const auto [B, D] = aux_augmented_matrices(sys, E, F, s);
     // 6. the system with the disturbance and the noise as inputs

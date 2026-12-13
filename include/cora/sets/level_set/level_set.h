@@ -120,7 +120,7 @@ class LevelSet : public detail::DimensionSet {
 
     /// Whether the level set contains each of the points, by the method.
     Mask contains(const Tensor &points, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(points, tol);
     }
 
@@ -131,7 +131,7 @@ class LevelSet : public detail::DimensionSet {
 
     /// Whether the level set contains the interval I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(I, tol);
     }
 
@@ -156,7 +156,7 @@ class LevelSet : public detail::DimensionSet {
     /// Whether the level set intersects the set S, by the method.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
 

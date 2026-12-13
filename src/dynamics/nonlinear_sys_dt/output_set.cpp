@@ -161,8 +161,7 @@ Zonotope aux_error(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
 /// Raises if the inputs of NonlinearSysDT::output_set of the reachable sets are wrong.
 void aux_check_inputs(const ReachSet<> &R) {
     if (!(!R.time_point.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("output_set: the reachable set has no time points"));
+        CORA_FAIL(Error::wrong_value, std::string("the reachable set has no time points"));
     }
 }
 
@@ -211,7 +210,7 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_sets("output_set", R, U);
+        validate_sets(R, U);
         validate_options(alg);
     }
 

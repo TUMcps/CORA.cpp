@@ -108,12 +108,11 @@ torch::Tensor aux_times(const EnvOptions &options, int64_t step_number, int64_t 
 void aux_check_step(const torch::Tensor &state, const torch::Tensor &action,
                     const EnvOptions &options, int64_t inputs) {
     if (!(state.defined())) {
-        CORA_FAIL(Error::wrong_value, std::string("CtrlEnvironment::step: call reset first"));
+        CORA_FAIL(Error::wrong_value, std::string("call reset first"));
     }
     if (!(action.dim() == 2 && action.size(0) == options.num_envs && action.size(1) == inputs)) {
-        CORA_FAIL(Error::dimension_mismatch, "CtrlEnvironment::step: the action is (" +
-                                                 std::to_string(options.num_envs) + ", " +
-                                                 std::to_string(inputs) + ")");
+        CORA_FAIL(Error::dimension_mismatch, "the action is (" + std::to_string(options.num_envs) +
+                                                 ", " + std::to_string(inputs) + ")");
     }
 }
 

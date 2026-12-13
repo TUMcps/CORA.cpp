@@ -48,13 +48,11 @@ namespace {
 /// Raises if the inputs of Fullspace::plus are wrong.
 void aux_check_inputs(int64_t n, const ContSet &S) {
     if (!(n > 0 || S.class_id() == ClassId::empty_set)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("plus: the Minkowski sum of R^0 is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("the Minkowski sum of R^0 is not supported"));
     }
     if (!(S.dim() == n)) {
-        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
-                                                 std::to_string(n) + " and " +
-                                                 std::to_string(S.dim()));
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
+                                                 " and " + std::to_string(S.dim()));
     }
 }
 

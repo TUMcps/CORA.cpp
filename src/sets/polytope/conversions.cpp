@@ -69,7 +69,7 @@ Polytope::Polytope(const Interval &I) : Polytope(I.polytope()) {}
 
 Polytope::Polytope(const PolyZonotope &)
     : Polytope(detail::refuse_conversion<Polytope>(
-          "Polytope(PolyZonotope): CORA bounds the support function along template "
+          "from a PolyZonotope, CORA bounds the support function along template "
           "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
 
 Polytope::Polytope(const EmptySet &E) : Polytope(E.polytope()) {}

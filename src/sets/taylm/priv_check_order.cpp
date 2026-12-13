@@ -4,11 +4,10 @@
 // and only when the checks are on.
 //
 // Syntax:
-//           priv_check_order(max_order, operation);
+//           priv_check_order(max_order);
 //
 // Inputs:
 //           max_order - the highest degree of the polynomial part
-//           operation - the name of the calling operation, for the message
 //
 // Outputs:
 //           error - Error::wrong_value if max_order < 1, else nothing
@@ -38,11 +37,10 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of priv_check_order are wrong.
-void aux_check_inputs(int max_order, const char *operation) {
+void aux_check_inputs(int max_order) {
     if (!(max_order >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string(operation) +
-                                          ": max_order must be at least 1, got " +
-                                          std::to_string(max_order));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("max_order must be at least 1, got ") + std::to_string(max_order));
     }
 }
 
@@ -51,11 +49,11 @@ void aux_check_inputs(int max_order, const char *operation) {
 
 // ===========================================  MAIN  =========================================== //
 
-void priv_check_order(int max_order, const char *operation) {
+void priv_check_order(int max_order) {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(max_order, operation);
+        aux_check_inputs(max_order);
     }
 }
 

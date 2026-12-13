@@ -235,8 +235,7 @@ State priv_adaptive_step(const Tune &c, const State &st) {
     }
     // a loop that ran out of fuel is no step
     if (!final_pass) {
-        CORA_FAIL(Error::not_converged,
-                  "reach: the step of the adaptive algorithm did not converge");
+        CORA_FAIL(Error::not_converged, "the step of the adaptive algorithm did not converge");
     }
 
     // the sets of the step: those of the horizon where the step size equals it

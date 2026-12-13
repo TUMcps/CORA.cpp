@@ -163,7 +163,7 @@ int64_t aux_observability_index(const std::vector<Tensor> &CA, int64_t n) {
         }
     }
     if (!(p > 0)) {
-        CORA_FAIL(Error::not_supported, std::string("linear_arx: the system is not observable"));
+        CORA_FAIL(Error::not_supported, std::string("the system is not observable"));
     }
     return p;
 }
@@ -209,15 +209,13 @@ void aux_check_inputs(const std::string &method, const std::optional<Tensor> &c,
                       const std::optional<Tensor> &k) {
     if (!(method == "observer" || method == "cayley_hamilton")) {
         CORA_FAIL(Error::wrong_value,
-                  "linear_arx: method must be 'observer' or 'cayley_hamilton', got '" + method +
-                      "'");
+                  "method must be 'observer' or 'cayley_hamilton', got '" + method + "'");
     }
     const auto zero = [](const std::optional<Tensor> &v) {
         return !v || v->abs().max().item() == 0;
     };
     if (!(zero(c) && zero(k))) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("linear_arx: an ARX model has no offsets c and k"));
+        CORA_FAIL(Error::not_supported, std::string("an ARX model has no offsets c and k"));
     }
 }
 

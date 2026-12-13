@@ -49,9 +49,8 @@ namespace cora::sets {
 Set Polygon::linear_map_impl(const Tensor &M) const {
     // 1. a matrix of two rows
     if (M.ndim() != 2 || M.size(0) != 2) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            "linear_map: a polygon maps by a matrix (2, 2) only, so that the image is a polygon");
+        CORA_FAIL(Error::dimension_mismatch,
+                  "a polygon maps by a matrix (2, 2) only, so that the image is a polygon");
     }
     // 2. the pieces
     std::vector<Polytope> pieces;

@@ -115,12 +115,11 @@ Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
 /// Raises if the inputs of PolyZonotope::only_id are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t> &id) {
     if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size())) {
-        CORA_FAIL(Error::wrong_value, std::string("only_id: ids must not contain duplicates"));
+        CORA_FAIL(Error::wrong_value, std::string("ids must not contain duplicates"));
     }
     if (!(std::all_of(ids.begin(), ids.end(),
                       [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("only_id: ids must only contain identifiers of the set"));
+        CORA_FAIL(Error::wrong_value, std::string("ids must only contain identifiers of the set"));
     }
 }
 

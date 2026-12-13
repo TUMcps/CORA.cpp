@@ -230,14 +230,13 @@ double aux_f(Activation a, double x) {
         return x > 0 ? 1.0 : x < 0 ? -1.0 : 0.0;
     case Activation::floor:
         // a step at every integer: no polynomial of its points encloses it
-        CORA_FAIL(Error::not_supported, "computeApproxPoly: floor has no polynomial");
+        CORA_FAIL(Error::not_supported, "floor has no polynomial");
     case Activation::cube:
     case Activation::inverse:
     case Activation::sin:
     case Activation::cos:
         // verify's lines only (nn4sys' x^3 / sum x^3, ml4acopf's sin and cos)
-        CORA_FAIL(Error::not_supported,
-                  "computeApproxPoly: x^3, 1 / x, sin and cos are for verify only");
+        CORA_FAIL(Error::not_supported, "x^3, 1 / x, sin and cos are for verify only");
     // a softmax's parts
     case Activation::exp:
         return std::exp(x);
@@ -253,7 +252,7 @@ double aux_f(Activation a, double x) {
     case Activation::group_sort:
         break;
     }
-    CORA_FAIL(Error::not_supported, "computeApproxPoly: a product or group_sort layer is not "
+    CORA_FAIL(Error::not_supported, "a product or group_sort layer is not "
                                     "neuron by neuron; a product only NeuralNetwork::verify takes");
 }
 
@@ -599,7 +598,7 @@ PrivApprox aux_method_poly(Activation a, double l, double u, int order, PolyMeth
     }
     if (coeffs.empty()) {
         CORA_FAIL(Error::nn_layer_not_supported,
-                  "computeApproxPoly: this poly_method has no polynomial of this order");
+                  "this poly_method has no polynomial of this order");
     }
     if (d) {
         return {coeffs, *d};
@@ -646,7 +645,7 @@ PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l,
 PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
     // 1. refused: an empty range
     if (!(l <= u)) {
-        CORA_FAIL(Error::wrong_value, "computeApproxPoly: the range must have l <= u");
+        CORA_FAIL(Error::wrong_value, "the range must have l <= u");
     }
     // 2. whether the activation is the ReLU
     const bool relu = a == Activation::relu;

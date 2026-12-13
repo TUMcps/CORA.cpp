@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -39,6 +39,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -211,6 +212,46 @@ void checks_and_their_switch() {
           "reach: the same with the checks off");
 }
 
+/// Reach, output_set and simulate refuse what does not fit the system; each message names the
+/// function the user called.
+void refusals() {
+    const NonlinearSysDT sys = aux_pendulum();
+    const NonlinearSysDT free(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], -x[0]}; }, 2, 0.1);
+    const Zonotope X0 = aux_start(0.05), U2(test::vec({0.0, 0.0}), Tensor::eye(2));
+    const alg::DiscreteLinearization alg{};
+    const double inf = std::numeric_limits<double>::infinity();
+    const Tensor x0 = Tensor::zeros({1, 2});
+    test::refuses_all({
+        {"an input set without inputs",
+         [&] { free.reach({.initial_set = X0, .input_set = U2, .t_final = 0.2}, alg); },
+         Error::not_supported, "NonlinearSysDT.reach"},
+        {"U of two inputs",
+         [&] { sys.reach({.initial_set = X0, .input_set = U2, .t_final = 0.2}, alg); },
+         Error::dimension_mismatch, "NonlinearSysDT.reach"},
+        // an infinite horizon, and the cases below it
+        {"an infinite horizon", [&] { sys.reach({.initial_set = X0, .t_final = inf}, alg); },
+         Error::wrong_value, "NonlinearSysDT.reach"},
+        {"output_set of no time points",
+         [&] { sys.output_set(ReachSet<>{}, {.initial_set = X0, .t_final = 0.2}, alg); },
+         Error::wrong_value, "NonlinearSysDT.output_set"},
+        {"an input without inputs",
+         [&] { free.simulate({.initial_state = x0, .input = Tensor::zeros({1}), .t_final = 0.2}); },
+         Error::not_supported, "NonlinearSysDT.simulate"},
+        {"input and input_signal",
+         [&] {
+             sys.simulate({.initial_state = x0,
+                           .input = Tensor::zeros({1}),
+                           .t_final = 0.2,
+                           .input_signal = std::vector<Tensor>{Tensor::zeros({1, 1})}});
+         },
+         Error::wrong_value, "NonlinearSysDT.simulate"},
+        // a horizon of zero, and the cases below it
+        {"a horizon of zero", [&] { sys.simulate({.initial_state = x0, .t_final = 0.0}); },
+         Error::wrong_value, "NonlinearSysDT.simulate"},
+    });
+}
+
 } // namespace
 
 
@@ -224,6 +265,7 @@ int main() {
         wrong_arguments_are_described(b);
     });
     checks_and_their_switch();
+    refusals();
     return test::finish("nonlinearSysDT reach");
 }
 

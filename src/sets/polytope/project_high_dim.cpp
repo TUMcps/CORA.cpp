@@ -86,7 +86,7 @@ void aux_check_inputs(const Polytope &self, int64_t N, const std::vector<int64_t
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     if (!(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end())) {
-        CORA_FAIL(Error::wrong_value, std::string("project_high_dim: a position is used twice"));
+        CORA_FAIL(Error::wrong_value, std::string("a position is used twice"));
     }
 }
 

@@ -42,7 +42,7 @@ namespace {
 
 /// Raises Error::wrong_input_in_constructor with the text.
 [[noreturn]] void aux_fail(const std::string &text) {
-    CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
+    CORA_FAIL(Error::wrong_input_in_constructor, text);
 }
 
 /// Raises unless the four parts are tensors.

@@ -53,8 +53,8 @@ void aux_check_inputs(const PolyLevelSet &self, const std::vector<int64_t> &f) {
     std::vector<bool> named(std::size_t(p), false);
     for (const int64_t k : f) {
         if (!(k >= 0 && k < p)) {
-            CORA_FAIL(Error::wrong_value, "reindex_vars: the factor " + std::to_string(k) +
-                                              " is not in [0, " + std::to_string(p) + ")");
+            CORA_FAIL(Error::wrong_value, "the factor " + std::to_string(k) + " is not in [0, " +
+                                              std::to_string(p) + ")");
         }
         named[std::size_t(k)] = true;
     }
@@ -62,7 +62,7 @@ void aux_check_inputs(const PolyLevelSet &self, const std::vector<int64_t> &f) {
     for (const std::vector<int> &monomial : self.exponents()) {
         for (std::size_t k = 0; k < monomial.size(); ++k) {
             if (!named[k] && monomial[k] != 0) {
-                CORA_FAIL(Error::wrong_value, "reindex_vars: the factor " + std::to_string(k) +
+                CORA_FAIL(Error::wrong_value, "the factor " + std::to_string(k) +
                                                   " is read by a monomial, so f must name it");
             }
         }

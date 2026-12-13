@@ -38,7 +38,7 @@ namespace {
 // The double x as "m*2^e" with an odd mantissa (zero is "0*2^0").
 std::string aux_encode(double x) {
     if (!std::isfinite(x)) {
-        CORA_FAIL(Error::wrong_value, "lean: NaN and infinity are not lean values");
+        CORA_FAIL(Error::wrong_value, "NaN and infinity are not lean values");
     }
     if (x == 0) {
         return "0*2^0";
@@ -59,7 +59,7 @@ using U64 = unsigned long long;
 // m * factor, or an error when it does not fit 64 bits: a value that big is no double anyway.
 U64 aux_times(U64 m, U64 factor, const std::string &s) {
     if (factor != 0 && m > ~U64(0) / factor) {
-        CORA_FAIL(Error::out_of_domain, "lean: not a double (too many digits): " + s);
+        CORA_FAIL(Error::out_of_domain, "not a double (too many digits): " + s);
     }
     return m * factor;
 }
@@ -99,7 +99,7 @@ double aux_decode(const std::string &s) {
     const std::size_t star = s.find('*');
     const bool decimal = star != std::string::npos && s.compare(star, 4, "*10^") == 0;
     if (star == std::string::npos || (!decimal && s.compare(star, 3, "*2^") != 0)) {
-        CORA_FAIL(Error::wrong_value, "lean: expected a value m*2^e or m*10^e, got '" + s + "'");
+        CORA_FAIL(Error::wrong_value, "expected a value m*2^e or m*10^e, got '" + s + "'");
     }
     const std::string digits = s.substr(0, star);
     const bool negative = !digits.empty() && digits[0] == '-';
@@ -119,18 +119,17 @@ double aux_decode(const std::string &s) {
         binary += e;
         for (long long i = 0; i < std::abs(e); ++i) {
             if (e < 0 && m % 5 != 0) {
-                CORA_FAIL(Error::out_of_domain,
-                          "lean: not a double (no finite binary expansion): " + s);
+                CORA_FAIL(Error::out_of_domain, "not a double (no finite binary expansion): " + s);
             }
             m = e > 0 ? aux_times(m, 5, s) : m / 5;
         }
     }
     if (m >> 53) {
-        CORA_FAIL(Error::out_of_domain, "lean: not a double (needs over 53 bits): " + s);
+        CORA_FAIL(Error::out_of_domain, "not a double (needs over 53 bits): " + s);
     }
     const double x = std::ldexp(static_cast<double>(m), static_cast<int>(binary));
     if (!std::isfinite(x) || (m != 0 && std::abs(x) < 0x1p-1022)) {
-        CORA_FAIL(Error::out_of_domain, "lean: not a normal double (out of range): " + s);
+        CORA_FAIL(Error::out_of_domain, "not a normal double (out of range): " + s);
     }
     return negative ? -x : x;
 }
@@ -146,7 +145,7 @@ std::pair<int64_t, int64_t> aux_matrix_shape(const cora::Tensor &x) {
         return {shape[0], 1};
     }
     if (shape.size() != 2) {
-        CORA_FAIL(Error::wrong_value, "lean: a lean tensor is a single matrix, not a batch");
+        CORA_FAIL(Error::wrong_value, "a lean tensor is a single matrix, not a batch");
     }
     return {shape[0], shape[1]};
 }
@@ -195,8 +194,8 @@ CORA_FROM_NUMBERS cora::Tensor Tensor::gather() const {
 
 Rounded Tensor::round_to(const std::string &target, const std::string &mode) const {
     if (mode != "nearest" && mode != "down" && mode != "up") {
-        CORA_FAIL(Error::wrong_value, "lean: the rounding mode '" + mode +
-                                          "' is unknown; use 'nearest', 'down' or 'up'");
+        CORA_FAIL(Error::wrong_value,
+                  "the rounding mode '" + mode + "' is unknown; use 'nearest', 'down' or 'up'");
     }
     Json request = Json::object();
     request.set("op", "roundTo").set("dtype", target).set("mode", mode).set("x", to_json());
@@ -225,7 +224,7 @@ Tensor Tensor::from_json(const std::string &dtype, const Json &j) {
         T.data_.push_back(v.text);
     }
     if (static_cast<int64_t>(T.data_.size()) != T.rows_ * T.cols_) {
-        CORA_FAIL(Error::special_error, "lean: a response matrix has the wrong number of values");
+        CORA_FAIL(Error::special_error, "a response matrix has the wrong number of values");
     }
     return T;
 }

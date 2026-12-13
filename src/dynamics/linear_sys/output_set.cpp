@@ -49,9 +49,8 @@ void aux_check_inputs(const LinearSys &self, const ReachSet<> &R) {
         for (const Zonotope &Z : *sets) {
             if (!(Z.dim() == self.dim())) {
                 CORA_FAIL(Error::dimension_mismatch,
-                          "output_set: the reachable sets need the dimension " +
-                              std::to_string(self.dim()) + " of the states, got " +
-                              std::to_string(Z.dim()));
+                          "the reachable sets need the dimension " + std::to_string(self.dim()) +
+                              " of the states, got " + std::to_string(Z.dim()));
             }
         }
     }

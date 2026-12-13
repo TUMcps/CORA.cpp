@@ -3,11 +3,10 @@
 // Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
-//           sys.validate_vectors(op, x, u);
+//           sys.validate_vectors(x, u);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
-//           op - the name of the operation, for the message
 //           x - the point of the states, expected as a vector (n)
 //           u - the point of the inputs, expected as a vector (m); required if m > 0
 //
@@ -45,18 +44,17 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::validate_vectors are wrong.
-void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
-                      const std::optional<Tensor> &u) {
+void aux_check_inputs(const Tensor &x, int64_t n, int64_t m, const std::optional<Tensor> &u) {
     // the point and the input are vectors
     if (!(x.defined() && x.shape() == std::vector<int64_t>({n}))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string(op) + ": the point must be a vector (" +
+        CORA_FAIL(Error::dimension_mismatch, std::string("the point must be a vector (") +
                                                  std::to_string(n) + "), got the shape " +
                                                  (x.defined() ? shape_text(x.shape()) : "none"));
     }
     // the input is needed exactly when the system has inputs
     if (!(m == 0 || (u && u->defined() && u->shape() == std::vector<int64_t>({m})))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(op) + ": the input must be a vector (" + std::to_string(m) + ")");
+                  std::string("the input must be a vector (") + std::to_string(m) + ")");
     }
 }
 
@@ -65,12 +63,11 @@ void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
 
 // ===========================================  MAIN  =========================================== //
 
-void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
-                                    const std::optional<Tensor> &u) const {
+void NonlinearSys::validate_vectors(const Tensor &x, const std::optional<Tensor> &u) const {
     // check inputs
     Validation checks;
     if (checks.on()) {
-        aux_check_inputs(x, n_, op, m_, u);
+        aux_check_inputs(x, n_, m_, u);
     }
 }
 

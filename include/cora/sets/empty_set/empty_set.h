@@ -91,7 +91,7 @@ class EmptySet : public detail::DimensionSet {
 
     /// Whether the empty set contains the set S: only the empty set is contained.
     bool contains(const ContSet &S, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(S, tol);
     }
 
@@ -101,7 +101,7 @@ class EmptySet : public detail::DimensionSet {
 
     /// As above, with a method that is checked and changes nothing.
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(p, tol);
     }
 
@@ -126,7 +126,7 @@ class EmptySet : public detail::DimensionSet {
     /// Whether the empty set intersects the set S, by the method: never.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
 

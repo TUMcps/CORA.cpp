@@ -117,11 +117,10 @@ Zonotope aux_null_space(const ConZonotope &cz) {
 void aux_check_inputs(const std::string &method, const Tensor &c) {
     if (!(method == "nullSpace" || method == "reduce")) {
         CORA_FAIL(Error::wrong_value,
-                  "zonotope: the method must be 'nullSpace' or 'reduce', got '" + method + "'");
+                  "the method must be 'nullSpace' or 'reduce', got '" + method + "'");
     }
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("zonotope: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
 }
 
@@ -129,7 +128,7 @@ void aux_check_inputs(const std::string &method, const Tensor &c) {
 void aux_require_points(const ConZonotope &self) {
     if (priv_is_empty(priv_host_con_zonotope(self))) {
         CORA_FAIL(Error::empty_set,
-                  std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope"));
+                  std::string("the set is empty and CORA.cpp has no empty zonotope"));
     }
 }
 

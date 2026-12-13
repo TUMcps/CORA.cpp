@@ -49,13 +49,12 @@ namespace {
 /// Raises if the inputs of matrix_power are wrong.
 void aux_check_inputs(const Zonotope &A, int64_t exponent) {
     if (!(A.center().size(-2) == A.center().size(-1))) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  "matrix_power: the matrix zonotope must be square, got the shape " +
-                      shape_text(A.center().shape()));
+        CORA_FAIL(Error::dimension_mismatch, "the matrix zonotope must be square, got the shape " +
+                                                 shape_text(A.center().shape()));
     }
     if (!(exponent >= 0)) {
-        CORA_FAIL(Error::wrong_value, "matrix_power: the exponent must be nonnegative, got " +
-                                          std::to_string(exponent));
+        CORA_FAIL(Error::wrong_value,
+                  "the exponent must be nonnegative, got " + std::to_string(exponent));
     }
 }
 

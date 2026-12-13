@@ -49,8 +49,7 @@ namespace {
 /// Raises if the inputs of ConZonotope::polytope are wrong.
 void aux_check_inputs(const Tensor &c) {
     if (!(c.ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("polytope: it supports a single set, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
     }
 }
 

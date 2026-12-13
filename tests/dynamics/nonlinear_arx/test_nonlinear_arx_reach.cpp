@@ -6,7 +6,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -99,6 +99,22 @@ void wrong_problems_are_refused(const std::string &b) {
     check(test::close(G, on, 0), b + ": the checks off");
 }
 
+/// Reach refuses an input set of another dimension and a horizon shorter than the window; each
+/// message names reach.
+void refusals() {
+    const NonlinearARX sys = test::arx::nonlinear();
+    const Zonotope Y0(Tensor::zeros({6}), Tensor::zeros({0, 6}));
+    const Zonotope three(Tensor::zeros({3}), Tensor::eye(3));
+    const alg::DiscreteLinearization alg{};
+    test::refuses_all({
+        {"U of three inputs",
+         [&] { sys.reach({.initial_set = Y0, .input_set = three, .t_final = 1.0}, alg); },
+         Error::dimension_mismatch, "NonlinearARX.reach"},
+        {"a horizon of one point", [&] { sys.reach({.initial_set = Y0, .t_final = 0.0}, alg); },
+         Error::wrong_value, "NonlinearARX.reach"},
+    });
+}
+
 } // namespace
 
 
@@ -110,6 +126,7 @@ int main() {
         holds_the_exact_linear_sets(b);
         wrong_problems_are_refused(b);
     });
+    refusals();
     return test::finish("nonlinearARX reach");
 }
 

@@ -117,7 +117,7 @@ void the_rules_of_every_registry() {
     }
     // an unknown name gives the closest one and the list
     const std::string unknown = aux_message([&] { (void)r.find(owner, "mins"); });
-    check(aux_has(unknown, "Thing.pick: unknown method 'mins'"), "the unknown name is named");
+    check(aux_has(unknown, "unknown method 'mins' of Thing.pick"), "the unknown name is named");
     check(aux_has(unknown, "did you mean 'mine'"), "with the closest name");
     check(aux_has(unknown, "'first', 'mine'"), "and the names there are");
     check(!r.try_find(owner, "mins").has_value(), "try_find does not raise");

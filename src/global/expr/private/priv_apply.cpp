@@ -106,7 +106,7 @@ Tensor priv_apply(const Expr::Node &n, const Tensor &a, const Tensor &b) {
         break;
     }
     // 2. no other operation exists
-    CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+    CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
 }
 
 
@@ -165,7 +165,7 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
         break;
     }
     // 2. no other operation exists
-    CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+    CORA_FAIL(Error::report_to_dev, "an expression node of an unknown operation");
 }
 
 } // namespace cora::tensor

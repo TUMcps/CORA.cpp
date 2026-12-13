@@ -1,12 +1,11 @@
 // priv_coordinate - what the entries that take a coordinate of the set refuse
 //
 // Syntax:
-//           priv_check_coordinate(N, n, "split");
+//           priv_check_coordinate(N, n);
 //
 // Inputs:
 //           N - the coordinate (0-based)
 //           n - the dimension of the set
-//           who - the name of the operation, for the message
 //
 // See also: ConZonotope::split, ZonoBundle::split
 
@@ -26,7 +25,7 @@
 
 namespace cora::sets {
 
-void priv_check_coordinate(int64_t N, int64_t n, const char *who);
+void priv_check_coordinate(int64_t N, int64_t n);
 
 } // namespace cora::sets
 

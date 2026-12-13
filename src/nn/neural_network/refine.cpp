@@ -202,7 +202,7 @@ std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> o
 void aux_check_inputs(const RefineOptions &options) {
     if (!(options.max_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
-                  "refine: max_order must be at least 1, got " + std::to_string(options.max_order));
+                  "max_order must be at least 1, got " + std::to_string(options.max_order));
     }
 }
 

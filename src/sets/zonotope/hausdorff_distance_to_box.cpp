@@ -31,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -139,15 +139,13 @@ void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
     const std::string method = chosen.value_or(n <= 3 ? "exact" : "naive");
     if (!(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
           method == "wopt")) {
-        CORA_FAIL(Error::wrong_value,
-                  "hausdorff_distance_to_box: the method must be 'exact', 'naive', "
-                  "'ell', 'wgreedy' or 'wopt', got '" +
-                      method + "'");
+        CORA_FAIL(Error::wrong_value, "the method must be 'exact', 'naive', "
+                                      "'ell', 'wgreedy' or 'wopt', got '" +
+                                          method + "'");
     }
     if (!(method != "ell")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("hausdorff_distance_to_box: method 'ell' (a row reduced echelon form "
-                              "for the parallelepipeds) is not supported"));
+        CORA_FAIL(Error::not_supported, std::string("method 'ell' (a row reduced echelon form "
+                                                    "for the parallelepipeds) is not supported"));
     }
 }
 
@@ -181,8 +179,9 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
     if (method == "wopt") {
         return aux_wopt(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
     }
-    // 6. no other method is known
-    CORA_FAIL(Error::report_to_dev, "hausdorff_distance_to_box: a method without a branch");
+    // 6. no other method is known (reached with the checks off)
+    CORA_FAIL(Error::wrong_value,
+              "the method '" + method + "' is not one of exact, naive, wgreedy, wopt");
 }
 
 } // namespace cora::sets

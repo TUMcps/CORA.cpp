@@ -66,7 +66,7 @@ torch::Tensor aux_initial_states(const EnvOptions &options, int64_t n, torch::Ge
         // every environment starts at the upper corner
         return sup.expand({N, n}).clone();
     }
-    CORA_FAIL(Error::wrong_value, "CtrlEnvironment::reset: an unknown initial option");
+    CORA_FAIL(Error::wrong_value, "an unknown initial option");
 }
 
 } // namespace

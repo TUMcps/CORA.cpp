@@ -96,8 +96,7 @@ std::pair<Tensor, Tensor> aux_second_order(const Interval &A, double r) {
 void aux_check_inputs(const Interval &A) {
     if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "dependent_terms: the matrix must be square, got the shape " +
-                      shape_text(A.inf().shape()));
+                  "the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
 }
 

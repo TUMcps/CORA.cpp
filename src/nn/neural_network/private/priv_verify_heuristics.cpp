@@ -185,7 +185,7 @@ std::unique_ptr<Attack> make_attack(const std::string &name, const NnVerifyOptio
     const auto it = r.attacks.find(name);
     // 3. refused: no attack has that name
     if (it == r.attacks.end()) {
-        CORA_FAIL(Error::wrong_field_value, "verify: the attack '" + name + "' is unknown");
+        CORA_FAIL(Error::wrong_field_value, "the attack '" + name + "' is unknown");
     }
     // 4. the attack of the options
     return it->second(options);
@@ -199,8 +199,7 @@ std::unique_ptr<Bounding> priv_make_bounding(const std::string &name,
     const auto it = r.boundings.find(name);
     // 3. refused: no bounding has that name
     if (it == r.boundings.end()) {
-        CORA_FAIL(Error::wrong_field_value,
-                  "verify: the bounding_method '" + name + "' is unknown");
+        CORA_FAIL(Error::wrong_field_value, "the bounding_method '" + name + "' is unknown");
     }
     // 4. the bounding of the options
     return it->second(options);
@@ -213,7 +212,7 @@ const Heuristic &heuristic(const std::string &name) {
     const auto it = r.heuristics.find(name);
     // 3. refused: no heuristic has that name
     if (it == r.heuristics.end()) {
-        CORA_FAIL(Error::wrong_field_value, "verify: the heuristic '" + name + "' is unknown");
+        CORA_FAIL(Error::wrong_field_value, "the heuristic '" + name + "' is unknown");
     }
     // 4. the heuristic
     return it->second;
@@ -226,8 +225,7 @@ const InputSplitHeuristic &priv_input_split_heuristic(const std::string &name) {
     const auto it = r.input_splits.find(name);
     // 3. refused: no input split heuristic has that name
     if (it == r.input_splits.end()) {
-        CORA_FAIL(Error::wrong_field_value,
-                  "verify: the input_split_heuristic '" + name + "' is unknown");
+        CORA_FAIL(Error::wrong_field_value, "the input_split_heuristic '" + name + "' is unknown");
     }
     // 4. the input split heuristic
     return it->second;
@@ -243,7 +241,7 @@ double now_seconds() {
 void check_deadline(double deadline) {
     // 1. refused once the deadline has passed
     if (now_seconds() >= deadline) {
-        CORA_FAIL(Error::deadline, "verify: the deadline passed");
+        CORA_FAIL(Error::deadline, "the deadline of the verification passed");
     }
 }
 
@@ -307,8 +305,7 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
     const Heuristic &h = heuristic(name);
     // 2. refused: it needs the sensitivity or the gradient, which were not computed
     if ((h.sens && !in.sens.defined()) || (h.grad && !in.grad.defined())) {
-        CORA_FAIL(Error::wrong_value,
-                  "verify: the heuristic '" + name + "' needs what was not computed");
+        CORA_FAIL(Error::wrong_value, "the heuristic '" + name + "' needs what was not computed");
     }
     // 3. the score of every neuron, and the score of no candidate
     Tensor score = h.score(in);

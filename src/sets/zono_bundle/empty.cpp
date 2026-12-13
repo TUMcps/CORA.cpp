@@ -45,11 +45,10 @@ namespace {
 /// Raises if the inputs of ZonoBundle::empty are wrong.
 void aux_check_inputs(int64_t n) {
     if (!(n >= 1)) {
-        CORA_FAIL(
-            Error::wrong_value,
-            "empty: the dimension must be at least 1 (two disjoint points need a coordinate), "
-            "got " +
-                std::to_string(n));
+        CORA_FAIL(Error::wrong_value,
+                  "the dimension must be at least 1 (two disjoint points need a coordinate), "
+                  "got " +
+                      std::to_string(n));
     }
 }
 

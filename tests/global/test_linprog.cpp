@@ -2,11 +2,12 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
 #include "testing.h"
@@ -277,6 +278,14 @@ void shared_phase_one() {
     }
 }
 
+/// A program without variables is refused, and the message names linprog.
+void no_variables() {
+    check(test::refuses([] { linprog(LinProg{}); }, Error::wrong_value, "linprog"),
+          "a program without variables");
+    check(test::refuses([] { linprog_costs(LinProg{}, {}); }, Error::wrong_value, "linprog_costs"),
+          "a program without variables, with costs");
+}
+
 } // namespace
 
 
@@ -287,6 +296,7 @@ int main() {
     random_planar_programs();
     multipliers();
     shared_phase_one();
+    no_variables();
     return test::finish("linprog");
 }
 

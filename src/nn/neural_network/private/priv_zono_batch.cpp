@@ -768,7 +768,7 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 
     // 9. refused: a product's line needs its set
     if (activation == Activation::product) {
-        CORA_FAIL(Error::not_supported, "verify: a product's line needs its set");
+        CORA_FAIL(Error::not_supported, "a product's line needs its set");
     }
     // 10. softplus, root and inv_sqrt_root: Singh's line is the one line of both methods
     if (activation == Activation::softplus || activation == Activation::root ||
@@ -793,7 +793,7 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 
     // 14. refused: no other method exists
     CORA_FAIL(Error::wrong_field_value,
-              "verify: the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
+              "the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
 }
 
 
@@ -1279,7 +1279,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                 neurons = score.detach().argsort(1, true).slice(1, 0, dn);
             } else {
                 CORA_FAIL(Error::wrong_field_value,
-                          "verify: the approx_error_order '" + approx_error_order +
+                          "the approx_error_order '" + approx_error_order +
                               "' is unknown; use 'length', 'sensitivity*length' or 'sequential'");
             }
             // the generators of the slot neurons, the rest of the errors in dr

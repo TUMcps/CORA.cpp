@@ -195,8 +195,8 @@ std::string source_of(const std::source_location &where) {
 
 void refuse_overload(const Owner &owner, const std::string &name) {
     // 1. the algorithm exists, but not for these arguments
-    CORA_FAIL(Error::wrong_value, owner.name() + ": the alg '" + name +
-                                      "' does not take this kind of set or these arguments");
+    CORA_FAIL(Error::wrong_value, "the alg '" + name + "' of " + owner.name() +
+                                      " does not take this kind of set or these arguments");
 }
 
 } // namespace detail

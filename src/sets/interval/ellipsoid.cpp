@@ -54,24 +54,22 @@ void aux_check_inputs(const Interval &I, const std::string &method) {
     // only the method "outer" is available, and only for a nonempty interval
     if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
-                  "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'");
+                  "the method must be 'outer' or 'inner', got '" + method + "'");
     }
     if (!(method == "outer")) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
+        CORA_FAIL(Error::not_supported, std::string("the method 'inner' needs an SDP solver"));
     }
     if (!(!I.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the interval is empty"));
+        CORA_FAIL(Error::empty_set, std::string("the interval is empty"));
     }
     if (!I.is_bounded().all()) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("Ellipsoid: an interval with an infinite bound has no "
-                              "center, so no ellipsoid"));
+        CORA_FAIL(Error::wrong_value, std::string("an interval with an infinite bound has no "
+                                                  "center, so no ellipsoid"));
     }
     // a flat edge leaves fewer than n generators: the interval needs the minimum volume ellipsoid
     const Tensor rad = I.half_width();
     if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0)) {
-        CORA_FAIL(Error::not_supported, std::string("Ellipsoid: an interval with a flat edge needs "
+        CORA_FAIL(Error::not_supported, std::string("an interval with a flat edge needs "
                                                     "the minimum volume enclosing ellipsoid"));
     }
 }

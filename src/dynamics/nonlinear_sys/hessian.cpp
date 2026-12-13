@@ -50,7 +50,7 @@ std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<T
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        validate_vectors("hessian", x, u);
+        validate_vectors(x, u);
     }
 
     // 1. the number of variables

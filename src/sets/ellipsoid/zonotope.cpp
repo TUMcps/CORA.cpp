@@ -63,24 +63,21 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method,
                       const std::optional<int64_t> &number_of_generators, const Tensor &Q) {
     if (!(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
           method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd")) {
-        CORA_FAIL(Error::wrong_value, "zonotope: unknown method '" + method + "'");
+        CORA_FAIL(Error::wrong_value, "unknown method '" + method + "'");
     }
     if (!(!number_of_generators || *number_of_generators >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("zonotope: the number of generators must be positive"));
+        CORA_FAIL(Error::wrong_value, std::string("the number of generators must be positive"));
     }
     if (!(!priv_is_empty(self))) {
-        CORA_FAIL(
-            Error::empty_set,
-            std::string("zonotope: the ellipsoid is empty and CORA.cpp has no empty zonotope"));
+        CORA_FAIL(Error::empty_set,
+                  std::string("the ellipsoid is empty and CORA.cpp has no empty zonotope"));
     }
     if (!(method == "outer:box" || method == "inner:box")) {
-        CORA_FAIL(Error::not_supported, "zonotope: the method '" + method +
-                                            "' needs the equal-area partition of the sphere");
+        CORA_FAIL(Error::not_supported,
+                  "the method '" + method + "' needs the equal-area partition of the sphere");
     }
     if (!(Q.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("zonotope: it supports a single ellipsoid, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single ellipsoid, not a batch"));
     }
 }
 

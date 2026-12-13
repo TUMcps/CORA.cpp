@@ -5,12 +5,11 @@
 // first difference of each (the backend, else the device, else the dtype).
 //
 // Syntax:
-//           detail::check_pair(a, b, op);
+//           detail::check_pair(a, b);
 //
 // Inputs:
 //           a - the first tensor
 //           b - the second tensor
-//           op - the name of the operation that is named in the error
 //
 // See also: axis_of, tensor
 
@@ -30,6 +29,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <source_location>
 #include <string>
 
 namespace cora {
@@ -55,10 +55,10 @@ std::string aux_place(const Tensor::Impl &a, const Tensor::Impl &b) {
 // ===========================================  MAIN  =========================================== //
 
 // Always on, checks or not: operands of two backends would be read as the wrong type.
-void detail::check_pair(const Tensor &a, const Tensor &b, const char *op) {
+void detail::check_pair(const Tensor &a, const Tensor &b, const std::source_location &where) {
     // 1. both tensors must be defined
     if (!a.defined() || !b.defined()) {
-        CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": an undefined tensor");
+        CORA_FAIL_AT(Error::wrong_value, "an undefined tensor", where);
     }
     // 2. the places of the tensors
     const Tensor::Impl &x = a.impl(), &y = b.impl();
@@ -67,10 +67,11 @@ void detail::check_pair(const Tensor &a, const Tensor &b, const char *op) {
         return;
     }
     // 4. else the places are named in the error
-    CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op +
-                                      ": expected all tensors on one backend, device and dtype, "
-                                      "but the first is on " +
-                                      aux_place(x, y) + " and the second on " + aux_place(y, x));
+    CORA_FAIL_AT(Error::wrong_value,
+                 "expected all tensors on one backend, device and dtype, "
+                 "but the first is on " +
+                     aux_place(x, y) + " and the second on " + aux_place(y, x),
+                 where);
 }
 
 } // namespace cora

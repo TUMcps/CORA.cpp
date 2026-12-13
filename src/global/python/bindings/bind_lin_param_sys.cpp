@@ -44,8 +44,7 @@ auto aux_from_matrix_zonotope(const Zonotope &A, const py::object &B, const py::
     };
     // constant or varying parameters, as CORA's 'constParam' and 'varParam'
     if (type != "constant" && type != "varying") {
-        CORA_FAIL(Error::wrong_value,
-                  "LinParamSys: type is 'constant' or 'varying', got '" + type + "'");
+        CORA_FAIL(Error::wrong_value, "type is 'constant' or 'varying', got '" + type + "'");
     }
     return LinParamSys(A, opt(B, "B", true), opt(c, "c", false),
                        type == "constant" ? ParamType::constant : ParamType::varying);

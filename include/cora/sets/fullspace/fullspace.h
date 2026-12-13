@@ -97,7 +97,7 @@ class Fullspace : public detail::DimensionSet {
 
     /// Whether the whole space contains the set S, by the method: always.
     bool contains(const ContSet &S, const std::string &method, Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "contains");
+        detail::check_predicate_method(method);
         return contains(S, tol);
     }
 
@@ -132,7 +132,7 @@ class Fullspace : public detail::DimensionSet {
     /// Whether the whole space intersects the set S, by the method: unless S is empty.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
+        detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
 

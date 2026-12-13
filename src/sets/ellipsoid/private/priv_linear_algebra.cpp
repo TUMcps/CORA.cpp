@@ -59,7 +59,7 @@ std::pair<Tensor, Tensor> priv_simdiag(const Tensor &M1, const Tensor &M2, doubl
     // 2. M1 is positive definite and M2 positive semidefinite, else an error
     if (!symmetric || aux_smallest_eigenvalue(M1) < tol || aux_smallest_eigenvalue(M2) < -tol) {
         CORA_FAIL(Error::special_error,
-                  "simdiag: both matrices need to be symmetric, the first positive definite and "
+                  "both matrices need to be symmetric, the first positive definite and "
                   "the second positive semidefinite");
     }
     // 3. the decomposition M1 = U1 S U1'

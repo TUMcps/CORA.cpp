@@ -37,7 +37,7 @@ Interval Capsule::interval_impl() const {
     // 1. an empty member gives the empty interval
     if (empty_.any()) {
         if (cc().ndim() != 2) {
-            CORA_FAIL(Error::not_supported, "interval: the interval enclosure of a batch with an "
+            CORA_FAIL(Error::not_supported, "the interval enclosure of a batch with an "
                                             "empty capsule is not supported");
         }
         return Interval::empty(dim());

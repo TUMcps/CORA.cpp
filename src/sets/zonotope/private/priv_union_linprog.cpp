@@ -117,7 +117,7 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
     const LinProgResult r = linprog(lp);
     // 8. a union without a solution is an error
     if (r.status != LinProgResult::Status::optimal) {
-        CORA_FAIL(Error::solver_issue, "unite: the linear program of 'linprog' has no solution");
+        CORA_FAIL(Error::solver_issue, "the linear program of 'linprog' has no solution");
     }
     // 9. the zonotope of the scaled unit generators around the center
     return aux_solution_zonotope(G, r, n);

@@ -147,8 +147,8 @@ auto aux_linear_sys_dt_identify(const Trajectory &trajectories, const std::strin
     for (const auto &item : kwargs) {
         options[item.first] = item.second;
     }
-    return LinearSysDT::identify(
-        trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"), time_step);
+    return LinearSysDT::identify(trajectories, step_algorithm<alg::LinearIdentify>(alg, options),
+                                 time_step);
 }
 
 /// LinearSysDT `conform` for Python.
@@ -166,7 +166,7 @@ auto aux_linear_sys_dt_conform(const LinearSysDT &s, const Trajectory &test_suit
     return s.conform(
         test_suite,
         reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(), t_final),
-        step_algorithm<alg::Conform>(alg, options, "conform"));
+        step_algorithm<alg::Conform>(alg, options));
 }
 
 /// LinearSysDT `isconform` for Python.

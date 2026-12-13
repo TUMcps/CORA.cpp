@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   13-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -69,6 +69,17 @@ void checks_and_their_switch() {
           "sparse: the same with the checks off");
 }
 
+/// The operations refuse a matrix that is not square; each message names the operation.
+void refusals() {
+    const SparseMatrix wide(2, 3, {0}, {0}, {1.0});
+    test::refuses_all({
+        {"quad_bound_up of 2 x 3", [&] { wide.quad_bound_up(); }, Error::dimension_mismatch,
+         "SparseMatrix.quad_bound_up"},
+        {"augment_column of 2 x 3", [&] { wide.augment_column({1.0, 2.0}); },
+         Error::dimension_mismatch, "SparseMatrix.augment_column"},
+    });
+}
+
 } // namespace
 
 
@@ -78,6 +89,7 @@ int main() {
     products();
     transpose_and_dense();
     checks_and_their_switch();
+    refusals();
     return test::finish("sparse matrix");
 }
 

@@ -336,19 +336,16 @@ bool aux_meets_set(const Polytope &P, const ContSet &S, const std::string &metho
 }
 
 /// Raises if a call is refused: the method, a batch, a dimension.
-void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &method,
-                      const char *operation) {
+void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &method) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
-    priv_check_intersecting(method, like, like, operation);
+    priv_check_intersecting(method, like, like);
     if (like.ndim() != 2) {
-        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
-                                            (std::string("a linear program per set: single sets")));
+        CORA_FAIL(Error::not_supported, (std::string("a linear program per set: single sets")));
     }
     if (S.dim() != P.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
-                  std::string(operation) + ": " +
-                      ("the sets differ in dimension, " + std::to_string(P.dim()) + " and " +
-                       std::to_string(S.dim())));
+                  ("the sets differ in dimension, " + std::to_string(P.dim()) + " and " +
+                   std::to_string(S.dim())));
     }
 }
 
@@ -358,70 +355,68 @@ void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &me
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const Polytope &S, const std::string &method) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
-    aux_check_inputs(self, S, method, "is_intersecting");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
+    aux_check_inputs(self, S, method);
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const ConZonotope &S, const std::string &method) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
-    aux_check_inputs(self, S, method, "is_intersecting");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
+    aux_check_inputs(self, S, method);
     // the bounds of "approx" are support functions, which a constrained zonotope does not have yet
     if (!(method == "exact")) {
-        CORA_FAIL(
-            Error::not_supported,
-            std::string("is_intersecting: 'approx' needs the support function of a constrained "
-                        "zonotope, which is not ported"));
+        CORA_FAIL(Error::not_supported,
+                  std::string("'approx' needs the support function of a constrained "
+                              "zonotope, which is not ported"));
     }
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const Zonotope &Z, const std::string &method) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
-    aux_check_inputs(self, Z, method, "is_intersecting");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
+    aux_check_inputs(self, Z, method);
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const Interval &I, const std::string &method) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the interval must have column bounds, got the shape " +
+                  "the interval must have column bounds, got the shape " +
                       shape_text(I.inf().shape()));
     }
     // an empty interval meets nothing, and is not checked against the set
     if (!I.is_empty()) {
-        aux_check_inputs(self, I, method, "is_intersecting");
+        aux_check_inputs(self, I, method);
     }
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const ZonoBundle &S, const std::string &method) {
-    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
-    aux_check_inputs(self, S, method, "is_intersecting");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype());
+    aux_check_inputs(self, S, method);
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const std::string &method, const Tensor &p) {
-    check_tol(tol_arg, like.dtype(), "is_intersecting");
+    check_tol(tol_arg, like.dtype());
     if (!(method == "exact" || method == "approx")) {
         CORA_FAIL(Error::wrong_value,
-                  "is_intersecting: the method must be 'exact' or 'approx', got '" + method + "'");
+                  "the method must be 'exact' or 'approx', got '" + method + "'");
     }
     if (!(p.defined() && is_vector(p, self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the points must be (..., " +
+        CORA_FAIL(Error::dimension_mismatch, "the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
     }
     if (!(like.ndim() == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_intersecting: it supports single sets, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports single sets, not a batch"));
     }
 }
 

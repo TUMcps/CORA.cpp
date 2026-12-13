@@ -43,7 +43,7 @@ namespace {
 /// Raises if the inputs of Interval::tril are wrong.
 void aux_check_inputs(int64_t K) {
     if (!(K >= 0)) {
-        CORA_FAIL(Error::wrong_value, "tril: K must be nonnegative, got " + std::to_string(K));
+        CORA_FAIL(Error::wrong_value, "K must be nonnegative, got " + std::to_string(K));
     }
 }
 

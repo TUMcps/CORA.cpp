@@ -40,8 +40,7 @@ namespace {
 /// Raises if the inputs of StlInterval::minkowski_difference are wrong.
 void aux_check_inputs(const std::string &type) {
     if (!(type == "exact" || type == "inner")) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("minkowski_difference: type is 'exact' or 'inner'"));
+        CORA_FAIL(Error::wrong_value, std::string("type is 'exact' or 'inner'"));
     }
 }
 

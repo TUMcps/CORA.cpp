@@ -66,9 +66,8 @@ Layout aux_layout(int64_t h, int64_t q, int order) {
         out.ind_ext.push_back({out.ind_ext.back().end, out.ind_ext.back().end + n1 + n2 + ind_new});
         if (out.dep_ext.back().end > numerics::kMaxPowerGenerators ||
             out.ind_ext.back().end > numerics::kMaxPowerGenerators) {
-            CORA_FAIL(Error::wrong_value, "evaluate: the powers of order " + std::to_string(order) +
-                                              " of " + std::to_string(h) +
-                                              " generators are too many");
+            CORA_FAIL(Error::wrong_value, "the powers of order " + std::to_string(order) + " of " +
+                                              std::to_string(h) + " generators are too many");
         }
     }
     return out;

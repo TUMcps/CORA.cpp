@@ -54,8 +54,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// Raises if the call is refused: a batch.
 void aux_check_inputs(const Polytope &P) {
     if ((P.is_h_rep() ? P.A() : P.V()).ndim() != 2) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("distance: it supports a single polytope, not a batch"));
+        CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
 }
 
@@ -66,7 +65,7 @@ void aux_check_inputs(const Polytope &P) {
 void aux_check_inputs(const Polytope &self, const Polytope &S) {
     aux_check_inputs(self);
     if (!(S.dim() == self.dim())) {
-        CORA_FAIL(Error::dimension_mismatch, "distance: the sets differ in dimension, " +
+        CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
     }
@@ -77,7 +76,7 @@ void aux_check_inputs(const Polytope &self, const Tensor &points) {
     aux_check_inputs(self);
     if (!(points.defined() && is_vector(points, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "distance: the points must be (..., " + std::to_string(self.dim()) +
+                  "the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " +
                       shape_text(points.defined() ? points.shape() : Shape{}));
     }
