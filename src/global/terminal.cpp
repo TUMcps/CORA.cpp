@@ -498,13 +498,15 @@ std::string aux_duration(double seconds, bool unicode) {
                                                            {1.0, 3600, 4},
                                                            {1.0 / 60, 1440, 5},
                                                            {1.0 / 3600, 0, 6}}};
-    for (const DurationUnit &unit : units) {
-        const long long n = std::llround(seconds * unit.per_second);
-        if (unit.form == 6 || n < unit.below) {
-            return aux_duration_text(n, unit.form, unicode);
+    for (std::size_t k = 0; k + 1 < units.size(); ++k) {
+        const long long n = std::llround(seconds * units[k].per_second);
+        if (n < units[k].below) {
+            return aux_duration_text(n, units[k].form, unicode);
         }
     }
-    return "";
+    // days and hours have no limit
+    const DurationUnit &last = units.back();
+    return aux_duration_text(std::llround(seconds * last.per_second), last.form, unicode);
 }
 
 } // namespace
