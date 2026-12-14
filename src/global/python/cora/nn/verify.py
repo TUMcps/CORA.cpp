@@ -60,7 +60,8 @@ import torch
 
 from . import counterexample
 from .joint_network import InputMap, joint_layers, parse_network_field
-from .onnx_network import OnnxNetwork, network_of
+from .lowered import network_of
+from .onnx_network import OnnxNetwork
 from .vnnlib import VERSION_2, Case, Property, parse_vnnlib, positional, read_text
 
 

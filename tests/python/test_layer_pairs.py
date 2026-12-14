@@ -20,7 +20,7 @@ import unittest
 import cora
 import numpy as np
 from cora.nn import Composite, Linear, NeuralNetwork, ReLU, Sigmoid, Softmax, Tanh
-from cora.nn.onnx_network import network_of
+from cora.nn.lowered import network_of
 
 
 A = ([[1.0, -1.0], [0.5, 2.0]], [0.25, -0.5])

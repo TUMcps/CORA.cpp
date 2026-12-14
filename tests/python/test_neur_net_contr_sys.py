@@ -18,7 +18,7 @@ import unittest
 
 import cora
 import numpy as np
-from cora.nn.onnx_network import network_of
+from cora.nn.lowered import network_of
 
 
 try:

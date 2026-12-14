@@ -22,8 +22,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs numpy and vnnlib") from None
 
+from cora.nn.lowered import network_of
 from cora.nn.nonlinear_property import NonlinearProperty, branch_and_bound, float32_error
-from cora.nn.onnx_network import network_of
 
 
 class Evaluation(unittest.TestCase):

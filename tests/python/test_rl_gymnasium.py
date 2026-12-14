@@ -19,7 +19,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
-from cora.nn.onnx_network import network_of
+from cora.nn.lowered import network_of
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend

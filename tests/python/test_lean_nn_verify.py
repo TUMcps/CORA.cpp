@@ -33,7 +33,7 @@ except ImportError:
     raise unittest.SkipTest("needs onnx, onnxruntime and torch") from None
 
 import cora
-from cora.nn.onnx_network import network_of
+from cora.nn.lowered import network_of
 
 
 if not cora.has_torch:
