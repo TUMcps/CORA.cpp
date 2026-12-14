@@ -5,7 +5,9 @@ counters, runs the label, and reads them with `gcov --json-format`, also for the
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
 lines only, by either suite) by --min percent, or that at most --allow-missed of them are not (#560); `ratchet` compares
-the totals with docs/coverage/lines.json (docs/CONTRIBUTING.md).
+the totals with docs/coverage/lines.json and holds the global floors (#560): the library 90% by both suites, the
+library without the oracle client 90% by the unit suite alone, each file 70% by both suites, the files
+below it today being the "exceptions" of lines.json, which only shrink (docs/CONTRIBUTING.md).
 
 Syntax:
           python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file> [--names <file>]
@@ -26,7 +28,7 @@ See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), docs
 
 # Authors:       Claude Sonnet 5.5
 # Written:       16-November-2026
-# Last update:   09-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -76,6 +78,12 @@ TOLERANCE = 0.1  # percentage points that a run may lose against the baseline: t
 MISSED_ALLOWED = 3  # uncovered added lines that never fail a change: 90% of 30 lines, a small change's slack
 
 FILE_LIMIT = 70.0  # a file below it counts as thin
+
+TOTAL_FLOOR = 90.0  # percent of the library's lines that both suites run (nightly, #560)
+
+UNIT_FLOOR = 90.0  # percent of the library's lines without ORACLE_CLIENT that the unit suite alone runs
+
+ORACLE_CLIENT = "src/global/oracle/"  # only the oracle suite runs it: it talks to CORALean
 
 MIN_FILE_LINES = 10  # smaller files are never thin: one gcov line on a class head moves 3 lines to 67%
 
@@ -238,23 +246,60 @@ def command_changed(args):
     return 0 if changed_passes(covered, total, args.min, args.allow_missed) else 1
 
 
+def thin_files(files):
+    """{file: percent} of the files of at least MIN_FILE_LINES lines below FILE_LIMIT, the percent rounded down
+    to 2 digits."""
+    return {name: int(100 * percent(len(b), len(a))) / 100 for name, (a, b) in sorted(files.items())
+            if len(a) >= MIN_FILE_LINES and percent(len(b), len(a)) < FILE_LIMIT}
+
+
+def floor_failures(suites, exceptions):
+    """The global floors of #560 as messages, [] if all hold: the library by both suites, the library without
+    the oracle client by the unit suite alone, and each file by both suites, except the `exceptions`
+    ({file: percent}) that may not fall below their percent (less TOLERANCE)."""
+    bad = []
+    combined = merge(suites.values())
+    executed, executable, _ = totals(combined)
+    if percent(executed, executable) < TOTAL_FLOOR:
+        bad.append(f"the library: {percent(executed, executable):.2f}% lines by both suites, "
+                   f"the floor is {TOTAL_FLOOR}%")
+    if "unit" in suites:
+        unit = {n: v for n, v in suites["unit"].items() if not n.startswith(ORACLE_CLIENT)}
+        executed, executable, _ = totals(unit)
+        if percent(executed, executable) < UNIT_FLOOR:
+            bad.append(f"the library without {ORACLE_CLIENT}: {percent(executed, executable):.2f}% lines by the unit "
+                       f"tests, the floor is {UNIT_FLOOR}%")
+    thin = thin_files(combined)
+    for name, share in thin.items():
+        if name not in exceptions:
+            bad.append(f"{name}: {share}% lines, a new file below {FILE_LIMIT:.0f}% (the floor of a file)")
+        elif share < exceptions[name] - TOLERANCE:
+            bad.append(f"{name}: {share}% lines, the exception allows {exceptions[name]}%: an exception only shrinks")
+    return bad
+
+
 def command_ratchet(args):
-    """Fails if a suite lost more than TOLERANCE points, or a larger share of thin files, than the baseline."""
-    now = baseline_numbers(load(args.files))
+    """Fails if a suite lost more than TOLERANCE points, or a larger share of thin files, than the baseline, or
+    if a global floor does not hold (floor_failures)."""
+    suites = load(args.files)
+    now = baseline_numbers(suites)
     if args.update:
         old = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
         # the baseline never falls: it keeps the higher percentage and the smaller share of thin files
         new = {k: {"percent": max(v["percent"], old.get(k, {}).get("percent", 0)),
                    "thin_percent": min(v["thin_percent"], old.get(k, {}).get("thin_percent", v["thin_percent"]))}
                for k, v in now.items()}
+        # the exceptions are the thin files of the first run, then they only rise and leave the list
+        thin = thin_files(merge(suites.values()))
+        listed = old.get("exceptions") if "exceptions" in old else thin
+        new["exceptions"] = {n: max(p, thin[n]) for n, p in sorted(listed.items()) if n in thin}
         BASELINE.write_text(json.dumps(new, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"lines: wrote {BASELINE}")
         return 0
-    # without a baseline nothing can fall
-    if not BASELINE.exists():
+    # without a baseline nothing can fall, the floors hold nevertheless
+    old = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
+    if not old:
         print("lines: no baseline yet (run with --update on a measured main)")
-        return 0
-    old = json.loads(BASELINE.read_text(encoding="utf-8"))
     bad = []
     for name, base in old.items():
         if name not in now:
@@ -264,6 +309,7 @@ def command_ratchet(args):
         if now[name]["thin_percent"] > base["thin_percent"] + TOLERANCE:
             bad.append(f"{name}: {now[name]['thin_percent']}% of the files below {FILE_LIMIT:.0f}%, the "
                        f"baseline is {base['thin_percent']}%")
+    bad += floor_failures(suites, old.get("exceptions", {}))
     for line in bad:
         print("lines: " + line)
     return 1 if bad else 0

@@ -107,7 +107,7 @@ jobs:
       oracle: true
       labels: unit oracle backend-eigen backend-torch gradcheck python example long
 
-  # Line coverage of the library by the unit and the oracle tests, per suite: the totals must not fall (docs/coverage/lines.json).
+  # Line coverage of the library by the unit and the oracle tests, per suite: the totals must not fall (docs/coverage/lines.json) and the global floors hold (lines.py, #560).
   line-coverage:
     needs: changed
     if: needs.changed.outputs.run == 'true'

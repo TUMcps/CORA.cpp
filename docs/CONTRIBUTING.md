@@ -440,6 +440,13 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   `docs/coverage/lines.json`: the percentage of lines only rises, the share of files below 70% only falls
   (`lines.py ratchet --update` after a night that improved them). The oracle suite alone has no baseline,
   since its share falls with every feature that CORALean does not have.
+- Two limits, one per scope. Per PR (merge queue): 90% of the added executable lines covered, or at most 3 not
+  covered. Globally (nightly only, `lines.py ratchet`, besides the baseline; `check_local.py --coverage` checks
+  them before a push): 90% of the library's lines by both suites, 90% of the library without
+  `src/global/oracle/` (the oracle client, which only the oracle suite runs) by the unit suite alone, and 70% of
+  each file of 10 lines or more by both suites. The files below 70% when the floor was set are the
+  `exceptions` of `docs/coverage/lines.json`: a listed file may rise and then leaves the list (`--update`), never fall
+  further, and a new file below 70% fails. Every executable line counts; nothing is marked as unreachable.
 - `scripts/coverage/benchmarks.py` records which rows each ARCH-COMP instance executes (gcov, preset
   `coverage`) and how many are `oracle`: `docs/coverage/benchmarks.md` and a table in `examples/benchmarks/README.md`.
   After a change of a status run `python scripts/coverage/benchmarks.py --render-only`; the nightly
@@ -791,9 +798,9 @@ It prints OK or FAIL (with the failing output) per step and stops after the firs
 2. **tests**: the tests the change affects (`scripts/ci/affected_tests.py` on the committed, uncommitted and untracked files since `--base`), without the tests of 10 s or more (`SLOW_SECONDS`, from `scripts/ci/test_times.txt`; `affected_tests.py --quick` prints their regex for `ctest -E`) and without the label `benchmark`. It builds `--build` first. `--full` runs the whole selection.
 3. **tidy**: clang-tidy on the changed sources, whole files, as the merge queue does (`check_quality.py tidy`). GCC's `omp.h` is linked into a temporary folder and passed with `-isystem` automatically; never pass GCC's whole include folder (clang aborts and reports nothing).
 4. **shadow**: the changed `.cpp` files compiled with `-fsyntax-only -Wshadow`, from `compile_commands.json`; a "shadows a member" warning fails (MSVC's C4458 is an error on Windows CI).
-5. **coverage** (only with `--coverage`; needs a build of the preset `coverage`, `build/coverage`): the lines the change adds, with the limit of the merge queue (`lines.py changed`: at least 90% of the added lines covered, or at most 3 not covered; commit first, the lines come from `git diff`). The global floors of #560 (nightly in CI) belong in this step too (`coverage_global` in `check_local.py`).
+5. **coverage** (only with `--coverage`; needs a build of the preset `coverage`, `build/coverage`): the lines the change adds, with the limit of the merge queue (`lines.py changed`: at least 90% of the added lines covered, or at most 3 not covered; commit first, the lines come from `git diff`). The global floors of #560 are checked in this step too (`lines.py ratchet` on the same measurement, which is of the whole build anyway).
 
-A missing tool or build folder is a FAIL that names the command which fixes it, never a silent pass. `--skip tidy` skips a step, `--skip clang-format` one named check. Only CI runs the full suite (the tests of 10 s or more are 90% of its time), the other platforms and the nightly matrix (sanitizers, the global coverage floors). The VS Code task `check before push` runs the script. `scripts/setup_local.sh` offers an optional git `pre-push` hook (off by default) that runs step 1 alone (`check_local.py --only checks`).
+A missing tool or build folder is a FAIL that names the command which fixes it, never a silent pass. `--skip tidy` skips a step, `--skip clang-format` one named check. Only CI runs the full suite (the tests of 10 s or more are 90% of its time), the other platforms and the nightly matrix (sanitizers). The VS Code task `check before push` runs the script. `scripts/setup_local.sh` offers an optional git `pre-push` hook (off by default) that runs step 1 alone (`check_local.py --only checks`).
 
 ## CI
 
