@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA's errors name the file of the function, which help knows.
@@ -86,9 +86,11 @@ void aux_names_of(const std::filesystem::path &file, std::set<std::string> &name
 int main(int /*argc*/, char **argv) {
     // 1. the call names of every source of the library but the bindings
     std::set<std::string> names;
-    for (const auto &entry : std::filesystem::recursive_directory_iterator(aux_sources(argv[0]))) {
-        const std::string path = entry.path().generic_string();
-        if (entry.path().extension() == ".cpp" && path.find("/python/") == std::string::npos) {
+    const std::filesystem::path sources = aux_sources(argv[0]);
+    for (const auto &entry : std::filesystem::recursive_directory_iterator(sources)) {
+        // the path below src/, so that a folder named python above the checkout does not count
+        const std::string path = entry.path().lexically_relative(sources).generic_string();
+        if (entry.path().extension() == ".cpp" && !path.starts_with("global/python/")) {
             aux_names_of(entry.path(), names);
         }
     }
