@@ -7,12 +7,15 @@
 // input problem.input and W the disturbance. The outputs are not computed: output_set maps the sets
 // of the states to outputs. Raises Error::dimension_mismatch if a set or the input does not fit n,
 // m or r; Error::wrong_value if t_final <= 0 or an option is invalid; Error::not_supported if the
-// problem sets a field that a discrete-time system does not use.
+// problem sets a field that a discrete-time system does not use. The sets keep the class of the
+// initial set: a polynomial zonotope stays one through every step.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
 //           ReachSet<> R = sys.reach(problem, name);
 //           ReachSet<> R = sys.reach(problem, name, options);
+//           ReachSet<PolyZonotope> pR = sys.reach(poly_problem, alg);
+//           ReachSet<PolyZonotope> pR = sys.reach(poly_problem, name, options);
 //
 // Inputs:
 //           sys - a linear discrete-time system
@@ -22,11 +25,13 @@
 //             disturbance_set - the set W (needs E), a zonotope of dimension r; default: none
 //             input - the nominal input, (m) or one row per step (K, m); default: zero
 //             t_final - the time horizon, positive
+//           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - alg::DiscreteStandard with its zonotope_order
 //
 // Outputs:
 //           R.time_point - the sets of the states at the times k dt, k = 0..t_final / dt
 //           R.time_step - the sampling time
+//           pR - the same, time_point[k] polynomial zonotopes
 //
 // See also: output_set, simulate
 //
@@ -36,7 +41,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,6 +56,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 
@@ -67,9 +73,10 @@ namespace cora::dynamics {
 namespace {
 
 /// Raises if the inputs of LinearSysDT::reach are wrong.
-void aux_check_inputs(const LinearSysDT &self, const ReachProblem<> &problem,
+template <class S>
+void aux_check_inputs(const LinearSysDT &self, const ReachProblem<S> &problem,
                       const std::optional<Tensor> &B, const std::optional<Tensor> &E,
-                      const alg::ReachOf<LinearSysDT> &alg) {
+                      const alg::ReachOf<LinearSysDT, S> &alg) {
     validate_options(alg);
     // the fields the system uses, then the sets of the states, the inputs and the disturbance
     reject_unused(problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
@@ -110,6 +117,20 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
     }
 
     // 1. the reachable sets, computed by the algorithm
+    return alg.run(*this, problem);
+}
+
+template <>
+ReachSet<PolyZonotope>
+LinearSysDT::reach(const ReachProblem<PolyZonotope> &problem,
+                   const alg::ReachOf<LinearSysDT, PolyZonotope> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, B_, E_, alg);
+    }
+
+    // 1. the reachable polynomial zonotopes, computed by the algorithm
     return alg.run(*this, problem);
 }
 

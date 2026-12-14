@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -57,8 +57,10 @@
 #include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <concepts>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -177,6 +179,25 @@ class LinearSysDT : public DiscDynamics {
     ReachSet<> reach(const ReachProblem<> &,
                      const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
+    /// The reachable states from a polynomial zonotope, which stays one through every step, by the
+    /// algorithm (alg::DiscreteStandard or one of one's own).
+    /// (Templates, so that a braced problem still means ReachProblem<>.)
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope>
+    reach(const P &problem, const alg::ReachOf<LinearSysDT, sets::PolyZonotope> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSysDT.reach", "alg")) and its
+    /// options by name.
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope> reach(const P &problem, std::string_view name,
+                                       const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<LinearSysDT, sets::PolyZonotope>>
+                  AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
+                                       const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
 
     // Conformance and identification --------------------------------------------------------------
 
@@ -235,6 +256,17 @@ class LinearSysDT : public DiscDynamics {
     Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
+
+/// The reach of a polynomial zonotope by an algorithm (see reach above).
+template <>
+ReachSet<sets::PolyZonotope>
+LinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                   const alg::ReachOf<LinearSysDT, sets::PolyZonotope> &alg) const;
+/// The reach of a polynomial zonotope by the name of an algorithm (see reach above).
+template <>
+ReachSet<sets::PolyZonotope> LinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                                std::string_view name,
+                                                const Options &options) const;
 
 } // namespace cora::dynamics
 

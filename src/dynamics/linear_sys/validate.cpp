@@ -12,10 +12,12 @@
 //
 // Syntax:
 //           sys.validate(problem);
+//           sys.validate(poly_problem);
 //
 // Inputs:
 //           sys - a linear system
 //           problem - the reach problem: initial_set, input_set (none, or a zonotope), t_final
+//           poly_problem - the same with initial_set a polynomial zonotope
 //
 // Outputs:
 //           -
@@ -24,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA checks params inside each reach (validateOptions).
@@ -35,6 +37,8 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <string>
 
@@ -48,7 +52,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::validate are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
+template <class S>
+void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem) {
     // the fields the system uses
     reject_unused(problem, Uses::nothing);
     // the initial set of the system's dimension and a positive, finite horizon
@@ -89,6 +94,15 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
 // ===========================================  MAIN  =========================================== //
 
 void LinearSys::validate(const ReachProblem<> &problem) const {
+    // check inputs
+    Validation checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem);
+    }
+}
+
+template <>
+void LinearSys::validate(const ReachProblem<PolyZonotope> &problem) const {
     // check inputs
     Validation checks;
     if (checks.on()) {

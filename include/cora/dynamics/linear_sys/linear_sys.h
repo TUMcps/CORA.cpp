@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -58,9 +58,11 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 
+#include <concepts>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -297,6 +299,11 @@ class LinearSys : public ContDynamics {
     /// t_final. Algorithms registered from Python get the same checks.
     void validate(const ReachProblem<> &problem) const;
 
+    /// The same checks of a problem whose initial set is a polynomial zonotope (a template, so
+    /// that a braced problem still means ReachProblem<>).
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    void validate(const P &problem) const;
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -437,6 +444,25 @@ class LinearSys : public ContDynamics {
     ReachSet<> reach(const ReachProblem<> &,
                      const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
+    /// The reachable sets from a polynomial zonotope, which stays one through every step, by the
+    /// algorithm (alg::Standard, alg::WrappingFree or one of one's own).
+    /// (Templates, so that a braced problem still means ReachProblem<>.)
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope>
+    reach(const P &problem, const alg::ReachOf<LinearSys, sets::PolyZonotope> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.reach", "alg")) and its
+    /// options by name.
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope> reach(const P &problem, std::string_view name,
+                                       const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<LinearSys, sets::PolyZonotope>>
+                  AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
+                                       const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
     /// As reach, but each step's time-interval set is passed to on_time_interval and nothing is
     /// stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the returned ReachSet has
     /// no sets. The algorithm must go step by step (Error::not_supported otherwise).
@@ -512,6 +538,20 @@ class LinearSys : public ContDynamics {
     std::vector<Tensor> simulate_points(const SimulationProblem &problem,
                                         const alg::LinearSimulate &alg) const;
 };
+
+/// The reach of a polynomial zonotope by an algorithm (see reach above).
+template <>
+ReachSet<sets::PolyZonotope>
+LinearSys::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                 const alg::ReachOf<LinearSys, sets::PolyZonotope> &alg) const;
+/// The reach of a polynomial zonotope by the name of an algorithm (see reach above).
+template <>
+ReachSet<sets::PolyZonotope> LinearSys::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                              std::string_view name, const Options &options) const;
+
+/// The checks of a problem of a polynomial zonotope (see validate above).
+template <>
+void LinearSys::validate(const ReachProblem<sets::PolyZonotope> &problem) const;
 
 /// canonical_form's result; defined after LinearSys, which it holds.
 struct CanonicalForm {

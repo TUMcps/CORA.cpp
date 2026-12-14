@@ -34,7 +34,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA chooses its algorithms by the fixed strings of its options.
@@ -170,6 +170,11 @@ using Own = alg::Algorithm<R(Args...)>;
 using LinearSysReach = Operation<
     LinearSys, cls_linear_sys, op_reach, alg::ReachOf<LinearSys>,
     Member<LinearSys, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinearSys> &>>;
+/// LinearSys.reach, from a polynomial zonotope.
+using LinearSysReachPoly =
+    Operation<LinearSys, cls_linear_sys, op_reach, alg::ReachOf<LinearSys, PolyZ>,
+              Member<LinearSys, ReachSet<PolyZ>, const ReachProblem<PolyZ> &,
+                     const alg::ReachOf<LinearSys, PolyZ> &>>;
 /// LinearSys.simulate.
 using LinearSysSimulate = Operation<
     LinearSys, cls_linear_sys, op_simulate, alg::LinearSimulate,
@@ -208,6 +213,11 @@ using LinearSysIdentifyOwn =
 using LinearSysDTReach = Operation<
     LinearSysDT, cls_linear_sys_dt, op_reach, alg::ReachOf<LinearSysDT>,
     Member<LinearSysDT, ReachSet<>, const ReachProblem<> &, const alg::ReachOf<LinearSysDT> &>>;
+/// LinearSysDT.reach, from a polynomial zonotope.
+using LinearSysDTReachPoly =
+    Operation<LinearSysDT, cls_linear_sys_dt, op_reach, alg::ReachOf<LinearSysDT, PolyZ>,
+              Member<LinearSysDT, ReachSet<PolyZ>, const ReachProblem<PolyZ> &,
+                     const alg::ReachOf<LinearSysDT, PolyZ> &>>;
 /// LinearSysDT.conform.
 using LinearSysDTConform = Operation<LinearSysDT, cls_linear_sys_dt, op_conform, alg::Conform,
                                      Member<LinearSysDT, ConformResult, const Trajectory &,
@@ -252,6 +262,11 @@ using NonlinearSysDTReach =
     Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_reach, alg::ReachOf<NonlinearSysDT>,
               Member<NonlinearSysDT, ReachSet<>, const ReachProblem<> &,
                      const alg::ReachOf<NonlinearSysDT> &>>;
+/// NonlinearSysDT.reach, from a polynomial zonotope.
+using NonlinearSysDTReachPoly =
+    Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_reach, alg::ReachOf<NonlinearSysDT, PolyZ>,
+              Member<NonlinearSysDT, ReachSet<PolyZ>, const ReachProblem<PolyZ> &,
+                     const alg::ReachOf<NonlinearSysDT, PolyZ> &>>;
 /// NonlinearSysDT.conform.
 using NonlinearSysDTConform =
     Operation<NonlinearSysDT, cls_nonlinear_sys_dt, op_conform, alg::Conform,
@@ -318,17 +333,17 @@ namespace op = detail;
 
 /// Every operation that takes an algorithm; a new one is added here (a CI check compares the list
 /// with the headers).
-using Operations =
-    std::tuple<op::LinearSysReach, op::LinearSysSimulate, op::LinearSysSimulateOwn,
-               op::LinearSysSimulateRandom, op::LinearSysVerify, op::LinearSysVerifyOwn,
-               op::LinearSysIdentify, op::LinearSysIdentifyOwn, op::LinearSysDTReach,
-               op::LinearSysDTConform, op::LinearSysDTIdentify, op::NonlinearSysReach,
-               op::NonlinearSysReachPoly, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
-               op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
-               op::NonlinearSysDTConform, op::NonlinearSysDTIdentify, op::LinParamSysReach,
-               op::NonlinearARXReach, op::NonlinearARXConform, op::NonlinearARXIdentify,
-               op::LinearARXConform, op::LinearARXIdentify, op::NonlinDASysReach,
-               op::NonlinDASysSimulate, op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
+using Operations = std::tuple<
+    op::LinearSysReach, op::LinearSysReachPoly, op::LinearSysSimulate, op::LinearSysSimulateOwn,
+    op::LinearSysSimulateRandom, op::LinearSysVerify, op::LinearSysVerifyOwn, op::LinearSysIdentify,
+    op::LinearSysIdentifyOwn, op::LinearSysDTReach, op::LinearSysDTReachPoly,
+    op::LinearSysDTConform, op::LinearSysDTIdentify, op::NonlinearSysReach,
+    op::NonlinearSysReachPoly, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
+    op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
+    op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
+    op::LinParamSysReach, op::NonlinearARXReach, op::NonlinearARXConform, op::NonlinearARXIdentify,
+    op::LinearARXConform, op::LinearARXIdentify, op::NonlinDASysReach, op::NonlinDASysSimulate,
+    op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
 
 
 // The registry ------------------------------------------------------------------------------------

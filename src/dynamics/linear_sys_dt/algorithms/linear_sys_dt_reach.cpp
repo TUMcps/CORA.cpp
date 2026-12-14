@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA chooses its algorithms by the fixed strings of its options.
@@ -26,6 +26,7 @@
 #include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/options_by_name.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/dynamics/algorithms/built_in.h"
 
 #include <string_view>
@@ -49,6 +50,15 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem, std::string_view na
     // 1. result: the operation with the algorithm of the name, built in or one's own
     return call_by_name<op::LinearSysDTReach>(name, options,
                                               [&](const auto &a) { return reach(problem, a); });
+}
+
+template <>
+ReachSet<sets::PolyZonotope> LinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                                std::string_view name,
+                                                const Options &options) const {
+    // 1. result: the operation with the algorithm of the name, built in or one's own
+    return call_by_name<op::LinearSysDTReachPoly>(name, options,
+                                                  [&](const auto &a) { return reach(problem, a); });
 }
 
 } // namespace cora::dynamics

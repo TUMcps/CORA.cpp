@@ -5,14 +5,17 @@
 // The sets are reduced to zonotope_order times n generators by Girard's method after each step. The
 // initial set is the set of the initial states; U is the deviation of the input from the nominal
 // input problem.input and W the disturbance. The sets are at the sampling times only: no set
-// covers a step, so the algorithm computes its result with run.
+// covers a step, so the algorithm computes its result with run. The sets keep the class of the
+// initial set, a zonotope or a polynomial zonotope.
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
+//           ReachSet<PolyZonotope> R = alg.run(sys, problem);
 //
 // Inputs:
 //           sys - a linear discrete-time system
-//           problem - initial_set, input_set, disturbance_set, input and t_final
+//           problem - initial_set (a Zonotope or a PolyZonotope), input_set, disturbance_set, input
+//             and t_final
 //
 // Outputs:
 //           R.time_point - the sets of the states at the times k dt, k = 0..t_final / dt
@@ -26,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,6 +41,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 
@@ -53,7 +57,8 @@ namespace cora::dynamics::alg {
 namespace {
 
 /// The uncertain input of step k mapped by B, with the constant offset; none without input set.
-std::optional<Zonotope> aux_input_of(const LinearSysDT &self, const ReachProblem<> &problem,
+template <class S>
+std::optional<Zonotope> aux_input_of(const LinearSysDT &self, const ReachProblem<S> &problem,
                                      int64_t k) {
     if (!self.B()) {
         return std::nullopt;
@@ -70,10 +75,11 @@ std::optional<Zonotope> aux_input_of(const LinearSysDT &self, const ReachProblem
 
 /// The set of the next step: the mapped set plus the input, the offset and the disturbance,
 /// reduced.
-Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachProblem<> &problem,
-                      int64_t k, int order) {
+template <class S>
+S aux_next_set(const LinearSysDT &self, const S &X0, const ReachProblem<S> &problem, int64_t k,
+               int order) {
     const int64_t m = self.input_dim();
-    Zonotope X = X0.linear_map(self.A());
+    S X = X0.linear_map(self.A());
     if (const std::optional<Zonotope> U = aux_input_of(self, problem, k)) {
         X = X + *U;
     } else if (self.B() && problem.input) {
@@ -91,28 +97,41 @@ Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachPr
     return X.reduce(order);
 }
 
+/// The reachable sets of `sys` from the initial set of `problem`, in its class S.
+template <class S>
+ReachSet<S> aux_run(const LinearSysDT &sys, const ReachProblem<S> &problem, int order) {
+    // 1. the number of steps
+    const int64_t steps = priv_steps(sys, problem.t_final);
+    // 2. the reach set of the time points, with the sampling time
+    ReachSet<S> R;
+    R.time_step = sys.time_step();
+    // 3. the current set
+    S X = *problem.initial_set;
+    // 4. the set of each step, then the one mapped to the next
+    for (int64_t k = 0; k < steps; ++k) {
+        R.time_point.push_back(X);
+        X = aux_next_set(sys, X, problem, k, order);
+    }
+    // 5. the set after the last step
+    R.time_point.push_back(X);
+    // 6. the reach set
+    return R;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSet<> DiscreteStandard::run(const LinearSysDT &sys, const ReachProblem<> &problem) const {
-    // 1. the number of steps
-    const int64_t steps = priv_steps(sys, problem.t_final);
-    // 2. the reach set of the time points, with the sampling time
-    ReachSet<> R;
-    R.time_step = sys.time_step();
-    // 3. the current set
-    Zonotope X = *problem.initial_set;
-    // 4. the set of each step, then the one mapped to the next
-    for (int64_t k = 0; k < steps; ++k) {
-        R.time_point.push_back(X);
-        X = aux_next_set(sys, X, problem, k, zonotope_order);
-    }
-    // 5. the set after the last step
-    R.time_point.push_back(X);
-    // 6. the reach set
-    return R;
+    // 1. the steps from the zonotope
+    return aux_run(sys, problem, zonotope_order);
+}
+
+ReachSet<PolyZonotope> DiscreteStandard::run(const LinearSysDT &sys,
+                                             const ReachProblem<PolyZonotope> &problem) const {
+    // 1. the steps from the polynomial zonotope, which stays one
+    return aux_run(sys, problem, zonotope_order);
 }
 
 } // namespace cora::dynamics::alg

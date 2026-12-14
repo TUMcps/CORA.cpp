@@ -4,12 +4,13 @@
 //
 // Syntax:
 //           priv_num_steps(t_final, time_step);
+//           H = priv_enclose(X, Y);
 //
 // See also: linear_sys.h, reach.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -20,6 +21,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cmath>
@@ -62,6 +64,16 @@ inline double priv_extremal_weight(int i, double dt_over_fac) {
 /// The zonotope with center 0 and the generators diag(radius): the box [-radius, radius].
 inline sets::Zonotope priv_box(const Tensor &radius) {
     return {radius.zeros_like().squeeze(-1), radius.diag()};
+}
+
+/// The enclosure of the zonotope X and its image Y: their linear combination (CORA's enclose).
+inline sets::Zonotope priv_enclose(const sets::Zonotope &X, const sets::Zonotope &Y) {
+    return X.linear_combination(Y);
+}
+
+/// The enclosure of the polynomial zonotope X and its image Y (CORA's enclose).
+inline sets::PolyZonotope priv_enclose(const sets::PolyZonotope &X, const sets::PolyZonotope &Y) {
+    return X.enclose(Y);
 }
 
 /// Whether M is a square matrix equal to the identity (exact comparison).

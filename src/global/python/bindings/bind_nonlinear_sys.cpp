@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -15,6 +15,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/poly_nonlinear_reach.h"
 #include "cora/global/expr.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -79,15 +80,15 @@ auto aux_linearize(const NonlinearSys &sys, const Zonotope &R, double time_step,
     return sys.linearize(R, U, time_step);
 }
 
-/// NonlinearSys `reach` for Python.
+/// NonlinearSys `reach` for Python: the set stays in the class of the initial set.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
-    return run_with_kwargs<ReachProblem<>, alg::NonlinearReach>(
-        self, "reach", args, kwargs, {},
-        [&](const ReachProblem<> &p, const alg::NonlinearReach &a) {
-            // reach of a nonlinear system with keyword arguments
-            return py::cast(sys.reach(p, a));
-        });
+    return run_reach_by_set<alg::NonlinearReachOperations, alg::NonlinearReach,
+                            alg::PolyNonlinearReach>(self, "its steps", args, kwargs,
+                                                     [&](const auto &p, const auto &a) {
+                                                         // the reach of the class of X0
+                                                         return py::cast(sys.reach(p, a));
+                                                     });
 }
 
 /// NonlinearSys `init_reach` for Python.

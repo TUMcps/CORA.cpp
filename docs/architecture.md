@@ -201,11 +201,18 @@ struct, as CORA separates `params` from `options`.
   (`reject_unused`): `initial_set`, `input_set` and `t_final` everywhere; `disturbance_set`,
   `noise_set` and `input` (the nominal input) for `LinearSysDT` (`input` also for the ARX models
   and `NonlinDASys`, `noise_set` also for `LinearARX`); `y0_guess` and `t_start` for `NonlinDASys`.
-  `ReachProblem<PolyZonotope>` is the problem of a polynomial zonotope as the initial set, and
+  `ReachProblem<PolyZonotope>` is the problem of a polynomial zonotope as the initial set
+  (`NonlinearSys`, `NonlinearSysDT`, `LinearSysDT`, and `LinearSys` with "standard" and
+  "wrapping_free"), and
   `ReachProblem<Set>` that of `simulate_random`, which draws from a set of any class; a
   `ReachProblem<>` converts to it, so one problem serves `reach` and `simulate_random`. The
   problems of `HybridAutomaton` and `NeurNetContrSys` stay their own (locations, a specification
   per window).
+- A step propagates the set in the class it is given, never converting it: it is a template over
+  the set class S, constrained to the operations it applies (`SetOperations<ops::HasLinearMap, ...>`
+  in `set_operations.h`), and each class it runs for is a public overload. Where the class is
+  known only at run time (Python), `dispatch_set` looks at it once at the entry and refuses any
+  other class with `Error::not_supported`, naming the operation it lacks.
 - One `ReachSet<S>` is every `reach`; one `Trajectory` is every `simulate` (see CONTRIBUTING.md).
 - Each struct declares its fields once (`static constexpr auto fields()`). Python builds the
   problem and the algorithm from keyword arguments through these lists. An unknown keyword is

@@ -2,7 +2,7 @@
 
 The continuous systems (`LinearSys`, `NonlinearSys`, their discrete-time and ARX forms, ...), the
 hybrid automata with their locations, transitions and resets, the neural network control system,
-the problems and results of reachability analysis (`ReachProblem`, `ReachSet` and its variants,
+the problems and results of reachability analysis (`ReachProblem`, `ReachSet` and their variants,
 `Trajectory`, `VerifyResult`) and the data and results of conformance checking and identification.
 The built-in algorithms are the classes of `alg`; one written in Python is registered with
 `register_algorithm`, its options typed as in `options` (`Option`, `TimeStep`, ...). `mat_exp` is
@@ -19,7 +19,7 @@ See also: cora.sets, cora.specification, cora.plotting
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       07-December-2026
-# Last update:   09-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -54,6 +54,7 @@ from .._cora import (
     NonlinearSysDT,
     OneStep,
     ReachProblem,
+    ReachProblemPolyZonotope,
     ReachSet,
     ReachSetPolyZonotope,
     ReachSetSet,
@@ -122,6 +123,7 @@ __all__ = [
     "NonlinearSysDT",
     "OneStep",
     "ReachProblem",
+    "ReachProblemPolyZonotope",
     "ReachSet",
     "ReachSetPolyZonotope",
     "ReachSetSet",

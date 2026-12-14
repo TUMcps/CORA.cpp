@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the algorithms of an operation, as a variant
@@ -28,6 +28,10 @@
 namespace cora::dynamics::alg {
 /// The algorithms of LinearSys::reach; the first is the default.
 using LinearReach = std::variant<Standard, WrappingFree, FromStart, Decomposition>;
+
+/// The algorithms of LinearSys::reach on polynomial zonotopes, which keep the class of the set;
+/// the first is the default.
+using PolyLinearReach = std::variant<Standard, WrappingFree>;
 
 } // namespace cora::dynamics::alg
 

@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -15,6 +15,7 @@
 
 // IWYU pragma: begin_exports
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
@@ -539,6 +540,90 @@ inline py::object run_simulate_random(const py::object &self, const py::args &ar
         });
 }
 
+/// The initial set of a call of reach (none if it has none): the initial_set of a problem object
+/// or dict as the first argument, the first argument itself, or the keyword initial_set.
+inline py::object initial_set_argument(const py::args &args, const py::kwargs &kwargs) {
+    if (!args.empty()) {
+        const py::object first = args[0];
+        if (py::isinstance<py::dict>(first)) {
+            const auto d = py::reinterpret_borrow<py::dict>(first);
+            return d.contains("initial_set") ? py::object(d["initial_set"]) : py::none();
+        }
+        if (!py::isinstance<sets::ContSet>(first) && py::hasattr(first, "initial_set")) {
+            return first.attr("initial_set");
+        }
+        return first;
+    }
+    return kwargs.contains("initial_set") ? py::object(kwargs["initial_set"]) : py::none();
+}
+
+/// Refuses an algorithm of V (the zonotope's) that is none of VPoly for a polynomial zonotope:
+/// alg, a name or an object, propagates zonotopes only.
+template <class V, class VPoly>
+void refuse_zonotope_only(const py::args &args, const py::kwargs &kwargs) {
+    const py::object alg = args.size() >= 2         ? py::object(args[1])
+                           : kwargs.contains("alg") ? py::object(kwargs["alg"])
+                                                    : py::object(py::none());
+    const std::vector<std::string> all = algorithm_names<V>(), poly = algorithm_names<VPoly>();
+    std::string name;
+    if (py::isinstance<py::str>(alg)) {
+        name = py::cast<std::string>(alg);
+    } else if (!alg.is_none() && variant_of_object<V>(alg) && !variant_of_object<VPoly>(alg)) {
+        std::visit([&](const auto &a) { name = std::decay_t<decltype(a)>::name; },
+                   *variant_of_object<V>(alg));
+    }
+    const auto in = [](const std::vector<std::string> &list, const std::string &n) {
+        return std::find(list.begin(), list.end(), n) != list.end();
+    };
+    if (in(all, name) && !in(poly, name)) {
+        std::string names;
+        for (const std::string &n : poly) {
+            names += (names.empty() ? "'" : ", '") + n + "'";
+        }
+        CORA_FAIL(Error::not_supported, "the alg '" + name +
+                                            "' propagates zonotopes only; a PolyZonotope runs " +
+                                            names + ", or convert it: Zonotope(X0)");
+    }
+}
+
+/// reach of a system that keeps the class of its initial set, looked at once: ReachProblem<> and V
+/// for a zonotope, ReachProblem<PolyZonotope> and VPoly for a polynomial zonotope; any other class
+/// is refused with the operation it lacks. `run` and `validate` (or nullptr) take either.
+template <class Ops, class V, class VPoly, class Run, class Validate = std::nullptr_t>
+py::object run_reach_by_set(const py::object &self, const std::string &what, const py::args &args,
+                            const py::kwargs &kwargs, Run run, Validate validate = nullptr) {
+    // 1. the run with the problem of the class C
+    const auto run_as = [&]<class C, class W>() -> py::object {
+        using P = dynamics::ReachProblem<C>;
+        std::function<void(const P &)> check;
+        if constexpr (!std::is_null_pointer_v<Validate>) {
+            check = [&](const P &p) { validate(p); };
+        }
+        return run_with_kwargs<P, W>(
+            self, "reach", args, kwargs, {}, [&](const P &p, const W &a) { return run(p, a); },
+            check);
+    };
+    // 2. no initial set or a zonotope: the zonotope's call (which refuses a missing set)
+    const std::string where =
+        algorithm_owner(py::str(py::type::of(self).attr("__name__")), "reach").name();
+    const cora::detail::NamedCall call(where.c_str()); // the messages name the Python call
+    const py::object X0 = initial_set_argument(args, kwargs);
+    if (X0.is_none() || py::isinstance<sets::Zonotope>(X0)) {
+        return run_as.template operator()<sets::Zonotope, V>();
+    }
+    // 3. else the class of the set, once
+    return dynamics::alg::dispatch_set<Ops, sets::Zonotope, sets::PolyZonotope>(
+        set_of(X0), what, [&](const auto &set) -> py::object {
+            using C = std::decay_t<decltype(set)>;
+            if constexpr (std::is_same_v<C, sets::Zonotope>) {
+                return run_as.template operator()<sets::Zonotope, V>();
+            } else {
+                refuse_zonotope_only<V, VPoly>(args, kwargs);
+                return run_as.template operator()<sets::PolyZonotope, VPoly>();
+            }
+        });
+}
+
 /// The algorithm of the variant named `name`, filled from kwargs; refuses what is left over.
 template <class Variant>
 inline Variant step_algorithm(const std::string &name, py::dict kwargs) {
@@ -567,14 +652,15 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
     return t ? values(*t) : py::object(py::none());
 }
 
-/// The problem of reach, from keywords.
-inline dynamics::ReachProblem<> reach_problem(const std::optional<sets::Zonotope> &initial_set,
-                                              const std::optional<sets::Zonotope> &input_set,
-                                              const std::optional<sets::Zonotope> &disturbance_set,
-                                              const std::optional<sets::Zonotope> &noise_set,
-                                              const py::object &input, double t_final) {
-    return dynamics::ReachProblem<>{initial_set,     input_set, t_final,
-                                    disturbance_set, noise_set, optional_array(input, "input")};
+/// The problem of reach, from keywords; the initial set of the class S (default: a zonotope).
+template <class S = sets::Zonotope>
+dynamics::ReachProblem<S> reach_problem(const std::optional<std::type_identity_t<S>> &initial_set,
+                                        const std::optional<sets::Zonotope> &input_set,
+                                        const std::optional<sets::Zonotope> &disturbance_set,
+                                        const std::optional<sets::Zonotope> &noise_set,
+                                        const py::object &input, double t_final) {
+    return dynamics::ReachProblem<S>{initial_set,     input_set, t_final,
+                                     disturbance_set, noise_set, optional_array(input, "input")};
 }
 
 /// The steps of an algorithm written in Python as a generator: each object it yields has the set

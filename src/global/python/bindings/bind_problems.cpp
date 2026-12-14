@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -93,6 +93,28 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
     def_display(c);
 }
 
+/// ReachProblem<S> as the Python class `name`: the same fields as in C++, the initial set of S.
+template <class S>
+void bind_reach_problem(py::module_ &m, const char *name, const char *doc) {
+    py::class_<ReachProblem<S>>(m, name, doc)
+        .def(py::init(&reach_problem<S>), py::arg("initial_set") = py::none(),
+             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
+             py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
+             py::arg("t_final") = 0.0, "R0, U, W, V, the nominal input and the horizon")
+        .def_readonly("initial_set", &ReachProblem<S>::initial_set, "The initial set X0")
+        .def_readonly("input_set", &ReachProblem<S>::input_set, "The input set U, or None")
+        .def_readonly("disturbance_set", &ReachProblem<S>::disturbance_set, "W, or None")
+        .def_readonly("noise_set", &ReachProblem<S>::noise_set, "V, or None")
+        .def_property_readonly(
+            "input", [](const ReachProblem<S> &p) { return optional_values(p.input); },
+            "The nominal input (m) or one row per step, or None")
+        .def_property_readonly(
+            "y0_guess", [](const ReachProblem<S> &p) { return optional_values(p.y0_guess); },
+            "The guess of the algebraic variables, or None")
+        .def_readonly("t_start", &ReachProblem<S>::t_start, "The start time")
+        .def_readonly("t_final", &ReachProblem<S>::t_final, "The final time");
+}
+
 } // namespace
 
 
@@ -109,24 +131,11 @@ void bind_problems(py::module_ &m) {
 
     // ReachProblem --------------------------------------------------------------------------------
 
-    py::class_<ReachProblem<>>(m, "ReachProblem",
-                               "What reach and conform are asked (CORA's params).")
-        .def(py::init(&reach_problem), py::arg("initial_set") = py::none(),
-             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
-             py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
-             py::arg("t_final") = 0.0, "R0, U, W, V, the nominal input and the horizon")
-        .def_readonly("initial_set", &ReachProblem<>::initial_set, "The initial set X0")
-        .def_readonly("input_set", &ReachProblem<>::input_set, "The input set U, or None")
-        .def_readonly("disturbance_set", &ReachProblem<>::disturbance_set, "W, or None")
-        .def_readonly("noise_set", &ReachProblem<>::noise_set, "V, or None")
-        .def_property_readonly(
-            "input", [](const ReachProblem<> &p) { return optional_values(p.input); },
-            "The nominal input (m) or one row per step, or None")
-        .def_property_readonly(
-            "y0_guess", [](const ReachProblem<> &p) { return optional_values(p.y0_guess); },
-            "The guess of the algebraic variables, or None")
-        .def_readonly("t_start", &ReachProblem<>::t_start, "The start time")
-        .def_readonly("t_final", &ReachProblem<>::t_final, "The final time");
+    bind_reach_problem<Zonotope>(m, "ReachProblem",
+                                 "What reach and conform are asked (CORA's params).");
+    bind_reach_problem<PolyZonotope>(
+        m, "ReachProblemPolyZonotope",
+        "What reach is asked from a polynomial zonotope, which the sets stay (CORA's params).");
 
 
     // Falsification -------------------------------------------------------------------------------

@@ -4,7 +4,8 @@
 // p_u) + error, where A, B are the Jacobians at p and the error is the Lagrange remainder over the
 // box of the step: tensor order 2 keeps the center of the Hessians as a quadratic map of the set
 // and the radius as a box; tensor order 3 maps the Hessian at p and bounds the third derivatives.
-// The result is reduced to zonotope_order.
+// The result is reduced to zonotope_order. The states keep their class (a zonotope or a polynomial
+// zonotope); the error is a zonotope, computed on the zonotope enclosure of the states.
 //
 // Syntax:
 //           auto [X, error] = priv_lin_reach(sys, R, U, alg);
@@ -12,7 +13,7 @@
 //
 // Inputs:
 //           sys - the system
-//           R - the states at step k
+//           R - the states at step k: a Zonotope or a PolyZonotope
 //           error - the error bound of the step before (n), for the continuous-time system
 //           U - the input set (none: the input 0)
 //           alg - the options
@@ -28,9 +29,9 @@
 //        IEEE Transactions on Automatic Control 59(2), 2014 (the Lagrange remainder over an
 //        interval Hessian).
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -55,6 +56,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -166,6 +168,18 @@ std::pair<std::optional<Zonotope>, Zonotope> aux_affine_input(const Point &pt, c
     return {std::move(U0), std::move(Udelta)};
 }
 
+/// The error of the step over Rdelta: on Rdelta itself if it is a zonotope, else on its zonotope
+/// enclosure.
+template <class S>
+Zonotope aux_error(const NonlinearSys &f, const S &Rdelta, const std::optional<Zonotope> &U0,
+                   const Tensor &p_x, const Tensor &p_u, const alg::DiscreteLinearization &alg) {
+    if constexpr (std::is_same_v<S, Zonotope>) {
+        return priv_lin_error(f, Rdelta, U0, p_x, p_u, alg);
+    } else {
+        return priv_lin_error(f, Zonotope(Rdelta), U0, p_x, p_u, alg);
+    }
+}
+
 } // namespace
 
 
@@ -213,9 +227,11 @@ Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
 
 // The step ----------------------------------------------------------------------------------------
 
-std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
-                                             const std::optional<Zonotope> &U,
-                                             const alg::DiscreteLinearization &alg) {
+template <class S>
+    requires alg::DiscreteLinearizationOperations::all<S>
+std::pair<S, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const S &R,
+                                      const std::optional<Zonotope> &U,
+                                      const alg::DiscreteLinearization &alg) {
     // 1. the state equation, and the linearization point: the center of the states and the inputs
     const NonlinearSys &f = sys.state_equation();
     const Tensor &p_x = R.center();
@@ -226,13 +242,21 @@ std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zo
     // 3. the input of the affine system: B (U - p_u) around 0
     const auto [U0, Udelta] = aux_affine_input(pt, J, f0, sys.dim());
     // 4. the states of the step relative to p, mapped, with the input and the constant f0
-    const Zonotope Rdelta = R - p_x;
-    const Zonotope Rtp = Rdelta.linear_map(J.x) + (Udelta + f0);
-    // 5. the error of the step
-    const Zonotope error = priv_lin_error(f, Rdelta, U0, p_x, pt.p_u, alg);
+    const S Rdelta = R - p_x;
+    const S Rtp = Rdelta.linear_map(J.x) + (Udelta + f0);
+    // 5. the error of the step, on the zonotope enclosure of the states (a zonotope is its own)
+    const Zonotope error = aux_error(f, Rdelta, U0, p_x, pt.p_u, alg);
     // 6. the states at step k + 1, reduced, and the error that was added
     return {(Rtp + error).reduce(alg.zonotope_order), error};
 }
+
+template std::pair<Zonotope, Zonotope> priv_lin_reach<Zonotope>(const NonlinearSysDT &,
+                                                                const Zonotope &,
+                                                                const std::optional<Zonotope> &,
+                                                                const alg::DiscreteLinearization &);
+template std::pair<PolyZonotope, Zonotope>
+priv_lin_reach<PolyZonotope>(const NonlinearSysDT &, const PolyZonotope &,
+                             const std::optional<Zonotope> &, const alg::DiscreteLinearization &);
 
 } // namespace cora::dynamics
 
