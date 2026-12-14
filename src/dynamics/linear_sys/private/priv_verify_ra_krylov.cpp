@@ -49,6 +49,7 @@
 
 #include "cora/dynamics/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/specification/specification.h"
@@ -105,7 +106,7 @@ Pass aux_pass(const std::vector<Direction> &dirs, size_t groups, const VerifyKry
         steppers.emplace_back(vec, dir.windows, ratio, dt);
     }
     std::vector<char> held(groups), hope(groups);
-    for (int64_t step = 1; step <= steps; ++step) {
+    for ([[maybe_unused]] const std::size_t step : progress(steps, "steps")) {
         std::fill(held.begin(), held.end(), 0);
         std::fill(hope.begin(), hope.end(), 0);
         // a direction holds the step, or leaves hope that a finer step will

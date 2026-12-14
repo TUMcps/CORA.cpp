@@ -53,6 +53,7 @@ PYBIND11_MODULE(_cora, m) {
 #endif
     bind_errors(m);
     bind_table(m);
+    bind_progress(m);
     bind_settings(m);
     bind_backend(m);
     bind_tensor_ops(m);

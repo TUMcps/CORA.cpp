@@ -49,6 +49,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
@@ -66,6 +67,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -618,6 +620,8 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
     std::vector<Nodes> stack{
         {S0, root.alpha, root.beta, branch(S0, root.alpha, root.beta, root, batch), root.best}};
     int64_t held = 1;
+    // the nodes bounded so far, shown as regions
+    Progress regions(std::nullopt, "regions");
     while (!stack.empty()) {
         if (late()) {
             return 0;
@@ -663,6 +667,7 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         b.best = b.best.maximum(Tensor::concat({p.best, p.best}, 0));
         const Tensor low = b.best.max(1);
         const std::vector<int64_t> open = (low.less_equal(low.full_like({1}, o_.margin))).nonzero();
+        regions.step(2 * M);
         stats_["crown_bab_nodes"] += double(2 * M);
         stats_["crown_bab_verified_nodes"] += double(2 * M - int64_t(open.size()));
         const double depth = p.S.not_equal(p.S.zeros_like()).sum(1).max().item() + 1;

@@ -235,11 +235,11 @@ CallName aux_name(const Call &call) {
     return call_name(call.where.function_name(), call.where.file_name());
 }
 
-/// The name of the outermost call of this thread that is no helper (or, if not `outermost`, the
-/// innermost one that is no check either); empty if there is none.
-std::string aux_active(bool outermost) {
+/// The name of the outermost call from `innermost` outwards that is no helper (or, if not
+/// `outermost`, the innermost one that is no check either); empty if there is none.
+std::string aux_active(bool outermost, const Call *innermost) {
     std::string found;
-    for (const Call *call = calls.innermost; call != nullptr; call = call->caller) {
+    for (const Call *call = innermost; call != nullptr; call = call->caller) {
         CallName n = aux_name(*call);
         if (!n.helper && !n.name.empty() && (outermost || !aux_checks(n.name))) {
             found = std::move(n.name);
@@ -339,9 +339,10 @@ CallNames call_names(const std::source_location &where) {
     // 1. the function that raises
     const CallName here = call_name(where.function_name(), where.file_name());
     // 2. if a helper or a check, the public function it works for: the innermost active one
-    const std::string hint = here.helper || aux_checks(here.name) ? aux_active(false) : here.name;
+    const std::string hint =
+        here.helper || aux_checks(here.name) ? aux_active(false, calls.innermost) : here.name;
     // 3. the function the user called: the outermost active one, else the one that raises
-    const std::string outermost = aux_active(true);
+    const std::string outermost = aux_active(true, calls.innermost);
     const std::string first =
         !outermost.empty() ? outermost : (hint.empty() && !here.helper ? here.name : hint);
     // 4. result: the user's call, and the one that raises as a hint
@@ -349,10 +350,15 @@ CallNames call_names(const std::source_location &where) {
 }
 
 CallNames active_call_names() {
-    // 1. the outermost and the innermost public function of the thread
-    const std::string outermost = aux_active(true), innermost = aux_active(false);
+    // 1. result: the names from the innermost call of this thread
+    return call_names_from(calls.innermost);
+}
+
+CallNames call_names_from(const Call *innermost) {
+    // 1. the outermost and the innermost public function from that call outwards
+    const std::string outermost = aux_active(true, innermost), inner = aux_active(false, innermost);
     // 2. result
-    return aux_join(outermost, innermost);
+    return aux_join(outermost, inner);
 }
 
 std::string active_call_place() {

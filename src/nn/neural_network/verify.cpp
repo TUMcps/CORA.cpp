@@ -52,6 +52,7 @@
 
 #include "cora/nn/neural_network/verify.h"
 #include "cora/global/error.h"
+#include "cora/global/progress.h"
 #include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
@@ -83,7 +84,7 @@ constexpr int64_t kCaseChunkRows = 256;
 std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t>> &chunks,
                        double deadline, std::map<std::string, double> &stats, AttackResult &found) {
     const NnVerifyOptions &o = problem.options();
-    for (const std::vector<int64_t> &chunk : chunks) {
+    for (const std::vector<int64_t> &chunk : progress(chunks, "chunks")) {
         check_deadline(deadline);
         NnProblem sub = problem.subproblem(chunk);
         sub.deadline = deadline;

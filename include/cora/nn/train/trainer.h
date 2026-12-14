@@ -45,6 +45,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/progress.h"
 #include "cora/global/table.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
@@ -96,7 +97,8 @@ class FitRun {
     TrainHistory history_;
     double min_val_;
     int64_t non_decreasing_ = 0;
-    std::unique_ptr<Table> table_; ///< the table of the losses, if it is printed
+    std::unique_ptr<Table> table_;       ///< the table of the losses, if it is printed
+    std::unique_ptr<Progress> progress_; ///< the progress line of the iterations, if no table is
     std::chrono::steady_clock::time_point started_;
     /// The (center, vol, total) of the iterations not yet in history_, on the device: they are
     /// copied to the host at once where a value is printed and at the end (no sync per iteration).

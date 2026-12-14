@@ -108,6 +108,10 @@ void reset_verbose();
 /// Whether the output of `kind` of `function` is shown, with the call's own setting `call`.
 bool verbose(Output kind, const std::string &function = "", std::optional<bool> call = {});
 
+/// Whether a setting of set_verbose or CORA_VERBOSE names a function (else the function does not
+/// matter, and its name need not be looked up).
+bool verbose_names_functions();
+
 /// Sets one switch of set_verbose until the scope ends, then restores it.
 class VerboseScope {
   public:

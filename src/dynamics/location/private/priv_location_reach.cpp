@@ -58,6 +58,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/transition/transition.h"
 #include "cora/global/error.h"
+#include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
@@ -404,7 +405,7 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
     // without the time-point swap the invariant test is the row test
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
     const bool rows = inv != nullptr && !alg.time_point_swap;
-    for (int k = 0; k < steps; ++k) {
+    for (const std::size_t k : progress(steps, "steps")) {
         // one step: the enclosure of [t_k, t_k+1], then the set at t_k+1; a flow may end earlier
         std::optional<Set> next = step.next();
         if (!next) {

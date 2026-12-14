@@ -113,7 +113,7 @@ terminal::Style aux_style(const char *name) {
 /// Writes text on a Python stream.
 void aux_write(const char *name, std::string_view text) {
     if (!Py_IsInitialized()) {
-        std::cout << text << std::flush;
+        (std::string_view(name) == "stderr" ? std::cerr : std::cout) << text << std::flush;
         return;
     }
     py::gil_scoped_acquire gil;
@@ -273,6 +273,12 @@ void aux_write_stdout(std::string_view text) { aux_write("stdout", text); }
 /// The style of Python's stdout.
 terminal::Style aux_style_stdout() { return aux_style("stdout"); }
 
+/// The writer of Python's stderr (the progress line, errors).
+void aux_write_stderr(std::string_view text) { aux_write("stderr", text); }
+
+/// The style of Python's stderr.
+terminal::Style aux_style_stderr() { return aux_style("stderr"); }
+
 } // namespace
 
 
@@ -298,6 +304,7 @@ void bind_errors(py::module_ &m) {
     // The terminal --------------------------------------------------------------------------------
 
     terminal::set_writer(terminal::Stream::out, &aux_write_stdout, &aux_style_stdout);
+    terminal::set_writer(terminal::Stream::err, &aux_write_stderr, &aux_style_stderr);
     m.def("_format", &aux_format, py::arg("kind"), py::arg("id"), py::arg("call"),
           py::arg("inner_call"), py::arg("text"), py::arg("help"), py::arg("stream"),
           py::arg("time_s") = py::none(),

@@ -62,6 +62,7 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
+#include "cora/global/progress.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
@@ -307,11 +308,14 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
          problem.start_location,
          {problem.t_start, problem.t_start},
          -1}};
-    // 4. one location at a time, first come first served, until the queue is empty or a violation
+    // 4. the branches done, counted by the progress line
+    Progress branches(std::nullopt, "branches");
+    // 5. one location at a time, first come first served, until the queue is empty or a violation
     while (!queue.empty() && out.verified) {
         aux_analyse_next(*this, problem, a, specs, queue, out);
+        branches.step();
     }
-    // 5. the branches
+    // 6. the branches
     return out;
 }
 

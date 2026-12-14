@@ -1,7 +1,7 @@
 // test_output_parity - the blocks C++ prints, for tests/python/test_output_parity.py
 //
-// The error, warning, table and result blocks in the plain style, which the Python test compares
-// with Python's; and the block of an uncaught error, printed by the terminate handler.
+// The error, warning, table, result and progress blocks in the plain style, which the Python test
+// compares with Python's; and the block of an uncaught error, printed by the terminate handler.
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
@@ -14,6 +14,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/message.h"
+#include "cora/global/progress.h"
 #include "cora/global/table.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/terminal.h"
@@ -23,6 +24,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
@@ -90,6 +92,23 @@ std::string aux_result() {
     return out;
 }
 
+/// A loop of ten steps of half a second on the clock of the test: its final line, plain.
+std::string aux_progress() {
+    std::string out;
+    std::atomic<double> now{0.0};
+    cora::detail::set_progress_clock([&now] { return now.load(); });
+    terminal::set_writer(
+        terminal::Stream::err, [&out](std::string_view text) { out += text; },
+        [] { return kPlain; });
+    for (const std::size_t k : progress(10, "steps", {.name = "demo"})) {
+        (void)k;
+        now = now + 0.5;
+    }
+    terminal::set_writer(terminal::Stream::err, {}, {});
+    cora::detail::set_progress_clock({});
+    return out;
+}
+
 /// What this program prints when it ends on an uncaught error (run again with --uncaught, without
 /// colour); "" where that cannot be run (Windows).
 std::string aux_uncaught(const char *program) {
@@ -121,7 +140,8 @@ int main(int argc, char **argv) {
                   << aux_error() << "=== warning\n"
                   << aux_warning() << "=== table\n"
                   << aux_table() << "=== result\n"
-                  << aux_result();
+                  << aux_result() << "=== progress\n"
+                  << aux_progress();
         return 0;
     }
     // an error nobody catches: the terminate handler prints its block, without a core file
@@ -142,6 +162,8 @@ int main(int argc, char **argv) {
     check(aux_warning().starts_with("CORA warning (approximation):\n"), "the warning");
     check(aux_table().starts_with("CORA table (losses):\n"), "the table");
     check(aux_result().starts_with("CORA result (verified):\n"), "the result");
+    check(aux_progress() == "CORA progress (demo): steps 10/10 \u00b7 5.0 s\n",
+          "the progress line");
     const std::string uncaught = aux_uncaught(argv[0]);
     check(uncaught.empty() ||
               uncaught.starts_with("CORA error (dimensionMismatch):  cora::Error\n"),

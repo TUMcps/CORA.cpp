@@ -231,6 +231,13 @@ bool verbose(Output kind, const std::string &function, std::optional<bool> call)
     return set.value_or(aux_lookup(aux_env_settings(), k, function).value_or(true));
 }
 
+bool verbose_names_functions() {
+    // 1. the settings of set_verbose and of the environment
+    const std::lock_guard<std::mutex> lock(aux_mutex());
+    // 2. result: one of them has a function
+    return !aux_settings().functions.empty() || !aux_env_settings().functions.empty();
+}
+
 VerboseScope::VerboseScope(bool on) : kind_(-1), previous_(aux_set("", -1, on)) {
     // the switch of everything, until the scope ends
 }

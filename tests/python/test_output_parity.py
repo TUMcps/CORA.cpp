@@ -1,10 +1,10 @@
 """test_output_parity - Python prints the same blocks as C++
 
-The same error, warning, table and result, printed by C++ (tests/global/test_output_parity --print)
-and by Python, plain. They may differ only in what differs by language: the call of help
-(cora::help(...) and cora.help(...)), the class of the error (cora::Error and
-cora.errors.DimensionMismatch) and the lines of the place (C++: the place of the user's call in the
-library; Python: the user's frames).
+The same error, warning, table, result and progress line, printed by C++
+(tests/global/test_output_parity --print) and by Python, plain. They may differ only in what
+differs by language: the call of help (cora::help(...) and cora.help(...)), the class of the error
+(cora::Error and cora.errors.DimensionMismatch) and the lines of the place (C++: the place of the
+user's call in the library; Python: the user's frames).
 """
 
 # Authors:       Claude Opus 5.5
@@ -85,6 +85,17 @@ def _python_blocks():
         before = len(out.getvalue())
         cora._cora._print_result("verified", "the property holds")
         blocks["result"] = out.getvalue()[before:]
+    # the final line of ten steps of half a second on the clock of the test, written on sys.stderr
+    prog = _Utf8()
+    moment = [0.0]
+    cora._cora._set_progress_clock(lambda: moment[0])
+    try:
+        with contextlib.redirect_stderr(prog):
+            for _ in cora.progress(10, "steps", name="demo"):
+                moment[0] += 0.5
+    finally:
+        cora._cora._set_progress_clock(None)
+    blocks["progress"] = prog.getvalue()
     return blocks
 
 
@@ -107,7 +118,7 @@ class Parity(unittest.TestCase):
         clean = _clean_environment()
         with mock.patch.dict(os.environ, clean, clear=True):
             cpp, python = _cpp_blocks(), _python_blocks()
-        self.assertEqual(sorted(cpp), ["error", "result", "table", "warning"])
+        self.assertEqual(sorted(cpp), ["error", "progress", "result", "table", "warning"])
         for name in cpp:
             with self.subTest(name):
                 self.assertEqual(_without_language(python[name]), _without_language(cpp[name]))

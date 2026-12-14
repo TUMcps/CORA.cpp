@@ -24,6 +24,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+
 #include <source_location>
 #include <string>
 #include <string_view>
@@ -64,6 +66,10 @@ CallNames call_names(const std::source_location &where);
 /// The names of the active public function of the thread, for a message that is not raised in a
 /// guarded function (an info of a verbose run).
 CallNames active_call_names();
+
+/// The names of the calls from `innermost` outwards, as active_call_names for the thread that made
+/// it; the calls must still be running.
+CallNames call_names_from(const Call *innermost);
 
 /// The place of the guard of the user's call (the outermost public function of the thread) below
 /// the library's roots, "sets/cont_set/plus.cpp:41"; empty if there is none or it is named by hand.
