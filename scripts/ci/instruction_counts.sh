@@ -5,15 +5,17 @@
 #
 # Syntax:
 #           scripts/ci/instruction_counts.sh <base commit> [threshold in percent]
+#           BUILD_ONLY=1 scripts/ci/instruction_counts.sh <base commit>     builds both, does not compare
 #
 # Needs:
 #           valgrind (or perf), cmake, a compiler; ccache is used when found. Work goes to build/ic-*.
 #           Each build uses its own commit's micro-benchmarks (an API change must not break the base build);
-#           the benchmarks are compared by name.
+#           the benchmarks are compared by name. BUILD_ONLY is for cache.yml: the same builds in the same
+#           directories fill the compiler cache that the merge queue's `instructions` job restores.
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -57,6 +59,7 @@ if [ ! -f "$WORK/base-source/scripts/cmake/install.cmake" ] || [ ! -d "$base_mic
 fi
 build "$WORK/base-source" base
 build "$ROOT" head
+if [ -n "${BUILD_ONLY:-}" ]; then exit 0; fi
 (cd "$ROOT" && python3 "$ROOT/scripts/ci/instruction_counts.py" --threshold "$THRESHOLD" \
     --base "$WORK/base-micro/micro" --head "$WORK/head-micro/micro" --accept-from "$BASE")
 

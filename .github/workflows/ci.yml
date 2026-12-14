@@ -157,11 +157,17 @@ jobs:
   # Every test translation unit parsed against libtorch's headers (-fsyntax-only, no linking): a name
   # that is ambiguous only once they are included (detail::) fails here (#143, #149). libtorch's header
   # is precompiled, which makes the parse 2.5 times faster (20 instead of 50 minutes); a ccache cannot
-  # help, so the time is the same warm or cold. In `ci-gate`.
+  # help, so the time is the same warm or cold: 25 minutes in one job, so three shards (about 9 minutes
+  # each, 1 of configure and precompiled header included). In `ci-gate`.
   torch-syntax:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.build == 'true'
+    name: torch-syntax (${{ matrix.shard }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v7
       - name: configure
@@ -172,22 +178,28 @@ jobs:
           # the flags of the compiles do not change; -include reads header.gch beside the header
           cmake --preset torch -DCORACPP_NATIVE=OFF "-DCMAKE_CXX_FLAGS=-include $header"
       - name: syntax check of the tests
-        run: python3 scripts/ci/syntax_check.py build/torch -j4
+        run: python3 scripts/ci/syntax_check.py build/torch -j4 --shard ${{ matrix.shard }}
 
   # The test programs of backend-torch (an oracle test's body on libtorch) and gradcheck, built and run:
-  # catches a run-time failure on libtorch (#148). The build takes about 57 minutes (cold or warm: a
-  # ccache of 500 MB holds almost none of it), so it is not in `ci-gate`; it runs on every change except
-  # documentation, benchmarks and scripts (scripts/ci/affected_tests.py --torch), because #196 and #203 broke
-  # tests that only a libtorch run shows; the nightly runs the same tests.
+  # catches a run-time failure on libtorch (#148). Cold (a change to a widely included header) the build takes
+  # about 57 minutes: 17 for the library, 40 for the 350 test programs; four shards deal the programs, so
+  # about 27 minutes. Warm it takes 3. It runs on every change except documentation, benchmarks and
+  # scripts (scripts/ci/affected_tests.py --torch), because #196 and #203 broke tests that only a libtorch
+  # run shows; the nightly runs the same tests.
   torch-tests:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/4, 2/4, 3/4, 4/4]
     uses: ./.github/workflows/build.yml
     with:
       preset: torch
       tests: ${{ needs.checks.outputs.tests }}
       labels: backend-torch gradcheck example
       build_labels: backend-torch gradcheck example
+      shard: ${{ matrix.shard }}
 
   # The Python tests on libtorch (the bindings take torch tensors only there): the `python` target of the
   # python-torch preset, built and run against the oracle, in parallel to torch-tests. Not in `ci-gate`.
@@ -203,16 +215,23 @@ jobs:
       build_targets: python
 
   # The core preset with MSVC: a compile error that only MSVC reports (POSIX setenv in a test). Not in
-  # `ci-gate`: the build took 27 to 50 minutes without a compiler cache; it has sccache since #517.
+  # `ci-gate`: the build took 27 to 50 minutes without a compiler cache; it has sccache since #517; cold it
+  # still takes 45 to 60 (17 for the library), so the test programs are dealt to three shards.
   windows-core:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/3, 2/3, 3/3]
     uses: ./.github/workflows/build.yml
     with:
       os: windows-latest
       preset: core
       tests: ${{ needs.checks.outputs.tests }}
       labels: unit
+      shard: ${{ matrix.shard }}
+      spread_programs: true
 
   # the lines that the pull request adds must be covered by the unit and the oracle tests (90%)
   line-coverage:
@@ -234,6 +253,11 @@ jobs:
         continue-on-error: true
         with:
           key: instructions
+          max-size: 1G
+          # saved on main only (cache.yml builds the same two libraries after every merge): the entries of a
+          # merge-queue branch are visible to that branch alone, so the build ran cold (17 to 28 minutes,
+          # 5 when a cache was found)
+          save: false
       # The runners' Ubuntu mirrors can fail to resolve; then valgrind comes from conda-forge.
       # Base and head are counted by the same valgrind, so the version does not matter.
       - name: install valgrind
