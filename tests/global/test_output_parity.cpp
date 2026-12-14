@@ -52,13 +52,20 @@ using test::check;
 // so that the symbol table names them.
 namespace parity {
 
-[[gnu::noinline]] int level_two() {
+// kept as frames of their own (MSVC has no gnu:: attributes; there the frames are not shown)
+#ifdef _MSC_VER
+#define PARITY_NOINLINE __declspec(noinline)
+#else
+#define PARITY_NOINLINE [[gnu::noinline]]
+#endif
+
+PARITY_NOINLINE int level_two() {
     (void)plus(Zonotope(test::vec({0.0}), Tensor::eye(1)),
                Zonotope(test::vec({0.0, 0.0}), Tensor::eye(2)));
     return 2;
 }
 
-[[gnu::noinline]] int level_one() { return level_two() + 1; }
+PARITY_NOINLINE int level_one() { return level_two() + 1; }
 
 } // namespace parity
 
@@ -141,6 +148,7 @@ std::string aux_uncaught(const char *program, const std::string &environment = "
 #ifdef _WIN32
     (void)program;
     (void)environment;
+    (void)mode;
     return "";
 #else
     std::string out;
