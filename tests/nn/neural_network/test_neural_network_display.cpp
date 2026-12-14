@@ -45,7 +45,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
               "│             ───────────────────────────────────────────────────────\n"
               "│              1       dense   2        2         input   relu\n"
               "│              2       dense   2        1         1       identity\n"
-              "╰ parameters  9\n",
+              "╰ parameters  9",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

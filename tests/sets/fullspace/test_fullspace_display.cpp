@@ -37,7 +37,7 @@ const terminal::Style kPlain{0, true, false};
 void the_block_the_json_and_the_code(const std::string &b) {
     const Fullspace S(3);
     check(display(S.record(), kPlain) == "Fullspace (dimension 3):\n"
-                                         "╰ n  3\n",
+                                         "╰ n  3",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Fullspace\",\"summary\":\"dimension "

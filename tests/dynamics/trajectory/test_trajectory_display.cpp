@@ -45,7 +45,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
                                          "│            [ 0.9   0.3 ]\n"
                                          "│ t          [ 0.0   0.1   0.2 ]\n"
                                          "│ time_step  0.1\n"
-                                         "╰ name       run\n",
+                                         "╰ name       run",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

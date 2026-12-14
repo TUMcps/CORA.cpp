@@ -40,7 +40,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(display(S.record(), kPlain) == "Capsule (dimension 2):\n"
                                          "│ c  [ 1.0   2.0 ]\n"
                                          "│ g  [ 3.0   4.0 ]\n"
-                                         "╰ r  0.5\n",
+                                         "╰ r  0.5",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Capsule\",\"summary\":\"dimension "

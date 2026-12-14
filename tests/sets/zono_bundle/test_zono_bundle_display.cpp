@@ -42,7 +42,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
                         Zonotope(Tensor({1.0, 0.0}), Tensor({{1.0, 1.0}}))});
     check(display(S.record(), kPlain) == "ZonoBundle (dimension 2, 2 zonotopes):\n"
                                          "│ zonotopes  Zonotope (dimension 2, 2 generators)\n"
-                                         "╰            Zonotope (dimension 2, 1 generator)\n",
+                                         "╰            Zonotope (dimension 2, 1 generator)",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"ZonoBundle\",\"summary\":\"dimension 2, 2 "

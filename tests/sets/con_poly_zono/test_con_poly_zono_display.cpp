@@ -42,15 +42,15 @@ void the_block_the_json_and_the_code(const std::string &b) {
                         Tensor({{0.1, 0.1}}), {1, 2});
     check(display(S.record(), kPlain) ==
               "ConPolyZono (dimension 2, 2 dependent generators, 1 constraint, 2 factors):\n"
-              "│ c   [ 0.0   0.0 ]\n"
+              "│ c   [  0.0    0.0 ]\n"
               "│ G   identity  (2 × 2)\n"
               "│ E   identity  (2 × 2)\n"
               "│ A   [  1.0   -1.0 ]\n"
               "│ b   [ 0.5 ]\n"
               "│ EC  [ 1   0 ]\n"
               "│     [ 0   2 ]\n"
-              "│ GI  [ 0.1   0.1 ]\n"
-              "╰ id  [ 1   2 ]\n",
+              "│ GI  [  0.1    0.1 ]\n"
+              "╰ id  [ 1   2 ]",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

@@ -77,7 +77,7 @@ void the_block_is_the_issues(const std::string &b) {
                                  "│ center      [ 1.0   0.0 ]\n"
                                  "│ generators  [ 1.0   0.0 ]\n"
                                  "│             [ 0.5   1.0 ]\n"
-                                 "╰             [ 0.0   0.2 ]\n";
+                                 "╰             [ 0.0   0.2 ]";
     check(display(aux_zonotope(), kPlain) == expected, b + ": the block of the issue");
     check(header(aux_zonotope()) == "Zonotope (dimension 2, 3 generators)", b + ": the header");
     const std::string ascii = display(aux_zonotope(), kAscii);
@@ -85,7 +85,7 @@ void the_block_is_the_issues(const std::string &b) {
           b + ": ASCII borders");
     // a record without a shown field is its header alone
     const Record bare{.type = "Thing", .summary = ""};
-    check(display(bare, kPlain) == "Thing\n", b + ": no fields, the header alone");
+    check(display(bare, kPlain) == "Thing", b + ": no fields, the header alone");
     // colours: the class blue and bold, the names dimmed
     const std::string coloured = display(aux_zonotope(), terminal::Style{16777216, true, false});
     check(coloured.find("\x1b[1m\x1b[38;2;") == 0, b + ": the class bold and blue");
@@ -108,7 +108,7 @@ void a_large_value_is_cut(const std::string &b) {
     for (const char ch : text) {
         lines += ch == '\n' ? 1 : 0;
     }
-    check(lines == 8, b + ": 3 rows, the cut, 3 rows under the header");
+    check(lines == 7, b + ": 3 rows, the cut, 3 rows under the header");
     // a vector of 11 entries: cut in its columns, ASCII
     const Record v{
         .type = "V", .summary = "", .fields = {{"v", aux_counting(1, 11).reshape({11})}}};
@@ -196,7 +196,7 @@ void a_list_of_rows_is_a_table(const std::string &b) {
     check(text.find("│        1    odd    500 ms   0.25\n") != std::string::npos,
           b + ": the first row");
     check(text.find("│        ⋮    ⋮      ⋮        ⋮\n") != std::string::npos &&
-              text.find("╰        12   even   6.0 s    0.25\n") != std::string::npos,
+              text.find("╰        12   even   6.0 s    0.25") != std::string::npos,
           b + ": the cut and the last row");
     // a list whose objects differ, or hold more than numbers and texts, is no table
     std::vector<Record> mixed = {rows[0], Record{.type = "Row", .fields = {{"j", 1.0}}}};
@@ -379,8 +379,8 @@ void the_stream_and_the_helpers(const std::string &b) {
     set_output(OutputFormat::json);
     std::ostringstream json;
     write_display(json, aux_zonotope());
-    check(json.str() == to_json(aux_zonotope()) + "\n", b + ": JSON with OutputFormat::json");
-    check(display(Point{}) == to_json(Point{}.record()) + "\n", b + ": display of an object, JSON");
+    check(json.str() == to_json(aux_zonotope()), b + ": JSON with OutputFormat::json");
+    check(display(Point{}) == to_json(Point{}.record()), b + ": display of an object, JSON");
     set_output(OutputFormat::text);
     check(display(Point{}).starts_with("Point:\n"), b + ": display of an object");
     check(to_json(Point{}) == to_json(Point{}.record()), b + ": to_json of an object");

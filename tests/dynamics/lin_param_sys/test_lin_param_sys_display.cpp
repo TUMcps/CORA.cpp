@@ -47,12 +47,12 @@ void the_block_the_json_and_the_code(const std::string &b) {
                                          "│ A     Zonotope (2 × 2 matrices, 1 generator)\n"
                                          "│         center      [ -1.0    0.0 ]\n"
                                          "│                     [  0.0   -2.0 ]\n"
-                                         "│         generators  [ 0.1   0.0 ]  (1 × 2 × 2)\n"
-                                         "│                     [ 0.0   0.1 ]\n"
+                                         "│         generators  [  0.1    0.0 ]  (1 × 2 × 2)\n"
+                                         "│                     [  0.0    0.1 ]\n"
                                          "│ B     [ 1.0 ]\n"
                                          "│       [ 0.0 ]\n"
                                          "│ c     [ 0.0   0.0 ]\n"
-                                         "╰ type  constant\n",
+                                         "╰ type  constant",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

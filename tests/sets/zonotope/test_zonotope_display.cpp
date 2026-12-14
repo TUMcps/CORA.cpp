@@ -38,10 +38,10 @@ const terminal::Style kPlain{0, true, false};
 void the_block_the_json_and_the_code(const std::string &b) {
     const Zonotope S(Tensor({1.0 / 3.0, 0.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}, {0.0, 0.2}}));
     check(display(S.record(), kPlain) == "Zonotope (dimension 2, 3 generators):\n"
-                                         "│ center      [ 0.33333       0.0 ]\n"
-                                         "│ generators  [ 1.0   0.0 ]\n"
-                                         "│             [ 0.5   1.0 ]\n"
-                                         "╰             [ 0.0   0.2 ]\n",
+                                         "│ center      [ 0.33333   0.0     ]\n"
+                                         "│ generators  [ 1.0       0.0     ]\n"
+                                         "│             [ 0.5       1.0     ]\n"
+                                         "╰             [ 0.0       0.2     ]",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Zonotope\",\"summary\":\"dimension 2, 3 "
@@ -79,7 +79,8 @@ void large_matrix_and_batch(const std::string &b) {
     const Zonotope big(Tensor::zeros({200}) + 1.5, Tensor::ones({50, 200}) * 0.25);
     const std::string text = display(big.record(), kPlain);
     check(text.starts_with("Zonotope (dimension 200, 50 generators):\n"), b + ": the header");
-    check(text.find("[ 1.5   1.5   1.5     …   1.5   1.5   1.5 ]  (200)") != std::string::npos,
+    check(text.find("[ 1.5    1.5    1.5       …   1.5    1.5    1.5  ]  (200)") !=
+              std::string::npos,
           b + ": the center cut: " + text);
     check(text.find("(50 × 200)") != std::string::npos && text.find("⋮") != std::string::npos,
           b + ": the generators cut");

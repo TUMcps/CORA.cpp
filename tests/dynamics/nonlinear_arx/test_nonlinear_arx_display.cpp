@@ -47,7 +47,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
               "NonlinearARX (1 state, 1 input, 1 output):\n"
               "│ equation   y(k) = f(y(k-1), ..., y(k-p), u(k), ..., u(k-p))\n"
               "│ order      1\n"
-              "╰ time_step  0.5\n",
+              "╰ time_step  0.5",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearARX\",\"summary\":\"1 state, 1 "

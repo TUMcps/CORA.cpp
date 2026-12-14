@@ -1,16 +1,16 @@
 // display - the block, the HTML and the JSON of an object, from the list of its fields
 //
 // The block has the header "Zonotope (dimension 2, 3 generators):" (the class bold in the blue of
-// infos, the rest bold) and one line per shown field after the grey pipe, the last after the
-// corner; a value of several lines continues under its first, the names dimmed in one column. A
-// number shows its shortest text up to 8 characters, else 5 significant digits, with ".0" if it
-// is whole. A tensor shows its rows in brackets, its numbers right-aligned to the widest; a matrix
-// of zeros or the identity shows only that and its shape, as MATLAB's displayMatrixVector; one of
-// more than 10 rows or columns shows the first and last 3 with "⋮" and "…" and its shape
-// (dispUpToLength and displayGenerators cut at 10 too); a tensor of more than two dimensions only
-// its shape. An object inside shows its header and its fields indented, a list one header per
-// object. JSON writes a tensor as nested lists and a number that is not finite as "inf", "-inf"
-// or "nan".
+// infos, the rest bold), one line per shown field after the grey pipe, the last after the corner,
+// and no newline at the end (print and std::endl add it); the names are dimmed in one column. A
+// number shows its shortest text up to 8 characters, else 5 significant digits, ".0" if whole. A
+// tensor shows its rows in brackets, the numbers on their decimal points; tensors of one object
+// with the same number of columns share that format (inf and sup, A and C line up). A matrix of
+// zeros or the identity shows only that and its shape (displayMatrixVector); one of more than 10
+// rows or columns the first and last 3 with "⋮" and "…" and its shape (dispUpToLength); a tensor
+// of more than two dimensions only its shape. An object inside shows its header and its fields
+// indented, a list one header per object. JSON writes a tensor as nested lists and a number that
+// is not finite as "inf", "-inf" or "nan".
 //
 // Syntax:
 //           std::string text = display(record, style);
@@ -49,6 +49,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -152,46 +153,117 @@ std::string aux_abbreviation(const std::vector<double> &v, int64_t rows, int64_t
     return aux_identity(v, rows, cols) ? "identity" : "";
 }
 
-/// The lines of a vector or a matrix (rows, cols) of row-major values: its rows in brackets, cut
-/// to the first and last rows and columns, the shape after the first line if cut or `with_shape`.
-std::vector<std::string> aux_matrix_lines(const std::vector<double> &v, int64_t rows, int64_t cols,
-                                          const std::vector<int64_t> &shape, bool integer,
-                                          bool with_shape, const terminal::Style &style) {
-    const std::vector<int64_t> shown_rows = aux_shown(rows), shown_cols = aux_shown(cols);
-    // the cells, "⋮" in the cut row and "…" in the cut column, and the widest of them
+/// The format of the columns of a matrix: the widths before and after the decimal point, and the
+/// widest cell without a point ("inf", "1e-05", an integer). Fields of one object whose matrices
+/// have the same number of columns share it, so their rows line up.
+struct Columns {
+    std::size_t lead = 0;
+    std::size_t tail = 0;
+    std::size_t whole = 0;
+};
+
+/// The width of a cell in the format: the lead and the tail, or the widest cell without a point.
+std::size_t aux_cell_width(const Columns &columns) {
+    return std::max(columns.lead + columns.tail, columns.whole);
+}
+
+/// The cells of a vector or a matrix (rows, cols) of row-major values, cut to the first and last
+/// rows and columns: "⋮" in the cut row and "…" in the cut column.
+std::vector<std::vector<std::string>> aux_cells(const std::vector<double> &v, int64_t rows,
+                                                int64_t cols, bool integer,
+                                                const terminal::Style &style) {
     std::vector<std::vector<std::string>> cells;
-    std::size_t width = 1;
-    for (const int64_t i : shown_rows) {
+    for (const int64_t i : aux_shown(rows)) {
         std::vector<std::string> &row = cells.emplace_back();
-        for (const int64_t j : shown_cols) {
+        for (const int64_t j : aux_shown(cols)) {
             const double x = i < 0 || j < 0 ? 0.0 : v[std::size_t(i * cols + j)];
             row.push_back(i < 0     ? (style.unicode ? "⋮" : ":")
                           : j < 0   ? (style.unicode ? "…" : "...")
                           : integer ? shortest(x)
                                     : aux_number(x));
-            width = std::max(width, aux_width(row.back()));
         }
     }
-    // each row in brackets, the numbers right-aligned
+    return cells;
+}
+
+/// The widest lead and tail of the cells with a decimal point, and the widest cell without one,
+/// merged into `columns`.
+void aux_widen(Columns &columns, const std::vector<std::vector<std::string>> &cells) {
+    for (const std::vector<std::string> &row : cells) {
+        for (const std::string &cell : row) {
+            const std::size_t point = cell.find('.');
+            if (point == std::string::npos) {
+                columns.whole = std::max(columns.whole, aux_width(cell));
+                continue;
+            }
+            columns.lead = std::max(columns.lead, point);
+            columns.tail = std::max(columns.tail, cell.size() - point);
+        }
+    }
+}
+
+/// A cell in the format of its column: a number with a point on the points of the others, padded
+/// to the width; a cell without one ("inf", "⋮", "…") to the right.
+std::string aux_aligned(const std::string &cell, const Columns &columns) {
+    const std::size_t width = aux_cell_width(columns), point = cell.find('.');
+    if (point == std::string::npos) {
+        return aux_right(cell, width);
+    }
+    const std::string aligned =
+        aux_right(cell.substr(0, point), columns.lead) + aux_left(cell.substr(point), columns.tail);
+    return aux_right(aligned, width);
+}
+
+/// The lines of a vector or a matrix (rows, cols) of row-major values: its rows in brackets in the
+/// format `shared` (else its own), the shape after the first line if cut or `with_shape`.
+std::vector<std::string> aux_matrix_lines(const std::vector<double> &v, int64_t rows, int64_t cols,
+                                          const std::vector<int64_t> &shape, bool integer,
+                                          bool with_shape, const Columns *shared,
+                                          const terminal::Style &style) {
+    // the cells and the format of their columns
+    const std::vector<std::vector<std::string>> cells = aux_cells(v, rows, cols, integer, style);
+    Columns columns;
+    if (shared != nullptr) {
+        columns = *shared;
+    }
+    aux_widen(columns, cells);
+    // each row in brackets, the numbers on their decimal points; no spaces before the bracket
     std::vector<std::string> lines;
     for (const std::vector<std::string> &row : cells) {
         std::string line = "[";
         for (const std::string &cell : row) {
-            line += (line.size() > 1 ? "   " : " ") + aux_right(cell, width);
+            line += (line.size() > 1 ? "   " : " ") + aux_aligned(cell, columns);
         }
         lines.push_back(line + " ]");
     }
     // the shape after the first line of a cut value
-    if (with_shape || shown_rows.size() < std::size_t(rows) ||
-        shown_cols.size() < std::size_t(cols)) {
+    if (with_shape || int64_t(cells.size()) < rows || int64_t(cells.front().size()) < cols) {
         lines.front() += "  " + aux_shape(shape, style);
     }
     return lines;
 }
 
+/// The rows and the columns of a tensor that shows as a matrix or a vector (a vector is one row),
+/// none for a number, an empty tensor, an abbreviated matrix or more than two dimensions.
+std::optional<std::pair<int64_t, int64_t>> aux_matrix(const Tensor &t) {
+    const std::vector<int64_t> shape = t.shape();
+    if (shape.empty() || t.numel() == 0) {
+        return std::nullopt;
+    }
+    const int64_t rows = shape.size() >= 2 ? shape[shape.size() - 2] : 1, cols = shape.back();
+    if (shape.size() > 2 && t.numel() != rows * cols) {
+        return std::nullopt;
+    }
+    if (shape.size() >= 2 && !aux_abbreviation(t.data(), rows, cols).empty()) {
+        return std::nullopt;
+    }
+    return std::pair{rows, cols};
+}
+
 /// The lines of a tensor: a number, "[] (0 × 2)", the shape of more than two dimensions (a matrix
-/// with its shape if the dimensions before the last two are 1), an abbreviated matrix, or its rows.
-std::vector<std::string> aux_tensor_lines(const Tensor &t, bool integer,
+/// with its shape if the dimensions before the last two are 1), an abbreviated matrix, or its rows
+/// in the format `shared` of its column group (else its own).
+std::vector<std::string> aux_tensor_lines(const Tensor &t, bool integer, const Columns *shared,
                                           const terminal::Style &style) {
     const std::vector<int64_t> shape = t.shape();
     const std::vector<double> v = t.data();
@@ -210,7 +282,7 @@ std::vector<std::string> aux_tensor_lines(const Tensor &t, bool integer,
     if (!abbreviation.empty()) {
         return {abbreviation + "  " + aux_shape(shape, style)};
     }
-    return aux_matrix_lines(v, rows, cols, shape, integer, stacked, style);
+    return aux_matrix_lines(v, rows, cols, shape, integer, stacked, shared, style);
 }
 
 
@@ -304,9 +376,10 @@ std::vector<std::string> aux_table_lines(const std::vector<Record> &list,
 using FieldLines = std::vector<std::string> (*)(const std::vector<RecordField> &,
                                                 const terminal::Style &);
 
-/// The lines of the value of a field; `field_lines` writes the fields of an object inside it.
-std::vector<std::string> aux_value_lines(const RecordField &field, const terminal::Style &style,
-                                         FieldLines field_lines) {
+/// The lines of the value of a field; a matrix in the format `shared` of its column group,
+/// `field_lines` writes the fields of an object inside it.
+std::vector<std::string> aux_value_lines(const RecordField &field, const Columns *shared,
+                                         const terminal::Style &style, FieldLines field_lines) {
     const RecordValue &value = field.value;
     if (const auto *b = std::get_if<bool>(&value)) {
         return {*b ? "true" : "false"};
@@ -327,7 +400,7 @@ std::vector<std::string> aux_value_lines(const RecordField &field, const termina
         return lines.empty() ? std::vector<std::string>{""} : lines;
     }
     if (const auto *t = std::get_if<Tensor>(&value)) {
-        return aux_tensor_lines(*t, (field.flags & RecordField::integer) != 0U, style);
+        return aux_tensor_lines(*t, (field.flags & RecordField::integer) != 0U, shared, style);
     }
     if (const auto *r = std::get_if<std::shared_ptr<const Record>>(&value)) {
         std::vector<std::string> lines = {aux_header(**r, style)};
@@ -356,13 +429,28 @@ std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
     for (const RecordField &f : fields) {
         width = aux_shown(f) ? std::max(width, aux_width(f.name)) : width;
     }
+    // one format per group of matrices with the same columns (and integers apart from numbers)
+    std::map<std::pair<int64_t, bool>, Columns> groups;
+    for (const RecordField &f : fields) {
+        const auto *t = std::get_if<Tensor>(&f.value);
+        const auto matrix = aux_shown(f) && t != nullptr ? aux_matrix(*t) : std::nullopt;
+        if (matrix) {
+            const bool integer = (f.flags & RecordField::integer) != 0U;
+            aux_widen(groups[{matrix->second, integer}],
+                      aux_cells(t->data(), matrix->first, matrix->second, integer, style));
+        }
+    }
     std::vector<std::string> lines;
     for (const RecordField &f : fields) {
         if (!aux_shown(f)) {
             continue;
         }
-        // the first line after the name, the others under it
-        const std::vector<std::string> value = aux_value_lines(f, style, aux_field_lines);
+        // the format of its group, then the first line after the name, the others under it
+        const auto *t = std::get_if<Tensor>(&f.value);
+        const auto matrix = t != nullptr ? aux_matrix(*t) : std::nullopt;
+        const Columns *shared =
+            matrix ? &groups[{matrix->second, (f.flags & RecordField::integer) != 0U}] : nullptr;
+        const std::vector<std::string> value = aux_value_lines(f, shared, style, aux_field_lines);
         for (std::size_t k = 0; k < value.size(); ++k) {
             const std::string name = k == 0 ? aux_left(f.name, width) : std::string(width, ' ');
             lines.push_back(terminal::paint(name, terminal::Role::dim, style) + "  " + value[k]);
@@ -457,14 +545,17 @@ std::string header(const Record &record) {
 std::string display(const Record &record, const terminal::Style &style) {
     // 1. the lines of the shown fields
     const std::vector<std::string> lines = aux_field_lines(record.fields, style);
-    // 2. result: the header alone, or with its colon and the lines under it
-    return lines.empty() ? aux_header(record, style) + "\n"
-                         : terminal::block(aux_header(record, style, ":"), lines, style);
+    // 2. the header alone, or with its colon and the lines under it
+    const std::string text = lines.empty()
+                                 ? aux_header(record, style)
+                                 : terminal::block(aux_header(record, style, ":"), lines, style);
+    // 3. result: without the newline at the end, which the caller adds (print, std::endl)
+    return text.ends_with('\n') ? text.substr(0, text.size() - 1) : text;
 }
 
 std::string display_html(const Record &record) {
     // 1. the block without colours, one line each
-    const std::string plain = display(record, terminal::Style{0, true, false});
+    const std::string plain = display(record, terminal::Style{0, true, false}) + "\n";
     const std::size_t first = plain.find('\n');
     // 2. the header in its colours, the borders grey
     std::string html = "<pre>" + aux_html_span(record.type, terminal::Role::info) +
@@ -550,8 +641,7 @@ void write_display(std::ostream &out, const Record &record) {
                                   : &out == &std::cerr ? terminal::style(terminal::Stream::err)
                                                        : terminal::Style{0, true, false};
     // 2. the JSON object, or the block
-    out << (output_format() == OutputFormat::json ? to_json(record) + "\n"
-                                                  : display(record, style));
+    out << (output_format() == OutputFormat::json ? to_json(record) : display(record, style));
 }
 
 } // namespace cora

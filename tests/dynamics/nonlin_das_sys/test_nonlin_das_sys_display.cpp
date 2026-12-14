@@ -45,7 +45,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
         1, 1, 1);
     check(display(S.record(), kPlain) == "NonlinDASys (1 state, 1 input, 1 output):\n"
                                          "│ equation   x' = f(x, y, u), 0 = g(x, y, u)\n"
-                                         "╰ algebraic  1\n",
+                                         "╰ algebraic  1",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinDASys\",\"summary\":\"1 state, 1 "

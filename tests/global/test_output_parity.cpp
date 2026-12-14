@@ -86,7 +86,7 @@ std::string aux_table() {
 /// A zonotope as its block and its JSON object.
 std::string aux_display() {
     const Zonotope Z(test::vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}, {0.0, 0.2}}));
-    return display(Z.record(), kPlain) + to_json(Z) + "\n";
+    return display(Z.record(), kPlain) + "\n" + to_json(Z) + "\n";
 }
 
 /// A verified result, as print_result writes it.

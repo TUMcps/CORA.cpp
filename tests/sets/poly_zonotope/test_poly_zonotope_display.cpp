@@ -46,7 +46,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
                                          "│ GI  [ 0.5   0.5 ]\n"
                                          "│ E   [ 1   0 ]\n"
                                          "│     [ 1   2 ]\n"
-                                         "╰ id  [ 1   2 ]\n",
+                                         "╰ id  [ 1   2 ]",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"PolyZonotope\",\"summary\":\"dimension 2, "

@@ -99,7 +99,7 @@ def _python_blocks():
 
     # the display of a zonotope and its JSON object
     Z = cora.sets.Zonotope(np.array([1.0, 0.0]), np.array([[1.0, 0.0], [0.5, 1.0], [0.0, 0.2]]))
-    blocks["display"] = str(Z) + Z.to_json() + "\n"
+    blocks["display"] = str(Z) + "\n" + Z.to_json() + "\n"
     return blocks
 
 

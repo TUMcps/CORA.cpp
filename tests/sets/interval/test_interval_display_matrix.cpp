@@ -44,10 +44,10 @@ void the_block_the_json_and_the_code(const std::string &b) {
     const Interval S =
         Interval::matrix(Tensor({{-1.0, 0.0}, {0.5, 1.0}}), Tensor({{1.0, 2.0}, {0.75, 1.0}}));
     check(display(S.record(), kPlain) == "Interval (2 × 2 matrix):\n"
-                                         "│ inf  [ -1.0    0.0 ]\n"
-                                         "│      [  0.5    1.0 ]\n"
-                                         "│ sup  [  1.0    2.0 ]\n"
-                                         "╰      [ 0.75    1.0 ]\n",
+                                         "│ inf  [ -1.0     0.0  ]\n"
+                                         "│      [  0.5     1.0  ]\n"
+                                         "│ sup  [  1.0     2.0  ]\n"
+                                         "╰      [  0.75    1.0  ]",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Interval\",\"summary\":\"2 × 2 "
@@ -89,7 +89,7 @@ void random_matrices(const std::string &b) {
         const std::string size = std::to_string(n) + " × " + std::to_string(n);
         check(header(I.record()) == "Interval (" + size + " matrix)", b + ": the header " + size);
         const auto lines = std::count(text.begin(), text.end(), '\n');
-        check(lines == 1 + 2 * (n <= 10 ? n : 7), b + ": the rows of " + size + ": " + text);
+        check(lines == 2 * (n <= 10 ? n : 7), b + ": the rows of " + size + ": " + text);
         check((text.find("(" + size + ")") != std::string::npos) == (n > 10),
               b + ": the shape of a cut " + size);
     }

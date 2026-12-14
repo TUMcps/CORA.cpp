@@ -41,7 +41,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
                                          "│ q    [ 1.0   0.0 ]\n"
                                          "│ Q    [ 2.0   0.0 ]\n"
                                          "│      [ 0.0   1.0 ]\n"
-                                         "╰ tol  1e-06\n",
+                                         "╰ tol  1e-06",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Ellipsoid\",\"summary\":\"dimension "

@@ -37,7 +37,7 @@ const terminal::Style kPlain{0, true, false};
 void the_block_the_json_and_the_code(const std::string &b) {
     const EmptySet S(2);
     check(display(S.record(), kPlain) == "EmptySet (dimension 2):\n"
-                                         "╰ n  2\n",
+                                         "╰ n  2",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"EmptySet\",\"summary\":\"dimension "

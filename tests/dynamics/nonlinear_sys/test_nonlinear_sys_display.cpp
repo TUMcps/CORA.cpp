@@ -41,7 +41,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     const NonlinearSys S([](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], -x[0]}; },
                          2);
     check(display(S.record(), kPlain) == "NonlinearSys (2 states, 0 inputs, 2 outputs):\n"
-                                         "╰ equation  x' = f(x, u)\n",
+                                         "╰ equation  x' = f(x, u)",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearSys\",\"summary\":\"2 states, 0 "

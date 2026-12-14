@@ -186,7 +186,8 @@ RecordValue optional_field(const std::optional<T> &value) {
 /// The header line of an object without its colon: "Zonotope (dimension 2, 3 generators)".
 std::string header(const Record &record);
 
-/// The block of an object in a style: the header, then one line per shown field.
+/// The block of an object in a style: the header, then one line per shown field; no newline at the
+/// end (print and std::endl add it).
 std::string display(const Record &record, const terminal::Style &style);
 
 /// The block of an object as HTML (a <pre> in the colours of the terminal), for Jupyter.
@@ -210,7 +211,7 @@ void write_display(std::ostream &out, const Record &record);
 template <HasRecord T>
 std::string display(const T &obj) {
     return output_format() == OutputFormat::json
-               ? to_json(obj.record()) + "\n"
+               ? to_json(obj.record())
                : display(obj.record(), terminal::style(terminal::Stream::out));
 }
 

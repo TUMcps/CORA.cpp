@@ -43,7 +43,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(display(S.record(), kPlain) == "LevelSet (dimension 2, 3 constraints):\n"
                                          "│ constraints  f1(x) <= 0\n"
                                          "│              f2(x) == 0\n"
-                                         "╰              f3(x) < 0\n",
+                                         "╰              f3(x) < 0",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

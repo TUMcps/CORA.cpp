@@ -41,7 +41,7 @@ void the_plant_the_network_and_the_period(const std::string &b) {
     check(text.starts_with("NeurNetContrSys (2 states, 1 input, 2 outputs):\n"
                            "│ plant  NonlinearSys (2 states, 2 inputs, 2 outputs)\n"),
           b + ": the header and the plant: " + text);
-    check(text.find("│ nn     ") != std::string::npos && text.ends_with("╰ dt     0.05\n"),
+    check(text.find("│ nn     ") != std::string::npos && text.ends_with("╰ dt     0.05"),
           b + ": the network and the period: " + text);
     const std::string json = to_json(sys);
     check(json.find("\"plant\":{\"kind\":\"object\",\"type\":\"NonlinearSys\"") !=

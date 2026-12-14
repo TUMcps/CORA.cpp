@@ -42,7 +42,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(display(S.record(), kPlain) == "LinearARX (1 state, 1 input, 1 output, order 1):\n"
                                          "│ A_bar      [ 0.5 ]  (1 × 1 × 1)\n"
                                          "│ B_bar      […]  (2 × 1 × 1)\n"
-                                         "╰ time_step  0.5\n",
+                                         "╰ time_step  0.5",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==

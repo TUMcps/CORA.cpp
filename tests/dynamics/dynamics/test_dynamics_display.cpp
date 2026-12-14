@@ -68,8 +68,8 @@ void the_json_output(const std::string &b) {
     std::ostringstream out;
     out << static_cast<const Dynamics &>(lin);
     set_output(OutputFormat::text);
-    check(text == to_json(lin) + "\n", b + ": display: " + text);
-    check(out.str() == to_json(lin) + "\n", b + ": the stream: " + out.str());
+    check(text == to_json(lin), b + ": display: " + text);
+    check(out.str() == to_json(lin), b + ": the stream: " + out.str());
 }
 
 } // namespace

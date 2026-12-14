@@ -43,7 +43,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(display(S.record(), kPlain) ==
               "NonlinearSysDT (1 state, 0 inputs, 1 output):\n"
               "│ equation   x(k+1) = f(x(k), u(k)), y(k) = g(x(k), u(k))\n"
-              "╰ time_step  0.1\n",
+              "╰ time_step  0.1",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearSysDT\",\"summary\":\"1 state, 0 "

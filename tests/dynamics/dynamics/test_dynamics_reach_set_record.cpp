@@ -72,7 +72,7 @@ void records_without_a_run(const std::string &b) {
     check(display(adaptive, kPlain) == "ReachSet (dimension 1, 2 steps):\n"
                                        "│ steps      2\n"
                                        "│ time_span  [ 0.5   1.5 ]\n"
-                                       "╰ set_class  Zonotope\n",
+                                       "╰ set_class  Zonotope",
           b + ": adaptive: " + display(adaptive, kPlain));
     const Record jumped =
         cora::dynamics::detail::reach_set_record({Z}, {}, 0.0, {}, {{{2.0, 2.5}}}, "", 0.0);

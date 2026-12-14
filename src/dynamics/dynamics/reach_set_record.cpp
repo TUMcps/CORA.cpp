@@ -8,7 +8,7 @@
 //
 // Syntax:
 //           Record r = detail::reach_set_record(time_interval, time_point, time_step, time,
-//                                               time_interval_times, algorithm, computing_time);
+//             time_interval_times, algorithm, computing_time);
 //
 // Inputs:
 //           time_interval - the records of the sets over the steps

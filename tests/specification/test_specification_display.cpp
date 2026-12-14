@@ -46,7 +46,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(display(S.record(), kPlain) == "Specification (safe set):\n"
                                          "│ S  Zonotope (dimension 2, 2 generators)\n"
                                          "│      center      [ 0.0   0.0 ]\n"
-                                         "╰      generators  identity  (2 × 2)\n",
+                                         "╰      generators  identity  (2 × 2)",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"Specification\",\"summary\":\"safe "

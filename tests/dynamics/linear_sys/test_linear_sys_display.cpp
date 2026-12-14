@@ -45,7 +45,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
                                          "│    [ -1.0   -0.5 ]\n"
                                          "│ B  [ 0.0 ]\n"
                                          "│    [ 1.0 ]\n"
-                                         "╰ C  [ 1.0   0.0 ]\n",
+                                         "╰ C  [  1.0    0.0 ]",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) ==
@@ -88,6 +88,19 @@ void autonomous(const std::string &b) {
     check(out.str() == display(sys.record(), kPlain), b + ": the stream");
 }
 
+/// A and C have two columns each and share one format; B, of one column, keeps its own.
+void a_and_c_share_their_columns(const std::string &b) {
+    const LinearSys sys(Tensor({{-1.0, 0.5}, {0.0, -2.0}}), Tensor({{1.0}, {0.0}}),
+                        Tensor({{100.25, 0.0}}));
+    check(display(sys.record(), kPlain) == "LinearSys (2 states, 1 input, 1 output):\n"
+                                           "│ A  [  -1.0      0.5  ]\n"
+                                           "│    [   0.0     -2.0  ]\n"
+                                           "│ B  [ 1.0 ]\n"
+                                           "│    [ 0.0 ]\n"
+                                           "╰ C  [ 100.25     0.0  ]",
+          b + ": the columns: " + display(sys.record(), kPlain));
+}
+
 } // namespace
 
 
@@ -97,6 +110,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         the_block_the_json_and_the_code(b);
         autonomous(b);
+        a_and_c_share_their_columns(b);
     });
     return test::finish("linear sys display");
 }

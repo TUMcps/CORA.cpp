@@ -119,7 +119,7 @@ class Display(unittest.TestCase):
             "│ center      [ 1.0   0.0 ]\n"
             "│ generators  [ 1.0   0.0 ]\n"
             "│             [ 0.5   1.0 ]\n"
-            "╰             [ 0.0   0.2 ]\n",
+            "╰             [ 0.0   0.2 ]",
         )
         self.assertEqual(repr(Z), "<Zonotope (dimension 2, 3 generators)>")
 
@@ -186,7 +186,7 @@ class Display(unittest.TestCase):
         Z = _objects()[0][0]
         cora.set_output("json")
         try:
-            self.assertEqual(str(Z), Z.to_json() + "\n")
+            self.assertEqual(str(Z), Z.to_json())
         finally:
             cora.set_output("text")
 
