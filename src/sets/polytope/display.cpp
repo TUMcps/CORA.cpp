@@ -1,84 +1,73 @@
-// display - the text that describes a polytope
+// display - the fields of a polytope: its inequalities and equalities, or its vertices
 //
-// The text has the dimension, the vertices and the inequality and equality constraints, as far as
-// they are held (the other form is computed when asked for). For a batch only the shapes are shown.
+// A polytope of halfspaces has the inequalities A x <= b, A (batch..., m, n) and b (batch..., m),
+// and the equalities Ae x = be if it has any, as Polytope(A, b, Ae, be) and MATLAB's polytope(A, b,
+// Ae, be) take them. A polytope of vertices has the vertices V (batch..., p, n), one per row, as
+// Polytope(V) takes them; MATLAB's polytope(V) has them as columns. A batch has no MATLAB form.
 //
 // Syntax:
-//           text = P.display();
+//           std::string text = P.display();
 //           std::cout << P;
+//           Record r = P.record();
 //
 // Inputs:
-//           P - polytope
+//           P - a polytope
 //
 // Outputs:
-//           text - the description
+//           text - the block "Polytope (dimension 2, 4 inequalities):" and the fields
+//           r - the class, the summary and the fields A, b, Ae and be, or V
 //
-// See also: Zonotope::display, src/global/format.h
+// See also: ContSet::display, cora/global/display.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polytope/display.m
+// CORA: contSet/@polytope/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/sets/polytope/polytope.h"
-#include "global/format.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
 
 
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-// Steps -------------------------------------------------------------------------------------------
-
-/// The text of the vertices, or that they are not computed.
-std::string aux_vertices_text(const Polytope &P) {
-    if (!P.is_v_rep()) {
-        return "- vertices: (not computed)\n";
-    }
-    return "- vertices (" + std::to_string(P.V().size(-2)) + "):\n" +
-           format_matrix(P.V().matrix_transpose(), "    ");
-}
-
-/// The text of the constraints, or that they are not computed.
-std::string aux_constraints_text(const Polytope &P) {
-    if (!P.is_h_rep()) {
-        return "- constraints: (not computed)\n";
-    }
-    const std::string rows = std::to_string(P.A().shape()[P.A().ndim() - 2]);
-    const std::string rows_eq = std::to_string(P.Ae().shape()[P.Ae().ndim() - 2]);
-    std::string text =
-        "- inequality constraints A x <= b (" + rows + " rows):\n" + format_matrix(P.A(), "    ");
-    text += format_matrix(P.b().expand_dims(-1), "    ");
-    text += "- equality constraints Ae x = be (" + rows_eq + " rows):\n" +
-            format_matrix(P.Ae(), "    ");
-    text += format_matrix(P.be().expand_dims(-1), "    ");
-    return text;
-}
-
-} // namespace
-
-
 // ===========================================  MAIN  =========================================== //
 
-std::string Polytope::display_impl() const {
-    // 1. title
-    std::string text = "polytope\n";
-    // 2. dimension
-    text += "- dimension: " + std::to_string(dim()) + "\n";
-    // 3. vertices
-    text += aux_vertices_text(*this);
-    // 4. constraints
-    text += aux_constraints_text(*this);
-    // 5. the text
-    return text;
+Record Polytope::record_impl() const {
+    // 1. a batch has no MATLAB form
+    const std::string dimension = "dimension " + std::to_string(dim());
+    const std::string matlab = A_.defined()    ? A_.ndim() > 2 ? "" : "polytope"
+                               : V_.ndim() > 2 ? ""
+                                               : "polytope";
+    // 2. a polytope of vertices: the vertices, as columns in MATLAB
+    if (!A_.defined()) {
+        return Record{.type = "Polytope",
+                      .summary = dimension + ", " + counted(V_.size(-2), "vertex", "vertices") +
+                                 batch_text(V_.shape(), 2),
+                      .fields = {{"V", V_, RecordField::transposed | RecordField::positional}},
+                      .matlab = matlab,
+                      .variable = "P"};
+    }
+    // 3. result: the inequalities, the equalities if any
+    const int64_t k = Ae_.defined() && Ae_.ndim() >= 2 ? Ae_.size(-2) : 0;
+    return Record{.type = "Polytope",
+                  .summary = dimension + ", " + counted(A_.size(-2), "inequality", "inequalities") +
+                             (k > 0 ? ", " + counted(k, "equality", "equalities") : "") +
+                             batch_text(A_.shape(), 2),
+                  .fields = {{"A", A_},
+                             {"b", b_},
+                             {"Ae", k > 0 ? RecordValue(Ae_) : RecordValue()},
+                             {"be", k > 0 ? RecordValue(be_) : RecordValue()}},
+                  .matlab = matlab,
+                  .variable = "P"};
 }
 
 } // namespace cora::sets

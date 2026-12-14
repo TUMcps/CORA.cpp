@@ -30,7 +30,8 @@ void inf_and_the_constructor_hold_the_dimension() {
     check(Fullspace::inf(3).dim() == 3 && Fullspace(3).dim() == 3, "inf: the dimension is n");
     check(Fullspace::inf(0).dim() == 0 && Fullspace(0).dim() == 0, "inf: R^0 is allowed");
     check(Fullspace(2).class_id() == ClassId::fullspace, "the class id");
-    check(Fullspace(2).display() == "fullspace\n- dimension: 2\n", "display names the dimension");
+    check(Fullspace(2).display().starts_with("Fullspace (dimension 2)"),
+          "display names the dimension");
 }
 
 /// A negative dimension is refused, in both; with the checks off the call goes through.

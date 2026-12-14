@@ -59,7 +59,7 @@ class Polytope(unittest.TestCase):
         half = cora.sets.Interval(np.array([0.0, -np.inf]), np.array([np.inf, 3.0])).polytope()
         np.testing.assert_array_equal(half.A, [[0.0, 1.0], [-1.0, 0.0]])
         np.testing.assert_array_equal(half.b, [3.0, 0.0])
-        self.assertIn("polytope", repr(H).lower())
+        self.assertTrue(repr(H).startswith("<Polytope (dimension 2"))
         with self.assertRaises(cora.errors.SpecialError):
             _ = H.V
         # vertex polytopes have no halfspaces

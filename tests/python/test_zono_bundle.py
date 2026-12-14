@@ -44,8 +44,8 @@ class ZonoBundle(unittest.TestCase):
         np.testing.assert_array_equal(zB.zonotopes[1].center, [1.0, 1.0])
         self.assertTrue(zB.is_bounded())
         self.assertTrue(zB.is_full_dim())
-        self.assertIn("zonotope bundle", repr(zB))
-        self.assertIn("zonotopes: 2", str(zB))
+        self.assertEqual(repr(zB), "<ZonoBundle (dimension 2, 2 zonotopes)>")
+        self.assertIn("│ zonotopes  Zonotope (dimension 2", str(zB))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
             cora.sets.ZonoBundle([])
         with self.assertRaises(cora.errors.WrongInputInConstructor):

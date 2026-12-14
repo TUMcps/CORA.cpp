@@ -72,7 +72,7 @@ class ConZonotope(unittest.TestCase):
         # an interval as a constrained zonotope
         np.testing.assert_array_equal(from_box.c, [1.0, 3.0])
         np.testing.assert_array_equal(from_box.generators, [[1.0, 0.0], [0.0, 2.0]])
-        self.assertIn("constrained zonotope", repr(S))
+        self.assertTrue(repr(S).startswith("<ConZonotope (dimension 2"))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
             cora.sets.ConZonotope(np.array([1.0, 2.0]), np.eye(3))
         with self.assertRaises(cora.errors.WrongInputInConstructor):

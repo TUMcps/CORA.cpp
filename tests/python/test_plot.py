@@ -479,10 +479,10 @@ class Colors(unittest.TestCase):
 class Display(unittest.TestCase):
     def test_a_set_prints_as_text(self):
         Z = cora.sets.Zonotope(cora.Tensor([-1.0, 0.0]), 0.01 * cora.Tensor.eye(2))
-        self.assertIn("zonotope", str(Z))
-        self.assertIn("- generators (2):", repr(Z))
+        self.assertTrue(str(Z).startswith("Zonotope (dimension 2, 2 generators):"))
+        self.assertEqual(repr(Z), "<Zonotope (dimension 2, 2 generators)>")
         I = cora.sets.Interval(cora.Tensor([0.0, 1.0]), cora.Tensor([2.0, 3.0]))
-        self.assertIn("[0, 2]", str(I))
+        self.assertIn("│ inf  [ 0.0   1.0 ]", str(I))
 
     def test_vertices_are_one_array(self):
         box = cora.sets.Interval(cora.Tensor([0.0, 0.0]), cora.Tensor([2.0, 1.0]))

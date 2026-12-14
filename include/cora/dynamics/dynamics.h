@@ -24,10 +24,12 @@
 
 #include "cora/dynamics/cont_dynamics.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <utility>
 
@@ -63,6 +65,16 @@ class Dynamics {
     /// The number p of outputs.
     int64_t output_dim() const { return output_dim_impl(); }
 
+    /// The fields of the system: what display, to_json and print show (display.h).
+    Record record() const { return record_impl(); }
+
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The block of the system as text: its class, a summary and its fields, what
+    /// `std::cout << sys` prints (display.h).
+    std::string display() const;
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -85,7 +97,17 @@ class Dynamics {
     virtual int64_t input_dim_impl() const = 0;
     virtual int64_t output_dim_impl() const = 0;
     virtual Trajectory simulate_impl(const SimulationProblem &problem) const = 0;
+    /// The class, the summary and the fields of the system.
+    virtual Record record_impl() const = 0;
+    /// The summary of a record: "3 states, 1 input, 3 outputs".
+    std::string dims_summary() const {
+        return counted(dim(), "state") + ", " + counted(input_dim(), "input") + ", " +
+               counted(output_dim(), "output");
+    }
 };
+
+/// Prints the block of the system (its JSON object with OutputFormat::json).
+std::ostream &operator<<(std::ostream &out, const Dynamics &sys);
 
 
 // Continuous time ---------------------------------------------------------------------------------

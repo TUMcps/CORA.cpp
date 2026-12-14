@@ -1,54 +1,106 @@
-// test_polytope_display - Polytope::display: the text that describes the set
+// test_polytope_display - the block, the JSON and the code of a polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polytope/display.m
+// CORA: contSet/@polytope/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-
+#include "cora/global/display.h"
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/terminal.h"
 #include "cora/sets/polytope/polytope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <sstream>
 #include <string>
 
 using namespace cora;
 using namespace cora::sets;
 using test::check;
-using test::vec;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// No colour, Unicode borders.
+const terminal::Style kPlain{0, true, false};
+
+/// The block, the JSON object and the code; the printed C++ statement builds the same object.
+void the_block_the_json_and_the_code(const std::string &b) {
+    const Polytope S(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({1.0, 1.0}), Tensor({{0.0, 1.0}}),
+                     Tensor({0.5}));
+    check(display(S.record(), kPlain) == "Polytope (dimension 2, 2 inequalities, 1 equality):\n"
+                                         "│ A   [  1.0    0.0 ]\n"
+                                         "│     [ -1.0    0.0 ]\n"
+                                         "│ b   [ 1.0   1.0 ]\n"
+                                         "│ Ae  [ 0.0   1.0 ]\n"
+                                         "╰ be  [ 0.5 ]\n",
+          b + ": the block: " + display(S.record(), kPlain));
+    // the JSON object, then the code in the three languages
+    check(
+        to_json(S) ==
+            "{\"kind\":\"object\",\"type\":\"Polytope\",\"summary\":\"dimension 2, 2 inequalities, "
+            "1 "
+            "equality\",\"fields\":{\"A\":[[1,0],[-1,0]],\"b\":[1,1],\"Ae\":[[0,1]],\"be\":[0.5]}}",
+        b + ": the JSON: " + to_json(S));
+    check(print(S, Format::python) ==
+              "Polytope(A=[[1.0, 0.0], [-1.0, 0.0]], b=[1.0, 1.0], Ae=[[0.0, 1.0]], be=[0.5])",
+          b + ": Python: " + print(S, Format::python));
+    check(print(S, Format::cpp) == "Polytope P(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({1.0, "
+                                   "1.0}), Tensor({{0.0, 1.0}}), Tensor({0.5}));",
+          b + ": C++: " + print(S, Format::cpp));
+    // MATLAB, and a language that print does not know
+    check(print(S, Format::matlab) == "P = polytope([1 0; -1 0], [1; 1], [0 1], 0.5);",
+          b + ": MATLAB: " + print(S, Format::matlab));
+    check(test::raises([&] { (void)print(S.record(), code_format("java")); }, Error::wrong_value),
+          b + ": a language print does not know");
+    {
+        // the statement that print writes, compiled: the same object, bit for bit
+        Polytope P(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({1.0, 1.0}), Tensor({{0.0, 1.0}}),
+                   Tensor({0.5}));
+        check(to_json(P) == to_json(S), b + ": the C++ code builds it again");
+    }
+    // the stream prints the block; the same with the checks off
+    std::ostringstream out;
+    out << S;
+    check(out.str() == display(S.record(), kPlain), b + ": the stream");
+    const std::string on = S.display();
+    ChecksScope off(false);
+    check(S.display() == on, b + ": the same with the checks off");
+}
+
+/// A polytope of vertices has them as rows, as columns in MATLAB.
+void vertices(const std::string &b) {
+    const Polytope P(Tensor({{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}}));
+    check(header(P.record()) == "Polytope (dimension 2, 3 vertices)", b + ": the header");
+    check(print(P, Format::python) == "Polytope([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])",
+          b + ": Python, by position");
+    check(print(P, Format::cpp) == "Polytope P(Tensor({{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}}));",
+          b + ": C++");
+    check(print(P, Format::matlab) == "P = polytope([0 1 0; 0 0 1]);", b + ": MATLAB");
+    const Polytope H(Tensor({{1.0, 0.0}}), Tensor({1.0}));
+    check(header(H.record()) == "Polytope (dimension 2, 1 inequality)", b + ": no equality");
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), vec({1.0, 2.0}));
-    const std::string text = P.display();
-    check(text.find("polytope") != std::string::npos, "display: the class");
-    check(text.find("dimension: 2") != std::string::npos, "display: the dimension");
-    check(text.find("inequality constraints A x <= b (2 rows)") != std::string::npos,
-          "display: the inequalities");
-    check(text.find("equality constraints Ae x = be (0 rows)") != std::string::npos,
-          "display: the equalities");
-    check(text.find("vertices: (not computed)") != std::string::npos, "display: no vertices");
-    const Polytope V(Tensor({{0.0, 0.0}, {1.0, 0.0}, {0.0, 1.0}}));
-    check(V.display().find("vertices (3)") != std::string::npos, "display: the vertices");
-    check(V.display().find("constraints: (not computed)") != std::string::npos,
-          "display: no constraints");
-    std::ostringstream out;
-    out << P;
-    check(out.str() == text, "display: operator<< prints the same text");
-    const Polytope batch(Tensor::ones({2, 2, 2}), Tensor::ones({2, 2}));
-    check(batch.display().find("batch of shape") != std::string::npos, "display: a batch: shapes");
-    // display takes no input; with the checks off the text is the same
-    ChecksScope off(false);
-    check(P.display() == text, "display: the same with the checks off");
+    test::for_each_backend([](const std::string &b) {
+        the_block_the_json_and_the_code(b);
+        vertices(b);
+    });
     return test::finish("polytope display");
 }
 

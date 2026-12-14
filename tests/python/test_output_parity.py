@@ -1,6 +1,6 @@
 """test_output_parity - Python prints the same blocks as C++
 
-The same error, warning, table, result and progress line, printed by C++
+The same error, warning, table, result, progress line and display, printed by C++
 (tests/global/test_output_parity --print) and by Python, plain. They may differ only in what
 differs by language: the call of help (cora::help(...) and cora.help(...)), the class of the error
 (cora::Error and cora.errors.DimensionMismatch) and the lines of the place (C++: the place of the
@@ -96,6 +96,10 @@ def _python_blocks():
     finally:
         cora._cora._set_progress_clock(None)
     blocks["progress"] = prog.getvalue()
+
+    # the display of a zonotope and its JSON object
+    Z = cora.sets.Zonotope(np.array([1.0, 0.0]), np.array([[1.0, 0.0], [0.5, 1.0], [0.0, 0.2]]))
+    blocks["display"] = str(Z) + Z.to_json() + "\n"
     return blocks
 
 
@@ -118,7 +122,7 @@ class Parity(unittest.TestCase):
         clean = _clean_environment()
         with mock.patch.dict(os.environ, clean, clear=True):
             cpp, python = _cpp_blocks(), _python_blocks()
-        self.assertEqual(sorted(cpp), ["error", "progress", "result", "table", "warning"])
+        self.assertEqual(sorted(cpp), ["display", "error", "progress", "result", "table", "warning"])
         for name in cpp:
             with self.subTest(name):
                 self.assertEqual(_without_language(python[name]), _without_language(cpp[name]))

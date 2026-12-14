@@ -201,6 +201,7 @@ class NonlinearSysDT : public DiscDynamics {
     int64_t dim_impl() const override { return state_.dim(); }
     int64_t input_dim_impl() const override { return state_.input_dim(); }
     int64_t output_dim_impl() const override { return output_.output_dim(); }
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 

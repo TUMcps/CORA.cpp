@@ -182,6 +182,7 @@ class NonlinearARX : public DiscDynamics {
     int64_t input_dim_impl() const override { return m_; }
     /// The number q of outputs.
     int64_t output_dim_impl() const override { return f_.output_dim(); }
+    Record record_impl() const override;
     /// The runs from the window problem.initial_state, as simulate(y0, t_final, u).
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };

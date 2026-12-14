@@ -160,6 +160,7 @@ class LinearARX : public DiscDynamics {
     int64_t input_dim_impl() const override { return B_bar_.shape()[2]; }
     /// The number q of outputs.
     int64_t output_dim_impl() const override { return A_bar_.shape()[1]; }
+    Record record_impl() const override;
     /// The runs from the window problem.initial_state, as simulate(y0, t_final, u).
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };

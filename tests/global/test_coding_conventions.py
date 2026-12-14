@@ -849,7 +849,6 @@ TESTS_OWED = (
     # src/dynamics/trajectory
     "src/dynamics/trajectory/initial_state.cpp",
     # src/sets/con_poly_zono
-    "src/sets/con_poly_zono/display_impl.cpp",
     "src/sets/con_poly_zono/empty.cpp",
     "src/sets/con_poly_zono/isequal.cpp",
     "src/sets/con_poly_zono/origin.cpp",

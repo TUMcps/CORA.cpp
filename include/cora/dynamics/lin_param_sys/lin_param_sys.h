@@ -151,6 +151,7 @@ class LinParamSys : public ContDynamics {
     int64_t dim_impl() const override { return A_.center().size(-2); }
     int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
     int64_t output_dim_impl() const override { return dim(); }
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
     Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,

@@ -33,6 +33,7 @@
 #include "cora/global/options.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <chrono>
 #include <concepts>
 #include <memory>
 #include <string>
@@ -52,6 +53,14 @@ struct IsVariant : std::false_type {};
 /// A std::variant is one.
 template <class... As>
 struct IsVariant<std::variant<As...>> : std::true_type {};
+
+/// Whether R is a ReachSet<S>.
+template <class R>
+struct IsReachSet : std::false_type {};
+
+/// A ReachSet<S> is one.
+template <class S>
+struct IsReachSet<ReachSet<S>> : std::true_type {};
 
 /// The class of the sets of the steps of an operation with the result R (ReachSet<S>); else the
 /// zonotope, which the operation does not use.
@@ -201,8 +210,20 @@ class Algorithm<R(Args...)> {
     /// if the struct has one (a partition that does not fit the system, a batch of sets).
     void check(Args... args) const { model_->check(args...); }
 
-    /// Computes the result of the operation with the arguments of the operation.
-    R run(Args... args) const { return model_->run(args...); }
+    /// Computes the result of the operation with the arguments of the operation; a ReachSet
+    /// records the name of the algorithm and the time it took.
+    R run(Args... args) const {
+        if constexpr (detail::IsReachSet<R>::value) {
+            const auto start = std::chrono::steady_clock::now();
+            R result = model_->run(args...);
+            result.algorithm = name();
+            result.computing_time =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+            return result;
+        } else {
+            return model_->run(args...);
+        }
+    }
 
     /// The steps of the algorithm, for the arguments of the operation. They refer to the
     /// arguments, which must outlive them.

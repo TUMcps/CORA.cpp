@@ -1,19 +1,24 @@
-// test_empty_set_display - EmptySet display: the text that describes the empty set
+// test_empty_set_display - the block, the JSON and the code of the empty set
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Mark Wetzlinger
+// CORA authors: Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@emptySet/display.m
+// CORA: contSet/@emptySet/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/terminal.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "testing.h"
 
+#include <cmath>
 #include <sstream>
 #include <string>
 
@@ -25,20 +30,38 @@ using test::check;
 
 namespace {
 
-void the_text_names_the_dimension(const std::string &b) {
-    const std::string text = EmptySet(3).display();
-    check(text.find("emptySet") == 0 && text.find("3-dimensional empty set") != std::string::npos,
-          b + ": class and dimension");
-    std::ostringstream out;
-    out << EmptySet(3);
-    check(out.str() == text, b + ": the stream operator prints the same");
-}
+/// No colour, Unicode borders.
+const terminal::Style kPlain{0, true, false};
 
-/// display takes no input to check; with the checks off the text is the same.
-void checks_and_their_switch() {
-    const std::string on = EmptySet(2).display();
+/// The block, the JSON object and the code; the printed C++ statement builds the same object.
+void the_block_the_json_and_the_code(const std::string &b) {
+    const EmptySet S(2);
+    check(display(S.record(), kPlain) == "EmptySet (dimension 2):\n"
+                                         "╰ n  2\n",
+          b + ": the block: " + display(S.record(), kPlain));
+    // the JSON object, then the code in the three languages
+    check(to_json(S) == "{\"kind\":\"object\",\"type\":\"EmptySet\",\"summary\":\"dimension "
+                        "2\",\"fields\":{\"n\":2}}",
+          b + ": the JSON: " + to_json(S));
+    check(print(S, Format::python) == "EmptySet(n=2)", b + ": Python: " + print(S, Format::python));
+    check(print(S, Format::cpp) == "EmptySet O(2);", b + ": C++: " + print(S, Format::cpp));
+    // MATLAB, and a language that print does not know
+    check(print(S, Format::matlab) == "O = emptySet(2);",
+          b + ": MATLAB: " + print(S, Format::matlab));
+    check(test::raises([&] { (void)print(S.record(), code_format("java")); }, Error::wrong_value),
+          b + ": a language print does not know");
+    {
+        // the statement that print writes, compiled: the same object, bit for bit
+        EmptySet O(2);
+        check(to_json(O) == to_json(S), b + ": the C++ code builds it again");
+    }
+    // the stream prints the block; the same with the checks off
+    std::ostringstream out;
+    out << S;
+    check(out.str() == display(S.record(), kPlain), b + ": the stream");
+    const std::string on = S.display();
     ChecksScope off(false);
-    check(EmptySet(2).display() == on, "display: the same with the checks off");
+    check(S.display() == on, b + ": the same with the checks off");
 }
 
 } // namespace
@@ -47,9 +70,8 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend(the_text_names_the_dimension);
-    checks_and_their_switch();
-    return test::finish("empty_set display");
+    test::for_each_backend([](const std::string &b) { the_block_the_json_and_the_code(b); });
+    return test::finish("empty set display");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,6 +29,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/display.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/empty_set.h"
 #include "cora/global/oracle/interval_matrix.h"
@@ -664,6 +665,25 @@ void bind_hybrid(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);
 void bind_algorithms(py::module_ &m);
+void bind_display(py::module_ &m);
+
+/// The display of a class with record(): str (its block, or its JSON object), repr (its header),
+/// _repr_html_ (Jupyter), to_json and print_code.
+template <class T, class... Options>
+void def_display(py::class_<T, Options...> &cls) {
+    cls.def("__str__", [](const T &obj) { return cora::display(obj); })
+        .def("__repr__", [](const T &obj) { return "<" + cora::header(obj.record()) + ">"; })
+        .def("_repr_html_", [](const T &obj) { return cora::display_html(obj.record()); })
+        .def(
+            "to_json", [](const T &obj) { return cora::to_json(obj.record()); },
+            cora::docs::to_json)
+        .def(
+            "print_code",
+            [](const T &obj, const std::string &format) {
+                return cora::print(obj.record(), cora::code_format(format));
+            },
+            py::arg("format") = "python", cora::docs::print);
+}
 
 // NOLINTEND(backend,clones)
 

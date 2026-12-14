@@ -1,34 +1,39 @@
-// display - the text that describes a constrained zonotope
+// display - the fields of a constrained zonotope: center, generators, constraints
 //
-// The text has the dimension, the center, the generators, the constraint matrix and the constraint
-// offset. For a batch only the shapes are shown.
+// The center c (batch..., n), the generators G (batch..., m, n), one per row, and the constraints
+// A x = b on the factors, A (q, m) and b (q), as ConZonotope(c, G, A, b) takes them (without
+// constraints: ConZonotope(c, G)); MATLAB's conZonotope(c, G, A, b) has the generators as columns.
+// A batch has no MATLAB form.
 //
 // Syntax:
-//           text = cz.display();
-//           std::cout << cz;
+//           std::string text = cZ.display();
+//           std::cout << cZ;
+//           Record r = cZ.record();
 //
 // Inputs:
-//           cz - constrained zonotope
+//           cZ - a constrained zonotope
 //
 // Outputs:
-//           text - the description
+//           text - the block "ConZonotope (dimension 2, 3 generators, 1 constraint):"
+//           r - the class, the summary and the fields c, G, A and b
 //
-// See also: Zonotope::display, src/global/format.h
+// See also: ContSet::display, cora/global/display.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger
+// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@conZonotope/display.m
+// CORA: contSet/@conZonotope/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
-#include "global/format.h"
-#include "sets/con_zonotope/private/priv.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
@@ -36,22 +41,21 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-std::string ConZonotope::display_impl() const {
-    // 1. title
-    std::string text = "constrained zonotope\n";
-    // 2. dimension
-    text += "- dimension: " + std::to_string(dim()) + "\n";
-    // 3. center
-    text += "- center:\n" + format_matrix(c_.expand_dims(-1), "    ");
-    // 4. generators
-    text += "- generators (" + std::to_string(G_.size(-2)) + "):\n" +
-            format_matrix(G_.matrix_transpose(), "    ");
-    // 5. constraint matrix title
-    text += "- constraint matrix A (" + std::to_string(A().shape()[A().ndim() - 2]) + " rows):\n";
-    // 6. constraint matrix
-    text += format_matrix(A(), "    ");
-    // 7. constraint offset
-    return text + "- constraint offset b:\n" + format_matrix(priv_b_column(*this), "    ");
+Record ConZonotope::record_impl() const {
+    // 1. the number of constraints; none: no A and b
+    const int64_t q = A().defined() && A().ndim() >= 2 ? A().size(-2) : 0;
+    const bool batch = c_.ndim() > 1;
+    // 2. result: center, generators and the constraints (if any); MATLAB's generators as columns
+    return Record{.type = "ConZonotope",
+                  .summary = "dimension " + std::to_string(dim()) + ", " +
+                             counted(nr_generators(), "generator") + ", " +
+                             counted(q, "constraint") + batch_text(c_.shape(), 1),
+                  .fields = {{"c", c_},
+                             {"G", G_, RecordField::transposed},
+                             {"A", q > 0 ? RecordValue(A()) : RecordValue()},
+                             {"b", q > 0 ? RecordValue(b()) : RecordValue()}},
+                  .matlab = batch ? "" : "conZonotope",
+                  .variable = "cz"};
 }
 
 } // namespace cora::sets

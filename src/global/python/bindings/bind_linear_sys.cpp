@@ -347,13 +347,10 @@ void bind_linear_sys(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("__repr__", &LinearSys::display)
-        .def("__str__", &LinearSys::display)
-        .def_static("generate_random", &LinearSys::generate_random, py::arg("rng"),
-                    py::arg("state_dimension") = py::none(),
-                    py::arg("input_dimension") = py::none(),
-                    py::arg("output_dimension") = py::none(), py::arg("real_interval") = py::none(),
-                    py::arg("imaginary_interval") = py::none(), docs::LinearSys_generate_random)
+    cls.def_static("generate_random", &LinearSys::generate_random, py::arg("rng"),
+                   py::arg("state_dimension") = py::none(), py::arg("input_dimension") = py::none(),
+                   py::arg("output_dimension") = py::none(), py::arg("real_interval") = py::none(),
+                   py::arg("imaginary_interval") = py::none(), docs::LinearSys_generate_random)
         .def("is_canonical_form", &LinearSys::is_canonical_form, docs::LinearSys_is_canonical_form)
         .def("isequal", &LinearSys::isequal, py::arg("other"), py::arg("tol") = py::none(),
              docs::LinearSys_isequal)

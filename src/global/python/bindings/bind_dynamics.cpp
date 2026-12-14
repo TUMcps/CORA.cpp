@@ -35,6 +35,7 @@ void bind_dynamics(py::module_ &m) {
         .def_property_readonly("dim", &Dynamics::dim, docs::Dynamics_dim)
         .def_property_readonly("input_dim", &Dynamics::input_dim, docs::Dynamics_input_dim)
         .def_property_readonly("output_dim", &Dynamics::output_dim, docs::Dynamics_output_dim);
+    def_display(dynamics);
     disc.def_property_readonly("time_step", &DiscDynamics::time_step, docs::DiscDynamics_time_step);
 }
 

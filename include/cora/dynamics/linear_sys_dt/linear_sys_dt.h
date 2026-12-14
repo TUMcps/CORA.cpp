@@ -232,6 +232,7 @@ class LinearSysDT : public DiscDynamics {
     /// The number m of inputs (0 without B and D).
     int64_t input_dim_impl() const override;
     int64_t output_dim_impl() const override;
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 

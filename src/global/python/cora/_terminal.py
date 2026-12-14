@@ -85,15 +85,15 @@ def verbose(*args):
 
 
 def set_output(format):  # noqa: A002  the name of the C++ function's argument
-    """Prints messages and tables as text for people ("text") or one JSON object per line ("json").
+    """Prints messages, tables and objects as text for people ("text") or as JSON objects ("json").
 
     Syntax:
         cora.set_output(format)
 
     Inputs:
         format - what to print:
-          "text" (default)   the blocks and tables, coloured on a terminal
-          "json"             one JSON object per message and table row, no colour
+          "text" (default)   the blocks, tables and objects, coloured on a terminal
+          "json"             one JSON object per message, table row and object
 
     See also: cora.set_verbose
     """

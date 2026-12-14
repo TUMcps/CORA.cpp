@@ -26,6 +26,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/options.h"
@@ -36,6 +37,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -47,6 +49,17 @@ namespace cora::dynamics {
 
 /// The time [lower, upper] of a set; a jump of a hybrid automaton makes the times uncertain.
 using TimeRange = std::array<double, 2>;
+
+namespace detail {
+
+/// The record of a reachable set from the records of its sets and its times (ReachSet::record).
+Record reach_set_record(const std::vector<Record> &time_interval,
+                        const std::vector<Record> &time_point, double time_step,
+                        const std::vector<double> &time,
+                        const std::vector<TimeRange> &time_interval_times,
+                        const std::string &algorithm, double computing_time);
+
+} // namespace detail
 
 /// The reachable sets of every system in the set class S: time_interval[k] over
 /// [k*time_step, (k+1)*time_step] (empty in discrete time), time_point[k] at k*time_step. The
@@ -80,7 +93,36 @@ struct ReachSet {
     std::vector<TimeRange> time_point_times = {};
     /// The times of the time_interval sets, which a jump makes uncertain.
     std::vector<TimeRange> time_interval_times = {};
+    /// The name of the algorithm that computed the sets; "" if none was recorded.
+    std::string algorithm = "";
+    /// The time the algorithm took, in seconds; 0 if none was recorded.
+    double computing_time = 0;
+
+    /// The fields of the reachable set: the algorithm, the steps, the time span, the class of the
+    /// sets and the computing time; the sets themselves in JSON (display.h).
+    Record record() const {
+        return detail::reach_set_record(records(time_interval), records(time_point), time_step,
+                                        time, time_interval_times, algorithm, computing_time);
+    }
+
+  private:
+    /// The records of sets.
+    static std::vector<Record> records(const std::vector<S> &sets) {
+        std::vector<Record> out;
+        out.reserve(sets.size());
+        for (const S &set : sets) {
+            out.push_back(static_cast<const sets::ContSet &>(set).record());
+        }
+        return out;
+    }
 };
+
+/// Prints the block of the reachable set (its JSON object with OutputFormat::json).
+template <class S>
+std::ostream &operator<<(std::ostream &out, const ReachSet<S> &R) {
+    write_display(out, R.record());
+    return out;
+}
 
 /// The Jacobians of f or g at a point, keyed by the variable: x (rows, n), u (rows, m), y (rows,
 /// p; undefined without algebraic variables). Without algebraic variables the

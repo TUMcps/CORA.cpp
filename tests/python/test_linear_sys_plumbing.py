@@ -44,12 +44,11 @@ class Plumbing(unittest.TestCase):
         # CORA calls a system with permuted columns of A equal
         self.assertTrue(cora.dynamics.LinearSys(A) != cora.dynamics.LinearSys(A[:, [1, 0, 2]]))
 
-    # the printout names the matrices that are present
-    def test_repr_lists_the_matrices(self):
+    # repr is the header with the sizes; str shows the matrices
+    def test_repr_and_str(self):
         text = repr(cora.dynamics.LinearSys(A, np.array([[1.0], [0.5], [0.0]]), np.eye(3)))
-        self.assertIn("System matrix", text)
-        self.assertIn("Input matrix", text)
-        self.assertIn("Output matrix", text)
+        self.assertEqual(text, "<LinearSys (3 states, 1 input, 3 outputs)>")
+        self.assertIn("│ A  ", str(cora.dynamics.LinearSys(A)))
 
     def test_generate_random_is_repeatable_and_stable(self):
         a = cora.dynamics.LinearSys.generate_random(cora.Rng(3), 5, 2, 1)

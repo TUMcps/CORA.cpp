@@ -86,7 +86,11 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
         .def_readonly("time_point_times", &ReachSet<S>::time_point_times,
                       "The times [lower, upper] of the time-point sets (hybrid)")
         .def_readonly("time_interval_times", &ReachSet<S>::time_interval_times,
-                      "The times [lower, upper] of the time-interval sets (hybrid)");
+                      "The times [lower, upper] of the time-interval sets (hybrid)")
+        .def_readonly("algorithm", &ReachSet<S>::algorithm, docs::ReachSet_algorithm)
+        .def_readonly("computing_time", &ReachSet<S>::computing_time,
+                      docs::ReachSet_computing_time);
+    def_display(c);
 }
 
 } // namespace

@@ -1,54 +1,55 @@
-// display - the text that describes a polygon
+// display - the fields of a polygon: the vertices of its outline
 //
-// The dimension, the number of pieces and the vertices of each piece.
+// The vertices V (p, 2) of the outline, one per row (NaN rows between regions), as Polygon(V) takes
+// them; MATLAB's polygon(V) has them as columns. The convex pieces that the outline is cut into are
+// counted in the summary.
 //
 // Syntax:
-//           text = pgon.display();
+//           std::string text = pgon.display();
 //           std::cout << pgon;
+//           Record r = pgon.record();
 //
 // Inputs:
 //           pgon - a polygon
 //
 // Outputs:
-//           text - the class name, the dimension 2, the number of pieces and the vertices of each
+//           text - the block "Polygon (4 vertices, 1 piece):" and the vertices
+//           r - the class, the summary and the field V
 //
-// See also: pieces
+// See also: ContSet::display, cora/global/display.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
 // CORA: contSet/@polygon/display.m
+// CORA: contSet/@polygon/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/polygon/polygon.h"
 
-#include <cstddef>
 #include <string>
-#include <vector>
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
-std::string Polygon::display_impl() const {
-    // 1. the header
-    std::string text = "polygon\n- dimension: 2\n- pieces: " + std::to_string(num_pieces()) + "\n";
-    // 2. one per piece
-    for (std::size_t i = 0; i < pieces_.size(); ++i) {
-        // the vertices of the piece, one per line
-        text += "- piece " + std::to_string(i + 1) + ":\n";
-        const std::vector<double> v = pieces_[i].V().data();
-        for (std::size_t l = 0; 2 * l < v.size(); ++l) {
-            text += "    " + std::to_string(v[2 * l]) + "  " + std::to_string(v[2 * l + 1]) + "\n";
-        }
-    }
-    // 3. the text
-    return text;
+Record Polygon::record_impl() const {
+    // 1. the outline
+    const Tensor V = vertices();
+    // 2. result: the vertices of the outline, as columns in MATLAB
+    return Record{.type = "Polygon",
+                  .summary = counted(V.size(0), "vertex", "vertices") + ", " +
+                             counted(num_pieces(), "piece"),
+                  .fields = {{"V", V, RecordField::transposed}},
+                  .matlab = "polygon",
+                  .variable = "pgon"};
 }
 
 } // namespace cora::sets

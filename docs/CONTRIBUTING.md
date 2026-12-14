@@ -505,6 +505,14 @@ outermost level writes a line every `CORA_PROGRESS_INTERVAL` seconds (default 10
 training loop that prints a CORA table shows no progress line. `test_progress` sets the clock and
 the writers of both streams (`detail::set_progress_clock`, `terminal::set_writer`), so a test takes no real time.
 
+An object prints from one list of its fields, `record()` (`display.h`): the class, a summary and the
+fields in the order of its constructor, each with flags (derived, hidden, transposed for MATLAB).
+From it come the block of `operator<<` and `str()` (large values cut to their first and last rows
+with the shape), `repr` (the header), Jupyter's `_repr_html_`, `to_json` (printed instead under
+`CORA_OUTPUT=json`) and `print(obj, Format::python)` (`print_code` in Python), the code that builds
+the object again with the shortest numbers that read back exactly. A set or system lists its fields
+in `record_impl` (`display.cpp`), any other class in `record`; `def_display` binds all forms.
+
 ## Design principles
 
 Any system, any algorithm, any set representation, without changing the code around it.
