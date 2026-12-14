@@ -9,7 +9,9 @@
 // if there is no initial set, t_final is not positive and finite, an input set is given without B,
 // an option is invalid or the partition does not end at the last state; Error::dimension_mismatch
 // if a set has the wrong dimension; Error::not_supported if the problem sets a field that a linear
-// system does not use, or for a batch with an input set or with alg::Krylov.
+// system does not use, or for a batch with an input set or with alg::Krylov. A polynomial zonotope
+// stays one through every step of alg::Standard and alg::WrappingFree; the other algorithms take
+// zonotopes only (a call with another one does not compile).
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
@@ -17,6 +19,8 @@
 //           ReachSet<> R = sys.reach(problem, "standard", {{"time_step", 0.01}});
 //           ReachSet<> R = sys.reach(problem, custom);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);
+//           ReachSet<PolyZonotope> pR = sys.reach(poly_problem, alg);
+//           ReachSet<PolyZonotope> pR = sys.reach(poly_problem, "standard", options);
 //
 // Inputs:
 //           sys - a linear system
@@ -24,6 +28,7 @@
 //             initial_set - the set X0, a zonotope of dimension n (required)
 //             input_set - the set U of u(t), a zonotope of dimension m (needs B), or none
 //             t_final - the time horizon, positive and finite
+//           poly_problem - the same with initial_set a polynomial zonotope of dimension n
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
 //                                 reduced to zonotope_order after each step with an input set
@@ -54,6 +59,7 @@
 //             R.time_interval - K sets, the k-th encloses the states over [k dt, (k+1) dt]
 //             R.time_point - K + 1 sets, the k-th encloses the states at k dt
 //             R.time_step - the step size dt
+//           pR - the same, the sets polynomial zonotopes
 //
 // See also: output_set, simulate, correction_matrix_state
 //
@@ -70,7 +76,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -94,6 +100,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <functional>
@@ -108,8 +115,9 @@ namespace cora::dynamics {
 namespace {
 
 /// Raises if the inputs of LinearSys::reach are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
-                      const alg::ReachOf<LinearSys> &alg) {
+template <class S>
+void aux_check_inputs(const LinearSys &self, const ReachProblem<S> &problem,
+                      const alg::ReachOf<LinearSys, S> &alg) {
     self.validate(problem);
     validate_options(alg, problem);
     alg.check(self, problem);
@@ -129,6 +137,19 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
     }
 
     // 1. the reachable sets, computed by the algorithm
+    return alg.run(*this, problem);
+}
+
+template <>
+ReachSet<PolyZonotope> LinearSys::reach(const ReachProblem<PolyZonotope> &problem,
+                                        const alg::ReachOf<LinearSys, PolyZonotope> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable polynomial zonotopes, computed by the algorithm
     return alg.run(*this, problem);
 }
 

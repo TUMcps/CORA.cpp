@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -13,17 +13,20 @@
 
 #include "cora/dynamics/dynamics/algorithms/conform.h"
 #include "cora/dynamics/dynamics/algorithms/linear_identify.h"
+#include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -114,14 +117,21 @@ auto aux_linear_sys_dt_simulate(const LinearSysDT &s, const py::object &x0, doub
 }
 
 /// LinearSysDT `reach` for Python.
-auto aux_linear_sys_dt_reach(const LinearSysDT &s, const Zonotope &initial_set, double t_final,
+auto aux_linear_sys_dt_reach(const LinearSysDT &s, const py::object &initial_set, double t_final,
                              const std::optional<Zonotope> &input_set,
                              const std::optional<Zonotope> &disturbance_set,
                              const std::optional<Zonotope> &noise_set, const py::object &input,
                              int zonotope_order) {
-    return s.reach(
-        reach_problem(initial_set, input_set, disturbance_set, noise_set, input, t_final),
-        alg::DiscreteStandard{.zonotope_order = zonotope_order});
+    // the sets stay in the class of the initial set, looked at once
+    const cora::detail::NamedCall call("LinearSysDT.reach"); // the messages name the Python call
+    return alg::dispatch_set<alg::DiscreteStandardOperations, Zonotope, PolyZonotope>(
+        set_of(initial_set), "its steps", [&](const auto &X0) {
+            using S = std::decay_t<decltype(X0)>;
+            const ReachProblem<S> problem{
+                X0, input_set, t_final, disturbance_set, noise_set, optional_array(input, "input")};
+            return py::cast(
+                s.reach(problem, alg::DiscreteStandard{.zonotope_order = zonotope_order}));
+        });
 }
 
 /// LinearSysDT `output_set` for Python.

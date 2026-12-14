@@ -5,14 +5,16 @@
 // the center of the set (and of U) and the Lagrange remainder of tensor_order over the set is added
 // as the linearization error; the sets are reduced to zonotope_order. The result holds the states
 // in time_point (the first is X0) and the error added in each step in error (the first is 0); it
-// has no time_interval: the algorithm computes its result with run.
+// has no time_interval: the algorithm computes its result with run. The states keep the class of
+// X0, a zonotope or a polynomial zonotope; the errors are zonotopes.
 //
 // Syntax:
 //           ReachSet<> R = alg.run(sys, problem);
+//           ReachSet<PolyZonotope> R = alg.run(sys, problem);
 //
 // Inputs:
 //           sys - a discrete-time nonlinear system
-//           problem - initial_set, input_set and t_final
+//           problem - initial_set (a Zonotope or a PolyZonotope), input_set and t_final
 //
 // Outputs:
 //           R.time_point - the states at the times k dt
@@ -23,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -36,6 +38,7 @@
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 #include "dynamics/nonlinear_sys_dt/private/priv.h"
@@ -59,11 +62,37 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
 }
 
 /// The reach set that starts at X0, with no error at the first time point.
-ReachSet<> aux_initial_sets(const Zonotope &X0, double time_step, int64_t n) {
-    ReachSet<> R;
+template <class S>
+ReachSet<S> aux_initial_sets(const S &X0, double time_step, int64_t n) {
+    ReachSet<S> R;
     R.time_step = time_step;
     R.time_point.push_back(X0);
     R.error.emplace_back(X0.center().zeros_like({n}), X0.center().zeros_like({0, n}));
+    return R;
+}
+
+/// The reachable sets of `sys` from the initial set of `problem`, in its class S.
+template <class S>
+ReachSet<S> aux_run(const NonlinearSysDT &sys, const ReachProblem<S> &problem,
+                    const DiscreteLinearization &alg) {
+    // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
+    const int steps =
+        static_cast<int>(std::floor(problem.t_final / sys.time_step() + numerics::kStepCount));
+    // 2. the input set
+    const std::optional<Zonotope> U =
+        priv_input_set(sys, problem.initial_set->center(), problem.input_set);
+    // 3. the reach set, starting with the initial set
+    ReachSet<S> R = aux_initial_sets(*problem.initial_set, sys.time_step(), sys.dim());
+    // 4. the current set
+    S X = *problem.initial_set;
+    // 5. one linearized step after the other
+    for (int k = 0; k < steps; ++k) {
+        auto [next, error] = priv_lin_reach(sys, X, U, alg);
+        X = std::move(next);
+        R.time_point.push_back(X);
+        R.error.push_back(std::move(error));
+    }
+    // 6. the reach set
     return R;
 }
 
@@ -116,25 +145,14 @@ ReachSet<> aux_outputs(const NonlinearSysDT &sys, Zonotope R, const ReachProblem
 
 ReachSet<> DiscreteLinearization::run(const NonlinearSysDT &sys,
                                       const ReachProblem<> &problem) const {
-    // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
-    const int steps =
-        static_cast<int>(std::floor(problem.t_final / sys.time_step() + numerics::kStepCount));
-    // 2. the input set
-    const std::optional<Zonotope> U =
-        priv_input_set(sys, problem.initial_set->center(), problem.input_set);
-    // 3. the reach set, starting with the initial set
-    ReachSet<> R = aux_initial_sets(*problem.initial_set, sys.time_step(), sys.dim());
-    // 4. the current set
-    Zonotope X = *problem.initial_set;
-    // 5. one linearized step after the other
-    for (int k = 0; k < steps; ++k) {
-        auto [next, error] = priv_lin_reach(sys, X, U, *this);
-        X = std::move(next);
-        R.time_point.push_back(X);
-        R.error.push_back(std::move(error));
-    }
-    // 6. the reach set
-    return R;
+    // 1. the steps from the zonotope
+    return aux_run(sys, problem, *this);
+}
+
+ReachSet<PolyZonotope> DiscreteLinearization::run(const NonlinearSysDT &sys,
+                                                  const ReachProblem<PolyZonotope> &problem) const {
+    // 1. the steps from the polynomial zonotope, which stays one
+    return aux_run(sys, problem, *this);
 }
 
 ReachSet<> DiscreteLinearization::run(const NonlinearARX &sys,

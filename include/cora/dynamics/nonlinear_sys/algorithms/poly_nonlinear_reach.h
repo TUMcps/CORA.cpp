@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the algorithms of an operation, as a variant
@@ -18,6 +18,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 
@@ -26,6 +27,13 @@
 namespace cora::dynamics::alg {
 /// The algorithms of NonlinearSys::reach on polynomial zonotopes; the first is the default.
 using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
+
+/// The operations the linearizing steps of NonlinearSys::reach apply to the set: the
+/// linearization point, the box of the set, the map, the sum with the input and the error, and the
+/// reduction; Python's reach refuses a class without them before it runs.
+using NonlinearReachOperations =
+    SetOperations<ops::HasCenter, ops::HasIntervalEnclosure, ops::HasLinearMap,
+                  ops::HasPlusZonotope, ops::HasReduce>;
 
 } // namespace cora::dynamics::alg
 

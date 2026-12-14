@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
@@ -52,8 +52,10 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <concepts>
 #include <cstdint>
 #include <optional>
 #include <string_view>
@@ -121,6 +123,17 @@ class NonlinearSysDT : public DiscDynamics {
     output_set(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U,
                const alg::DiscreteLinearization &alg) const;
 
+    /// The output sets of reachable polynomial zonotopes R: time_point[k] polynomial zonotopes,
+    /// error[k] the zonotopes of their errors.
+    ReachSet<sets::PolyZonotope> output_set(const ReachSet<sets::PolyZonotope> &R,
+                                            const ReachProblem<sets::PolyZonotope> &problem,
+                                            const alg::DiscreteLinearization &alg) const;
+
+    /// The outputs over the polynomial zonotope R and the inputs U, and the error (a zonotope).
+    std::pair<sets::PolyZonotope, sets::Zonotope>
+    output_set(const sets::PolyZonotope &R, const std::optional<sets::Zonotope> &U,
+               const alg::DiscreteLinearization &alg) const;
+
     /// The reachable states from problem.initial_set under problem.input_set at the times
     /// k*time_step: time_point, with the linearization errors in `error`, by the algorithm
     /// (alg::DiscreteLinearization or one of one's own); the outputs are output_set(R, ...).
@@ -136,6 +149,25 @@ class NonlinearSysDT : public DiscDynamics {
     ReachSet<> reach(const ReachProblem<> &,
                      const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
+    /// The reachable states from a polynomial zonotope, which stays one through every step (the
+    /// errors are zonotopes), by the algorithm (alg::DiscreteLinearization or one of one's own).
+    /// (Templates, so that a braced problem still means ReachProblem<>.)
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope>
+    reach(const P &problem, const alg::ReachOf<NonlinearSysDT, sets::PolyZonotope> &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSysDT.reach", "alg")) and
+    /// its options by name.
+    template <std::same_as<ReachProblem<sets::PolyZonotope>> P>
+    ReachSet<sets::PolyZonotope> reach(const P &problem, std::string_view name,
+                                       const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::ReachOf<NonlinearSysDT, sets::PolyZonotope>>
+                  AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
+                                       const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
     /// The step from R with the input set U: linearized at the center
     /// of R; the set after the step, reduced, and the error that was added:
     /// auto [X, error] = sys.post(R, U, alg).
@@ -143,9 +175,17 @@ class NonlinearSysDT : public DiscDynamics {
                                                    const std::optional<sets::Zonotope> &U,
                                                    const alg::DiscreteLinearization &alg) const;
 
+    /// The same step from a polynomial zonotope, which stays one; the error is a zonotope.
+    std::pair<sets::PolyZonotope, sets::Zonotope> post(const sets::PolyZonotope &R,
+                                                       const std::optional<sets::Zonotope> &U,
+                                                       const alg::DiscreteLinearization &alg) const;
+
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs.
     void validate_sets(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U) const;
+
+    /// The same checks with R one polynomial zonotope of the states.
+    void validate_sets(const sets::PolyZonotope &R, const std::optional<sets::Zonotope> &U) const;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -204,6 +244,16 @@ class NonlinearSysDT : public DiscDynamics {
     Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
+
+/// The reach of a polynomial zonotope by an algorithm and by name (see reach above).
+template <>
+ReachSet<sets::PolyZonotope>
+NonlinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                      const alg::ReachOf<NonlinearSysDT, sets::PolyZonotope> &alg) const;
+template <>
+ReachSet<sets::PolyZonotope> NonlinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                                   std::string_view name,
+                                                   const Options &options) const;
 
 } // namespace cora::dynamics
 

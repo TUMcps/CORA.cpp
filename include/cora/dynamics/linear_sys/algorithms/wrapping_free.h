@@ -3,10 +3,11 @@
 // The first step is enclosed once; every later step maps it forward, so that no wrapping of the
 // sets accumulates, and the input solutions are accumulated as a box [1]. Choose it when the order
 // of the sets must not grow with the horizon and a box for the input is accurate enough; it has no
-// zonotope_order.
+// zonotope_order. It propagates the set in its class (a Zonotope or a PolyZonotope).
 //
 // Syntax:
 //           sys.reach(problem, alg::WrappingFree{.time_step = 0.01});
+//           sys.reach(poly_problem, alg::WrappingFree{.time_step = 0.01});
 //
 // Options:
 //           time_step - the step size, required; positive and finite; default: 0
@@ -21,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -32,9 +33,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <tuple>
 
@@ -43,6 +46,13 @@ class LinearSys;
 }
 
 namespace cora::dynamics::alg {
+/// The operations the steps of WrappingFree apply to the set: the maps by e^{A dt} and by the
+/// interval matrix of the curvature, the enclosure of the first step, and the sums with the
+/// curvature, the input solutions and the constant input.
+using WrappingFreeOperations =
+    SetOperations<ops::HasLinearMap, ops::HasIntervalMatrixMap, ops::HasEnclose, ops::HasPlusSame,
+                  ops::HasPlusZonotope>;
+
 /// The linear algorithm "wrapping-free": the first step is enclosed once and mapped forward.
 struct WrappingFree {
     double time_step = 0;  ///< the step size, required
@@ -66,6 +76,10 @@ struct WrappingFree {
     /// The steps of the algorithm on `sys` from the initial set (and the input set) of `problem`.
     /// The steps refer to `sys` and `problem`, which must outlive them.
     Steps<> start(const LinearSys &sys, const ReachProblem<> &problem) const;
+
+    /// The same steps from a polynomial zonotope, which stays one.
+    Steps<sets::PolyZonotope> start(const LinearSys &sys,
+                                    const ReachProblem<sets::PolyZonotope> &problem) const;
 };
 
 } // namespace cora::dynamics::alg

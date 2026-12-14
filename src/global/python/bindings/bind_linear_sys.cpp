@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -17,8 +17,10 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -264,15 +266,13 @@ auto aux_post(const LinearSys &sys, const ReachState &state, const std::string &
     return sys.post(state, linear_reach_algorithm(alg, options));
 }
 
-/// LinearSys `reach` for Python.
+/// LinearSys `reach` for Python: the set stays in the class of the initial set.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const LinearSys &sys = py::cast<const LinearSys &>(self);
-    return run_with_kwargs<ReachProblem<>, alg::LinearReach>(
-        self, "reach", args, kwargs, {},
-        [&](const ReachProblem<> &p, const alg::LinearReach &a) {
-            return py::cast(sys.reach(p, a));
-        },
-        [&](const ReachProblem<> &p) { sys.validate(p); });
+    return run_reach_by_set<alg::StandardOperations, alg::LinearReach, alg::PolyLinearReach>(
+        self, "its steps", args, kwargs,
+        [&](const auto &p, const auto &a) { return py::cast(sys.reach(p, a)); },
+        [&](const auto &p) { sys.validate(p); });
 }
 
 /// LinearSys `trajectory_error` for Python.
@@ -359,7 +359,11 @@ void bind_linear_sys(py::module_ &m) {
         .def("linear_sys_dt", &LinearSys::linear_sys_dt, py::arg("time_step"),
              docs::LinearSys_linear_sys_dt)
         .def("nonlinear_sys", &LinearSys::nonlinear_sys, docs::LinearSys_nonlinear_sys)
-        .def("validate", &LinearSys::validate, py::arg("problem"), docs::LinearSys_validate);
+        .def("validate",
+             static_cast<void (LinearSys::*)(const ReachProblem<> &) const>(&LinearSys::validate),
+             py::arg("problem"), docs::LinearSys_validate)
+        .def("validate", &LinearSys::validate<ReachProblem<PolyZonotope>>, py::arg("problem"),
+             docs::LinearSys_validate);
 
 
     // Simulation ----------------------------------------------------------------------------------

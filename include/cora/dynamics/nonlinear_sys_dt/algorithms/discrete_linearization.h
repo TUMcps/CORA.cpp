@@ -2,10 +2,12 @@
 //
 // Each step linearizes the map at the center of the set and bounds the linearization error by the
 // Lagrange remainder of tensor_order; the step is the sampling time of the system. Choose it for
-// every discrete-time nonlinear system: it is the one algorithm.
+// every discrete-time nonlinear system: it is the one algorithm. It propagates the set in its class
+// (a Zonotope or a PolyZonotope, see DiscreteLinearizationOperations); the error is a zonotope.
 //
 // Syntax:
 //           sys.reach(problem, alg::DiscreteLinearization{});
+//           sys.reach(poly_problem, alg::DiscreteLinearization{});
 //
 // Options:
 //           zonotope_order - the sets are reduced to zonotope_order * n generators; >= 1; default:
@@ -25,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -37,8 +39,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/options.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <tuple>
 
@@ -48,6 +53,13 @@ class NonlinearARX;
 } // namespace cora::dynamics
 
 namespace cora::dynamics::alg {
+/// The operations the step of DiscreteLinearization applies to the set: the linearization point,
+/// the box of the set, the map, the sum with the input and the error, the reduction, and the
+/// zonotope enclosure that the error is computed on.
+using DiscreteLinearizationOperations =
+    SetOperations<ops::HasCenter, ops::HasIntervalEnclosure, ops::HasLinearMap,
+                  ops::HasPlusZonotope, ops::HasReduce, ops::HasZonotopeEnclosure>;
+
 /// The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step
 /// linearizes at the center of the set and bounds the linearization error by the Lagrange
 /// remainder of tensor_order; the step is the system's sampling time.
@@ -81,6 +93,10 @@ struct DiscreteLinearization {
 
     /// The reachable sets of `sys` for `problem`: the states at the sampling times, with errors.
     ReachSet<> run(const NonlinearSysDT &sys, const ReachProblem<> &problem) const;
+
+    /// The same from a polynomial zonotope, which stays one through every step.
+    ReachSet<sets::PolyZonotope> run(const NonlinearSysDT &sys,
+                                     const ReachProblem<sets::PolyZonotope> &problem) const;
 
     /// The reachable outputs of the model `sys` for `problem`, by its state-space form.
     ReachSet<> run(const NonlinearARX &sys, const ReachProblem<> &problem) const;

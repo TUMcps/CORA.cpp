@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -17,6 +17,7 @@
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -86,8 +87,9 @@ auto aux_simulate(const NonlinearSysDT &sys, const py::object &initial_state, do
     return sys.simulate(p);
 }
 
-/// NonlinearSysDT `output_set` for Python.
-auto aux_output_set(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
+/// NonlinearSysDT `output_set` for Python, of a zonotope or a polynomial zonotope S.
+template <class S>
+auto aux_output_set(const NonlinearSysDT &sys, const S &R, const std::optional<Zonotope> &U,
                     const py::kwargs &kwargs) {
     // the options are the keywords
     py::dict options;
@@ -99,9 +101,10 @@ auto aux_output_set(const NonlinearSysDT &sys, const Zonotope &R, const std::opt
                               step_algorithm<alg::DiscreteReach>("linearization", options)));
 }
 
-/// NonlinearSysDT `output_set` for Python.
-auto aux_output_set_of_reach_set(const NonlinearSysDT &sys, const ReachSet<> &R,
-                                 const ReachProblem<> &problem, const py::kwargs &kwargs) {
+/// NonlinearSysDT `output_set` for Python, of the reachable sets of the class S.
+template <class S>
+auto aux_output_set_of_reach_set(const NonlinearSysDT &sys, const ReachSet<S> &R,
+                                 const ReachProblem<S> &problem, const py::kwargs &kwargs) {
     // the outputs at every time point of R, the options as keywords
     py::dict options;
     for (const auto &item : kwargs) {
@@ -112,18 +115,20 @@ auto aux_output_set_of_reach_set(const NonlinearSysDT &sys, const ReachSet<> &R,
                               step_algorithm<alg::DiscreteReach>("linearization", options)));
 }
 
-/// NonlinearSysDT `reach` for Python.
+/// NonlinearSysDT `reach` for Python: the set stays in the class of the initial set.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     // the problem and the options are read from the keywords
     const NonlinearSysDT &sys = py::cast<const NonlinearSysDT &>(self);
-    return run_with_kwargs<ReachProblem<>, alg::DiscreteReach>(
-        self, "reach", args, kwargs, {}, [&](const ReachProblem<> &p, const alg::DiscreteReach &a) {
+    return run_reach_by_set<alg::DiscreteLinearizationOperations, alg::DiscreteReach,
+                            alg::DiscreteReach>(
+        self, "its steps", args, kwargs, [&](const auto &p, const alg::DiscreteReach &a) {
             return py::cast(sys.reach(p, std::get<alg::DiscreteLinearization>(a)));
         });
 }
 
-/// NonlinearSysDT `post` for Python.
-auto aux_post(const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
+/// NonlinearSysDT `post` for Python, from a zonotope or a polynomial zonotope S.
+template <class S>
+auto aux_post(const NonlinearSysDT &sys, const S &R, const std::optional<Zonotope> &U,
               const py::kwargs &kwargs) {
     py::dict options;
     for (const auto &item : kwargs) {
@@ -169,12 +174,19 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
 
     // Reachability --------------------------------------------------------------------------------
 
-    cls.def("output_set", &aux_output_set, py::arg("R"), py::arg("U") = py::none(),
+    cls.def("output_set", &aux_output_set<Zonotope>, py::arg("R"), py::arg("U") = py::none(),
             docs::NonlinearSysDT_output_set)
-        .def("output_set", &aux_output_set_of_reach_set, py::arg("R"), py::arg("problem"),
+        .def("output_set", &aux_output_set<PolyZonotope>, py::arg("R"), py::arg("U") = py::none(),
              docs::NonlinearSysDT_output_set)
+        .def("output_set", &aux_output_set_of_reach_set<Zonotope>, py::arg("R"), py::arg("problem"),
+             docs::NonlinearSysDT_output_set)
+        .def("output_set", &aux_output_set_of_reach_set<PolyZonotope>, py::arg("R"),
+             py::arg("problem"), docs::NonlinearSysDT_output_set)
         .def("reach", &aux_reach, docs::NonlinearSysDT_reach)
-        .def("post", &aux_post, py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_post);
+        .def("post", &aux_post<Zonotope>, py::arg("R"), py::arg("U") = py::none(),
+             docs::NonlinearSysDT_post)
+        .def("post", &aux_post<PolyZonotope>, py::arg("R"), py::arg("U") = py::none(),
+             docs::NonlinearSysDT_post);
 }
 
 // NOLINTEND(backend,clones)
