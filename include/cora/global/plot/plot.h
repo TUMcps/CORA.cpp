@@ -175,8 +175,12 @@ void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, doub
 void plot_over_time(Figure &fig, const dynamics::Trajectory &T, int64_t dim = 0,
                     const PlotOptions &options = {});
 
-/// N random points of S on the two dimensions `dims`, as dots.
+/// N random points of S on the two dimensions `dims`, as dots, drawn with rng.
 void plot_rand_point(Figure &fig, const sets::ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
+                     const PlotOptions &options = {});
+
+/// The same from a fresh Rng(kSeed): the points are the same at each call.
+void plot_rand_point(Figure &fig, const sets::ContSet &S, const PlotDims &dims, int64_t N,
                      const PlotOptions &options = {});
 
 /// The region a specification forbids, shaded up to the limits of the figure: the outside of
@@ -323,6 +327,12 @@ inline void plot_over_time(const dynamics::Trajectory &T, int64_t dim = 0,
 inline void plot_rand_point(const sets::ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
                             const PlotOptions &options = {}) {
     plot_rand_point(figure(), S, dims, N, rng, options);
+}
+
+/// The same from a fresh Rng(kSeed): the points are the same at each call.
+inline void plot_rand_point(const sets::ContSet &S, const PlotDims &dims, int64_t N,
+                            const PlotOptions &options = {}) {
+    plot_rand_point(figure(), S, dims, N, options);
 }
 
 } // namespace cora::plotting

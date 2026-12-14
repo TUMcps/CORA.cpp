@@ -86,6 +86,18 @@ class ClosedLoop(unittest.TestCase):
         verdict = sys.verify(start(), 0.5, 10, rng, time_step=0.025, input_set=disturbance(), spec=never)
         self.assertEqual(verdict, "FALSIFIED")
 
+    def test_verify_without_an_rng_is_seeded(self):
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
+        loose = cora.specification.Specification.safe_set(
+            cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([10.0]))
+        )
+        options = {"time_step": 0.025, "input_set": disturbance(), "spec": loose}
+        # a call without an rng equals one with Rng(0) (kSeed), and is the same at each call
+        first = sys.verify(start(), 0.5, 10, **options)
+        self.assertEqual(first, sys.verify(start(), 0.5, 10, **options))
+        self.assertEqual(first, sys.verify(start(), 0.5, 10, cora.Rng(0), **options))
+        self.assertEqual(first, "VERIFIED")
+
     def test_verify_with_splitting_and_the_regression_line(self):
         sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
         loose = cora.specification.Specification.safe_set(

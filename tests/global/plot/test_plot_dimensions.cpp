@@ -28,6 +28,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
@@ -187,6 +188,21 @@ void random_points_of_a_set(const std::string &b) {
         check(p[0] >= -0.001 && p[0] <= 2.001 && p[1] >= -1.001 && p[1] <= 5.001,
               b + ": inside the set");
     }
+    // without an rng the points are those of Rng(kSeed), the same at each call
+    Figure a, b2, seeded;
+    cora::Rng fresh(cora::kSeed);
+    plot_rand_point(a, box_set(), {0, 2}, 10);
+    plot_rand_point(b2, box_set(), {0, 2}, 10);
+    plot_rand_point(seeded, box_set(), {0, 2}, 10, fresh);
+    check(a.layers()[0].polygons[0].size() == 10, b + ": ten dots without an rng");
+    bool same_twice = true, same_seeded = true;
+    for (std::size_t i = 0; i < 10; ++i) {
+        same_twice = same_twice && a.layers()[0].polygons[0][i] == b2.layers()[0].polygons[0][i];
+        same_seeded =
+            same_seeded && a.layers()[0].polygons[0][i] == seeded.layers()[0].polygons[0][i];
+    }
+    check(same_twice, b + ": the same at each call");
+    check(same_seeded, b + ": the same as Rng(kSeed)");
     ChecksScope off(false);
     plot_rand_point(fig, box_set(), {0, 2}, 3, rng);
 }

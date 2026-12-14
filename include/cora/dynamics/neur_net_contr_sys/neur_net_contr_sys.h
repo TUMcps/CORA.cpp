@@ -229,10 +229,22 @@ class NeurNetContrSys : public Dynamics {
                              const TimedSpecifications &specs, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
+    /// The same from a fresh Rng(kSeed): the runs are the same at each call.
+    ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecifications &specs, int64_t num_samples,
+                             const VerifySplit &split = {}) const;
+
     /// Verifies a specification of the closed loop from a zonotope of initial states.
     ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecifications &specs, int64_t num_samples, Rng &rng,
+                             const VerifySplit &split = {}) const;
+
+    /// The same from a fresh Rng(kSeed): the runs are the same at each call.
+    ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecifications &specs, int64_t num_samples,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop from a polynomial zonotope of initial states.
@@ -241,10 +253,22 @@ class NeurNetContrSys : public Dynamics {
                              const TimedSpecification &spec, int64_t num_samples, Rng &rng,
                              const VerifySplit &split = {}) const;
 
+    /// The same from a fresh Rng(kSeed): the runs are the same at each call.
+    ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecification &spec, int64_t num_samples,
+                             const VerifySplit &split = {}) const;
+
     /// Verifies a specification of the closed loop, with its own options.
     ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecification &spec, int64_t num_samples, Rng &rng,
+                             const VerifySplit &split = {}) const;
+
+    /// The same from a fresh Rng(kSeed): the runs are the same at each call.
+    ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecification &spec, int64_t num_samples,
                              const VerifySplit &split = {}) const;
 
     /// The pieces of the split of X0 (the first `levels` levels of the recursive

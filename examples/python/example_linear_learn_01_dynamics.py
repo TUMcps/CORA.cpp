@@ -24,7 +24,7 @@ See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
 
 import argparse
 
-from cora import Rng, set_default_backend, Tensor
+from cora import set_default_backend, Tensor
 from cora.dynamics import LinearSys, Trajectory
 from cora.plotting import plot, use_cora_colors
 from cora.sets import Zonotope
@@ -56,7 +56,7 @@ A_true = Tensor([[-0.1, 1.0], [-1.0, -0.1]])
 
 # Twenty noisy trajectories from the initial set; their states x are (trajectories, 1, time, states).
 torch.manual_seed(0)
-x0 = X0.rand_point(20, rng=Rng(0))  # the simulation takes the points as rows
+x0 = X0.rand_point(20)  # the simulation takes the points as rows
 truth = LinearSys(A_true).simulate(x0, time_step=time_step, t_final=t_final)
 measurements = Trajectory(x=truth.x + 0.01 * torch.randn_like(truth.x), time_step=time_step)
 

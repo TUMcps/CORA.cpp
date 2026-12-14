@@ -72,6 +72,46 @@ void verify_decides(const std::string &b) {
           b + ": no run from a zonotope");
 }
 
+/// Without an rng the runs are those of a fresh Rng(kSeed), the same at each call, for all four
+/// overloads.
+void without_an_rng_the_runs_are_seeded(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    const Polytope never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
+    // a specification that every run violates, alone and as a list
+    const TimedSpecification spec{Specification::safe_set(never)};
+    const TimedSpecifications specs{spec};
+    // the same verdict, violating run and number of runs
+    const auto same = [](const ClosedLoopVerdict &x, const ClosedLoopVerdict &y) {
+        return x.verdict == y.verdict && x.simulations == y.simulations &&
+               x.violation_time == y.violation_time &&
+               x.violating_start.has_value() == y.violating_start.has_value() &&
+               (!x.violating_start || x.violating_start->data() == y.violating_start->data());
+    };
+    // the three verdicts of one overload agree
+    const auto check_pair = [&](const std::string &name, const ClosedLoopVerdict &fresh_a,
+                                const ClosedLoopVerdict &fresh_b, const ClosedLoopVerdict &seeded) {
+        check(fresh_a.verdict == Verdict::falsified && fresh_a.violating_start.has_value(),
+              b + ": " + name + " falsifies");
+        check(same(fresh_a, seeded), b + ": " + name + " equals Rng(kSeed)");
+        check(same(fresh_a, fresh_b), b + ": " + name + " is the same at each call");
+    };
+    // each overload: two calls without an rng, and one with a fresh Rng(kSeed)
+    cora::Rng r1(cora::kSeed), r2(cora::kSeed), r3(cora::kSeed), r4(cora::kSeed);
+    const PolyZonotope PX0(X0());
+    check_pair("PolyZonotope specs", sys.verify(PX0, U(), 0.5, options(), specs, 10),
+               sys.verify(PX0, U(), 0.5, options(), specs, 10),
+               sys.verify(PX0, U(), 0.5, options(), specs, 10, r1));
+    check_pair("Zonotope specs", sys.verify(X0(), U(), 0.5, options(), specs, 10),
+               sys.verify(X0(), U(), 0.5, options(), specs, 10),
+               sys.verify(X0(), U(), 0.5, options(), specs, 10, r2));
+    check_pair("PolyZonotope spec", sys.verify(PX0, U(), 0.5, options(), spec, 10),
+               sys.verify(PX0, U(), 0.5, options(), spec, 10),
+               sys.verify(PX0, U(), 0.5, options(), spec, 10, r3));
+    check_pair("Zonotope spec", sys.verify(X0(), U(), 0.5, options(), spec, 10),
+               sys.verify(X0(), U(), 0.5, options(), spec, 10),
+               sys.verify(X0(), U(), 0.5, options(), spec, 10, r4));
+}
+
 /// A violating run does not decide the verdict (#477): if the reach of its start point holds the
 /// specification (a width in (0, limit) in x1; a sampled point violates it), the whole set is
 /// reached.
@@ -269,6 +309,7 @@ void refusals() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         verify_decides(b);
+        without_an_rng_the_runs_are_seeded(b);
         a_violating_run_does_not_verify_the_whole_set(b);
         a_hard_specification_is_unknown(b);
         the_pieces_cover_the_initial_set(b);

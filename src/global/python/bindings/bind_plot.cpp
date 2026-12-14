@@ -23,6 +23,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -315,8 +316,14 @@ auto aux_figure_plot_over_time_trajectory(Figure &fig, const Trajectory &T, int6
 
 /// Figure `plot_rand_point` for Python.
 auto aux_figure_plot_rand_point(Figure &fig, const ContSet &S, const std::vector<int64_t> &dims,
-                                int64_t N, Rng &rng, const py::kwargs &kwargs) {
-    plot_rand_point(fig, S, dims, N, rng, options_of(kwargs));
+                                int64_t N, std::optional<std::reference_wrapper<Rng>> rng,
+                                const py::kwargs &kwargs) {
+    // without a generator the points are those of a fresh Rng(kSeed)
+    if (rng) {
+        plot_rand_point(fig, S, dims, N, rng->get(), options_of(kwargs));
+    } else {
+        plot_rand_point(fig, S, dims, N, options_of(kwargs));
+    }
 }
 
 /// Figure `layers` for Python.
@@ -456,7 +463,8 @@ void bind_plot(py::module_ &m) {
         .def("plot_over_time", &aux_figure_plot_over_time_trajectory, py::arg("obj"),
              py::arg("dim"), "Draws a dimension of trajectories over time")
         .def("plot_rand_point", &aux_figure_plot_rand_point, py::arg("obj"), py::arg("dims"),
-             py::arg("num_points"), py::arg("rng"), "Draws random points of a set as dots")
+             py::arg("num_points"), py::arg("rng") = py::none(),
+             "Draws random points of a set as dots")
         .def("layers", &aux_figure_layers, docs::Figure_layers)
         .def("take_layers", &aux_figure_take_layers, docs::Figure_take_layers)
         .def("limits", &aux_figure_limits, py::arg("pw") = 0.0, py::arg("ph") = 0.0,
