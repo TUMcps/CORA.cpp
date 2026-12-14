@@ -22,6 +22,18 @@ Paper reference: `CORA++: A Tool for Fast and Learnable Reachability Analysis. T
 
 ## Install
 
+### From PyPI (planned)
+
+```bash
+pip install corapp            # import cora; torch is used if installed (any version, CPU or CUDA)
+```
+
+The wheels have no libtorch built in: torch tensors run through a backend written in Python
+([docs/backend.md](docs/backend.md)), slower than the compiled one on small problems. For the compiled
+torch backend, build from source as below.
+
+### From source
+
 Needs a C++20 compiler and CMake 3.25 or newer, on Linux, macOS or Windows:
 
 ```bash

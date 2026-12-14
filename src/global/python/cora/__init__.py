@@ -1,4 +1,4 @@
-"""cora - CORA.cpp: set-based computing on Eigen (numpy), or on libtorch (torch) if installed.
+"""cora - CORA.cpp: set-based computing on Eigen (numpy), or on torch if installed.
 
 The package is split into modules; every name has one home, and `import cora` imports them all:
 
@@ -64,7 +64,8 @@ Outputs:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   13-December-2026
+# Last update:   14-December-2026
+#                13-December-2026
 #                30-November-2026 (training, reinforcement learning)
 #                30-November-2026 (conformance)
 #                07-December-2026 (the submodules)
@@ -115,6 +116,7 @@ from ._home import adopt
 from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
 from ._terminal import set_output, set_verbose, verbose
+from ._torch_backend import _register as _register_torch
 from .errors import CORAError, CORAWarning
 from .tensor import Tensor
 
@@ -127,6 +129,9 @@ def default_tol(dtype="float64"):
 
 # the version without the "v" (PEP 440), from the one source in CMakeLists.txt
 __version__ = version()[1:]
+
+# torch tensors through a backend written in Python where no torch is compiled in (the wheels)
+_register_torch()
 
 
 # the submodules, after the names above, which they and the examples read from here

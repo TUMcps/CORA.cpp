@@ -1,4 +1,5 @@
 # The Python package on numpy and Eigen, without torch (see requirements-python-torch.txt for torch).
 numpy
+array-api-compat  # torch through Python where the package has no compiled torch (pyproject.toml)
 matplotlib
 mypy  # type-checks the examples against the stubs (tests/python/test_stubs.py)

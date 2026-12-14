@@ -15,4 +15,5 @@ dependencies:
   - numpy
   - matplotlib-base
   - mypy          # type-checks the Python examples against the stubs (tests/python/test_stubs.py)
+  - array-api-compat  # torch through Python where the package has no compiled torch
   - pip

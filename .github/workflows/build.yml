@@ -73,6 +73,10 @@ on:
         description: with shard, deal the programs that no listed test runs to the shards too (every shard builds its share of the whole build)
         type: boolean
         default: false
+      python_packages:
+        description: pip arguments that install more into the preset's .venv after the configure (Linux, macOS), e.g. torch without compiled torch
+        type: string
+        default: ""
 
 jobs:
   build:
@@ -128,6 +132,11 @@ jobs:
           CXX_FLAGS_DEBUG: ${{ inputs.cxx_flags_debug }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
         run: cmake --preset ${{ inputs.preset }} -G $GENERATOR $COMPILERS -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE
+      - name: python packages
+        if: inputs.python_packages != ''
+        env:
+          PACKAGES: ${{ inputs.python_packages }}
+        run: .venv/bin/python -m pip install --quiet $PACKAGES
       - name: build
         id: build
         env:

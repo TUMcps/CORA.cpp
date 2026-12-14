@@ -2,6 +2,7 @@
 # CPU-only torch (small): pip install -r scripts/requirements-python-torch.txt --extra-index-url https://download.pytorch.org/whl/cpu
 torch
 numpy
+array-api-compat  # torch through Python where the package has no compiled torch (pyproject.toml)
 matplotlib
 mypy  # type-checks the examples against the stubs (tests/python/test_stubs.py)
 -r requirements-vnncomp.txt  # the VNN-COMP front end, tested with torch

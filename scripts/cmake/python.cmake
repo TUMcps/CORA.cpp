@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   08-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -128,8 +128,16 @@ if(python_ok)
                      COMMENT "Generating cora/_cora/*.pyi")
   add_custom_target(python ALL DEPENDS _cora python_files ${stub_files})
 
-  # the package, stubs included, for the install tree (put <prefix>/python on PYTHONPATH)
-  install(DIRECTORY "${module_directory}/" DESTINATION python/cora PATTERN "__pycache__" EXCLUDE)
+  # the package, stubs included, as the install component `python`: <prefix>/python/cora in the install
+  # tree (put <prefix>/python on PYTHONPATH), the top of the wheel when scikit-build-core builds it
+  # (pyproject.toml)
+  if(SKBUILD)
+    set(python_install_dir "cora")
+  else()
+    set(python_install_dir "python/cora")
+  endif()
+  install(DIRECTORY "${module_directory}/" DESTINATION "${python_install_dir}" COMPONENT python
+          PATTERN "__pycache__" EXCLUDE)
 
   cora_add_test(python python
                 COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests/python

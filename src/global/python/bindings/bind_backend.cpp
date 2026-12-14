@@ -8,13 +8,15 @@
 // Python exception becomes a cora::Error with the message of the exception (and a cora error keeps
 // its identifier); what comes back is checked for its shape, dtype and device; objects are freed
 // under the GIL, or left alone once the interpreter has ended. convert.h reads and writes the
-// arrays of such a backend through python_array_tensor and python_array_of.
+// arrays of such a backend through python_array_tensor and python_array_of. A class registered as
+// "torch" (torch's tensors, cora/_torch_backend.py) takes torch's reserved id where the package has
+// no compiled torch.
 //
 // See also: bindings/bindings.h, python_backend.h, cora/_python_backend.py
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -559,9 +561,10 @@ uint8_t aux_register(const std::string &name, const py::object &cls, const py::o
             aux_raise(e, "the backend '" + name + "'");
         }
     };
-    // 3. registered: a taken name is an error here, before the array type is entered
-    const uint8_t id =
-        register_backend(name, factory, BackendDoc{description, devices, options}, replace);
+    // 3. registered (a taken name is an error here); "torch" fills torch's reserved id
+    const BackendDoc doc{description, devices, options};
+    const uint8_t id = name == "torch" ? register_torch_backend(factory, doc)
+                                       : register_backend(name, factory, doc, replace);
     // 4. the array type, the newest registration of the name first
     auto [mutex, entries] = aux_entries();
     const std::lock_guard<std::mutex> lock(mutex);
@@ -612,6 +615,14 @@ std::optional<Tensor> python_array_tensor(const py::handle &o) {
         return std::nullopt;
     }
     return Tensor(aux_backend(*owner).adopt(o));
+}
+
+bool python_torch_registered() {
+    // the registration of torch is one written in Python
+    const auto list = backends();
+    const bool torch =
+        std::ranges::any_of(list, [](const BackendInfo &b) { return b.name == "torch"; });
+    return torch && dynamic_cast<const PythonBackend *>(&backend("torch")) != nullptr;
 }
 
 std::optional<py::object> python_array_of(const Tensor &t) {

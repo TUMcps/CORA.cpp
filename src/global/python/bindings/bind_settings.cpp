@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   09-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -16,6 +16,9 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/version.h"
 #include "global/python/bindings/bindings.h"
+#ifndef CORACPP_PYTHON_TORCH // NOLINT(backend): torch in Python where no torch is compiled in
+#include "global/python/python_backend.h"
+#endif
 
 #include <optional>
 #include <string>
@@ -38,9 +41,11 @@ auto aux_default_tol(const std::string &dtype) {
 /// The Python function `backend`.
 auto aux_backend(const std::string &backend) {
 #ifndef CORACPP_PYTHON_TORCH
-    if (backend.substr(0, backend.find_first_of(":,")) == "torch") {
-        CORA_FAIL(Error::install, "this build of the Python package has no torch; "
-                                  "use cora.backend('eigen')");
+    // without compiled torch, torch is the backend written in Python, if torch is installed
+    if (backend.substr(0, backend.find_first_of(":,")) == "torch" && !python_torch_registered()) {
+        CORA_FAIL(Error::install, "this build of the Python package has no compiled torch, and "
+                                  "torch is not installed (pip install torch); or use "
+                                  "cora.backend('eigen')");
     }
 #endif
     // a new backend scope

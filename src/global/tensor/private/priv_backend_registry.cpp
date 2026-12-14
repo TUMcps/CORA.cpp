@@ -14,7 +14,8 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   09-December-2026
+// Last update:   14-December-2026
+//                09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
@@ -166,12 +167,12 @@ Table &aux_table() {
 }
 
 /// The error of an unknown name: the registry's, with the closest name and the names there are,
-/// and a note if this build has no torch.
-std::string aux_unknown(const std::string &name) {
+/// and a note if this build has no torch. The mutex is held.
+std::string aux_unknown(const Table &table, const std::string &name) {
     std::string out = aux_names_registry().unknown(aux_owner(), name);
-#ifndef CORACPP_TORCH
-    out += " (this build has no libtorch, so no torch)";
-#endif
+    if (!table.live.contains("torch")) {
+        out += " (this build has no libtorch, so no torch)";
+    }
     return out;
 }
 
@@ -197,7 +198,7 @@ std::pair<uint8_t, BackendFactory> aux_factory(Table &table, const std::string &
     const std::lock_guard<std::mutex> lock(table.mutex);
     const auto found = table.live.find(name);
     if (found == table.live.end()) {
-        CORA_FAIL(Error::wrong_value, aux_unknown(name));
+        CORA_FAIL(Error::wrong_value, aux_unknown(table, name));
     }
     return {found->second, table.entries[found->second].factory};
 }
@@ -271,6 +272,23 @@ const Tensor::Backend &aux_make(Table &table, const std::string &spec) {
     }
 }
 
+/// Fills the reserved entry of torch with a factory and makes its name live, as a built-in
+/// backend's; raises Error::wrong_value if the entry has one (libtorch, or an earlier call). The
+/// mutex is held.
+void aux_fill_torch(Table &table, BackendFactory factory, const BackendDoc &doc) {
+    Entry &torch = table.entries[backend_id::torch];
+    if (torch.factory) {
+        CORA_FAIL(Error::wrong_value, "the backend 'torch' is registered already (libtorch is "
+                                      "built in, or torch was registered before)");
+    }
+    torch.factory = std::move(factory);
+    torch.doc = doc;
+    torch.live = true;
+    table.live["torch"] = backend_id::torch;
+    aux_names_registry().add_built_in(aux_owner(), "torch", backend_id::torch,
+                                      aux_method_doc(doc, true));
+}
+
 /// The entry of a registration as the list shows it.
 BackendInfo aux_info(const Entry &e, std::size_t id) {
     BackendInfo info;
@@ -329,6 +347,22 @@ uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
     }
     // 6. result
     return id;
+}
+
+
+// Torch without libtorch --------------------------------------------------------------------------
+
+/// Fills torch's reserved id 2 in a build without libtorch; the checks of register_torch_backend.
+uint8_t priv_register_torch(BackendFactory factory, const BackendDoc &doc) {
+    // 1. the factory must be usable
+    aux_check_registration("torch", factory);
+    // 2. the table is locked while it changes
+    Table &table = aux_table();
+    const std::lock_guard<std::mutex> lock(table.mutex);
+    // 3. only the empty entry of torch is filled, and then live as a built-in backend's
+    aux_fill_torch(table, std::move(factory), doc);
+    // 4. result
+    return backend_id::torch;
 }
 
 

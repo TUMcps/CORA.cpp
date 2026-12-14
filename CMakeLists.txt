@@ -44,7 +44,11 @@ if(CORACPP_REQUIRE_MSVC)
     endif()
   endforeach()
 endif()
-project(CORA VERSION 2027.0.0 LANGUAGES CXX)
+# The version, one source: YEAR.MAJOR.MINOR (PEP 440, tags and texts with a "v"), with .devN until the
+# first release, counted up per upload to PyPI (#546). project() takes the three numbers.
+set(CORACPP_VERSION "2027.0.0.dev1")
+string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" coracpp_version_numbers "${CORACPP_VERSION}")
+project(CORA VERSION ${coracpp_version_numbers} LANGUAGES CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Release (-O3), Debug (-O0 -g)" FORCE)
@@ -145,9 +149,9 @@ endif()
 
 include(scripts/cmake/docs.cmake)
 include(scripts/cmake/library.cmake)
-# the version of the library, one source: project() above; only version.cpp is compiled with it
+# the version of the library, one source: CORACPP_VERSION above; only version.cpp is compiled with it
 set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/version.cpp" PROPERTIES
-                            COMPILE_DEFINITIONS "CORACPP_VERSION=\"${PROJECT_VERSION}\"")
+                            COMPILE_DEFINITIONS "CORACPP_VERSION=\"${CORACPP_VERSION}\"")
 # the files of src/global/rng are the ones compiled with fast math, so the logarithm and the sine of Box-Muller
 # vectorize; everything that results depend on keeps strict IEEE arithmetic.
 if(MSVC)
