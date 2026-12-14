@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev
@@ -79,6 +79,15 @@ void degenerate(const std::string &b) {
     const Polytope empty = Polytope::empty(2);
     // the empty set: 0 <= -1
     check(close(empty.constraints().b, {-1}), b + ": the empty set: 0 <= -1");
+    // a vertex form without a vertex is the empty set too; in dimension 0 it has no row to say it
+    const Polytope::Constraints novert = Polytope(Tensor::zeros({0, 2})).constraints();
+    check(novert.A.shape() == Shape{1, 2} && close(novert.A, {0, 0}) && close(novert.b, {-1}) &&
+              novert.Ae.shape() == Shape{0, 2},
+          b + ": no vertex: the row 0 <= -1");
+    const Polytope::Constraints none = Polytope(Tensor::zeros({0, 0})).constraints();
+    check(none.A.shape() == Shape{0, 0} && none.b.shape() == Shape{0} &&
+              none.Ae.shape() == Shape{0, 0},
+          b + ": no vertex in dimension 0: no rows");
 }
 
 /// Random clouds: every vertex satisfies the rows, and every row is tight at some vertex.

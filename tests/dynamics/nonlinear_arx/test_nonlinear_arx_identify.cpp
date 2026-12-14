@@ -2,13 +2,14 @@
 //
 // CORA identifies by genetic programming, which is not ported (docs/cora-differences.md); here the
 // templates of a basis. From noise-free runs of a model in the span of the templates, "dmd",
-// "opt" and "sparse" recover its equation (equal at random windows and inputs); on noisy runs
+// "opt" and "sparse" recover its equation (equal at random windows and inputs), and an algorithm
+// by its name is the algorithm of that type with the same options; on noisy runs
 // (fixed seed) "opt" simulates with no larger error than "dmd" and a second call gives the same
 // model; wrong calls are refused, and the checks off do not change the fit.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -93,6 +94,29 @@ void recovers_the_model(const std::string &b) {
     }
 }
 
+/// An algorithm by its name is the algorithm of that name with the options given.
+void by_name_is_by_type(const std::string &b) {
+    Rng rng(3);
+    const Trajectory T = aux_runs(aux_truth(), rng, 0.0, 2, 12);
+    const IdentifyBasis quad{.kind = "quad", .input_affine = false};
+    check(aux_distance(NonlinearARX::identify(T, "dmd", 2, quad),
+                       NonlinearARX::identify(T, alg::Dmd{}, 2, quad), rng) == 0,
+          b + ": dmd by its name");
+    check(aux_distance(NonlinearARX::identify(T, "opt", 2, quad),
+                       NonlinearARX::identify(T, alg::SimulationFit{}, 2, quad), rng) == 0,
+          b + ": opt by its name");
+    check(aux_distance(
+              NonlinearARX::identify(T, "sparse", 2, quad, std::nullopt, {{"threshold", 1e-3}}),
+              NonlinearARX::identify(T, alg::Sparse{.threshold = 1e-3}, 2, quad), rng) == 0,
+          b + ": sparse by its name, with its option");
+    check(aux_distance(
+              NonlinearARX::identify(T, "nested", 2, quad, std::nullopt, {{"max_iterations", 5}}),
+              NonlinearARX::identify(T, alg::Nested{.max_iterations = 5}, 2, quad), rng) == 0,
+          b + ": nested by its name, with its option");
+    check(test::raises([&] { NonlinearARX::identify(T, "nope", 2, quad); }, Error::wrong_value),
+          b + ": an unknown name");
+}
+
 /// The fit is no worse.
 void the_fit_is_no_worse(const std::string &b) {
     Rng rng(9);
@@ -134,6 +158,7 @@ void wrong_calls_are_refused(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         recovers_the_model(b);
+        by_name_is_by_type(b);
         the_fit_is_no_worse(b);
         wrong_calls_are_refused(b);
     });

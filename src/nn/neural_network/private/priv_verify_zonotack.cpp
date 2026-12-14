@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   25-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -169,11 +169,7 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
         const Tensor e = Tensor::like(lo, enumerated, {1, 1, n - 1});
         return e.multiply(((hi - lo) * 0.5).expand_dims(-1));
     }
-    if (position != "zero") {
-        CORA_FAIL(Error::wrong_field_value, "the neuron_split_position '" + position +
-                                                "' is unknown; use 'zero' or 'middle'");
-    }
-    // the pieces of [lo, 0] and of [0, hi], with zero itself for an even count
+    // "zero" (validate admits no other): the pieces of [lo, 0] and of [0, hi], zero for even n
     const int64_t half = (n - 1) / 2;
     std::vector<Tensor> parts;
     for (int64_t i = half; i >= 1; --i) {
@@ -567,15 +563,12 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
             rs = Tensor::concat({rs, c.r}, 0);
             cases = Tensor::concat({cases, c.cases}, 0);
             splits = aux_cat_splits(splits, c.splits, false);
-        } else if (o_.verify_enqueue_type == "prepend") {
+        } else {
+            // "prepend" (validate admits no other)
             xs = Tensor::concat({c.x, xs}, 0);
             rs = Tensor::concat({c.r, rs}, 0);
             cases = Tensor::concat({c.cases, cases}, 0);
             splits = aux_cat_splits(c.splits, splits, false);
-        } else {
-            CORA_FAIL(Error::wrong_field_value, "the verify_enqueue_type '" +
-                                                    o_.verify_enqueue_type +
-                                                    "' is unknown; use 'prepend' or 'append'");
         }
         queue_peak = std::max(queue_peak, xs.shape()[0]);
     }
@@ -674,10 +667,6 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     if (o_.refinement_method == "naive") {
         step.children = aux_naive_children(xi, ri, ci, si, art);
         return step;
-    }
-    if (o_.refinement_method != "zonotack") {
-        CORA_FAIL(Error::wrong_field_value, "the refinement_method '" + o_.refinement_method +
-                                                "' is unknown; use 'zonotack' or 'naive'");
     }
     // 3. the split and ReLU constraints, 4. the refinement of every child
     SplitRows split;
@@ -795,8 +784,8 @@ bool ConZonotopeBounding::aux_falsify(const Tensor &xi, const Tensor &ri, const 
     if (method == "center") {
         return priv_check_points(*problem_, xi, ci, *found_);
     }
-    if (method == "fgsm") {
-        // CORA's 'fgsm': per row of the case's polytopes the corner xi + ri sign(-A_i S)
+    {
+        // "fgsm" (validate admits no other): per row of the case's polytopes, xi + ri sign(-A_i S)
         const int64_t B = xi.shape()[0], n0 = net_->n0;
         const Tensor dy = AT_.matrix_transpose().matmul(art.sens.jacobian).negative();
         const Tensor x = xi.expand_dims(1) + ri.expand_dims(1).multiply(dy.sign());
@@ -806,8 +795,6 @@ bool ConZonotopeBounding::aux_falsify(const Tensor &xi, const Tensor &ri, const 
         return priv_check_points(*problem_, x.reshape({B * P_ * K_, n0}).take(rows, 0),
                                  ci.take(priv_rows_of(rows, P_ * K_), 0), *found_);
     }
-    CORA_FAIL(Error::wrong_field_value, "the bab_falsification_method '" + method +
-                                            "' is unknown; use 'zonotack', 'center' or 'fgsm'");
 }
 
 
