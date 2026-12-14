@@ -60,7 +60,6 @@ CORA_FROM_NUMBERS Record Specification::record() const {
     std::replace(kind.begin(), kind.end(), '_', ' ');
 
     // 3. the set, the formula, the window and the locations (each only if there is one)
-    std::vector<double> locations(locations_.begin(), locations_.end());
     const std::vector<RecordField> fields = {
         {"S", set_ ? RecordValue(std::make_shared<const Record>((*set_)->record())) : RecordValue(),
          RecordField::positional},
@@ -68,9 +67,7 @@ CORA_FROM_NUMBERS Record Specification::record() const {
          RecordField::derived},
         {"time", time_ ? RecordValue(Tensor({time_->first, time_->second})) : RecordValue(),
          RecordField::derived},
-        {"locations",
-         locations.empty() ? RecordValue()
-                           : RecordValue(Tensor::from_data(locations, {int64_t(locations.size())})),
+        {"locations", locations_.empty() ? RecordValue() : RecordValue(integer_list(locations_)),
          RecordField::derived | RecordField::integer}};
 
     // 4. result: code builds an untimed specification of a set everywhere

@@ -622,9 +622,12 @@ CORA_FROM_NUMBERS Tensor integer_rows(const std::vector<std::vector<int>> &rows,
 }
 
 CORA_FROM_NUMBERS Tensor integer_list(const std::vector<int64_t> &values) {
-    // 1. result: the integers as numbers
-    return Tensor::from_data(std::vector<double>(values.begin(), values.end()),
-                             {int64_t(values.size())});
+    // 1. the integers as numbers (exact up to 2^53)
+    std::vector<double> data(values.size());
+    std::transform(values.begin(), values.end(), data.begin(),
+                   [](int64_t v) { return static_cast<double>(v); });
+    // 2. result
+    return Tensor::from_data(data, {int64_t(values.size())});
 }
 
 std::string shortest(double x) {
