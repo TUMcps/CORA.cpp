@@ -123,8 +123,9 @@ if(MINGW)
   target_link_options(cora_flags INTERFACE -static)
 endif()
 if(UNIX AND NOT APPLE AND NOT MINGW)
-  # An uncaught error names the user's functions from the dynamic symbol table (global/stack_frames.cpp).
-  target_link_options(cora_flags INTERFACE -rdynamic)
+  # An uncaught error names the user's functions from the dynamic symbol table (global/stack_frames.cpp):
+  # the programs of this build export theirs; an installed CORA leaves the choice to its users (-rdynamic).
+  target_link_options(cora_flags INTERFACE $<BUILD_INTERFACE:-rdynamic>)
 endif()
 if(CORACPP_BLAS)
   target_compile_definitions(cora_flags INTERFACE EIGEN_USE_BLAS)
