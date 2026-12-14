@@ -41,9 +41,12 @@ const terminal::Style kColour{16777216, true, false};
 const char *const kColourBlock =
     "\x1b[1m\x1b[38;2;69;150;255mPolytope\x1b[0m\x1b[0m\x1b[1m (dimension 2, 2 inequalities, 1 "
     "equality):\x1b[0m\n"
-    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mA \x1b[0m  [  1.0    0.0 ]   \x1b[2mb\x1b[0m  [ 1.0 ]\n"
-    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m  \x1b[0m  [ -1.0    0.0 ]   \x1b[2m \x1b[0m  [ 1.0 ]\n"
-    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2mAe\x1b[0m  [  0.0    1.0 ]   \x1b[2mbe\x1b[0m  [ 0.5 ]";
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mA \x1b[0m  [  1.0    0.0 ]   "
+    "\x1b[38;2;107;114;128mb\x1b[0m  [ 1.0 ]\n"
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m  \x1b[0m  [ -1.0    0.0 ]   "
+    "\x1b[38;2;107;114;128m \x1b[0m  [ 1.0 ]\n"
+    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[38;2;107;114;128mAe\x1b[0m  [  0.0    1.0 ]   "
+    "\x1b[38;2;107;114;128mbe\x1b[0m  [ 0.5 ]";
 
 /// The block, the JSON object and the code; the printed C++ statement builds the same object.
 void the_block_the_json_and_the_code(const std::string &b) {

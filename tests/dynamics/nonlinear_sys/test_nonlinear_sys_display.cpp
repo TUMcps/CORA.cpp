@@ -44,9 +44,9 @@ const terminal::Style kColour{16777216, true, false};
 const char *const kColourBlock =
     "\x1b[1m\x1b[38;2;69;150;255mNonlinearSys\x1b[0m\x1b[0m\x1b[1m (2 states, 1 input, 2 "
     "outputs):\x1b[0m\n"
-    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mx1'\x1b[0m  x2\n"
-    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mx2'\x1b[0m  (1 - x1*x1)*x2 - x1 + u1/2\n"
-    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2my  \x1b[0m  x";
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mx1'\x1b[0m  x2\n"
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mx2'\x1b[0m  (1 - x1*x1)*x2 - x1 + u1/2\n"
+    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[38;2;107;114;128my  \x1b[0m  x";
 
 /// The block and the JSON object (the outputs are the states: y = x); no code builds the object.
 void the_block_the_json_and_the_code(const std::string &b) {

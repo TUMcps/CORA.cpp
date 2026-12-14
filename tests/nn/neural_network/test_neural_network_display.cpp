@@ -161,39 +161,50 @@ void a_residual_network(const std::string &b) {
                    "residual table"),
           b + ": the table");
     // the same in colour: the headings dim, the shapes muted
-    check(aux_same(display(r, kColour, kWide),
-                   "\x1b[1m\x1b[38;2;69;150;255mNeuralNetwork\x1b[0m\x1b[0m\x1b[1m (5 layers, 4 "
-                   "inputs, 2 outputs):\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2minputs \x1b[0m  x "
-                   "\x1b[38;2;107;114;128m(4)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mlayers \x1b[0m  \x1b[2m#    class      "
-                   "name         shape\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  1    Linear     linear_1 "
-                   "    \x1b[38;2;107;114;128m(4 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  2    ReLU       relu_2   "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3    Composite  "
-                   // the composite, its paths and its merge
-                   "composite_3  \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m         path 1\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.1    Linear   "
-                   "linear_3.1   \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.2    ReLU     relu_3.2 "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.3    Linear   "
-                   "linear_3.3   \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m         path 2   identity "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3      Add      add_3    "
-                   "    \x1b[38;2;107;114;128m(16, 16 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  4    ReLU       relu_4   "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  5    Linear     linear_5 "
-                   "    \x1b[38;2;107;114;128m(16 → 2)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2moutputs\x1b[0m  y "
-                   "\x1b[38;2;107;114;128m(2)\x1b[0m",
-                   "residual table colour"),
-          b + ": the table in colour");
+    check(
+        aux_same(
+            display(r, kColour, kWide),
+            "\x1b[1m\x1b[38;2;69;150;255mNeuralNetwork\x1b[0m\x1b[0m\x1b[1m (5 layers, 4 "
+            "inputs, 2 outputs):\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128minputs \x1b[0m  x "
+            "\x1b[38;2;107;114;128m(4)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mlayers \x1b[0m  "
+            "\x1b[38;2;107;114;128m#    class      "
+            "name         shape\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  1    Linear     "
+            "linear_1 "
+            "    \x1b[38;2;107;114;128m(4 → 16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  2    ReLU       "
+            "relu_2   "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3    Composite  "
+            // the composite, its paths and its merge
+            "composite_3  \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m         path 1\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.1    Linear   "
+            "linear_3.1   \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.2    ReLU     "
+            "relu_3.2 "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.3    Linear   "
+            "linear_3.3   \x1b[38;2;107;114;128m(16 → 16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m         path 2   "
+            "identity "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3      Add      "
+            "add_3    "
+            "    \x1b[38;2;107;114;128m(16, 16 → 16)\x1b[0m\n"
+            // the layers after the merge
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  4    ReLU       "
+            "relu_4   "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  5    Linear     "
+            "linear_5 "
+            "    \x1b[38;2;107;114;128m(16 → 2)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[38;2;107;114;128moutputs\x1b[0m  y "
+            "\x1b[38;2;107;114;128m(2)\x1b[0m",
+            "residual table colour"),
+        b + ": the table in colour");
     // the graph: the path and the identity side by side, both onto the merge box
     check(aux_same(graph(r, kPlain, kWide),
                    "NeuralNetwork graph:\n"
@@ -246,6 +257,7 @@ void a_residual_network(const std::string &b) {
             "  \x1b[38;2;107;114;128m▼\x1b[0m                      \x1b[38;2;107;114;128m▼\x1b[0m\n"
             "  \x1b[38;2;107;114;128m┌──────────────────────┐\x1b[0m\n"
             "  \x1b[38;2;107;114;128m│\x1b[0m add_3 \x1b[38;2;107;114;128m(16, 16 → 16)\x1b[0m  "
+            // the layers after the merge
             "\x1b[38;2;107;114;128m│\x1b[0m\n"
             "  \x1b[38;2;107;114;128m├──────────────────────┘\x1b[0m\n"
             "  \x1b[38;2;107;114;128m│\x1b[0m\n"
@@ -312,38 +324,48 @@ void a_network_of_three_paths(const std::string &b) {
                    "concat table"),
           b + ": the table");
     // the same in colour
-    check(aux_same(display(r, kColour, kWide),
-                   "\x1b[1m\x1b[38;2;69;150;255mNeuralNetwork\x1b[0m\x1b[0m\x1b[1m (4 layers, 4 "
-                   "inputs, 2 outputs):\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2minputs \x1b[0m  x "
-                   "\x1b[38;2;107;114;128m(4)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mlayers \x1b[0m  \x1b[2m#    class      "
-                   "name         shape\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  1    Linear     linear_1 "
-                   "    \x1b[38;2;107;114;128m(4 → 16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  2    ReLU       relu_2   "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3    Composite  "
-                   // the composite, its paths and its merge
-                   "composite_3  \x1b[38;2;107;114;128m(16 → 28)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m         path 1\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.1    Linear   "
-                   "linear_3.1   \x1b[38;2;107;114;128m(16 → 8)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.2    ReLU     relu_3.2 "
-                   "    \x1b[38;2;107;114;128m(8)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m         path 2\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3.3    Linear   "
-                   "linear_3.3   \x1b[38;2;107;114;128m(16 → 4)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m         path 3   identity "
-                   "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  3      Concat   concat_3 "
-                   "    \x1b[38;2;107;114;128m(8, 4, 16 → 28)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2m       \x1b[0m  4    Linear     linear_4 "
-                   "    \x1b[38;2;107;114;128m(28 → 2)\x1b[0m\n"
-                   "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2moutputs\x1b[0m  y "
-                   "\x1b[38;2;107;114;128m(2)\x1b[0m",
-                   "concat table colour"),
-          b + ": the table in colour");
+    check(
+        aux_same(
+            display(r, kColour, kWide),
+            "\x1b[1m\x1b[38;2;69;150;255mNeuralNetwork\x1b[0m\x1b[0m\x1b[1m (4 layers, 4 "
+            "inputs, 2 outputs):\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128minputs \x1b[0m  x "
+            "\x1b[38;2;107;114;128m(4)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mlayers \x1b[0m  "
+            "\x1b[38;2;107;114;128m#    class      "
+            "name         shape\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  1    Linear     "
+            "linear_1 "
+            "    \x1b[38;2;107;114;128m(4 → 16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  2    ReLU       "
+            "relu_2   "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3    Composite  "
+            // the composite, its paths and its merge
+            "composite_3  \x1b[38;2;107;114;128m(16 → 28)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m         path 1\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.1    Linear   "
+            "linear_3.1   \x1b[38;2;107;114;128m(16 → 8)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.2    ReLU     "
+            "relu_3.2 "
+            "    \x1b[38;2;107;114;128m(8)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m         path 2\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3.3    Linear   "
+            "linear_3.3   \x1b[38;2;107;114;128m(16 → 4)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m         path 3   "
+            "identity "
+            "    \x1b[38;2;107;114;128m(16)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  3      Concat   "
+            "concat_3 "
+            "    \x1b[38;2;107;114;128m(8, 4, 16 → 28)\x1b[0m\n"
+            // the layers after the merge
+            "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m       \x1b[0m  4    Linear     "
+            "linear_4 "
+            "    \x1b[38;2;107;114;128m(28 → 2)\x1b[0m\n"
+            "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[38;2;107;114;128moutputs\x1b[0m  y "
+            "\x1b[38;2;107;114;128m(2)\x1b[0m",
+            "concat table colour"),
+        b + ": the table in colour");
     // the graph: three columns onto one merge box
     check(aux_same(graph(r, kPlain, kWide),
                    "NeuralNetwork graph:\n"

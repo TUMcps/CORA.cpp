@@ -113,7 +113,8 @@ Graph aux_graph(const Record &record) {
         CORA_FAIL(Error::not_supported,
                   record.type + " has no graph (the fields inputs, layers, outputs and edges)");
     }
-    Graph g{record.type};
+    Graph g;
+    g.type = record.type;
     for (const std::vector<Record> *list : lists) {
         for (const Record &r : *list) {
             g.index[aux_text(r, "name")] = g.nodes.size();
@@ -252,7 +253,7 @@ Line aux_art(const std::string &text, const terminal::Style &style) {
             out.replace(at, from.size(), to);
         }
     }
-    return {terminal::paint(out, terminal::Role::border, style), aux_points(out)};
+    return {terminal::paint(out, terminal::Role::muted, style), aux_points(out)};
 }
 
 /// The line `line` with `piece` after it, at column `at` (spaces between).

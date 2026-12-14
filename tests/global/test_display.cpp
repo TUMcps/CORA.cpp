@@ -89,7 +89,8 @@ void the_block_is_the_issues(const std::string &b) {
     // colours: the class blue and bold, the names dimmed
     const std::string coloured = display(aux_zonotope(), terminal::Style{16777216, true, false});
     check(coloured.find("\x1b[1m\x1b[38;2;") == 0, b + ": the class bold and blue");
-    check(coloured.find("\x1b[2mcenter") != std::string::npos, b + ": the names dimmed");
+    check(coloured.find("\x1b[38;2;107;114;128mcenter") != std::string::npos,
+          b + ": the names dimmed");
 }
 
 /// A value of more than 10 rows or columns shows the first and last 3 with its shape.

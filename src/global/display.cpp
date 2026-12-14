@@ -2,7 +2,7 @@
 //
 // The block has the header "Zonotope (dimension 2, 3 generators):" (the class bold in the blue of
 // infos, the rest bold), one line per shown field after the grey pipe, the last after the corner,
-// and no newline at the end (print and std::endl add it); the names are dimmed in one column. A
+// and no newline at the end (print and std::endl add it); the names are muted in one column. A
 // number shows its shortest text up to 8 characters, else 5 significant digits, ".0" if whole. A
 // tensor shows its rows in brackets, the numbers on their decimal points; tensors of one object
 // with the same number of columns share that format (inf and sup, A and C line up). A matrix of
@@ -450,11 +450,11 @@ std::vector<int64_t> aux_shown_rows(int64_t count, const DisplayOptions &options
     return shown;
 }
 
-/// The line of the rows a table leaves out: their count and the option that shows them, dimmed.
+/// The line of the rows a table leaves out: their count and the option that shows them, muted.
 std::string aux_elision(int64_t left_out, const std::string &noun, const terminal::Style &style) {
     return terminal::paint((style.unicode ? "⋮ " : ": ") + std::to_string(left_out) + " more " +
                                noun + " (max_rows)",
-                           terminal::Role::dim, style);
+                           terminal::Role::muted, style);
 }
 
 /// The lines of a list of objects as a table (Table, design "minimalistic"): one row per object
@@ -598,7 +598,7 @@ std::vector<NodeRow> aux_node_rows(const std::vector<Record> &layers) {
     return rows;
 }
 
-/// The lines of the table of layers: the headings dimmed, the shapes muted, at most max_rows rows.
+/// The lines of the table of layers: the headings muted, the shapes muted, at most max_rows rows.
 std::vector<std::string> aux_node_table(const std::vector<Record> &layers,
                                         const terminal::Style &style,
                                         const DisplayOptions &options) {
@@ -621,7 +621,7 @@ std::vector<std::string> aux_node_table(const std::vector<Record> &layers,
     std::vector<std::string> lines = {terminal::paint(aux_left("#", widths[0]) + "  " +
                                                           aux_left("class", widths[1]) + "  " +
                                                           aux_left("name", widths[2]) + "  shape",
-                                                      terminal::Role::dim, style)};
+                                                      terminal::Role::muted, style)};
     const auto count =
         std::count_if(rows.begin(), rows.end(), [](const NodeRow &r) { return r.layer; });
     int64_t layers_shown = 0;
@@ -743,7 +743,7 @@ RecordField aux_as_column(const RecordField &field) {
 }
 
 /// The lines of a value with the field beside it: the value's lines padded to one width, then the
-/// name of the other field dimmed and its lines, row by row.
+/// name of the other field muted and its lines, row by row.
 std::vector<std::string> aux_side_by_side(std::vector<std::string> left,
                                           const std::vector<std::string> &right,
                                           const std::string &name, const terminal::Style &style) {
@@ -755,10 +755,10 @@ std::vector<std::string> aux_side_by_side(std::vector<std::string> left,
     for (std::size_t k = 0; k < left.size(); ++k) {
         const std::string pad(width - aux_visible_width(left[k]), ' ');
         const std::string label = k == 0 ? name : std::string(aux_width(name), ' ');
-        left[k] +=
-            k < right.size()
-                ? pad + "   " + terminal::paint(label, terminal::Role::dim, style) + "  " + right[k]
-                : "";
+        left[k] += k < right.size()
+                       ? pad + "   " + terminal::paint(label, terminal::Role::muted, style) + "  " +
+                             right[k]
+                       : "";
     }
     return left;
 }
@@ -788,7 +788,7 @@ std::vector<int64_t> aux_shown_fields(const std::vector<RecordField> &fields) {
     return shown;
 }
 
-/// The lines of the shown fields: the names dimmed in one column, the values after them.
+/// The lines of the shown fields: the names muted in one column, the values after them.
 std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
                                          const terminal::Style &style,
                                          const DisplayOptions &options) {
@@ -835,7 +835,7 @@ std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
         }
         for (std::size_t j = 0; j < value.size(); ++j) {
             const std::string name = j == 0 ? aux_left(f.name, width) : std::string(width, ' ');
-            lines.push_back(terminal::paint(name, terminal::Role::dim, style) + "  " + value[j]);
+            lines.push_back(terminal::paint(name, terminal::Role::muted, style) + "  " + value[j]);
         }
     }
     return lines;
@@ -962,7 +962,7 @@ std::string display_html(const Record &record) {
         const std::size_t end = plain.find('\n', at);
         const std::size_t border =
             plain.compare(at, 3, "│") == 0 || plain.compare(at, 3, "╰") == 0 ? 3 : 0;
-        html += aux_html_span(plain.substr(at, border), terminal::Role::border) +
+        html += aux_html_span(plain.substr(at, border), terminal::Role::muted) +
                 aux_html_escaped(plain.substr(at + border, end - at - border)) + "\n";
         at = end + 1;
     }
@@ -1003,7 +1003,7 @@ DisplayOptions display_options() {
 
 std::string shown_shape(const std::string &shape, const terminal::Style &style) {
     // 1. result: the shape in parentheses in the muted grey of the borders (the only painter)
-    return terminal::paint("(" + aux_ascii(shape, style) + ")", terminal::Role::border, style);
+    return terminal::paint("(" + aux_ascii(shape, style) + ")", terminal::Role::muted, style);
 }
 
 std::string counted(int64_t n, const std::string &noun, const std::string &plural) {

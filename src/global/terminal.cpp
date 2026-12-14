@@ -237,7 +237,7 @@ std::string aux_role_name(terminal::Role role) {
         return "CORA:unsafe";
     case terminal::Role::unknown:
         return "CORA:unknown";
-    case terminal::Role::border:
+    case terminal::Role::muted:
         return "CORA:muted";
     default:
         return "";
@@ -247,7 +247,7 @@ std::string aux_role_name(terminal::Role role) {
 /// The colour of a role on the background of a style: its name, as text on white if light. The
 /// muted grey reads on both backgrounds as it is (4.8:1 on white); darkened it nears the text.
 Color aux_role_colour(terminal::Role role, bool light) {
-    const bool darken = light && role != terminal::Role::border;
+    const bool darken = light && role != terminal::Role::muted;
     return cora_color(aux_role_name(role) + (darken ? ":text" : ""));
 }
 
@@ -317,9 +317,6 @@ std::string aux_start(terminal::Role role, const terminal::Style &style) {
     }
     if (role == terminal::Role::bold) {
         return "\x1b[1m";
-    }
-    if (role == terminal::Role::dim) {
-        return "\x1b[2m";
     }
     const Color c = aux_role_colour(role, style.light);
     const std::array<int, 3> rgb = {aux_byte(c.r), aux_byte(c.g), aux_byte(c.b)};
@@ -643,8 +640,8 @@ std::string block(std::string_view header_line, const std::vector<std::string> &
     // 1. the header line
     std::string out = std::string(header_line) + "\n";
     // 2. the pipe and the corner, grey, in Unicode or ASCII
-    const std::string pipe = paint(style.unicode ? "│" : "|", Role::border, style);
-    const std::string corner = paint(style.unicode ? "╰" : "`", Role::border, style);
+    const std::string pipe = paint(style.unicode ? "│" : "|", Role::muted, style);
+    const std::string corner = paint(style.unicode ? "╰" : "`", Role::muted, style);
     // 3. every line after the pipe and a space (an empty one bare), the last after the corner
     for (std::size_t i = 0; i < lines.size(); ++i) {
         out += (i + 1 == lines.size() ? corner : pipe) + (lines[i].empty() ? "" : " " + lines[i]) +
@@ -676,9 +673,9 @@ std::string render(const Message &message, const Style &style, Language language
     if (!message.help.empty()) {
         lines.push_back("help: " + paint(help_call(message.help, language), Role::code, style));
     }
-    // 4. the trailer, dimmed
+    // 4. the trailer, muted
     for (const std::string &line : trailer) {
-        lines.push_back(line.empty() ? line : paint(line, Role::dim, style));
+        lines.push_back(line.empty() ? line : paint(line, Role::muted, style));
     }
     // 5. result: the header in the colour of the kind, a result's of its verdict
     return block(header, aux_role_of(message), lines, style);
@@ -694,9 +691,9 @@ std::string uncaught(const Error &error, const Style &style) {
     }
     // 3. the frames under the text, as Python's traceback is; else the place of the user's call
     const std::vector<std::string> under = aux_under(error, frames);
-    // 4. result: the block, "cora::Error" dimmed after the header
+    // 4. result: the block, "cora::Error" muted after the header
     std::string out = render(error.record(), style, Language::cpp, under);
-    return out.insert(out.find('\n'), "  " + paint("cora::Error", Role::dim, style));
+    return out.insert(out.find('\n'), "  " + paint("cora::Error", Role::muted, style));
 }
 
 std::string format(const Message &message, Stream stream, Language language) {

@@ -197,7 +197,8 @@ class ExceptHook(unittest.TestCase):
     def test_coloured_on_a_terminal(self):
         text = self.shown(tty=True)
         self.assertTrue(text.startswith("\x1b["), repr(text[:20]))
-        self.assertIn("\x1b[2m  File ", text)
+        # the frames in the muted grey, in whatever colours the terminal has
+        self.assertRegex(text, r"\x1b\[(38;2;107;114;128|38;5;243|90)m  File ")
 
     # json: the record alone
     def test_json_the_record(self):
