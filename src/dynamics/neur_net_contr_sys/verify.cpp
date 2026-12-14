@@ -16,9 +16,13 @@
 // Syntax:
 //           v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng);
 //           v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, rng, split);
-//           v = sys.verify(X0, U, t_final, options, specs, num_samples, rng, split);
+//           v = sys.verify(X0_poly, U, t_final, options, specs, num_samples, split);
 //           v = sys.verify(X0_poly, U, t_final, options, spec, num_samples, rng, split);
+//           v = sys.verify(X0_poly, U, t_final, options, spec, num_samples, split);
+//           v = sys.verify(X0, U, t_final, options, specs, num_samples, rng, split);
+//           v = sys.verify(X0, U, t_final, options, specs, num_samples, split);
 //           v = sys.verify(X0, U, t_final, options, spec, num_samples, rng, split);
+//           v = sys.verify(X0, U, t_final, options, spec, num_samples, split);
 //
 // Inputs:
 //           sys - a plant with n states controlled by a neural network, with e external inputs
@@ -30,7 +34,8 @@
 //           specs - a list of specifications, each on its own time window, all of which must hold
 //           spec - one such specification
 //           num_samples - the number of random runs that are simulated first, at least 1
-//           rng - the random number generator of the simulated runs
+//           rng - the random number generator of the simulated runs, optional (default: a fresh
+//             Rng(kSeed), the same runs at each call)
 //           split - how a failing set is split (optional): depth is the number of levels (default
 //             0: none), max_threads the number of threads (default 8), rule the dimension of a cut:
 //               sensitivity (default)   the largest radius times network sensitivity
@@ -446,6 +451,54 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
 
     // 1. one specification is a list of one
     return verify(X0, U, t_final, options, TimedSpecifications{spec}, num_samples, rng, split);
+}
+
+ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const TimedSpecifications &specs, int64_t num_samples,
+                                          const VerifySplit &split) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the runs of a fresh generator Rng(kSeed): the same at each call
+    Rng rng(kSeed);
+    return verify(X0, U, t_final, options, specs, num_samples, rng, split);
+}
+
+ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const TimedSpecification &spec, int64_t num_samples,
+                                          const VerifySplit &split) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the runs of a fresh generator Rng(kSeed): the same at each call
+    Rng rng(kSeed);
+    return verify(X0, U, t_final, options, spec, num_samples, rng, split);
+}
+
+ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const TimedSpecifications &specs, int64_t num_samples,
+                                          const VerifySplit &split) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the runs of a fresh generator Rng(kSeed): the same at each call
+    Rng rng(kSeed);
+    return verify(X0, U, t_final, options, specs, num_samples, rng, split);
+}
+
+ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const TimedSpecification &spec, int64_t num_samples,
+                                          const VerifySplit &split) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the runs of a fresh generator Rng(kSeed): the same at each call
+    Rng rng(kSeed);
+    return verify(X0, U, t_final, options, spec, num_samples, rng, split);
 }
 
 } // namespace cora::dynamics

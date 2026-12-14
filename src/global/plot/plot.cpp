@@ -23,6 +23,7 @@
 //           plot_over_time(fig, x, dim, time_step, options);
 //           plot_over_time(fig, T, dim, options);
 //           plot_rand_point(fig, S, dims, N, rng, options);
+//           plot_rand_point(fig, S, dims, N, options);
 //           use_cora_colors(scheme);
 //
 // Inputs:
@@ -728,6 +729,13 @@ void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_
                      const PlotOptions &options) {
     // 1. draw random points of the set
     plot(fig, S.rand_point(N, rng), dims, options);
+}
+
+void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_t N,
+                     const PlotOptions &options) {
+    // 1. the points of a fresh generator Rng(kSeed)
+    Rng rng(kSeed);
+    plot_rand_point(fig, S, dims, N, rng, options);
 }
 
 

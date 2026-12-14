@@ -36,7 +36,7 @@ Inputs:
             projection="3d"
           dim - the dimension to show over time (default 0)
           num_points - the number of random points (default 100)
-          rng - the generator of the random points (default Rng(0))
+          rng - the generator of the random points (optional; default: a fresh Rng(kSeed))
           ax - the matplotlib axes (default: the current ones)
           label - the legend entry
           x - the limits (lower, upper) of the zoomed region on the x axis
@@ -67,7 +67,7 @@ Outputs:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from .._cora import ContSet, Figure, ReachSet, Rng, Specification, Trajectory
+from .._cora import ContSet, Figure, ReachSet, Specification, Trajectory
 
 
 def core_figure(ax):
@@ -188,7 +188,6 @@ def plot_rand_point(obj, dims=(0, 1), num_points=100, rng=None, ax=None, label=N
     ax = _axes(ax, False)
     options = _core_options(label, style)
     figure = core_figure(ax)
-    rng = Rng(0) if rng is None else rng
     figure.plot_rand_point(obj, [int(d) for d in dims], int(num_points), rng, **options)
     return _show(ax, figure, style)
 

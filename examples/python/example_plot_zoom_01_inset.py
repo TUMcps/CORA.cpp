@@ -23,7 +23,7 @@ See also: example_plot_zoom_01_inset of the C++ examples, example_plot_reach_01_
 
 import argparse
 
-from cora import Rng, Tensor
+from cora import Tensor
 from cora.dynamics import LinearSys, ReachProblem, alg
 from cora.plotting import plot_over_time, subplots, use_cora_colors
 from cora.sets import Zonotope
@@ -50,7 +50,7 @@ sys = LinearSys(Tensor([[-0.5, 1], [-1, -0.5]]))
 
 R = sys.reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
 problem = ReachProblem(initial_set=X0, t_final=t_final)
-x = sys.simulate_random(problem, alg.Exact(time_step=time_step), num_samples=10, rng=Rng(0))
+x = sys.simulate_random(problem, alg.Exact(time_step=time_step), num_samples=10)
 
 
 # Visualization -----------------------------------------------------------------------------

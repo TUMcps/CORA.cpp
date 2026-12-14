@@ -23,7 +23,6 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
-#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -54,9 +53,8 @@ int main() {
 
     const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = t_final},
                                    alg::Standard{.time_step = time_step, .taylor_terms = 6});
-    cora::Rng rng(0);
     const std::vector<Tensor> x = sys.simulate_random({.initial_set = X0, .t_final = t_final},
-                                                      alg::Exact{.time_step = time_step}, 10, rng)
+                                                      alg::Exact{.time_step = time_step}, 10)
                                       .points();
 
 

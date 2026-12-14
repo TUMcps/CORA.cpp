@@ -240,7 +240,7 @@ changed, and the reasons are listed below.
 | `reach(sys, params, options)` (neurNetContrSys), `options.nn.add_approx_error_to_GI` | `sys.reach(X0, U, t_final, {.plant = alg::Linearization{...}, .nn = NnOptions{...}}, spec)` | `sys.reach(X0, t_final, time_step=..., input_set=..., add_approx_error_to_gi=...)` |
 | `reach(sys, params, options)` | `sys.reach(problem, alg)` | `sys.reach(X0, t_final=..., alg=..., ...)` |
 | `simulate(sys, params)` | `sys.simulate(problem, alg)` | `sys.simulate(x0, t_final=...)`, with `time_step=...` to sample |
-| `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, num_samples, rng)`, with the `ReachProblem` of `reach` | `sys.simulate_random(problem, num_samples=..., rng=...)`, or `sys.simulate_random(X0, num_samples=..., t_final=..., ...)` |
+| `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, num_samples, rng)` (`rng` optional: a fresh `Rng(kSeed)`), with the `ReachProblem` of `reach` | `sys.simulate_random(problem, num_samples=..., rng=...)`, or `sys.simulate_random(X0, num_samples=..., t_final=..., ...)` |
 | `verify(sys, params, options, spec)` | `sys.verify(problem, specs, alg)` | `sys.verify(R0, specs=..., alg=..., ...)` |
 | `outputSet(sys, R)` | `sys.output_set(R)` | `sys.output_set(R)` |
 | `computeGO(sys, ...)` (the general output model, `p_GO`) | `sys.general_output_model(steps, x0, u)`, a `GeneralOutputModel` | `sys.general_output_model(steps, x0, u)`, a `cora.dynamics.GeneralOutputModel` with the fields `A`, `B`, `C`, `D`, `x`, `y`, `E`, `F` |
@@ -309,7 +309,7 @@ changed, and the reasons are listed below.
 | `useCORAcolors(scheme)` | `use_cora_colors(scheme)` | `cora.plotting.use_cora_colors` |
 | `plot(S, dims, ...)` | `plot(fig, S, dims, options)`, `plot(fig, S, options)` (dims 0, 1) | `cora.plotting.plot(S, dims, ...)`, `S.plot(dims, ...)` |
 | `plotOverTime(R, dim, ...)` | `plot_over_time(fig, R, dim, options)` | `cora.plotting.plot_over_time(R, dim, ...)` |
-| `plotRandPoint(S, dims, N)` | `plot_rand_point(fig, S, dims, N, rng, options)` | `cora.plotting.plot_rand_point(S, dims, N, rng)` |
+| `plotRandPoint(S, dims, N)` | `plot_rand_point(fig, S, dims, N, rng, options)` (`rng` optional: a fresh `Rng(kSeed)`) | `cora.plotting.plot_rand_point(S, dims, N, rng)` |
 | CORA.cpp only: a zoomed inset of a region | `fig.zoom({.x, .y, .at, .size, .box, .tick_labels})` | `fig.zoom(x, y, at, size, box, tick_labels)`, `cora.plotting.zoom(x, y, ...)` |
 | `FaceColor`, `EdgeColor`, `FaceAlpha`, `LineWidth`, `Unify`, `Set` | `face_color`, `edge_color`, `face_alpha`, `line_width`, `unify`, `set` | the same keywords |
 | `fig2tikz`, matlab2tikz | `fig.tikz(options)`, `fig.save_tikz(path, options)` | `fig.save_tikz(path, ...)`, `cora.plotting.save_tikz(path)`, `cora.plotting.subplots` |
