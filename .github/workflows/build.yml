@@ -149,7 +149,7 @@ jobs:
               --tests "$TESTS" "${exclude[@]}" --names shard.txt --programs programs.txt $ALL_PROGRAMS $SPREAD_PROGRAMS
             # the path as the native ctest reads it (Windows: C:/...)
             echo "SHARD_FILE=$(cygpath -m "$PWD/shard.txt" 2>/dev/null || echo "$PWD/shard.txt")" >> "$GITHUB_ENV"
-            if [ -s programs.txt ]; then cmake --build --preset ${{ inputs.preset }} --target $(tr '\n' ' ' < programs.txt); fi
+            if [ -s programs.txt ]; then cmake --build --preset ${{ inputs.preset }} --target $(tr -d '\r' < programs.txt | tr '\n' ' '); fi
           elif [ -z "$BUILD_LABELS" ]; then
             cmake --build --preset ${{ inputs.preset }}
           else

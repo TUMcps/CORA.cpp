@@ -80,12 +80,14 @@ def main():
     names = sorted(name for program in mine for name in groups[program])
     programs = {p for p in mine if p in executables} | (extra if index == 1 else set())
     if args.names:
-        Path(args.names).write_text("".join(n + "\n" for n in names), encoding="utf-8")
+        Path(args.names).write_text("".join(n + "\n" for n in names), encoding="utf-8", newline="\n")
     if args.programs:
-        Path(args.programs).write_text("".join(p + "\n" for p in sorted(programs)), encoding="utf-8")
+        Path(args.programs).write_text("".join(p + "\n" for p in sorted(programs)), encoding="utf-8", newline="\n")
     total = sum(cost(groups[p], times) for p in mine)
-    print(f"shard {index}/{count}: {len(names)} tests of {len(mine)} programs, {total / 60:.1f} test-minutes; "
-          f"{len(programs)} programs to build")
+    print(
+        f"shard {index}/{count}: {len(names)} tests of {len(mine)} programs, {total / 60:.1f} test-minutes; "
+        f"{len(programs)} programs to build"
+    )
     return 0
 
 
@@ -127,8 +129,9 @@ def test_commands(build):
 def listed_tests(build, labels, tests):
     """The ctest names of the build that carry one of `labels` (any label if empty) and match `tests`,
     each with its program."""
-    out = subprocess.run(["ctest", "--test-dir", build, "--show-only=json-v1"], text=True, capture_output=True,
-                         check=True).stdout
+    out = subprocess.run(
+        ["ctest", "--test-dir", build, "--show-only=json-v1"], text=True, capture_output=True, check=True
+    ).stdout
     keep = None if tests in ("ALL", "") else re.compile(tests)
     commands = test_commands(build)
     names = {}
