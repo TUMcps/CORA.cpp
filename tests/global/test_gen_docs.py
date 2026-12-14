@@ -17,12 +17,13 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       10-December-2026
-# Last update:   13-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import glob
+import json
 import os
 import re
 import subprocess
@@ -56,7 +57,7 @@ class GenDocs(unittest.TestCase):
             return f.read()
 
     def records(self):
-        """{"name (kind)": [[the ten text fields and the flag of a record] ...]} of doc_records.cpp."""
+        """{"name (kind)": [[the eleven text fields and the flag of a record] ...]} of doc_records.cpp."""
         text = self.generated("global/doc_records.cpp")
         found = {}
         for name, body in re.findall(r"    // (.+? \(\w+\))\n    \{\n(.*?)\},\n", text, re.S):
@@ -75,7 +76,7 @@ class GenDocs(unittest.TestCase):
     def test_the_records_of_a_class_and_its_members(self):
         self.assertEqual(self.run_program().returncode, 0)
         records = self.records()
-        # name, parent, kind, module, group, bases, comment, block, marks, signature, bound
+        # name, parent, kind, module, group, bases, comment, block, marks, signature, json, bound
         self.assertEqual(records["Foo (class)"][0][:7], ["Foo", "", "class", "sets", "", "Base,Other", "A foo."])
         self.assertEqual(records["Foo.Foo (constructor)"][0][6], "A foo of a size.")
         self.assertEqual(records["Foo.Foo (constructor)"][0][9], "(int64_t)")
@@ -85,7 +86,10 @@ class GenDocs(unittest.TestCase):
         self.assertIn("Syntax:", plus[0][7])
         # the block of a file is on the first overload only; the binding names Foo_plus, so the name is bound
         self.assertEqual(plus[1][7], "")
-        self.assertEqual(plus[0][10], "true")
+        self.assertEqual(plus[0][11], "true")
+        # the parts of the block as JSON, on the first overload only
+        self.assertEqual(json.loads(plus[0][10]), {"summary": "adds", "description": "", "syntax": ["y = plus(x);"]})
+        self.assertEqual(plus[1][10], "")
         # the marks of the block: the name code, the label of a section bold, one line of marks per line
         self.assertTrue(plus[0][8].startswith("k0-"))
         self.assertIn("\nb0-7\n", plus[0][8])

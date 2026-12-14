@@ -21,6 +21,8 @@
 // Outputs:
 //           cZred - a constrained zonotope that contains cz
 //
+// Guarantee: outer
+//
 // See also: compact, Zonotope::reduce
 //
 // References:

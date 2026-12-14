@@ -31,6 +31,7 @@
 #include "benchmark_data.h"
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/specification.h"
@@ -77,19 +78,19 @@ struct StateSpec {
     Tensor A, b;
 };
 
-std::vector<StateSpec> aux_state_specs(const bench::Json &meta, const Tensor &C) {
+std::vector<StateSpec> aux_state_specs(const Json &meta, const Tensor &C) {
     std::vector<StateSpec> out;
-    for (const bench::Json &spec : meta["specs"].array) {
+    for (const Json &spec : meta["specs"].items) {
         std::vector<double> rows, offsets;
-        const int64_t m = static_cast<int64_t>(spec["A"].array.size());
-        const int64_t p = static_cast<int64_t>(spec["A"][0].array.size());
-        for (std::size_t k = 0; k < spec["A"].array.size(); ++k) {
-            for (const bench::Json &x : spec["A"][k].array) {
-                rows.push_back(x.number);
+        const int64_t m = static_cast<int64_t>(spec["A"].items.size());
+        const int64_t p = static_cast<int64_t>(spec["A"][0].items.size());
+        for (std::size_t k = 0; k < spec["A"].items.size(); ++k) {
+            for (const Json &x : spec["A"][k].items) {
+                rows.push_back(x.number());
             }
-            offsets.push_back(spec["b"][k].number);
+            offsets.push_back(spec["b"][k].number());
         }
-        out.push_back({spec["type"].string, Tensor::from_data(rows, {m, p}).matmul(C),
+        out.push_back({spec["type"].text, Tensor::from_data(rows, {m, p}).matmul(C),
                        Tensor::from_data(offsets, {m, 1})});
     }
     return out;

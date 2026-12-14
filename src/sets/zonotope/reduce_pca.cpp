@@ -14,6 +14,8 @@
 // Outputs:
 //           Zred - a zonotope with at most n generators that contains Z
 //
+// Guarantee: outer
+//
 // See also: reduce, reduce_adaptive
 //
 // References:

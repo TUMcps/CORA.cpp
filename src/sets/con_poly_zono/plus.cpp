@@ -18,6 +18,8 @@
 // Outputs:
 //           S - the sum, exact; Error::dimension_mismatch if the dimensions differ
 //
+// Guarantee: exact
+//
 // See also: exact_plus, linear_map
 
 // Authors:       Claude Opus 5.5

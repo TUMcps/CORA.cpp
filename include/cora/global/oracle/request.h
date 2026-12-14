@@ -27,12 +27,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/fullspace.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/mat_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polygon.h"

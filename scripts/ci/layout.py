@@ -317,7 +317,7 @@ def check_spacing(body, blocks, issues, base):
         if first and body[first - 1].strip():
             issues.append(f"line {base + first + 1}: an empty line separates '{label}:' from the "
                           "section above")
-        if label in ("See also", REFERENCES):
+        if label in ("See also", REFERENCES, GUARANTEE):
             continue
         if LABEL.match(body[first]).group(2):
             issues.append(f"line {base + first + 1}: '{label}:' stands on its own line, its content "
@@ -1396,7 +1396,8 @@ TAG_LABELS = ("CORA", "CORALean", "CORA.cpp only", "PROPERTY", "ORACLE")
 
 TAG_START = re.compile(r"^(CORA authors|CORA\.cpp only|CORALean|CORA|PROPERTY|ORACLE):")
 
-SECTION_STARTS = ("Syntax", "Inputs", "Outputs", "See also", "References")  # the docstring's sections begin here
+SECTION_STARTS = ("Syntax", "Inputs", "Outputs", "Guarantee", "See also", "References")  # the sections begin here
+GUARANTEE = "Guarantee"  # 'Guarantee: exact | outer | inner' after Outputs, one line (docstring_rules.py)
 
 CONTENT_INDENT = 10  # the content under a label of the docstring
 

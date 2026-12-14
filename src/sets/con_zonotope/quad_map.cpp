@@ -20,6 +20,8 @@
 // Outputs:
 //           cZres - a constrained zonotope with one dimension per matrix that encloses the image
 //
+// Guarantee: outer
+//
 // See also: cubic_map, rescale, Zonotope::quad_map
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -13,6 +13,8 @@
 //           I - an interval of dimension n that contains the bundle, empty if the intervals of the
 //             members do not meet
 //
+// Guarantee: outer
+//
 // See also: Zonotope::interval, con_zonotope
 //
 // References:

@@ -9,6 +9,7 @@
     cora.help(LinearSys.reach, "alg")            # the choices of one argument
     cora.help(LinearSys.reach, "alg", "krylov")  # one of them in detail
     table = cora.choices(LinearSys.reach, "alg") # the same table as an object: table["krylov"]
+    page = cora.help_json(LinearSys.reach)       # the same page as data (a dict), for programs
 
 cora.help prints, cora.choices (_choices.py) returns. Both take a class, an instance, a function or
 a bound method, or its name as a string ("LinearSys.reach", "cora.sets.Zonotope"); the texts are
@@ -18,12 +19,13 @@ import *`.
 
 # Authors:       Claude Opus 5.5
 # Written:       09-December-2026
-# Last update:   13-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import inspect
+import json
 import shutil
 import sys
 
@@ -62,6 +64,33 @@ class Help:
 
 
 help = Help()  # noqa: A001  cora.help, as Python's own help
+
+
+def help_json(name=None, argument=None, entry=None, language="python"):
+    """Returns the page of cora.help as data: a dict of its kind, name, summary, syntax, inputs,
+    outputs, guarantee, choices, examples, CORA counterpart and the call of help that shows it.
+
+    Syntax:
+        page = cora.help_json()
+        page = cora.help_json(name)
+        page = cora.help_json(name, argument)
+        page = cora.help_json(name, argument, entry, language)
+
+    Inputs:
+        name - a class, instance, function or bound method, or its name as a string; optional,
+               default the overview
+        argument - an argument with choices or a group, as for cora.help; optional
+        entry - one entry of that table; optional
+        language - the language of the calls in the page:
+          "python" (default)   Python's calls
+          "cpp"                C++'s calls
+
+    Outputs:
+        page - the dict, the same as C++'s cora::help_json(...).dump() read by json.loads
+
+    See also: cora.help, cora.choices
+    """
+    return json.loads(_cora._help_json(_name_of(name), argument or "", entry or "", language))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

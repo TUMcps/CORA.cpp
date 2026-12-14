@@ -19,7 +19,7 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"

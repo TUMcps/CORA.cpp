@@ -19,6 +19,8 @@
 // Outputs:
 //           Zres - a zonotope with one dimension per row of T that contains the image
 //
+// Guarantee: outer
+//
 // See also: linear_map, plus
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -26,6 +26,8 @@
 // Outputs:
 //           Z - the zonotope that contains the set
 //
+// Guarantee: outer
+//
 // See also: interval, poly_zonotope, get_subset
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5

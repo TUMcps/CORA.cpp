@@ -3,14 +3,15 @@
 // The help of a class, method or function (cora.help in Python, help() in C++) and the docstrings
 // of the Python bindings are the comments above the declarations in include/, never a second text.
 // This program reads the headers with a small scanner of declarations (no libclang, no Python) and
-// writes four files into the build directory. CMake builds it first and runs it again when a
-// header, a source file or a binding changes (scripts/cmake/docs.cmake); a file whose text did not
-// change is not written, so nothing recompiles for a change elsewhere in the code.
+// writes four files into the build directory. CMake runs it again when a header, a source file, a
+// binding or an example changes (scripts/cmake/docs.cmake); a file whose text did not change is not
+// written, so nothing recompiles for a change elsewhere in the code.
 //
-// A record is a documented class, constructor, method, property, operator or function. A docstring
-// constant is named <Class>_<name> (the second declaration of a name ends in _2, ...) and is used
-// in a binding as docs::<Class>_<name>. The scanner reads the format the conventions enforce: a
-// `///` block above a declaration, or `///<` after it, and the first `//` block of src/.
+// A record is a documented class, constructor, method, property, operator or function, with the
+// parts of its block as JSON for help_json (sections, CORA tags, the examples that use it). A
+// docstring constant is named <Class>_<name> (the second declaration of a name ends in _2, ...),
+// used in a binding as docs::<Class>_<name>. The scanner reads the format the conventions enforce:
+// a `///` block above a declaration, or `///<` after it, and the first `//` block of src/.
 //
 // Syntax:
 //           gen_docs <repository> <output directory>
@@ -26,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -87,7 +88,7 @@ struct Decl {
 // One record of the help.
 struct Record {
     std::string qualified, name, parent, kind, module, group, bases, comment, block, marks,
-        signature;
+        signature, json;
     std::size_t order =
         0; // the place in the table of names, which keeps the overloads of a name in header order
 };
@@ -1087,6 +1088,380 @@ std::vector<std::string> split_on(const std::string &s, const std::string &sep) 
 }
 
 
+// ------------------------------------ the records as data ------------------------------------
+
+// A string as a JSON string literal: ", \ and the control characters escaped, UTF-8 as it is.
+std::string json_string(const std::string &s) {
+    std::string out = "\"";
+    for (const char c : s) {
+        const auto u = static_cast<unsigned char>(c);
+        if (c == '"' || c == '\\') {
+            out += std::string("\\") + c;
+        } else if (c == '\n') {
+            out += "\\n";
+        } else if (c == '\t') {
+            out += "\\t";
+        } else if (u < 0x20) {
+            char buffer[8];
+            std::snprintf(buffer, sizeof buffer, "\\u%04x", static_cast<unsigned>(u));
+            out += buffer;
+        } else {
+            out += c;
+        }
+    }
+    return out + "\"";
+}
+
+// The strings as a JSON array.
+std::string json_strings(const std::vector<std::string> &items) {
+    std::vector<std::string> quoted;
+    quoted.reserve(items.size());
+    for (const std::string &item : items) {
+        quoted.push_back(json_string(item));
+    }
+    return "[" + join(quoted, ",") + "]";
+}
+
+// The members "key":value as a JSON object, those whose value is "" left out.
+std::string json_object(const std::vector<std::pair<std::string, std::string>> &members) {
+    std::vector<std::string> parts;
+    for (const auto &[key, value] : members) {
+        if (!value.empty()) {
+            parts.push_back(json_string(key) + ":" + value);
+        }
+    }
+    return "{" + join(parts, ",") + "}";
+}
+
+// The number of spaces a line starts with.
+std::size_t indent_of(const std::string &line) {
+    const std::size_t at = line.find_first_not_of(' ');
+    return at == std::string::npos ? line.size() : at;
+}
+
+// The label of a section line ("Syntax", "See also": capital, letters and spaces, colon), or "".
+std::string label_of(const std::string &line) {
+    const std::size_t colon = line.find(':');
+    if (line.empty() || !std::isupper(static_cast<unsigned char>(line[0])) ||
+        colon == std::string::npos) {
+        return "";
+    }
+    const std::string head = line.substr(0, colon);
+    const bool words =
+        head.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ") ==
+        std::string::npos;
+    return words ? head : "";
+}
+
+// The sections of a block: the label, then the lines up to the next label or the end.
+std::vector<std::pair<std::string, std::vector<std::string>>>
+block_sections(const std::vector<std::string> &lines) {
+    static const std::set<std::string> known = {"Syntax",   "Inputs",    "Outputs",
+                                                "See also", "Guarantee", "References"};
+    std::vector<std::pair<std::string, std::vector<std::string>>> out;
+    for (std::size_t k = 1; k < lines.size(); ++k) {
+        const std::string label = label_of(lines[k]);
+        if (known.count(label) != 0) {
+            out.push_back({label, {strip(lines[k].substr(lines[k].find(':') + 1))}});
+        } else if (!out.empty()) {
+            out.back().second.push_back(lines[k]);
+        }
+    }
+    return out;
+}
+
+// One value of an input: the value, whether it is the default, what it does.
+struct Value {
+    std::string value, text;
+    bool is_default = false;
+};
+
+// One entry of Inputs or Outputs, or a field of one: its name, its text, its values and fields.
+struct Entry {
+    std::string name, text;
+    std::vector<Value> values;
+    std::vector<Entry> fields;
+};
+
+// The values of a value line (`"a", "b" (default)   text`, `alg::Standard   text`), or none.
+std::vector<Value> value_line(const std::string &text) {
+    std::vector<std::string> names;
+    std::size_t at = 0;
+    if (text[0] == '"') {
+        // the quoted values, separated by commas
+        while (at < text.size() && text[at] == '"') {
+            const std::size_t close = text.find('"', at + 1);
+            if (close == std::string::npos) {
+                break;
+            }
+            names.push_back(text.substr(at + 1, close - at - 1));
+            at = text.find_first_not_of(", ", close + 1);
+            at = at == std::string::npos ? text.size() : at;
+        }
+    } else {
+        // one word, then (default) or two spaces
+        const std::size_t end = text.find(' ');
+        const bool marked = end != std::string::npos && text.compare(end, 10, " (default)") == 0;
+        const std::size_t after = marked ? end + 10 : end;
+        if (end == std::string::npos || text.compare(after, 2, "  ") != 0) {
+            return {};
+        }
+        names.push_back(text.substr(0, end));
+        at = end;
+    }
+    std::string rest = strip(text.substr(at));
+    const bool is_default = starts_with(rest, "(default)");
+    rest = strip(is_default ? rest.substr(9) : rest);
+    std::vector<Value> out;
+    out.reserve(names.size());
+    for (const std::string &name : names) {
+        out.push_back({name, rest, is_default});
+    }
+    return out;
+}
+
+// An entry as JSON.
+std::string entry_json(const Entry &e) {
+    std::vector<std::string> values, fields;
+    for (const Value &v : e.values) {
+        values.push_back(json_object({{"value", json_string(v.value)},
+                                      {"default", v.is_default ? "true" : ""},
+                                      {"text", v.text.empty() ? "" : json_string(v.text)}}));
+    }
+    for (const Entry &f : e.fields) {
+        fields.push_back(entry_json(f));
+    }
+    const bool optional = e.text.find("optional") != std::string::npos;
+    return json_object({{"name", json_string(e.name)},
+                        {"text", json_string(e.text)},
+                        {"optional", optional ? "true" : ""},
+                        {"values", values.empty() ? "" : "[" + join(values, ",") + "]"},
+                        {"fields", fields.empty() ? "" : "[" + join(fields, ",") + "]"}});
+}
+
+// The entries `name - text` of Inputs or Outputs, with the deeper lines: text, values, fields.
+std::string entries_json(const std::vector<std::string> &lines) {
+    std::vector<Entry> entries;
+    std::size_t base = std::string::npos;
+    for (const std::string &line : lines) {
+        if (!strip(line).empty()) {
+            base = std::min(base, indent_of(line));
+        }
+    }
+    static const std::regex field(R"(^[A-Za-z_]\w* - \S.*$)");
+    std::string *last = nullptr; // the text that a continuation line extends
+    std::size_t last_values = 0; // the values the last value line added
+    for (const std::string &line : lines) {
+        const std::string text = strip(line);
+        if (text.empty()) {
+            continue;
+        }
+        const std::size_t dash = text.find(" - ");
+        if (indent_of(line) == base || entries.empty()) {
+            // a new entry
+            entries.push_back({dash == std::string::npos ? text : text.substr(0, dash),
+                               dash == std::string::npos ? "" : text.substr(dash + 3),
+                               {},
+                               {}});
+            last = &entries.back().text;
+            last_values = 0;
+            continue;
+        }
+        Entry &e = entries.back();
+        std::vector<Value> values = value_line(text);
+        if (!values.empty()) {
+            // a value line: one or more values that share their text
+            last_values = values.size();
+            e.values.insert(e.values.end(), values.begin(), values.end());
+            last = nullptr;
+        } else if (std::regex_match(text, field)) {
+            e.fields.push_back({text.substr(0, dash), text.substr(dash + 3), {}, {}});
+            last = &e.fields.back().text;
+            last_values = 0;
+        } else if (last_values > 0) {
+            // the text of the last value line goes on
+            for (std::size_t k = e.values.size() - last_values; k < e.values.size(); ++k) {
+                e.values[k].text += " " + text;
+            }
+        } else if (last != nullptr) {
+            *last += " " + text;
+        }
+    }
+    std::vector<std::string> out;
+    out.reserve(entries.size());
+    for (const Entry &e : entries) {
+        out.push_back(entry_json(e));
+    }
+    return "[" + join(out, ",") + "]";
+}
+
+// The calls of Syntax, a call continued on deeper lines joined into one.
+std::vector<std::string> syntax_calls(const std::vector<std::string> &lines) {
+    std::vector<std::string> out;
+    std::size_t base = std::string::npos;
+    for (const std::string &line : lines) {
+        if (!strip(line).empty()) {
+            base = std::min(base, indent_of(line));
+        }
+    }
+    for (const std::string &line : lines) {
+        if (strip(line).empty()) {
+            continue;
+        }
+        if (indent_of(line) > base && !out.empty()) {
+            out.back() += " " + strip(line);
+        } else {
+            out.push_back(strip(line));
+        }
+    }
+    return out;
+}
+
+// The numbered entries of References, each with its continuation lines.
+std::vector<std::string> reference_entries(const std::vector<std::string> &lines) {
+    std::vector<std::string> out;
+    for (const std::string &line : lines) {
+        const std::string text = strip(line);
+        if (text.empty()) {
+            continue;
+        }
+        if (text[0] == '[' || out.empty()) {
+            out.push_back(text);
+        } else {
+            out.back() += " " + text;
+        }
+    }
+    return out;
+}
+
+// The paragraphs of the description: the lines between the first line and the first section.
+std::string description_of(const std::vector<std::string> &lines) {
+    std::vector<std::string> paragraphs;
+    std::string current;
+    for (std::size_t k = 1; k < lines.size() && label_of(lines[k]).empty(); ++k) {
+        const std::string text = strip(lines[k]);
+        if (!text.empty()) {
+            current += (current.empty() ? "" : " ") + text;
+        } else if (!current.empty()) {
+            paragraphs.push_back(current);
+            current.clear();
+        }
+    }
+    if (!current.empty()) {
+        paragraphs.push_back(current);
+    }
+    return join(paragraphs, "\n\n");
+}
+
+// The CORA block of a file: the CORA files it ports, the CORALean files, the reason it has none.
+struct Tags {
+    std::vector<std::string> cora, coralean;
+    std::string only;
+};
+
+// The tags of the comment lines of a file above its code.
+Tags file_tags(const std::string &text) {
+    Tags tags;
+    for (const std::string &line : split_lines(text)) {
+        if (starts_with(line, "// ---") || starts_with(line, "#include")) {
+            break;
+        }
+        if (starts_with(line, "// CORA: ")) {
+            tags.cora.push_back(strip(line.substr(9)));
+        } else if (starts_with(line, "// CORALean: ")) {
+            tags.coralean.push_back(strip(line.substr(13)));
+        } else if (starts_with(line, "// CORA.cpp only: ")) {
+            tags.only = strip(line.substr(18));
+        }
+    }
+    return tags;
+}
+
+// The record of a block as JSON: its sections, the CORA tags and the examples that use it.
+std::string record_json(const std::string &block, const Tags &tags,
+                        const std::vector<std::string> &cpp_examples,
+                        const std::vector<std::string> &python_examples) {
+    std::vector<std::pair<std::string, std::string>> members;
+    if (!block.empty()) {
+        // the first line: "name - summary"
+        const std::vector<std::string> lines = split_lines(block);
+        const std::size_t dash = lines[0].find(" - ");
+        members = {{"summary",
+                    json_string(dash == std::string::npos ? lines[0] : lines[0].substr(dash + 3))},
+                   {"description", json_string(description_of(lines))}};
+        for (const auto &[label, body] : block_sections(lines)) {
+            const std::vector<std::string> rest(body.begin() + 1, body.end());
+            if (label == "Syntax") {
+                members.emplace_back("syntax", json_strings(syntax_calls(rest)));
+            } else if (label == "Inputs" || label == "Outputs") {
+                const std::string key = label == "Inputs" ? "inputs" : "outputs";
+                members.emplace_back(key, entries_json(rest));
+            } else if (label == "Guarantee") {
+                members.emplace_back("guarantee", json_string(body[0]));
+                // the names of See also, over its lines; the references, one per entry
+            } else if (label == "See also") {
+                std::string all = body[0];
+                for (const std::string &line : rest) {
+                    all += " " + strip(line);
+                }
+                std::vector<std::string> names;
+                for (const std::string &n : split_on(all, ",")) {
+                    if (!strip(n).empty()) {
+                        names.push_back(strip(n));
+                    }
+                }
+                members.emplace_back("see_also", json_strings(names));
+            } else if (label == "References") {
+                std::vector<std::string> refs = reference_entries(rest);
+                if (refs.empty() && !body[0].empty()) {
+                    refs.push_back(body[0]);
+                }
+                members.emplace_back("references", json_strings(refs));
+            }
+        }
+    }
+    // the CORA tags of its file, and the examples that use it
+    members.emplace_back("cora", tags.cora.empty() ? "" : json_strings(tags.cora));
+    members.emplace_back("cora_only", tags.only.empty() ? "" : json_string(tags.only));
+    members.emplace_back("coralean", tags.coralean.empty() ? "" : json_strings(tags.coralean));
+    members.emplace_back("examples_cpp", cpp_examples.empty() ? "" : json_strings(cpp_examples));
+    members.emplace_back("examples_python",
+                         python_examples.empty() ? "" : json_strings(python_examples));
+    return json_object(members);
+}
+
+// One example file: its path from the repository and its code.
+struct Example {
+    std::string path, code;
+};
+
+// The examples that use a name (the class and ".member(" or "::member(", or the call); at most 5.
+std::vector<std::string> examples_using(const std::vector<Example> &examples,
+                                        const std::string &parent, const std::string &member,
+                                        const std::string &kind) {
+    std::vector<std::string> out;
+    for (const Example &e : examples) {
+        // a class by any use of its name, a method by a call in a file that names its class
+        bool uses = false;
+        if (kind == "class") {
+            uses = e.code.find(member + "(") != std::string::npos ||
+                   e.code.find(member + "::") != std::string::npos ||
+                   e.code.find(member + ".") != std::string::npos;
+        } else if (kind == "method") {
+            uses = e.code.find(parent) != std::string::npos &&
+                   (e.code.find("." + member + "(") != std::string::npos ||
+                    e.code.find("::" + member + "(") != std::string::npos);
+        } else if (kind == "function") {
+            uses = e.code.find(member + "(") != std::string::npos;
+        }
+        if (uses && out.size() < 5) {
+            out.push_back(e.path);
+        }
+    }
+    return out;
+}
+
+
 class Generator {
   public:
     Generator(fs::path root, fs::path out) : root_(std::move(root)), out_(std::move(out)) {}
@@ -1299,11 +1674,9 @@ class Generator {
         return out + "} // namespace cora::docs\n";
     }
 
-    // The first block of // lines of a source file without the signs; "" if the file is missing.
-    std::string file_block(const std::string &rel, const std::string &parent,
-                           const std::string &member, const std::string &kind) const {
-        (void)parent;
-        // the source file of the operation: src/<folder>/<member>.cpp
+    // The file src/<folder>/<member>.cpp of an operation (of a class: its header's name), or "".
+    std::string source_file(const std::string &rel, const std::string &member,
+                            const std::string &kind) const {
         const std::string folder = fs::path(rel).parent_path().generic_string();
         std::string stem = member;
         if (kind == "constructor" || kind == "class") {
@@ -1313,6 +1686,16 @@ class Generator {
         const std::string base = path.filename().string();
         if (!fs::exists(path) || base == "basic.cpp" || base == "operators.cpp" ||
             base == "conversions.cpp") {
+            return "";
+        }
+        return path.string();
+    }
+
+    // The first block of // lines of a source file without the signs; "" if the file is missing.
+    std::string file_block(const std::string &rel, const std::string &member,
+                           const std::string &kind) const {
+        const std::string path = source_file(rel, member, kind);
+        if (path.empty()) {
             return "";
         }
         // the first block of // lines of that file
@@ -1442,9 +1825,15 @@ class Generator {
         r.bases = kind == "class" ? d.bases : "";
         r.comment = clean(d.raw);
         if (kind == "method" || kind == "function" || kind == "constructor" || kind == "class") {
-            r.block = file_block(rel, parent, member, kind);
+            r.block = file_block(rel, member, kind);
             r.marks = block_marks(r.block);
         }
+        // the record as data: the block's parts, the CORA tags of its file, the examples using it
+        const std::string source = kind == "property" ? "" : source_file(rel, member, kind);
+        const std::string example_kind = kind == "constructor" ? "class" : kind;
+        r.json = record_json(r.block, source.empty() ? Tags{} : file_tags(read_file(source)),
+                             examples_using(examples("cpp"), parent, member, example_kind),
+                             examples_using(examples("python"), parent, member, example_kind));
         if (kind == "method" || kind == "function" || kind == "constructor" || kind == "operator") {
             std::vector<std::string> types;
             types.reserve(d.params.size());
@@ -1454,6 +1843,25 @@ class Generator {
             r.signature = "(" + join(types, ", ") + ")";
         }
         return r;
+    }
+
+    // The example files of a language (examples/cpp/*.cpp, examples/python/*.py), read once.
+    const std::vector<Example> &examples(const std::string &language) const {
+        static std::map<std::string, std::vector<Example>> found;
+        auto &list = found[language];
+        const fs::path folder = root_ / "examples" / language;
+        if (list.empty() && fs::is_directory(folder)) {
+            const std::string extension = language == "cpp" ? ".cpp" : ".py";
+            for (const auto &entry : fs::directory_iterator(folder)) {
+                const std::string name = entry.path().filename().string();
+                if (starts_with(name, "example_") && entry.path().extension() == extension) {
+                    list.push_back({"examples/" + language + "/" + name, read_file(entry.path())});
+                }
+            }
+            std::sort(list.begin(), list.end(),
+                      [](const Example &a, const Example &b) { return a.path < b.path; });
+        }
+        return list;
     }
 
     std::string records_source() const {
@@ -1490,6 +1898,7 @@ class Generator {
             if (!shown.insert({r.name, r.block}).second) {
                 r.block.clear();
                 r.marks.clear();
+                r.json.clear();
             }
         }
         // the file: one initializer per record, its fields in the order of DocRecord
@@ -1502,7 +1911,7 @@ class Generator {
             out += "    // " + r.name + " (" + r.kind + ")\n    {\n";
             for (const std::string *field :
                  {&r.name, &r.parent, &r.kind, &r.module, &r.group, &r.bases, &r.comment, &r.block,
-                  &r.marks, &r.signature}) {
+                  &r.marks, &r.signature, &r.json}) {
                 out += (field->empty() ? "    \"\"" : literal(*field)) + ",\n";
             }
             out +=

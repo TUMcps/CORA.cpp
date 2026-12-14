@@ -19,6 +19,8 @@
 // Outputs:
 //           Z - a zonotope that contains the set
 //
+// Guarantee: outer
+//
 // See also: zono_bundle, polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

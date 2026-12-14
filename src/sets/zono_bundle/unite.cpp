@@ -18,6 +18,8 @@
 //           R - a bundle that contains both sets; Error::dimension_mismatch if the dimensions
 //             differ
 //
+// Guarantee: outer
+//
 // See also: con_zonotope, ConZonotope::unite, ConZonotope::zono_bundle
 
 // Authors:       Claude Sonnet 5.5

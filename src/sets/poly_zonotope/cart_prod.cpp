@@ -16,6 +16,8 @@
 //             n + n2) with the exponents of pZ, independent generators (q + q2, n + n2) for the q
 //             of pZ and the q2 of Z
 //
+// Guarantee: exact
+//
 // See also: plus
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

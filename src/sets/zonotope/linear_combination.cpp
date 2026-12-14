@@ -12,6 +12,8 @@
 // Outputs:
 //           Zres - a zonotope with 2 m + 1 generators that contains conv(Z, Z2)
 //
+// Guarantee: outer
+//
 // See also: linear_map, plus
 
 // Authors:       Claude Opus 5.5

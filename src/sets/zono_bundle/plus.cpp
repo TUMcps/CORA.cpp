@@ -22,6 +22,8 @@
 //           R - an enclosure of the sum: the intersection of the sums of the members; for a point
 //             exactly; Error::dimension_mismatch if the dimensions or batch shapes differ
 //
+// Guarantee: outer
+//
 // See also: linear_map, Zonotope::plus
 //
 // References:

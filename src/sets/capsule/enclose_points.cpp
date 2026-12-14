@@ -13,6 +13,8 @@
 // Outputs:
 //           C - a capsule that contains every point (...)
 //
+// Guarantee: outer
+//
 // See also: convex_hull, Zonotope::enclose_points
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -12,8 +12,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"

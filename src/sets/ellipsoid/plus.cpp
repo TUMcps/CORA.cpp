@@ -21,6 +21,8 @@
 // Outputs:
 //           Eres - an ellipsoid that contains the sum
 //
+// Guarantee: outer
+//
 // Gradients:
 //           the sum with a vector is differentiable; the weight of Halder is a host number
 //

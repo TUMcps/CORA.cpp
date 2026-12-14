@@ -34,6 +34,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/json.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -141,7 +142,7 @@ double aux_horizon(double t_final) {
 /// HEAT03/HEAT04: the reach of the transposed system and the maximum temperature against the goal.
 bool aux_heat03(const std::string &name) {
     const bool mesh = name == "HEAT04";
-    bench::Json meta;
+    Json meta;
     std::string bin;
     if (!mesh) {
         std::tie(meta, bin) = bench::read_instance_files(name);
@@ -155,9 +156,9 @@ bool aux_heat03(const std::string &name) {
     const int64_t n = At.rows();
     const Tensor &c = heat.c, &G = heat.G, &C = heat.C;
     const double goal = mesh ? 0.01161 : 0.01716509,
-                 t_final = mesh ? aux_horizon(40) : meta["tFinal"].number;
-    const std::string benchmark = mesh ? "Heat3D" : meta["benchmark"].string;
-    const std::string label = mesh ? name : meta["label"].string;
+                 t_final = mesh ? aux_horizon(40) : meta["tFinal"].number();
+    const std::string benchmark = mesh ? "Heat3D" : meta["benchmark"].text;
+    const std::string label = mesh ? name : meta["label"].text;
     // the transposed system and its initial point C' (CORA's sysTrans and params.R0)
     const LinearSys sys(At, Tensor::zeros({n, 1}), Tensor::concat({c, G}, -1).matrix_transpose());
     const ReachProblem<> problem{.initial_set = Zonotope(C.squeeze(-2), Tensor::zeros({0, n})),

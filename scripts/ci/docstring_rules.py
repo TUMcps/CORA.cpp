@@ -3,8 +3,9 @@
 A library file (src/, include/) has a docstring that a reader who has never seen CORA can use: one
 call per line under Syntax, one `name - text` entry per line under Inputs and Outputs, the shape of
 every tensor, the admissible values of every string, the defining equation of a class on its own line,
-no `Operations:` section, no description in terms of CORA, no placeholder, and an `Interval` called an
-interval, never a box. layout.py calls
+no `Operations:` section, no description in terms of CORA, no placeholder, an `Interval` called an
+interval, never a box, and a `Guarantee: exact | outer | inner` line, where there is one, that does not
+call an enclosure exact. layout.py calls
 `check` for every file; the files that do not follow the rules yet are listed in
 scripts/ci/docstring_unconverted.txt, which may only shrink: a listed file is exempt, a file that is
 not listed follows every rule, and a listed file that follows all of them has to leave the list.
@@ -12,13 +13,14 @@ not listed follows every rule, and a listed file that follows all of them has to
 Syntax:
           issues = check(rel_path, lines)             the problems of one file, [] for a listed file
           issues = file_issues(rel_path, lines)       the problems of one file, listed or not
-          python scripts/ci/docstring_rules.py [--init | --shrink]
+          python scripts/ci/docstring_rules.py [--init | --shrink | --guarantees]
 
 Inputs:
           rel_path - the path of the file relative to the repository
           lines - the lines of the file, without line breaks
           --init - write the list from the tree, once (a new file is never added afterwards)
           --shrink - remove the files that follow the rules from the list
+          --guarantees - count the 'Guarantee:' lines by value, and the files with a CORA tag without one
 
 Outputs:
           the messages, each saying what to do; without a flag the number of listed files per folder
@@ -28,7 +30,7 @@ See also: scripts/ci/layout.py, scripts/ci/syntax_forms.py, tests/global/test_la
 
 # Authors:       Claude Sonnet 5.5
 # Written:       07-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -69,7 +71,7 @@ def check(path, lines):
     (and a request to leave the list if it follows all the others), else all of them."""
     if not applies(path):
         return []
-    found, wording = file_issues(path, lines), interval_wording(path, lines)
+    found, wording = file_issues(path, lines), interval_wording(path, lines) + guarantee_issues(path, lines)
     if path in unconverted():
         name = os.path.relpath(LIST_FILE, ROOT)
         return wording + ([] if found else [f"the file follows the docstring rules: remove it from {name} "
@@ -85,6 +87,7 @@ def file_issues(path, lines):
         return []
     body, start = blocks[0].texts, blocks[0].start
     sections = layout.split_blocks(body)
+    # differentiability is measured per operation, never a line of the docstring
     issues = []
     check_first_line(path, body, issues)
     check_operations(body, sections, start, issues)
@@ -496,6 +499,69 @@ def value_mismatches(path, lines):
     return issues
 
 
+# The guarantee ------------------------------------------------------------------------------------
+
+GUARANTEES = ("exact", "outer", "inner")
+
+# an Outputs entry that describes an enclosure, which an exact result never is
+ENCLOSURE_WORDS = re.compile(r"\b(?:contains?|encloses?|enclosures?|enclosing|over-?approximat\w*|superset)\b")
+
+# an Outputs entry that describes a subset, which an outer result never is
+SUBSET_WORDS = re.compile(r"\b(?:lies in|subset|inner approximation|under-?approximat\w*)\b")
+
+
+def guarantee_issues(path, lines):
+    """The line 'Guarantee: exact | outer | inner': once, after Outputs, never 'exact' for an output
+    described as an enclosure (nor 'outer' as a subset); no 'Differentiable:' line (#428)."""
+    if not applies(path):
+        return []
+    blocks = layout.read_header(lines, "doc" if path.endswith(".py") else "//")
+    if not blocks:
+        return []
+    body, start = blocks[0].texts, blocks[0].start
+    sections = layout.split_blocks(body)
+    issues = [f"line {start + first + 1}: no 'Differentiable:' line: differentiability is measured per operation "
+              "(#428; ops.def for Tensor), never written by hand" for label, first, _ in sections
+              if label == "Differentiable"]
+    found = [(first, body[first].split(":", 1)[1].strip()) for label, first, _ in sections if label == "Guarantee"]
+    if not found:
+        return issues
+    if len(found) > 1:
+        issues.append(f"line {start + found[1][0] + 1}: 'Guarantee:' appears once")
+    # one of the three values, after Outputs, and not contradicting the Outputs entries
+    first, value = found[0]
+    labels = [label for label, _, _ in sections]
+    if value not in GUARANTEES:
+        issues.append(f"line {start + first + 1}: 'Guarantee: {value}' is one of 'exact', 'outer' (the result "
+                      "contains the true set) or 'inner' (it lies in it)")
+    if "Outputs" not in labels or labels.index("Outputs") > labels.index("Guarantee") or any(
+            label in ("Syntax", "Inputs") for label in labels[labels.index("Guarantee"):]):
+        issues.append(f"line {start + first + 1}: 'Guarantee:' follows Outputs, before 'See also'")
+    outputs = " ".join(text for _, text, _ in entries(body, sections, "Outputs"))
+    if value == "exact" and ENCLOSURE_WORDS.search(outputs):
+        issues.append(f"line {start + first + 1}: 'Guarantee: exact', but an output is described as an "
+                      "enclosure: an enclosure is 'outer', never 'exact'")
+    if value == "outer" and SUBSET_WORDS.search(outputs):
+        issues.append(f"line {start + first + 1}: 'Guarantee: outer', but an output is described as a subset")
+    return issues
+
+
+def guarantee_counts():
+    """{value: number of files} of the library files with a 'Guarantee:' line, and the files with a
+    'CORA:' tag that have none yet (the candidates)."""
+    counts, candidates = collections.Counter(), 0
+    for path in library_files():
+        if not path.startswith("src/") or not path.endswith(".cpp"):
+            continue
+        lines = read_lines(path)
+        value = next((line.split(":", 1)[1].strip() for line in lines[:80] if line.startswith("// Guarantee:")), None)
+        if value:
+            counts[value] += 1
+        elif any(line.startswith("// CORA: ") for line in lines[:80]):
+            candidates += 1
+    return counts, candidates
+
+
 # The wording of an interval -----------------------------------------------------------------------
 
 # folders that are exempt until their texts are rewritten
@@ -649,6 +715,12 @@ def write_list(paths):
 
 
 def main(argv):
+    if "--guarantees" in argv:
+        counts, candidates = guarantee_counts()
+        for value in GUARANTEES:
+            print(f"{counts[value]:5d}  Guarantee: {value}")
+        print(f"{sum(counts.values()):5d}  files with a guarantee; {candidates} files with a CORA tag have none yet")
+        return 0
     if "--init" in argv:
         # the files that break a rule
         write_list([p for p in library_files() if file_issues(p, read_lines(p))])

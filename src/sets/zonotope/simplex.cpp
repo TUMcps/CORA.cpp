@@ -13,6 +13,8 @@
 // Outputs:
 //           P - the polytope {x | A x <= b} with n + 1 halfspaces: a simplex that contains Z
 //
+// Guarantee: outer
+//
 // See also: Zonotope::support_function
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

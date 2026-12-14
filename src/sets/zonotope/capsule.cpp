@@ -14,6 +14,8 @@
 //           C - a capsule that contains Z: center and generator are those of the interval enclosure
 //             in the basis B rotated back (n), the radius is that of its capsule ()
 //
+// Guarantee: outer
+//
 // See also: interval, Interval::capsule, Capsule::Capsule
 
 // Authors:       Claude Sonnet 5.5

@@ -13,8 +13,8 @@
 
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/sets/capsule/capsule.h"
 
 #include "cora/global/oracle/polytope.h"

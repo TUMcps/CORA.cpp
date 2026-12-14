@@ -13,6 +13,8 @@
 // Outputs:
 //           P - the same set as {x | C x <= d}
 //
+// Guarantee: exact
+//
 // See also: zono_bundle, Polytope::con_zonotope
 //
 // References:

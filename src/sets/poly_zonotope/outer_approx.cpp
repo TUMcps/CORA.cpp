@@ -24,6 +24,8 @@
 //           S - a polynomial zonotope that contains the set, with the dependent generators that
 //             were not taken and the independent generators (q + n, n)
 //
+// Guarantee: outer
+//
 // See also: reduce, restructure
 
 // Authors:       Claude Sonnet 5.5

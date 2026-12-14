@@ -39,9 +39,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/interval/interval.h"
@@ -84,7 +84,7 @@ Tensor aux_point(oracle::Random &rnd, const Capsule &C, double offset) {
 void aux_inexact_answer() {
     const Capsule C(test::vec({0.0, 1.0}), test::vec({1.0, 2.0}), 0.5);
     const lean::Capsule sent(C);
-    lean::Json answer = sent.to_json();
+    cora::Json answer = sent.to_json();
     const std::string &dtype = sent.dtype();
     const Capsule back = lean::Capsule::from_json(dtype, answer).gather();
     test::check(test::close(back.c(), C.c(), 0) && test::close(back.r(), C.r(), 0),

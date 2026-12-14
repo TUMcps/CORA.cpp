@@ -15,6 +15,8 @@
 // Outputs:
 //           S - the product, exact, of dimension n + n2
 //
+// Guarantee: exact
+//
 // See also: plus
 
 // Authors:       Claude Opus 5.5

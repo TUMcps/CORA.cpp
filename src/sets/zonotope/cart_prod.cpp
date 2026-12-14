@@ -18,6 +18,8 @@
 // Outputs:
 //           Zres - the product, exact, of dimension n + n2 in the order of the operands
 //
+// Guarantee: exact
+//
 // See also: plus, ContSet cart_prod
 
 // Authors:       Claude Opus 5.5

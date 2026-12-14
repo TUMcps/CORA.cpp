@@ -19,6 +19,8 @@
 // Outputs:
 //           Pres - a polytope with at most 2 * order * n rows that contains P
 //
+// Guarantee: outer
+//
 // See also: Polytope::compact, Polytope::support_function
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -17,6 +17,8 @@
 // Outputs:
 //           I - an interval of dimension n that contains S
 //
+// Guarantee: outer
+//
 // See also: support_function, Zonotope::interval_impl
 
 // Authors:       Claude Sonnet 5.5

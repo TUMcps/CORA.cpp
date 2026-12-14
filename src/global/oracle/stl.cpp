@@ -12,7 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/stl.h"
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"

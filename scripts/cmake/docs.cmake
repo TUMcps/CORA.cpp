@@ -8,7 +8,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       10-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -32,6 +32,10 @@ endif()
 
 # what it reads: the public headers, the first comment block of the source files, the bindings
 file(GLOB_RECURSE doc_inputs CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/cora/*.h" "${CMAKE_SOURCE_DIR}/src/*.cpp")
+# and the examples, which the records name where they use a function
+file(GLOB doc_examples CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/examples/cpp/example_*.cpp"
+     "${CMAKE_SOURCE_DIR}/examples/python/example_*.py")
+list(APPEND doc_inputs ${doc_examples})
 set(doc_files "${generated_dir}/global/doc_records.cpp" "${generated_dir}/global/python/docstrings.h"
               "${generated_dir}/global/python/docstrings.cpp" "${generated_dir}/documented_names.txt")
 add_custom_command(OUTPUT ${doc_files}

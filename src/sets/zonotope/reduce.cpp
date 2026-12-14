@@ -16,6 +16,8 @@
 // Outputs:
 //           Zred - a zonotope that contains Z; Z itself if it has few enough generators
 //
+// Guarantee: outer
+//
 // See also: interval, plus
 //
 // References:

@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -47,6 +47,15 @@ bool has_page(const std::string &name);
 /// ("Zonotope.mtimes" is "Zonotope.operator*"), a free function ("ContSet.plus" is "plus"), a
 /// base's member, else the class of a member without a page; "" if help has none.
 std::string documented_name(const std::string &call);
+
+/// The classes that the overview of help lists for a module, and a group of dynamics if given.
+std::vector<std::string> overview_classes(const std::string &module, const std::string &group);
+
+/// The free functions of the settings that the overview of help lists.
+std::vector<std::string> overview_settings();
+
+/// The built-in algorithms that the overview of help lists (the structs of `alg`).
+std::vector<std::string> overview_algorithms();
 
 /// The modules that help knows: "sets", "dynamics", "dynamics.alg", ...
 std::vector<std::string> modules();
@@ -89,6 +98,15 @@ std::vector<Choice> group_entries(const Resolved &what, const std::string &group
 
 /// The table of choices (help.h), its errors naming `who` ("cora.help", "cora::choices").
 Choices choices_for(const std::string &name, const std::string &argument, const std::string &who);
+
+/// The type of an option as the language spells it ("float" is double in C++).
+std::string option_type(const std::string &type, Language language);
+
+/// The default of an option as the language writes it; "required" if it must be given.
+std::string option_default(const OptionInfo &option, Language language);
+
+/// The call that chooses an entry of a table, in the language.
+std::string choice_call(const Choice &choice, Language language);
 
 /// The name of help in a language, "cora.help" or "cora::help", as its errors begin.
 std::string help_name(Language language);

@@ -7,7 +7,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -18,6 +18,8 @@ include(CMakePackageConfigHelpers)
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/include/cora" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
         FILES_MATCHING PATTERN "*.h" PATTERN "*.def")
 install(FILES "${CMAKE_BINARY_DIR}/include/cora/config.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/cora")
+# the guide for AI assistants, generated from the help registry (scripts/gen_agents_guide.py)
+install(FILES "${CMAKE_SOURCE_DIR}/AGENTS.md" DESTINATION "${CMAKE_INSTALL_DATADIR}/cora")
 install(TARGETS cora cora_flags EXPORT CORATargets
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
         INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")

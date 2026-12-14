@@ -32,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -344,6 +344,26 @@ std::string aux_table_page(const std::string &name, const std::string &argument,
 
 
 // ===========================================  MAIN  =========================================== //
+
+namespace detail {
+
+std::vector<std::string> overview_classes(const std::string &module, const std::string &group) {
+    // 1. result: the classes that the overview lists for the module and group
+    return aux_classes(module, group);
+}
+
+std::vector<std::string> overview_settings() {
+    // 1. result: the free functions of the settings that the overview lists
+    return aux_settings();
+}
+
+std::vector<std::string> overview_algorithms() {
+    // 1. result: the built-in algorithms that the overview lists
+    detail::load_registries();
+    return aux_algorithms();
+}
+
+} // namespace detail
 
 std::string help_text(const std::string &name, const std::string &argument,
                       const std::string &entry, Language language, std::size_t width) {

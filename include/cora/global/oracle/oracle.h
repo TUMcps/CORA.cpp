@@ -24,7 +24,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 
 #include <string>
 

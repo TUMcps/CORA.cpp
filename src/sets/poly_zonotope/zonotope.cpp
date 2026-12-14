@@ -15,6 +15,8 @@
 //           Z - the enclosing zonotope, with the center c plus the constants plus half of each
 //             even generator, and the remaining generators (h' + q, n)
 //
+// Guarantee: outer
+//
 // See also: interval, reduce
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

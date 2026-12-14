@@ -18,6 +18,8 @@
 // Outputs:
 //           I - an interval that holds the set; empty if a pass proves the constraints infeasible
 //
+// Guarantee: outer
+//
 // See also: interval, cut, approximate_bounds
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

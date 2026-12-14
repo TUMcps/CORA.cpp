@@ -19,6 +19,8 @@
 // Outputs:
 //           R - the minimum-volume ellipsoid that contains E and the second set
 //
+// Guarantee: outer
+//
 // See also: Zonotope::enclose, intersect
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

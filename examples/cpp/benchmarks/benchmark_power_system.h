@@ -214,8 +214,8 @@ class PowerSystemData {
   public:
     explicit PowerSystemData(const Json &json) {
         // the equations, the sizes, the buses and the voltages of each case
-        for (const Json &m : json["models"].array) {
-            PowerSystemCase c{m["name"].string,
+        for (const Json &m : json["models"].items) {
+            PowerSystemCase c{m["name"].text,
                               m["states"].integer(),
                               m["inputs"].integer(),
                               m["constraints"].integer(),
@@ -224,11 +224,11 @@ class PowerSystemData {
                               {},
                               {}};
             // the equations as text
-            for (const Json &e : m["dyn"].array) {
-                c.dyn.push_back(e.string);
+            for (const Json &e : m["dyn"].items) {
+                c.dyn.push_back(e.text);
             }
-            for (const Json &e : m["con"].array) {
-                c.con.push_back(e.string);
+            for (const Json &e : m["con"].items) {
+                c.con.push_back(e.text);
             }
             const Json &b = m["bus"];
             for (const auto &[key, set] :
@@ -237,12 +237,12 @@ class PowerSystemData {
                   {"slack", &c.bus.slack},
                   {"input", &c.bus.input},
                   {"fault", &c.bus.fault}}) {
-                for (const Json &v : b[key].array) {
+                for (const Json &v : b[key].items) {
                     set->push_back(static_cast<int>(v.integer()));
                 }
             }
-            for (const Json &v : m["VM"].array) {
-                c.VM.push_back(v.number);
+            for (const Json &v : m["VM"].items) {
+                c.VM.push_back(v.number());
             }
             cases_.push_back(std::move(c));
         }
@@ -285,7 +285,7 @@ inline PowerSystemData load_power_system() {
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")
                                    ? std::getenv("CORACPP_BENCHMARK_DATA")
                                    : CORACPP_BENCHMARK_DATA;
-    return PowerSystemData(JsonParser(read_file(folder + "/TSPS25.json")).parse());
+    return PowerSystemData(Json::parse(read_file(folder + "/TSPS25.json")));
 }
 
 

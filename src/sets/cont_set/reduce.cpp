@@ -18,6 +18,8 @@
 // Outputs:
 //           R - a set that contains S, in the class of S
 //
+// Guarantee: outer
+//
 // See also: Interval::reduce, Zonotope::reduce
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

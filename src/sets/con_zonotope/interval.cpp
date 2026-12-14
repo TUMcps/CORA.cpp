@@ -13,6 +13,8 @@
 // Outputs:
 //           I - the smallest interval that contains the set
 //
+// Guarantee: outer
+//
 // See also: center, Zonotope::interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

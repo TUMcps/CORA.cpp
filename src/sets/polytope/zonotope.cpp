@@ -20,6 +20,8 @@
 // Outputs:
 //           Z - a zonotope that contains the set
 //
+// Guarantee: outer
+//
 // See also: Polytope::zono_bundle, Polytope::ellipsoid, Polytope::interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -31,6 +31,8 @@
 // Outputs:
 //           cZu - a constrained zonotope without constraints that contains the union
 //
+// Guarantee: outer
+//
 // See also: rescale, Zonotope::unite
 //
 // References:

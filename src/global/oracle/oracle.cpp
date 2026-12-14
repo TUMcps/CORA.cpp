@@ -13,7 +13,7 @@
 
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/error.h"
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/settings.h"
 
 #include <cstdio>

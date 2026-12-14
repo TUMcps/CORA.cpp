@@ -17,6 +17,8 @@
 // Outputs:
 //           R - a set of the class of S1 that contains S1 and S2
 //
+// Guarantee: outer
+//
 // See also: convex_hull, Interval::enclose, Zonotope::enclose
 
 // Authors:       Claude Sonnet 5.5

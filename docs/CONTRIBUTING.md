@@ -41,6 +41,7 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      line and the description (at most 12 lines of prose). The sections follow, each after an empty
      line: `Syntax`, `Inputs`, `Outputs` (a label stands on its own line, no space after it; its
      content starts on the next line, indented by 10 spaces, one line per form and per parameter),
+     the optional `Guarantee: exact | outer | inner` (one line after the label, below),
      `See also: a, b` (one line after the label), and the optional `References` (the label alone,
      the papers numbered `   [1] A. Author et al. "Title", Venue Year`, at most 3 lines each; a
      file whose CORA original cites papers has the block, or `References: none (reason)` when none
@@ -49,6 +50,14 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      `scripts/ci/cora_references.py <CORA>`, compared with `--check`). Other sections (`Options`, ...) follow
      the rule of `Syntax`; there is no `Operations:` section (the declarations and the file names say it).
      The docstring ends after `See also` or `References`.
+   - `Guarantee:` says how the result of a set operation relates to the true set in exact
+     arithmetic: `exact` (equal to it), `outer` (contains it, an enclosure) or `inner` (lies in it);
+     rounding is not part of it. Write it only where the code establishes it for every form and
+     method of the file (a CORALean `_exact` theorem for `exact`); leave it out otherwise. An
+     enclosure is never `exact`: `scripts/ci/docstring_rules.py` refuses `exact` where an output is
+     described as containing the set, and `--guarantees` counts the tags. Differentiability is
+     measured (#428; `ops.def` for Tensor), never a hand-written `Differentiable:` line.
+     `help()` shows the line, `help_json` gives it as the field `guarantee`.
    - the `Syntax` block lists every overload, one line per form. The first overload drops its optional
      arguments in turn (the shortest form first); a further overload with the same optional arguments
      has one line, the full call. Every optional argument says `optional` in its entry under `Inputs`, with
@@ -692,6 +701,11 @@ a comment in the code recompiles nothing:
 | `global/doc_records.cpp` | the records of `help`: every documented class, constructor, method, property, operator and free function with its comment, module, base classes and the documentation block of its source file (`src/global/doc_index.h` declares them) | the library |
 | `global/python/docstrings.{h,cpp}` | the constants `docs::<Class>_<name>` that the bindings use | the Python module |
 | `documented_names.txt` | the qualified names that have a comment | read by the tests |
+
+Each record also carries the parts of its block as JSON (summary, description, syntax, inputs with their
+values and fields, outputs, guarantee, see also, references, the CORA tags of its file and the examples
+that use it), which `help_json` (`src/global/help_json.cpp`) returns with the choices of the registries;
+the binary carries it, so an installation without sources answers.
 
 The program reads the comment format that the checks above enforce, not C++: a `///` block directly above a
 declaration (or `///<` after it, which wins), the access labels of a class, the namespaces, and the file

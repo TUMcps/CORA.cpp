@@ -18,6 +18,8 @@
 // Outputs:
 //           Zred - a zonotope that contains Z
 //
+// Guarantee: outer
+//
 // See also: reduce
 //
 // References:

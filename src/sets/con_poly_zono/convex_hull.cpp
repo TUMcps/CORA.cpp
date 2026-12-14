@@ -17,6 +17,8 @@
 //           S - a set that contains the convex hull; Error::dimension_mismatch if the dimensions
 //             differ
 //
+// Guarantee: outer
+//
 // See also: linear_combination
 
 // Authors:       Claude Opus 5.5

@@ -13,6 +13,8 @@
 // Outputs:
 //           I - an interval of dimension n that contains the set
 //
+// Guarantee: outer
+//
 // See also: zonotope
 
 // Authors:       Claude Sonnet 5.5

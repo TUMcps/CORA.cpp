@@ -321,6 +321,22 @@ Choices choices(const std::string &name, const std::string &argument) {
 }
 
 namespace detail {
+// Entry parts -------------------------------------------------------------------------------------
+
+std::string option_type(const std::string &type, Language language) {
+    // 1. result: the registry's spelling, C++'s where it differs
+    return aux_type(type, language);
+}
+
+std::string option_default(const OptionInfo &option, Language language) {
+    // 1. result: "required", or the default as the language writes it
+    return aux_default(option, language);
+}
+
+std::string choice_call(const Choice &choice, Language language) {
+    // 1. result: the call that chooses the entry
+    return aux_calls(choice, language);
+}
 
 Choices choices_for(const std::string &name, const std::string &argument, const std::string &who) {
     // 1. the name in the forms help takes

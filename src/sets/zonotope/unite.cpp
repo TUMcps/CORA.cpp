@@ -31,6 +31,8 @@
 // Outputs:
 //           Zu - a zonotope that contains the union
 //
+// Guarantee: outer
+//
 // See also: enclose, convex_hull, reduce
 //
 // References:

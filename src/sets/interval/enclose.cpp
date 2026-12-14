@@ -13,6 +13,8 @@
 // Outputs:
 //           R - the smallest interval that contains I and I2, as convex_hull
 //
+// Guarantee: outer
+//
 // See also: convex_hull
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
