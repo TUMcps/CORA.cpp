@@ -828,7 +828,7 @@ Three tiers (`.github/workflows/`); the one check to require in the ruleset is `
 - **The merge queue** (`ci.yml` again, the full set, once per merge): on the tree that lands, `checks`, `tidy`
   (clang-tidy on the changed sources), `linux-core` and `linux-python` (every test of those labels, one step per
   label, with the CORALean oracle; `linux-core` in four shards balanced by `scripts/ci/test_times.txt`, which
-  `scripts/ci/shard_tests.py --update <ctest logs>` refreshes), `torch-syntax`, `line-coverage` (the lines the change adds) and
+  `scripts/ci/shard_tests.py --update <ctest logs>` refreshes), `torch-syntax`, `line-coverage` (the lines the change adds; four shards, united by one job) and
   `instructions` (fails when a micro-benchmark of `tests/performance/micro` runs more than 3% more instructions than
   at the base commit); `ci-gate` waits for all of them, and a failure takes the pull request out of the queue. A
   documentation-only change skips the builds. `backend-torch` and `gradcheck` (job `torch-tests`), the Python tests on

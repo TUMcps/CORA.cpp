@@ -97,8 +97,9 @@ jobs:
         with:
           key: ${{ inputs.preset }}-${{ inputs.os }}${{ inputs.ccache_key }}
           variant: ${{ runner.os == 'Windows' && 'sccache' || 'ccache' }}
-          # a torch build's objects need about 1.5 GB; at the default 500 MB the cache held 2% of them
-          max-size: 2G
+          # a torch build's objects need about 1.5 GB; at the default 500 MB the cache held 2% of them.
+          # sccache (Windows) sat at 2 GB, its cap (SCCACHE_CACHE_SIZE, which this sets): 4 GB there
+          max-size: ${{ runner.os == 'Windows' && '4G' || '2G' }}
           # saved on main only (cache.yml after every merge, the nightly): every save is a new timestamped
           # entry, and the PR entries had pushed the repository past GitHub's 10 GB cache limit; pull
           # requests and the merge queue restore main's newest entry

@@ -1,4 +1,4 @@
-# line-coverage - line coverage of src/ and include/ by the unit and the oracle tests (called by ci.yml, nightly.yml)
+# line-coverage - line coverage of src/ and include/ by the unit and the oracle tests (called by ci.yml, nightly.yml, cache.yml)
 #
 # With `base` (the merge queue) only the change is measured: the translation units that are or include a
 # changed C++ file (scripts/ci/affected_tests.py --units) are compiled with gcov counters at -O0 into the
@@ -10,6 +10,13 @@
 # and combined; with `ratchet` the totals must not fall below docs/coverage/lines.json and the global floors (lines.py: the
 # library 90%, without src/global/oracle/ 90% by the unit suite, each file 70% but the listed exceptions) must hold. The benchmarks and
 # the examples are not measured.
+#
+# Four shards (scripts/ci/shard_tests.py, balanced by scripts/ci/test_times.txt) each build the library and
+# their share of the test programs, run their share and upload what lines.py read; the job `line-coverage`
+# unites them (a line is executed if any shard ran it, as in one build) and runs the checks: ci-gate waits
+# for it. With `warm` (cache.yml, after every merge) one job only builds the preset `coverage` and saves
+# its compiler cache for the shards, so a change that leaves the preprocessed sources alone (CMake, CI)
+# compiles nothing.
 
 name: line-coverage
 
@@ -29,21 +36,29 @@ on:
         description: compare the totals with docs/coverage/lines.json and check the global floors (the nightly only)
         type: boolean
         default: false
+      warm:
+        description: only build the preset coverage and save its compiler cache (cache.yml, on main), no tests
+        type: boolean
+        default: false
 
 jobs:
-  line-coverage:
+  # what to measure: the changed translation units and the affected tests, or everything
+  select:
     runs-on: ubuntu-24.04
-    env:
-      CORACPP_REQUIRE_ORACLE: 1
+    outputs:
+      units: ${{ steps.select.outputs.units }}
+      tests: ${{ steps.select.outputs.tests }}
+      preset: ${{ steps.select.outputs.preset }}
+      shards: ${{ steps.select.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # what to measure: the changed translation units and the affected tests, or everything
       - name: select
         id: select
         env:
           BASE: ${{ inputs.base }}
+          WARM: ${{ inputs.warm }}
         run: |
           if [ -n "$BASE" ]; then
             units=$(python3 scripts/ci/affected_tests.py --units "$BASE" HEAD)
@@ -52,29 +67,43 @@ jobs:
             units=ALL; tests=ALL
           fi
           if [ "$units" = ALL ]; then preset=coverage; else preset=core; fi
+          if [ "$WARM" = true ]; then shards='["1/1"]'; else shards='["1/4", "2/4", "3/4", "4/4"]'; fi
           echo "units: $units"
           echo "tests: $tests"
-          { echo "units=$units"; echo "tests=$tests"; echo "preset=$preset"; } >> "$GITHUB_OUTPUT"
+          { echo "units=$units"; echo "tests=$tests"; echo "preset=$preset"; echo "shards=$shards"; } >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: select
+    if: needs.select.outputs.units != 'NONE'
+    name: shard (${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.select.outputs.shards) }}
+    env:
+      CORACPP_REQUIRE_ORACLE: 1
+      PRESET: ${{ needs.select.outputs.preset }}
+    steps:
+      - uses: actions/checkout@v7
       # the changed units reuse linux-core's cache (the same flags for every other object); the full
-      # measurement has its own, saved on main only (the nightly): every save is a new timestamped entry,
-      # and the PR entries had pushed the repository past GitHub's 10 GB cache limit
+      # measurement has its own, saved by the warm-up on main only (cache.yml): every save is a new
+      # timestamped entry, and the PR entries had pushed the repository past GitHub's 10 GB cache limit
       - uses: hendrikmuhs/ccache-action@v1.2.24
         continue-on-error: true
         with:
-          key: ${{ steps.select.outputs.preset == 'core' && 'core-ubuntu-24.04' || 'line-coverage' }}
-          max-size: ${{ steps.select.outputs.preset == 'core' && '2G' || '750M' }}
-          save: ${{ github.ref == 'refs/heads/main' && steps.select.outputs.preset == 'coverage' }}
+          key: ${{ needs.select.outputs.preset == 'core' && 'core-ubuntu-24.04' || 'line-coverage' }}
+          max-size: ${{ needs.select.outputs.preset == 'core' && '2G' || '750M' }}
+          save: ${{ github.ref == 'refs/heads/main' && inputs.warm }}
       # the oracle archive (about 50 MB), fetched once per pinned version
       - uses: actions/cache@v4
         with:
-          path: build/${{ steps.select.outputs.preset }}/coralean
+          path: build/${{ needs.select.outputs.preset }}/coralean
           key: coralean-${{ hashFiles('scripts/coralean.cmake') }}
       - name: configure
-        if: steps.select.outputs.units != 'NONE'
         env:
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
-          PRESET: ${{ steps.select.outputs.preset }}
-          UNITS: ${{ steps.select.outputs.units }}
+          UNITS: ${{ needs.select.outputs.units }}
         run: |
           if [ "$PRESET" = core ]; then
             cmake --preset core -G Ninja -DCORACPP_NATIVE=OFF -DCORACPP_ORACLE=DOWNLOAD \
@@ -82,38 +111,59 @@ jobs:
           else
             cmake --preset coverage -G Ninja -DCORACPP_ORACLE=DOWNLOAD
           fi
-      # the test programs of the two suites (the affected ones) only: the examples and the benchmarks are
-      # not built
+      # the shard's test programs of the two suites (of the affected tests) only: the examples and the
+      # benchmarks are not built
       - name: build
-        if: steps.select.outputs.units != 'NONE'
         env:
-          PRESET: ${{ steps.select.outputs.preset }}
-          TESTS: ${{ steps.select.outputs.tests }}
+          SHARD: ${{ matrix.shard }}
+          TESTS: ${{ needs.select.outputs.tests }}
         run: |
-          python3 scripts/ci/shard_tests.py --build "build/$PRESET" --shard 1/1 --labels "unit oracle" --tests "$TESTS" \
+          python3 scripts/ci/shard_tests.py --build "build/$PRESET" --shard "$SHARD" --labels "unit oracle" --tests "$TESTS" \
             --names names.txt --programs programs.txt
           if [ -s programs.txt ]; then cmake --build "build/$PRESET" --parallel "$(nproc)" --target $(tr '\n' ' ' < programs.txt); fi
+      # a shard without tests (few affected ones) writes files without lines
       - name: unit
-        if: steps.select.outputs.units != 'NONE'
+        if: ${{ !inputs.warm }}
         run: |
           mkdir -p cov
-          python3 scripts/coverage/lines.py run --build-dir build/${{ steps.select.outputs.preset }} --suite unit \
-            --names names.txt --out cov/unit.json
+          python3 scripts/coverage/lines.py run --build-dir "build/$PRESET" --suite unit --names names.txt \
+            --out "cov/unit-${{ strategy.job-index }}.json"
       - name: oracle
-        if: steps.select.outputs.units != 'NONE'
+        if: ${{ !inputs.warm }}
         run: |
-          python3 scripts/coverage/lines.py run --build-dir build/${{ steps.select.outputs.preset }} --suite oracle \
-            --names names.txt --out cov/oracle.json
+          python3 scripts/coverage/lines.py run --build-dir "build/$PRESET" --suite oracle --names names.txt \
+            --out "cov/oracle-${{ strategy.job-index }}.json"
+      - if: ${{ !inputs.warm }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: line-coverage-${{ strategy.job-index }}
+          path: cov/*.json
+          retention-days: 3
+
+  # the shards united (lines.py reads every file of a suite as one): the report, the lines that the
+  # change adds, the ratchet. A failed shard skips it, which fails the workflow.
+  line-coverage:
+    needs: [select, shard]
+    if: ${{ !inputs.warm && needs.select.outputs.units != 'NONE' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: line-coverage-*
+          path: cov
+          merge-multiple: true
       - name: report
-        if: ${{ !cancelled() && steps.select.outputs.units != 'NONE' }}
-        run: python3 scripts/coverage/lines.py report cov/unit.json cov/oracle.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/coverage/lines.py report cov/unit-*.json cov/oracle-*.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: the lines that the change adds
-        if: ${{ inputs.base != '' && steps.select.outputs.units != 'NONE' }}
-        run: python3 scripts/coverage/lines.py changed cov/unit.json cov/oracle.json --base "${{ inputs.base }}" --min "${{ inputs.min }}"
+        if: ${{ !cancelled() && inputs.base != '' }}
+        run: python3 scripts/coverage/lines.py changed cov/unit-*.json cov/oracle-*.json --base "${{ inputs.base }}" --min "${{ inputs.min }}"
       - name: the ratchet and the global floors
-        if: ${{ inputs.ratchet }}
-        run: python3 scripts/coverage/lines.py ratchet cov/unit.json cov/oracle.json
-      - if: ${{ !cancelled() && steps.select.outputs.units != 'NONE' }}
+        if: ${{ !cancelled() && inputs.ratchet }}
+        run: python3 scripts/coverage/lines.py ratchet cov/unit-*.json cov/oracle-*.json
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: line-coverage

@@ -5,7 +5,7 @@
 # widely included header (98% misses in the torch tests' build). This workflow builds, but does not
 # test, what the pull-request jobs build, on every push to main.
 #
-# See also: build.yml, ci.yml, nightly.yml
+# See also: build.yml, ci.yml, line-coverage.yml, nightly.yml
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
@@ -63,6 +63,12 @@ jobs:
       oracle: true
       labels: ""
       build_targets: python
+
+  # the preset `coverage` of the merge queue's `line-coverage` shards (its own compiler cache), built only
+  line-coverage:
+    uses: ./.github/workflows/line-coverage.yml
+    with:
+      warm: true
 
   # the two libraries of the merge queue's `instructions` job (the commit and its parent, in the same
   # directories, so the compiler cache hits), without valgrind and without comparing
