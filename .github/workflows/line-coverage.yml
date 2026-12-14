@@ -7,7 +7,8 @@
 # change to shared code (ALL) measures everything as below. Without `base` (the nightly, `ratchet`) the
 # preset `coverage` (GCC --coverage, -O0) builds the test programs of the labels unit and oracle;
 # scripts/coverage/lines.py runs each label on its own, reads the counters with gcov and reports per suite
-# and combined; with `ratchet` the totals must not fall below docs/coverage/lines.json. The benchmarks and
+# and combined; with `ratchet` the totals must not fall below docs/coverage/lines.json and the global floors (lines.py: the
+# library 90%, without src/global/oracle/ 90% by the unit suite, each file 70% but the listed exceptions) must hold. The benchmarks and
 # the examples are not measured.
 
 name: line-coverage
@@ -25,7 +26,7 @@ on:
         type: string
         default: "90"
       ratchet:
-        description: compare the totals with docs/coverage/lines.json
+        description: compare the totals with docs/coverage/lines.json and check the global floors (the nightly only)
         type: boolean
         default: false
 
@@ -109,7 +110,7 @@ jobs:
       - name: the lines that the change adds
         if: ${{ inputs.base != '' && steps.select.outputs.units != 'NONE' }}
         run: python3 scripts/coverage/lines.py changed cov/unit.json cov/oracle.json --base "${{ inputs.base }}" --min "${{ inputs.min }}"
-      - name: the ratchet
+      - name: the ratchet and the global floors
         if: ${{ inputs.ratchet }}
         run: python3 scripts/coverage/lines.py ratchet cov/unit.json cov/oracle.json
       - if: ${{ !cancelled() && steps.select.outputs.units != 'NONE' }}

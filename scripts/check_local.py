@@ -11,7 +11,8 @@ Steps:
                     `benchmark`; --full: the whole selection
           tidy      clang-tidy on the changed sources, whole files (check_quality.py tidy)
           shadow    the changed .cpp files with -fsyntax-only -Wshadow: "shadows a member" is an error on Windows CI
-          coverage  only with --coverage: the lines the change adds (lines.py changed) and the global floors (#560)
+          coverage  only with --coverage: the lines the change adds (lines.py changed) and the global
+                    floors of the nightly (lines.py ratchet, #560)
 
 Options:
           --skip STEP skips a step (or one named check of `checks`); --only STEP runs just that step.
@@ -21,7 +22,7 @@ Options:
 Output:
           one line per step, OK or FAIL with the output of what failed. A missing tool or build folder is a
           FAIL with the command that fixes it, never a silent pass. What only CI runs: the full suite, the
-          global coverage floors (nightly), the other platforms (docs/CONTRIBUTING.md, "Before you push").
+          other platforms (docs/CONTRIBUTING.md, "Before you push").
 
 Exit code:
           0 if every step ran and passed, else 1.
@@ -287,9 +288,12 @@ def step_shadow(args):
 
 
 def coverage_global(args, measured):
-    """The global floors of #560 (the total, the total without the oracle client, each file) on the measured
-    suites, [(label, ok, output)]. The hook for #560: nothing is checked until lines.py has the floors."""
-    return []
+    """The global floors of #560 (the library 90%, the library without the oracle client 90% by the unit suite,
+    each file 70% but the listed exceptions) on the measured suites, [(label, ok, output)]: lines.py ratchet,
+    the nightly's check. The suites are measured on the whole build anyway, so this costs no more time."""
+    lines = [sys.executable, os.path.join(ROOT, "scripts", "coverage", "lines.py")]
+    ok, output = run([*lines, "ratchet", *measured])
+    return [("coverage: the global floors (nightly)", ok, output)]
 
 
 def step_coverage(args):

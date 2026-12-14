@@ -1,10 +1,18 @@
 {
  "combined": {
-  "percent": 95.55,
-  "thin_percent": 2.0
+  "percent": 96.01,
+  "thin_percent": 0.67
+ },
+ "exceptions": {
+  "src/dynamics/algorithms/nonlinear_arx_identify.cpp": 60.0,
+  "src/dynamics/nonlinear_sys/dynamics_columns.cpp": 36.36,
+  "src/dynamics/nonlinear_sys/validate_point.cpp": 61.53,
+  "src/global/tensor/ops.cpp": 35.0,
+  "src/sets/interval/private/priv_check_domain.cpp": 66.66,
+  "src/sets/polytope/constraints.cpp": 63.63
  },
  "unit": {
-  "percent": 88.43,
-  "thin_percent": 5.99
+  "percent": 89.77,
+  "thin_percent": 4.22
  }
 }

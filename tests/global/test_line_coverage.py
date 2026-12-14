@@ -7,7 +7,9 @@ Checks:
           gcov JSON gives executable and executed lines of src/ and include/ only; a line is executed
           if one suite ran it; the lines a branch adds are counted against the covered ones; the
           ratchet fails below the baseline and only raises it; a change passes with 90% of its added lines covered
-          or with at most 3 of them not covered (#560).
+          or with at most 3 of them not covered (#560); the global floors (the library, the library without the oracle
+          client by the unit suite alone, each file) pass and fail, a listed exception may only rise or leave
+          the list, a new file below 70% fails (#560).
 
 Exit code:
           0 if all pass.
@@ -15,7 +17,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       16-November-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -112,6 +114,93 @@ class Lines(unittest.TestCase):
             self.assertEqual(json.loads(lines.BASELINE.read_text())["unit"]["percent"], 80.0)
         finally:
             lines.BASELINE = saved
+
+
+def lines_of(count, executed):
+    """(executable, executed) of a file with `count` lines of which the first `executed` ran."""
+    numbers = list(range(1, count + 1))
+    return numbers, numbers[:executed]
+
+
+class Floors(unittest.TestCase):
+    def test_the_library_floor_passes_and_fails(self):
+        self.assertEqual(lines.floor_failures({"unit": {"src/a.cpp": lines_of(100, 90)}}, {}), [])
+        failed = lines.floor_failures({"unit": {"src/a.cpp": lines_of(100, 89)}}, {})
+        self.assertEqual(len(failed), 2)  # the unit suite alone is the whole library here
+        # the oracle suite closes the gap of the unit suite: the library by both suites passes
+        both = {"unit": {"src/a.cpp": lines_of(100, 85), "src/global/oracle/o.cpp": lines_of(100, 0)},
+                "oracle": {"src/a.cpp": lines_of(100, 85), "src/global/oracle/o.cpp": lines_of(100, 100)}}
+        failed = lines.floor_failures(both, {})
+        self.assertEqual(len(failed), 1)
+        self.assertIn("without src/global/oracle/", failed[0])
+
+    def test_the_unit_floor_excludes_the_oracle_client(self):
+        # the client is unexecuted by the unit suite, everything else is at 90%: the floor holds
+        unit = {"src/a.cpp": lines_of(100, 90), "src/global/oracle/o.cpp": lines_of(100, 0)}
+        self.assertEqual(lines.floor_failures({"unit": unit, "oracle": {"src/global/oracle/o.cpp": lines_of(100, 100)}},
+                                              {"src/global/oracle/o.cpp": 0}), [])
+        # one line fewer outside the client fails it, whatever the oracle suite runs
+        unit["src/a.cpp"] = lines_of(100, 89)
+        oracle = {"src/a.cpp": lines_of(100, 100), "src/global/oracle/o.cpp": lines_of(100, 100)}
+        failed = lines.floor_failures({"unit": unit, "oracle": oracle}, {})
+        self.assertEqual(len(failed), 1)
+        self.assertIn("the unit tests", failed[0])
+
+    def test_a_file_floor_passes_and_fails(self):
+        big = {"src/big.cpp": lines_of(1000, 1000)}
+        self.assertEqual(lines.floor_failures({"unit": {**big, "src/a.cpp": lines_of(10, 7)}}, {}), [])
+        failed = lines.floor_failures({"unit": {**big, "src/a.cpp": lines_of(10, 6)}}, {})
+        self.assertEqual(len(failed), 1)
+        self.assertIn("a new file below 70%", failed[0])
+        # a file of fewer than 10 lines is never thin
+        self.assertEqual(lines.floor_failures({"unit": {**big, "src/a.cpp": lines_of(9, 0)}}, {}), [])
+
+    def test_the_file_floor_counts_both_suites(self):
+        suites = {"unit": {"src/big.cpp": lines_of(1000, 1000), "src/a.cpp": lines_of(10, 5)},
+                  "oracle": {"src/a.cpp": ([*range(1, 11)], [6, 7, 8, 9])}}
+        self.assertEqual(lines.floor_failures(suites, {}), [])
+
+    def test_an_exception_may_rise_but_never_fall(self):
+        big = {"src/big.cpp": lines_of(1000, 1000)}
+        exceptions = {"src/a.cpp": 50.0}
+        for executed, ok in ((5, True), (6, True), (7, True), (4, False), (0, False)):
+            failed = lines.floor_failures({"unit": {**big, "src/a.cpp": lines_of(10, executed)}}, exceptions)
+            self.assertEqual(failed == [], ok, (executed, failed))
+        # a file that is not listed is new
+        self.assertTrue(lines.floor_failures({"unit": {**big, "src/b.cpp": lines_of(10, 4)}}, exceptions))
+
+    def test_the_ratchet_holds_the_floors_and_update_shrinks_the_exceptions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            saved, lines.BASELINE = lines.BASELINE, root / "lines.json"
+            try:
+                def measure(a_executed):
+                    files = {"src/big.cpp": lines_of(1000, 1000), "src/a.cpp": lines_of(10, a_executed)}
+                    data = root / "unit.json"
+                    data.write_text(json.dumps({"suite": "unit", "files": {n: {"executable": a, "executed": b}
+                                                                           for n, (a, b) in files.items()}}),
+                                    encoding="utf-8")
+                    return argparse.Namespace(files=[str(data)], update=False)
+
+                def exceptions():
+                    return json.loads(lines.BASELINE.read_text())["exceptions"]
+
+                # no baseline yet: the floors hold nevertheless, and the first update lists the thin file
+                self.assertEqual(lines.command_ratchet(measure(5)), 1)
+                lines.command_ratchet(argparse.Namespace(**{**vars(measure(5)), "update": True}))
+                self.assertEqual(exceptions(), {"src/a.cpp": 50.0})
+                self.assertEqual(lines.command_ratchet(measure(5)), 0)
+                self.assertEqual(lines.command_ratchet(measure(3)), 1)
+                # a rise is kept, a fall back to the old value then fails
+                lines.command_ratchet(argparse.Namespace(**{**vars(measure(6)), "update": True}))
+                self.assertEqual(exceptions(), {"src/a.cpp": 60.0})
+                self.assertEqual(lines.command_ratchet(measure(5)), 1)
+                # above 70% the file leaves the list, and a later fall is a new file below the floor
+                lines.command_ratchet(argparse.Namespace(**{**vars(measure(8)), "update": True}))
+                self.assertEqual(exceptions(), {})
+                self.assertEqual(lines.command_ratchet(measure(6)), 1)
+            finally:
+                lines.BASELINE = saved
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
