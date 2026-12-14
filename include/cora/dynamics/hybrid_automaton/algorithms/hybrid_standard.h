@@ -1,0 +1,105 @@
+// hybrid_standard - the "standard" algorithm of HybridAutomaton::reach
+//
+// In each location the algorithm of its flow runs step by step until the sets leave the invariant,
+// then every hit guard is intersected and the jump taken. flow chooses that algorithm like any
+// other, .flow = {alg::Linearization{.tensor_order = 3}}: one for all locations or one per
+// location, built-in or one's own, as long as it goes step by step (flow.h); without one, each
+// location runs the default of its class, alg::Standard for a LinearSys, alg::LinParamStandard
+// and alg::Linearization with taylor_terms 10 for a LinParamSys and a NonlinearSys. The flow
+// takes the step size of its location, time_step; its own field time_step stays unset or equal.
+// guard_intersect chooses how the guards are intersected. Choose it for every hybrid automaton:
+// it is the one algorithm.
+//
+// Syntax:
+//           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}});
+//           sys.reach(problem, alg::HybridStandard{.time_step = {0.01}, .flow = {flow}});
+//
+// Options:
+//           time_step - one step size, or one per location, required; each positive and finite;
+//             required
+//           flow - the algorithm of the flows: none (the default of each class), one for all
+//             locations, or one per location; default: []
+//           guard_intersect - how the guards are intersected; default: ZonoGirard{}
+//           check_flow - drop the sets whose flow cannot cross a guard; default: true
+//           time_point_swap - a lone hit of a hyperplane takes the next time point; default: true
+//           check_flow_certified - a LinearSys flow: the certified flow check (the guard normal
+//             oriented by an invariant row, a set dropped only where the flow is certified inward);
+//             default: true
+//
+// See also: hybrid_automaton.h, flow.h, standard.h, linearization.h
+//
+// References: none (the guard intersections cite their papers)
+
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Written:       02-November-2026
+// Last update:   11-December-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@hybridAutomaton/reach.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/flow.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/guard_intersect.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
+#include "cora/global/options.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <tuple>
+#include <variant>
+#include <vector>
+
+namespace cora::dynamics::alg {
+/// The reach of a hybrid automaton with the algorithm "standard": in each location the algorithm
+/// of its flow until the sets leave the invariant, then one jump per hit guard.
+struct HybridStandard {
+    std::vector<double> time_step;        ///< one step size, or one per location, required
+    std::vector<FlowAlgorithm> flow = {}; ///< the algorithm of the flows: none, one, or one each
+    GuardIntersect guard_intersect = ZonoGirard{}; ///< how the guards are intersected
+    bool check_flow = true;           ///< drop the sets whose flow cannot cross a guard
+    bool time_point_swap = true;      ///< a lone hit of a hyperplane takes the next time point
+    bool check_flow_certified = true; ///< a LinearSys flow: the certified flow check (the guard
+                                      ///< normal oriented by an invariant row, a set dropped only
+                                      ///< where the flow is certified inward)
+
+    // the fields as Python sees them, and their checks
+    static constexpr const char *name = "standard";
+
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "HybridStandard";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::HybridStandard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
+    static constexpr auto fields() {
+        // one entry per member, in the order of the struct
+        return std::make_tuple(
+            field("time_step", &HybridStandard::time_step,
+                  options::time_step.but({.min_size = 1, .example = "{0.01}"})),
+            field("flow", &HybridStandard::flow),
+            field("guard_intersect", &HybridStandard::guard_intersect),
+            // the filter of the jumps
+            field("check_flow", &HybridStandard::check_flow),
+            field("time_point_swap", &HybridStandard::time_point_swap),
+            field("check_flow_certified", &HybridStandard::check_flow_certified));
+    }
+
+    /// Refuses the rules across options only; the limits of each option are checked by
+    /// validate_options, which calls this: call that, not this, for the full check.
+    void validate_across() const {
+        // each flow with the step size of the locations it runs in
+        for (std::size_t k = 0; k < flow.size() && !time_step.empty(); ++k) {
+            flow[k].validate(time_step[std::min(k, time_step.size() - 1)]);
+        }
+        std::visit([](const auto &g) { validate_options(g); }, guard_intersect);
+    }
+};
+
+} // namespace cora::dynamics::alg
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

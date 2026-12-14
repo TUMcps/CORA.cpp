@@ -31,8 +31,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/lin_param_standard.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"

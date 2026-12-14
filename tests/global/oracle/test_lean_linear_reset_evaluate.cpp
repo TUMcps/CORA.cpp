@@ -12,7 +12,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"

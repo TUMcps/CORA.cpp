@@ -17,7 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/lin_param_standard.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

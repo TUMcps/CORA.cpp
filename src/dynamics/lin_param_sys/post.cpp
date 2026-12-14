@@ -30,8 +30,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/lin_param_reach.h"
-#include "cora/dynamics/algorithms/lin_param_standard.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"

@@ -36,7 +36,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 
 #include <cstdint>

@@ -20,8 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/location/location.h"
-#include "cora/dynamics/region.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "dynamics/hybrid_automaton/private/priv.h"

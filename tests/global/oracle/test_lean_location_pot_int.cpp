@@ -14,17 +14,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/dynamics/location/location.h"
-#include "cora/dynamics/transition/transition.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

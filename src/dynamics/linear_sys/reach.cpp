@@ -83,14 +83,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/decomposition.h"
-#include "cora/dynamics/algorithms/from_start.h"
-#include "cora/dynamics/algorithms/krylov.h"
-#include "cora/dynamics/algorithms/standard.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/algorithms/wrapping_free.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/decomposition.h"
+#include "cora/dynamics/linear_sys/algorithms/from_start.h"
+#include "cora/dynamics/linear_sys/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"

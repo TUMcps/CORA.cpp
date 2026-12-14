@@ -11,7 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"

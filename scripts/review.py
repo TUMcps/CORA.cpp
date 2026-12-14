@@ -241,7 +241,7 @@ def is_test(rel):
 
 def is_main_type(rel):
     """A main type: a file of src/ or include/ named as its folder (the class's own file, as
-    src/sets/zonotope/zonotope.cpp, or a group's, as include/cora/dynamics/cont_dynamics.h)."""
+    src/sets/zonotope/zonotope.cpp, or a group's, as include/cora/dynamics/dynamics/cont_dynamics.h)."""
     p = Path(rel)
     return p.parts[0] in ("src", "include") and p.stem == p.parent.name
 

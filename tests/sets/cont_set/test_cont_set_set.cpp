@@ -15,7 +15,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 #include "testing.h"
 #include "unregistered_set.h"

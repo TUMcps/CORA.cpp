@@ -17,7 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/fullspace.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"

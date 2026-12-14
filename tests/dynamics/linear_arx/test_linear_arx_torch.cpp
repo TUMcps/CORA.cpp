@@ -23,8 +23,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/conformance.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"

@@ -39,7 +39,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/polynomialization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

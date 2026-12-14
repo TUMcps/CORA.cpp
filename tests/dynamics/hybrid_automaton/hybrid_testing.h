@@ -12,8 +12,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/linear_reset/linear_reset.h"
-#include "cora/dynamics/location/location.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "testing.h"

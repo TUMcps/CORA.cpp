@@ -1412,6 +1412,9 @@ MODULE_NAMESPACES = (("sets", "sets"), ("dynamics", "dynamics"),
 
 MODULE_NAMES = ("sets", "dynamics", "nn", "specification", "plotting", "tensor")
 
+# The headers of the abstract base classes (#556), which the rules of a concrete class's header leave out.
+ABSTRACT_BASES = ("include/cora/sets/cont_set/cont_set.h", "include/cora/dynamics/dynamics/dynamics.h")
+
 # the one file of cora itself that opens cora::tensor: the using-declaration of cora::tensor::Tensor
 TENSOR_ALIAS_FILE = "include/cora/global/tensor/tensor.h"
 

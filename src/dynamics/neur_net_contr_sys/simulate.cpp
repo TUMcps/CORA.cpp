@@ -33,8 +33,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/runge_kutta4.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"

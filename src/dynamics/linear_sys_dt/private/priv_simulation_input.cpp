@@ -26,7 +26,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/tensor/tensor.h"
 #include "dynamics/linear_sys_dt/private/priv.h"
 

@@ -46,7 +46,7 @@
 
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/global/settings.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zono_bundle/private/priv.h"
 

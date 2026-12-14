@@ -22,7 +22,7 @@
 
 // dynamic systems, their problems and algorithms
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
@@ -36,7 +36,7 @@
 // sets, the type-erased Set and the binary registry
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
@@ -72,9 +72,9 @@
 #include "cora/global/within_tol.h"
 // hybrid automata
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/linear_reset/linear_reset.h"
-#include "cora/dynamics/location/location.h"
-#include "cora/dynamics/transition/transition.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 // neural networks and specifications
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/specification/specification.h"

@@ -152,5 +152,6 @@ A string option lists its choices with what each means:
 the algorithm's own goes into `void validate_across() const`, which runs after the others.
 
 The library's own algorithms are registered in the same way, one line each, in one file per
-operation (`src/dynamics/algorithms/<class>_<operation>.cpp`). A check of the conventions
+operation (`src/dynamics/<class>/algorithms/<class>_<operation>.cpp`); the algorithm itself stands
+in the `algorithms/` folder of its class (docs/architecture.md). A check of the conventions
 fails for an algorithm struct that has no registration line.

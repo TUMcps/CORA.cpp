@@ -7,7 +7,7 @@
 // the system runs it, by the same validate_options as in C++. A system's operation takes the
 // object in place of a name (bindings.h, run_with_kwargs).
 //
-// See also: bindings/bindings.h, cora/dynamics/alg.py, cora/dynamics/algorithms/algorithm.h
+// See also: bindings/bindings.h, cora/dynamics/alg.py, algorithm.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
@@ -18,20 +18,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/common_options.h"
-#include "cora/dynamics/algorithms/dae_reach.h"
-#include "cora/dynamics/algorithms/discrete_reach.h"
-#include "cora/dynamics/algorithms/error_bound.h"
-#include "cora/dynamics/algorithms/lin_param_reach.h"
-#include "cora/dynamics/algorithms/linear_reach.h"
-#include "cora/dynamics/algorithms/linear_simulate.h"
-#include "cora/dynamics/algorithms/linear_step.h"
-#include "cora/dynamics/algorithms/linear_verify.h"
-#include "cora/dynamics/algorithms/nonlinear_reach.h"
-#include "cora/dynamics/algorithms/nonlinear_simulate.h"
-#include "cora/dynamics/algorithms/register_algorithm.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
+#include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/sets/zonotope/zonotope.h"

@@ -563,7 +563,7 @@ PAIR_FOLDERS = ("sets", "dynamics")
 def pair_of(path):
     """The class header or constructor file that belongs to this one, or None."""
     m = re.match(r"^(include/cora|src)/((?:%s)/(\w+))/\3\.(h|cpp)$" % "|".join(PAIR_FOLDERS), path)
-    if not m:
+    if not m or f"include/cora/{m.group(2)}/{m.group(3)}.h" in layout.ABSTRACT_BASES:
         return None
     other = f"src/{m.group(2)}/{m.group(3)}.cpp" if m.group(4) == "h" else f"include/cora/{m.group(2)}/{m.group(3)}.h"
     return other if os.path.isfile(os.path.join(ROOT, other)) else None

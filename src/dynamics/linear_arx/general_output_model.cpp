@@ -41,7 +41,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"

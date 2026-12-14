@@ -38,7 +38,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"

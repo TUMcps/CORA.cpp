@@ -16,7 +16,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "polytope_testing.h"
 #include "testing.h"

@@ -15,9 +15,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/common_options.h"
-#include "cora/dynamics/algorithms/register_algorithm.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/common_options.h"
+#include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/help.h"

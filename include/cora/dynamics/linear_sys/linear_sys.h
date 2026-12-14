@@ -25,7 +25,7 @@
 // Outputs:
 //           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
 //
-// See also: cora/dynamics/algorithms.h, cora/dynamics/cont_dynamics.h
+// See also: cora/dynamics/algorithms.h, cora/dynamics/dynamics/cont_dynamics.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -39,24 +39,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/decomposition.h"
-#include "cora/dynamics/algorithms/from_start.h"
-#include "cora/dynamics/algorithms/krylov.h"
-#include "cora/dynamics/algorithms/linear_identify.h"
-#include "cora/dynamics/algorithms/linear_reach.h"
-#include "cora/dynamics/algorithms/linear_simulate.h"
-#include "cora/dynamics/algorithms/linear_verify.h"
-#include "cora/dynamics/algorithms/standard.h"
-#include "cora/dynamics/algorithms/wrapping_free.h"
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/linear_identify.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/decomposition.h"
+#include "cora/dynamics/linear_sys/algorithms/from_start.h"
+#include "cora/dynamics/linear_sys/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"

@@ -33,7 +33,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"

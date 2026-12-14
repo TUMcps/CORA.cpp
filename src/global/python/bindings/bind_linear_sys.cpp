@@ -11,12 +11,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/linear_identify.h"
-#include "cora/dynamics/algorithms/linear_reach.h"
-#include "cora/dynamics/algorithms/linear_simulate.h"
-#include "cora/dynamics/algorithms/linear_verify.h"
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/linear_identify.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"

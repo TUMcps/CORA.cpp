@@ -24,7 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/cont_set/private/priv_matrix_set.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"

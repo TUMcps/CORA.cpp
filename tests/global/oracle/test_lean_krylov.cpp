@@ -26,7 +26,7 @@
 
 #include "benchmark_data.h"
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/krylov.h"
 #include "cora/global/oracle/oracle.h"

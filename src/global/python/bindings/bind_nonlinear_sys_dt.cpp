@@ -11,10 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/discrete_linearization.h"
-#include "cora/dynamics/algorithms/discrete_reach.h"
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"

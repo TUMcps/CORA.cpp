@@ -14,7 +14,7 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "global/python/bindings/bindings.h"
 

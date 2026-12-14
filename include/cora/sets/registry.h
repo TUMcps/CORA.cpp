@@ -30,7 +30,7 @@
 //           same - whether the two sets are equal
 //           pairs - the operation and the two class names of every implemented pair
 //
-// See also: sets/set.h, sets/cont_set.h
+// See also: sets/set.h, sets/cont_set/cont_set.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -45,7 +45,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 
 #include <functional>

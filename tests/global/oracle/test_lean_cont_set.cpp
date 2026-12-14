@@ -42,7 +42,7 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/capsule/capsule.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"

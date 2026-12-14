@@ -1045,21 +1045,12 @@ const Module kModules[] = {{"sets/", "sets"},
                            {"global/oracle/", "lean"},
                            {"", "cora"}};
 // the group of an operation by the prefix of its path
-const Module kGroups[] = {{"dynamics/algorithms", "algorithms"},
-                          {"dynamics/linear_sys_dt", "discrete time"},
-                          {"dynamics/nonlinear_sys_dt", "discrete time"},
-                          {"dynamics/linear_arx", "discrete time"},
-                          {"dynamics/nonlinear_arx", "discrete time"},
-                          {"dynamics/hybrid_automaton", "hybrid"},
-                          {"dynamics/linear_reset", "hybrid"},
-                          {"dynamics/location", "hybrid"},
-                          {"dynamics/transition", "hybrid"},
-                          {"dynamics/region.h", "hybrid"},
-                          {"dynamics/neur_net_contr_sys", "controlled"},
-                          {"dynamics/linear_sys/", "continuous"},
-                          {"dynamics/nonlinear_sys/", "continuous"},
-                          {"dynamics/lin_param_sys", "continuous"},
-                          {"dynamics/nonlin_das_sys", "continuous"}};
+const Module kGroups[] = {
+    {"dynamics/linear_sys_dt", "discrete time"}, {"dynamics/nonlinear_sys_dt", "discrete time"},
+    {"dynamics/linear_arx", "discrete time"},    {"dynamics/nonlinear_arx", "discrete time"},
+    {"dynamics/hybrid_automaton", "hybrid"},     {"dynamics/neur_net_contr_sys", "controlled"},
+    {"dynamics/linear_sys/", "continuous"},      {"dynamics/nonlinear_sys/", "continuous"},
+    {"dynamics/lin_param_sys", "continuous"},    {"dynamics/nonlin_das_sys", "continuous"}};
 
 // The record kind of a declaration kind, "" for a kind the help does not show.
 std::string record_kind(const std::string &kind) {
@@ -1287,7 +1278,7 @@ class Generator {
         static std::set<std::pair<std::string, std::string>> found;
         if (found.empty()) {
             const std::string text =
-                read_file(root_ / "include/cora/dynamics/algorithms/register_algorithm.h");
+                read_file(root_ / "include/cora/dynamics/dynamics/algorithms/register_algorithm.h");
             static const std::regex op(R"(Operation<(\w+),\s*\w+,\s*(\w+),)");
             for (std::sregex_iterator it(text.begin(), text.end(), op), end; it != end; ++it) {
                 found.insert({(*it)[1], (*it)[2]});
@@ -1431,12 +1422,16 @@ class Generator {
                 break;
             }
         }
-        if (r.module == "dynamics" && starts_with(rel, "dynamics/algorithms/")) {
+        // an algorithms/ folder of a class adds alg: dynamics/<class>/algorithms/ is dynamics.alg
+        const bool algorithm =
+            r.module == "dynamics" && rel.find("/algorithms/") != std::string::npos;
+        if (algorithm) {
             r.module = "dynamics.alg";
+            r.group = "algorithms";
         }
         // the first matching prefix gives the group
         for (const Module &g : kGroups) {
-            if (starts_with(rel, g.prefix)) {
+            if (!algorithm && starts_with(rel, g.prefix)) {
                 r.group = g.module;
                 break;
             }

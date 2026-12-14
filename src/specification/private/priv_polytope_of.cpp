@@ -22,7 +22,7 @@
 
 #include "specification/private/priv_polytope_of.h"
 #include "cora/global/error.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
 
 #include "cora/sets/capsule/capsule.h"

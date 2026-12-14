@@ -12,7 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets/empty_set/private/priv_is_empty_set.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 
 #include <algorithm>
 #include <cmath>

@@ -24,9 +24,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/linearization.h"
-#include "cora/dynamics/algorithms/linearization_adaptive.h"
-#include "cora/dynamics/algorithms/polynomialization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/poly_zonotope.h"

@@ -13,7 +13,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
@@ -44,11 +44,13 @@ struct Setup {
     const InputSystem &s;
     Tensor A, B, C;
     Zonotope X0, U;
-    explicit Setup(const InputSystem &s)
-        : s(s), A(Tensor::from_data(s.A, {3, 3})), B(Tensor::from_data(s.B, {3, 2})),
-          C(Tensor::from_data(s.C, {2, 3})),
-          X0(Tensor::from_data(s.c0, {3}), Tensor::from_data(s.G0, {3, 3}).matrix_transpose()),
-          U(Tensor::from_data(s.c_u, {2}), Tensor::from_data(s.GU, {2, 3}).matrix_transpose()) {}
+    explicit Setup(const InputSystem &system)
+        : s(system), A(Tensor::from_data(system.A, {3, 3})), B(Tensor::from_data(system.B, {3, 2})),
+          C(Tensor::from_data(system.C, {2, 3})),
+          X0(Tensor::from_data(system.c0, {3}),
+             Tensor::from_data(system.G0, {3, 3}).matrix_transpose()),
+          U(Tensor::from_data(system.c_u, {2}),
+            Tensor::from_data(system.GU, {2, 3}).matrix_transpose()) {}
     double t_final() const { return s.time_step * s.steps; }
 };
 

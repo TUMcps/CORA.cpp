@@ -23,7 +23,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/zonotope_gradients.h"
 #include "testing.h"

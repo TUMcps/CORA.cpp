@@ -37,7 +37,7 @@
 //           E - the ellipsoid with center q and shape matrix Q; the one that contains I, Z or P, or
 //             the one of C; the empty ellipsoid; the point ellipsoid {0}
 //
-// See also: cora/sets/cont_set.h, cora/sets/zonotope/zonotope.h
+// See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 //
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
@@ -57,7 +57,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/set.h"

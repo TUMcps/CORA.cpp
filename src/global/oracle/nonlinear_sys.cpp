@@ -12,11 +12,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/nonlinear_sys.h"
-#include "cora/dynamics/algorithms/error_bound.h"
-#include "cora/dynamics/algorithms/linear_step.h"
-#include "cora/dynamics/algorithms/linearization.h"
-#include "cora/dynamics/algorithms/linearization_adaptive.h"
-#include "cora/dynamics/algorithms/polynomialization_adaptive.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/oracle/json.h"

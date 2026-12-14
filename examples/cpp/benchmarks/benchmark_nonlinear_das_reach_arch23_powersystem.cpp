@@ -29,7 +29,7 @@
 #include "benchmark_power_system.h"
 #include "benchmark_run.h"
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"

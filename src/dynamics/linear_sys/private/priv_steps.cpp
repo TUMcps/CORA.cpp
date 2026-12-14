@@ -12,10 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/linear_sys/private/priv_steps.h"
-#include "cora/dynamics/algorithms/linear_reach.h"
-#include "cora/dynamics/algorithms/name_of.h"
-#include "cora/dynamics/algorithms/standard.h"
-#include "cora/dynamics/algorithms/wrapping_free.h"
+#include "cora/dynamics/dynamics/algorithms/name_of.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
 #include "cora/sets/interval/interval.h"

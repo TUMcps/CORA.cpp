@@ -45,8 +45,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/hybrid_identify.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/settings.h"

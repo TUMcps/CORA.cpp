@@ -25,7 +25,7 @@
 //           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
 //             constraint -1 <= 0)
 //
-// See also: cora/global/expr.h, cora/sets/cont_set.h, cora/sets/interval/interval.h
+// See also: cora/global/expr.h, cora/sets/cont_set/cont_set.h, cora/sets/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

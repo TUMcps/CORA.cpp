@@ -12,7 +12,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
 #include "dynamics/linear_sys/linear_sys_testing.h"
 #include "dynamics/linear_sys/matlab_reference.h"

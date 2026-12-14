@@ -34,7 +34,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/polynomialization_adaptive.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

@@ -30,7 +30,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/linear_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"

@@ -266,7 +266,7 @@ void folder_classes() {
           "algorithms/ is the folder above");
     check(cora::detail::folder_class("/b/src/sets/polytope/private/priv_x.cpp") == "Polytope",
           "private/ is the folder above");
-    check(cora::detail::folder_class("/usr/include/cora/sets/cont_set.h") == "ContSet",
+    check(cora::detail::folder_class("/usr/include/cora/sets/cont_set/cont_set.h") == "ContSet",
           "a header of a class");
     check(cora::detail::folder_class("/usr/include/cora/sets/zonotope/zonotope.h") == "Zonotope",
           "a header in a folder");

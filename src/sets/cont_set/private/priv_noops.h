@@ -15,7 +15,7 @@
 // Outputs:
 //           -
 //
-// See also: cora/sets/cont_set.h
+// See also: cora/sets/cont_set/cont_set.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -26,7 +26,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 
 namespace cora::sets {
 

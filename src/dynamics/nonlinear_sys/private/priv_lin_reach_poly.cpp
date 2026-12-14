@@ -44,9 +44,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/error_bound.h"
-#include "cora/dynamics/algorithms/linear_step.h"
-#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"

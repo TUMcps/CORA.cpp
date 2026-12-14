@@ -14,13 +14,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/location/location.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

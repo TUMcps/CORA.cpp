@@ -25,7 +25,7 @@
 //           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
 //             constraint -1 <= 0)
 //
-// See also: cora/global/expr.h, cora/sets/cont_set.h, cora/sets/interval/interval.h
+// See also: cora/global/expr.h, cora/sets/cont_set/cont_set.h, cora/sets/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -43,7 +43,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/dimension_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"

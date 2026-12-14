@@ -25,7 +25,7 @@
 // Operators:
 //           M * F (linear_map), s * F, F * s
 //
-// See also: cora/sets/cont_set.h, cora/sets/interval/interval.h
+// See also: cora/sets/cont_set/cont_set.h, cora/sets/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

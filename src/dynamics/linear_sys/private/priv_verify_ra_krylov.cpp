@@ -47,7 +47,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/reach_avoid_krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/reach_avoid_krylov.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"

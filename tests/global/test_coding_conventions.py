@@ -82,6 +82,7 @@ def main():
     check_collecting_headers(issues_by_file)
     check_one_struct_per_header(issues_by_file)
     check_algorithms_registered(issues_by_file)
+    check_algorithm_homes(issues_by_file)
     check_algorithms_by_name(issues_by_file)
     check_message_names(issues_by_file)
     check_id_descriptions(issues_by_file)
@@ -130,9 +131,8 @@ NOT_AN_ALG = {
 OPERATION_ROOTS = ("src/sets/", "src/matrix_set/", "src/dynamics/", "src/specification/",
                    "src/nn/")
 
-# Folders under OPERATION_ROOTS that are no class: the algorithm registrations (test_registry), the hybrid classes
-NO_CLASS_FOLDERS = ("src/dynamics/algorithms/", "src/dynamics/hybrid_automaton/", "src/dynamics/linear_reset/",
-                    "src/dynamics/location/", "src/dynamics/transition/")
+# Folders under OPERATION_ROOTS that are no class: the hybrid automaton, with its parts in folders below it
+NO_CLASS_FOLDERS = ("src/dynamics/hybrid_automaton/",)
 
 # The groups whose class folders stand one level deeper (src/nn/rl/<class>/, as CORA's nn/rl/@class).
 NESTED_GROUPS = ("src/nn/rl/",)
@@ -149,8 +149,8 @@ CLASS_HEADER_ROOTS = ("include/cora/sets/", "include/cora/matrix_set/",
                       "include/cora/dynamics/", "include/cora/specification/",
                       "include/cora/nn/")
 
-# The hybrid classes without a Python binding yet: the Python-test rule did not cover them before #525
-HYBRID_WITHOUT_PYTHON_TEST = ("linear_reset", "location", "transition")
+# The class folders without a Python test of their own, each with its reason.
+WITHOUT_PYTHON_TEST = {"dynamics": "the abstract class Dynamics: the tests of every system cover it"}
 
 CORA_TAG = re.compile(r"^// (CORA: \S+\.m\b|CORA\.cpp only: \S)")
 
@@ -996,7 +996,7 @@ def check_python_tests_cover_the_api(issues_by_file):
     test file: tests/python/test_<class>*.py."""
     for header in [h for root in CLASS_HEADER_ROOTS for h in files(root + "*/*.h")]:
         folder = os.path.basename(os.path.dirname(header))
-        if folder in HYBRID_WITHOUT_PYTHON_TEST:
+        if folder in WITHOUT_PYTHON_TEST:
             continue
         if os.path.splitext(os.path.basename(header))[0] == folder and not files(f"tests/python/test_{folder}*.py"):
             issues_by_file.setdefault(rel(header), []).append(
@@ -1209,7 +1209,7 @@ COLLECTING_HEADERS = ("include/cora/dynamics/algorithms.h", "include/cora/nn/tra
 COLLECTING_USERS = ("include/cora/cora.h",)
 
 # The folders whose headers hold one options struct each, named after it in snake_case (#485).
-ONE_STRUCT_FOLDERS = ("include/cora/dynamics/algorithms/", "include/cora/nn/neural_network/options/",
+ONE_STRUCT_FOLDERS = ("include/cora/dynamics/*/algorithms/", "include/cora/nn/neural_network/options/",
                       "include/cora/nn/train/options/", "include/cora/nn/rl/options/")
 HEADERS_WITH_SEVERAL = {}  # header -> the reason it holds several
 
@@ -1256,20 +1256,66 @@ def check_one_struct_per_header(issues_by_file):
 
 
 def check_algorithms_registered(issues_by_file):
-    """Every algorithm struct (one with a static name in dynamics/algorithms/) has its line
-    register_algorithm<alg::Name>(...) in src/dynamics/algorithms/, so that choices and help
+    """Every algorithm struct (one with a static name in a dynamics/<class>/algorithms/) has its line
+    register_algorithm<alg::Name>(...) in src/dynamics/<class>/algorithms/, so that choices and help
     list it; the structs of NOT_AN_ALG are chosen by another option, with the reason."""
     registered = set()
-    for path in files("src/dynamics/algorithms/*.cpp"):
+    for path in files("src/dynamics/*/algorithms/*.cpp"):
         registered |= set(re.findall(r"register_algorithm<alg::(\w+)>", "\n".join(read_lines(path))))
-    for path in files("include/cora/dynamics/algorithms/*.h"):
+    for path in files("include/cora/dynamics/*/algorithms/*.h"):
         text = "\n".join(read_lines(path))
         for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S):
             algorithm = "static constexpr const char *name" in body
             if algorithm and name not in registered and name not in NOT_AN_ALG:
                 issues_by_file.setdefault(rel(path), []).append(
                     f"the algorithm {name} has no line register_algorithm<alg::{name}>(...) in "
-                    "src/dynamics/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
+                    "src/dynamics/<class>/algorithms/<class>_<operation>.cpp (or it is listed in NOT_AN_ALG)")
+
+
+# The framework of every algorithm (#556): in dynamics/dynamics/algorithms/, whoever uses it.
+ALGORITHM_FRAMEWORK = ("algorithm.h", "common_options.h", "flow.h", "name_of.h", "register_algorithm.h", "steps.h",
+                       "algorithm_registry.cpp", "common_options.cpp", "built_in.h")
+
+
+def dynamics_class(r):
+    """The class folder of a file below dynamics/ (the parts of the hybrid automaton are its), else None."""
+    found = re.match(r"(?:src|include/cora)/dynamics/(\w+)/", r)
+    return found.group(1) if found else None
+
+
+def check_algorithm_homes(issues_by_file):
+    """An algorithm lives with the most specific class that all its users share (#556): no top-level algorithms/,
+    the registrations in src/dynamics/<class>/algorithms/<class>_<operation>.cpp, and a header of
+    dynamics/dynamics/algorithms/ used by two classes at least (or ALGORITHM_FRAMEWORK)."""
+    # 1. nothing in a top-level dynamics/algorithms/
+    for root in ("include/cora/dynamics/algorithms/", "src/dynamics/algorithms/", "tests/dynamics/algorithms/"):
+        for path in files(root + "**/*"):
+            issues_by_file.setdefault(rel(path), []).append(
+                "an algorithm lives with its class: dynamics/<class>/algorithms/, the shared ones and the framework "
+                "in dynamics/dynamics/algorithms/ (docs/architecture.md)")
+    # 2. the registrations stand in the folder of their class, in a file named <class>_<operation>.cpp
+    for path in files("src/**/*.cpp"):
+        r = rel(path)
+        if not re.search(r"^\s*register_algorithm<", "\n".join(read_lines(path)), re.M):
+            continue
+        cls = dynamics_class(r)
+        if not (cls and r.startswith(f"src/dynamics/{cls}/algorithms/{cls}_")):
+            issues_by_file.setdefault(r, []).append(
+                "register_algorithm stands in src/dynamics/<class>/algorithms/<class>_<operation>.cpp")
+    # 3. a shared header is used by two classes at least
+    users = {}
+    for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
+        cls = dynamics_class(rel(path))
+        for line in read_lines(path):
+            found = re.match(r'#include "cora/dynamics/dynamics/algorithms/(\w+\.h)"', line)
+            if found and cls not in (None, "dynamics"):
+                users.setdefault(found.group(1), set()).add(cls)
+    for path in files("include/cora/dynamics/dynamics/algorithms/*.h"):
+        name = os.path.basename(path)
+        if name not in ALGORITHM_FRAMEWORK and len(users.get(name, ())) < 2:
+            issues_by_file.setdefault(rel(path), []).append(
+                f"only {', '.join(sorted(users.get(name, ()))) or 'no class'} uses it: it lives in "
+                "dynamics/<class>/algorithms/ (or it is framework: ALGORITHM_FRAMEWORK)")
 
 
 def check_message_names(issues_by_file):
@@ -1357,7 +1403,7 @@ def check_algorithms_by_name(issues_by_file):
     """Every operation that takes an algorithm (an Operation of register_algorithm.h) has the
     overload that takes it by name, `std::string_view name` among its parameters, in the header of
     its class, so that C++ calls it as Python does: sys.reach(problem, "standard", options)."""
-    text = "\n".join(read_lines("include/cora/dynamics/algorithms/register_algorithm.h"))
+    text = "\n".join(read_lines("include/cora/dynamics/dynamics/algorithms/register_algorithm.h"))
     pairs = sorted(set(re.findall(r"Operation<\s*(\w+),\s*\w+,\s*op_(\w+),", text)))
     for cls, operation in pairs:
         headers = files(f"include/cora/**/{snake(cls)}.h")

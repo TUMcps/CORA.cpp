@@ -173,9 +173,9 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_ra_support_function.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp"
                               "${CMAKE_SOURCE_DIR}/src/sets/zonotope/reduce_adaptive.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_calc_basis.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_defect.cpp"
-                              "${CMAKE_SOURCE_DIR}/src/dynamics/location/private/priv_guard_intersect_zono_girard.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_calc_basis.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)

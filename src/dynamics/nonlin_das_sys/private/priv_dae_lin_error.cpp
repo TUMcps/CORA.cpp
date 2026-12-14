@@ -40,7 +40,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/dae_linearization.h"
+#include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"

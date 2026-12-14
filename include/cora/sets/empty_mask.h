@@ -34,7 +34,7 @@
 //           b - empty where both masks are empty
 //           s - the stacked mask
 //
-// See also: sets/cont_set.h, sets/interval/interval.h
+// See also: sets/cont_set/cont_set.h, sets/interval/interval.h
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
