@@ -4,12 +4,14 @@
 
 ```
 include/cora/              the public headers (cora/cora.h includes them all; cora/config.h is written by CMake)
-  sets/                cont_set.h (ContSet), set.h (Set), registry.h (the binary operations)
-    zonotope/  con_zonotope/  zono_bundle/  polytope/  ellipsoid/  interval/  empty_set/  fullspace/   the class in its header
+  sets/                set.h (Set), registry.h (the binary operations)
+    cont_set/ (ContSet)  zonotope/  con_zonotope/  zono_bundle/  polytope/  ellipsoid/  interval/  ...   the class in its header
   matrix_set/              mat_zonotope/ (CORA's matrixSet; an interval matrix is an Interval)
-  dynamics/           dynamics.h (Dynamics, ContDynamics, DiscDynamics), cont_dynamics.h (ReachSet, the problems), algorithms/ (one header per alg:: struct;
-                           algorithms.h includes them all, for users)
-    linear_sys/ (mat_exp/: the matrix exponential)  nonlinear_sys/
+  dynamics/           algorithms.h (includes every algorithm, for users)
+    dynamics/            dynamics.h (Dynamics, ContDynamics, DiscDynamics), cont_dynamics.h (ReachSet, the problems),
+                         algorithms/ (the framework and the algorithms several classes share)
+    linear_sys/ (mat_exp/: the matrix exponential; algorithms/: one header per alg:: struct)  nonlinear_sys/ ...
+    hybrid_automaton/    location/  transition/  linear_reset/  region.h  algorithms/
   nn/neural_network/  specification/  global/ (tensor, backends, errors, settings, plot, oracle)
 src/                       the implementation, one operation per file, mirroring include/cora/
   sets/cont_set/       the checked entries of ContSet; sets/registry.cpp the binary registry
@@ -179,7 +181,7 @@ opens the namespace of its folder, and `scripts/ci/layout.py` checks it:
 | Folders | Namespace | Python module |
 |---|---|---|
 | `sets/` | `cora::sets` | `cora.sets` |
-| `dynamics/` | `cora::dynamics` (its algorithms in `cora::dynamics::alg`, `mat_exp` in `cora::dynamics::mat_exp`) | `cora.dynamics` |
+| `dynamics/` | `cora::dynamics` (a class folder adds nothing; every `algorithms/` folder adds `alg`: `cora::dynamics::alg`; `mat_exp` is `cora::dynamics::mat_exp`) | `cora.dynamics` (`cora.dynamics.alg`) |
 | `nn/` | `cora::nn` | `cora.nn` |
 | `nn/rl/` | `cora::nn::rl` | `cora.nn.rl` |
 | `specification/` | `cora::specification` | `cora.specification` |
@@ -548,7 +550,7 @@ Any system, any algorithm, any set representation, without changing the code aro
 **An operation** of a set class (say `Zonotope::volume`):
 
 1. Declare the checked entry in the class header. For an operation of every set, declare the
-   non-virtual entry in `include/cora/sets/cont_set.h` and a protected pure
+   non-virtual entry in `include/cora/sets/cont_set/cont_set.h` and a protected pure
    `volume_impl` that each class overrides.
 2. Write `src/sets/zonotope/volume.cpp` (or `src/sets/cont_set/volume.cpp` for the
    entry of every set). The header names the CORA file. The function begins with
@@ -576,7 +578,7 @@ adds a pair at run time.
 
 **An algorithm** (say a new `reach` of `LinearSys`):
 
-1. Add `include/cora/dynamics/algorithms/<name>.h` with a struct of its options (their
+1. Add `include/cora/dynamics/<class>/algorithms/<name>.h` with a struct of its options (their
    defaults, a `static constexpr const char *name`, `fields()`, and `validate_across()` for the rules
    across options only). The struct says what it computes in one of two ways, never both: a function
    `run(sys, problem)` that returns the result (an algorithm that does not go step by step, such as
@@ -585,7 +587,7 @@ adds a pair at run time.
    needs the system or the problem (a partition against the dimension) is an optional
    `check(sys, problem) const`, which `reach` calls with its other checks: a check inside `run` or
    `start` would not run, because only the outermost public call checks its inputs.
-2. Write `src/dynamics/<system>/algorithms/<name>.cpp`. For an algorithm with steps, the
+2. Write `src/dynamics/<class>/algorithms/<name>.cpp`. For an algorithm with steps, the
    class with the state and `next()` lives in the anonymous namespace of that file (`initial()`,
    `time_step()` and `std::optional<Step<>> next()`, which returns none after the last step), and
    `start` is one statement: `return Steps<>(MySteps(sys, problem, *this));`. `Steps<S>` erases the
@@ -599,7 +601,7 @@ adds a pair at run time.
    (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
 4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
    the set type where the algorithm allows it.
-5. Register its name with one line in `src/dynamics/algorithms/<class>_<operation>.cpp`:
+5. Register its name with one line in `src/dynamics/<class>/algorithms/<class>_<operation>.cpp`:
    `register_algorithm<alg::MyAlg>(&LinearSys::reach, "my_alg");` (the overloads it fits are
    found from its `run` or `start`; the first line of a file is the default). `cora.choices`,
    `cora.help` and their C++ twins then list it with its options; the conventions test checks that

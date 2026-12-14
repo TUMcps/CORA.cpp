@@ -26,7 +26,7 @@
 #include "cora/sets/set.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "dynamics/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "oracle_testing.h"
 #include "testing.h"
 

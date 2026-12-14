@@ -26,7 +26,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"

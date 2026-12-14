@@ -33,9 +33,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/dae_linearization.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlin_das_sys/algorithms/dae_linearization.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"

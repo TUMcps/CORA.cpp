@@ -292,7 +292,7 @@ std::string folder_class(std::string_view file) {
     // 1. the path below the library's roots, without private/ and algorithms/
     std::string path =
         aux_replace(aux_replace(aux_library_path(file), "/private/", "/"), "/algorithms/", "/");
-    // 2. a header of a folder's class (include/cora/sets/cont_set.h) is that folder
+    // 2. a header named as a folder (include/cora/nn/train/options.h) is that folder
     std::string folder = path.substr(0, path.rfind('.'));
     // 3. the nearest folder of the list, going up
     while (!folder.empty()) {

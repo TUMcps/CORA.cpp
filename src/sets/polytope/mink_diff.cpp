@@ -44,7 +44,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/within_tol.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"

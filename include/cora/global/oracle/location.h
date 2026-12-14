@@ -16,7 +16,7 @@
 //           zB - the bundle of the cut, a lean set with its error intervals
 //           Z - the reset image, a lean zonotope with its error interval
 //
-// See also: lean/zonotope.h, lean/polytope.h, dynamics/location/location.h
+// See also: lean/zonotope.h, lean/polytope.h, dynamics/hybrid_automaton/location/location.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026

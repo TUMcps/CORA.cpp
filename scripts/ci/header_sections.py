@@ -49,7 +49,7 @@ TARGET = re.compile(r"^include/cora/(sets|dynamics)/(\w+)/\2\.h$")
 
 def is_target(path):
     """Whether a header (path relative to the repository) is under the rule."""
-    return TARGET.match(path) is not None
+    return TARGET.match(path) is not None and path not in layout.ABSTRACT_BASES
 
 
 # the sections in their order; Data is first, the nested types and constants stand ahead of Construction

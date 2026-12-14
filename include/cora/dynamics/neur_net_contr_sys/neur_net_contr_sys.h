@@ -39,9 +39,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/linearization.h"
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/rng.h"

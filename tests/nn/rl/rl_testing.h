@@ -19,7 +19,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
 #include "cora/nn/neural_network/neural_network.h"

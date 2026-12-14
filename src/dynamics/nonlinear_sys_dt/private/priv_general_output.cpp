@@ -26,8 +26,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/nonlinear_sys_dt/private/priv_general_output.h"
-#include "cora/dynamics/conformance.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/tensor/tensor.h"
 

@@ -19,10 +19,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/hybrid_identify.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/location/location.h"
-#include "cora/dynamics/region.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
 

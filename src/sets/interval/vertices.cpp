@@ -28,7 +28,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "sets/cont_set/private/priv_vertex_tensor.h"
 

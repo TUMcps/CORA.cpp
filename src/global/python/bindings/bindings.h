@@ -14,9 +14,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // IWYU pragma: begin_exports
-#include "cora/dynamics/algorithms/register_algorithm.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
@@ -46,7 +46,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/train.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/empty_mask.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"

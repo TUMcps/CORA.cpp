@@ -50,7 +50,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/registry.h"
 #include "sets/cont_set/private/priv_noops.h"

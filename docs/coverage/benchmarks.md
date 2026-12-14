@@ -160,15 +160,15 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 ## Files with no CORA counterpart
 
 - `include/cora/dynamics/algorithms.h`: 56 instances
-- `include/cora/dynamics/algorithms/algorithm.h`: 5 instances
-- `include/cora/dynamics/algorithms/steps.h`: 5 instances
+- `include/cora/dynamics/dynamics/algorithms/algorithm.h`: 5 instances
+- `include/cora/dynamics/dynamics/algorithms/steps.h`: 5 instances
 - `include/cora/sets/dimension_set.h`: 2 instances
 - `include/cora/sets/empty_mask.h`: 80 instances
 - `include/cora/sets/mask.h`: 16 instances
 - `include/cora/sets/set.h`: 77 instances
 - `include/cora/global/options.h`: 5 instances
 - `include/cora/global/tensor/tolerance.h`: 53 instances
-- `include/cora/dynamics/region.h`: 25 instances
+- `include/cora/dynamics/hybrid_automaton/region.h`: 25 instances
 - `src/dynamics/linear_sys/basic.cpp`: 49 instances
 - `src/dynamics/linear_sys/input_solution.cpp`: 22 instances
 - `src/dynamics/linear_sys/mat_exp/private/priv_expm_series.cpp`: 1 instance
@@ -348,12 +348,12 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/global/tensor/vector_norm.cpp`: 16 instances
 - `src/global/threads.cpp`: 42 instances
 - `src/global/within_tol.cpp`: 21 instances
-- `src/dynamics/location/b.cpp`: 7 instances
-- `src/dynamics/location/basic.cpp`: 11 instances
-- `src/dynamics/location/private/priv.h`: 24 instances
-- `src/dynamics/location/private/priv_box_cut.cpp`: 9 instances
-- `src/dynamics/location/private/priv_defect.cpp`: 22 instances
-- `src/dynamics/location/private/priv_sets.cpp`: 25 instances
+- `src/dynamics/hybrid_automaton/location/b.cpp`: 7 instances
+- `src/dynamics/hybrid_automaton/location/basic.cpp`: 11 instances
+- `src/dynamics/hybrid_automaton/location/private/priv.h`: 24 instances
+- `src/dynamics/hybrid_automaton/location/private/priv_box_cut.cpp`: 9 instances
+- `src/dynamics/hybrid_automaton/location/private/priv_defect.cpp`: 22 instances
+- `src/dynamics/hybrid_automaton/location/private/priv_sets.cpp`: 25 instances
 - `src/nn/neural_network/basic.cpp`: 26 instances
 - `src/nn/neural_network/neural_network.cpp`: 26 instances
 

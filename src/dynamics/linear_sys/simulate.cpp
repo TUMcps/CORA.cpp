@@ -46,10 +46,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/exact.h"
-#include "cora/dynamics/algorithms/linear_simulate.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/exact.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"

@@ -33,7 +33,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 

@@ -32,9 +32,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/polynomialization_adaptive.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"

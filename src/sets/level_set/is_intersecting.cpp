@@ -44,7 +44,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/level_set/level_set.h"
 
 #include <cstddef>

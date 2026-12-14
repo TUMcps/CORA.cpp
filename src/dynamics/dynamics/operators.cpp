@@ -15,7 +15,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/global/display.h"
 
 #include <ostream>

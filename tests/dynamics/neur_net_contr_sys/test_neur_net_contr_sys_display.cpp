@@ -10,7 +10,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/global/display.h"
 #include "cora/global/error.h"

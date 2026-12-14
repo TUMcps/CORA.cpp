@@ -44,7 +44,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/conform_white.h"
+#include "cora/dynamics/dynamics/algorithms/conform_white.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"

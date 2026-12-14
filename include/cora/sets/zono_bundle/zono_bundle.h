@@ -28,7 +28,7 @@
 //           bundle - the intersection of the zonotopes; the one of cz or P; the bundle of the one
 //             member Z or I; the empty set (two members without a common point); the set {0}
 //
-// See also: cora/sets/cont_set.h, cora/sets/zonotope/zonotope.h
+// See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 //
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
@@ -49,7 +49,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/set.h"

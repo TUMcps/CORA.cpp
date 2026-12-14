@@ -36,7 +36,7 @@
 //             without A and b); of Z or I (without constraints); the one of P or
 //             bundle; the empty set; the set {0}
 //
-// See also: cora/sets/cont_set.h, cora/sets/zonotope/zonotope.h
+// See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 //
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
@@ -60,7 +60,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"

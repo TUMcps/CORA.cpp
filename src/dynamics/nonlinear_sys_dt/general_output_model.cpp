@@ -45,7 +45,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/conformance.h"
+#include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"

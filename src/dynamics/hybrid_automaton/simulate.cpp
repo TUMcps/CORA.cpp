@@ -38,9 +38,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/location/location.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/trajectory/trajectory.h"
-#include "cora/dynamics/transition/transition.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"

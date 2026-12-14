@@ -25,7 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/nonlinear_identify.h"
+#include "cora/dynamics/dynamics/algorithms/nonlinear_identify.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"

@@ -33,9 +33,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/polynomialization.h"
-#include "cora/dynamics/algorithms/steps.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
+#include "cora/dynamics/dynamics/algorithms/steps.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"

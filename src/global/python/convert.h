@@ -27,8 +27,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/error_bound.h"
-#include "cora/dynamics/algorithms/linear_step.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_step.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
@@ -36,7 +36,7 @@
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"

@@ -44,9 +44,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/discrete_standard.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"

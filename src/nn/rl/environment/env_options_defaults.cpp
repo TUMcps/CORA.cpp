@@ -26,7 +26,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/linearization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/nn/rl/environment.h"
 
 using namespace cora::dynamics;

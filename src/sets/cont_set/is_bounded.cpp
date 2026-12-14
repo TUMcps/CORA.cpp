@@ -27,7 +27,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "sets/cont_set/private/priv_noops.h"
 
 namespace cora::sets {

@@ -44,10 +44,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/dynamics/algorithms/nested.h"
-#include "cora/dynamics/algorithms/nonlinear_identify.h"
-#include "cora/dynamics/algorithms/simulation_fit.h"
-#include "cora/dynamics/algorithms/sparse.h"
+#include "cora/dynamics/dynamics/algorithms/nested.h"
+#include "cora/dynamics/dynamics/algorithms/nonlinear_identify.h"
+#include "cora/dynamics/dynamics/algorithms/simulation_fit.h"
+#include "cora/dynamics/dynamics/algorithms/sparse.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"

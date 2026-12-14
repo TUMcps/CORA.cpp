@@ -32,7 +32,7 @@
 // Operators:
 //           M * C (linear_map)
 //
-// See also: cora/sets/cont_set.h, cora/sets/zonotope/zonotope.h
+// See also: cora/sets/cont_set/cont_set.h, cora/sets/zonotope/zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -50,7 +50,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/empty_mask.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"

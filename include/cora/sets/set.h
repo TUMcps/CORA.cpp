@@ -26,7 +26,7 @@
 //           T - the sum of S and I
 //           B - the interval hull of S
 //
-// See also: sets/cont_set.h, sets/registry.h
+// See also: sets/cont_set/cont_set.h, sets/registry.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -41,7 +41,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 
 #include <concepts>
 #include <memory>

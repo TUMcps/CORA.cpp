@@ -18,8 +18,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"

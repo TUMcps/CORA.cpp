@@ -35,7 +35,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"

@@ -29,7 +29,7 @@
 //           pgon - the union of the pieces; the region inside the boundary; the region of the
 //             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
 //
-// See also: cora/sets/polytope/polytope.h, cora/sets/cont_set.h
+// See also: cora/sets/polytope/polytope.h, cora/sets/cont_set/cont_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -46,7 +46,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/polytope/polytope.h"

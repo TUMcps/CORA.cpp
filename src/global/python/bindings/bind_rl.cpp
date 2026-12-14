@@ -28,7 +28,7 @@
 
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning is written on torch tensors
 
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 #include "cora/nn/rl/agent.h"

@@ -16,7 +16,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/register_algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/global/help.h"
 #include "cora/global/message.h"
 #include "cora/global/options.h"

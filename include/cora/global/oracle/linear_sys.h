@@ -25,7 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"

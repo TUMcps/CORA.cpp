@@ -41,7 +41,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/krylov.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/interval/interval.h"

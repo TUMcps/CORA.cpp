@@ -18,7 +18,7 @@
 // Outputs:
 //           HA - the hybrid automaton of these locations
 //
-// See also: cora/dynamics/location/location.h, cora/dynamics/algorithms.h
+// See also: cora/dynamics/hybrid_automaton/location/location.h, cora/dynamics/algorithms.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -32,11 +32,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/hybrid_identify.h"
-#include "cora/dynamics/algorithms/hybrid_reach.h"
-#include "cora/dynamics/cont_dynamics.h"
-#include "cora/dynamics/location/location.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options.h"
 #include "cora/global/options_by_name.h"

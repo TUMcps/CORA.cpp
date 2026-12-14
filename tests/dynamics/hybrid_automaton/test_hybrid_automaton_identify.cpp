@@ -24,9 +24,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/dynamics/location/location.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"

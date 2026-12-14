@@ -53,20 +53,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/algorithm.h"
-#include "cora/dynamics/algorithms/flow.h"
-#include "cora/dynamics/algorithms/hybrid_reach.h"
-#include "cora/dynamics/algorithms/hybrid_standard.h"
-#include "cora/dynamics/algorithms/polynomialization.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/flow.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/progress.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
 #include "cora/specification/specification.h"
-#include "dynamics/location/private/priv.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
 
 #include <algorithm>
 #include <cmath>

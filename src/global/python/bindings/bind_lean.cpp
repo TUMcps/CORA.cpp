@@ -11,7 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/con_zonotope.h"

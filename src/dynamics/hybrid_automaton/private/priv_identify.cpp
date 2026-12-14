@@ -37,13 +37,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/algorithms/hybrid_identify.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_identify.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/dynamics/location/location.h"
 #include "cora/dynamics/trajectory/trajectory.h"
-#include "cora/dynamics/transition/transition.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/polytope/polytope.h"

@@ -25,10 +25,10 @@
 
 #include "../../../examples/cpp/benchmarks/benchmark_rendezvous_model.h"
 #include "cora/dynamics/algorithms.h"
-#include "cora/dynamics/cont_dynamics.h"
+#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
-#include "cora/dynamics/location/location.h"
-#include "cora/dynamics/transition/transition.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/global/oracle/hybrid_automaton.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"

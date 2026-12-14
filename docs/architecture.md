@@ -11,9 +11,11 @@ operation file says which CORA file it implements (`// CORA: <path>.m`) or why C
 
 **Modules.** The library is split into the modules `sets`, `dynamics`, `nn` (with `nn::rl`), `tensor`,
 `specification` and `plotting`, as C++ namespaces (`cora::sets`, ...) and as Python modules (`cora.sets`, ...),
-so that both languages read alike. A folder of `include/cora/` and `src/` gives the namespace of its files,
-every name has one home, and only `Tensor` is also in `cora::tensor`; the settings, `Rng`, the errors and
-the backends stay in `cora`. Names that need libtorch (`cora.nn.Loss`, ...) exist only in a build with
+so that both languages read alike. A folder of `include/cora/` and `src/` gives the namespace of its files:
+a module folder gives the namespace, a class folder adds nothing (`LinearSys` is `cora::dynamics::LinearSys`),
+and an `algorithms/` folder adds `alg`, whichever class folder holds it (`cora::dynamics::alg::Standard`,
+`cora.dynamics.alg.Standard`). Every name has one home, and only `Tensor` is also in `cora::tensor`; the
+settings, `Rng`, the errors and the backends stay in `cora`. Names that need libtorch (`cora.nn.Loss`, ...) exist only in a build with
 libtorch; without it the Python module still imports, and reading such a name raises an error that says so.
 README.md has the table, CONTRIBUTING.md the rules for headers and `using`
 lines, and `scripts/ci/layout.py` checks them.
@@ -201,8 +203,16 @@ struct, as CORA separates `params` from `options`.
   problem and the algorithm from keyword arguments through these lists. An unknown keyword is
   refused with the closest name ("did you mean 't_final'?").
 - The structs are passed by const reference and validated once per call, by the entry point.
-- Files: `include/cora/dynamics/algorithms.h`, `include/cora/dynamics/cont_dynamics.h`,
+- Files: `include/cora/dynamics/algorithms.h`, `include/cora/dynamics/dynamics/cont_dynamics.h`,
   `include/cora/global/options.h`, `src/global/python/convert.h`.
+- Where (#556): an algorithm lives with the most specific class that all its users share, in its
+  `algorithms/` folder: `Standard` in `dynamics/linear_sys/algorithms/`, `DiscreteLinearization` in
+  `dynamics/nonlinear_sys_dt/algorithms/` (`NonlinearARX` uses `NonlinearSysDT`), `Dmd` in
+  `dynamics/dynamics/algorithms/` (the abstract class `Dynamics`), which also holds the framework every
+  algorithm shares (`algorithm.h`, `register_algorithm.h`, `steps.h`, `flow.h`, `name_of.h`,
+  `common_options.h`). There is no top-level `dynamics/algorithms/`; the namespace stays
+  `cora::dynamics::alg` (Modules above). The parts of a hybrid automaton (`location/`, `transition/`,
+  `linear_reset/`, `region.h`) stand in `dynamics/hybrid_automaton/`. The conventions test checks it.
 
 **Sets are immutable values.**
 - An operation returns a new set, and the members are private behind accessors (`center()`,
@@ -374,7 +384,7 @@ negative radius, an infeasible row). Files: `include/cora/sets/empty_mask.h`,
 
 Registering is only for names: an own algorithm passed as it is runs without it.
 - C++: `cora::dynamics::register_algorithm<MyEuler>(&LinearSys::reach, "my_euler")`, one line per
-  built-in algorithm in `src/dynamics/algorithms/<class>_<operation>.cpp`; the CI checks
+  built-in algorithm in `src/dynamics/<class>/algorithms/<class>_<operation>.cpp`; the CI checks
   that every algorithm struct has its line.
 - Python: `@cora.dynamics.register_algorithm(LinearSys.reach, "my_euler")`.
 - Calling by name: every operation that takes an algorithm has the overload
@@ -385,7 +395,7 @@ Registering is only for names: an own algorithm passed as it is runs without it.
 - Listing: `cora.choices(LinearSys.reach, "alg")`, `cora::choices("LinearSys.reach", "alg")`, and
   `cora.help("LinearSys.reach", "alg")` / `cora::help(...)` print the same table.
 - Files: `include/cora/global/registry.h`, `include/cora/global/help.h`,
-  `include/cora/dynamics/algorithms/register_algorithm.h`, `src/dynamics/algorithms/`.
+  `include/cora/dynamics/dynamics/algorithms/register_algorithm.h`, `src/dynamics/<class>/algorithms/`.
 
 **The documentation is generated in the build.**
 - The texts of `help` and the docstrings of the Python bindings are the comments above the declarations in

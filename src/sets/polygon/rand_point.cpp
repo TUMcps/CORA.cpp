@@ -34,7 +34,7 @@
 #include "cora/global/geometry.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polygon/polygon.h"
 #include "sets/polygon/private/priv.h"
 

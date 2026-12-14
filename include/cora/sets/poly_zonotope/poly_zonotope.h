@@ -45,7 +45,7 @@
 //             are dependent with E = I and new identifiers (fresh_ids); the set {0} (origin); empty
 //             raises Error::not_supported
 //
-// See also: cora/sets/zonotope/zonotope.h, cora/sets/cont_set.h
+// See also: cora/sets/zonotope/zonotope.h, cora/sets/cont_set/cont_set.h
 //
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
@@ -85,7 +85,7 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/sets/cont_set.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"

@@ -110,8 +110,8 @@
 0.1 dynamics/nonlinear_sys_dt/test_nonlinear_sys_dt_output_set
 0.0 dynamics/nonlinear_sys_dt/test_nonlinear_sys_dt_reach
 0.1 dynamics/nonlinear_sys_dt/test_nonlinear_sys_dt_simulate
-0.0 dynamics/test_algorithms_validate
-0.2 dynamics/test_custom_algorithms
+0.0 dynamics/dynamics/algorithms/test_algorithms_validate
+0.2 dynamics/dynamics/algorithms/test_custom_algorithms
 0.0 dynamics/trajectory/test_trajectory
 0.0 dynamics/trajectory/test_trajectory_concat
 0.0 dynamics/trajectory/test_trajectory_data_points
@@ -1219,9 +1219,9 @@
 0.5 dynamics/hybrid_automaton/test_hybrid_automaton_identify
 0.2 dynamics/hybrid_automaton/test_hybrid_automaton_reach
 0.0 dynamics/hybrid_automaton/test_hybrid_automaton_simulate
-0.0 dynamics/linear_reset/test_linear_reset_evaluate
-0.0 dynamics/location/test_location_level_set
-0.0 dynamics/transition/test_transition
+0.0 dynamics/hybrid_automaton/linear_reset/test_linear_reset_evaluate
+0.0 dynamics/hybrid_automaton/location/test_location_level_set
+0.0 dynamics/hybrid_automaton/transition/test_transition
 9.9 install/consumer
 0.0 nn/neural_network/test_neural_network_activation_lines
 0.0 nn/neural_network/test_neural_network_backprop
