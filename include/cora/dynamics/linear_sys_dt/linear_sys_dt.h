@@ -257,11 +257,12 @@ class LinearSysDT : public DiscDynamics {
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };
 
-/// The reach of a polynomial zonotope by an algorithm and by name (see reach above).
+/// The reach of a polynomial zonotope by an algorithm (see reach above).
 template <>
 ReachSet<sets::PolyZonotope>
 LinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
                    const alg::ReachOf<LinearSysDT, sets::PolyZonotope> &alg) const;
+/// The reach of a polynomial zonotope by the name of an algorithm (see reach above).
 template <>
 ReachSet<sets::PolyZonotope> LinearSysDT::reach(const ReachProblem<sets::PolyZonotope> &problem,
                                                 std::string_view name,
