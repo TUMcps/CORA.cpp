@@ -1,10 +1,11 @@
 // terminal - the blocks of messages, their colours, and the detection of what a stream can show
 //
 // The colours are named colours of plot/color.cpp: error, highlight1, reachSet, safe, unsafe,
-// unknown and muted (the borders). On a light background each is its ":text" variant, darker
-// (safe #78C57F is #2F7C3A). Without 24-bit colour the nearest of the 256 (or 16) colours of xterm
-// is taken. A light background is CORA_THEME=light, else COLORFGBG, else the terminal's answer to
-// an OSC 11 query (once per process, at most 50 ms, only with stdin and stdout on a terminal).
+// unknown and muted (the borders). On a light background each but muted is its ":text" variant,
+// darker (safe #78C57F is #2F7C3A). Without 24-bit colour the nearest of the 256 (or 16) colours of
+// xterm is taken. A light background is CORA_THEME=light, else COLORFGBG, else the terminal's
+// answer to an OSC 11 query (once per process, at most 50 ms, only with stdin and stdout on a
+// terminal).
 //
 // Syntax:
 //           terminal::Style s = terminal::detect(tty, encoding);
@@ -243,9 +244,11 @@ std::string aux_role_name(terminal::Role role) {
     }
 }
 
-/// The colour of a role on the background of a style: its name, as text on white if light.
+/// The colour of a role on the background of a style: its name, as text on white if light. The
+/// muted grey reads on both backgrounds as it is (4.8:1 on white); darkened it nears the text.
 Color aux_role_colour(terminal::Role role, bool light) {
-    return cora_color(aux_role_name(role) + (light ? ":text" : ""));
+    const bool darken = light && role != terminal::Role::border;
+    return cora_color(aux_role_name(role) + (darken ? ":text" : ""));
 }
 
 /// The byte of a component in [0, 1].

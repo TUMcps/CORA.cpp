@@ -64,6 +64,14 @@ std::vector<RecordField> aux_equations(const std::vector<tensor::Expr> &f, int64
     return fields;
 }
 
+/// Appends the output equation y = x of a system of states (`states`), whose outputs are its
+/// states.
+void aux_identity_output(std::vector<RecordField> &fields, bool states) {
+    if (states) {
+        fields.push_back({"y", "x", RecordField::derived | RecordField::equation});
+    }
+}
+
 } // namespace
 
 
@@ -71,9 +79,12 @@ std::vector<RecordField> aux_equations(const std::vector<tensor::Expr> &f, int64
 
 Record NonlinearSys::record_impl() const {
     // 1. the right-hand side of each component, x1' (y1 of an output equation)
-    const std::vector<RecordField> fields = aux_equations(f_, n_, r_ == n_ ? "'" : "");
+    std::vector<RecordField> fields = aux_equations(f_, n_, r_ == n_ ? "'" : "");
 
-    // 2. result: the equations; no code builds the functions
+    // 2. a system of states has no output function: its outputs are the states, y = x
+    aux_identity_output(fields, r_ == n_);
+
+    // 3. result: the equations; no code builds the functions
     return Record{.type = "NonlinearSys",
                   .summary = dims_summary(),
                   .fields = fields,

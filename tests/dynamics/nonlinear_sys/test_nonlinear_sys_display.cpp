@@ -45,19 +45,22 @@ const char *const kColourBlock =
     "\x1b[1m\x1b[38;2;69;150;255mNonlinearSys\x1b[0m\x1b[0m\x1b[1m (2 states, 1 input, 2 "
     "outputs):\x1b[0m\n"
     "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mx1'\x1b[0m  x2\n"
-    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2mx2'\x1b[0m  (1 - x1*x1)*x2 - x1 + u1/2";
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[2mx2'\x1b[0m  (1 - x1*x1)*x2 - x1 + u1/2\n"
+    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[2my  \x1b[0m  x";
 
-/// The block and the JSON object; no code builds the object.
+/// The block and the JSON object (the outputs are the states: y = x); no code builds the object.
 void the_block_the_json_and_the_code(const std::string &b) {
     const NonlinearSys S([](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], -x[0]}; },
                          2);
     check(display(S.record(), kPlain) == "NonlinearSys (2 states, 0 inputs, 2 outputs):\n"
                                          "│ x1'  x2\n"
-                                         "╰ x2'  -x1",
+                                         "│ x2'  -x1\n"
+                                         "╰ y    x",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
-    check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearSys\",\"summary\":\"2 states, 0 "
-                        "inputs, 2 outputs\",\"fields\":{\"x1'\":\"x2\",\"x2'\":\"-x1\"}}",
+    check(to_json(S) ==
+              "{\"kind\":\"object\",\"type\":\"NonlinearSys\",\"summary\":\"2 states, 0 "
+              "inputs, 2 outputs\",\"fields\":{\"x1'\":\"x2\",\"x2'\":\"-x1\",\"y\":\"x\"}}",
           b + ": the JSON: " + to_json(S));
     check(test::raises([&] { (void)print(S, Format::python); }, Error::not_supported),
           b + ": no code builds it");
@@ -80,7 +83,8 @@ void the_equations(const std::string &b) {
         2, 1);
     check(display(vdp.record(), kPlain) == "NonlinearSys (2 states, 1 input, 2 outputs):\n"
                                            "│ x1'  x2\n"
-                                           "╰ x2'  (1 - x1*x1)*x2 - x1 + u1/2",
+                                           "│ x2'  (1 - x1*x1)*x2 - x1 + u1/2\n"
+                                           "╰ y    x",
           b + ": van der Pol: " + display(vdp.record(), kPlain));
     check(display(vdp.record(), kColour) == kColourBlock,
           b + ": in colour: " + display(vdp.record(), kColour));
@@ -95,9 +99,10 @@ void the_equations(const std::string &b) {
         },
         12);
     const std::string text = display(chain.record(), kPlain);
-    check(text.find("│ x3'   x3\n│       ⋮\n│ x10'  x10\n") != std::string::npos &&
-              text.find("╰ x12'  x12 + sin(x1) + sin(x2) + ") != std::string::npos &&
-              text.ends_with("…") && to_json(chain).find("sin(x6) + sin(x7)") != std::string::npos,
+    check(text.find("│ x3'   x3\n│       ⋮\n│ x11'  x11\n") != std::string::npos &&
+              text.find("│ x12'  x12 + sin(x1) + sin(x2) + ") != std::string::npos &&
+              text.find("…\n╰ y     x") != std::string::npos &&
+              to_json(chain).find("sin(x6) + sin(x7)") != std::string::npos,
           b + ": twelve states: " + text);
 }
 
