@@ -835,7 +835,6 @@ TESTS_OWED = (
     "src/dynamics/nonlin_das_sys/validate_state.cpp",
     "src/dynamics/nonlin_das_sys/variables.cpp",
     # src/dynamics/nonlinear_sys
-    "src/dynamics/nonlinear_sys/dynamics.cpp",
     "src/dynamics/nonlinear_sys/dynamics_columns.cpp",
     "src/dynamics/nonlinear_sys/enclosure.cpp",
     "src/dynamics/nonlinear_sys/hessian.cpp",

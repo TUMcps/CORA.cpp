@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   14-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff
@@ -72,6 +72,21 @@ void asin_encloses_the_image(const std::string &b) {
     }
 }
 
+/// An empty member of a batch has no bounds to check: the others are, and map as alone.
+void asin_skips_empty_members(const std::string &b) {
+    const Interval I(vec({0.0, -1.0}), vec({0.5, 1.0})), E = Interval::empty(2);
+    const Interval S = Interval::stack({I, E, I}).asin();
+    check(S.empty_mask().flags(S.batch_shape()) == std::vector<uint8_t>({0, 1, 0}),
+          b + ": the empty member stays empty");
+    check(close(S.sup().slice(0, 2, 3).reshape({2}), I.asin().sup()),
+          b + ": a member beside an empty one maps as alone");
+    check(test::raises(
+              [&] { Interval::stack({E, Interval(vec({-1.5, 0.0}), vec({0.0, 0.5}))}).asin(); },
+              Error::out_of_domain),
+          b + ": a bound outside the domain beside an empty member");
+    check(E.asin().is_empty(), b + ": the empty interval has nothing to check");
+}
+
 /// A bound outside the domain is refused; with the checks off a valid call gives the same.
 void checks_and_their_switch() {
     check(test::raises([] { Interval(vec({-1.5, 0.0}), vec({0.0, 0.5})).asin(); },
@@ -95,6 +110,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         asin_maps_the_bounds(b);
         asin_encloses_the_image(b);
+        asin_skips_empty_members(b);
     });
     checks_and_their_switch();
     return test::finish("interval asin");
