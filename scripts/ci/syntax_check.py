@@ -1,14 +1,16 @@
 """syntax_check - parse every translation unit of tests/ in a configured build, without compiling it.
 
 Syntax:
-          python scripts/ci/syntax_check.py <build-dir> [-j N] [--under tests/]
+          python scripts/ci/syntax_check.py <build-dir> [-j N] [--under tests/] [--shard i/n]
           python scripts/ci/syntax_check.py <build-dir> --make-pch     precompile libtorch's header, print its path
 
 Method:
           the compile commands of <build-dir>/compile_commands.json for the files under the folder, with
           the output and the dependency files dropped and -fsyntax-only added, run N at a time. A libtorch
           build includes libtorch's headers in every translation unit, so a name that is ambiguous only
-          there (detail::) shows up here, in a fraction of the time of a build.
+          there (detail::) shows up here, in a fraction of the time of a build. With --shard i/n the job
+          parses the i-th of n interleaved shares of the files (sorted by name, every n-th), so n jobs
+          together parse every file once (ci.yml: torch-syntax).
 
 Pch:
           parsing libtorch's headers takes most of the time of a translation unit. --make-pch precompiles
@@ -21,7 +23,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       17-November-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -42,6 +44,7 @@ def main():
     parser.add_argument("-j", type=int, default=os.cpu_count())
     parser.add_argument("--under", default="tests/")
     parser.add_argument("--make-pch", action="store_true")
+    parser.add_argument("--shard", default="1/1", help="i/n: parse the i-th of n shares of the files")
     args = parser.parse_args()
     # the entries of the folder, from the compile database that the configure step wrote
     with open(os.path.join(args.build, "compile_commands.json"), encoding="utf-8") as stream:
@@ -50,7 +53,7 @@ def main():
         print(make_pch(entries, args.build))
         return 0
     marker = os.sep + args.under.replace("/", os.sep)
-    entries = [e for e in entries if marker in e["file"]]
+    entries = shard_of([e for e in entries if marker in e["file"]], args.shard)
     # parse them side by side; the first failures are printed in full
     start = time.time()
     failed = []
@@ -69,6 +72,15 @@ def main():
 DROPPED_WITH_VALUE = ("-o", "-MF", "-MT", "-MQ")
 
 DROPPED = ("-c", "-MD", "-MMD", "-MP")
+
+
+def shard_of(entries, shard):
+    """The i-th of n shares of the entries (`i/n`): sorted by file, every n-th, so that the folders, which
+    differ in cost, spread over the shares."""
+    index, count = (int(x) for x in shard.split("/"))
+    if not 1 <= index <= count:
+        raise SystemExit("syntax_check: the shard is i/n with 1 <= i <= n")
+    return sorted(entries, key=lambda e: e["file"])[index - 1 :: count]
 
 
 def syntax_command(entry):

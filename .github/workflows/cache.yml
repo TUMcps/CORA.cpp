@@ -9,7 +9,7 @@
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   09-December-2026
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 name: cache
@@ -63,3 +63,22 @@ jobs:
       oracle: true
       labels: ""
       build_targets: python
+
+  # the two libraries of the merge queue's `instructions` job (the commit and its parent, in the same
+  # directories, so the compiler cache hits), without valgrind and without comparing
+  instructions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: hendrikmuhs/ccache-action@v1.2.24
+        continue-on-error: true
+        with:
+          key: instructions
+          max-size: 1G
+          save: ${{ github.ref == 'refs/heads/main' }}
+      - name: build the libraries
+        env:
+          BUILD_ONLY: 1
+        run: scripts/ci/instruction_counts.sh "$(git rev-parse HEAD~1)"

@@ -2,7 +2,8 @@
 
 Syntax:
           python scripts/ci/shard_tests.py --build <dir> --shard <i>/<n> [--labels "unit oracle"] [--tests REGEX]
-                                           [--names FILE] [--programs FILE] [--all-programs]
+                                           [--exclude REGEX]
+                                           [--names FILE] [--programs FILE] [--all-programs | --spread-programs]
           python scripts/ci/shard_tests.py --update <ctest log>...
 
 Method:
@@ -10,6 +11,9 @@ Method:
           programs are dealt longest first to the shard with the least time so far: the seconds of its tests
           (scripts/ci/test_times.txt; an unknown test counts DEFAULT) and LINK to build it. With --all-programs
           shard 1 also builds every program that no label runs (the benchmarks): the shards compile all of it.
+          With --spread-programs every other program is dealt to the shards as well (without tests), so the
+          shards together build every program of the build while the labels select the tests to run
+          (Windows: build everything, run `unit`).
 
 Outputs:
           --names - the shard's ctest names, one per line (for ctest --tests-from-file)
@@ -21,7 +25,7 @@ See also: .github/workflows/build.yml (input `shard`), scripts/ci/affected_tests
 
 # Authors:       Claude Opus 5.5
 # Written:       09-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -40,9 +44,11 @@ def main():
     parser.add_argument("--shard", help="i/n, 1 <= i <= n")
     parser.add_argument("--labels", default="", help="the labels to run, separated by spaces (empty: every label)")
     parser.add_argument("--tests", default="ALL", help="a regex of the ctest names to keep, or ALL")
+    parser.add_argument("--exclude", default="", help="a regex of the ctest names to drop (the programs stay unbuilt)")
     parser.add_argument("--names", help="write the shard's ctest names here")
     parser.add_argument("--programs", help="write the executable targets to build here")
     parser.add_argument("--all-programs", action="store_true", help="shard 1 also builds the programs no label runs")
+    parser.add_argument("--spread-programs", action="store_true", help="deal every program no listed test runs, too")
     parser.add_argument("--update", nargs="+", metavar="LOG", help="rewrite test_times.txt from ctest logs")
     args = parser.parse_args()
     if args.update:
@@ -55,6 +61,8 @@ def main():
 
     # 1. The tests of the labels, by program, with the time of each program
     tests = listed_tests(args.build, args.labels.split(), args.tests)
+    if args.exclude:
+        tests = {name: program for name, program in tests.items() if not re.search(args.exclude, name)}
     times = read_times()
     groups = {}
     for name, program in tests.items():
@@ -64,6 +72,8 @@ def main():
     extra = set()
     if args.all_programs:
         extra = executables - set(listed_tests(args.build, [], "ALL").values())
+    if args.spread_programs:
+        groups.update({program: [] for program in executables - set(groups)})
     # 3. Deal the programs to the shards, longest first (running and linking)
     shards = deal(groups, times, count, executables, len(extra) * LINK)
     mine = shards[index - 1]
