@@ -123,7 +123,7 @@ class Operations(unittest.TestCase):
         self.assertEqual(P.zonotope().class_name, "Zonotope")
         self.assertGreaterEqual(P.support_function(np.array([1.0, 0.0])), 2.0 - 1e-12)
         self.assertEqual(P.project([1]).dim, 1)
-        self.assertIn("polyZonotope", P.display())
+        self.assertTrue(P.display().startswith("PolyZonotope (dimension 2"))
 
     # the sums and the maps keep or free the factors
     def test_sums_and_maps(self):

@@ -19,6 +19,7 @@
 //           std::string text = terminal::render(message, s);
 //           std::string text = terminal::render(message, s, language);
 //           std::string text = terminal::block(header, role, lines, s);
+//           std::string text = terminal::block(header_line, lines, s);
 //           std::string text = terminal::paint(text, role, s);
 //           std::string call = terminal::help_call(help, language);
 //           terminal::write(terminal::Stream::out, text);
@@ -36,6 +37,7 @@
 //           header - the header line without its colon, "CORA table (training)"
 //           role - the colour of the header, or of a text: a Role
 //           lines - the lines under the header
+//           header_line - a header line already painted, with its colon
 //           write - what receives the text of a stream (the Python package: sys.stdout.write)
 //           style - what gives the style of that stream
 //           help - the arguments of help of a message, {"LinearSys.reach", "alg", "standard"}
@@ -71,18 +73,18 @@
 namespace cora {
 // The output format -------------------------------------------------------------------------------
 
-/// What the messages and tables print as: text for people, or one JSON object per line.
+/// What the messages, tables and objects print as: text for people, or one JSON object per line.
 enum class OutputFormat {
     /// The blocks and tables for people, coloured on a terminal.
     text,
-    /// One JSON object per message or table row, never coloured.
+    /// One JSON object per message, table row or object, never coloured.
     json,
 };
 
-/// Sets what messages and tables print as, for the whole process.
+/// Sets what messages, tables and objects print as, for the whole process.
 void set_output(OutputFormat format);
 
-/// Sets what messages and tables print as, by name: "text" or "json".
+/// Sets what messages, tables and objects print as, by name: "text" or "json".
 void set_output(const std::string &format);
 
 /// What messages and tables print as: set_output, else CORA_OUTPUT, else text.
@@ -161,6 +163,11 @@ std::string paint(std::string_view text, Role role, const Style &style);
 
 /// A header line in the colour of `role`, then the lines under it, the last after the corner.
 std::string block(std::string_view header, Role role, const std::vector<std::string> &lines,
+                  const Style &style);
+
+/// A header line, already painted and with its colon, then the lines under it, the last after
+/// the corner (the block of an object, whose header has two colours).
+std::string block(std::string_view header_line, const std::vector<std::string> &lines,
                   const Style &style);
 
 /// The block of a message: its header, its text, the line of its help call (in `language`), then

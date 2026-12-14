@@ -1,71 +1,60 @@
-// display - the text that shows a zonotope bundle
+// display - the fields of a zonotope bundle: its zonotopes
 //
-// The text names the set, gives the dimension and the number of members, and shows every member
-// indented as Zonotope::display shows it.
+// The zonotopes whose intersection is the set, as ZonoBundle(zonotopes) and MATLAB's
+// zonoBundle({Z1, Z2}) take them.
 //
 // Syntax:
-//           text = bundle.display();
+//           std::string text = zB.display();
+//           std::cout << zB;
+//           Record r = zB.record();
 //
 // Inputs:
-//           bundle - a zonotope bundle of dimension n
+//           zB - a zonotope bundle
 //
 // Outputs:
-//           text - the lines "zonotope bundle", "- dimension", "- zonotopes" and each member
+//           text - the block "ZonoBundle (dimension 2, 2 zonotopes):" and one line per zonotope
+//           r - the class, the summary and the field zonotopes
 //
-// See also: Zonotope::display
+// See also: ContSet::display, cora/global/display.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
+// CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@zonoBundle/display.m
+// CORA: contSet/@zonoBundle/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 
-#include <cstddef>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
-
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-/// The text of a member indented under its number.
-std::string aux_member_text(const Zonotope &Z, std::size_t i) {
-    std::string text = "- zonotope " + std::to_string(i + 1) + ":\n";
-    const std::string member = Z.display();
-    for (std::size_t start = 0; start < member.size();) {
-        const std::size_t end = member.find('\n', start);
-        text += "    " + member.substr(start, end - start) + "\n";
-        start = end == std::string::npos ? member.size() : end + 1;
-    }
-    return text;
-}
-
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-std::string ZonoBundle::display_impl() const {
-    // 1. the header
-    std::string text = "zonotope bundle\n";
-    // 2. the dimension
-    text += "- dimension: " + std::to_string(dim()) + "\n";
-    // 3. the number of members
-    text += "- zonotopes: " + std::to_string(parallel_sets()) + "\n";
-    // 4. the member's own text, indented under its number
-    for (std::size_t i = 0; i < Z_.size(); ++i) {
-        text += aux_member_text(Z_[i], i);
+Record ZonoBundle::record_impl() const {
+    // 1. the records, none yet
+    std::vector<Record> zonotopes;
+    zonotopes.reserve(Z_.size());
+    // 2. the record of each zonotope
+    for (const Zonotope &Z : Z_) {
+        zonotopes.push_back(Z.record());
     }
-    // 5. the text
-    return text;
+    // 3. result: the zonotopes
+    return Record{.type = "ZonoBundle",
+                  .summary = "dimension " + std::to_string(dim()) + ", " +
+                             counted(parallel_sets(), "zonotope"),
+                  .fields = {{"zonotopes", zonotopes}},
+                  .matlab = "zonoBundle",
+                  .variable = "zb"};
 }
 
 } // namespace cora::sets

@@ -366,7 +366,7 @@ class Ellipsoid : public ContSet {
     Set project_impl(const std::vector<int64_t> &dims) const override;
     // the plots take the outline and the surface points
     Tensor vertices_impl() const override;
-    std::string display_impl() const override;
+    Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     bool is_bounded_impl() const override;

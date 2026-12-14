@@ -1,49 +1,84 @@
-// test_zono_bundle_display - ZonoBundle display: the text that describes the bundle
+// test_zono_bundle_display - the block, the JSON and the code of a zonotope bundle
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
+// CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@zonoBundle/display.m
+// CORA: contSet/@zonoBundle/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-
+#include "cora/global/display.h"
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/terminal.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <sstream>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
 using test::check;
-using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
-/// The text names the class, the dimension, the number of members and shows every member.
-void text_of_a_bundle(const std::string &b) {
-    const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 3.0}}));
-    const ZonoBundle bundle({Z, Z});
-    const std::string text = bundle.display();
-    check(text.find("zonotope bundle") == 0, b + ": starts with the class");
-    check(text.find("- dimension: 2") != std::string::npos &&
-              text.find("- zonotopes: 2") != std::string::npos,
-          b + ": dimension and number of members");
-    check(text.find("- zonotope 2:") != std::string::npos &&
-              text.find("    zonotope\n") != std::string::npos,
-          b + ": every member, indented");
+/// No colour, Unicode borders.
+const terminal::Style kPlain{0, true, false};
+
+/// The block, the JSON object and the code; the printed C++ statement builds the same object.
+void the_block_the_json_and_the_code(const std::string &b) {
+    const ZonoBundle S({Zonotope(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
+                        Zonotope(Tensor({1.0, 0.0}), Tensor({{1.0, 1.0}}))});
+    check(display(S.record(), kPlain) == "ZonoBundle (dimension 2, 2 zonotopes):\n"
+                                         "│ zonotopes  Zonotope (dimension 2, 2 generators)\n"
+                                         "╰            Zonotope (dimension 2, 1 generator)",
+          b + ": the block: " + display(S.record(), kPlain));
+    // the JSON object, then the code in the three languages
+    check(to_json(S) == "{\"kind\":\"object\",\"type\":\"ZonoBundle\",\"summary\":\"dimension 2, 2 "
+                        "zonotopes\",\"fields\":{\"zonotopes\":[{\"kind\":\"object\",\"type\":"
+                        "\"Zonotope\",\"summary\":\"dimension 2, 2 "
+                        "generators\",\"fields\":{\"center\":[0,0],\"generators\":[[1,0],[0,1]]}},{"
+                        "\"kind\":\"object\",\"type\":\"Zonotope\",\"summary\":\"dimension 2, 1 "
+                        "generator\",\"fields\":{\"center\":[1,0],\"generators\":[[1,1]]}}]}}",
+          b + ": the JSON: " + to_json(S));
+    check(print(S, Format::python) ==
+              "ZonoBundle(zonotopes=[Zonotope(center=[0.0, 0.0], generators=[[1.0, 0.0], [0.0, "
+              "1.0]]), Zonotope(center=[1.0, 0.0], generators=[[1.0, 1.0]])])",
+          b + ": Python: " + print(S, Format::python));
+    check(print(S, Format::cpp) ==
+              "ZonoBundle zb({Zonotope(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})), "
+              "Zonotope(Tensor({1.0, 0.0}), Tensor({{1.0, 1.0}}))});",
+          b + ": C++: " + print(S, Format::cpp));
+    // MATLAB, and a language that print does not know
+    check(print(S, Format::matlab) ==
+              "zb = zonoBundle({zonotope([0; 0], [1 0; 0 1]), zonotope([1; 0], [1; 1])});",
+          b + ": MATLAB: " + print(S, Format::matlab));
+    check(test::raises([&] { (void)print(S.record(), code_format("java")); }, Error::wrong_value),
+          b + ": a language print does not know");
+    {
+        // the statement that print writes, compiled: the same object, bit for bit
+        ZonoBundle zb({Zonotope(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}})),
+                       Zonotope(Tensor({1.0, 0.0}), Tensor({{1.0, 1.0}}))});
+        check(to_json(zb) == to_json(S), b + ": the C++ code builds it again");
+    }
+    // the stream prints the block; the same with the checks off
     std::ostringstream out;
-    out << bundle;
-    check(out.str() == text, b + ": the stream operator prints it");
+    out << S;
+    check(out.str() == display(S.record(), kPlain), b + ": the stream");
+    const std::string on = S.display();
+    ChecksScope off(false);
+    check(S.display() == on, b + ": the same with the checks off");
 }
 
 } // namespace
@@ -52,12 +87,8 @@ void text_of_a_bundle(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend(text_of_a_bundle);
-    // the display takes no input to get wrong; with the checks off the text is the same
-    ChecksScope off(false);
-    check(ZonoBundle::empty(1).display().find("zonotopes: 2") != std::string::npos,
-          "display: the same with the checks off");
-    return test::finish("zono_bundle display");
+    test::for_each_backend([](const std::string &b) { the_block_the_json_and_the_code(b); });
+    return test::finish("zono bundle display");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

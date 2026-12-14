@@ -595,8 +595,14 @@ std::string paint(std::string_view text, Role role, const Style &style) {
 
 std::string block(std::string_view header, Role role, const std::vector<std::string> &lines,
                   const Style &style) {
-    // 1. the header line in the colour of the role
-    std::string out = paint(std::string(header) + ":", role, style) + "\n";
+    // 1. result: the header line in the colour of the role, then the lines
+    return block(paint(std::string(header) + ":", role, style), lines, style);
+}
+
+std::string block(std::string_view header_line, const std::vector<std::string> &lines,
+                  const Style &style) {
+    // 1. the header line
+    std::string out = std::string(header_line) + "\n";
     // 2. the pipe and the corner, grey, in Unicode or ASCII
     const std::string pipe = paint(style.unicode ? "│" : "|", Role::border, style);
     const std::string corner = paint(style.unicode ? "╰" : "`", Role::border, style);

@@ -74,6 +74,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/cont_dynamics.h"
+#include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set.h"
@@ -84,6 +85,8 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <ostream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -195,6 +198,15 @@ class Specification {
     /// (Error::not_supported).
     bool isequal(const Specification &other, Tol tol = std::nullopt) const;
 
+
+    // Display -------------------------------------------------------------------------------------
+
+    /// The block that operator<< prints: the type, the set or formula, the window, the locations.
+    std::string display() const;
+
+    /// The specification as data, for display, JSON and code.
+    Record record() const;
+
   private:
     Specification(SpecType type, std::optional<sets::Set> set,
                   std::function<bool(const sets::ContSet &)> custom = nullptr)
@@ -211,6 +223,12 @@ class Specification {
     std::function<bool(const sets::ContSet &)> custom_;
     std::optional<Stl> formula_;
 };
+
+/// Prints the block of the specification (display), plain off a terminal.
+inline std::ostream &operator<<(std::ostream &out, const Specification &spec) {
+    write_display(out, spec.record());
+    return out;
+}
 
 
 // Lists of specifications -------------------------------------------------------------------------

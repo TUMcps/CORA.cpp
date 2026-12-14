@@ -230,7 +230,7 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const Zonotope 
 }
 
 /// What a recorded step carries besides its sets: the dimensions, the options, the parameters.
-struct Record {
+struct OracleCase {
     int64_t n = 0, m = 0;
     double dt = 0;
     int eta = 0, rho = 0;
@@ -240,7 +240,7 @@ struct Record {
 /// The recorded steps of the section of the file: "S n m N M dt eta rho p" and then the p
 /// parameters, the center and the generators of R, the center and the generators of U.
 void aux_recorded(const std::string &name, int count, bool car, bool closed_form,
-                  const std::function<NonlinearSys(const Record &)> &make) {
+                  const std::function<NonlinearSys(const OracleCase &)> &make) {
     const std::filesystem::path file =
         std::filesystem::path(__FILE__).parent_path() / "data" / "nonlinear_lin_steps.txt";
     std::ifstream in(file);
@@ -262,7 +262,7 @@ void aux_recorded(const std::string &name, int count, bool car, bool closed_form
         if (line.rfind("S ", 0) != 0 || section != name || index >= count) {
             continue;
         }
-        Record r;
+        OracleCase r;
         int64_t N = 0, M = 0, p = 0;
         char tag = 0;
         std::istringstream(line) >> tag >> r.n >> r.m >> N >> M >> r.dt >> r.eta >> r.rho >> p;
@@ -321,10 +321,10 @@ int main() {
         aux_compare("x' = x^2", square(), Zonotope(Tensor({1.5}), Tensor({{0.5}})), std::nullopt,
                     0.125, 6, 10);
         // the recorded steps
-        aux_recorded("TORA", 3, false, false, [](const Record &) { return tora(); });
-        aux_recorded("ACC", 2, false, false, [](const Record &) { return acc(); });
+        aux_recorded("TORA", 3, false, false, [](const OracleCase &) { return tora(); });
+        aux_recorded("ACC", 2, false, false, [](const OracleCase &) { return acc(); });
         aux_recorded("TRAF22", 1, true, false,
-                     [](const Record &r) { return traf22_car(r.params); });
+                     [](const OracleCase &r) { return traf22_car(r.params); });
     });
     oracle::run("nonlinearSys.reach", [&](oracle::Random &) {
         for (const alg::ErrorBound bound : {alg::ErrorBound::region, alg::ErrorBound::loop}) {

@@ -179,7 +179,7 @@ class LevelSet : public detail::DimensionSet {
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
-    std::string display_impl() const override;
+    Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };

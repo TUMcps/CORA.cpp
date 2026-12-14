@@ -82,6 +82,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/options/activation.h"
@@ -104,6 +105,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -396,6 +398,12 @@ class NeuralNetwork {
     /// The learnable parameters of a dense network: the entries of all W and b.
     int64_t num_params() const;
 
+    /// The block that operator<< prints: the sizes, then the layers as a table.
+    std::string display() const;
+
+    /// The network as data: the layers (kind, sizes, source, activation), for display and JSON.
+    Record record() const;
+
     /// The outputs at the points, the rows of x (N, in): (N, out).
     Tensor evaluate(const Tensor &x) const;
 
@@ -569,6 +577,9 @@ struct ReducedNetwork {
     /// The output set.
     sets::Zonotope output;
 };
+
+/// Prints the block of the network (display), plain off a terminal.
+std::ostream &operator<<(std::ostream &out, const NeuralNetwork &nn);
 
 } // namespace cora::nn
 

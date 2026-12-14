@@ -1,32 +1,36 @@
-// display - the text that describes an ellipsoid
+// display - the fields of an ellipsoid: its center, its shape matrix and its tolerance
 //
-// The text has the dimension, the center and the shape matrix. For a batch only the shapes are
-// shown.
+// The center q (batch..., n), the shape matrix Q (batch..., n, n) and the tolerance tol of the
+// object, as Ellipsoid(q, Q, tol) takes them; MATLAB's ellipsoid(Q, q, TOL) takes the shape matrix
+// first. A batch has no MATLAB form.
 //
 // Syntax:
-//           text = E.display();
+//           std::string text = E.display();
 //           std::cout << E;
+//           Record r = E.record();
 //
 // Inputs:
-//           E - ellipsoid
+//           E - an ellipsoid
 //
 // Outputs:
-//           text - the description
+//           text - the block "Ellipsoid (dimension 2):", the center, shape matrix, tolerance
+//           r - the class, the summary and the fields q, Q and tol
 //
-// See also: Zonotope::display, src/global/format.h
+// See also: ContSet::display, cora/global/display.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Victor Gassmann
+// CORA authors: Victor Gassmann, Tobias Ladner
 // CORA: contSet/@ellipsoid/display.m
+// CORA: contSet/@ellipsoid/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
-#include "global/format.h"
 
 #include <string>
 
@@ -35,15 +39,16 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-std::string Ellipsoid::display_impl() const {
-    // 1. title
-    std::string text = "ellipsoid\n";
-    // 2. dimension
-    text += "- dimension: " + std::to_string(dim()) + "\n";
-    // 3. center
-    text += "- center:\n" + format_matrix(q_.expand_dims(-1), "    ");
-    // 4. shape matrix
-    return text + "- shape matrix Q:\n" + format_matrix(Q_, "    ");
+Record Ellipsoid::record_impl() const {
+    // 1. a batch has no MATLAB form
+    const bool batch = q_.ndim() > 1;
+    // 2. result: center, shape matrix and tolerance; MATLAB takes the shape matrix first
+    return Record{.type = "Ellipsoid",
+                  .summary = "dimension " + std::to_string(dim()) + batch_text(q_.shape(), 1),
+                  .fields = {{"q", q_}, {"Q", Q_}, {"tol", tol_}},
+                  .matlab = batch ? "" : "ellipsoid",
+                  .matlab_order = {"Q", "q", "tol"},
+                  .variable = "E"};
 }
 
 } // namespace cora::sets

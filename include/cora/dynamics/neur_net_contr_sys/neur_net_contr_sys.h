@@ -264,6 +264,7 @@ class NeurNetContrSys : public Dynamics {
     int64_t input_dim_impl() const override { return num_external_inputs(); }
     /// The outputs are the states of the plant.
     int64_t output_dim_impl() const override { return plant_.dim(); }
+    Record record_impl() const override;
     /// The runs of simulate sampled every control period dt, under the constant problem.input.
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
 };

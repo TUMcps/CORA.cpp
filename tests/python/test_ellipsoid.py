@@ -47,7 +47,7 @@ class Ellipsoid(unittest.TestCase):
         np.testing.assert_array_equal(ellipsoid([[1.0]]).q, [0.0])
         self.assertEqual(ellipsoid([[1.0]], tol=1e-6).tol, 1e-6)
         self.assertEqual(ellipsoid([[1.0]]).tol, cora.default_tol())
-        self.assertIn("ellipsoid", repr(E))
+        self.assertTrue(repr(E).startswith("<Ellipsoid (dimension "))
         for Q, q in [([[1.0, 2.0, 3.0], [0.0, 1.0, 1.0]], None), ([[1.0, 0.5], [0.0, 1.0]], None),
                      ([[1.0, 0.0], [0.0, -1.0]], None), ([[1.0, 0.0], [0.0, 1.0]], [0.0])]:
             with self.assertRaises(cora.errors.WrongInputInConstructor):

@@ -80,14 +80,13 @@ class PyContSet : public ContSet {
         py::gil_scoped_acquire gil;
         return tensor_of(call("_vertices"), "_vertices");
     }
-    std::string display_impl() const override {
+    Record record_impl() const override {
         py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const ContSet *>(this), "_display");
-        if (f) {
-            return py::cast<std::string>(f());
-        }
-        // the default display
-        return class_name() + " of dimension " + std::to_string(dim());
+        // the summary: the subclass's _display, else the dimension
+        return {.type = class_name(),
+                .summary = f ? py::cast<std::string>(f()) : "dimension " + std::to_string(dim()),
+                .printable = false};
     }
 
   private:
@@ -404,8 +403,8 @@ void bind_cont_set(py::module_ &m) {
 
     // ContSet -------------------------------------------------------------------------------------
 
-    py::class_<ContSet, PyContSet>(m, "ContSet", docs::ContSet)
-        .def(py::init<>())
+    py::class_<ContSet, PyContSet> cont_set(m, "ContSet", docs::ContSet);
+    cont_set.def(py::init<>())
         .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
             "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
@@ -452,14 +451,13 @@ void bind_cont_set(py::module_ &m) {
         .def("__eq__", &aux_cont_set_eq)
         .def("__ne__", &aux_cont_set_ne)
         .def("display", &ContSet::display, docs::ContSet_display)
-        .def("__repr__", &ContSet::display)
-        .def("__str__", &ContSet::display)
         .def("__add__", &aux_cont_set_add)
         .def("__and__", &aux_cont_set_and)
         .def("__or__", &aux_cont_set_or)
         .def("__contains__", &aux_cont_set_contains)
         .def("__le__", &aux_cont_set_le)
         .def("__ge__", &aux_cont_set_ge);
+    def_display(cont_set);
     bind_registry(m);
 }
 

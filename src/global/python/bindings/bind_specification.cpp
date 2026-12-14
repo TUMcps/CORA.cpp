@@ -176,6 +176,7 @@ void bind_specification(py::module_ &m) {
         .def_static("inverse", &inverse, py::arg("specs"), docs::inverse)
         .def_static("robustness", &aux_specification_robustness, py::arg("specs"),
                     py::arg("points"), py::arg("times") = py::none(), docs::robustness_2);
+    def_display(cls);
 }
 
 // NOLINTEND(backend,clones)

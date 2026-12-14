@@ -286,8 +286,9 @@ class MoreOperations(unittest.TestCase):
 
     def test_display(self):
         text = repr(EXAMPLE)
-        self.assertTrue(text.startswith("intervalMatrix\n- dimension: 2  2\n- infimum:\n"))
-        self.assertIn("- supremum:", text)
+        self.assertEqual(text, "<Interval (2 × 2 matrix)>")
+        self.assertIn("│ inf  ", str(EXAMPLE))
+        self.assertIn("sup  ", str(EXAMPLE))
 
     # random matrices
     def test_generate_random(self):

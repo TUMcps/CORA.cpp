@@ -242,6 +242,8 @@ void bind_conformance(py::module_ &m) {
              docs::Trajectory_uniform_time_step)
         .def("data_points", &Trajectory::data_points, py::arg("derivatives") = true,
              docs::Trajectory_data_points);
+    auto trajectory = py::reinterpret_borrow<py::class_<Trajectory>>(m.attr("Trajectory"));
+    def_display(trajectory);
 
 
     // GeneralOutputModel --------------------------------------------------------------------------

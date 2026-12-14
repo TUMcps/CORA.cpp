@@ -14,6 +14,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -84,9 +85,9 @@ class ProbeSet : public test::UnregisteredSet {
         aux("vertices");
         return Tensor::from_data({0.0, 0.0}, {1, 2});
     }
-    std::string display_impl() const override {
+    Record record_impl() const override {
         aux("display");
-        return "ProbeSet";
+        return {.type = "ProbeSet", .summary = ""};
     }
     // the predicates
     bool is_bounded_impl() const override {

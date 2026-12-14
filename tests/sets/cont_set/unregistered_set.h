@@ -49,8 +49,8 @@ class UnregisteredSet : public cora::sets::ContSet {
     }
     cora::sets::Set project_impl(const std::vector<int64_t> &) const override { return *this; }
     cora::Tensor vertices_impl() const override { return cora::Tensor::zeros({1, 2}); }
-    // the text that display and the error messages show for this set
-    std::string display_impl() const override { return "UnregisteredSet"; }
+    // the fields that display and the error messages show for this set
+    cora::Record record_impl() const override { return {.type = "UnregisteredSet", .summary = ""}; }
 };
 
 } // namespace test

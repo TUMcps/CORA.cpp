@@ -932,6 +932,10 @@ void bind_neural_network(py::module_ &m) {
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("num_samples"),
             py::arg("rng") = py::none(), docs::NeurNetContrSys_verify);
+
+    // the block, the JSON object of the network
+    auto network = py::reinterpret_borrow<py::class_<NeuralNetwork>>(m.attr("NeuralNetwork"));
+    def_display(network);
 }
 
 // NOLINTEND(backend,clones)

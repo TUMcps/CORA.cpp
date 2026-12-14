@@ -31,7 +31,6 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `nn/neuralNetwork/clearVisualizationLayerPlots` | clears MATLAB figures: display only |
 | `nn/neuralNetwork/convertDLToolboxNetwork` | converts a MATLAB Deep Learning Toolbox network; CORA.cpp's Python front end loads networks with `cora.OnnxNetwork.load` instead |
 | `nn/neuralNetwork/convertToDLToolboxNetwork` | converts to a MATLAB Deep Learning Toolbox network; CORA.cpp exports no networks (it loads them with `cora.OnnxNetwork.load`) |
-| `nn/neuralNetwork/display` | prints the network in MATLAB: display only |
 | `nn/neuralNetwork/enumerateLayers` | assigns running layer ids for the MATLAB bookkeeping of derivative caches: plumbing, CORA.cpp indexes its layers directly |
 | `nn/neuralNetwork/exportAsJSON` | writer of a MATLAB-specific JSON format; CORA.cpp exports no networks (it loads them with `cora.OnnxNetwork.load`) |
 | `nn/neuralNetwork/exportAsStruct` | writer to a MATLAB struct; CORA.cpp exports no networks |

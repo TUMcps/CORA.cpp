@@ -266,10 +266,6 @@ class LinearSys : public ContDynamics {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The text that describes the system: its equations and matrices; also operator<< and, in
-    /// Python, repr.
-    std::string display() const;
-
     /// A random system with B (n, m), C (p, n) and the eigenvalues of A in a box of the complex
     /// plane: n in 4..10, m in 1..3, p in 1..2 by default, the real parts
     /// in real_interval and the imaginary parts up to the smaller bound of imaginary_interval.
@@ -503,6 +499,7 @@ class LinearSys : public ContDynamics {
     int64_t dim_impl() const override { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
     int64_t input_dim_impl() const override { return B_ ? B_->shape()[1] : 0; }
     int64_t output_dim_impl() const override { return C_ ? C_->shape()[0] : dim(); }
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
     Tensor flow_impl(const Tensor &x, const std::optional<Tensor> &u, double tau,
@@ -515,9 +512,6 @@ class LinearSys : public ContDynamics {
     std::vector<Tensor> simulate_points(const SimulationProblem &problem,
                                         const alg::LinearSimulate &alg) const;
 };
-
-/// Prints the matrices of the linear system.
-std::ostream &operator<<(std::ostream &out, const LinearSys &sys);
 
 /// canonical_form's result; defined after LinearSys, which it holds.
 struct CanonicalForm {

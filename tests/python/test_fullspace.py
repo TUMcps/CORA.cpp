@@ -55,7 +55,7 @@ class Construction(unittest.TestCase):
         self.assertEqual(cora.sets.Fullspace.inf(2).dim, 2)
         self.assertEqual(F.box().dim, 3)
         self.assertEqual(cora.sets.Fullspace(0).dim, 0)
-        self.assertIn("fullspace", repr(F))
+        self.assertEqual(repr(F), "<Fullspace (dimension 3)>")
         with self.assertRaises(cora.errors.WrongInputInConstructor):
             cora.sets.Fullspace(-1)
         with self.assertRaises(cora.errors.WrongValue):
@@ -195,7 +195,7 @@ class ContSetInterface(unittest.TestCase):
             cora.sets.Fullspace(0).rand_point(1, rng=cora.Rng(1))
         self.assertEqual(len(cora.sets.Fullspace(2).vertices()), 4)
         self.assertEqual(len(cora.sets.Fullspace(3).vertices()), 8)
-        self.assertIn("dimension: 3", repr(F))
+        self.assertIn("dimension 3", repr(F))
         with self.assertRaises(cora.errors.WrongValue):
             F.project([3])
         with self.assertRaises(cora.errors.NotSupported):

@@ -28,6 +28,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -154,8 +155,12 @@ class ContSet {
     /// plane an ordered outline, counter-clockwise, non-convex for a non-convex set.
     Tensor vertices() const;
 
-    /// A description of the set as text: what `std::cout << S` prints.
+    /// The block of the set as text: its class, a summary and its fields, what `std::cout << S`
+    /// prints (display.h).
     std::string display() const;
+
+    /// The fields of the set: what display, to_json and print show (display.h).
+    Record record() const { return record_impl(); }
 
 
     // Queries and maps ----------------------------------------------------------------------------
@@ -268,7 +273,8 @@ class ContSet {
     virtual Tensor rand_point_impl(int64_t num_samples, Rng &rng) const = 0;
     virtual Set project_impl(const std::vector<int64_t> &dims) const = 0;
     virtual Tensor vertices_impl() const = 0;
-    virtual std::string display_impl() const = 0;
+    /// The class, the summary and the fields of the set.
+    virtual Record record_impl() const = 0;
 
     // The unchecked forms that a class may implement; the others raise Error::noops.
     /// The flags of contains (the points are (..., n), the tolerance is valid); noops for a class
@@ -310,8 +316,11 @@ class ContSet {
     ClassId id_;
 };
 
-/// Prints the description of the set.
-inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return out << S.display(); }
+/// Prints the block of the set (its JSON object with OutputFormat::json).
+inline std::ostream &operator<<(std::ostream &out, const ContSet &S) {
+    write_display(out, S.record());
+    return out;
+}
 
 /// Whether two sets of the class S intersect in a set of the class S (S::intersect(S) returns an
 /// S): the classes whose intersection stays in the class, as the registry computes it.

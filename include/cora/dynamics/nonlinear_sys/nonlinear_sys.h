@@ -383,6 +383,7 @@ class NonlinearSys : public ContDynamics {
     int64_t input_dim_impl() const override { return m_; }
     /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
     int64_t output_dim_impl() const override { return r_; }
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
 

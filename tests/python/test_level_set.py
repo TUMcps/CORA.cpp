@@ -106,7 +106,7 @@ class Operations(unittest.TestCase):
         np.testing.assert_allclose(lifted.fun_han(np.array([[0.6, 7.0, 0.8]])), [[0.0]], atol=1e-12)
         with self.assertRaises(cora.errors.Noops):
             disc.interval()
-        self.assertIn("levelSet", disc.display())
+        self.assertTrue(disc.display().startswith("LevelSet (dimension "))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

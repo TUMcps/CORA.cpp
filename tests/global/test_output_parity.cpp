@@ -1,7 +1,8 @@
 // test_output_parity - the blocks C++ prints, for tests/python/test_output_parity.py
 //
-// The error, warning, table, result and progress blocks in the plain style, which the Python test
-// compares with Python's; and the block of an uncaught error, printed by the terminate handler.
+// The error, warning, table, result, progress and display blocks in the plain style, which the
+// Python test compares with Python's; and the block of an uncaught error, printed by the terminate
+// handler.
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
@@ -12,6 +13,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/error.h"
 #include "cora/global/message.h"
 #include "cora/global/progress.h"
@@ -81,6 +83,12 @@ std::string aux_table() {
     return t.text(kPlain);
 }
 
+/// A zonotope as its block and its JSON object.
+std::string aux_display() {
+    const Zonotope Z(test::vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}, {0.0, 0.2}}));
+    return display(Z.record(), kPlain) + "\n" + to_json(Z) + "\n";
+}
+
 /// A verified result, as print_result writes it.
 std::string aux_result() {
     std::string out;
@@ -141,7 +149,8 @@ int main(int argc, char **argv) {
                   << aux_warning() << "=== table\n"
                   << aux_table() << "=== result\n"
                   << aux_result() << "=== progress\n"
-                  << aux_progress();
+                  << aux_progress() << "=== display\n"
+                  << aux_display();
         return 0;
     }
     // an error nobody catches: the terminate handler prints its block, without a core file
@@ -164,6 +173,7 @@ int main(int argc, char **argv) {
     check(aux_result().starts_with("CORA result (verified):\n"), "the result");
     check(aux_progress() == "CORA progress (demo): steps 10/10 \u00b7 5.0 s\n",
           "the progress line");
+    check(aux_display().starts_with("Zonotope (dimension 2, 3 generators):\n"), "the display");
     const std::string uncaught = aux_uncaught(argv[0]);
     check(uncaught.empty() ||
               uncaught.starts_with("CORA error (dimensionMismatch):  cora::Error\n"),

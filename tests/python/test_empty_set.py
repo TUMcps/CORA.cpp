@@ -60,7 +60,7 @@ class EmptySet(unittest.TestCase):
         self.assertEqual(self.E.dim, 2)
         self.assertEqual(self.E.class_name, "EmptySet")
         self.assertEqual(cora.sets.EmptySet.empty(4).dim, 4)
-        self.assertIn("2-dimensional empty set", repr(self.E))
+        self.assertEqual(repr(self.E), "<EmptySet (dimension 2)>")
         with self.assertRaises(cora.errors.NoInputInSetConstructor):
             cora.sets.EmptySet()
         with self.assertRaises(cora.errors.WrongInputInConstructor):

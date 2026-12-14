@@ -212,6 +212,7 @@ class NonlinDASys : public ContDynamics {
     int64_t input_dim_impl() const override { return m_; }
     /// The outputs are the states, as of every system without an output equation.
     int64_t output_dim_impl() const override { return n_; }
+    Record record_impl() const override;
     Trajectory simulate_impl(const SimulationProblem &problem) const override;
     Tensor dynamics_impl(const Tensor &x, const std::optional<Tensor> &u) const override;
 

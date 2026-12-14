@@ -1,85 +1,71 @@
-// display - the text that describes an interval
+// display - the fields of an interval: its lower and upper bounds
 //
-// An interval gives its dimension and one line [inf, sup] per coordinate. An interval matrix, and a
-// batch of intervals, give the matrices infimum and supremum. An empty interval gives its dimension
-// and no bounds.
+// The bounds inf and sup (batch..., n), as Interval(inf, sup) and MATLAB's interval(inf, sup) take
+// them (MATLAB: as columns). An interval matrix (bounds (r, c)) is built by Interval::matrix, the
+// empty interval by Interval::empty(n) (MATLAB: interval.empty(n)); a batch has no MATLAB form.
 //
 // Syntax:
-//           text = I.display();
+//           std::string text = I.display();
 //           std::cout << I;
+//           Record r = I.record();
 //
 // Inputs:
-//           I - an interval: an interval (batch..., n) or an interval matrix (batch..., r, c)
+//           I - an interval or an interval matrix
 //
 // Outputs:
-//           text - the description: "interval", the dimension, and the bounds; "intervalMatrix" and
-//             the two matrices for an interval matrix
+//           text - the block "Interval (dimension 2):" and the bounds
+//           r - the class, the summary and the fields inf and sup (n for the empty interval)
 //
-// See also: Zonotope::display, src/global/format.h
+// See also: ContSet::display, cora/global/display.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
+// CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@interval/display.m
 // CORA: matrixSet/@intervalMatrix/display.m
+// CORA: contSet/@interval/getPrintSetInfo.m
+// CORA: matrixSet/@intervalMatrix/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/tensor/tensor.h"
+#include "cora/global/display.h"
 #include "cora/sets/interval/interval.h"
-#include "global/format.h"
 
-#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 
 namespace cora::sets {
 
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-/// The bounds of an interval as the lines [inf, sup] per coordinate.
-std::string aux_bound_lines(const Tensor &inf, const Tensor &sup) {
-    const std::vector<double> lo = inf.data(), hi = sup.data();
-    std::string text = "- bounds:\n";
-    for (std::size_t i = 0; i < lo.size(); ++i) {
-        text += "    [" + format_number(lo[i]) + ", " + format_number(hi[i]) + "]\n";
-    }
-    return text;
-}
-
-} // namespace
-
 
 // ===========================================  MAIN  =========================================== //
 
-std::string Interval::display_impl() const {
-    // 1. shape
+Record Interval::record_impl() const {
+    // 1. an interval matrix is built by Interval::matrix; MATLAB takes no batch
+    const bool matrix = elem_rank_ == 2, batch = inf_.ndim() > elem_rank_;
     const std::vector<int64_t> shape = inf_.shape();
-    // 2. an interval matrix shows both bound matrices
-    if (elem_rank_ == 2 && shape.size() == 2) {
-        return "intervalMatrix\n- dimension: " + std::to_string(shape[0]) + "  " +
-               std::to_string(shape[1]) + "\n- infimum:\n" + format_matrix(inf_, "    ") +
-               "- supremum:\n" + format_matrix(sup_, "    ");
+    // 2. the empty interval: its dimension
+    if (!matrix && !batch && is_empty()) {
+        return Record{.type = "Interval",
+                      .summary = "dimension " + std::to_string(dim()) + ", empty",
+                      .fields = {{"n", dim()}},
+                      .factory = "empty",
+                      .matlab = "interval.empty",
+                      .variable = "I"};
     }
-    // 3. the header
-    const std::string text = "interval\n- dimension: " + std::to_string(dim()) + "\n";
-    // 4. empty
-    if (is_empty()) {
-        return text + "- bounds:\n"; // no bounds to list
-    }
-    // 5. a batch lists both bound tensors
-    if (shape.size() != 1) {
-        return text + "- infimum:\n" + format_matrix(inf_, "    ") + "- supremum:\n" +
-               format_matrix(sup_, "    ");
-    }
-    // 6. an interval lists its bounds as [inf, sup] per dimension
-    return text + aux_bound_lines(inf_, sup_);
+    // 3. the elements: the dimension, or the shape of the matrices
+    const std::string elements = matrix ? dims_text({shape.end() - 2, shape.end()}) + " matrix"
+                                        : "dimension " + std::to_string(dim());
+    // 4. result: the bounds
+    return Record{.type = "Interval",
+                  .summary = elements + batch_text(shape, elem_rank_),
+                  .fields = {{"inf", inf_}, {"sup", sup_}},
+                  .factory = matrix ? "matrix" : "",
+                  .matlab = batch ? "" : "interval",
+                  .variable = "I"};
 }
 
 } // namespace cora::sets

@@ -343,8 +343,9 @@ negative radius, an infeasible row). Files: `include/cora/sets/empty_mask.h`,
 **Extension from Python.**
 - A Python subclass of `cora.sets.ContSet` (through a pybind11 trampoline) implements `_dim`,
   `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` (an array
-  (p, n)) and `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
-  its pairs registered with `cora.sets.register_binary`), plotting and specifications.
+  (p, n)) and `_display` (the summary in its header). It then passes through the same checked
+  entries, the registry (`ClassId::custom`, its pairs registered with
+  `cora.sets.register_binary`), plotting and specifications.
 - `@cora.dynamics.register_algorithm(LinearSys.reach, "my_alg")` adds an algorithm to
   the registry of the library (see Registries below).
   `sys.reach(problem, my_alg(time_step=...))` (or by name) then validates the problem as for a

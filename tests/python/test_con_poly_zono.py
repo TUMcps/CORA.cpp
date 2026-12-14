@@ -72,7 +72,7 @@ class Bindings(unittest.TestCase):
         self.assertEqual(cora.sets.ConPolyZono.origin(2).dim, 2)
         self.assertTrue(cora.sets.ConPolyZono.empty(2).representsa("emptySet"))
         self.assertTrue(cora.sets.ConPolyZono.origin(2).representsa("point"))
-        self.assertIn("constrained", S.display())
+        self.assertTrue(S.display().startswith("ConPolyZono (dimension "))
 
     # the conversions of a zonotope, a constrained zonotope and an interval: members and constructor
     def test_members_of_the_other_sets(self):

@@ -126,8 +126,7 @@ class Queries(unittest.TestCase):
 
     def test_display(self):
         text = repr(capsule([1, 2], [3, 4], 0.5))
-        self.assertIn("capsule", text)
-        self.assertIn("dimension: 2", text)
+        self.assertEqual(text, "<Capsule (dimension 2)>")
 
 
 class Containment(unittest.TestCase):
