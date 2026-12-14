@@ -127,9 +127,9 @@ void the_colours() {
               aux_hex_distance(colour_hex(Role::unsafe, true), "#a2464d") <= 3 &&
               aux_hex_distance(colour_hex(Role::unknown, true), "#957609") <= 3,
           "the darker shades of the verdicts, as decided");
-    check(colour_hex(Role::border, false) == "#6b7280", "the border is CORA:muted");
-    check(colour_hex(Role::bold, true).empty() && colour_hex(Role::dim, false).empty(),
-          "a look has no colour");
+    check(colour_hex(Role::muted, false) == "#6b7280" && colour_hex(Role::muted, true) == "#6b7280",
+          "muted is CORA:muted on both backgrounds");
+    check(colour_hex(Role::bold, true).empty(), "bold has no colour");
     check(aux_hex_distance(colour_hex(Role::error, true), "#ff3300") > 40,
           "the red is darker on a light background (its chroma kept inside sRGB)");
 }
@@ -142,21 +142,20 @@ void painting() {
     check(paint("x", Role::info, c24) == "\x1b[38;2;69;150;255mx\x1b[0m", "24-bit");
     check(paint("x", Role::info, c256) == "\x1b[38;5;69mx\x1b[0m", "the nearest of 256");
     check(paint("x", Role::error, c16) == "\x1b[91mx\x1b[0m", "the nearest of 16");
-    check(paint("x", Role::border, c16) == "\x1b[90mx\x1b[0m", "the border is grey");
+    check(paint("x", Role::muted, c16) == "\x1b[90mx\x1b[0m", "the border is grey");
     // every colour of the palette, on both backgrounds, is a code of the 256 colours of xterm
     for (const Role role : {Role::error, Role::warning, Role::info, Role::safe, Role::unsafe,
-                            Role::unknown, Role::code, Role::border}) {
+                            Role::unknown, Role::code, Role::muted}) {
         for (const bool light : {false, true}) {
             const std::string text = paint("x", role, Style{256, true, light});
             const int code = std::stoi(text.substr(text.find("38;5;") + 5));
             check(code >= 16 && code <= 255, "the 256 colours: a code of the cube or the greys");
         }
     }
-    check(paint("x", Role::border, c24) == "\x1b[38;2;107;114;128mx\x1b[0m",
-          "the border is CORA:muted");
+    check(paint("x", Role::muted, c24) == "\x1b[38;2;107;114;128mx\x1b[0m", "muted is CORA:muted");
     check(paint("x", Role::bold, c256) == "\x1b[1mx\x1b[0m" &&
-              paint("x", Role::dim, c256) == "\x1b[2mx\x1b[0m",
-          "bold and dim");
+              paint("x", Role::muted, c256) == "\x1b[38;5;243mx\x1b[0m",
+          "bold, and muted in the 256 colours");
     check(paint("", Role::error, c24).empty(), "an empty text stays empty");
     check(paint("x", Role::unknown, Style{256, true, true}).starts_with("\x1b[38;5;"),
           "a darker shade on a light background");

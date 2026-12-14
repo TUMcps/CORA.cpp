@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -44,13 +44,15 @@ void the_block_the_json_and_the_code(const std::string &b) {
         [](const Vars &x, const Vars &y, const Vars &u) { return Vars{y[0] - 0.5 * x[0] - u[0]}; },
         1, 1, 1);
     check(display(S.record(), kPlain) == "NonlinDASys (1 state, 1 input, 1 output):\n"
-                                         "│ equation   x' = f(x, y, u), 0 = g(x, y, u)\n"
+                                         "│ x1'        -1*x1 + y1\n"
+                                         "│ g1         y1 - 0.5*x1 - u1\n"
                                          "╰ algebraic  1",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
-    check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinDASys\",\"summary\":\"1 state, 1 "
-                        "input, 1 output\",\"fields\":{\"equation\":\"x' = f(x, y, u), 0 = g(x, y, "
-                        "u)\",\"algebraic\":1}}",
+    check(to_json(S) ==
+              "{\"kind\":\"object\",\"type\":\"NonlinDASys\",\"summary\":\"1 state, 1 "
+              "input, 1 output\",\"fields\":{\"x1'\":\"-1*x1 + y1\",\"g1\":\"y1 - 0.5*x1 - "
+              "u1\",\"algebraic\":1}}",
           b + ": the JSON: " + to_json(S));
     check(test::raises([&] { (void)print(S, Format::python); }, Error::not_supported),
           b + ": no code builds it");

@@ -3,7 +3,7 @@
 // A page of help is the same text on every stream; where the stream shows colour, the names and the
 // calls are blue (Role::code), the labels of the sections and the names of the arguments bold, the
 // notes
-// (optional, (default), (required)) dimmed. Which part of a documentation block is which comes from
+// (optional, (default), (required)) muted. Which part of a documentation block is which comes from
 // its marks, written by scripts/gen_docs.cpp from the layout of the docstrings. Python's help shows
 // the calls of Syntax in Python: a declaration becomes an assignment, a designated initializer
 // keywords, a list of pairs a dict, "::" a dot.
@@ -79,7 +79,7 @@ std::string aux_painted(const std::string &line, const std::string &marks) {
         }
         const terminal::Role role = look == 'k'   ? terminal::Role::code
                                     : look == 'b' ? terminal::Role::bold
-                                                  : terminal::Role::dim;
+                                                  : terminal::Role::muted;
         out += line.substr(at, from - at) + help_paint(line.substr(from, to - from), role);
         at = to;
     }

@@ -34,17 +34,31 @@ namespace {
 /// No colour, Unicode borders.
 const terminal::Style kPlain{0, true, false};
 
+/// 24-bit colours on a dark background.
+const terminal::Style kColour{16777216, true, false};
+
+/// The block of the polytope in colour.
+const char *const kColourBlock =
+    "\x1b[1m\x1b[38;2;69;150;255mPolytope\x1b[0m\x1b[0m\x1b[1m (dimension 2, 2 inequalities, 1 "
+    "equality):\x1b[0m\n"
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128mA \x1b[0m  [  1.0    0.0 ]   "
+    "\x1b[38;2;107;114;128mb\x1b[0m  [ 1.0 ]\n"
+    "\x1b[38;2;107;114;128m│\x1b[0m \x1b[38;2;107;114;128m  \x1b[0m  [ -1.0    0.0 ]   "
+    "\x1b[38;2;107;114;128m \x1b[0m  [ 1.0 ]\n"
+    "\x1b[38;2;107;114;128m╰\x1b[0m \x1b[38;2;107;114;128mAe\x1b[0m  [  0.0    1.0 ]   "
+    "\x1b[38;2;107;114;128mbe\x1b[0m  [ 0.5 ]";
+
 /// The block, the JSON object and the code; the printed C++ statement builds the same object.
 void the_block_the_json_and_the_code(const std::string &b) {
     const Polytope S(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor({1.0, 1.0}), Tensor({{0.0, 1.0}}),
                      Tensor({0.5}));
     check(display(S.record(), kPlain) == "Polytope (dimension 2, 2 inequalities, 1 equality):\n"
-                                         "│ A   [  1.0    0.0 ]\n"
-                                         "│     [ -1.0    0.0 ]\n"
-                                         "│ b   [  1.0    1.0 ]\n"
-                                         "│ Ae  [  0.0    1.0 ]\n"
-                                         "╰ be  [ 0.5 ]",
-          b + ": the block: " + display(S.record(), kPlain));
+                                         "│ A   [  1.0    0.0 ]   b  [ 1.0 ]\n"
+                                         "│     [ -1.0    0.0 ]      [ 1.0 ]\n"
+                                         "╰ Ae  [  0.0    1.0 ]   be  [ 0.5 ]",
+          b + ": the block, b beside A: " + display(S.record(), kPlain));
+    check(display(S.record(), kColour) == kColourBlock,
+          b + ": the block in colour: " + display(S.record(), kColour));
     // the JSON object, then the code in the three languages
     check(
         to_json(S) ==

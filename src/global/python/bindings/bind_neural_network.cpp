@@ -348,6 +348,35 @@ py::object aux_layer_object(const AnyLayer &layer) {
     return classes.at(layer.name())(layer);
 }
 
+/// The options of a block from the keywords max_rows (None: every row) and width; the others
+/// those of cora.set_display_options.
+DisplayOptions aux_display_options(const py::kwargs &kwargs) {
+    DisplayOptions options = display_options();
+    for (const auto &[key, value] : kwargs) {
+        const std::string name = py::cast<std::string>(key);
+        if (name == "max_rows") {
+            options.max_rows =
+                value.is_none() ? std::nullopt : std::optional<int64_t>(py::cast<int64_t>(value));
+        } else if (name == "width") {
+            options.width = py::cast<int64_t>(value);
+        } else {
+            CORA_FAIL(Error::wrong_value,
+                      "the options of a display are max_rows and width, got " + name);
+        }
+    }
+    return options;
+}
+
+/// net.display(max_rows=..., width=...): the block with the options.
+std::string aux_display(const NeuralNetwork &nn, const py::kwargs &kwargs) {
+    return nn.display(aux_display_options(kwargs));
+}
+
+/// net.graph(width=...): the graph drawn in the terminal.
+std::string aux_graph(const NeuralNetwork &nn, const py::kwargs &kwargs) {
+    return nn.graph(aux_display_options(kwargs));
+}
+
 /// The layers of a network as given, each an object of its class.
 py::list aux_layers(const NeuralNetwork &nn) {
     py::list out;
@@ -577,8 +606,10 @@ void bind_neural_network(py::module_ &m) {
         .def(py::init(
                  [](const py::iterable &layers) { return NeuralNetwork(aux_any_layers(layers)); }),
              py::arg("layers"), docs::NeuralNetwork_NeuralNetwork)
-        // the layers as given, each an object of its class
+        // the layers as given, each an object of its class; their table with options, the graph
         .def_property_readonly("layers", &aux_layers, docs::NeuralNetwork_layers)
+        .def("display", &aux_display, docs::NeuralNetwork_display)
+        .def("graph", &aux_graph, docs::NeuralNetwork_graph)
         .def_property_readonly("input_dim", &NeuralNetwork::input_dim,
                                docs::NeuralNetwork_input_dim)
         // the counts of neurons and parameters

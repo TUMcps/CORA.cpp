@@ -316,6 +316,9 @@ Composite::Composite(const std::vector<std::vector<AnyLayer>> &paths, Aggregatio
     steps_ = [paths, aggregation, output_shapes, concat_dim](int64_t n, int64_t previous) {
         return aux_steps(paths, aggregation, output_shapes, concat_dim, n, previous);
     };
+    // 2. the paths and the aggregation as given, for the display
+    paths_ = std::make_shared<const std::vector<std::vector<AnyLayer>>>(paths);
+    aggregation_ = aggregation;
 }
 
 } // namespace cora::nn

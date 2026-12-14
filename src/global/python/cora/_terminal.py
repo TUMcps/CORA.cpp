@@ -5,8 +5,8 @@ Python's machinery. A CORAWarning is shown as "CORA warning (<id>):" and its tex
 warnings as before. Infos and results go to the logging logger of their call, a child of the
 logger "cora" named by the call, whose handler prints the block on sys.stdout, so that
 `logging.getLogger("cora").getChild("LinearSys.reach").setLevel(logging.WARNING)` silences one
-function. An uncaught CORAError is shown as "CORA error (<id>):", its class dimmed, its text and
-help call, and under them the user's frames of the traceback, dimmed (every frame with
+function. An uncaught CORAError is shown as "CORA error (<id>):", its class muted, its text and
+help call, and under them the user's frames of the traceback, muted (every frame with
 CORA_TRACEBACK=full); through sys.excepthook and IPython's handler of CORAError, in colour only on
 a terminal, as its JSON record with set_output("json"). str(e) stays one line.
 

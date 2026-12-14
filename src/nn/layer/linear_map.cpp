@@ -549,6 +549,17 @@ std::vector<int64_t> Layer::conv_reads(const std::vector<int64_t> &out_pixels) c
 int64_t Layer::inputs() const { return plan ? plan->in : W.shape()[1]; }
 int64_t Layer::outputs() const { return plan ? plan->out : W.shape()[0]; }
 
+std::vector<int64_t> Layer::shape(bool out) const {
+    // 1. a convolution of whole layers or its transpose: (channels, height, width)
+    if (plan && plan->conv && plan->windows == 0) {
+        const bool input = out == plan->transposed;
+        return input ? std::vector<int64_t>{plan->cin, plan->size[0], plan->size[1]}
+                     : std::vector<int64_t>{plan->cout, plan->size_out[0], plan->size_out[1]};
+    }
+    // 2. result: any other layer, its inputs or outputs
+    return {out ? outputs() : inputs()};
+}
+
 int64_t Layer::work() const {
     // check inputs
     InputChecks checks;

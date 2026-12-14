@@ -7,7 +7,7 @@ CORA's constructor.
 
 # Authors:       Claude Opus 5.5
 # Written:       14-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -160,7 +160,7 @@ class Display(unittest.TestCase):
         with self.assertRaises(cora.CORAError):
             cora.print_code(cora.sets.Zonotope.matrix(np.eye(2), np.ones((1, 2, 2))), "matlab")
         f = cora.dynamics.NonlinearSys(lambda x, u: [x[1], -x[0] + u[0]], 2, 1)
-        self.assertIn("equation", str(f))
+        self.assertIn("x2'  -x1 + u1", str(f))
         with self.assertRaises(cora.CORAError):
             cora.print_code(f)
 
@@ -191,18 +191,67 @@ class Display(unittest.TestCase):
             cora.set_output("text")
 
 
+def _residual():
+    """The residual network of #578: two linear layers around a ReLU added to the identity."""
+    nn = cora.nn
+
+    def linear(out, inputs):
+        return nn.Linear(np.ones((out, inputs)), np.zeros(out))
+
+    return nn.NeuralNetwork(
+        [linear(16, 4), nn.ReLU(), nn.Composite([[linear(16, 16), nn.ReLU(), linear(16, 16)], []], "add"),
+         nn.ReLU(), linear(2, 16)]
+    )
+
+
 class Others(unittest.TestCase):
     # a network lists its layers as a table, and code does not build it
     def test_a_neural_network(self):
         nn = cora.nn.NeuralNetwork([([[1.0, -1.0], [0.5, 2.0]], [0.0, 1.0]), cora.nn.ReLU(),
                                     ([[1.0, 1.0]], [0.5])])
-        self.assertEqual(repr(nn), "<NeuralNetwork (2 layers, 2 inputs, 1 output)>")
-        self.assertIn("activation", str(nn))
-        self.assertIn("relu", str(nn))
+        self.assertEqual(repr(nn), "<NeuralNetwork (3 layers, 2 inputs, 1 output)>")
+        self.assertIn("relu_2", str(nn))
+        self.assertIn("inputs      x (2)", str(nn))
         record = json.loads(nn.to_json())
         self.assertEqual(record["fields"]["layers"][0]["fields"]["W"], [[1, -1], [0.5, 2]])
+        self.assertEqual(record["fields"]["edges"][0]["fields"], {"from": "x", "to": "linear_1", "label": ""})
         with self.assertRaises(cora.CORAError):
             cora.print_code(nn)
+
+    # a composite nests its paths and has its merge; the graph, Mermaid and DOT come from the record
+    def test_a_residual_network(self):
+        net = _residual()
+        text = net.display(width=100)
+        self.assertIn("composite_3", text)
+        self.assertIn("path 2", text)
+        self.assertIn("add_3", text)
+        drawing = net.graph(width=100)
+        self.assertTrue(drawing.startswith("NeuralNetwork graph:\n  x (4)\n"), drawing)
+        self.assertIn("identity", drawing)
+        self.assertIn("add_3 (16, 16 → 16)", drawing)
+        self.assertIn("relu_2 -- identity --> add_3", net.print_code("mermaid"))
+        self.assertIn("subgraph cluster_composite_3", cora.print_code(net, "dot"))
+        self.assertIn("wider than the terminal", net.graph(width=20))
+        with self.assertRaises(cora.CORAError):
+            net.display(rows=3)
+
+    # max_rows cuts the table, None shows every row; the global default too
+    def test_the_rows_of_a_table(self):
+        layers = [cora.nn.Identity(3)]
+        for _ in range(11):
+            layers += [cora.nn.ReLU(), cora.nn.Identity(3)]
+        net = cora.nn.NeuralNetwork(layers)
+        self.assertIn("⋮ 3 more layers (max_rows)", net.display())
+        self.assertNotIn("more layers", net.display(max_rows=None))
+        self.assertIn("⋮ 21 more layers (max_rows)", net.display(max_rows=2))
+        before = cora.display_options()
+        self.assertEqual(before, {"max_rows": 20, "width": 0})
+        try:
+            cora.set_display_options(max_rows=None)
+            self.assertNotIn("more layers", str(net))
+        finally:
+            cora.set_display_options()
+        self.assertEqual(cora.display_options(), before)
 
     # a safe set prints as the code that builds it; a timed one does not
     def test_a_specification(self):
@@ -221,11 +270,15 @@ class Others(unittest.TestCase):
         with self.assertRaises(cora.CORAError):
             cora.print_code(timed)
 
-    # trajectories show their arrays and times
+    # trajectories show their first and last run and the shape with the names of the axes
     def test_a_trajectory(self):
         traj = cora.dynamics.Trajectory(x=np.array([[0.0, 1.0], [0.5, 0.8], [0.9, 0.3]]), t=[0.0, 0.1, 0.2])
         self.assertEqual(repr(traj), "<Trajectory (1 trajectory, 3 time points)>")
         self.assertIn("time_step", str(traj))
+        self.assertIn("(3 time points × 2 states)", str(traj))
+        runs = cora.dynamics.Trajectory(x=np.zeros((5, 1, 3, 2)), t=[0.0, 0.1, 0.2])
+        self.assertIn("run 5", str(runs))
+        self.assertIn("(5 runs × 3 time points × 2 states)", str(runs))
         self.assertEqual(json.loads(traj.to_json())["fields"]["t"], [0, 0.1, 0.2])
 
 

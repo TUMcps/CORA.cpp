@@ -89,7 +89,8 @@ void the_block_is_the_issues(const std::string &b) {
     // colours: the class blue and bold, the names dimmed
     const std::string coloured = display(aux_zonotope(), terminal::Style{16777216, true, false});
     check(coloured.find("\x1b[1m\x1b[38;2;") == 0, b + ": the class bold and blue");
-    check(coloured.find("\x1b[2mcenter") != std::string::npos, b + ": the names dimmed");
+    check(coloured.find("\x1b[38;2;107;114;128mcenter") != std::string::npos,
+          b + ": the names dimmed");
 }
 
 /// A value of more than 10 rows or columns shows the first and last 3 with its shape.
@@ -180,7 +181,7 @@ void the_values_have_their_forms(const std::string &b) {
 /// A list of objects whose fields are numbers and texts is a table, cut like a matrix.
 void a_list_of_rows_is_a_table(const std::string &b) {
     std::vector<Record> rows;
-    for (int64_t k = 1; k <= 12; ++k) {
+    for (int64_t k = 1; k <= 24; ++k) {
         rows.push_back(Record{.type = "Row",
                               .fields = {{"k", k},
                                          {"kind", std::string(k % 2 == 0 ? "even" : "odd")},
@@ -189,15 +190,23 @@ void a_list_of_rows_is_a_table(const std::string &b) {
                                          {"none", RecordValue()},
                                          {"secret", Tensor::eye(2), RecordField::hidden}}});
     }
+    // the table of the 24 rows: the headings, the first and the last 10 rows
     const Record r{.type = "T", .fields = {{"rows", rows}}};
     const std::string text = display(r, kPlain);
     check(text.find("│ rows   k    kind    time     x\n") != std::string::npos,
           b + ": the headings: " + text);
     check(text.find("│        1    odd    500 ms   0.25\n") != std::string::npos,
           b + ": the first row");
-    check(text.find("│        ⋮    ⋮      ⋮        ⋮\n") != std::string::npos &&
-              text.find("╰        12   even   6.0 s    0.25") != std::string::npos,
-          b + ": the cut and the last row");
+    check(text.find("│        10   even   5.0 s    0.25\n"
+                    "│        ⋮ 4 more rows (max_rows)\n"
+                    "│        15   odd    7.5 s    0.25\n") != std::string::npos &&
+              text.find("╰        24   even   12 s     0.25") != std::string::npos,
+          b + ": the first and last 10 rows, the count of the others between: " + text);
+    // every row with max_rows none; the first and last one with 2
+    check(display(r, kPlain, {std::nullopt, 0}).find("more rows") == std::string::npos,
+          b + ": every row");
+    check(display(r, kPlain, {2, 0}).find("⋮ 22 more rows (max_rows)") != std::string::npos,
+          b + ": two rows");
     // a list whose objects differ, or hold more than numbers and texts, is no table
     std::vector<Record> mixed = {rows[0], Record{.type = "Row", .fields = {{"j", 1.0}}}};
     const Record m{.type = "T", .fields = {{"rows", mixed}}};
@@ -211,6 +220,59 @@ void a_list_of_rows_is_a_table(const std::string &b) {
     check(display(Record{.type = "T", .fields = {{"rows", lines}}}, kPlain).find("Row") !=
               std::string::npos,
           b + ": a text of two lines in a row");
+}
+
+/// A shape is muted in parentheses; a field beside another shows its rows beside that one's; a
+/// right-hand side is cut when long, of many the first and last 3; named axes show the first and
+/// the last run.
+void the_shapes_columns_equations_and_runs(const std::string &b) {
+    const terminal::Style colour{16777216, true, false};
+    // the shape after a large value, and every shape, through the one helper
+    const Record big{.type = "M", .fields = {{"M", aux_counting(200, 50)}}};
+    const std::string muted = shown_shape("200 × 50", colour);
+    check(muted.starts_with("\x1b[") && muted.find("(200 × 50)") != std::string::npos &&
+              display(big, colour).find(muted) != std::string::npos,
+          b + ": the shape muted");
+    check(shown_shape("16 → 8", kAscii) == "(16 -> 8)" && shown_shape("3×4", kPlain) == "(3×4)",
+          b + ": a shape without Unicode");
+    // b beside A, as a column
+    const Record P{.type = "Polytope",
+                   .fields = {{"A", Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, -1.0}})},
+                              {"b", Tensor({1.0, 2.0, 0.5}), RecordField::beside}}};
+    check(display(P, kPlain) == "Polytope:\n"
+                                "│ A  [  1.0    0.0 ]   b  [ 1.0 ]\n"
+                                "│    [  0.0    1.0 ]      [ 2.0 ]\n"
+                                "╰    [ -1.0   -1.0 ]      [ 0.5 ]",
+          b + ": b beside A: " + display(P, kPlain));
+    // right-hand sides: a long one cut, of 12 the first and last 3
+    std::vector<RecordField> equations;
+    for (int k = 1; k <= 12; ++k) {
+        equations.push_back({"x" + std::to_string(k) + "'", std::string(k == 1 ? 100 : 2, 'a'),
+                             RecordField::derived | RecordField::equation});
+    }
+    const std::string rhs = display(Record{.type = "F", .fields = equations}, kPlain);
+    check(rhs.find("│ x1'   " + std::string(71, 'a') + "…\n") != std::string::npos &&
+              rhs.find("│       ⋮\n") != std::string::npos &&
+              rhs.find("x4'") == std::string::npos && rhs.find("╰ x12'  aa") != std::string::npos,
+          b + ": the right-hand sides: " + rhs);
+    // runs × time points × states: the first and the last run, the shape with the names
+    RecordField x{"x", aux_counting(15, 2).reshape({5, 1, 3, 2})};
+    x.axes = {"run", "realization", "time point", "state"};
+    const std::string runs = display(Record{.type = "T", .fields = {x}}, kPlain);
+    check(runs == "T:\n"
+                  "│ x  run 1  [  0.0    1.0 ]  (5 runs × 3 time points × 2 states)\n"
+                  "│           [  2.0    3.0 ]\n"
+                  "│           [  4.0    5.0 ]\n"
+                  "│    ⋮\n"
+                  "│    run 5  [ 24.0   25.0 ]\n"
+                  "│           [ 26.0   27.0 ]\n"
+                  "╰           [ 28.0   29.0 ]",
+          b + ": the runs: " + runs);
+    // the options of every block
+    const DisplayOptions before = display_options();
+    set_display_options({5, 80});
+    check(display_options().max_rows == 5 && display_options().width == 80, b + ": set");
+    set_display_options(before);
 }
 
 /// The JSON object holds every value whole, numbers shortest, non-finite numbers as texts.
@@ -422,6 +484,7 @@ int main() {
         a_large_value_is_cut(b);
         the_values_have_their_forms(b);
         a_list_of_rows_is_a_table(b);
+        the_shapes_columns_equations_and_runs(b);
         the_json_is_the_data(b);
         the_code_of_the_issue(b);
         the_code_has_every_kind_of_value(b);

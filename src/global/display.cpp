@@ -2,7 +2,7 @@
 //
 // The block has the header "Zonotope (dimension 2, 3 generators):" (the class bold in the blue of
 // infos, the rest bold), one line per shown field after the grey pipe, the last after the corner,
-// and no newline at the end (print and std::endl add it); the names are dimmed in one column. A
+// and no newline at the end (print and std::endl add it); the names are muted in one column. A
 // number shows its shortest text up to 8 characters, else 5 significant digits, ".0" if whole. A
 // tensor shows its rows in brackets, the numbers on their decimal points; tensors of one object
 // with the same number of columns share that format (inf and sup, A and C line up). A matrix of
@@ -51,6 +51,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <ostream>
 #include <sstream>
@@ -71,6 +72,9 @@ constexpr int64_t kShownMax = 10;
 /// The rows or columns shown at each end of a value that is cut.
 constexpr int64_t kShownEnd = 3;
 
+/// The most characters a right-hand side shows before it is cut.
+constexpr std::size_t kEquationWidth = 72;
+
 
 // Text and numbers --------------------------------------------------------------------------------
 
@@ -79,6 +83,19 @@ std::size_t aux_width(const std::string &text) {
     return std::size_t(std::count_if(text.begin(), text.end(), [](char ch) {
         return (static_cast<unsigned char>(ch) & 0xC0U) != 0x80U;
     }));
+}
+
+/// The width of a text on the terminal without its escape sequences ("\x1b[...m").
+std::size_t aux_visible_width(const std::string &text) {
+    std::string plain;
+    for (std::size_t k = 0; k < text.size(); ++k) {
+        if (text[k] == '\x1b') {
+            k = std::min(text.find('m', k), text.size() - 1);
+            continue;
+        }
+        plain += text[k];
+    }
+    return aux_width(plain);
 }
 
 /// The text padded on the left to a width.
@@ -106,13 +123,47 @@ std::string aux_number(double x) {
     return whole ? text + ".0" : text;
 }
 
-/// A shape as the block shows it: "(200 × 50)".
-std::string aux_shape(const std::vector<int64_t> &shape, const terminal::Style &style) {
-    std::string text = "(";
+/// The sizes of a shape joined by " × ": "200 × 50" (" x " without Unicode).
+std::string aux_dims(const std::vector<int64_t> &shape, const terminal::Style &style) {
+    std::string text;
     for (std::size_t k = 0; k < shape.size(); ++k) {
         text += (k > 0 ? (style.unicode ? " × " : " x ") : "") + std::to_string(shape[k]);
     }
-    return text + ")";
+    return text;
+}
+
+/// A text with "→" and "×" written as "->" and "x" without Unicode.
+std::string aux_ascii(std::string text, const terminal::Style &style) {
+    if (style.unicode) {
+        return text;
+    }
+    for (const auto &[from, to] : {std::pair<std::string, std::string>{"→", "->"}, {"×", "x"}}) {
+        for (std::size_t at = text.find(from); at != std::string::npos;
+             at = text.find(from, at + to.size())) {
+            text.replace(at, from.size(), to);
+        }
+    }
+    return text;
+}
+
+/// A text cut to a width: its first code points and "…" ("..." without Unicode) if longer.
+std::string aux_cut(const std::string &text, std::size_t width, const terminal::Style &style) {
+    if (aux_width(text) <= width) {
+        return text;
+    }
+    std::size_t end = 0;
+    for (std::size_t points = 0; end < text.size() && points + 1 < width; ++points) {
+        ++end;
+        while (end < text.size() && (static_cast<unsigned char>(text[end]) & 0xC0U) == 0x80U) {
+            ++end;
+        }
+    }
+    return text.substr(0, end) + (style.unicode ? "…" : "...");
+}
+
+/// The shape of a value as the block shows it: "(200 × 50)", muted.
+std::string aux_shape(const std::vector<int64_t> &shape, const terminal::Style &style) {
+    return shown_shape(aux_dims(shape, style), style);
 }
 
 
@@ -214,20 +265,15 @@ std::string aux_aligned(const std::string &cell, const Columns &columns) {
     return aux_right(aligned, width);
 }
 
-/// The lines of a vector or a matrix (rows, cols) of row-major values: its rows in brackets in the
-/// format `shared` (else its own), the shape after the first line if cut or `with_shape`.
-std::vector<std::string> aux_matrix_lines(const std::vector<double> &v, int64_t rows, int64_t cols,
-                                          const std::vector<int64_t> &shape, bool integer,
-                                          bool with_shape, const Columns *shared,
-                                          const terminal::Style &style) {
-    // the cells and the format of their columns
-    const std::vector<std::vector<std::string>> cells = aux_cells(v, rows, cols, integer, style);
+/// The rows of the cells in brackets in the format `shared` (else their own), the numbers on their
+/// decimal points; no spaces before the bracket.
+std::vector<std::string> aux_bracket_rows(const std::vector<std::vector<std::string>> &cells,
+                                          const Columns *shared) {
     Columns columns;
     if (shared != nullptr) {
         columns = *shared;
     }
     aux_widen(columns, cells);
-    // each row in brackets, the numbers on their decimal points; no spaces before the bracket
     std::vector<std::string> lines;
     for (const std::vector<std::string> &row : cells) {
         std::string line = "[";
@@ -236,10 +282,82 @@ std::vector<std::string> aux_matrix_lines(const std::vector<double> &v, int64_t 
         }
         lines.push_back(line + " ]");
     }
+    return lines;
+}
+
+/// The lines of a vector or a matrix (rows, cols) of row-major values: its rows in brackets in the
+/// format `shared` (else its own), the shape after the first line if cut or `with_shape`.
+std::vector<std::string> aux_matrix_lines(const std::vector<double> &v, int64_t rows, int64_t cols,
+                                          const std::vector<int64_t> &shape, bool integer,
+                                          bool with_shape, const Columns *shared,
+                                          const terminal::Style &style) {
+    // the rows of the cells, cut to the first and last rows and columns
+    const std::vector<std::vector<std::string>> cells = aux_cells(v, rows, cols, integer, style);
+    std::vector<std::string> lines = aux_bracket_rows(cells, shared);
     // the shape after the first line of a cut value
     if (with_shape || int64_t(cells.size()) < rows || int64_t(cells.front().size()) < cols) {
         lines.front() += "  " + aux_shape(shape, style);
     }
+    return lines;
+}
+
+/// The shape of a tensor with the names of its axes, those of 1 left out: "(5 runs × 1001 time
+/// points × 2 states)".
+std::string aux_named_shape(const std::vector<int64_t> &shape, const std::vector<std::string> &axes,
+                            const terminal::Style &style) {
+    std::string text;
+    for (std::size_t k = 0; k < shape.size(); ++k) {
+        if (shape[k] != 1 || k + 2 >= shape.size()) {
+            text += (text.empty()    ? ""
+                     : style.unicode ? " × "
+                                     : " x ") +
+                    counted(shape[k], axes[k]);
+        }
+    }
+    return shown_shape(text, style);
+}
+
+/// The lines of a tensor whose axes are named (runs, ..., time points, states): the first and the
+/// last run, each a matrix of its time points cut as a large matrix, after its number; the shape
+/// with the names after the first line.
+std::vector<std::string> aux_run_lines(const Tensor &t, const std::vector<std::string> &axes,
+                                       const terminal::Style &style) {
+    const std::vector<int64_t> shape = t.shape();
+    const std::vector<double> v = t.data();
+    const int64_t rows = shape[shape.size() - 2], cols = shape.back();
+    const int64_t runs = int64_t(v.size()) / std::max<int64_t>(rows * cols, 1);
+    // the matrices of the first and the last run share one format
+    std::vector<std::vector<std::vector<std::string>>> cells;
+    Columns columns;
+    const std::vector<int64_t> shown =
+        runs <= 2 ? std::vector<int64_t>{0, runs - 1} : std::vector<int64_t>{0, -1, runs - 1};
+    for (const int64_t r : runs == 1 ? std::vector<int64_t>{0} : shown) {
+        const std::vector<double> run =
+            r < 0 ? std::vector<double>{}
+                  : std::vector<double>(v.begin() + r * rows * cols,
+                                        v.begin() + (r + 1) * rows * cols);
+        cells.push_back(r < 0 ? std::vector<std::vector<std::string>>{}
+                              : aux_cells(run, rows, cols, false, style));
+        aux_widen(columns, cells.back());
+    }
+    // each run after its number, the cut between them
+    std::vector<std::string> lines;
+    const std::string first = "run 1", last = "run " + std::to_string(runs);
+    for (std::size_t k = 0; k < cells.size(); ++k) {
+        if (cells[k].empty()) {
+            lines.emplace_back(style.unicode ? "⋮" : ":");
+            continue;
+        }
+        // one run alone without its number
+        const std::vector<std::string> matrix = aux_bracket_rows(cells[k], &columns);
+        const std::string label = k == 0 ? first : last;
+        for (std::size_t i = 0; i < matrix.size(); ++i) {
+            lines.push_back(runs == 1
+                                ? matrix[i]
+                                : aux_left(i == 0 ? label : "", last.size()) + "  " + matrix[i]);
+        }
+    }
+    lines.front() += "  " + aux_named_shape(shape, axes, style);
     return lines;
 }
 
@@ -317,34 +435,61 @@ std::optional<std::string> aux_cell(const RecordField &field) {
     return s != nullptr && s->find('\n') == std::string::npos ? std::optional(*s) : std::nullopt;
 }
 
+/// The indices of the rows a table shows of `count`: all up to max_rows, else the first and the
+/// last half of them with -1 where the others are left out.
+std::vector<int64_t> aux_shown_rows(int64_t count, const DisplayOptions &options) {
+    const int64_t most = options.max_rows ? std::max<int64_t>(*options.max_rows, 1) : count;
+    std::vector<int64_t> shown;
+    for (int64_t k = 0; k < count; ++k) {
+        if (count <= most || k < (most + 1) / 2 || k >= count - most / 2) {
+            shown.push_back(k);
+        } else if (k == (most + 1) / 2) {
+            shown.push_back(-1);
+        }
+    }
+    return shown;
+}
+
+/// The line of the rows a table leaves out: their count and the option that shows them, muted.
+std::string aux_elision(int64_t left_out, const std::string &noun, const terminal::Style &style) {
+    return terminal::paint((style.unicode ? "⋮ " : ": ") + std::to_string(left_out) + " more " +
+                               noun + " (max_rows)",
+                           terminal::Role::muted, style);
+}
+
 /// The lines of a list of objects as a table (Table, design "minimalistic"): one row per object
-/// and one column per field shown, first and last rows of a long list; none unless every object
-/// has the same fields, each a number or a text.
-std::vector<std::string> aux_table_lines(const std::vector<Record> &list,
-                                         const terminal::Style &style) {
+/// and one column per field shown, at most max_rows rows; none unless every object has the same
+/// fields, each a number or a text.
+std::vector<std::string> aux_table_lines(const std::vector<Record> &list, const std::string &noun,
+                                         const terminal::Style &style,
+                                         const DisplayOptions &options) {
     std::vector<std::string> headings;
     for (const RecordField &f : list.empty() ? std::vector<RecordField>{} : list.front().fields) {
         if (aux_shown(f)) {
             headings.push_back(f.name);
         }
     }
-    // the cells, row by row; a row of dots where the list is cut
+    // the cells, row by row; where rows are left out, the line that says how many
     std::vector<std::vector<TableCell>> rows;
     std::vector<std::size_t> widths(headings.size());
-    for (const int64_t k : aux_shown(int64_t(list.size()))) {
+    const std::vector<int64_t> shown = aux_shown_rows(int64_t(list.size()), options);
+    for (const int64_t k : shown) {
+        // a left-out stretch has no cells; the line that names it follows the table
+        if (k < 0) {
+            continue;
+        }
         std::vector<TableCell> row;
-        for (const RecordField &f : k < 0 ? list.front().fields : list[std::size_t(k)].fields) {
+        for (const RecordField &f : list[std::size_t(k)].fields) {
             const std::optional<std::string> cell = aux_cell(f);
-            if (!aux_shown(f) || (k >= 0 && !cell)) {
+            if (!aux_shown(f) || !cell) {
                 continue;
             }
             const std::size_t c = row.size();
             if (c >= headings.size() || f.name != headings[c]) {
                 return {};
             }
-            row.emplace_back(k < 0 ? std::string(style.unicode ? "\u22ee" : ":") : *cell);
-            widths[c] = std::max(
-                {widths[c], aux_width(headings[c]), aux_width(std::get<std::string>(row.back()))});
+            row.emplace_back(*cell);
+            widths[c] = std::max({widths[c], aux_width(headings[c]), aux_width(*cell)});
         }
         if (row.size() != headings.size()) {
             return {};
@@ -368,18 +513,167 @@ std::vector<std::string> aux_table_lines(const std::vector<Record> &list,
         lines.push_back(line);
     }
     lines.erase(lines.begin());
+    // the line of the rows left out, before the last ones
+    const auto cut = std::find(shown.begin(), shown.end(), int64_t(-1));
+    if (cut != shown.end()) {
+        const auto after = std::ptrdiff_t(shown.end() - cut - 1);
+        lines.insert(lines.end() - after,
+                     " " + aux_elision(int64_t(list.size()) - int64_t(rows.size()), noun, style));
+    }
     return lines;
 }
+
+
+// The nodes of a graph ----------------------------------------------------------------------------
+
+/// The text of a field of a record by name, "" if it has none.
+std::string aux_text_of(const Record &record, const std::string &name) {
+    for (const RecordField &f : record.fields) {
+        if (const auto *s = std::get_if<std::string>(&f.value); s != nullptr && f.name == name) {
+            return *s;
+        }
+    }
+    return "";
+}
+
+/// The integer of a field of a record by name, 0 if it has none.
+int64_t aux_integer_of(const Record &record, const std::string &name) {
+    for (const RecordField &f : record.fields) {
+        if (const auto *i = std::get_if<std::int64_t>(&f.value); i != nullptr && f.name == name) {
+            return *i;
+        }
+    }
+    return 0;
+}
+
+/// One row of the table of layers: its cells (index, class, name, shape) and whether it is a
+/// layer (not the header of a path).
+struct NodeRow {
+    std::vector<std::string> cells;
+    bool layer = true;
+};
+
+/// The rows of the paths of composite `parent` from path `from` to `to` that have no layer: the
+/// header of the path, "identity" and the composite's input shape.
+void aux_empty_paths(std::vector<NodeRow> &rows, const Record &composite, int64_t from, int64_t to,
+                     std::size_t depth) {
+    for (int64_t p = from; p <= to; ++p) {
+        rows.push_back({{"", std::string(2 * depth, ' ') + "path " + std::to_string(p), "identity",
+                         aux_text_of(composite, "inputs")},
+                        false});
+    }
+}
+
+/// The rows of the layers: a row per layer, the class indented by its depth; before the first
+/// layer of a path its header, a path without a layer as "identity".
+std::vector<NodeRow> aux_node_rows(const std::vector<Record> &layers) {
+    std::map<std::string, std::size_t> depth;
+    std::map<std::string, const Record *> composites;
+    std::map<std::string, int64_t> last_path;
+    std::vector<NodeRow> rows;
+    for (const Record &node : layers) {
+        const std::string name = aux_text_of(node, "name"), parent = aux_text_of(node, "parent");
+        const int64_t path = aux_integer_of(node, "path");
+        const std::size_t d = parent.empty() ? 0 : depth[parent] + 1;
+        depth[name] = d;
+        if (aux_integer_of(node, "paths") > 0) {
+            composites[name] = &node;
+        }
+        // the paths before this layer that have none, and the header of its own
+        if (!parent.empty() && composites.contains(parent)) {
+            const Record &composite = *composites[parent];
+            const int64_t to = path > 0 ? path - 1 : aux_integer_of(composite, "paths");
+            aux_empty_paths(rows, composite, last_path[parent] + 1, to, d);
+            last_path[parent] = std::max(last_path[parent], to);
+            if (path > last_path[parent]) {
+                rows.push_back(
+                    {{"", std::string(2 * d, ' ') + "path " + std::to_string(path)}, false});
+                last_path[parent] = path;
+            }
+        }
+        rows.push_back(
+            {{aux_text_of(node, "index"), std::string(2 * d, ' ') + aux_text_of(node, "class"),
+              name, aux_text_of(node, "shape")}});
+    }
+    return rows;
+}
+
+/// The lines of the table of layers: the headings muted, the shapes muted, at most max_rows rows.
+std::vector<std::string> aux_node_table(const std::vector<Record> &layers,
+                                        const terminal::Style &style,
+                                        const DisplayOptions &options) {
+    std::vector<NodeRow> rows = aux_node_rows(layers);
+    for (NodeRow &row : rows) {
+        row.cells.resize(4);
+    }
+    const std::vector<int64_t> shown = aux_shown_rows(int64_t(rows.size()), options);
+    // the widths of the columns over the rows shown
+    const std::vector<std::string> headings = {"#", "class", "name", "shape"};
+    std::vector<std::size_t> widths(4);
+    for (std::size_t c = 0; c < 3; ++c) {
+        widths[c] = aux_width(headings[c]);
+        for (const int64_t k : shown) {
+            widths[c] =
+                k < 0 ? widths[c] : std::max(widths[c], aux_width(rows[std::size_t(k)].cells[c]));
+        }
+    }
+    // the headings, then each row; the line of the left out layers where they are
+    std::vector<std::string> lines = {terminal::paint(aux_left("#", widths[0]) + "  " +
+                                                          aux_left("class", widths[1]) + "  " +
+                                                          aux_left("name", widths[2]) + "  shape",
+                                                      terminal::Role::muted, style)};
+    const auto count =
+        std::count_if(rows.begin(), rows.end(), [](const NodeRow &r) { return r.layer; });
+    int64_t layers_shown = 0;
+    for (const int64_t k : shown) {
+        if (k >= 0) {
+            layers_shown += rows[std::size_t(k)].layer ? 1 : 0;
+        }
+    }
+    for (const int64_t k : shown) {
+        if (k < 0) {
+            lines.push_back(aux_elision(int64_t(count) - layers_shown, "layers", style));
+            continue;
+        }
+        const std::vector<std::string> &cells = rows[std::size_t(k)].cells;
+        std::string line = aux_left(cells[0], widths[0]) + "  " + aux_left(cells[1], widths[1]) +
+                           "  " + aux_left(cells[2], widths[2]);
+        line += cells[3].empty() ? "" : "  " + shown_shape(cells[3], style);
+        lines.push_back(line.substr(0, line.find_last_not_of(' ') + 1));
+    }
+    return lines;
+}
+
+/// The lines of a list of nodes (RecordField::nodes): the layers as their table, an input or an
+/// output as its name and shape, "x (4)".
+std::vector<std::string> aux_node_lines(const std::vector<Record> &nodes,
+                                        const terminal::Style &style,
+                                        const DisplayOptions &options) {
+    if (!nodes.empty() && !aux_text_of(nodes.front(), "class").empty()) {
+        return aux_node_table(nodes, style, options);
+    }
+    std::vector<std::string> lines;
+    lines.reserve(nodes.size());
+    for (const Record &node : nodes) {
+        lines.push_back(aux_text_of(node, "name") + " " +
+                        shown_shape(aux_text_of(node, "shape"), style));
+    }
+    return lines.empty() ? std::vector<std::string>{"[]"} : lines;
+}
+
+
+// The values of fields ----------------------------------------------------------------------------
 
 /// The lines of the fields of an object inside a value (aux_field_lines, passed in as it calls
 /// aux_value_lines).
 using FieldLines = std::vector<std::string> (*)(const std::vector<RecordField> &,
-                                                const terminal::Style &);
+                                                const terminal::Style &, const DisplayOptions &);
 
 /// The lines of the value of a field; a matrix in the format `shared` of its column group,
 /// `field_lines` writes the fields of an object inside it.
 std::vector<std::string> aux_value_lines(const RecordField &field, const Columns *shared,
-                                         const terminal::Style &style, FieldLines field_lines) {
+                                         const terminal::Style &style,
+                                         const DisplayOptions &options, FieldLines field_lines) {
     const RecordValue &value = field.value;
     if (const auto *b = std::get_if<bool>(&value)) {
         return {*b ? "true" : "false"};
@@ -391,7 +685,13 @@ std::vector<std::string> aux_value_lines(const RecordField &field, const Columns
         return {(field.flags & RecordField::duration) != 0U ? format_duration(*x) : aux_number(*x)};
     }
     if (const auto *s = std::get_if<std::string>(&value)) {
-        // a text of several lines, one line each
+        // a shape in parentheses; a long right-hand side cut; a text of several lines, one each
+        if ((field.flags & RecordField::shape) != 0U) {
+            return {shown_shape(*s, style)};
+        }
+        if ((field.flags & RecordField::equation) != 0U) {
+            return {aux_cut(*s, kEquationWidth, style)};
+        }
         std::vector<std::string> lines;
         std::istringstream in(*s);
         for (std::string line; std::getline(in, line);) {
@@ -400,18 +700,25 @@ std::vector<std::string> aux_value_lines(const RecordField &field, const Columns
         return lines.empty() ? std::vector<std::string>{""} : lines;
     }
     if (const auto *t = std::get_if<Tensor>(&value)) {
+        const std::size_t rank = t->shape().size();
+        if (rank >= 3 && field.axes.size() == rank && t->numel() > 0) {
+            return aux_run_lines(*t, field.axes, style);
+        }
         return aux_tensor_lines(*t, (field.flags & RecordField::integer) != 0U, shared, style);
     }
     if (const auto *r = std::get_if<std::shared_ptr<const Record>>(&value)) {
         std::vector<std::string> lines = {aux_header(**r, style)};
-        for (const std::string &line : field_lines((*r)->fields, style)) {
+        for (const std::string &line : field_lines((*r)->fields, style, options)) {
             lines.push_back("  " + line);
         }
         return lines;
     }
-    // a list of objects: a table if they are rows of numbers and texts, else one header each
+    // the nodes of a graph; a list of objects: a table of rows, else one header each
     const auto &list = std::get<std::vector<Record>>(value);
-    std::vector<std::string> lines = aux_table_lines(list, style);
+    if ((field.flags & RecordField::nodes) != 0U) {
+        return aux_node_lines(list, style, options);
+    }
+    std::vector<std::string> lines = aux_table_lines(list, field.name, style, options);
     if (!lines.empty()) {
         return lines;
     }
@@ -422,18 +729,79 @@ std::vector<std::string> aux_value_lines(const RecordField &field, const Columns
     return lines.empty() ? std::vector<std::string>{"[]"} : lines;
 }
 
-/// The lines of the shown fields: the names dimmed in one column, the values after them.
+/// Whether the field is shown beside the one before it (RecordField::beside).
+bool aux_beside(const RecordField &field) { return (field.flags & RecordField::beside) != 0U; }
+
+/// The value of a field shown beside another: a vector as a column.
+RecordField aux_as_column(const RecordField &field) {
+    RecordField column = field;
+    const auto *t = std::get_if<Tensor>(&field.value);
+    if (t != nullptr && t->shape().size() == 1 && t->numel() > 0) {
+        column.value = t->reshape({t->numel(), 1});
+    }
+    return column;
+}
+
+/// The lines of a value with the field beside it: the value's lines padded to one width, then the
+/// name of the other field muted and its lines, row by row.
+std::vector<std::string> aux_side_by_side(std::vector<std::string> left,
+                                          const std::vector<std::string> &right,
+                                          const std::string &name, const terminal::Style &style) {
+    std::size_t width = 0;
+    for (const std::string &line : left) {
+        width = std::max(width, aux_visible_width(line));
+    }
+    left.resize(std::max(left.size(), right.size()));
+    for (std::size_t k = 0; k < left.size(); ++k) {
+        const std::string pad(width - aux_visible_width(left[k]), ' ');
+        const std::string label = k == 0 ? name : std::string(aux_width(name), ' ');
+        left[k] += k < right.size()
+                       ? pad + "   " + terminal::paint(label, terminal::Role::muted, style) + "  " +
+                             right[k]
+                       : "";
+    }
+    return left;
+}
+
+/// The indices of the shown fields; of more than kShownMax right-hand sides in a row, the first
+/// and last kShownEnd with -1 where the others are left out.
+std::vector<int64_t> aux_shown_fields(const std::vector<RecordField> &fields) {
+    std::vector<int64_t> shown;
+    for (std::size_t k = 0; k < fields.size();) {
+        // a run of right-hand sides, cut as the rows of a large value
+        std::size_t end = k;
+        while (end < fields.size() && (fields[end].flags & RecordField::equation) != 0U) {
+            ++end;
+        }
+        if (end > k) {
+            for (const int64_t j : aux_shown(int64_t(end - k))) {
+                shown.push_back(j < 0 ? -1 : int64_t(k) + j);
+            }
+            k = end;
+            continue;
+        }
+        if (aux_shown(fields[k])) {
+            shown.push_back(int64_t(k));
+        }
+        ++k;
+    }
+    return shown;
+}
+
+/// The lines of the shown fields: the names muted in one column, the values after them.
 std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
-                                         const terminal::Style &style) {
+                                         const terminal::Style &style,
+                                         const DisplayOptions &options) {
     std::size_t width = 0;
     for (const RecordField &f : fields) {
-        width = aux_shown(f) ? std::max(width, aux_width(f.name)) : width;
+        width = aux_shown(f) && !aux_beside(f) ? std::max(width, aux_width(f.name)) : width;
     }
     // one format per group of matrices with the same columns (and integers apart from numbers)
     std::map<std::pair<int64_t, bool>, Columns> groups;
     for (const RecordField &f : fields) {
         const auto *t = std::get_if<Tensor>(&f.value);
-        const auto matrix = aux_shown(f) && t != nullptr ? aux_matrix(*t) : std::nullopt;
+        const auto matrix =
+            aux_shown(f) && !aux_beside(f) && t != nullptr ? aux_matrix(*t) : std::nullopt;
         if (matrix) {
             const bool integer = (f.flags & RecordField::integer) != 0U;
             aux_widen(groups[{matrix->second, integer}],
@@ -441,8 +809,13 @@ std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
         }
     }
     std::vector<std::string> lines;
-    for (const RecordField &f : fields) {
-        if (!aux_shown(f)) {
+    for (const int64_t k : aux_shown_fields(fields)) {
+        if (k < 0) {
+            lines.push_back(std::string(width + 2, ' ') + (style.unicode ? "⋮" : ":"));
+            continue;
+        }
+        const RecordField &f = fields[std::size_t(k)];
+        if (aux_beside(f)) {
             continue;
         }
         // the format of its group, then the first line after the name, the others under it
@@ -450,10 +823,19 @@ std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
         const auto matrix = t != nullptr ? aux_matrix(*t) : std::nullopt;
         const Columns *shared =
             matrix ? &groups[{matrix->second, (f.flags & RecordField::integer) != 0U}] : nullptr;
-        const std::vector<std::string> value = aux_value_lines(f, shared, style, aux_field_lines);
-        for (std::size_t k = 0; k < value.size(); ++k) {
-            const std::string name = k == 0 ? aux_left(f.name, width) : std::string(width, ' ');
-            lines.push_back(terminal::paint(name, terminal::Role::dim, style) + "  " + value[k]);
+        std::vector<std::string> value =
+            aux_value_lines(f, shared, style, options, aux_field_lines);
+        // the field beside it, its rows beside these
+        const std::size_t next = std::size_t(k) + 1;
+        if (next < fields.size() && aux_beside(fields[next]) && aux_shown(fields[next])) {
+            value = aux_side_by_side(value,
+                                     aux_value_lines(aux_as_column(fields[next]), nullptr, style,
+                                                     options, aux_field_lines),
+                                     fields[next].name, style);
+        }
+        for (std::size_t j = 0; j < value.size(); ++j) {
+            const std::string name = j == 0 ? aux_left(f.name, width) : std::string(width, ' ');
+            lines.push_back(terminal::paint(name, terminal::Role::muted, style) + "  " + value[j]);
         }
     }
     return lines;
@@ -461,6 +843,18 @@ std::vector<std::string> aux_field_lines(const std::vector<RecordField> &fields,
 
 
 // JSON and HTML -----------------------------------------------------------------------------------
+
+/// The options of the blocks, set by set_display_options.
+DisplayOptions &aux_options() {
+    static DisplayOptions options;
+    return options;
+}
+
+/// The lock of the options of the blocks.
+std::mutex &aux_options_mutex() {
+    static std::mutex mutex;
+    return mutex;
+}
 
 /// A number in JSON: the shortest text, a string where JSON has no number.
 std::string aux_json_number(double x) {
@@ -542,9 +936,10 @@ std::string header(const Record &record) {
     return record.summary.empty() ? record.type : record.type + " (" + record.summary + ")";
 }
 
-std::string display(const Record &record, const terminal::Style &style) {
+std::string display(const Record &record, const terminal::Style &style,
+                    const DisplayOptions &options) {
     // 1. the lines of the shown fields
-    const std::vector<std::string> lines = aux_field_lines(record.fields, style);
+    const std::vector<std::string> lines = aux_field_lines(record.fields, style, options);
     // 2. the header alone, or with its colon and the lines under it
     const std::string text = lines.empty()
                                  ? aux_header(record, style)
@@ -567,7 +962,7 @@ std::string display_html(const Record &record) {
         const std::size_t end = plain.find('\n', at);
         const std::size_t border =
             plain.compare(at, 3, "│") == 0 || plain.compare(at, 3, "╰") == 0 ? 3 : 0;
-        html += aux_html_span(plain.substr(at, border), terminal::Role::border) +
+        html += aux_html_span(plain.substr(at, border), terminal::Role::muted) +
                 aux_html_escaped(plain.substr(at + border, end - at - border)) + "\n";
         at = end + 1;
     }
@@ -589,7 +984,27 @@ std::string to_json(const Record &record) {
 }
 
 
+// The options -------------------------------------------------------------------------------------
+
+void set_display_options(const DisplayOptions &options) {
+    // 1. the options of every block from now on
+    const std::scoped_lock lock(aux_options_mutex());
+    aux_options() = options;
+}
+
+DisplayOptions display_options() {
+    // 1. result: those set, else the defaults
+    const std::scoped_lock lock(aux_options_mutex());
+    return aux_options();
+}
+
+
 // The helpers of the summaries and the stream -----------------------------------------------------
+
+std::string shown_shape(const std::string &shape, const terminal::Style &style) {
+    // 1. result: the shape in parentheses in the muted grey of the borders (the only painter)
+    return terminal::paint("(" + aux_ascii(shape, style) + ")", terminal::Role::muted, style);
+}
 
 std::string counted(int64_t n, const std::string &noun, const std::string &plural) {
     // 1. result: the noun in the plural unless the count is 1
@@ -598,8 +1013,7 @@ std::string counted(int64_t n, const std::string &noun, const std::string &plura
 
 std::string dims_text(const std::vector<int64_t> &shape) {
     // 1. result: the shape without its parentheses, in the style of standard output
-    const std::string text = aux_shape(shape, terminal::style(terminal::Stream::out));
-    return text.substr(1, text.size() - 2);
+    return aux_dims(shape, terminal::style(terminal::Stream::out));
 }
 
 std::string batch_text(const std::vector<int64_t> &shape, int64_t elem_rank) {

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow, Tobias Ladner
@@ -43,16 +43,15 @@ void the_block_the_json_and_the_code(const std::string &b) {
             return std::vector<Expr>{0.5 * y[0] + u[0] + 0.25 * u[1]};
         },
         1, 1, 1, 0.5);
-    check(display(S.record(), kPlain) ==
-              "NonlinearARX (1 state, 1 input, 1 output):\n"
-              "│ equation   y(k) = f(y(k-1), ..., y(k-p), u(k), ..., u(k-p))\n"
-              "│ order      1\n"
-              "╰ time_step  0.5",
+    check(display(S.record(), kPlain) == "NonlinearARX (1 state, 1 input, 1 output):\n"
+                                         "│ y1(k)      0.5*y1(k-1) + u1(k-1) + 0.25*u1(k)\n"
+                                         "│ order      1\n"
+                                         "╰ time_step  0.5",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearARX\",\"summary\":\"1 state, 1 "
-                        "input, 1 output\",\"fields\":{\"equation\":\"y(k) = f(y(k-1), ..., "
-                        "y(k-p), u(k), ..., u(k-p))\",\"order\":1,\"time_step\":0.5}}",
+                        "input, 1 output\",\"fields\":{\"y1(k)\":\"0.5*y1(k-1) + u1(k-1) + "
+                        "0.25*u1(k)\",\"order\":1,\"time_step\":0.5}}",
           b + ": the JSON: " + to_json(S));
     check(test::raises([&] { (void)print(S, Format::python); }, Error::not_supported),
           b + ": no code builds it");

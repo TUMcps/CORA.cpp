@@ -42,7 +42,7 @@ struct DocRecord {
     /// The documentation block of the source file, as written; "" if there is none.
     const char *block;
     /// The looks of the block's parts, one line per line of it: "k10-40,b0-7,d22-60", code, bold
-    /// and dimmed spans (written by scripts/gen_docs.cpp from the layout of the docstrings).
+    /// and muted spans (written by scripts/gen_docs.cpp from the layout of the docstrings).
     const char *marks;
     /// The parameter types of a function, "(Zonotope, int)"; "" for a class or property.
     const char *signature;

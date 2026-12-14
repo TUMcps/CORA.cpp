@@ -63,9 +63,9 @@ Record Polytope::record_impl() const {
                              (k > 0 ? ", " + counted(k, "equality", "equalities") : "") +
                              batch_text(A_.shape(), 2),
                   .fields = {{"A", A_},
-                             {"b", b_},
+                             {"b", b_, RecordField::beside},
                              {"Ae", k > 0 ? RecordValue(Ae_) : RecordValue()},
-                             {"be", k > 0 ? RecordValue(be_) : RecordValue()}},
+                             {"be", k > 0 ? RecordValue(be_) : RecordValue(), RecordField::beside}},
                   .matlab = matlab,
                   .variable = "P"};
 }

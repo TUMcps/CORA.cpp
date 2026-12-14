@@ -68,7 +68,7 @@ void the_looks_of_a_block() {
         check(cpp.find(terminal::paint("order", terminal::Role::bold, kColours)) !=
                   std::string::npos,
               "an argument bold");
-        check(cpp.find(terminal::paint("optional (default)", terminal::Role::dim, kColours)) !=
+        check(cpp.find(terminal::paint("optional (default)", terminal::Role::muted, kColours)) !=
                   std::string::npos,
               "the notes dimmed");
         // Python: the call of Syntax translated, in the colour of code

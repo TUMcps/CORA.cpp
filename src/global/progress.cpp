@@ -333,7 +333,7 @@ std::string aux_bar(double fraction, int cells, const terminal::Style &style) {
         (i < full ? filled : rest) += i < full ? on : off;
     }
     return terminal::paint(filled, terminal::Role::code, style) +
-           terminal::paint(rest, terminal::Role::border, style);
+           terminal::paint(rest, terminal::Role::muted, style);
 }
 
 /// The time part of a line: " · 41 s · ETA 1 min 8 s".

@@ -128,12 +128,10 @@ enum class Role {
     unknown,
     /// A name or a call in help, in the blue of infos.
     code,
-    /// A border of a block or a table, the terminal's grey.
-    border,
+    /// Borders, labels, shapes and notes: the muted grey #6B7280 on every background.
+    muted,
     /// A heading or a label, bold.
     bold,
-    /// A note of help, dimmed.
-    dim,
 };
 
 /// What a stream can show.
@@ -154,8 +152,8 @@ Style detect(bool tty, std::string_view encoding);
 /// The style of a stream of the library: the one of its writer, else of stdout or stderr.
 Style style(Stream stream);
 
-/// The colour of a role as "#rrggbb" in a style (the darker one on a light background); "" for the
-/// roles without a colour (border, bold, dim).
+/// The colour of a role as "#rrggbb" in a style (the darker one on a light background, except
+/// muted); "" for bold, which has no colour.
 std::string colour_hex(Role role, bool light);
 
 /// `text` in the colour or look of `role`, if the style has colours.
@@ -171,7 +169,7 @@ std::string block(std::string_view header_line, const std::vector<std::string> &
                   const Style &style);
 
 /// The block of a message: its header, its text, the line of its help call (in `language`), then
-/// the lines of `trailer` dimmed (Python's traceback under an error).
+/// the lines of `trailer` muted (Python's traceback under an error).
 std::string render(const Message &message, const Style &style, Language language = Language::cpp,
                    const std::vector<std::string> &trailer = {});
 
@@ -180,7 +178,7 @@ std::string render(const Message &message, const Style &style, Language language
 std::string help_call(const std::vector<std::string> &help, Language language);
 
 /// What an uncaught error prints before the program ends: its block, the header followed by
-/// "cora::Error" dimmed, then the place of the user's call; its JSON line with OutputFormat::json.
+/// "cora::Error" muted, then the place of the user's call; its JSON line with OutputFormat::json.
 std::string uncaught(const Error &error, const Style &style);
 
 /// The message as the output format asks: its block in the style of the stream, or a JSON line.

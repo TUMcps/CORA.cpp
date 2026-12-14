@@ -609,7 +609,7 @@ std::string aux_cora_part(const Frame &f, const std::string &which,
                           const std::string &summary) {
     using terminal::paint;
     using terminal::Role;
-    const std::string pipe = paint(f.style.unicode ? "│" : "|", Role::border, f.style) + " ";
+    const std::string pipe = paint(f.style.unicode ? "│" : "|", Role::muted, f.style) + " ";
     const std::size_t width = std::accumulate(f.widths.begin(), f.widths.end(), std::size_t{0}) +
                               2 * (f.widths.size() - 1);
     std::string rule;
@@ -617,8 +617,8 @@ std::string aux_cora_part(const Frame &f, const std::string &which,
         rule += f.style.unicode ? "─" : "-";
     }
     if (which == "footer") {
-        const std::string corner = paint(f.style.unicode ? "╰" : "`", Role::border, f.style);
-        return corner + " " + (summary.empty() ? paint(rule, Role::border, f.style) : summary) +
+        const std::string corner = paint(f.style.unicode ? "╰" : "`", Role::muted, f.style);
+        return corner + " " + (summary.empty() ? paint(rule, Role::muted, f.style) : summary) +
                "\n";
     }
     std::string out = which == "header" ? aux_title(f) : "";
@@ -629,7 +629,7 @@ std::string aux_cora_part(const Frame &f, const std::string &which,
         }
         out += aux_rtrim(pipe + row) + "\n";
     }
-    return which == "header" ? out + pipe + paint(rule, Role::border, f.style) + "\n" : out;
+    return which == "header" ? out + pipe + paint(rule, Role::muted, f.style) + "\n" : out;
 }
 
 /// A boundary line of a box design across the columns, grey; "" for none.
@@ -642,7 +642,7 @@ std::string aux_boundary(const Frame &f, const Boundary &b) {
         line += j + 1 < f.widths.size() ? b.fill + b.sep + b.fill : "";
     }
     line = aux_rtrim(b.pre + terminal::paint(aux_rtrim(line + b.fill + b.right),
-                                             terminal::Role::border, f.style));
+                                             terminal::Role::muted, f.style));
     return line.empty() ? std::string() : line + "\n";
 }
 
@@ -654,13 +654,13 @@ std::string aux_box_row(const Frame &f, const Look &look, const std::string &whi
     using terminal::paint;
     using terminal::Role;
     std::string out;
-    const std::string sep = " " + paint(ends[1], Role::border, f.style) + " ";
+    const std::string sep = " " + paint(ends[1], Role::muted, f.style) + " ";
     for (std::size_t line = 0; line < aux_height(wrapped); ++line) {
-        std::string r = ends[0] + paint(look.left, Role::border, f.style) + " ";
+        std::string r = ends[0] + paint(look.left, Role::muted, f.style) + " ";
         for (std::size_t j = 0; j < f.widths.size(); ++j) {
             r += (j > 0 ? sep : "") + aux_padded(f, which, wrapped, line, j);
         }
-        out += aux_rtrim(r + " " + paint(look.right, Role::border, f.style)) + ends[2] + "\n";
+        out += aux_rtrim(r + " " + paint(look.right, Role::muted, f.style)) + ends[2] + "\n";
     }
     return out;
 }

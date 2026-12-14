@@ -151,7 +151,7 @@ class HelpStyleScope {
 /// The style of the page being written.
 const terminal::Style &help_style();
 
-/// The text in a look of the page's style: Role::code, Role::bold or Role::dim.
+/// The text in a look of the page's style: Role::code, Role::bold or Role::muted.
 std::string help_paint(const std::string &text, terminal::Role role);
 
 /// A line of Syntax in Python: `Zonotope Z(c, G);` is `Z = Zonotope(c, G)`.

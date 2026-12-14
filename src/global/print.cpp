@@ -41,6 +41,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -272,19 +273,23 @@ std::string aux_expression(const Record &record, Format format) {
 // ===========================================  MAIN  =========================================== //
 
 std::string print(const Record &record, Format format) {
-    // 1. an object that code cannot build
+    // 1. a graph as Mermaid or DOT
+    if (format == Format::mermaid || format == Format::dot) {
+        return graph_source(record, format);
+    }
+    // 2. an object that code cannot build
     if (!record.printable) {
         CORA_FAIL(Error::not_supported, record.type + " cannot be printed as code: it holds " +
                                             "functions, the state of a computation or data");
     }
-    // 2. the expression, the variable of a statement
+    // 3. the expression, the variable of a statement
     const std::string expression = aux_expression(record, format);
     const std::string variable = record.variable.empty() ? "obj" : record.variable;
-    // 3. result: Python's expression, an assignment in MATLAB
+    // 4. result: Python's expression, an assignment in MATLAB
     if (format != Format::cpp) {
         return format == Format::python ? expression : variable + " = " + expression + ";";
     }
-    // 4. C++: the constructor's arguments after the variable, a named constructor assigned
+    // 5. C++: the constructor's arguments after the variable, a named constructor assigned
     const std::string args = aux_argument_list(record, format, aux_expression);
     return record.factory.empty()
                ? record.type + " " + variable + (args.empty() ? "" : "(" + args + ")") + ";"
@@ -293,12 +298,22 @@ std::string print(const Record &record, Format format) {
 
 Format code_format(const std::string &name) {
     // 1. the formats by name
-    if (name == "python" || name == "cpp" || name == "matlab") {
-        return name == "python" ? Format::python : name == "cpp" ? Format::cpp : Format::matlab;
+    static const std::vector<std::pair<std::string, Format>> formats = {
+        {"python", Format::python},
+        {"cpp", Format::cpp},
+        {"matlab", Format::matlab},
+        {"mermaid", Format::mermaid},
+        {"dot", Format::dot}};
+    const auto found = std::find_if(formats.begin(), formats.end(),
+                                    [&](const auto &known) { return known.first == name; });
+    // 2. result: the format of the name
+    if (found != formats.end()) {
+        return found->second;
     }
-    // 2. any other name
+    // 3. any other name
     CORA_FAIL(Error::wrong_value,
-              "the format must be 'python', 'cpp' or 'matlab', got '" + name + "'");
+              "the format must be 'python', 'cpp', 'matlab', 'mermaid' or 'dot', got '" + name +
+                  "'");
 }
 
 } // namespace cora

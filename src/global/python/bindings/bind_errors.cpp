@@ -205,7 +205,7 @@ std::string aux_json(const std::string &kind, const std::string &id, const std::
 }
 
 /// The Python function `_error_block`: the block of an uncaught error on sys.stderr, its class
-/// dimmed after the header, the lines of its traceback dimmed under its text; its JSON line with
+/// muted after the header, the lines of its traceback muted under its text; its JSON line with
 /// set_output("json").
 std::string aux_error_block(const std::string &id, const std::string &call,
                             const std::string &inner_call, const std::string &text,
@@ -217,7 +217,7 @@ std::string aux_error_block(const std::string &id, const std::string &call,
     }
     const terminal::Style style = aux_style("stderr");
     std::string out = terminal::render(record, style, Language::python, trace);
-    out.insert(out.find('\n'), "  " + terminal::paint(class_name, terminal::Role::dim, style));
+    out.insert(out.find('\n'), "  " + terminal::paint(class_name, terminal::Role::muted, style));
     return out;
 }
 
