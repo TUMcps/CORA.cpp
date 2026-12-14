@@ -18,7 +18,7 @@ Syntax:
 Inputs:
           run - a build of the preset `coverage` with the test programs of the suite, or (a pull request) the
                 core build with counters in the changed translation units and --names, the tests it built
-          report, changed, ratchet - the files that `run` wrote, one per suite
+          report, changed, ratchet - the files that `run` wrote, one or more per suite (the shards of CI)
 
 Outputs:
           the lines of src/ and include/ per file (run), a table per suite and combined (report)
@@ -26,7 +26,7 @@ Outputs:
 See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), docs/CONTRIBUTING.md
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       16-November-2026
 # Last update:   14-December-2026
 # Reviewed:      ---
@@ -142,12 +142,14 @@ def percent(executed, executable):
 
 
 def load(paths):
-    """{suite: {file: (executable, executed)}} from the files `run` wrote."""
-    out = {}
+    """{suite: {file: (executable, executed)}} from the files `run` wrote; the files of one suite (the shards
+    of CI) are united."""
+    runs = {}
     for path in paths:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        out[data["suite"]] = {n: (v["executable"], v["executed"]) for n, v in data["files"].items()}
-    return out
+        runs.setdefault(data["suite"], []).append(
+            {n: (v["executable"], v["executed"]) for n, v in data["files"].items()})
+    return {suite: merge(files) for suite, files in runs.items()}
 
 
 def added_lines(base, root):
@@ -188,8 +190,11 @@ def command_run(args):
     for counter in build.rglob("*.gcda"):
         counter.unlink()
     only = ["--tests-from-file", str(Path(args.names).resolve())] if args.names else []
-    ran = subprocess.run(["ctest", "--test-dir", str(build), "-L", f"^{args.suite}$", "-j", str(args.jobs),
-                          "--output-on-failure", *only], text=True)
+    passed = True
+    # an empty list (a CI shard without tests) runs nothing
+    if not args.names or Path(args.names).read_text(encoding="utf-8").strip():
+        passed = subprocess.run(["ctest", "--test-dir", str(build), "-L", f"^{args.suite}$", "-j", str(args.jobs),
+                                 "--output-on-failure", *only], text=True).returncode == 0
     # an unlinked object has no counters, but its lines are the library's: they count as not executed
     notes = sorted(build.rglob("*.gcda"))
     notes += [note for note in sorted(build.rglob("*.gcno")) if not note.with_suffix(".gcda").exists()]
@@ -202,7 +207,7 @@ def command_run(args):
     Path(args.out).write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")
     executed, executable, thin = totals(files)
     print(f"{args.suite}: {executed}/{executable} lines ({percent(executed, executable):.1f}%), "
-          f"{thin} files below {FILE_LIMIT:.0f}%; the tests {'passed' if ran.returncode == 0 else 'FAILED'}")
+          f"{thin} files below {FILE_LIMIT:.0f}%; the tests {'passed' if passed else 'FAILED'}")
     return 0
 
 

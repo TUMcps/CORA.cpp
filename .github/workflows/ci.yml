@@ -7,8 +7,8 @@
 # Merge queue: every job below on the tree that lands, every test (a documentation-only change skips the
 # builds). `ci-gate` waits for `checks`, `tidy` (clang-tidy on the changed translation units), `linux-core`
 # (labels unit, oracle, backend-eigen, example), `linux-python` (python), `torch-syntax` (every test parsed
-# against libtorch's headers), `line-coverage` (the lines the change adds) and `instructions` (the
-# micro-benchmarks against the base commit). Beside the gate, not in it: `torch-tests` (backend-torch,
+# against libtorch's headers), `line-coverage` (the lines the change adds, four shards united by one job),
+# `instructions` (the micro-benchmarks against the base commit), `torch-tests` (backend-torch,
 # gradcheck and the examples on libtorch), `python-torch-tests` (the Python tests on libtorch) and
 # `windows-core` (core with MSVC). The whole matrix (every preset, Windows, macOS, sanitizers) is tier 3
 # (nightly.yml), which opens an issue when it fails; merge.yml runs it on demand. Require `ci-gate`.
@@ -202,7 +202,7 @@ jobs:
       shard: ${{ matrix.shard }}
 
   # The Python tests on libtorch (the bindings take torch tensors only there): the `python` target of the
-  # python-torch preset, built and run against the oracle, in parallel to torch-tests. Not in `ci-gate`.
+  # python-torch preset, built and run against the oracle, in parallel to torch-tests.
   python-torch-tests:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.torch == 'true'
@@ -214,8 +214,8 @@ jobs:
       labels: python
       build_targets: python
 
-  # The core preset with MSVC: a compile error that only MSVC reports (POSIX setenv in a test). Not in
-  # `ci-gate`: the build took 27 to 50 minutes without a compiler cache; it has sccache since #517; cold it
+  # The core preset with MSVC: a compile error that only MSVC reports (POSIX setenv in a test). The
+  # build took 27 to 50 minutes without a compiler cache; it has sccache since #517; cold it
   # still takes 45 to 60 (17 for the library), so the test programs are dealt to three shards.
   windows-core:
     needs: checks
@@ -233,7 +233,9 @@ jobs:
       shard: ${{ matrix.shard }}
       spread_programs: true
 
-  # the lines that the pull request adds must be covered by the unit and the oracle tests (90%)
+  # the lines that the pull request adds must be covered by the unit and the oracle tests (90%). Four
+  # shards (each the library and a quarter of the tests, -O0 with counters), then one job unites them:
+  # cold (a shared header changed) the one job took 29 to 41 minutes, 21 to 32 of them the build.
   line-coverage:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE' && needs.checks.outputs.perf == 'true'

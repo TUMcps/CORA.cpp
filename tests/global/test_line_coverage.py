@@ -5,17 +5,18 @@ Syntax:
 
 Checks:
           gcov JSON gives executable and executed lines of src/ and include/ only; a line is executed
-          if one suite ran it; the lines a branch adds are counted against the covered ones; the
-          ratchet fails below the baseline and only raises it; a change passes with 90% of its added lines covered
-          or with at most 3 of them not covered (#560); the global floors (the library, the library without the oracle
-          client by the unit suite alone, each file) pass and fail, a listed exception may only rise or leave
-          the list, a new file below 70% fails (#560).
+          if one suite ran it; the files of one suite (the shards of CI) are one measurement; the lines a
+          branch adds are counted against the covered ones; the ratchet fails below the baseline and only
+          raises it; a change passes with 90% of its added lines covered or with at most 3 of them not
+          covered (#560); the global floors (the library, the library without the oracle client by the
+          unit suite alone, each file) pass and fail, a listed exception may only rise or leave the list,
+          a new file below 70% fails (#560).
 
 Exit code:
           0 if all pass.
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       16-November-2026
 # Last update:   14-December-2026
 # Reviewed:      ---
@@ -58,6 +59,18 @@ class Lines(unittest.TestCase):
         self.assertEqual(union, {"src/a.cpp": ([1, 2, 3], [1, 2])})
         # three lines are too few to count as a thin file, however many ran
         self.assertEqual(lines.totals(union), (2, 3, 0))
+
+    # the shards of CI: the files of one suite are one measurement, an empty shard adds nothing
+    def test_the_files_of_one_suite_are_united(self):
+        shards = [("unit", {"src/a.cpp": {"executable": [1, 2], "executed": [1]}}),
+                  ("unit", {"src/a.cpp": {"executable": [1, 2, 3], "executed": [3]}}), ("unit", {}),
+                  ("oracle", {"src/a.cpp": {"executable": [1, 2, 3], "executed": [2]}})]
+        paths = []
+        for k, (suite, files) in enumerate(shards):
+            paths.append(self.root / f"{suite}-{k}.json")
+            paths[-1].write_text(json.dumps({"suite": suite, "files": files}), encoding="utf-8")
+        self.assertEqual(lines.load(paths), {"unit": {"src/a.cpp": ([1, 2, 3], [1, 3])},
+                                             "oracle": {"src/a.cpp": ([1, 2, 3], [2])}})
 
     def test_a_file_of_ten_lines_below_the_limit_is_thin(self):
         ten = list(range(1, 11))
