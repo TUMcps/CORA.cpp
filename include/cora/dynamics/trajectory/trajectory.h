@@ -56,10 +56,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/display.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -159,6 +161,12 @@ class Trajectory {
     /// per trajectory. derivatives: also the derivatives by central differences.
     DataPoints data_points(bool derivatives = true) const;
 
+    /// The block that operator<< prints: the sizes, then u, x, y and the times.
+    std::string display() const;
+
+    /// The trajectories as data, for display and JSON.
+    Record record() const;
+
     /// What `simulate` returns: the runs from the points x[k] (..., N, n) at time point k, one
     /// trajectory per start point (leading dimensions flattened, row-major). The times are t, or
     /// k * time_step; y[k] (..., N, p) are the outputs, if any.
@@ -182,6 +190,9 @@ class Trajectory {
     /// are uniform already.
     Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
 };
+
+/// Prints the block of the trajectories (display), plain off a terminal.
+std::ostream &operator<<(std::ostream &out, const Trajectory &traj);
 
 } // namespace cora::dynamics
 

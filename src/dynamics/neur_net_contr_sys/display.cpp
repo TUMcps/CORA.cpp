@@ -44,7 +44,7 @@ Record NeurNetContrSys::record_impl() const {
     return Record{.type = "NeurNetContrSys",
                   .summary = dims_summary(),
                   .fields = {{"plant", std::make_shared<const Record>(plant_.record())},
-                             {"nn", counted(nn_.num_layers(), "layer"), RecordField::derived},
+                             {"nn", std::make_shared<const Record>(nn_.record())},
                              {"dt", dt_}},
                   .variable = "sys",
                   .printable = false};

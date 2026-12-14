@@ -41,6 +41,9 @@ CORA's constructor.
 # CORA: contDynamics/@nonlinearSys/getPrintSystemInfo.m
 # CORA: contDynamics/@nonlinearSysDT/display.m
 # CORA: contDynamics/@nonlinearSysDT/getPrintSystemInfo.m
+# CORA: nn/@neuralNetwork/display.m
+# CORA: specification/@specification/printSpec.m
+# CORA: global/classes/@trajectory/printTrajectory.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -186,6 +189,43 @@ class Display(unittest.TestCase):
             self.assertEqual(str(Z), Z.to_json() + "\n")
         finally:
             cora.set_output("text")
+
+
+class Others(unittest.TestCase):
+    # a network lists its layers as a table, and code does not build it
+    def test_a_neural_network(self):
+        nn = cora.nn.NeuralNetwork([([[1.0, -1.0], [0.5, 2.0]], [0.0, 1.0]), ([[1.0, 1.0]], [0.5])])
+        self.assertEqual(repr(nn), "<NeuralNetwork (2 layers, 2 inputs, 1 output)>")
+        self.assertIn("activation", str(nn))
+        self.assertIn("relu", str(nn))
+        record = json.loads(nn.to_json())
+        self.assertEqual(record["fields"]["layers"][0]["fields"]["W"], [[1, -1], [0.5, 2]])
+        with self.assertRaises(cora.CORAError):
+            cora.print_code(nn)
+
+    # a safe set prints as the code that builds it; a timed one does not
+    def test_a_specification(self):
+        spec_module = cora.specification
+        S = cora.sets.Zonotope(np.zeros(2), np.eye(2))
+        spec = spec_module.Specification.safe_set(S)
+        self.assertEqual(repr(spec), "<Specification (safe set)>")
+        code = cora.print_code(spec)
+        self.assertEqual(
+            code, "Specification.safe_set(Zonotope(center=[0.0, 0.0], generators=[[1.0, 0.0], [0.0, 1.0]]))"
+        )
+        built = eval(code, {**vars(spec_module), **vars(cora.sets)})  # noqa: S307
+        self.assertEqual(built.to_json(), spec.to_json())
+        timed = spec.with_time(0.5, 1.0)
+        self.assertIn("time", str(timed))
+        with self.assertRaises(cora.CORAError):
+            cora.print_code(timed)
+
+    # trajectories show their arrays and times
+    def test_a_trajectory(self):
+        traj = cora.dynamics.Trajectory(x=np.array([[0.0, 1.0], [0.5, 0.8], [0.9, 0.3]]), t=[0.0, 0.1, 0.2])
+        self.assertEqual(repr(traj), "<Trajectory (1 trajectory, 3 time points)>")
+        self.assertIn("time_step", str(traj))
+        self.assertEqual(json.loads(traj.to_json())["fields"]["t"], [0, 0.1, 0.2])
 
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #
