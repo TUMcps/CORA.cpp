@@ -20,6 +20,7 @@
 #include "cora/global/terminal.h"
 #include "global/call_name.h"
 #include "global/help_text.h"
+#include "global/stack_frames.h"
 
 #include <memory>
 #include <mutex>
@@ -98,8 +99,9 @@ Error::Error(Id id, Message record, const std::string &place)
           terminal::render(aux_of_error(id, record), terminal::Style{0, true, false})),
       id_(id), record_(std::make_shared<const Message>(aux_of_error(id, std::move(record)))),
       line_(std::make_shared<const std::string>(record_->line())),
-      place_(std::make_shared<const std::string>(place)) {
-    // what() is the block without colour, message() the line
+      place_(std::make_shared<const std::string>(place)),
+      frames_(std::make_shared<const std::vector<void *>>(detail::capture_frames())) {
+    // what() is the block without colour, message() the line; the stack is kept as raw addresses
 }
 
 const char *Error::identifier(Id id) noexcept { return kNames[id].identifier; }

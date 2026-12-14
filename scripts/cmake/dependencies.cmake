@@ -122,6 +122,10 @@ if(MINGW)
   # The runtime DLLs of another MinGW on PATH (Git, Strawberry Perl, MATLAB) would be loaded first.
   target_link_options(cora_flags INTERFACE -static)
 endif()
+if(UNIX AND NOT APPLE AND NOT MINGW)
+  # An uncaught error names the user's functions from the dynamic symbol table (global/stack_frames.cpp).
+  target_link_options(cora_flags INTERFACE -rdynamic)
+endif()
 if(CORACPP_BLAS)
   target_compile_definitions(cora_flags INTERFACE EIGEN_USE_BLAS)
   target_link_libraries(cora_flags INTERFACE openblas)
