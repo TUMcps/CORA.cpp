@@ -31,9 +31,9 @@ See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
 
 import argparse
 
-from cora.nn import NeuralNetwork, OptimizerOptions
-from cora.sets import Zonotope
 import torch
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU
+from cora.sets import Zonotope
 from matplotlib.patches import Rectangle
 from torch import nn
 
@@ -84,8 +84,10 @@ def new_network():
     """Five linear layers, four hidden layers of 100 ReLUs (the paper's nn-med), torch's initialization."""
     torch.manual_seed(args.seed)
     layers = [nn.Linear(2, 100)] + [nn.Linear(100, 100) for _ in range(3)] + [nn.Linear(100, 2)]
-    return NeuralNetwork([(m.weight.detach().to(dtype), m.bias.detach().to(dtype)) for m in layers],
-                         ["relu"] * 4 + ["identity"])
+    net = [(layers[0].weight.detach().to(dtype), layers[0].bias.detach().to(dtype))]
+    for m in layers[1:]:
+        net += [ReLU(), (m.weight.detach().to(dtype), m.bias.detach().to(dtype))]
+    return NeuralNetwork(net)
 
 
 def certified(net, eps):

@@ -19,8 +19,8 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -50,7 +50,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kTimeout = 2; // seconds per verify: an open verdict takes all of them
 
 NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         std::vector<double> W(static_cast<std::size_t>(sizes[k + 1] * sizes[k])),
@@ -61,7 +61,7 @@ NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes) {
             {Tensor::from_data(W, {sizes[k + 1], sizes[k]}), Tensor::from_data(b, {sizes[k + 1]})});
         acts.push_back(k + 2 < sizes.size() ? Activation::relu : Activation::identity);
     }
-    return {layers, acts};
+    return {cora::nn::detail::Pairs{}, layers, acts};
 }
 
 /// The interval [lo, hi]^n and the unsafe set y_0 <= t, or y_0 <= t or y_0 >= far (two polytopes).

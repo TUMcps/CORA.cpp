@@ -29,10 +29,10 @@ See also: example_neural_network_rl_01_quadrocopter, docs/nn_rl.md
 
 import argparse
 
-from cora.nn import NeuralNetwork, OptimizerOptions
+import torch
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU, Tanh
 from cora.nn.rl import GymEnvironment, Td3Agent
 from cora.nn.rl.gymnasium_adapter import gymnasium_available
-import torch
 
 
 # Parameters ---------------------------------------------------------------------------------------
@@ -47,11 +47,15 @@ steps = 200 if args.paper else 100
 
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with Glorot-uniform weights and zero biases."""
+    """Dense layers with Glorot-uniform weights and zero biases.
+    activations holds the layer after each linear one (none after the output's identity)."""
     generator = torch.Generator().manual_seed(seed)
     layers = [((2 * torch.rand(o, i, generator=generator) - 1) * (6 / (i + o)) ** 0.5, torch.zeros(o))
               for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations)
+    net = []
+    for k, layer in enumerate(layers):
+        net += [layer, *activations[k:k + 1]]
+    return NeuralNetwork(net)
 
 
 def attacked_return(agent, env, epsilon, runs=3):
@@ -79,9 +83,9 @@ else:
 
     # Agents ---------------------------------------------------------------------------------------
 
-    actor = glorot_network([3, 64, 64, 1], ["relu", "relu", "tanh"], 1)
-    critic1 = glorot_network([4, 64, 64, 1], ["relu", "relu", "identity"], 2)
-    critic2 = glorot_network([4, 64, 64, 1], ["relu", "relu", "identity"], 3)
+    actor = glorot_network([3, 64, 64, 1], [ReLU(), ReLU(), Tanh()], 1)
+    critic1 = glorot_network([4, 64, 64, 1], [ReLU(), ReLU()], 2)
+    critic2 = glorot_network([4, 64, 64, 1], [ReLU(), ReLU()], 3)
     options = dict(gamma=0.98, tau=0.01, batch_size=64, exploration="gaussian", exploration_scale=0.2,
                    target_noise=0.2, noise=0.05, device=args.device, seed=0, actor_optim=OptimizerOptions.adam(2e-3),
                    critic_optim=OptimizerOptions.adam(2e-3), policy_delay=2)

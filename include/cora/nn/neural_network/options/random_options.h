@@ -9,7 +9,8 @@
 //
 // Options:
 //           inputs, outputs, layers, hidden - the sizes; >= 0, 0: drawn at random; default: 0
-//           activation - the activation of the hidden layers; default: sigmoid
+//           activation - the activation layer after every linear layer, its size from that layer;
+//             default: Sigmoid()
 //           seed - the seed of the random weights; default: 1
 //
 // See also: neural_network.h
@@ -18,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-December-2026
-// Last update:   11-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA draws the sizes in neuralNetwork.generateRandom, here they are options
@@ -27,7 +28,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
 
 #include <cstdint>
 
@@ -43,8 +45,8 @@ struct RandomOptions {
     int64_t layers = 0;
     /// The number of hidden neurons per layer.
     int64_t hidden = 0;
-    /// The activation of the hidden layers.
-    Activation activation = Activation::sigmoid;
+    /// The activation layer after every linear layer.
+    AnyLayer activation = Sigmoid();
     /// The seed of the random weights.
     uint64_t seed = 1;
 };

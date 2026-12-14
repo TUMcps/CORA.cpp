@@ -48,8 +48,8 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/refine_options.h"
 
 #include <algorithm>
@@ -91,7 +91,7 @@ struct Candidate {
 // The steps ---------------------------------------------------------------------------------------
 
 /// The orders of every neuron of the layers, the given ones completed.
-std::vector<std::vector<int>> aux_neuron_orders(const std::vector<NeuralNetwork::Layer> &layers,
+std::vector<std::vector<int>> aux_neuron_orders(const std::vector<Layer> &layers,
                                                 const std::vector<std::vector<int>> &orders) {
     std::vector<std::vector<int>> out;
     out.reserve(layers.size());
@@ -220,8 +220,8 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
     // 1. the layers with a nonlinear activation
     std::vector<int64_t> out;
     // 2. the nonlinear layers
-    for (std::size_t k = 0; k < activations_.size(); ++k) {
-        if (activations_[k] != Activation::identity) {
+    for (std::size_t k = 0; k < pairs_.activations.size(); ++k) {
+        if (pairs_.activations[k] != Activation::identity) {
             out.push_back(int64_t(k));
         }
     }
@@ -243,7 +243,7 @@ NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const 
     for (const int64_t k : refinable_layers()) {
         out.push_back(
             aux_expand(std::size_t(k) < orders.size() ? orders[std::size_t(k)] : std::vector<int>{},
-                       layers_[std::size_t(k)].outputs()));
+                       pairs_.layers[std::size_t(k)].outputs()));
     }
     // 3. the orders
     return out;
@@ -263,12 +263,12 @@ NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
     }
 
     // 1. the orders of every neuron
-    const std::vector<std::vector<int>> out = aux_neuron_orders(layers_, orders);
+    const std::vector<std::vector<int>> out = aux_neuron_orders(pairs_.layers, orders);
     // 2. the layers that can be refined
     const std::vector<int64_t> refinable = refinable_layers();
     // 3. the heuristic of their neurons
     const std::vector<std::vector<double>> heu =
-        aux_neuron_heuristic(layers_.size(), refinable, heuristic, out, options);
+        aux_neuron_heuristic(pairs_.layers.size(), refinable, heuristic, out, options);
     // 4. the type of refinement: all neurons if the heuristic asks for it
     const RefineType type =
         options.heuristic == RefineHeuristic::all ? RefineType::all : options.type;

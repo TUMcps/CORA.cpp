@@ -34,8 +34,11 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
@@ -65,14 +68,17 @@ using namespace cora::tensor;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 /// A dense network of the given widths with CORA's glorot initialization.
-NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<Activation> &acts,
+NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<AnyLayer> &acts,
                           uint64_t seed) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
-        layers.push_back({from_torch(torch::zeros({sizes[k], sizes[k - 1]}, torch::kFloat32)),
-                          from_torch(torch::zeros({sizes[k]}, torch::kFloat32))});
+        layers.push_back(Linear(from_torch(torch::zeros({sizes[k], sizes[k - 1]}, torch::kFloat32)),
+                                from_torch(torch::zeros({sizes[k]}, torch::kFloat32))));
+        if (k - 1 < acts.size()) {
+            layers.push_back(acts[k - 1]);
+        }
     }
-    return NeuralNetwork(layers, acts).init_weights("glorot", seed);
+    return NeuralNetwork(layers).init_weights("glorot", seed);
 }
 
 /// The mean of the last `count` entries.
@@ -155,10 +161,8 @@ int main(int argc, char **argv) {
     // Agents --------------------------------------------------------------------------------------
 
     const int64_t w1 = paper ? 64 : 32, w2 = paper ? 32 : 16;
-    const NeuralNetwork actor =
-        new_network({2, w1, w2, 1}, {Activation::relu, Activation::relu, Activation::tanh}, 1);
-    const NeuralNetwork critic =
-        new_network({3, w1, w2, 1}, {Activation::relu, Activation::relu, Activation::identity}, 2);
+    const NeuralNetwork actor = new_network({2, w1, w2, 1}, {ReLU(), ReLU(), Tanh()}, 1);
+    const NeuralNetwork critic = new_network({3, w1, w2, 1}, {ReLU(), ReLU()}, 2);
     DdpgOptions point;
     point.gamma = 0.99, point.tau = 0.005, point.batch_size = 64, point.device = device;
     point.exploration = {Exploration::Type::ou, 0.2, 1.0};

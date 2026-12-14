@@ -24,8 +24,8 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -53,14 +53,14 @@ namespace {
 
 /// The dense ReLU chain of the layer sizes, the identity last.
 NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, double scale) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(
             {rnd.matrix(sizes[k + 1], sizes[k]) * scale, rnd.point(sizes[k + 1]) * 0.1});
         acts.push_back(k + 2 < sizes.size() ? Activation::relu : Activation::identity);
     }
-    return {layers, acts};
+    return {cora::nn::detail::Pairs{}, layers, acts};
 }
 
 /// The values as binary32 numbers.

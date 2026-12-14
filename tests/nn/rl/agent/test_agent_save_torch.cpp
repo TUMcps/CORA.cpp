@@ -17,8 +17,10 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/softplus.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "nn/rl/rl_testing.h"
 #include "testing.h"
@@ -45,8 +47,8 @@ int main() {
     const torch::Tensor x = torch::rand({3, 2}, rl_test::cpu64());
     // the loaded agent acts the same
     check(torch::equal(Agent::load(path)->act(x), agent.act(x)), "the loaded agent acts the same");
-    const NeuralNetwork soft = rl_test::random_network(
-        {2, 4, 1}, {Activation::softplus, Activation::tanh}, 2, rl_test::cpu64());
+    const NeuralNetwork soft =
+        rl_test::random_network({2, 4, 1}, {Softplus(), Tanh()}, 2, rl_test::cpu64());
     DdpgAgent with_softplus(soft, rl_test::small_critic(3), rl_test::small_options());
     check(raises([&] { with_softplus.save(path); }, Error::not_supported),
           "activations with parameters are not saved");

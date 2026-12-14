@@ -23,7 +23,7 @@ Syntax:
           p = NonlinearProperty(query)
           may = p.can_hold(xlo, xhi, ylo, yhi)
           ok = p.holds(x, y)
-          status, x, stats = branch_and_bound(p, net, layers, timeout, replay, check)
+          status, x, stats = branch_and_bound(p, net, steps, timeout, replay, check)
 
 Inputs:
           query - the query of the property, vnnlib.parse_query_string(text), of one network with
@@ -35,7 +35,8 @@ Inputs:
           x - the input points (B, n)
           y - the output points (B, m)
           net - the cora.nn.NeuralNetwork in float64 that bounds the outputs
-          layers - the network's ([(W, b)], activations), for the float32 error
+          steps - the network's dense layers (W, b) and activation names in order
+            (OnnxNetwork.layers), for the float32 error
           timeout - the time budget in seconds
           replay - replay(x), the float32 outputs (B, m) as the scoring computes them
           check - check(x), whether the scoring accepts x as a written counterexample
@@ -53,7 +54,7 @@ See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 
 # Authors:       Claude Opus 5.5
 # Written:       25-November-2026
-# Last update:   ---
+# Last update:   14-December-2026 (the network as a list of steps)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -201,16 +202,16 @@ class NonlinearProperty:
             self.lo[i] = max(self.lo[i], min(value, value32))
 
 
-def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samples=128,
+def branch_and_bound(prop, net, steps, timeout, replay, check, batch=2048, samples=128,
                      max_boxes=2**22, seed=0):
     """(status, x, stats) of the property on the network within timeout seconds. net: the
-    cora.nn.NeuralNetwork in float64 of the bounds; layers: its ([(W, b)], activations) for the
-    float32 error (float32_error), by which the output bounds widen. "unsat" when every interval is
-    safe, "sat" with the float32 input x that check(x) accepts (the scoring's check of the written
-    counterexample), else "unknown". Per step, batch intervals; the centers, corners (and those one
-    float32 step inside) and random points of samples open intervals are replayed (replay(x): the
-    float32 outputs (B, m) as the scoring computes them) and those that meet every assertion go to
-    check; at most max_boxes open intervals."""
+    cora.nn.NeuralNetwork in float64 of the bounds; steps: its dense layers (W, b) and activation
+    names in order, for the float32 error (float32_error), by which the output bounds widen. "unsat"
+    when every interval is safe, "sat" with the float32 input x that check(x) accepts (the scoring's
+    check of the written counterexample), else "unknown". Per step, batch intervals; the centers,
+    corners (and those one float32 step inside) and random points of samples open intervals are
+    replayed (replay(x): the float32 outputs (B, m) as the scoring computes them) and those that
+    meet every assertion go to check; at most max_boxes open intervals."""
     deadline = time.monotonic() + timeout
     rng = np.random.default_rng(seed)
     width = np.where(prop.hi > prop.lo, prop.hi - prop.lo, 1.0)
@@ -235,7 +236,7 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
         # hold
         blo, bhi, lo, hi = lo[:batch], hi[:batch], lo[batch:], hi[batch:]
         ylo, yhi = output_bounds(net, blo, bhi)
-        err = float32_error(*layers, blo, bhi)
+        err = float32_error(steps, blo, bhi)
         stats["boxes"] += blo.shape[0]
         keep = prop.can_hold(blo, bhi, ylo - err, yhi + err)
         blo, bhi = blo[keep], bhi[keep]
@@ -261,22 +262,30 @@ def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samp
     return "unsat", None, stats
 
 
-def float32_error(layers, activations, lo, hi):
+def float32_error(steps, lo, hi):
     """A bound (B, m) of how far a float32 evaluation of the network (onnxruntime, as the scoring
     replays a counterexample) may lie from the real outputs on the intervals [lo, hi] (B, n) of
     float32 inputs. The rounding of an affine layer z_k = W_k h + b_k of k terms is at most r_k =
     gamma_{k+2} (|W_k| |h| + |b_k|) (any order of summation; twice that, for the affine maps that
     the lowering merged), |h| by intervals; it reaches the output through the Jacobian d y / d z_k,
     bounded by interval matrices over the intervals (a ReLU's slope 1 if active, 0 if inactive, [0,
-    1] if neither, its input widened by the errors so far). layers: [(W, b)] as numpy arrays;
-    activations: "relu" or "identity" (another: an infinite error)."""
+    1] if neither, its input widened by the errors so far). steps: dense layers (W, b) as numpy
+    arrays and "relu" (another activation: an infinite error)."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
-    if any(act not in ("relu", "identity") for act in activations):
-        return np.full((lo.shape[0], np.asarray(layers[-1][0]).shape[0]), np.inf)
-    # forward: the rounding of each layer and the slopes of its activation
-    rounding, slopes, carried = [], [], np.zeros_like(lo)
-    for (W, b), act in zip(layers, activations, strict=True):
-        W, b = np.asarray(W, float), np.asarray(b, float)
+    if any(isinstance(step, str) and step != "relu" for step in steps):
+        last = [step for step in steps if not isinstance(step, str)][-1]
+        return np.full((lo.shape[0], np.asarray(last[0]).shape[0]), np.inf)
+    # forward: the rounding of each layer and the slopes of its activation (1: none)
+    layers, rounding, slopes, carried = [], [], [], np.zeros_like(lo)
+    for step in steps:
+        if isinstance(step, str):
+            # the ReLU of the layer before: its slopes, its output
+            slopes[-1] = (np.where(lo - carried > 0, 1.0, 0.0),
+                          np.where(hi + carried > 0, 1.0, 0.0))
+            lo, hi = np.maximum(lo, 0.0), np.maximum(hi, 0.0)
+            continue
+        W, b = np.asarray(step[0], float), np.asarray(step[1], float)
+        layers.append(W)
         k = W.shape[1]
         gamma = (k + 2) * UNIT32 / (1 - (k + 2) * UNIT32)
         mag = np.maximum(np.abs(lo), np.abs(hi)) + carried
@@ -286,12 +295,7 @@ def float32_error(layers, activations, lo, hi):
         # the errors so far through |W| (an upper bound, for the ReLUs' states only)
         carried = carried @ np.abs(W).T + r
         lo, hi = zc - zr, zc + zr
-        if act == "relu":
-            slopes.append((np.where(lo - carried > 0, 1.0, 0.0),
-                           np.where(hi + carried > 0, 1.0, 0.0)))
-            lo, hi = np.maximum(lo, 0.0), np.maximum(hi, 0.0)
-        else:
-            slopes.append((np.ones_like(lo), np.ones_like(lo)))
+        slopes.append((np.ones_like(lo), np.ones_like(lo)))
         rounding.append(r)
     # backward: the interval Jacobian of the output by each layer's z, times its rounding
     B, m = lo.shape
@@ -300,7 +304,7 @@ def float32_error(layers, activations, lo, hi):
     Mhi = np.eye(m)[None] * dhi[:, None, :]
     error = np.einsum("bij,bj->bi", np.maximum(np.abs(Mlo), np.abs(Mhi)), rounding[-1])
     for k in range(len(layers) - 2, -1, -1):
-        W = np.abs(np.asarray(layers[k + 1][0], float)), np.asarray(layers[k + 1][0], float)
+        W = np.abs(layers[k + 1]), layers[k + 1]
         center, radius = (Mlo + Mhi) / 2 @ W[1], (Mhi - Mlo) / 2 @ W[0]
         alo, ahi = center - radius, center + radius
         dlo, dhi = (d[:, None, :] for d in slopes[k])

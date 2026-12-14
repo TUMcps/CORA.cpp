@@ -19,8 +19,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/product.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "testing.h"
 
 #include <cmath>
@@ -31,7 +35,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -40,6 +43,7 @@ namespace {
 /// Three layers on two inputs with the activations a, relu and the identity.
 NeuralNetwork aux_network(Activation a) {
     return NeuralNetwork(
+        cora::nn::detail::Pairs{},
         {{Tensor({{1.0, -0.5}, {0.3, 0.8}, {-0.7, 0.4}}), Tensor({0.2, -0.1, 0.0})},
          {Tensor({{0.5, 1.0, -1.0}, {1.0, -0.2, 0.3}}), Tensor({0.1, 0.0})},
          {Tensor({{1.0, 2.0}}), Tensor({0.5})}},
@@ -67,15 +71,14 @@ void gradients(const std::string &b) {
                   std::to_string(int(a)) + ")");
     }
     // an interval through affine layers: W^T g -+ |W|^T r, exactly
-    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}});
     const auto [lo, hi] = lin.backprop_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}),
                                                       Tensor({{1.5}}), Tensor({{2.5}}));
     check(test::close(lo, std::vector<double>{2.0 - 0.5, -4.0 - 1.0}, 1e-12) &&
               test::close(hi, std::vector<double>{2.0 + 0.5, -4.0 + 1.0}, 1e-12),
           b + ": the bounds of the gradient through an affine layer");
     // the layers other than a chain, a product, a wrong size
-    const NeuralNetwork product({{Tensor({{1.0}, {1.0}}), Tensor({0.0, 0.0})}},
-                                {Activation::product});
+    const NeuralNetwork product({{Tensor({{1.0}, {1.0}}), Tensor({0.0, 0.0})}, Product()});
     check(test::raises(
               [&] {
                   product.backprop_interval_batch(Tensor({{0.0}}), Tensor({{1.0}}),
@@ -87,7 +90,7 @@ void gradients(const std::string &b) {
               [&] { aux_network(Activation::tanh).backprop(Tensor({{1.0}}), Tensor({{1.0}})); },
               Error::dimension_mismatch),
           b + ": a point of the wrong size");
-    const NeuralNetwork graph(NeuralNetwork::softmax_layer(2));
+    const NeuralNetwork graph({Softmax(2)});
     check(test::raises([&] { graph.backprop(Tensor({{1.0, 2.0}}), Tensor({{1.0, 1.0}})); },
                        Error::not_supported),
           b + ": a graph of layers");
@@ -101,7 +104,7 @@ void gradients(const std::string &b) {
 /// and db = sum (gu + gl) of each layer's input interval; on a point interval twice the chain rule.
 void weights(const std::string &b) {
     // one affine layer over the interval [0, 1]^2: mu = r = 0.5
-    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}});
     WeightGradients w;
     lin.backprop_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}), Tensor({{1.5}}),
                                 Tensor({{2.5}}), w);
@@ -110,8 +113,8 @@ void weights(const std::string &b) {
           b + ": the weights' gradients over an interval");
     // two layers at a point: the hidden layer is (0.05, 1.04), both neurons active
     const NeuralNetwork nn({{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
-                            {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
-                           {Activation::relu, Activation::identity});
+                            ReLU(),
+                            {Tensor({{1.0, 1.0}}), Tensor({0.0})}});
     const Tensor x({{0.4, 0.9}}), g({{2.0}});
     WeightGradients p;
     nn.backprop_interval_batch(x, x, g, g, p);
@@ -127,9 +130,10 @@ void weights(const std::string &b) {
 void empty_layer(const std::string &b) {
     const Tensor W1({{1.0, -0.5}, {0.3, 0.8}}), b1({0.1, 0.2});
     const NeuralNetwork nn({{W1, b1},
+                            ReLU(),
                             {Tensor::zeros({0, 2}), Tensor::zeros({0})},
-                            {Tensor::zeros({1, 0}), Tensor({0.5})}},
-                           {Activation::relu, Activation::relu, Activation::identity});
+                            ReLU(),
+                            {Tensor::zeros({1, 0}), Tensor({0.5})}});
     // the gradient and its bounds at two points, the output
     const Tensor x({{0.4, 0.9}, {-0.6, 0.3}}), g({{2.0}, {-1.5}});
     check(test::close(nn.backprop(x, g), std::vector<double>(4, 0.0), 0.0),

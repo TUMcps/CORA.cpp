@@ -23,8 +23,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/options/objective.h"
 #include "cora/nn/train/options/set_options.h"
@@ -103,8 +104,7 @@ std::vector<double> aux_gradient(const Witness &w, bool custom, const torch::Ten
     o.exact_backprop = w.exact;
     const auto value = [&](const std::vector<torch::Tensor> &q) {
         const NeuralNetwork net(
-            {{from_torch(q[0]), from_torch(q[1])}, {from_torch(q[2]), from_torch(q[3])}},
-            {Activation::relu, Activation::identity});
+            {{from_torch(q[0]), from_torch(q[1])}, ReLU(), {from_torch(q[2]), from_torch(q[3])}});
         // the loss at the network of the parameters
         return to_torch((*make_loss(o))(net, from_torch(x), from_torch(t)).total);
     };

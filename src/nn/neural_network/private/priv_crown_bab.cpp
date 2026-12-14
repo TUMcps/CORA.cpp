@@ -51,8 +51,7 @@
 #include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -569,7 +568,7 @@ int64_t CrownBab::per_node_bytes(const ZonoNet &net, int64_t item) const {
     for (const int64_t w : net.widths) {
         width += w;
     }
-    for (const NeuralNetwork::Layer &layer : net.maps) {
+    for (const Layer &layer : net.maps) {
         width += layer.work();
     }
     return item * K_ * (16 * width + 12 * space_.U);
@@ -791,15 +790,15 @@ ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
     to(copy.WT);
     to(copy.abs_wT);
     // 4. the maps, native where asked
-    for (NeuralNetwork::Layer &layer : copy.maps) {
+    for (Layer &layer : copy.maps) {
         layer = native ? layer.to(dtype).native_convolution() : layer.to(dtype);
     }
     // 5. the maps of the residuals
-    for (std::vector<NeuralNetwork::Residual> &rs : copy.residuals) {
-        for (NeuralNetwork::Residual &r : rs) {
+    for (std::vector<Residual> &rs : copy.residuals) {
+        for (Residual &r : rs) {
             if (r.map) {
-                r.map = std::make_shared<const NeuralNetwork::Layer>(
-                    native ? r.map->to(dtype).native_convolution() : r.map->to(dtype));
+                r.map = std::make_shared<const Layer>(native ? r.map->to(dtype).native_convolution()
+                                                             : r.map->to(dtype));
             }
         }
     }

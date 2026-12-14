@@ -22,8 +22,11 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/gowal_options.h"
 #include "cora/nn/train/options/method_options.h"
 #include "cora/nn/train/options/objective.h"
@@ -58,9 +61,9 @@ namespace {
 
 /// The network of the MATLAB run: 2-6-6-2, weights 0.8 sin(1.3 i + 0.7 j + k), biases 0.1 cos(i +
 /// k).
-NeuralNetwork aux_network(const torch::TensorOptions &options, Activation hidden) {
+NeuralNetwork aux_network(const torch::TensorOptions &options, const AnyLayer &hidden) {
     const int64_t sizes[] = {2, 6, 6, 2};
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     for (int k = 1; k <= 3; ++k) {
         const int64_t out = sizes[k], in = sizes[k - 1];
         torch::Tensor W = torch::zeros({out, in}, torch::kDouble),
@@ -71,9 +74,13 @@ NeuralNetwork aux_network(const torch::TensorOptions &options, Activation hidden
             }
             b[i] = 0.1 * std::cos(double(i + 1) + k);
         }
-        layers.push_back({from_torch(W.to(options)), from_torch(b.to(options))});
+        layers.emplace_back(Linear(from_torch(W.to(options)), from_torch(b.to(options))));
+        // the hidden layers' activation, none after the output layer
+        if (k < 3) {
+            layers.push_back(hidden);
+        }
     }
-    return NeuralNetwork(layers, {hidden, hidden, Activation::identity});
+    return NeuralNetwork(layers);
 }
 
 /// N points x_n = (mod(0.37 n + o, 1), mod(0.61 n + 0.2 + o, 1)) and the one-hot class x1 + x2 > 1.
@@ -102,8 +109,8 @@ int main() {
         const std::string at = " on " + device;
         const auto options =
             torch::TensorOptions().dtype(torch::kFloat).device(torch::Device(device));
-        const NeuralNetwork nn = aux_network(options, Activation::relu);
-        const NeuralNetwork tanh_nn = aux_network(options, Activation::tanh);
+        const NeuralNetwork nn = aux_network(options, ReLU());
+        const NeuralNetwork tanh_nn = aux_network(options, Tanh());
         const auto [x, t] = aux_data(32, 0.0, options);
         // the validation data of the runs
         const auto [vx, vt] = aux_data(16, 0.05, options);
@@ -159,8 +166,10 @@ int main() {
                                         from_torch(t), from_torch(vx), from_torch(vt), method, o);
             double w_gap = 0.0, loss_gap = 0.0;
             for (std::size_t k = 0; k < 3; ++k) {
-                const torch::Tensor W = to_torch(r.network.layers()[k].W).to(torch::kDouble).cpu();
-                const torch::Tensor b = to_torch(r.network.layers()[k].b).to(torch::kDouble).cpu();
+                const torch::Tensor W =
+                    to_torch(r.network.pairs().layers[k].W).to(torch::kDouble).cpu();
+                const torch::Tensor b =
+                    to_torch(r.network.pairs().layers[k].b).to(torch::kDouble).cpu();
                 const torch::Tensor m_w =
                     torch::tensor(m.weights[2 * k], torch::kDouble).view_as(W);
                 const torch::Tensor mb = torch::tensor(m.weights[2 * k + 1], torch::kDouble);

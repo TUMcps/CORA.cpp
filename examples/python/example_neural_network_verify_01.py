@@ -24,10 +24,10 @@ See also: example_linear_learn_01_dynamics, example_zonotope_01
 
 import argparse
 
-from cora.nn import NeuralNetwork
+import torch
+from cora.nn import NeuralNetwork, ReLU
 from cora.plotting import plot
 from cora.sets import Zonotope
-import torch
 from torch import nn
 
 
@@ -77,7 +77,7 @@ print(f"training loss {loss.item():.3f}, test accuracy {(predicted == truth).dou
 # Verification ------------------------------------------------------------------------------
 
 # The network of cora has the weights of the torch model.
-net = NeuralNetwork([(m.weight.detach(), m.bias.detach()) for m in model if isinstance(m, nn.Linear)])
+net = NeuralNetwork([(m.weight.detach(), m.bias.detach()) if isinstance(m, nn.Linear) else ReLU() for m in model])
 
 # Logit of the other class minus the predicted along d: below 0 over the output set, the class holds
 d = torch.where((predicted == 0)[:, None], torch.tensor([-1.0, 1.0], dtype=dtype),

@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -16,8 +16,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cmath>
 #include <cstddef>
@@ -39,25 +40,30 @@ inline std::vector<std::string> devices() {
     return all;
 }
 
-/// A network of dense layers (in, hidden..., out) with seeded random weights, in float64.
+/// A network of dense layers (in, hidden..., out) with seeded random weights, in float64, each
+/// followed by its activation (the last by none if the list is one short).
 inline cora::nn::NeuralNetwork network(const std::vector<int64_t> &sizes,
-                                       const std::vector<cora::nn::Activation> &activations,
+                                       const std::vector<cora::nn::AnyLayer> &activations,
                                        const std::string &device, uint64_t seed) {
     torch::manual_seed(seed);
     const auto options = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::AnyLayer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back({cora::from_torch(torch::randn({sizes[k + 1], sizes[k]}, options) /
-                                           std::sqrt(double(sizes[k]))),
-                          cora::from_torch(0.1 * torch::randn({sizes[k + 1]}, options))});
+        const torch::Tensor W =
+            torch::randn({sizes[k + 1], sizes[k]}, options) / std::sqrt(double(sizes[k]));
+        layers.emplace_back(cora::nn::Linear(
+            cora::from_torch(W), cora::from_torch(0.1 * torch::randn({sizes[k + 1]}, options))));
+        if (k < activations.size()) {
+            layers.push_back(activations[k]);
+        }
     }
-    return cora::nn::NeuralNetwork(layers, activations);
+    return cora::nn::NeuralNetwork(layers);
 }
 
 /// The parameters of a network as leaves with gradients (W1, b1, W2, ...), and the network on them.
 inline std::vector<torch::Tensor> parameters(const cora::nn::NeuralNetwork &nn) {
     std::vector<torch::Tensor> params;
-    for (const auto &layer : nn.layers()) {
+    for (const auto &layer : nn.pairs().layers) {
         for (const cora::Tensor *p : {&layer.W, &layer.b}) {
             params.push_back(cora::to_torch(*p).detach().clone().set_requires_grad(true));
         }
@@ -65,14 +71,18 @@ inline std::vector<torch::Tensor> parameters(const cora::nn::NeuralNetwork &nn) 
     return params;
 }
 
+/// The network with the parameters p (W1, b1, W2, ...) in its linear layers, in its list's order.
 inline cora::nn::NeuralNetwork on(const cora::nn::NeuralNetwork &nn,
                                   const std::vector<torch::Tensor> &p) {
-    std::vector<cora::nn::NeuralNetwork::Layer> layers = nn.layers();
-    for (std::size_t k = 0; k < layers.size(); ++k) {
-        layers[k].W = cora::from_torch(p[2 * k]);
-        layers[k].b = cora::from_torch(p[2 * k + 1]);
+    std::vector<cora::nn::AnyLayer> layers = nn.layers();
+    std::size_t k = 0;
+    for (cora::nn::AnyLayer &layer : layers) {
+        if (layer.is_linear()) {
+            layer = cora::nn::Linear(cora::from_torch(p[2 * k]), cora::from_torch(p[2 * k + 1]));
+            ++k;
+        }
     }
-    return cora::nn::NeuralNetwork(layers, nn.activations());
+    return cora::nn::NeuralNetwork(layers);
 }
 
 /// A two-class problem: N points of [0, 1]^2 labeled by a circle, with one-hot targets (N, 2).

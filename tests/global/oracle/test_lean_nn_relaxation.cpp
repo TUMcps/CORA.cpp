@@ -24,8 +24,12 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/reciprocal.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -228,7 +232,8 @@ int main() {
                  {"softplus", Activation::softplus},
                  {"root", Activation::root},
                  {"invSqrt", Activation::inv_sqrt_root}}) {
-            const NeuralNetwork nn({{Tensor::eye(4), Tensor::zeros({4})}}, {a});
+            const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                                   {{Tensor::eye(4), Tensor::zeros({4})}}, {a});
             for (const PolyMethod method : {PolyMethod::singh, PolyMethod::regression}) {
                 NnOptions options;
                 options.poly_method = method;
@@ -246,7 +251,8 @@ int main() {
         for (const auto &[layer, activation] : std::vector<std::pair<lean::NnLayer, Activation>>{
                  {lean::NnLayer::sign(), Activation::sign},
                  {lean::NnLayer::square(), Activation::square}}) {
-            const NeuralNetwork nn({{Tensor::eye(3), Tensor::zeros({3})}}, {activation});
+            const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                                   {{Tensor::eye(3), Tensor::zeros({3})}}, {activation});
             const lean::Zonotope Y = lean::evaluate_layer(layer, lean::Zonotope(Z), "singh");
             const Zonotope mine = nn.evaluate(Z);
             oracle::check(layer.kind + " center", mine.center().reshape({3, 1}), Y.center());
@@ -278,8 +284,8 @@ int main() {
     oracle::run("nnLayer.softmaxSumBounds", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : std::vector<std::pair<int64_t, int64_t>>{{2, 1}, {5, 3}}) {
             const Tensor W = rnd.matrix(m, n), b = rnd.vector(m) * 0.1;
-            const NeuralNetwork nn({{rnd.matrix(n, n), Tensor::zeros({n})}, {W, b.squeeze(-1)}},
-                                   {Activation::exp, Activation::reciprocal});
+            const NeuralNetwork nn(
+                {{rnd.matrix(n, n), Tensor::zeros({n})}, Exp(), {W, b.squeeze(-1)}, Reciprocal()});
             const ZonoNet net(nn, kInf, kInf, "singh", "length");
             const Tensor l = rnd.vector(n) - 1.0, u = l + rnd.vector(n).abs();
             const auto [lo, hi] =
@@ -304,13 +310,13 @@ int main() {
 
     // a convolution's map of the center and of the generator rows (the generator axis a batch)
     oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &rnd) {
-        NeuralNetwork::Conv2d strided, grouped;
+        Conv2dOptions strided, grouped;
         strided.stride = {2, 1};
         strided.pads = {1, 0, 0, 1};
         grouped.dilation = {2, 1};
         grouped.groups = 2;
-        for (const auto &[spec, out] : std::vector<std::pair<NeuralNetwork::Conv2d, int64_t>>{
-                 {NeuralNetwork::Conv2d{}, 3}, {strided, 2}, {grouped, 4}}) {
+        for (const auto &[spec, out] : std::vector<std::pair<Conv2dOptions, int64_t>>{
+                 {Conv2dOptions{}, 3}, {strided, 2}, {grouped, 4}}) {
             const std::vector<int64_t> input{2, 4, 3};
             const int64_t n = 24, h = 5;
             const Tensor kernel =
@@ -322,7 +328,7 @@ int main() {
                 (3 + spec.pads[1] + spec.pads[3] - spec.dilation[1] - 1) / spec.stride[1] + 1;
             const int64_t m = out * Ho * Wo;
             const Tensor bias = rnd.vector(m).squeeze(-1) * 0.1;
-            const NeuralNetwork::Layer L = NeuralNetwork::Layer::conv2d(kernel, bias, input, spec);
+            const Layer L = Conv2d(kernel, bias, input, spec);
             const Tensor c = rnd.vector(n), G = rnd.matrix(n, h);
             const Tensor mine_c = L.rows(c.reshape({1, n})).reshape({m, 1}) + bias.reshape({m, 1});
             const Tensor mine_G = L.rows(G.matrix_transpose()).matrix_transpose();
@@ -338,8 +344,7 @@ int main() {
              std::vector<std::tuple<int64_t, int64_t, int64_t>>{{2, 3, 2}, {3, 8, 4}}) {
             const Tensor W1 = rnd.matrix(n1, n0), b1 = rnd.vector(n1) * 0.3;
             const Tensor W2 = rnd.matrix(m, n1), b2 = rnd.vector(m) * 0.3;
-            const NeuralNetwork nn({{W1, b1.squeeze(-1)}, {W2, b2.squeeze(-1)}},
-                                   {Activation::relu, Activation::identity});
+            const NeuralNetwork nn({{W1, b1.squeeze(-1)}, ReLU(), {W2, b2.squeeze(-1)}});
             const ZonoNet net(nn, kInf, kInf, "singh", "length");
             const Tensor x = rnd.vector(n0), r = rnd.vector(n0).abs() * 0.5;
             const ZonoInput in = net.input_zonotope(x.reshape({1, n0}), r.reshape({1, n0}));

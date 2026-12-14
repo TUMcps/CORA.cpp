@@ -270,7 +270,7 @@ def declarations(path, lines):
     stem = os.path.splitext(parts[-1])[0]
     if "python" in parts or ("private" in parts and path in layout.steps_unconverted()):
         return None
-    if stem == parts[-2]:
+    if stem == parts[-2] or layout.constructor_class(path):
         return constructors(path, stem)
     found, reason = syntax_forms.declared(path, lines)
     if reason or not found:
@@ -285,12 +285,13 @@ def constructors(path, stem):
     if not text:
         return None
     code = syntax_forms.blank_comments(text)
-    cls = next((m for m in re.finditer(r"\bclass\s+(\w+)[^;{]*\{", code)
-                if m.group(1).lower() == stem.replace("_", "").lower()), None)
+    cls = next((m for m in re.finditer(r"\b(class|struct)\s+(\w+)[^;{]*\{", code)
+                if m.group(2).lower() == stem.replace("_", "").lower()), None)
     if cls is None:
         return None
-    overloads, access = [], "private"
-    for m in re.finditer(r"^ {2}(public|private|protected):|(?<![\w:~])(?:explicit\s+)?" + cls.group(1) + r"\s*\(",
+    name = cls.group(2)
+    overloads, access = [], "public" if cls.group(1) == "struct" else "private"
+    for m in re.finditer(r"^ {2}(public|private|protected):|(?<![\w:~])(?:explicit\s+)?" + name + r"\s*\(",
                          code[cls.end():], re.M):
         if m.group(1):
             access = m.group(1)
@@ -301,10 +302,10 @@ def constructors(path, stem):
         # a copy or move, and the private constructors of the library, are no call of a user
         if access != "public" or any(t.startswith(("Unchecked", "const Unchecked")) or t.endswith("&&")
                                      for _, _, t in listed) \
-                or (len(listed) == 1 and cls.group(1) in listed[0][2] and "&" in listed[0][2]):
+                or (len(listed) == 1 and name in listed[0][2] and "&" in listed[0][2]):
             continue
         overloads.append(listed)
-    return overloads, [cls.group(1)]
+    return overloads, [name]
 
 
 def python_declaration(path, lines):

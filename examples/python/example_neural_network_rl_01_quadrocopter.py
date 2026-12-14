@@ -28,10 +28,10 @@ See also: example_neural_network_rl_02_pendulum, example_neural_network_rl_03_gy
 
 import argparse
 
-from cora.dynamics import NonlinearSys
-from cora.nn import NeuralNetwork
-from cora.nn.rl import compare_agents, CtrlEnvironment, DdpgAgent
 import torch
+from cora.dynamics import NonlinearSys
+from cora.nn import NeuralNetwork, ReLU, Tanh
+from cora.nn.rl import CtrlEnvironment, DdpgAgent, compare_agents
 
 
 parser = argparse.ArgumentParser()
@@ -81,13 +81,17 @@ env = CtrlEnvironment(plant, reward, collision, [-4.0, 0.0], [4.0, 0.0], initial
 # Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's."""
+    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's.
+    activations holds the layer after each linear one (none after the output's identity)."""
     layers = [(torch.zeros(o, i), torch.zeros(o)) for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations).init_weights("glorot", seed)
+    net = []
+    for k, layer in enumerate(layers):
+        net += [layer, *activations[k:k + 1]]
+    return NeuralNetwork(net).init_weights("glorot", seed)
 
 
-actor = glorot_network([2, *widths, 1], ["relu", "relu", "tanh"], 1)
-critic = glorot_network([3, *widths, 1], ["relu", "relu", "identity"], 2)
+actor = glorot_network([2, *widths, 1], [ReLU(), ReLU(), Tanh()], 1)
+critic = glorot_network([3, *widths, 1], [ReLU(), ReLU()], 2)
 options = dict(gamma=0.99, tau=0.005, batch_size=64, noise=0.1, exploration="ou", exploration_scale=0.2,
                device=args.device)
 agents = {"PA-PC": DdpgAgent(actor, critic, **options),
@@ -123,6 +127,7 @@ if args.save:
 
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
 
 plt.figure(figsize=(6, 3.5))
 for name, history in histories.items():

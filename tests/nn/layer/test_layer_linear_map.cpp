@@ -1,0 +1,99 @@
+// test_layer_linear_map - a convolution, a gather and their windows refuse wrong inputs
+
+// Authors:       Claude Sonnet 5.5
+// Written:       08-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: the convolution and gather layers are CORA.cpp's.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/conv_transpose2d.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "nn/layer/private/priv_windows.h"
+#include "testing.h"
+
+#include <vector>
+
+using namespace cora;
+using namespace cora::nn;
+using test::check;
+using test::raises;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The kernel, the bias and the shapes of a convolution that fits its input.
+void convolution_inputs() {
+    const Conv2dOptions spec;
+    const Tensor kernel = Tensor::ones({2, 1, 2, 2});
+    // the kernel against the channels of the input
+    check(raises([&] { (void)Conv2d(kernel, Tensor::zeros({18}), {2, 4, 4}, spec); },
+                 Error::wrong_input_in_constructor),
+          "conv2d: the kernel does not fit the channels");
+    // a kernel larger than the input leaves no output pixel
+    check(
+        raises(
+            [&] { (void)Conv2d(Tensor::ones({1, 1, 5, 5}), Tensor::zeros({1}), {1, 4, 4}, spec); },
+            Error::wrong_input_in_constructor),
+        "conv2d: a kernel larger than the input has no output pixel");
+    // the bias has one entry per output
+    check(raises([&] { (void)Conv2d(kernel, Tensor::zeros({3}), {1, 4, 4}, spec); },
+                 Error::wrong_input_in_constructor),
+          "conv2d: a bias of the wrong size");
+    check(raises(
+              [&] {
+                  (void)ConvTranspose2d(Tensor::ones({1, 2, 2, 2}), Tensor::zeros({3}), {2, 4, 4},
+                                        spec);
+              },
+              Error::wrong_input_in_constructor),
+          "conv_transpose2d: a bias of the wrong size");
+}
+
+/// The reads of a layer that is no convolution, and the windows of one.
+void windows_of_a_convolution() {
+    const Layer dense{Tensor::eye(3), Tensor::zeros({3})};
+    check(raises([&] { (void)dense.conv_reads({0}); }, Error::wrong_value),
+          "conv_reads: a dense layer is no convolution");
+    const Layer conv =
+        Conv2d(Tensor::ones({1, 1, 1, 1}), Tensor::zeros({4}), {1, 2, 2}, Conv2dOptions{});
+    const Layer windows = priv_conv_windows(conv, {0, 1}, 2, {0, 1}, 2);
+    check(raises([&] { (void)windows.rows(Tensor::ones({3, 2})); }, Error::dimension_mismatch),
+          "conv_windows: rows of the wrong number of windows");
+    ChecksScope off(false);
+    check(windows.rows(Tensor::ones({1, 2})).shape()[0] == 1, "conv_windows: the checks off");
+}
+
+/// A gather needs its indices in range, one bias and one scale entry per output.
+void gathers() {
+    const Tensor bias = Tensor::zeros({2});
+    check(raises([&] { (void)Gather({0, 3}, 3, bias); }, Error::wrong_input_in_constructor),
+          "gather: an index out of range");
+    check(raises([&] { (void)Gather({0, 1}, 3, Tensor::zeros({3})); },
+                 Error::wrong_input_in_constructor),
+          "gather: a bias of the wrong size");
+    check(raises([&] { (void)Gather({0, 1}, 3, bias, Tensor::ones({3})); },
+                 Error::wrong_input_in_constructor),
+          "gather: a scale of the wrong size");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    convolution_inputs();
+    windows_of_a_convolution();
+    gathers();
+    return test::finish("conv2d errors");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

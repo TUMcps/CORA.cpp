@@ -25,8 +25,9 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
@@ -44,7 +45,6 @@ using namespace cora;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,10 +55,10 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
-                                       rnd.point(sizes[k + 1]) * 0.25));
+        layers.push_back(
+            Linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5, rnd.point(sizes[k + 1]) * 0.25));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations);
 }
 
 /// The generators of CORA.cpp's batch net: the count, and per layer the first error generator and
@@ -71,8 +71,8 @@ lean::ZonoBatchCount aux_count(const NeuralNetwork &nn, double init, double erro
                                          : priv_batch_net(nn, int64_t(init), options);
     lean::ZonoBatchCount out{net.q, {}};
     int64_t first = net.q0;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        if (nn.activations()[k] == Activation::identity) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        if (nn.pairs().activations[k] == Activation::identity) {
             out.errors.emplace_back(0, 0);
             continue;
         }

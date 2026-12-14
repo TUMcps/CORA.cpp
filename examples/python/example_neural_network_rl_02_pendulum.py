@@ -29,14 +29,13 @@ See also: example_neural_network_rl_01_quadrocopter, example_neural_network_rl_0
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
-
-from cora.dynamics import NonlinearSys
-from cora.nn import NeuralNetwork
-from cora.nn.rl import compare_agents, CtrlEnvironment, Td3Agent
-from cora.tensor import sin
 import math
 
 import torch
+from cora.dynamics import NonlinearSys
+from cora.nn import NeuralNetwork, ReLU, Tanh
+from cora.nn.rl import CtrlEnvironment, Td3Agent, compare_agents
+from cora.tensor import sin
 
 
 parser = argparse.ArgumentParser()
@@ -86,14 +85,18 @@ env = CtrlEnvironment(plant, reward, collision, [-math.pi, 0.0], [math.pi, 0.0],
 # Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's."""
+    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's.
+    activations holds the layer after each linear one (none after the output's identity)."""
     layers = [(torch.zeros(o, i), torch.zeros(o)) for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations).init_weights("glorot", seed)
+    net = []
+    for k, layer in enumerate(layers):
+        net += [layer, *activations[k:k + 1]]
+    return NeuralNetwork(net).init_weights("glorot", seed)
 
 
-actor = glorot_network([2, *widths, 1], ["relu", "relu", "tanh"], 1)
-critic1 = glorot_network([3, *widths, 1], ["relu", "relu", "identity"], 2)
-critic2 = glorot_network([3, *widths, 1], ["relu", "relu", "identity"], 3)
+actor = glorot_network([2, *widths, 1], [ReLU(), ReLU(), Tanh()], 1)
+critic1 = glorot_network([3, *widths, 1], [ReLU(), ReLU()], 2)
+critic2 = glorot_network([3, *widths, 1], [ReLU(), ReLU()], 3)
 options = dict(gamma=0.99, tau=0.005, batch_size=64, noise=0.1, exploration="gaussian", exploration_scale=0.1,
                target_noise=0.2, device=args.device)
 agents = {"PA-PC": Td3Agent(actor, critic1, critic2, **options),
@@ -130,6 +133,7 @@ if args.save:
 
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
 
 plt.figure(figsize=(6, 3.5))
 for name, history in histories.items():

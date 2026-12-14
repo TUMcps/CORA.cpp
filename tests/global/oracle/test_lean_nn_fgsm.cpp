@@ -17,8 +17,9 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -32,7 +33,6 @@ using namespace cora;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -43,10 +43,10 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
-                                       rnd.point(sizes[k + 1]) * 0.25));
+        layers.push_back(
+            Linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5, rnd.point(sizes[k + 1]) * 0.25));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations);
 }
 
 /// The one-hot target of class i among m.

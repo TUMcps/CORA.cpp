@@ -25,9 +25,9 @@ See also: example_neural_network_train_01_set_based, docs/nn_training.md
 import sys
 import time
 
-from cora.nn import NeuralNetwork, OptimizerOptions
-from cora.sets import Zonotope
 import torch
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU
+from cora.sets import Zonotope
 
 
 dtype = torch.float64
@@ -45,7 +45,7 @@ def new_network():
     sizes = [2, 16, 16, 2]
     layers = [(torch.randn(o, i, dtype=dtype) / i ** 0.5, 0.1 * torch.randn(o, dtype=dtype))
               for i, o in zip(sizes, sizes[1:])]
-    return NeuralNetwork(layers, ["relu", "relu", "identity"])
+    return NeuralNetwork([layers[0], ReLU(), layers[1], ReLU(), layers[2]])
 
 
 def accuracy(net, x, t):
@@ -78,7 +78,7 @@ start = time.time()
 trained, loss = net.train(x, t, method="set", loss="softmax+log", noise=0.03, tau=0.02, device=device,
                           optim=OptimizerOptions.adam(0.01), max_epoch=30, mini_batch_size=50)
 print(f"device {device}: final loss {loss['train'][-1]:.4f} in {time.time() - start:.1f}s, "
-      f"the network is on {trained.layers[0][0].device}")
+      f"the network is on {trained.layers[0].W.device}")
 
 # example completed
 

@@ -13,8 +13,9 @@
 
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/options/actor_options.h"
 #include "nn/rl/rl_testing.h"
@@ -32,8 +33,7 @@ using test::raises;
 int main() {
     const BackendScope backend_scope("torch");
     Actor tanh_actor(rl_test::small_actor(2, 1), ActorOptions{}, rl_test::cpu64());
-    const NeuralNetwork linear = rl_test::random_network(
-        {2, 4, 1}, {Activation::relu, Activation::identity}, 2, rl_test::cpu64());
+    const NeuralNetwork linear = rl_test::random_network({2, 4, 1}, {ReLU()}, 2, rl_test::cpu64());
     Actor linear_actor(linear, ActorOptions{}, rl_test::cpu64());
     // the activation of the last layer decides
     check(tanh_actor.bounded() && !linear_actor.bounded(), "tanh bounds the actions, identity not");

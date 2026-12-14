@@ -21,8 +21,8 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "testing.h"
@@ -56,7 +56,7 @@ Instance aux_instance(int seed) {
     std::vector<double> k(2);
     rng.uniform(k.data(), 2, 4.0, 9.0);
     const std::vector<int64_t> sizes{2, int64_t(k[0]), int64_t(k[1]), 2};
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     for (std::size_t i = 0; i < 3; ++i) {
         std::vector<double> W(static_cast<std::size_t>(sizes[i + 1] * sizes[i])),
             b(static_cast<std::size_t>(sizes[i + 1]));
@@ -72,7 +72,8 @@ Instance aux_instance(int seed) {
         layers.push_back(
             {Tensor::from_data(W, {sizes[i + 1], sizes[i]}), Tensor::from_data(b, {sizes[i + 1]})});
     }
-    const NeuralNetwork net(layers, {Activation::relu, Activation::relu, Activation::identity});
+    const NeuralNetwork net(cora::nn::detail::Pairs{}, layers,
+                            {Activation::relu, Activation::relu, Activation::identity});
     // the 0.2% quantile of y_0 - y_1 over the box [-1, 1]^2
     std::vector<double> x(static_cast<std::size_t>(2 * kSamples), 0.0);
     rng.uniform(x.data(), x.size(), -1.0, 1.0);

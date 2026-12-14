@@ -17,8 +17,8 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "testing.h"
@@ -55,7 +55,8 @@ Instance aux_instance(Activation act, Rng &rng) {
     rng.normal(b1.data(), b1.size(), 0.3);
     rng.normal(W2.data(), W2.size(), 0.6);
     rng.normal(b2.data(), b2.size(), 0.3);
-    Instance in{NeuralNetwork({{Tensor::from_data(W1, {6, 3}), Tensor::from_data(b1, {6})},
+    Instance in{NeuralNetwork(cora::nn::detail::Pairs{},
+                              {{Tensor::from_data(W1, {6, 3}), Tensor::from_data(b1, {6})},
                                {Tensor::from_data(W2, {2, 6}), Tensor::from_data(b2, {2})}},
                               {act, Activation::identity}),
                 {},

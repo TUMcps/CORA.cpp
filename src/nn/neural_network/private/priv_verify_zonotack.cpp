@@ -33,8 +33,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
@@ -397,7 +396,7 @@ bool ConZonotopeBounding::prepare(NnProblem &problem) {
     for (const int64_t w : net_->widths) {
         elements += w;
     }
-    for (const NeuralNetwork::Layer &layer : net_->maps) {
+    for (const Layer &layer : net_->maps) {
         work = std::max(work, layer.work());
     }
     // and the rows of every polytope (G A^T: lindex's thousands of cases), each set's own

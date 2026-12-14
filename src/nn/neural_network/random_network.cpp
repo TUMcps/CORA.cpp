@@ -1,15 +1,16 @@
 // random_network - random and re-initialized networks, and a network in another dtype or device
 //
 // random: a dense network of a number of layers, each a random affine map with entries in (-1, 1]
-// followed by an activation (default sigmoid); a size not given is drawn at random (the inputs and
-// outputs from 1 to 5, the layers from 1 to 5, the hidden neurons from 2 to 20). init_weights draws
-// the weights of the dense layers again: 'glorot' uniform in (-1 / sqrt(n_in), 1 / sqrt(n_in)],
-// 'shi' normal with the standard deviation sqrt(2 pi) / n_in, the biases 0. `to`: every weight in
-// another dtype or on another device; the copy of a network is the copy constructor, as a network
-// is a value. A convolution, a gather and the other layers of a plan keep their weights in
-// init_weights (docs/cora-differences.md). Raises Error::wrong_value if a size of random is
-// negative, the method of init_weights is neither "glorot" nor "shi", or a layer to draw again does
-// not exist.
+// followed by an activation layer (default Sigmoid(), its size from the map); a size not given is
+// drawn at random (the inputs and outputs from 1 to 5, the layers from 1 to 5, the hidden neurons
+// from 2 to 20). init_weights draws the weights of the dense layers again: 'glorot' uniform in (-1
+// / sqrt(n_in), 1 / sqrt(n_in)], 'shi' normal with the standard deviation sqrt(2 pi) / n_in, the
+// biases 0. `to`: every weight in another dtype or on another device, the list as given (a layer of
+// several steps keeps its own); the copy of a network is the copy constructor, as a network is a
+// value. A convolution, a gather and the other layers of a plan keep their weights in init_weights
+// (docs/cora-differences.md). Raises Error::wrong_value if a size of random is negative, the
+// activation is a linear layer, the method of init_weights is neither "glorot" nor "shi", or a
+// layer to draw again does not exist.
 //
 // Syntax:
 //           random_network() - the members of NeuralNetwork, e.g.
@@ -28,7 +29,7 @@
 //             "glorot" (default)   uniform in +-1 / sqrt(inputs)
 //             "shi"                normal with the standard deviation sqrt(2 pi) / inputs
 //           seed - the seed of the draws (default 1)
-//           which - the layers to draw again (empty: all)
+//           which - the pairs to draw again (empty: all), indices into pairs()
 //           dtype - the dtype of the weights
 //           device - the device of the weights; empty: where they are
 //
@@ -41,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -56,8 +57,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/random_options.h"
 
 #include <algorithm>
@@ -125,8 +127,8 @@ std::vector<int64_t> aux_neurons(int64_t inputs, int64_t outputs, int64_t depth,
 }
 
 /// A random affine map between each two neighbouring sizes.
-std::vector<NeuralNetwork::Layer> aux_random_layers(Rng &rng, const std::vector<int64_t> &neurons) {
-    std::vector<NeuralNetwork::Layer> layers;
+std::vector<Layer> aux_random_layers(Rng &rng, const std::vector<int64_t> &neurons) {
+    std::vector<Layer> layers;
     for (std::size_t i = 0; i + 1 < neurons.size(); ++i) {
         const Tensor W = aux_draw(rng, {neurons[i + 1], neurons[i]}, false, -1.0, 1.0);
         layers.push_back({W, aux_draw(rng, {neurons[i + 1]}, false, -1.0, 1.0)});
@@ -144,11 +146,10 @@ std::vector<bool> aux_redraw_flags(std::size_t num_layers, const std::vector<int
 }
 
 /// The layers with the weights of a dense layer drawn again by the method, its biases 0.
-std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::Layer> layers,
-                                                     const std::vector<bool> &redraw,
-                                                     const std::string &method, Rng &rng) {
+std::vector<Layer> aux_redrawn_layers(std::vector<Layer> layers, const std::vector<bool> &redraw,
+                                      const std::string &method, Rng &rng) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        NeuralNetwork::Layer &layer = layers[k];
+        Layer &layer = layers[k];
         if (!redraw[k] || layer.plan || !layer.W.defined()) {
             continue;
         }
@@ -170,6 +171,11 @@ void aux_check_inputs(const RandomOptions &options) {
     if (!(options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 &&
           options.hidden >= 0)) {
         CORA_FAIL(Error::wrong_value, std::string("the sizes are positive, or 0 to draw"));
+    }
+    if (!(!options.activation.is_linear())) {
+        CORA_FAIL(Error::wrong_value, "the activation is an activation layer (Sigmoid(), ReLU(), "
+                                      "...), got " +
+                                          options.activation.name());
     }
 }
 
@@ -207,12 +213,15 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
     const auto [inputs, outputs, depth, hidden] = aux_draw_sizes(rng, options);
     // 3. the neurons per layer
     const std::vector<int64_t> neurons = aux_neurons(inputs, outputs, depth, hidden);
-    // 4. a random affine map for each layer
-    std::vector<Layer> layers = aux_random_layers(rng, neurons);
-    // 5. the activation of every layer
-    const std::vector<Activation> activations(layers.size(), options.activation);
-    // 6. the network
-    return NeuralNetwork(std::move(layers), activations);
+    // 4. the list of the layers, none yet
+    std::vector<AnyLayer> layers;
+    // 5. a random affine map for each layer, each followed by the activation
+    for (const Layer &map : aux_random_layers(rng, neurons)) {
+        layers.emplace_back(Linear(map.W, map.b));
+        layers.push_back(options.activation);
+    }
+    // 6. the network of the list
+    return NeuralNetwork(layers);
 }
 
 
@@ -223,17 +232,17 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(method, which, num_layers());
+        aux_check_inputs(method, which, int64_t(pairs_.layers.size()));
     }
 
     // 1. the layers to draw again
-    const std::vector<bool> redraw = aux_redraw_flags(layers_.size(), which);
+    const std::vector<bool> redraw = aux_redraw_flags(pairs_.layers.size(), which);
     // 2. the random stream
     Rng rng(seed);
     // 3. a dense layer's weights by the method, its biases 0
-    std::vector<Layer> layers = aux_redrawn_layers(layers_, redraw, method, rng);
+    std::vector<Layer> layers = aux_redrawn_layers(pairs_.layers, redraw, method, rng);
     // 4. the network
-    return NeuralNetwork(std::move(layers), activations_);
+    return NeuralNetwork(detail::Pairs{}, std::move(layers), pairs_.activations);
 }
 
 
@@ -243,16 +252,25 @@ NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
     // check inputs
     InputChecks checks;
 
-    // 1. every layer's weights, the activations stay
+    // 1. every map's weights, the activations stay
     std::vector<Layer> layers;
-    // 2. room for the layers
-    layers.reserve(layers_.size());
-    // 3. the layers cast
-    for (const Layer &layer : layers_) {
+    // 2. room for the maps
+    layers.reserve(pairs_.layers.size());
+    // 3. the maps cast
+    for (const Layer &layer : pairs_.layers) {
         layers.push_back(layer.to(dtype, device));
     }
     // 4. the cast network
-    return NeuralNetwork(std::move(layers), activations_);
+    NeuralNetwork out(detail::Pairs{}, std::move(layers), pairs_.activations);
+    // 5. its list as given, none yet
+    out.layers_.clear();
+    // 6. the linear layers cast (a layer of several steps is kept as given)
+    for (const AnyLayer &layer : layers_) {
+        out.layers_.push_back(
+            layer.is_linear() ? AnyLayer(layer.map().to(dtype, device), layer.name()) : layer);
+    }
+    // 7. the cast network with its list
+    return out;
 }
 
 } // namespace cora::nn

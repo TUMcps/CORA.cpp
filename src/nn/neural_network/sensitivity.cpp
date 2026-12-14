@@ -35,8 +35,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -54,7 +54,7 @@ namespace {
 
 /// The forward pass at the point: each layer's slope, the derivative of its activation at its
 /// pre-activation z_k = W_k h + b_k, transposed to a row.
-std::vector<Tensor> aux_slopes(const std::vector<NeuralNetwork::Layer> &layers,
+std::vector<Tensor> aux_slopes(const std::vector<Layer> &layers,
                                const std::vector<Activation> &activations, const Tensor &x) {
     std::vector<Tensor> slopes;
     slopes.reserve(layers.size());
@@ -99,12 +99,12 @@ Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
     }
 
     // 1. the forward pass: the derivative of each layer's activation
-    const std::vector<Tensor> slopes = aux_slopes(layers_, activations_, x);
+    const std::vector<Tensor> slopes = aux_slopes(pairs_.layers, pairs_.activations, x);
     // 2. from the output back, J diag(a_k'(z_k)) W_k
     Tensor J = x.eye_like(output_dim());
     // 3. the layers in reverse
-    for (std::size_t k = layers_.size(); k-- > 0;) {
-        J = J.multiply(slopes[k]).matmul(layers_[k].W);
+    for (std::size_t k = pairs_.layers.size(); k-- > 0;) {
+        J = J.multiply(slopes[k]).matmul(pairs_.layers[k].W);
     }
     // 4. the Jacobian
     return J;

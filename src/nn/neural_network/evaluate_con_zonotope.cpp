@@ -45,8 +45,8 @@
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "global/blocks.h"
@@ -165,7 +165,7 @@ bool aux_star(const ConZonotope &X, Star &S) {
 // The layers --------------------------------------------------------------------------------------
 
 /// A linear layer: c = W c + b, G = W G.
-Star aux_affine(const NeuralNetwork::Layer &L, const Star &S) {
+Star aux_affine(const Layer &L, const Star &S) {
     const std::vector<double> W = L.dense().data(), b = L.b.data();
     Star R = S;
     R.n = b.size();
@@ -395,7 +395,7 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, X, activations_);
+        aux_check_inputs(*this, X, pairs_.activations);
     }
 
     // 1. the star set through the layers, each ReLU neuron by neuron
@@ -405,9 +405,9 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
         return ConZonotope::empty(output_dim());
     }
     // 3. the layers in turn
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        S = aux_affine(layers_[k], S);
-        if (activations_[k] == Activation::relu) {
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        S = aux_affine(pairs_.layers[k], S);
+        if (pairs_.activations[k] == Activation::relu) {
             for (std::size_t j = 0; j < S.n; ++j) {
                 aux_relu(S, j, options.bound_approx);
             }

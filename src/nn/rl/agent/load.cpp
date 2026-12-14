@@ -33,8 +33,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/options/actor_options.h"
 #include "cora/nn/rl/options/agent_options.h"
@@ -186,7 +187,7 @@ NeuralNetwork aux_load_network(InputArchive &archive, const std::string &key) {
     }
     const torch::Tensor codes = aux_tensor(net, "activations").cpu();
     std::vector<Activation> activations;
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     for (int64_t k = 0; k < codes.numel(); ++k) {
         activations.push_back(static_cast<Activation>(codes[k].item<int64_t>()));
         // the parameters W<k> and b<k> of the module
@@ -194,10 +195,10 @@ NeuralNetwork aux_load_network(InputArchive &archive, const std::string &key) {
         std::string w_key = "W", b_key = "b";
         w_key += index;
         b_key += index;
-        layers.push_back(NeuralNetwork::Layer::linear(from_torch(aux_tensor(net, w_key)),
-                                                      from_torch(aux_tensor(net, b_key))));
+        layers.push_back(
+            Linear(from_torch(aux_tensor(net, w_key)), from_torch(aux_tensor(net, b_key))));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(nn::detail::Pairs{}, layers, activations);
 }
 
 /// The target and the optimizer of a network that was built from the archive's parameters.

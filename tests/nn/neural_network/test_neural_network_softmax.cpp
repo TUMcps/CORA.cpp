@@ -15,8 +15,11 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/reciprocal.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -63,9 +66,10 @@ NeuralNetwork softmax_network(int64_t n) {
     const std::vector<double> zero(std::size_t(n * n), 0.0);
     return NeuralNetwork(
         {{Tensor::from_data(diff, {n * n, n}), Tensor::from_data(zero, {n * n})},
+         Exp(),
          {Tensor::from_data(sum, {n, n * n}), Tensor::from_data(std::vector<double>(n, 0.0), {n})},
-         {Tensor::from_data(eye, {n, n}), Tensor::from_data(std::vector<double>(n, 0.0), {n})}},
-        {Activation::exp, Activation::reciprocal, Activation::identity});
+         Reciprocal(),
+         {Tensor::from_data(eye, {n, n}), Tensor::from_data(std::vector<double>(n, 0.0), {n})}});
 }
 
 /// The softmax of a point.
@@ -83,10 +87,10 @@ std::vector<double> aux_softmax(const std::vector<double> &x) {
 }
 
 void points(const std::string &b) {
-    const NeuralNetwork e({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::exp});
+    const NeuralNetwork e({{Tensor({{1.0}}), Tensor({0.0})}, Exp()});
     check(test::close(e.evaluate(Tensor({{0.0}, {1.0}})), std::vector<double>{1.0, std::exp(1.0)}),
           b + ": exp at points");
-    const NeuralNetwork r({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::reciprocal});
+    const NeuralNetwork r({{Tensor({{1.0}}), Tensor({0.0})}, Reciprocal()});
     check(test::close(r.evaluate(Tensor({{4.0}, {0.5}})), std::vector<double>{0.25, 1.0}),
           b + ": 1 / max(x, 1) at points");
     const std::vector<double> want = aux_softmax({0.3, -1.2, 2.0});
@@ -98,7 +102,7 @@ void points(const std::string &b) {
 void lines_hold(const std::string &b) {
     int violations = 0;
     for (const Activation a : {Activation::exp, Activation::reciprocal}) {
-        const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
         for (const auto &[l, u] : std::vector<std::pair<double, double>>{
                  {-3.0, 2.0}, {0.5, 3.0}, {1.0, 40.0}, {-1e-3, 1e-3}, {-50.0, -49.0}, {2.0, 2.0}}) {
             const Interval I =
@@ -166,8 +170,8 @@ void softmax_of_a_box(const std::string &b) {
 
 /// The gather with factors: points, the transpose and |W| against the dense matrix.
 void scaled_gather(const std::string &b) {
-    const NeuralNetwork::Layer g = NeuralNetwork::Layer::gather(
-        {1, 0, 1, -1}, 2, Tensor({0.0, 0.0, 0.0, 1.0}), Tensor({0.5, -2.0, -0.5, 3.0}));
+    const Layer g =
+        Gather({1, 0, 1, -1}, 2, Tensor({0.0, 0.0, 0.0, 1.0}), Tensor({0.5, -2.0, -0.5, 3.0}));
     const Tensor x({{1.0, 4.0}}), y({{1.0, 2.0, 3.0, 4.0}});
     check(test::close(g.rows(x), std::vector<double>{2.0, -2.0, -2.0, 0.0}),
           b + ": a gather times its factors");
@@ -205,7 +209,7 @@ void verify_decides(const std::string &b) {
               name + ": p0 <= 0.5 is unsat");
         check(nn.verify(aux_below({1.0, 0.0}, {1.5, 0.5}, 0, 2, 0.7), 20, o).status == "sat",
               name + ": p0 <= 0.7 is sat");
-        const NeuralNetwork e({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::exp});
+        const NeuralNetwork e({{Tensor({{1.0}}), Tensor({0.0})}, Exp()});
         check(e.verify(aux_below({0.0}, {2000.0}, 0, 1, -1.0), 2, o).status == "unknown",
               name + ": exp beyond the float range is unknown");
     }
@@ -213,7 +217,8 @@ void verify_decides(const std::string &b) {
 
 /// The activations of Phase 4 (x^2, sign, exp, 1 / max(x, 1), floor) after a 2 x 2 map.
 NeuralNetwork aux_phase4_network(Activation a) {
-    return NeuralNetwork({{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.2, -0.1})},
+    return NeuralNetwork(cora::nn::detail::Pairs{},
+                         {{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.2, -0.1})},
                           {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
                          {a, Activation::identity});
 }
@@ -255,7 +260,7 @@ void polynomials_of_the_activations(const std::string &b) {
     int violations = 0, evaluated = 0, refused = 0;
     for (const Activation a : {Activation::square, Activation::sign, Activation::exp,
                                Activation::reciprocal, Activation::floor}) {
-        const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
         for (const PolyMethod m : {PolyMethod::taylor, PolyMethod::bernstein}) {
             const double l = a == Activation::reciprocal ? 1.5 : 0.5, u = l + 1.0;
             const PolyZonotope X(Tensor({(l + u) / 2}), Tensor({{(u - l) / 2}}),
@@ -288,6 +293,7 @@ void negative_slopes(const std::string &b) {
     for (const auto &[a, center] : std::vector<std::pair<Activation, double>>{
              {Activation::square, -3.0}, {Activation::reciprocal, 2.0}}) {
         const NeuralNetwork nn(
+            cora::nn::detail::Pairs{},
             {{Tensor({{1.0, 1.0}}), Tensor({0.0})}, {Tensor({{2.0}}), Tensor({0.5})}},
             {a, Activation::identity});
         // x1 has no generator (q0 = 1): its radius is the interval center's

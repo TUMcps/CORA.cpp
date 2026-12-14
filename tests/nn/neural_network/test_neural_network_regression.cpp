@@ -20,8 +20,11 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -58,7 +61,7 @@ struct Line {
 };
 
 Line aux_line(Activation a, double l, double u) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
     const double c = (l + u) / 2, r = (u - l) / 2;
     const Zonotope Y =
         nn.evaluate(Zonotope(Tensor({c}), Tensor({{r}})), {.poly_method = PolyMethod::regression});
@@ -122,12 +125,13 @@ void the_regression_enclosure_holds_the_outputs(const std::string &b) {
         rng.normal(data.data(), data.size(), sigma);
         return Tensor::from_data(data, {rows, cols});
     };
-    const NeuralNetwork nn(
-        {{random(4, 3, 1.0), random(4, 1, 0.5).squeeze(-1)},
-         {random(4, 4, 1.0), random(4, 1, 0.5).squeeze(-1)},
-         {random(3, 4, 1.0), random(3, 1, 0.5).squeeze(-1)},
-         {random(2, 3, 1.0), random(2, 1, 0.5).squeeze(-1)}},
-        {Activation::tanh, Activation::sigmoid, Activation::relu, Activation::identity});
+    const NeuralNetwork nn({{random(4, 3, 1.0), random(4, 1, 0.5).squeeze(-1)},
+                            Tanh(),
+                            {random(4, 4, 1.0), random(4, 1, 0.5).squeeze(-1)},
+                            Sigmoid(),
+                            {random(3, 4, 1.0), random(3, 1, 0.5).squeeze(-1)},
+                            ReLU(),
+                            {random(2, 3, 1.0), random(2, 1, 0.5).squeeze(-1)}});
     const Zonotope X = Zonotope::generate_random(rng, 3, std::nullopt, 3);
     // the enclosures by the regression line, as a zonotope and as a polynomial zonotope
     const NnOptions regression{.poly_method = PolyMethod::regression};

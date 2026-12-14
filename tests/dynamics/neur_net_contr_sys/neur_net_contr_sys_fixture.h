@@ -21,8 +21,9 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <vector>
@@ -44,8 +45,9 @@ inline cora::dynamics::NonlinearSys plant() {
 inline cora::nn::NeuralNetwork network() {
     return cora::nn::NeuralNetwork(
         {{cora::Tensor({{0.8, -0.5}, {0.3, 0.9}, {-0.6, 0.4}}), cora::Tensor({0.1, -0.2, 0.0})},
-         {cora::Tensor({{0.7, -0.4, 0.5}}), cora::Tensor({0.05})}},
-        {cora::nn::Activation::tanh, cora::nn::Activation::tanh});
+         cora::nn::Tanh(),
+         {cora::Tensor({{0.7, -0.4, 0.5}}), cora::Tensor({0.05})},
+         cora::nn::Tanh()});
 }
 
 inline cora::sets::Zonotope X0() {

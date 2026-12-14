@@ -24,7 +24,6 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/gowal_options.h"
 #include "cora/nn/train/options/madry_options.h"
 #include "cora/nn/train/options/method_options.h"
@@ -150,8 +149,7 @@ int main() {
 
     // the Eigen backend has no autograd: a clear error, with or without libtorch
     const BackendScope eigen("eigen");
-    const NeuralNetwork nn({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, 0.0})}},
-                           {Activation::identity});
+    const NeuralNetwork nn({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, 0.0})}});
     const Tensor x = Tensor({{0.1, 0.2}, {0.3, 0.4}}), t = Tensor({{1.0, 0.0}, {0.0, 1.0}});
     check(raises([&] { train(nn, x, t, Tensor(), Tensor()); }, Error::not_supported),
           "train needs the torch backend");

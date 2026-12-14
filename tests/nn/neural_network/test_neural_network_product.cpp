@@ -17,8 +17,10 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/product.h"
+#include "cora/nn/layer/nonlinear/square.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -53,8 +55,8 @@ NeuralNetwork aux_product_network(const Tensor &W, const Tensor &b) {
     for (int64_t i = 0; i < N; ++i) {
         first[std::size_t(i)] = 1.0;
     }
-    return NeuralNetwork({{W, b}, {Tensor::from_data(first, {1, 2 * N}), Tensor({0.0})}},
-                         {Activation::product, Activation::identity});
+    return NeuralNetwork(
+        {{W, b}, Product(), {Tensor::from_data(first, {1, 2 * N}), Tensor({0.0})}});
 }
 
 /// The same products as squares: [(a + b) / 2; (a - b) / 2], x^2, then the difference summed.
@@ -74,8 +76,8 @@ NeuralNetwork aux_square_network(const Tensor &W, const Tensor &b) {
         diff[std::size_t(i + N)] = -1.0;
     }
     return NeuralNetwork({{Tensor::from_data(half, {2 * N, n}), Tensor::from_data(hb, {2 * N})},
-                          {Tensor::from_data(diff, {1, 2 * N}), Tensor({0.0})}},
-                         {Activation::square, Activation::identity});
+                          Square(),
+                          {Tensor::from_data(diff, {1, 2 * N}), Tensor({0.0})}});
 }
 
 /// verify's output bounds of the interval (x, r) (1, n): every input a generator (q0 = n), or q0.
@@ -94,15 +96,15 @@ std::pair<double, double> aux_bounds(const NeuralNetwork &nn, const Tensor &x, c
 
 void points(const std::string &b) {
     const NeuralNetwork nn(
-        {{Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}, {1.0, -1.0}}), Tensor({0.0, 0.0, 0.0, 0.0})}},
-        {Activation::product});
+        {{Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}, {1.0, -1.0}}), Tensor({0.0, 0.0, 0.0, 0.0})},
+         Product()});
     // [x0 (x0 + x1), x1 (x0 - x1), 0, 0]
     check(test::close(nn.evaluate(Tensor({{2.0, 3.0}})), std::vector<double>{10.0, -3.0, 0.0, 0.0}),
           b + ": the products of the halves at a point");
     // an odd width has no halves
     bool refused = false;
     try {
-        (void)NeuralNetwork({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::product});
+        (void)NeuralNetwork({{Tensor({{1.0}}), Tensor({0.0})}, Product()});
     } catch (const Error &) {
         refused = true;
     }
@@ -276,6 +278,7 @@ void negative_slopes(const std::string &b) {
     for (const auto &[a, center] : std::vector<std::pair<Activation, double>>{
              {Activation::square, -3.0}, {Activation::reciprocal, 2.0}}) {
         const NeuralNetwork nn(
+            cora::nn::detail::Pairs{},
             {{Tensor({{1.0, 1.0}}), Tensor({0.0})}, {Tensor({{2.0}}), Tensor({0.5})}},
             {a, Activation::identity});
         const Tensor x({{center, 0.0}}), r({{0.3, 0.4}});

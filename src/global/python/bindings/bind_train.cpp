@@ -13,7 +13,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/train/options/gowal_options.h"
 #include "cora/nn/train/options/madry_options.h"
 #include "cora/nn/train/options/method_options.h"
@@ -225,31 +225,6 @@ void bind_train(py::module_ &m) {
         .def("__repr__", &OptimizerOptions::print);
     // the network's method, next to evaluate
     py::object cls = m.attr("NeuralNetwork");
-    // the weights of a dense network, to read what training made of them
-    const py::object property = py::module_::import("builtins").attr("property");
-    cls.attr("layers") = property(py::cpp_function(
-        [](const NeuralNetwork &nn) {
-            py::list out;
-            for (const NeuralNetwork::Layer &layer : nn.layers()) {
-                out.append(py::make_tuple(values(layer.W), values(layer.b)));
-            }
-            return out;
-        },
-        py::is_method(cls)));
-    // the activations of the layers, as names
-    cls.attr("activations") = property(py::cpp_function(
-        [](const NeuralNetwork &nn) {
-            static const char *names[] = {
-                "identity", "relu",       "sigmoid",  "tanh",  "square",        "sign",
-                "exp",      "reciprocal", "product",  "floor", "cube",          "inverse",
-                "sin",      "cos",        "softplus", "root",  "inv_sqrt_root", "group_sort"};
-            std::vector<std::string> out;
-            for (const Activation a : nn.activations()) {
-                out.emplace_back(names[int(a)]);
-            }
-            return out;
-        },
-        py::is_method(cls)));
     cls.attr("train") = py::cpp_function(
         [](const NeuralNetwork &nn, const py::object &x, const py::object &t,
            const py::object &val_x, const py::object &val_t, const std::string &method,

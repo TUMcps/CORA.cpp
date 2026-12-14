@@ -17,8 +17,8 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
@@ -41,7 +41,7 @@ namespace {
 /// the sizes of the generators (the line's error generator included).
 torch::Tensor aux_loss(const torch::Tensor &W, const torch::Tensor &b, Activation act,
                        const torch::Tensor &c, const torch::Tensor &G) {
-    const NeuralNetwork nn({{from_torch(W), from_torch(b)}}, {act});
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{from_torch(W), from_torch(b)}}, {act});
     const ZonotopeBatch Y = nn.evaluate_zonotope_batch(from_torch(c), from_torch(G), {});
     return to_torch(Y.c).sum() + to_torch(Y.G).abs().sum();
 }

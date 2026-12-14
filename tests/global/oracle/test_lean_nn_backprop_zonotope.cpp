@@ -24,8 +24,9 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
@@ -41,7 +42,6 @@ using namespace cora;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -52,10 +52,10 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
-                                       rnd.point(sizes[k + 1]) * 0.25));
+        layers.push_back(
+            Linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5, rnd.point(sizes[k + 1]) * 0.25));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations);
 }
 
 /// The value with -0 as 0.
@@ -76,10 +76,10 @@ std::pair<std::vector<Tensor>, int64_t> aux_slopes(const NeuralNetwork &nn, cons
     const ZonoNet net = priv_batch_net(nn, G.shape()[0], ZonotopeBatchOptions{});
     const ZonoPropagation out =
         net.forward(c.expand_dims(0), Tensor(), G.expand_dims(0), Tensor(), nullptr, true);
-    std::vector<Tensor> slopes(nn.layers().size());
+    std::vector<Tensor> slopes(nn.pairs().layers.size());
     std::size_t next = 0;
     for (std::size_t k = 0; k < slopes.size(); ++k) {
-        if (nn.activations()[k] != Activation::relu) {
+        if (nn.pairs().activations[k] != Activation::relu) {
             continue;
         }
         const ZonoLayerRecord &rec = out.layers[next++];
@@ -159,7 +159,7 @@ int main() {
     // a linear layer alone (W' g_c and W' g_gen at any set), then a ReLU behind the identity map
     oracle::run("nnLayer.backpropZonotopeBatch", [&](oracle::Random &rnd) {
         const Tensor W = rnd.matrix(3, 4), b = rnd.point(3);
-        const NeuralNetwork linear({Layer::linear(W, b)}, {id});
+        const NeuralNetwork linear(cora::nn::detail::Pairs{}, {Linear(W, b)}, {id});
         for (const int64_t q : {1, 3, 5}) {
             const Tensor c = rnd.point(4), G = rnd.matrix(q, 4), g_c = rnd.point(3);
             const Tensor g_gen = rnd.matrix(q, 3);
@@ -173,7 +173,8 @@ int main() {
         }
         // the ReLU's input set is the identity's output
         const int64_t n = 4;
-        const NeuralNetwork nn({Layer::linear(Tensor::eye(n), Tensor::zeros({n}))}, {relu});
+        const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                               {Linear(Tensor::eye(n), Tensor::zeros({n}))}, {relu});
         for (const int64_t h : {2, 4, 6}) {
             const Tensor c = rnd.point(n), G = rnd.matrix(h, n) * 0.4;
             const Tensor g_c = rnd.point(n), g_gen = rnd.matrix(h + n, n);

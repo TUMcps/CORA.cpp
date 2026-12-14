@@ -63,7 +63,7 @@ def model():
 
 def output_set(m, x, eps):
     """The output zonotopes of the eps-intervals around the points x, from the current weights."""
-    net = cora.nn.NeuralNetwork([(l.weight, l.bias) for l in m if isinstance(l, nn.Linear)])
+    net = cora.nn.NeuralNetwork(with_relu([(l.weight, l.bias) for l in m if isinstance(l, nn.Linear)]))
     return net.evaluate(cora.sets.Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
 
 
@@ -84,5 +84,14 @@ labels = torch.tensor([1, 1, 0, 0])
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def with_relu(parameters):
+    """The layer list of a network of the pairs (W, b) with ReLU() between them."""
+    out = list(parameters[:1])
+    for layer in parameters[1:]:
+        out += [cora.nn.ReLU(), layer]
+    return out
+
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

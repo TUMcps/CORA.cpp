@@ -41,8 +41,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -101,15 +101,15 @@ class ZonoNet {
     ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_approx_err,
             std::string poly_method, std::string approx_error_order);
 
-    std::vector<Tensor> W, b, abs_w;        ///< W and abs_w transposed (n_in, n_out), for rows
-    std::vector<Tensor> WT, abs_wT;         ///< as stored (n_out, n_in), for the reverse pass
-    std::vector<NeuralNetwork::Layer> maps; ///< the layers (a convolution: W undefined above)
+    std::vector<Tensor> W, b, abs_w; ///< W and abs_w transposed (n_in, n_out), for rows
+    std::vector<Tensor> WT, abs_wT;  ///< as stored (n_out, n_in), for the reverse pass
+    std::vector<Layer> maps;         ///< the layers (a convolution: W undefined above)
     std::vector<Activation> activations;
     std::vector<int64_t> slots, first_ids, widths;
     /// The graph: the output each layer reads (-1: the input) and those it adds; kept[j + 1]
     /// whether output j (0: the input) is read by more than the next layer's own map.
     std::vector<int64_t> sources;
-    std::vector<std::vector<NeuralNetwork::Residual>> residuals;
+    std::vector<std::vector<Residual>> residuals;
     std::vector<bool> kept;
     /// softmax[k]: layer k is a reciprocal of nonnegative sums (no residual) of the exps of layer
     /// k - 1 alone (a softmax's 1 / sum_t exp(x_t - x_q)), for priv_backward_lower's softmax_lse.

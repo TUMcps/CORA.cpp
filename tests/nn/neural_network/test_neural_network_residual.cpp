@@ -18,8 +18,9 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -42,8 +43,6 @@ using namespace cora::nn;
 using test::check;
 
 namespace {
-
-using Layer = NeuralNetwork::Layer;
 
 /// Random values of a shape.
 Tensor aux_random(Rng &rng, const std::vector<int64_t> &shape, double scale) {
@@ -76,7 +75,7 @@ NeuralNetwork aux_graph(const Weights &w, Activation a) {
     Layer l0{w.W0, w.b0}, l1{w.W1, w.b1}, l2{w.W2, w.b2};
     l1.residuals = {{0, nullptr}};
     l2.residuals = {{-1, std::make_shared<Layer>(Layer{w.S, w.s})}};
-    return NeuralNetwork({l0, l1, l2}, {a, a, Activation::identity});
+    return NeuralNetwork(cora::nn::detail::Pairs{}, {l0, l1, l2}, {a, a, Activation::identity});
 }
 
 /// The graph's definition at the rows x (N, 3).
@@ -93,7 +92,7 @@ NeuralNetwork aux_branches(const Weights &w) {
     Layer l0{w.W0, w.b0}, l1{w.W0 * 0.5, w.b0 * -1.0}, l2{w.W2, w.b2};
     l1.source = -1;
     l2.residuals = {{0, std::make_shared<Layer>(Layer{w.W2 * -0.3, w.b2})}};
-    return NeuralNetwork({l0, l1, l2}, {Activation::relu, Activation::relu, Activation::identity});
+    return NeuralNetwork({l0, ReLU(), l1, ReLU(), l2});
 }
 
 /// Points, the affine graph's exact sets, the ReLU graph's enclosure and gradients.
@@ -199,15 +198,16 @@ void verdicts(const std::string &b) {
     Layer l0{w.W0, w.b0}, l1{w.W1, w.b1}, l2{w.W2, w.b2};
     Layer bad = l1;
     bad.source = 1;
-    check(test::throws([&] { NeuralNetwork({l0, bad, l2}); }), b + ": a layer reads itself");
+    check(test::throws([&] { NeuralNetwork({l0, ReLU(), bad, ReLU(), l2}); }),
+          b + ": a layer reads itself");
     bad = l2;
     bad.residuals = {{0, nullptr}};
-    check(test::throws([&] { NeuralNetwork({l0, l1, bad}); }),
+    check(test::throws([&] { NeuralNetwork({l0, ReLU(), l1, ReLU(), bad}); }),
           b + ": an identity residual of 4 values into 2 outputs");
     Layer skip{w.W2, w.b2};
     skip.source = -1;
     skip.W = aux_random(rng, {2, 2}, 1.0);
-    check(test::throws([&] { NeuralNetwork({l0, l1, skip}); }),
+    check(test::throws([&] { NeuralNetwork({l0, ReLU(), l1, ReLU(), skip}); }),
           b + ": layer 1's output is not read");
 }
 

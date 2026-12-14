@@ -214,7 +214,8 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
 (`tests/global/test_coding_conventions.py` checks it, `scripts/ci/layout.py` checks the per-function blocks):
 
 - `<class>.cpp` (the main file, named as its folder) holds only the constructors, the named
-  constructors (`static`) and the destructor.
+  constructors (`static`) and the destructor. In a folder of several classes (`nn/layer/`) a `.cpp` named as its
+  class, lower-cased without underscores, declared in the header of the same stem (`relu.cpp`: `ReLU`) is a main file too.
 - `basic.cpp` holds the very small functions: accessors, shape and dimension queries and other
   functions of at most 5 statements (a loop or a branch counts one more) without an algorithm of
   their own; an operation of CORA (`cart_prod`, `contains`) and a conversion to another set class

@@ -25,12 +25,13 @@ import unittest
 
 import cora
 import numpy as np
+from cora.nn import Linear, NeuralNetwork, ReLU, Sigmoid, Tanh
 
 
 class OrderK(unittest.TestCase):
     def test_a_relu_of_order_2_is_the_hand_computed_polynomial(self):
         # 3/16 (x + 1)^2 + 7/96 +- 25/96 over [-1, 3] by Singh's polynomial
-        Y = neuron("relu").evaluate(interval_set(-1.0, 3.0), poly_method="singh", orders=[2])
+        Y = neuron(ReLU()).evaluate(interval_set(-1.0, 3.0), poly_method="singh", orders=[2])
         # the centre, the exponents, the generators and the error
         np.testing.assert_allclose(Y.c, [79.0 / 96.0])
         by_exponent = {int(e): g for e, g in zip(Y.E[0], Y.G[:, 0], strict=True)}
@@ -41,9 +42,8 @@ class OrderK(unittest.TestCase):
     def test_order_1_is_the_line_bit_for_bit(self):
         # a network of two layers on a zonotope as polynomial zonotope
         rng = np.random.default_rng(1)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(4, 2)), rng.normal(size=4)),
-                                  (rng.normal(size=(1, 4)), rng.normal(size=1))],
-                                 ["tanh", "sigmoid"])
+        net = cora.nn.NeuralNetwork([(rng.normal(size=(4, 2)), rng.normal(size=4)), cora.nn.Tanh(),
+                                     (rng.normal(size=(1, 4)), rng.normal(size=1)), cora.nn.Sigmoid()])
         X = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([0.1, -0.2]), 0.3 * np.eye(2)))
         for in_gi in (True, False):
             line = net.evaluate(X, add_approx_error_to_gi=in_gi)
@@ -56,7 +56,7 @@ class OrderK(unittest.TestCase):
                 np.testing.assert_array_equal(a[:, np.lexsort(a[::-1])], b[:, np.lexsort(b[::-1])])
 
     def test_every_method_encloses_the_activation(self):
-        for activation in ("sigmoid", "tanh"):
+        for activation in (Sigmoid(), Tanh()):
             for method in ("regression", "ridgeregression", "bernstein", "taylor", "throw-catch"):
                 for order in (1, 2, 3):
                     X = interval_set(-1.5, 2.0)
@@ -68,7 +68,7 @@ class OrderK(unittest.TestCase):
         X = cora.sets.PolyZonotope(np.array([0.2]), np.array([[1.0], [0.5], [-0.4]]), np.array([[0.8]]),
                               np.array([[2, 1, 0], [0, 1, 3]]), [1, 2])
         # every activation at the orders 2 to 4
-        for activation in ("sigmoid", "tanh", "relu"):
+        for activation in (Sigmoid(), Tanh(), ReLU()):
             for order in (2, 3, 4):
                 net = neuron(activation)
                 Y = net.evaluate(X, orders=[order], poly_method="regression")
@@ -77,9 +77,8 @@ class OrderK(unittest.TestCase):
     def test_a_limit_on_the_generators_keeps_the_enclosure(self):
         # a network of two layers on a set with one independent generator
         rng = np.random.default_rng(2)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(5, 3)), rng.normal(size=5)),
-                                  (rng.normal(size=(2, 5)), rng.normal(size=2))],
-                                 ["tanh", "identity"])
+        net = cora.nn.NeuralNetwork([(rng.normal(size=(5, 3)), rng.normal(size=5)), cora.nn.Tanh(),
+                                     (rng.normal(size=(2, 5)), rng.normal(size=2))])
         X = cora.sets.PolyZonotope(np.zeros(3), 0.3 * np.eye(3), 0.05 * np.ones((1, 3)),
                               np.eye(3, dtype=int), [1, 2, 3])
         # the same order with and without the limit
@@ -91,10 +90,11 @@ class OrderK(unittest.TestCase):
 
 class Refine(unittest.TestCase):
     def network(self):
-        return cora.nn.NeuralNetwork(
-            [(np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
-             (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
-             (np.array([[1.0, 1.0]]), np.array([0.0]))], ["relu", "tanh", "identity"])
+        return cora.nn.NeuralNetwork([(np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
+                                      cora.nn.ReLU(),
+                                      (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
+                                      cora.nn.Tanh(),
+                                      (np.array([[1.0, 1.0]]), np.array([0.0]))])
 
     def test_refinable_layers_and_errors(self):
         net = self.network()
@@ -117,7 +117,7 @@ class Refine(unittest.TestCase):
         self.assertEqual([list(o) for o in orders], [[2, 2], [2, 2], [1]])
 
     def test_wrong_arguments_are_described(self):
-        net = neuron("sigmoid")
+        net = neuron(Sigmoid())
         with self.assertRaises(ValueError):
             net.evaluate(interval_set(-1.0, 1.0), orders=[0])
         with self.assertRaises(ValueError):
@@ -131,8 +131,8 @@ class Refine(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def neuron(activation):
-    """A network of one neuron a(x)."""
-    return cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], [activation])
+    """A network of one neuron a(x), the activation a layer object."""
+    return NeuralNetwork([Linear(np.array([[1.0]]), np.array([0.0])), activation])
 
 
 def interval_set(lo, hi):

@@ -19,8 +19,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "nn/neural_network/private/priv_layers.h"
 #include "testing.h"
 
@@ -49,9 +52,10 @@ void the_sensitivity_is_the_jacobian(const std::string &b) {
         return Tensor::from_data(data, {rows, cols});
     };
     const NeuralNetwork nn({{random(5, 3, 1.0), random(5, 1, 0.5).squeeze(-1)},
+                            Tanh(),
                             {random(4, 5, 1.0), random(4, 1, 0.5).squeeze(-1)},
-                            {random(2, 4, 1.0), random(2, 1, 0.5).squeeze(-1)}},
-                           {Activation::tanh, Activation::sigmoid, Activation::identity});
+                            Sigmoid(),
+                            {random(2, 4, 1.0), random(2, 1, 0.5).squeeze(-1)}});
     const Tensor x = random(3, 1, 1.0).squeeze(-1);
     const Tensor J = nn.sensitivity(x);
     check(J.shape() == std::vector<int64_t>({2, 3}), b + ": the Jacobian is (out, in)");
@@ -71,6 +75,7 @@ void the_sensitivity_is_the_jacobian(const std::string &b) {
     check(worst < 1e-7, b + ": the Jacobian agrees with finite differences");
     // a ReLU network has the slopes of the active pieces
     const NeuralNetwork relu({{Tensor({{2.0, 0.0}, {0.0, -1.0}}), Tensor({0.0, 0.0})},
+                              ReLU(),
                               {Tensor({{1.0, 3.0}}), Tensor({0.0})}});
     check(test::close(relu.sensitivity(Tensor({1.0, 1.0})), {2.0, 0.0}),
           b + ": the ReLU has derivative 1 where active, 0 elsewhere");
@@ -85,9 +90,10 @@ void the_rows_are_the_gradients(const std::string &b) {
         return Tensor::from_data(data, {rows, cols});
     };
     const NeuralNetwork nn({{random(6, 4), random(6, 1).squeeze(-1)},
+                            ReLU(),
                             {random(5, 6), random(5, 1).squeeze(-1)},
-                            {random(3, 5), random(3, 1).squeeze(-1)}},
-                           {Activation::relu, Activation::sigmoid, Activation::identity});
+                            Sigmoid(),
+                            {random(3, 5), random(3, 1).squeeze(-1)}});
     const Tensor x = random(1, 4);
     // the unit gradients as the rows of a batch of three copies of x
     const Tensor rows = nn.backprop(Tensor::concat({x, x, x}, 0), Tensor::eye(3));
@@ -100,8 +106,7 @@ void the_rows_are_the_gradients(const std::string &b) {
 
 /// A point of another dimension is refused, and the Jacobian is the same with the checks off.
 void checks_and_their_switch() {
-    const NeuralNetwork net({{Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.0, 1.0})}},
-                            {Activation::tanh});
+    const NeuralNetwork net({{Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.0, 1.0})}, Tanh()});
     check(
         test::raises([&] { net.sensitivity(Tensor({1.0, 0.0, 0.0})); }, Error::dimension_mismatch),
         "sensitivity: a point of three dimensions");

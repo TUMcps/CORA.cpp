@@ -30,9 +30,13 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/group_sort.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
+#include "nn/neural_network/private/priv_merge_buckets.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -47,7 +51,6 @@ using namespace cora::sets;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,10 +62,10 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
-                                       rnd.point(sizes[k + 1]) * 0.25));
+        layers.push_back(
+            Linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5, rnd.point(sizes[k + 1]) * 0.25));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations);
 }
 
 /// The value with -0 as 0.
@@ -150,7 +153,7 @@ int main() {
             {Activation::sigmoid, "sigmoid"},
             {Activation::tanh, "tanh"}};
         for (const auto &[a, kind] : kinds) {
-            const std::vector<double> mine = NeuralNetwork::merge_buckets(a);
+            const std::vector<double> mine = priv_merge_buckets(a);
             oracle::check("mergeBuckets " + kind, Tensor::from_data(mine, {int64_t(mine.size())}),
                           lean::merge_buckets(kind));
         }
@@ -163,7 +166,7 @@ int main() {
         data[6] = data[5];
         const Tensor x = Tensor::from_data(data, {7});
         for (const int64_t g : {1, 2, 3, 4, 7, 8}) {
-            const NeuralNetwork nn(NeuralNetwork::group_sort_layer(7, g));
+            const NeuralNetwork nn({GroupSort(g, 7)});
             oracle::check("groupSort " + std::to_string(g),
                           nn.evaluate(x.expand_dims(0)).squeeze(0), lean::group_sort(x, g));
         }
@@ -199,13 +202,14 @@ int main() {
             const NeuralNetwork mine = nn.normal_form();
             const std::vector<lean::NnDense> theirs = lean::normal_form(nn);
             const std::string what = "normalForm " + std::to_string(t);
-            oracle::check(what + " layers", mine.num_layers(), int64_t(theirs.size()));
+            oracle::check(what + " layers", int64_t(mine.pairs().layers.size()),
+                          int64_t(theirs.size()));
             // each fused layer and the name of its activation
-            for (std::size_t k = 0; k < theirs.size() && int64_t(k) < mine.num_layers(); ++k) {
+            for (std::size_t k = 0; k < theirs.size() && k < mine.pairs().layers.size(); ++k) {
                 const std::string at = what + " layer " + std::to_string(k);
-                oracle::check(at + " W", mine.layers()[k].W, theirs[k].W);
-                oracle::check(at + " b", mine.layers()[k].b, theirs[k].b);
-                const Activation a = mine.activations()[k];
+                oracle::check(at + " W", mine.pairs().layers[k].W, theirs[k].W);
+                oracle::check(at + " b", mine.pairs().layers[k].b, theirs[k].b);
+                const Activation a = mine.pairs().activations[k];
                 const std::string name = a == relu                  ? "relu"
                                          : a == Activation::sigmoid ? "sigmoid"
                                          : a == Activation::tanh    ? "tanh"

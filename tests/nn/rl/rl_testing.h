@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -22,8 +22,11 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/options/actor_options.h"
 #include "cora/nn/rl/options/critic_options.h"
@@ -53,11 +56,12 @@ inline std::vector<std::string> devices() {
 }
 
 /// The network of the MATLAB reference: weights 0.8 sin(1.3 i + 0.7 j + k + offset), biases
-/// 0.1 cos(i + k + offset) (1-based i, j, k), the activations per layer.
+/// 0.1 cos(i + k + offset) (1-based i, j, k), each linear layer followed by its activation (the
+/// last by none if the list is one short).
 inline cora::nn::NeuralNetwork formula_network(const std::vector<int64_t> &sizes,
-                                               const std::vector<cora::nn::Activation> &activations,
+                                               const std::vector<cora::nn::AnyLayer> &activations,
                                                double offset, const torch::TensorOptions &options) {
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::AnyLayer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
         torch::Tensor W = torch::zeros({sizes[k], sizes[k - 1]}, torch::kDouble),
                       b = torch::zeros({sizes[k]}, torch::kDouble);
@@ -68,24 +72,33 @@ inline cora::nn::NeuralNetwork formula_network(const std::vector<int64_t> &sizes
             }
             b[i] = 0.1 * std::cos(double(i + 1) + double(k) + offset);
         }
-        layers.push_back({cora::from_torch(W.to(options)), cora::from_torch(b.to(options))});
+        layers.emplace_back(
+            cora::nn::Linear(cora::from_torch(W.to(options)), cora::from_torch(b.to(options))));
+        if (k - 1 < activations.size()) {
+            layers.push_back(activations[k - 1]);
+        }
     }
-    return cora::nn::NeuralNetwork(layers, activations);
+    return cora::nn::NeuralNetwork(layers);
 }
 
-/// A network with seeded random weights (a torch generator of its own) on the options' device.
+/// A network with seeded random weights (a torch generator of its own) on the options' device,
+/// each linear layer followed by its activation (the last by none if the list is one short).
 inline cora::nn::NeuralNetwork random_network(const std::vector<int64_t> &sizes,
-                                              const std::vector<cora::nn::Activation> &activations,
+                                              const std::vector<cora::nn::AnyLayer> &activations,
                                               uint64_t seed, const torch::TensorOptions &options) {
     torch::Generator g = torch::make_generator<torch::CPUGeneratorImpl>(seed);
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::AnyLayer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
         const torch::Tensor W = torch::randn({sizes[k], sizes[k - 1]}, g, torch::kDouble) /
                                 std::sqrt(double(sizes[k - 1]));
         const torch::Tensor b = 0.1 * torch::randn({sizes[k]}, g, torch::kDouble);
-        layers.push_back({cora::from_torch(W.to(options)), cora::from_torch(b.to(options))});
+        layers.emplace_back(
+            cora::nn::Linear(cora::from_torch(W.to(options)), cora::from_torch(b.to(options))));
+        if (k - 1 < activations.size()) {
+            layers.push_back(activations[k - 1]);
+        }
     }
-    return cora::nn::NeuralNetwork(layers, activations);
+    return cora::nn::NeuralNetwork(layers);
 }
 
 /// x' = x + 0.2 u on [-1, 1], reward -|x'|, episodes of 10 steps: the optimal action brings x to 0.
@@ -122,15 +135,12 @@ inline torch::TensorOptions cpu64() { return torch::TensorOptions().dtype(torch:
 
 /// A seeded actor (n -> 8 -> m, relu and tanh) in float64 on the CPU.
 inline cora::nn::NeuralNetwork small_actor(int64_t n, int64_t m, uint64_t seed = 2) {
-    return random_network({n, 8, m}, {cora::nn::Activation::relu, cora::nn::Activation::tanh}, seed,
-                          cpu64());
+    return random_network({n, 8, m}, {cora::nn::ReLU(), cora::nn::Tanh()}, seed, cpu64());
 }
 
 /// A seeded critic (inputs -> 8 -> 1, relu and identity) in float64 on the CPU.
 inline cora::nn::NeuralNetwork small_critic(int64_t inputs, uint64_t seed = 3) {
-    return random_network({inputs, 8, 1},
-                          {cora::nn::Activation::relu, cora::nn::Activation::identity}, seed,
-                          cpu64());
+    return random_network({inputs, 8, 1}, {cora::nn::ReLU()}, seed, cpu64());
 }
 
 /// The options of a small DDPG agent on the CPU: a batch of 4 from a buffer of 64.

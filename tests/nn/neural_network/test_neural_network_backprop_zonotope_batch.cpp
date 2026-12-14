@@ -27,8 +27,12 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
@@ -43,7 +47,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -62,7 +65,8 @@ Tensor aux_random(Rng &rng, const std::vector<int64_t> &shape, double scale) {
 
 /// Two dense layers on three inputs with the activation a, then the identity.
 NeuralNetwork aux_network(Rng &rng, Activation a) {
-    return NeuralNetwork({{aux_random(rng, {4, 3}, 1.0), aux_random(rng, {4}, 0.3)},
+    return NeuralNetwork(cora::nn::detail::Pairs{},
+                         {{aux_random(rng, {4, 3}, 1.0), aux_random(rng, {4}, 0.3)},
                           {aux_random(rng, {2, 4}, 1.0), aux_random(rng, {2}, 0.3)}},
                          {a, Activation::identity});
 }
@@ -174,7 +178,7 @@ void held(const std::string &b) {
                  grad_gen = aux_random(rng, {2, 3 + 4, 2}, 1.0);
     const ZonotopeBatch g = nn.backprop_zonotope_batch(in.c, in.G, grad_c, grad_gen);
     // the slopes of the hidden layer from its bounds: c W^T + b -+ the sum of |G W^T|
-    const Layer &L1 = nn.layers()[0], &L2 = nn.layers()[1];
+    const Layer &L1 = nn.pairs().layers[0], &L2 = nn.pairs().layers[1];
     const Tensor mid = L1.rows(in.c) + L1.b, rad = L1.rows(in.G).abs().sum(1);
     const Tensor lo = mid - rad, u = mid + rad, zero = lo.zeros_like();
     const Tensor slope = Tensor::where(lo.greater_equal(zero), lo.ones_like(),
@@ -193,14 +197,13 @@ void held(const std::string &b) {
 /// A network of convolutions has its dense twin's gradients; wrong sizes are refused.
 void networks(const std::string &b) {
     Rng rng(8);
-    NeuralNetwork::Conv2d spec;
+    Conv2dOptions spec;
     spec.pads = {1, 1, 0, 0};
-    const Layer c1 = Layer::conv2d(aux_random(rng, {2, 1, 2, 2}, 0.7),
-                                   aux_random(rng, {2 * 4 * 4}, 0.2), {1, 4, 4}, spec);
+    const Layer c1 = Conv2d(aux_random(rng, {2, 1, 2, 2}, 0.7), aux_random(rng, {2 * 4 * 4}, 0.2),
+                            {1, 4, 4}, spec);
     const Layer d2{aux_random(rng, {2, 32}, 0.5), aux_random(rng, {2}, 0.1)};
-    const NeuralNetwork conv({c1, d2}, {Activation::tanh, Activation::identity});
-    const NeuralNetwork dense({Layer{c1.dense(), c1.b}, d2},
-                              {Activation::tanh, Activation::identity});
+    const NeuralNetwork conv({c1, Tanh(), d2});
+    const NeuralNetwork dense({Layer{c1.dense(), c1.b}, Tanh(), d2});
     const Tensor c = aux_random(rng, {2, 16}, 0.5), G = aux_random(rng, {2, 3, 16}, 0.2);
     const ZonotopeBatch Y = dense.evaluate_zonotope_batch(c, G);
     const Tensor grad_c = aux_random(rng, Y.c.shape(), 1.0),
@@ -225,7 +228,7 @@ void networks(const std::string &b) {
 /// The gradients in the weights (CORA's 'sum' update): dW = g_c c^T + sum_b g_G G^T, db = sum g_c,
 /// only for a dense chain.
 void weights(const std::string &b) {
-    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}});
     const Tensor c({{0.5, 1.0}}), G = Tensor({0.2, -0.1}).reshape({1, 1, 2});
     WeightGradients w;
     const ZonotopeBatch g = lin.backprop_zonotope_batch(
@@ -235,7 +238,7 @@ void weights(const std::string &b) {
               test::close(g.c, std::vector<double>{3.0, -6.0}, 1e-12),
           b + ": the weights' gradients of an affine layer");
     // a graph of layers has no weights of a chain
-    const NeuralNetwork graph(NeuralNetwork::softmax_layer(2));
+    const NeuralNetwork graph({Softmax(2)});
     check(test::raises(
               [&] {
                   WeightGradients v;

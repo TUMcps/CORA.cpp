@@ -235,7 +235,10 @@ changed, and the reasons are listed below.
 | `options.intermediateTerms`, `options.compTimePoint` | `alg::LinParamStandard::intermediate_terms`, `comp_time_point` | `intermediate_terms`, `comp_time_point` |
 | `neuralNetwork` | `NeuralNetwork` | `cora.nn.NeuralNetwork` |
 | `evaluate(nn, X)` | `nn.evaluate(X)` | `nn.evaluate(X)` |
-| `nnLinearLayer`, `nnReLULayer`, `nnTanhLayer`, `nnSigmoidLayer`, `nnIdentityLayer` | `NeuralNetwork::Layer{W, b}` with an `Activation` (`identity`, `relu`, `sigmoid`, `tanh`) | `NeuralNetwork(layers, activations)` with the names as strings |
+| `neuralNetwork({nnLinearLayer(W, b), nnReLULayer(), ...})` | `NeuralNetwork({Linear(W, b), ReLU(), ...})`, `{W, b}` short for `Linear(W, b)` | `cora.nn.NeuralNetwork([Linear(W, b), ReLU(), ...])`, `(W, b)` short for `Linear(W, b)` |
+| `nnLinearLayer`, `nnIdentityLayer`, `nnConv2DLayer`, `nnConvTranspose2DLayer`, `nnElementwiseAffineLayer`, `nnBatchNormLayer`, `nnAvgPool2DLayer`, `nnLipConstrLinearLayer`, `nnReshapeLayer` | `Linear`, `Identity`, `Conv2d` (with `Conv2dOptions`), `ConvTranspose2d`, `ElementwiseAffine`, `BatchNorm`, `AvgPool2d`, `LipConstrLinear`, `Gather` | the same names in `cora.nn` (`Conv2d(..., stride=, dilation=, pads=, groups=)`) |
+| `nnReLULayer`, `nnSigmoidLayer`, `nnTanhLayer`, `nnSquareLayer`, `nnExpLayer`, `nnRootLayer`, `nnInvSqrtRootLayer`, `nnSoftPlusLayer`, `nnSoftmaxLayer`, `nnGroupSortLayer`, `nnMaxPool2DLayer` | `ReLU()`, `Sigmoid()`, `Tanh()`, `Square()`, `Exp()`, `Root()`, `InvSqrtRoot()`, `Softplus(k)`, `Softmax()`, `GroupSort(g)`, `MaxPool2d(pool, input)`; the size from the layer before, `ReLU(n)` at the start | the same names in `cora.nn` |
+| `nnCompositeLayer(layers, 'add')`, `'concat'` | `Composite(paths, Aggregation::add)`, `Aggregation::concat` | `cora.nn.Composite(paths, "add")`, `"concat"` |
 | `neurNetContrSys(sysOL, nn, dt)` | `NeurNetContrSys(plant, nn, dt)` | `cora.dynamics.NeurNetContrSys(plant, nn, dt)` |
 | `reach(sys, params, options)` (neurNetContrSys), `options.nn.add_approx_error_to_GI` | `sys.reach(X0, U, t_final, {.plant = alg::Linearization{...}, .nn = NnOptions{...}}, spec)` | `sys.reach(X0, t_final, time_step=..., input_set=..., add_approx_error_to_gi=...)` |
 | `reach(sys, params, options)` | `sys.reach(problem, alg)` | `sys.reach(X0, t_final=..., alg=..., ...)` |

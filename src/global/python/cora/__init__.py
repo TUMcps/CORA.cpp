@@ -30,14 +30,14 @@ Syntax:
           from cora import Tensor
           from cora.sets import Zonotope
           from cora.dynamics import LinearSys, NonlinearSys
-          from cora.nn import NeuralNetwork
+          from cora.nn import NeuralNetwork, ReLU
           from cora.plotting import plot
           X0 = Zonotope(c, G)
           sys = LinearSys(A)
           sys = LinearSys(A, B, C)
           R = sys.reach(initial_set=X0, t_final=2.0, alg="standard", time_step=0.1)
           vdp = NonlinearSys(lambda x: [x[1], (1 - x[0]**2) * x[1] - x[0]], 2)
-          net = NeuralNetwork([(W1, b1), (W2, b2)])
+          net = NeuralNetwork([(W1, b1), ReLU(), (W2, b2)])
           Y = net.evaluate(X)
           plot(R)
           R.plot()

@@ -19,7 +19,7 @@ Syntax:
           net64 = net.cast(dtype)
           net64 = net.cast(dtype, device)
           nn, why = net.to_neural_network()
-          (layers, acts), why = net.layers()
+          steps, why = net.layers()
 
 Inputs:
           path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat, in
@@ -32,7 +32,8 @@ Outputs:
           y - the outputs of the points, with autograd on (B, m)
           net64 - the same graph in another dtype or on another device
           nn - the network as a cora.nn.NeuralNetwork in float64, None with the reason in why
-          layers - the layer specs of the network, the activation names in acts, in float64
+          steps - the network's layers in order, in float64: a linear layer as its spec (a pair
+            (W, b) or a dict), an activation as its name; cora_layers makes them layer objects
           why - None, or the reason the graph does not lower: it is no chain of affine maps and
             activations, a node fails to lower, or max_elements would be exceeded
 
@@ -41,7 +42,7 @@ See also: cora.nn.vnnlib, cora.nn.verify, docs/nn_verification.md
 
 # Authors:       Claude Opus 5.5
 # Written:       21-November-2026
-# Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions, adjust)
+# Last update:   14-December-2026 (the network as one list of steps, cora_layers)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -265,16 +266,15 @@ class OnnxNetwork:
     def to_neural_network(self, max_elements=2**27):
         """(cora.nn.NeuralNetwork in float64, None), or (None, why) for a graph that is no chain of
         affine maps and relu/sigmoid/tanh; max_elements caps the unit-vector batches."""
-        import cora
-
-        lowered, why = self.layers(max_elements)
-        return (cora.nn.NeuralNetwork(*lowered), None) if lowered else (None, why)
+        steps, why = self.layers(max_elements)
+        return (_cora_nn().NeuralNetwork(cora_layers(steps)), None) if steps else (None, why)
 
     def layers(self, max_elements=2**27, drop_output_softmax=False):
-        """(([layer], activation names), None) of the network in float64, or (None, why): a chain
-        without a Conv or an AveragePool as dense layers; else one layer per linear node
-        (cora.nn.NeuralNetwork's conv2d, gather and dense dicts, never a matrix of a convolution),
-        with the graph keys of a residual connection. drop_output_softmax lowers a Softmax that
+        """(steps, None) of the network in float64, or (None, why): its layers in order, a linear
+        one as its spec, an activation as its name (cora_layers makes them layer objects). A chain
+        without a Conv or an AveragePool as dense layers (W, b); else one layer per linear node
+        (conv2d, gather and dense dicts, never a matrix of a convolution), with the graph keys of a
+        residual connection. drop_output_softmax lowers a Softmax that
         makes the output as the identity (it keeps the order of the outputs: a property that only
         compares outputs holds for the logits iff for the probabilities); dropped_softmax tells."""
         self.dropped_softmax = False
@@ -305,7 +305,8 @@ class OnnxNetwork:
             return None, f"a node fails to lower: {type(error).__name__}: {error}"
 
     def dense_layers(self, max_elements=2**27):
-        """(([(W, b)], activation names), None) of the chain in float64, or (None, why)."""
+        """(steps, None) of the chain in float64, its dense layers (W, b) and the activations'
+        names in order, or (None, why)."""
         try:
             return self._lower(max_elements), None
         except _NotAChain as reason:
@@ -717,9 +718,10 @@ class OnnxNetwork:
 
     # lowering to cora.nn.NeuralNetwork ------------------------------------------------------------
     def _lower(self, max_elements):
-        """The dense layers [(W, b)] and activation names of the chain, in float64 on the CPU."""
+        """The steps of the chain, its dense layers (W, b) and the activations' names in order, in
+        float64 on the CPU."""
         net = self.cast(torch.float64, "cpu")
-        layers, activations = [], []
+        steps, maps = [], 0
         # each value: its tag (index of the chain input it is affine in, None for a constant),
         # its images of the unit vectors of that input (homogeneous) and of zero (the bias row)
         n = self.num_inputs
@@ -746,16 +748,15 @@ class OnnxNetwork:
             if op in ACTIVATIONS:
                 # the affine map from the chain input `tag` to here is one layer
                 _, lin, zero = args[0]
-                layers.append(
-                    (lin.reshape(tag_size[tag], -1).T.contiguous(), zero.reshape(-1).clone())
-                )
-                activations.append(ACTIVATIONS[op])
-                size = layers[-1][0].shape[0]
+                layer = (lin.reshape(tag_size[tag], -1).T.contiguous(), zero.reshape(-1).clone())
+                steps += [layer, ACTIVATIONS[op]]
+                maps += 1
+                size = layer[0].shape[0]
                 if size * size > max_elements:  # the unit vectors of the next layer
                     raise _NotAChain(f"a layer of {size} neurons exceeds max_elements")
-                tag_size[len(layers)] = size
+                tag_size[maps] = size
                 eye = torch.eye(size, dtype=torch.float64).reshape(size, *lin.shape[1:])
-                values[outs[0]] = (len(layers), eye, torch.zeros_like(eye[:1]))
+                values[outs[0]] = (maps, eye, torch.zeros_like(eye[:1]))
                 continue
             if op not in LINEAR_OPS | DATA_MOVES:
                 raise _NotAChain(f"{op} is neither affine nor relu/sigmoid/tanh")
@@ -766,10 +767,9 @@ class OnnxNetwork:
         tag, lin, zero = values[self.output_name]
         if tag is None:
             raise _NotAChain("the output does not depend on the input")
-        layers.append((lin.reshape(tag_size[tag], -1).T.contiguous(), zero.reshape(-1).clone()))
-        activations.append("identity")
-        layers, activations, self.merged_relu_pairs = _merge_relu_pairs(layers, activations)
-        return layers, activations
+        steps.append((lin.reshape(tag_size[tag], -1).T.contiguous(), zero.reshape(-1).clone()))
+        steps, self.merged_relu_pairs = _merge_relu_pairs(steps)
+        return steps
 
     def _lower_affine(self, op, args, attrs):
         """An affine node on (images of the unit vectors, image of zero): the first without the
@@ -814,7 +814,7 @@ class OnnxNetwork:
         activation or the output makes it layers, the longest term as a chain and each other term
         as a residual of the last one (an Add of two branches, as in a ResNet)."""
         net = self.cast(torch.float64, "cpu")
-        layers, activations = [], []
+        steps, placed = [], []  # the steps; placed[k]: the step of the linear layer k
         values = dict(net.constants)
         given = tuple(self.input_shape)
         unbatched = len(given) < 2 or given[0] != 1  # no batch axis (nn4sys' [12, 8])
@@ -829,10 +829,19 @@ class OnnxNetwork:
                 graph = {"source": source}
                 if k == len(maps) - 1 and residuals:
                     graph["residuals"] = [{"source": j, "map": m} for j, m in residuals]
-                layers.append(_with_graph(layer, graph))
-                activations.append("identity")
-                source = len(layers) - 1
+                placed.append(len(steps))
+                steps.append(_with_graph(layer, graph))
+                source = len(placed) - 1
             return source
+
+        def activated(k):
+            # whether the linear layer k has its activation already
+            return placed[k] + 1 < len(steps) and isinstance(steps[placed[k] + 1], str)
+
+        def give(k, activation):
+            # the activation of the linear layer k, the step right after it
+            steps.insert(placed[k] + 1, activation)
+            placed[k + 1:] = [a + 1 for a in placed[k + 1:]]
 
         def materialize(expr):
             # the expression as layers (once); a bare output of a layer (or the input) stays itself
@@ -875,14 +884,14 @@ class OnnxNetwork:
 
         def activate(expr, activation):
             # the expression as a layer with the activation (a fresh layer: no other reader)
-            before = len(layers)
+            before = len(placed)
             k = materialize(expr)
-            if k < 0 or k < before or activations[k] != "identity":
+            if k < 0 or k < before or activated(k):
                 size = math.prod(expr.shape[1:])
                 k = emit([_gather(list(range(size)), size, torch.zeros(size))], k)
             else:
                 done.pop(id(expr), None)
-            activations[k] = activation
+            give(k, activation)
             return k
 
         def products(a, b, ia, ib, out_shape):
@@ -956,7 +965,7 @@ class OnnxNetwork:
                 if left:
                     pick[pairs, items - 1] = 1.0
                 relu = emit([conv(diff, items, from_shape, spec)], src)
-                activations[relu] = "relu"
+                give(relu, "relu")
                 # the ReLU of pair j at item j of each channel, 0 at an odd last item
                 index = [
                     ((ch * pairs + j) * pixels + p) if j < pairs else -1
@@ -1167,7 +1176,7 @@ class OnnxNetwork:
                 kx = materialize(expr)
                 relu = emit([_gather(list(range(size)), size, torch.zeros(size),
                                      torch.full((size,), 1.0 - alpha, dtype=torch.float64))], kx)
-                activations[relu] = "relu"
+                give(relu, "relu")
                 chain[outs[0]] = _Expr(out_shape, [
                     (relu, []),
                     (kx, [_gather(list(range(size)), size, torch.zeros(size),
@@ -1176,14 +1185,14 @@ class OnnxNetwork:
                 continue
             if op in ACTIVATIONS:
                 # in place only on a layer made just now (nothing else reads it yet)
-                before = len(layers)
+                before = len(placed)
                 k = materialize(expr)
-                if k < 0 or k < before or activations[k] != "identity":
+                if k < 0 or k < before or activated(k):
                     # (a layer's output that others may read keeps its own)
                     k = emit([_gather(list(range(size)), size, torch.zeros(size))], k)
                 else:
                     done.pop(id(expr), None)  # the layer's own output is now the activation's
-                activations[k] = ACTIVATIONS[op]
+                give(k, ACTIVATIONS[op])
                 chain[outs[0]] = _Expr(out_shape, [(k, [])])
                 continue
             if op == "Conv":
@@ -1348,11 +1357,11 @@ class OnnxNetwork:
         if getattr(out, "column", False):
             raise _NotAChain("the output is a column (the batch axis transposed)")
         last = materialize(out)
-        if last != len(layers) - 1 or last < 0:
+        if last != len(placed) - 1 or last < 0:
             # the output is an earlier layer's or the input: one more identity layer
             size = math.prod(out.shape[1:])
             emit([_gather(list(range(size)), size, torch.zeros(size))], last)
-        return layers, activations
+        return steps
 
     def _run_batched(self, op, args, batched, attrs):
         """One node on per-sample values: the batched arguments mapped by vmap, the rest as is."""
@@ -1365,6 +1374,15 @@ class OnnxNetwork:
             return self._run(op, full, attrs)
 
         return torch.func.vmap(one)(*[args[i] for i in index])
+
+
+def cora_layers(steps, convert=None):
+    """The cora.nn layer objects of the steps (OnnxNetwork.layers), one per step: a pair (W, b) a
+    Linear, a dict its class with the graph keys 'source' and 'residuals', a name its activation;
+    convert(tensor) moves every tensor first (default: as it is)."""
+    convert = convert or (lambda t: t)
+    return [_ACTIVATION_CLASSES[step]() if isinstance(step, str) else _layer_of(step, convert)
+            for step in steps]
 
 
 class _NotAChain(Exception):
@@ -1386,6 +1404,13 @@ UNIT_VECTOR_CHUNK = 2**22  # entries of unit vectors per batch of a Gemm's or a 
 
 ACTIVATIONS = {"Relu": "relu", "Sigmoid": "sigmoid", "Tanh": "tanh", "Sign": "sign", "Exp": "exp",
                "Floor": "floor", "Square": "square", "Cube": "cube", "Sin": "sin", "Cos": "cos"}
+
+# the class of each activation's name (cora_layers)
+_ACTIVATION_CLASSES = {name: (lambda cls=cls: getattr(_cora_nn(), cls)()) for name, cls in {
+    "relu": "ReLU", "sigmoid": "Sigmoid", "tanh": "Tanh", "square": "Square", "sign": "Sign",
+    "exp": "Exp", "reciprocal": "Reciprocal", "product": "Product", "floor": "Floor",
+    "cube": "Cube", "inverse": "Inverse", "sin": "Sin", "cos": "Cos", "softplus": "Softplus",
+    "root": "Root", "inv_sqrt_root": "InvSqrtRoot", "group_sort": "GroupSort"}.items()}
 
 LINEAR_OPS = {
     "Add",
@@ -1427,6 +1452,56 @@ MASK_ELEMENTWISE = {"Add", "Sub", "Mul", "Div", "Neg", "Relu", "Sigmoid", "Tanh"
 
 STRUCTURE_OPS = {"Shape", "Gather", "Constant", "Cast", "Slice"}  # shape arithmetic, never data
 DATA_MOVES = {"Slice", "Gather", "Cast"}  # ... unless they move a value of the input: then linear
+
+
+def _layer_of(step, convert):
+    """The layer object of a linear step: a pair (W, b), or a dict of a convolution, a gather, an
+    affine map or a matrix ('W'), with its graph keys 'source' and 'residuals'."""
+    out = _map_of(step, convert)
+    if not isinstance(step, dict):
+        return out
+    if step.get("source") is not None:
+        out.source = int(step["source"])
+    if "residuals" in step:
+        out.residuals = [(int(r["source"]), None if r.get("map") is None else
+                          _map_of(r["map"], convert)) for r in step["residuals"]]
+    return out
+
+
+def _map_of(d, convert):
+    """The linear map of a step (a pair or a dict) as its class, its tensors converted."""
+    nn = _cora_nn()
+    if not isinstance(d, dict):
+        return nn.Linear(convert(d[0]), convert(d[1]))
+    d = {k: convert(v) if torch.is_tensor(v) else v for k, v in d.items()}
+    conv = {k: tuple(d[k]) if k != "groups" else int(d[k])
+            for k in ("stride", "dilation", "pads", "groups") if k in d}
+    if "identity" in d:
+        return nn.Identity(int(d["identity"]))
+    if "elementwise_affine" in d:
+        return nn.ElementwiseAffine(d["elementwise_affine"], d["offset"], int(d["inputs"]))
+    if "batch_norm" in d:
+        return nn.BatchNorm(d["batch_norm"], d["offset"], d["mean"], d["var"], list(d["input"]),
+                            **({"epsilon": float(d["epsilon"])} if "epsilon" in d else {}))
+    if "avg_pool2d" in d:
+        return nn.AvgPool2d(tuple(d["avg_pool2d"]), list(d["input"]),
+                            **{k: tuple(d[k]) for k in ("stride", "pads") if k in d})
+    if "lip_constr_linear" in d:
+        return nn.LipConstrLinear(d["lip_constr_linear"], d["bias"], float(d.get("lambda", 1.0)))
+    if "W" in d:
+        return nn.Linear(d["W"], d["bias"])
+    if "gather" in d:
+        return nn.Gather(list(d["gather"]), int(d["inputs"]), d["bias"], d.get("scale"))
+    if "conv_transpose2d" in d:
+        return nn.ConvTranspose2d(d["conv_transpose2d"], d["bias"], list(d["output"]), **conv)
+    return nn.Conv2d(d["conv2d"], d["bias"], list(d["input"]), **conv)
+
+
+def _cora_nn():
+    """The module cora.nn (imported late: cora imports this module)."""
+    import cora
+
+    return cora.nn
 
 
 def _moves_data(op, on_data):
@@ -1546,25 +1621,27 @@ def _scale(expr, single, then, factor, shape, out_shape):
     return then((torch.diag(factor).contiguous(), zero))
 
 
-def _merge_relu_pairs(layers, activations):
+def _merge_relu_pairs(steps):
     """The dense chain with each ReLU layer whose neurons pair up as t and -t, read by the next
     layer through opposite columns c and -c, folded into the next layer, and the number of pairs:
     c relu(t) - c relu(-t) = c t, so the two layers are the affine map W2[:, P] (W1[P] x + b1[P]) +
     b2 of one neuron P of each pair (ReluSplitter's split layers; docs/nn_verification.md). A layer
     with a neuron outside a pair stays."""
-    layers, activations, merged, k = list(layers), list(activations), 0, 0
-    while k + 1 < len(layers):
-        (W1, b1), (W2, b2) = layers[k], layers[k + 1]
-        keep = _relu_pairs(W1, b1, W2) if activations[k] == "relu" else None
+    steps, merged, k = list(steps), 0, 0
+    while True:
+        at = [i for i, step in enumerate(steps) if not isinstance(step, str)]  # the dense layers
+        if k + 1 >= len(at):
+            return steps, merged
+        i, j = at[k], at[k + 1]
+        (W1, b1), (W2, b2) = steps[i], steps[j]
+        keep = _relu_pairs(W1, b1, W2) if steps[i + 1:j] == ["relu"] else None
         if keep is None:
             k += 1
             continue
         C = W2[:, keep]
-        layers[k:k + 2] = [((C @ W1[keep]).contiguous(), C @ b1[keep] + b2)]
-        activations[k:k + 2] = [activations[k + 1]]
+        steps[i:j + 1] = [((C @ W1[keep]).contiguous(), C @ b1[keep] + b2)]
         merged += len(keep)
         k = max(k - 1, 0)  # the layer before may pair with the merged one now
-    return layers, activations, merged
 
 
 def _relu_pairs(W1, b1, W2):

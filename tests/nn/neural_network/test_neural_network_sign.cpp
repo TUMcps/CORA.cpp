@@ -10,8 +10,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/sign.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/interval/interval.h"
@@ -32,8 +32,8 @@ namespace {
 /// y = sign(x1) + sign(x2).
 NeuralNetwork sign_network() {
     return NeuralNetwork({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, 0.0})},
-                          {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
-                         {Activation::sign, Activation::identity});
+                          Sign(),
+                          {Tensor({{1.0, 1.0}}), Tensor({0.0})}});
 }
 
 /// The interval [lo, hi]^2 and the unsafe set y <= t.

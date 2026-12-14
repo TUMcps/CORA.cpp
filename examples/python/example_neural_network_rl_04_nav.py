@@ -39,7 +39,7 @@ import numpy as np
 import torch
 from cora import CORAError, Rng
 from cora.dynamics import NeurNetContrSys, NonlinearSys
-from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.nn import Layer, Linear, NeuralNetwork, OptimizerOptions, ReLU, Tanh
 from cora.nn.rl import CtrlEnvironment, DdpgAgent
 from cora.sets import Polytope, Zonotope
 from cora.specification import Specification
@@ -88,15 +88,19 @@ env = CtrlEnvironment(plant, reward, collision, [2.9, 2.9, 0.0, 0.0], [3.1, 3.1,
 # Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks)."""
+    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks).
+    activations holds the layer after each linear one (none after the output's identity)."""
     generator = torch.Generator().manual_seed(seed)
     layers = [((2 * torch.rand(o, i, generator=generator) - 1) * (6 / (i + o)) ** 0.5, torch.zeros(o))
               for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations)
+    net = []
+    for k, layer in enumerate(layers):
+        net += [layer, *activations[k:k + 1]]
+    return NeuralNetwork(net)
 
 
-actor = glorot_network([4, width, width, 2], ["relu", "relu", "tanh"], args.seed)
-critic = glorot_network([6, width, width, 1], ["relu", "relu", "identity"], args.seed + 1)
+actor = glorot_network([4, width, width, 2], [ReLU(), ReLU(), Tanh()], args.seed)
+critic = glorot_network([6, width, width, 1], [ReLU(), ReLU()], args.seed + 1)
 options = dict(gamma=0.95, tau=0.01, batch_size=64, noise=0.1, exploration="gaussian", exploration_scale=0.3,
                exploration_decay=0.97, actor_optim=OptimizerOptions.adam(1e-3), device=args.device, seed=args.seed)
 agents = {"PA-PC": DdpgAgent(actor, critic, **options),
@@ -128,9 +132,8 @@ specs = [(Specification.safe_set(halfspaces([-0.5, -0.5, -inf, -inf], [0.5, 0.5,
          Specification.unsafe_set(halfspaces([1, 1, -inf, -inf], [2, 2, inf, inf]))]
 
 
-def verify(layers, activations, split_depth):
+def verify(net, split_depth):
     """The verdict of verify on the closed loop of the network and its time, as the benchmark sets it up."""
-    net = NeuralNetwork(layers, activations)
     sys = NeurNetContrSys(plant, net, 0.2)
     start = time.time()
     try:
@@ -156,10 +159,11 @@ def mean_return(agent):
 
 
 def on_default_backend(network):
-    """The layers of a trained network as numpy arrays (verify runs on the default backend)."""
-    layers = [(torch.as_tensor(W).double().cpu().numpy(), torch.as_tensor(b).double().cpu().numpy())
-              for W, b in network.layers]
-    return layers, network.activations
+    """The trained network with its weights as numpy arrays (verify runs on the default backend)."""
+    def numpy(t):
+        return torch.as_tensor(t).double().cpu().numpy()
+    return NeuralNetwork([Linear(numpy(layer.W), numpy(layer.b)) if isinstance(layer, Layer) else layer
+                          for layer in network.layers])
 
 
 # Training and verification ------------------------------------------------------------------------
@@ -168,16 +172,19 @@ print(f"NAV, seed {args.seed}, {episodes} episodes, verify splits to depth {dept
 print(f"{'controller':<22} {'return':>10} {'verdict':>10} {'train time':>10} {'verify time':>12}")
 for name, agent in agents.items():
     history = agent.train(env, episodes=episodes)
-    verdict, seconds = verify(*on_default_backend(agent.actor_network), depth)
+    verdict, seconds = verify(on_default_backend(agent.actor_network), depth)
     print(f"{name:<22} {mean_return(agent):10.2f} {verdict:>10} {history['train_time']:8.1f} s {seconds:10.1f} s")
 
 # the network of Wendl et al. that is shipped with the benchmark, as the reference
 data = pathlib.Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "networks"
 meta = json.loads((data / "nav_set.nn.json").read_text())
 numbers = np.fromfile(data / "nav_set.nn.bin", dtype=np.float64)
-shipped = [(numbers[l["W"]:l["W"] + l["out"] * l["in"]].reshape(l["out"], l["in"]),
-            numbers[l["b"]:l["b"] + l["out"]]) for l in meta["layers"]]
-verdict, seconds = verify(shipped, [l["activation"] for l in meta["layers"]], 9)
+activation = {"relu": [ReLU()], "tanh": [Tanh()], "identity": []}
+shipped = []
+for l in meta["layers"]:
+    W = numbers[l["W"]:l["W"] + l["out"] * l["in"]].reshape(l["out"], l["in"])
+    shipped += [Linear(W, numbers[l["b"]:l["b"] + l["out"]])] + activation[l["activation"]]
+verdict, seconds = verify(NeuralNetwork(shipped), 9)
 print(f"{'shipped (set-trained)':<22} {'-':>10} {verdict:>10} {'-':>10} {seconds:10.1f} s")
 
 # example completed

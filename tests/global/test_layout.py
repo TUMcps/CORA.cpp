@@ -1268,6 +1268,37 @@ class IntervalWording(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class ConstructorFiles(unittest.TestCase):
+    """The main file of a class in a folder of several classes (layout.constructor_class): relu.cpp is ReLU's."""
+
+    LAYER = "src/nn/layer/nonlinear/"
+
+    def test_a_file_named_as_a_class_of_its_header_is_its_main_file(self):
+        self.assertEqual(layout.constructor_class(self.LAYER + "relu.cpp"), "ReLU")
+        self.assertEqual(layout.constructor_class(self.LAYER + "max_pool2d.cpp"), "MaxPool2d")
+
+    def test_other_files_are_no_main_files(self):
+        # no class of that name, a private file, and a folder of one class (its own rule)
+        for path in ("src/nn/layer/pairs.cpp", "src/nn/layer/private/priv_per_channel.cpp",
+                     "src/sets/zonotope/contains.cpp", "src/global/table.cpp"):
+            self.assertIsNone(layout.constructor_class(path), path)
+
+    def test_the_three_checks_read_it_as_constructors_not_as_a_function(self):
+        # cos.cpp is the layer Cos, not the Tensor function cos: no counted operation, the constructors' forms
+        path = self.LAYER + "cos.cpp"
+        lines = docstring_rules.read_lines(path)
+        self.assertEqual(syntax_forms.declared(path, lines)[0], [])
+        self.assertEqual(docstring_rules.declarations(path, lines)[1], ["Cos"])
+        self.assertEqual(syntax_forms.check_file(path, lines), [])
+
+    def test_a_tensor_input_of_the_constructor_without_an_entry_fails(self):
+        # the parameters come from the constructors in linear.h: W has no entry in Inputs any more
+        path = "src/nn/layer/linear/linear.cpp"
+        lines = [line for line in docstring_rules.read_lines(path) if not line.startswith("//           W - ")]
+        found = docstring_rules.file_issues(path, lines)
+        self.assertTrue(any("no entry for the tensor 'W'" in issue for issue in found), found)
+
+
 if __name__ == "__main__":
     unittest.main()
 

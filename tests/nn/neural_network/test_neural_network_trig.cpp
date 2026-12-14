@@ -14,8 +14,8 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -40,7 +40,8 @@ namespace {
 
 /// y = sin(x_1 - x_2) for two inputs: ml4acopf's angle differences.
 NeuralNetwork aux_network(Activation a) {
-    return NeuralNetwork({{Tensor({{1.0, -1.0}}), Tensor({0.0})}, {Tensor({{1.0}}), Tensor({0.0})}},
+    return NeuralNetwork(cora::nn::detail::Pairs{},
+                         {{Tensor({{1.0, -1.0}}), Tensor({0.0})}, {Tensor({{1.0}}), Tensor({0.0})}},
                          {a, Activation::identity});
 }
 

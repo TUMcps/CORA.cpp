@@ -32,7 +32,10 @@
 #include "benchmark_neur_net.h"
 #include "cora/cora.h"
 #include "cora/global/backend/torch.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
@@ -66,27 +69,37 @@ using namespace cora::specification;
 
 /// A dense network of the given widths with Glorot-uniform weights and zero biases (the same
 /// numbers as the Python example's, from a seeded generator).
-NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<Activation> &acts,
+NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<AnyLayer> &acts,
                           uint64_t seed) {
     torch::Generator generator = torch::make_generator<torch::CPUGeneratorImpl>(seed);
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
         const double scale = std::sqrt(6.0 / double(sizes[k] + sizes[k - 1]));
         const torch::Tensor W =
             (2 * torch::rand({sizes[k], sizes[k - 1]}, generator, torch::kFloat32) - 1) * scale;
-        layers.push_back({from_torch(W), from_torch(torch::zeros({sizes[k]}, torch::kFloat32))});
+        layers.push_back(
+            Linear(from_torch(W), from_torch(torch::zeros({sizes[k]}, torch::kFloat32))));
+        if (k - 1 < acts.size()) {
+            layers.push_back(acts[k - 1]);
+        }
     }
-    return NeuralNetwork(layers, acts);
+    return NeuralNetwork(layers);
 }
 
 /// The network on the default backend, as verify wants it (the agent's is a torch network).
 NeuralNetwork to_default(const NeuralNetwork &nn) {
-    std::vector<NeuralNetwork::Layer> layers;
-    for (const NeuralNetwork::Layer &layer : nn.layers()) {
-        layers.push_back({Tensor::from_data(layer.W.data(), layer.W.shape()),
-                          Tensor::from_data(layer.b.data(), layer.b.shape())});
+    std::vector<AnyLayer> layers;
+    for (const AnyLayer &layer : nn.layers()) {
+        // a linear layer's weights copied to the default backend, an activation as it is
+        if (!layer.is_linear()) {
+            layers.push_back(layer);
+            continue;
+        }
+        const Layer &map = layer.map();
+        layers.emplace_back(Linear(Tensor::from_data(map.W.data(), map.W.shape()),
+                                   Tensor::from_data(map.b.data(), map.b.shape())));
     }
-    return NeuralNetwork(layers, nn.activations());
+    return NeuralNetwork(layers);
 }
 
 /// The mean return of the agent's actions without exploration from the initial set.
@@ -200,10 +213,8 @@ int main(int argc, char **argv) {
     // Agents --------------------------------------------------------------------------------------
 
     const int64_t w = paper ? 64 : 32;
-    const NeuralNetwork actor =
-        new_network({4, w, w, 2}, {Activation::relu, Activation::relu, Activation::tanh}, seed);
-    const NeuralNetwork critic = new_network(
-        {6, w, w, 1}, {Activation::relu, Activation::relu, Activation::identity}, seed + 1);
+    const NeuralNetwork actor = new_network({4, w, w, 2}, {ReLU(), ReLU(), Tanh()}, seed);
+    const NeuralNetwork critic = new_network({6, w, w, 1}, {ReLU(), ReLU()}, seed + 1);
     DdpgOptions point;
     point.gamma = 0.95, point.tau = 0.01, point.batch_size = 64, point.device = device;
     point.exploration = {Exploration::Type::gaussian, 0.3, 0.97};

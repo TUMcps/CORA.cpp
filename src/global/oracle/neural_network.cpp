@@ -18,8 +18,9 @@
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -27,6 +28,7 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
 
 #include <algorithm>
@@ -195,13 +197,13 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
         CORA_FAIL(Error::not_supported, "the forms and passes take a chain of dense layers");
     }
     Json list = Json::array();
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        const Tensor W(nn.layers()[k].W);
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        const Tensor W(nn.pairs().layers[k].W);
         dtype = W.dtype();
         Json j = Json::object();
         j.set("W", W.to_json())
-            .set("b", aux_column(nn.layers()[k].b).to_json())
-            .set("activation", aux_activation_name(nn.activations()[k]));
+            .set("b", aux_column(nn.pairs().layers[k].b).to_json())
+            .set("activation", aux_activation_name(nn.pairs().activations[k]));
         list.push(std::move(j));
     }
     return list;
@@ -286,7 +288,7 @@ NnLayer NnLayer::square() {
 
 // a convolution: the kernel as a matrix (out, C / groups * kh * kw) and its geometry
 NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
-                      const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec) {
+                      const std::vector<int64_t> &input, const Conv2dOptions &spec) {
     NnLayer layer;
     layer.kind = "conv";
     const std::vector<int64_t> &s = kernel.shape();
@@ -921,9 +923,9 @@ std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int
                              double epsilon, const std::vector<int64_t> &feat_order,
                              const std::vector<int64_t> &input_size, double output_threshold) {
     std::vector<NnLayer> layers;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        layers.push_back(NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
-        const Activation a = nn.activations()[k];
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        layers.push_back(NnLayer::linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b));
+        const Activation a = nn.pairs().activations[k];
         if (a == Activation::relu) {
             layers.push_back(NnLayer::relu());
         }

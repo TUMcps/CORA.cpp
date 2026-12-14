@@ -12,8 +12,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/floor.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/interval/interval.h"
@@ -37,9 +37,9 @@ namespace {
 
 /// y = floor(x / (2 pi)) for one input: ml4acopf's count of turns of an angle.
 NeuralNetwork turns_network() {
-    return NeuralNetwork(
-        {{Tensor({{1.0 / (2.0 * M_PI)}}), Tensor({0.0})}, {Tensor({{1.0}}), Tensor({0.0})}},
-        {Activation::floor, Activation::identity});
+    return NeuralNetwork({{Tensor({{1.0 / (2.0 * M_PI)}}), Tensor({0.0})},
+                          Floor(),
+                          {Tensor({{1.0}}), Tensor({0.0})}});
 }
 
 /// The interval [lo, hi] of one input and the unsafe set y <= t.
@@ -55,7 +55,7 @@ NnProperty aux_below(double lo, double hi, double t) {
 
 void points_and_sets(const std::string &b) {
     // floor of the first neuron only (the second is the identity of x, as a floor of integers)
-    const NeuralNetwork f({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::floor});
+    const NeuralNetwork f({{Tensor({{1.0}}), Tensor({0.0})}, Floor()});
     check(test::close(f.evaluate(Tensor({{2.5}, {-0.5}, {3.0}})),
                       std::vector<double>{2.0, -1.0, 3.0}),
           b + ": floor at points");

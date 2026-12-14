@@ -68,7 +68,7 @@ namespace {
 /// The dtype and device of the agent: the options' device, the network's dtype.
 torch::TensorOptions aux_tensor_options(const AgentOptions &options, const NeuralNetwork &actor) {
     // the network's own dtype and device unless the options say
-    const Tensor &W = actor.layers().front().W;
+    const Tensor &W = actor.pairs().layers.front().W;
     // NOLINTNEXTLINE(backend): the agent lives on libtorch, a network of another backend is moved
     const bool on_torch = is_torch(W);
     const torch::Tensor w = on_torch ? to_torch(W) : torch::Tensor();

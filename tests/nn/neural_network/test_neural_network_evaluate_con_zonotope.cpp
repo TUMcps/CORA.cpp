@@ -23,8 +23,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
@@ -48,6 +49,7 @@ namespace {
 /// A two-layer network 2 -> 3 -> 2 with the activation a after the first layer.
 NeuralNetwork aux_network(Activation a) {
     return NeuralNetwork(
+        cora::nn::detail::Pairs{},
         {{Tensor({{1.0, -2.0}, {0.5, 1.5}, {-1.0, 1.0}}), Tensor({0.1, -0.2, 0.3})},
          {Tensor({{1.0, 1.0, -1.0}, {0.5, -1.0, 2.0}}), Tensor({0.0, 0.2})}},
         {a, Activation::identity});
@@ -97,8 +99,7 @@ void con_zonotope(const std::string &b) {
                   std::to_string(approx));
     }
     // a set without constraints: an interval through a ReLU that is stable (active and zero)
-    const NeuralNetwork stable({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({5.0, -5.0})}},
-                               {Activation::relu});
+    const NeuralNetwork stable({{Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({5.0, -5.0})}, ReLU()});
     const ConZonotope U(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
     const ConZonotope S = stable.evaluate_con_zonotope(U);
     check(S.nr_generators() == 2 && test::close(S.c(), {5.0, 0.0}, 1e-12),
@@ -108,20 +109,20 @@ void con_zonotope(const std::string &b) {
               test::close(box.sup(), Tensor({6.0}), 1e-9),
           b + ": the active neuron keeps its range");
     // an unstable ReLU in one dimension: y between max(x, 0) and the chord over [-1, 1]
-    const NeuralNetwork one({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::relu});
+    const NeuralNetwork one({{Tensor({{1.0}}), Tensor({0.0})}, ReLU()});
     const ConZonotope O = one.evaluate_con_zonotope(ConZonotope(Tensor({0.0}), Tensor({{1.0}})));
     const Interval range = O.support_function_range(Tensor({1.0}));
     check(O.nr_generators() >= 2 && test::close(range.inf(), Tensor({0.0}), 1e-9) &&
               test::close(range.sup(), Tensor({1.0}), 1e-9),
           b + ": an unstable ReLU is its triangle");
     // the bounds take the middle of the factors' ranges: -0.1 - x on [-1, 1] reaches 0.9
-    const NeuralNetwork shifted({{Tensor({{1.0}}), Tensor({-0.1})}}, {Activation::relu});
+    const NeuralNetwork shifted({{Tensor({{1.0}}), Tensor({-0.1})}, ReLU()});
     const ConZonotope W =
         shifted.evaluate_con_zonotope(ConZonotope(Tensor({0.0}), Tensor({{-1.0}})));
     check(W.contains(Tensor({0.4}), "exact", 1e-9) && W.contains(Tensor({0.9}), "exact", 1e-9),
           b + ": a neuron that is positive somewhere is not zeroed");
     // no generators: the constraints are rows 0 = b
-    const NeuralNetwork id({{Tensor({{2.0}}), Tensor({1.0})}}, {Activation::relu});
+    const NeuralNetwork id({{Tensor({{2.0}}), Tensor({1.0})}, ReLU()});
     const ConZonotope P(Tensor({1.0}), Tensor::zeros({0, 1}), Tensor::zeros({0, 0}),
                         Tensor::zeros({0}));
     check(test::close(id.evaluate_con_zonotope(P).c(), {3.0}, 1e-12),

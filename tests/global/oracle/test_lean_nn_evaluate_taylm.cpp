@@ -24,8 +24,8 @@
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/taylm/taylm.h"
 #include "oracle_testing.h"
@@ -71,20 +71,20 @@ void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lea
 /// (a large bias puts neurons above or below 0 over the whole input).
 NeuralNetwork aux_random_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                                  const std::vector<Activation> &activations, double bias) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({rnd.matrix(sizes[k + 1], sizes[k]), rnd.point(sizes[k + 1]) * bias});
     }
-    return {layers, activations};
+    return {cora::nn::detail::Pairs{}, layers, activations};
 }
 
 /// The layers of the network as the oracle's, each activation with its orders.
 std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn,
                                            const std::vector<std::vector<int>> &orders) {
     std::vector<lean::NnLayer> layers;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        layers.push_back(lean::NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
-        const Activation a = nn.activations()[k];
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        layers.push_back(lean::NnLayer::linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b));
+        const Activation a = nn.pairs().activations[k];
         if (a == Activation::identity) {
             continue;
         }

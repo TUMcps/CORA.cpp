@@ -18,6 +18,7 @@ import unittest
 
 import cora
 import numpy as np
+from cora.nn import Linear, NeuralNetwork, Tanh
 
 
 try:
@@ -29,15 +30,15 @@ except ImportError:  # numpy-only build
 class Activations(unittest.TestCase):
     def test_points_follow_the_activations(self):
         # one neuron with the weight 1
-        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["sigmoid"])
+        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0])), cora.nn.Sigmoid()])
         self.assertAlmostEqual(float(nn.evaluate(np.array([0.5]))[0]), 1 / (1 + np.exp(-0.5)), places=12)
         # and the same for tanh
-        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["tanh"])
+        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0])), cora.nn.Tanh()])
         self.assertAlmostEqual(float(nn.evaluate(np.array([0.5]))[0]), np.tanh(0.5), places=12)
 
-    def test_an_unknown_activation_is_refused(self):
+    def test_an_unknown_layer_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):
-            cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["swish"])
+            cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0])), "swish"])
 
     def test_the_pairs_of_a_set_have_the_dimension_of_input_and_output(self):
         # two inputs and one output
@@ -130,8 +131,9 @@ class Linearization(unittest.TestCase):
         self.weights = [(0.5 * torch.randn(o, i, generator=generator, dtype=torch.float64)
                          ).requires_grad_() for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
         self.biases = [torch.zeros(o, dtype=torch.float64, requires_grad=True) for o in sizes[1:]]
-        layers = list(zip(self.weights, self.biases, strict=True))
-        self.sys = cora.dynamics.NeurNetContrSys(self.nav, cora.nn.NeuralNetwork(layers, ["tanh"] * 3), 0.2)
+        layers = [layer for W, b in zip(self.weights, self.biases, strict=True)
+                  for layer in (Linear(W, b), Tanh())]
+        self.sys = cora.dynamics.NeurNetContrSys(self.nav, NeuralNetwork(layers), 0.2)
         # the start set: the interval of the NAV example
         lo, hi = np.array([2.9, 2.9, 0.0, 0.0]), np.array([3.1, 3.1, 0.0, 0.0])
         self.X0 = cora.sets.Zonotope(cora.Tensor((lo + hi) / 2), cora.Tensor(np.diag((hi - lo) / 2)))
@@ -165,11 +167,12 @@ def plant():
 
 
 def network():
-    layers = [
-        (np.array([[0.8, -0.5], [0.3, 0.9], [-0.6, 0.4]]), np.array([0.1, -0.2, 0.0])),
-        (np.array([[0.7, -0.4, 0.5]]), np.array([0.05])),
-    ]
-    return cora.nn.NeuralNetwork(layers, ["tanh", "tanh"])
+    return NeuralNetwork([
+        Linear(np.array([[0.8, -0.5], [0.3, 0.9], [-0.6, 0.4]]), np.array([0.1, -0.2, 0.0])),
+        Tanh(),
+        Linear(np.array([[0.7, -0.4, 0.5]]), np.array([0.05])),
+        Tanh(),
+    ])
 
 
 def start():

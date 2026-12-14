@@ -324,7 +324,7 @@ class Hangs(unittest.TestCase):
                       (T([[0.7, -0.4, 0.5]]), T([0.05]))]
             plant = cora.dynamics.NonlinearSys(
                 lambda x, u: [x[1] + u[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, 2)
-            net = cora.nn.NeuralNetwork(layers, ['tanh', 'tanh'])
+            net = cora.nn.NeuralNetwork([layers[0], cora.nn.Tanh(), layers[1], cora.nn.Tanh()])
             sys_ = cora.dynamics.NeurNetContrSys(plant, net, 0.05)
             X0 = cora.sets.Zonotope(T([1.4, 2.3]), T([[0.05, 0.0], [0.0, 0.04]]))
             D = cora.sets.Zonotope(T([0.0]), T([[0.01]]))

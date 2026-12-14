@@ -31,8 +31,8 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -64,7 +64,7 @@ namespace {
 
 /// A network of the sizes: a linear layer and then `act` after each but the last.
 struct Net {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> activations;
     std::vector<lean::NnLayer> lean_layers;
 
@@ -83,14 +83,14 @@ struct Net {
         }
         return *this;
     }
-    NeuralNetwork network() const { return {layers, activations}; }
+    NeuralNetwork network() const { return {cora::nn::detail::Pairs{}, layers, activations}; }
 
     /// The layers of a network as the oracle's: a linear layer, then its activation unless
     /// identity.
     static Net of(const NeuralNetwork &nn) {
         Net net;
-        for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-            net.add(nn.layers()[k].W, nn.layers()[k].b, nn.activations()[k]);
+        for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+            net.add(nn.pairs().layers[k].W, nn.pairs().layers[k].b, nn.pairs().activations[k]);
         }
         return net;
     }

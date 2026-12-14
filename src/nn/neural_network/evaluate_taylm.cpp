@@ -41,8 +41,8 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/taylm/taylm.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
@@ -78,7 +78,7 @@ std::vector<int> aux_orders(const NnOptions &options, std::size_t k, std::size_t
 }
 
 /// W x + b on the models, each output the sum of the weighted inputs from the first.
-std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<Taylm> &x) {
+std::vector<Taylm> aux_affine(const Layer &L, const std::vector<Taylm> &x) {
     const std::vector<double> W = L.dense().data(), b = L.b.data();
     const std::size_t in = x.size(), out = b.size();
     std::vector<Taylm> y;
@@ -158,14 +158,14 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
     // 1. the layers in turn: the map, then the activation of each neuron
     std::vector<Taylm> h = x;
     // 2. the layers in turn
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        h = aux_affine(layers_[k], h);
-        if (activations_[k] == Activation::identity) {
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        h = aux_affine(pairs_.layers[k], h);
+        if (pairs_.activations[k] == Activation::identity) {
             continue;
         }
         const std::vector<int> orders = aux_orders(options, k, h.size());
         for (std::size_t j = 0; j < h.size(); ++j) {
-            h[j] = aux_neuron(activations_[k], h[j], orders[j], options);
+            h[j] = aux_neuron(pairs_.activations[k], h[j], orders[j], options);
         }
     }
     // 3. the outputs

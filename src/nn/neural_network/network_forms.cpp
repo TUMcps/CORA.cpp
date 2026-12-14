@@ -38,8 +38,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
 
 #include <algorithm>
@@ -83,9 +83,7 @@ std::vector<int64_t> aux_snake(int64_t h, int64_t w) {
 }
 
 /// The matrix of a layer (the unit vectors through a convolution or a gather).
-Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
-    return layer.plan ? layer.dense() : layer.W;
-}
+Tensor aux_matrix(const Layer &layer) { return layer.plan ? layer.dense() : layer.W; }
 
 
 /// The pixels sorted by the mean absolute Jacobian per input (sens, one row per point), over the
@@ -106,18 +104,16 @@ std::vector<int64_t> aux_sort_by_sensitivity(const Tensor &sens, std::vector<int
 
 /// Merges the layer into the pending linear layers, W_k (W h + b) + b_k; a layer with an activation
 /// closes them, a linear one stays pending.
-void aux_merge_layer(const NeuralNetwork::Layer &layer, Activation activation,
-                     std::optional<NeuralNetwork::Layer> &pending,
-                     std::vector<NeuralNetwork::Layer> &layers,
-                     std::vector<Activation> &activations) {
-    NeuralNetwork::Layer merged = layer;
+void aux_merge_layer(const Layer &layer, Activation activation, std::optional<Layer> &pending,
+                     std::vector<Layer> &layers, std::vector<Activation> &activations) {
+    Layer merged = layer;
     // a chain again, whatever the layer's place was
-    merged.source = NeuralNetwork::kPrevious;
+    merged.source = kPrevious;
     if (pending) {
         const Tensor next = aux_matrix(layer);
         const Tensor W = next.matmul(aux_matrix(*pending));
         const Tensor b = next.matmul(pending->b.expand_dims(-1)).squeeze(-1) + layer.b;
-        merged = NeuralNetwork::Layer{W, b};
+        merged = Layer{W, b};
     }
     if (activation == Activation::identity) {
         pending = merged;
@@ -129,8 +125,7 @@ void aux_merge_layer(const NeuralNetwork::Layer &layer, Activation activation,
 }
 
 /// The linear layers after the last activation, as a layer with the identity.
-void aux_flush_pending(const std::optional<NeuralNetwork::Layer> &pending,
-                       std::vector<NeuralNetwork::Layer> &layers,
+void aux_flush_pending(const std::optional<Layer> &pending, std::vector<Layer> &layers,
                        std::vector<Activation> &activations) {
     if (!pending) {
         return;
@@ -222,13 +217,13 @@ NeuralNetwork NeuralNetwork::normal_form() const {
     // 3. the linear layers merged so far (none: the next layer starts a new one)
     std::optional<Layer> pending;
     // 4. each layer merged into the pending ones until an activation closes them
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        aux_merge_layer(layers_[k], activations_[k], pending, layers, activations);
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        aux_merge_layer(pairs_.layers[k], pairs_.activations[k], pending, layers, activations);
     }
     // 5. linear layers after the last activation
     aux_flush_pending(pending, layers, activations);
     // 6. the network of the merged layers
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(detail::Pairs{}, layers, activations);
 }
 
 } // namespace cora::nn

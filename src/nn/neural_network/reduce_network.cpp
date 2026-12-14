@@ -46,12 +46,14 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
+#include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
+#include "nn/neural_network/private/priv_merge_buckets.h"
 
 #include <algorithm>
 #include <cmath>
@@ -70,8 +72,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-using Layer = NeuralNetwork::Layer;
 
 constexpr int kMaxSearches = 2000;
 /// The default bucket width, and where the bisection of the tolerance ends (within_tol).
@@ -138,7 +138,8 @@ Zonotope aux_act_set(Activation a, const Zonotope &Z) {
     NnOptions options;
     options.poly_method = PolyMethod::regression;
     const int64_t n = Z.dim();
-    const NeuralNetwork act({Layer{Z.center().eye_like(n), Z.center().zeros_like({n})}}, {a});
+    const NeuralNetwork act(detail::Pairs{},
+                            {Layer{Z.center().eye_like(n), Z.center().zeros_like({n})}}, {a});
     return act.evaluate(Z, options);
 }
 
@@ -194,7 +195,7 @@ std::vector<double> aux_buckets(Activation a, bool dynamic, const std::vector<do
                                 const std::vector<double> &hi, uint64_t seed) {
     std::vector<double> buckets;
     if (!dynamic) {
-        buckets = NeuralNetwork::merge_buckets(a);
+        buckets = priv_merge_buckets(a);
     } else {
         // Fisher-Yates with the engine's own words (std::shuffle differs between libraries)
         for (std::size_t i = 0; i < lo.size(); ++i) {
@@ -407,11 +408,11 @@ void aux_check_compression(const Zonotope &X, const ReduceOptions &options,
 /// The chain of dense layers of a network in normal form.
 Chain aux_chain(const NeuralNetwork &normal) {
     Chain c;
-    for (std::size_t k = 0; k < normal.layers().size(); ++k) {
-        const Layer &L = normal.layers()[k];
+    for (std::size_t k = 0; k < normal.pairs().layers.size(); ++k) {
+        const Layer &L = normal.pairs().layers[k];
         c.W.push_back(L.plan ? L.dense() : L.W);
         c.b.push_back(L.b);
-        c.act.push_back(normal.activations()[k]);
+        c.act.push_back(normal.pairs().activations[k]);
     }
     c.dc.assign(c.size(), Tensor());
     c.dr.assign(c.size(), Tensor());
@@ -446,7 +447,7 @@ Zonotope aux_compress_input(Chain &c, const Zonotope &S0, const ReduceOptions &p
 /// reduced.
 Chain aux_normal_chain(const NeuralNetwork &net) {
     const NeuralNetwork normal = net.normal_form();
-    aux_check_activations(normal.activations());
+    aux_check_activations(normal.pairs().activations);
     return aux_chain(normal);
 }
 
@@ -492,12 +493,12 @@ std::pair<Zonotope, std::vector<int64_t>> aux_reduce_chain(Chain &c, const Zonot
 /// of the counts.
 ReducedNetwork aux_reduced_network(const Chain &c, const std::vector<double> &rate,
                                    const std::vector<int64_t> &before, const Zonotope &S) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     layers.reserve(c.size());
     for (std::size_t k = 0; k < c.size(); ++k) {
-        layers.push_back(NeuralNetwork::Layer{c.W[k], c.b[k]});
+        layers.push_back(Layer{c.W[k], c.b[k]});
     }
-    ReducedNetwork out{NeuralNetwork(layers, c.act), c.dc, c.dr, c.merged, {}, S};
+    ReducedNetwork out{NeuralNetwork(detail::Pairs{}, layers, c.act), c.dc, c.dr, c.merged, {}, S};
     if (!rate.empty()) {
         out.reduction_rate = rate;
         return out;

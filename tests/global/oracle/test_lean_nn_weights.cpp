@@ -25,8 +25,9 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/random_options.h"
 #include "cora/nn/neural_network/options/refine_options.h"
 #include "oracle_testing.h"
@@ -45,7 +46,6 @@ using namespace cora;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -56,10 +56,10 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
-        layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
-                                       rnd.point(sizes[k + 1]) * 0.25));
+        layers.push_back(
+            Linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5, rnd.point(sizes[k + 1]) * 0.25));
     }
-    return NeuralNetwork(layers, activations);
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, activations);
 }
 
 /// The next n units of the stream, one draw of the Rng (Rng::uniform at [0, 1)).
@@ -120,7 +120,7 @@ void aux_check_random(const RandomOptions &o) {
     }
     // one draw of W's units and one of b's per layer
     std::vector<std::pair<Tensor, Tensor>> draws;
-    for (const Layer &L : nn.layers()) {
+    for (const Layer &L : nn.pairs().layers) {
         const int64_t m = L.outputs(), n = L.inputs();
         const Tensor W = aux_units(rng, m * n).reshape({m, n});
         draws.emplace_back(W, aux_units(rng, m));
@@ -128,11 +128,13 @@ void aux_check_random(const RandomOptions &o) {
     const lean::NnRandom theirs = lean::generate_random(sizes, size_draws, draws);
     const std::string what = "generateRandom seed " + std::to_string(o.seed);
     test::check(theirs.sizes[0] == nn.input_dim() && theirs.sizes[1] == nn.output_dim() &&
-                    theirs.sizes[2] == nn.num_layers(),
+                    theirs.sizes[2] == int64_t(nn.pairs().layers.size()),
                 what + ": the sizes");
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        aux_check_point(what + " W" + std::to_string(k), nn.layers()[k].W, theirs.layers[k].first);
-        aux_check_point(what + " b" + std::to_string(k), nn.layers()[k].b, theirs.layers[k].second);
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        aux_check_point(what + " W" + std::to_string(k), nn.pairs().layers[k].W,
+                        theirs.layers[k].first);
+        aux_check_point(what + " b" + std::to_string(k), nn.pairs().layers[k].b,
+                        theirs.layers[k].second);
     }
 }
 
@@ -144,21 +146,21 @@ void aux_check_init(const NeuralNetwork &nn, const std::string &method, uint64_t
     const bool shi = method == "shi";
     Rng rng(seed);
     std::vector<Tensor> draws;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
         if (!which.empty() && std::find(which.begin(), which.end(), int64_t(k)) == which.end()) {
             continue;
         }
-        const int64_t q = nn.layers()[k].W.numel();
+        const int64_t q = nn.pairs().layers[k].W.numel();
         draws.push_back(shi ? aux_normals(rng, q) : aux_units(rng, q));
     }
     const std::vector<std::optional<lean::Interval>> theirs =
         lean::init_weights(nn, method, which, draws, shi);
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
         if (!theirs[k]) {
             continue;
         }
-        aux_check_point("initWeights " + method + " W" + std::to_string(k), fresh.layers()[k].W,
-                        *theirs[k]);
+        aux_check_point("initWeights " + method + " W" + std::to_string(k),
+                        fresh.pairs().layers[k].W, *theirs[k]);
     }
 }
 
@@ -183,12 +185,13 @@ int main() {
             const NeuralNetwork nn = aux_chain(rnd, chains[t].first, chains[t].second);
             const NeuralNetwork single = nn.to(DType::float32);
             const auto theirs = lean::cast_weights(nn, "ieee:binary32");
-            for (std::size_t k = 0; k < nn.layers().size(); ++k) {
+            for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
                 const std::string what =
                     "cast chain " + std::to_string(t) + " layer " + std::to_string(k);
-                oracle::check(what + " W", single.layers()[k].W.to(DType::float64),
+                oracle::check(what + " W", single.pairs().layers[k].W.to(DType::float64),
                               theirs[k].first);
-                oracle::check(what + " b", single.layers()[k].b.to(DType::float64).expand_dims(-1),
+                oracle::check(what + " b",
+                              single.pairs().layers[k].b.to(DType::float64).expand_dims(-1),
                               theirs[k].second);
             }
         }
@@ -207,7 +210,7 @@ int main() {
             const NeuralNetwork nn = aux_chain(rnd, chains[t].first, chains[t].second);
             for (const char *method : {"glorot", "shi"}) {
                 aux_check_init(nn, method, 1 + t, {});
-                aux_check_init(nn, method, 7 + t, {int64_t(nn.layers().size()) - 1});
+                aux_check_init(nn, method, 7 + t, {int64_t(nn.pairs().layers.size()) - 1});
             }
         }
     });
@@ -228,13 +231,13 @@ int main() {
         for (const auto &[sizes, acts] : chains) {
             const NeuralNetwork nn = aux_chain(rnd, sizes, acts);
             // a heuristic per refinable neuron, and orders below and at the maximum
-            std::vector<std::vector<double>> heu(nn.layers().size());
-            std::vector<std::vector<int>> orders(nn.layers().size());
+            std::vector<std::vector<double>> heu(nn.pairs().layers.size());
+            std::vector<std::vector<int>> orders(nn.pairs().layers.size());
             for (std::size_t k = 0; k < heu.size(); ++k) {
                 if (acts[k] == id) {
                     continue;
                 }
-                heu[k] = rnd.point(nn.layers()[k].outputs()).abs().data();
+                heu[k] = rnd.point(nn.pairs().layers[k].outputs()).abs().data();
                 for (std::size_t j = 0; j < heu[k].size(); ++j) {
                     orders[k].push_back(1 + int(j % 3));
                 }
