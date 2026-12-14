@@ -16,10 +16,10 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
 
 #include <string>
@@ -36,14 +36,15 @@ namespace {
 void the_layer_and_its_short_form(const std::string &b) {
     const Tensor W({{1.0, -1.0}, {0.5, 2.0}}), bias({0.25, -0.5});
     const NeuralNetwork named({Linear(W, bias)}), short_form({{W, bias}});
-    check(named.num_layers() == 1 && test::close(named.layers()[0].W, W, 0.0) &&
-              test::close(short_form.layers()[0].W, W, 0.0) &&
-              named.activations() == std::vector<Activation>{Activation::identity},
+    check(named.pairs().layers.size() == 1 && test::close(named.pairs().layers[0].W, W, 0.0) &&
+              test::close(short_form.pairs().layers[0].W, W, 0.0) &&
+              named.pairs().activations == std::vector<Activation>{Activation::identity},
           b + ": one pair with the identity");
     check(test::close(named.evaluate(Tensor({{1.0, 2.0}})), {-0.75, 4.0}, 1e-15), b + ": W x + b");
     // two linear layers: the identity between them, no hidden activation
     const NeuralNetwork two({Linear(W, bias), Linear(W, bias)});
-    check(two.activations() == std::vector<Activation>{Activation::identity, Activation::identity},
+    check(two.pairs().activations ==
+              std::vector<Activation>{Activation::identity, Activation::identity},
           b + ": two pairs with the identity");
 }
 

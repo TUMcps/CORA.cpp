@@ -26,9 +26,11 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/train/custom_backward.h"
 #include "cora/nn/train/loss.h"
@@ -61,9 +63,9 @@ namespace tt = train_test;
 
 namespace {
 
-const std::vector<Activation> kSmooth = {Activation::tanh, Activation::sigmoid,
-                                         Activation::identity};
-const std::vector<Activation> kRelu = {Activation::relu, Activation::relu, Activation::identity};
+// the activations of the hidden layers (the output layer has none)
+const std::vector<AnyLayer> kSmooth = {Tanh(), Sigmoid()};
+const std::vector<AnyLayer> kRelu = {ReLU(), ReLU()};
 
 double aux_max_diff(const torch::Tensor &a, const torch::Tensor &b) {
     return (a - b).abs().max().item<double>();
@@ -269,15 +271,12 @@ int main() {
         }
 
         // autograd held (exact) is the custom held (exact) pass, at the same values, per activation
-        for (const Activation act : {Activation::relu, Activation::tanh, Activation::sigmoid}) {
-            const NeuralNetwork nn =
-                tt::network({3, 6, 5, 2}, {act, act, Activation::identity}, device, 13);
+        for (const AnyLayer &act : {AnyLayer(ReLU()), AnyLayer(Tanh()), AnyLayer(Sigmoid())}) {
+            const NeuralNetwork nn = tt::network({3, 6, 5, 2}, {act, act}, device, 13);
             torch::manual_seed(17);
             const torch::Tensor x = torch::rand({4, 3}, options) - 0.5;
             const torch::Tensor G = 0.3 * torch::randn({4, 3, 3}, options);
-            const std::string name = act == Activation::relu   ? "relu"
-                                     : act == Activation::tanh ? "tanh"
-                                                               : "sigmoid";
+            const std::string name = act.name();
             for (const double errors : {std::numeric_limits<double>::infinity(), 2.0}) {
                 for (const bool exact : {false, true}) {
                     // the gaps of the gradients and of the values

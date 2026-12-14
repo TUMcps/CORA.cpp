@@ -25,7 +25,6 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/other/composite.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
@@ -113,8 +112,8 @@ void nesting_and_joining_an_activation(const std::string &b) {
     // a ReLU after the composite is the activation of its join, no pair of its own
     const NeuralNetwork fused({Composite({one, two}, Aggregation::add), ReLU()});
     const NeuralNetwork plain({Composite({one, two}, Aggregation::add)});
-    check(fused.num_layers() == plain.num_layers() &&
-              fused.activations().back() == Activation::relu,
+    check(fused.pairs().layers.size() == plain.pairs().layers.size() &&
+              fused.pairs().activations.back() == Activation::relu,
           b + ": the ReLU joins the last pair");
     check(test::close(fused.evaluate(Tensor({{x0, x1}})),
                       {std::max(a[0] + c[0], 0.0), std::max(a[1] + c[1], 0.0)}, 1e-12),
@@ -161,7 +160,7 @@ void mistakes(const std::string &b) {
     {
         // a valid call without checks
         ChecksScope off(false);
-        check(NeuralNetwork({Composite({one, one}, Aggregation::add)}).num_layers() == 3,
+        check(NeuralNetwork({Composite({one, one}, Aggregation::add)}).pairs().layers.size() == 3,
               b + ": a valid call without checks");
     }
 }

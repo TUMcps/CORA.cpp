@@ -28,9 +28,9 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
+#include "nn/layer/private/priv_windows.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
@@ -247,7 +247,7 @@ aux_window_bounds(const ZonoNet &net, const ZonoBounds &bounds, const std::vecto
     std::vector<Activation> acts;
     for (std::size_t j = 0; j <= k; ++j) {
         layers.push_back(
-            Layer::conv_windows(net.maps[j], pixels[j + 1], width[j + 1], pixels[j], width[j]));
+            priv_conv_windows(net.maps[j], pixels[j + 1], width[j + 1], pixels[j], width[j]));
         acts.push_back(j < k ? Activation::relu : Activation::identity);
     }
     const int64_t channels = net.maps[k].conv_channels(true);
@@ -256,7 +256,7 @@ aux_window_bounds(const ZonoNet &net, const ZonoBounds &bounds, const std::vecto
         std::copy(entries[std::size_t(w)].second.begin(), entries[std::size_t(w)].second.end(),
                   picked.begin() + std::ptrdiff_t(w * group));
     }
-    layers.push_back(Layer::gather_windows(picked, group, channels, x));
+    layers.push_back(priv_gather_windows(picked, group, channels, x));
     acts.push_back(Activation::identity);
     const NeuralNetwork nn(detail::Pairs{}, layers, acts);
     ZonoNet wnet(nn, 0.0, 0.0, net.poly_method, net.approx_error_order);

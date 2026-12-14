@@ -33,8 +33,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/options/actor_options.h"
 #include "cora/nn/rl/options/agent_options.h"

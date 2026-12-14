@@ -44,6 +44,9 @@
 namespace cora::nn {
 /// A gather: output i is input index[i] (negative: 0) times scale[i], plus the bias.
 struct Gather : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "gather";
+
     /// The gather of the inputs index of `inputs` values, times the factors scale (undefined: 1).
     Gather(const std::vector<int64_t> &index, int64_t inputs, const Tensor &bias,
            const Tensor &scale = Tensor());

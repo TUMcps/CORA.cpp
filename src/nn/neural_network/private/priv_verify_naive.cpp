@@ -95,7 +95,7 @@ class ZonotopeBounding : public Bounding {
             return false;
         }
         int64_t widest = problem.net().input_dim(), q = problem.net().input_dim();
-        const auto &layers = problem.net().layers();
+        const auto &layers = problem.net().pairs().layers;
         for (std::size_t k = 0; k < layers.size(); ++k) {
             widest = std::max(widest, layers[k].outputs());
             if (k + 1 < layers.size()) {

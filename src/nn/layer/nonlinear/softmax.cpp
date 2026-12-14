@@ -38,7 +38,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/layer/linear/gather.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cstdint>
 #include <memory>

@@ -63,11 +63,11 @@ constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the opt
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
                                                  const std::string &device, bool native) {
     std::vector<Layer> layers;
-    for (const Layer &layer : net.layers()) {
+    for (const Layer &layer : net.pairs().layers) {
         layers.push_back(native ? layer.to(dtype, device).native_convolution()
                                 : layer.to(dtype, device));
     }
-    return std::make_shared<const NeuralNetwork>(detail::Pairs{}, layers, net.activations());
+    return std::make_shared<const NeuralNetwork>(detail::Pairs{}, layers, net.pairs().activations);
 }
 
 /// The float32 interval inside [lo, hi] (nearest where it is empty), and the float64 interval
@@ -101,7 +101,8 @@ std::optional<std::vector<double>> aux_default_confirm(const NeuralNetwork &net,
                                                        const std::vector<double> &x) {
     const int64_t n = int64_t(x.size()), C = prop.lo.shape()[0];
     const std::vector<double> lo = prop.lo.data(), hi = prop.hi.data();
-    const std::vector<double> y = net.evaluate(Tensor::like(net.layers()[0].b, x, {1, n})).data();
+    const std::vector<double> y =
+        net.evaluate(Tensor::like(net.pairs().layers[0].b, x, {1, n})).data();
     const int64_t P = prop.A.shape()[0], K = prop.A.shape()[1], m = prop.A.shape()[2];
     const std::vector<double> A = prop.A.data(), b = prop.b.data();
     for (int64_t k = 0; k < C; ++k) {
@@ -245,7 +246,7 @@ void NnProblem::aux_set_property(const NnProperty &property) {
 
     // 1. the property, and the tensors that the networks' dtypes are taken from
     property_ = property;
-    const Tensor &like64 = net_->layers()[0].b, &like32 = net32_->layers()[0].b;
+    const Tensor &like64 = net_->pairs().layers[0].b, &like32 = net32_->pairs().layers[0].b;
     // 2. the search intervals inside the property's and the outer intervals of the bounds
     std::vector<double> in_lo, in_hi, out_lo, out_hi;
     aux_boxes(property.lo.data(), property.hi.data(), in_lo, in_hi, out_lo, out_hi);
@@ -403,7 +404,7 @@ int64_t NnProblem::attack_batch() const {
     int64_t elements = net_->input_dim();
     int64_t work = 0;
     // 2. the values and gradients of every layer, and the largest patches of a product
-    for (const Layer &layer : net_->layers()) {
+    for (const Layer &layer : net_->pairs().layers) {
         elements += 2 * layer.outputs();
         work = std::max(work, layer.work());
     }

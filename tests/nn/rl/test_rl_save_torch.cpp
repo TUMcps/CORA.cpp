@@ -25,8 +25,10 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
@@ -193,10 +195,8 @@ int main() {
     torch::manual_seed(4);
     for (const std::string &device : rl_test::devices()) {
         const auto f64 = torch::TensorOptions().dtype(torch::kFloat64).device(device);
-        const NeuralNetwork actor =
-            rl_test::random_network({2, 8, 1}, {Activation::relu, Activation::tanh}, 2, f64);
-        const NeuralNetwork critic =
-            rl_test::random_network({3, 8, 1}, {Activation::relu, Activation::identity}, 5, f64);
+        const NeuralNetwork actor = rl_test::random_network({2, 8, 1}, {ReLU(), Tanh()}, 2, f64);
+        const NeuralNetwork critic = rl_test::random_network({3, 8, 1}, {ReLU()}, 5, f64);
         RlTrainOptions t;
         t.episodes = 3;
         // set-based DDPG
@@ -213,10 +213,7 @@ int main() {
         o.batch_size = 4, o.buffer_size = 100, o.device = device, o.policy_delay = 2;
         o.target_noise_on = TargetNoise::action;
         o.critic.optim = OptimizerOptions::sgd(1e-3, 0.9);
-        Td3Agent td3(
-            actor, critic,
-            rl_test::random_network({3, 8, 1}, {Activation::relu, Activation::identity}, 6, f64),
-            o);
+        Td3Agent td3(actor, critic, rl_test::random_network({3, 8, 1}, {ReLU()}, 6, f64), o);
         CtrlEnvironment env3 = aux_env(device);
         td3.train(env3, t);
         aux_round_trip(td3, device, "td3");
@@ -229,10 +226,8 @@ int main() {
         const auto f64 = torch::TensorOptions().dtype(torch::kFloat64);
         DdpgOptions d;
         d.batch_size = 4, d.buffer_size = 100;
-        OwnAgent own(
-            rl_test::random_network({2, 8, 1}, {Activation::relu, Activation::tanh}, 2, f64),
-            rl_test::random_network({3, 8, 1}, {Activation::relu, Activation::identity}, 5, f64),
-            d);
+        OwnAgent own(rl_test::random_network({2, 8, 1}, {ReLU(), Tanh()}, 2, f64),
+                     rl_test::random_network({3, 8, 1}, {ReLU()}, 5, f64), d);
         const std::string own_path =
             (std::filesystem::temp_directory_path() / "cora_rl_save_own.pt").string();
         check(test::raises([&] { own.save(own_path); }, Error::not_supported),

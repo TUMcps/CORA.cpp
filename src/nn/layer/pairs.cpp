@@ -38,7 +38,6 @@
 #include "cora/global/settings.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/identity.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cstdint>
 #include <string>

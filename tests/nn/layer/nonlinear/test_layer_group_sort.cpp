@@ -16,10 +16,10 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/group_sort.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
 
 #include <string>
@@ -44,8 +44,8 @@ void sorted_groups(const std::string &b) {
     // after a linear layer: one pair, the group size on its map
     const NeuralNetwork after(
         {Linear(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, -1.0})), GroupSort()});
-    check(after.num_layers() == 1 && after.layers()[0].group_size == 2 &&
-              after.activations()[0] == Activation::group_sort,
+    check(after.pairs().layers.size() == 1 && after.pairs().layers[0].group_size == 2 &&
+              after.pairs().activations[0] == Activation::group_sort,
           b + ": the activation of the linear layer");
     check(test::close(after.evaluate(Tensor({{0.5, 0.25}})), {-0.75, 0.5}, 0.0),
           b + ": on a point");

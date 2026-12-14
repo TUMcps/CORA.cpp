@@ -22,7 +22,6 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/exp.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
 
 #include <cmath>
@@ -40,10 +39,11 @@ namespace {
 
 /// Whether two networks hold the same pairs: the same maps and the same activations.
 bool aux_same_pairs(const NeuralNetwork &a, const NeuralNetwork &b) {
-    bool same = a.activations() == b.activations() && a.layers().size() == b.layers().size();
-    for (std::size_t k = 0; same && k < a.layers().size(); ++k) {
-        same = test::close(a.layers()[k].dense(), b.layers()[k].dense(), 0.0) &&
-               test::close(a.layers()[k].b, b.layers()[k].b, 0.0);
+    bool same = a.pairs().activations == b.pairs().activations &&
+                a.pairs().layers.size() == b.pairs().layers.size();
+    for (std::size_t k = 0; same && k < a.pairs().layers.size(); ++k) {
+        same = test::close(a.pairs().layers[k].dense(), b.pairs().layers[k].dense(), 0.0) &&
+               test::close(a.pairs().layers[k].b, b.pairs().layers[k].b, 0.0);
     }
     return same;
 }
@@ -60,7 +60,8 @@ void the_layer_is_its_pair(const std::string &b) {
     check(aux_same_pairs(
               start, NeuralNetwork(cora::nn::detail::Pairs{}, {Identity(2)}, {Activation::exp})),
           b + ": the identity map at the start");
-    check(start.num_layers() == 1 && start.input_dim() == 2, b + ": one pair of two inputs");
+    check(start.pairs().layers.size() == 1 && start.input_dim() == 2,
+          b + ": one pair of two inputs");
     // on a point: the function of each value
     const std::vector<double> x{0.5, -2.0};
     std::vector<double> want;

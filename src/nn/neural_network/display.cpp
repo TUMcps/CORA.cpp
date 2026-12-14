@@ -33,7 +33,6 @@
 #include "cora/global/settings.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <array>
 #include <cstddef>
@@ -59,7 +58,7 @@ std::string aux_activation(Activation a) {
 
 /// The row of layer k: its kind, sizes, source and activation; W and b of a dense layer for JSON.
 Record aux_layer(const NeuralNetwork &nn, std::size_t k) {
-    const Layer &layer = nn.layers()[k];
+    const Layer &layer = nn.pairs().layers[k];
     const bool dense = layer.plan == nullptr;
     const std::string kind = dense                           ? "dense"
                              : layer.conv_channels(true) > 0 ? "conv2d"
@@ -78,7 +77,7 @@ Record aux_layer(const NeuralNetwork &nn, std::size_t k) {
                    {"inputs", layer.inputs()},
                    {"outputs", layer.outputs()},
                    {"reads", reads},
-                   {"activation", aux_activation(nn.activations()[k])},
+                   {"activation", aux_activation(nn.pairs().activations[k])},
                    {"W", dense ? RecordValue(layer.W) : RecordValue(), RecordField::hidden},
                    {"b", dense ? RecordValue(layer.b) : RecordValue(), RecordField::hidden}},
         .printable = false};
@@ -95,17 +94,17 @@ Record NeuralNetwork::record() const {
 
     // 1. the layers, none yet
     std::vector<Record> layers;
-    layers.reserve(layers_.size());
+    layers.reserve(pairs_.layers.size());
     // 2. one row per layer
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
         layers.push_back(aux_layer(*this, k));
     }
 
     // 3. result: the sizes, the layers and the number of parameters of a dense network
     return Record{
         .type = "NeuralNetwork",
-        .summary = counted(num_layers(), "layer") + ", " + counted(input_dim(), "input") + ", " +
-                   counted(output_dim(), "output"),
+        .summary = counted(int64_t(pairs_.layers.size()), "layer") + ", " +
+                   counted(input_dim(), "input") + ", " + counted(output_dim(), "output"),
         .fields = {{"layers", std::move(layers)},
                    {"parameters", is_dense() ? RecordValue(num_params()) : RecordValue()}},
         .printable = false};

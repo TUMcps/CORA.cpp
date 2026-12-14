@@ -41,6 +41,9 @@
 namespace cora::nn {
 /// A Lipschitz-constrained linear layer: N (W x + b), N = diag(1 / max(1, |W| 1 / lambda)).
 struct LipConstrLinear : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "lip_constr_linear";
+
     /// The layer of the weights W (out, in) and the bias b (out) with the bound lambda.
     LipConstrLinear(const Tensor &W, const Tensor &b, double lambda = 1.0);
 };

@@ -31,7 +31,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork, ReLU, Sigmoid, Tanh
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -200,7 +200,7 @@ class CustomBackward(unittest.TestCase):
         x = torch.rand(4, 3, dtype=DTYPE) - 0.5
         G = 0.3 * torch.randn(4, 3, 3, dtype=DTYPE)
         wc, wg = torch.randn(4, 2, dtype=DTYPE), torch.randn(4, 6 + 5 + 3, 2, dtype=DTYPE)
-        for act in ("relu", "tanh", "sigmoid"):
+        for act in (ReLU, Tanh, Sigmoid):
             layers = [(torch.randn(6, 3, dtype=DTYPE), 0.1 * torch.randn(6, dtype=DTYPE)),
                       (torch.randn(5, 6, dtype=DTYPE), 0.1 * torch.randn(5, dtype=DTYPE)),
                       (torch.randn(2, 5, dtype=DTYPE), 0.1 * torch.randn(2, dtype=DTYPE))]
@@ -208,16 +208,16 @@ class CustomBackward(unittest.TestCase):
                 grads, outs = [], []
                 for custom in (False, True):
                     params = [p.clone().requires_grad_() for layer in layers for p in layer]
-                    n = net_of(params, [act, act, "identity"])
+                    n = net_of(params, act)
                     c, Gy, _ = (cora.nn.evaluate_zonotope_batch_custom(n, x, G, exact=exact) if custom
                                 else n.evaluate_zonotope_batch(x, G, hold_lines=not exact))
                     ((c * wc).sum() + (Gy * wg).sum()).backward()
                     grads.append([p.grad for p in params])
                     outs.append((c.detach(), Gy.detach()))
                 # the values with the other setting of the lines are the same
-                c2, G2, _ = net_of([p for layer in layers for p in layer], [act, act, "identity"]
-                                   ).evaluate_zonotope_batch(x, G, hold_lines=exact)
-                with self.subTest(activation=act, exact=exact):
+                plain = net_of([p for layer in layers for p in layer], act)
+                c2, G2, _ = plain.evaluate_zonotope_batch(x, G, hold_lines=exact)
+                with self.subTest(activation=act.__name__, exact=exact):
                     scale = max(g.abs().max().item() for g in grads[1])
                     for a, b in zip(*grads, strict=True):
                         self.assertLessEqual((a - b).abs().max().item(), 1e-10 * scale)
@@ -255,16 +255,21 @@ def problem(device):
     layers = [(torch.randn(o, i, dtype=DTYPE, device=device) / i**0.5,
                0.1 * torch.randn(o, dtype=DTYPE, device=device))
               for i, o in zip(sizes, sizes[1:], strict=False)]
-    net = network_of(layers, ["relu", "relu", "identity"])
+    net = net_of([p for layer in layers for p in layer])
     torch.manual_seed(3)
     x = torch.rand(96, 2, dtype=DTYPE, device=device)
     label = ((x - 0.5) ** 2).sum(1) < 0.1
     return net, x, torch.nn.functional.one_hot(label.long(), 2).to(DTYPE)
 
 
-def net_of(params, activations=("relu", "relu", "identity")):
-    pairs = [(params[2 * k], params[2 * k + 1]) for k in range(len(params) // 2)]
-    return network_of(pairs, list(activations))
+def net_of(params, activation=ReLU):
+    """The network of the parameters (W, b in turn): each linear layer but the last followed by the
+    activation (a layer class)."""
+    out = []
+    for k in range(len(params) // 2):
+        out += [Linear(params[2 * k], params[2 * k + 1])] + ([activation()] if 2 * k + 2 < len(params)
+                                                             else [])
+    return NeuralNetwork(out)
 
 
 def interval_by_autograd(net, lo, hi):
@@ -280,7 +285,7 @@ def interval_by_autograd(net, lo, hi):
 
 
 def weights(net):
-    return net.layers
+    return [(layer.W, layer.b) for layer in net.layers if isinstance(layer, cora.nn.Layer)]
 
 
 def flat(net):

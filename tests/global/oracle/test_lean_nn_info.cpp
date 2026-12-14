@@ -28,7 +28,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
@@ -72,8 +71,8 @@ lean::ZonoBatchCount aux_count(const NeuralNetwork &nn, double init, double erro
                                          : priv_batch_net(nn, int64_t(init), options);
     lean::ZonoBatchCount out{net.q, {}};
     int64_t first = net.q0;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        if (nn.activations()[k] == Activation::identity) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        if (nn.pairs().activations[k] == Activation::identity) {
             out.errors.emplace_back(0, 0);
             continue;
         }

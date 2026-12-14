@@ -25,8 +25,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/actor.h"
 
 namespace cora::nn::rl {
@@ -36,7 +36,7 @@ namespace cora::nn::rl {
 
 bool Actor::bounded() const {
     // 1. bounded unless the output layer is the identity
-    return module_->network().activations().back() != Activation::identity;
+    return module_->network().pairs().activations.back() != Activation::identity;
 }
 
 } // namespace cora::nn::rl

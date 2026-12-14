@@ -25,7 +25,7 @@ See also: example_neural_network_train_02_methods, docs/nn_training.md
 import time
 
 import torch
-from cora.nn import NeuralNetwork, OptimizerOptions, ReLU, evaluate_interval_batch_custom
+from cora.nn import Layer, NeuralNetwork, OptimizerOptions, ReLU, evaluate_interval_batch_custom
 from cora.sets import Zonotope
 
 
@@ -73,14 +73,13 @@ for custom in (False, True):
                              optim=OptimizerOptions.adam(0.01), max_epoch=30, mini_batch_size=50)
     name = "CORA's backpropIntervalBatch" if custom else "autograd"
     print(f"{name:<28} final loss {runs[custom][1]['train'][-1]:.4f}, certified {certified(runs[custom][0], x, t, 0.03):.3f}")
-gap = max((a - b).abs().max().item() for (a, _), (b, _) in
-          zip(runs[False][0].layers, runs[True][0].layers))
+gap = max((a.W - b.W).abs().max().item() for a, b in zip(runs[False][0].layers, runs[True][0].layers)
+          if isinstance(a, Layer))
 print(f"the weights of the two runs differ by {gap:.2e}")
 
 # the custom pass on its own: its gradients in the weights are autograd's
-W = net.layers[0][0].clone().requires_grad_()
-layers = [(W, net.layers[0][1])] + [tuple(layer) for layer in net.layers[1:]]
-custom = NeuralNetwork([layers[0], ReLU(), layers[1], ReLU(), layers[2]])
+W = net.layers[0].W.clone().requires_grad_()
+custom = NeuralNetwork([(W, net.layers[0].b)] + net.layers[1:])
 lo, hi = evaluate_interval_batch_custom(custom, x - 0.03, x + 0.03)
 (hi - lo).sum().backward()
 print(f"d(width of the output intervals) / dW1 has the norm {W.grad.norm().item():.3f}")

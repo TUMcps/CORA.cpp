@@ -71,10 +71,10 @@ int aux_violations(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y
 /// The network with every layer as a matrix (sets take matrices only).
 NeuralNetwork aux_dense(const NeuralNetwork &nn) {
     std::vector<Layer> layers;
-    for (const Layer &L : nn.layers()) {
+    for (const Layer &L : nn.pairs().layers) {
         layers.push_back({L.dense(), L.b});
     }
-    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, nn.activations());
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, nn.pairs().activations);
 }
 
 void new_activations(const std::string &b) {
@@ -84,7 +84,7 @@ void new_activations(const std::string &b) {
                       {std::log(1 + std::exp(0.5)), std::log(1 + std::exp(2.0))}, 1e-14),
           b + ": softplus");
     const NeuralNetwork sharp({Softplus(2.0, 2)});
-    check(sharp.num_layers() == 2 &&
+    check(sharp.pairs().layers.size() == 2 &&
               test::close(sharp.evaluate(x),
                           {0.5 * std::log(1 + std::exp(1.0)), 0.5 * std::log(1 + std::exp(4.0))},
                           1e-14),
@@ -103,7 +103,7 @@ void new_activations(const std::string &b) {
         for (const PolyMethod m : {PolyMethod::singh, PolyMethod::regression}) {
             check(aux_violations(nn, X, aux_dense(nn).evaluate(X, {.poly_method = m}), 2) == 0,
                   b + ": the set through a layer of activation " +
-                      std::to_string(int(nn.activations()[0])));
+                      std::to_string(int(nn.pairs().activations[0])));
         }
         const ZonotopeBatch out = nn.evaluate_zonotope_batch(
             Tensor({{1.5, 2.5}}), Tensor::from_data({0.5, 0.0, 0.0, 0.4}, {1, 2, 2}));
@@ -131,13 +131,13 @@ void new_activations(const std::string &b) {
                 aux_dense(nn).evaluate(P, {.poly_method = m, .orders = {{3, 3}}});
             check(aux_violations(nn, X, Y.zonotope(), 2) == 0,
                   b + ": an order-3 polynomial zonotope through activation " +
-                      std::to_string(int(nn.activations()[0])));
+                      std::to_string(int(nn.pairs().activations[0])));
         }
     }
     {
         // a valid call without checks
         ChecksScope off(false);
-        check(NeuralNetwork({Softplus(2.0, 2)}).num_layers() == 2,
+        check(NeuralNetwork({Softplus(2.0, 2)}).pairs().layers.size() == 2,
               b + ": a valid call without checks");
     }
 }

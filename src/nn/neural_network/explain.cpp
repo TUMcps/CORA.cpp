@@ -59,7 +59,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/explain_options.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
@@ -149,7 +148,7 @@ struct Abstract {
 
 /// Whether every layer of the network has a neuron (a reduction can merge a whole layer away).
 bool aux_has_neurons(const NeuralNetwork &net) {
-    return std::all_of(net.layers().begin(), net.layers().end(),
+    return std::all_of(net.pairs().layers.begin(), net.pairs().layers.end(),
                        [](const Layer &l) { return l.outputs() > 0; });
 }
 
@@ -204,8 +203,8 @@ CORA_FROM_NUMBERS NeuralNetwork aux_set_network(const NeuralNetwork &self, int64
         for (int64_t i = 0; i < m; ++i) {
             W[std::size_t(i * m + label)] -= 1.0;
         }
-        std::vector<Layer> layers = self.layers();
-        std::vector<Activation> activations = self.activations();
+        std::vector<Layer> layers = self.pairs().layers;
+        std::vector<Activation> activations = self.pairs().activations;
         layers.push_back(Linear(Tensor::from_data(W, {m, m}), Tensor::zeros({m})));
         activations.push_back(Activation::identity);
         nn = NeuralNetwork(detail::Pairs{}, layers, activations);
@@ -214,10 +213,10 @@ CORA_FROM_NUMBERS NeuralNetwork aux_set_network(const NeuralNetwork &self, int64
     // a convolution becomes its matrix
     if (!nn.is_dense()) {
         std::vector<Layer> dense;
-        for (const Layer &layer : nn.layers()) {
+        for (const Layer &layer : nn.pairs().layers) {
             dense.push_back(Layer{layer.dense(), layer.b});
         }
-        nn = NeuralNetwork(detail::Pairs{}, dense, nn.activations());
+        nn = NeuralNetwork(detail::Pairs{}, dense, nn.pairs().activations);
     }
     return nn;
 }
@@ -391,11 +390,13 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
                                           o.feat_order_method + "'");
     }
     // the reduction takes ReLU, sigmoid and tanh
-    if (!(o.method == "standard" ||
-          std::all_of(self.activations().begin(), self.activations().end(), [](Activation a) {
-              return a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
-                     a == Activation::identity;
-          }))) {
+    if (!(o.method == "standard" || std::all_of(self.pairs().activations.begin(),
+                                                self.pairs().activations.end(), [](Activation a) {
+                                                    return a == Activation::relu ||
+                                                           a == Activation::sigmoid ||
+                                                           a == Activation::tanh ||
+                                                           a == Activation::identity;
+                                                }))) {
         CORA_FAIL(Error::not_supported,
                   std::string("abstract+refine needs ReLU, sigmoid or tanh activations"));
     }

@@ -39,7 +39,6 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"

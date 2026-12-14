@@ -2,13 +2,15 @@
 //
 //           N(x) = h_K  with  h_0 = x,  h_k = a_k(W_k h_(k-1) + b_k)  for k = 1, ..., K
 //
-// The list of the layers becomes the pairs (linear map, activation) by AnyLayer::pairs; the pairs
-// are resolved (a source of the layer before becomes its index, the biases of residual maps move
-// into the layer's bias) and checked. There is no hidden activation: two linear layers in a row are
-// the composition of their affine maps. Raises Error::wrong_input_in_constructor if there is no
-// layer, the activations are not one per layer, a layer has no weights or bias or the wrong shape
-// of them, a product layer has an odd number of outputs, a source is no earlier layer, sizes
-// differ, or no later layer reads the output of a layer other than the last.
+// The network keeps the list of the layers as given and evaluates its pairs (linear map,
+// activation) of AnyLayer::pairs; the pairs are resolved (a source of the layer before becomes its
+// index, the biases of residual maps move into the layer's bias) and checked. A network built from
+// its pairs lists each map, then its activation's class unless it is the identity. There is no
+// hidden activation: two linear layers in a row are the composition of their affine maps. Raises
+// Error::wrong_input_in_constructor if there is no layer, the activations are not one per layer, a
+// layer has no weights or bias or the wrong shape of them, a product layer has an odd number of
+// outputs, a source is no earlier layer, sizes differ, or no later layer reads the output of a
+// layer other than the last.
 //
 // Syntax:
 //           NeuralNetwork nn(layers);
@@ -22,7 +24,7 @@
 //           activations - the activation of every pair, the last one included (one per map)
 //
 // Outputs:
-//           nn - the network with these layers and activations
+//           nn - the network of the layers, or of the pairs
 //
 // See also: neural_network.h, cora/nn/layer/layer.h
 
@@ -40,7 +42,24 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/cos.h"
+#include "cora/nn/layer/nonlinear/cube.h"
+#include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/floor.h"
+#include "cora/nn/layer/nonlinear/group_sort.h"
+#include "cora/nn/layer/nonlinear/inv_sqrt_root.h"
+#include "cora/nn/layer/nonlinear/inverse.h"
+#include "cora/nn/layer/nonlinear/product.h"
+#include "cora/nn/layer/nonlinear/reciprocal.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/root.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/sign.h"
+#include "cora/nn/layer/nonlinear/sin.h"
+#include "cora/nn/layer/nonlinear/softplus.h"
+#include "cora/nn/layer/nonlinear/square.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "global/format.h"
 
 #include <cstddef>
@@ -203,6 +222,54 @@ NeuralNetwork aux_network(Block pairs) {
     return {detail::Pairs{}, std::move(pairs.layers), std::move(pairs.activations)};
 }
 
+/// The class of a pair's activation: ReLU(), Sigmoid(), ..., GroupSort(group_size); none for the
+/// identity.
+std::vector<AnyLayer> aux_activation_layer(Activation a, int64_t group_size) {
+    switch (a) {
+    // the identity has no layer of its own
+    case Activation::identity:
+        return {};
+    // the activations of the classic networks
+    case Activation::relu:
+        return {ReLU()};
+    case Activation::sigmoid:
+        return {Sigmoid()};
+    case Activation::tanh:
+        return {Tanh()};
+    // the activations of VNN-COMP's networks
+    case Activation::square:
+        return {Square()};
+    case Activation::sign:
+        return {Sign()};
+    case Activation::exp:
+        return {Exp()};
+    case Activation::reciprocal:
+        return {Reciprocal()};
+    case Activation::product:
+        return {Product()};
+    case Activation::floor:
+        return {Floor()};
+    case Activation::cube:
+        return {Cube()};
+    case Activation::inverse:
+        return {Inverse()};
+    case Activation::sin:
+        return {Sin()};
+    case Activation::cos:
+        return {Cos()};
+    // the activations of this port beyond VNN-COMP's
+    case Activation::softplus:
+        return {Softplus()};
+    case Activation::root:
+        return {Root()};
+    case Activation::inv_sqrt_root:
+        return {InvSqrtRoot()};
+    case Activation::group_sort:
+        return {GroupSort(group_size)};
+    }
+    return {};
+}
+
 } // namespace
 
 
@@ -211,22 +278,34 @@ NeuralNetwork aux_network(Block pairs) {
 // Constructors ------------------------------------------------------------------------------------
 
 NeuralNetwork::NeuralNetwork(const std::vector<AnyLayer> &layers)
-    : NeuralNetwork(aux_network(AnyLayer::pairs(layers))) {}
+    : NeuralNetwork(aux_network(AnyLayer::pairs(layers))) {
+    // 1. the list as given, not the one of the pairs
+    layers_ = layers;
+}
 
 
 // From the pairs ----------------------------------------------------------------------------------
 
 NeuralNetwork::NeuralNetwork(detail::Pairs /*pairs*/, std::vector<Layer> layers,
                              std::vector<Activation> activations)
-    : layers_(std::move(layers)), activations_(std::move(activations)) {
+    : pairs_{std::move(layers), std::move(activations)} {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(layers_, activations_, kPrevious);
+        aux_check_inputs(pairs_.layers, pairs_.activations, kPrevious);
     }
 
     // 1. the sources resolved, the residuals' biases moved into the layer's b
-    aux_resolve_layers(layers_, kPrevious);
+    aux_resolve_layers(pairs_.layers, kPrevious);
+    // 2. the list: each map (a dense one of the chain is a Linear), then its activation's class
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        const Layer &map = pairs_.layers[k];
+        const bool dense = !map.plan && map.residuals.empty() && map.source == int64_t(k) - 1;
+        layers_.push_back(AnyLayer(map, dense ? Linear::kName : Layer::kName));
+        for (const AnyLayer &a : aux_activation_layer(pairs_.activations[k], map.group_size)) {
+            layers_.push_back(a);
+        }
+    }
 }
 
 } // namespace cora::nn

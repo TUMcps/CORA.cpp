@@ -25,7 +25,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -70,15 +69,15 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, Ac
 lean::Zonotope aux_oracle_member(const NeuralNetwork &nn, const Tensor &c, const Tensor &G,
                                  int64_t i) {
     std::vector<lean::NnLayer> layers;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        layers.push_back(lean::NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
-        if (nn.activations()[k] == Activation::relu) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        layers.push_back(lean::NnLayer::linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b));
+        if (nn.pairs().activations[k] == Activation::relu) {
             layers.push_back(lean::NnLayer::relu());
         }
-        if (nn.activations()[k] == Activation::sigmoid) {
+        if (nn.pairs().activations[k] == Activation::sigmoid) {
             layers.push_back(lean::NnLayer::sigmoid());
         }
-        if (nn.activations()[k] == Activation::tanh) {
+        if (nn.pairs().activations[k] == Activation::tanh) {
             layers.push_back(lean::NnLayer::tanh());
         }
     }
@@ -163,7 +162,7 @@ int main() {
             return;
         }
         const NeuralNetwork nn = aux_net(rnd, {5, 24, 24, 5}, Activation::relu, 0.4);
-        const Tensor lo = nn.layers()[0].W.full_like({1, 5}, -0.1), hi = lo.negative();
+        const Tensor lo = nn.pairs().layers[0].W.full_like({1, 5}, -0.1), hi = lo.negative();
         // unsafe below the least sampled y_0 (a corner interval of points), less a margin
         Tensor pts = (rnd.matrix(400, 5) * 0.1).clip(-0.1, 0.1);
         const double least = nn.evaluate(pts).slice(1, 0, 1).min().item();

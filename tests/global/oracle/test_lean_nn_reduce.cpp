@@ -22,7 +22,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
 #include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -69,11 +68,12 @@ void aux_check_reduced(const std::string &what, const NeuralNetwork &nn, const Z
     const ReducedNetwork mine = nn.compute_reduced_network(X, o);
     const lean::NnReduced theirs =
         lean::compute_reduced_network(nn, X, o.bucket_tol, o.reduction_rate, o.min_searches);
-    oracle::check(what + " layers", mine.net.num_layers(), int64_t(theirs.layers.size()));
+    oracle::check(what + " layers", int64_t(mine.net.pairs().layers.size()),
+                  int64_t(theirs.layers.size()));
     for (std::size_t k = 0; k < theirs.layers.size(); ++k) {
         const std::string at = what + " layer " + std::to_string(k);
-        aux_check(at + " W", mine.net.layers()[k].W, theirs.layers[k].first);
-        aux_check(at + " b", mine.net.layers()[k].b, theirs.layers[k].second);
+        aux_check(at + " W", mine.net.pairs().layers[k].W, theirs.layers[k].first);
+        aux_check(at + " b", mine.net.pairs().layers[k].b, theirs.layers[k].second);
         // the error interval, where the layer has one
         test::check(mine.offset_center[k].defined() == theirs.d[k].has_value(),
                     at + ": an error interval in both or neither");

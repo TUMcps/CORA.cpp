@@ -5,14 +5,13 @@
 // A network is the list of its layers, as the user writes it: NeuralNetwork({Conv2d(...), ReLU(),
 // Linear(W, b), Softmax()}). Layer is a linear map: the weights W (out, in) and the bias b (out),
 // or a convolution or a gather (a plan, never a matrix); Linear, Conv2d, Gather, Identity,
-// BatchNorm,
-// ... derive from it and only add constructors. AnyLayer is one entry of the list: a linear layer,
-// an activation (ReLU, Sigmoid, ...: its size from the layer before, an argument only at the start
-// of a network), or a layer of several steps (Softmax, MaxPool2d, Composite, ...) that expands into
-// pairs. pairs brings a list into the pairs (linear map, activation) that NeuralNetwork stores: a
-// linear layer and the activation after it are one pair, two linear layers in a row get the
-// identity as the activation between them, and an activation without a linear layer before it gets
-// the identity map.
+// BatchNorm, ... derive from it and only add constructors. AnyLayer is one entry of the list, named
+// by its class: a linear layer, an activation (ReLU, Sigmoid, ...: its size from the layer before,
+// an argument only at the start of a network), or a layer of several steps (Softmax, MaxPool2d,
+// Composite, ...). The network keeps the list as given and evaluates it as pairs (linear map,
+// Activation): a linear layer and the activation after it are one pair, two linear layers in a row
+// get the identity as the activation between them, an activation without a linear layer before it
+// gets the identity map, and a layer of several steps expands into its pairs (AnyLayer::pairs).
 //
 // Syntax:
 //           AnyLayer L = Linear(W, b);
@@ -37,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -48,18 +47,62 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <array>
+#include <concepts>
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::nn {
+class NeuralNetwork;
+
 /// The source of a layer that reads the layer before (Layer::source).
 inline constexpr int64_t kPrevious = -2;
+
+/// The activation of a pair (linear map, activation), neuron by neuron: the tag the algorithms
+/// switch on; a network's list names it by its class (ReLU(), Sigmoid(), ...).
+enum class Activation {
+    /// The identity.
+    identity,
+    /// The rectified linear unit.
+    relu,
+    /// The logistic sigmoid.
+    sigmoid,
+    /// The hyperbolic tangent.
+    tanh,
+    /// The square.
+    square,
+    /// The sign.
+    sign,
+    /// The exponential.
+    exp,
+    /// The reciprocal 1 / max(x, 1).
+    reciprocal,
+    /// The product [a o b; 0] of the halves (verify only).
+    product,
+    /// The floor.
+    floor,
+    /// The cube.
+    cube,
+    /// The inverse 1 / x (x > 0).
+    inverse,
+    /// The sine.
+    sin,
+    /// The cosine.
+    cos,
+    /// The softplus.
+    softplus,
+    /// The root sqrt x (x >= 0).
+    root,
+    /// The inverse square root x^(-1/2) (x > 0).
+    inv_sqrt_root,
+    /// The group sort (points only: Layer::group_size).
+    group_sort
+};
 
 /// The index lists and kernel matrices of a convolution or a gather (priv_linear_plan.h).
 struct LinearPlan;
@@ -80,6 +123,9 @@ struct Residual {
 /// (plan, never a matrix), of the output of layer source (-1: the input), plus the residuals' maps
 /// of their sources (the network adds their biases into b).
 struct Layer {
+    /// The name of a layer of this class in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "layer";
+
     /// The weight matrix of the layer.
     Tensor W;
     /// The bias vector of the layer.
@@ -94,16 +140,6 @@ struct Layer {
     /// The group of Activation::group_sort: consecutive neurons sorted ascending together.
     int64_t group_size = 2;
 
-    /// A convolution on windows side by side: window w maps its `m_in` input pixels
-    /// `in_pixels[w m_in + t]` (sorted, then -1: none) to its `m_out` output pixels; rows (windows,
-    /// ..., cin m_in) to (windows, ..., cout m_out), channel-major, no bias. A step of verify.
-    static Layer conv_windows(const Layer &conv, const std::vector<int64_t> &out_pixels,
-                              int64_t m_out, const std::vector<int64_t> &in_pixels, int64_t m_in);
-    /// A gather per window: output s of window w is its input `index[w m + s]` (-1: 0) of `inputs`;
-    /// rows (windows, ..., inputs) to (windows, ..., m). No bias (zeros like `like`). A step of
-    /// verify.
-    static Layer gather_windows(const std::vector<int64_t> &index, int64_t m, int64_t inputs,
-                                const Tensor &like);
     /// The layer with its convolution by Tensor::conv2d and conv_transpose2d (torch's own, on CUDA
     /// cuDNN's) instead of the patches' products: the same map, other rounding. Another layer:
     /// itself.
@@ -178,8 +214,11 @@ class AnyLayer {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// A linear layer: Linear, Conv2d, Gather, Identity, BatchNorm, ... (every Layer).
-    AnyLayer(Layer map);
+    /// A linear layer: Linear, Conv2d, Gather, Identity, BatchNorm, ... (every Layer), named by its
+    /// class (L::kName).
+    template <class L>
+        requires std::derived_from<L, Layer>
+    AnyLayer(L map) : AnyLayer(Layer(std::move(map)), L::kName) {}
 
     /// The short form of Linear(W, b): the weights W (out, in) and the bias b (out).
     AnyLayer(const Tensor &W, const Tensor &b);
@@ -199,7 +238,8 @@ class AnyLayer {
     /// The number of its inputs; -1: those of the layer before.
     int64_t size() const { return size_; }
 
-    /// The name of the layer, as the Python API writes its class: "relu", "softmax", "linear", ...
+    /// The name of the layer's class in snake case: "linear", "conv2d", "relu", "softmax", ...;
+    /// "layer" for a plain Layer.
     const std::string &name() const { return name_; }
 
 
@@ -210,6 +250,10 @@ class AnyLayer {
     static Block pairs(const std::vector<AnyLayer> &layers, int64_t size = -1);
 
   protected:
+    /// A linear layer of the name (the network names the maps of its pairs).
+    AnyLayer(Layer map, std::string name);
+    friend class NeuralNetwork;
+
     /// An activation neuron by neuron on size values (-1: as many as the layer before gives),
     /// or the steps of a layer of several steps.
     AnyLayer(Activation activation, std::string name, int64_t size, LayerSteps steps = {});
@@ -229,7 +273,7 @@ class AnyLayer {
 
 namespace detail {
 /// Tag of the constructor of NeuralNetwork from its pairs (linear map, activation), as the
-/// library's own algorithms build a network: the layers and the activations, one each.
+/// library's own algorithms build a network: the maps and the activations, one each.
 struct Pairs {};
 } // namespace detail
 

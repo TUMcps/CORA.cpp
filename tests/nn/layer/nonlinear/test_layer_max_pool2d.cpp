@@ -98,7 +98,7 @@ void max_pool(const std::string &b) {
     {
         // valid calls without checks
         ChecksScope off(false);
-        check(NeuralNetwork({MaxPool2d({2, 2}, {1, 2, 2})}).num_layers() == 4,
+        check(NeuralNetwork({MaxPool2d({2, 2}, {1, 2, 2})}).pairs().layers.size() == 4,
               b + ": a valid call without checks");
     }
 }

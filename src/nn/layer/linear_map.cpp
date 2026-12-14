@@ -17,33 +17,20 @@
 //           g = L.rows_t(y);
 //           r = L.abs_rows(dr);
 //           M = L.dense();
-//           W = Layer::conv_windows(conv, out_pixels, m_out, in_pixels, m_in);
-//           G = Layer::gather_windows(index, m, inputs, like);
 //
 // Inputs:
 //           L - a layer: Linear, Conv2d, ConvTranspose2d, Gather, ... (layer.h)
 //           x - rows (..., in)
 //           y - rows (..., out)
 //           dr - radii, rows (..., in)
-//           conv - a convolution
-//           out_pixels - the output pixels of each window, m_out each (-1: none)
-//           m_out - the output pixels per window
-//           in_pixels - the sorted input pixels of each window, m_in each (-1: none)
-//           m_in - the input pixels per window
-//           index - the input each output of a window reads (m per window); negative: 0
-//           m - the outputs per window
-//           inputs - the inputs per window
-//           like - a tensor whose backend and dtype the zeros of the bias take
 //
 // Outputs:
 //           y - the outputs of the layer on rows x (..., out)
 //           g - the rows y mapped back by the transpose (..., in)
 //           r - the radii dr mapped by the absolute values (..., out)
 //           M - the matrix of the map (out, in)
-//           W - the convolution of the windows side by side
-//           G - the gather of the windows side by side
 //
-// See also: cora/nn/layer/layer.h, conv2d.cpp, gather.cpp
+// See also: cora/nn/layer/layer.h, conv2d.cpp, gather.cpp, private/priv_windows.h
 //
 // References:
 //    [1] K. Chellapilla, S. Puri, P. Simard. "High performance convolutional neural networks for
@@ -67,6 +54,7 @@
 #include "cora/nn/layer/linear/conv2d.h"
 #include "global/format.h"
 #include "global/tensor/derived.h"
+#include "nn/layer/private/priv_linear_plan.h"
 
 #include <algorithm>
 #include <array>
@@ -80,36 +68,6 @@
 namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-// The plan ----------------------------------------------------------------------------------------
-
-/// What a convolution or a gather needs per product: the index lists and the kernel as matrices.
-struct LinearPlan {
-    bool conv = false, transposed = false; ///< transposed: ConvTranspose, the convolution's W^T
-    int64_t in = 0, out = 0;
-    // a convolution: channels, pixels and kernel offsets; the patch and transposed index lists
-    int64_t cin = 0, cout = 0, pixels_in = 0, pixels_out = 0, offsets = 0;
-    // (col2im: the fold positions of each input pixel, into P offsets, fold of them)
-    std::vector<int64_t> patch, col2im;
-    int64_t fold = 1;
-    Tensor K, abs_k, KT, abs_kt; ///< (cin offsets, cout) and its transpose (cout, cin offsets)
-    // a gather: the input of each output, the fan outputs of each input (out: none)
-    std::vector<int64_t> index, inverse;
-    int64_t fan = 1;
-    Tensor scale, abs_scale; ///< the factor of each output (1, out) and |factor|; undefined: 1
-    /// A convolution's kernel (cout, cin / groups, kh, kw), its absolute values, its input and
-    /// output sizes and its spec, for the tensors' own convolution (`native`: use it).
-    Tensor kernel, abs_kernel;
-    std::array<int64_t, 2> size{0, 0}, size_out{0, 0};
-    Tensor::ConvSpec spec;
-    bool native = false;
-    /// The largest sum of |kernel| over the entries of one output (`mass_out`) and of one input
-    /// channel (`mass_in`): the scale of the rounding of the native products of radii.
-    double mass_out = 0, mass_in = 0;
-    /// Windows side by side (conv_windows, gather_windows): the lists index all of them, the
-    /// rows' first axis counts them, and `in`, `out` are one window's (0: none).
-    int64_t windows = 0;
-};
 
 namespace {
 // Patches and gathers ----------------------------------------------------------------------------
@@ -178,19 +136,6 @@ Tensor aux_native(const Tensor &X, const LinearPlan &p, bool absolute, bool tran
     return Y + X.abs().max(-1, true) * slack;
 }
 
-/// The fold lists of a convolution's transpose from the patch entries of each input pixel.
-void aux_fold(LinearPlan &p, const std::vector<std::vector<int64_t>> &entries) {
-    for (const std::vector<int64_t> &e : entries) {
-        p.fold = std::max(p.fold, int64_t(e.size()));
-    }
-    p.col2im.assign(std::size_t(p.pixels_in * p.fold), p.pixels_out * p.offsets);
-    for (std::size_t i = 0; i < entries.size(); ++i) {
-        for (std::size_t t = 0; t < entries[i].size(); ++t) {
-            p.col2im[i * std::size_t(p.fold) + t] = entries[i][t];
-        }
-    }
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -248,21 +193,6 @@ void aux_check_inputs(const Layer &self) {
     }
 }
 
-/// Raises if the inputs of Layer::conv_windows are wrong.
-void aux_check_inputs(const Layer &conv, int64_t m_out, int64_t m_in,
-                      const std::vector<int64_t> &out_pixels,
-                      const std::vector<int64_t> &in_pixels) {
-    // a convolution, and as many windows of output pixels as of input pixels
-    if (!(conv.conv_pixels(true) > 0 && m_out > 0 && m_in > 0 &&
-          int64_t(out_pixels.size()) % m_out == 0 &&
-          int64_t(in_pixels.size()) / m_in == int64_t(out_pixels.size()) / m_out &&
-          int64_t(in_pixels.size()) % m_in == 0)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("a convolution and as many windows of "
-                              "output pixels as of input pixels are needed"));
-    }
-}
-
 /// Raises if the inputs of Layer::aux_windows are wrong.
 void aux_check_inputs(const std::vector<int64_t> &shape, const LinearPlan &p, bool transposed) {
     const int64_t B = p.windows, from = transposed ? p.out : p.in;
@@ -291,19 +221,6 @@ void aux_check_gather(const std::vector<int64_t> &index, int64_t inputs, const T
     if (scale.defined() && !(scale.shape() == out)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("the scale needs one entry per output"));
-    }
-}
-
-/// Raises if the index has no m entries a window, or an entry is out of range.
-void aux_check_windows(const std::vector<int64_t> &index, int64_t m, int64_t inputs) {
-    if (!(m > 0 && inputs > 0 && int64_t(index.size()) % m == 0)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("the index needs m entries a window"));
-    }
-    for (const int64_t e : index) {
-        if (!(e < inputs)) {
-            CORA_FAIL(Error::wrong_input_in_constructor, std::string("an index is out of range"));
-        }
     }
 }
 
@@ -368,61 +285,6 @@ void aux_kernel_matrices(LinearPlan &plan, const Tensor &kernel, int64_t groups)
     plan.abs_kt = plan.KT.abs();
 }
 
-/// The counts of the plan of all windows of a convolution side by side: one window's sizes.
-void aux_window_counts(LinearPlan &plan, const LinearPlan &c, int64_t B, int64_t m_out,
-                       int64_t m_in) {
-    plan.conv = true;
-    plan.windows = B;
-    plan.cin = c.cin;
-    plan.cout = c.cout;
-    plan.offsets = c.offsets;
-    plan.pixels_in = B * m_in;
-    plan.pixels_out = B * m_out;
-    plan.in = c.cin * m_in;
-    plan.out = c.cout * m_out;
-}
-
-/// Each window's patch entries: the slot of the input pixel in its window (none: zero); the
-/// transpose folds the patches back onto each window's input pixels.
-void aux_window_patches(LinearPlan &plan, const LinearPlan &c,
-                        const std::vector<int64_t> &out_pixels, int64_t m_out,
-                        const std::vector<int64_t> &in_pixels, int64_t m_in) {
-    const int64_t B = plan.windows, KK = c.offsets;
-    const int64_t P = plan.pixels_out, HW = plan.pixels_in;
-    plan.patch.assign(std::size_t(P * KK), HW);
-    std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
-    for (int64_t w = 0; w < B; ++w) {
-        const auto first = in_pixels.begin() + std::ptrdiff_t(w * m_in);
-        for (int64_t s = 0; s < m_out; ++s) {
-            const int64_t o = out_pixels[std::size_t(w * m_out + s)];
-            for (int64_t kk = 0; o >= 0 && kk < KK; ++kk) {
-                const int64_t i = c.patch[std::size_t(kk * c.pixels_out + o)];
-                if (i >= c.pixels_in) {
-                    continue;
-                }
-                // the window's input pixels are sorted (after them: -1)
-                const auto end = std::find(first, first + std::ptrdiff_t(m_in), int64_t(-1));
-                const auto at = std::lower_bound(first, end, i);
-                if (at == end || *at != i) {
-                    continue;
-                }
-                const int64_t slot = w * m_in + int64_t(at - first), e = kk * P + w * m_out + s;
-                plan.patch[std::size_t(e)] = slot;
-                entries[std::size_t(slot)].push_back(e);
-            }
-        }
-    }
-    aux_fold(plan, entries);
-}
-
-/// The kernel matrices of a convolution, shared by the plan of its windows.
-void aux_window_kernels(LinearPlan &plan, const LinearPlan &c) {
-    plan.K = c.K;
-    plan.KT = c.KT;
-    plan.abs_k = c.abs_k;
-    plan.abs_kt = c.abs_kt;
-}
-
 /// The plan of a gather: the input of each output (an index of none is a zero), and the outputs
 /// of each input as a padded list for the transpose, with the factors as a row.
 std::shared_ptr<LinearPlan> aux_gather_plan(const std::vector<int64_t> &index, int64_t inputs,
@@ -455,18 +317,6 @@ std::shared_ptr<LinearPlan> aux_gather_plan(const std::vector<int64_t> &index, i
         plan->abs_scale = plan->scale.abs();
     }
     return plan;
-}
-
-/// The index of the windows side by side: the inputs of window w stand at w * inputs.
-std::vector<int64_t> aux_window_index(const std::vector<int64_t> &index, int64_t m,
-                                      int64_t inputs) {
-    std::vector<int64_t> all(index.size(), -1);
-    for (std::size_t e = 0; e < index.size(); ++e) {
-        if (index[e] >= 0) {
-            all[e] = (int64_t(e) / m) * inputs + index[e];
-        }
-    }
-    return all;
 }
 
 /// The tensor on the dtype and the device (the device of an empty name stays).
@@ -644,7 +494,7 @@ Layer Layer::aux_conv_transpose2d_layer(const Tensor &kernel, const Tensor &bias
 }
 
 
-// The windows -------------------------------------------------------------------------------------
+// The convolution's pixels ------------------------------------------------------------------------
 
 int64_t Layer::conv_channels(bool out) const {
     // check inputs
@@ -691,61 +541,6 @@ std::vector<int64_t> Layer::conv_reads(const std::vector<int64_t> &out_pixels) c
     reads.erase(std::unique(reads.begin(), reads.end()), reads.end());
     // 6. the input pixels read
     return reads;
-}
-
-Layer Layer::conv_windows(const Layer &conv, const std::vector<int64_t> &out_pixels, int64_t m_out,
-                          const std::vector<int64_t> &in_pixels, int64_t m_in) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(conv, m_out, m_in, out_pixels, in_pixels);
-    }
-
-    // 1. the convolution's plan, whose lists the windows take over
-    const LinearPlan &c = *conv.plan;
-    // 2. the plan of all windows side by side
-    auto plan = std::make_shared<LinearPlan>();
-    // 3. one window's sizes
-    aux_window_counts(*plan, c, int64_t(out_pixels.size()) / m_out, m_out, m_in);
-    // 4. the lists of all windows
-    aux_window_patches(*plan, c, out_pixels, m_out, in_pixels, m_in);
-    // 5. the convolution's own kernel matrices
-    aux_window_kernels(*plan, c);
-    // 6. the layer of the plan
-    Layer layer{Tensor(), c.K.zeros_like({plan->out})};
-    // 7. the plan in place of the matrix
-    layer.plan = plan;
-    // 8. the windows
-    return layer;
-}
-
-Layer Layer::gather_windows(const std::vector<int64_t> &index, int64_t m, int64_t inputs,
-                            const Tensor &like) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_windows(index, m, inputs);
-    }
-
-    // 1. the number of windows
-    const int64_t B = int64_t(index.size()) / m;
-    // 2. the windows side by side: one gather of all their inputs
-    const Layer whole = aux_gather_layer(aux_window_index(index, m, inputs), B * inputs,
-                                         like.zeros_like({B * m}), Tensor());
-    // 3. the gather's plan
-    auto plan = std::make_shared<LinearPlan>(*whole.plan);
-    // 4. the windows
-    plan->windows = B;
-    // 5. one window's inputs
-    plan->in = inputs;
-    // 6. and outputs
-    plan->out = m;
-    // 7. the layer of the plan
-    Layer layer{Tensor(), like.zeros_like({m})};
-    // 8. the plan in place of the matrix
-    layer.plan = plan;
-    // 9. the windows
-    return layer;
 }
 
 

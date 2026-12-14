@@ -65,6 +65,9 @@ struct Conv2dOptions {
 /// A 2-D convolution of the input (channels, height, width) by the kernel (out, in / groups, kh,
 /// kw), plus the bias (one entry per output): ONNX's Conv.
 struct Conv2d : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "conv2d";
+
     /// The convolution of the input shape by the kernel, with the options' strides and pads.
     Conv2d(const Tensor &kernel, const Tensor &bias, const std::vector<int64_t> &input,
            const Conv2dOptions &options = {});

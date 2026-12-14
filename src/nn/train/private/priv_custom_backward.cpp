@@ -27,8 +27,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/train/custom_backward.h"
 
@@ -60,8 +60,8 @@ using torch::autograd::tensor_list;
 /// sizes (L + 1), exact, num_approx_err (-1: all), poly_method (0 bounds, 1 singh), order (0
 /// sequential, 1 length)].
 torch::Tensor aux_spec(const NeuralNetwork &nn, const ZonotopeBatchOptions &o, bool exact) {
-    std::vector<int64_t> v{nn.num_layers()};
-    for (const Activation a : nn.activations()) {
+    std::vector<int64_t> v{int64_t(nn.pairs().layers.size())};
+    for (const Activation a : nn.pairs().activations) {
         v.push_back(int64_t(a));
     }
     for (const int64_t n : nn.num_neurons()) {
@@ -116,7 +116,7 @@ Rebuilt aux_rebuild(const torch::Tensor &theta, const torch::Tensor &spec_tensor
 /// theta of the network: its W and b flattened and concatenated (differentiable in them).
 torch::Tensor aux_theta(const NeuralNetwork &nn) {
     std::vector<torch::Tensor> parts;
-    for (const Layer &layer : nn.layers()) {
+    for (const Layer &layer : nn.pairs().layers) {
         parts.push_back(to_torch(layer.W).reshape({-1}));
         parts.push_back(to_torch(layer.b).reshape({-1}));
     }

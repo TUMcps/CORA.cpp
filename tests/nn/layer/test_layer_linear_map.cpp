@@ -16,6 +16,7 @@
 #include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/layer/linear/conv_transpose2d.h"
 #include "cora/nn/layer/linear/gather.h"
+#include "nn/layer/private/priv_windows.h"
 #include "testing.h"
 
 #include <vector>
@@ -61,15 +62,9 @@ void windows_of_a_convolution() {
     const Layer dense{Tensor::eye(3), Tensor::zeros({3})};
     check(raises([&] { (void)dense.conv_reads({0}); }, Error::wrong_value),
           "conv_reads: a dense layer is no convolution");
-    check(raises([&] { (void)Layer::conv_windows(dense, {0, 1}, 2, {0, 1}, 2); },
-                 Error::wrong_input_in_constructor),
-          "conv_windows: a dense layer is no convolution");
     const Layer conv =
         Conv2d(Tensor::ones({1, 1, 1, 1}), Tensor::zeros({4}), {1, 2, 2}, Conv2dOptions{});
-    check(raises([&] { (void)Layer::conv_windows(conv, {0, 1, 2}, 2, {0, 1}, 2); },
-                 Error::wrong_input_in_constructor),
-          "conv_windows: windows of output pixels that do not fill the windows");
-    const Layer windows = Layer::conv_windows(conv, {0, 1}, 2, {0, 1}, 2);
+    const Layer windows = priv_conv_windows(conv, {0, 1}, 2, {0, 1}, 2);
     check(raises([&] { (void)windows.rows(Tensor::ones({3, 2})); }, Error::dimension_mismatch),
           "conv_windows: rows of the wrong number of windows");
     ChecksScope off(false);
@@ -87,12 +82,6 @@ void gathers() {
     check(raises([&] { (void)Gather({0, 1}, 3, bias, Tensor::ones({3})); },
                  Error::wrong_input_in_constructor),
           "gather: a scale of the wrong size");
-    check(raises([&] { (void)Layer::gather_windows({0, 1, 2}, 2, 3, Tensor::zeros({1})); },
-                 Error::wrong_input_in_constructor),
-          "gather_windows: an index list that does not fill the windows");
-    check(raises([&] { (void)Layer::gather_windows({0, 5}, 2, 3, Tensor::zeros({1})); },
-                 Error::wrong_input_in_constructor),
-          "gather_windows: an index out of range");
 }
 
 } // namespace

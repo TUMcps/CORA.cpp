@@ -1,23 +1,22 @@
-// region_polys - the merge buckets of an activation and its polynomials region by region
+// region_polys - the polynomials of an activation region by region
 //
-// getMergeBuckets: the finite values of the activation at -inf and inf, where its output settles
-// (a ReLU's 0; a sigmoid's 0 and 1); computeReducedNetwork merges the neurons whose output range
-// lies near one. findRegionPolys divides [-inf, inf] into regions, each with a polynomial of the
-// regression fit whose error radius is below a tolerance: it walks from l_max up to u_max by
+// find_region_polys divides [-inf, inf] into regions, each with a polynomial of the regression fit
+// of the activation whose error radius is below a tolerance: it walks from l_max up to u_max by
 // halving the region's upper end until the order-k fit is accurate enough (trying lower orders on
 // the region found, down to a constant), then from u_max down by halving the lower end, and
-// closes the two outer regions with the given polynomials. No progress is printed. Raises
-// Error::wrong_value unless tol > 0, order >= 1, l_max < u_max, the radii are not negative and the
-// outer polynomials are given, and Error::not_converged if no region reaches the tolerance.
+// closes the two outer regions with the given polynomials. No progress is printed. It stays public
+// for users of the regression fit; no algorithm of this port calls it. Raises
+// Error::wrong_value unless the layer is one activation, tol > 0, order >= 1, l_max < u_max, the
+// radii are not negative and the outer polynomials are given, and Error::not_converged if no
+// region reaches the tolerance.
 //
 // Syntax:
-//           region_polys() - the buckets and regions, e.g.
-//           buckets = NeuralNetwork::merge_buckets(activation);
-//           regions = NeuralNetwork::find_region_polys(activation, tol, order, l_max, u_max,
-//             p_start, d_start, p_end, d_end);
+//           region_polys() - the regions of an activation, e.g.
+//           regions = NeuralNetwork::find_region_polys(layer, tol, order, l_max, u_max, p_start,
+//             d_start, p_end, d_end);
 //
 // Inputs:
-//           activation - the layer's function
+//           layer - the activation: ReLU(), Sigmoid(), Tanh(), ...
 //           tol - the error below which a region's polynomial is taken
 //           order - the order of the polynomials, at least 1
 //           l_max - the lower end of the domain between the outer regions
@@ -28,35 +27,31 @@
 //           d_end - the error radius of that region
 //
 // Outputs:
-//           buckets - the finite values of the activation at -inf and inf
 //           regions - the regions sorted by their lower end, each with the polynomial p and the
 //             error radius d
 //
-// See also: cora/nn/neural_network/neural_network.h, priv_activation_poly.h
+// See also: cora/nn/neural_network/neural_network.h, priv_activation_poly.h, priv_merge_buckets.cpp
 //
 // References: none (methods of the toolbox, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
-// CORA: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
-#include "nn/neural_network/private/priv_layers.h"
 
 #include <algorithm>
 #include <cmath>
@@ -81,9 +76,16 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::find_region_polys are wrong.
-void aux_check_inputs(double tol, int order, double l_max, double u_max, double d_start,
-                      double d_end, const std::vector<double> &p_start,
+void aux_check_inputs(const AnyLayer &layer, double tol, int order, double l_max, double u_max,
+                      double d_start, double d_end, const std::vector<double> &p_start,
                       const std::vector<double> &p_end) {
+    // one activation neuron by neuron: a single pair of the identity map, not the identity
+    const Block pairs = AnyLayer::pairs({layer}, layer.size() > 0 ? -1 : 1);
+    if (!(!layer.is_linear() && pairs.layers.size() == 1 &&
+          layer.activation() != Activation::identity)) {
+        CORA_FAIL(Error::wrong_value,
+                  "the layer must be an activation (ReLU(), Sigmoid(), ...), got " + layer.name());
+    }
     if (!(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
           !p_start.empty() && !p_end.empty())) {
         CORA_FAIL(Error::wrong_value, "tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
@@ -168,37 +170,14 @@ void aux_fill_regions(std::vector<RegionPoly> &regions, Activation activation, d
 
 // ===========================================  MAIN  =========================================== //
 
-// The merge buckets -------------------------------------------------------------------------------
-
-CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation activation) {
-    // check inputs
-    InputChecks checks;
-
-    // 1. the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
-    const Tensor limits = Tensor::from_data({-kInfinity, kInfinity}, {2});
-    // 2. the buckets found
-    std::vector<double> buckets;
-    // 3. the finite values of the activation at the infinities
-    for (const double v : priv_apply(activation, limits).data()) {
-        if (std::isfinite(v)) {
-            buckets.push_back(v);
-        }
-    }
-    // 4. the buckets
-    return buckets;
-}
-
-
-// The polynomials of the regions ------------------------------------------------------------------
-
 std::vector<RegionPoly>
-NeuralNetwork::find_region_polys(Activation activation, double tol, int order, double l_max,
+NeuralNetwork::find_region_polys(const AnyLayer &layer, double tol, int order, double l_max,
                                  double u_max, const std::vector<double> &p_start, double d_start,
                                  const std::vector<double> &p_end, double d_end) {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
+        aux_check_inputs(layer, tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
     }
 
     // 1. warned if the polynomial of the outer region below l_max is off by more than tol
@@ -216,8 +195,8 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
 
     // 3. the outer regions, and those between them from both sides
     std::vector<RegionPoly> regions{{-kInfinity, l_max, p_start, d_start}};
-    // 4. the regions between the outer ones
-    aux_fill_regions(regions, activation, tol, order, l_max, u_max);
+    // 4. the regions between the outer ones, by the function of the layer's pairs
+    aux_fill_regions(regions, layer.activation(), tol, order, l_max, u_max);
     // 5. the outer region at the end
     regions.push_back({u_max, kInfinity, p_end, d_end});
 

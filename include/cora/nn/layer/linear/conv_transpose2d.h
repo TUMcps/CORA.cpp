@@ -49,6 +49,9 @@ namespace cora::nn {
 /// height, width) back to the input, by the kernel (in, out / groups, kh, kw): ONNX's
 /// ConvTranspose.
 struct ConvTranspose2d : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "conv_transpose2d";
+
     /// The transposed convolution onto the output shape, with the options' strides and pads.
     ConvTranspose2d(const Tensor &kernel, const Tensor &bias, const std::vector<int64_t> &output,
                     const Conv2dOptions &options = {});

@@ -54,8 +54,8 @@
 #include "cora/global/error.h"
 #include "cora/global/progress.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "global/format.h"
 #include "global/tensor/device_memory.h"
@@ -321,7 +321,7 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
+        aux_check_inputs(pairs_.activations, property, timeout, input_dim(), output_dim());
     }
 
     // 1. the start time

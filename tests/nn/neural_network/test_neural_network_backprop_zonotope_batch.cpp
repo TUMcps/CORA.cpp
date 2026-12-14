@@ -33,7 +33,6 @@
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
@@ -179,7 +178,7 @@ void held(const std::string &b) {
                  grad_gen = aux_random(rng, {2, 3 + 4, 2}, 1.0);
     const ZonotopeBatch g = nn.backprop_zonotope_batch(in.c, in.G, grad_c, grad_gen);
     // the slopes of the hidden layer from its bounds: c W^T + b -+ the sum of |G W^T|
-    const Layer &L1 = nn.layers()[0], &L2 = nn.layers()[1];
+    const Layer &L1 = nn.pairs().layers[0], &L2 = nn.pairs().layers[1];
     const Tensor mid = L1.rows(in.c) + L1.b, rad = L1.rows(in.G).abs().sum(1);
     const Tensor lo = mid - rad, u = mid + rad, zero = lo.zeros_like();
     const Tensor slope = Tensor::where(lo.greater_equal(zero), lo.ones_like(),

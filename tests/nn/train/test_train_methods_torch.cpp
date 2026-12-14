@@ -21,8 +21,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
 #include "cora/nn/train/optimizer.h"
@@ -68,13 +69,15 @@ double aux_mean(const std::vector<double> &v, std::size_t from, std::size_t to) 
 /// The largest difference of two networks' weights.
 double aux_weights_gap(const NeuralNetwork &a, const NeuralNetwork &b) {
     double gap = 0.0;
-    for (std::size_t k = 0; k < a.layers().size(); ++k) {
-        gap = std::max(
-            gap,
-            (to_torch(a.layers()[k].W) - to_torch(b.layers()[k].W)).abs().max().item<double>());
-        gap = std::max(
-            gap,
-            (to_torch(a.layers()[k].b) - to_torch(b.layers()[k].b)).abs().max().item<double>());
+    for (std::size_t k = 0; k < a.pairs().layers.size(); ++k) {
+        gap = std::max(gap, (to_torch(a.pairs().layers[k].W) - to_torch(b.pairs().layers[k].W))
+                                .abs()
+                                .max()
+                                .item<double>());
+        gap = std::max(gap, (to_torch(a.pairs().layers[k].b) - to_torch(b.pairs().layers[k].b))
+                                .abs()
+                                .max()
+                                .item<double>());
     }
     return gap;
 }
@@ -87,7 +90,7 @@ double aux_weights_gap(const NeuralNetwork &a, const NeuralNetwork &b) {
 int main() {
     const BackendScope backend_scope("torch");
     torch::manual_seed(4);
-    const std::vector<Activation> acts = {Activation::relu, Activation::relu, Activation::identity};
+    const std::vector<AnyLayer> acts = {ReLU(), ReLU()};
     for (const std::string &device : tt::devices()) {
         const std::string at = " on " + device;
         const NeuralNetwork nn = tt::network({2, 12, 12, 2}, acts, device, 2);
@@ -178,10 +181,10 @@ int main() {
             train(nn, from_torch(x), from_torch(t), Tensor(), Tensor(), PointOptions{ce}, o);
         check(aux_weights_gap(old, nn) == 0.0, "the network given is immutable" + at);
         // the given network's device as torch reports it ("cuda:0" for "cuda")
-        const torch::Device given = to_torch(nn.layers()[0].W).device();
+        const torch::Device given = to_torch(nn.pairs().layers[0].W).device();
         check(given.type() == torch::Device(device).type() &&
-                  to_torch(r.network.layers()[0].W).device() == given &&
-                  to_torch(r.network.layers()[0].W).dtype() == torch::kDouble,
+                  to_torch(r.network.pairs().layers[0].W).device() == given &&
+                  to_torch(r.network.pairs().layers[0].W).dtype() == torch::kDouble,
               "the trained network is where and what the given one was" + at);
         check(r.loss.val_iter.empty(), "no validation data, no validation" + at);
 

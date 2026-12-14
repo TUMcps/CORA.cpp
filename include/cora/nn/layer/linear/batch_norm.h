@@ -49,6 +49,9 @@ namespace cora::nn {
 /// A batch normalization layer in inference mode on the input (channels, height, width):
 /// (x - mean) / sqrt(var + epsilon) .* scale + offset per channel, folded into one map.
 struct BatchNorm : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "batch_norm";
+
     /// The layer of the channels' parameters on the input shape.
     BatchNorm(const Tensor &scale, const Tensor &offset, const Tensor &mean, const Tensor &var,
               const std::vector<int64_t> &input, double epsilon = numerics::kBatchNormEpsilon);

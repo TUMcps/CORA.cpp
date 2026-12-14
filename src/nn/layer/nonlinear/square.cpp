@@ -31,7 +31,6 @@
 
 #include "cora/nn/layer/nonlinear/square.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cstdint>
 

@@ -48,6 +48,9 @@ namespace cora::nn {
 /// An average pooling layer: the mean of each pool window per channel (a depthwise
 /// convolution); a stride of 0 is the pool size.
 struct AvgPool2d : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "avg_pool2d";
+
     /// The pooling of the input shape (channels, height, width) by the window.
     AvgPool2d(const std::array<int64_t, 2> &pool, const std::vector<int64_t> &input,
               const std::array<int64_t, 2> &stride = {0, 0},

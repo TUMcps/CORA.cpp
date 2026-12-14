@@ -28,7 +28,6 @@
 #include "cora/nn/layer/nonlinear/sigmoid.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -82,7 +81,8 @@ void points_follow_the_layers(const std::string &b) {
     // (1, 2): hidden (-1, 1) -> (0, 1) -> 1.5;  (3, 1): hidden (2, 5) -> 7.5
     check(y.shape() == std::vector<int64_t>({2, 1}), b + ": one output row per point");
     check(test::close(y, std::vector<double>{1.5, 7.5}), b + ": the outputs of two points");
-    check(nn.input_dim() == 2 && nn.output_dim() == 1 && nn.num_layers() == 2, b + ": the sizes");
+    check(nn.input_dim() == 2 && nn.output_dim() == 1 && nn.pairs().layers.size() == 2,
+          b + ": the sizes");
 }
 
 /// Without a ReLU (one layer) the set is mapped exactly.
@@ -91,7 +91,7 @@ void an_affine_network_maps_the_set_exactly(const std::string &b) {
     const NeuralNetwork nn = random_network(rng, {3, 2});
     const Zonotope X = Zonotope::generate_random(rng, 3, std::nullopt, 4);
     const Zonotope Y = nn.evaluate(X);
-    const Zonotope want = X.linear_map(nn.layers()[0].W) + nn.layers()[0].b;
+    const Zonotope want = X.linear_map(nn.pairs().layers[0].W) + nn.pairs().layers[0].b;
     check(test::close(Y.center(), want.center()) && test::close(Y.generators(), want.generators()),
           b + ": W X + b");
 }

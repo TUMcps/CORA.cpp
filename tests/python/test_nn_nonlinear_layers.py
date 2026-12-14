@@ -134,10 +134,9 @@ class NonlinearLayers(unittest.TestCase):
         rc, rG = cora.nn.NeuralNetwork.reduce_generators(c, G, 4)
         np.testing.assert_allclose(rc, c)
         np.testing.assert_allclose(np.asarray(rG)[0], [[0.0, 1.0], [0.0, -2.0], [9.0, 0.0], [0.0, 3.0]])
-        self.assertEqual(cora.nn.NeuralNetwork.merge_buckets("sigmoid"), [0.0, 1.0])
         # the regions of the sigmoid follow each other, each within the tolerance
         regions = cora.nn.NeuralNetwork.find_region_polys(
-            "sigmoid", 0.05, 2, -6.0, 6.0, [0.0], 0.0025, [1.0], 0.0025)
+            cora.nn.Sigmoid(), 0.05, 2, -6.0, 6.0, [0.0], 0.0025, [1.0], 0.0025)
         self.assertEqual(regions[0]["l"], -np.inf)
         self.assertEqual(regions[-1]["u"], np.inf)
         for a, b in zip(regions, regions[1:], strict=False):

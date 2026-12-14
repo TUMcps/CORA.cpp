@@ -29,7 +29,7 @@ except ImportError:  # numpy-only build: test_numpy.py covers it
     raise unittest.SkipTest("needs torch") from None
 
 import cora
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork, Sigmoid, Tanh
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -73,7 +73,8 @@ class Evaluate(unittest.TestCase):
             net.evaluate(X, poly_method="foo")
 
     def test_the_bracket_error_contains_the_outputs(self):
-        net = network_of(layers([2, 10, 10, 3]), ["tanh", "sigmoid", "identity"])
+        (W1, b1), (W2, b2), (W3, b3) = layers([2, 10, 10, 3])
+        net = NeuralNetwork([Linear(W1, b1), Tanh(), Linear(W2, b2), Sigmoid(), Linear(W3, b3)])
         X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         y = net.evaluate(X.rand_point(500, rng=cora.Rng(1)))

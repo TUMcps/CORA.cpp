@@ -40,7 +40,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
 
 #include <algorithm>
@@ -218,8 +217,8 @@ NeuralNetwork NeuralNetwork::normal_form() const {
     // 3. the linear layers merged so far (none: the next layer starts a new one)
     std::optional<Layer> pending;
     // 4. each layer merged into the pending ones until an activation closes them
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        aux_merge_layer(layers_[k], activations_[k], pending, layers, activations);
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        aux_merge_layer(pairs_.layers[k], pairs_.activations[k], pending, layers, activations);
     }
     // 5. linear layers after the last activation
     aux_flush_pending(pending, layers, activations);

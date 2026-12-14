@@ -43,7 +43,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork, ReLU, Tanh
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -87,19 +87,21 @@ class LineEnv(cora.nn.rl.Environment):
 
 
 def network(sizes, activations, seed, device="cpu"):
+    """A seeded network of the layer sizes, each linear layer followed by its activation (a layer
+    object; None: none)."""
     g = torch.Generator().manual_seed(seed)
-    layers = [
-        (torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g))
-        for i, o in zip(sizes[:-1], sizes[1:], strict=True)
-    ]
-    return network_of([(W.to(device), b.to(device)) for W, b in layers], activations)
+    out = []
+    for (i, o), act in zip(zip(sizes[:-1], sizes[1:], strict=True), activations, strict=True):
+        W, b = torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g)
+        out += [Linear(W.to(device), b.to(device))] + ([act] if act is not None else [])
+    return NeuralNetwork(out)
 
 
 # the agents of the tests
 def agents(device, **options):
     return (
-        network([1, 16, 1], ["relu", "tanh"], 2, device),
-        network([2, 32, 1], ["relu", "identity"], 3, device),
+        network([1, 16, 1], [ReLU(), Tanh()], 2, device),
+        network([2, 32, 1], [ReLU(), None], 3, device),
     )
 
 
@@ -183,7 +185,7 @@ class Agents(unittest.TestCase):
         for seed in (1, 1, 2):
             agent = cora.nn.rl.Td3Agent(actor, critic, critic, seed=seed, **OPTIONS)
             runs.append(
-                (agent.train(LineEnv("cpu", 1, 5), episodes=5)["reward"], agent.actor_network.layers[0][0])
+                (agent.train(LineEnv("cpu", 1, 5), episodes=5)["reward"], agent.actor_network.layers[0].W)
             )
         # the global generator is untouched, and the seed fixes the run
         torch.manual_seed(3)
@@ -307,7 +309,7 @@ class Environments(unittest.TestCase):
         # the reach of the plant for the set-valued step
         env = self.env(initial="inf", set_reward=set_reward, set_collision=lambda R: False)
         agent = cora.nn.rl.DdpgAgent(
-            network([2, 8, 1], ["relu", "tanh"], 2), network([3, 8, 1], ["relu", "identity"], 3), noise=0.1
+            network([2, 8, 1], [ReLU(), Tanh()], 2), network([3, 8, 1], [ReLU(), None], 3), noise=0.1
         )
         state = env.initial_set("inf")
         action = cora.sets.Zonotope(

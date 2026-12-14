@@ -76,7 +76,8 @@ void exp_and_softmax(const std::string &b) {
     std::mt19937 gen(7);
     for (const int64_t n : {1, 2, 5}) {
         const NeuralNetwork s({Softmax(n)});
-        check(s.num_layers() == 2 && s.output_dim() == n, b + ": the softmax is two layers");
+        check(s.pairs().layers.size() == 2 && s.output_dim() == n,
+              b + ": the softmax is two layers");
         const std::vector<double> x = aux_random(gen, n);
         check(test::close(s.evaluate(Tensor::from_data(x, {1, n})), aux_softmax(x), 1e-12),
               b + ": softmax of " + std::to_string(n) + " values");
@@ -93,7 +94,8 @@ void exp_and_softmax(const std::string &b) {
     {
         // a valid call without checks
         ChecksScope off(false);
-        check(NeuralNetwork({Softmax(2)}).num_layers() == 2, b + ": a valid call without checks");
+        check(NeuralNetwork({Softmax(2)}).pairs().layers.size() == 2,
+              b + ": a valid call without checks");
     }
 }
 

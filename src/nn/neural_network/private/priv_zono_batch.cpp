@@ -35,7 +35,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -804,7 +803,7 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
 // NOLINT(length): one statement per member, and the loops over the layers
 ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_approx_err,
                  std::string poly_method_, std::string approx_error_order_)
-    : activations(net.activations()), poly_method(std::move(poly_method_)),
+    : activations(net.pairs().activations), poly_method(std::move(poly_method_)),
       approx_error_order(std::move(approx_error_order_)) {
     // 1. the dimensions, and the loop's counters: the next neuron id, the widest layer
     n0 = net.input_dim();
@@ -812,8 +811,8 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
     int64_t id = 1, widest = 0;
 
     // 2. each layer: its map, its place in the graph and its slots
-    for (std::size_t k = 0; k < net.layers().size(); ++k) {
-        const Layer &layer = net.layers()[k];
+    for (std::size_t k = 0; k < net.pairs().layers.size(); ++k) {
+        const Layer &layer = net.pairs().layers[k];
         // the transposed weights for the rows; a convolution or a gather keeps its plan
         maps.push_back(layer);
         const bool dense = !layer.plan;
@@ -1374,9 +1373,9 @@ ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOp
     int64_t widest = 0;
 
     // 2. the factors with the slots of every layer, and the widest activation layer
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
         zono.q += zono.slots[k];
-        if (nn.activations()[k] != Activation::identity) {
+        if (nn.pairs().activations[k] != Activation::identity) {
             widest = std::max(widest, zono.widths[k]);
         }
     }

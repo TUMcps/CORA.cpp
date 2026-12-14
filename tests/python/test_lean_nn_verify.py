@@ -33,7 +33,6 @@ except ImportError:
     raise unittest.SkipTest("needs onnx, onnxruntime and torch") from None
 
 import cora
-from cora.nn.lowered import network_of
 
 
 if not cora.has_torch:
@@ -54,13 +53,13 @@ class Layers(unittest.TestCase):
     def test_every_lowered_layer_type(self):
         # the dense layers of both graphs, on an interval and on an interval with one fixed input
         for m in (dense_graph(), conv_graph()):
-            layers, why = cora.nn.onnx_network.OnnxNetwork(m).dense_layers()
+            steps, why = cora.nn.onnx_network.OnnxNetwork(m).dense_layers()
             self.assertIsNone(why)
-            n = layers[0][0][0].shape[1]
+            n = steps[0][0].shape[1]
             for fixed in (False, True):
                 c, r = RNG.uniform(-0.5, 0.5, n), RNG.uniform(0.05, 0.4, n)
                 r[0] = 0.0 if fixed else r[0]
-                check_zonotope(self, layers, c, r, f"{m.graph.node[0].op_type} fixed={fixed}")
+                check_zonotope(self, steps, c, r, f"{m.graph.node[0].op_type} fixed={fixed}")
 
 
 @needs_oracle
@@ -73,9 +72,9 @@ class EndToEnd(unittest.TestCase):
             net = cora.nn.onnx_network.OnnxNetwork.load(path, dtype=torch.float64)
             y0 = net(torch.as_tensor(np.random.default_rng(0).uniform(-0.1, 0.1, (4000, 5))))[:, 0]
             low = float(y0.min())
-            layers = net.dense_layers()[0]
+            steps = net.dense_layers()[0]
             # the first set of the bounding, the input interval, through the oracle
-            check_zonotope(self, layers, np.zeros(5), np.full(5, 0.1), "the input interval")
+            check_zonotope(self, steps, np.zeros(5), np.full(5, 0.1), "the input interval")
             verdicts = []
             for threshold, timeout, max_iter in ((low - 1.0, 60, 10**9), (low + 0.01, 60, 10**9),
                                                  (low - 1e-3, 5, 1)):
@@ -152,14 +151,11 @@ def conv_graph():
     return model(nodes, [("x", [1, 1, 3, 3])], [("y", [1, 2])], init)
 
 
-def lean_layers(layers):
-    """The lowered layers as cora.lean.evaluate_network's list."""
-    out = []
-    for (W, b), act in zip(*layers, strict=True):
-        out.append(("linear", W.numpy(), b.numpy()))
-        if act != "identity":
-            out.append((act,))
-    return out
+def lean_layers(steps):
+    """The steps of a dense chain (OnnxNetwork.dense_layers) as cora.lean.evaluate_network's
+    list."""
+    return [(step,) if isinstance(step, str) else ("linear", step[0].numpy(), step[1].numpy())
+            for step in steps]
 
 
 def without_bias_generators(G, layers, inputs):
@@ -190,15 +186,16 @@ def lean_nearest():
             yield
 
 
-def check_zonotope(test, layers, c, r, what):
-    """CORA.cpp's output zonotope of the lowered layers on the interval (c, r) against the oracle's."""
+def check_zonotope(test, steps, c, r, what):
+    """CORA.cpp's output zonotope of the steps of a dense chain on the interval (c, r) against the
+    oracle's."""
     active = np.flatnonzero(r > 0)
     G = np.zeros((len(active), len(c)))
     G[np.arange(len(active)), active] = r[active]
     with lean_nearest():
-        nn = network_of([(W.numpy(), b.numpy()) for W, b in layers[0]], layers[1])
+        nn = cora.nn.NeuralNetwork(cora.nn.onnx_network.cora_layers(steps, lambda t: t.numpy()))
         Y = nn.evaluate(cora.sets.Zonotope(c, G))
-        wire = lean_layers(layers)
+        wire = lean_layers(steps)
         L = cora.lean.evaluate_network(wire, cora.lean.Zonotope(c[:, None], G.T), "singh")
         nominal, error = L.gather()
         same_bits(test, Y.center, nominal.center, what + " c")

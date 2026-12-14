@@ -31,7 +31,6 @@
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/other/composite.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
@@ -80,14 +79,14 @@ std::string aux_activation(Activation a) {
 /// error interval.
 std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::vector<bool> &none) {
     std::vector<lean::NnGraphLayer> graph;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        const Layer &layer = nn.layers()[k];
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        const Layer &layer = nn.pairs().layers[k];
         lean::NnGraphLayer g{layer.dense(), layer.b, nn.source(k)};
         // each residual through its map's matrix, the identity without one
         for (const Residual &r : layer.residuals) {
             g.residuals.push_back({r.source, r.map ? r.map->dense() : Tensor()});
         }
-        g.activation = aux_activation(nn.activations()[k]);
+        g.activation = aux_activation(nn.pairs().activations[k]);
         g.slots = none[k] ? "none" : "all";
         graph.push_back(g);
     }
@@ -120,7 +119,7 @@ void aux_check(const std::string &what, const NeuralNetwork &nn, const Zonotope 
 /// The network with every error in a slot, every one in dr, and the first layer's alone in dr;
 /// with the record and without.
 void aux_check_all(const std::string &what, const NeuralNetwork &nn, const Zonotope &X) {
-    const std::size_t L = nn.layers().size();
+    const std::size_t L = nn.pairs().layers.size();
     std::vector<bool> first(L, false);
     first[0] = true;
     for (const bool record : {false, true}) {
@@ -176,7 +175,7 @@ NeuralNetwork aux_max_pool(oracle::Random &rnd, double scale) {
 /// The residual block's two outputs, then their max: relu(y0 - y1) plus y1 of layer 1.
 NeuralNetwork aux_block_then_pool(oracle::Random &rnd, double scale) {
     const NeuralNetwork block = aux_residual_block(rnd, scale);
-    std::vector<Layer> layers{block.layers()[0], block.layers()[1]};
+    std::vector<Layer> layers{block.pairs().layers[0], block.pairs().layers[1]};
     const Tensor zero = rnd.point(1) * 0.0;
     layers.push_back(aux_layer(aux_mat({1, -1}, 1, 2), zero));
     layers.push_back(

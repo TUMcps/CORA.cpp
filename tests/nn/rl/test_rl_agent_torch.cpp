@@ -28,8 +28,10 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/terminal.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/losses.h"
@@ -81,12 +83,12 @@ DdpgOptions aux_ddpg(const std::string &device) {
 }
 
 NeuralNetwork aux_actor(const std::string &device, uint64_t seed = 2) {
-    return rl_test::random_network({1, 16, 1}, {Activation::relu, Activation::tanh}, seed,
+    return rl_test::random_network({1, 16, 1}, {ReLU(), Tanh()}, seed,
                                    torch::TensorOptions().dtype(torch::kFloat32).device(device));
 }
 
 NeuralNetwork aux_critic(const std::string &device, uint64_t seed = 3) {
-    return rl_test::random_network({2, 32, 1}, {Activation::relu, Activation::identity}, seed,
+    return rl_test::random_network({2, 32, 1}, {ReLU()}, seed,
                                    torch::TensorOptions().dtype(torch::kFloat32).device(device));
 }
 
@@ -205,8 +207,8 @@ int main() {
             const auto target_before = agent.actor().target_network();
             const UpdateResult first = agent.update();
             check(!first.actor_updated, "TD3's actor waits for the second update");
-            check(torch::equal(to_torch(target_before.layers()[0].W),
-                               to_torch(agent.actor().target_network().layers()[0].W)),
+            check(torch::equal(to_torch(target_before.pairs().layers[0].W),
+                               to_torch(agent.actor().target_network().pairs().layers[0].W)),
                   "the targets wait with the actor");
             const std::vector<torch::Tensor> old_target = [&] {
                 std::vector<torch::Tensor> v;
@@ -217,12 +219,12 @@ int main() {
                 return v;
             }();
             const torch::Tensor old_t =
-                to_torch(agent.critic(0).target_network().layers()[0].W).clone();
+                to_torch(agent.critic(0).target_network().pairs().layers[0].W).clone();
             const UpdateResult second = agent.update();
             check(second.actor_updated, "TD3's actor updates at the second update");
             const torch::Tensor expected =
                 0.05 * agent.critic(0).module()->parameters()[0].detach() + 0.95 * old_t;
-            check((to_torch(agent.critic(0).target_network().layers()[0].W) - expected)
+            check((to_torch(agent.critic(0).target_network().pairs().layers[0].W) - expected)
                           .abs()
                           .max()
                           .item<double>() < 1e-6,

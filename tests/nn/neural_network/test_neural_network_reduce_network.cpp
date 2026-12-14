@@ -20,7 +20,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
 #include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -99,8 +98,8 @@ void reducing(const std::string &b) {
     ReduceOptions opt;
     opt.bucket_tol = {0.15};
     const ReducedNetwork R = nn.compute_reduced_network(X, opt);
-    check(aux_count(R.merged[0]) == 2 && R.net.layers()[0].W.shape()[0] == 8 &&
-              R.net.layers()[1].W.shape()[1] == 8 && R.offset_center[1].defined() &&
+    check(aux_count(R.merged[0]) == 2 && R.net.pairs().layers[0].W.shape()[0] == 8 &&
+              R.net.pairs().layers[1].W.shape()[1] == 8 && R.offset_center[1].defined() &&
               !R.offset_center[0].defined() && !R.merged[1].defined(),
           b + ": two neurons merged, the next layer keeps their range");
     check(aux_contains(nn, X, R.output), b + ": the output contains the original outputs");
@@ -115,7 +114,7 @@ void reducing(const std::string &b) {
     // a rate of 1 asks for no reduction; a rate per layer
     rated.reduction_rate = {1.0};
     const ReducedNetwork N = nn.compute_reduced_network(X, rated);
-    check(!N.merged[0].defined() && N.net.layers()[0].W.shape()[0] == 10 &&
+    check(!N.merged[0].defined() && N.net.pairs().layers[0].W.shape()[0] == 10 &&
               aux_contains(nn, X, N.output),
           b + ": a rate of 1 keeps the network");
     // dynamic buckets (the neurons' own centers, shuffled) and a tolerance per layer
@@ -143,8 +142,8 @@ void compression(const std::string &b) {
     opt.bucket_tol = {0.2};
     const ReducedNetwork R = nn.compute_reduced_network(X, opt);
     // the first layer maps the kept input back (then a ReLU, which merges the small ones again)
-    check(R.net.num_layers() == 3 && R.net.layers()[0].W.shape()[1] == 1 &&
-              R.net.layers()[0].W.shape()[0] <= 2 && aux_contains(nn, X, R.output),
+    check(R.net.pairs().layers.size() == 3 && R.net.pairs().layers[0].W.shape()[1] == 1 &&
+              R.net.pairs().layers[0].W.shape()[0] <= 2 && aux_contains(nn, X, R.output),
           b + ": the input is compressed and the output is enclosed");
     // a target rate on top of the compression
     ReduceOptions rated = opt;
@@ -184,7 +183,7 @@ void mistakes(const std::string &b) {
     {
         // a valid call without checks
         ChecksScope off(false);
-        check(nn.compute_reduced_network(X).net.num_layers() == 2,
+        check(nn.compute_reduced_network(X).net.pairs().layers.size() == 2,
               b + ": a valid call without checks");
     }
 }

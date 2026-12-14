@@ -252,8 +252,8 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   layer k reads only the pixels of its receptive field. `priv_crown_bounds` then bounds the
   crossing neurons of such a layer on *windows*: per pixel of layer k (and at most 32 of its
   channels, an entry) the layers 0..k restricted to the pixels the entry reads
-  (`Layer::conv_windows`: the same kernel on each entry's own pixel lists, a pixel outside the
-  image or the window reads 0; `Layer::gather_windows` picks the entry's channels), with each
+  (`priv_conv_windows`: the same kernel on each entry's own pixel lists, a pixel outside the
+  image or the window reads 0; `priv_gather_windows` picks the entry's channels), with each
   entry's own copies of the biases, the earlier layers' bounds, the start slopes and the interval
   (`aux_window_bounds`). The entries are the batch axis of the same `priv_backward_lower` (and of
   the same slope steps), so one pass bounds hundreds of pixels on a few thousand entries of

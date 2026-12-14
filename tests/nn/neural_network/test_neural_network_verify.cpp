@@ -35,7 +35,6 @@
 #include "cora/nn/layer/nonlinear/sign.h"
 #include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -88,7 +87,7 @@ NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes, Activatio
 /// softmax).
 NeuralNetwork aux_softmax_network(Rng &rng, double scale, bool softmax_out) {
     const NeuralNetwork front = aux_network(rng, {3, 5, 4}, Activation::relu);
-    std::vector<Layer> layers = front.layers();
+    std::vector<Layer> layers = front.pairs().layers;
     for (Layer &layer : layers) {
         layer.W = layer.W * scale;
     }
@@ -96,7 +95,7 @@ NeuralNetwork aux_softmax_network(Rng &rng, double scale, bool softmax_out) {
     if (!softmax_out) {
         // a ReLU after the softmax: its bounds' slope steps go back through the softmax
         const NeuralNetwork back = aux_network(rng, {4, 4, 2}, Activation::relu);
-        Layer first = back.layers()[0], second = back.layers()[1];
+        Layer first = back.pairs().layers[0], second = back.pairs().layers[1];
         first.source = second.source = kPrevious;
         list.insert(list.end(), {first, ReLU(), second});
     }
@@ -434,9 +433,9 @@ void backward_bit_identical(const std::string &b) {
     {
         // a product layer between two ReLU layers
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 2}, Activation::relu);
-        std::vector<Activation> acts = base.activations();
+        std::vector<Activation> acts = base.pairs().activations;
         acts[1] = Activation::product;
-        nets.emplace_back(cora::nn::detail::Pairs{}, base.layers(), acts);
+        nets.emplace_back(cora::nn::detail::Pairs{}, base.pairs().layers, acts);
     }
     nets.push_back(aux_softmax_network(rng, 1.0, false)); // a softmax: exp and reciprocal lines
     // with and without splits and given slopes: the same bits
@@ -621,9 +620,9 @@ void affine_forms(const std::string &b) {
         NeuralNetwork nn = aux_network(rng, {3, 8, 8, 2}, Activation::relu);
         if (net_i % 2 == 1) {
             // a residual: layer 1 adds layer 0's output
-            std::vector<Layer> layers = nn.layers();
+            std::vector<Layer> layers = nn.pairs().layers;
             layers[1].residuals.push_back({0, nullptr});
-            nn = NeuralNetwork(cora::nn::detail::Pairs{}, layers, nn.activations());
+            nn = NeuralNetwork(cora::nn::detail::Pairs{}, layers, nn.pairs().activations);
         }
         const ZonoNet net(nn, 3, 2, "bounds", "length");
         const Tensor x = Tensor({{0.1, -0.2, 0.3}}), r = Tensor({{0.6, 0.5, 0.7}});
@@ -792,9 +791,9 @@ void affine_bab_verdicts(const std::string &b) {
         }
         // not applicable: rows beyond the budget, a layer that is not a ReLU
         const AffineTable none = priv_affine_table(out, net, ZonoBounds{}, x, r, {}, 1);
-        std::vector<Activation> acts = nn.activations();
+        std::vector<Activation> acts = nn.pairs().activations;
         acts[0] = Activation::tanh;
-        const NeuralNetwork other(cora::nn::detail::Pairs{}, nn.layers(), acts);
+        const NeuralNetwork other(cora::nn::detail::Pairs{}, nn.pairs().layers, acts);
         const ZonoNet net_o(other, 3, 2, "bounds", "length");
         const ZonoPropagation out_o =
             net_o.forward(in.c, in.dr, in.G, x.zeros_like({1, 0}), nullptr, true);
@@ -821,9 +820,9 @@ void product_planes(const std::string &b) {
     for (int net_i = 0; net_i < 4; ++net_i) {
         // a product layer between ReLU layers
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 6, 2}, Activation::relu);
-        std::vector<Activation> acts = base.activations();
+        std::vector<Activation> acts = base.pairs().activations;
         acts[1] = Activation::product;
-        const NeuralNetwork nn(cora::nn::detail::Pairs{}, base.layers(), acts);
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, base.pairs().layers, acts);
         const ZonoNet net(nn, 3, 2, "bounds", "length");
         const Tensor x = Tensor({{0.1, -0.2, 0.3}}), r = Tensor({{0.5, 0.4, 0.5}});
         const Tensor rows = Tensor({{1.0, -0.7}, {-0.3, 1.0}});
@@ -1158,17 +1157,17 @@ void crown_bab_other_layers(const std::string &b) {
     std::vector<NeuralNetwork> nets;
     {
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 6, 2}, Activation::relu);
-        std::vector<Activation> acts = base.activations();
+        std::vector<Activation> acts = base.pairs().activations;
         acts[1] = Activation::product;
-        nets.emplace_back(cora::nn::detail::Pairs{}, base.layers(), acts);
+        nets.emplace_back(cora::nn::detail::Pairs{}, base.pairs().layers, acts);
     }
     nets.push_back(aux_softmax_network(rng, 1.0, false));
     {
         // a residual: layer 1 adds layer 0's output
         NeuralNetwork base = aux_network(rng, {3, 6, 6, 2}, Activation::relu);
-        std::vector<Layer> layers = base.layers();
+        std::vector<Layer> layers = base.pairs().layers;
         layers[1].residuals.push_back({0, nullptr});
-        nets.emplace_back(cora::nn::detail::Pairs{}, layers, base.activations());
+        nets.emplace_back(cora::nn::detail::Pairs{}, layers, base.pairs().activations);
     }
     int wrong = 0, decided = 0;
     double nodes = 0;

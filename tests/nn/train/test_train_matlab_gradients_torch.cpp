@@ -23,9 +23,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/options/objective.h"
 #include "cora/nn/train/options/set_options.h"

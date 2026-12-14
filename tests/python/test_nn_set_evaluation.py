@@ -28,25 +28,23 @@ import unittest
 
 import cora
 import numpy as np
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork, ReLU, Tanh
 
 
 def network(activation):
-    """Two inputs, a layer of three, an output of two."""
-    return network_of(
-        [
-            ([[1.0, -2.0], [0.5, 1.5], [-1.0, 1.0]], [0.1, -0.2, 0.3]),
-            ([[1.0, 1.0, -1.0], [0.5, -1.0, 2.0]], [0.0, 0.2]),
-        ],
-        [activation, "identity"],
-    )
+    """Two inputs, a layer of three with the activation (a layer object), an output of two."""
+    return NeuralNetwork([
+        Linear([[1.0, -2.0], [0.5, 1.5], [-1.0, 1.0]], [0.1, -0.2, 0.3]),
+        activation,
+        Linear([[1.0, 1.0, -1.0], [0.5, -1.0, 2.0]], [0.0, 0.2]),
+    ])
 
 
 # the three operations
 class SetEvaluation(unittest.TestCase):
     def test_taylm_contains_the_outputs(self):
         # the interval of the inputs as models, and the models of the outputs
-        nn = network("tanh")
+        nn = network(Tanh())
         x = cora.sets.Taylm.from_interval(cora.sets.Interval(np.array([-1.0, -1.0]), np.array([1.0, 1.0])))
         y = nn.evaluate_taylm(x, poly_method="regression", orders=[[2], None])
         for a in np.linspace(-1, 1, 5):
@@ -58,7 +56,7 @@ class SetEvaluation(unittest.TestCase):
 
     # the outputs of points of a constrained set lie in the output set
     def test_con_zonotope_contains_the_outputs(self):
-        nn = network("relu")
+        nn = network(ReLU())
         c = np.array([0.2, -0.1])
         G = np.array([[1.0, 0.5], [-0.5, 1.0], [0.3, 0.2]])
         X = cora.sets.ConZonotope(c, G, np.array([[1.0, 1.0, 0.0]]), np.array([0.5]))
@@ -84,7 +82,7 @@ class SetEvaluation(unittest.TestCase):
 
     # the gradients of a loss at batched zonotopes, a random network, drawn weights and a cast
     def test_batch_backprop_and_utilities(self):
-        nn = cora.nn.NeuralNetwork.random(inputs=3, outputs=2, layers=2, hidden=4, activation="tanh")
+        nn = cora.nn.NeuralNetwork.random(inputs=3, outputs=2, layers=2, hidden=4, activation=cora.nn.Tanh())
         self.assertEqual(len(nn.order_pattern()), 2)
         c = np.array([[0.1, -0.2, 0.3]])
         G = 0.05 * np.ones((1, 3, 3))

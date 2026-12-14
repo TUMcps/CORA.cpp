@@ -26,7 +26,6 @@
 #include "cora/global/oracle/taylm.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/taylm/taylm.h"
 #include "oracle_testing.h"
@@ -83,9 +82,9 @@ NeuralNetwork aux_random_network(oracle::Random &rnd, const std::vector<int64_t>
 std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn,
                                            const std::vector<std::vector<int>> &orders) {
     std::vector<lean::NnLayer> layers;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        layers.push_back(lean::NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
-        const Activation a = nn.activations()[k];
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        layers.push_back(lean::NnLayer::linear(nn.pairs().layers[k].W, nn.pairs().layers[k].b));
+        const Activation a = nn.pairs().activations[k];
         if (a == Activation::identity) {
             continue;
         }

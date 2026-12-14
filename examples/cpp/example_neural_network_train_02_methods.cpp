@@ -29,7 +29,6 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/gowal_options.h"
 #include "cora/nn/train/options/madry_options.h"
 #include "cora/nn/train/options/method_options.h"

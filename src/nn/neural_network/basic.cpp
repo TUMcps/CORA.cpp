@@ -31,7 +31,7 @@ namespace cora::nn {
 
 /// Whether every layer is a matrix (the set operations other than verify need that).
 bool NeuralNetwork::is_dense() const {
-    for (const Layer &layer : layers_) {
+    for (const Layer &layer : pairs_.layers) {
         if (layer.plan) {
             return false;
         }
@@ -49,8 +49,8 @@ bool NeuralNetwork::is_dense() const {
 /// Whether every layer reads the layer before only (the set operations other than verify and the
 /// points need that).
 bool NeuralNetwork::is_chain() const {
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        if (layers_[k].source != int64_t(k) - 1 || !layers_[k].residuals.empty()) {
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        if (pairs_.layers[k].source != int64_t(k) - 1 || !pairs_.layers[k].residuals.empty()) {
             return false;
         }
     }
@@ -65,7 +65,7 @@ bool NeuralNetwork::is_chain() const {
 // Reviewed:      ---
 
 /// The output layer k reads: the index of a layer, -1 for the network's input.
-int64_t NeuralNetwork::source(std::size_t k) const { return layers_[k].source; }
+int64_t NeuralNetwork::source(std::size_t k) const { return pairs_.layers[k].source; }
 
 
 // =======================================  num_neurons  ====================================== //
@@ -77,11 +77,11 @@ int64_t NeuralNetwork::source(std::size_t k) const { return layers_[k].source; }
 /// The number of neurons in front of each layer and after the last, (num_layers + 1) entries.
 std::vector<int64_t> NeuralNetwork::num_neurons() const {
     std::vector<int64_t> n;
-    n.reserve(layers_.size() + 1);
-    for (const Layer &layer : layers_) {
+    n.reserve(pairs_.layers.size() + 1);
+    for (const Layer &layer : pairs_.layers) {
         n.push_back(layer.inputs());
     }
-    n.push_back(layers_.back().outputs());
+    n.push_back(pairs_.layers.back().outputs());
     return n;
 }
 
@@ -98,7 +98,7 @@ int64_t NeuralNetwork::num_params() const {
         CORA_FAIL(Error::not_supported, std::string("only dense layers keep their parameters"));
     }
     return std::accumulate(
-        layers_.begin(), layers_.end(), int64_t(0),
+        pairs_.layers.begin(), pairs_.layers.end(), int64_t(0),
         [](int64_t sum, const Layer &l) { return sum + l.W.numel() + l.b.numel(); });
 }
 

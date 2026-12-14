@@ -78,7 +78,7 @@ start = time.time()
 trained, loss = net.train(x, t, method="set", loss="softmax+log", noise=0.03, tau=0.02, device=device,
                           optim=OptimizerOptions.adam(0.01), max_epoch=30, mini_batch_size=50)
 print(f"device {device}: final loss {loss['train'][-1]:.4f} in {time.time() - start:.1f}s, "
-      f"the network is on {trained.layers[0][0].device}")
+      f"the network is on {trained.layers[0].W.device}")
 
 # example completed
 

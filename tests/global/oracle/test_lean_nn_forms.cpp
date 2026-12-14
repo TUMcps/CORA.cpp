@@ -35,8 +35,8 @@
 #include "cora/nn/layer/nonlinear/group_sort.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
+#include "nn/neural_network/private/priv_merge_buckets.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -153,7 +153,7 @@ int main() {
             {Activation::sigmoid, "sigmoid"},
             {Activation::tanh, "tanh"}};
         for (const auto &[a, kind] : kinds) {
-            const std::vector<double> mine = NeuralNetwork::merge_buckets(a);
+            const std::vector<double> mine = priv_merge_buckets(a);
             oracle::check("mergeBuckets " + kind, Tensor::from_data(mine, {int64_t(mine.size())}),
                           lean::merge_buckets(kind));
         }
@@ -202,13 +202,14 @@ int main() {
             const NeuralNetwork mine = nn.normal_form();
             const std::vector<lean::NnDense> theirs = lean::normal_form(nn);
             const std::string what = "normalForm " + std::to_string(t);
-            oracle::check(what + " layers", mine.num_layers(), int64_t(theirs.size()));
+            oracle::check(what + " layers", int64_t(mine.pairs().layers.size()),
+                          int64_t(theirs.size()));
             // each fused layer and the name of its activation
-            for (std::size_t k = 0; k < theirs.size() && int64_t(k) < mine.num_layers(); ++k) {
+            for (std::size_t k = 0; k < theirs.size() && k < mine.pairs().layers.size(); ++k) {
                 const std::string at = what + " layer " + std::to_string(k);
-                oracle::check(at + " W", mine.layers()[k].W, theirs[k].W);
-                oracle::check(at + " b", mine.layers()[k].b, theirs[k].b);
-                const Activation a = mine.activations()[k];
+                oracle::check(at + " W", mine.pairs().layers[k].W, theirs[k].W);
+                oracle::check(at + " b", mine.pairs().layers[k].b, theirs[k].b);
+                const Activation a = mine.pairs().activations[k];
                 const std::string name = a == relu                  ? "relu"
                                          : a == Activation::sigmoid ? "sigmoid"
                                          : a == Activation::tanh    ? "tanh"

@@ -59,7 +59,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -83,12 +82,12 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
                                                  const Tensor &u) {
     std::vector<std::pair<Tensor, Tensor>> pre;
     Tensor lo = l, hi = u;
-    for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        const Layer &layer = nn.layers()[k];
+    for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+        const Layer &layer = nn.pairs().layers[k];
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layer.rows(mid) + layer.b, r = layer.abs_rows(rad);
         pre.emplace_back(c - r, c + r);
-        std::tie(lo, hi) = priv_activation_box(nn.activations()[k], c - r, c + r);
+        std::tie(lo, hi) = priv_activation_box(nn.pairs().activations[k], c - r, c + r);
     }
     return pre;
 }
@@ -125,12 +124,12 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
         aux_check_inputs(l, u, nn, gl, gu, weights);
     }
 
-    const std::size_t K = nn.layers().size();
+    const std::size_t K = nn.pairs().layers.size();
     // the intervals of the pre-activations, and of each layer's input
     const auto pre = aux_boxes(nn, l, u);
     std::vector<std::pair<Tensor, Tensor>> in{{l, u}};
     for (std::size_t k = 0; k + 1 < K && weights; ++k) {
-        in.push_back(priv_activation_box(nn.activations()[k], pre[k].first, pre[k].second));
+        in.push_back(priv_activation_box(nn.pairs().activations[k], pre[k].first, pre[k].second));
     }
     if (weights) {
         weights->W.assign(K, Tensor());
@@ -139,21 +138,21 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
     Tensor lo = gl, hi = gu;
     for (std::size_t k = K; k-- > 0;) {
         // the activation: the derivative at the lower (upper) end scales the lower (upper) bound
-        const Activation act = nn.activations()[k];
+        const Activation act = nn.pairs().activations[k];
         lo = priv_slope_times_t(act, priv_derivative(act, pre[k].first), lo);
         hi = priv_slope_times_t(act, priv_derivative(act, pre[k].second), hi);
         // the weights: (gu + gl) mu^T + (gu - gl) r^T .* sign(W), and the bias sum (gu + gl)
         if (weights) {
             const Tensor mu = (in[k].first + in[k].second) * 0.5,
                          r = (in[k].second - in[k].first) * 0.5;
-            const Tensor sign_w = nn.layers()[k].W.sign();
+            const Tensor sign_w = nn.pairs().layers[k].W.sign();
             weights->W[k] = (hi + lo).matrix_transpose().matmul(mu) +
                             (hi - lo).matrix_transpose().matmul(r).multiply(sign_w);
             weights->b[k] = (hi + lo).sum(0);
         }
         // the affine map of the layer: W^T the middle of the bounds, |W|^T the radius
-        const Tensor mid = nn.layers()[k].rows_t((hi + lo) * 0.5);
-        const Tensor rad = nn.layers()[k].abs_rows_t((hi - lo) * 0.5);
+        const Tensor mid = nn.pairs().layers[k].rows_t((hi + lo) * 0.5);
+        const Tensor rad = nn.pairs().layers[k].abs_rows_t((hi - lo) * 0.5);
         lo = mid - rad;
         hi = mid + rad;
     }
@@ -247,20 +246,21 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
     // 2. the input of the first layer
     Tensor h = x;
     // 3. the layers in turn
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        pre.push_back(layers_[k].rows(h) + layers_[k].b);
-        h = activations_[k] == Activation::group_sort
-                ? priv_group_sort(pre.back(), layers_[k].group_size)
-                : priv_apply(activations_[k], pre.back());
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        pre.push_back(pairs_.layers[k].rows(h) + pairs_.layers[k].b);
+        h = pairs_.activations[k] == Activation::group_sort
+                ? priv_group_sort(pre.back(), pairs_.layers[k].group_size)
+                : priv_apply(pairs_.activations[k], pre.back());
     }
     // 4. the reverse pass: the derivative of the activation, then W^T
     Tensor g = grad_out;
     // 5. the layers in reverse
-    for (std::size_t k = layers_.size(); k-- > 0;) {
-        g = activations_[k] == Activation::group_sort
-                ? priv_group_sort_t(pre[k], g, layers_[k].group_size)
-                : priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k]), g);
-        g = layers_[k].rows_t(g);
+    for (std::size_t k = pairs_.layers.size(); k-- > 0;) {
+        g = pairs_.activations[k] == Activation::group_sort
+                ? priv_group_sort_t(pre[k], g, pairs_.layers[k].group_size)
+                : priv_slope_times_t(pairs_.activations[k],
+                                     priv_derivative(pairs_.activations[k], pre[k]), g);
+        g = pairs_.layers[k].rows_t(g);
     }
     // 6. the gradient at the input
     return g;
@@ -290,17 +290,17 @@ std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> boun
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, layers_, i, bounds);
+        aux_check_inputs(*this, pairs_.layers, i, bounds);
     }
 
     // 1. the layer, as an index
     const std::size_t first = std::size_t(i);
     // 2. no activation or no bounds: nothing to propagate
-    if (activations_[first] == Activation::identity || !aux_has_bounds(bounds[first])) {
+    if (pairs_.activations[first] == Activation::identity || !aux_has_bounds(bounds[first])) {
         return bounds;
     }
     // 3. the bounds after the activation, through the layers up to the next activation
-    return aux_propagate(layers_, activations_, std::move(bounds), first);
+    return aux_propagate(pairs_.layers, pairs_.activations, std::move(bounds), first);
 }
 
 } // namespace cora::nn

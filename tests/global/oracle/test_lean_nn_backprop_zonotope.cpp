@@ -27,7 +27,6 @@
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "oracle_testing.h"
@@ -77,10 +76,10 @@ std::pair<std::vector<Tensor>, int64_t> aux_slopes(const NeuralNetwork &nn, cons
     const ZonoNet net = priv_batch_net(nn, G.shape()[0], ZonotopeBatchOptions{});
     const ZonoPropagation out =
         net.forward(c.expand_dims(0), Tensor(), G.expand_dims(0), Tensor(), nullptr, true);
-    std::vector<Tensor> slopes(nn.layers().size());
+    std::vector<Tensor> slopes(nn.pairs().layers.size());
     std::size_t next = 0;
     for (std::size_t k = 0; k < slopes.size(); ++k) {
-        if (nn.activations()[k] != Activation::relu) {
+        if (nn.pairs().activations[k] != Activation::relu) {
             continue;
         }
         const ZonoLayerRecord &rec = out.layers[next++];

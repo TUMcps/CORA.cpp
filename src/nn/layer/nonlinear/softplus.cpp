@@ -38,7 +38,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/elementwise_affine.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cmath>
 #include <cstdint>

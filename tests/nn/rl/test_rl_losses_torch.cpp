@@ -30,8 +30,10 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/losses.h"
 #include "cora/nn/rl/options/actor_options.h"
 #include "cora/nn/rl/options/critic_options.h"
@@ -115,12 +117,11 @@ struct Problem {
 Problem aux_problem(const std::string &device) {
     const auto options = torch::TensorOptions().dtype(torch::kDouble).device(device);
     // the problem: networks and one batch
-    Problem p{
-        rl_test::random_network({2, 6, 1}, {Activation::relu, Activation::tanh}, 3, options),
-        rl_test::random_network({3, 6, 1}, {Activation::relu, Activation::identity}, 4, options),
-        {},
-        {},
-        {}};
+    Problem p{rl_test::random_network({2, 6, 1}, {ReLU(), Tanh()}, 3, options),
+              rl_test::random_network({3, 6, 1}, {ReLU()}, 4, options),
+              {},
+              {},
+              {}};
     torch::Generator g = torch::make_generator<torch::CPUGeneratorImpl>(5);
     const int64_t B = 5;
     p.batch.state = torch::rand({B, 2}, g, torch::kDouble).to(options);
@@ -157,8 +158,7 @@ int main() {
             Problem p = aux_problem(device);
             // a soft update moves the target toward the source
             NeuralNetworkModule source(p.critic_nn);
-            NeuralNetworkModule target(rl_test::random_network(
-                {3, 6, 1}, {Activation::relu, Activation::identity}, 11, options));
+            NeuralNetworkModule target(rl_test::random_network({3, 6, 1}, {ReLU()}, 11, options));
             const std::vector<torch::Tensor> before = target->parameters(),
                                              from = source->parameters();
             std::vector<torch::Tensor> old;

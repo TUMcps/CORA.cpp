@@ -38,13 +38,13 @@ except ImportError:  # the VNN-COMP front end needs onnx, onnxruntime and torch
     raise unittest.SkipTest("needs onnx, onnxruntime and torch") from None
 
 import cora
-from cora.nn.lowered import network_of
 
 
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-from cora.nn.onnx_network import OnnxNetwork, _constant_matrix
+from cora.nn import NeuralNetwork
+from cora.nn.onnx_network import OnnxNetwork, _constant_matrix, cora_layers
 
 
 class TorchRun(unittest.TestCase):
@@ -83,10 +83,10 @@ class Lowering(unittest.TestCase):
     def test_activations_and_weights(self):
         # the chain of the MLP: relu, sigmoid, tanh, identity; the Gemm's weights exactly
         m = mlp()
-        layers, _ = OnnxNetwork(m).dense_layers()
-        self.assertEqual(layers[1], ["relu", "sigmoid", "tanh", "identity"])
+        steps, _ = OnnxNetwork(m).dense_layers()
+        self.assertEqual(kinds(steps), ["dense", "relu", "dense", "sigmoid", "dense", "tanh", "dense"])
         W2 = numpy_helper.to_array(m.graph.initializer[3])
-        self.assertTrue(np.array_equal(layers[0][1][0].numpy(), W2.astype(np.float64)))
+        self.assertTrue(np.array_equal(steps[2][0].numpy(), W2.astype(np.float64)))
 
     def test_neural_network_evaluates_like_the_graph(self):
         # the cora.nn.NeuralNetwork of the chain at points
@@ -107,14 +107,13 @@ class Lowering(unittest.TestCase):
     def test_convolutions_lower_layer_by_layer(self):
         # with a Conv the layers are conv2d and gather dicts, never a matrix of the convolution
         net = OnnxNetwork(conv_net(), dtype=torch.float64)
-        lowered, why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
-        kinds = [next(iter(layer)) if isinstance(layer, dict) else "dense" for layer in lowered[0]]
-        self.assertIn("conv2d", kinds)
-        self.assertIn("gather", kinds)
+        self.assertIn("conv2d", kinds(steps))
+        self.assertIn("gather", kinds(steps))
         x = RNG.uniform(-1, 1, (9, net.num_inputs))
         np.testing.assert_allclose(
-            structured_rows(*lowered, x), net(torch.from_numpy(x)).numpy(), rtol=1e-12, atol=1e-12
+            structured_rows(steps, x), net(torch.from_numpy(x)).numpy(), rtol=1e-12, atol=1e-12
         )
 
     def test_residual_graphs(self):
@@ -123,15 +122,16 @@ class Lowering(unittest.TestCase):
             net = OnnxNetwork(m, dtype=torch.float64)
             nn, why = net.to_neural_network()
             self.assertIsNone(why)
-            (layers, _), _ = net.layers()
-            self.assertEqual(sum(1 for la in layers if la.get("residuals")), residuals)
+            steps, _ = net.layers()
+            self.assertEqual(sum(1 for la in maps(steps) if la.get("residuals")), residuals)
             x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
             np.testing.assert_allclose(
                 np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12, atol=1e-12
             )
         # the block's batch norms are folded into its convolutions: conv, conv + shortcut, gemm
-        (layers, acts), _ = OnnxNetwork(resnet_block()).layers()
-        self.assertEqual(acts, ["relu", "relu", "identity"])
+        steps, _ = OnnxNetwork(resnet_block()).layers()
+        self.assertEqual(kinds(steps)[1::2], ["relu", "relu"])
+        layers = maps(steps)
         self.assertTrue(all("conv2d" in la for la in layers[:2]))
         self.assertIn("conv2d", layers[1]["residuals"][0]["map"])
 
@@ -145,8 +145,8 @@ class Lowering(unittest.TestCase):
             np.testing.assert_allclose(
                 np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12, atol=1e-12
             )
-        (layers, acts), _ = OnnxNetwork(product_net()).layers()
-        self.assertIn("product", acts)
+        steps, _ = OnnxNetwork(product_net()).layers()
+        self.assertIn("product", steps)
 
     def test_features_and_branches(self):
         # a batch norm of features (CNN-7), and a slice of the input concatenated with a branch
@@ -159,8 +159,9 @@ class Lowering(unittest.TestCase):
                 np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12, atol=1e-12
             )
         # the batch norm folds into the Gemm before it: conv, gemm, gemm
-        (layers, acts), _ = OnnxNetwork(cnn7_net()).layers()
-        self.assertEqual(acts, ["relu", "relu", "identity"])
+        steps, _ = OnnxNetwork(cnn7_net()).layers()
+        self.assertEqual(kinds(steps)[1::2], ["relu", "relu"])
+        self.assertEqual(len(maps(steps)), 3)
 
     def test_max_pools(self):
         # the pairwise max pools equal the graph (2 x 2; an odd 3 x 3 of stride 2, two channels)
@@ -194,8 +195,8 @@ class Lowering(unittest.TestCase):
                 "import resource, sys; from cora.nn.onnx_network import OnnxNetwork as N; "
                 "net = N.load(sys.argv[1]); peak = lambda: resource.getrusage("
                 "resource.RUSAGE_SELF).ru_maxrss / 1024; before = peak(); "
-                "(layers, _), _ = net.layers(); import numpy as np; "
-                "np.save(sys.argv[2], layers[-1]['W'].numpy()); print(peak() - before)"
+                "steps, _ = net.layers(); import numpy as np; "
+                "np.save(sys.argv[2], steps[-1]['W'].numpy()); print(peak() - before)"
             )
             out = os.path.join(tmp, "W.npy")
             env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path), OMP_NUM_THREADS="2")
@@ -209,13 +210,14 @@ class Lowering(unittest.TestCase):
         # a Gemm (alpha, B as is) and a MatMul after a convolution: their weights, bit for bit
         m = conv_gemm_matmul_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        (layers, acts), why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
         W1, W2 = (numpy_helper.to_array(m.graph.initializer[k]) for k in (2, 4))
+        layers = maps(steps)
         self.assertTrue(np.array_equal(layers[-2]["W"].numpy(), 0.5 * W1.astype(np.float64).T))
         self.assertTrue(np.array_equal(layers[-1]["W"].numpy(), W2.astype(np.float64).T))
         x = torch.as_tensor(RNG.uniform(-1, 1, (4, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(network_of(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(network(steps).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
         # a transA, a non-finite weight and a batch of rows keep the unit vectors
         B = torch.ones(3, 2, dtype=torch.float64)
@@ -242,37 +244,37 @@ class Lowering(unittest.TestCase):
         lo[n:] = hi[n:] = RNG.uniform(-2, 2, n)
         folded = net.fold_fixed_inputs(lo, hi)
         self.assertEqual(folded.op_types(), {"Slice", "Relu", "Mul"})
-        (layers, acts), why = folded.layers()
+        steps, why = folded.layers()
         self.assertIsNone(why)
-        self.assertTrue(any(isinstance(la, dict) and "scale" in la for la in layers))
+        self.assertTrue(any(isinstance(la, dict) and "scale" in la for la in steps))
         x = torch.as_tensor(np.concatenate([RNG.uniform(-1, 1, (3, n)), np.tile(lo[n:], (3, 1))], 1))
-        np.testing.assert_allclose(np.asarray(network_of(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(network(steps).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
 
     def test_relu_pairs_merge(self):
         # ReluSplitter's split layer merged: the base network's weights, equal to the graph
         m, base = split_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        (layers, acts), why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
         self.assertEqual(net.merged_relu_pairs, 3)
-        self.assertEqual(acts, ["relu", "identity"])
-        (base_layers, _), _ = OnnxNetwork(base, dtype=torch.float64).layers()
-        self.assertTrue(torch.equal(layers[0][0], base_layers[0][0]))
-        np.testing.assert_allclose(layers[0][1].numpy(), base_layers[0][1].numpy(), atol=1e-6)
+        self.assertEqual(kinds(steps), ["dense", "relu", "dense"])
+        base_steps, _ = OnnxNetwork(base, dtype=torch.float64).layers()
+        self.assertTrue(torch.equal(steps[0][0], base_steps[0][0]))
+        np.testing.assert_allclose(steps[0][1].numpy(), base_steps[0][1].numpy(), atol=1e-6)
         x = RNG.uniform(-3, 3, (200, 4))
-        np.testing.assert_allclose(dense_rows((layers, acts), x),
+        np.testing.assert_allclose(dense_rows(steps, x),
                                    net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
-        np.testing.assert_allclose(dense_rows((layers, acts), x),
+        np.testing.assert_allclose(dense_rows(steps, x),
                                    onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5, atol=1e-5)
         # a pair read through columns that are not opposite, or a neuron without a partner: kept
         for broken in ("column", "row"):
             m, _ = split_net(broken)
             net = OnnxNetwork(m, dtype=torch.float64)
-            (layers, acts), _ = net.layers()
+            steps, _ = net.layers()
             self.assertEqual(net.merged_relu_pairs, 0, broken)
-            self.assertEqual(len(layers), 3, broken)
-            np.testing.assert_allclose(dense_rows((layers, acts), x),
+            self.assertEqual(len(maps(steps)), 3, broken)
+            np.testing.assert_allclose(dense_rows(steps, x),
                                        net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
 
     def test_floor_and_pow(self):
@@ -289,19 +291,19 @@ class Lowering(unittest.TestCase):
         init = {"W": weight(3, 2) * 4, "b": weight(3), "tau": np.array(tau), "two": np.array(2.0, np.float32)}
         m = model(nodes, [("x", [1, 2])], [("y", [1, 3])], init)
         net = OnnxNetwork(m, dtype=torch.float64)
-        (layers, acts), why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
-        self.assertIn("floor", acts)
-        self.assertIn("square", acts)
+        self.assertIn("floor", steps)
+        self.assertIn("square", steps)
         x = torch.as_tensor(RNG.uniform(-3, 3, (20, 2)))
-        np.testing.assert_allclose(np.asarray(network_of(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(network(steps).evaluate(x)),
                                    net(x).numpy(), rtol=1e-9, atol=1e-9)
         # Pow(x, 3) a cube layer; Pow of another exponent runs, but does not lower
         init["two"] = np.array(3.0, np.float32)
         cube = OnnxNetwork(model(nodes, [("x", [1, 2])], [("y", [1, 3])], init), dtype=torch.float64)
-        (layers, acts), _ = cube.layers()
-        self.assertIn("cube", acts)
-        np.testing.assert_allclose(np.asarray(network_of(layers, acts).evaluate(x)),
+        steps, _ = cube.layers()
+        self.assertIn("cube", steps)
+        np.testing.assert_allclose(np.asarray(network(steps).evaluate(x)),
                                    net(x).numpy() ** 1.5, rtol=1e-9, atol=1e-9)
         init["two"] = np.array(1.5, np.float32)
         other = OnnxNetwork(model(nodes, [("x", [1, 2])], [("y", [1, 3])], init), dtype=torch.float64)
@@ -312,16 +314,16 @@ class Lowering(unittest.TestCase):
         # a binarized network: sign layers; its output Softmax dropped, the logits equal the graph's
         m = sign_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        (whole, kept), _ = net.layers()  # the Softmax kept: exp and 1 / sum, like the graph
-        self.assertEqual(kept[-2:], ["exp", "reciprocal"])
+        whole, _ = net.layers()  # the Softmax kept: exp and 1 / sum, like the graph
+        self.assertEqual([s for s in whole if isinstance(s, str)][-2:], ["exp", "reciprocal"])
         x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(network_of(whole, kept).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(network(whole).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
-        (layers, acts), why = net.layers(drop_output_softmax=True)
+        steps, why = net.layers(drop_output_softmax=True)
         self.assertIsNone(why)
         self.assertTrue(net.dropped_softmax)
-        self.assertEqual(acts.count("sign"), 2)
-        nn = network_of(layers, acts)
+        self.assertEqual(steps.count("sign"), 2)
+        nn = network(steps)
         x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
         logits = torch.softmax(torch.as_tensor(np.asarray(nn.evaluate(x))), -1)
         np.testing.assert_allclose(logits.numpy(), net(x).numpy(), rtol=1e-12, atol=1e-12)
@@ -344,8 +346,8 @@ class Lowering(unittest.TestCase):
         np.testing.assert_allclose(
             np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-10, atol=1e-12
         )
-        (_, acts), _ = OnnxNetwork(attention_net()).layers()
-        self.assertEqual([a for a in acts if a != "identity"],
+        steps, _ = OnnxNetwork(attention_net()).layers()
+        self.assertEqual([s for s in steps if isinstance(s, str)],
                          ["product", "exp", "reciprocal", "product"])
         # verify on its enclosure: a sampled violation is never unsat
         x = RNG.uniform(-1, 1, (4000, net.num_inputs))
@@ -387,15 +389,15 @@ class Lowering(unittest.TestCase):
         # pensieve_parallel's input without a batch axis and relu^3 / sum relu^3; x / (relu + 1)
         for m in (pensieve_parallel_net(), quotient_net()):
             net = OnnxNetwork(m, dtype=torch.float64)
-            (layers, acts), why = net.layers()
+            steps, why = net.layers()
             self.assertIsNone(why)
-            self.assertIn("inverse", acts)
+            self.assertIn("inverse", steps)
             x = RNG.uniform(0.1, 1, (6, net.num_inputs))
             expected = onnxruntime_rows(m, x.astype(np.float32))
-            got = np.asarray(network_of(layers, acts).evaluate(torch.as_tensor(x)))
+            got = np.asarray(network(steps).evaluate(torch.as_tensor(x)))
             np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
             np.testing.assert_allclose(got, expected, rtol=1e-5, atol=1e-5)
-        self.assertIn("cube", OnnxNetwork(pensieve_parallel_net()).layers()[0][1])
+        self.assertIn("cube", OnnxNetwork(pensieve_parallel_net()).layers()[0])
         # an input without a batch axis read by another operator does not lower
         bad = pensieve_parallel_net(reshape=False)
         self.assertIn("without a batch axis", OnnxNetwork(bad).layers()[1])
@@ -404,11 +406,11 @@ class Lowering(unittest.TestCase):
         # ml4acopf's power flows: v_i v_j cos(t_i - t_j), sin of the same; Where, Expand on constants
         m = trig_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        (layers, acts), why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
-        self.assertTrue({"sin", "cos", "product"} <= set(acts))
+        self.assertTrue({"sin", "cos", "product"} <= {s for s in steps if isinstance(s, str)})
         x = RNG.uniform(-1, 1, (6, net.num_inputs))
-        got = np.asarray(network_of(layers, acts).evaluate(torch.as_tensor(x)))
+        got = np.asarray(network(steps).evaluate(torch.as_tensor(x)))
         np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
         np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
                                    atol=1e-5)
@@ -433,10 +435,10 @@ class Lowering(unittest.TestCase):
 
         conv, _ = OnnxNetwork(conv_net()).layers()
         dense, _ = OnnxNetwork(mlp()).layers()
-        self.assertEqual(choose_backend(conv[0]), "torch")
-        self.assertEqual(choose_backend(dense[0]), "eigen")
-        self.assertEqual(choose_backend(dense[0], "cuda:0"), "torch")
-        self.assertEqual(choose_backend(dense[0], "cpu", ["relu", "product"]), "torch")
+        self.assertEqual(choose_backend(conv), "torch")
+        self.assertEqual(choose_backend(dense), "eigen")
+        self.assertEqual(choose_backend(dense, "cuda:0"), "torch")
+        self.assertEqual(choose_backend(dense + ["product"], "cpu"), "torch")
 
     def test_size_cap(self):
         # max_elements refuses unit-vector batches beyond it
@@ -477,10 +479,10 @@ class Gaps(unittest.TestCase):
         # cctsdb's flat input: a Slice reshaped to an image, a Slice and a Gather of the rest
         m = flat_input_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        (layers, acts), why = net.layers()
+        steps, why = net.layers()
         self.assertIsNone(why)
         x = RNG.uniform(-1, 1, (6, net.num_inputs))
-        got = np.asarray(network_of(layers, acts).evaluate(torch.as_tensor(x)))
+        got = np.asarray(network(steps).evaluate(torch.as_tensor(x)))
         np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
         np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
                                    atol=1e-5)
@@ -494,8 +496,8 @@ class Gaps(unittest.TestCase):
             net = OnnxNetwork(m, dtype=torch.float64)
             nn, why = net.to_neural_network()
             self.assertIsNone(why)
-            (_, acts), _ = net.layers()
-            self.assertEqual(acts.count("relu"), 2)
+            steps, _ = net.layers()
+            self.assertEqual(steps.count("relu"), 2)
             x = torch.as_tensor(RNG.uniform(-2, 2, (7, net.num_inputs)))
             np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12,
                                        atol=1e-12)
@@ -567,11 +569,11 @@ class Gaps(unittest.TestCase):
         # mscn_2048d's wide sets: a MatMul of rows as a 1 x 1 convolution, equal to the graph
         m = rows_net()
         net = OnnxNetwork(m, dtype=torch.float64)
-        layers, acts = net._lower_structured()
-        self.assertEqual(sum(1 for la in layers if "conv2d" in la), 1)
-        self.assertFalse(any("W" in la and la["W"].numel() > 2**23 for la in layers))
+        steps = net._lower_structured()
+        self.assertEqual(sum(1 for la in maps(steps) if "conv2d" in la), 1)
+        self.assertFalse(any("W" in la and la["W"].numel() > 2**23 for la in maps(steps)))
         x = torch.as_tensor(RNG.uniform(-1, 1, (3, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(network_of(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(network(steps).evaluate(x)),
                                    net(x).numpy(), rtol=1e-10, atol=1e-10)
 
     def test_text_is_no_model(self):
@@ -628,13 +630,29 @@ def onnxruntime_rows(m, x):
     ])
 
 
-def dense_rows(layers, x):
-    """The lowered layers on the rows x in float64."""
+def dense_rows(steps, x):
+    """The steps of a dense chain (OnnxNetwork.layers) on the rows x in float64."""
     h = torch.as_tensor(x, dtype=torch.float64)
-    act = {"relu": torch.relu, "sigmoid": torch.sigmoid, "tanh": torch.tanh, "identity": lambda t: t}
-    for (W, b), a in zip(*layers, strict=True):
-        h = act[a](h @ W.T + b)
+    act = {"relu": torch.relu, "sigmoid": torch.sigmoid, "tanh": torch.tanh}
+    for step in steps:
+        h = act[step](h) if isinstance(step, str) else h @ step[0].T + step[1]
     return h.numpy()
+
+
+def maps(steps):
+    """The linear layers of the steps (OnnxNetwork.layers), their specs."""
+    return [step for step in steps if not isinstance(step, str)]
+
+
+def kinds(steps):
+    """Each step's kind: a dense pair "dense", a dict its first key, an activation its name."""
+    return [step if isinstance(step, str) else next(iter(step)) if isinstance(step, dict) else
+            "dense" for step in steps]
+
+
+def network(steps):
+    """The cora.nn.NeuralNetwork of the steps (OnnxNetwork.layers)."""
+    return NeuralNetwork(cora_layers(steps))
 
 
 def split_net(broken=""):
@@ -699,15 +717,17 @@ def mlp():
     return model(nodes, [("x", [1, 1, 1, 5])], [("y", [1, 3])], init)
 
 
-def structured_rows(layers, activations, x):
-    """The layers of OnnxNetwork.layers on the rows x, by torch (the reference)."""
+def structured_rows(steps, x):
+    """The steps of OnnxNetwork.layers on the rows x, by torch (the reference)."""
     import torch.nn.functional as F
 
     h = torch.as_tensor(x, dtype=torch.float64)
     acts = {"relu": torch.relu, "sigmoid": torch.sigmoid, "tanh": torch.tanh}
-    for layer, act in zip(layers, activations, strict=True):
-        # a dense layer, a gather, a ConvTranspose or a convolution
-        if not isinstance(layer, dict):
+    for layer in steps:
+        # an activation, a dense layer, a gather, a ConvTranspose or a convolution
+        if isinstance(layer, str):
+            h = acts[layer](h) if layer in acts else h
+        elif not isinstance(layer, dict):
             h = h @ layer[0].T + layer[1]
         elif "W" in layer:
             h = h @ layer["W"].T + layer["bias"]
@@ -738,7 +758,6 @@ def structured_rows(layers, activations, x):
                 z, layer["conv2d"], stride=layer["stride"], dilation=layer["dilation"], groups=layer["groups"]
             )
             h = z.reshape(h.shape[0], -1) + layer["bias"]
-        h = acts[act](h) if act in acts else h
     return h.numpy()
 
 

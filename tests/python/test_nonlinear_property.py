@@ -22,7 +22,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs numpy and vnnlib") from None
 
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork
 from cora.nn.nonlinear_property import NonlinearProperty, branch_and_bound, float32_error
 
 
@@ -63,46 +63,49 @@ class Float32Error(unittest.TestCase):
         sizes = [3, 32, 32, 2]
         layers = [(rng.standard_normal((b, a)) * 3, rng.standard_normal(b)) for a, b in
                   zip(sizes[:-1], sizes[1:], strict=True)]
-        acts = ["relu", "relu", "identity"]
+        steps = [layers[0], "relu", layers[1], "relu", layers[2]]
         # the network in float64 and in float32 on float32 points
         x = rng.uniform(-10, 10, (2000, 3)).astype(np.float32).astype(np.float64)
         exact, single = x, x.astype(np.float32)
-        for (W, b), act in zip(layers, acts, strict=True):
+        for step in steps:
+            if step == "relu":
+                exact, single = np.maximum(exact, 0), np.maximum(single, 0)
+                continue
+            W, b = step
             exact = exact @ W.T + b
             single = single @ W.T.astype(np.float32) + b.astype(np.float32)
-            if act == "relu":
-                exact, single = np.maximum(exact, 0), np.maximum(single, 0)
-        bound = float32_error(layers, acts, x, x)
+        bound = float32_error(steps, x, x)
         self.assertTrue(np.all(np.abs(single - exact) <= bound))
         # on intervals around the points, the bound of the points' at least
-        box = float32_error(layers, acts, x - 0.01, x + 0.01)
+        box = float32_error(steps, x - 0.01, x + 0.01)
         self.assertTrue(np.all(box >= bound))
         # an activation without a bound: infinite
-        self.assertTrue(np.isinf(float32_error(layers, ["tanh"] * 3, x, x)).all())
+        tanh = [layers[0], "tanh", layers[1], "tanh", layers[2]]
+        self.assertTrue(np.isinf(float32_error(tanh, x, x)).all())
 
 
 class BranchAndBound(unittest.TestCase):
     def test_verdicts(self):
         # Y = x0 + x1: x0 x1 <= Y with Y > 0.5 is sat (x = (1, 1)), x0 x1 >= Y + 2 unsat
-        layers = [(np.array([[1.0, 1.0]]), np.array([0.0]))]
-        net = network_of(layers, ["identity"])
+        steps = [(np.array([[1.0, 1.0]]), np.array([0.0]))]
+        net = NeuralNetwork([Linear(*steps[0])])
 
         def replay(x):
             return (x @ np.array([[1.0], [1.0]], dtype=np.float32)).astype(np.float32)
 
         sat = NonlinearProperty(vnnlib.parse_query_string(
             TEXT.replace("(>= (* X[0,0] X[0,1]) Y[0,0])", "(<= (* X[0,0] X[0,1]) Y[0,0])")))
-        status, x, _ = branch_and_bound(sat, net, (layers, ["identity"]), 20, replay,
+        status, x, _ = branch_and_bound(sat, net, steps, 20, replay,
                                         lambda x: bool(sat.holds(x[None], replay(x[None]))[0]))
         self.assertEqual(status, "sat")
         self.assertTrue(sat.holds(x[None], replay(x[None]))[0])
         unsat = NonlinearProperty(vnnlib.parse_query_string(
             TEXT.replace("(>= (* X[0,0] X[0,1]) Y[0,0])", "(>= (* X[0,0] X[0,1]) (+ Y[0,0] 2.0))")))
-        status, _, stats = branch_and_bound(unsat, net, (layers, ["identity"]), 20, replay,
+        status, _, stats = branch_and_bound(unsat, net, steps, 20, replay,
                                             lambda x: True)
         self.assertEqual(status, "unsat")
         self.assertGreaterEqual(stats["boxes"], 1)
-        self.assertEqual(branch_and_bound(unsat, net, (layers, ["identity"]), 0.0, replay,
+        self.assertEqual(branch_and_bound(unsat, net, steps, 0.0, replay,
                                           lambda x: True)[0], "unknown")
 
 

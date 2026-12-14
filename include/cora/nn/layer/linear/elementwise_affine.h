@@ -41,6 +41,9 @@
 namespace cora::nn {
 /// An elementwise affine layer, scale .* x + offset on n values (one entry each, or n).
 struct ElementwiseAffine : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "elementwise_affine";
+
     /// The layer of the factors and offsets on n values.
     ElementwiseAffine(const Tensor &scale, const Tensor &offset, int64_t n);
 };

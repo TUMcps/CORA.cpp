@@ -79,7 +79,6 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -1110,7 +1109,7 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
     std::vector<Tensor> outs;
     // 2. a chain keeps only the last
     if (!is_chain()) {
-        outs.resize(layers_.size() + 1);
+        outs.resize(pairs_.layers.size() + 1);
     }
     // 3. the points as columns
     Tensor h = x.matrix_transpose();
@@ -1119,8 +1118,8 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
         outs[0] = h;
     }
     // 5. the layers in turn: the map, then the activation
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        h = aux_layer_forward(layers_, activations_, k, h, outs);
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
+        h = aux_layer_forward(pairs_.layers, pairs_.activations, k, h, outs);
     }
     // 6. the outputs as rows
     return h.matrix_transpose();
@@ -1140,7 +1139,7 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
     const Tensor none = X.generators().matrix_transpose().slice(-1, 0, 0);
     // 2. the layers on the set; a zero generator stays for an exact neuron
     const Rows r = aux_layers(
-        layers_, activations_,
+        pairs_.layers, pairs_.activations,
         aux_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
     // 3. the output set
@@ -1175,7 +1174,7 @@ PolyZonotope NeuralNetwork::evaluate_with_input(const PolyZonotope &X,
     // 1. the options are valid, and the layers run on the set
     aux_check_options(options);
     // 2. the layers on the set
-    return aux_evaluate(layers_, activations_, X, options, nullptr);
+    return aux_evaluate(pairs_.layers, pairs_.activations, X, options, nullptr);
 }
 
 std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope &X,
@@ -1191,7 +1190,7 @@ std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope
     // 2. the errors of the activations
     std::vector<std::vector<double>> errors;
     // 3. the layers collecting the errors
-    aux_evaluate(layers_, activations_, X, options, &errors);
+    aux_evaluate(pairs_.layers, pairs_.activations, X, options, &errors);
     // 4. the errors
     return errors;
 }

@@ -17,13 +17,13 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/layer/linear/identity.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
 
 #include <cstdint>
@@ -73,21 +73,22 @@ void forms(const std::string &b) {
                               Linear(Tensor({{1.0, -1.0}, {0.5, 0.5}}), Tensor({0.4, 0.0})),
                               Identity(2), Tanh(), Linear(Tensor({{2.0, 1.0}}), Tensor({1.0}))});
     const NeuralNetwork normal = deep.normal_form();
-    check(normal.num_layers() == 3 && normal.activations()[0] == Activation::relu &&
-              normal.activations()[1] == Activation::tanh &&
-              normal.activations()[2] == Activation::identity,
+    check(normal.pairs().layers.size() == 3 && normal.pairs().activations[0] == Activation::relu &&
+              normal.pairs().activations[1] == Activation::tanh &&
+              normal.pairs().activations[2] == Activation::identity,
           b + ": the layers are merged into the normal form");
     const Tensor pts({{0.3, -0.7}, {1.2, 0.4}, {-2.0, 1.0}});
     check(test::close(normal.evaluate(pts), deep.evaluate(pts).data(), 1e-12),
           b + ": the normal form is the same function");
     // a network in normal form stays, and a graph is refused
-    check(normal.normal_form().num_layers() == 3, b + ": a normal form is its own normal form");
+    check(normal.normal_form().pairs().layers.size() == 3,
+          b + ": a normal form is its own normal form");
     check(test::raises([] { NeuralNetwork({Softmax(2)}).normal_form(); }, Error::not_supported),
           b + ": a graph has no normal form");
     {
         // a valid call without checks
         ChecksScope off(false);
-        check(normal.normal_form().num_layers() == 3, b + ": a valid call without checks");
+        check(normal.normal_form().pairs().layers.size() == 3, b + ": a valid call without checks");
     }
 }
 

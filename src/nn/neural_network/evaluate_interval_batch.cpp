@@ -84,11 +84,12 @@ std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l
     // 1. the bounds at the input
     Tensor lo = l, hi = u;
     // 2. the layers in turn
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
+    for (std::size_t k = 0; k < pairs_.layers.size(); ++k) {
         // the layer's interval: the midpoint through W and b, the radius through |W|
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
-        const Tensor c = layers_[k].rows(mid) + layers_[k].b, r = layers_[k].abs_rows(rad);
-        std::tie(lo, hi) = priv_activation_box(activations_[k], c - r, c + r);
+        const Tensor c = pairs_.layers[k].rows(mid) + pairs_.layers[k].b,
+                     r = pairs_.layers[k].abs_rows(rad);
+        std::tie(lo, hi) = priv_activation_box(pairs_.activations[k], c - r, c + r);
     }
     // 3. the bounds at the output
     return {lo, hi};

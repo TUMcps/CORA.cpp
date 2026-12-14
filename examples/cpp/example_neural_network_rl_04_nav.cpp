@@ -36,7 +36,6 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/layer/nonlinear/tanh.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
@@ -89,12 +88,18 @@ NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<A
 
 /// The network on the default backend, as verify wants it (the agent's is a torch network).
 NeuralNetwork to_default(const NeuralNetwork &nn) {
-    std::vector<Layer> layers;
-    for (const Layer &layer : nn.layers()) {
-        layers.push_back({Tensor::from_data(layer.W.data(), layer.W.shape()),
-                          Tensor::from_data(layer.b.data(), layer.b.shape())});
+    std::vector<AnyLayer> layers;
+    for (const AnyLayer &layer : nn.layers()) {
+        // a linear layer's weights copied to the default backend, an activation as it is
+        if (!layer.is_linear()) {
+            layers.push_back(layer);
+            continue;
+        }
+        const Layer &map = layer.map();
+        layers.emplace_back(Linear(Tensor::from_data(map.W.data(), map.W.shape()),
+                                   Tensor::from_data(map.b.data(), map.b.shape())));
     }
-    return NeuralNetwork(detail::Pairs{}, layers, nn.activations());
+    return NeuralNetwork(layers);
 }
 
 /// The mean return of the agent's actions without exploration from the initial set.

@@ -41,7 +41,7 @@ void the_identity(const std::string &b) {
           b + ": a point maps to itself");
     // the map of an activation at the start
     const NeuralNetwork relu({ReLU(3)});
-    check(test::close(relu.layers()[0].dense(), id.dense(), 0.0),
+    check(test::close(relu.pairs().layers[0].dense(), id.dense(), 0.0),
           b + ": the map of a ReLU at the start");
 }
 

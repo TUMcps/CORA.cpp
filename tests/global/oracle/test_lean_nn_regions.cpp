@@ -18,8 +18,10 @@
 
 #include "cora/global/error.h"
 #include "cora/global/oracle/neural_network.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -57,8 +59,8 @@ bool aux_check(const Case &c) {
     std::vector<RegionPoly> mine;
     const bool failed = test::raises(
         [&] {
-            mine = NeuralNetwork::find_region_polys(Activation::relu, c.tol, c.order, c.l_max,
-                                                    c.u_max, {0.0}, 0.0, {1.0, 0.0}, 0.0);
+            mine = NeuralNetwork::find_region_polys(ReLU(), c.tol, c.order, c.l_max, c.u_max, {0.0},
+                                                    0.0, {1.0, 0.0}, 0.0);
         },
         Error::not_converged);
     std::vector<RegionPoly> theirs;

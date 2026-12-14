@@ -47,7 +47,6 @@
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/layer/other/composite.h"
 #include "cora/nn/neural_network/nn_results.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/explain_options.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/random_options.h"
@@ -63,6 +62,8 @@
 #include <array>
 #include <cstdint>
 #include <dictobject.h>
+#include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -82,72 +83,6 @@ using namespace cora::specification;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The activation of a name: identity, relu, sigmoid, tanh, square, sign, exp, reciprocal,
-/// product, floor, cube, inverse, sin, cos, softplus, root, inv_sqrt_root or group_sort.
-Activation activation_of(const std::string &name) {
-    if (name == "identity") {
-        return Activation::identity;
-    }
-    if (name == "relu") {
-        return Activation::relu;
-    }
-    if (name == "sigmoid") {
-        return Activation::sigmoid;
-    }
-    if (name == "tanh") {
-        return Activation::tanh;
-    }
-    // the layers of VNN-COMP's networks
-    if (name == "square") {
-        return Activation::square;
-    }
-    if (name == "sign") {
-        return Activation::sign;
-    }
-    if (name == "exp") {
-        return Activation::exp;
-    }
-    if (name == "reciprocal") {
-        return Activation::reciprocal;
-    }
-    if (name == "product") {
-        return Activation::product;
-    }
-    if (name == "floor") {
-        return Activation::floor;
-    }
-    if (name == "cube") {
-        return Activation::cube;
-    }
-    if (name == "inverse") {
-        return Activation::inverse;
-    }
-    if (name == "sin") {
-        return Activation::sin;
-    }
-    if (name == "cos") {
-        return Activation::cos;
-    }
-    // the layers of this port beyond VNN-COMP's
-    if (name == "softplus") {
-        return Activation::softplus;
-    }
-    if (name == "root") {
-        return Activation::root;
-    }
-    if (name == "inv_sqrt_root") {
-        return Activation::inv_sqrt_root;
-    }
-    if (name == "group_sort") {
-        return Activation::group_sort;
-    }
-    CORA_FAIL(Error::wrong_value,
-              "the activation must be identity, relu, sigmoid, "
-              "tanh, square, sign, exp, reciprocal, product, floor, cube, "
-              "inverse, sin, cos, softplus, root, inv_sqrt_root or group_sort, got " +
-                  name);
-}
 
 /// The error of the regression line from its name.
 RegressionError regression_error_of(const std::string &name) {
@@ -307,14 +242,130 @@ TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
     return out;
 }
 
+/// A linear layer of its class (Linear, Conv2d, ...; a plain Layer last), or none.
+std::optional<AnyLayer> aux_linear_layer(const py::handle &item) {
+    if (py::isinstance<Linear>(item)) {
+        return item.cast<Linear>();
+    }
+    if (py::isinstance<Identity>(item)) {
+        return item.cast<Identity>();
+    }
+    if (py::isinstance<Gather>(item)) {
+        return item.cast<Gather>();
+    }
+    if (py::isinstance<Conv2d>(item)) {
+        return item.cast<Conv2d>();
+    }
+    if (py::isinstance<ConvTranspose2d>(item)) {
+        return item.cast<ConvTranspose2d>();
+    }
+    if (py::isinstance<ElementwiseAffine>(item)) {
+        return item.cast<ElementwiseAffine>();
+    }
+    if (py::isinstance<BatchNorm>(item)) {
+        return item.cast<BatchNorm>();
+    }
+    if (py::isinstance<AvgPool2d>(item)) {
+        return item.cast<AvgPool2d>();
+    }
+    if (py::isinstance<LipConstrLinear>(item)) {
+        return item.cast<LipConstrLinear>();
+    }
+    if (py::isinstance<Layer>(item)) {
+        return item.cast<Layer>();
+    }
+    return std::nullopt;
+}
+
+/// The parameters of the prototypes below: the matrix 1, the vector 0 and a 1 x 1 kernel.
+Tensor aux_eye() { return Tensor::eye(1); }
+Tensor aux_zero() { return Tensor::zeros({1}); }
+Tensor aux_kernel() { return Tensor::ones({1, 1, 1, 1}); }
+
+/// The Python object of a layer of the class of the prototype: its base part is the layer's.
+template <class L, class Base>
+py::object aux_as(L prototype, const Base &layer) {
+    static_cast<Base &>(prototype) = layer;
+    return py::cast(std::move(prototype));
+}
+
+/// The Python object of an entry of a network's list, of the class its name gives (Linear,
+/// Conv2d, ReLU, Softmax, ...; a plain Layer for "layer"). A prototype of each class takes the
+/// entry's data, so that a gather or a convolution, which have no matrix, come back too.
+py::object aux_layer_object(const AnyLayer &layer) {
+    using Make = std::function<py::object(const AnyLayer &)>;
+    static const std::map<std::string, Make> classes = {
+        // the linear layers: their map
+        {"layer", [](const AnyLayer &l) { return py::cast(l.map()); }},
+        {"linear",
+         [](const AnyLayer &l) { return aux_as(Linear(aux_eye(), aux_zero()), l.map()); }},
+        {"identity", [](const AnyLayer &l) { return aux_as(Identity(1), l.map()); }},
+        {"gather", [](const AnyLayer &l) { return aux_as(Gather({0}, 1, aux_zero()), l.map()); }},
+        {"conv2d",
+         [](const AnyLayer &l) {
+             return aux_as(Conv2d(aux_kernel(), aux_zero(), {1, 1, 1}), l.map());
+         }},
+        {"conv_transpose2d",
+         [](const AnyLayer &l) {
+             return aux_as(ConvTranspose2d(aux_kernel(), aux_zero(), {1, 1, 1}), l.map());
+         }},
+        {"elementwise_affine",
+         [](const AnyLayer &l) {
+             return aux_as(ElementwiseAffine(aux_eye().reshape({1}), aux_zero(), 1), l.map());
+         }},
+        {"batch_norm",
+         [](const AnyLayer &l) {
+             const Tensor one = aux_eye().reshape({1});
+             return aux_as(BatchNorm(one, aux_zero(), aux_zero(), one, {1}), l.map());
+         }},
+        {"avg_pool2d",
+         [](const AnyLayer &l) { return aux_as(AvgPool2d({1, 1}, {1, 1, 1}), l.map()); }},
+        {"lip_constr_linear",
+         [](const AnyLayer &l) { return aux_as(LipConstrLinear(aux_eye(), aux_zero()), l.map()); }},
+        // the activations and the layers of several steps: the whole entry
+        {"relu", [](const AnyLayer &l) { return aux_as(ReLU(), l); }},
+        {"sigmoid", [](const AnyLayer &l) { return aux_as(Sigmoid(), l); }},
+        {"tanh", [](const AnyLayer &l) { return aux_as(Tanh(), l); }},
+        {"square", [](const AnyLayer &l) { return aux_as(Square(), l); }},
+        {"sign", [](const AnyLayer &l) { return aux_as(Sign(), l); }},
+        {"exp", [](const AnyLayer &l) { return aux_as(Exp(), l); }},
+        {"reciprocal", [](const AnyLayer &l) { return aux_as(Reciprocal(), l); }},
+        {"product", [](const AnyLayer &l) { return aux_as(Product(), l); }},
+        {"floor", [](const AnyLayer &l) { return aux_as(Floor(), l); }},
+        {"cube", [](const AnyLayer &l) { return aux_as(Cube(), l); }},
+        {"inverse", [](const AnyLayer &l) { return aux_as(Inverse(), l); }},
+        {"sin", [](const AnyLayer &l) { return aux_as(Sin(), l); }},
+        {"cos", [](const AnyLayer &l) { return aux_as(Cos(), l); }},
+        {"root", [](const AnyLayer &l) { return aux_as(Root(), l); }},
+        {"inv_sqrt_root", [](const AnyLayer &l) { return aux_as(InvSqrtRoot(), l); }},
+        {"softplus", [](const AnyLayer &l) { return aux_as(Softplus(), l); }},
+        {"group_sort", [](const AnyLayer &l) { return aux_as(GroupSort(), l); }},
+        {"softmax", [](const AnyLayer &l) { return aux_as(Softmax(), l); }},
+        {"max_pool2d", [](const AnyLayer &l) { return aux_as(MaxPool2d({1, 1}, {1, 1, 1}), l); }},
+        {"composite",
+         [](const AnyLayer &l) { return aux_as(Composite({{}}, Aggregation::add), l); }},
+    };
+    return classes.at(layer.name())(layer);
+}
+
+/// The layers of a network as given, each an object of its class.
+py::list aux_layers(const NeuralNetwork &nn) {
+    py::list out;
+    for (const AnyLayer &layer : nn.layers()) {
+        out.append(aux_layer_object(layer));
+    }
+    return out;
+}
+
 /// One entry of a network's list: a layer object (Linear, ReLU(), Softmax(), Composite(...), ...)
 /// or the pair (W, b), the short form of Linear(W, b).
 AnyLayer aux_any_layer(const py::handle &item) {
     if (py::isinstance<AnyLayer>(item)) {
         return item.cast<AnyLayer>();
     }
-    if (py::isinstance<Layer>(item)) {
-        return item.cast<Layer>();
+    // a linear layer keeps the name of its class
+    if (const std::optional<AnyLayer> linear = aux_linear_layer(item)) {
+        return *linear;
     }
     if (py::isinstance<py::tuple>(item) || py::isinstance<py::list>(item)) {
         const py::sequence pair = item.cast<py::sequence>();
@@ -526,6 +577,8 @@ void bind_neural_network(py::module_ &m) {
         .def(py::init(
                  [](const py::iterable &layers) { return NeuralNetwork(aux_any_layers(layers)); }),
              py::arg("layers"), docs::NeuralNetwork_NeuralNetwork)
+        // the layers as given, each an object of its class
+        .def_property_readonly("layers", &aux_layers, docs::NeuralNetwork_layers)
         .def_property_readonly("input_dim", &NeuralNetwork::input_dim,
                                docs::NeuralNetwork_input_dim)
         // the counts of neurons and parameters
@@ -580,23 +633,16 @@ void bind_neural_network(py::module_ &m) {
                 return py::make_tuple(matrix(R.c), matrix(R.G));
             },
             py::arg("c"), py::arg("G"), py::arg("max_gens"), docs::NeuralNetwork_reduce_generators)
-        // the buckets of an activation
-        .def_static(
-            "merge_buckets",
-            [](const std::string &activation) {
-                return NeuralNetwork::merge_buckets(activation_of(activation));
-            },
-            py::arg("activation"), docs::NeuralNetwork_merge_buckets)
+        // the polynomials of an activation region by region
         .def_static(
             "find_region_polys",
-            [](const std::string &activation, double tol, int order, double l_max, double u_max,
+            [](const AnyLayer &layer, double tol, int order, double l_max, double u_max,
                const std::vector<double> &p_start, double d_start, const std::vector<double> &p_end,
                double d_end) {
                 // the regions as dicts, from -inf to inf
                 py::list out;
-                for (const RegionPoly &r :
-                     NeuralNetwork::find_region_polys(activation_of(activation), tol, order, l_max,
-                                                      u_max, p_start, d_start, p_end, d_end)) {
+                for (const RegionPoly &r : NeuralNetwork::find_region_polys(
+                         layer, tol, order, l_max, u_max, p_start, d_start, p_end, d_end)) {
                     py::dict d;
                     d["l"] = r.l;
                     d["u"] = r.u;
@@ -606,9 +652,9 @@ void bind_neural_network(py::module_ &m) {
                 }
                 return out;
             },
-            py::arg("activation"), py::arg("tol"), py::arg("order"), py::arg("l_max"),
-            py::arg("u_max"), py::arg("p_start"), py::arg("d_start"), py::arg("p_end"),
-            py::arg("d_end"), docs::NeuralNetwork_find_region_polys)
+            py::arg("layer"), py::arg("tol"), py::arg("order"), py::arg("l_max"), py::arg("u_max"),
+            py::arg("p_start"), py::arg("d_start"), py::arg("p_end"), py::arg("d_end"),
+            docs::NeuralNetwork_find_region_polys)
         .def(
             "compute_reduced_network",
             // the options by name
@@ -817,18 +863,18 @@ void bind_neural_network(py::module_ &m) {
         .def_static(
             "random",
             [](int64_t inputs, int64_t outputs, int64_t layers, int64_t hidden,
-               const std::string &activation, uint64_t seed) {
+               const AnyLayer &activation, uint64_t seed) {
                 RandomOptions o;
                 o.inputs = inputs;
                 o.outputs = outputs;
                 o.layers = layers;
                 o.hidden = hidden;
-                o.activation = activation_of(activation);
+                o.activation = activation;
                 o.seed = seed;
                 return NeuralNetwork::random(o);
             },
             py::arg("inputs") = 0, py::arg("outputs") = 0, py::arg("layers") = 0,
-            py::arg("hidden") = 0, py::arg("activation") = "sigmoid", py::arg("seed") = 1,
+            py::arg("hidden") = 0, py::arg("activation") = Sigmoid(), py::arg("seed") = 1,
             "CORA's generateRandom: a dense network of random layers (0: drawn as CORA draws "
             "it)")
         .def("init_weights", &NeuralNetwork::init_weights, py::arg("method") = "glorot",

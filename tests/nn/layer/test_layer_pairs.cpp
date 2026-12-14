@@ -1,17 +1,18 @@
-// test_layer_pairs - a network's list of layers as its pairs (linear map, activation)
+// test_layer_pairs - a network's list of layers, kept as given and evaluated as its pairs
 //
 // Each rule of the normalization: a linear layer and an activation are one pair, two linear layers
 // get the identity between them, an activation without a linear layer before it gets the identity
 // map, a layer of several steps adds its pairs (an activation after them joins the last); the size
 // of an activation at the start; the same networks as the pairs they stand for, on points and sets;
-// the refusals.
+// the list as given (each entry named by its class, a network of pairs listing its maps and
+// activations, the cast keeping the list); the refusals.
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA stores the layers as written; this port stores the pairs (#484)
+// CORA.cpp only: CORA evaluates the layers as written; this port evaluates their pairs (#484)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -19,6 +20,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/gather.h"
 #include "cora/nn/layer/linear/identity.h"
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
@@ -28,7 +30,6 @@
 #include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/layer/other/composite.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -111,6 +112,40 @@ void the_same_networks_as_the_pairs(const std::string &b) {
           b + ": the same on a zonotope");
 }
 
+/// The names of the layers of a network, first to last.
+std::vector<std::string> aux_names(const NeuralNetwork &nn) {
+    std::vector<std::string> names;
+    for (const AnyLayer &layer : nn.layers()) {
+        names.push_back(layer.name());
+    }
+    return names;
+}
+
+void the_list_as_given(const std::string &b) {
+    using Names = std::vector<std::string>;
+    const Linear A(Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.25, -0.5}));
+    const Gather G({1, 0}, 2, Tensor({0.0, 0.0}));
+    // the network keeps the list, each entry named by its class; it evaluates the pairs
+    const NeuralNetwork nn({A, ReLU(), G, Softmax()});
+    check(aux_names(nn) == Names{"linear", "relu", "gather", "softmax"} &&
+              nn.pairs().layers.size() == 4 && !nn.layers()[2].map().W.defined(),
+          b + ": the list as given, a gather without a matrix");
+    // (W, b) is a Linear, a plain Layer a "layer"
+    check(aux_names(NeuralNetwork({{A.W, A.b}})) == Names{"linear"} &&
+              AnyLayer(Layer(A)).name() == "layer",
+          b + ": (W, b) is a Linear");
+    // a network of its pairs lists each map, then its activation unless the identity
+    const NeuralNetwork pairs(cora::nn::detail::Pairs{}, {A, A},
+                              {Activation::relu, Activation::identity});
+    check(aux_names(pairs) == Names{"linear", "relu", "linear"},
+          b + ": the list of a network of pairs");
+    // the cast keeps the list as given, its linear layers cast
+    const NeuralNetwork single = nn.to(DType::float32);
+    check(aux_names(single) == aux_names(nn) &&
+              single.layers()[0].map().W.dtype() == DType::float32,
+          b + ": the cast keeps the list");
+}
+
 void wrong_lists_are_refused(const std::string &b) {
     const Linear A(Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.25, -0.5}));
     // an empty list, and sizes that are missing or do not fit
@@ -144,6 +179,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         the_rules(b);
         the_same_networks_as_the_pairs(b);
+        the_list_as_given(b);
         wrong_lists_are_refused(b);
     });
     return test::finish("AnyLayer::pairs layer");

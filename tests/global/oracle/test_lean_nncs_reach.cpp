@@ -33,7 +33,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "oracle_testing.h"
@@ -90,8 +89,8 @@ struct Net {
     /// identity.
     static Net of(const NeuralNetwork &nn) {
         Net net;
-        for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-            net.add(nn.layers()[k].W, nn.layers()[k].b, nn.activations()[k]);
+        for (std::size_t k = 0; k < nn.pairs().layers.size(); ++k) {
+            net.add(nn.pairs().layers[k].W, nn.pairs().layers[k].b, nn.pairs().activations[k]);
         }
         return net;
     }

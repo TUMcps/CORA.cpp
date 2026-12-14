@@ -61,11 +61,11 @@ NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &
     // 3. the layers of the network
     std::vector<Layer> layers;
     // 4. the layers cast
-    for (const Layer &layer : nn.layers()) {
+    for (const Layer &layer : nn.pairs().layers) {
         layers.push_back({from_torch(torch_weights(layer.W)), from_torch(torch_weights(layer.b))});
     }
     // 5. the cast network
-    return NeuralNetwork(nn::detail::Pairs{}, layers, nn.activations());
+    return NeuralNetwork(nn::detail::Pairs{}, layers, nn.pairs().activations);
 }
 
 } // namespace cora::nn::rl

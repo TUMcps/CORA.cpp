@@ -36,6 +36,9 @@
 namespace cora::nn {
 /// A dense linear layer, W x + b: the weights W (out, in) and the bias b (out).
 struct Linear : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "linear";
+
     /// The layer of the weights W (out, in) and the bias b (out).
     Linear(const Tensor &W, const Tensor &b);
 };

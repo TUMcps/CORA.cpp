@@ -30,7 +30,6 @@
 
 #include "cora/nn/layer/nonlinear/sin.h"
 #include "cora/nn/layer/layer.h"
-#include "cora/nn/neural_network/options/activation.h"
 
 #include <cstdint>
 

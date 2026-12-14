@@ -28,7 +28,7 @@ Syntax:
           imap = InputMap(lo, hi, relations)
           imap = InputMap(lo, hi, relations, tol)
           v = imap.inputs(w)
-          layers, activations = joint_layers(imap, nets, slices)
+          steps = joint_layers(imap, nets, slices)
           pairs = parse_network_field(field)
 
 Inputs:
@@ -38,8 +38,8 @@ Inputs:
           tol - the agreement of equalities that close a cycle (default: the float64 default
             tolerance)
           w - the inputs of the joint network, rows (B, dim) in the interval [imap.lo, imap.hi]
-          nets - per network its lowered ([(W, b)], activations), all of one depth and activations;
-            weights as float64 numpy arrays
+          nets - per network its steps (OnnxNetwork.layers): dense layers (W, b) and activation
+            names in order, all of the same activations at the same places
           slices - per network the slice of its inputs in the stacked inputs
           field - the network field of an instance, a path or "[('f', 'a.onnx'), ('g', 'b.onnx')]"
 
@@ -47,9 +47,8 @@ Outputs:
           imap - the input map; imap.lo and imap.hi are the interval of the joint network's
             inputs w
           v - the stacked inputs of the rows w (B, n) in float64
-          layers - the layers [(W, b)] of the joint network: the front of imap, then the networks
-            side by side
-          activations - the activation names of the layers
+          steps - the steps of the joint network, dense layers (W, b) as float64 numpy arrays and
+            activation names: the front of imap, then the networks side by side
           pairs - the (name, path) pairs of the field, name None for a plain path
 
 See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
@@ -57,7 +56,7 @@ See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 
 # Authors:       Claude Opus 5.5
 # Written:       25-November-2026
-# Last update:   ---
+# Last update:   14-December-2026 (the networks as lists of steps)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -269,20 +268,17 @@ class InputMap:
 
 
 def joint_layers(imap, nets, slices):
-    """(layers, activations) of the joint network: the front of imap, then the networks side by
-    side. nets: per network its lowered (layers [(W, b)], activations), all of the same depth and
-    activations; slices: per network the slice of its inputs in the stacked inputs. The output is
-    the networks' outputs stacked in their order. Weights as float64 numpy arrays."""
-    acts = [list(a) for _, a in nets]
-    if any(a != acts[0] for a in acts):
+    """The steps of the joint network: the front of imap, then the networks side by side. nets: per
+    network its steps (dense layers (W, b) and activation names), all with the same activations at
+    the same places; slices: per network the slice of its inputs in the stacked inputs. The output
+    is the networks' outputs stacked in their order. Weights as float64 numpy arrays."""
+    pattern = [[step if isinstance(step, str) else None for step in steps] for steps in nets]
+    if any(p != pattern[0] for p in pattern):
         raise NotImplementedError("joint_network: networks of different depths or activations")
-    for layers, _ in nets:
-        if any(isinstance(layer, dict) for layer in layers):
-            raise NotImplementedError("joint_network: networks of dense layers are supported")
-    weights = [[(_array(W), _array(b)) for W, b in layers] for layers, _ in nets]
-    out = []
-    if imap.W0 is not None:
-        out.append((imap.W0, imap.b0))
+    if any(isinstance(step, dict) for steps in nets for step in steps):
+        raise NotImplementedError("joint_network: networks of dense layers are supported")
+    weights = [[(_array(s[0]), _array(s[1])) for s in steps if not isinstance(s, str)]
+               for steps in nets]
     # the first layer of each network reads its slice of v = A h + c
     first_W, first_b = [], []
     for (W, b), sl in zip((w[0] for w in weights), slices, strict=True):
@@ -291,13 +287,16 @@ def joint_layers(imap, nets, slices):
             raise ValueError(f"joint_network: a network of {W.shape[1]} inputs, {A.shape[0]} given")
         first_W.append(W @ A)
         first_b.append(b + W @ c)
-    out.append((np.vstack(first_W), np.concatenate(first_b)))
+    maps = [(np.vstack(first_W), np.concatenate(first_b))]
     # the later layers block-diagonal
     for k in range(1, len(weights[0])):
-        out.append((_block_diag([w[k][0] for w in weights]),
-                    np.concatenate([w[k][1] for w in weights])))
-    activations = (["relu"] if imap.W0 is not None else []) + acts[0]
-    return out, activations
+        maps.append((_block_diag([w[k][0] for w in weights]),
+                     np.concatenate([w[k][1] for w in weights])))
+    # the steps: the front and its clamp, then the maps with the networks' activations
+    out = [(imap.W0, imap.b0), "relu"] if imap.W0 is not None else []
+    later = iter(maps)
+    out += [next(later) if step is None else step for step in pattern[0]]
+    return out
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

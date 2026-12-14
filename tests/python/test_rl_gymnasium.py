@@ -19,7 +19,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
-from cora.nn.lowered import network_of
+from cora.nn import Linear, NeuralNetwork, ReLU, Tanh
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -31,14 +31,14 @@ except ImportError:  # Gymnasium is optional
 
 
 def network(sizes, activations, seed):
+    """A seeded network of the layer sizes, each linear layer followed by its activation (a layer
+    object; None: none)."""
     g = torch.Generator().manual_seed(seed)
-    return network_of(
-        [
-            (torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g))
-            for i, o in zip(sizes[:-1], sizes[1:], strict=True)
-        ],
-        activations,
-    )
+    out = []
+    for (i, o), act in zip(zip(sizes[:-1], sizes[1:], strict=True), activations, strict=True):
+        out.append(Linear(torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g)))
+        out += [act] if act is not None else []
+    return NeuralNetwork(out)
 
 
 class Adapter(unittest.TestCase):
@@ -86,8 +86,8 @@ class Adapter(unittest.TestCase):
     def test_agents_train_on_it_point_based_and_with_set_based_networks(self):
         pendulum = gymnasium.make("Pendulum-v1", max_episode_steps=30)
         env = cora.nn.rl.GymEnvironment(pendulum, seed=0, normalize_observation=True)
-        actor = network([3, 8, 1], ["relu", "tanh"], 1)
-        critic = network([4, 8, 1], ["relu", "identity"], 2)
+        actor = network([3, 8, 1], [ReLU(), Tanh()], 1)
+        critic = network([4, 8, 1], [ReLU(), None], 2)
         options = dict(batch_size=16, noise=0.05, seed=0)
         for agent in (
             cora.nn.rl.DdpgAgent(actor, critic, **options),

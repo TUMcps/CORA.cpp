@@ -25,8 +25,10 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/losses.h"
 #include "cora/nn/rl/options/actor_options.h"
@@ -83,7 +85,7 @@ Batch aux_batch(int64_t t, const torch::TensorOptions &options) {
 /// The flat row-major weights (W1, b1, W2, b2) of a network of the agent.
 std::vector<double> aux_flat(const NeuralNetwork &nn) {
     std::vector<double> out;
-    for (const auto &layer : nn.layers()) {
+    for (const auto &layer : nn.pairs().layers) {
         for (const Tensor *p : {&layer.W, &layer.b}) {
             const torch::Tensor t = to_torch(*p).to(torch::kCPU, torch::kFloat64).contiguous();
             out.insert(out.end(), t.data_ptr<double>(), t.data_ptr<double>() + t.numel());
@@ -104,12 +106,9 @@ double aux_gap(const std::vector<double> &a, const std::vector<double> &b) {
 void aux_scenario(const std::string &name, bool td3, bool set_actor, bool set_critic, bool custom,
                   bool exact, double omega, const std::string &device) {
     const auto options = torch::TensorOptions().dtype(torch::kFloat32).device(device);
-    const NeuralNetwork actor =
-        rl_test::formula_network({2, 8, 1}, {Activation::relu, Activation::tanh}, 0, options);
-    const NeuralNetwork critic =
-        rl_test::formula_network({3, 8, 1}, {Activation::relu, Activation::identity}, 1, options);
-    const NeuralNetwork critic2 =
-        rl_test::formula_network({3, 8, 1}, {Activation::relu, Activation::identity}, 2, options);
+    const NeuralNetwork actor = rl_test::formula_network({2, 8, 1}, {ReLU(), Tanh()}, 0, options);
+    const NeuralNetwork critic = rl_test::formula_network({3, 8, 1}, {ReLU()}, 1, options);
+    const NeuralNetwork critic2 = rl_test::formula_network({3, 8, 1}, {ReLU()}, 2, options);
     // the options of the scenario
     Td3Options o;
     o.gamma = 0.9, o.tau = 0.05, o.batch_size = 6, o.buffer_size = 100, o.noise.radius = 0.1;

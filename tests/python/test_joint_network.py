@@ -92,11 +92,11 @@ class Layers(unittest.TestCase):
         for lo, hi, relations in cases:
             # the joint network on points of the interval against the two on the mapped inputs
             imap = InputMap(lo, hi, relations)
-            layers, acts = joint_layers(imap, nets, [slice(0, 3), slice(3, 6)])
+            steps = joint_layers(imap, nets, [slice(0, 3), slice(3, 6)])
             w = imap.lo + rng.random((50, imap.dim)) * (imap.hi - imap.lo)
             v = imap.inputs(w)
             expected = np.hstack([forward(nets[0], v[:, :3]), forward(nets[1], v[:, 3:])])
-            np.testing.assert_allclose(forward((layers, acts), w), expected, atol=1e-12)
+            np.testing.assert_allclose(forward(steps, w), expected, atol=1e-12)
 
     def test_depths_differ(self):
         rng = np.random.default_rng(2)
@@ -113,17 +113,17 @@ EQUAL3 = [r for i in range(3) for r in (({i: 1.0, i + 3: -1.0}, 0.0), ({i: -1.0,
 
 
 def random_net(rng, sizes):
-    """A ReLU network ([(W, b)], activations) of the layer sizes, the last layer the identity."""
+    """The steps of a ReLU network of the layer sizes, (W, b) and "relu" in turn, the last layer
+    without activation."""
     layers = [(rng.standard_normal((b, a)), rng.standard_normal(b)) for a, b in
               zip(sizes[:-1], sizes[1:], strict=True)]
-    return layers, ["relu"] * (len(layers) - 1) + ["identity"]
+    return [step for layer in layers[:-1] for step in (layer, "relu")] + [layers[-1]]
 
 
-def forward(net, x):
-    """The network on the rows x in float64."""
-    for (W, b), act in zip(*net, strict=True):
-        x = x @ np.asarray(W).T + b
-        x = np.maximum(x, 0.0) if act == "relu" else x
+def forward(steps, x):
+    """The steps of a network on the rows x in float64."""
+    for step in steps:
+        x = np.maximum(x, 0.0) if isinstance(step, str) else x @ np.asarray(step[0]).T + step[1]
     return x
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

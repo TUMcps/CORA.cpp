@@ -33,8 +33,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/critic.h"
@@ -160,7 +160,7 @@ void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetw
     optimizer.save(opt);
     std::vector<int64_t> activations;
     const NeuralNetwork nn = module->network();
-    for (const Activation f : nn.activations()) {
+    for (const Activation f : nn.pairs().activations) {
         // only the activations without parameters of their own: a dense chain of them
         if (f == Activation::softplus || f == Activation::group_sort) {
             CORA_FAIL(Error::not_supported,

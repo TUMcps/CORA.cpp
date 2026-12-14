@@ -46,8 +46,7 @@ See also: cora.nn.onnx_network, cora.nn.vnnlib, cora.nn.counterexample, cora.nn.
 
 # Authors:       Claude Opus 5.5
 # Written:       21-November-2026
-# Last update:   29-November-2026 (several inputs, large folded groups one at a time, robust
-#                counterexamples, a folded property's margin and bounding)
+# Last update:   14-December-2026 (the network as one list of steps, built with cora_layers)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -60,8 +59,7 @@ import torch
 
 from . import counterexample
 from .joint_network import InputMap, joint_layers, parse_network_field
-from .lowered import network_of
-from .onnx_network import OnnxNetwork
+from .onnx_network import OnnxNetwork, cora_layers
 from .vnnlib import VERSION_2, Case, Property, parse_vnnlib, positional, read_text
 
 
@@ -91,7 +89,7 @@ class Instance:
     parts: list = None  # [(network, case indices)] of a property folded in groups of cases
     merged_relu_pairs: int = 0  # the ReLU pairs folded into linear maps (OnnxNetwork.layers)
     joint: object = None  # the _Joint of a property of several networks or related inputs
-    nonlinear: object = None  # (NonlinearProperty, (layers, activations)) beyond output polytopes
+    nonlinear: object = None  # (NonlinearProperty, steps) beyond output polytopes
     onnx_net: object = None  # the OnnxNetwork of the file, for the robust counterexample check
     folded: bool = False  # the property fixes inputs that the network was folded on
     lowered: dict = None  # a folded property's lowerings by group (its cases' tuple, None: all)
@@ -101,6 +99,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     """The instance of the files; the network and the property are read once. backend: the Tensor
     backend of the verifier's network, "eigen" (numpy weights), "torch" (on device) or "auto"
     (choose_backend)."""
+    import cora
 
     if len(parse_network_field(onnx_path)) > 1:
         # several networks (VNN-LIB 2.0's equal-to and isomorphic-to pairs): one joint network
@@ -120,34 +119,23 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     if not groups[0][2]:
         return _unbuilt(onnx_path, net, why, vnnlib_path)
     if backend == "auto":
-        backend = choose_backend(groups[0][2][0], device, groups[0][2][1])
+        backend = choose_backend(groups[0][2], device)
     convert = (lambda t: t.to(device)) if backend == "torch" else (lambda t: t.numpy())
 
-    def one(layer):
-        # a dense pair, or a dict whose tensors move, the residuals' maps as well
-        if layer is None:
-            return None
-        if not isinstance(layer, dict):
-            return (convert(layer[0]), convert(layer[1]))
-        out = {k: convert(v) if torch.is_tensor(v) else v for k, v in layer.items()}
-        if "residuals" in out:
-            out["residuals"] = [{**r, "map": one(r["map"])} for r in out["residuals"]]
-        return out
-
-    def build(layers, activations):
-        # the C++ network, or None and why it refuses a layer
+    def build(steps):
+        # the C++ network of the steps, their tensors moved, or None and why it refuses a layer
         try:
-            return network_of([one(layer) for layer in layers], activations), ""
+            return cora.nn.NeuralNetwork(cora_layers(steps, convert)), ""
         except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
             return None, f"the C++ network refuses a layer: {error}"
 
     def make(part, lowered, network=None):
         # the part's C++ network (or the one built), the output Softmax as exp and 1 / sum for a
         # property of the probabilities themselves
-        network, why = build(*lowered) if network is None else (network, "")
+        network, why = build(lowered) if network is None else (network, "")
         if network is not None and part.dropped_softmax and not _compares_outputs(prop):
             lowered, why = part.layers()
-            network, why = build(*lowered) if lowered else (None, why)
+            network, why = build(lowered) if lowered else (None, why)
         return network, why
 
     # groups whose networks together are large (mscn_2048d_dual's ten of 1 to 1.6 GB): the first
@@ -158,7 +146,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         if lazy and parts:
             parts.append((_LazyPart(make, part, lowered), cases))
             continue
-        network, why = build(*lowered)
+        network, why = build(lowered)
         if network is not None and prop is None:
             text = read_text(vnnlib_path)
             try:
@@ -181,11 +169,11 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
                     onnx_net=net, folded=bool(folded), lowered=lowered)
 
 
-def choose_backend(layers, device="cpu", activations=()):
-    """The faster Tensor backend of a lowered network, as measured on the dev sets: torch for a
-    network with a convolution (its GEMMs about twice Eigen's at CORACPP_NATIVE=OFF), with a
-    product (lsnc_relu's graph: 1.7 times the intervals per second) or on a GPU, eigen for the other
-    dense networks; eigen if the module has no torch."""
+def choose_backend(steps, device="cpu"):
+    """The faster Tensor backend of a lowered network (its steps, OnnxNetwork.layers), as measured
+    on the dev sets: torch for a network with a convolution (its GEMMs about twice Eigen's at
+    CORACPP_NATIVE=OFF), with a product (lsnc_relu's graph: 1.7 times the intervals per second) or
+    on a GPU, eigen for the other dense networks; eigen if the module has no torch."""
     import cora
 
     if not cora.has_torch:
@@ -193,8 +181,9 @@ def choose_backend(layers, device="cpu", activations=()):
     if device.startswith("cuda"):
         return "torch"
     conv = any(isinstance(la, dict) and ("conv2d" in la or "conv_transpose2d" in la)
-               for la in layers)
-    return "torch" if conv or "product" in activations else "eigen"
+               for la in steps)
+    product = any(isinstance(step, str) and step == "product" for step in steps)
+    return "torch" if conv or product else "eigen"
 
 
 def verify(instance, timeout, options=None):
@@ -426,44 +415,47 @@ def _rounding_device(instance):
 
 
 def _rounding(lowered, lo, hi):
-    """A bound of the float64 rounding of one evaluation of the lowered network (layers,
-    activations) on the intervals [lo, hi] (n, B), the largest over them: per layer the interval
-    [c - r, c + r] of its values (magnitudes m = |c| + r, widened by MAGNITUDE_SLACK) and the error
-    e, e' = |W| e + gamma_(K+2) (|W| m + |b|) (Higham's bound of a sum of K products and a bias),
-    the residuals' sum rounded once more, an activation's line on rounded bounds twice its
+    """A bound of the float64 rounding of one evaluation of the lowered network (its steps,
+    OnnxNetwork.layers) on the intervals [lo, hi] (n, B), the largest over them: per layer the
+    interval [c - r, c + r] of its values (magnitudes m = |c| + r, widened by MAGNITUDE_SLACK) and
+    the error e, e' = |W| e + gamma_(K+2) (|W| m + |b|) (Higham's bound of a sum of K products and a
+    bias), the residuals' sum rounded once more, an activation's line on rounded bounds twice its
     Lipschitz constant times e plus its own rounding; inf for a layer of another kind."""
     lo = torch.as_tensor(lo, dtype=torch.float64)
     hi = torch.as_tensor(hi, dtype=torch.float64, device=lo.device)
-    layers, activations = lowered
-    values = []  # per layer (c, r, e)
-    for i, layer in enumerate(layers):
-        if not isinstance(layer, dict) or activations[i] not in ("identity", "relu", "sigmoid"):
+    values = []  # per linear layer (c, r, e), after its activation
+
+    def read(source):
+        # a source's center, radius and error (-1: the input interval, exact)
+        if source < 0:
+            return (lo + hi) / 2, (hi - lo) / 2, torch.zeros_like(lo)
+        return values[source]
+
+    for step in lowered:
+        if isinstance(step, str):
+            if step not in ("relu", "sigmoid"):
+                return float("inf")
+            # the activation on the interval (monotone), its line's error on rounded bounds
+            c, r, e = values[-1]
+            f = torch.relu if step == "relu" else torch.sigmoid
+            low, up = f(c - r), f(c + r)
+            c, r = (low + up) / 2, (up - low) / 2
+            e = 2.0 * (0.25 if step == "sigmoid" else 1.0) * e + _gamma64(4) * _magnitude(c, r)
+            values[-1] = (c, r, e)
+            continue
+        if not isinstance(step, dict):
             return float("inf")
-
-        def read(source):
-            # a source's center, radius and error (-1: the input interval, exact)
-            if source < 0:
-                return (lo + hi) / 2, (hi - lo) / 2, torch.zeros_like(lo)
-            return values[source]
-
-        out = _map_rounding(layer, *read(layer.get("source", i - 1)))
+        out = _map_rounding(step, *read(step.get("source", len(values) - 1)))
         if out is None:
             return float("inf")
         c, r, e = out
-        for res in layer.get("residuals", ()):
+        for res in step.get("residuals", ()):
             more = _map_rounding(res["map"], *read(res["source"]))
             if more is None:
                 return float("inf")
             c, r, e = c + more[0], r + more[1], e + more[2]
-        if layer.get("residuals"):
-            e = e + _gamma64(len(layer["residuals"]) + 1) * _magnitude(c, r)
-        act = activations[i]
-        if act != "identity":
-            # the activation on the interval (monotone), its line's error on rounded bounds
-            f = torch.relu if act == "relu" else torch.sigmoid
-            low, up = f(c - r), f(c + r)
-            c, r = (low + up) / 2, (up - low) / 2
-            e = 2.0 * (0.25 if act == "sigmoid" else 1.0) * e + _gamma64(4) * _magnitude(c, r)
+        if step.get("residuals"):
+            e = e + _gamma64(len(step["residuals"]) + 1) * _magnitude(c, r)
         values.append((c, r, e))
     return float(values[-1][2].max()) if values else 0.0
 
@@ -604,7 +596,8 @@ class _LazyPart:
 
 
 def _lowered_bytes(lowered):
-    """The bytes of the tensors of lowered layers (OnnxNetwork.layers), the residuals' maps too."""
+    """The bytes of the tensors of a lowered network's steps (OnnxNetwork.layers), the residuals'
+    maps too."""
 
     def one(layer):
         if layer is None:
@@ -614,7 +607,7 @@ def _lowered_bytes(lowered):
         tensors = sum(v.numel() * v.element_size() for v in layer.values() if torch.is_tensor(v))
         return tensors + sum(one(r["map"]) for r in layer.get("residuals", ()))
 
-    return sum(one(layer) for layer in lowered[0])
+    return sum(one(step) for step in lowered if not isinstance(step, str))
 
 
 def _compares_outputs(prop):
@@ -722,6 +715,7 @@ def _load_joint(field, text, backend, device):
     """The instance of a property of several networks: the joint network (cora.nn.joint_network) on
     the interval of its new inputs, the unsafe polytopes those of the stacked outputs. One case (one
     input set) is supported; a network that does not lower is unknown, with the reason."""
+    import cora
 
     from .counterexample import model_paths
 
@@ -752,14 +746,14 @@ def _load_joint(field, text, backend, device):
     case = prop.cases[0]
     imap = InputMap(case.lo, case.hi, case.relations)
     try:
-        layers, activations = joint_layers(imap, nets, slices)
+        steps = joint_layers(imap, nets, slices)
     except NotImplementedError as error:
         return Instance(str(field), None, str(error), None, "")
     if backend == "auto":
-        backend = choose_backend(layers, device, activations)
+        backend = choose_backend(steps, device)
     convert = (lambda a: torch.from_numpy(a).to(device)) if backend == "torch" else (lambda a: a)
     try:
-        network = network_of([(convert(W), convert(b)) for W, b in layers], activations)
+        network = cora.nn.NeuralNetwork(cora_layers(steps, convert))
     except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
         return Instance(str(field), None, f"the C++ network refuses a layer: {error}", None, "")
     # the verifier's property: the interval of the new inputs, the polytopes of the stacked
@@ -826,6 +820,8 @@ def _load_nonlinear(onnx_path, net, text, error):
     (Eigen, the output Softmax kept); a property it cannot take raises the parser's error."""
     import vnnlib
 
+    import cora
+
     from .nonlinear_property import NonlinearProperty
 
     if not VERSION_2.search(text):
@@ -837,13 +833,13 @@ def _load_nonlinear(onnx_path, net, text, error):
     if (prop.num_inputs, prop.num_outputs) != (net.num_inputs, net.num_outputs):
         raise ValueError("vnnlib: the property's input or output does not match the network")
     lowered, why = net.layers()
-    if not lowered or any(isinstance(layer, dict) for layer in lowered[0]):
+    if not lowered or any(isinstance(step, dict) for step in lowered):
         return Instance(str(onnx_path), None, why or "nonlinear property: dense layers only",
                         None, "")
-    layers = [(W.numpy(), b.numpy()) for W, b in lowered[0]]
-    network = network_of(layers, lowered[1])
-    return Instance(str(onnx_path), network, "", None, text, "eigen",
-                    nonlinear=(prop, (layers, list(lowered[1]))))
+    steps = [step if isinstance(step, str) else (step[0].numpy(), step[1].numpy())
+             for step in lowered]
+    network = cora.nn.NeuralNetwork(cora_layers(steps))
+    return Instance(str(onnx_path), network, "", None, text, "eigen", nonlinear=(prop, steps))
 
 
 def _verify_nonlinear(instance, timeout):
@@ -852,7 +848,7 @@ def _verify_nonlinear(instance, timeout):
     rounding of its clamp, which the real network only touches)."""
     from .nonlinear_property import branch_and_bound
 
-    (prop, layers), onnx_path = instance.nonlinear, instance.onnx_path
+    (prop, steps), onnx_path = instance.nonlinear, instance.onnx_path
     session = counterexample._session_v2(onnx_path)
     onnx_in = session.get_inputs()[0]
     shape = [d if isinstance(d, int) and d > 0 else 1 for d in onnx_in.shape]
@@ -874,7 +870,7 @@ def _verify_nonlinear(instance, timeout):
         return True
 
     start = time.monotonic()
-    status, _, stats = branch_and_bound(prop, instance.network, layers, timeout, replay, check)
+    status, _, stats = branch_and_bound(prop, instance.network, steps, timeout, replay, check)
     stats = {f"nonlinear_{k}": v for k, v in stats.items()}
     stats.update(bounding="nonlinear-bab", seconds=time.monotonic() - start)
     if status != "sat":

@@ -28,7 +28,6 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/objective.h"
 #include "cora/nn/train/options/optimizer_options.h"
 #include "cora/nn/train/options/set_options.h"
@@ -136,7 +135,7 @@ int main(int argc, char **argv) {
     std::printf("device %s: final loss %.4f in %.1fs, the network is on %s\n", device.c_str(),
                 r.loss.train.back(),
                 std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(),
-                to_torch(r.network.layers()[0].W).device().str().c_str());
+                to_torch(r.network.layers()[0].map().W).device().str().c_str());
 
     // example completed
     return 0;

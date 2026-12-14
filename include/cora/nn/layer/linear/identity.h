@@ -38,6 +38,9 @@
 namespace cora::nn {
 /// The identity on n values, as the gather of every input to its own output.
 struct Identity : Layer {
+    /// The name of the layer in a network's list (AnyLayer::name).
+    static constexpr const char *kName = "identity";
+
     /// The identity on n values.
     explicit Identity(int64_t n);
 };

@@ -31,7 +31,6 @@
 #include "cora/nn/layer/linear/linear.h"
 #include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/objective.h"
 #include "cora/nn/train/options/optimizer_options.h"
 #include "cora/nn/train/options/point_options.h"

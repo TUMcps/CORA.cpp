@@ -27,8 +27,10 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
@@ -98,12 +100,12 @@ CtrlEnvironment aux_env(const std::string &device) {
 }
 
 NeuralNetwork aux_actor(const std::string &device, uint64_t seed) {
-    return rl_test::random_network({2, 8, 1}, {Activation::relu, Activation::tanh}, seed,
+    return rl_test::random_network({2, 8, 1}, {ReLU(), Tanh()}, seed,
                                    torch::TensorOptions().dtype(torch::kFloat32).device(device));
 }
 
 NeuralNetwork aux_critic(const std::string &device) {
-    return rl_test::random_network({3, 8, 1}, {Activation::relu, Activation::identity}, 5,
+    return rl_test::random_network({3, 8, 1}, {ReLU()}, 5,
                                    torch::TensorOptions().dtype(torch::kFloat32).device(device));
 }
 
