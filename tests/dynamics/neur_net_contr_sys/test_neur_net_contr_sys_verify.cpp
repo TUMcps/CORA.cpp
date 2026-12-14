@@ -197,6 +197,70 @@ void splitting_verifies(const std::string &b) {
     check(false, b + ": no specification that only splitting verifies");
 }
 
+/// A specification that needs two splits to verify, from either start set and by either rule of the
+/// split: the leaves cover the set, and a depth of one split leaves the verdict unknown.
+template <class Set>
+void splitting_by_either_rule(const std::string &b, const std::string &set_name, const Set &start,
+                              const Interval &box) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    // the rules of the split, each with a bound that the whole set cannot show
+    for (const VerifySplit::Rule rule :
+         {VerifySplit::Rule::sensitivity, VerifySplit::Rule::widest}) {
+        const std::string w =
+            b + ": " + set_name + ", rule " + std::to_string(static_cast<int>(rule));
+        bool found = false;
+        for (double c = 2.36; c > 2.2 && !found; c -= 0.005) {
+            const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({c}, {1}));
+            const TimedSpecification spec{Specification::safe_set(P)};
+            cora::Rng rng(5), rng_whole(5), rng_shallow(5);
+            if (sys.verify(start, U(), 0.5, options(), spec, 10, rng_whole).verdict !=
+                Verdict::unknown) {
+                continue;
+            }
+            const ClosedLoopVerdict deep =
+                sys.verify(start, U(), 0.5, options(), spec, 10, rng, {.depth = 8, .rule = rule});
+            if (deep.verdict != Verdict::verified || deep.max_splits < 2) {
+                continue;
+            }
+            // the verified leaves cover the set, and one split fewer leaves it unknown
+            found = true;
+            double volume = 0;
+            for (const Interval &piece : deep.verified_pieces) {
+                volume += piece.volume().item();
+            }
+            check(std::abs(volume - box.volume().item()) <= 1e-12 * box.volume().item(),
+                  w + ": the verified leaves cover the set");
+            // two levels are not enough here: no leaf is verified there, or the verdict is unknown
+            const ClosedLoopVerdict shallow = sys.verify(start, U(), 0.5, options(), spec, 10,
+                                                         rng_shallow, {.depth = 2, .rule = rule});
+            check(shallow.verdict == Verdict::unknown,
+                  w + ": a depth too small for the leaves leaves the verdict unknown");
+        }
+        check(found, w + ": a specification that only splitting verifies");
+    }
+}
+
+/// A box of the wrong dimension, and no simulated run for either start set, are refused.
+void refusals() {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng rng(1);
+    const Polytope P(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1}));
+    const TimedSpecifications specs{TimedSpecification{Specification::safe_set(P)}};
+    check(test::raises(
+              [&] {
+                  sys.split_pieces(Interval(test::vec({0.0, 0.0, 0.0}), test::vec({1.0, 1.0, 1.0})),
+                                   1);
+              },
+              Error::dimension_mismatch),
+          "split_pieces: a box of the wrong dimension");
+    check(test::raises([&] { sys.verify(PolyZonotope(X0()), U(), 0.5, options(), specs, 0, rng); },
+                       Error::wrong_value),
+          "verify: no simulated run, a polynomial zonotope and several specifications");
+    check(test::raises([&] { sys.verify(X0(), U(), 0.5, options(), specs, 0, rng); },
+                       Error::wrong_value),
+          "verify: no simulated run, a zonotope and several specifications");
+}
+
 } // namespace
 
 
@@ -209,7 +273,10 @@ int main() {
         a_hard_specification_is_unknown(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);
+        splitting_by_either_rule(b, "zonotope", X0(), X0().interval());
+        splitting_by_either_rule(b, "polynomial zonotope", PolyZonotope(X0()), X0().interval());
     });
+    refusals();
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng rng(1);
     // no simulated run is refused
