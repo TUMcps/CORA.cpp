@@ -516,7 +516,12 @@ From it come the block of `operator<<` and `str()` (large values cut to their fi
 with the shape), `repr` (the header), Jupyter's `_repr_html_`, `to_json` (printed instead under
 `CORA_OUTPUT=json`) and `print(obj, Format::python)` (`print_code` in Python), the code that builds
 the object again with the shortest numbers that read back exactly. A set or system lists its fields
-in `record_impl` (`display.cpp`), any other class in `record`; `def_display` binds all forms.
+in `record_impl` (`display.cpp`), any other class in `record`; `def_display` binds all forms. Every
+shape a block shows goes through `shown_shape` (in parentheses, muted); a table shows at most
+`max_rows` rows (`DisplayOptions`, `set_display_options`, the count of the others and the option on a
+line between). A record with a graph (a network: the nodes `inputs`, `layers`, `outputs` and the
+`edges`) is drawn in the terminal by `graph` and printed as `Format::mermaid` or `Format::dot`
+(`print_code(net, "mermaid")` in Python), all from the same nodes and edges.
 
 ## Design principles
 

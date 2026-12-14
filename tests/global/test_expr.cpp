@@ -1,8 +1,8 @@
-// test_expr - symbolic expressions: values, derivatives, and enclosures over intervals
+// test_expr - symbolic expressions: values, derivatives, enclosures over intervals, and text
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -217,6 +217,20 @@ void functions_by_operation_and_in_json() {
           "function: an operation of two operands");
 }
 
+void text_has_the_fewest_parentheses() {
+    // the operators by their precedence, the functions by name, the shortest numbers
+    const Expr x = Expr::var(0), y = Expr::var(1);
+    const auto name = [](int i) { return i == 0 ? std::string("x") : std::string("y"); };
+    check((1 - x * x).to_string(name) == "1 - x*x", "a difference");
+    check(((1 - x * x) * y - x).to_string(name) == "(1 - x*x)*y - x", "van der Pol");
+    check((x - (y - x)).to_string(name) == "x - (y - x)", "a difference on the right");
+    check((x / (y * x)).to_string(name) == "x/(y*x)", "a product under a quotient");
+    check((-(x + y)).to_string(name) == "-(x + y)", "a negated sum");
+    check((pow(x + y, 2) + pow(x, 3)).to_string(name) == "(x + y)^2 + x^3", "powers");
+    check((sqrt(x) + sin(x * y) + 0.1).to_string(name) == "sqrt(x) + sin(x*y) + 0.1",
+          "functions and the shortest number");
+}
+
 void errors_are_described() {
     // the errors of the operations
     const Expr x = Expr::var(0);
@@ -246,6 +260,7 @@ int main() {
     tan_sqrt_and_real_powers();
     inverse_and_hyperbolic_functions();
     functions_by_operation_and_in_json();
+    text_has_the_fewest_parentheses();
     errors_are_described();
     return test::finish("expr");
 }

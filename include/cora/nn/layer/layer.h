@@ -157,6 +157,10 @@ struct Layer {
 
     /// The number of outputs of the layer.
     int64_t outputs() const;
+
+    /// The shape of the input or the output (out): (channels, height, width) of a convolution or
+    /// its transpose, else (inputs) or (outputs).
+    std::vector<int64_t> shape(bool out) const;
     /// The entries per row of a product's largest intermediate (a convolution's patches).
     int64_t work() const;
     /// W times each row of x (..., in) without the bias.
@@ -208,6 +212,9 @@ struct Block {
 /// The pairs of a layer of several steps that reads n values from the layer `previous`.
 using LayerSteps = std::function<Block(int64_t n, int64_t previous)>;
 
+/// How a composite layer joins the outputs of its paths (defined in composite.h).
+enum class Aggregation;
+
 /// One layer of a network's list: a linear layer (Linear, Conv2d, ...), an activation (ReLU, ...)
 /// or a layer of several steps (Softmax, MaxPool2d, Composite, ...).
 class AnyLayer {
@@ -242,6 +249,18 @@ class AnyLayer {
     /// "layer" for a plain Layer.
     const std::string &name() const { return name_; }
 
+    /// Whether it is a layer of several steps (Softmax, MaxPool2d, Composite, ...).
+    bool has_steps() const { return static_cast<bool>(steps_); }
+
+    /// The paths of a composite, each a list of layers (empty: the identity); none for another.
+    const std::vector<std::vector<AnyLayer>> &paths() const {
+        static const std::vector<std::vector<AnyLayer>> none;
+        return paths_ ? *paths_ : none;
+    }
+
+    /// How a composite joins its paths (the first value, add, for another layer).
+    Aggregation aggregation() const { return aggregation_; }
+
 
     // Operations ----------------------------------------------------------------------------------
 
@@ -262,6 +281,10 @@ class AnyLayer {
     LayerSteps steps_;
     /// The group of Activation::group_sort.
     int64_t group_size_ = 2;
+    /// The paths of a composite (null: none).
+    std::shared_ptr<const std::vector<std::vector<AnyLayer>>> paths_ = nullptr;
+    /// How a composite joins its paths.
+    Aggregation aggregation_{};
 
   private:
     bool linear_ = false;

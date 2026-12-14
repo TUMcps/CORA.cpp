@@ -1,35 +1,46 @@
 // test_output_parity - the blocks C++ prints, for tests/python/test_output_parity.py
 //
 // The error, warning, table, result, progress and display blocks in the plain style, which the
-// Python test compares with Python's; and the block of an uncaught error, printed by the terminate
-// handler.
+// Python test compares with Python's (the displays of a zonotope, a network of three paths with its
+// graph, Mermaid and DOT, a nonlinear system, a polytope and trajectories); and the block of an
+// uncaught error, printed by the terminate handler.
 
 // Authors:       Claude Opus 5.5
 // Written:       13-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has one language.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/display.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/message.h"
 #include "cora/global/progress.h"
 #include "cora/global/table.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/terminal.h"
 #include "cora/global/verbose.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/other/composite.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
+#include <optional>
 #include <source_location>
 #include <sstream>
 #include <string>
@@ -43,6 +54,8 @@
 #endif
 
 using namespace cora;
+using namespace cora::dynamics;
+using namespace cora::nn;
 using namespace cora::sets;
 using test::check;
 
@@ -111,6 +124,41 @@ std::string aux_table() {
 std::string aux_display() {
     const Zonotope Z(test::vec({1.0, 0.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}, {0.0, 0.2}}));
     return display(Z.record(), kPlain) + "\n" + to_json(Z) + "\n";
+}
+
+/// A linear layer (out, in) of ones.
+Linear aux_linear(int64_t out, int64_t in) {
+    return {Tensor::ones({out, in}), Tensor::zeros({out})};
+}
+
+/// The network of three paths of #578 as its table, its graph, Mermaid and DOT.
+std::string aux_network() {
+    const NeuralNetwork net(
+        {aux_linear(16, 4), ReLU(),
+         Composite({{aux_linear(8, 16), ReLU()}, {aux_linear(4, 16)}, {}}, Aggregation::concat),
+         aux_linear(2, 28)});
+    const DisplayOptions options{20, 100};
+    return display(net.record(), kPlain, options) + "\n" + graph(net.record(), kPlain, options) +
+           "\n" + print(net, Format::mermaid) + print(net, Format::dot);
+}
+
+/// The van der Pol oscillator with an input, a polytope and five trajectories as their blocks.
+std::string aux_others() {
+    using Vars = std::vector<tensor::Expr>;
+    const NonlinearSys vdp(
+        [](const Vars &x, const Vars &u) {
+            return Vars{x[1], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]};
+        },
+        2, 1);
+    const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, -1.0}}), Tensor({1.0, 2.0, 0.5}));
+    std::vector<double> v(40);
+    for (std::size_t k = 0; k < v.size(); ++k) {
+        v[k] = 0.5 * double(k);
+    }
+    const Trajectory traj(std::nullopt, Tensor::from_data(v, {5, 1, 4, 2}), std::nullopt,
+                          {0.0, 0.1, 0.2, 0.3});
+    return display(vdp.record(), kPlain) + "\n" + display(P.record(), kPlain) + "\n" +
+           display(traj.record(), kPlain) + "\n";
 }
 
 /// A verified result, as print_result writes it.
@@ -222,7 +270,9 @@ int main(int argc, char **argv) {
                   << aux_table() << "=== result\n"
                   << aux_result() << "=== progress\n"
                   << aux_progress() << "=== display\n"
-                  << aux_display();
+                  << aux_display() << "=== network\n"
+                  << aux_network() << "=== others\n"
+                  << aux_others();
         return 0;
     }
     // an error raised on a thread that starts in the library: no frame of the user is left
@@ -260,6 +310,9 @@ int main(int argc, char **argv) {
     check(aux_progress() == "CORA progress (demo): steps 10/10 \u00b7 5.0 s\n",
           "the progress line");
     check(aux_display().starts_with("Zonotope (dimension 2, 3 generators):\n"), "the display");
+    check(aux_network().starts_with("NeuralNetwork (4 layers, 4 inputs, 2 outputs):\n"),
+          "the network");
+    check(aux_others().starts_with("NonlinearSys (2 states, 1 input, 2 outputs):\n"), "the others");
     // the uncaught error of a child program, with its frames
     const std::string uncaught = aux_uncaught(argv[0]);
     check(uncaught.empty() ||

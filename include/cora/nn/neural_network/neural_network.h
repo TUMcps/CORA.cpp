@@ -152,10 +152,17 @@ class NeuralNetwork {
     /// The learnable parameters of a dense network: the entries of all W and b.
     int64_t num_params() const;
 
-    /// The block that operator<< prints: the sizes, then the pairs as a table.
-    std::string display() const;
+    /// The block that operator<< prints: the sizes, the input, the layers as a table (at most
+    /// options.max_rows rows, a composite's paths nested), the output.
+    std::string display(const DisplayOptions &options = display_options()) const;
 
-    /// The network as data: the pairs (kind, sizes, source, activation), for display and JSON.
+    /// The graph drawn in the terminal: a node per line, a composite's paths side by side into its
+    /// merge; one line naming the Mermaid and DOT forms (print) if wider than options.width or not
+    /// a chain of paths.
+    std::string graph(const DisplayOptions &options = display_options()) const;
+
+    /// The network as data: the input, the layers as given (number, class, name, shapes, place in
+    /// a composite), the output, the parameters and the edges, for display, graph, JSON and print.
     Record record() const;
 
     /// The network with every weight in the dtype, on the device (empty: where it is), its layers

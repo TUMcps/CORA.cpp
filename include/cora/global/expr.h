@@ -10,6 +10,7 @@
 //           Expr x = Expr::var(0);
 //           Expr f = sin(x) * x + 1;
 //           f.diff(0).eval({0.5});
+//           std::string text = f.to_string(name);
 //
 // See also: cora/dynamics/nonlinear_sys/nonlinear_sys.h
 
@@ -161,6 +162,10 @@ class Expr {
     /// variables from `states` on), {"const":text} with the text `number` gives,
     /// {"op":..,"args":..}. Throws for a power of a non-integer other than 1/2 (the square root).
     std::string to_json(int states, const std::function<std::string(double)> &number) const;
+
+    /// The expression as text with the fewest parentheses, "(1 - x1^2)*x2 - x1": the operators
+    /// + - * / ^, the functions by name, the shortest numbers; `name` names variable i.
+    std::string to_string(const std::function<std::string(int)> &name) const;
 
     /// The ranges of all expressions over the interval x; a shared subexpression is enclosed once.
     static std::vector<Range> enclose(const std::vector<Expr> &exprs, const std::vector<Range> &x);

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
@@ -40,15 +40,14 @@ const terminal::Style kPlain{0, true, false};
 void the_block_the_json_and_the_code(const std::string &b) {
     const NonlinearSysDT S([](const std::vector<Expr> &x) { return std::vector<Expr>{0.5 * x[0]}; },
                            1, 0.1);
-    check(display(S.record(), kPlain) ==
-              "NonlinearSysDT (1 state, 0 inputs, 1 output):\n"
-              "│ equation   x(k+1) = f(x(k), u(k)), y(k) = g(x(k), u(k))\n"
-              "╰ time_step  0.1",
+    check(display(S.record(), kPlain) == "NonlinearSysDT (1 state, 0 inputs, 1 output):\n"
+                                         "│ x1(k+1)    0.5*x1\n"
+                                         "╰ time_step  0.1",
           b + ": the block: " + display(S.record(), kPlain));
     // the JSON object, then the code in the three languages
     check(to_json(S) == "{\"kind\":\"object\",\"type\":\"NonlinearSysDT\",\"summary\":\"1 state, 0 "
-                        "inputs, 1 output\",\"fields\":{\"equation\":\"x(k+1) = f(x(k), u(k)), "
-                        "y(k) = g(x(k), u(k))\",\"time_step\":0.1}}",
+                        "inputs, 1 output\",\"fields\":{\"x1(k+1)\":\"0.5*x1\",\"time_step\":"
+                        "0.1}}",
           b + ": the JSON: " + to_json(S));
     check(test::raises([&] { (void)print(S, Format::python); }, Error::not_supported),
           b + ": no code builds it");

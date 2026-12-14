@@ -1,6 +1,7 @@
 """test_output_parity - Python prints the same blocks as C++
 
-The same error, warning, table, result, progress line and display, printed by C++
+The same error, warning, table, result, progress line and displays (a zonotope; a network of three
+paths with its graph, Mermaid and DOT; a nonlinear system, a polytope, trajectories), printed by C++
 (tests/global/test_output_parity --print) and by Python, plain. They may differ only in what
 differs by language: the call of help (cora::help(...) and cora.help(...)), the class of the error
 (cora::Error and cora.errors.DimensionMismatch) and the lines of the place (C++: the place of the
@@ -9,7 +10,7 @@ user's call in the library; Python: the user's frames).
 
 # Authors:       Claude Opus 5.5
 # Written:       13-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: MATLAB CORA has one language.
@@ -100,7 +101,40 @@ def _python_blocks():
     # the display of a zonotope and its JSON object
     Z = cora.sets.Zonotope(np.array([1.0, 0.0]), np.array([[1.0, 0.0], [0.5, 1.0], [0.0, 0.2]]))
     blocks["display"] = str(Z) + "\n" + Z.to_json() + "\n"
+    with contextlib.redirect_stdout(_Utf8()):
+        blocks["network"] = _network()
+        blocks["others"] = _others()
     return blocks
+
+
+def _linear(out, inputs):
+    """A linear layer (out, inputs) of ones."""
+    return cora.nn.Linear(np.ones((out, inputs)), np.zeros(out))
+
+
+def _network():
+    """The network of three paths of #578 as its table, its graph, Mermaid and DOT."""
+    nn = cora.nn
+    net = nn.NeuralNetwork(
+        [
+            _linear(16, 4),
+            nn.ReLU(),
+            nn.Composite([[_linear(8, 16), nn.ReLU()], [_linear(4, 16)], []], "concat"),
+            _linear(2, 28),
+        ]
+    )
+    return (
+        net.display(max_rows=20, width=100) + "\n" + net.graph(width=100) + "\n"
+        + net.print_code("mermaid") + cora.print_code(net, "dot")
+    )
+
+
+def _others():
+    """The van der Pol oscillator with an input, a polytope and five trajectories as their blocks."""
+    vdp = cora.dynamics.NonlinearSys(lambda x, u: [x[1], (1 - x[0] * x[0]) * x[1] - x[0] + u[0]], 2, 1)
+    P = cora.sets.Polytope(np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, -1.0]]), np.array([1.0, 2.0, 0.5]))
+    traj = cora.dynamics.Trajectory(x=0.5 * np.arange(40.0).reshape(5, 1, 4, 2), t=[0.0, 0.1, 0.2, 0.3])
+    return str(vdp) + "\n" + str(P) + "\n" + str(traj) + "\n"
 
 
 def _without_language(text):
@@ -122,7 +156,9 @@ class Parity(unittest.TestCase):
         clean = _clean_environment()
         with mock.patch.dict(os.environ, clean, clear=True):
             cpp, python = _cpp_blocks(), _python_blocks()
-        self.assertEqual(sorted(cpp), ["display", "error", "progress", "result", "table", "warning"])
+        self.assertEqual(
+            sorted(cpp), ["display", "error", "network", "others", "progress", "result", "table", "warning"]
+        )
         for name in cpp:
             with self.subTest(name):
                 self.assertEqual(_without_language(python[name]), _without_language(cpp[name]))
