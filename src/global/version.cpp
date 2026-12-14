@@ -1,20 +1,20 @@
 // version - the version of the library, vYEAR.MAJOR.MINOR
 //
-// CMake compiles this file, and only this one, with CORACPP_VERSION, the VERSION of project() in
-// CMakeLists.txt ("2027.0.0"); the text adds the "v". A change of the version thus rebuilds this
+// CMake compiles this file, and only this one, with CORACPP_VERSION of CMakeLists.txt
+// ("2027.0.0.dev1"); the text adds the "v". A change of the version thus rebuilds this
 // file alone.
 //
 // Syntax:
 //           text = version();
 //
 // Outputs:
-//           text - the version, "v2027.0.0"
+//           text - the version, "v2027.0.0.dev1"
 //
 // See also: cora/global/version.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner

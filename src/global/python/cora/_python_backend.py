@@ -18,9 +18,9 @@ The class is made into a backend when it is first used, with the device and opti
 ("jax:gpu,fast"). docs/backend.md describes the core functions and how to test a backend.
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       08-December-2026
-# Last update:   ---
+# Last update:   14-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -32,7 +32,7 @@ from typing import Any, TypeVar
 
 import numpy as np
 
-from ._cora import _register_backend
+from ._cora import _register_backend, has_torch
 
 
 T = TypeVar("T", bound=type)
@@ -121,7 +121,8 @@ def register_backend(name: str, replace: bool = False) -> Callable[[T], T]:
     `xp.ndarray`) and may list its `devices` and `options`. Its first docstring line is its
     description in the list of backends. Registering names every function that is missing. A
     taken name is an error unless `replace=True` (for notebooks); the names of the built-in
-    backends cannot be taken.
+    backends cannot be taken. Where the package has no compiled torch, a backend of torch's
+    tensors may take the name "torch" (the package's own does, cora/_torch_backend.py).
 
         @cora.register_backend("jax")
         class JaxBackend(cora.ArrayApiBackend):
@@ -470,15 +471,23 @@ def _check_class(name: str, cls: Any) -> None:
         raise BY_NAME["wrong_value"](
             f"cora.register_backend: {cls.__name__} needs an array_type (the class of its arrays)"
         )
+    # numpy's arrays are eigen's; torch's tensors are the compiled torch's where the package has it
+    torch_tensor = getattr(sys.modules.get("torch"), "Tensor", None)
     taken = [
         t
-        for t in (np.ndarray, getattr(sys.modules.get("torch"), "Tensor", None))
+        for t in (np.ndarray, torch_tensor if has_torch else None)
         if t is not None and issubclass(t, array_type)
     ]
     if taken:
         raise BY_NAME["wrong_value"](
             f"cora.register_backend: the array type of {cls.__name__} would also take "
             f"{taken[0].__module__}.{taken[0].__name__}, which the eigen and torch backends own"
+        )
+    # the name torch is torch's tensors'
+    if name == "torch" and (torch_tensor is None or array_type is not torch_tensor):
+        raise BY_NAME["wrong_value"](
+            f"cora.register_backend: the name 'torch' is for torch's tensors; {cls.__name__} "
+            "has another array_type"
         )
 
 

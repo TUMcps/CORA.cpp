@@ -1,0 +1,133 @@
+# release - the Python package `corapp` on PyPI: the wheels, the sdist, and the upload
+#
+# Runs on a tag v* and by hand (Actions, "Run workflow"), never on a push to a branch. The wheels come from
+# cibuildwheel (pyproject.toml, [tool.cibuildwheel]): CPython 3.10 to 3.14 on Linux x86_64 and aarch64,
+# macOS arm64 and Windows AMD64, each checked by scripts/wheel_smoke_test.py; the sdist from `build`.
+# The upload goes to TestPyPI unless the run is started by hand with `index: pypi`: a version number can
+# never be used twice on PyPI, so every upload is tried on TestPyPI first. A tag must name the version of
+# CMakeLists.txt (v2027.0.0 for 2027.0.0). The upload authenticates by trusted publishing (OIDC): no token
+# is stored anywhere. The two indexes trust this workflow in the GitHub environments `testpypi` and
+# `pypi`; whoever runs it with `pypi` also needs the approval that `pypi` asks for, if it is set up so.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      index:
+        description: where the packages go; pypi only after a good TestPyPI upload of the same files
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # the version of CMakeLists.txt, and the tag's agreement with it
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(sed -nE 's/^set\(CORACPP_VERSION "([^"]+)"\)$/\1/p' CMakeLists.txt)
+          [ -n "$version" ] || { echo "::error::no CORACPP_VERSION in CMakeLists.txt"; exit 1; }
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::the tag $REF_NAME is not v$version, the version of CMakeLists.txt"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "corapp $version" >> "$GITHUB_STEP_SUMMARY"
+
+  wheels:
+    needs: version
+    name: wheels on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux aarch64 on GitHub's ARM runner, not under emulation
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@v7
+      # the compiler cache of the Linux container lives in the project folder (pyproject.toml)
+      - uses: actions/cache@v4
+        if: runner.os == 'Linux'
+        with:
+          path: .ccache
+          key: wheels-ccache-${{ matrix.os }}-${{ github.sha }}
+          restore-keys: wheels-ccache-${{ matrix.os }}-
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: cibuildwheel
+        shell: bash
+        run: |
+          python -m pip install --quiet "cibuildwheel>=3,<4"
+          python -m cibuildwheel --output-dir wheelhouse
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  sdist:
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: sdist
+        run: |
+          python -m pip install --quiet build twine
+          python -m build --sdist --outdir dist
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  upload:
+    needs: [version, wheels, sdist]
+    runs-on: ubuntu-24.04
+    # the environment whose trusted publisher the index knows
+    environment:
+      name: ${{ inputs.index == 'pypi' && 'pypi' || 'testpypi' }}
+      url: ${{ inputs.index == 'pypi' && 'https://pypi.org/p/corapp' || 'https://test.pypi.org/p/corapp' }}
+    permissions:
+      id-token: write  # trusted publishing: the index checks a token that GitHub issues for this job
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: check
+        run: |
+          python -m pip install --quiet twine
+          python -m twine check --strict dist/*
+          ls -l dist
+      - name: upload to TestPyPI
+        if: inputs.index != 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+      - name: upload to PyPI
+        if: inputs.index == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1

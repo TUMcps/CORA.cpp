@@ -128,7 +128,7 @@ std::string function_argument(const std::string &function);
 [[noreturn]] void refuse_name(const std::string &who, const std::string &name,
                               const std::string &what, const std::vector<std::string> &known);
 
-/// The version of the library, "v2027.0.0".
+/// The version of the library, "v2027.0.0.dev1".
 std::string version_text();
 
 /// The style of the pages of help written on this thread while it lives (help_style.cpp); plain

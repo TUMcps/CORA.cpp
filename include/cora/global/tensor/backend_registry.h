@@ -4,12 +4,13 @@
 // Registering gives it a name, by which `backend("name")`, `BackendScope`, `set_default_backend`
 // and $CORACPP_BACKEND select it, and an id, which every tensor of the backend carries and the
 // operand checks compare. The built-in backends eigen, lean and torch (id 2, reserved also without
-// libtorch, where its name stays taken) are registered the same way when the registry is first
-// used: the linker cannot drop them, and no initialization order matters. A name does not start
-// with a digit. The backend is made from the spec after the name, split into device and options
-// (the constructor of B, or the factory); the registry then sets its name() and id(), which its
-// tensors carry (Tensor::Impl::backend). A taken name is an error unless `replace` is set, which
-// gives the new backend a new id: tensors of the old one keep working but never mix with the
+// libtorch, where only register_torch_backend fills it: torch's tensors by another route, the
+// Python package's backend written in Python) are registered the same way when the registry is
+// first used: the linker cannot drop them, and no initialization order matters. A name does not
+// start with a digit. The backend is made from the spec after the name, split into device and
+// options (the constructor of B, or the factory); the registry then sets its name() and id(), which
+// its tensors carry (Tensor::Impl::backend). A taken name is an error unless `replace` is set,
+// which gives the new backend a new id: tensors of the old one keep working but never mix with the
 // new one's. The registry is never destroyed, and all its functions are thread-safe.
 //
 // Syntax:
@@ -19,6 +20,7 @@
 //           id = register_backend(name, factory);
 //           id = register_backend(name, factory, doc);
 //           id = register_backend(name, factory, doc, replace);
+//           id = register_torch_backend(factory, doc);
 //           list = backends();
 //           name = backend_name_of(id);
 //
@@ -97,6 +99,11 @@ struct BackendInfo : BackendDoc {
 /// and tensors of the old backend keep the old one (see the description of the file).
 uint8_t register_backend(const std::string &name, BackendFactory factory,
                          const BackendDoc &doc = {}, bool replace = false);
+
+/// Registers torch's tensors in a build without libtorch, by another route (the Python package's
+/// torch backend, written in Python): the factory takes the reserved name "torch" and id 2. Raises
+/// Error::wrong_value where libtorch is built in or torch was registered before.
+uint8_t register_torch_backend(BackendFactory factory, const BackendDoc &doc = {});
 
 /// The registered backends in the order of their ids.
 std::vector<BackendInfo> backends();

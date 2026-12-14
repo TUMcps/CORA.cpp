@@ -1,0 +1,94 @@
+# pyproject - the Python package `corapp` (import cora): wheels and sdist with scikit-build-core
+#
+#   pip install corapp                     the wheel: Eigen and numpy, torch through Python if installed
+#   pip wheel . -w dist                    a wheel of this checkout (the C++ library is built into it)
+#   python -m build --sdist                the source distribution
+#
+# The wheel builds the `python` target of CMakeLists.txt without libtorch and without -march=native,
+# and installs only the package (the install component `python`). The version has one source,
+# CORACPP_VERSION in CMakeLists.txt. cibuildwheel builds the wheels of the release workflow
+# (.github/workflows/release.yml) with the settings at the end.
+
+[build-system]
+requires = ["scikit-build-core>=0.11", "pybind11>=2.13", "numpy"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "corapp"
+dynamic = ["version"]
+description = "CORA++: fast and learnable reachability analysis, in C++ and Python"
+readme = "README.md"
+requires-python = ">=3.10"
+license-files = ["LICENSE"]
+authors = [{ name = "Tobias Ladner" }, { name = "Matthias Althoff" }]
+keywords = ["reachability analysis", "set-based computing", "verification", "neural networks", "zonotopes"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
+# torch is optional and any version works (`pip install corapp[torch]`, or a CUDA torch first)
+dependencies = ["numpy", "matplotlib", "array-api-compat>=1.10"]
+
+[project.optional-dependencies]
+torch = ["torch"]
+
+[project.urls]
+Homepage = "https://github.com/TUMcps/CORA.cpp"
+Issues = "https://github.com/TUMcps/CORA.cpp/issues"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.22"
+cmake.build-type = "Release"
+build.targets = ["python"]
+install.components = ["python"]
+wheel.packages = []
+# the sdist: what CMake needs to build the package; no tests, examples or documentation
+sdist.exclude = [".github/", ".vscode/", "docs/", "examples/", "tests/", "scripts/ci/", "scripts/coverage/", "scripts/paper/"]
+
+[tool.scikit-build.cmake.define]
+CORACPP_PYTHON = "ON"
+CORACPP_TORCH = "OFF"
+CORACPP_NATIVE = "OFF"
+CORACPP_WERROR = "OFF"
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "CMakeLists.txt"
+regex = 'set\(CORACPP_VERSION "(?P<value>[^"]+)"\)'
+
+# The wheels of the release: CPython 3.10 to 3.14 on Linux (x86_64, aarch64), macOS (arm64) and Windows
+# (AMD64). Each one builds the library again; the compiler cache shares the objects between them. The
+# smoke test runs on the installed wheel; on macOS with torch (a small CPU wheel there), elsewhere without.
+[tool.cibuildwheel]
+build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux_* *-win32 *t-*"
+build-frontend = "build"
+test-command = "python {project}/scripts/wheel_smoke_test.py"
+
+[tool.cibuildwheel.linux]
+# C++20 needs a newer compiler than manylinux2014's; auditwheel bundles libgomp
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
+before-all = "dnf install -y epel-release && dnf install -y ccache"
+environment = { CCACHE_DIR = "/project/.ccache", CCACHE_BASEDIR = "/project", CMAKE_CXX_COMPILER_LAUNCHER = "ccache" }
+
+[tool.cibuildwheel.macos]
+archs = ["arm64"]
+# libomp from Homebrew, bundled into the wheel by delocate; the deployment target is that of its build
+before-all = "brew install libomp ccache"
+environment = { MACOSX_DEPLOYMENT_TARGET = "14.0", CMAKE_PREFIX_PATH = "$(brew --prefix libomp)", OpenMP_ROOT = "$(brew --prefix libomp)", CMAKE_CXX_COMPILER_LAUNCHER = "ccache" }
+test-requires = ["torch"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+# MSVC's OpenMP runtime (vcomp140.dll) goes into the wheel
+before-build = "pip install delvewheel"
+repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel}"

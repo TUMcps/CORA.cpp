@@ -6,8 +6,9 @@
 # affect (scripts/ci/affected_tests.py) against the CORALean oracle.
 # Merge queue: every job below on the tree that lands, every test (a documentation-only change skips the
 # builds). `ci-gate` waits for `checks`, `tidy` (clang-tidy on the changed translation units), `linux-core`
-# (labels unit, oracle, backend-eigen, example), `linux-python` (python), `torch-syntax` (every test parsed
-# against libtorch's headers), `line-coverage` (the lines the change adds, four shards united by one job),
+# (labels unit, oracle, backend-eigen, example), `linux-python` (python, torch through Python),
+# `torch-syntax` (every test parsed against libtorch's headers), `line-coverage` (the lines the change
+# adds, four shards united by one job),
 # `instructions` (the micro-benchmarks against the base commit), `torch-tests` (backend-torch,
 # gradcheck and the examples on libtorch), `python-torch-tests` (the Python tests on libtorch) and
 # `windows-core` (core with MSVC). The whole matrix (every preset, Windows, macOS, sanitizers) is tier 3
@@ -119,6 +120,8 @@ jobs:
       shard: ${{ matrix.shard }}
       all_programs: true
 
+  # with torch installed but not compiled in, as the wheels of `pip install corapp` run: torch tensors go
+  # through the package's backend written in Python (test_torch_python_backend.py); feedback-python has no torch
   linux-python:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
@@ -129,6 +132,7 @@ jobs:
       oracle: true
       labels: python
       build_targets: python
+      python_packages: torch --index-url https://download.pytorch.org/whl/cpu
 
   # Feedback on a pull request, not in `ci-gate`: the tests that the change can affect, on core and python.
   # The merge queue runs every test (linux-core, linux-python above).

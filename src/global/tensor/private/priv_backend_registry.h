@@ -33,6 +33,9 @@ struct PrivBackendAccess {
 uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
                               const BackendDoc &doc, bool replace);
 
+/// Fills torch's reserved id 2 in a build without libtorch; the checks of register_torch_backend.
+uint8_t priv_register_torch(BackendFactory factory, const BackendDoc &doc);
+
 /// The backend `backend`, name[:device][,option]..., made by its factory on the first request of
 /// that string and kept for the program.
 const Tensor::Backend &priv_backend(const std::string &backend);

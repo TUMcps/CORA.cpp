@@ -9,12 +9,13 @@
 // Syntax:
 //           std::optional<Tensor> t = python_array_tensor(o);
 //           std::optional<py::object> a = python_array_of(t);
+//           bool b = python_torch_registered();
 //
 // See also: bindings/bind_backend.cpp, convert.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -44,6 +45,9 @@ inline bool python_backends_registered() {
 /// The tensor of an array of a registered Python backend (the array itself, no copy), none for any
 /// other object. The caller holds the GIL.
 std::optional<Tensor> python_array_tensor(const py::handle &o);
+
+/// Whether "torch" is a backend written in Python (the package's, where it has no compiled torch).
+bool python_torch_registered();
 
 /// The Python array of a tensor of a Python backend, none for a tensor of another backend.
 std::optional<py::object> python_array_of(const Tensor &t);

@@ -3,11 +3,12 @@
 // A small backend (toy_backend.h: lean arithmetic behind the core operations, a device type of its
 // own) is registered from C++ and used like a built-in one. The test checks the built-in entries,
 // a taken name, an unknown name, replace, a device that is kept and not taken for the CPU, the spec
-// that the factory is given, an operand check across backends, and registering from two threads.
+// that the factory is given, an operand check across backends, registering from two threads, and
+// torch's id filled by another route in a build without libtorch.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   08-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -313,6 +314,29 @@ void threads_may_register_and_look_up() {
     check(aux_find(backends(), "thread_3_19").has_value(), "all of them are listed");
 }
 
+void torch_is_filled_once_and_only_without_libtorch() {
+    const BackendFactory toy = [](const BackendSpec &) {
+        return std::make_shared<test::ToyBackend>();
+    };
+#ifdef CORACPP_TORCH
+    // libtorch is built in: it keeps torch
+    check(raises([&] { register_torch_backend(toy); }, Error::wrong_value),
+          "the compiled torch takes precedence");
+#else
+    // torch's tensors by another route take the reserved name and id 2, as a built-in backend
+    check(register_torch_backend(toy, {"torch by another route", {"cpu"}, {}}) == backend_id::torch,
+          "it fills id 2");
+    const auto torch = aux_find(backends(), "torch");
+    check(torch && torch->id == backend_id::torch && torch->built_in, "torch is listed, built in");
+    check(backend("torch").id() == backend_id::torch, "and found by its name");
+    check(backend_name_of(backend_id::torch) == std::string("torch"), "id 2 reads as torch");
+    // once
+    check(raises([&] { register_torch_backend(toy); }, Error::wrong_value), "it is filled once");
+    check(raises([] { test::register_toy_backend("torch", nullptr, true); }, Error::wrong_value),
+          "and not replaced");
+#endif
+}
+
 } // namespace
 
 
@@ -327,6 +351,7 @@ int main() {
     the_factory_gets_the_spec();
     a_class_is_registered_without_a_factory();
     threads_may_register_and_look_up();
+    torch_is_filled_once_and_only_without_libtorch(); // last: it fills torch for the program
     return test::finish("tensor backend registry");
 }
 

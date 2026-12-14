@@ -101,7 +101,8 @@ cora::register_backend("mylib", [state](const cora::BackendSpec &spec) {
 - **The id** is assigned by the registry. `id()` is the `backend` of every `Impl` the backend makes
   (`Impl::backend`), and the operand check compares it as one byte. The built-in backends are 0
   (eigen), 1 (lean) and 2 (torch); id 2 and the name `torch` stay reserved in a build without
-  libtorch, so no other backend is taken for it.
+  libtorch, so no other backend is taken for it. Only torch's tensors by another route fill them
+  (`register_torch_backend`, see "torch without libtorch" below).
 - **The name** is made of letters, digits, `_`, `-` and `.`, not starting with a digit. A taken name
   is an error, unless `replace` is `true`; the built-in names cannot be replaced.
 - **Replacing** (for a notebook that redefines its backend) registers the name again under a new id.
@@ -193,8 +194,8 @@ What registering checks, and what it raises:
 - every function of `cora.BACKEND_CORE` must exist; `cora.errors.NotSupported` names each that is
   missing (`ArrayApiBackend` has all of them);
 - the name is new (or `replace=True`, for notebooks); a built-in name is never replaced;
-- the `array_type` is not a base class of `numpy.ndarray` or `torch.Tensor`, which the eigen and torch
-  backends own. A NumPy-based backend (the test uses one) needs an `ndarray` subclass of its own.
+- the `array_type` is not a base class of `numpy.ndarray`, which the eigen backend owns, or of
+  `torch.Tensor` where the compiled torch is built in; the name `torch` is for torch's tensors only. A NumPy-based backend (the test uses one) needs an `ndarray` subclass of its own.
   Two backends should not share an array type: the newest registration takes the array.
 
 Every call from C++ into the class takes the GIL, also from threads of the library that have none.
@@ -223,6 +224,19 @@ test does for backends of C++. The module that registers `mylib` is named on the
 ```bash
 PYTHONPATH=build python tests/python/test_python_backend.py my_module:mylib
 ```
+
+## torch without libtorch
+
+A package built without libtorch (the wheels of `pip install corapp`) registers such a backend on the
+torch of the environment itself, `cora/_torch_backend.py`: `TorchBackend` derives from
+`ArrayApiBackend` with `array_api_compat.torch` as `xp`, reads the entries with `detach`, and calls
+torch directly for the frequent operations. It takes the name `torch` and its reserved id 2
+(`register_torch_backend` in C++), so `cora.backend("torch")`, `set_default_backend("torch")` and torch
+tensors as arguments work as with the compiled backend, on any torch version, on the CPU and CUDA, with
+gradients. Where the package has the compiled torch (`cora.has_torch`), torch tensors are the compiled
+backend's, it is not registered, and no backend written in Python may take `torch.Tensor`.
+`tests/python/test_torch_python_backend.py` runs the equivalence above on it and checks its gradients
+against numbers of the compiled backend. Training and reinforcement learning need the compiled one.
 
 ## A custom build of PyTorch
 
