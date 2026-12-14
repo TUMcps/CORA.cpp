@@ -22,6 +22,7 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/gowal_options.h"
@@ -60,7 +61,7 @@ namespace {
 /// k).
 NeuralNetwork aux_network(const torch::TensorOptions &options, Activation hidden) {
     const int64_t sizes[] = {2, 6, 6, 2};
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     for (int k = 1; k <= 3; ++k) {
         const int64_t out = sizes[k], in = sizes[k - 1];
         torch::Tensor W = torch::zeros({out, in}, torch::kDouble),
@@ -73,7 +74,7 @@ NeuralNetwork aux_network(const torch::TensorOptions &options, Activation hidden
         }
         layers.push_back({from_torch(W.to(options)), from_torch(b.to(options))});
     }
-    return NeuralNetwork(layers, {hidden, hidden, Activation::identity});
+    return NeuralNetwork(cora::nn::detail::Pairs{}, layers, {hidden, hidden, Activation::identity});
 }
 
 /// N points x_n = (mod(0.37 n + o, 1), mod(0.61 n + 0.2 + o, 1)) and the one-hot class x1 + x2 > 1.

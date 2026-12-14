@@ -23,6 +23,7 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -54,14 +55,14 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// The network of the layer sizes, the activation after every hidden layer.
 NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, Activation hidden,
                       double scale) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(
             {rnd.matrix(sizes[k + 1], sizes[k]) * scale, rnd.point(sizes[k + 1]) * 0.1});
         acts.push_back(k + 2 < sizes.size() ? hidden : Activation::identity);
     }
-    return {layers, acts};
+    return {cora::nn::detail::Pairs{}, layers, acts};
 }
 
 /// The oracle's output of member i of the batch (c (B, n), G (B, q, n)), without the zero

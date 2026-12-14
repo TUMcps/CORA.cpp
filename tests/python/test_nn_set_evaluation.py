@@ -28,11 +28,12 @@ import unittest
 
 import cora
 import numpy as np
+from cora.nn.onnx_network import network_of
 
 
 def network(activation):
     """Two inputs, a layer of three, an output of two."""
-    return cora.nn.NeuralNetwork(
+    return network_of(
         [
             ([[1.0, -2.0], [0.5, 1.5], [-1.0, 1.0]], [0.1, -0.2, 0.3]),
             ([[1.0, 1.0, -1.0], [0.5, -1.0, 2.0]], [0.0, 0.2]),
@@ -69,9 +70,7 @@ class SetEvaluation(unittest.TestCase):
 
     # the explanation of a linear classifier, and the attack that moves each input by epsilon
     def test_explain(self):
-        nn = cora.nn.NeuralNetwork(
-            [([[3.0, 0.5, 0.1], [0.0, 0.0, 0.0]], [0.0, 0.0])], ["identity"]
-        )
+        nn = cora.nn.NeuralNetwork([([[3.0, 0.5, 0.1], [0.0, 0.0, 0.0]], [0.0, 0.0])])
         x = np.array([1.0, 1.0, 1.0])
         freed, order, times = nn.explain(x, 0, 1.2)
         self.assertEqual((list(freed), list(order)), ([2, 1], [2, 1, 0]))

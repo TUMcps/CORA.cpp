@@ -18,6 +18,8 @@
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -27,6 +29,7 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
 
 #include <algorithm>
@@ -286,7 +289,7 @@ NnLayer NnLayer::square() {
 
 // a convolution: the kernel as a matrix (out, C / groups * kh * kw) and its geometry
 NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
-                      const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec) {
+                      const std::vector<int64_t> &input, const Conv2dOptions &spec) {
     NnLayer layer;
     layer.kind = "conv";
     const std::vector<int64_t> &s = kernel.shape();

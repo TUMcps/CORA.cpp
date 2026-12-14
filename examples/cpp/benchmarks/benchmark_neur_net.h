@@ -23,6 +23,11 @@
 #include "benchmark_data.h"
 #include "benchmark_run.h"
 #include "cora/cora.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 
 #include <chrono>
 #include <cmath>
@@ -52,20 +57,23 @@ inline nn::NeuralNetwork load_network(const std::string &name) {
     const std::string bin = read_file(folder + "/networks/" + name + ".nn.bin");
     const auto *numbers = reinterpret_cast<const double *>(bin.data());
     // a layer: W row-major and b at their offsets, and the activation by name
-    std::vector<nn::NeuralNetwork::Layer> layers;
-    std::vector<nn::Activation> activations;
+    std::vector<nn::AnyLayer> layers;
     for (const Json &layer : meta["layers"].array) {
         const int64_t rows = layer["out"].integer(), cols = layer["in"].integer();
         const double *W = numbers + layer["W"].integer(), *b = numbers + layer["b"].integer();
-        layers.push_back({Tensor::from_data(std::vector<double>(W, W + rows * cols), {rows, cols}),
-                          Tensor::from_data(std::vector<double>(b, b + rows), {rows})});
+        layers.emplace_back(
+            nn::Linear(Tensor::from_data(std::vector<double>(W, W + rows * cols), {rows, cols}),
+                       Tensor::from_data(std::vector<double>(b, b + rows), {rows})));
         const std::string &act = layer["activation"].string;
-        activations.push_back(act == "relu"      ? nn::Activation::relu
-                              : act == "tanh"    ? nn::Activation::tanh
-                              : act == "sigmoid" ? nn::Activation::sigmoid
-                                                 : nn::Activation::identity);
+        if (act == "relu") {
+            layers.push_back(nn::ReLU());
+        } else if (act == "tanh") {
+            layers.push_back(nn::Tanh());
+        } else if (act == "sigmoid") {
+            layers.push_back(nn::Sigmoid());
+        }
     }
-    return {layers, activations};
+    return nn::NeuralNetwork(layers);
 }
 
 /// The interval [lo, hi] (bounds may be infinite) as the halfspaces of a polytope.

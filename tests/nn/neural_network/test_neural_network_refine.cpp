@@ -24,8 +24,10 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/refine_options.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "testing.h"
@@ -48,9 +50,10 @@ namespace {
 /// approx_errors gives the radius per neuron, refine raises the orders its heuristic names.
 void refine_raises_the_orders_of_the_heuristic(const std::string &b) {
     const NeuralNetwork nn({{Tensor({{1.0, -1.0}, {2.0, 1.0}}), Tensor({0.0, 0.1})},
+                            ReLU(),
                             {Tensor({{1.0, 0.5}, {-0.5, 1.0}}), Tensor({0.0, 0.0})},
-                            {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
-                           {Activation::relu, Activation::tanh, Activation::identity});
+                            Tanh(),
+                            {Tensor({{1.0, 1.0}}), Tensor({0.0})}});
     // heuristics drawn from a fixed seed: the layer of the largest norm is raised
     Rng rng(1);
     std::vector<double> noise(4);
@@ -97,9 +100,10 @@ void refine_raises_the_orders_of_the_heuristic(const std::string &b) {
 void order_pattern_of_the_refinable_layers(const std::string &b) {
     const NeuralNetwork nn(
         {{Tensor({{1.0, -1.0}, {2.0, 1.0}, {0.5, 0.5}}), Tensor({0.0, 0.1, 0.0})},
+         Tanh(),
          {Tensor({{1.0, 0.5, 1.0}}), Tensor({0.0})},
-         {Tensor({{1.0}}), Tensor({0.0})}},
-        {Activation::tanh, Activation::identity, Activation::relu});
+         {Tensor({{1.0}}), Tensor({0.0})},
+         ReLU()});
     const std::vector<std::vector<int>> reset = nn.order_pattern();
     check(reset == std::vector<std::vector<int>>{{1, 1, 1}, {1}}, b + ": the reset pattern is 1");
     // layer 1 is the identity: its orders are not part of the pattern; one value is every neuron's
@@ -111,14 +115,14 @@ void order_pattern_of_the_refinable_layers(const std::string &b) {
 }
 
 void wrong_arguments_are_described(const std::string &b) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::sigmoid});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, Sigmoid()});
     check(test::raises([&] { nn.refine({}, {{1.0}}, {.max_order = 0}); }, Error::wrong_value),
           b + ": max_order below 1");
 }
 
 /// The same orders with the checks off.
 void checks_and_their_switch() {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::relu});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, ReLU()});
     const auto on = nn.refine({}, {{1.0}});
     ChecksScope off(false);
     check(nn.refine({}, {{1.0}}) == on, "refine: the same with the checks off");

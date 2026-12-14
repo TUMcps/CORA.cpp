@@ -25,8 +25,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/softplus.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/explain_options.h"
 #include "testing.h"
 
@@ -48,16 +51,15 @@ namespace {
 
 /// Two classes, the first with the weights 3, 0.5, 0.1 on the inputs; the second always 0.
 NeuralNetwork aux_linear() {
-    return NeuralNetwork({{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}},
-                         {Activation::identity});
+    return NeuralNetwork({{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}});
 }
 
 /// Hidden ReLU neurons h = relu(x), then the first class is a h0 - 2 h1 + 0.1 h2, the second 0.
 NeuralNetwork aux_relu(double a = 1.0) {
     return NeuralNetwork(
         {{Tensor({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}), Tensor({0.0, 0.0, 0.0})},
-         {Tensor({{a, -2.0, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}},
-        {Activation::relu, Activation::identity});
+         ReLU(),
+         {Tensor({{a, -2.0, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}});
 }
 
 /// Whether a sample of the input's interval in the freed features (the others fixed) keeps the
@@ -115,7 +117,7 @@ void standard(const std::string &b) {
 
 void regression(const std::string &b) {
     // y = 2 x0 + 0.1 x1: the radius of the output interval is the sum of |weight| epsilon
-    const NeuralNetwork nn({{Tensor({{2.0, 0.1}}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork nn({{Tensor({{2.0, 0.1}}), Tensor({0.0})}});
     ExplainOptions o;
     o.output_threshold = 0.5;
     const Explanation e = nn.explain(Tensor({1.0, 1.0}), 0, 1.0, o);
@@ -126,8 +128,7 @@ void regression(const std::string &b) {
 void images(const std::string &b) {
     // two channels of a 1 x 2 image: a pixel frees both
     const NeuralNetwork nn(
-        {{Tensor({{3.0, 0.1, 0.5, 0.0}, {0.0, 0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}},
-        {Activation::identity});
+        {{Tensor({{3.0, 0.1, 0.5, 0.0}, {0.0, 0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}});
     ExplainOptions o;
     o.input_size = {2, 1, 2};
     o.feat_order_method = "in-order";
@@ -225,17 +226,16 @@ void errors(const std::string &b) {
     check(bad([](ExplainOptions &o) { o.feat_order_method = "snake"; }, Error::wrong_value),
           b + ": a snake needs the size");
     // an activation the reduction does not take
-    const NeuralNetwork soft({{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}},
-                             {Activation::softplus});
+    const NeuralNetwork soft(
+        {{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}, Softplus()});
     ExplainOptions ar;
     ar.method = "abstract+refine";
     check(test::raises([&] { soft.explain(x, 0, 0.5, ar); }, Error::not_supported),
           b + ": an activation the reduction does not take");
     // a gather layer is made dense: the same explanation as the matrix
     const NeuralNetwork gathered(
-        {NeuralNetwork::Layer::gather({0, 1, 2}, 3, Tensor::zeros({3})),
-         NeuralNetwork::Layer{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}},
-        {Activation::identity, Activation::identity});
+        {Gather({0, 1, 2}, 3, Tensor::zeros({3})),
+         Layer{Tensor({{3.0, 0.5, 0.1}, {0.0, 0.0, 0.0}}), Tensor({0.0, 0.0})}});
     check(gathered.explain(x, 0, 1.2).freed == std::vector<int64_t>{2, 1}, b + ": a gather layer");
     {
         // a valid call without checks

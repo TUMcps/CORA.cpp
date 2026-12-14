@@ -41,6 +41,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -78,7 +79,7 @@ std::vector<int> aux_orders(const NnOptions &options, std::size_t k, std::size_t
 }
 
 /// W x + b on the models, each output the sum of the weighted inputs from the first.
-std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<Taylm> &x) {
+std::vector<Taylm> aux_affine(const Layer &L, const std::vector<Taylm> &x) {
     const std::vector<double> W = L.dense().data(), b = L.b.data();
     const std::size_t in = x.size(), out = b.size();
     std::vector<Taylm> y;

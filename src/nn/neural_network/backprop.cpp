@@ -56,7 +56,9 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -82,7 +84,7 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
     std::vector<std::pair<Tensor, Tensor>> pre;
     Tensor lo = l, hi = u;
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        const NeuralNetwork::Layer &layer = nn.layers()[k];
+        const Layer &layer = nn.layers()[k];
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layer.rows(mid) + layer.b, r = layer.abs_rows(rad);
         pre.emplace_back(c - r, c + r);
@@ -169,7 +171,7 @@ bool aux_has_bounds(const NnBounds &b) {
 
 /// The bounds after the activation of layer `first`, through the layers up to the next activation,
 /// whose bounds are these or their intersection with the stored ones.
-std::vector<NnBounds> aux_propagate(const std::vector<NeuralNetwork::Layer> &layers,
+std::vector<NnBounds> aux_propagate(const std::vector<Layer> &layers,
                                     const std::vector<Activation> &activations,
                                     std::vector<NnBounds> bounds, std::size_t first) {
     auto [lo, hi] = priv_activation_box(activations[first], bounds[first].l.expand_dims(0),
@@ -212,8 +214,8 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, const Tensor &
 }
 
 /// Raises if the inputs of NeuralNetwork::propagate_bounds are wrong.
-void aux_check_inputs(const NeuralNetwork &self, const std::vector<NeuralNetwork::Layer> &layers,
-                      int64_t i, const std::vector<NnBounds> &bounds) {
+void aux_check_inputs(const NeuralNetwork &self, const std::vector<Layer> &layers, int64_t i,
+                      const std::vector<NnBounds> &bounds) {
     const int64_t K = int64_t(layers.size());
     if (!(i >= 0 && i < K && int64_t(bounds.size()) == K)) {
         CORA_FAIL(Error::wrong_value, "the layer " + std::to_string(i) +

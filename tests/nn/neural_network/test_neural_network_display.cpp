@@ -15,6 +15,10 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/terminal.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/identity.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
 
@@ -36,9 +40,8 @@ const terminal::Style kPlain{0, true, false};
 
 /// The block and the JSON object; no code builds the object.
 void the_block_the_json_and_the_code(const std::string &b) {
-    const NeuralNetwork S(
-        {NeuralNetwork::Layer::linear(Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.0, 1.0})),
-         NeuralNetwork::Layer::linear(Tensor({{1.0, 1.0}}), Tensor({0.5}))});
+    const NeuralNetwork S({Linear(Tensor({{1.0, -1.0}, {0.5, 2.0}}), Tensor({0.0, 1.0})), ReLU(),
+                           Linear(Tensor({{1.0, 1.0}}), Tensor({0.5}))});
     check(display(S.record(), kPlain) ==
               "NeuralNetwork (2 layers, 2 inputs, 1 output):\n"
               "│ layers       layer   kind    inputs   outputs   reads   activation\n"
@@ -70,7 +73,10 @@ void the_block_the_json_and_the_code(const std::string &b) {
 
 /// A network of 12 layers shows the first and last 3 rows of its table.
 void many_layers(const std::string &b) {
-    const std::vector<NeuralNetwork::Layer> layers(12, NeuralNetwork::Layer::identity(3));
+    std::vector<AnyLayer> layers{Identity(3)};
+    for (int k = 1; k < 12; ++k) {
+        layers.insert(layers.end(), {ReLU(), Identity(3)});
+    }
     const std::string text = display(NeuralNetwork(layers).record(), kPlain);
     check(text.starts_with("NeuralNetwork (12 layers, 3 inputs, 3 outputs):\n"),
           b + ": the header");

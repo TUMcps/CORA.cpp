@@ -25,9 +25,9 @@ See also: example_neural_network_train_02_methods, docs/nn_training.md
 import sys
 import time
 
-from cora.nn import NeuralNetwork, OptimizerOptions
-from cora.sets import Zonotope
 import torch
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU
+from cora.sets import Zonotope
 
 
 dtype = torch.float64
@@ -45,7 +45,7 @@ def new_network():
     sizes = [2, 16, 16, 2]
     layers = [(torch.randn(o, i, dtype=dtype) / i ** 0.5, 0.1 * torch.randn(o, dtype=dtype))
               for i, o in zip(sizes, sizes[1:])]
-    return NeuralNetwork(layers, ["relu", "relu", "identity"])
+    return NeuralNetwork([layers[0], ReLU(), layers[1], ReLU(), layers[2]])
 
 
 def accuracy(net, x, t):

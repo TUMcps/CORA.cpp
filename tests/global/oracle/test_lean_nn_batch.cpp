@@ -24,6 +24,11 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/conv_transpose2d.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
@@ -40,7 +45,6 @@ using namespace cora::sets;
 using namespace cora::nn;
 
 namespace oracle = test::oracle;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -95,7 +99,7 @@ int main() {
         const Zonotope Z(rnd.point(3) * 2.0, rnd.matrix(3, 4).matrix_transpose());
         const Tensor W1 = rnd.matrix(5, 3), b1 = rnd.point(5), W2 = rnd.matrix(2, 5),
                      b2 = rnd.point(2);
-        const NeuralNetwork dense({{W1, b1}, {W2, b2}}, {Activation::relu, Activation::identity});
+        const NeuralNetwork dense({{W1, b1}, ReLU(), {W2, b2}});
         const std::vector<lean::NnLayer> dl{lean::NnLayer::linear(W1, b1), lean::NnLayer::relu(),
                                             lean::NnLayer::linear(W2, b2)};
         oracle::check("dense relu", aux_batch(dense, Z),
@@ -104,7 +108,7 @@ int main() {
         // the squares and signs of a layer each
         const Tensor W3 = rnd.matrix(3, 3), b3 = rnd.point(3);
         for (const Activation a : {Activation::square, Activation::sign}) {
-            const NeuralNetwork nn({{W3, b3}}, {a});
+            const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{W3, b3}}, {a});
             const std::vector<lean::NnLayer> ls{lean::NnLayer::linear(W3, b3),
                                                 a == Activation::square ? lean::NnLayer::square()
                                                                         : lean::NnLayer::sign()};
@@ -117,8 +121,7 @@ int main() {
         const Tensor K = rnd.matrix(2, 4), bc = rnd.point(18), W4 = rnd.matrix(3, 18),
                      b4 = rnd.point(3);
         const NeuralNetwork cnn(
-            {Layer::conv2d(K.reshape({2, 1, 2, 2}), bc, {1, 4, 4}, {}), {W4, b4}},
-            {Activation::relu, Activation::identity});
+            {Conv2d(K.reshape({2, 1, 2, 2}), bc, {1, 4, 4}, {}), ReLU(), {W4, b4}});
         const std::vector<lean::NnLayer> cl{
             lean::NnLayer::conv(K.reshape({2, 1, 2, 2}), bc, {1, 4, 4}, {}), lean::NnLayer::relu(),
             lean::NnLayer::linear(W4, b4)};
@@ -143,9 +146,8 @@ int main() {
             }
         }
         const NeuralNetwork ct(
-            {Layer::conv_transpose2d(Kt.reshape({2, 3, 2, 2}), bt, {3, 4, 4}, {}), {W5, b5}},
-            {Activation::relu, Activation::identity});
-        NeuralNetwork::Conv2d pad1;
+            {ConvTranspose2d(Kt.reshape({2, 3, 2, 2}), bt, {3, 4, 4}, {}), ReLU(), {W5, b5}});
+        Conv2dOptions pad1;
         pad1.pads = {1, 1, 1, 1};
         const std::vector<lean::NnLayer> tl{
             lean::NnLayer::conv(Tensor::from_data(flipped, {3, 2, 2, 2}), bt, {2, 3, 3}, pad1),
@@ -155,8 +157,8 @@ int main() {
                                        tl, {48, 48, 2}));
         // a reshape (a gather) is the linear layer of its permutation matrix
         const Zonotope S(rnd.point(6) * 2.0, rnd.matrix(6, 3).matrix_transpose());
-        const Layer shuffle = Layer::gather({0, 3, 1, 4, 2, 5}, 6, Tensor::zeros({6}));
-        const NeuralNetwork rs({shuffle}, {Activation::relu});
+        const Layer shuffle = Gather({0, 3, 1, 4, 2, 5}, 6, Tensor::zeros({6}));
+        const NeuralNetwork rs({shuffle, ReLU()});
         const std::vector<lean::NnLayer> rl{
             lean::NnLayer::linear(shuffle.dense(), Tensor::zeros({6})), lean::NnLayer::relu()};
         oracle::check("reshape relu", aux_batch(rs, S),

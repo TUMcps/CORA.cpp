@@ -19,6 +19,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
+from cora.nn.onnx_network import network_of
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -31,7 +32,7 @@ except ImportError:  # Gymnasium is optional
 
 def network(sizes, activations, seed):
     g = torch.Generator().manual_seed(seed)
-    return cora.nn.NeuralNetwork(
+    return network_of(
         [
             (torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g))
             for i, o in zip(sizes[:-1], sizes[1:], strict=True)

@@ -43,6 +43,7 @@ except ImportError:  # numpy-only build
     raise unittest.SkipTest("needs torch") from None
 
 import cora
+from cora.nn.onnx_network import network_of
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -91,7 +92,7 @@ def network(sizes, activations, seed, device="cpu"):
         (torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g))
         for i, o in zip(sizes[:-1], sizes[1:], strict=True)
     ]
-    return cora.nn.NeuralNetwork([(W.to(device), b.to(device)) for W, b in layers], activations)
+    return network_of([(W.to(device), b.to(device)) for W, b in layers], activations)
 
 
 # the agents of the tests

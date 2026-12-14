@@ -31,6 +31,24 @@ import docstring_rules
 import syntax_forms
 
 
+# The folders that hold several classes, one file each (the layers of a network; its subfolders only group them).
+MULTI_CLASS_FOLDERS = ("src/nn/layer/",)
+
+
+def constructor_class(path, root=None):
+    """The class whose constructors a source file holds, or None: in a folder of MULTI_CLASS_FOLDERS the .cpp named as
+    the class (relu.cpp: ReLU, declared as class or struct in relu.h); docs/architecture.md states the rule. It is
+    checked like zonotope.cpp, never as a free function of that name."""
+    parts = path.replace(os.sep, "/").split("/")
+    if not path.endswith(".cpp") or not path.startswith(MULTI_CLASS_FOLDERS) or "private" in parts:
+        return None
+    stem = os.path.splitext(parts[-1])[0]
+    header = os.path.join(root or syntax_forms.ROOT, "include", "cora", *parts[1:-1], stem + ".h")
+    code = syntax_forms.blank_comments(syntax_forms.read(header))
+    return next((m.group(1) for m in re.finditer(r"\b(?:class|struct)\s+(\w+)[^;{]*\{", code)
+                 if m.group(1).lower() == stem.replace("_", "")), None)
+
+
 def language(path):
     """'cpp' for .cpp and .h files, 'py' for .py files, else None."""
     return {".cpp": "cpp", ".h": "cpp", ".py": "py"}.get(os.path.splitext(path)[1])

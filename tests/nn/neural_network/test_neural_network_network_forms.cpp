@@ -17,6 +17,11 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/linear/identity.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
@@ -28,7 +33,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -36,8 +40,7 @@ namespace {
 
 void forms(const std::string &b) {
     // the order of the inputs
-    const NeuralNetwork nn({{Tensor({{3.0, 0.0, 1.0, -2.0, 0.0, 0.5}}), Tensor({0.0})}},
-                           {Activation::identity});
+    const NeuralNetwork nn({{Tensor({{3.0, 0.0, 1.0, -2.0, 0.0, 0.5}}), Tensor({0.0})}});
     const Tensor x({0.0, 0.0, 0.0, 0.0, 0.0, 0.0});
     check(nn.input_neuron_order("in-order", x) == std::vector<int64_t>({0, 1, 2, 3, 4, 5}),
           b + ": in order");
@@ -60,18 +63,15 @@ void forms(const std::string &b) {
                        Error::dimension_mismatch),
           b + ": an image of the wrong size");
     // the snake of 3 x 3 spirals in
-    const NeuralNetwork nine({{Tensor::zeros({1, 9}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork nine({{Tensor::zeros({1, 9}), Tensor({0.0})}});
     check(nine.input_neuron_order("snake", Tensor::zeros({9}), {1, 3, 3}) ==
               std::vector<int64_t>({0, 1, 2, 5, 8, 7, 6, 3, 4}),
           b + ": the snake of 3 x 3 turns in");
     // the normal form: the linear layers in front of an activation are merged
-    const NeuralNetwork deep({Layer::linear(Tensor({{1.0, 2.0}, {0.5, -1.0}}), Tensor({0.1, 0.2})),
-                              Layer::linear(Tensor({{1.0, 1.0}, {2.0, 0.0}}), Tensor({0.0, -0.3})),
-                              Layer::linear(Tensor({{1.0, -1.0}, {0.5, 0.5}}), Tensor({0.4, 0.0})),
-                              Layer::identity(2),
-                              Layer::linear(Tensor({{2.0, 1.0}}), Tensor({1.0}))},
-                             {Activation::identity, Activation::relu, Activation::identity,
-                              Activation::tanh, Activation::identity});
+    const NeuralNetwork deep({Linear(Tensor({{1.0, 2.0}, {0.5, -1.0}}), Tensor({0.1, 0.2})),
+                              Linear(Tensor({{1.0, 1.0}, {2.0, 0.0}}), Tensor({0.0, -0.3})), ReLU(),
+                              Linear(Tensor({{1.0, -1.0}, {0.5, 0.5}}), Tensor({0.4, 0.0})),
+                              Identity(2), Tanh(), Linear(Tensor({{2.0, 1.0}}), Tensor({1.0}))});
     const NeuralNetwork normal = deep.normal_form();
     check(normal.num_layers() == 3 && normal.activations()[0] == Activation::relu &&
               normal.activations()[1] == Activation::tanh &&
@@ -82,8 +82,7 @@ void forms(const std::string &b) {
           b + ": the normal form is the same function");
     // a network in normal form stays, and a graph is refused
     check(normal.normal_form().num_layers() == 3, b + ": a normal form is its own normal form");
-    check(test::raises([] { NeuralNetwork(NeuralNetwork::softmax_layer(2)).normal_form(); },
-                       Error::not_supported),
+    check(test::raises([] { NeuralNetwork({Softmax(2)}).normal_form(); }, Error::not_supported),
           b + ": a graph has no normal form");
     {
         // a valid call without checks

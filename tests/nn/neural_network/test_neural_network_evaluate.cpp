@@ -22,6 +22,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -58,17 +63,21 @@ Tensor random_matrix(cora::Rng &rng, int64_t rows, int64_t cols, double sigma) {
 
 /// A random network with the given layer sizes (input first).
 NeuralNetwork random_network(cora::Rng &rng, const std::vector<int64_t> &sizes) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
-        layers.push_back({random_matrix(rng, sizes[k], sizes[k - 1], 1.0),
-                          random_matrix(rng, sizes[k], 1, 0.5).squeeze(-1)});
+        if (k > 1) {
+            layers.push_back(ReLU());
+        }
+        layers.emplace_back(Linear(random_matrix(rng, sizes[k], sizes[k - 1], 1.0),
+                                   random_matrix(rng, sizes[k], 1, 0.5).squeeze(-1)));
     }
     return NeuralNetwork(layers);
 }
 
 void points_follow_the_layers(const std::string &b) {
-    const NeuralNetwork nn(
-        {{Tensor({{1, -1}, {2, 0}}), Tensor({0.0, -1.0})}, {Tensor({{1, 1}}), Tensor({0.5})}});
+    const NeuralNetwork nn({{Tensor({{1, -1}, {2, 0}}), Tensor({0.0, -1.0})},
+                            ReLU(),
+                            {Tensor({{1, 1}}), Tensor({0.5})}});
     const Tensor y = nn.evaluate(Tensor({{1.0, 2.0}, {3.0, 1.0}}));
     // (1, 2): hidden (-1, 1) -> (0, 1) -> 1.5;  (3, 1): hidden (2, 5) -> 7.5
     check(y.shape() == std::vector<int64_t>({2, 1}), b + ": one output row per point");
@@ -90,7 +99,7 @@ void an_affine_network_maps_the_set_exactly(const std::string &b) {
 /// A neuron that keeps its sign is exact: the identity for x > 0, the zero set for x < 0.
 void stable_neurons_are_exact(const std::string &b) {
     const Tensor I = Tensor::eye(2), zero = Tensor({0.0, 0.0});
-    const NeuralNetwork nn({{I, zero}, {I, zero}});
+    const NeuralNetwork nn({{I, zero}, ReLU(), {I, zero}});
     const Zonotope positive(Tensor({5.0, 6.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}}));
     const Zonotope negative(Tensor({-5.0, -6.0}), Tensor({{1.0, 0.0}, {0.5, 1.0}}));
     cora::Rng rng(2);
@@ -105,7 +114,8 @@ void stable_neurons_are_exact(const std::string &b) {
 
 /// One neuron over [-1, 3]: the upper end of the range is exact, the lower one is -0.75.
 void a_crossing_neuron_gets_the_tightest_parallelogram(const std::string &b) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, {Tensor({{1.0}}), Tensor({0.0})}});
+    const NeuralNetwork nn(
+        {{Tensor({{1.0}}), Tensor({0.0})}, ReLU(), {Tensor({{1.0}}), Tensor({0.0})}});
     const Interval range = nn.evaluate(Zonotope(Tensor({1.0}), Tensor({{2.0}}))).interval();
     check(test::close(range.sup().data()[0], 3.0), b + ": the upper end is 3");
     check(test::close(range.inf().data()[0], -0.75), b + ": the lower end is -0.75");
@@ -136,10 +146,12 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
 NeuralNetwork mixed_network(cora::Rng &rng) {
     return NeuralNetwork(
         {{random_matrix(rng, 4, 3, 1.0), random_matrix(rng, 4, 1, 0.5).squeeze(-1)},
+         Tanh(),
          {random_matrix(rng, 4, 4, 1.0), random_matrix(rng, 4, 1, 0.5).squeeze(-1)},
+         Sigmoid(),
          {random_matrix(rng, 3, 4, 1.0), random_matrix(rng, 3, 1, 0.5).squeeze(-1)},
-         {random_matrix(rng, 2, 3, 1.0), random_matrix(rng, 2, 1, 0.5).squeeze(-1)}},
-        {Activation::tanh, Activation::sigmoid, Activation::relu, Activation::identity});
+         ReLU(),
+         {random_matrix(rng, 2, 3, 1.0), random_matrix(rng, 2, 1, 0.5).squeeze(-1)}});
 }
 
 void activations_follow_their_functions(const std::string &b) {
@@ -150,7 +162,7 @@ void activations_follow_their_functions(const std::string &b) {
              {Activation::sigmoid, 1.0 / (1.0 + std::exp(-0.5))},
              {Activation::relu, 0.5},
              {Activation::identity, 0.5}}) {
-        const NeuralNetwork nn({{one, Tensor({0.0})}}, {act});
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{one, Tensor({0.0})}}, {act});
         check(test::close(nn.evaluate(x).data()[0], want), b + ": an activation at 0.5");
     }
 }
@@ -254,15 +266,18 @@ void the_joint_set_holds_the_pairs(const std::string &b) {
 void wrong_arguments_are_described(const std::string &b) {
     // layers and sets that do not fit are refused
     const Tensor W = Tensor({{1, 2}, {3, 4}}), bias = Tensor({0.0, 0.0});
-    check(test::throws([&] { NeuralNetwork(std::vector<NeuralNetwork::Layer>{}); }),
-          b + ": no layers");
+    check(test::throws([&] { NeuralNetwork(std::vector<AnyLayer>{}); }), b + ": no layers");
     check(test::throws([&] { NeuralNetwork({{W, Tensor({0.0, 0.0, 0.0})}}); }),
           b + ": a bias of another size");
     check(test::throws([&] { NeuralNetwork({{W, Tensor({{0.0}, {0.0}})}}); }),
           b + ": CORA's column (out, 1) is no bias (#163)");
-    check(test::throws([&] { NeuralNetwork({{W, bias}, {Tensor({{1, 2, 3}}), Tensor({0.0})}}); }),
+    check(test::throws(
+              [&] { NeuralNetwork({{W, bias}, ReLU(), {Tensor({{1, 2, 3}}), Tensor({0.0})}}); }),
           b + ": layers that do not fit");
-    check(test::throws([&] { NeuralNetwork({{W, bias}}, {Activation::relu, Activation::tanh}); }),
+    check(test::throws([&] {
+              NeuralNetwork(cora::nn::detail::Pairs{}, {{W, bias}},
+                            {Activation::relu, Activation::tanh});
+          }),
           b + ": one activation per layer");
     const NeuralNetwork nn({{W, bias}});
     check(test::throws([&] { nn.evaluate(Tensor({1.0, 2.0, 3.0})); }),
@@ -288,11 +303,12 @@ void checks_and_their_switch() {
 /// and a method for another set; each message names the function the user called.
 void refusals() {
     // a network 2-2-1 with ReLU, one with sigmoid, and sets of three dimensions
-    const std::vector<NeuralNetwork::Layer> layers = {
-        {Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
-        {Tensor({{1.0, 1.0}}), Tensor({0.0})}};
-    const NeuralNetwork relu(layers, {Activation::relu, Activation::identity});
-    const NeuralNetwork sigmoid(layers, {Activation::sigmoid, Activation::identity});
+    const std::vector<Layer> layers = {{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
+                                       {Tensor({{1.0, 1.0}}), Tensor({0.0})}};
+    const NeuralNetwork relu(cora::nn::detail::Pairs{}, layers,
+                             {Activation::relu, Activation::identity});
+    const NeuralNetwork sigmoid(cora::nn::detail::Pairs{}, layers,
+                                {Activation::sigmoid, Activation::identity});
     const PolyZonotope three(Zonotope(Tensor::zeros({3}), Tensor::eye(3)));
     const ConZonotope batch(Tensor::zeros({3, 2}), Tensor::ones({3, 2, 2}),
                             Tensor::zeros({3, 1, 2}), Tensor::zeros({3, 1}));

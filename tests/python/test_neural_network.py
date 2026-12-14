@@ -29,6 +29,7 @@ except ImportError:  # numpy-only build: test_numpy.py covers it
     raise unittest.SkipTest("needs torch") from None
 
 import cora
+from cora.nn.onnx_network import network_of
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -40,14 +41,14 @@ class Evaluate(unittest.TestCase):
         # the same network in torch, on 50 points and on one
         parameters = layers([3, 8, 8, 2])
         x = torch.randn(50, 3, dtype=torch.float64)
-        y = cora.nn.NeuralNetwork(parameters).evaluate(x)
+        y = cora.nn.NeuralNetwork(with_relu(parameters)).evaluate(x)
         self.assertTrue(torch.allclose(y, torch_forward(parameters, x.T).T, atol=1e-12))
-        one = cora.nn.NeuralNetwork(parameters).evaluate(x[0])
+        one = cora.nn.NeuralNetwork(with_relu(parameters)).evaluate(x[0])
         self.assertEqual(one.shape, (2,))
 
     def test_the_output_set_contains_the_outputs(self):
         parameters = layers([2, 10, 10, 3])
-        net = cora.nn.NeuralNetwork(parameters)
+        net = cora.nn.NeuralNetwork(with_relu(parameters))
         X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         box = net.evaluate(X).interval()
@@ -56,7 +57,7 @@ class Evaluate(unittest.TestCase):
 
     def test_the_regression_line_contains_the_outputs_and_sensitivity_is_the_jacobian(self):
         parameters = layers([2, 10, 10, 3])
-        net = cora.nn.NeuralNetwork(parameters)
+        net = cora.nn.NeuralNetwork(with_relu(parameters))
         X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         # the regression line encloses the outputs of sampled points
@@ -72,7 +73,7 @@ class Evaluate(unittest.TestCase):
             net.evaluate(X, poly_method="foo")
 
     def test_the_bracket_error_contains_the_outputs(self):
-        net = cora.nn.NeuralNetwork(layers([2, 10, 10, 3]), ["tanh", "sigmoid", "identity"])
+        net = network_of(layers([2, 10, 10, 3]), ["tanh", "sigmoid", "identity"])
         X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         y = net.evaluate(X.rand_point(500, rng=cora.Rng(1)))
@@ -91,7 +92,7 @@ class Evaluate(unittest.TestCase):
 
     def test_a_batch_of_sets_is_one_call(self):
         parameters = layers([2, 6, 2])
-        net = cora.nn.NeuralNetwork(parameters)
+        net = cora.nn.NeuralNetwork(with_relu(parameters))
         c = torch.randn(4, 2, dtype=torch.float64)
         # a batch of sets
         G = 0.1 * torch.eye(2, dtype=torch.float64).expand(4, 2, 2)
@@ -104,7 +105,7 @@ class Evaluate(unittest.TestCase):
     def test_gradients_reach_the_weights_and_the_set(self):
         parameters = [(W.clone().requires_grad_(), b.clone().requires_grad_()) for W, b in layers([2, 6, 2])]
         c = torch.tensor([0.3, -0.2], dtype=torch.float64, requires_grad=True)
-        Y = cora.nn.NeuralNetwork(parameters).evaluate(
+        Y = cora.nn.NeuralNetwork(with_relu(parameters)).evaluate(
             cora.sets.Zonotope(c, 0.1 * torch.eye(2, dtype=torch.float64))
         )
         box = Y.interval()
@@ -120,7 +121,7 @@ class Evaluate(unittest.TestCase):
         c = torch.tensor([0.3, -0.2], dtype=torch.float64, requires_grad=True)
         with cora.strict_gradients():
             G = 0.1 * torch.eye(2, dtype=torch.float64)
-            box = cora.nn.NeuralNetwork(parameters).evaluate(cora.sets.Zonotope(c, G)).interval()
+            box = cora.nn.NeuralNetwork(with_relu(parameters)).evaluate(cora.sets.Zonotope(c, G)).interval()
             (box.sup - box.inf).sum().backward()
         self.assertTrue(all(W.grad is not None and W.grad.abs().sum() > 0 for W, _b in parameters))
 
@@ -130,8 +131,8 @@ class Evaluate(unittest.TestCase):
             cora.nn.NeuralNetwork([(W, torch.zeros(3, dtype=torch.float64))])
         with self.assertRaisesRegex(ValueError, "inputs"):
             # layers must fit
-            cora.nn.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64)),
-                                (torch.ones(1, 3, dtype=torch.float64), torch.zeros(1, dtype=torch.float64))])
+            wide = (torch.ones(1, 3, dtype=torch.float64), torch.zeros(1, dtype=torch.float64))
+            cora.nn.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64)), cora.nn.ReLU(), wide])
         net = cora.nn.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64))])
         with self.assertRaises(ValueError):
             net.evaluate(torch.ones(3, dtype=torch.float64))
@@ -158,5 +159,14 @@ def torch_forward(parameters, x):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def with_relu(parameters):
+    """The layer list of a network of the pairs (W, b) with ReLU() between them."""
+    out = list(parameters[:1])
+    for layer in parameters[1:]:
+        out += [cora.nn.ReLU(), layer]
+    return out
+
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

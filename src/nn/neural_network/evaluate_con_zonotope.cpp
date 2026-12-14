@@ -45,6 +45,7 @@
 #include "cora/global/linprog.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -165,7 +166,7 @@ bool aux_star(const ConZonotope &X, Star &S) {
 // The layers --------------------------------------------------------------------------------------
 
 /// A linear layer: c = W c + b, G = W G.
-Star aux_affine(const NeuralNetwork::Layer &L, const Star &S) {
+Star aux_affine(const Layer &L, const Star &S) {
     const std::vector<double> W = L.dense().data(), b = L.b.data();
     Star R = S;
     R.n = b.size();

@@ -2,14 +2,20 @@
 //
 // See also: neural_network
 
-// CORA.cpp only: the small members of the class
+// CORA authors: Tobias Ladner
+// CORA: nn/@neuralNetwork/getNumNeurons.m
+// CORA: nn/@neuralNetwork/getNumParams.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
+#include <string>
 #include <vector>
 
 namespace cora::nn {
@@ -60,6 +66,41 @@ bool NeuralNetwork::is_chain() const {
 
 /// The output layer k reads: the index of a layer, -1 for the network's input.
 int64_t NeuralNetwork::source(std::size_t k) const { return layers_[k].source; }
+
+
+// =======================================  num_neurons  ====================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   14-December-2026
+// Reviewed:      ---
+
+/// The number of neurons in front of each layer and after the last, (num_layers + 1) entries.
+std::vector<int64_t> NeuralNetwork::num_neurons() const {
+    std::vector<int64_t> n;
+    n.reserve(layers_.size() + 1);
+    for (const Layer &layer : layers_) {
+        n.push_back(layer.inputs());
+    }
+    n.push_back(layers_.back().outputs());
+    return n;
+}
+
+
+// =======================================  num_params  ======================================= //
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   14-December-2026
+// Reviewed:      ---
+
+/// The learnable parameters of a dense network: the entries of all W and b.
+int64_t NeuralNetwork::num_params() const {
+    if (!is_dense()) {
+        CORA_FAIL(Error::not_supported, std::string("only dense layers keep their parameters"));
+    }
+    return std::accumulate(
+        layers_.begin(), layers_.end(), int64_t(0),
+        [](int64_t sum, const Layer &l) { return sum + l.W.numel() + l.b.numel(); });
+}
 
 } // namespace cora::nn
 

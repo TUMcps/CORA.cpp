@@ -20,6 +20,14 @@ libtorch; without it the Python module still imports, and reading such a name ra
 README.md has the table, CONTRIBUTING.md the rules for headers and `using`
 lines, and `scripts/ci/layout.py` checks them.
 
+**Layers are one class per file.** The layers of a network live in `nn/layer/`, grouped as CORA's `nn/layers`
+into `linear/`, `nonlinear/` and `other/`; the subfolders only group, so every layer stays `cora::nn::ReLU`
+(`cora.nn.ReLU`). In a folder of several classes, a `.cpp` named as its class, lower-cased without underscores, with
+the class declared in the header of the same stem (`relu.cpp` for `ReLU`, `max_pool2d.cpp` for `MaxPool2d`), is that
+class's main file: it holds only the constructors and its Syntax block shows their forms, and the checks never read it
+as a free function of that name (`cos`, `exp`, `sigmoid`). `scripts/ci/layout.py` (`constructor_class`) is the one
+definition.
+
 **A checked boundary around an unchecked core.** Every public operation is a non-virtual entry
 point. It begins with `// check inputs`, `InputChecks checks;` and `if (checks.on()) aux_check_inputs(...);`, and
 then calls the unchecked implementation. For a set operation that is the protected virtual

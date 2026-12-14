@@ -39,7 +39,8 @@ import numpy as np
 import torch
 from cora import CORAError, Rng
 from cora.dynamics import NeurNetContrSys, NonlinearSys
-from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU, Tanh
+from cora.nn.onnx_network import network_of
 from cora.nn.rl import CtrlEnvironment, DdpgAgent
 from cora.sets import Polytope, Zonotope
 from cora.specification import Specification
@@ -88,15 +89,19 @@ env = CtrlEnvironment(plant, reward, collision, [2.9, 2.9, 0.0, 0.0], [3.1, 3.1,
 # Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks)."""
+    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks).
+    activations holds the layer after each linear one (none after the output's identity)."""
     generator = torch.Generator().manual_seed(seed)
     layers = [((2 * torch.rand(o, i, generator=generator) - 1) * (6 / (i + o)) ** 0.5, torch.zeros(o))
               for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations)
+    net = []
+    for k, layer in enumerate(layers):
+        net += [layer, *activations[k:k + 1]]
+    return NeuralNetwork(net)
 
 
-actor = glorot_network([4, width, width, 2], ["relu", "relu", "tanh"], args.seed)
-critic = glorot_network([6, width, width, 1], ["relu", "relu", "identity"], args.seed + 1)
+actor = glorot_network([4, width, width, 2], [ReLU(), ReLU(), Tanh()], args.seed)
+critic = glorot_network([6, width, width, 1], [ReLU(), ReLU()], args.seed + 1)
 options = dict(gamma=0.95, tau=0.01, batch_size=64, noise=0.1, exploration="gaussian", exploration_scale=0.3,
                exploration_decay=0.97, actor_optim=OptimizerOptions.adam(1e-3), device=args.device, seed=args.seed)
 agents = {"PA-PC": DdpgAgent(actor, critic, **options),
@@ -130,7 +135,7 @@ specs = [(Specification.safe_set(halfspaces([-0.5, -0.5, -inf, -inf], [0.5, 0.5,
 
 def verify(layers, activations, split_depth):
     """The verdict of verify on the closed loop of the network and its time, as the benchmark sets it up."""
-    net = NeuralNetwork(layers, activations)
+    net = network_of(layers, activations)
     sys = NeurNetContrSys(plant, net, 0.2)
     start = time.time()
     try:

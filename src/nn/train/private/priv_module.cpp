@@ -62,19 +62,19 @@ torch::Tensor NeuralNetworkModuleImpl::forward(const torch::Tensor &x) {
 
 NeuralNetwork NeuralNetworkModuleImpl::network() const {
     // 1. the layers of the structure
-    std::vector<NeuralNetwork::Layer> layers = structure_.layers();
+    std::vector<Layer> layers = structure_.layers();
     // 2. the parameters' values in them
     for (std::size_t k = 0; k < layers.size(); ++k) {
         layers[k].W = from_torch(params_[2 * k]);
         layers[k].b = from_torch(params_[2 * k + 1]);
     }
     // 3. the network of the layers
-    return NeuralNetwork(layers, structure_.activations());
+    return NeuralNetwork(detail::Pairs{}, layers, structure_.activations());
 }
 
 NeuralNetwork NeuralNetworkModuleImpl::trained(const std::string &device) const {
     // 1. the layers of the structure
-    std::vector<NeuralNetwork::Layer> layers = structure_.layers();
+    std::vector<Layer> layers = structure_.layers();
     // 2. a parameter detached and copied, moved to the device if one is given
     const auto move = [&](const torch::Tensor &p) {
         const torch::Tensor d = p.detach().clone();
@@ -86,7 +86,7 @@ NeuralNetwork NeuralNetworkModuleImpl::trained(const std::string &device) const 
         layers[k].b = move(params_[2 * k + 1]);
     }
     // 4. the network of the layers
-    return NeuralNetwork(layers, structure_.activations());
+    return NeuralNetwork(detail::Pairs{}, layers, structure_.activations());
 }
 
 } // namespace cora::nn

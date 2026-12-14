@@ -31,6 +31,7 @@
 #include <vector>
 
 #ifdef CORACPP_TORCH // NOLINT(backend): the losses exist only with libtorch
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 
 #include <memory>
@@ -230,7 +231,7 @@ void bind_train(py::module_ &m) {
     cls.attr("layers") = property(py::cpp_function(
         [](const NeuralNetwork &nn) {
             py::list out;
-            for (const NeuralNetwork::Layer &layer : nn.layers()) {
+            for (const Layer &layer : nn.layers()) {
                 out.append(py::make_tuple(values(layer.W), values(layer.b)));
             }
             return out;

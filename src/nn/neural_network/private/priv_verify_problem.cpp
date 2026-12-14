@@ -30,6 +30,7 @@
 
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -61,12 +62,12 @@ constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the opt
 /// The network with its weights in the dtype, on the device (empty: where they are).
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
                                                  const std::string &device, bool native) {
-    std::vector<NeuralNetwork::Layer> layers;
-    for (const NeuralNetwork::Layer &layer : net.layers()) {
+    std::vector<Layer> layers;
+    for (const Layer &layer : net.layers()) {
         layers.push_back(native ? layer.to(dtype, device).native_convolution()
                                 : layer.to(dtype, device));
     }
-    return std::make_shared<const NeuralNetwork>(layers, net.activations());
+    return std::make_shared<const NeuralNetwork>(detail::Pairs{}, layers, net.activations());
 }
 
 /// The float32 interval inside [lo, hi] (nearest where it is empty), and the float64 interval
@@ -402,7 +403,7 @@ int64_t NnProblem::attack_batch() const {
     int64_t elements = net_->input_dim();
     int64_t work = 0;
     // 2. the values and gradients of every layer, and the largest patches of a product
-    for (const NeuralNetwork::Layer &layer : net_->layers()) {
+    for (const Layer &layer : net_->layers()) {
         elements += 2 * layer.outputs();
         work = std::max(work, layer.work());
     }

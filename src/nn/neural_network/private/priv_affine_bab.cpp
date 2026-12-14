@@ -48,7 +48,7 @@
 #include "cora/global/progress.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -85,7 +85,7 @@ int64_t aux_row_bytes(const ZonoNet &net) {
     for (const int64_t w : net.widths) {
         width += w;
     }
-    for (const NeuralNetwork::Layer &layer : net.maps) {
+    for (const Layer &layer : net.maps) {
         width += layer.work();
     }
     return 8 * 32 * width;

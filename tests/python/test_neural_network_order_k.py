@@ -25,6 +25,7 @@ import unittest
 
 import cora
 import numpy as np
+from cora.nn.onnx_network import network_of
 
 
 class OrderK(unittest.TestCase):
@@ -41,9 +42,8 @@ class OrderK(unittest.TestCase):
     def test_order_1_is_the_line_bit_for_bit(self):
         # a network of two layers on a zonotope as polynomial zonotope
         rng = np.random.default_rng(1)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(4, 2)), rng.normal(size=4)),
-                                  (rng.normal(size=(1, 4)), rng.normal(size=1))],
-                                 ["tanh", "sigmoid"])
+        net = cora.nn.NeuralNetwork([(rng.normal(size=(4, 2)), rng.normal(size=4)), cora.nn.Tanh(),
+                                     (rng.normal(size=(1, 4)), rng.normal(size=1)), cora.nn.Sigmoid()])
         X = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([0.1, -0.2]), 0.3 * np.eye(2)))
         for in_gi in (True, False):
             line = net.evaluate(X, add_approx_error_to_gi=in_gi)
@@ -77,9 +77,8 @@ class OrderK(unittest.TestCase):
     def test_a_limit_on_the_generators_keeps_the_enclosure(self):
         # a network of two layers on a set with one independent generator
         rng = np.random.default_rng(2)
-        net = cora.nn.NeuralNetwork([(rng.normal(size=(5, 3)), rng.normal(size=5)),
-                                  (rng.normal(size=(2, 5)), rng.normal(size=2))],
-                                 ["tanh", "identity"])
+        net = cora.nn.NeuralNetwork([(rng.normal(size=(5, 3)), rng.normal(size=5)), cora.nn.Tanh(),
+                                     (rng.normal(size=(2, 5)), rng.normal(size=2))])
         X = cora.sets.PolyZonotope(np.zeros(3), 0.3 * np.eye(3), 0.05 * np.ones((1, 3)),
                               np.eye(3, dtype=int), [1, 2, 3])
         # the same order with and without the limit
@@ -91,10 +90,11 @@ class OrderK(unittest.TestCase):
 
 class Refine(unittest.TestCase):
     def network(self):
-        return cora.nn.NeuralNetwork(
-            [(np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
-             (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
-             (np.array([[1.0, 1.0]]), np.array([0.0]))], ["relu", "tanh", "identity"])
+        return cora.nn.NeuralNetwork([(np.array([[1.0, -1.0], [2.0, 1.0]]), np.array([0.0, 0.1])),
+                                      cora.nn.ReLU(),
+                                      (np.array([[1.0, 0.5], [-0.5, 1.0]]), np.array([0.0, 0.0])),
+                                      cora.nn.Tanh(),
+                                      (np.array([[1.0, 1.0]]), np.array([0.0]))])
 
     def test_refinable_layers_and_errors(self):
         net = self.network()
@@ -132,7 +132,7 @@ class Refine(unittest.TestCase):
 
 def neuron(activation):
     """A network of one neuron a(x)."""
-    return cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], [activation])
+    return network_of([(np.array([[1.0]]), np.array([0.0]))], [activation])
 
 
 def interval_set(lo, hi):

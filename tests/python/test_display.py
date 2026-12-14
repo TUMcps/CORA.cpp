@@ -194,7 +194,8 @@ class Display(unittest.TestCase):
 class Others(unittest.TestCase):
     # a network lists its layers as a table, and code does not build it
     def test_a_neural_network(self):
-        nn = cora.nn.NeuralNetwork([([[1.0, -1.0], [0.5, 2.0]], [0.0, 1.0]), ([[1.0, 1.0]], [0.5])])
+        nn = cora.nn.NeuralNetwork([([[1.0, -1.0], [0.5, 2.0]], [0.0, 1.0]), cora.nn.ReLU(),
+                                    ([[1.0, 1.0]], [0.5])])
         self.assertEqual(repr(nn), "<NeuralNetwork (2 layers, 2 inputs, 1 output)>")
         self.assertIn("activation", str(nn))
         self.assertIn("relu", str(nn))

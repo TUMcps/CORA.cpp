@@ -17,8 +17,9 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/group_sort.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -53,7 +54,7 @@ void sorting(const std::string &b) {
     const std::vector<double> x{0.5, -1.0, 2.0, 0.1, 0.1, -3.0, 4.0};
     // the layer on points for groups that divide, that do not, and that exceed the layer
     for (const int64_t g : {1, 2, 3, 7, 9}) {
-        const NeuralNetwork nn(NeuralNetwork::group_sort_layer(7, g));
+        const NeuralNetwork nn({GroupSort(g, 7)});
         check(test::close(nn.evaluate(Tensor::from_data(x, {1, 7})), aux_sorted(x, g), 0.0),
               b + ": groups of " + std::to_string(g));
     }
@@ -63,16 +64,13 @@ void sorting(const std::string &b) {
           b + ": a batch of rows");
     // CORA's layer takes a bias: a layer before it
     const NeuralNetwork chain(
-        {NeuralNetwork::Layer::linear(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, -1.0})),
-         NeuralNetwork::group_sort_layer(2, 2, 0).layers[0]},
-        {Activation::identity, Activation::group_sort});
+        {Linear(Tensor({{1.0, 0.0}, {0.0, 1.0}}), Tensor({0.0, -1.0})), GroupSort()});
     check(test::close(chain.evaluate(Tensor({{0.5, 0.25}})), {-0.75, 0.5}, 0.0),
           b + ": after a linear layer");
     check(test::raises([&] { priv_group_sort(two, 0); }, Error::wrong_value),
           b + ": a group of no neurons");
-    check(
-        test::raises([] { NeuralNetwork::group_sort_layer(0); }, Error::wrong_input_in_constructor),
-        b + ": a layer of no neurons");
+    check(test::raises([] { NeuralNetwork({GroupSort(2, 0)}); }, Error::wrong_input_in_constructor),
+          b + ": a layer of no neurons");
 }
 
 void gradient(const std::string &b) {
@@ -81,7 +79,7 @@ void gradient(const std::string &b) {
         w{1.0, 2.0, -1.0, 0.5, 3.0, -2.0, 0.25};
     for (const int64_t g : {2, 3, 4}) {
         // the gradient of the network, and the finite differences of the loss
-        const NeuralNetwork nn(NeuralNetwork::group_sort_layer(7, g));
+        const NeuralNetwork nn({GroupSort(g, 7)});
         const Tensor grad = nn.backprop(Tensor::from_data(x, {1, 7}), Tensor::from_data(w, {1, 7}));
         const auto loss = [&](const std::vector<double> &p) {
             const std::vector<double> y = nn.evaluate(Tensor::from_data(p, {1, 7})).data();
@@ -106,7 +104,7 @@ void gradient(const std::string &b) {
 
 void aux_sets(const std::string &b) {
     // a set of two neurons
-    const NeuralNetwork nn(NeuralNetwork::group_sort_layer(2));
+    const NeuralNetwork nn({GroupSort(2, 2)});
     const Zonotope X(Tensor({0.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     // a group sort has no line, no derivative bounds, no sensitivity, and no verification
     check(test::raises([&] { nn.evaluate(X); }, Error::not_supported), b + ": evaluate on a set");

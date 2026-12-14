@@ -46,10 +46,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
+#include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -70,8 +72,6 @@ namespace cora::nn {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-using Layer = NeuralNetwork::Layer;
 
 constexpr int kMaxSearches = 2000;
 /// The default bucket width, and where the bisection of the tolerance ends (within_tol).
@@ -138,7 +138,8 @@ Zonotope aux_act_set(Activation a, const Zonotope &Z) {
     NnOptions options;
     options.poly_method = PolyMethod::regression;
     const int64_t n = Z.dim();
-    const NeuralNetwork act({Layer{Z.center().eye_like(n), Z.center().zeros_like({n})}}, {a});
+    const NeuralNetwork act(detail::Pairs{},
+                            {Layer{Z.center().eye_like(n), Z.center().zeros_like({n})}}, {a});
     return act.evaluate(Z, options);
 }
 
@@ -492,12 +493,12 @@ std::pair<Zonotope, std::vector<int64_t>> aux_reduce_chain(Chain &c, const Zonot
 /// of the counts.
 ReducedNetwork aux_reduced_network(const Chain &c, const std::vector<double> &rate,
                                    const std::vector<int64_t> &before, const Zonotope &S) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     layers.reserve(c.size());
     for (std::size_t k = 0; k < c.size(); ++k) {
-        layers.push_back(NeuralNetwork::Layer{c.W[k], c.b[k]});
+        layers.push_back(Layer{c.W[k], c.b[k]});
     }
-    ReducedNetwork out{NeuralNetwork(layers, c.act), c.dc, c.dr, c.merged, {}, S};
+    ReducedNetwork out{NeuralNetwork(detail::Pairs{}, layers, c.act), c.dc, c.dr, c.merged, {}, S};
     if (!rate.empty()) {
         out.reduction_rate = rate;
         return out;

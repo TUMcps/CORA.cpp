@@ -25,8 +25,8 @@
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -150,7 +150,7 @@ void a_pole_and_several_specifications(const std::string &b) {
             return std::vector<Expr>{tan(x[0]) + u[0]};
         },
         1, 1);
-    const NeuralNetwork net({{Tensor({{0.5}}), Tensor({0.0})}}, {Activation::tanh});
+    const NeuralNetwork net({{Tensor({{0.5}}), Tensor({0.0})}, Tanh()});
     const NeurNetContrSys sys(tangent, net, 0.1);
     ClosedLoopOptions o;
     o.plant = {.time_step = 0.05, .taylor_terms = 4, .zonotope_order = 20};

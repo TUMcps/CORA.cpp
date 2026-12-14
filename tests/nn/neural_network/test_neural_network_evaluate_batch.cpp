@@ -17,8 +17,10 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/max_pool2d.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
 #include "testing.h"
 
@@ -88,17 +90,17 @@ void batches(const std::string &b) {
     ZonotopeBatchOptions few;
     few.num_approx_err = 1;
     for (const ZonotopeBatchOptions &o : {ZonotopeBatchOptions{}, singh, few}) {
-        check(aux_violations(NeuralNetwork(NeuralNetwork::softmax_layer(3)), {0.5, -0.5, 1.0},
-                             {0.2, 0.3, 0.1}, o, gen) == 0,
+        check(aux_violations(NeuralNetwork({Softmax(3)}), {0.5, -0.5, 1.0}, {0.2, 0.3, 0.1}, o,
+                             gen) == 0,
               b + ": an interval through a softmax (" + o.poly_method + ")");
-        check(aux_violations(NeuralNetwork(NeuralNetwork::max_pool2d_layer({2, 2}, {1, 2, 4})),
-                             aux_random(gen, 8), std::vector<double>(8, 0.4), o, gen) == 0,
+        check(aux_violations(NeuralNetwork({MaxPool2d({2, 2}, {1, 2, 4})}), aux_random(gen, 8),
+                             std::vector<double>(8, 0.4), o, gen) == 0,
               b + ": an interval through a max pool (" + o.poly_method + ")");
     }
     // a ReLU across zero, with Singh's line and with held lines (the same values)
     const NeuralNetwork relu({{Tensor({{1.0, -1.0}, {0.5, 1.0}}), Tensor({0.1, -0.2})},
-                              {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
-                             {Activation::relu, Activation::identity});
+                              ReLU(),
+                              {Tensor({{1.0, 1.0}}), Tensor({0.0})}});
     ZonotopeBatchOptions held = singh;
     held.hold_lines = true;
     for (const ZonotopeBatchOptions &o : {singh, held}) {
@@ -113,8 +115,7 @@ void batches(const std::string &b) {
     check(test::close(free.c, fixed.c, 0.0) && test::close(free.G, fixed.G, 0.0),
           b + ": held lines have the same values");
     // a linear network is exact: c' = W c + b, G' = G W^T, no new generators
-    const NeuralNetwork lin({{Tensor({{1.0, 2.0}, {0.0, -1.0}}), Tensor({0.5, 0.0})}},
-                            {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, 2.0}, {0.0, -1.0}}), Tensor({0.5, 0.0})}});
     const ZonotopeBatch Y = lin.evaluate_zonotope_batch(
         Tensor({{1.0, 1.0}}), Tensor::from_data({1.0, 0.0, 0.0, 1.0, 2.0, 2.0}, {1, 3, 2}));
     check(test::close(Y.c, std::vector<double>{3.5, -1.0}) &&

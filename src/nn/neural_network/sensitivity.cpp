@@ -35,6 +35,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "global/format.h"
@@ -54,7 +55,7 @@ namespace {
 
 /// The forward pass at the point: each layer's slope, the derivative of its activation at its
 /// pre-activation z_k = W_k h + b_k, transposed to a row.
-std::vector<Tensor> aux_slopes(const std::vector<NeuralNetwork::Layer> &layers,
+std::vector<Tensor> aux_slopes(const std::vector<Layer> &layers,
                                const std::vector<Activation> &activations, const Tensor &x) {
     std::vector<Tensor> slopes;
     slopes.reserve(layers.size());

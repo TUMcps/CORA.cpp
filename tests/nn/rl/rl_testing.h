@@ -22,6 +22,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/backend/torch.h"
 #include "cora/global/expr.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/environment.h"
@@ -57,7 +58,7 @@ inline std::vector<std::string> devices() {
 inline cora::nn::NeuralNetwork formula_network(const std::vector<int64_t> &sizes,
                                                const std::vector<cora::nn::Activation> &activations,
                                                double offset, const torch::TensorOptions &options) {
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::Layer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
         torch::Tensor W = torch::zeros({sizes[k], sizes[k - 1]}, torch::kDouble),
                       b = torch::zeros({sizes[k]}, torch::kDouble);
@@ -78,7 +79,7 @@ inline cora::nn::NeuralNetwork random_network(const std::vector<int64_t> &sizes,
                                               const std::vector<cora::nn::Activation> &activations,
                                               uint64_t seed, const torch::TensorOptions &options) {
     torch::Generator g = torch::make_generator<torch::CPUGeneratorImpl>(seed);
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::Layer> layers;
     for (std::size_t k = 1; k < sizes.size(); ++k) {
         const torch::Tensor W = torch::randn({sizes[k], sizes[k - 1]}, g, torch::kDouble) /
                                 std::sqrt(double(sizes[k - 1]));

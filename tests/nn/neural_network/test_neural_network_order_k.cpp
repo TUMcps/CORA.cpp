@@ -27,6 +27,9 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -106,7 +109,7 @@ std::pair<double, double> aux_hull(const PolyZonotope &P) {
 /// The neuron a(x) over x = c + g alpha (plus the independent b with the radius gi) as a network.
 PolyZonotope aux_neuron(Activation a, const PolyZonotope &X, int order, PolyMethod method,
                         bool in_gi = true) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+    const NeuralNetwork nn(cora::nn::detail::Pairs{}, {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
     return nn.evaluate(
         X, {.add_approx_error_to_gi = in_gi, .poly_method = method, .orders = {{order}}});
 }
@@ -139,8 +142,9 @@ void order_1_is_the_line_bit_for_bit(const std::string &b) {
     Rng rng(4);
     const NeuralNetwork nn(
         {{Tensor({{1.0, -2.0}, {0.5, 1.5}, {-1.0, 1.0}}), Tensor({0.1, -0.2, 0.3})},
-         {Tensor({{1.0, 1.0, -1.0}}), Tensor({0.0})}},
-        {Activation::tanh, Activation::sigmoid});
+         Tanh(),
+         {Tensor({{1.0, 1.0, -1.0}}), Tensor({0.0})},
+         Sigmoid()});
     const PolyZonotope X(Zonotope::generate_random(rng, 2, std::nullopt, 3));
     // both error forms and both lines
     for (const bool in_gi : {true, false}) {
@@ -225,7 +229,8 @@ void powers_of_sets_with_even_exponents_and_independent_generators_hold(const st
     for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
         for (const bool in_gi : {true, false}) {
             for (int order = 2; order <= 4; ++order) {
-                const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
+                const NeuralNetwork nn(cora::nn::detail::Pairs{},
+                                       {{Tensor({{1.0}}), Tensor({0.0})}}, {a});
                 const PolyZonotope Y = nn.evaluate(X, {.add_approx_error_to_gi = in_gi,
                                                        .poly_method = PolyMethod::regression,
                                                        .orders = {{order}}});
@@ -245,9 +250,10 @@ void networks_of_order_k_enclose_the_outputs(const std::string &b) {
         return Tensor::from_data(data, {r, c});
     };
     const NeuralNetwork nn({{matrix(5, 3), matrix(5, 1).squeeze(-1)},
+                            Tanh(),
                             {matrix(4, 5), matrix(4, 1).squeeze(-1)},
-                            {matrix(2, 4), matrix(2, 1).squeeze(-1)}},
-                           {Activation::tanh, Activation::sigmoid, Activation::identity});
+                            Sigmoid(),
+                            {matrix(2, 4), matrix(2, 1).squeeze(-1)}});
     // dependent generators with a shared factor, and independent ones
     const PolyZonotope X(Tensor({0.1, -0.3, 0.2}),
                          Tensor({{0.4, 0.0, 0.2}, {0.1, 0.3, 0.0}, {0.0, 0.2, 0.3}}),
@@ -275,7 +281,7 @@ void networks_of_order_k_enclose_the_outputs(const std::string &b) {
     // a generator with all exponents even in the reduction: alpha^2 + alpha^4 reaches 2
     const PolyZonotope Z(Tensor({-1.0}), Tensor({{1.0}, {1.0}}), Tensor::zeros({0, 1}), {{2}, {4}},
                          {1});
-    const NeuralNetwork one({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::tanh});
+    const NeuralNetwork one({{Tensor({{1.0}}), Tensor({0.0})}, Tanh()});
     const PolyZonotope R = one.evaluate(Z, {.num_generators = 1});
     check(aux_outside(one, Z, R, rng) == 0, b + ": the reduction of even exponents keeps 2");
 }
@@ -283,7 +289,7 @@ void networks_of_order_k_enclose_the_outputs(const std::string &b) {
 /// The input rows are the input set, and the output depends on its factors (the pairs).
 void the_pairs_keep_the_input_rows(const std::string &b) {
     // one tanh layer on a set of two dependent factors
-    const NeuralNetwork nn({{Tensor({{1.0, 0.5}}), Tensor({0.1})}}, {Activation::tanh});
+    const NeuralNetwork nn({{Tensor({{1.0, 0.5}}), Tensor({0.1})}, Tanh()});
     const PolyZonotope X(Tensor({0.2, -0.1}), Tensor({{0.5, 0.0}, {0.1, 0.4}}),
                          Tensor({{0.1, 0.05}}), {{1, 0}, {0, 1}}, {1, 2});
     for (const bool in_gi : {true, false}) {
@@ -301,7 +307,7 @@ void the_pairs_keep_the_input_rows(const std::string &b) {
 
 void wrong_arguments_are_described(const std::string &b) {
     // an order, a limit and a method the set cannot take
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::sigmoid});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, Sigmoid()});
     const PolyZonotope X = aux_interval_set(-1.0, 1.0);
     check(test::raises([&] { nn.evaluate(X, {.orders = {{0}}}); }, Error::wrong_value),
           b + ": an order below 1");
@@ -318,7 +324,7 @@ void wrong_arguments_are_described(const std::string &b) {
 
 /// The same evaluation with the checks off.
 void checks_and_their_switch() {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::tanh});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, Tanh()});
     const PolyZonotope X = aux_interval_set(-1.0, 2.0);
     const NnOptions options{.poly_method = PolyMethod::regression, .orders = {{3}}};
     const PolyZonotope on = nn.evaluate(X, options);

@@ -94,7 +94,7 @@ Rebuilt aux_rebuild(const torch::Tensor &theta, const torch::Tensor &spec_tensor
     for (int64_t k = 0; k <= L; ++k) {
         sizes.push_back(spec[1 + L + k]);
     }
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     int64_t at = 0;
     for (int64_t k = 0; k < L; ++k) {
         const int64_t in = sizes[size_t(k)], out = sizes[size_t(k) + 1];
@@ -110,13 +110,13 @@ Rebuilt aux_rebuild(const torch::Tensor &theta, const torch::Tensor &spec_tensor
         spec[o + 1] < 0 ? std::numeric_limits<double>::infinity() : double(spec[o + 1]);
     options.poly_method = spec[o + 2] ? "singh" : "bounds";
     options.approx_error_order = spec[o + 3] ? "length" : "sequential";
-    return {NeuralNetwork(layers, acts), options, spec[o] != 0, sizes};
+    return {NeuralNetwork(detail::Pairs{}, layers, acts), options, spec[o] != 0, sizes};
 }
 
 /// theta of the network: its W and b flattened and concatenated (differentiable in them).
 torch::Tensor aux_theta(const NeuralNetwork &nn) {
     std::vector<torch::Tensor> parts;
-    for (const NeuralNetwork::Layer &layer : nn.layers()) {
+    for (const Layer &layer : nn.layers()) {
         parts.push_back(to_torch(layer.W).reshape({-1}));
         parts.push_back(to_torch(layer.b).reshape({-1}));
     }

@@ -98,9 +98,9 @@ struct NnLayer {
     /// A square layer.
     static NnLayer square();
     /// ONNX's Conv of the input (C, H, W): the kernel (out, C / groups, kh, kw), one bias per
-    /// output (CORA.cpp's NeuralNetwork::Layer::conv2d).
+    /// output (CORA.cpp's Layer::conv2d).
     static NnLayer conv(const cora::Tensor &kernel, const cora::Tensor &bias,
-                        const std::vector<int64_t> &input, const nn::NeuralNetwork::Conv2d &spec);
+                        const std::vector<int64_t> &input, const nn::Conv2dOptions &spec);
 
     /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);

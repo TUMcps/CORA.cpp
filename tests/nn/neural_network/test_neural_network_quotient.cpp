@@ -15,8 +15,13 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/nonlinear/cube.h"
+#include "cora/nn/layer/nonlinear/inverse.h"
+#include "cora/nn/layer/nonlinear/product.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -41,19 +46,16 @@ namespace {
 /// y = (p_1 - p_2) / (p_1 + p_2), p = relu(W x + b)^3: pensieve's x^3 / sum x^3 as the front end
 /// lowers it (a gather to the cubes, their sum to 1 / x, a product layer of both, its read-out).
 NeuralNetwork quotient_network() {
-    using Layer = NeuralNetwork::Layer;
     const Layer relu{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.2, 0.1})};
-    const Layer cube = Layer::gather({0, 1}, 2, Tensor({0.0, 0.0}));
+    const Layer cube = Gather({0, 1}, 2, Tensor({0.0, 0.0}));
     const Layer sum{Tensor({{1.0, 1.0}}), Tensor({0.0})};
     // [p_1, p_2, 1 / s, 1 / s]: the cubes by a gather, the inverse by a residual
-    Layer product = Layer::gather({0, 1, -1, -1}, 2, Tensor({0.0, 0.0, 0.0, 0.0}));
+    Layer product = Gather({0, 1, -1, -1}, 2, Tensor({0.0, 0.0, 0.0, 0.0}));
     product.source = 1;
-    product.residuals = {{2, std::make_shared<Layer>(
-                                 Layer::gather({-1, -1, 0, 0}, 1, Tensor({0.0, 0.0, 0.0, 0.0})))}};
+    product.residuals = {
+        {2, std::make_shared<Layer>(Gather({-1, -1, 0, 0}, 1, Tensor({0.0, 0.0, 0.0, 0.0})))}};
     const Layer out{Tensor({{1.0, -1.0, 0.0, 0.0}}), Tensor({0.0})};
-    return NeuralNetwork({relu, cube, sum, product, out},
-                         {Activation::relu, Activation::cube, Activation::inverse,
-                          Activation::product, Activation::identity});
+    return NeuralNetwork({relu, ReLU(), cube, Cube(), sum, Inverse(), product, Product(), out});
 }
 
 /// The interval [lo, hi] of two inputs and the unsafe set y <= t.
@@ -68,8 +70,8 @@ NnProperty aux_below(double lo, double hi, double t) {
 }
 
 void points(const std::string &b) {
-    const NeuralNetwork c({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::cube});
-    const NeuralNetwork i({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::inverse});
+    const NeuralNetwork c({{Tensor({{1.0}}), Tensor({0.0})}, Cube()});
+    const NeuralNetwork i({{Tensor({{1.0}}), Tensor({0.0})}, Inverse()});
     check(test::close(c.evaluate(Tensor({{2.0}, {-0.5}})), std::vector<double>{8.0, -0.125}),
           b + ": x^3 at points");
     check(test::close(i.evaluate(Tensor({{4.0}, {0.5}})), std::vector<double>{0.25, 2.0}),
@@ -204,8 +206,8 @@ void verify_decides(const std::string &b) {
               name + ": a sum that may be 0 leaves the verdict open");
     }
     // the sensitivity through x^3 and 1 / x (a chain: 1 / x^3)
-    const NeuralNetwork chain({{Tensor({{1.0}}), Tensor({0.5})}, {Tensor({{1.0}}), Tensor({0.0})}},
-                              {Activation::cube, Activation::inverse});
+    const NeuralNetwork chain(
+        {{Tensor({{1.0}}), Tensor({0.5})}, Cube(), {Tensor({{1.0}}), Tensor({0.0})}, Inverse()});
     const Tensor J = chain.sensitivity(Tensor({0.5}));
     check(std::abs(J.reshape({1}).item() + 3.0) < 1e-12,
           b + ": d(1 / (x + 0.5)^3)/dx at 0.5 is -3");

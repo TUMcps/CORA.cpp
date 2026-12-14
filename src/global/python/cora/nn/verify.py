@@ -60,7 +60,7 @@ import torch
 
 from . import counterexample
 from .joint_network import InputMap, joint_layers, parse_network_field
-from .onnx_network import OnnxNetwork
+from .onnx_network import OnnxNetwork, network_of
 from .vnnlib import VERSION_2, Case, Property, parse_vnnlib, positional, read_text
 
 
@@ -100,7 +100,6 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     """The instance of the files; the network and the property are read once. backend: the Tensor
     backend of the verifier's network, "eigen" (numpy weights), "torch" (on device) or "auto"
     (choose_backend)."""
-    import cora
 
     if len(parse_network_field(onnx_path)) > 1:
         # several networks (VNN-LIB 2.0's equal-to and isomorphic-to pairs): one joint network
@@ -137,7 +136,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     def build(layers, activations):
         # the C++ network, or None and why it refuses a layer
         try:
-            return cora.nn.NeuralNetwork([one(layer) for layer in layers], activations), ""
+            return network_of([one(layer) for layer in layers], activations), ""
         except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
             return None, f"the C++ network refuses a layer: {error}"
 
@@ -722,7 +721,6 @@ def _load_joint(field, text, backend, device):
     """The instance of a property of several networks: the joint network (cora.nn.joint_network) on
     the interval of its new inputs, the unsafe polytopes those of the stacked outputs. One case (one
     input set) is supported; a network that does not lower is unknown, with the reason."""
-    import cora
 
     from .counterexample import model_paths
 
@@ -760,7 +758,7 @@ def _load_joint(field, text, backend, device):
         backend = choose_backend(layers, device, activations)
     convert = (lambda a: torch.from_numpy(a).to(device)) if backend == "torch" else (lambda a: a)
     try:
-        network = cora.nn.NeuralNetwork([(convert(W), convert(b)) for W, b in layers], activations)
+        network = network_of([(convert(W), convert(b)) for W, b in layers], activations)
     except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
         return Instance(str(field), None, f"the C++ network refuses a layer: {error}", None, "")
     # the verifier's property: the interval of the new inputs, the polytopes of the stacked
@@ -827,8 +825,6 @@ def _load_nonlinear(onnx_path, net, text, error):
     (Eigen, the output Softmax kept); a property it cannot take raises the parser's error."""
     import vnnlib
 
-    import cora
-
     from .nonlinear_property import NonlinearProperty
 
     if not VERSION_2.search(text):
@@ -844,7 +840,7 @@ def _load_nonlinear(onnx_path, net, text, error):
         return Instance(str(onnx_path), None, why or "nonlinear property: dense layers only",
                         None, "")
     layers = [(W.numpy(), b.numpy()) for W, b in lowered[0]]
-    network = cora.nn.NeuralNetwork(layers, lowered[1])
+    network = network_of(layers, lowered[1])
     return Instance(str(onnx_path), network, "", None, text, "eigen",
                     nonlinear=(prop, (layers, list(lowered[1]))))
 

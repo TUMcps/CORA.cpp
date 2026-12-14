@@ -90,7 +90,16 @@ RNG = np.random.default_rng(4)
 LAYERS = [(RNG.standard_normal((8, 2)) / 1.5, 0.3 * RNG.standard_normal(8)),
           (RNG.standard_normal((2, 8)) / 3.0, 0.3 * RNG.standard_normal(2))]
 
-NET = cora.nn.NeuralNetwork(LAYERS)
+
+def with_relu(parameters):
+    """The layer list of a network of the pairs (W, b) with ReLU() between them."""
+    out = list(parameters[:1])
+    for layer in parameters[1:]:
+        out += [cora.nn.ReLU(), layer]
+    return out
+
+
+NET = cora.nn.NeuralNetwork(with_relu(LAYERS))
 
 LO, HI = np.full((1, 2), -0.5), np.full((1, 2), 0.5)
 
@@ -105,5 +114,7 @@ def least_output():
 
 if __name__ == "__main__":
     unittest.main()
+
+
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

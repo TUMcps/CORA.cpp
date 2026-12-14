@@ -12,8 +12,9 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/square.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 #include "cora/sets/interval/interval.h"
@@ -40,8 +41,8 @@ namespace {
 /// y = x1 x2 as the ONNX front end lowers it: ((x1 + x2)^2 - (x1 - x2)^2) / 4.
 NeuralNetwork product_network() {
     return NeuralNetwork({{Tensor({{0.5, 0.5}, {0.5, -0.5}}), Tensor({0.0, 0.0})},
-                          {Tensor({{1.0, -1.0}}), Tensor({0.0})}},
-                         {Activation::square, Activation::identity});
+                          Square(),
+                          {Tensor({{1.0, -1.0}}), Tensor({0.0})}});
 }
 
 /// An interval (1, n) of [lo, hi] and the unsafe set y_0 <= t, or y_0 >= t with above.
@@ -56,7 +57,7 @@ NnProperty aux_half_space(int64_t n, double lo, double hi, double t, bool above)
 }
 
 void points_are_squared(const std::string &b) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::square});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, Square()});
     check(test::close(nn.evaluate(Tensor({{-1.5}, {0.5}})), std::vector<double>{2.25, 0.25}),
           b + ": x^2 at two points");
     const Tensor y = product_network().evaluate(Tensor({{3.0, -2.0}, {0.5, 0.25}}));
@@ -66,7 +67,7 @@ void points_are_squared(const std::string &b) {
 /// The line of x^2 on [l, u]: every x^2 - (slope x + offset) within the radius, the radius the
 /// half height (u - l)^2 / 8 of the parallelogram between the chord and the tangent.
 void the_line_holds_the_square(const std::string &b) {
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::square});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, Square()});
     int violations = 0;
     for (const auto &[l, u] : std::vector<std::pair<double, double>>{
              {-1.0, 2.0}, {0.5, 3.0}, {-4.0, -1.0}, {-1e-3, 1e-3}, {1e6, 1e6 + 1.0}}) {
@@ -94,9 +95,10 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
         return Tensor::from_data(data, {r, c});
     };
     const NeuralNetwork nn({{matrix(4, 3), matrix(4, 1).squeeze(-1)},
+                            Square(),
                             {matrix(3, 4), matrix(3, 1).squeeze(-1)},
-                            {matrix(2, 3), matrix(2, 1).squeeze(-1)}},
-                           {Activation::square, Activation::relu, Activation::identity});
+                            ReLU(),
+                            {matrix(2, 3), matrix(2, 1).squeeze(-1)}});
     // a random set and its extreme points
     const Zonotope X = Zonotope::generate_random(rng, 3, std::nullopt, 4);
     const Zonotope Y = nn.evaluate(X);

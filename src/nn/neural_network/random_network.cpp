@@ -56,6 +56,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/random_options.h"
@@ -125,8 +126,8 @@ std::vector<int64_t> aux_neurons(int64_t inputs, int64_t outputs, int64_t depth,
 }
 
 /// A random affine map between each two neighbouring sizes.
-std::vector<NeuralNetwork::Layer> aux_random_layers(Rng &rng, const std::vector<int64_t> &neurons) {
-    std::vector<NeuralNetwork::Layer> layers;
+std::vector<Layer> aux_random_layers(Rng &rng, const std::vector<int64_t> &neurons) {
+    std::vector<Layer> layers;
     for (std::size_t i = 0; i + 1 < neurons.size(); ++i) {
         const Tensor W = aux_draw(rng, {neurons[i + 1], neurons[i]}, false, -1.0, 1.0);
         layers.push_back({W, aux_draw(rng, {neurons[i + 1]}, false, -1.0, 1.0)});
@@ -144,11 +145,10 @@ std::vector<bool> aux_redraw_flags(std::size_t num_layers, const std::vector<int
 }
 
 /// The layers with the weights of a dense layer drawn again by the method, its biases 0.
-std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::Layer> layers,
-                                                     const std::vector<bool> &redraw,
-                                                     const std::string &method, Rng &rng) {
+std::vector<Layer> aux_redrawn_layers(std::vector<Layer> layers, const std::vector<bool> &redraw,
+                                      const std::string &method, Rng &rng) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
-        NeuralNetwork::Layer &layer = layers[k];
+        Layer &layer = layers[k];
         if (!redraw[k] || layer.plan || !layer.W.defined()) {
             continue;
         }
@@ -212,7 +212,7 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
     // 5. the activation of every layer
     const std::vector<Activation> activations(layers.size(), options.activation);
     // 6. the network
-    return NeuralNetwork(std::move(layers), activations);
+    return NeuralNetwork(detail::Pairs{}, std::move(layers), activations);
 }
 
 
@@ -233,7 +233,7 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
     // 3. a dense layer's weights by the method, its biases 0
     std::vector<Layer> layers = aux_redrawn_layers(layers_, redraw, method, rng);
     // 4. the network
-    return NeuralNetwork(std::move(layers), activations_);
+    return NeuralNetwork(detail::Pairs{}, std::move(layers), activations_);
 }
 
 
@@ -252,7 +252,7 @@ NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
         layers.push_back(layer.to(dtype, device));
     }
     // 4. the cast network
-    return NeuralNetwork(std::move(layers), activations_);
+    return NeuralNetwork(detail::Pairs{}, std::move(layers), activations_);
 }
 
 } // namespace cora::nn

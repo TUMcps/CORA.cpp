@@ -33,6 +33,7 @@ except ImportError:
     raise unittest.SkipTest("needs onnx, onnxruntime and torch") from None
 
 import cora
+from cora.nn.onnx_network import network_of
 
 
 if not cora.has_torch:
@@ -195,7 +196,7 @@ def check_zonotope(test, layers, c, r, what):
     G = np.zeros((len(active), len(c)))
     G[np.arange(len(active)), active] = r[active]
     with lean_nearest():
-        nn = cora.nn.NeuralNetwork([(W.numpy(), b.numpy()) for W, b in layers[0]], layers[1])
+        nn = network_of([(W.numpy(), b.numpy()) for W, b in layers[0]], layers[1])
         Y = nn.evaluate(cora.sets.Zonotope(c, G))
         wire = lean_layers(layers)
         L = cora.lean.evaluate_network(wire, cora.lean.Zonotope(c[:, None], G.T), "singh")

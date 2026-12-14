@@ -20,6 +20,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -54,7 +55,7 @@ struct Instance {
 Instance aux_instance(Rng &rng) {
     // 1. random weights and biases
     const std::vector<int64_t> sizes{3, 8, 8, 2};
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         std::vector<double> W(static_cast<std::size_t>(sizes[k + 1] * sizes[k])),
@@ -65,7 +66,7 @@ Instance aux_instance(Rng &rng) {
             {Tensor::from_data(W, {sizes[k + 1], sizes[k]}), Tensor::from_data(b, {sizes[k + 1]})});
         acts.push_back(k + 2 < sizes.size() ? Activation::relu : Activation::identity);
     }
-    Instance in{NeuralNetwork(layers, acts), {}, {}};
+    Instance in{NeuralNetwork(cora::nn::detail::Pairs{}, layers, acts), {}, {}};
     // 2. the box, and the samples' outputs
     in.property.lo = Tensor::from_data({-1.0, -1.0, -1.0}, {1, 3});
     in.property.hi = Tensor::from_data({1.0, 1.0, 1.0}, {1, 3});

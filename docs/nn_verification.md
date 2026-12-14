@@ -47,10 +47,10 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of poly
   chain of affine parts and relu/sigmoid/tanh lowers to dense layers: the layer's matrix is the image
   of the unit vectors with the additive constants dropped (a Gemm keeps its weights bit for bit), its
   bias the image of zero. A graph with a Conv, ConvTranspose or AveragePool lowers layer by layer
-  instead, and no convolution becomes a matrix: Conv is a C++ `Layer::conv2d` (groups, strides,
+  instead, and no convolution becomes a matrix: Conv is a C++ `Conv2d` (groups, strides,
   dilations, asymmetric pads; Conv1D as width 1), ConvTranspose its transpose
-  (`Layer::conv_transpose2d`), BatchNormalization and AveragePool depthwise convolutions, the data
-  moves (Transpose, Pad, Slice, Gather, Concat with constants, nearest Upsample) a `Layer::gather`
+  (`ConvTranspose2d`), BatchNormalization and AveragePool depthwise convolutions, the data
+  moves (Transpose, Pad, Slice, Gather, Concat with constants, nearest Upsample) a `Gather`
   found by running the node on the indices, Flatten and Reshape nothing, Gemm and MatMul dense
   layers, and an added constant the bias of the layer before (a BatchNormalization after a Conv or a
   Gemm folds into it, one of features elsewhere is a diagonal dense layer). A Slice or Gather of a

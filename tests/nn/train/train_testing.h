@@ -16,6 +16,7 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 
@@ -45,7 +46,7 @@ inline cora::nn::NeuralNetwork network(const std::vector<int64_t> &sizes,
                                        const std::string &device, uint64_t seed) {
     torch::manual_seed(seed);
     const auto options = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
-    std::vector<cora::nn::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({cora::from_torch(torch::randn({sizes[k + 1], sizes[k]}, options) /
                                            std::sqrt(double(sizes[k]))),
@@ -67,7 +68,7 @@ inline std::vector<torch::Tensor> parameters(const cora::nn::NeuralNetwork &nn) 
 
 inline cora::nn::NeuralNetwork on(const cora::nn::NeuralNetwork &nn,
                                   const std::vector<torch::Tensor> &p) {
-    std::vector<cora::nn::NeuralNetwork::Layer> layers = nn.layers();
+    std::vector<cora::nn::Layer> layers = nn.layers();
     for (std::size_t k = 0; k < layers.size(); ++k) {
         layers[k].W = cora::from_torch(p[2 * k]);
         layers[k].b = cora::from_torch(p[2 * k + 1]);

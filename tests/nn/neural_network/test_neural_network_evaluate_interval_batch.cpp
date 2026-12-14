@@ -16,6 +16,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "testing.h"
@@ -26,7 +28,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -34,14 +35,15 @@ namespace {
 
 /// Two layers on two inputs with the activations a and the identity.
 NeuralNetwork aux_network(Activation a) {
-    return NeuralNetwork({{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.2, -0.1})},
+    return NeuralNetwork(cora::nn::detail::Pairs{},
+                         {{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.2, -0.1})},
                           {Tensor({{1.0, 2.0}}), Tensor({0.5})}},
                          {a, Activation::identity});
 }
 
 void intervals(const std::string &b) {
     // an affine layer is exact: [0, 1]^2 through (1, -2) is [-2, 1]
-    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}});
     const auto [lo, hi] = lin.evaluate_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}));
     check(test::close(lo, std::vector<double>{-2.0}, 1e-12) &&
               test::close(hi, std::vector<double>{1.0}, 1e-12),
@@ -71,7 +73,7 @@ void intervals(const std::string &b) {
               },
               Error::dimension_mismatch),
           b + ": an interval of the wrong size");
-    const NeuralNetwork graph(NeuralNetwork::softmax_layer(2));
+    const NeuralNetwork graph({Softmax(2)});
     check(test::raises(
               [&] { graph.evaluate_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}})); },
               Error::not_supported),

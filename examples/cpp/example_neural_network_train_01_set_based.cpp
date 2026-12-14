@@ -31,6 +31,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/method_options.h"
@@ -66,13 +69,16 @@ NeuralNetwork new_network() {
     }
     model->push_back(torch::nn::Linear(100, 2));
     model->to(torch::kDouble);
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     for (const auto &module : model->children()) {
         const auto linear = std::dynamic_pointer_cast<torch::nn::LinearImpl>(module);
-        layers.push_back({from_torch(linear->weight.detach()), from_torch(linear->bias.detach())});
+        if (!layers.empty()) {
+            layers.push_back(ReLU());
+        }
+        layers.push_back(
+            Linear(from_torch(linear->weight.detach()), from_torch(linear->bias.detach())));
     }
-    return NeuralNetwork(layers, {Activation::relu, Activation::relu, Activation::relu,
-                                  Activation::relu, Activation::identity});
+    return NeuralNetwork(layers);
 }
 
 /// Per point whether every input of the eps-interval gets its class: the largest value of

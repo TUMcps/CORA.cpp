@@ -28,6 +28,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/random_options.h"
@@ -42,7 +45,6 @@
 using namespace cora;
 using namespace cora::nn;
 using test::check;
-using Layer = NeuralNetwork::Layer;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -108,11 +110,10 @@ void init_weights(const std::string &b) {
               aux_max(nn.init_weights("glorot", 6).layers()[0].W - W) > 0,
           b + ": the seed fixes the draw");
     // only the layers asked for, a convolution stays
-    NeuralNetwork::Conv2d spec;
-    const Layer conv =
-        Layer::conv2d(Tensor::ones({1, 1, 2, 2}), Tensor::zeros({4}), {1, 3, 3}, spec);
+    Conv2dOptions spec;
+    const Layer conv = Conv2d(Tensor::ones({1, 1, 2, 2}), Tensor::zeros({4}), {1, 3, 3}, spec);
     const Layer dense{Tensor::ones({2, 4}), Tensor({1.0, 1.0})};
-    const NeuralNetwork mixed({conv, dense}, {Activation::relu, Activation::identity});
+    const NeuralNetwork mixed({conv, ReLU(), dense});
     const NeuralNetwork both = mixed.init_weights("glorot", 1);
     check(test::close(both.layers()[0].dense(), conv.dense(), 0.0) &&
               aux_max(both.layers()[1].W - dense.W) > 0,

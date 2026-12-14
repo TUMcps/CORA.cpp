@@ -48,6 +48,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/refine_options.h"
@@ -91,7 +92,7 @@ struct Candidate {
 // The steps ---------------------------------------------------------------------------------------
 
 /// The orders of every neuron of the layers, the given ones completed.
-std::vector<std::vector<int>> aux_neuron_orders(const std::vector<NeuralNetwork::Layer> &layers,
+std::vector<std::vector<int>> aux_neuron_orders(const std::vector<Layer> &layers,
                                                 const std::vector<std::vector<int>> &orders) {
     std::vector<std::vector<int>> out;
     out.reserve(layers.size());

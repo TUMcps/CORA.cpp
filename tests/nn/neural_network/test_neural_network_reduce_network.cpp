@@ -18,9 +18,11 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/reduce_options.h"
+#include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -49,7 +51,8 @@ NeuralNetwork aux_network(Activation a, int64_t inputs = 2) {
         b.push_back(0.1 * double(i));
         V.push_back(1.0 + 0.1 * double(i));
     }
-    return NeuralNetwork({{Tensor::from_data(W, {10, inputs}), Tensor::from_data(b, {10})},
+    return NeuralNetwork(cora::nn::detail::Pairs{},
+                         {{Tensor::from_data(W, {10, inputs}), Tensor::from_data(b, {10})},
                           {Tensor::from_data(V, {1, 10}), Tensor({0.5})}},
                          {a, Activation::identity});
 }

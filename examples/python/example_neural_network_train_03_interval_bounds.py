@@ -24,9 +24,9 @@ See also: example_neural_network_train_02_methods, docs/nn_training.md
 
 import time
 
-from cora.nn import evaluate_interval_batch_custom, NeuralNetwork, OptimizerOptions
-from cora.sets import Zonotope
 import torch
+from cora.nn import NeuralNetwork, OptimizerOptions, ReLU, evaluate_interval_batch_custom
+from cora.sets import Zonotope
 
 
 dtype = torch.float64
@@ -44,7 +44,7 @@ def new_network():
     sizes = [2, 16, 16, 2]
     layers = [(torch.randn(o, i, dtype=dtype) / i ** 0.5, 0.1 * torch.randn(o, dtype=dtype))
               for i, o in zip(sizes, sizes[1:])]
-    return NeuralNetwork(layers, ["relu", "relu", "identity"])
+    return NeuralNetwork([layers[0], ReLU(), layers[1], ReLU(), layers[2]])
 
 
 def accuracy(net, x, t):
@@ -80,7 +80,8 @@ print(f"the weights of the two runs differ by {gap:.2e}")
 # the custom pass on its own: its gradients in the weights are autograd's
 W = net.layers[0][0].clone().requires_grad_()
 layers = [(W, net.layers[0][1])] + [tuple(layer) for layer in net.layers[1:]]
-lo, hi = evaluate_interval_batch_custom(NeuralNetwork(layers, net.activations), x - 0.03, x + 0.03)
+custom = NeuralNetwork([layers[0], ReLU(), layers[1], ReLU(), layers[2]])
+lo, hi = evaluate_interval_batch_custom(custom, x - 0.03, x + 0.03)
 (hi - lo).sum().backward()
 print(f"d(width of the output intervals) / dW1 has the norm {W.grad.norm().item():.3f}")
 

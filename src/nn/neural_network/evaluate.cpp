@@ -77,6 +77,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -462,9 +463,8 @@ bool aux_is_poly_layer(Activation activation, const std::vector<int> &orders,
 /// The layers of the network on the rows: an exact map, then the line and the error of the
 /// activation. keep_zero keeps the (zero) generator of a neuron without error. errors, if given,
 /// receives per layer the radius of each neuron's error (empty for the identity).
-Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
-                const std::vector<Activation> &activations, Rows r, bool errors_in_gi,
-                bool keep_zero, const NnOptions &options,
+Rows aux_layers(const std::vector<Layer> &layers, const std::vector<Activation> &activations,
+                Rows r, bool errors_in_gi, bool keep_zero, const NnOptions &options,
                 std::vector<std::vector<double>> *errors = nullptr) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
         // a set goes through a chain of matrices only (a convolution, a graph: points or verify)
@@ -601,7 +601,7 @@ PolyZonotope aux_restructured(const PolyZonotope &X) {
 
 /// Whether any layer needs the rows tracked (an order above 1, a limit on the generators, or a
 /// poly_method of another kind than a line).
-bool aux_needs_tracking(const std::vector<NeuralNetwork::Layer> &layers,
+bool aux_needs_tracking(const std::vector<Layer> &layers,
                         const std::vector<Activation> &activations, const NnOptions &options) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
         if (aux_is_poly_layer(activations[k], aux_orders(options, k, layers[k].W.shape()[0]),
@@ -683,7 +683,7 @@ void aux_check_options(const NnOptions &options) {
 }
 
 /// The set of the pairs (x, N(x)) of X, collecting the errors of the activations if asked.
-PolyZonotope aux_evaluate(const std::vector<NeuralNetwork::Layer> &layers,
+PolyZonotope aux_evaluate(const std::vector<Layer> &layers,
                           const std::vector<Activation> &activations, const PolyZonotope &X,
                           const NnOptions &options, std::vector<std::vector<double>> *errors) {
     // the rows that track their factors, if a layer is of order k
@@ -723,19 +723,19 @@ PolyZonotope aux_evaluate(const std::vector<NeuralNetwork::Layer> &layers,
 
 
 /// A layer's map on the columns h (a convolution's on the rows).
-Tensor aux_map_columns(const NeuralNetwork::Layer &L, const Tensor &h) {
+Tensor aux_map_columns(const Layer &L, const Tensor &h) {
     return L.plan ? L.rows(h.matrix_transpose()).matrix_transpose() : L.W.matmul(h);
 }
 
 /// The output (columns) of layer k at the columns h of its input, a graph's input standing at
 /// outs[source + 1]: the map, the residuals', the bias, then the activation. A graph records the
 /// output in outs[k + 1].
-Tensor aux_layer_forward(const std::vector<NeuralNetwork::Layer> &layers,
+Tensor aux_layer_forward(const std::vector<Layer> &layers,
                          const std::vector<Activation> &activations, std::size_t k, const Tensor &h,
                          std::vector<Tensor> &outs) {
-    const NeuralNetwork::Layer &L = layers[k];
+    const Layer &L = layers[k];
     Tensor z = aux_map_columns(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]);
-    for (const NeuralNetwork::Residual &r : L.residuals) {
+    for (const Residual &r : L.residuals) {
         const Tensor &hr = outs[std::size_t(r.source + 1)];
         z = z + (r.map ? aux_map_columns(*r.map, hr) : hr);
     }

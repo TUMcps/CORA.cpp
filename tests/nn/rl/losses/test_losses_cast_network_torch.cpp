@@ -16,6 +16,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/linear/gather.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/rl/losses.h"
@@ -46,8 +47,7 @@ int main() {
               torch::allclose(a, b.to(torch::kFloat64), 1e-5, 1e-6),
           "the same map in float64");
     const NeuralNetwork gather(
-        {NeuralNetwork::Layer::gather({1, 0}, 2, from_torch(torch::zeros({2}, rl_test::cpu64())))},
-        {Activation::identity});
+        {Gather({1, 0}, 2, from_torch(torch::zeros({2}, rl_test::cpu64())))});
     check(raises([&] { cast_network(gather, rl_test::cpu64()); }, Error::not_supported),
           "a network that is no dense chain is refused");
     {

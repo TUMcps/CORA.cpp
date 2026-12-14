@@ -24,6 +24,9 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -55,6 +58,7 @@ namespace {
 /// A two-layer network 2 -> 3 -> 2 with the activation a after the first layer.
 NeuralNetwork aux_network(Activation a) {
     return NeuralNetwork(
+        cora::nn::detail::Pairs{},
         {{Tensor({{1.0, -2.0}, {0.5, 1.5}, {-1.0, 1.0}}), Tensor({0.1, -0.2, 0.3})},
          {Tensor({{1.0, 1.0, -1.0}, {0.5, -1.0, 2.0}}), Tensor({0.0, 0.2})}},
         {a, Activation::identity});
@@ -90,13 +94,13 @@ void taylm_contains(const std::string &b, Activation a, const NnOptions &options
 
 void taylm(const std::string &b) {
     // an identity network is exact: the bounds of the image of the interval
-    const NeuralNetwork lin({{Tensor({{1.0, 2.0}}), Tensor({0.5})}}, {Activation::identity});
+    const NeuralNetwork lin({{Tensor({{1.0, 2.0}}), Tensor({0.5})}});
     const std::vector<Taylm> y =
         lin.evaluate_taylm(Taylm::from_interval(Interval(Tensor({0.0, -1.0}), Tensor({1.0, 1.0}))));
     check(test::close(y[0].bounds()[0], -1.5, 1e-12) && test::close(y[0].bounds()[1], 3.5, 1e-12),
           b + ": the identity network is the image of the interval");
     // a ReLU that is active over the whole interval keeps the line
-    const NeuralNetwork relu({{Tensor({{1.0}}), Tensor({3.0})}}, {Activation::relu});
+    const NeuralNetwork relu({{Tensor({{1.0}}), Tensor({3.0})}, ReLU()});
     const std::vector<Taylm> r = relu.evaluate_taylm({Taylm::from_range(0.0, 1.0, 1)});
     check(test::close(r[0].bounds()[0], 3.0, 1e-12) && test::close(r[0].bounds()[1], 4.0, 1e-12),
           b + ": a stable ReLU is exact");
@@ -124,15 +128,12 @@ void taylm(const std::string &b) {
               [&] { lin.evaluate_taylm({Taylm::constant(0.0, 1), Taylm::constant(0.0, 2)}); },
               Error::dimension_mismatch),
           b + ": models over different variables");
-    const NeuralNetwork graph({NeuralNetwork::Layer::linear(Tensor({{1.0}}), Tensor({0.0})),
-                               [] {
-                                   NeuralNetwork::Layer L =
-                                       NeuralNetwork::Layer::linear(Tensor({{1.0}}), Tensor({0.0}));
+    const NeuralNetwork graph({Linear(Tensor({{1.0}}), Tensor({0.0})), [] {
+                                   Layer L = Linear(Tensor({{1.0}}), Tensor({0.0}));
                                    L.source = -1;
                                    L.residuals = {{0, nullptr}};
                                    return L;
-                               }()},
-                              {Activation::identity, Activation::identity});
+                               }()});
     check(test::raises([&] { graph.evaluate_taylm({Taylm::constant(0.0, 1)}); },
                        Error::not_supported),
           b + ": a graph");
@@ -174,7 +175,7 @@ void order_one(const std::string &b) {
         const Taylm x = Taylm::constant(c, 1, 2).plus(
             Taylm::from_interval(Interval(Tensor({-h}), Tensor({h})), 2)[0]);
         const auto [l, u] = x.bounds();
-        const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {Activation::relu});
+        const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}, ReLU()});
         const Taylm y = nn.evaluate_taylm({x})[0];
         const PrivLine line = priv_line(Activation::relu, Tensor({l}), Tensor({u}), NnOptions{});
         const double s = line.slope.item(), o = line.offset.item(), r = line.radius.item();

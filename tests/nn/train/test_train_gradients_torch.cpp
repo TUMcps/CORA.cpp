@@ -26,6 +26,7 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
@@ -370,8 +371,8 @@ int main() {
             // a 1-2-1 ReLU network and an almost point set
             const NeuralNetwork tiny(
                 {{from_torch(torch::tensor({{1.0}, {2.0}}, o)), from_torch(torch::zeros({2}, o))},
-                 {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}},
-                {Activation::relu, Activation::identity});
+                 ReLU(),
+                 {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}});
             // the tiny interval around 0 and its gradients by autograd and by the exact custom pass
             const torch::Tensor c = torch::full({1, 1}, subnormal ? 5e-40 : 5e-27, o),
                                 G = torch::full({1, 1, 1}, subnormal ? 1e-39 : 1e-26, o);

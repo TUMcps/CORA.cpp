@@ -32,7 +32,9 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_options.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
@@ -811,7 +813,7 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
 
     // 2. each layer: its map, its place in the graph and its slots
     for (std::size_t k = 0; k < net.layers().size(); ++k) {
-        const NeuralNetwork::Layer &layer = net.layers()[k];
+        const Layer &layer = net.layers()[k];
         // the transposed weights for the rows; a convolution or a gather keeps its plan
         maps.push_back(layer);
         const bool dense = !layer.plan;
@@ -845,7 +847,7 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
         if (sources[k] != int64_t(k) - 1) {
             kept[std::size_t(sources[k] + 1)] = true;
         }
-        for (const NeuralNetwork::Residual &r : residuals[k]) {
+        for (const Residual &r : residuals[k]) {
             kept[std::size_t(r.source + 1)] = true;
         }
     }

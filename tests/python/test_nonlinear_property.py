@@ -22,8 +22,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs numpy and vnnlib") from None
 
-import cora
 from cora.nn.nonlinear_property import NonlinearProperty, branch_and_bound, float32_error
+from cora.nn.onnx_network import network_of
 
 
 class Evaluation(unittest.TestCase):
@@ -85,7 +85,7 @@ class BranchAndBound(unittest.TestCase):
     def test_verdicts(self):
         # Y = x0 + x1: x0 x1 <= Y with Y > 0.5 is sat (x = (1, 1)), x0 x1 >= Y + 2 unsat
         layers = [(np.array([[1.0, 1.0]]), np.array([0.0]))]
-        net = cora.nn.NeuralNetwork(layers, ["identity"])
+        net = network_of(layers, ["identity"])
 
         def replay(x):
             return (x @ np.array([[1.0], [1.0]], dtype=np.float32)).astype(np.float32)

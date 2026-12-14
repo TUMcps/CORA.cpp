@@ -25,6 +25,7 @@
 
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -216,7 +217,7 @@ Instance aux_instance(int seed, Rng &rng) {
     }
     in.sizes.push_back(in.m);
     // the layers, float32 weights as an ONNX network has
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> activations;
     for (std::size_t i = 0; i + 1 < in.sizes.size(); ++i) {
         Vec W(std::size_t(in.sizes[i + 1] * in.sizes[i])), b(std::size_t(in.sizes[i + 1]));
@@ -235,7 +236,7 @@ Instance aux_instance(int seed, Rng &rng) {
         in.W.push_back(W);
         in.b.push_back(b);
     }
-    in.net.emplace(layers, activations);
+    in.net.emplace(cora::nn::detail::Pairs{}, layers, activations);
     // the input interval: a random center and radius
     Vec c(std::size_t(in.n)), r(std::size_t(in.n));
     rng.uniform(c.data(), c.size(), -0.5, 0.5);

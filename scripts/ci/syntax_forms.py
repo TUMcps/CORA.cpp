@@ -146,7 +146,8 @@ def declared(path, lines, root=None):
     parts = path.split("/")
     stem = os.path.splitext(parts[-1])[0]
     folder = parts[-2] if parts[-2] != "private" else parts[-3]
-    if stem in MANY_OPERATIONS or stem == folder:
+    import layout  # imports this module
+    if stem in MANY_OPERATIONS or stem == folder or layout.constructor_class(path, root):
         return [], "several operations or the constructors in one file"
     if "/python/bindings/" in path or "/backend/" in path or "/oracle/" in path:
         return [], "bindings and backend files register, they do not declare operations"

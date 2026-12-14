@@ -25,6 +25,9 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/train/options/gowal_options.h"
@@ -65,15 +68,18 @@ std::pair<torch::Tensor, torch::Tensor> problem(int64_t N) {
 
 /// A network 2-16-16-2 of ReLUs with seeded random weights.
 NeuralNetwork new_network() {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<AnyLayer> layers;
     int64_t in = 2;
     for (const int64_t out : {16, 16, 2}) {
+        if (!layers.empty()) {
+            layers.push_back(ReLU());
+        }
         layers.push_back(
-            {from_torch(torch::randn({out, in}, torch::kDouble) / std::sqrt(double(in))),
-             from_torch(0.1 * torch::randn({out}, torch::kDouble))});
+            Linear(from_torch(torch::randn({out, in}, torch::kDouble) / std::sqrt(double(in))),
+                   from_torch(0.1 * torch::randn({out}, torch::kDouble))));
         in = out;
     }
-    return NeuralNetwork(layers, {Activation::relu, Activation::relu, Activation::identity});
+    return NeuralNetwork(layers);
 }
 
 /// The share of the points whose eps-ball the zonotope propagation certifies as its class: the

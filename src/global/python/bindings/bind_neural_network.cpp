@@ -16,6 +16,37 @@
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/avg_pool2d.h"
+#include "cora/nn/layer/linear/batch_norm.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/linear/conv_transpose2d.h"
+#include "cora/nn/layer/linear/elementwise_affine.h"
+#include "cora/nn/layer/linear/gather.h"
+#include "cora/nn/layer/linear/identity.h"
+#include "cora/nn/layer/linear/linear.h"
+#include "cora/nn/layer/linear/lip_constr_linear.h"
+#include "cora/nn/layer/nonlinear/cos.h"
+#include "cora/nn/layer/nonlinear/cube.h"
+#include "cora/nn/layer/nonlinear/exp.h"
+#include "cora/nn/layer/nonlinear/floor.h"
+#include "cora/nn/layer/nonlinear/group_sort.h"
+#include "cora/nn/layer/nonlinear/inv_sqrt_root.h"
+#include "cora/nn/layer/nonlinear/inverse.h"
+#include "cora/nn/layer/nonlinear/max_pool2d.h"
+#include "cora/nn/layer/nonlinear/product.h"
+#include "cora/nn/layer/nonlinear/reciprocal.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/root.h"
+#include "cora/nn/layer/nonlinear/sigmoid.h"
+#include "cora/nn/layer/nonlinear/sign.h"
+#include "cora/nn/layer/nonlinear/sin.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
+#include "cora/nn/layer/nonlinear/softplus.h"
+#include "cora/nn/layer/nonlinear/square.h"
+#include "cora/nn/layer/nonlinear/tanh.h"
+#include "cora/nn/layer/other/composite.h"
+#include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/explain_options.h"
 #include "cora/nn/neural_network/options/nn_options.h"
@@ -23,6 +54,7 @@
 #include "cora/nn/neural_network/options/reduce_options.h"
 #include "cora/nn/neural_network/options/refine_options.h"
 #include "cora/nn/neural_network/options/zonotope_batch_options.h"
+#include "cora/nn/neural_network/reduced_network.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -275,102 +307,210 @@ TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
     return out;
 }
 
-NeuralNetwork::Layer aux_nn_map(const py::object &layer);
-
-/// The linear map of a layer: a pair (W, b), or a dict of a conv2d, a gather or a matrix ('W').
-NeuralNetwork::Layer aux_nn_map(const py::object &layer) {
-    if (!py::isinstance<py::dict>(layer)) {
-        const auto [W, b] = layer.cast<std::pair<py::object, py::object>>();
-        return {tensor_of(W, "the weights"), point_of(b, "the bias")};
+/// One entry of a network's list: a layer object (Linear, ReLU(), Softmax(), Composite(...), ...)
+/// or the pair (W, b), the short form of Linear(W, b).
+AnyLayer aux_any_layer(const py::handle &item) {
+    if (py::isinstance<AnyLayer>(item)) {
+        return item.cast<AnyLayer>();
     }
-    const py::dict d = layer.cast<py::dict>();
-    // CORA's linear layers by name
-    const auto vec = [&](const char *key) { return point_of(d[key], key); };
-    if (d.contains("identity")) {
-        return NeuralNetwork::Layer::identity(d["identity"].cast<int64_t>());
+    if (py::isinstance<Layer>(item)) {
+        return item.cast<Layer>();
     }
-    // scale .* x + offset
-    if (d.contains("elementwise_affine")) {
-        return NeuralNetwork::Layer::elementwise_affine(
-            point_of(d["elementwise_affine"], "the scale"), vec("offset"),
-            d["inputs"].cast<int64_t>());
-    }
-    if (d.contains("batch_norm")) {
-        return NeuralNetwork::Layer::batch_norm(
-            point_of(d["batch_norm"], "the scale"), vec("offset"), vec("mean"), vec("var"),
-            d["input"].cast<std::vector<int64_t>>(),
-            d.contains("epsilon") ? d["epsilon"].cast<double>() : numerics::kBatchNormEpsilon);
-    }
-    // the mean over each pool window
-    if (d.contains("avg_pool2d")) {
-        return NeuralNetwork::Layer::avg_pool2d(
-            d["avg_pool2d"].cast<std::array<int64_t, 2>>(), d["input"].cast<std::vector<int64_t>>(),
-            d.contains("stride") ? d["stride"].cast<std::array<int64_t, 2>>()
-                                 : std::array<int64_t, 2>{0, 0},
-            d.contains("pads") ? d["pads"].cast<std::array<int64_t, 4>>()
-                               : std::array<int64_t, 4>{0, 0, 0, 0});
-    }
-    // the rows of W scaled down to the absolute sum lambda
-    if (d.contains("lip_constr_linear")) {
-        return NeuralNetwork::Layer::lip_constr_linear(
-            tensor_of(d["lip_constr_linear"], "the weights"), vec("bias"),
-            d.contains("lambda") ? d["lambda"].cast<double>() : 1.0);
-    }
-    const Tensor bias = point_of(d["bias"], "the bias");
-    if (d.contains("W")) {
-        return {tensor_of(d["W"], "the weights"), bias};
-    }
-    if (d.contains("gather")) {
-        return NeuralNetwork::Layer::gather(
-            d["gather"].cast<std::vector<int64_t>>(), d["inputs"].cast<int64_t>(), bias,
-            d.contains("scale") && !d["scale"].is_none() ? point_of(d["scale"], "the scale")
-                                                         : Tensor());
-    }
-    // a convolution with ONNX's attributes
-    NeuralNetwork::Conv2d spec;
-    if (d.contains("stride")) {
-        spec.stride = d["stride"].cast<std::array<int64_t, 2>>();
-    }
-    if (d.contains("dilation")) {
-        spec.dilation = d["dilation"].cast<std::array<int64_t, 2>>();
-    }
-    if (d.contains("pads")) {
-        spec.pads = d["pads"].cast<std::array<int64_t, 4>>();
-    }
-    if (d.contains("groups")) {
-        spec.groups = d["groups"].cast<int64_t>();
-    }
-    if (d.contains("conv_transpose2d")) {
-        return NeuralNetwork::Layer::conv_transpose2d(
-            tensor_of(d["conv_transpose2d"], "the kernel"), bias,
-            d["output"].cast<std::vector<int64_t>>(), spec);
-    }
-    return NeuralNetwork::Layer::conv2d(tensor_of(d["conv2d"], "the kernel"), bias,
-                                        d["input"].cast<std::vector<int64_t>>(), spec);
-}
-
-/// A layer of the NeuralNetwork constructor: a pair (W, b), or a dict of a conv2d, a gather or a
-/// dense map ('W'), with its graph keys: 'source' and 'residuals' [{'source', 'map' (or None)}].
-NeuralNetwork::Layer aux_nn_layer(const py::object &layer) {
-    NeuralNetwork::Layer out = aux_nn_map(layer);
-    if (!py::isinstance<py::dict>(layer)) {
-        return out;
-    }
-    const py::dict d = layer.cast<py::dict>();
-    if (d.contains("source") && !d["source"].is_none()) {
-        out.source = d["source"].cast<int64_t>();
-    }
-    if (d.contains("residuals")) {
-        for (const py::handle r : d["residuals"]) {
-            const py::dict rd = r.cast<py::dict>();
-            NeuralNetwork::Residual res{rd["source"].cast<int64_t>(), nullptr};
-            if (rd.contains("map") && !rd["map"].is_none()) {
-                res.map = std::make_shared<NeuralNetwork::Layer>(aux_nn_map(rd["map"]));
-            }
-            out.residuals.push_back(res);
+    if (py::isinstance<py::tuple>(item) || py::isinstance<py::list>(item)) {
+        const py::sequence pair = item.cast<py::sequence>();
+        if (pair.size() == 2) {
+            return {tensor_of(pair[0], "the weights"), point_of(pair[1], "the bias")};
         }
     }
+    CORA_FAIL(Error::wrong_value,
+              "a layer is a layer object (Linear, Conv2d, ReLU(), Softmax(), Composite(...), ...) "
+              "or a pair (W, b), got " +
+                  std::string(py::str(py::type::of(item).attr("__name__"))));
+}
+
+/// The entries of a network's list (or of a path of a composite).
+std::vector<AnyLayer> aux_any_layers(const py::iterable &layers) {
+    std::vector<AnyLayer> out;
+    for (const py::handle item : layers) {
+        out.push_back(aux_any_layer(item));
+    }
     return out;
+}
+
+/// The options of a convolution from its keywords.
+Conv2dOptions aux_conv_options(const std::array<int64_t, 2> &stride,
+                               const std::array<int64_t, 2> &dilation,
+                               const std::array<int64_t, 4> &pads, int64_t groups) {
+    return {stride, dilation, pads, groups};
+}
+
+/// The weights of a layer as an array (None for a convolution or a gather: no matrix).
+py::object aux_weights(const Layer &layer) {
+    return layer.W.defined() ? values(layer.W) : py::none();
+}
+
+/// The bias of a layer as an array.
+py::object aux_bias(const Layer &layer) { return values(layer.b); }
+
+/// The residuals of a layer as pairs (source, map or None).
+py::list aux_residuals(const Layer &layer) {
+    py::list out;
+    for (const Residual &r : layer.residuals) {
+        out.append(py::make_tuple(r.source, r.map ? py::cast(*r.map) : py::none()));
+    }
+    return out;
+}
+
+/// Sets the residuals of a layer from pairs (source, map or None).
+void aux_set_residuals(Layer &layer, const py::iterable &residuals) {
+    layer.residuals.clear();
+    for (const py::handle r : residuals) {
+        const py::sequence pair = r.cast<py::sequence>();
+        const py::object map = pair[1];
+        layer.residuals.push_back(
+            {pair[0].cast<int64_t>(),
+             map.is_none() ? nullptr : std::make_shared<Layer>(map.cast<Layer>())});
+    }
+}
+
+/// The aggregation of a composite by name.
+Aggregation aux_aggregation(const std::string &name) {
+    if (name != "add" && name != "concat") {
+        CORA_FAIL(Error::wrong_value, "the aggregation must be 'add' or 'concat', got " + name);
+    }
+    return name == "add" ? Aggregation::add : Aggregation::concat;
+}
+
+/// A composite of the paths, each a list of layers, joined by the aggregation's name.
+Composite aux_composite(const py::iterable &paths, const std::string &aggregation,
+                        const std::vector<std::vector<int64_t>> &output_shapes,
+                        int64_t concat_dim) {
+    std::vector<std::vector<AnyLayer>> out;
+    for (const py::handle path : paths) {
+        out.push_back(aux_any_layers(path.cast<py::iterable>()));
+    }
+    return {out, aux_aggregation(aggregation), output_shapes, concat_dim};
+}
+
+/// The class of an activation with the size as its only argument.
+template <class A>
+void aux_bind_activation(py::module_ &m, const char *name, const char *doc, const char *init) {
+    py::class_<A, AnyLayer>(m, name, doc).def(py::init<int64_t>(), py::arg("size") = -1, init);
+}
+
+/// The classes of the layers of a network's list (cora/nn/layer).
+void aux_bind_layers(py::module_ &m) {
+    py::class_<Layer>(m, "Layer", docs::Layer)
+        .def_property_readonly("W", &aux_weights, docs::Layer_W)
+        .def_property_readonly("b", &aux_bias, docs::Layer_b)
+        .def_readwrite("source", &Layer::source, docs::Layer_source)
+        .def_property("residuals", &aux_residuals, &aux_set_residuals, docs::Layer_residuals)
+        .def("inputs", &Layer::inputs, docs::Layer_inputs)
+        .def("outputs", &Layer::outputs, docs::Layer_outputs);
+    py::class_<AnyLayer>(m, "AnyLayer", docs::AnyLayer)
+        .def_property_readonly("name", &AnyLayer::name, docs::AnyLayer_name)
+        .def_property_readonly("size", &AnyLayer::size, docs::AnyLayer_size);
+    py::class_<Linear, Layer>(m, "Linear", docs::Linear)
+        .def(py::init([](const py::object &W, const py::object &b) {
+                 return Linear(tensor_of(W, "the weights"), point_of(b, "the bias"));
+             }),
+             py::arg("W"), py::arg("b"), docs::Linear_Linear);
+    py::class_<Identity, Layer>(m, "Identity", docs::Identity)
+        .def(py::init<int64_t>(), py::arg("n"), docs::Identity_Identity);
+    py::class_<Gather, Layer>(m, "Gather", docs::Gather)
+        .def(py::init([](const std::vector<int64_t> &index, int64_t inputs, const py::object &bias,
+                         const py::object &scale) {
+                 return Gather(index, inputs, point_of(bias, "the bias"),
+                               scale.is_none() ? Tensor() : point_of(scale, "the scale"));
+             }),
+             py::arg("index"), py::arg("inputs"), py::arg("bias"), py::arg("scale") = py::none(),
+             docs::Gather_Gather);
+    py::class_<Conv2d, Layer>(m, "Conv2d", docs::Conv2d)
+        .def(py::init([](const py::object &kernel, const py::object &bias,
+                         const std::vector<int64_t> &input, const std::array<int64_t, 2> &stride,
+                         const std::array<int64_t, 2> &dilation, const std::array<int64_t, 4> &pads,
+                         int64_t groups) {
+                 return Conv2d(tensor_of(kernel, "the kernel"), point_of(bias, "the bias"), input,
+                               aux_conv_options(stride, dilation, pads, groups));
+             }),
+             py::arg("kernel"), py::arg("bias"), py::arg("input"),
+             py::arg("stride") = std::array<int64_t, 2>{1, 1},
+             py::arg("dilation") = std::array<int64_t, 2>{1, 1},
+             py::arg("pads") = std::array<int64_t, 4>{0, 0, 0, 0}, py::arg("groups") = 1,
+             docs::Conv2d_Conv2d);
+    py::class_<ConvTranspose2d, Layer>(m, "ConvTranspose2d", docs::ConvTranspose2d)
+        .def(py::init([](const py::object &kernel, const py::object &bias,
+                         const std::vector<int64_t> &output, const std::array<int64_t, 2> &stride,
+                         const std::array<int64_t, 2> &dilation, const std::array<int64_t, 4> &pads,
+                         int64_t groups) {
+                 return ConvTranspose2d(tensor_of(kernel, "the kernel"), point_of(bias, "the bias"),
+                                        output, aux_conv_options(stride, dilation, pads, groups));
+             }),
+             py::arg("kernel"), py::arg("bias"), py::arg("output"),
+             py::arg("stride") = std::array<int64_t, 2>{1, 1},
+             py::arg("dilation") = std::array<int64_t, 2>{1, 1},
+             py::arg("pads") = std::array<int64_t, 4>{0, 0, 0, 0}, py::arg("groups") = 1,
+             docs::ConvTranspose2d_ConvTranspose2d);
+    py::class_<ElementwiseAffine, Layer>(m, "ElementwiseAffine", docs::ElementwiseAffine)
+        .def(py::init([](const py::object &scale, const py::object &offset, int64_t n) {
+                 return ElementwiseAffine(point_of(scale, "the scale"),
+                                          point_of(offset, "the offset"), n);
+             }),
+             py::arg("scale"), py::arg("offset"), py::arg("n"),
+             docs::ElementwiseAffine_ElementwiseAffine);
+    py::class_<BatchNorm, Layer>(m, "BatchNorm", docs::BatchNorm)
+        .def(py::init([](const py::object &scale, const py::object &offset, const py::object &mean,
+                         const py::object &var, const std::vector<int64_t> &input, double epsilon) {
+                 return BatchNorm(point_of(scale, "the scale"), point_of(offset, "the offset"),
+                                  point_of(mean, "the mean"), point_of(var, "the variance"), input,
+                                  epsilon);
+             }),
+             py::arg("scale"), py::arg("offset"), py::arg("mean"), py::arg("var"), py::arg("input"),
+             py::arg("epsilon") = numerics::kBatchNormEpsilon, docs::BatchNorm_BatchNorm);
+    py::class_<AvgPool2d, Layer>(m, "AvgPool2d", docs::AvgPool2d)
+        .def(py::init<const std::array<int64_t, 2> &, const std::vector<int64_t> &,
+                      const std::array<int64_t, 2> &, const std::array<int64_t, 4> &>(),
+             py::arg("pool"), py::arg("input"), py::arg("stride") = std::array<int64_t, 2>{0, 0},
+             py::arg("pads") = std::array<int64_t, 4>{0, 0, 0, 0}, docs::AvgPool2d_AvgPool2d);
+    py::class_<LipConstrLinear, Layer>(m, "LipConstrLinear", docs::LipConstrLinear)
+        .def(py::init([](const py::object &W, const py::object &b, double lambda) {
+                 return LipConstrLinear(tensor_of(W, "the weights"), point_of(b, "the bias"),
+                                        lambda);
+             }),
+             py::arg("W"), py::arg("b"), py::arg("lambda_") = 1.0,
+             docs::LipConstrLinear_LipConstrLinear);
+    aux_bind_activation<ReLU>(m, "ReLU", docs::ReLU, docs::ReLU_ReLU);
+    aux_bind_activation<Sigmoid>(m, "Sigmoid", docs::Sigmoid, docs::Sigmoid_Sigmoid);
+    aux_bind_activation<Tanh>(m, "Tanh", docs::Tanh, docs::Tanh_Tanh);
+    aux_bind_activation<Square>(m, "Square", docs::Square, docs::Square_Square);
+    aux_bind_activation<Sign>(m, "Sign", docs::Sign, docs::Sign_Sign);
+    aux_bind_activation<Exp>(m, "Exp", docs::Exp, docs::Exp_Exp);
+    aux_bind_activation<Reciprocal>(m, "Reciprocal", docs::Reciprocal, docs::Reciprocal_Reciprocal);
+    aux_bind_activation<Product>(m, "Product", docs::Product, docs::Product_Product);
+    aux_bind_activation<Floor>(m, "Floor", docs::Floor, docs::Floor_Floor);
+    aux_bind_activation<Cube>(m, "Cube", docs::Cube, docs::Cube_Cube);
+    aux_bind_activation<Inverse>(m, "Inverse", docs::Inverse, docs::Inverse_Inverse);
+    aux_bind_activation<Sin>(m, "Sin", docs::Sin, docs::Sin_Sin);
+    aux_bind_activation<Cos>(m, "Cos", docs::Cos, docs::Cos_Cos);
+    aux_bind_activation<Root>(m, "Root", docs::Root, docs::Root_Root);
+    aux_bind_activation<InvSqrtRoot>(m, "InvSqrtRoot", docs::InvSqrtRoot,
+                                     docs::InvSqrtRoot_InvSqrtRoot);
+    aux_bind_activation<Softmax>(m, "Softmax", docs::Softmax, docs::Softmax_Softmax);
+    py::class_<Softplus, AnyLayer>(m, "Softplus", docs::Softplus)
+        .def(py::init<double, int64_t>(), py::arg("sharpness") = 1.0, py::arg("size") = -1,
+             docs::Softplus_Softplus);
+    py::class_<GroupSort, AnyLayer>(m, "GroupSort", docs::GroupSort)
+        .def(py::init<int64_t, int64_t>(), py::arg("group_size") = 2, py::arg("size") = -1,
+             docs::GroupSort_GroupSort);
+    py::class_<MaxPool2d, AnyLayer>(m, "MaxPool2d", docs::MaxPool2d)
+        .def(py::init<const std::array<int64_t, 2> &, const std::vector<int64_t> &,
+                      const std::array<int64_t, 2> &>(),
+             py::arg("pool"), py::arg("input"), py::arg("stride") = std::array<int64_t, 2>{0, 0},
+             docs::MaxPool2d_MaxPool2d);
+    py::class_<Composite, AnyLayer>(m, "Composite", docs::Composite)
+        .def(py::init(&aux_composite), py::arg("paths"), py::arg("aggregation"),
+             py::arg("output_shapes") = std::vector<std::vector<int64_t>>{},
+             py::arg("concat_dim") = 0, docs::Composite_Composite);
 }
 
 } // namespace
@@ -379,478 +519,384 @@ NeuralNetwork::Layer aux_nn_layer(const py::object &layer) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_neural_network(py::module_ &m) {
+    // the layers of a network's list
+    aux_bind_layers(m);
     // the network: layers, activations, and the evaluation on points and sets
-    py::
-        class_<NeuralNetwork>(m, "NeuralNetwork", docs::NeuralNetwork)
-            .def(py::init([](const std::vector<py::object> &layers,
-                             const std::optional<std::vector<std::string>> &activations) {
-                     std::vector<NeuralNetwork::Layer> out;
-                     out.reserve(layers.size());
-                     for (const py::object &layer : layers) {
-                         out.push_back(aux_nn_layer(layer));
-                     }
-                     if (!activations) {
-                         return NeuralNetwork(out);
-                     }
-                     // one activation per layer
-                     std::vector<Activation> acts;
-                     for (const std::string &name : *activations) {
-                         acts.push_back(activation_of(name));
-                     }
-                     return NeuralNetwork(out, acts);
-                 }),
-                 py::arg("layers"), py::arg("activations") = py::none(),
-                 docs::NeuralNetwork_NeuralNetwork_3)
-            .def_property_readonly("input_dim", &NeuralNetwork::input_dim,
-                                   docs::NeuralNetwork_input_dim)
-            // the counts of neurons and parameters
-            .def("num_neurons", &NeuralNetwork::num_neurons, docs::NeuralNetwork_num_neurons)
-            .def("num_params", &NeuralNetwork::num_params, docs::NeuralNetwork_num_params)
-            .def_property_readonly("output_dim", &NeuralNetwork::output_dim,
-                                   docs::NeuralNetwork_output_dim)
-            // the outputs at points, the enclosure of the outputs over a set, and the pairs
-            .def(
-                "evaluate",
-                [](const NeuralNetwork &nn, const py::object &x,
-                   const py::kwargs &kwargs) -> py::object {
-                    if (py::isinstance<Zonotope>(x)) {
-                        return py::cast(nn.evaluate(py::cast<Zonotope>(x), nn_options_of(kwargs)));
-                    }
-                    if (py::isinstance<PolyZonotope>(x)) {
-                        return py::cast(
-                            nn.evaluate(py::cast<PolyZonotope>(x), nn_options_of(kwargs)));
-                    }
-                    if (py::isinstance<ConZonotope>(x)) {
-                        return py::cast(nn.evaluate_con_zonotope(py::cast<ConZonotope>(x),
-                                                                 nn_options_of(kwargs)));
-                    }
-                    // the points one per row (N, in), or one point (in)
-                    const Tensor points = point_of(x, "the points");
-                    if (points.ndim() == 1) {
-                        return values(nn.evaluate(points.expand_dims(0)).squeeze(0));
-                    }
-                    return matrix(nn.evaluate(points));
-                },
-                py::arg("x"), docs::NeuralNetwork_evaluate)
-            // the network on Taylor models
-            .def(
-                "evaluate_taylm",
-                [](const NeuralNetwork &nn, const std::vector<Taylm> &x, const py::kwargs &kwargs) {
-                    return nn.evaluate_taylm(x, nn_options_of(kwargs));
-                },
-                py::arg("x"), docs::NeuralNetwork_evaluate_taylm)
-            // the Jacobian at a point
-            .def(
-                "sensitivity",
-                [](const NeuralNetwork &nn, const py::object &x) {
-                    const Tensor point = tensor_of(x, "the point");
-                    return matrix(nn.sensitivity(point.reshape({point.numel()})));
-                },
-                py::arg("x"), docs::NeuralNetwork_sensitivity)
-            // CORA's exp, softmax and max-pool layers, as the networks of their blocks
-            .def_static(
-                "exp_layer", [](int64_t n) { return NeuralNetwork(NeuralNetwork::exp_layer(n)); },
-                py::arg("n"), docs::NeuralNetwork_exp_layer)
-            .def_static(
-                "softmax_layer",
-                [](int64_t n) { return NeuralNetwork(NeuralNetwork::softmax_layer(n)); },
-                py::arg("n"), docs::NeuralNetwork_softmax_layer)
-            .def_static(
-                "max_pool2d_layer",
-                [](const std::array<int64_t, 2> &pool, const std::vector<int64_t> &input,
-                   const std::array<int64_t, 2> &stride) {
-                    return NeuralNetwork(NeuralNetwork::max_pool2d_layer(pool, input, stride));
-                },
-                py::arg("pool"), py::arg("input"), py::arg("stride") = std::array<int64_t, 2>{0, 0},
-                docs::NeuralNetwork_max_pool2d_layer)
-            // CORA's softplus, root, inverse square root, group sort and composite layers
-            .def_static(
-                "softplus_layer",
-                [](int64_t n, double sharpness) {
-                    return NeuralNetwork(NeuralNetwork::softplus_layer(n, sharpness));
-                },
-                py::arg("n"), py::arg("sharpness") = 1.0, docs::NeuralNetwork_softplus_layer)
-            // root and inverse square root
-            .def_static(
-                "root_layer", [](int64_t n) { return NeuralNetwork(NeuralNetwork::root_layer(n)); },
-                py::arg("n"), docs::NeuralNetwork_root_layer)
-            .def_static(
-                "inv_sqrt_root_layer",
-                [](int64_t n) { return NeuralNetwork(NeuralNetwork::inv_sqrt_root_layer(n)); },
-                py::arg("n"), docs::NeuralNetwork_inv_sqrt_root_layer)
-            // group sort
-            .def_static(
-                "group_sort_layer",
-                [](int64_t n, int64_t group_size) {
-                    return NeuralNetwork(NeuralNetwork::group_sort_layer(n, group_size));
-                },
-                py::arg("n"), py::arg("group_size") = 2, docs::NeuralNetwork_group_sort_layer)
-            .def_static(
-                "composite_layer",
-                // the branches, the aggregation, and the shapes of the outputs
-                [](const std::vector<py::object> &branches, const std::string &aggregation,
-                   int64_t input_size, const std::vector<std::vector<int64_t>> &output_shapes,
-                   int64_t concat_dim) {
-                    // a branch is a network (its layers read the input first) or None (the input)
-                    std::vector<NeuralNetwork::Block> blocks;
-                    for (const py::object &b : branches) {
-                        // None is the input itself
-                        if (b.is_none()) {
-                            blocks.emplace_back();
-                            continue;
-                        }
-                        // its layers read the input, and the aggregation reads their last
-                        const NeuralNetwork &nn = py::cast<const NeuralNetwork &>(b);
-                        blocks.push_back({nn.layers(), nn.activations()});
-                    }
-                    // the aggregation by name
-                    if (aggregation != "add" && aggregation != "concat") {
-                        CORA_FAIL(Error::wrong_value,
-                                  "aggregation must be 'add' or 'concat', got " + aggregation);
-                    }
-                    // the layers of all branches and the aggregation
-                    return NeuralNetwork(NeuralNetwork::composite_layer(
-                        blocks, aggregation == "add" ? Aggregation::add : Aggregation::concat,
-                        input_size, output_shapes, concat_dim));
-                },
-                // the arguments of the factory
-                py::arg("branches"), py::arg("aggregation"), py::arg("input_size"),
-                py::arg("output_shapes") = std::vector<std::vector<int64_t>>{},
-                py::arg("concat_dim") = 0,
-                // the docstring
-                docs::NeuralNetwork_composite_layer)
-            // the generator reduction of a batch
-            .def_static(
-                "reduce_generators",
-                [](const py::object &c, const py::object &G, int64_t max_gens) {
-                    const ZonotopeBatch R = NeuralNetwork::reduce_generators(
-                        {point_of(c, "the centers"), tensor_of(G, "G"), Tensor()}, max_gens);
-                    return py::make_tuple(matrix(R.c), matrix(R.G));
-                },
-                py::arg("c"), py::arg("G"), py::arg("max_gens"),
-                docs::NeuralNetwork_reduce_generators)
-            // the buckets of an activation
-            .def_static(
-                "merge_buckets",
-                [](const std::string &activation) {
-                    return NeuralNetwork::merge_buckets(activation_of(activation));
-                },
-                py::arg("activation"), docs::NeuralNetwork_merge_buckets)
-            .def_static(
-                "find_region_polys",
-                [](const std::string &activation, double tol, int order, double l_max, double u_max,
-                   const std::vector<double> &p_start, double d_start,
-                   const std::vector<double> &p_end, double d_end) {
-                    // the regions as dicts, from -inf to inf
-                    py::list out;
-                    for (const RegionPoly &r : NeuralNetwork::find_region_polys(
-                             activation_of(activation), tol, order, l_max, u_max, p_start, d_start,
-                             p_end, d_end)) {
-                        py::dict d;
-                        d["l"] = r.l;
-                        d["u"] = r.u;
-                        d["p"] = r.p;
-                        d["d"] = r.d;
-                        out.append(d);
-                    }
-                    return out;
-                },
-                py::arg("activation"), py::arg("tol"), py::arg("order"), py::arg("l_max"),
-                py::arg("u_max"), py::arg("p_start"), py::arg("d_start"), py::arg("p_end"),
-                py::arg("d_end"), docs::NeuralNetwork_find_region_polys)
-            .def(
-                "compute_reduced_network",
-                // the options by name
-                [](const NeuralNetwork &nn, const Zonotope &X, bool dynamic_buckets,
-                   const std::optional<std::vector<double>> &bucket_tol, bool input_compression,
-                   const std::vector<double> &reduction_rate, int min_searches, uint64_t seed) {
-                    ReduceOptions o;
-                    o.dynamic_buckets = dynamic_buckets;
-                    if (bucket_tol) {
-                        o.bucket_tol = *bucket_tol;
-                    }
-                    o.input_compression = input_compression;
-                    o.reduction_rate = reduction_rate;
-                    o.min_searches = min_searches;
-                    o.seed = seed;
-                    // the reduction, and its parts as a dict
-                    const ReducedNetwork R = nn.compute_reduced_network(X, o);
-                    // the error interval and the mask of the merged neurons per layer, or None
-                    const auto list = [](const std::vector<Tensor> &ts) {
-                        py::list out;
-                        for (const Tensor &t : ts) {
-                            out.append(t.defined() ? py::object(values(t)) : py::none());
-                        }
-                        return out;
-                    };
-                    // the network, the error intervals, the merged neurons, the rates and the set
-                    py::dict d;
-                    d["network"] = py::cast(R.net);
-                    d["offset_center"] = list(R.offset_center);
-                    d["offset_radius"] = list(R.offset_radius);
-                    d["merged"] = list(R.merged);
-                    d["reduction_rate"] = R.reduction_rate;
-                    d["output"] = py::cast(R.output);
-                    return d;
-                },
-                py::arg("X"), py::arg("dynamic_buckets") = false,
-                py::arg("bucket_tol") = py::none(), py::arg("input_compression") = false,
-                py::arg("reduction_rate") = std::vector<double>{}, py::arg("min_searches") = 10,
-                py::arg("seed") = 1, docs::NeuralNetwork_compute_reduced_network)
-            // a batch of zonotopes through the network
-            .def(
-                "evaluate_zonotope_batch",
-                [](const NeuralNetwork &nn, const py::object &c, const py::object &G,
-                   double num_approx_err, const std::string &poly_method,
-                   const std::string &approx_error_order, bool hold_lines) {
-                    // the options by name
-                    ZonotopeBatchOptions o;
-                    o.num_approx_err = num_approx_err;
-                    o.poly_method = poly_method;
-                    o.approx_error_order = approx_error_order;
-                    o.hold_lines = hold_lines;
-                    // the batch through the network, as numpy arrays
-                    const ZonotopeBatch Y = nn.evaluate_zonotope_batch(point_of(c, "the centers"),
-                                                                       tensor_of(G, "G"), o);
-                    return py::make_tuple(matrix(Y.c), matrix(Y.G),
-                                          Y.dr.defined() ? py::object(matrix(Y.dr)) : py::none());
-                },
-                py::arg("c"), py::arg("G"),
-                py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
-                py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
-                py::arg("hold_lines") = false,
-                "CORA's evaluateZonotopeBatch: the centers (B, n) and generators (B, q, n) of a "
-                "batch "
-                "of zonotopes through the network, as (c, G, dr); dr is None unless an error has "
-                "no "
-                "generator (num_approx_err). hold_lines: the activations' lines (slope, offset, "
-                "error) "
-                "are constants for autograd (CORA's exact_backprop false); the values are the same")
-            // the gradient at points, and its bounds over an interval
-            .def(
-                "backprop",
-                [](const NeuralNetwork &nn, const py::object &x, const py::object &grad_out) {
-                    return matrix(
-                        nn.backprop(point_of(x, "the points"), point_of(grad_out, "grad_out")));
-                },
-                py::arg("x"), py::arg("grad_out"), docs::backprop)
-            .def(
-                "backprop_interval_batch",
-                [](const NeuralNetwork &nn, const py::object &l, const py::object &u,
-                   const py::object &gl, const py::object &gu) {
-                    const auto [lo, hi] = nn.backprop_interval_batch(
-                        point_of(l, "l"), point_of(u, "u"), point_of(gl, "gl"), point_of(gu, "gu"));
-                    return py::make_tuple(matrix(lo), matrix(hi));
-                },
-                py::arg("l"), py::arg("u"), py::arg("gl"), py::arg("gu"),
-                "CORA's backpropIntervalBatch: the bounds (gl, gu) of the input gradient over the "
-                "interval "
-                "[l, u] from the bounds at the output")
-            // the bounds of the activation layers, the order of the inputs and the normal form
-            .def(
-                "propagate_bounds",
-                [](const NeuralNetwork &nn, const py::list &bounds, int64_t i) {
-                    // one (l, u) or None per layer
-                    std::vector<NnBounds> in;
-                    for (const py::handle h : bounds) {
-                        in.push_back(h.is_none() ? NnBounds{}
-                                                 : NnBounds{point_of(h.cast<py::tuple>()[0], "l"),
-                                                            point_of(h.cast<py::tuple>()[1], "u")});
-                    }
-                    // the bounds after, one pair or None per layer
-                    py::list out;
-                    for (const NnBounds &b : nn.propagate_bounds(in, i)) {
-                        out.append(b.l.defined()
-                                       ? py::object(py::make_tuple(values(b.l), values(b.u)))
-                                       : py::none());
-                    }
-                    return out;
-                },
-                py::arg("bounds"), py::arg("i"), docs::propagate_bounds)
-            .def(
-                "input_neuron_order",
-                [](const NeuralNetwork &nn, const std::string &method, const py::object &x,
-                   const std::vector<int64_t> &input_size) {
-                    return nn.input_neuron_order(method, point_of(x, "x"), input_size);
-                },
-                py::arg("method"), py::arg("x"), py::arg("input_size") = std::vector<int64_t>{},
-                docs::input_neuron_order)
-            .def("normal_form", &NeuralNetwork::normal_form, docs::normal_form)
-            // the explanation of a classification, and the attack it uses
-            .def(
-                "explain",
-                [](const NeuralNetwork &nn, const py::object &x, int64_t label, double epsilon,
-                   const std::string &method, const std::string &feat_order_method,
-                   const std::vector<int64_t> &feat_order, const std::string &refine_method,
-                   const std::vector<int64_t> &input_size, const std::vector<double> &refine_steps,
-                   const std::string &bucket_type, double output_threshold, double timeout,
-                   uint64_t seed) {
-                    // the options by name
-                    ExplainOptions o;
-                    o.method = method;
-                    o.feat_order_method = feat_order_method;
-                    o.feat_order = feat_order;
-                    // the refinement, the threshold and the seed
-                    o.refine_method = refine_method;
-                    o.input_size = input_size;
-                    o.refine_steps = refine_steps;
-                    o.bucket_type = bucket_type;
-                    o.output_threshold = output_threshold;
-                    o.timeout = timeout;
-                    o.seed = seed;
-                    // the explanation as (freed, order, times)
-                    const Tensor point = point_of(x, "x");
-                    const Explanation e =
-                        nn.explain(point.reshape({point.numel()}), label, epsilon, o);
-                    return py::make_tuple(e.freed, e.feat_order, e.times);
-                },
-                // the arguments with CORA's defaults
-                py::arg("x"), py::arg("label"), py::arg("epsilon"), py::arg("method") = "standard",
-                py::arg("feat_order_method") = "sensitivity",
-                py::arg("feat_order") = std::vector<int64_t>{}, py::arg("refine_method") = "all",
-                py::arg("input_size") = std::vector<int64_t>{},
-                py::arg("refine_steps") = std::vector<double>{}, py::arg("bucket_type") = "static",
-                py::arg("output_threshold") = 0.0,
-                py::arg("timeout") = std::numeric_limits<double>::infinity(), py::arg("seed") = 1,
-                docs::explain)
-            .def(
-                "compute_fgsm_attack",
-                [](const NeuralNetwork &nn, const py::object &x, const py::object &t,
-                   double epsilon, const std::optional<py::object> &mask) {
-                    // the mask as a vector
-                    Tensor mask_vec;
-                    if (mask) {
-                        mask_vec = point_of(*mask, "mask");
-                    }
-                    return matrix(nn.compute_fgsm_attack(
-                        point_of(x, "x"), point_of(t, "t"), epsilon,
-                        mask_vec.defined() ? mask_vec.reshape({mask_vec.numel()}) : Tensor()));
-                },
-                py::arg("x"), py::arg("t"), py::arg("epsilon"), py::arg("mask") = py::none(),
-                docs::compute_fgsm_attack)
-            // the pairs (x, N(x)) of a set, the input rows kept
-            .def(
-                "evaluate_with_input",
-                [](const NeuralNetwork &nn, const py::object &X,
-                   const py::kwargs &kwargs) -> py::object {
-                    if (py::isinstance<PolyZonotope>(X)) {
-                        return py::cast(nn.evaluate_with_input(py::cast<PolyZonotope>(X),
-                                                               nn_options_of(kwargs)));
-                    }
+    py::class_<NeuralNetwork>(m, "NeuralNetwork", docs::NeuralNetwork)
+        .def(py::init(
+                 [](const py::iterable &layers) { return NeuralNetwork(aux_any_layers(layers)); }),
+             py::arg("layers"), docs::NeuralNetwork_NeuralNetwork)
+        .def_property_readonly("input_dim", &NeuralNetwork::input_dim,
+                               docs::NeuralNetwork_input_dim)
+        // the counts of neurons and parameters
+        .def("num_neurons", &NeuralNetwork::num_neurons, docs::NeuralNetwork_num_neurons)
+        .def("num_params", &NeuralNetwork::num_params, docs::NeuralNetwork_num_params)
+        .def_property_readonly("output_dim", &NeuralNetwork::output_dim,
+                               docs::NeuralNetwork_output_dim)
+        // the outputs at points, the enclosure of the outputs over a set, and the pairs
+        .def(
+            "evaluate",
+            [](const NeuralNetwork &nn, const py::object &x,
+               const py::kwargs &kwargs) -> py::object {
+                if (py::isinstance<Zonotope>(x)) {
+                    return py::cast(nn.evaluate(py::cast<Zonotope>(x), nn_options_of(kwargs)));
+                }
+                if (py::isinstance<PolyZonotope>(x)) {
+                    return py::cast(nn.evaluate(py::cast<PolyZonotope>(x), nn_options_of(kwargs)));
+                }
+                if (py::isinstance<ConZonotope>(x)) {
                     return py::cast(
-                        nn.evaluate_with_input(py::cast<Zonotope>(X), nn_options_of(kwargs)));
-                },
-                py::arg("X"),
-                "The set of the pairs (x, N(x)) of a zonotope or polynomial zonotope X (keywords "
-                "as "
-                "evaluate)")
-            // the approximation errors of the activations, and one step of refine on the orders
-            .def(
-                "approx_errors",
-                [](const NeuralNetwork &nn, const PolyZonotope &X, const py::kwargs &kwargs) {
-                    return nn.approx_errors(X, nn_options_of(kwargs));
-                },
-                py::arg("X"),
-                "Per layer, the radius of the approximation error of each neuron when X goes "
-                "through "
-                "the network (CORA's refine_heu); empty for a layer without a nonlinear activation")
-            // the copy, and the orders of the refinable layers
-            .def(
-                "__copy__", [](const NeuralNetwork &nn) { return nn; },
-                "CORA's copyNeuralNetwork: an independent copy (a network is a value)")
-            .def(
-                "order_pattern",
-                [](const NeuralNetwork &nn, const std::vector<std::vector<int>> &orders) {
-                    return nn.order_pattern(orders);
-                },
-                py::arg("orders") = std::vector<std::vector<int>>{}, docs::order_pattern)
-            // a random dense network, the weights drawn again, and the weights cast
-            .def_static(
-                "random",
-                [](int64_t inputs, int64_t outputs, int64_t layers, int64_t hidden,
-                   const std::string &activation, uint64_t seed) {
-                    RandomOptions o;
-                    o.inputs = inputs;
-                    o.outputs = outputs;
-                    o.layers = layers;
-                    o.hidden = hidden;
-                    o.activation = activation_of(activation);
-                    o.seed = seed;
-                    return NeuralNetwork::random(o);
-                },
-                py::arg("inputs") = 0, py::arg("outputs") = 0, py::arg("layers") = 0,
-                py::arg("hidden") = 0, py::arg("activation") = "sigmoid", py::arg("seed") = 1,
-                "CORA's generateRandom: a dense network of random layers (0: drawn as CORA draws "
-                "it)")
-            .def("init_weights", &NeuralNetwork::init_weights, py::arg("method") = "glorot",
-                 py::arg("seed") = 1, py::arg("layers") = std::vector<int64_t>{},
-                 docs::init_weights)
-            // the weights in another dtype, and the gradients of a loss at batched zonotopes
-            .def(
-                "to",
-                [](const NeuralNetwork &nn, const std::string &dtype, const std::string &device) {
-                    if (dtype != "float32" && dtype != "float64") {
-                        CORA_FAIL(Error::wrong_value, "dtype is 'float32' or 'float64'");
+                        nn.evaluate_con_zonotope(py::cast<ConZonotope>(x), nn_options_of(kwargs)));
+                }
+                // the points one per row (N, in), or one point (in)
+                const Tensor points = point_of(x, "the points");
+                if (points.ndim() == 1) {
+                    return values(nn.evaluate(points.expand_dims(0)).squeeze(0));
+                }
+                return matrix(nn.evaluate(points));
+            },
+            py::arg("x"), docs::NeuralNetwork_evaluate)
+        // the network on Taylor models
+        .def(
+            "evaluate_taylm",
+            [](const NeuralNetwork &nn, const std::vector<Taylm> &x, const py::kwargs &kwargs) {
+                return nn.evaluate_taylm(x, nn_options_of(kwargs));
+            },
+            py::arg("x"), docs::NeuralNetwork_evaluate_taylm)
+        // the Jacobian at a point
+        .def(
+            "sensitivity",
+            [](const NeuralNetwork &nn, const py::object &x) {
+                const Tensor point = tensor_of(x, "the point");
+                return matrix(nn.sensitivity(point.reshape({point.numel()})));
+            },
+            py::arg("x"), docs::NeuralNetwork_sensitivity)
+        // the generator reduction of a batch
+        .def_static(
+            "reduce_generators",
+            [](const py::object &c, const py::object &G, int64_t max_gens) {
+                const ZonotopeBatch R = NeuralNetwork::reduce_generators(
+                    {point_of(c, "the centers"), tensor_of(G, "G"), Tensor()}, max_gens);
+                return py::make_tuple(matrix(R.c), matrix(R.G));
+            },
+            py::arg("c"), py::arg("G"), py::arg("max_gens"), docs::NeuralNetwork_reduce_generators)
+        // the buckets of an activation
+        .def_static(
+            "merge_buckets",
+            [](const std::string &activation) {
+                return NeuralNetwork::merge_buckets(activation_of(activation));
+            },
+            py::arg("activation"), docs::NeuralNetwork_merge_buckets)
+        .def_static(
+            "find_region_polys",
+            [](const std::string &activation, double tol, int order, double l_max, double u_max,
+               const std::vector<double> &p_start, double d_start, const std::vector<double> &p_end,
+               double d_end) {
+                // the regions as dicts, from -inf to inf
+                py::list out;
+                for (const RegionPoly &r :
+                     NeuralNetwork::find_region_polys(activation_of(activation), tol, order, l_max,
+                                                      u_max, p_start, d_start, p_end, d_end)) {
+                    py::dict d;
+                    d["l"] = r.l;
+                    d["u"] = r.u;
+                    d["p"] = r.p;
+                    d["d"] = r.d;
+                    out.append(d);
+                }
+                return out;
+            },
+            py::arg("activation"), py::arg("tol"), py::arg("order"), py::arg("l_max"),
+            py::arg("u_max"), py::arg("p_start"), py::arg("d_start"), py::arg("p_end"),
+            py::arg("d_end"), docs::NeuralNetwork_find_region_polys)
+        .def(
+            "compute_reduced_network",
+            // the options by name
+            [](const NeuralNetwork &nn, const Zonotope &X, bool dynamic_buckets,
+               const std::optional<std::vector<double>> &bucket_tol, bool input_compression,
+               const std::vector<double> &reduction_rate, int min_searches, uint64_t seed) {
+                ReduceOptions o;
+                o.dynamic_buckets = dynamic_buckets;
+                if (bucket_tol) {
+                    o.bucket_tol = *bucket_tol;
+                }
+                o.input_compression = input_compression;
+                o.reduction_rate = reduction_rate;
+                o.min_searches = min_searches;
+                o.seed = seed;
+                // the reduction, and its parts as a dict
+                const ReducedNetwork R = nn.compute_reduced_network(X, o);
+                // the error interval and the mask of the merged neurons per layer, or None
+                const auto list = [](const std::vector<Tensor> &ts) {
+                    py::list out;
+                    for (const Tensor &t : ts) {
+                        out.append(t.defined() ? py::object(values(t)) : py::none());
                     }
-                    return nn.to(dtype == "float32" ? DType::float32 : DType::float64, device);
-                },
-                py::arg("dtype"), py::arg("device") = "",
-                "CORA's castWeights: the network with every weight in the dtype, on the device")
-            // the gradients at the input sets of a loss at the output sets of a batch
-            .def(
-                "backprop_zonotope_batch",
-                [](const NeuralNetwork &nn, const py::object &c, const py::object &G,
-                   const py::object &grad_c, const py::object &grad_gen,
-                   const std::optional<py::object> &grad_dr, double num_approx_err,
-                   const std::string &poly_method, const std::string &approx_error_order,
-                   bool exact) {
-                    // the options by name
-                    ZonotopeBatchOptions o;
-                    o.num_approx_err = num_approx_err;
-                    o.poly_method = poly_method;
-                    o.approx_error_order = approx_error_order;
-                    // the gradients at the input as (c, G)
-                    const ZonotopeBatch g = nn.backprop_zonotope_batch(
-                        point_of(c, "the centers"), tensor_of(G, "G"), point_of(grad_c, "grad_c"),
-                        tensor_of(grad_gen, "grad_gen"),
-                        grad_dr ? point_of(*grad_dr, "grad_dr") : Tensor(), o, exact);
-                    return py::make_tuple(matrix(g.c), matrix(g.G));
-                },
-                // the arguments, then the documentation
-                py::arg("c"), py::arg("G"), py::arg("grad_c"), py::arg("grad_gen"),
-                py::arg("grad_dr") = py::none(),
-                py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
-                py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
-                py::arg("exact") = false, docs::backprop_zonotope_batch)
-            .def("refinable_layers", &NeuralNetwork::refinable_layers, docs::refinable_layers)
-            .def(
-                "refine",
-                [](const NeuralNetwork &nn, const py::object &orders,
-                   const std::vector<std::vector<double>> &heuristic, int max_order,
-                   const std::string &type, const std::string &heuristic_name, double gamma) {
-                    // the type and the heuristic by name
-                    RefineOptions options{.max_order = max_order, .gamma = gamma};
-                    if (type != "all" && type != "layer" && type != "neuron") {
-                        CORA_FAIL(Error::wrong_value, "type must be 'all', 'layer' or 'neuron'");
-                    }
-                    options.type = type == "all"     ? RefineType::all
-                                   : type == "layer" ? RefineType::layer
-                                                     : RefineType::neuron;
-                    if (heuristic_name != "approx_error" && heuristic_name != "layer_bias" &&
-                        heuristic_name != "all") {
-                        CORA_FAIL(Error::wrong_value,
-                                  "heuristic must be 'approx_error', 'layer_bias' or 'all'");
-                    }
-                    // the heuristic by name
-                    options.heuristic =
-                        heuristic_name == "approx_error" ? RefineHeuristic::approx_error
-                        : heuristic_name == "layer_bias" ? RefineHeuristic::layer_bias
-                                                         : RefineHeuristic::all;
-                    return nn.refine(nn_orders_of(orders), heuristic, options);
-                },
-                py::arg("orders"), py::arg("heuristic"), py::arg("max_order") = 5,
-                py::arg("type") = "layer", py::arg("heuristic_name") = "approx_error",
-                py::arg("gamma") = 0.1, docs::refine);
+                    return out;
+                };
+                // the network, the error intervals, the merged neurons, the rates and the set
+                py::dict d;
+                d["network"] = py::cast(R.net);
+                d["offset_center"] = list(R.offset_center);
+                d["offset_radius"] = list(R.offset_radius);
+                d["merged"] = list(R.merged);
+                d["reduction_rate"] = R.reduction_rate;
+                d["output"] = py::cast(R.output);
+                return d;
+            },
+            py::arg("X"), py::arg("dynamic_buckets") = false, py::arg("bucket_tol") = py::none(),
+            py::arg("input_compression") = false, py::arg("reduction_rate") = std::vector<double>{},
+            py::arg("min_searches") = 10, py::arg("seed") = 1,
+            docs::NeuralNetwork_compute_reduced_network)
+        // a batch of zonotopes through the network
+        .def(
+            "evaluate_zonotope_batch",
+            [](const NeuralNetwork &nn, const py::object &c, const py::object &G,
+               double num_approx_err, const std::string &poly_method,
+               const std::string &approx_error_order, bool hold_lines) {
+                // the options by name
+                ZonotopeBatchOptions o;
+                o.num_approx_err = num_approx_err;
+                o.poly_method = poly_method;
+                o.approx_error_order = approx_error_order;
+                o.hold_lines = hold_lines;
+                // the batch through the network, as numpy arrays
+                const ZonotopeBatch Y =
+                    nn.evaluate_zonotope_batch(point_of(c, "the centers"), tensor_of(G, "G"), o);
+                return py::make_tuple(matrix(Y.c), matrix(Y.G),
+                                      Y.dr.defined() ? py::object(matrix(Y.dr)) : py::none());
+            },
+            py::arg("c"), py::arg("G"),
+            py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
+            py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
+            py::arg("hold_lines") = false,
+            "CORA's evaluateZonotopeBatch: the centers (B, n) and generators (B, q, n) of a "
+            "batch "
+            "of zonotopes through the network, as (c, G, dr); dr is None unless an error has "
+            "no "
+            "generator (num_approx_err). hold_lines: the activations' lines (slope, offset, "
+            "error) "
+            "are constants for autograd (CORA's exact_backprop false); the values are the same")
+        // the gradient at points, and its bounds over an interval
+        .def(
+            "backprop",
+            [](const NeuralNetwork &nn, const py::object &x, const py::object &grad_out) {
+                return matrix(
+                    nn.backprop(point_of(x, "the points"), point_of(grad_out, "grad_out")));
+            },
+            py::arg("x"), py::arg("grad_out"), docs::backprop)
+        .def(
+            "backprop_interval_batch",
+            [](const NeuralNetwork &nn, const py::object &l, const py::object &u,
+               const py::object &gl, const py::object &gu) {
+                const auto [lo, hi] = nn.backprop_interval_batch(
+                    point_of(l, "l"), point_of(u, "u"), point_of(gl, "gl"), point_of(gu, "gu"));
+                return py::make_tuple(matrix(lo), matrix(hi));
+            },
+            py::arg("l"), py::arg("u"), py::arg("gl"), py::arg("gu"),
+            "CORA's backpropIntervalBatch: the bounds (gl, gu) of the input gradient over the "
+            "interval "
+            "[l, u] from the bounds at the output")
+        // the bounds of the activation layers, the order of the inputs and the normal form
+        .def(
+            "propagate_bounds",
+            [](const NeuralNetwork &nn, const py::list &bounds, int64_t i) {
+                // one (l, u) or None per layer
+                std::vector<NnBounds> in;
+                for (const py::handle h : bounds) {
+                    in.push_back(h.is_none() ? NnBounds{}
+                                             : NnBounds{point_of(h.cast<py::tuple>()[0], "l"),
+                                                        point_of(h.cast<py::tuple>()[1], "u")});
+                }
+                // the bounds after, one pair or None per layer
+                py::list out;
+                for (const NnBounds &b : nn.propagate_bounds(in, i)) {
+                    out.append(b.l.defined() ? py::object(py::make_tuple(values(b.l), values(b.u)))
+                                             : py::none());
+                }
+                return out;
+            },
+            py::arg("bounds"), py::arg("i"), docs::propagate_bounds)
+        .def(
+            "input_neuron_order",
+            [](const NeuralNetwork &nn, const std::string &method, const py::object &x,
+               const std::vector<int64_t> &input_size) {
+                return nn.input_neuron_order(method, point_of(x, "x"), input_size);
+            },
+            py::arg("method"), py::arg("x"), py::arg("input_size") = std::vector<int64_t>{},
+            docs::input_neuron_order)
+        .def("normal_form", &NeuralNetwork::normal_form, docs::normal_form)
+        // the explanation of a classification, and the attack it uses
+        .def(
+            "explain",
+            [](const NeuralNetwork &nn, const py::object &x, int64_t label, double epsilon,
+               const std::string &method, const std::string &feat_order_method,
+               const std::vector<int64_t> &feat_order, const std::string &refine_method,
+               const std::vector<int64_t> &input_size, const std::vector<double> &refine_steps,
+               const std::string &bucket_type, double output_threshold, double timeout,
+               uint64_t seed) {
+                // the options by name
+                ExplainOptions o;
+                o.method = method;
+                o.feat_order_method = feat_order_method;
+                o.feat_order = feat_order;
+                // the refinement, the threshold and the seed
+                o.refine_method = refine_method;
+                o.input_size = input_size;
+                o.refine_steps = refine_steps;
+                o.bucket_type = bucket_type;
+                o.output_threshold = output_threshold;
+                o.timeout = timeout;
+                o.seed = seed;
+                // the explanation as (freed, order, times)
+                const Tensor point = point_of(x, "x");
+                const Explanation e = nn.explain(point.reshape({point.numel()}), label, epsilon, o);
+                return py::make_tuple(e.freed, e.feat_order, e.times);
+            },
+            // the arguments with CORA's defaults
+            py::arg("x"), py::arg("label"), py::arg("epsilon"), py::arg("method") = "standard",
+            py::arg("feat_order_method") = "sensitivity",
+            py::arg("feat_order") = std::vector<int64_t>{}, py::arg("refine_method") = "all",
+            py::arg("input_size") = std::vector<int64_t>{},
+            py::arg("refine_steps") = std::vector<double>{}, py::arg("bucket_type") = "static",
+            py::arg("output_threshold") = 0.0,
+            py::arg("timeout") = std::numeric_limits<double>::infinity(), py::arg("seed") = 1,
+            docs::explain)
+        .def(
+            "compute_fgsm_attack",
+            [](const NeuralNetwork &nn, const py::object &x, const py::object &t, double epsilon,
+               const std::optional<py::object> &mask) {
+                // the mask as a vector
+                Tensor mask_vec;
+                if (mask) {
+                    mask_vec = point_of(*mask, "mask");
+                }
+                return matrix(nn.compute_fgsm_attack(
+                    point_of(x, "x"), point_of(t, "t"), epsilon,
+                    mask_vec.defined() ? mask_vec.reshape({mask_vec.numel()}) : Tensor()));
+            },
+            py::arg("x"), py::arg("t"), py::arg("epsilon"), py::arg("mask") = py::none(),
+            docs::compute_fgsm_attack)
+        // the pairs (x, N(x)) of a set, the input rows kept
+        .def(
+            "evaluate_with_input",
+            [](const NeuralNetwork &nn, const py::object &X,
+               const py::kwargs &kwargs) -> py::object {
+                if (py::isinstance<PolyZonotope>(X)) {
+                    return py::cast(
+                        nn.evaluate_with_input(py::cast<PolyZonotope>(X), nn_options_of(kwargs)));
+                }
+                return py::cast(
+                    nn.evaluate_with_input(py::cast<Zonotope>(X), nn_options_of(kwargs)));
+            },
+            py::arg("X"),
+            "The set of the pairs (x, N(x)) of a zonotope or polynomial zonotope X (keywords "
+            "as "
+            "evaluate)")
+        // the approximation errors of the activations, and one step of refine on the orders
+        .def(
+            "approx_errors",
+            [](const NeuralNetwork &nn, const PolyZonotope &X, const py::kwargs &kwargs) {
+                return nn.approx_errors(X, nn_options_of(kwargs));
+            },
+            py::arg("X"),
+            "Per layer, the radius of the approximation error of each neuron when X goes "
+            "through "
+            "the network (CORA's refine_heu); empty for a layer without a nonlinear activation")
+        // the copy, and the orders of the refinable layers
+        .def(
+            "__copy__", [](const NeuralNetwork &nn) { return nn; },
+            "CORA's copyNeuralNetwork: an independent copy (a network is a value)")
+        .def(
+            "order_pattern",
+            [](const NeuralNetwork &nn, const std::vector<std::vector<int>> &orders) {
+                return nn.order_pattern(orders);
+            },
+            py::arg("orders") = std::vector<std::vector<int>>{}, docs::order_pattern)
+        // a random dense network, the weights drawn again, and the weights cast
+        .def_static(
+            "random",
+            [](int64_t inputs, int64_t outputs, int64_t layers, int64_t hidden,
+               const std::string &activation, uint64_t seed) {
+                RandomOptions o;
+                o.inputs = inputs;
+                o.outputs = outputs;
+                o.layers = layers;
+                o.hidden = hidden;
+                o.activation = activation_of(activation);
+                o.seed = seed;
+                return NeuralNetwork::random(o);
+            },
+            py::arg("inputs") = 0, py::arg("outputs") = 0, py::arg("layers") = 0,
+            py::arg("hidden") = 0, py::arg("activation") = "sigmoid", py::arg("seed") = 1,
+            "CORA's generateRandom: a dense network of random layers (0: drawn as CORA draws "
+            "it)")
+        .def("init_weights", &NeuralNetwork::init_weights, py::arg("method") = "glorot",
+             py::arg("seed") = 1, py::arg("layers") = std::vector<int64_t>{}, docs::init_weights)
+        // the weights in another dtype, and the gradients of a loss at batched zonotopes
+        .def(
+            "to",
+            [](const NeuralNetwork &nn, const std::string &dtype, const std::string &device) {
+                if (dtype != "float32" && dtype != "float64") {
+                    CORA_FAIL(Error::wrong_value, "dtype is 'float32' or 'float64'");
+                }
+                return nn.to(dtype == "float32" ? DType::float32 : DType::float64, device);
+            },
+            py::arg("dtype"), py::arg("device") = "",
+            "CORA's castWeights: the network with every weight in the dtype, on the device")
+        // the gradients at the input sets of a loss at the output sets of a batch
+        .def(
+            "backprop_zonotope_batch",
+            [](const NeuralNetwork &nn, const py::object &c, const py::object &G,
+               const py::object &grad_c, const py::object &grad_gen,
+               const std::optional<py::object> &grad_dr, double num_approx_err,
+               const std::string &poly_method, const std::string &approx_error_order, bool exact) {
+                // the options by name
+                ZonotopeBatchOptions o;
+                o.num_approx_err = num_approx_err;
+                o.poly_method = poly_method;
+                o.approx_error_order = approx_error_order;
+                // the gradients at the input as (c, G)
+                const ZonotopeBatch g = nn.backprop_zonotope_batch(
+                    point_of(c, "the centers"), tensor_of(G, "G"), point_of(grad_c, "grad_c"),
+                    tensor_of(grad_gen, "grad_gen"),
+                    grad_dr ? point_of(*grad_dr, "grad_dr") : Tensor(), o, exact);
+                return py::make_tuple(matrix(g.c), matrix(g.G));
+            },
+            // the arguments, then the documentation
+            py::arg("c"), py::arg("G"), py::arg("grad_c"), py::arg("grad_gen"),
+            py::arg("grad_dr") = py::none(),
+            py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
+            py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
+            py::arg("exact") = false, docs::backprop_zonotope_batch)
+        .def("refinable_layers", &NeuralNetwork::refinable_layers, docs::refinable_layers)
+        .def(
+            "refine",
+            [](const NeuralNetwork &nn, const py::object &orders,
+               const std::vector<std::vector<double>> &heuristic, int max_order,
+               const std::string &type, const std::string &heuristic_name, double gamma) {
+                // the type and the heuristic by name
+                RefineOptions options{.max_order = max_order, .gamma = gamma};
+                if (type != "all" && type != "layer" && type != "neuron") {
+                    CORA_FAIL(Error::wrong_value, "type must be 'all', 'layer' or 'neuron'");
+                }
+                options.type = type == "all"     ? RefineType::all
+                               : type == "layer" ? RefineType::layer
+                                                 : RefineType::neuron;
+                if (heuristic_name != "approx_error" && heuristic_name != "layer_bias" &&
+                    heuristic_name != "all") {
+                    CORA_FAIL(Error::wrong_value,
+                              "heuristic must be 'approx_error', 'layer_bias' or 'all'");
+                }
+                // the heuristic by name
+                options.heuristic = heuristic_name == "approx_error" ? RefineHeuristic::approx_error
+                                    : heuristic_name == "layer_bias" ? RefineHeuristic::layer_bias
+                                                                     : RefineHeuristic::all;
+                return nn.refine(nn_orders_of(orders), heuristic, options);
+            },
+            py::arg("orders"), py::arg("heuristic"), py::arg("max_order") = 5,
+            py::arg("type") = "layer", py::arg("heuristic_name") = "approx_error",
+            py::arg("gamma") = 0.1, docs::refine);
 
     // the neural network controlled system: reach, simulate and verify with keyword options
     py::class_<NeurNetContrSys, Dynamics>(m, "NeurNetContrSys", docs::NeurNetContrSys)

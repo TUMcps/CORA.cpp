@@ -29,6 +29,11 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/relu.h"
+#include "cora/nn/layer/nonlinear/sign.h"
+#include "cora/nn/layer/nonlinear/softmax.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -65,7 +70,7 @@ constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
 /// A random network of the sizes with the activation after each hidden layer.
 NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes, Activation hidden) {
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     std::vector<Activation> acts;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         std::vector<double> W(static_cast<std::size_t>(sizes[k + 1] * sizes[k])),
@@ -76,31 +81,26 @@ NeuralNetwork aux_network(Rng &rng, const std::vector<int64_t> &sizes, Activatio
             {Tensor::from_data(W, {sizes[k + 1], sizes[k]}), Tensor::from_data(b, {sizes[k + 1]})});
         acts.push_back(k + 2 < sizes.size() ? hidden : Activation::identity);
     }
-    return {layers, acts};
+    return {cora::nn::detail::Pairs{}, layers, acts};
 }
 
 /// A random net 3 -> ReLU 5 -> 4 logits -> softmax -> ReLU 4 -> 2 (softmax_out: ends at the
 /// softmax).
 NeuralNetwork aux_softmax_network(Rng &rng, double scale, bool softmax_out) {
     const NeuralNetwork front = aux_network(rng, {3, 5, 4}, Activation::relu);
-    std::vector<NeuralNetwork::Layer> layers = front.layers();
-    std::vector<Activation> acts = front.activations();
-    for (NeuralNetwork::Layer &layer : layers) {
+    std::vector<Layer> layers = front.layers();
+    for (Layer &layer : layers) {
         layer.W = layer.W * scale;
     }
-    const NeuralNetwork::Block soft = NeuralNetwork::softmax_layer(4, 1);
-    layers.insert(layers.end(), soft.layers.begin(), soft.layers.end());
-    acts.insert(acts.end(), soft.activations.begin(), soft.activations.end());
+    std::vector<AnyLayer> list{layers[0], ReLU(), layers[1], Softmax()};
     if (!softmax_out) {
         // a ReLU after the softmax: its bounds' slope steps go back through the softmax
         const NeuralNetwork back = aux_network(rng, {4, 4, 2}, Activation::relu);
-        for (std::size_t k = 0; k < 2; ++k) {
-            layers.push_back(back.layers()[k]);
-            layers.back().source = NeuralNetwork::kPrevious;
-            acts.push_back(back.activations()[k]);
-        }
+        Layer first = back.layers()[0], second = back.layers()[1];
+        first.source = second.source = kPrevious;
+        list.insert(list.end(), {first, ReLU(), second});
     }
-    return {layers, acts};
+    return NeuralNetwork(list);
 }
 
 /// The interval [lo, hi]^n with the unsafe set y_0 <= t.
@@ -436,7 +436,7 @@ void backward_bit_identical(const std::string &b) {
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 2}, Activation::relu);
         std::vector<Activation> acts = base.activations();
         acts[1] = Activation::product;
-        nets.emplace_back(base.layers(), acts);
+        nets.emplace_back(cora::nn::detail::Pairs{}, base.layers(), acts);
     }
     nets.push_back(aux_softmax_network(rng, 1.0, false)); // a softmax: exp and reciprocal lines
     // with and without splits and given slopes: the same bits
@@ -621,9 +621,9 @@ void affine_forms(const std::string &b) {
         NeuralNetwork nn = aux_network(rng, {3, 8, 8, 2}, Activation::relu);
         if (net_i % 2 == 1) {
             // a residual: layer 1 adds layer 0's output
-            std::vector<NeuralNetwork::Layer> layers = nn.layers();
+            std::vector<Layer> layers = nn.layers();
             layers[1].residuals.push_back({0, nullptr});
-            nn = NeuralNetwork(layers, nn.activations());
+            nn = NeuralNetwork(cora::nn::detail::Pairs{}, layers, nn.activations());
         }
         const ZonoNet net(nn, 3, 2, "bounds", "length");
         const Tensor x = Tensor({{0.1, -0.2, 0.3}}), r = Tensor({{0.6, 0.5, 0.7}});
@@ -794,7 +794,7 @@ void affine_bab_verdicts(const std::string &b) {
         const AffineTable none = priv_affine_table(out, net, ZonoBounds{}, x, r, {}, 1);
         std::vector<Activation> acts = nn.activations();
         acts[0] = Activation::tanh;
-        const NeuralNetwork other(nn.layers(), acts);
+        const NeuralNetwork other(cora::nn::detail::Pairs{}, nn.layers(), acts);
         const ZonoNet net_o(other, 3, 2, "bounds", "length");
         const ZonoPropagation out_o =
             net_o.forward(in.c, in.dr, in.G, x.zeros_like({1, 0}), nullptr, true);
@@ -823,7 +823,7 @@ void product_planes(const std::string &b) {
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 6, 2}, Activation::relu);
         std::vector<Activation> acts = base.activations();
         acts[1] = Activation::product;
-        const NeuralNetwork nn(base.layers(), acts);
+        const NeuralNetwork nn(cora::nn::detail::Pairs{}, base.layers(), acts);
         const ZonoNet net(nn, 3, 2, "bounds", "length");
         const Tensor x = Tensor({{0.1, -0.2, 0.3}}), r = Tensor({{0.5, 0.4, 0.5}});
         const Tensor rows = Tensor({{1.0, -0.7}, {-0.3, 1.0}});
@@ -995,19 +995,20 @@ NeuralNetwork aux_conv_chain(Rng &rng) {
         std::vector<double> bias(std::size_t(cout * out * out));
         rng.normal(bias.data(), bias.size(), 0.2);
         // a 3 x 3 kernel with padding 1, a bias per output
-        NeuralNetwork::Conv2d spec;
+        Conv2dOptions spec;
         spec.stride = {stride, stride};
         spec.pads = {1, 1, 1, 1};
-        return NeuralNetwork::Layer::conv2d(Tensor::from_data(kernel, {cout, cin, 3, 3}),
-                                            Tensor::from_data(bias, {cout * out * out}),
-                                            {cin, side, side}, spec);
+        return Conv2d(Tensor::from_data(kernel, {cout, cin, 3, 3}),
+                      Tensor::from_data(bias, {cout * out * out}), {cin, side, side}, spec);
     };
-    std::vector<NeuralNetwork::Layer> layers{conv(2, 3, 6, 1), conv(3, 4, 6, 2), conv(4, 3, 3, 1)};
+    std::vector<Layer> layers{conv(2, 3, 6, 1), conv(3, 4, 6, 2), conv(4, 3, 3, 1)};
     std::vector<double> W(std::size_t(2 * 27)), c(2);
     rng.normal(W.data(), W.size(), 0.3);
     rng.normal(c.data(), c.size(), 0.3);
     layers.push_back({Tensor::from_data(W, {2, 27}), Tensor::from_data(c, {2})});
-    return {layers, {Activation::relu, Activation::relu, Activation::relu, Activation::identity}};
+    return {cora::nn::detail::Pairs{},
+            layers,
+            {Activation::relu, Activation::relu, Activation::relu, Activation::identity}};
 }
 
 /// verify with native convolutions (native_conv, the float32 nets' only): crown-bab's search copy
@@ -1159,15 +1160,15 @@ void crown_bab_other_layers(const std::string &b) {
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 6, 2}, Activation::relu);
         std::vector<Activation> acts = base.activations();
         acts[1] = Activation::product;
-        nets.emplace_back(base.layers(), acts);
+        nets.emplace_back(cora::nn::detail::Pairs{}, base.layers(), acts);
     }
     nets.push_back(aux_softmax_network(rng, 1.0, false));
     {
         // a residual: layer 1 adds layer 0's output
         NeuralNetwork base = aux_network(rng, {3, 6, 6, 2}, Activation::relu);
-        std::vector<NeuralNetwork::Layer> layers = base.layers();
+        std::vector<Layer> layers = base.layers();
         layers[1].residuals.push_back({0, nullptr});
-        nets.emplace_back(layers, base.activations());
+        nets.emplace_back(cora::nn::detail::Pairs{}, layers, base.activations());
     }
     int wrong = 0, decided = 0;
     double nodes = 0;
@@ -1395,7 +1396,7 @@ void relu_chord_both_ends(const std::string &b) {
 /// the face's offset is priv_relu_chord_offset itself (-s l alone is 1.9e-19 short).
 void dual_chord_face(const std::string &b) {
     const double lv = -0.006077605996286801, uv = 0.008781622029526388;
-    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor::zeros({1})}}, {Activation::relu});
+    const NeuralNetwork nn({{Tensor({{1.0}}), Tensor::zeros({1})}, ReLU()});
     const ZonoNet net(nn, 1, 1, "bounds", "length");
     ZonoPropagation out;
     ZonoLayerRecord rec;
@@ -1558,7 +1559,7 @@ void crown_bounds(const std::string &b) {
     rng.uniform(pts.data(), pts.size(), -1.0, 1.0);
     // a ReLU net, then one of every activation (small weights: exp and the products stay small)
     const NeuralNetwork relu = aux_network(rng, {3, 8, 8, 6, 2}, Activation::relu);
-    std::vector<NeuralNetwork::Layer> layers;
+    std::vector<Layer> layers;
     const std::vector<Activation> acts{
         Activation::relu,    Activation::tanh,    Activation::exp,    Activation::reciprocal,
         Activation::sigmoid, Activation::product, Activation::square, Activation::identity};
@@ -1571,9 +1572,9 @@ void crown_bounds(const std::string &b) {
         layers.push_back(
             {Tensor::from_data(W, {sizes[k + 1], sizes[k]}), Tensor::from_data(c, {sizes[k + 1]})});
     }
-    const NeuralNetwork mixed(layers, acts);
+    const NeuralNetwork mixed(cora::nn::detail::Pairs{}, layers, acts);
     // the same with copies among the product's operands (a gather's): rows 1 and 3 of its layer
-    std::vector<NeuralNetwork::Layer> twice = layers;
+    std::vector<Layer> twice = layers;
     {
         std::vector<double> W = twice[5].W.data(), c = twice[5].b.data();
         for (int64_t j = 0; j < 6; ++j) {
@@ -1584,7 +1585,7 @@ void crown_bounds(const std::string &b) {
         c[3] = c[2];
         twice[5] = {Tensor::from_data(W, {4, 6}), Tensor::from_data(c, {4})};
     }
-    const NeuralNetwork copies(twice, acts);
+    const NeuralNetwork copies(cora::nn::detail::Pairs{}, twice, acts);
     bool holds = true, inside = true, tighter = true, outputs = true, narrower = false;
     bool copied = true;
     for (const NeuralNetwork *nn : {&relu, &mixed, &copies}) {
@@ -2166,9 +2167,10 @@ void sign_windows(const std::string &b) {
     const auto chain = [&](const std::vector<double> &mid) {
         return NeuralNetwork(
             {{Tensor::from_data(w1, {8, 3}), Tensor::from_data(std::vector<double>(8, 0.3), {8})},
+             Sign(),
              {Tensor::from_data(mid, {8, 8}), Tensor::from_data(std::vector<double>(8, 0.1), {8})},
-             {Tensor::from_data(w3, {2, 8}), Tensor::from_data({0.0, 0.0}, {2})}},
-            {Activation::sign, Activation::sign, Activation::identity});
+             Sign(),
+             {Tensor::from_data(w3, {2, 8}), Tensor::from_data({0.0, 0.0}, {2})}});
     };
     const NeuralNetwork merged = chain(eye), plain = chain(twice);
     NnProblem pm(merged, aux_below(3, 2, -3.0, 3.0, -1000.0), o, ConfirmFn{});

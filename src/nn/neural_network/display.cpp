@@ -31,6 +31,7 @@
 
 #include "cora/global/display.h"
 #include "cora/global/settings.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 
@@ -58,7 +59,7 @@ std::string aux_activation(Activation a) {
 
 /// The row of layer k: its kind, sizes, source and activation; W and b of a dense layer for JSON.
 Record aux_layer(const NeuralNetwork &nn, std::size_t k) {
-    const NeuralNetwork::Layer &layer = nn.layers()[k];
+    const Layer &layer = nn.layers()[k];
     const bool dense = layer.plan == nullptr;
     const std::string kind = dense                           ? "dense"
                              : layer.conv_channels(true) > 0 ? "conv2d"
@@ -66,7 +67,7 @@ Record aux_layer(const NeuralNetwork &nn, std::size_t k) {
     // the layer it reads, "input" for the network's input, and its residuals
     const int64_t source = nn.source(k);
     std::string reads = source < 0 ? "input" : std::to_string(source + 1);
-    for (const NeuralNetwork::Residual &r : layer.residuals) {
+    for (const Residual &r : layer.residuals) {
         reads += " + " + (r.source < 0 ? std::string("input") : std::to_string(r.source + 1));
     }
     return Record{

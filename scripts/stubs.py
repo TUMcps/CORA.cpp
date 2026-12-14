@@ -151,6 +151,7 @@ HEADS = {"List": "list", "Dict": "dict", "Tuple": "tuple", "Set": "set", "Frozen
 
 SIMPLE = {"SupportsInt": "int", "SupportsFloat": "float", "object": "Any", "list": "list[Any]",
           "tuple": "tuple[Any, ...]", "dict": "dict[str, Any]",
+          "Iterable": "collections.abc.Iterable[Any]",
           "Callable": "collections.abc.Callable[..., Any]",
           "collections.abc.Callable": "collections.abc.Callable[..., Any]"}
 

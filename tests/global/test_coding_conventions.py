@@ -181,13 +181,20 @@ def header_comment(lines):
     return [line for line in lines[:blocks[-1].end] if line.startswith("//")] if blocks else []
 
 
+# Files that hold several members of a class and are no single operation, each with its reason.
+MEMBER_GROUPS = {
+    "src/nn/layer/linear_map.cpp": "the members of Layer that apply its linear map: rows, rows_t, abs_rows, dense, "
+                                   "conv_windows, gather_windows",
+}
+
+
 def is_operation_file(r):
     """Whether a file, given by its path relative to the repository, is a public operation."""
     parts = r.split("/")
     # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
-    return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
+    return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r and r not in MEMBER_GROUPS \
         and not r.startswith(NO_CLASS_FOLDERS) and in_class_folder(parts) \
-        and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and os.path.splitext(parts[-1])[0] != parts[-2] and not layout.constructor_class(r) \
         and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
@@ -479,7 +486,7 @@ def check_one_purpose(path, lines, issues):
     # a folder whose main file defines no constructor holds functions, no class
     classy = any(len(n.split("::")) >= 2 and n.split("::")[-1].lstrip("~") == n.split("::")[-2]
                  for n, _, _, _, _ in definitions(lines))
-    if base == cls and in_class_folder(parts) and classy:
+    if (base == cls and in_class_folder(parts) or layout.constructor_class(r)) and classy:
         # the class header stands in its folder or beside it (include/cora/specification/stl.h)
         candidates = ["include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h",
                       "include/cora/" + "/".join(parts[1:-2]) + "/" + base + ".h"]

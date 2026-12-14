@@ -39,6 +39,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/layer/layer.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/activation.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
@@ -92,14 +93,14 @@ Tensor aux_activation_value(Activation a, const Tensor &z) {
 
 /// The forward pass, keeping the inputs of the activations and the outputs.
 Forward aux_forward(const NeuralNetwork &net, const Tensor &x, double deadline) {
-    const std::vector<NeuralNetwork::Layer> &layers = net.layers();
+    const std::vector<Layer> &layers = net.layers();
     Forward fw;
     fw.outs.push_back(x);
     for (std::size_t k = 0; k < layers.size(); ++k) {
         check_deadline(deadline);
         // the map of the source's output, plus the residuals
         Tensor z = layers[k].rows(fw.outs[std::size_t(net.source(k) + 1)]);
-        for (const NeuralNetwork::Residual &r : layers[k].residuals) {
+        for (const Residual &r : layers[k].residuals) {
             const Tensor &hr = fw.outs[std::size_t(r.source + 1)];
             z = z + (r.map ? r.map->rows(hr) : hr);
         }
@@ -165,7 +166,7 @@ Tensor aux_through_activation(const NeuralNetwork &net, const Forward &fw, std::
 /// the layers that read it; the gradient at the input.
 Tensor aux_backward(const NeuralNetwork &net, const Forward &fw, const Tensor &g_out,
                     double sign_window, double deadline) {
-    const std::vector<NeuralNetwork::Layer> &layers = net.layers();
+    const std::vector<Layer> &layers = net.layers();
     std::vector<Tensor> acc(layers.size() + 1);
     acc.back() = g_out;
     const auto add = [&](int64_t j, const Tensor &v) {
@@ -176,7 +177,7 @@ Tensor aux_backward(const NeuralNetwork &net, const Forward &fw, const Tensor &g
         check_deadline(deadline);
         // through the activation, then the maps' transposes to the outputs read
         const Tensor g = aux_through_activation(net, fw, k, std::move(acc[k + 1]), sign_window);
-        for (const NeuralNetwork::Residual &r : layers[k].residuals) {
+        for (const Residual &r : layers[k].residuals) {
             add(r.source, r.map ? r.map->rows_t(g) : g);
         }
         add(net.source(k), layers[k].rows_t(g));
