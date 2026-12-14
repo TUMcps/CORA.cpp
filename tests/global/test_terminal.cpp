@@ -197,8 +197,11 @@ void the_output_format() {
     // an uncaught error in the JSON format is the record on one line
     set_output(OutputFormat::json);
     const Error refused(Error::wrong_value, "t");
-    check(uncaught(refused, detect(false, "")) == refused.record().json() + "\n",
-          "an uncaught error is one JSON line in the JSON format");
+    const std::string line = uncaught(refused, detect(false, ""));
+    const std::string record = refused.record().json();
+    check(line.starts_with(record.substr(0, record.size() - 1) + ",\"frames\":[") &&
+              line.ends_with("]}\n") && line.find('\n') == line.size() - 1,
+          "an uncaught error is one JSON line in the JSON format: the record and its frames");
     set_output("text");
     // the same format for a message
     set_output(OutputFormat::json);
