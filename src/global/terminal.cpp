@@ -27,6 +27,7 @@
 #include "cora/global/plot/color.h"
 #include "cora/global/progress.h"
 #include "global/help_text.h"
+#include "global/stack_frames.h"
 
 #include <algorithm>
 #include <array>
@@ -422,6 +423,41 @@ std::atomic<int> &aux_output() {
     return format;
 }
 
+/// `json`, the record as one object, with the frames as a list of {function, file, line, module,
+/// offset} appended.
+std::string aux_json_frames(std::string json, const std::vector<cora::detail::Frame> &frames) {
+    std::string list;
+    for (const cora::detail::Frame &frame : frames) {
+        list += std::string(list.empty() ? "" : ",") +
+                "{\"function\":" + json_string(frame.function) +
+                ",\"file\":" + (frame.file.empty() ? "null" : json_string(frame.file)) +
+                ",\"line\":" + (frame.line > 0 ? std::to_string(frame.line) : "null") +
+                ",\"module\":" + json_string(frame.module) +
+                ",\"offset\":" + std::to_string(frame.offset) + "}";
+    }
+    json.insert(json.size() - 1, ",\"frames\":[" + list + "]");
+    return json;
+}
+
+/// The lines under the text of an uncaught error: the empty line and the traceback of `frames`;
+/// without frames the place of the user's call in the library, or nothing.
+std::vector<std::string> aux_under(const Error &error,
+                                   const std::vector<cora::detail::Frame> &frames) {
+    // 1. no frame of the user: the place of the call, if the error knows it
+    if (frames.empty()) {
+        return error.place().empty() ? std::vector<std::string>{}
+                                     : std::vector<std::string>{"", "at " + error.place() + " in " +
+                                                                        error.record().call};
+    }
+    // 2. else the frames, the outermost first
+    std::vector<std::string> under = {"", "Traceback (most recent call last):"};
+    for (const cora::detail::Frame &frame : frames) {
+        under.push_back("  " + cora::detail::frame_line(frame));
+    }
+    // 3. result
+    return under;
+}
+
 /// The handler of std::terminate before the library's.
 std::terminate_handler aux_previous_terminate = nullptr;
 
@@ -646,17 +682,17 @@ std::string render(const Message &message, const Style &style, Language language
 }
 
 std::string uncaught(const Error &error, const Style &style) {
-    // 1. a JSON line for programs
+    // 1. the user's frames, all of them with CORA_TRACEBACK=full
+    const std::vector<cora::detail::Frame> frames =
+        cora::detail::user_frames(error.frames(), aux_env("CORA_TRACEBACK") == "full");
+    // 2. a JSON line for programs, with the frames
     if (output_format() == OutputFormat::json) {
-        return error.record().json() + "\n";
+        return aux_json_frames(error.record().json(), frames) + "\n";
     }
-    // 2. the place of the user's call under the text, as Python's frames are
-    const std::vector<std::string> place =
-        error.place().empty()
-            ? std::vector<std::string>{}
-            : std::vector<std::string>{"", "at " + error.place() + " in " + error.record().call};
-    // 3. result: the block, "cora::Error" dimmed after the header
-    std::string out = render(error.record(), style, Language::cpp, place);
+    // 3. the frames under the text, as Python's traceback is; else the place of the user's call
+    const std::vector<std::string> under = aux_under(error, frames);
+    // 4. result: the block, "cora::Error" dimmed after the header
+    std::string out = render(error.record(), style, Language::cpp, under);
     return out.insert(out.find('\n'), "  " + paint("cora::Error", Role::dim, style));
 }
 

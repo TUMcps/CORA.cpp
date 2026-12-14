@@ -77,6 +77,11 @@ class Error : public std::runtime_error {
     /// if it is unknown.
     const std::string &place() const noexcept { return *place_; }
 
+    /// The return addresses of the stack where the error was raised, innermost first (empty on a
+    /// platform without a way to capture them); the terminate handler turns them into the user's
+    /// frames.
+    const std::vector<void *> &frames() const noexcept { return *frames_; }
+
     /// The identifier string of `id`, e.g. "CORA:dimensionMismatch".
     static const char *identifier(Id id) noexcept;
 
@@ -94,6 +99,7 @@ class Error : public std::runtime_error {
     std::shared_ptr<const Message> record_; ///< shared, so that copying the error cannot throw
     std::shared_ptr<const std::string> line_;
     std::shared_ptr<const std::string> place_;
+    std::shared_ptr<const std::vector<void *>> frames_;
 };
 
 
