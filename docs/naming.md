@@ -181,6 +181,10 @@ changed, and the reasons are listed below.
 | `capsule.empty(n)`, `capsule.origin(n)`, `capsule.enclosePoints(P)` | `Capsule::empty(n)`, `Capsule::origin(n)`, `Capsule::enclose_points(P)` | `cora.sets.Capsule.empty(n)`, `.origin(n)`, `.enclose_points(P)` |
 | `contains_(C, S)`, `isIntersecting_(C, S)`, `convHull_(C, S)`, `isequal(C, S)` | `C.contains(S, tol)`, `C.is_intersecting(S, tol)`, `C.convex_hull(S)`, `C.isequal(S, tol)` | the same, `p in C`, `C == S` |
 | `mtimes(M, C)`, `lift_(C, N, proj)` | `C.linear_map(M)`, `M * C`, `C.lift(N, dims)` | `M @ C`, `C.linear_map(M)`, `C.lift(N, dims)` |
+| `probZonotope(Z, G, gamma)` (generators as columns) | `ProbZonotope(Z, G.T, gamma)`, `ProbZonotope::from_covariance(Z, Sigma, gamma)` | `cora.sets.ProbZonotope(Z, G.T, gamma)`, `.from_covariance(Z, Sigma, gamma)` |
+| `mean(pZ)`, `sigma(pZ)`, `center(pZ)`, `generators(pZ)` | `P.mean()`, `P.sigma()`, `P.center()`, `P.generators()` | `P.mean`, `P.sigma`, `P.center`, `P.generators` |
+| `sup(pZ, m)`, `max(pZ, m)`, `mtimes(M, pZ)` | `P.sup_norm(m)`, `P.max_density(m)`, `P.linear_map(M)`, `M * P` | `P.sup_norm(m)`, `P.max_density(m)`, `M @ P` |
+| `enclosingProbability(pZ, m, dims)`, `pyramid(pZ, mArray, P)` | `P.enclosing_probability(m, dims)`, `P.pyramid(m_array, Q)` | the same, `(X, Y, P)` arrays |
 | `boundaryPoint(Z, dir, start)` | `Z.boundary_point(dir, start)` | `Z.boundary_point(dir, start)` |
 | `linComb(Z1, Z2)` | `Z.linear_combination(Z2)` | `Z.linear_combination(Z2)` |
 | `zonotope.generateRandom` | `Zonotope::generate_random(rng, dimension, center, nr_generators, distribution)` | `cora.sets.Zonotope.generate_random` |
@@ -334,6 +338,9 @@ changed, and the reasons are listed below.
   - `linComb` is `linear_combination` and `convHull` is `convex_hull`: words, not
     abbreviations. So are `constrSat` (`constraints_satisfied`), `cubMap` (`cubic_map`) and `dH2box`
     (`hausdorff_distance_to_box`).
+  - `probZonotope`'s `sup` and `max` are `sup_norm` and `max_density`: `sup` is the upper bound of
+    an interval and `max` the maximum of tensors elsewhere, while these are the largest absolute
+    coordinate of the confidence set and the density on its m-sigma bound.
   - `infNorm` is `infinity_norm` and `expmInd` is `expm_independent` (`Ind` is *independent*; `Inf` is
     also the unbounded interval), as words, not abbreviations. `expm` is a term of art.
   - `le` and `lt` (operators of MATLAB) are `less_equal` and `less`, as Tensor names them;

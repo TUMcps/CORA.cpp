@@ -35,6 +35,7 @@ from ._cora import (
     PolyLevelSet,
     Polytope,
     PolyZonotope,
+    ProbZonotope,
     Taylm,
     ZonoBundle,
     Zonotope,
@@ -55,8 +56,8 @@ from ._home import adopt
 
 __all__ = [
     "Capsule", "ConPolyZono", "ConZonotope", "ContSet", "Ellipsoid", "EmptySet", "Fullspace",
-    "Interval", "LevelSet", "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope", "Taylm",
-    "ZonoBundle", "Zonotope",
+    "Interval", "LevelSet", "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope", "ProbZonotope",
+    "Taylm", "ZonoBundle", "Zonotope",
     "binary_pairs", "cart_prod", "contains", "convex_hull", "generate_random", "intersect",
     "is_intersecting", "isequal", "plus", "register_binary", "unite",
 ]
