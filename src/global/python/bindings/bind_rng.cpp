@@ -50,8 +50,9 @@ void bind_rng(py::module_ &m) {
     py::class_<cora::Rng>(m, "Rng", docs::Rng)
         .def(py::init<uint64_t>(), py::arg("seed") = 0)
         .def("uniform", &aux_rng_uniform, py::arg("count"), py::arg("low") = 0.0,
-             py::arg("high") = 1.0, docs::Rng_uniform)
-        .def("normal", &aux_rng_normal, py::arg("count"), py::arg("scale") = 1.0, docs::Rng_normal);
+             py::arg("high") = 1.0, docs::Rng_uniform_sizet_double_double)
+        .def("normal", &aux_rng_normal, py::arg("count"), py::arg("scale") = 1.0,
+             docs::Rng_normal_sizet_double);
 }
 
 // NOLINTEND(backend,clones)

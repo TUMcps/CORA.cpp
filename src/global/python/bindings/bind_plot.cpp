@@ -512,7 +512,7 @@ void bind_plot(py::module_ &m) {
         .def(
             "at", [](FigureGrid &g, int row, int col) -> Figure & { return g.at(row, col); },
             py::arg("row"), py::arg("col"), py::return_value_policy::reference_internal,
-            docs::FigureGrid_at)
+            docs::FigureGrid_at_int_int)
         .def(
             "set", [](FigureGrid &g, int row, int col, const Figure &f) { g.at(row, col) = f; },
             py::arg("row"), py::arg("col"), py::arg("figure"),

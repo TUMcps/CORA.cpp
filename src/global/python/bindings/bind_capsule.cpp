@@ -114,10 +114,10 @@ void bind_capsule(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Interval &>(), py::arg("I"), docs::Capsule_Capsule_5)
-        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::Capsule_Capsule_6)
+    cls.def(py::init<const Interval &>(), py::arg("I"), docs::Capsule_Capsule_Interval)
+        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::Capsule_Capsule_Zonotope)
         .def(py::init(&aux_from_arrays), py::arg("c"), py::arg("g") = py::none(),
-             py::arg("r") = py::none(), docs::Capsule_Capsule_3);
+             py::arg("r") = py::none(), docs::Capsule_Capsule_Tensor_Tensor_Tensor);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -148,7 +148,7 @@ void bind_capsule(py::module_ &m) {
            "ball_radius", [](const Capsule &C) { return values(C.ball_radius()); },
            docs::Capsule_ball_radius)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Capsule_contains_2)
+             py::arg("tol") = py::none(), docs::Capsule_contains_Tensor_string_Tol)
         .def("convex_hull", &Capsule::convex_hull, py::arg("S"), docs::Capsule_convex_hull)
         .def_static("empty", &Capsule::empty, py::arg("n"), docs::Capsule_empty)
         .def("is_empty", &Capsule::is_empty, docs::Capsule_is_empty)
@@ -158,16 +158,17 @@ void bind_capsule(py::module_ &m) {
                     py::arg("dimension") = py::none(), py::arg("center") = py::none(),
                     py::arg("radius") = py::none(), docs::Capsule_generate_random)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Capsule_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::Capsule_is_intersecting_Tensor_string_Tol)
         .def(
             "isequal",
             [](const Capsule &C, const Capsule &S, Tol tol) { return C.isequal(S, tol); },
             py::arg("S"), py::arg("tol") = py::none(), docs::Capsule_isequal)
         .def("isnan", &Capsule::isnan, docs::Capsule_isnan)
         .def_static("origin", &Capsule::origin, py::arg("n"), docs::Capsule_origin)
-        .def("plus", &aux_plus, py::arg("S"), docs::Capsule_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::Capsule_plus_Capsule)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::Capsule_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::Capsule_rand_point_int64t_string_Rng)
         .def("representsa", &Capsule::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Capsule_representsa)
         .def("volume", [](const Capsule &C) { return values(C.volume()); }, docs::Capsule_volume);

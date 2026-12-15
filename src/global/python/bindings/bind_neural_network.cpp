@@ -605,7 +605,7 @@ void bind_neural_network(py::module_ &m) {
     py::class_<NeuralNetwork>(m, "NeuralNetwork", docs::NeuralNetwork)
         .def(py::init(
                  [](const py::iterable &layers) { return NeuralNetwork(aux_any_layers(layers)); }),
-             py::arg("layers"), docs::NeuralNetwork_NeuralNetwork)
+             py::arg("layers"), docs::NeuralNetwork_NeuralNetwork_vectorAnyLayer)
         // the layers as given, each an object of its class; their table with options, the graph
         .def_property_readonly("layers", &aux_layers, docs::NeuralNetwork_layers)
         .def("display", &aux_display, docs::NeuralNetwork_display)
@@ -639,7 +639,7 @@ void bind_neural_network(py::module_ &m) {
                 }
                 return matrix(nn.evaluate(points));
             },
-            py::arg("x"), docs::NeuralNetwork_evaluate)
+            py::arg("x"), docs::NeuralNetwork_evaluate_Tensor)
         // the network on Taylor models
         .def(
             "evaluate_taylm",
@@ -1000,7 +1000,8 @@ void bind_neural_network(py::module_ &m) {
             },
             py::arg("initial_set"), py::arg("t_final"),
             // the keywords and the result
-            docs::NeurNetContrSys_reach)
+            docs::
+                NeurNetContrSys_reach_Zonotope_optionalZonotope_double_ClosedLoopOptions_optionalTimedSpecification)
         // runs with the output held over a control period
         .def(
             "simulate",
@@ -1054,7 +1055,9 @@ void bind_neural_network(py::module_ &m) {
                                                          : "UNKNOWN";
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("num_samples"),
-            py::arg("rng") = py::none(), docs::NeurNetContrSys_verify);
+            py::arg("rng") = py::none(),
+            docs::
+                NeurNetContrSys_verify_PolyZonotope_optionalZonotope_double_ClosedLoopOptions_TimedSpecifications_int64t_Rng_VerifySplit);
 
     // the block, the JSON object of the network
     auto network = py::reinterpret_borrow<py::class_<NeuralNetwork>>(m.attr("NeuralNetwork"));

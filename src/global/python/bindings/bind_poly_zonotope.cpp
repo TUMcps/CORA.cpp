@@ -213,18 +213,20 @@ void bind_poly_zonotope(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::PolyZonotope_PolyZonotope_9)
-        .def(py::init<const Interval &>(), py::arg("I"), docs::PolyZonotope_PolyZonotope_10)
-        .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::PolyZonotope_PolyZonotope)
-        .def(py::init<const Capsule &>(), py::arg("C"), docs::PolyZonotope_PolyZonotope_2)
-        .def(py::init<const Ellipsoid &>(), py::arg("E"), docs::PolyZonotope_PolyZonotope_3)
-        .def(py::init<const Polytope &>(), py::arg("P"), docs::PolyZonotope_PolyZonotope_4)
-        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::PolyZonotope_PolyZonotope_5)
+    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::PolyZonotope_PolyZonotope_Zonotope)
+        .def(py::init<const Interval &>(), py::arg("I"), docs::PolyZonotope_PolyZonotope_Interval)
+        .def(py::init<const ConZonotope &>(), py::arg("cz"),
+             docs::PolyZonotope_PolyZonotope_ConZonotope)
+        .def(py::init<const Capsule &>(), py::arg("C"), docs::PolyZonotope_PolyZonotope_Capsule)
+        .def(py::init<const Ellipsoid &>(), py::arg("E"), docs::PolyZonotope_PolyZonotope_Ellipsoid)
+        .def(py::init<const Polytope &>(), py::arg("P"), docs::PolyZonotope_PolyZonotope_Polytope)
+        .def(py::init<const ZonoBundle &>(), py::arg("zB"),
+             docs::PolyZonotope_PolyZonotope_ZonoBundle)
         .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
-             docs::PolyZonotope_PolyZonotope_11)
+             docs::PolyZonotope_PolyZonotope_vectorTaylm)
         .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
              py::arg("GI") = py::none(), py::arg("E") = py::none(), py::arg("id") = py::none(),
-             docs::PolyZonotope_PolyZonotope_6);
+             docs::PolyZonotope_PolyZonotope_Tensor_Tensor_Tensor_Exponents_vectorint64t);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -267,7 +269,7 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("ellipsoid", &PolyZonotope::ellipsoid, py::arg("method") = "bernstein",
              docs::PolyZonotope_ellipsoid)
         .def("polytope", &aux_polytope, py::arg("directions") = py::none(),
-             docs::PolyZonotope_polytope)
+             docs::PolyZonotope_polytope_none)
         .def("zonotope", &PolyZonotope::zonotope, docs::PolyZonotope_zonotope);
 
 
@@ -283,16 +285,16 @@ void bind_poly_zonotope(py::module_ &m) {
              docs::PolyZonotope_compact)
         .def("compact_gens", &PolyZonotope::compact_gens, docs::PolyZonotope_compact_gens)
         .def("convex_hull", py::overload_cast<>(&PolyZonotope::convex_hull, py::const_),
-             docs::PolyZonotope_convex_hull)
+             docs::PolyZonotope_convex_hull_none)
         .def("convex_hull",
              py::overload_cast<const PolyZonotope &>(&PolyZonotope::convex_hull, py::const_),
-             py::arg("S"), docs::PolyZonotope_convex_hull_2)
+             py::arg("S"), docs::PolyZonotope_convex_hull_PolyZonotope)
         .def("convex_hull",
              py::overload_cast<const Zonotope &>(&PolyZonotope::convex_hull, py::const_),
-             py::arg("Z"), docs::PolyZonotope_convex_hull_3)
+             py::arg("Z"), docs::PolyZonotope_convex_hull_Zonotope)
         .def("convex_hull",
              py::overload_cast<const Interval &>(&PolyZonotope::convex_hull, py::const_),
-             py::arg("I"), docs::PolyZonotope_convex_hull_4)
+             py::arg("I"), docs::PolyZonotope_convex_hull_Interval)
         .def("contains_point_set", &aux_contains_point_set, py::arg("points"),
              py::arg("splits") = 4, py::arg("order") = 10, py::arg("tol") = py::none(),
              docs::PolyZonotope_contains_point_set)
@@ -310,28 +312,28 @@ void bind_poly_zonotope(py::module_ &m) {
                     py::arg("nr_generators") = py::none(), py::arg("nr_factors") = py::none(),
                     py::arg("nr_ind_generators") = py::none(), docs::PolyZonotope_generate_random)
         .def("get_subset", &aux_get_subset, py::arg("id"), py::arg("val"),
-             docs::PolyZonotope_get_subset)
+             docs::PolyZonotope_get_subset_vectorint64t_Tensor)
         .def("hessian_handle", &PolyZonotope::hessian_handle, py::arg("id_diff") = py::none(),
              py::arg("id_param") = std::vector<int64_t>{}, py::arg("tol") = py::none(),
              docs::PolyZonotope_hessian_handle)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::PolyZonotope_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::PolyZonotope_is_intersecting_Polytope_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
-             docs::PolyZonotope_isequal)
+             docs::PolyZonotope_isequal_PolyZonotope_Tol)
         .def("jacobian", &PolyZonotope::jacobian, py::arg("id") = py::none(),
              docs::PolyZonotope_jacobian)
         .def("jacobian_handle", &PolyZonotope::jacobian_handle, py::arg("id_diff") = py::none(),
              py::arg("id_param") = std::vector<int64_t>{}, docs::PolyZonotope_jacobian_handle)
         .def("linear_combination",
              py::overload_cast<const PolyZonotope &>(&PolyZonotope::linear_combination, py::const_),
-             py::arg("S"), docs::PolyZonotope_linear_combination)
+             py::arg("S"), docs::PolyZonotope_linear_combination_PolyZonotope)
         .def("linear_combination",
              py::overload_cast<const Zonotope &>(&PolyZonotope::linear_combination, py::const_),
-             py::arg("Z"), docs::PolyZonotope_linear_combination_2)
+             py::arg("Z"), docs::PolyZonotope_linear_combination_Zonotope)
         .def("linear_combination",
              py::overload_cast<const Interval &>(&PolyZonotope::linear_combination, py::const_),
-             py::arg("I"), docs::PolyZonotope_linear_combination_3)
-        .def("linear_map", &aux_linear_map, py::arg("M"), docs::PolyZonotope_linear_map)
+             py::arg("I"), docs::PolyZonotope_linear_combination_Interval)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::PolyZonotope_linear_map_Tensor)
         .def("matrix_map", &PolyZonotope::matrix_map, py::arg("S"), py::arg("n"), py::arg("k"),
              py::arg("m"), docs::PolyZonotope_matrix_map)
         .def("no_indep", &PolyZonotope::no_indep, docs::PolyZonotope_no_indep)
@@ -341,13 +343,13 @@ void bind_poly_zonotope(py::module_ &m) {
              docs::PolyZonotope_outer_approx)
         .def("part_zonotope", &PolyZonotope::part_zonotope, py::arg("id"),
              docs::PolyZonotope_part_zonotope)
-        .def("plus", &aux_plus, py::arg("S"), docs::PolyZonotope_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::PolyZonotope_plus_Zonotope)
         .def("polynomial_map", &aux_polynomial_map, py::arg("coeff"), py::arg("E"),
              docs::PolyZonotope_polynomial_map)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::PolyZonotope_quad_map)
         .def("reduce", &PolyZonotope::reduce, py::arg("order") = 1, docs::PolyZonotope_reduce)
         .def("replace_id", &aux_replace_id, py::arg("id_old"), py::arg("id_new") = py::none(),
-             docs::PolyZonotope_replace_id)
+             docs::PolyZonotope_replace_id_vectorint64t_vectorint64t)
         .def("representsa", &PolyZonotope::representsa, py::arg("type"),
              py::arg("tol") = py::none(), docs::PolyZonotope_representsa)
         .def("resolve", &aux_resolve, py::arg("x"), py::arg("id") = py::none(),
@@ -355,7 +357,7 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("restore_id", &PolyZonotope::restore_id, py::arg("id"), docs::PolyZonotope_restore_id)
         .def("restructure", &PolyZonotope::restructure, docs::PolyZonotope_restructure)
         .def("rm_id", &PolyZonotope::rm_id, py::arg("id"), docs::PolyZonotope_rm_id)
-        .def("split", &aux_split, py::arg("dim") = py::none(), docs::PolyZonotope_split)
+        .def("split", &aux_split, py::arg("dim") = py::none(), docs::PolyZonotope_split_int64t)
         .def("split_dep_factor", &PolyZonotope::split_dep_factor, py::arg("id"),
              docs::PolyZonotope_split_dep_factor)
         .def("split_longest_gen", &PolyZonotope::split_longest_gen,

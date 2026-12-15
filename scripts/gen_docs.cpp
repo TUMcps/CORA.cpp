@@ -9,10 +9,10 @@
 //
 // A record is a documented class, constructor, method, property, operator or function, with the
 // parts of its block as JSON for help_json, and for the MCP tool source its header, lines and
-// implementing files. A docstring constant is named <Class>_<name> (_2 for the second declaration),
-// used in a binding as docs::<Class>_<name>. The scanner reads a `///` block above a declaration,
-// or
-// `///<` after it, and the first `//` block of src/.
+// implementing files. A docstring constant is docs::<Class>_<name>, with the parameter types
+// appended for an overloaded name (docs::Zonotope_plus_Zonotope); a py::init or py::overload_cast
+// that spells other types fails. The scanner reads a `///` block above a declaration, `///<` after
+// it, and the first `//` block of src/.
 //
 // Syntax:
 //           gen_docs <repository> <output directory>
@@ -83,6 +83,7 @@ struct Decl {
     std::string raw;    // the comment above the declaration, as written ("" if none)
     bool has_comment = false;
     std::vector<std::string> params; // the parameter types as written
+    bool is_const = false;           // a member function declared const
     std::string bases;               // the base classes of a class, separated by commas
     int first = 0, last = 0; // the lines of the comment and the declaration (an inline body too)
 };
@@ -403,7 +404,8 @@ class Scanner {
     }
 
     void add(const std::string &kind, const std::string &name, int first_line, int last_line,
-             const std::vector<std::string> &params = {}, const std::string &bases = "") {
+             const std::vector<std::string> &params = {}, const std::string &bases = "",
+             bool is_const = false) {
         Decl d;
         d.kind = kind;
         d.name = name;
@@ -429,6 +431,7 @@ class Scanner {
         }
         d.has_comment = !d.raw.empty();
         d.params = params;
+        d.is_const = is_const;
         d.bases = bases;
         out_.push_back(std::move(d));
     }
@@ -886,7 +889,9 @@ class Scanner {
         } else {
             kind = "FUNCTION_DECL";
         }
-        add(kind, scope.member + name, first_line, last_line(st), parameters(open + 1, close));
+        const bool is_const = close + 1 < s_.tokens.size() && s_.tokens[close + 1].text == "const";
+        add(kind, scope.member + name, first_line, last_line(st), parameters(open + 1, close), "",
+            is_const);
     }
 
     // The parameter types between the parentheses, as written.
@@ -989,12 +994,6 @@ struct Table {
     std::unordered_map<std::string, std::vector<Decl>> names;
 };
 
-// The identifier of the k-th (0-based) declaration of a name: Zonotope_plus, Zonotope_plus_2.
-std::string key_of(const std::string &name, std::size_t k) {
-    const std::string base = replace_all(name, "::", "_");
-    return k == 0 ? base : base + "_" + std::to_string(k + 1);
-}
-
 std::string last_part(const std::string &qualified) {
     const std::size_t at = qualified.rfind("::");
     return at == std::string::npos ? qualified : qualified.substr(at + 2);
@@ -1053,6 +1052,31 @@ std::string simple_type(const std::string &type) {
     static const std::regex noise(R"(\bconst\s+|\bcora::(\w+::)*)");
     static const std::regex trailing_ref(R"(\s*&$)");
     return strip(std::regex_replace(std::regex_replace(type, noise, ""), trailing_ref, ""));
+}
+
+// The parameter types of a key: without const, & and namespaces, joined by _ ("none" if empty).
+std::string signature_key(const std::vector<std::string> &params) {
+    static const std::regex namespaces(R"(\b\w+::)");
+    static const std::regex separators(R"([^A-Za-z0-9]+)");
+    std::vector<std::string> parts;
+    for (const std::string &p : params) {
+        const std::string t = std::regex_replace(simple_type(p), namespaces, "");
+        parts.push_back(replace_all(strip(std::regex_replace(t, separators, " ")), " ", ""));
+    }
+    return parts.empty() ? "none" : join(parts, "_");
+}
+
+// The key of a declaration: Zonotope_plus, Zonotope_plus_Zonotope if overloaded, _const for a twin.
+std::string key_of(const std::string &name, const Decl &d, const std::vector<Decl> &group) {
+    const std::string base = replace_all(name, "::", "_");
+    if (group.size() < 2) {
+        return base;
+    }
+    const std::string sig = signature_key(d.params);
+    const bool twin = std::any_of(group.begin(), group.end(), [&](const Decl &other) {
+        return !other.is_const && signature_key(other.params) == sig;
+    });
+    return base + "_" + sig + (d.is_const && twin ? "_const" : "");
 }
 
 // ---------------------------------------- the records ----------------------------------------
@@ -1514,8 +1538,9 @@ class Generator {
   private:
     fs::path root_, out_;
     Table table_;
-    std::map<std::string, std::string> used_; // the keys the bindings use, with their text
-    std::set<std::string> bound_;             // the qualified names the Python package binds
+    std::map<std::string, std::string> used_;      // the keys the bindings use, with their text
+    std::map<std::string, std::string> operation_; // key -> the name of its operation
+    std::set<std::string> bound_;                  // the qualified names the Python package binds
     std::vector<std::string> failures_;
 
     // The headers of include/, sorted, and the declarations of each.
@@ -1564,25 +1589,31 @@ class Generator {
         for (const auto &entry :
              fs::directory_iterator(root_ / "src" / "global" / "python" / "bindings")) {
             const std::string name = entry.path().filename().string();
-            if (starts_with(name, "bind_") && entry.path().extension() == ".cpp") {
+            const bool binder = starts_with(name, "bind_") && entry.path().extension() == ".cpp";
+            if (binder || name == "bindings.h") {
                 files.push_back(entry.path());
             }
         }
         std::sort(files.begin(), files.end());
         // key -> its declaration: the first one in the order of the table that has the key
         std::unordered_map<std::string, const Decl *> by_key;
+        std::set<std::string> ambiguous; // keys of two declarations with the same parameter types
         for (const std::string &name : table_.order) {
             const auto &found = table_.names[name];
             for (std::size_t k = 0; k < found.size(); ++k) {
                 if (found[k].has_comment) {
-                    by_key.emplace(key_of(name, k), &found[k]);
+                    const std::string key = key_of(name, found[k], found);
+                    if (!by_key.emplace(key, &found[k]).second) {
+                        ambiguous.insert(key);
+                    }
                 }
             }
         }
-        static const std::regex use(R"(\bdocs::(\w+))");
+        static const std::regex use(R"(\bdocs::\s*(\w+))");
         for (const fs::path &file : files) {
             const std::string text = read_file(file);
             for (std::sregex_iterator it(text.begin(), text.end(), use), end; it != end; ++it) {
+                // a key must name one declaration with a comment
                 const std::string key = (*it)[1];
                 const auto found = by_key.find(key);
                 if (found == by_key.end()) {
@@ -1590,12 +1621,60 @@ class Generator {
                                         " has no declaration with a comment in include/");
                     continue;
                 }
+                if (ambiguous.count(key) != 0) {
+                    failures_.push_back(file.filename().string() + ": docs::" + key +
+                                        " names two declarations with the same parameter types");
+                    continue;
+                }
+                // the text of the declaration and its operation, for the line about the algorithms
                 used_[key] = clean(found->second->raw);
                 const Decl &d = *found->second;
+                operation_[key] = last_part(d.name);
                 // the Python package binds a name that is not a constructor or hidden
                 if (d.kind != "CONSTRUCTOR" && !starts_with(last_part(d.name), "_")) {
                     bound_.insert(dotted_namespaces(d.name));
                 }
+            }
+            check_signatures(file, text, by_key);
+        }
+    }
+
+    // The template arguments of a list "A, std::vector<B>, C", split at the commas outside <>.
+    static std::vector<std::string> template_arguments(const std::string &list) {
+        std::vector<std::string> types;
+        std::string current;
+        int depth = 0;
+        for (const char c : list + ",") {
+            depth += c == '<' ? 1 : c == '>' ? -1 : 0;
+            if (c != ',' || depth != 0) {
+                current += c;
+                continue;
+            }
+            if (!strip(current).empty()) {
+                types.push_back(strip(current));
+            }
+            current.clear();
+        }
+        return types;
+    }
+
+    // A py::init<A> or py::overload_cast<A> must use the docstring of the overload of these types.
+    void check_signatures(const fs::path &file, const std::string &text,
+                          const std::unordered_map<std::string, const Decl *> &by_key) {
+        // the spelled types (one level of <> inside), then the next docs:: of the same statement
+        static const std::regex spelled(
+            R"(py::(init|overload_cast)<((?:[^<>]|<[^<>]*>)*)>(?:\(\)|\(&\w+::\w+)(?:(?!\.def|py::init|py::overload_cast)[^;])*?\bdocs::\s*(\w+))");
+        for (std::sregex_iterator it(text.begin(), text.end(), spelled), end; it != end; ++it) {
+            const auto found = by_key.find((*it)[3]);
+            if (found == by_key.end()) {
+                continue;
+            }
+            const std::string rest = (*it)[2];
+            if (signature_key(template_arguments(rest)) != signature_key(found->second->params)) {
+                failures_.push_back(file.filename().string() + ": py::" + std::string((*it)[1]) +
+                                    "<" + rest + "> uses docs::" + std::string((*it)[3]) +
+                                    ", the declaration of (" + join(found->second->params, ", ") +
+                                    ")");
             }
         }
     }
@@ -1662,12 +1741,7 @@ class Generator {
             return text;
         }
         const std::string cls = key.substr(0, us);
-        std::string op = key.substr(us + 1);
-        static const std::regex numbered(R"(^(.+?)_\d+$)");
-        std::smatch m;
-        if (std::regex_match(op, m, numbered)) {
-            op = m[1];
-        }
+        const std::string op = operation_.at(key);
         // only an operation that takes alg gets the line about the algorithms
         if (algorithm_operations().count({cls, op}) == 0) {
             return text;

@@ -362,18 +362,18 @@ void bind_zonotope(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Interval &>(), py::arg("I"), docs::Zonotope_Zonotope_2)
-        .def(py::init<const Capsule &>(), py::arg("C"), docs::Zonotope_Zonotope_3)
+    cls.def(py::init<const Interval &>(), py::arg("I"), docs::Zonotope_Zonotope_Interval)
+        .def(py::init<const Capsule &>(), py::arg("C"), docs::Zonotope_Zonotope_Capsule)
         .def(py::init<const ConZonotope &, const std::string &>(), py::arg("cz"),
-             py::arg("method") = "nullSpace", docs::Zonotope_Zonotope)
+             py::arg("method") = "nullSpace", docs::Zonotope_Zonotope_ConZonotope_string)
         .def(py::init<const Ellipsoid &, const std::string &>(), py::arg("E"),
-             py::arg("method") = "outer:box", docs::Zonotope_Zonotope)
+             py::arg("method") = "outer:box", docs::Zonotope_Zonotope_Ellipsoid_string)
         .def(py::init<const Polytope &, const std::string &>(), py::arg("P"),
-             py::arg("method") = "outer", docs::Zonotope_Zonotope)
-        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Zonotope_Zonotope_7)
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Zonotope_Zonotope_8)
+             py::arg("method") = "outer", docs::Zonotope_Zonotope_Polytope_string)
+        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Zonotope_Zonotope_ZonoBundle)
+        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Zonotope_Zonotope_PolyZonotope)
         .def(py::init(&aux_from_center_generators), py::arg("center"), py::arg("generators"),
-             docs::Zonotope_Zonotope)
+             docs::Zonotope_Zonotope_Tensor_Tensor)
         .def_static("matrix", &aux_matrix, py::arg("center"), py::arg("generators"),
                     docs::Zonotope_matrix);
 
@@ -409,32 +409,34 @@ void bind_zonotope(py::module_ &m) {
             "ball_radius", [](const Zonotope &Z) { return values(Z.ball_radius()); },
             docs::Zonotope_ball_radius)
         .def("boundary_point", &aux_boundary_point, py::arg("dir"), py::arg("start") = py::none(),
-             docs::Zonotope_boundary_point_2)
+             docs::Zonotope_boundary_point_Tensor_Tensor)
         .def("box", &Zonotope::box, docs::Zonotope_box)
-        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::Zonotope_cart_prod)
+        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::Zonotope_cart_prod_Zonotope)
         .def("compact", &Zonotope::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::Zonotope_compact)
         .def("constraints_satisfied", &aux_constraints_satisfied, py::arg("C"), py::arg("d"),
              docs::Zonotope_constraints_satisfied)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Zonotope_contains)
-        .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Zonotope_convex_hull)
+             py::arg("tol") = py::none(), docs::Zonotope_contains_Tensor_string_Tol)
+        .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Zonotope_convex_hull_Zonotope)
         .def(
             "corners", [](const Zonotope &Z) { return values(Z.corners()); },
             docs::Zonotope_corners)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),
-             docs::Zonotope_cubic_map)
+             docs::Zonotope_cubic_map_vectorvectorTensor_vectorvectorint64t)
         .def("cubic_map", &aux_cubic_map_zonotopes, py::arg("Z2"), py::arg("Z3"), py::arg("T"),
-             py::arg("ind") = py::none(), docs::Zonotope_cubic_map_2)
+             py::arg("ind") = py::none(),
+             docs::Zonotope_cubic_map_Zonotope_Zonotope_vectorvectorTensor_vectorvectorint64t)
         .def("dominant_directions", &aux_dominant_directions,
              py::arg("filter_length1") = py::none(), py::arg("filter_length2") = py::none(),
              docs::Zonotope_dominant_directions)
-        .def("enclose", &aux_enclose, py::arg("S2"), docs::Zonotope_enclose)
-        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Zplus"), docs::Zonotope_enclose_2)
+        .def("enclose", &aux_enclose, py::arg("S2"), docs::Zonotope_enclose_Zonotope)
+        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Zplus"),
+             docs::Zonotope_enclose_Tensor_Zonotope)
         .def_static("enclose_many", &aux_enclose_many, py::arg("zonotopes"), py::arg("direction"),
                     docs::Zonotope_enclose_many)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
-                    py::arg("method") = "maiga", docs::Zonotope_enclose_points)
+                    py::arg("method") = "maiga", docs::Zonotope_enclose_points_Tensor_string)
         .def("exact_plus", &aux_exact_plus, py::arg("Z2"), py::arg("k") = py::none(),
              docs::Zonotope_exact_plus)
         .def_static("filter_out", &Zonotope::filter_out, py::arg("zonotopes"),
@@ -452,39 +454,42 @@ void bind_zonotope(py::module_ &m) {
         .def("hausdorff_distance_to_box", &aux_hausdorff_distance_to_box,
              py::arg("method") = py::none(), docs::Zonotope_hausdorff_distance_to_box)
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("method") = "conZonotope",
-             docs::Zonotope_intersect)
+             docs::Zonotope_intersect_Zonotope_string)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
-             py::arg("method") = "normGen", docs::Zonotope_intersect_strip)
+             py::arg("method") = "normGen",
+             docs::Zonotope_intersect_strip_Tensor_Tensor_Tensor_string)
         .def("is_bounded", &Zonotope::is_bounded, docs::Zonotope_is_bounded)
         .def("is_full_dim", &Zonotope::is_full_dim, py::arg("tol") = py::none(),
              docs::Zonotope_is_full_dim)
         .def("is_full_dim_subspace", &aux_is_full_dim_subspace, py::arg("tol") = py::none(),
              docs::Zonotope_is_full_dim_subspace)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Zonotope_is_intersecting)
+             py::arg("tol") = py::none(), docs::Zonotope_is_intersecting_Zonotope_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
-             docs::Zonotope_isequal)
+             docs::Zonotope_isequal_Zonotope_Tol)
         .def("linear_combination", &Zonotope::linear_combination, py::arg("Z2"),
              docs::Zonotope_linear_combination)
-        .def("linear_map", &aux_linear_map, py::arg("M"), docs::Zonotope_linear_map)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::Zonotope_linear_map_Tensor)
         .def("mat_zonotope", &Zonotope::mat_zonotope, docs::Zonotope_mat_zonotope)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
-             docs::Zonotope_mink_diff)
+             docs::Zonotope_mink_diff_Zonotope_string)
         .def("minnorm", &aux_minnorm, docs::Zonotope_minnorm)
         .def_static("origin", &Zonotope::origin, py::arg("n"), docs::Zonotope_origin)
         .def("plus", py::overload_cast<const Zonotope &>(&Zonotope::plus, py::const_),
-             py::arg("Z2"), docs::Zonotope_plus)
+             py::arg("Z2"), docs::Zonotope_plus_Zonotope)
         .def("plus", py::overload_cast<const Interval &>(&Zonotope::plus, py::const_), py::arg("I"),
-             docs::Zonotope_plus_2)
+             docs::Zonotope_plus_Interval)
         .def("project_high_dim", &Zonotope::project_high_dim, py::arg("N"), py::arg("dims"),
              docs::Zonotope_project_high_dim)
         .def(
             "quad_map",
             [](const Zonotope &Z, const py::list &Q) { return Z.quad_map(matrix_list_of(Q)); },
-            py::arg("Q"), docs::Zonotope_quad_map)
-        .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"), docs::Zonotope_quad_map_2)
+            py::arg("Q"), docs::Zonotope_quad_map_vectorTensor)
+        .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
+             docs::Zonotope_quad_map_Zonotope_vectorTensor)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::Zonotope_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::Zonotope_rand_point_int64t_string_Rng)
         .def("rank", &Zonotope::rank, py::arg("tol") = py::none(), docs::Zonotope_rank)
         .def("reduce", &Zonotope::reduce, py::arg("order") = 1, docs::Zonotope_reduce)
         .def("reduce_adaptive", &Zonotope::reduce_adaptive, py::arg("diag_percent"),
@@ -496,15 +501,16 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_representsa)
         .def("rotate", &Zonotope::rotate, py::arg("dims"), py::arg("angle"), docs::Zonotope_rotate)
         .def("simplex", &Zonotope::simplex, docs::Zonotope_simplex)
-        .def("split", py::overload_cast<>(&Zonotope::split, py::const_), docs::Zonotope_split_2)
+        .def("split", py::overload_cast<>(&Zonotope::split, py::const_), docs::Zonotope_split_none)
         .def("split", py::overload_cast<int64_t>(&Zonotope::split, py::const_), py::arg("N"),
-             docs::Zonotope_split)
+             docs::Zonotope_split_int64t)
         .def("split", py::overload_cast<int64_t, int>(&Zonotope::split, py::const_), py::arg("N"),
-             py::arg("max_order"), docs::Zonotope_split_3)
-        .def("split", &aux_split, py::arg("dir"), docs::Zonotope_split)
-        .def("split", &aux_split_hyperplane, py::arg("a"), py::arg("d"), docs::Zonotope_split_3)
+             py::arg("max_order"), docs::Zonotope_split_int64t_int)
+        .def("split", &aux_split, py::arg("dir"), docs::Zonotope_split_Tensor)
+        .def("split", &aux_split_hyperplane, py::arg("a"), py::arg("d"),
+             docs::Zonotope_split_Tensor_double)
         .def("split", &aux_split_along, py::arg("orig_dir"), py::arg("aux_dir"),
-             docs::Zonotope_split_3)
+             docs::Zonotope_split_Tensor_Tensor)
         .def("split_first_gen", &Zonotope::split_first_gen, docs::Zonotope_split_first_gen)
         .def("split_longest_gen", &Zonotope::split_longest_gen, docs::Zonotope_split_longest_gen)
         .def_static("stack", &Zonotope::stack, py::arg("zonotopes"), docs::Zonotope_stack)
@@ -516,9 +522,9 @@ void bind_zonotope(py::module_ &m) {
              docs::Zonotope_tensor_multiplication_zono)
         .def("transpose", &Zonotope::transpose, docs::Zonotope_transpose)
         .def("underapproximate", &aux_underapproximate, py::arg("S") = py::none(),
-             docs::Zonotope_underapproximate_2)
+             docs::Zonotope_underapproximate_Tensor)
         .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "linprog",
-             py::arg("order") = py::none(), docs::Zonotope_unite)
+             py::arg("order") = py::none(), docs::Zonotope_unite_vectorZonotope_string_optionalint)
         .def("vertex_matrices", &aux_vertex_matrices, docs::Zonotope_vertex_matrices)
         .def("volume", &aux_volume, py::arg("method") = "exact", py::arg("order") = 5,
              docs::Zonotope_volume)

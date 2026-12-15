@@ -106,7 +106,7 @@ void bind_settings(py::module_ &m) {
     m.def("set_num_threads", &set_num_threads, py::arg("n"), docs::set_num_threads);
     m.def("version", &version, docs::version);
     m.def("num_threads", &max_threads, "The width of the thread pools");
-    m.def("backend", &aux_backend, py::arg("backend"), docs::backend);
+    m.def("backend", &aux_backend, py::arg("backend"), docs::backend_string);
     m.def("set_default_backend", &set_default_backend, py::arg("backend"),
           docs::set_default_backend);
     m.def("current_backend", [] { return backend().name(); }, "The name of this thread's backend");

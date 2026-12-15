@@ -7,9 +7,10 @@ Checks:
           on a small fake repository with one header, one source file and one binding: a documented class, constructor,
           method with two overloads, property, enum, free function and class of namespace lean give their records
           (name, parent, kind, module, bases, comment, block, marks, signature, bound); a docstring constant is named
-          <Class>_<name> with _2 for the second declaration; a `///<` comment wins over the one above and
-          continues over the lines below; the comment of a private member is not read; a binding that names a
-          constant without a commented declaration is refused; an unchanged file is not written again; each
+          <Class>_<name>, ending with the parameter types for an overloaded name; a binding that spells an overload
+          (py::init, py::overload_cast) with the constant of another one is refused; a `///<` comment wins over the
+          one above and continues over the lines below; the comment of a private member is not read; a binding
+          that names a constant without a commented declaration is refused; an unchanged file is not written again; each
           record has its header, the lines of its comment and declaration, and the files that implement it.
 
 Exit code:
@@ -88,7 +89,7 @@ class GenDocs(unittest.TestCase):
         self.assertEqual([p[6] for p in plus], ["The sum with an integer.", "The sum with a double."])
         self.assertEqual([p[9] for p in plus], ["(int)", "(double, std::string)"])
         self.assertIn("Syntax:", plus[0][7])
-        # the block of a file is on the first overload only; the binding names Foo_plus, so the name is bound
+        # the block of a file is on the first overload only; the binding names Foo_plus_int, so the name is bound
         self.assertEqual(plus[1][7], "")
         self.assertEqual(plus[0][15], "true")
         # the parts of the block as JSON, on the first overload only
@@ -141,10 +142,10 @@ class GenDocs(unittest.TestCase):
         self.assertNotIn("hidden", text)
 
     def test_the_docstring_constants_are_named_after_the_declaration(self):
-        # the second declaration of a name ends in _2
+        # an overloaded name ends with the types of the parameters, without const, references and namespaces
         self.run_program()
         header = self.generated("global/python/docstrings.h")
-        self.assertIn("extern const char *const Foo_plus_2;", header)
+        self.assertIn("extern const char *const Foo_plus_double_string;", header)
         self.assertIn("extern const char *const Foo;", header)
         source = self.generated("global/python/docstrings.cpp")
         self.assertIn("The sum with a double.", source)
@@ -156,6 +157,22 @@ class GenDocs(unittest.TestCase):
         done = self.run_program()
         self.assertEqual(done.returncode, 1)
         self.assertIn("Foo_missing", done.stderr)
+
+    def test_the_constant_of_another_overload_stops_the_build(self):
+        # py::overload_cast<int> with the docstring of plus(double, std::string)
+        self.write("src/global/python/bindings/bind_foo.cpp", BINDING + """
+    .def("plus", py::overload_cast<int>(&Foo::plus, py::const_), docs::Foo_plus_double_string);
+""")
+        done = self.run_program()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("py::overload_cast<int> uses docs::Foo_plus_double_string", done.stderr)
+
+    def test_an_overloaded_name_needs_its_parameter_types(self):
+        # docs::Foo_plus names no declaration: the first one is not the default
+        self.write("src/global/python/bindings/bind_foo.cpp", BINDING + "// docs::Foo_plus\n")
+        done = self.run_program()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("docs::Foo_plus has no declaration", done.stderr)
 
     def test_a_file_that_did_not_change_is_not_written(self):
         # run twice, with a source file in between that no record reads
@@ -228,8 +245,8 @@ struct Vertices {
 ])
 
 BINDING = """class_<Foo>(m, "Foo", docs::Foo)
-    .def("plus", &Foo::plus, docs::Foo_plus)
-    .def("plus", &Foo::plus, docs::Foo_plus_2);
+    .def("plus", py::overload_cast<int>(&Foo::plus, py::const_), docs::Foo_plus_int)
+    .def("plus", &Foo::plus, docs::Foo_plus_double_string);
 """
 
 

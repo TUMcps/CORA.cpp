@@ -82,7 +82,7 @@ void bind_polygon(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_outline), py::arg("V"), docs::Polygon_Polygon);
+    cls.def(py::init(&aux_from_outline), py::arg("V"), docs::Polygon_Polygon_vectorPolytope);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ void bind_polygon(py::module_ &m) {
              docs::Polygon_isequal)
         .def("linear_combination", &Polygon::linear_combination, py::arg("S"),
              docs::Polygon_linear_combination)
-        .def("plus", &aux_plus, py::arg("S"), docs::Polygon_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::Polygon_plus_Polygon)
         .def("representsa", &Polygon::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Polygon_representsa)
         .def("set_difference", &Polygon::set_difference, py::arg("S"), docs::Polygon_set_difference)

@@ -114,25 +114,26 @@ void bind_mat_exp(py::module_ &parent) {
     // Series and exponentials ---------------------------------------------------------------------
 
     m.def("dependent_terms", static_cast<IntervalPair>(&mat_exp::dependent_terms), py::arg("A"),
-          py::arg("r"), docs::dependent_terms);
+          py::arg("r"), docs::dependent_terms_Interval_double);
     m.def("exponential_remainder", &mat_exp::exponential_remainder, py::arg("A"),
           py::arg("max_order"), docs::exponential_remainder);
     m.def("powers", &aux_powers, py::arg("A"), py::arg("max_order"),
           py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
-          docs::powers_2);
+          docs::powers_Interval_int64t_int64t_Interval);
     m.def("expm", &aux_expm, py::arg("A"), py::arg("max_order") = 10, py::arg("r") = py::none(),
           py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
-          docs::expm_3);
+          docs::expm_Interval_double_int64t_int64t_Interval);
     m.def("expm_independent", &aux_expm_independent, py::arg("A"), py::arg("max_order"),
           py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
-          docs::expm_independent_2);
+          docs::expm_independent_Interval_int64t_int64t_Interval);
     using Mixed = mat_exp::ExpmMixedResult (*)(const Interval &, double, int64_t, int64_t);
     m.def("expm_mixed", static_cast<Mixed>(&mat_exp::expm_mixed), py::arg("A"), py::arg("r"),
-          py::arg("intermediate_order"), py::arg("max_order"), docs::expm_mixed);
+          py::arg("intermediate_order"), py::arg("max_order"),
+          docs::expm_mixed_Interval_double_int64t_int64t);
     using IndMixed = mat_exp::ExpmMixedResult (*)(const Interval &, int64_t, int64_t);
     m.def("expm_independent_mixed", static_cast<IndMixed>(&mat_exp::expm_independent_mixed),
           py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
-          docs::expm_independent_mixed);
+          docs::expm_independent_mixed_Interval_int64t_int64t);
     m.def("expm_taylor_horner_scaling", &mat_exp::expm_taylor_horner_scaling, py::arg("A"),
           py::arg("max_order"), py::arg("style"), py::arg("scaling_exponent") = 1,
           docs::expm_taylor_horner_scaling);

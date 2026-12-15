@@ -258,14 +258,15 @@ void bind_polytope(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::Polytope_Polytope_8)
-        .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::Polytope_Polytope_9)
-        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Polytope_Polytope_10)
+    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::Polytope_Polytope_Zonotope)
+        .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::Polytope_Polytope_ConZonotope)
+        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Polytope_Polytope_ZonoBundle)
         .def(py::init<const Capsule &, const std::string &>(), py::arg("C"),
-             py::arg("method") = "exact", docs::Polytope_Polytope_3)
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Polytope_Polytope)
+             py::arg("method") = "exact", docs::Polytope_Polytope_Capsule_string)
+        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Polytope_Polytope_PolyZonotope)
         .def(py::init(&aux_from_constraints), py::arg("A"), py::arg("b") = py::none(),
-             py::arg("Ae") = py::none(), py::arg("be") = py::none(), docs::Polytope_Polytope_4);
+             py::arg("Ae") = py::none(), py::arg("be") = py::none(),
+             docs::Polytope_Polytope_Tensor_Tensor_Tensor_Tensor);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -295,7 +296,7 @@ void bind_polytope(py::module_ &m) {
     // Operations ----------------------------------------------------------------------------------
 
     cls.def("box", &Polytope::box, docs::Polytope_box)
-        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::Polytope_cart_prod)
+        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::Polytope_cart_prod_Polytope)
         .def(
             "center_by",
             [](const Polytope &P, const std::string &method) { return values(P.center(method)); },
@@ -306,11 +307,11 @@ void bind_polytope(py::module_ &m) {
         .def("complement", &Polytope::complement, docs::Polytope_complement)
         .def("constraints", &aux_constraints, docs::Polytope_constraints)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Polytope_contains)
-        .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Polytope_convex_hull)
-        .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance)
+             py::arg("tol") = py::none(), docs::Polytope_contains_Tensor_string_Tol)
+        .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::Polytope_convex_hull_Polytope)
+        .def("distance", &aux_distance, py::arg("S"), docs::Polytope_distance_Polytope)
         .def_static("empty", &Polytope::empty, py::arg("n"), docs::Polytope_empty)
-        .def("enclose", &aux_enclose, py::arg("P2"), docs::Polytope_enclose)
+        .def("enclose", &aux_enclose, py::arg("P2"), docs::Polytope_enclose_Polytope)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     docs::Polytope_enclose_points)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
@@ -318,16 +319,16 @@ void bind_polytope(py::module_ &m) {
                     py::arg("is_degenerate") = py::none(), py::arg("is_bounded") = py::none(),
                     docs::Polytope_generate_random)
         .def("hausdorff_distance", &aux_hausdorff_distance, py::arg("S"),
-             docs::Polytope_hausdorff_distance)
+             docs::Polytope_hausdorff_distance_Polytope)
         .def_static("inf", &Polytope::inf, py::arg("n"), docs::Polytope_inf)
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("tol") = py::none(),
-             docs::Polytope_intersect_3)
+             docs::Polytope_intersect_Tensor_Tol)
         .def("is_full_dim_subspace", &aux_is_full_dim_subspace, py::arg("tol") = py::none(),
              docs::Polytope_is_full_dim_subspace)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Polytope_is_intersecting)
+             py::arg("tol") = py::none(), docs::Polytope_is_intersecting_Polytope_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
-             docs::Polytope_isequal)
+             docs::Polytope_isequal_Polytope_Tol)
         .def("less_equal", &Polytope::less_equal, py::arg("S"), py::arg("tol") = py::none(),
              docs::Polytope_less_equal)
         .def(
@@ -337,7 +338,8 @@ void bind_polytope(py::module_ &m) {
              docs::Polytope_normalize_constraints)
         .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::Polytope_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::Polytope_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "rand",
              py::arg("rng") = py::none(), docs::Polytope_reduce)
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),
@@ -345,7 +347,7 @@ void bind_polytope(py::module_ &m) {
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Polytope_representsa)
         .def("set_difference", &aux_set_difference, py::arg("S"), docs::Polytope_set_difference)
-        .def("unite", &aux_unite, py::arg("S"), docs::Polytope_unite)
+        .def("unite", &aux_unite, py::arg("S"), docs::Polytope_unite_Polytope)
         .def_property_readonly(
             "V", [](const Polytope &P) { return matrix(P.V()); }, docs::Polytope_V)
         .def("volume", &Polytope::volume, docs::Polytope_volume);

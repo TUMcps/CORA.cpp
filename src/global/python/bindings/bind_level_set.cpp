@@ -114,9 +114,9 @@ void bind_level_set(py::module_ &m) {
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init(&aux_from_expressions), py::arg("eq"), py::arg("n"), py::arg("ops"),
-            docs::LevelSet_LevelSet)
+            docs::LevelSet_LevelSet_vectorExpr_int64t_vectorCompOp)
         .def(py::init(&aux_from_expression), py::arg("eq"), py::arg("n"), py::arg("op"),
-             docs::LevelSet_LevelSet)
+             docs::LevelSet_LevelSet_vectorExpr_int64t_vectorCompOp)
         .def_static("empty", &LevelSet::empty, py::arg("n"), docs::LevelSet_empty)
         .def_static("inf", &LevelSet::inf, py::arg("n"), docs::LevelSet_inf);
 
@@ -132,12 +132,12 @@ void bind_level_set(py::module_ &m) {
 
     cls.def("complement", &LevelSet::complement, docs::LevelSet_complement)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::LevelSet_contains_2)
-        .def("fun_han", &aux_fun_han, py::arg("x"), docs::LevelSet_fun_han)
+             py::arg("tol") = py::none(), docs::LevelSet_contains_Tensor_string_Tol)
+        .def("fun_han", &aux_fun_han, py::arg("x"), docs::LevelSet_fun_han_Tensor)
         .def("gradient", &LevelSet::gradient, py::arg("i"), py::arg("j"), docs::LevelSet_gradient)
         .def("intersect", &LevelSet::intersect, py::arg("S"), docs::LevelSet_intersect)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::LevelSet_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::LevelSet_is_intersecting_ContSet_string_Tol)
         .def("split_equality", &LevelSet::split_equality, docs::LevelSet_split_equality)
         .def("tighten_domain", &LevelSet::tighten_domain, py::arg("I"),
              py::arg("type") = "forwardBackward", docs::LevelSet_tighten_domain);

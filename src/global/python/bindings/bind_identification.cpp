@@ -241,7 +241,7 @@ void bind_identification(py::module_ &m) {
              py::arg("input") = py::none(), docs::LinearARX_reach)
         .def_static("identify", &aux_linear_arx_identify, py::arg("trajectories"),
                     py::arg("alg") = "dmd", py::arg("order") = 2, py::arg("time_step") = py::none(),
-                    docs::LinearARX_identify);
+                    docs::LinearARX_identify_Trajectory_LinearIdentify_int64t_optionaldouble);
 
 
     // NonlinearARX --------------------------------------------------------------------------------
@@ -259,13 +259,16 @@ void bind_identification(py::module_ &m) {
              py::arg("y0"), py::arg("u") = py::none(), docs::NonlinearARX_general_output_model)
         .def("reach", &aux_nonlinear_arx_reach, py::arg("initial_set"), py::arg("t_final"),
              py::arg("input_set") = py::none(), py::arg("input") = py::none(),
-             docs::NonlinearARX_reach)
+             docs::NonlinearARX_reach_ReachProblem_ReachOfNonlinearARX)
         .def("nonlinear_sys_dt", &NonlinearARX::nonlinear_sys_dt,
              docs::NonlinearARX_nonlinear_sys_dt)
-        .def_static("identify", &aux_nonlinear_arx_identify, py::arg("trajectories"),
-                    py::arg("alg") = "dmd", py::arg("order") = 2, py::arg("basis") = "trig",
-                    py::arg("input_affine") = true, py::arg("phi") = py::none(),
-                    py::arg("time_step") = py::none(), docs::NonlinearARX_identify);
+        .def_static(
+            "identify", &aux_nonlinear_arx_identify, py::arg("trajectories"),
+            py::arg("alg") = "dmd", py::arg("order") = 2, py::arg("basis") = "trig",
+            py::arg("input_affine") = true, py::arg("phi") = py::none(),
+            py::arg("time_step") = py::none(),
+            docs::
+                NonlinearARX_identify_Trajectory_NonlinearIdentify_int64t_IdentifyBasis_optionaldouble);
 
 
     // Conformance ---------------------------------------------------------------------------------

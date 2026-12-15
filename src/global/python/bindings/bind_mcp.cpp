@@ -159,7 +159,7 @@ void bind_mcp(py::module_ &top) {
         .def("call", &aux_call, py::arg("name"), py::arg("arguments") = py::none(),
              docs::mcp_Server_call)
         .def("handle", &aux_handle, py::arg("message"), docs::mcp_Server_handle)
-        .def("serve", &aux_serve, docs::mcp_Server_serve);
+        .def("serve", &aux_serve, docs::mcp_Server_serve_none);
 
 
     // The program ---------------------------------------------------------------------------------

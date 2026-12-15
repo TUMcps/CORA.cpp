@@ -105,16 +105,16 @@ void bind_taylm(py::module_ &m) {
         .def("get_syms", &Taylm::get_syms, docs::Taylm_get_syms)
         .def("log", &Taylm::log, docs::Taylm_log)
         .def("plus", py::overload_cast<const Taylm &>(&Taylm::plus, py::const_), py::arg("S"),
-             docs::Taylm_plus)
+             docs::Taylm_plus_Taylm)
         .def("plus", py::overload_cast<double>(&Taylm::plus, py::const_), py::arg("s"),
-             docs::Taylm_plus_2)
+             docs::Taylm_plus_double)
         .def("__add__", [](const Taylm &a, const Taylm &b) { return a + b; })
         .def("__add__", [](const Taylm &a, double s) { return a.plus(s); })
         .def("__radd__", [](const Taylm &a, double s) { return a.plus(s); })
         .def("minus", py::overload_cast<const Taylm &>(&Taylm::minus, py::const_), py::arg("S"),
-             docs::Taylm_minus)
+             docs::Taylm_minus_Taylm)
         .def("minus", py::overload_cast<double>(&Taylm::minus, py::const_), py::arg("s"),
-             docs::Taylm_minus_2)
+             docs::Taylm_minus_double)
         .def("__sub__", [](const Taylm &a, const Taylm &b) { return a - b; })
         .def("__sub__", [](const Taylm &a, double s) { return a.minus(s); })
         .def("__rsub__", [](const Taylm &a, double s) { return a.uminus().plus(s); })
@@ -124,11 +124,11 @@ void bind_taylm(py::module_ &m) {
         .def("__pow__", &Taylm::power, py::arg("n"))
         .def_static("prod", &Taylm::prod, py::arg("T"), docs::Taylm_prod)
         .def("rdivide", py::overload_cast<const Taylm &>(&Taylm::rdivide, py::const_), py::arg("S"),
-             docs::Taylm_rdivide)
+             docs::Taylm_rdivide_Taylm)
         .def("rdivide", py::overload_cast<double>(&Taylm::rdivide, py::const_), py::arg("s"),
-             docs::Taylm_rdivide_2)
+             docs::Taylm_rdivide_double)
         .def_static("rdivide_of", py::overload_cast<double, const Taylm &>(&Taylm::rdivide),
-                    py::arg("s"), py::arg("S"), docs::Taylm_rdivide_3)
+                    py::arg("s"), py::arg("S"), docs::Taylm_rdivide_double_Taylm)
         .def("__truediv__", [](const Taylm &a, const Taylm &b) { return a / b; })
         .def("__truediv__", [](const Taylm &a, double s) { return a / s; })
         .def("__rtruediv__", [](const Taylm &a, double s) { return s / a; })
@@ -140,9 +140,9 @@ void bind_taylm(py::module_ &m) {
         .def("tan", &Taylm::tan, docs::Taylm_tan)
         .def("tanh", &Taylm::tanh, docs::Taylm_tanh)
         .def("times", py::overload_cast<const Taylm &>(&Taylm::times, py::const_), py::arg("S"),
-             docs::Taylm_times)
+             docs::Taylm_times_Taylm)
         .def("times", py::overload_cast<double>(&Taylm::times, py::const_), py::arg("s"),
-             docs::Taylm_times_2)
+             docs::Taylm_times_double)
         .def("__mul__", [](const Taylm &a, const Taylm &b) { return a * b; })
         .def("__mul__", [](const Taylm &a, double s) { return a.times(s); })
         .def("__rmul__", [](const Taylm &a, double s) { return a.times(s); })

@@ -31,7 +31,8 @@ else()
 endif()
 
 # what it reads: the public headers, the first comment block of the source files, the bindings
-file(GLOB_RECURSE doc_inputs CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/cora/*.h" "${CMAKE_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE doc_inputs CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/cora/*.h" "${CMAKE_SOURCE_DIR}/src/*.cpp"
+     "${CMAKE_SOURCE_DIR}/src/global/python/bindings/bindings.h")
 # and the examples, which the records name where they use a function
 file(GLOB doc_examples CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/examples/cpp/example_*.cpp"
      "${CMAKE_SOURCE_DIR}/examples/python/example_*.py")

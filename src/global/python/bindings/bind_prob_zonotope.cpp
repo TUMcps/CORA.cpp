@@ -151,7 +151,7 @@ void bind_prob_zonotope(py::module_ &m) {
 
     cls.def("abs", &ProbZonotope::abs, docs::ProbZonotope_abs)
         .def("enclose", &aux_enclose, py::arg("Ar"), py::arg("Rtrans") = py::none(),
-             docs::ProbZonotope_enclose_2)
+             docs::ProbZonotope_enclose_Tensor_Tensor)
         .def("enclosing_probability", &aux_enclosing_probability, py::arg("m"), py::arg("dims"),
              docs::ProbZonotope_enclosing_probability)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
@@ -170,7 +170,7 @@ void bind_prob_zonotope(py::module_ &m) {
              [](const ProbZonotope &P, const py::object &s) { return aux_map(P, s, true); })
         .def("max_density", &ProbZonotope::max_density, py::arg("m"),
              docs::ProbZonotope_max_density)
-        .def("plus", &aux_plus, py::arg("S"), docs::ProbZonotope_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::ProbZonotope_plus_ProbZonotope)
         .def("__add__", &aux_add)
         .def("__radd__", &aux_add)
         .def("project", &ProbZonotope::project, py::arg("dims"), docs::ProbZonotope_project)
@@ -178,7 +178,7 @@ void bind_prob_zonotope(py::module_ &m) {
              docs::ProbZonotope_pyramid)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ProbZonotope_rand_point)
+             docs::ProbZonotope_rand_point_int64t_string_Rng)
         .def("reduce", &ProbZonotope::reduce, py::arg("order") = 1, docs::ProbZonotope_reduce)
         .def("representsa", &ProbZonotope::representsa, py::arg("type"),
              py::arg("tol") = py::none(), docs::ProbZonotope_representsa)

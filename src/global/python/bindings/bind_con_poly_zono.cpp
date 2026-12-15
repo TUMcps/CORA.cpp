@@ -183,17 +183,22 @@ void bind_con_poly_zono(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConPolyZono_ConPolyZono_3)
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::ConPolyZono_ConPolyZono_4)
-        .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ConPolyZono_ConPolyZono_5)
-        .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_6)
-        .def(py::init<const std::vector<Taylm> &>(), py::arg("T"), docs::ConPolyZono_ConPolyZono_7)
+    cls.def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConPolyZono_ConPolyZono_Zonotope)
+        .def(py::init<const PolyZonotope &>(), py::arg("pZ"),
+             docs::ConPolyZono_ConPolyZono_PolyZonotope)
+        .def(py::init<const ConZonotope &>(), py::arg("cz"),
+             docs::ConPolyZono_ConPolyZono_ConZonotope)
+        .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_Interval)
+        .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
+             docs::ConPolyZono_ConPolyZono_vectorTaylm)
         .def(py::init<PolyZonotope, PolyLevelSet>(), py::arg("pZ"), py::arg("cons"),
-             docs::ConPolyZono_ConPolyZono_2)
-        .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
-             py::arg("E") = py::none(), py::arg("A") = py::none(), py::arg("b") = py::none(),
-             py::arg("EC") = py::none(), py::arg("GI") = py::none(), py::arg("id") = py::none(),
-             docs::ConPolyZono_ConPolyZono);
+             docs::ConPolyZono_ConPolyZono_PolyZonotope_PolyLevelSet)
+        .def(
+            py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
+            py::arg("E") = py::none(), py::arg("A") = py::none(), py::arg("b") = py::none(),
+            py::arg("EC") = py::none(), py::arg("GI") = py::none(), py::arg("id") = py::none(),
+            docs::
+                ConPolyZono_ConPolyZono_Tensor_Tensor_Exponents_Tensor_Tensor_Exponents_Tensor_vectorint64t);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -251,7 +256,7 @@ void bind_con_poly_zono(py::module_ &m) {
              docs::ConPolyZono_linear_combination)
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConPolyZono_linear_map)
         .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
-        .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus_ConPolyZono)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::ConPolyZono_quad_map)
         .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
         .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),

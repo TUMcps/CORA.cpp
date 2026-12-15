@@ -61,7 +61,7 @@ void bind_verify(py::module_ &m) {
                  return verify_options_of(NnVerifyOptions{}, kwargs);
              }),
              "The defaults, with any field given as a keyword")
-        .def("validate", &NnVerifyOptions::validate, docs::validate)
+        .def("validate", &NnVerifyOptions::validate, docs::validate_MethodOptions)
         .def_property(
             "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
             [](NnVerifyOptions &o, const std::string &name) {

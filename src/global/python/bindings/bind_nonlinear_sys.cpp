@@ -192,24 +192,28 @@ void bind_nonlinear_sys(py::module_ &m) {
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init(&aux_from_function), py::arg("f"), py::arg("dim"), py::arg("inputs") = 0,
-            docs::NonlinearSys_NonlinearSys_2);
+            docs::NonlinearSys_NonlinearSys_InputVectorField_int64t_int64t);
 
 
     // Simulation ----------------------------------------------------------------------------------
 
-    cls.def("simulate", &aux_simulate, docs::NonlinearSys_simulate)
-        .def("simulate_random", &aux_simulate_random, docs::NonlinearSys_simulate_random);
+    cls.def("simulate", &aux_simulate,
+            docs::NonlinearSys_simulate_SimulationProblem_NonlinearSimulate)
+        .def("simulate_random", &aux_simulate_random,
+             docs::NonlinearSys_simulate_random_ReachProblemSet_NonlinearSimulate_int64t_Rng);
 
 
     // Reachability --------------------------------------------------------------------------------
 
     cls.def("linearize", &aux_linearize, py::arg("R"), py::arg("time_step"),
             py::arg("U") = py::none(), docs::NonlinearSys_linearize)
-        .def("reach", &aux_reach, docs::NonlinearSys_reach)
+        .def("reach", &aux_reach, docs::NonlinearSys_reach_ReachProblem_ReachOfNonlinearSys)
         .def("init_reach", &aux_init_reach, py::arg("R0"), py::arg("U") = py::none(),
-             py::arg("alg") = "linearization", docs::NonlinearSys_init_reach)
+             py::arg("alg") = "linearization",
+             docs::NonlinearSys_init_reach_Zonotope_optionalZonotope_NonlinearReach)
         .def("post", &aux_post, py::arg("step"), py::arg("U") = py::none(),
-             py::arg("alg") = "linearization", docs::NonlinearSys_post);
+             py::arg("alg") = "linearization",
+             docs::NonlinearSys_post_NonlinearStep_optionalZonotope_NonlinearReach);
 }
 
 // NOLINTEND(backend,clones)

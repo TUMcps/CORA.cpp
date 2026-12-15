@@ -88,7 +88,7 @@ void bind_lin_param_sys(py::module_ &m) {
 
     // Reachability --------------------------------------------------------------------------------
 
-    cls.def("reach", &aux_reach, docs::LinParamSys_reach);
+    cls.def("reach", &aux_reach, docs::LinParamSys_reach_ReachProblem_ReachOfLinParamSys);
 }
 
 // NOLINTEND(backend,clones)

@@ -100,24 +100,25 @@ void bind_mat_zonotope(py::module_ &parent) {
     // Series and exponentials ---------------------------------------------------------------------
 
     m.def("dependent_terms", static_cast<ZonotopePair>(&mat_exp::dependent_terms), py::arg("A"),
-          py::arg("r"), docs::dependent_terms);
+          py::arg("r"), docs::dependent_terms_Zonotope_double);
     m.def("matrix_power", &mat_exp::matrix_power, py::arg("A"), py::arg("exponent"),
           docs::matrix_power);
     m.def("powers", &aux_powers, py::arg("A"), py::arg("max_order"),
           py::arg("initial_order") = py::none(), py::arg("initial_power") = py::none(),
-          docs::powers_2);
+          docs::powers_Zonotope_int64t_int64t_Zonotope);
     m.def("expm", py::overload_cast<const Zonotope &, int64_t>(&mat_exp::expm), py::arg("A"),
-          py::arg("max_order") = 10, docs::expm);
+          py::arg("max_order") = 10, docs::expm_Zonotope_int64t);
     m.def("expm_independent",
           py::overload_cast<const Zonotope &, int64_t>(&mat_exp::expm_independent), py::arg("A"),
-          py::arg("max_order"), docs::expm_independent);
+          py::arg("max_order"), docs::expm_independent_Zonotope_int64t);
     using Mixed = ZonotopeExpmMixedResult (*)(const Zonotope &, double, int64_t, int64_t);
     m.def("expm_mixed", static_cast<Mixed>(&mat_exp::expm_mixed), py::arg("A"), py::arg("r"),
-          py::arg("intermediate_order"), py::arg("max_order"), docs::expm_mixed);
+          py::arg("intermediate_order"), py::arg("max_order"),
+          docs::expm_mixed_Zonotope_double_int64t_int64t);
     using IndMixed = ZonotopeExpmMixedResult (*)(const Zonotope &, int64_t, int64_t);
     m.def("expm_independent_mixed", static_cast<IndMixed>(&mat_exp::expm_independent_mixed),
           py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
-          docs::expm_independent_mixed);
+          docs::expm_independent_mixed_Zonotope_int64t_int64t);
     m.def("expm_one_param", &aux_expm_one_param, py::arg("A"), py::arg("r"), py::arg("max_order"),
           py::arg("u_trans") = py::none(), docs::expm_one_param);
 }

@@ -220,18 +220,19 @@ void bind_ellipsoid(py::module_ &m) {
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init<const Interval &, const std::string &>(), py::arg("I"),
-            py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_2)
+            py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_Interval_string)
         .def(py::init<const Zonotope &, const std::string &>(), py::arg("Z"),
-             py::arg("method") = "outer:norm_bnd", docs::Ellipsoid_Ellipsoid_2)
+             py::arg("method") = "outer:norm_bnd", docs::Ellipsoid_Ellipsoid_Zonotope_string)
         .def(py::init<const Polytope &, const std::string &>(), py::arg("P"),
-             py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_2)
+             py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_Polytope_string)
         .def(py::init<const Capsule &, const std::string &>(), py::arg("C"),
-             py::arg("method") = "exact", docs::Ellipsoid_Ellipsoid_2)
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Ellipsoid_Ellipsoid)
+             py::arg("method") = "exact", docs::Ellipsoid_Ellipsoid_Capsule_string)
+        .def(py::init<const PolyZonotope &, const std::string &>(), py::arg("pZ"),
+             py::arg("method") = "bernstein", docs::Ellipsoid_Ellipsoid_PolyZonotope_string)
         .def(py::init(&aux_from_matrix), py::arg("Q"), py::arg("tol") = py::none(),
-             docs::Ellipsoid_Ellipsoid_2)
+             docs::Ellipsoid_Ellipsoid_Tensor_Tol)
         .def(py::init(&aux_from_center_matrix), py::arg("q"), py::arg("Q"),
-             py::arg("tol") = py::none(), docs::Ellipsoid_Ellipsoid_3);
+             py::arg("tol") = py::none(), docs::Ellipsoid_Ellipsoid_Tensor_Tensor_Tol);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -259,15 +260,16 @@ void bind_ellipsoid(py::module_ &m) {
            "ball_radius", [](const Ellipsoid &E) { return values(E.ball_radius()); },
            docs::Ellipsoid_ball_radius)
         .def("cart_prod", &aux_cart_prod, py::arg("S"), py::arg("method") = "outer",
-             docs::Ellipsoid_cart_prod)
+             docs::Ellipsoid_cart_prod_Ellipsoid_string)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Ellipsoid_contains)
+             py::arg("tol") = py::none(), docs::Ellipsoid_contains_Tensor_string_Tol)
         .def("convex_hull", &Ellipsoid::convex_hull, py::arg("S"), docs::Ellipsoid_convex_hull)
         .def("distance", &aux_distance, py::arg("p"), docs::Ellipsoid_distance)
         .def("ellipsoid_norm", &aux_ellipsoid_norm, py::arg("p"), docs::Ellipsoid_ellipsoid_norm)
         .def_static("empty", &Ellipsoid::empty, py::arg("n"), docs::Ellipsoid_empty)
-        .def("enclose", &aux_enclose, py::arg("S2"), docs::Ellipsoid_enclose)
-        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Eplus"), docs::Ellipsoid_enclose_2)
+        .def("enclose", &aux_enclose, py::arg("S2"), docs::Ellipsoid_enclose_Ellipsoid)
+        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("Eplus"),
+             docs::Ellipsoid_enclose_Tensor_Ellipsoid)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     py::arg("method") = "cov", docs::Ellipsoid_enclose_points)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
@@ -277,33 +279,35 @@ void bind_ellipsoid(py::module_ &m) {
             "generators", [](const Ellipsoid &E) { return matrix(E.generators()); },
             docs::Ellipsoid_generators)
         .def("intersect", &aux_intersect, py::arg("S"), py::arg("method") = "outer",
-             docs::Ellipsoid_intersect_2)
+             docs::Ellipsoid_intersect_Ellipsoid_string)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
              py::arg("sigma_sq_prev") = 0.0, py::arg("method") = py::none(),
-             docs::Ellipsoid_intersect_strip)
+             docs::Ellipsoid_intersect_strip_Tensor_double_Tensor_double)
         .def("is_bad_dir", &aux_is_bad_dir, py::arg("E2"), py::arg("L"), docs::Ellipsoid_is_bad_dir)
         .def("is_bigger", &Ellipsoid::is_bigger, py::arg("E2"), docs::Ellipsoid_is_bigger)
         .def("is_bounded", &Ellipsoid::is_bounded, docs::Ellipsoid_is_bounded)
         .def("is_full_dim", &Ellipsoid::is_full_dim, py::arg("tol") = py::none(),
              docs::Ellipsoid_is_full_dim)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Ellipsoid_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::Ellipsoid_is_intersecting_Tensor_string_Tol)
         .def(
             "isequal",
             [](const Ellipsoid &E, const Ellipsoid &S, Tol tol) { return E.isequal(S, tol); },
             py::arg("S"), py::arg("tol") = py::none(), docs::Ellipsoid_isequal)
         .def("isnan", &Ellipsoid::isnan, docs::Ellipsoid_isnan)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
-             docs::Ellipsoid_mink_diff)
+             docs::Ellipsoid_mink_diff_Tensor)
         .def_static("origin", &Ellipsoid::origin, py::arg("n"), docs::Ellipsoid_origin)
         .def("plus", &aux_plus, py::arg("S"), py::arg("method") = "outer:halder",
-             docs::Ellipsoid_plus_2)
+             docs::Ellipsoid_plus_Ellipsoid_string)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::Ellipsoid_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::Ellipsoid_rand_point_int64t_string_Rng)
         .def(
             "semi_axes", [](const Ellipsoid &E, int64_t i) { return values(E.semi_axes(i)); },
             py::arg("i") = 1, docs::Ellipsoid_semi_axes)
-        .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_unite)
+        .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "outer",
+             docs::Ellipsoid_unite_Ellipsoid_string)
         .def(
             "volume", [](const Ellipsoid &E) { return values(E.volume()); },
             docs::Ellipsoid_volume);

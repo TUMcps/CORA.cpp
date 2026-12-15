@@ -318,7 +318,7 @@ void bind_errors(py::module_ &m) {
     m.def("_help_call", &aux_help_call, py::arg("help"),
           "The call of help of a message's help arguments, in Python");
     m.def("set_output", py::overload_cast<const std::string &>(&set_output), py::arg("format"),
-          docs::set_output_2);
+          docs::set_output_string);
     m.def("output_format", &aux_output_format, docs::output_format);
 
 

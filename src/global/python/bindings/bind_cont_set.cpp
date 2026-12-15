@@ -176,7 +176,7 @@ auto aux_register_binary(const std::string &op, const py::type &left, const py::
 void bind_registry(py::module_ &m) {
     // Binary operations ---------------------------------------------------------------------------
 
-    m.def("plus", &binary<&plus>, py::arg("S1"), py::arg("S2"), docs::plus);
+    m.def("plus", &binary<&plus>, py::arg("S1"), py::arg("S2"), docs::plus_Expr_Expr);
     m.def("intersect", &binary<&intersect>, py::arg("S1"), py::arg("S2"), docs::intersect);
     m.def("unite", &binary<&unite>, py::arg("S1"), py::arg("S2"), docs::unite);
     m.def("convex_hull", &binary<&convex_hull>, py::arg("S1"), py::arg("S2"), docs::convex_hull);
@@ -186,10 +186,10 @@ void bind_registry(py::module_ &m) {
     m.def("is_intersecting", &aux_is_intersecting, py::arg("S1"), py::arg("S2"),
           py::arg("tol") = py::none(), docs::is_intersecting);
     m.def("isequal", &aux_isequal, py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
-          docs::isequal);
+          docs::isequal_ContSet_ContSet_Tol);
     m.def("binary_pairs", &aux_binary_pairs, docs::binary_pairs);
     m.def("register_binary", &aux_register_binary, py::arg("op"), py::arg("left"), py::arg("right"),
-          py::arg("f"), docs::register_binary);
+          py::arg("f"), docs::register_binary_BinaryOp_string_string_SetFunction);
 }
 
 Tensor::Norm norm_of(const py::object &type);
@@ -413,7 +413,8 @@ void bind_cont_set(py::module_ &m) {
              docs::ContSet_support_function)
         .def("interval", &ContSet::interval, docs::ContSet_interval)
         .def("rand_point", &aux_cont_set_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::ContSet_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::ContSet_rand_point_int64t_Rng)
         .def("project", &aux_cont_set_project, py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
@@ -432,9 +433,9 @@ void bind_cont_set(py::module_ &m) {
             "reduce", [](const ContSet &S, int order) { return object_of(S.reduce(order)); },
             py::arg("order") = 1, docs::ContSet_reduce)
         .def("linear_map", &aux_cont_set_linear_map, py::arg("M"), docs::ContSet_linear_map)
-        .def("enlarge", &aux_cont_set_enlarge, py::arg("factor"), docs::ContSet_enlarge)
-        .def("minus", &aux_cont_set_minus, py::arg("p"), docs::ContSet_minus)
-        .def("times", &aux_cont_set_times, py::arg("factor"), docs::ContSet_times)
+        .def("enlarge", &aux_cont_set_enlarge, py::arg("factor"), docs::ContSet_enlarge_Tensor)
+        .def("minus", &aux_cont_set_minus, py::arg("p"), docs::ContSet_minus_Tensor)
+        .def("times", &aux_cont_set_times, py::arg("factor"), docs::ContSet_times_Tensor)
         .def("compact", &aux_cont_set_compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ContSet_compact)
         .def(

@@ -52,8 +52,13 @@ class Docstrings(unittest.TestCase):
 
     # the help of a method and a class is its header comment
     def test_the_header_comment_is_the_help_text(self):
-        self.assertIn(DOCS["Zonotope_plus"], cora.sets.Zonotope.plus.__doc__)
+        self.assertIn(DOCS["Zonotope_plus_Zonotope"], cora.sets.Zonotope.plus.__doc__)
         self.assertIn(DOCS["Zonotope"], cora.sets.Zonotope.__doc__)
+
+    # a constructor shows the text of its own overload (#593)
+    def test_a_constructor_shows_the_comment_of_its_overload(self):
+        self.assertIn(DOCS["PolyZonotope_PolyZonotope_Zonotope"], cora.sets.PolyZonotope.__init__.__doc__)
+        self.assertIn(DOCS["PolyZonotope_PolyZonotope_Interval"], cora.sets.PolyZonotope.__init__.__doc__)
 
     def test_no_docstring_holds_an_author_block(self):
         for key, text in DOCS.items():

@@ -494,7 +494,8 @@ void bind_lean(py::module_ &top) {
 
     py::class_<lean::Fullspace>(m, "Fullspace", docs::lean_Fullspace)
         .def(py::init<int64_t>(), "n"_a)
-        .def(py::init<const cora::sets::Fullspace &>(), "F"_a, docs::lean_Fullspace_Fullspace)
+        .def(py::init<const cora::sets::Fullspace &>(), "F"_a,
+             docs::lean_Fullspace_Fullspace_Fullspace)
         .def_property_readonly("dim", &lean::Fullspace::dim, docs::lean_Fullspace_dim)
         .def_static("inf", &lean::Fullspace::inf, "n"_a, docs::lean_Fullspace_inf)
         .def("box", &lean::Fullspace::box, docs::lean_Fullspace_box)
@@ -502,9 +503,10 @@ void bind_lean(py::module_ &top) {
         .def("intersect",
              py::overload_cast<const lean::Fullspace &>(&lean::Fullspace::intersect, py::const_),
              "F2"_a, "CORALean's fullspace.intersect, run by the oracle",
-             docs::lean_Fullspace_intersect)
-        .def("intersect", py::overload_cast<const LI &>(&lean::Fullspace::intersect, py::const_),
-             "I"_a, docs::lean_Fullspace_intersect)
+             docs::lean_Fullspace_intersect_Fullspace)
+        .def("intersect",
+             py::overload_cast<const lean::Interval &>(&lean::Fullspace::intersect, py::const_),
+             "I"_a, docs::lean_Fullspace_intersect_Interval)
         .def("plus", &lean::Fullspace::plus, "F2"_a, docs::lean_Fullspace_plus)
         .def("convex_hull", &lean::Fullspace::convex_hull, "F2"_a, docs::lean_Fullspace_convex_hull)
         .def("contains", &lean::Fullspace::contains, "I"_a, docs::lean_Fullspace_contains)
@@ -540,7 +542,7 @@ void bind_lean(py::module_ &top) {
         .def(py::init([](const Array &A) { return lean::LinearSys(host_tensor(A, true)); }),
              py::arg("A"))
         .def("reach", &aux_linear_sys_reach, py::arg("initial_set"), py::arg("t_final"),
-             docs::lean_LinearSys_reach);
+             docs::lean_LinearSys_reach_Zonotope_double_Standard);
 
 
     // Bounds --------------------------------------------------------------------------------------
