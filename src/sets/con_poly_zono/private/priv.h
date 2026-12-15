@@ -57,6 +57,10 @@ Zonotope priv_box_zonotope(const Interval &I);
 std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, const Exponents &EC,
                                            int64_t p, const std::string &method);
 
+/// Raises Error::wrong_value unless method is "all", "extend" or "linearize" and contraction
+/// is a contractor of rescale or "none".
+void priv_check_enclosure_methods(const std::string &method, const std::string &contraction);
+
 /// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero computed as -0 is
 /// compared as +0.
 Tensor priv_plus_zero(const Tensor &x);

@@ -18,6 +18,12 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/conZonotope/deleteZeros` | deprecated in CORA: replaced by compact(cZ,'zeros') |
 | `contSet/polyZonotope/deleteZeros` | deprecated in CORA: replaced by compact(pZ,'zeros') |
 | `contSet/zonotope/deleteZeros` | deprecated in CORA: replaced by compact(Z,'zeros') |
+| `contSet/polyZonotope/and_` | CORA's `and_` of a polynomial zonotope only hands the pair to the other set when it has a higher precedence and otherwise raises `CORA:noExactAlg`: the intersection lives in `ConPolyZono::intersect` (and `LevelSet::intersect` for a level set), and CORALean marks the row out of scope |
+| `contSet/polyZonotope/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `PolyZonotope` is a value, so the copy constructor copies it |
+| `contSet/polyZonotope/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `PolyZonotope` always has a center of its dimension, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/polyZonotope/print` | prints MATLAB code that rebuilds the object: CORA.cpp's text output is `display` and the JSON record (`record`), which rebuild it in C++ and Python |
+| `contSet/conPolyZono/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `ConPolyZono` is a value, so the copy constructor copies it |
+| `contSet/conPolyZono/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ConPolyZono` always has a center of its dimension, and the empty set is asked with `representsa("emptySet")` |
 | `contSet/zonotope/deleteAligned` | deprecated in CORA: replaced by compact(Z,'aligned') |
 | `contSet/taylm/isemptyobject` | MATLAB plumbing of the `taylm` object array: a Taylm is one scalar model, never an empty object |
 | `contSet/taylm/set` | sets the MATLAB properties `max_order`, `opt_method`, `eps` and `tolerance` of the object: a Taylm keeps only its order, fixed at construction, and the bounding method and its precision are arguments of `interval` |
@@ -75,6 +81,10 @@ out of the bit-exact numerator and denominator, as it does the rows that CORALea
 | Row | Reason |
 |---|---|
 | `contDynamics/nonlinearSys/simulate` | numerical ODE integration (ode45-like) with no set to compare: CORALean has no ODE solver, and marks `contDynamics/contDynamics/simulateRandom` out of scope |
+| `contSet/polyZonotope/fhandle` | the polynomial as `tensor::Expr` expressions of the factors: an expression tree with no set to compare, and CORALean marks the row out of scope |
+| `contSet/polyZonotope/jacobianHandle` | the Jacobian as `tensor::Expr` expressions (exact derivatives of the polynomial): no set to compare, and CORALean marks the row out of scope |
+| `contSet/polyZonotope/hessianHandle` | the Hessian as `tensor::Expr` expressions: no set to compare, and CORALean marks the row out of scope |
+| `contSet/polyZonotope/generateRandom` | random sets drawn from CORA.cpp's `Rng`, not MATLAB's generator: there are no shared values to compare, and CORALean marks the row out of scope |
 | `contDynamics/neurNetContrSys/simulate` | numerical ODE integration of the closed loop with no set to compare: CORALean has no ODE solver (only the theorem that a simulation lies in the reachable set), and marks `contDynamics/contDynamics/simulateRandom` out of scope |
 | `contSet/polygon/and_` | CORALean's float `Polygon.and` is the box of each pair of pieces' boxes, an outer set; CORA.cpp clips the convex pieces exactly (Sutherland-Hodgman), checked by its defining properties (docs/oracle-requests.md, "Polygons") |
 | `contSet/polygon/center` | CORALean's centroid `Polygon.regionCenter` is real and noncomputable, without a float definition; CORA.cpp computes the centroid of the disjoint parts |

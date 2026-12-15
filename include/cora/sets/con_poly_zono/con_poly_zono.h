@@ -77,6 +77,10 @@
 
 namespace cora::sets {
 
+class Ellipsoid;
+class Polytope;
+class Taylm;
+
 /// The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by
 /// polynomial equalities.
 class ConPolyZono : public ContSet {
@@ -153,6 +157,24 @@ class ConPolyZono : public ContSet {
     /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 
+    /// The set of a list of Taylor models, one per coordinate, no constraint
+    /// (Taylm::con_poly_zono).
+    explicit ConPolyZono(const std::vector<Taylm> &T);
+
+    /// A constrained zonotope that contains the set: the constraints as extra coordinates
+    /// ("extend"), linearized with a remainder ("linearize") or both ("all", default), after
+    /// rescale with the contraction ("linearize" default, or "none").
+    ConZonotope con_zonotope(const std::string &method = "all",
+                             const std::string &contraction = "linearize") const;
+
+    /// An ellipsoid that contains the set: the shape of the interval enclosure in the principal
+    /// axes, scaled by an upper bound of the quadratic form by the method (default "split").
+    Ellipsoid ellipsoid(const std::string &method = "split") const;
+
+    /// A polytope that contains the set: that of con_zonotope(method, contraction).
+    Polytope polytope(const std::string &method = "all",
+                      const std::string &contraction = "linearize") const;
+
     /// A zonotope that contains the set: the factor domain cut by the constraints with the method,
     /// then the zonotope of the polynomial zonotope on it; "none" cuts nothing, "drop" keeps both
     /// blocks of generators side by side. Error::empty_set if the cut domain is empty.
@@ -216,6 +238,10 @@ class ConPolyZono : public ContSet {
     /// The set shifted by the point v.
     ConPolyZono plus(const Tensor &v) const;
 
+    /// The image under z_i = x' Q[i] x: PolyZonotope::quad_map of the polynomial part, the
+    /// constraints kept on their factors.
+    ConPolyZono quad_map(const std::vector<Tensor> &Q) const;
+
     /// At most order * n generators: compact, then the generators of the two blocks ranked by
     /// ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.
     ConPolyZono reduce(int order = 1) const;
@@ -223,6 +249,10 @@ class ConPolyZono : public ContSet {
     /// Whether the set is a point (type "point": no generator in either block) or empty (type
     /// "emptySet": only the row 0 = 1 of no monomial is recognized); other types are not supported.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The same set with every factor on its part of the domain that the contractor (default
+    /// "forwardBackward") leaves; Error::empty_set if none is left.
+    ConPolyZono rescale(const std::string &method = "forwardBackward") const;
 
     /// The halves of the interval I (default: interval()) along coordinate dim, each intersected
     /// with the set.

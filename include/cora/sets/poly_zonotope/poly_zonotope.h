@@ -96,6 +96,10 @@
 #include <utility>
 #include <vector>
 
+namespace cora::tensor {
+class Expr;
+} // namespace cora::tensor
+
 namespace cora::sets {
 
 /// The exponent matrix E (h generators, p factors): one entry per dependent generator holding
@@ -114,8 +118,10 @@ struct Normalized {};
 struct Verbatim {};
 } // namespace detail
 
+class ConPolyZono;
 class ConZonotope;
 class Capsule;
+class Taylm;
 class Ellipsoid;
 class ZonoBundle;
 
@@ -200,12 +206,40 @@ class PolyZonotope : public ContSet {
     /// Refused with Error::not_supported: the conversion goes through the vertices.
     explicit PolyZonotope(const ZonoBundle &);
 
+    /// The set of a list of Taylor models, one per coordinate (Taylm::poly_zonotope).
+    explicit PolyZonotope(const std::vector<Taylm> &T);
+
+    /// The set as a constrained polynomial zonotope without constraint rows: the same set.
+    ConPolyZono con_poly_zono() const;
+
+    /// An ellipsoid that contains the set: the shape of the interval enclosure in the principal
+    /// axes, scaled by an upper bound of the quadratic form by the method (default "bernstein").
+    Ellipsoid ellipsoid(const std::string &method = "bernstein") const;
+
+    /// A polytope that contains the set: the hull of the images of the corners of the factors,
+    /// the generators of exponent >= 2 enclosed by a zonotope first.
+    Polytope polytope() const;
+
+    /// A polytope that contains the set: the halfspaces of the bounds of the support function
+    /// along the template directions (k, n), one per row.
+    Polytope polytope(const Tensor &directions) const;
+
     /// A zonotope that contains the set: a generator with only even exponents reaches [0, 1] of
     /// its length, so half of it moves to the center; constants join the center.
     Zonotope zonotope() const;
 
 
     // Operations ----------------------------------------------------------------------------------
+
+    /// The Hessian (d, d) of sum_i l_i f_i along the factors id_diff (default: all), as
+    /// expressions of those factors, the parameters id_param and the n multipliers l.
+    std::vector<std::vector<tensor::Expr>>
+    added_terms_hessian(const std::optional<std::vector<int64_t>> &id_diff = std::nullopt,
+                        const std::vector<int64_t> &id_param = {}, Tol tol = std::nullopt) const;
+
+    /// The ratio (V_ind / V_dep)^(1/n) of the volumes of the interval enclosures of the independent
+    /// and the dependent part, in the coordinates ("interval") or the principal axes ("pca").
+    double approx_volume_ratio(const std::string &method = "interval") const;
 
     /// The Cartesian product with a zonotope: its generators are independent.
     PolyZonotope cart_prod(const Zonotope &Z) const;
@@ -218,6 +252,11 @@ class PolyZonotope : public ContSet {
     /// The dependent generators of equal exponents added into the one of the least index, the sum
     /// from the last to the first; no zero generator is dropped.
     PolyZonotope compact_gens() const;
+
+    /// Whether every point (N, n) lies in one of the reduced zonotopes (order) of the 2^splits
+    /// halvings of the set: false is certain, true says only that they lie in the enclosure.
+    bool contains_point_set(const Tensor &points, int splits = 4, int order = 10,
+                            Tol tol = std::nullopt) const;
 
     /// A polynomial zonotope that contains the segments between two points of the set (the linear
     /// combination of the set with itself): no convex hull in general.
@@ -249,10 +288,23 @@ class PolyZonotope : public ContSet {
     /// summands stays, a subset of the plus.
     PolyZonotope exact_plus(const PolyZonotope &S) const;
 
+    /// The polynomial c + sum_j G_j x^E_j of every coordinate as an expression of the factors:
+    /// the variable x_k is the factor ids[k] (default: the identifiers of the set).
+    std::vector<tensor::Expr>
+    fhandle(const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
+
     /// count new identifiers that no earlier call returned and no set has (a process-wide counter):
     /// the factors of independent sets get different identifiers; equal identifiers mean the same
     /// factor.
     static std::vector<int64_t> fresh_ids(int64_t count);
+
+    /// A random polynomial zonotope: dimension (default that of center, else 1..10), center,
+    /// nr_generators, nr_factors and nr_ind_generators (defaults random), entries in [-2, 2].
+    static PolyZonotope generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                                        const std::optional<Tensor> &center = std::nullopt,
+                                        std::optional<int64_t> nr_generators = std::nullopt,
+                                        std::optional<int64_t> nr_factors = std::nullopt,
+                                        std::optional<int64_t> nr_ind_generators = std::nullopt);
 
     /// The subset in which the factors ids take the values val: the factors leave the set; a set
     /// without generators is the point, as a PolyZonotope. A missing identifier is
@@ -263,6 +315,12 @@ class PolyZonotope : public ContSet {
     /// expanded binomially in the factor (the box [-1, 1] changes nothing). An empty interval is
     /// Error::wrong_value.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const Interval &val) const;
+
+    /// The Hessian (d, d) of the polynomial of a one-dimensional set along the factors id_diff
+    /// (default: all), as expressions of those factors and the parameters id_param.
+    std::vector<std::vector<tensor::Expr>>
+    hessian_handle(const std::optional<std::vector<int64_t>> &id_diff = std::nullopt,
+                   const std::vector<int64_t> &id_param = {}, Tol tol = std::nullopt) const;
 
     /// Whether the set has a nonempty interior: true only if shown, see docs/cora-differences.md.
     /// tol (default: the repository tolerance) is checked and unused.
@@ -293,6 +351,12 @@ class PolyZonotope : public ContSet {
     /// polynomial zonotope over the same identifiers: E[j][k] times generator j, exponent k - 1.
     std::vector<PolyZonotope>
     jacobian(const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
+
+    /// The Jacobian (n, d) of the polynomial along the factors id_diff (default: all), as
+    /// expressions of those factors and the parameters id_param.
+    std::vector<std::vector<tensor::Expr>>
+    jacobian_handle(const std::optional<std::vector<int64_t>> &id_diff = std::nullopt,
+                    const std::vector<int64_t> &id_param = {}) const;
 
     /// The set in a space of dimension N with state i at position dims[i]: a permutation of the
     /// coordinates.
@@ -392,6 +456,13 @@ class PolyZonotope : public ContSet {
     /// The set without the factors ids: the factors are fixed to 1 and equal generators merge. An
     /// identifier the set lacks is Error::wrong_value.
     PolyZonotope rm_id(const std::vector<int64_t> &ids) const;
+
+    /// The halves of the box around the set, cut at its center along coordinate dim (0-based),
+    /// as polynomial zonotopes on new factors: they cover the set.
+    std::pair<PolyZonotope, PolyZonotope> split(int64_t dim) const;
+
+    /// The halves of the box along every coordinate, one pair per coordinate.
+    std::vector<std::pair<PolyZonotope, PolyZonotope>> split() const;
 
     /// The halves along the factor with the identifier id: alpha becomes (alpha +- 1) / 2, so the
     /// halves cover the set and have the identifiers of this one.

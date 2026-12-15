@@ -11,6 +11,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/taylm/taylm.h"
 #include "global/python/bindings/bindings.h"
 
 #include <utility>
@@ -75,8 +78,11 @@ void bind_taylm(py::module_ &m) {
     // Conversions ---------------------------------------------------------------------------------
 
     cls.def("bounds", &aux_bounds, docs::Taylm_bounds)
+        .def_static("con_poly_zono", &Taylm::con_poly_zono, py::arg("T"), docs::Taylm_con_poly_zono)
         .def("interval", &Taylm::interval, py::arg("method") = "int",
-             py::arg("eps") = Taylm::kDefaultEps, docs::Taylm_interval);
+             py::arg("eps") = Taylm::kDefaultEps, docs::Taylm_interval)
+        .def_static("poly_zonotope", &Taylm::poly_zonotope, py::arg("T"),
+                    docs::Taylm_poly_zonotope);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -94,6 +100,8 @@ void bind_taylm(py::module_ &m) {
                     py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_interval)
         .def_static("from_zonotope", &Taylm::from_zonotope, py::arg("Z"),
                     py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_zonotope)
+        .def_static("from_poly_zonotope", &Taylm::from_poly_zonotope, py::arg("pz"),
+                    py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_poly_zonotope)
         .def("get_syms", &Taylm::get_syms, docs::Taylm_get_syms)
         .def("log", &Taylm::log, docs::Taylm_log)
         .def("plus", py::overload_cast<const Taylm &>(&Taylm::plus, py::const_), py::arg("S"),
