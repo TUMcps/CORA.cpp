@@ -2,7 +2,9 @@
 //
 // The messages of a client through Server::serve on streams: initialize with its version, a
 // notification without reply, the tools listed, a call of each tool, the errors of JSON-RPC and of
-// a tool; run stopped at its time limit; the objects of a program listed and inspected. With
+// a tool; run stopped at its time and memory limits; the objects of a program listed and inspected;
+// the data folders and their missing files; the program's options and stdio; the helpers of the
+// Windows command line and the line ends. With
 // --serve it is the program that tests/python/test_mcp.py drives over pipes: it serves the zonotope
 // of the parity test as `Z` (cora::mcp::serve), as a C++ program would at a breakpoint.
 
@@ -15,15 +17,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/mcp.h"
 #include "cora/global/message.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/mcp/private/priv.h"
 #include "testing.h"
 
 #include <filesystem>
+#include <fstream>
+#include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -162,10 +169,11 @@ void run() {
     mcp::Server server = aux_server();
     const Json ok =
         aux_tool(server, "run", Json::object().set("code", "print(6 * 7)\nraise SystemExit(3)"));
-    check(ok["structuredContent"]["stdout"].text == "42\n" &&
-              ok["structuredContent"]["exit_code"].integer() == 3 &&
-              !ok["structuredContent"]["timed_out"].boolean,
-          "run: stdout and the exit code");
+    const Json &got = ok["structuredContent"];
+    check(got["stdout"].text == "42\n" && got["exit_code"].integer() == 3 &&
+              !got["timed_out"].boolean,
+          "run: stdout and the exit code; got exit_code " + got["exit_code"].dump() + ", stdout " +
+              got["stdout"].dump() + ", stderr " + got["stderr"].dump());
     const Json slow = aux_tool(
         server, "run", Json::object().set("code", "import time\ntime.sleep(30)").set("timeout", 1));
     check(slow["structuredContent"]["timed_out"].boolean &&
@@ -173,6 +181,53 @@ void run() {
           "run: killed at the time limit");
     const Json missing = aux_tool(server, "run", Json::object());
     check(missing["isError"].boolean, "run: no code is an error of the tool");
+    // a child that leaves the group keeps the pipes open: read for a second more, then closed
+    const Json escaped = aux_tool(
+        server, "run",
+        Json::object()
+            .set("code", "import subprocess, sys, time\n"
+                         "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'], "
+                         "start_new_session=True)\ntime.sleep(30)")
+            .set("timeout", 1));
+    check(escaped["structuredContent"]["timed_out"].boolean &&
+              escaped["structuredContent"]["seconds"].number() < 10.0,
+          "run: a child outside the group does not hold the result");
+}
+
+/// run: the memory limit, the records of the library's messages, a long output, the hint.
+void run_output() {
+    mcp::Server server = aux_server();
+    const Json big = aux_tool(
+        server, "run",
+        Json::object().set("code", "x = bytearray(4 << 30)\nprint(len(x))").set("memory", 512));
+    check(big["structuredContent"]["exit_code"].integer() != 0 &&
+              big["structuredContent"]["stdout"].text.empty(),
+          "run: an allocation beyond the memory limit fails; got " + big.dump());
+    // the records among the lines, a line that only looks like one, a long stdout cut
+    const Json records =
+        aux_tool(server, "run",
+                 Json::object()
+                     .set("code", "import sys\n"
+                                  "print('{\"kind\":\"error\",\"id\":\"wrongValue\"}')\n"
+                                  "print('{\"kind\": not json')\n"
+                                  "sys.stderr.write('{\"kind\":\"warning\",\"id\":\"w\"}\\n')\n"
+                                  "print('x' * 60000)")
+                     .set("memory", 0));
+    const Json &r = records["structuredContent"];
+    check(r["errors"].size() == 1 && r["errors"][0]["id"].text == "wrongValue" &&
+              r["warnings"].size() == 1 && r["stdout"].text.rfind('[', 0) == 0 &&
+              r["stdout"].text.find("characters cut]") != std::string::npos,
+          "run: the records of errors and warnings, the output cut; got " + r.dump());
+    const Json hint = aux_tool(
+        server, "run",
+        Json::object().set("code", "raise ModuleNotFoundError(\"No module named 'cora'\")"));
+    check(hint["structuredContent"].find("hint") != nullptr,
+          "run: a Python without cora gets the hint");
+    // a Python that is not there is an error of the tool
+    mcp::Server nowhere({Language::python, "no-such-python-cora-mcp", {aux_root()}});
+    const Json absent = aux_tool(nowhere, "run", Json::object().set("code", "pass"));
+    check(absent["isError"].boolean && absent["structuredContent"]["id"].text == "install",
+          "run: a Python that is not there is Error::install; got " + absent.dump());
 }
 
 /// The objects of a program: listed with their headers, inspected as block and JSON.
@@ -196,6 +251,120 @@ void live_objects() {
               aux_tool(server, "echo", Json::object().set("x", 1))["structuredContent"]["x"]
                       .integer() == 1,
           "a further tool");
+    // a tool of the same name replaces it; an exception that is no Error is an error of the tool
+    server.add_tool({"echo", "fails", Json::object(),
+                     [](const Json &) -> Json { throw std::runtime_error("broken"); }});
+    const Json broken = aux_tool(server, "echo", Json::object());
+    check(server.tools().size() == 8 && broken["isError"].boolean &&
+              broken["structuredContent"]["text"].text == "broken",
+          "a tool replaced; its exception as the result's error");
+}
+
+/// The objects of Python: given by their three forms; none at all.
+void given_objects() {
+    const mcp::Objects objects = {
+        {"p", mcp::Object([] { return std::string("Point (dimension 1)"); },
+                          [] { return std::string("Point\n  1"); },
+                          [] { return std::string("{\"type\":\"Point\"}"); })}};
+    mcp::Server server({Language::python, "", {aux_root()}}, [&objects] { return objects; });
+    const Json p = aux_tool(server, "inspect", Json::object().set("name", "p"));
+    check(p["structuredContent"]["header"].text == "Point (dimension 1)" &&
+              p["structuredContent"]["json"]["type"].text == "Point" &&
+              aux_tool(server, "objects", Json::object())["structuredContent"]["objects"][0]["type"]
+                      .text == "Point",
+          "objects of three forms: header, block and JSON");
+    mcp::Server empty({Language::python, "", {aux_root()}}, [] { return mcp::Objects(); });
+    const Json none = aux_tool(empty, "inspect", Json::object().set("name", "p"));
+    check(none["isError"].boolean &&
+              none["content"][0]["text"].text.find("none") != std::string::npos,
+          "inspect without objects says there are none");
+}
+
+/// A data folder of its own: an index whose example is missing, a guide that cannot be read.
+std::string aux_folder() {
+    const std::filesystem::path folder =
+        std::filesystem::temp_directory_path() / "cora_test_mcp_data";
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder / "examples");
+    std::ofstream(folder / "examples" / "index.md")
+        << "# Examples\r\n- [python/example_gone.py](python/example_gone.py): it is gone\r\n";
+    std::ofstream(folder / "AGENTS.md") << "# the guide\n";
+    return folder.string();
+}
+
+/// The errors of the tools and of resources; the data folders searched and their files missing.
+void errors() {
+    mcp::Server server = aux_server();
+    check(aux_tool(server, "help", Json::object().set("language", "java"))["isError"].boolean &&
+              aux_tool(server, "examples", Json::object().set("name", "example_none"))["isError"]
+                  .boolean,
+          "help in an unknown language, an unknown example: errors of the tools");
+    const Json unnamed = server.handle(aux_request(1, "tools/call", Json::object().set("name", 5)));
+    const Json unknown =
+        server.handle(aux_request(2, "resources/read", Json::object().set("uri", "cora://x")));
+    check(unnamed["error"]["code"].integer() == -32602 &&
+              unknown["error"]["code"].integer() == -32002,
+          "tools/call without a name; an unknown resource");
+    // a folder without a guide, and none at all: the error names the folders searched
+    mcp::Server elsewhere({Language::cpp, "", {"no-such-folder-cora-mcp"}});
+    check(aux_tool(elsewhere, "guide", Json::object())["content"][0]["text"].text.find(
+              "no-such-folder-cora-mcp") != std::string::npos,
+          "guide: the folders searched");
+    const mcp::Server installed;
+    check(installed.tools().size() == 5, "a server on the folders beside the program");
+    // an example of the index whose file is missing; a guide that cannot be read
+    const std::string folder = aux_folder();
+    mcp::Server own({Language::python, "", {folder}});
+    check(aux_tool(own, "examples", Json::object().set("name", "example_gone"))["isError"].boolean,
+          "examples: a missing file is an error of the tool");
+    const std::filesystem::path guide = std::filesystem::path(folder) / "AGENTS.md";
+    std::filesystem::permissions(guide, std::filesystem::perms::none);
+    if (!std::ifstream(guide)) { // not on Windows, nor as root: those read it anyway
+        const Json read =
+            own.handle(aux_request(3, "resources/read", Json::object().set("uri", "cora://guide")));
+        check(read["error"]["code"].integer() == -32603, "resources/read: an internal error");
+    }
+    std::filesystem::permissions(guide, std::filesystem::perms::owner_all);
+    std::filesystem::remove_all(folder);
+}
+
+/// The program: its options, --help and --version, and the server on stdin and stdout.
+void program() {
+    // the options: their errors, and the texts of --help and --version on stdout
+    check(test::raises([] { mcp::program({"--data"}); }, Error::wrong_value) &&
+              test::raises([] { mcp::program({"--language", "java"}); }, Error::wrong_value) &&
+              test::raises([] { mcp::program({"--port", "1"}); }, Error::wrong_value),
+          "program: a missing value, a wrong language, an unknown option");
+    check(mcp::program({"--python", "python3", "--version"}) == 0 && mcp::program({"--help"}) == 0,
+          "program: --version and --help");
+    // the server on stdio: stdin and stdout of the test replaced
+    std::istringstream in(aux_request(1, "ping").dump() + "\n");
+    std::ostringstream out;
+    std::streambuf *const cin = std::cin.rdbuf(in.rdbuf());
+    std::streambuf *const cout = std::cout.rdbuf(out.rdbuf());
+    mcp::program({"--language", "python", "--data", aux_root()});
+    std::cin.clear();
+    in.str(aux_request(2, "tools/list").dump() + "\n");
+    const Zonotope Z = aux_zonotope();
+    mcp::serve({{"Z", Z}}, {Language::cpp, "", {aux_root()}});
+    std::cin.rdbuf(cin);
+    std::cin.clear();
+    std::cout.rdbuf(cout);
+    check(out.str().find("\"id\":1") != std::string::npos &&
+              out.str().find("\"inspect\"") != std::string::npos,
+          "program and serve: the replies on stdout; got " + out.str());
+}
+
+/// The helpers of the processes: the command line of Windows, the line ends.
+void helpers() {
+    check(mcp::priv_command_line({"python", "-c", "print(1)\nraise SystemExit(3)"}) ==
+              "\"python\" \"-c\" \"print(1)\nraise SystemExit(3)\"",
+          "command line: each argument quoted, a newline kept");
+    check(mcp::priv_command_line({"a\"b", "a\\\"b", "a\\b", "a\\", ""}) ==
+              "\"a\\\"b\" \"a\\\\\\\"b\" \"a\\b\" \"a\\\\\" \"\"",
+          "command line: quotes escaped, backslashes before a quote doubled");
+    check(mcp::priv_newlines("42\r\nx\ry\r\n\r") == "42\nx\ry\n\r",
+          "line ends: CRLF as LF, a CR alone kept");
 }
 
 } // namespace
@@ -213,7 +382,12 @@ int main(int argc, char **argv) {
     protocol();
     tools();
     run();
+    run_output();
     live_objects();
+    given_objects();
+    errors();
+    program();
+    helpers();
     return test::finish("mcp");
 }
 

@@ -4,7 +4,7 @@ The program cora-mcp of C++ (<build>/bin) and the command cora-mcp of the packag
 answer one session of messages on their stdin; their replies are the same, byte for byte but the
 seconds of run. A Python script that calls cora.mcp.serve() and the C++ program
 tests/global/test_mcp --serve serve the same zonotope as `Z`; objects and inspect give the same
-data. The tool run stops at its time limit; eval runs only when allowed.
+data. The tool run stops at its time limit and gives its output with LF; eval runs only when allowed.
 """
 
 # Authors:       Claude Opus 5.5
@@ -137,6 +137,13 @@ class Tools(unittest.TestCase):
         result = server.call("run", {"code": "import time\ntime.sleep(30)", "timeout": 1})
         self.assertTrue(result["structuredContent"]["timed_out"])
         self.assertLess(result["structuredContent"]["seconds"], 10)
+
+    def test_run_gives_its_output_with_lf(self):
+        # Windows' text mode writes CRLF; the output of run is LF on every system, a CR alone stays
+        server = cora.mcp.Server(python=sys.executable)
+        code = "import sys\nsys.stdout.write('a\\r\\nb\\rc\\n')\nprint(42)"
+        result = server.call("run", {"code": code})["structuredContent"]
+        self.assertEqual(result["stdout"], "a\nb\rc\n42\n", result)
 
     def test_run_gives_cora_errors_as_records(self):
         server = cora.mcp.Server(python=sys.executable)

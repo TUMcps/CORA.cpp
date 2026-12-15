@@ -23,6 +23,11 @@ execute_process(COMMAND "${CMAKE_COMMAND}" --build "${BUILD}" --target cora-mcp 
                 OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --prefix "${prefix}" --config "${CONFIG}"
                 OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
+# the program is OPTIONAL in install(): here it was built, so it must be installed
+file(GLOB server "${prefix}/bin/cora-mcp" "${prefix}/bin/cora-mcp.exe")
+if(NOT server)
+  message(FATAL_ERROR "install/consumer: cora-mcp is not installed in ${prefix}/bin")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE}/tests/install/consumer" -B "${consumer}"
                         -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_CXX_FLAGS=${CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${LINK_FLAGS}"
                         "-DCMAKE_BUILD_TYPE=${CONFIG}"

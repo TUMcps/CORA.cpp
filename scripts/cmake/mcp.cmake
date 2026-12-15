@@ -43,8 +43,10 @@ endforeach()
 add_custom_target(mcp_data DEPENDS ${mcp_staged})
 add_dependencies(cora-mcp mcp_data)
 
-# the installation: the program, and the index and the examples beside AGENTS.md (install.cmake)
-install(TARGETS cora-mcp RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+# the installation: the program, and the index and the examples beside AGENTS.md (install.cmake). The
+# program is OPTIONAL: a build of the target cora alone (ci.yml's job instructions) installs the library
+# without it; a full build has it, and install/consumer builds it and checks that it is installed.
+install(TARGETS cora-mcp RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" OPTIONAL)
 foreach(file IN LISTS mcp_data)
   if(NOT file STREQUAL "AGENTS.md")
     get_filename_component(file_folder "${file}" DIRECTORY)

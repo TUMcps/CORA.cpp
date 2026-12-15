@@ -16,10 +16,10 @@
 //           memory - the megabytes of memory it may take; 0 for no limit
 //
 // Outputs:
-//           result - its stdout and stderr, its exit code (minus the signal that ended it),
-//             whether it was killed at the limit, and the seconds it ran
+//           result - its stdout and stderr (each CRLF as LF), its exit code (minus the signal that
+//             ended it), whether it was killed at the limit, and the seconds it ran
 //
-// See also: priv.h, priv_tool_run
+// See also: priv.h, priv_tool_run, priv_command_line, priv_newlines
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
@@ -95,24 +95,6 @@ std::wstring aux_wide(const std::string &text) {
     return wide;
 }
 
-/// The command line of the arguments, quoted as the C runtime reads them back: each in quotes,
-/// the backslashes before a quote and before the closing quote doubled.
-std::wstring aux_command_line(const std::vector<std::string> &command) {
-    const wchar_t quote = 0x22, backslash = 0x5C;
-    std::wstring line;
-    for (const std::string &argument : command) {
-        line += std::wstring(line.empty() ? 0 : 1, wchar_t{0x20}) + quote;
-        std::size_t backslashes = 0;
-        for (const wchar_t c : aux_wide(argument)) {
-            backslashes = c == backslash ? backslashes + 1 : 0;
-            line +=
-                c == quote ? std::wstring(backslashes + 1, backslash) + quote : std::wstring(1, c);
-        }
-        line += std::wstring(backslashes, backslash) + quote;
-    }
-    return line;
-}
-
 /// The environment block of the server's variables with the given ones set.
 std::wstring aux_environment(const std::vector<std::string> &environment) {
     std::wstring block;
@@ -175,7 +157,7 @@ Child aux_start(const std::vector<std::string> &command,
     startup.hStdOutput = write_ends[0];
     startup.hStdError = write_ends[1];
     PROCESS_INFORMATION info{};
-    std::wstring line = aux_command_line(command);
+    std::wstring line = aux_wide(priv_command_line(command));
     std::wstring block = aux_environment(environment);
     const BOOL started =
         CreateProcessW(nullptr, line.data(), nullptr, nullptr, TRUE,
@@ -401,7 +383,10 @@ ProcessResult priv_run_process(const std::vector<std::string> &command,
     Child child = aux_start(command, environment, memory, result);
     // 3. its output until it ends or the time is up, and its exit code
     aux_finish(child, start + limit, result);
-    // 4. the seconds it ran
+    // 4. the line ends as LF: a Windows program's text mode writes CRLF
+    result.out = priv_newlines(result.out);
+    result.err = priv_newlines(result.err);
+    // 5. the seconds it ran
     result.seconds = std::chrono::duration<double>(Clock::now() - start).count();
     return result;
 }

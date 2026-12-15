@@ -16,6 +16,8 @@
 //           text = priv_read_file(path);
 //           examples = priv_example_index(folders);
 //           result = priv_run_process(command, environment, timeout, memory);
+//           line = priv_command_line(command);
+//           out = priv_newlines(text);
 //           schema = priv_schema(properties, required);
 //           value = priv_argument(arguments, key);
 //
@@ -31,6 +33,7 @@
 //           environment - variables set for the process, "NAME=value"
 //           timeout - the seconds the process may run
 //           memory - the megabytes of memory it may take; 0 for no limit
+//           text - the output of a process
 //           properties - the arguments of a tool: name, JSON type, description
 //           required - the names of the arguments it needs
 //           arguments - the arguments of a call
@@ -43,6 +46,8 @@
 //           text - its content
 //           examples - the entries of examples/index.md: path, language, summary
 //           result - the output, errors, exit code and time of the process
+//           line - the command line of Windows, each argument quoted
+//           out - the text with each CRLF as LF
 //           schema - the JSON schema of the arguments
 //           value - the argument, null if absent
 //
@@ -126,6 +131,12 @@ struct ProcessResult {
 ProcessResult priv_run_process(const std::vector<std::string> &command,
                                const std::vector<std::string> &environment, double timeout,
                                int64_t memory);
+
+/// The command line of a program and its arguments as Windows' C runtime splits it again.
+std::string priv_command_line(const std::vector<std::string> &command);
+
+/// The text with each CRLF as LF.
+std::string priv_newlines(const std::string &text);
 
 /// The JSON schema of an object with the properties {name, JSON type, description}.
 Json priv_schema(const std::vector<std::array<std::string, 3>> &properties,
