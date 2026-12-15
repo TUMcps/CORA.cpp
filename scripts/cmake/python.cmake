@@ -125,6 +125,20 @@ if(python_ok)
       list(APPEND copied "${CMAKE_BINARY_DIR}/cora/${file}")
     endif()
   endforeach()
+  # and the code of the library for the tool source: src/ and, as the package has no headers of its
+  # own, include/cora with config.h (stage_sources.cmake, mcp.cmake's list of src/)
+  set(python_sources_stamp "${CMAKE_BINARY_DIR}/CMakeFiles/python_sources.stamp")
+  file(GLOB_RECURSE python_headers CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/cora/*.h"
+       "${CMAKE_SOURCE_DIR}/include/cora/*.def")
+  add_custom_command(OUTPUT "${python_sources_stamp}"
+                     COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${CMAKE_SOURCE_DIR}" "-DTO=${CMAKE_BINARY_DIR}/cora"
+                             "-DHEADERS=${CMAKE_BINARY_DIR}/include/cora/config.h"
+                             -P "${CMAKE_SOURCE_DIR}/scripts/cmake/stage_sources.cmake"
+                     COMMAND "${CMAKE_COMMAND}" -E touch "${python_sources_stamp}"
+                     DEPENDS ${mcp_sources} ${python_headers} "${CMAKE_BINARY_DIR}/include/cora/config.h"
+                             "${CMAKE_SOURCE_DIR}/scripts/cmake/stage_sources.cmake"
+                     COMMENT "Staging the sources and headers of the package")
+  list(APPEND copied "${python_sources_stamp}")
   # building the module alone (a target of the tests, `--target _cora`) also copies the files:
   # build/cora with the module and without __init__.py is a namespace package, and `import cora`
   # then has no `cora.__file__` and none of the names (#482)

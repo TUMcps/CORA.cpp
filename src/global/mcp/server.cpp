@@ -1,9 +1,9 @@
 // server - the MCP server with its tools
 //
-// The tools search, help, guide, examples and run, and with a source of objects the tools objects
-// and inspect, in this order (the order of tools/list). The data folders of the guide, the docs and
-// the examples are resolved once: the folders of the options that exist, else share/cora beside the
-// program and in the installation.
+// The tools search, help, guide, examples, source and run, and with a source of objects the tools
+// objects and inspect, in this order (the order of tools/list). The data folders of the guide, the
+// docs and the examples are resolved once: the folders of the options that exist, else share/cora
+// beside the program and in the installation.
 //
 // Syntax:
 //           server = Server();
@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -46,8 +46,12 @@ Server::Server(Options options, const std::function<Objects()> &source)
     // 1. the data folders that exist, once
     options_.data = priv_data_folders(options_.data);
     // 2. the tools of every server
-    tools_ = {priv_tool_search(), priv_tool_help(options_.language), priv_tool_guide(options_.data),
-              priv_tool_examples(options_.data, options_.language), priv_tool_run(options_.python)};
+    tools_ = {priv_tool_search(),
+              priv_tool_help(options_.language),
+              priv_tool_guide(options_.data),
+              priv_tool_examples(options_.data, options_.language),
+              priv_tool_source(options_.data),
+              priv_tool_run(options_.python)};
     // 3. the tools of the objects, if there are objects
     if (source) {
         tools_.push_back(priv_tool_objects(source));

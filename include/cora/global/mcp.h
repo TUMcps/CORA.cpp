@@ -1,15 +1,16 @@
-// mcp - the MCP server: the library's help, guide, docs, examples and live objects for AI agents
+// mcp - the MCP server: the help, guide, docs, examples, code and live objects for AI agents
 //
-// A Model Context Protocol server answers JSON-RPC 2.0 messages, one per line, on stdin and
-// stdout (initialize, ping, tools/list, tools/call, resources/list, resources/read). Its tools:
-// search (the names of help with summary, guarantee and differentiability), help (help_json),
-// guide (AGENTS.md and the project docs of docs/index.md, a long doc by its table of contents and
-// its sections), examples (examples/index.md and the sources), run (a Python snippet in a
-// subprocess, with a time and a memory limit) and, with objects, objects and inspect (the objects
-// of a running program by name, their display and JSON). The program cora-mcp serves the first
-// five; serve(objects) serves them with the objects at the point of the call and blocks until the
-// client closes stdin. Python's cora.mcp runs the same server (cora.mcp.serve(), the command
-// cora-mcp of the wheel). Library output during a call goes to stderr, never into the protocol.
+// A Model Context Protocol server answers JSON-RPC 2.0 messages, one per line, on stdin and stdout
+// (initialize, ping, tools/list, tools/call, resources/list, resources/read). Its tools: search
+// (the names of help with summary, guarantee and differentiability), help (help_json), guide
+// (AGENTS.md and the project docs of docs/index.md, a long doc by its table of contents and its
+// sections), examples (examples/index.md and the sources), source (the declarations and the source
+// files of a name, or a file of src/ or include/cora/, with GitHub links), run (a Python snippet in
+// a subprocess, with a time and a memory limit) and, with objects, objects and inspect (the objects
+// of a running program by name, their display and JSON). The program cora-mcp serves the first six;
+// serve(objects) serves them with the objects at the point of the call and blocks until the client
+// closes stdin. Python's cora.mcp runs the same server (cora.mcp.serve(), the command cora-mcp of
+// the wheel). Library output during a call goes to stderr, never into the protocol.
 //
 // Syntax:
 //           serve();
@@ -55,7 +56,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -144,8 +145,8 @@ class Server {
   public:
     // Construction -------------------------------------------------------------------------------
 
-    /// A server with the tools search, help, guide, examples and run, and objects and inspect if
-    /// there is a source of objects.
+    /// A server with the tools search, help, guide, examples, source and run, and objects and
+    /// inspect if there is a source of objects.
     explicit Server(Options options = {}, const std::function<Objects()> &source = nullptr);
 
 

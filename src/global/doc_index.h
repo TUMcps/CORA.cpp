@@ -4,13 +4,14 @@
 // name and then in the order of the headers (the overloads of a name stay together). A record is a
 // class, a constructor, a method, a property (a public data member), an operator or a free
 // function; the comment is the one of its declaration, the block the documentation block of its
-// source file as written ("" if it has no file of its own).
+// source file as written ("" if it has no file of its own); the header and the lines that declare
+// it and the source files that implement it serve the MCP tool source.
 //
 // See also: scripts/gen_docs.cpp, cora/global/help.h, src/global/help_text.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   14-December-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -50,6 +51,15 @@ struct DocRecord {
     /// see_also, references, cora, cora_only, coralean, examples_cpp, examples_python), written by
     /// scripts/gen_docs.cpp; "" for an overload whose first record has them.
     const char *json;
+    /// The header that declares it, below include/: "cora/sets/zonotope/zonotope.h".
+    const char *header;
+    /// The source files that implement it, from the repository, one per line:
+    /// "src/sets/zonotope/reduce.cpp"; "" for a class, a property or one defined in its header.
+    const char *sources;
+    /// The first line of its declaration in the header, its comment included.
+    int first;
+    /// The last line of its declaration, the body of an inline function included.
+    int last;
     /// Whether the Python package binds it: the public names that the overview lists.
     bool bound;
 };

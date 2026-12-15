@@ -32,6 +32,24 @@ endif()
 if(NOT EXISTS "${prefix}/share/cora/docs/index.md" OR NOT EXISTS "${prefix}/share/cora/docs/CONTRIBUTING.md")
   message(FATAL_ERROR "install/consumer: the docs of cora-mcp are not installed in ${prefix}/share/cora/docs")
 endif()
+# and the code it serves: the installed server reads a header and a source file of the installation,
+# marked here so that the copies of the repository cannot stand in for them
+set(reduce "${prefix}/share/cora/src/sets/zonotope/reduce.cpp")
+set(header "${prefix}/include/cora/sets/zonotope/zonotope.h")
+if(NOT EXISTS "${reduce}")
+  message(FATAL_ERROR "install/consumer: the sources of cora-mcp are not installed in ${prefix}/share/cora/src")
+endif()
+file(APPEND "${reduce}" "// the installed reduce.cpp\n")
+file(APPEND "${header}" "// the installed zonotope.h\n")
+# the installed program asked for the code of a name and for the header
+file(WRITE "${BUILD}/install-test/source.jsonl"
+     "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"source\",\"arguments\":{\"name\":\"Zonotope.reduce\"}}}\n"
+     "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"source\",\"arguments\":{\"path\":\"include/cora/sets/zonotope/zonotope.h\"}}}\n")
+execute_process(COMMAND "${server}" INPUT_FILE "${BUILD}/install-test/source.jsonl" OUTPUT_VARIABLE replies
+                RESULT_VARIABLE served)
+if(NOT served EQUAL 0 OR NOT replies MATCHES "the installed reduce.cpp" OR NOT replies MATCHES "the installed zonotope.h")
+  message(FATAL_ERROR "install/consumer: cora-mcp does not serve the installed code: ${replies}")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE}/tests/install/consumer" -B "${consumer}"
                         -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_CXX_FLAGS=${CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${LINK_FLAGS}"
                         "-DCMAKE_BUILD_TYPE=${CONFIG}"

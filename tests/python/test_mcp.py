@@ -5,7 +5,8 @@ answer one session of messages on their stdin; their replies are the same, byte 
 seconds of run. A Python script that calls cora.mcp.serve() and the C++ program
 tests/global/test_mcp --serve serve the same zonotope as `Z`; objects and inspect give the same
 data. The tool run stops at its time limit and gives its output with LF; eval runs only when allowed.
-The tool guide gives the list of the docs, a table of contents and a section, the same in both.
+The tool guide gives the list of the docs, a table of contents and a section, the same in both; the
+tool source the code of a name and a whole file from the package's copies, and refuses a path out.
 """
 
 # Authors:       Claude Opus 5.5
@@ -87,6 +88,11 @@ MESSAGES = [
     _call(14, "guide", {"name": "nothing"}),
     _call(15, "guide", {"name": "contributing", "section": "nowhere"}),
     _request(16, "resources/read", {"uri": "cora://docs/readme"}),
+    # source: a name, a header by its path, a path that climbs out, an unknown name
+    _call(17, "source", {"name": "Zonotope.reduce"}),
+    _call(18, "source", {"path": "include/cora/sets/zonotope/zonotope.h"}),
+    _call(19, "source", {"path": "src/../CMakeLists.txt"}),
+    _call(20, "source", {"name": "Zonotop.reduse"}),
 ]
 
 
@@ -98,7 +104,7 @@ class Protocol(unittest.TestCase):
         self.assertEqual(len(replies), len(MESSAGES) - 1, "no reply to the notification")
         self.assertEqual(replies[0]["result"]["protocolVersion"], "2025-06-18")
         names = [t["name"] for t in replies[1]["result"]["tools"]]
-        self.assertEqual(names, ["search", "help", "guide", "examples", "run"])
+        self.assertEqual(names, ["search", "help", "guide", "examples", "source", "run"])
         found = replies[2]["result"]["structuredContent"]["results"]
         self.assertIn("Zonotope.reduce", [r["name"] for r in found])
         self.assertIn("standard", json.dumps(replies[3]["result"]["structuredContent"]))
@@ -132,6 +138,25 @@ class Protocol(unittest.TestCase):
         self.assertIn("cora://docs/contributing", uris)
         # the package ships the docs at their paths in the repository
         self.assertTrue(os.path.isfile(os.path.join(PACKAGE, "docs", "CONTRIBUTING.md")))
+
+    def test_the_code_of_a_name_and_a_file(self):
+        # the declaration and the file of a name, a header whole, two errors; the package's own copies
+        replies = _session(_python_server(), MESSAGES)
+        code = replies[17]["result"]["structuredContent"]
+        self.assertEqual(code["declarations"][0]["header"], "cora/sets/zonotope/zonotope.h")
+        self.assertIn("reduce(", code["declarations"][0]["text"])
+        self.assertEqual([f["path"] for f in code["implementations"]], ["src/sets/zonotope/reduce.cpp"])
+        with open(os.path.join(PACKAGE, "src", "sets", "zonotope", "reduce.cpp"), encoding="utf-8") as f:
+            self.assertEqual(code["implementations"][0]["text"], f.read())
+        self.assertRegex(code["implementations"][0]["url"],
+                         r"^https://github\.com/TUMcps/CORA\.cpp/blob/(v[0-9.]+|[0-9a-f]{40}|main)/"
+                         r"src/sets/zonotope/reduce\.cpp$")
+        self.assertIn("class Zonotope", replies[18]["result"]["structuredContent"]["text"])
+        header = os.path.join(PACKAGE, "include", "cora", "sets", "zonotope", "zonotope.h")
+        self.assertTrue(os.path.isfile(header), "the package ships the headers")
+        self.assertTrue(replies[19]["result"]["isError"])
+        self.assertTrue(replies[20]["result"]["isError"])
+        self.assertIn("Zonotope.reduce", replies[20]["result"]["content"][0]["text"])
 
     def test_help_and_version_print_and_end(self):
         # on stdout, as the program of C++ prints them

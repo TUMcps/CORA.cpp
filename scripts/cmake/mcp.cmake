@@ -1,11 +1,12 @@
-# mcp - the MCP server of CORA++: the program cora-mcp and the guide, docs and examples it serves
+# mcp - the MCP server of CORA++: the program cora-mcp and the guide, docs, examples and code it serves
 #
 # Included by CMakeLists.txt after install.cmake; the variables are its. The program goes to <build>/bin
 # and the data it serves (AGENTS.md, the project docs of docs/index.md with the index, examples/index.md
-# and the examples) to <build>/share/cora, each file at its path in the repository (share/cora/docs/
-# CONTRIBUTING.md, share/cora/README.md), so that the links between the docs still hold; this is the
-# layout of the installation (<prefix>/bin, <prefix>/share/cora), so that the program finds its data
-# beside it in both. The Python package carries the same data in its own folder (python.cmake).
+# and the examples, and the code of src/ for the tool source) to <build>/share/cora, each file at its
+# path in the repository (share/cora/docs/CONTRIBUTING.md, share/cora/README.md, share/cora/src/...),
+# so that the links between the docs still hold; this is the layout of the installation (<prefix>/bin,
+# <prefix>/share/cora), so that the program finds its data beside it in both. The Python package
+# carries the same data in its own folder, with include/ too (python.cmake).
 
 # Authors:       Claude Opus 5.5
 # Written:       15-December-2026
@@ -54,7 +55,17 @@ foreach(file IN LISTS mcp_data)
                      DEPENDS "${CMAKE_SOURCE_DIR}/${file}")
   list(APPEND mcp_staged "${mcp_share}/${file}")
 endforeach()
-add_custom_target(mcp_data DEPENDS ${mcp_staged})
+# and the code of the library for the tool source, at share/cora/src (stage_sources.cmake)
+file(GLOB_RECURSE mcp_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp" "${CMAKE_SOURCE_DIR}/src/*.h"
+     "${CMAKE_SOURCE_DIR}/src/*.def")
+set(mcp_sources_stamp "${CMAKE_BINARY_DIR}/CMakeFiles/mcp_sources.stamp")
+add_custom_command(OUTPUT "${mcp_sources_stamp}"
+                   COMMAND "${CMAKE_COMMAND}" "-DSOURCE=${CMAKE_SOURCE_DIR}" "-DTO=${mcp_share}"
+                           -P "${CMAKE_SOURCE_DIR}/scripts/cmake/stage_sources.cmake"
+                   COMMAND "${CMAKE_COMMAND}" -E touch "${mcp_sources_stamp}"
+                   DEPENDS ${mcp_sources} "${CMAKE_SOURCE_DIR}/scripts/cmake/stage_sources.cmake"
+                   COMMENT "Staging the sources that cora-mcp serves")
+add_custom_target(mcp_data DEPENDS ${mcp_staged} "${mcp_sources_stamp}")
 add_dependencies(cora-mcp mcp_data)
 
 # the installation: the program, and the docs and the examples beside AGENTS.md (install.cmake). The
@@ -67,8 +78,31 @@ foreach(file IN LISTS mcp_data)
     install(FILES "${CMAKE_SOURCE_DIR}/${file}" DESTINATION "${CMAKE_INSTALL_DATADIR}/cora/${file_folder}")
   endif()
 endforeach()
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/" DESTINATION "${CMAKE_INSTALL_DATADIR}/cora/src"
+        FILES_MATCHING PATTERN "*.cpp" PATTERN "*.h" PATTERN "*.def" REGEX "/global/python/cora$" EXCLUDE)
 # the library looks for the data of the installation there too (a program of one's own that serves)
 set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/mcp/private/priv_data_folders.cpp" PROPERTIES
                             COMPILE_DEFINITIONS "CORACPP_DATA_DIR=\"${CMAKE_INSTALL_FULL_DATADIR}/cora\"")
+# the links of the tool source: the commit of this checkout at configure time ("" outside git, then
+# main), and the repository as the last place of the files
+find_package(Git QUIET)
+set(mcp_commit "")
+if(GIT_FOUND)
+  execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --show-toplevel HEAD WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+                  OUTPUT_VARIABLE mcp_git OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE mcp_git_failed ERROR_QUIET)
+  # only a checkout of this repository, not a folder inside another one (an unpacked sdist)
+  string(REPLACE "\n" ";" mcp_git "${mcp_git}")
+  list(LENGTH mcp_git mcp_git_lines)
+  if(mcp_git_failed EQUAL 0 AND mcp_git_lines EQUAL 2)
+    list(GET mcp_git 0 mcp_top)
+    file(REAL_PATH "${mcp_top}" mcp_top)
+    file(REAL_PATH "${CMAKE_SOURCE_DIR}" mcp_root)
+    if(mcp_top STREQUAL mcp_root)
+      list(GET mcp_git 1 mcp_commit)
+    endif()
+  endif()
+endif()
+set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/mcp/private/priv_tool_source.cpp" PROPERTIES
+                            COMPILE_DEFINITIONS "CORACPP_GIT_COMMIT=\"${mcp_commit}\";CORACPP_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\"")
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

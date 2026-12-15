@@ -146,7 +146,8 @@ MCP server, reads as easily as a person reads `cora.help`.
   (`tests/python/test_mcp.py` compares them). Its tools: `search` (the names of help with summary,
   guarantee and differentiability), `help` (`help_json`), `guide` (`AGENTS.md` and the project
   docs, see below), `examples` (`examples/index.md`, generated from the first line of each example
-  by `scripts/gen_examples_index.py`, `--check` in CI, and the sources) and `run` (a Python snippet
+  by `scripts/gen_examples_index.py`, `--check` in CI, and the sources), `source` (the code, see
+  below) and `run` (a Python snippet
   in a subprocess with a time and a memory limit, the messages of `CORA_OUTPUT=json` as records; no
   C++ interpreter). The program `cora-mcp` (CMake: `<build>/bin`, `<prefix>/bin`, its data in
   `share/cora`) and the command `cora-mcp` of the wheel (its data in the package) run it; in a
@@ -165,6 +166,20 @@ MCP server, reads as easily as a person reads `cora.help`.
   and ships each doc at its path in the repository (`share/cora/docs/CONTRIBUTING.md`,
   `share/cora/README.md`; the same in the package), so the links between the docs still hold;
   `AGENTS.md` names the docs from the index.
+- The tool `source` gives an assistant the code behind a name. `source {"name": "Zonotope.reduce"}`
+  returns the declarations (the header below `include/`, the lines of the docstring and the
+  declaration, an inline body included, and their text) and the whole source files that implement
+  it (`src/sets/zonotope/reduce.cpp`); a class comes with the files of its constructors. The records
+  of help are the one source of this mapping: `scripts/gen_docs.cpp` writes into each record its
+  header, its lines and its files (the file of the member's name, else the files of its folder that
+  define it at the start of a line). `source {"path": "src/..."}` or `{"path": "include/cora/..."}`
+  returns a whole file; any other path, or one with `..`, is refused. CMake stages `src/` (its
+  `.cpp`, `.h` and `.def`) into `<build>/share/cora/src` and installs it to `share/cora/src`, beside
+  the installed headers; the package carries `src/` and `include/cora` in its folder. The server
+  reads a file from the data folders, then the `include/` beside an installation's `share/`, then
+  the repository the library was built from. Each file has a GitHub link at the version's ref: the
+  tag `v<version>` of a release, else the commit that CMake recorded at configure time, else `main`
+  (the reply's `ref` and `ref_kind`).
 - Live objects: `cora::mcp::serve({{"Z", Z}, {"sys", sys}})` in a C++ program and
   `cora.mcp.serve()` in Python (the CORA objects among the caller's globals) serve the same tools
   plus `objects` (name, class, header) and `inspect` (the plain block and the JSON of one object),

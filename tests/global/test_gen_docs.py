@@ -9,7 +9,8 @@ Checks:
           (name, parent, kind, module, bases, comment, block, marks, signature, bound); a docstring constant is named
           <Class>_<name> with _2 for the second declaration; a `///<` comment wins over the one above and
           continues over the lines below; the comment of a private member is not read; a binding that names a
-          constant without a commented declaration is refused; an unchanged file is not written again.
+          constant without a commented declaration is refused; an unchanged file is not written again; each
+          record has its header, the lines of its comment and declaration, and the files that implement it.
 
 Exit code:
           0 if all pass.
@@ -17,7 +18,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       10-December-2026
-# Last update:   14-December-2026
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -57,7 +58,7 @@ class GenDocs(unittest.TestCase):
             return f.read()
 
     def records(self):
-        """{"name (kind)": [[the eleven text fields and the flag of a record] ...]} of doc_records.cpp."""
+        """{"name (kind)": [[the thirteen text fields, the two lines and the flag of a record] ...]}."""
         text = self.generated("global/doc_records.cpp")
         found = {}
         for name, body in re.findall(r"    // (.+? \(\w+\))\n    \{\n(.*?)\},\n", text, re.S):
@@ -65,6 +66,9 @@ class GenDocs(unittest.TestCase):
             for line in body.split("\n"):
                 if line.strip() in ("true", "false"):
                     flag = line.strip()
+                    continue
+                if re.fullmatch(r" *-?[0-9]+,", line):
+                    fields.append(int(line.strip()[:-1]))
                     continue
                 current.append(line)
                 if line.endswith('",'):
@@ -76,7 +80,7 @@ class GenDocs(unittest.TestCase):
     def test_the_records_of_a_class_and_its_members(self):
         self.assertEqual(self.run_program().returncode, 0)
         records = self.records()
-        # name, parent, kind, module, group, bases, comment, block, marks, signature, json, bound
+        # name, parent, kind, module, group, bases, comment, block, marks, signature, json, ..., bound
         self.assertEqual(records["Foo (class)"][0][:7], ["Foo", "", "class", "sets", "", "Base,Other", "A foo."])
         self.assertEqual(records["Foo.Foo (constructor)"][0][6], "A foo of a size.")
         self.assertEqual(records["Foo.Foo (constructor)"][0][9], "(int64_t)")
@@ -86,7 +90,7 @@ class GenDocs(unittest.TestCase):
         self.assertIn("Syntax:", plus[0][7])
         # the block of a file is on the first overload only; the binding names Foo_plus, so the name is bound
         self.assertEqual(plus[1][7], "")
-        self.assertEqual(plus[0][11], "true")
+        self.assertEqual(plus[0][15], "true")
         # the parts of the block as JSON, on the first overload only
         self.assertEqual(json.loads(plus[0][10]), {"summary": "adds", "description": "", "syntax": ["y = plus(x);"]})
         self.assertEqual(plus[1][10], "")
@@ -102,6 +106,33 @@ class GenDocs(unittest.TestCase):
         self.assertEqual(records["free_fn (function)"][0][9], "(Foo, int)")
         self.assertEqual(records["lean.Vertices (class)"][0][6], "The vertices of a set.")
         self.assertEqual(records["Foo.operator+ (operator)"][0][9], "(int)")
+
+    def test_where_a_declaration_is_written_and_implemented(self):
+        # the constructor in a shared file, the free function in a file of another name; decoys around
+        self.write("src/sets/foo/basic.cpp", "Foo::Foo(int64_t n) : size(n) {}\nFooBar::Foo(int x) {}\n")
+        self.write("src/sets/foo/helpers.cpp", "void free_fn(const Foo &f,\n             int n) {}\n")
+        self.write("src/sets/foo/decoy.cpp", "void free_fn(const Foo &f, int n);\nvoid other_free_fn() {}\n"
+                   "    free_fn(f, 1) {\n// free_fn(f) {\n")
+        self.assertEqual(self.run_program().returncode, 0)
+        records = self.records()
+        lines = HEADER.split("\n")
+        plus = records["Foo.plus (method)"]
+        # the header below include/, the lines of the comment and the declaration
+        self.assertEqual(plus[0][11], "cora/sets/foo/foo.h")
+        first = lines.index("    /// The sum with an integer.") + 1
+        self.assertEqual(plus[0][13:15], [first, first + 1])
+        # a ///< comment after the declaration: its lines; an inline body: through its brace
+        size = lines.index("    int64_t size = 0; ///< The size,") + 1
+        self.assertEqual(records["Foo.size (property)"][0][13:15], [size, size + 1])
+        plus_op = lines.index("    Foo operator+(int x) const { return plus(x); }") + 1
+        self.assertEqual(records["Foo.operator+ (operator)"][0][13:15], [plus_op - 1, plus_op])
+        # the files: of its own name, the one that defines it, none for a class or a property
+        self.assertEqual([p[12] for p in plus], ["src/sets/foo/plus.cpp"] * 2)
+        self.assertEqual(records["Foo.Foo (constructor)"][0][12], "src/sets/foo/basic.cpp")
+        self.assertEqual(records["free_fn (function)"][0][12], "src/sets/foo/helpers.cpp")
+        self.assertEqual(records["Foo (class)"][0][12], "")
+        self.assertEqual(records["Foo.size (property)"][0][12], "")
+        self.assertEqual(records["Foo.operator+ (operator)"][0][12], "")
 
     def test_nothing_private_is_a_record(self):
         # the private method of the fake class is in no record
