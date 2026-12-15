@@ -7,7 +7,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -18,6 +18,9 @@ file(REMOVE_RECURSE "${BUILD}/install-test")
 if(NOT CONFIG)
   set(CONFIG Release)
 endif()
+# the installed programs first: a CI shard builds only its test programs, not cora-mcp
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${BUILD}" --target cora-mcp --config "${CONFIG}"
+                OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --prefix "${prefix}" --config "${CONFIG}"
                 OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE}/tests/install/consumer" -B "${consumer}"
