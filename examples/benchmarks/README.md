@@ -1,5 +1,8 @@
 # Benchmarks
 
+The ARCH-COMP benchmarks that CORA.cpp runs (AFF, NLN, AINNCS): verdicts and times against the ARCH26
+tools, the programs and how to run them, and the rows that CORALean backs bit-exactly.
+
 ## Summary
 
 | category | instances run | verdict = ARCH26 | CORA.cpp fastest | speedup vs best ARCH26 tool (median / geo. mean) | speedup vs CORA ARCH26 (median / geo. mean) |

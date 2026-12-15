@@ -1,8 +1,8 @@
 // server - the MCP server with its tools
 //
 // The tools search, help, guide, examples and run, and with a source of objects the tools objects
-// and inspect, in this order (the order of tools/list). The data folders of the guide and the
-// examples are resolved once: the folders of the options that exist, else share/cora beside the
+// and inspect, in this order (the order of tools/list). The data folders of the guide, the docs and
+// the examples are resolved once: the folders of the options that exist, else share/cora beside the
 // program and in the installation.
 //
 // Syntax:

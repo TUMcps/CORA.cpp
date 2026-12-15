@@ -1,13 +1,14 @@
 """mcp - the MCP server of CORA++ in Python: the command cora-mcp, and the objects of a session
 
 The server is the one of C++ (cora/global/mcp.h): the same tools, replies and texts. The command
-cora-mcp of the wheel runs it with this Python for the tool run and the package folder for the guide
-and the examples. serve() serves the tools together with the CORA objects among the variables of
-the caller (or of `namespace`) on stdio, and blocks until the client closes stdin: an MCP client
-starts the script that calls it ("command": "python", "args": ["script.py"]). The objects are read
-at each call, so a variable assigned later is listed too. With allow_eval=True a further tool eval
-runs code in that namespace: the AI assistant then executes code in this process, so it is off
-unless asked for. While serving, what Python prints goes to stderr, never into the protocol.
+cora-mcp of the wheel runs it with this Python for the tool run and the package folder for the
+guide, the docs and the examples. serve() serves the tools together with the CORA objects among the
+variables of the caller (or of `namespace`) on stdio, and blocks until the client closes stdin: an
+MCP client starts the script that calls it ("command": "python", "args": ["script.py"]). The
+objects are read at each call, so a variable assigned later is listed too. With allow_eval=True a
+further tool eval runs code in that namespace: the AI assistant then executes code in this process,
+so it is off unless asked for. While serving, what Python prints goes to stderr, never into the
+protocol.
 
 Syntax:
           cora.mcp.serve()
@@ -24,7 +25,7 @@ Inputs:
           allow_eval - whether the tool eval runs code in that namespace; optional, default: False
           language - the language of the calls in help ("python" or "cpp"); optional
           python - the Python of the tool run; optional, default: this one
-          data - the folders with AGENTS.md and examples/; optional, default: the package's
+          data - the folders with AGENTS.md, docs/ and examples/; optional, default: the package's
           args - the arguments of cora-mcp (cora-mcp --help); optional, default: sys.argv[1:]
 
 Outputs:
@@ -99,7 +100,7 @@ _EVAL_SCHEMA = {"type": "object",
 
 
 def _folder():
-    """The folder of the package, which holds AGENTS.md and examples/."""
+    """The folder of the package, which holds AGENTS.md, the docs and examples/."""
     return os.path.dirname(os.path.abspath(__file__))
 
 

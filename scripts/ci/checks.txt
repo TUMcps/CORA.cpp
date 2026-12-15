@@ -17,3 +17,4 @@ paper VNN-COMP tables | python3 scripts/paper/vnn_table.py --check
 main steps      | python3 scripts/ci/main_steps.py
 syntax forms    | python3 scripts/ci/generate_syntax_forms.py --check
 example index   | python3 scripts/gen_examples_index.py --check
+docs index      | python3 scripts/gen_docs_index.py --check

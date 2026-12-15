@@ -2,9 +2,9 @@
 //
 // An MCP client starts it and talks to it over its stdin and stdout (in the client's settings:
 // "command": "cora-mcp"). The arguments set the language of the calls in help, the Python of the
-// tool run and the folders of the guide and the examples; --help and --version answer and end.
-// The command cora-mcp of the Python package runs this function with its Python and its package
-// folder, so that both serve the same tools.
+// tool run and the folders of the guide, the docs and the examples; --help and --version answer and
+// end. The command cora-mcp of the Python package runs this function with its Python and its
+// package folder, so that both serve the same tools.
 //
 // Syntax:
 //           code = program(args);
@@ -13,7 +13,7 @@
 //           args - the arguments after the program's name:
 //             --language cpp|python   the language of help's calls (default: cpp)
 //             --python PATH           the Python of the tool run (default: python3 on PATH)
-//             --data DIR              a folder with AGENTS.md and examples/; repeatable
+//             --data DIR              a folder with AGENTS.md, docs/ and examples/; repeatable
 //             --help                  what the arguments are
 //             --version               the version of CORA++
 //
@@ -56,7 +56,7 @@ const char *const usage =
     "\n"
     "  --language cpp|python   the language of help's calls (default: cpp)\n"
     "  --python PATH           the Python of the tool run (default: python3 on PATH)\n"
-    "  --data DIR              a folder with AGENTS.md and examples/ (repeatable)\n"
+    "  --data DIR              a folder with AGENTS.md, docs/ and examples/ (repeatable)\n"
     "  --help, --version       print this or the version and end\n"
     "\n"
     "An MCP client starts it: \"command\": \"cora-mcp\" in the client's settings.\n";

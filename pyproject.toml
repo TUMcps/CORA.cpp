@@ -56,8 +56,10 @@ install.components = ["python"]
 wheel.packages = []
 # the sdist: what CMake needs to build the package; no tests, examples or documentation
 sdist.exclude = [".github/", ".vscode/", "docs/", "examples/", "tests/", "scripts/ci/", "scripts/coverage/", "scripts/paper/"]
-# but the examples that the package ships for its MCP server (scripts/cmake/mcp.cmake)
-sdist.include = ["examples/index.md", "examples/python/example_*.py", "examples/cpp/example_*.cpp"]
+# but the examples and the docs that the package ships for its MCP server (scripts/cmake/mcp.cmake; the
+# docs are those of docs/index.md, which the patterns cover)
+sdist.include = ["examples/index.md", "examples/python/example_*.py", "examples/cpp/example_*.cpp",
+                 "docs/*.md", "examples/*/README.md"]
 
 [tool.scikit-build.cmake.define]
 CORACPP_PYTHON = "ON"

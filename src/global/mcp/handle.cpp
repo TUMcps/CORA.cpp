@@ -2,11 +2,11 @@
 //
 // The methods of the Model Context Protocol that the server has: initialize (the protocol version
 // of the client if the server speaks it, else the newest one; the capabilities tools and
-// resources), ping, tools/list, tools/call, resources/list (the guide and the examples) and
-// resources/read. A notification (no id) gets no reply. The errors are JSON-RPC's: -32600 for a
-// message that is no request, -32601 for an unknown method, -32602 for wrong parameters (an
-// unknown tool too), -32002 for an unknown resource and -32603 for an error inside the server; an
-// error inside a tool is a result with isError (call).
+// resources), ping, tools/list, tools/call, resources/list (the guide, the project docs and the
+// examples) and resources/read. A notification (no id) gets no reply. The errors are JSON-RPC's:
+// -32600 for a message that is no request, -32601 for an unknown method, -32602 for wrong
+// parameters (an unknown tool too), -32002 for an unknown resource and -32603 for an error inside
+// the server; an error inside a tool is a result with isError (call).
 //
 // Syntax:
 //           reply = server.handle(message);
@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -50,8 +50,9 @@ namespace {
 /// The protocol versions the server speaks, the newest first.
 const std::vector<std::string> versions = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"};
 
-/// The URI of the guide, and the start of those of the examples.
-const std::string guide_uri = "cora://guide", examples_uri = "cora://examples/";
+/// The URI of the guide, and the start of those of the docs and of the examples.
+const std::string guide_uri = "cora://guide", docs_uri = "cora://docs/",
+                  examples_uri = "cora://examples/";
 
 /// The outcome of a method that succeeded: {result}.
 Json aux_success(const Json &result) { return Json::object().set("result", result); }
@@ -125,7 +126,8 @@ Json aux_call(Server &server, const Json &params) {
     }
 }
 
-/// resources/list: the guide and each example, by their URIs cora://guide, cora://examples/...
+/// resources/list: the guide, each doc and each example, by their URIs cora://guide,
+/// cora://docs/<name>, cora://examples/<path>
 Json aux_resources(Server &server, const Json &) {
     const std::vector<std::string> &folders = server.options().data;
     Json list = Json::array();
@@ -134,6 +136,14 @@ Json aux_resources(Server &server, const Json &) {
                       .set("uri", guide_uri)
                       .set("name", "AGENTS.md")
                       .set("description", "the guide of CORA++ for AI assistants")
+                      .set("mimeType", "text/markdown"));
+    }
+    // the docs of docs/index.md, then the examples of examples/index.md
+    for (const Json &d : priv_doc_index(folders).items) {
+        list.push(Json::object()
+                      .set("uri", docs_uri + d["name"].text)
+                      .set("name", d["path"].text)
+                      .set("description", d["summary"].text)
                       .set("mimeType", "text/markdown"));
     }
     for (const Json &e : priv_example_index(folders).items) {
@@ -150,8 +160,11 @@ Json aux_resources(Server &server, const Json &) {
 Json aux_read(Server &server, const Json &params) {
     const std::vector<std::string> &folders = server.options().data;
     const std::string uri = priv_argument(params, "uri").text;
-    // the file of the URI: the guide, or an example of the index
+    // the file of the URI: the guide, a doc or an example of the indexes
     std::string relative = uri == guide_uri ? "AGENTS.md" : "";
+    for (const Json &d : priv_doc_index(folders).items) {
+        relative = uri == docs_uri + d["name"].text ? d["path"].text : relative;
+    }
     for (const Json &e : priv_example_index(folders).items) {
         relative = uri == examples_uri + e["path"].text ? "examples/" + e["path"].text : relative;
     }
@@ -160,10 +173,11 @@ Json aux_read(Server &server, const Json &params) {
         return aux_failure(-32002, "Resource not found: " + uri);
     }
     Json contents = Json::array();
-    contents.push(Json::object()
-                      .set("uri", uri)
-                      .set("mimeType", uri == guide_uri ? "text/markdown" : "text/plain")
-                      .set("text", priv_read_file(path)));
+    contents.push(
+        Json::object()
+            .set("uri", uri)
+            .set("mimeType", uri.rfind(examples_uri, 0) == 0 ? "text/plain" : "text/markdown")
+            .set("text", priv_read_file(path)));
     return aux_success(Json::object().set("contents", contents));
 }
 
