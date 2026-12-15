@@ -4,13 +4,13 @@
 //
 // A scalar model is a polynomial sum_m c_m a^m, a^m = prod_i a_i^m_i, of degree at most max_order
 // in variables a_i that range over [-1, 1], plus a remainder interval [rl, ru] that holds the rest.
-// The sum, the product and the integer power of models are enclosures. The range of a model bounds
-// every monomial by [0, 1] (even exponents) or [-1, 1] and adds the bounds. An expression is
-// evaluated on models with Taylm::evaluate: sums, products and integer powers stay polynomial,
-// every other operation is replaced by the interval of its operand's range (sound, but the
-// dependency on the variables is lost there). The bounds of branch and bound, Bernstein polynomials
-// and linear-quadratic forms, the expansions of sin, cos, exp and log, and the matrix functions are
-// not available (docs/cora-differences.md).
+// The sum, the product, the quotient, the integer power and the elementary functions (sin, cos,
+// tan, exp, log, sqrt, the inverse and the hyperbolic ones) of models are enclosures: a function f
+// is expanded around the constant term c of its argument T, sum_k f^(k)(c)/k! (T - c)^k, plus
+// the Lagrange remainder. The range of a model is bounded by the monomial bounds ("int"), branch
+// and bound ("bnb", "bnbAdv"), linear-quadratic dominance ("linQuad") or Bernstein polynomials
+// ("bernstein"). Affine arithmetic is the model of order 1 (Taylm::affine). An expression is
+// evaluated on models with Taylm::evaluate.
 //
 // Syntax:
 //           Taylm T = Taylm::constant(c, vars);
@@ -23,6 +23,7 @@
 //           x = Taylm::from_zonotope(Z, max_order);
 //           x = Taylm::from_zonotope_and_box(Z, U);
 //           x = Taylm::from_zonotope_and_box(Z, U, max_order);
+//           x = Taylm::affine(I);
 //
 // Inputs:
 //           c - the constant value
@@ -41,10 +42,10 @@
 //           x - one model per coordinate: the center and the radius times a variable for an
 //             interval (one variable per coordinate), the center and the generators times their
 //             variables for a zonotope (one variable per generator); with U, the models of Z
-//             followed by those of U over the p + m variables
+//             followed by those of U over the p + m variables; of order 1 for affine
 //
 // Operators:
-//           A + B, A - B, -A, A * B and s * A
+//           A + B, A - B, -A, A * B, s * A, A / B, A / s and s / A
 //
 // See also: cora/global/expr.h, cora/sets/interval/interval.h
 //
@@ -62,6 +63,8 @@
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@taylm/taylm.m
 // CORA: contSet/@taylm/dim.m
+// CORA: contSet/@taylm/getCoef.m
+// CORA: contSet/@taylm/getRem.m
 
 #pragma once
 
@@ -74,6 +77,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
@@ -98,6 +102,8 @@ class Taylm {
     /// The default degree of the polynomial part.
     static constexpr int kDefaultMaxOrder = 6;
 
+    static constexpr double kDefaultEps = 1e-3; ///< bnb's precision NOLINT(tolerance): CORA's eps
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -118,7 +124,7 @@ class Taylm {
     int max_order() const noexcept { return max_order_; }
 
     /// The polynomial part: the coefficient of every monomial that has one.
-    const std::map<Monomial, double> &coefficients() const noexcept { return terms_; }
+    const std::map<Monomial, double> &get_coef() const noexcept { return terms_; }
 
     /// The remainder [lo, hi] that the polynomial part leaves.
     std::array<double, 2> remainder() const noexcept { return {rem_lo_, rem_hi_}; }
@@ -132,16 +138,41 @@ class Taylm {
     /// The bounds of the model over its variables: the remainder plus the bounds of the monomials.
     std::array<double, 2> bounds() const;
 
-    /// The same bounds as an interval of one dimension.
-    Interval interval() const;
+    /// The bounds as an interval of one dimension, by the method "int" (the monomial bounds),
+    /// "bnb", "bnbAdv", "linQuad" or "bernstein", the first three to the precision eps.
+    Interval interval(const std::string &method = "int", double eps = kDefaultEps) const;
 
 
     // Operations ----------------------------------------------------------------------------------
+
+    /// The arccosine, an enclosure; the range of the model lies in (-1, 1).
+    Taylm acos() const;
+
+    /// The models of order 1 of the coordinates of a bounded interval: affine arithmetic.
+    static std::vector<Taylm> affine(const Interval &I);
+
+    /// The arcsine, an enclosure; the range of the model lies in (-1, 1).
+    Taylm asin() const;
+
+    /// The arctangent, an enclosure.
+    Taylm atan() const;
+
+    /// The cosine, an enclosure.
+    Taylm cos() const;
+
+    /// The hyperbolic cosine, an enclosure.
+    Taylm cosh() const;
+
+    /// The determinant of a square matrix of models (rows of models of the same variables).
+    static Taylm det(const std::vector<std::vector<Taylm>> &A);
 
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
     /// its range over the variables' box, where the dependency stays as far as f is
     /// polynomial.
     static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
+
+    /// The exponential, an enclosure.
+    Taylm exp() const;
 
     /// The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one
     /// variable per coordinate).
@@ -156,6 +187,12 @@ class Taylm {
     /// input of a flow f(x, u).
     static std::vector<Taylm> from_zonotope_and_box(const Zonotope &Z, const Interval &U,
                                                     int max_order = kDefaultMaxOrder);
+
+    /// The polynomial part as an expression of the variables a_0, ..., a_{vars - 1}.
+    tensor::Expr get_syms() const;
+
+    /// The natural logarithm, an enclosure; the range of the model is positive.
+    Taylm log() const;
 
     /// The sum with a model of the same variables.
     Taylm plus(const Taylm &S) const;
@@ -175,12 +212,50 @@ class Taylm {
     /// The n-th power for an integer n >= 0, by repeated products.
     Taylm power(int n) const;
 
+    /// The product of models of the same variables, from the first to the last.
+    static Taylm prod(const std::vector<Taylm> &T);
+
+    /// The quotient by a model of the same variables, whose range excludes 0: the product with
+    /// the enclosure of its inverse.
+    Taylm rdivide(const Taylm &S) const;
+
+    /// The quotient by a nonzero number.
+    Taylm rdivide(double s) const;
+
+    /// The quotient of a number by a model whose range excludes 0.
+    static Taylm rdivide(double s, const Taylm &S);
+
+    /// The model on the box I of its variables, as a model of new variables on [-1, 1]: the
+    /// substitution a_i = mid_i + rad_i b_i.
+    Taylm reexpand(const Interval &I) const;
+
+    /// The sine, an enclosure.
+    Taylm sin() const;
+
+    /// The hyperbolic sine, an enclosure.
+    Taylm sinh() const;
+
+    /// The square root, an enclosure; the range of the model is positive.
+    Taylm sqrt() const;
+
+    /// The sum of models of the same variables.
+    static Taylm sum(const std::vector<Taylm> &T);
+
+    /// The tangent, an enclosure; the range of the model holds no pole of the tangent.
+    Taylm tan() const;
+
+    /// The hyperbolic tangent, an enclosure.
+    Taylm tanh() const;
+
     /// The product with a model of the same variables: the terms above max_order and the
     /// remainders go to the remainder.
     Taylm times(const Taylm &S) const;
 
     /// The model scaled by a number.
     Taylm times(double s) const;
+
+    /// The trace of a square matrix of models: the sum of its diagonal.
+    static Taylm trace(const std::vector<std::vector<Taylm>> &A);
 
   private:
     // Private -------------------------------------------------------------------------------------
@@ -192,6 +267,17 @@ class Taylm {
 
     /// The range of the polynomial part alone, by the monomial bounds.
     std::array<double, 2> polynomial_bounds() const;
+
+    /// The model with the interval r added to its remainder.
+    Taylm widened(const std::array<double, 2> &r) const {
+        Taylm out = *this;
+        out.rem_lo_ += r[0];
+        out.rem_hi_ += r[1];
+        return out;
+    }
+
+    /// The terms of T of degree at most d, and the other terms with the remainder.
+    friend std::array<Taylm, 2> priv_split_degree(const Taylm &T, int d);
 };
 
 
@@ -211,6 +297,15 @@ Taylm operator*(const Taylm &a, const Taylm &b);
 
 /// The Taylor model scaled by a number.
 Taylm operator*(double s, const Taylm &a);
+
+/// The quotient of two Taylor models.
+Taylm operator/(const Taylm &a, const Taylm &b);
+
+/// The Taylor model divided by a number.
+Taylm operator/(const Taylm &a, double s);
+
+/// A number divided by a Taylor model.
+Taylm operator/(double s, const Taylm &a);
 
 } // namespace cora::sets
 

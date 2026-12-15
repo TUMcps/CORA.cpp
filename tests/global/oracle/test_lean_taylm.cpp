@@ -47,9 +47,9 @@ bool aux_negative_zero(double x) { return x == 0.0 && std::signbit(x); }
 /// CORA.cpp's model against the oracle's: the terms in order, the remainder, no error interval.
 void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lean::Taylm &theirs) {
     const auto &terms = theirs.terms();
-    test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
+    test::check(mine.get_coef().size() == terms.size(), what + ": the number of terms");
     std::size_t i = 0;
-    for (const auto &[m, c] : mine.coefficients()) {
+    for (const auto &[m, c] : mine.get_coef()) {
         if (i >= terms.size()) {
             break;
         }

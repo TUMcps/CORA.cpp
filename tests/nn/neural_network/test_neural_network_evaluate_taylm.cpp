@@ -182,7 +182,7 @@ void order_one(const std::string &b) {
         const Taylm expected =
             Taylm::constant(o, 1, 2).plus(Taylm::from_range(-r, r, 1, 2)).plus(x.power(1).times(s));
         structure +=
-            !(y.coefficients() == expected.coefficients() && y.remainder() == expected.remainder());
+            !(y.get_coef() == expected.get_coef() && y.remainder() == expected.remainder());
         // the band holds relu(x) - s x at the ends and at 0
         for (const long double v : {(long double)l, 0.0L, (long double)u}) {
             const long double g = std::max(v, 0.0L) - (long double)s * v;
