@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-December-2026
-// Last update:   14-December-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -140,6 +140,17 @@ std::string replace_all(std::string s, const std::string &from, const std::strin
     for (std::size_t at = s.find(from); at != std::string::npos;
          at = s.find(from, at + to.size())) {
         s.replace(at, from.size(), to);
+    }
+    return s;
+}
+
+// The namespaces that the names of help keep (lean.Zonotope, mcp.Server); a module's are left out.
+const char *const kKeptNamespaces[] = {"lean", "mcp"};
+
+// A qualified name with the kept namespaces dotted: lean::Vertices -> lean.Vertices.
+std::string dotted_namespaces(std::string s) {
+    for (const std::string ns : kKeptNamespaces) {
+        s = replace_all(s, ns + "::", ns + ".");
     }
     return s;
 }
@@ -632,7 +643,10 @@ class Scanner {
                     last = t_[k].text;
                 }
             }
-            Scope inner{'n', "", last == "lean" ? "lean::" : "", "", true};
+            const bool kept = std::find(std::begin(kKeptNamespaces), std::end(kKeptNamespaces),
+                                        last) != std::end(kKeptNamespaces);
+            // mcp's functions keep it (mcp.serve); the oracle's are bare (dtype), as bound
+            Scope inner{'n', "", kept ? last + "::" : "", last == "mcp" ? "mcp::" : "", true};
             pos_ = st.end + 1;
             scan_scope(inner);
             ++pos_; // the }
@@ -1044,6 +1058,7 @@ const Module kModules[] = {{"sets/", "sets"},
                            {"global/plot/", "plotting"},
                            {"global/expr/", "tensor"},
                            {"global/oracle/", "lean"},
+                           {"global/mcp", "mcp"},
                            {"", "cora"}};
 // the group of an operation by the prefix of its path
 const Module kGroups[] = {
@@ -1566,7 +1581,7 @@ class Generator {
                 const Decl &d = *found->second;
                 // the Python package binds a name that is not a constructor or hidden
                 if (d.kind != "CONSTRUCTOR" && !starts_with(last_part(d.name), "_")) {
-                    bound_.insert(replace_all(d.name, "lean::", "lean."));
+                    bound_.insert(dotted_namespaces(d.name));
                 }
             }
         }
@@ -1774,7 +1789,7 @@ class Generator {
             return r;
         }
         // the dotted name: the parts of the qualified name, the module of the parent, the kind
-        const std::string dotted = replace_all(qualified, "lean::", "lean.");
+        const std::string dotted = dotted_namespaces(qualified);
         const std::vector<std::string> parts = split_on(dotted, "::");
         std::string member = parts.back();
         std::string parent = join(std::vector<std::string>(parts.begin(), parts.end() - 1), ".");
@@ -1782,8 +1797,7 @@ class Generator {
         if (kind == "method" || kind == "function") {
             if (parent.empty() && starts_with(member, "operator")) {
                 const auto found = primary.find(d.header);
-                parent =
-                    found == primary.end() ? "" : replace_all(found->second, "lean::", "lean.");
+                parent = found == primary.end() ? "" : dotted_namespaces(found->second);
             }
             kind = !parent.empty() ? (starts_with(member, "operator") ? "operator" : "method")
                                    : "function";
@@ -1869,7 +1883,7 @@ class Generator {
         std::map<std::string, std::string> primary;
         for (const std::string &name : table_.order) {
             for (const Decl &d : table_.names.at(name)) {
-                const bool top = replace_all(name, "lean::", "").find("::") == std::string::npos;
+                const bool top = dotted_namespaces(name).find("::") == std::string::npos;
                 if ((d.kind == "CLASS_DECL" || d.kind == "STRUCT_DECL" ||
                      d.kind == "CLASS_TEMPLATE") &&
                     top) {
@@ -1928,7 +1942,7 @@ class Generator {
         for (const std::string &name : table_.order) {
             for (const Decl &d : table_.names.at(name)) {
                 if (d.has_comment) {
-                    names.insert(replace_all(name, "lean::", "lean."));
+                    names.insert(dotted_namespaces(name));
                 }
             }
         }

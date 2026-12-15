@@ -1,6 +1,4 @@
-// example_linear_conformal_01_pendulum - a linear model of a nonlinear system with a conformal
-//
-// guarantee
+// example_linear_conformal_01_pendulum - a linear model of a pendulum with a conformal guarantee
 //
 // Noisy trajectories of a damped pendulum start in a known set. The linearization at the origin is
 // the model, and its reachable set misses trajectories where the pendulum is nonlinear. Split

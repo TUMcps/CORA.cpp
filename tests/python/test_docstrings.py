@@ -15,7 +15,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   10-December-2026
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -130,7 +130,7 @@ def bound():
 def find(item, key):
     """The Python objects that an item may document: a class, a method or a function (the name can be in
     the package, the compiled module or one of its submodules)."""
-    places = [cora, compiled, compiled.lean, compiled.mat_exp]
+    places = [cora, compiled, compiled.lean, compiled.mat_exp, compiled.mcp]
     if key.startswith("lean_"):
         places.insert(0, compiled.lean)
     owners = [getattr(m, item["pyclass"]) for m in places if hasattr(m, item["pyclass"] or "")] \

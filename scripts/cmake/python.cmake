@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   14-December-2026
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -114,6 +114,17 @@ if(python_ok)
                      COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_SOURCE_DIR}/AGENTS.md" "${CMAKE_BINARY_DIR}/cora/AGENTS.md"
                      DEPENDS "${CMAKE_SOURCE_DIR}/AGENTS.md")
   list(APPEND copied "${CMAKE_BINARY_DIR}/cora/AGENTS.md")
+  # and the examples with their index, which the MCP server serves (cora.mcp, mcp.cmake's list)
+  foreach(file IN LISTS mcp_data)
+    if(NOT file STREQUAL "AGENTS.md")
+      get_filename_component(file_folder "${file}" DIRECTORY)
+      add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/cora/${file}"
+                         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/cora/${file_folder}"
+                         COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_SOURCE_DIR}/${file}" "${CMAKE_BINARY_DIR}/cora/${file}"
+                         DEPENDS "${CMAKE_SOURCE_DIR}/${file}")
+      list(APPEND copied "${CMAKE_BINARY_DIR}/cora/${file}")
+    endif()
+  endforeach()
   # building the module alone (a target of the tests, `--target _cora`) also copies the files:
   # build/cora with the module and without __init__.py is a namespace package, and `import cora`
   # then has no `cora.__file__` and none of the names (#482)

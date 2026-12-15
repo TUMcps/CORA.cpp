@@ -1,6 +1,4 @@
-// example_neural_network_train_04_optimizers - the optimizer options of CORA: SGD, Adam, the
-//
-// learning rate's decay and the gradient clipping
+// example_neural_network_train_04_optimizers - CORA's optimizers: SGD, Adam, decay and clipping
 //
 // CORA's nnSGDOptimizer and nnAdamOptimizer are torch's SGD and Adam with CORA's hyperparameters
 // (OptimizerOptions): the learning rate, the momentum or the moment decays, the weight decay lambda

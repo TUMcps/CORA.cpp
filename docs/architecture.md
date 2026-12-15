@@ -138,6 +138,26 @@ MCP server, reads as easily as a person reads `cora.help`.
 - The guide for AI assistants, `AGENTS.md`, is generated from `help_json` by
   `scripts/gen_agents_guide.py` and ships with the package and the installation;
   `tests/python/test_agents_guide.py` fails when it is stale.
+- The MCP server (`include/cora/global/mcp.h`, `src/global/mcp/`) gives all of this to an AI
+  assistant over the Model Context Protocol: JSON-RPC 2.0 on stdio, one message per line, built on
+  `cora::Json`. One implementation, in C++, so that a C++-only installation has it; Python binds the
+  same `cora::mcp::Server` (`cora.mcp`), so both languages serve the same tools, replies and texts
+  (`tests/python/test_mcp.py` compares them). Its tools: `search` (the names of help with summary,
+  guarantee and differentiability), `help` (`help_json`), `guide` (`AGENTS.md`), `examples`
+  (`examples/index.md`, generated from the first line of each example by
+  `scripts/gen_examples_index.py`, `--check` in CI, and the sources) and `run` (a Python snippet in
+  a subprocess with a time and a memory limit, the messages of `CORA_OUTPUT=json` as records; no C++
+  interpreter). The program `cora-mcp` (CMake: `<build>/bin`, `<prefix>/bin`, its data in
+  `share/cora`) and the command `cora-mcp` of the wheel (its data in the package) run it; in a
+  client's settings: `{"command": "cora-mcp"}`, or `{"command": "cora-mcp", "args": ["--python",
+  "/path/to/python"]}` for the Python of `run`.
+- Live objects: `cora::mcp::serve({{"Z", Z}, {"sys", sys}})` in a C++ program and
+  `cora.mcp.serve()` in Python (the CORA objects among the caller's globals) serve the same tools
+  plus `objects` (name, class, header) and `inspect` (the plain block and the JSON of one object),
+  and block on stdio until the client closes stdin; the client starts the program or script
+  (`{"command": "python", "args": ["script.py"]}`). `cora.mcp.serve(allow_eval=True)` adds `eval`,
+  code run in that namespace, off unless asked for. While serving, what the library or Python
+  prints goes to stderr, never into the protocol.
 
 **One registry for the binary operations.** plus, intersect (CORA's `and`), unite (`or`),
 convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of both operands.
