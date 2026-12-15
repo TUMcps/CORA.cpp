@@ -30,6 +30,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -38,6 +39,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -60,6 +62,10 @@ class ConPolyZono {
 
     /// The set of a constrained zonotope of CORA.cpp.
     static ConPolyZono from_con_zonotope(const cora::sets::ConZonotope &cz);
+
+    /// The set of the Taylor models, one per coordinate (`taylm.conPolyZono`): their polynomial
+    /// zonotope without rows.
+    static ConPolyZono from_taylm(const std::vector<Taylm> &T);
 
     /// The set {0} and the empty set of n dimensions.
     static ConPolyZono origin(int64_t n);
@@ -107,6 +113,14 @@ class ConPolyZono {
 
     /// The constrained polynomial zonotope reduced to at most the given order of generators.
     ConPolyZono reduce(int order) const;
+
+    /// CORA.cpp's quad_map (`conPolyZono.quadMap`, at nearest): the matrices Q of the n x n forms.
+    ConPolyZono quad_map(const std::vector<Tensor> &Q) const;
+
+    /// CORA.cpp's rescale (`conPolyZono.rescale`, at nearest) on the contracted domain D of the
+    /// factors (CORA.cpp's contractor result, one interval per identifier in their order); without
+    /// rows D may be left out.
+    ConPolyZono rescale(const std::optional<Interval> &D) const;
 
     /// The halves of the interval I along coordinate dim, intersected with the set (splitWith).
     std::pair<ConPolyZono, ConPolyZono> split(int64_t dim, const Interval &I) const;

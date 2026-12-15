@@ -991,24 +991,25 @@ error interval.
 
 ## The rest of the polynomial zonotopes (PR "polyzono-rest-46", part of #46)
 
-CORALean has float or bound definitions of the rows below; the oracle (tag `20261215`, version
-`b244833c2`) serves none of them, so CORA.cpp tests them by their properties (the result contains
-random points of the set, the identities hold at sample factors). Each is oracle debt until served.
+The oracle (tag `oracle-20261215-6b1de9859`) now serves `polyZonotope/conPolyZono`,
+`polyZonotope/taylm`, `taylm/polyZonotope`, `taylm/conPolyZono`, `polyZonotope/split`,
+`conPolyZono/quadMap` and `conPolyZono/rescale`; they are `oracle` rows (bit for bit at `nearest`,
+`test_lean_poly_zonotope_split`, `test_lean_taylm_poly_zonotope`,
+`test_lean_con_poly_zono_quad_rescale`). `rescale` takes the contracted domain of CORA.cpp's
+`priv_contract_poly` in the request. The rows below have a CORALean float or bound definition that
+the oracle does not serve (and CORALean's reason); CORA.cpp tests them by their properties (the
+result contains random points of the set, the identities hold at sample factors). Each is oracle
+debt until served.
 
-| row | CORALean definition | request fields | reply | CORA.cpp's side |
+| row | CORALean definition | request fields | reply | why it is not served |
 |---|---|---|---|---|
-| `polyZonotope/conPolyZono` | `PolyZonotope.conPolyZono` (float) | `pZ` | `cPZ` | no constraint row, the factors kept |
-| `polyZonotope/taylm`, `taylm/polyZonotope`, `taylm/conPolyZono` | `PolyZonotope.taylm`, `Taylm.polyZonotope`, `Taylm.conPolyZono` (float) | `pZ`; a list of models | list of models; `pZ`, `cPZ` | variables: the factors, then one per independent generator; back on identifiers `1..k`, the remainder as an independent generator per coordinate |
-| `polyZonotope/split` | `PolyZonotope.split` (float) | `pZ`, `dim` | two `pZ` | the halves of the box enclosure (`Zonotope::split`), not CORA's `methC` parallelotope |
-| `polyZonotope/containsPointSet` | `PolyZonotope.containsPointSet` (float) | `pZ`, `points`, `splits`, `order` | `res` | the union of the reduced zonotopes of the split pieces only (CORA also unions the zonotope of the whole set) |
-| `polyZonotope/addedTermsHessian` | `PolyZonotope.addedTermsHessian` (float) | `pZ`, `id_diff`, `id_param`, a point | the Hessian at the point | `tensor::Expr` entries; a request at points would compare them |
-| `polyZonotope/polytope` | `PolyZonotope.hPolytope`, `vPolytope` (bound) | `pZ` (and directions) | `P` | the hull of the corner images after the exponents >= 2 are boxed; the template form bounds by splitting |
-| `polyZonotope/ellipsoid` | `PolyZonotope.ellipsoid` (bound) | `pZ`, `method` | `E` | CORA's frame (principal axes, interval in them) with an upper bound of the quadratic form by the method |
-| `conPolyZono/conZonotope` | `ConPolyZono.conZonotope` (bound) | `cPZ`, `method` | `cZ` | `extend`, `linearize` and their intersection, after `rescale` |
-| `conPolyZono/polytope` | `ConPolyZono.hPolytope`, `vPolytope` (bound) | `cPZ` | `P` | the polytope of `conZonotope` |
-| `conPolyZono/ellipsoid` | `ConPolyZono.ellipsoid` (bound) | `cPZ`, `method` | `E` | the frame from the constrained interval, the bound without the constraints |
-| `conPolyZono/quadMap` | `ConPolyZono.quadMap` (float) | `cPZ`, `Q` | `cPZ` | `PolyZonotope::quad_map` of the polynomial part (CORA.cpp's order, `quadMapCora`), the constraints kept |
-| `conPolyZono/rescale` | `ConPolyZono.rescale` (float) | `cPZ`, `method` | `cPZ` | the contraction `priv_contract_poly`, then `get_subset` factor by factor and `compact` |
+| `polyZonotope/containsPointSet` | `PolyZonotope.containsPointSet` (float) | `pZ`, `points`, `splits`, `order` | `res` | CORA's `contains(..., 'exact')` of every reduced zonotope is a halfspace test with a tolerance |
+| `polyZonotope/addedTermsHessian` | `PolyZonotope.addedTermsHessian` (float) | `pZ`, `id_diff`, `id_param`, a point | the Hessian at the point | CORA.cpp's `tensor::Expr` derivatives are evaluated in their own order |
+| `polyZonotope/polytope` | `PolyZonotope.hPolytope`, `vPolytope` (bound) | `pZ` (and directions) | `P` | the corner hull and the template form bound by sampled extreme points |
+| `polyZonotope/ellipsoid` | `PolyZonotope.ellipsoid` (bound) | `pZ`, `method` | `E` | CORA's frame is an eigendecomposition (principal axes) |
+| `conPolyZono/conZonotope` | `ConPolyZono.conZonotope` (bound) | `cPZ`, `method` | `cZ` | the contractor forms (`extend`, `linearize`) are not yet in CORALean's order |
+| `conPolyZono/polytope` | `ConPolyZono.hPolytope`, `vPolytope` (bound) | `cPZ` | `P` | the polytope of `conZonotope`, sampled extreme points |
+| `conPolyZono/ellipsoid` | `ConPolyZono.ellipsoid` (bound) | `cPZ`, `method` | `E` | the frame is an eigendecomposition |
 
 `polyZonotope/approxVolumeRatio` has no CORALean definition: CORA.cpp's is `ported` (a heuristic
 with no guarantee about the set).

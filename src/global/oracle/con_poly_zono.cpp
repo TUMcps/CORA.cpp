@@ -26,6 +26,7 @@
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
@@ -34,6 +35,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -118,6 +120,14 @@ ConPolyZono ConPolyZono::from_con_zonotope(const cora::sets::ConZonotope &cz) {
     return of_reply(ask("conPolyZono.ofConZonotope", {{"cZ", ConZonotope(cz)}}));
 }
 
+ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {
+    Json list = Json::array();
+    for (const Taylm &t : T) {
+        list.push(t.to_json());
+    }
+    return of_reply(ask("taylm.conPolyZono", {{"T", Wire(std::move(list), cora::lean::dtype())}}));
+}
+
 ConPolyZono ConPolyZono::origin(int64_t n) {
     return of_reply(ask("conPolyZono.origin", {{"n", n}}));
 }
@@ -181,6 +191,18 @@ ConPolyZono ConPolyZono::compact() const {
 ConPolyZono ConPolyZono::reduce(int order) const {
     return of_reply(ask("conPolyZono.reduce",
                         {{"cPZ", Wire(json_, dtype_)}, {"order", order}, {"method", "girard"}}));
+}
+
+// the quadratic forms, and the rescaling on the contracted domain
+ConPolyZono ConPolyZono::quad_map(const std::vector<Tensor> &Q) const {
+    return of_reply(ask("conPolyZono.quadMap", {{"cPZ", Wire(json_, dtype_)}, {"Q", Q}}));
+}
+
+ConPolyZono ConPolyZono::rescale(const std::optional<Interval> &D) const {
+    if (!D) {
+        return of_reply(ask("conPolyZono.rescale", {{"cPZ", Wire(json_, dtype_)}}));
+    }
+    return of_reply(ask("conPolyZono.rescale", {{"cPZ", Wire(json_, dtype_)}, {"D", *D}}));
 }
 
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t dim, const Interval &I) const {
