@@ -139,7 +139,7 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
         const Taylm den = aux_eval(v.b, x, memo);
         const auto r = den.bounds();
         // a divisor that is a nonzero constant is a product with its inverse
-        if (den.coefficients().size() <= 1 && r[0] == r[1] && r[0] != 0.0) {
+        if (den.get_coef().size() <= 1 && r[0] == r[1] && r[0] != 0.0) {
             out = aux_eval(v.a, x, memo).times(1.0 / r[0]);
         } else {
             out = aux_range_op(v, aux_eval(v.a, x, memo), &den);

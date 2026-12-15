@@ -272,6 +272,25 @@ the remainder bit for bit. CORA.cpp truncates a product at the first model's ord
 larger one; the op takes the order, so it serves both. The wire form has no -0, so the test's cases
 have none.
 
+**Taylor models, oracle debt (PR "taylm-46", #46):** CORALean has float definitions of the
+elementary functions, the quotient, `sum`, `prod`, `det`, `trace`, `reexpand`, the bounding methods
+and `interval`'s conversion of an interval (`Taylm/Float/Operations/`, `Conversion/`), but the pinned
+oracle (`oracle-20261203-d9ea56e6d`) serves only the ops above, so the rows are `property`
+(sampled enclosure). CORALean's functions are their own float algorithm: `Taylm.compose` sums the
+powers `(T - c)^k` (each by `powBinary`) scaled by the outward-rounded coefficient intervals and adds
+the bound `D B^(N+1)/(N+1)!` with `B = max |range(T) - c|`, where CORA and CORA.cpp take the range of
+`(T - c)^(N+1)` at the order 2N; CORA.cpp's coefficients come from closed forms and recurrences
+(`priv_taylor_coefficients`). A bit-exact test needs ops that follow CORA.cpp's steps:
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `taylm.sin`, `cos`, `tan`, `exp`, `log`, `sqrt`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh` | `Taylm.sin`, ... (`Sin.lean`, `Taylor.lean`, `Compose.lean`); a variant with CORA.cpp's series (repeated products of `T - c`, coefficients at `c`) and remainder (the coefficient `N + 1` over the hull times `B((T - c)^(N+1))` at order 2N) | the model `T` | the model |
+| `taylm.rdivide` (and `mrdivide`) | `Taylm.rdivide`, `Taylm.inv` | `T`, `S` (a model or a number `s`) | the model |
+| `taylm.sum`, `prod`, `det`, `trace` | `Taylm.sum`, `prod`, `det`, `trace` | a list or the rows of a matrix of models | the model |
+| `taylm.reexpand` | `Taylm.reexpand` (`Reexpand.lean`) | `T`, `I` (a box inside `[-1, 1]^k`) | the model |
+| `taylm.interval` with `method` | `Taylm.optBnb`, `optBnbAdv`, `optLinQuad` (proved only), `optBernstein` | `T`, `method`, `eps` | `[lo, hi]` |
+| `affine.affine` | `Interval.taylm` at order 1 | `I` | the models |
+
 CORALean has float definitions of the level-set queries; the oracle serves none of them, so the
 coverage rows of `contSet/levelSet` are oracle debt. CORALean has no float `tightenDomain` (only the
 `linear` contractor, real layer), and none of its level-set definitions evaluates an `Expr`: the

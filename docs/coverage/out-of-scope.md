@@ -19,6 +19,11 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/polyZonotope/deleteZeros` | deprecated in CORA: replaced by compact(pZ,'zeros') |
 | `contSet/zonotope/deleteZeros` | deprecated in CORA: replaced by compact(Z,'zeros') |
 | `contSet/zonotope/deleteAligned` | deprecated in CORA: replaced by compact(Z,'aligned') |
+| `contSet/taylm/isemptyobject` | MATLAB plumbing of the `taylm` object array: a Taylm is one scalar model, never an empty object |
+| `contSet/taylm/set` | sets the MATLAB properties `max_order`, `opt_method`, `eps` and `tolerance` of the object: a Taylm keeps only its order, fixed at construction, and the bounding method and its precision are arguments of `interval` |
+| `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |
+| `contSet/taylm/subsasgn` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
+| `contSet/taylm/subsref` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
 | `nn/layers/instantiateFromString` | MATLAB string-to-layer dispatch for the legacy constructors; CORA.cpp builds the layer classes directly (and the Python front end lowers networks through `cora.OnnxNetwork.load`) |
 | `nn/layers/nnActLayerFromHandle` | activation layer from a MATLAB function handle: its derivatives come from MATLAB symbolic differentiation of the handle, which CORA.cpp does not have; CORA.cpp has the activations it is used for as their own layers (`Activation::sin`, `Activation::cos`, and the GroupSort layer) |
 | `nn/layers/nnGCNLayer` | graph-neural-network layer on MATLAB graph objects: CORA.cpp ports no GNN |

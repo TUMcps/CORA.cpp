@@ -18,6 +18,7 @@
 //           x = Taylm::from_zonotope(Z, max_order);
 //           x = Taylm::from_zonotope_and_box(Z, U);
 //           x = Taylm::from_zonotope_and_box(Z, U, max_order);
+//           x = Taylm::affine(I);
 //
 // Inputs:
 //           c - the constant value
@@ -36,7 +37,7 @@
 //           x - one model per coordinate: the center and the radius times a variable for an
 //             interval (one variable per coordinate), the center and the generators times their
 //             variables for a zonotope (one variable per generator); with U, the models of Z
-//             followed by those of U over the p + m variables
+//             followed by those of U over the p + m variables; of order 1 for affine
 //
 // See also: evaluate, interval
 //

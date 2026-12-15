@@ -61,7 +61,7 @@ Wire aux_wire(const Taylm &T) { return {T.to_json(), dtype()}; }
 
 Taylm::Taylm(const cora::sets::Taylm &T)
     : vars_(T.num_vars()), max_order_(T.max_order()),
-      terms_(T.coefficients().begin(), T.coefficients().end()), rem_(T.remainder()) {}
+      terms_(T.get_coef().begin(), T.get_coef().end()), rem_(T.remainder()) {}
 
 Json Taylm::to_json() const {
     // each term as its coefficient's text and its exponents

@@ -63,8 +63,8 @@ changed, and the reasons are listed below.
   `reduce_adaptive`, `reduce_pca` and `reduce_under_approx` stay separate names because their
   arguments are not a method of one signature (CORA's `reduce(Z, 'adaptive', ...)`).
 - **`norm`:** `norm(Tensor::Norm type, method)` on every class; Python takes 1, 2, inf or 'fro'.
-- **Python-only names:** `Interval.power_of` and `rdivide_of` (the static two-interval forms of
-  `power` and `rdivide`) and `Polytope.center_by` (C++ `center(method)`, as `center` is a property)
+- **Python-only names:** `Interval.power_of`, `rdivide_of` and `Taylm.rdivide_of` (the static
+  forms of `power` and `rdivide` with the operand first) and `Polytope.center_by` (C++ `center(method)`, as `center` is a property)
   are kept; a polynomial zonotope's `c`, `G`, `GI`, `E` and `id` are aliases of `center`,
   `generators`, `independent_generators`, `exponents` and `ids`.
 - **Conversions:** one spelling per arrow, the constructor of the target, `Zonotope(P, method)`,
@@ -297,7 +297,10 @@ changed, and the reasons are listed below.
 | `transition(guard, reset, target)` | `Transition(guard, reset, target)` (0-based target) | `cora.dynamics.Transition(guard, reset, target)` |
 | `levelSet(eq, vars, compOp)`, `levelSet.empty(n)`, `levelSet.Inf(n)` | `LevelSet(eq, n, ops)` (`eq` an `Expr` of the states), `LevelSet::empty(n)`, `LevelSet::inf(n)` | - |
 | `contains_(ls, S)`, `isIntersecting_(ls, S)`, `tightenDomain(ls, I, type)`, `not(ls)`, `splitEquality(ls)` | `ls.contains(S, tol)`, `ls.is_intersecting(S, tol)`, `ls.tighten_domain(I, type)`, `ls.complement()`, `ls.split_equality()` | - |
-| `taylm(I)`, `taylm(Z)`, `interval(tay)` | `Taylm::from_interval(I)`, `Taylm::from_zonotope(Z)`, `t.bounds()`, `t.interval()` | - |
+| `taylm(I)`, `taylm(Z)`, `interval(tay)`, `interval(tay, 'bnb')` | `Taylm::from_interval(I)`, `Taylm::from_zonotope(Z)`, `t.bounds()`, `t.interval()`, `t.interval("bnb", eps)` (the methods `optBnb`, `optBnbAdv`, `optLinQuad`, `optBernstein` are the `method` of `interval`) | `cora.sets.Taylm.from_interval(I)`, `t.bounds()`, `t.interval(method="bnb", eps=...)` |
+| `getCoef(tay)`, `getRem(tay)`, `getSyms(tay)` | `t.get_coef()` (the coefficient of every monomial), `t.remainder()`, `t.get_syms()` (an `Expr` of the variables) | `t.get_coef()` (a dict), `t.remainder` (a pair), `t.get_syms()` |
+| `sum(T)`, `prod(T)`, `det(T)`, `trace(T)` of an array of `taylm` | `Taylm::sum(list)`, `Taylm::prod(list)`, `Taylm::det(rows)`, `Taylm::trace(rows)` | the same, with lists |
+| `affine(lb, ub)` | `Taylm::affine(I)` (the models of order 1) | `cora.sets.Taylm.affine(I)` |
 | `funHan(x)`, `ls.der.grad` | `ls.fun_han(x)`, `ls.gradient(i, j)` | - |
 | `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.dynamics.Location(name, inv, trans, flow, c)` |
 | `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.dynamics.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |

@@ -8,6 +8,8 @@
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@taylm/taylm.m
 // CORA: contSet/@taylm/dim.m
+// CORA: contSet/@taylm/getCoef.m
+// CORA: contSet/@taylm/getRem.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -65,11 +67,14 @@ int main() {
         // a constant and a range
         check(Taylm::constant(2.5, 3).bounds()[0] == 2.5, b + ": a constant");
         const Taylm r = Taylm::from_range(-1.0, 3.0, 1);
-        check(close(r.bounds()[0], -1.0) && close(r.bounds()[1], 3.0) &&
-                  r.coefficients().size() == 1,
+        check(close(r.bounds()[0], -1.0) && close(r.bounds()[1], 3.0) && r.get_coef().size() == 1,
               b + ": a range keeps the midpoint and a remainder");
         check(close(x[0].interval().inf(), {1.0}) && close(x[0].interval().sup(), {3.0}),
               b + ": interval()");
+        // the coefficients by monomial and the remainder
+        check(close(x[0].get_coef().at({0, 0}), 2.0) && close(x[0].get_coef().at({1, 0}), 1.0),
+              b + ": get_coef: the center and the radius of the coordinate");
+        check(r.remainder()[0] == -2.0 && r.remainder()[1] == 2.0, b + ": remainder");
     });
     check(test::raises([] { Taylm::from_interval(Interval(vec({0.0}), vec({1e308 * 10}))); },
                        Error::wrong_value),

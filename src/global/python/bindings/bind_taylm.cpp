@@ -31,6 +31,21 @@ auto aux_bounds(const Taylm &t) {
     return std::make_pair(b[0], b[1]);
 }
 
+/// Taylm `remainder` for Python: the pair (lo, hi).
+auto aux_remainder(const Taylm &t) {
+    const auto r = t.remainder();
+    return std::make_pair(r[0], r[1]);
+}
+
+/// Taylm `get_coef` for Python: a dict from the exponent tuples to the coefficients.
+py::dict aux_get_coef(const Taylm &t) {
+    py::dict out;
+    for (const auto &[m, c] : t.get_coef()) {
+        out[py::tuple(py::cast(m))] = c;
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -52,22 +67,35 @@ void bind_taylm(py::module_ &m) {
     // Basic ---------------------------------------------------------------------------------------
 
     cls.def_property_readonly("num_vars", &Taylm::num_vars, docs::Taylm_num_vars)
-        .def_property_readonly("max_order", &Taylm::max_order, docs::Taylm_max_order);
+        .def_property_readonly("max_order", &Taylm::max_order, docs::Taylm_max_order)
+        .def("get_coef", &aux_get_coef, docs::Taylm_get_coef)
+        .def_property_readonly("remainder", &aux_remainder, docs::Taylm_remainder);
 
 
     // Conversions ---------------------------------------------------------------------------------
 
     cls.def("bounds", &aux_bounds, docs::Taylm_bounds)
-        .def("interval", &Taylm::interval, docs::Taylm_interval);
+        .def("interval", &Taylm::interval, py::arg("method") = "int",
+             py::arg("eps") = Taylm::kDefaultEps, docs::Taylm_interval);
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def_static("evaluate", &Taylm::evaluate, py::arg("f"), py::arg("x"), docs::Taylm_evaluate)
+    cls.def("acos", &Taylm::acos, docs::Taylm_acos)
+        .def_static("affine", &Taylm::affine, py::arg("I"), docs::Taylm_affine)
+        .def("asin", &Taylm::asin, docs::Taylm_asin)
+        .def("atan", &Taylm::atan, docs::Taylm_atan)
+        .def("cos", &Taylm::cos, docs::Taylm_cos)
+        .def("cosh", &Taylm::cosh, docs::Taylm_cosh)
+        .def_static("det", &Taylm::det, py::arg("A"), docs::Taylm_det)
+        .def_static("evaluate", &Taylm::evaluate, py::arg("f"), py::arg("x"), docs::Taylm_evaluate)
+        .def("exp", &Taylm::exp, docs::Taylm_exp)
         .def_static("from_interval", &Taylm::from_interval, py::arg("I"),
                     py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_interval)
         .def_static("from_zonotope", &Taylm::from_zonotope, py::arg("Z"),
                     py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_zonotope)
+        .def("get_syms", &Taylm::get_syms, docs::Taylm_get_syms)
+        .def("log", &Taylm::log, docs::Taylm_log)
         .def("plus", py::overload_cast<const Taylm &>(&Taylm::plus, py::const_), py::arg("S"),
              docs::Taylm_plus)
         .def("plus", py::overload_cast<double>(&Taylm::plus, py::const_), py::arg("s"),
@@ -86,13 +114,31 @@ void bind_taylm(py::module_ &m) {
         .def("__neg__", [](const Taylm &a) { return -a; })
         .def("power", &Taylm::power, py::arg("n"), docs::Taylm_power)
         .def("__pow__", &Taylm::power, py::arg("n"))
+        .def_static("prod", &Taylm::prod, py::arg("T"), docs::Taylm_prod)
+        .def("rdivide", py::overload_cast<const Taylm &>(&Taylm::rdivide, py::const_), py::arg("S"),
+             docs::Taylm_rdivide)
+        .def("rdivide", py::overload_cast<double>(&Taylm::rdivide, py::const_), py::arg("s"),
+             docs::Taylm_rdivide_2)
+        .def_static("rdivide_of", py::overload_cast<double, const Taylm &>(&Taylm::rdivide),
+                    py::arg("s"), py::arg("S"), docs::Taylm_rdivide_3)
+        .def("__truediv__", [](const Taylm &a, const Taylm &b) { return a / b; })
+        .def("__truediv__", [](const Taylm &a, double s) { return a / s; })
+        .def("__rtruediv__", [](const Taylm &a, double s) { return s / a; })
+        .def("reexpand", &Taylm::reexpand, py::arg("I"), docs::Taylm_reexpand)
+        .def("sin", &Taylm::sin, docs::Taylm_sin)
+        .def("sinh", &Taylm::sinh, docs::Taylm_sinh)
+        .def("sqrt", &Taylm::sqrt, docs::Taylm_sqrt)
+        .def_static("sum", &Taylm::sum, py::arg("T"), docs::Taylm_sum)
+        .def("tan", &Taylm::tan, docs::Taylm_tan)
+        .def("tanh", &Taylm::tanh, docs::Taylm_tanh)
         .def("times", py::overload_cast<const Taylm &>(&Taylm::times, py::const_), py::arg("S"),
              docs::Taylm_times)
         .def("times", py::overload_cast<double>(&Taylm::times, py::const_), py::arg("s"),
              docs::Taylm_times_2)
         .def("__mul__", [](const Taylm &a, const Taylm &b) { return a * b; })
         .def("__mul__", [](const Taylm &a, double s) { return a.times(s); })
-        .def("__rmul__", [](const Taylm &a, double s) { return a.times(s); });
+        .def("__rmul__", [](const Taylm &a, double s) { return a.times(s); })
+        .def_static("trace", &Taylm::trace, py::arg("A"), docs::Taylm_trace);
 }
 
 // NOLINTEND(backend,clones)
