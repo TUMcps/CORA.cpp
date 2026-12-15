@@ -21,6 +21,7 @@
 #include <cstddef>
 #include <iostream>
 #include <regex>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -78,15 +79,27 @@ void a_function() {
     check(help_json("zonotope/reduce")["spelled"].text == "zonotope/reduce", "another spelling");
 }
 
+/// The input of a page by its name (the order of Inputs is the docstring's).
+const Json &aux_input(const Json &page, const std::string &name) {
+    for (const Json &input : page["inputs"].items) {
+        if (input["name"].text == name) {
+            return input;
+        }
+    }
+    throw std::runtime_error("no input " + name);
+}
+
 /// An operation with an argument with choices: the registry's entries with their options.
 void choices_and_entries() {
     const Json j = help_json("LinearSys.reach");
     const Json &alg = j["choices"]["alg"];
     check(alg.size() >= 5 && alg[0].find("options") != nullptr, "the algorithms of reach");
-    check(j["inputs"][1]["fields"][0]["name"].text == "initial_set", "the fields of an input");
-    check(j["inputs"][2]["values"][0]["value"].text == "alg::Standard", "the values of an input");
+    check(aux_input(j, "problem")["fields"][0]["name"].text == "initial_set",
+          "the fields of an input");
+    check(aux_input(j, "alg")["values"][0]["value"].text == "alg::Standard",
+          "the values of an input");
     const Json py = help_json("LinearSys.reach", "", "", Language::python);
-    check(py["inputs"][2]["values"][0]["value"].text == "alg.Standard", "a value in Python");
+    check(aux_input(py, "alg")["values"][0]["value"].text == "alg.Standard", "a value in Python");
     // one table, one entry
     const Json table = help_json("LinearSys.reach", "alg");
     check(table["kind"].text == "choices" && table["entries"].size() == alg.size(), "a table");
