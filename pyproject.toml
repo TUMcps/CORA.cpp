@@ -19,13 +19,13 @@ dynamic = ["version"]
 description = "CORA++: fast and learnable reachability analysis, in C++ and Python"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Tobias Ladner" }, { name = "Matthias Althoff" }]
 keywords = ["reachability analysis", "set-based computing", "verification", "neural networks", "zonotopes"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
