@@ -16,6 +16,7 @@
 // ORACLE: contSet/@taylm/tan.m
 // ORACLE: contSet/@taylm/exp.m
 // ORACLE: contSet/@taylm/log.m
+// ORACLE: contSet/@taylm/sqrt.m
 // ORACLE: contSet/@taylm/asin.m
 // ORACLE: contSet/@taylm/acos.m
 // ORACLE: contSet/@taylm/atan.m
@@ -141,6 +142,7 @@ std::vector<Function> aux_functions() {
         {"tan", [](const Model &T) { return T.tan(); }, -1, 1, 0.4, 1, 2},
         {"exp", [](const Model &T) { return T.exp(); }, -2, 2, 0.8, 0, 0},
         {"log", [](const Model &T) { return T.log(); }, 0.5, 3, 0.4, -1, 1},
+        {"sqrt", [](const Model &T) { return T.sqrt(); }, 0.5, 3, 0.4, -1, 1},
         {"asin", [](const Model &T) { return T.asin(); }, -0.6, 0.6, 0.35, 0.5, 1.5},
         {"acos", [](const Model &T) { return T.acos(); }, -0.6, 0.6, 0.35, 0.5, 1.5},
         {"atan", [](const Model &T) { return T.atan(); }, -2, 2, 0.8, 0, 0},

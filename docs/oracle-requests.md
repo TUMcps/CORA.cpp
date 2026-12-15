@@ -280,12 +280,15 @@ order (`Taylm.elemLagrange`, `rdivideLagrange`, `sumMerged`, `prodMerged`, `trac
 `test_lean_taylm_functions` compares every term and the remainder bit for bit, the refused cases
 included; the property tests of the enclosure stay.
 
+Since `oracle-20261215-d56273a2a` (CORALean !995) it also serves `taylm.sqrt` at `nearest` only (`Taylm.step_sqrtCoef`,
+CORA.cpp's `aux_sqrt`: `C(1/2, k) sqrt(x) / x^k` with `x^k` a running product; the domain check is
+`h0 > 0`); `test_lean_taylm_functions` compares it with the other functions, the refused model included.
+
 **Taylor models, oracle debt (#46):** these rows stay `property` (sampled enclosure), and what
 CORALean needs for each is:
 
 | op (proposed) | CORALean definition | request fields | reply | why not served |
 |---|---|---|---|---|
-| `taylm.sqrt` | `Taylm.elemLagrange` with `TaylorFunction.sqrt` | the model `T` | the model | mirrorable now: CORA.cpp's coefficient `C(1/2, k) x^(1/2 - k)` is `sqrt(x) / x^k` with `x^k` the repeated product `((x x) x) ...` (`priv_taylor_coefficients`, no `std::pow`: correctly rounded operations only); the CORALean op is still to be added |
 | `taylm.reexpand` | `Taylm.reexpand` (`Reexpand.lean`) | `T`, `I` (a box inside `[-1, 1]^k`) | the model | `std::pow` of the box's centers and radii: libm's `pow` is not correctly rounded |
 | `taylm.interval` with `method` | `Taylm.optBnb`, `optBnbAdv`, `optLinQuad` (proved only), `optBernstein` | `T`, `method`, `eps` | `[lo, hi]` | CORA.cpp's bounding loops are not yet formalized in its order; `bnb` also takes `std::pow` |
 
@@ -1039,30 +1042,20 @@ The active-set program of `"frob"` and k-means have no CORALean definition (CORA
 
 `ProbZonotope` composes a `Zonotope` (the means) and the covariance `Sigma` as a matrix, with
 `gamma`; CORALean's float `ProbZonotope` (`src/CORALean/ContSet/ProbZonotope/Float/`) keeps the
-covariance as an interval matrix. The oracle serves no `probZonotope` op yet, so the rows below are
-oracle debt and their tests are property tests. CORALean's float definitions are sound outer
-bounds, rounded up: the confidence radius is `m sqrt(n Sigma_ii)` per coordinate, `max` bounds the
-least eigenvalue by Gershgorin, `enclose` maps by an interval enclosure of `e^{Ar}`. CORA.cpp
-follows CORA: the generators are the eigen square root of `Sigma` (`generators`), the density peak
-its determinant. A bit-exact test needs nearest-rounded definitions in these steps, or a test that
-compares by containment (the CORALean set must enclose CORA.cpp's).
+covariance as an interval matrix. Since `oracle-20261215-d56273a2a` (CORALean !995; op class `probZonotope`,
+operand `{"Z", "cov"}`) the oracle serves the constructor (the generators one per column), `plus`,
+`mtimes`, `abs`, `project`, `reduce`, `mean`, `sigma` and `representsa`, bit for bit at `nearest`
+(`test_lean_prob_zonotope`), and `zonotope`, `interval`, `sup`, `max`, `vertices` and `polytope` as
+outer bounds at every dtype, which CORA.cpp's answer lies inside at `binary64`
+(`test_lean_prob_zonotope_enclosure`: CORALean's radius is `m sqrt(n Sigma_ii)` per coordinate,
+CORA.cpp's takes the eigenvectors of `Sigma`). The oracle has no op for `from_covariance`.
 
-| op (proposed) | CORALean definition (`Float/Operations/`) | request fields | reply |
-|---|---|---|---|
-| `probZonotope.probZonotope` | `ProbZonotope.ofGenerators` (`Basic.lean`) | `Z` (zonotope), `g` (matrix, generators as columns) | `Z`, `cov` (matrix) |
-| `probZonotope.plus` | `ProbZonotope.plus` (`Basic.lean`) | `P`, `P2` | `Z`, `cov` |
-| `probZonotope.mtimes` | `ProbZonotope.mtimes` (`Basic.lean`) | `M` (matrix), `P` | `Z`, `cov` |
-| `probZonotope.abs` | `ProbZonotope.abs` (`Basic.lean`) | `P` | `Z`, `cov` |
-| `probZonotope.project` | `ProbZonotope.project` (`Basic.lean`) | `P`, `dims` (0-based) | `Z`, `cov` |
-| `probZonotope.reduce` | `ProbZonotope.reduceGirard` (`Basic.lean`) | `P`, `order` | `Z`, `cov` |
-| `probZonotope.polytope`, `vertices_` | `ProbZonotope.vPolytope` (`Basic.lean`) | `P` | `V` (the vertices of the means) |
-| `probZonotope.zonotope` | `ProbZonotope.zonotope` (`Basic.lean`) | `P`, `m` | `Z` |
-| `probZonotope.interval` | `ProbZonotope.interval` (`Basic.lean`) | `P`, `m` | `inf`, `sup` |
-| `probZonotope.sup` | `ProbZonotope.sup` (`Basic.lean`) | `P`, `m` | `value` |
-| `probZonotope.max` | `ProbZonotope.max` (`Max.lean`) | `P`, `m` | `value` (or `null`) |
-| `probZonotope.enclose` | `ProbZonotope.enclose` (`Enclose.lean`) | `P`, `Ar` (matrix), `Rtrans` (vector) | `Z`, `cov` |
-| `probZonotope.representsa_` | `ProbZonotope.representsaEmptySet` (`RepresentsaEmptySet.lean`) | `P`, `type` | `value` |
-| `probZonotope.mean`, `sigma` | the fields `Z`, `cov` | `P` | `Z`, `cov` |
+The rows that stay oracle debt, with CORALean's reasons:
+
+| op (proposed) | CORALean definition (`Float/Operations/`) | request fields | reply | why not served |
+|---|---|---|---|---|
+| `probZonotope.generators`, `pyramid` | `PyramidOuter`, `PyramidNotGeProb` (proved, no float definition) | `P` (and `m`, `Q`) | the generators, the probability | they use `eigh` of `Sigma` (Eigen's iteration), which no float operation of CORALean computes |
+| `probZonotope.enclose` | `ProbZonotope.enclose` (`Enclose.lean`) | `P`, `Ar` (matrix), `Rtrans` (vector) | `Z`, `cov` | CORA.cpp maps the confidence set through `expm` (Eigen's Pade solve), CORALean's float `enclose` maps the means alone, so the two neither agree nor nest |
 
 `probReduce` is the identity in CORALean and CORA.cpp (out of scope, docs/coverage/out-of-scope.md).
 `pyramid` and `generators` have real definitions and theorems (`PyramidOuter`, `PyramidNotGeProb`)
