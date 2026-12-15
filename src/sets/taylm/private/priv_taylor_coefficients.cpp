@@ -5,7 +5,7 @@
 //
 //           sin, cos:    sin(x + k pi/2)/k!, cos(x + k pi/2)/k!     exp:   exp(x)/k!
 //           sinh, cosh:  sinh or cosh by the parity of k, over k!   log:   (-1)^(k+1)/(k x^k)
-//           sqrt:        C(1/2, k) x^(1/2 - k)                      1/x:   (-1)^k/x^(k+1)
+//           sqrt:        C(1/2, k) sqrt(x) / x^k                    1/x:   (-1)^k/x^(k+1)
 //           atan:        cos(t)^k sin(k (t + pi/2))/k, t = atan(x)
 //
 // tan, tanh and asin follow the recurrences of automatic differentiation in Taylor mode: k t_k =
@@ -160,15 +160,43 @@ Expr aux_trig(const Expr &x, int k, bool sine) {
     return sine ? sin(shifted) : cos(shifted);
 }
 
-/// The k-th derivative of x^p: p (p - 1) ... (p - k + 1) x^(p - k), an integer power where p is
-/// an integer (x may then be negative).
+/// The k-th derivative of x^p for an integer p: p (p - 1) ... (p - k + 1) x^(p - k), x may be
+/// negative; for the inverse and the logarithm.
 Expr aux_power(const Expr &x, int k, double p) {
     double c = 1.0;
     for (int i = 0; i < k; ++i) {
         c *= p - double(i);
     }
     const double e = p - double(k);
-    return c * (e == std::round(e) ? pow(x, int(e)) : pow(x, e));
+    return c * pow(x, int(e));
+}
+
+/// The coefficients of sqrt: the k-th derivative (1/2)(1/2 - 1)... sqrt(x) / x^k over k!, with x^k
+/// as the repeated product (((x x) x) ...): only correctly rounded operations. The function
+/// sqrt(x) / x^k is increasing for k = 0, decreasing for k >= 1, so its range is at the bounds.
+std::vector<Bounds> aux_sqrt(const Bounds &X, int n) {
+    // 1. the base of the power is positive (nonnegative for k = 0)
+    if (!(X.lo > 0 || (X.lo >= 0 && n == 0))) {
+        CORA_FAIL(Error::out_of_domain,
+                  "the square root takes a Taylor expansion over an interval that is not positive");
+    }
+    std::vector<Bounds> a;
+    double c = 1.0, factorial = 1.0, xk_lo = 1.0, xk_hi = 1.0;
+    for (int k = 0; k <= n; ++k) {
+        // 2. the factor C(1/2, k) k!, the k-th power of the bounds
+        if (k > 0) {
+            c *= 0.5 - double(k - 1);
+            factorial *= double(k);
+            xk_lo *= X.lo;
+            xk_hi *= X.hi;
+        }
+        // 3. the range of sqrt(x) / x^k over X
+        const Bounds range = k == 0 ? Bounds{std::sqrt(X.lo), std::sqrt(X.hi)}
+                                    : Bounds{std::sqrt(X.hi) / xk_hi, std::sqrt(X.lo) / xk_lo};
+        // 4. scaled by the factor, then by 1 / k!
+        a.push_back(aux_scale(aux_scale(range, c), 1.0 / factorial));
+    }
+    return a;
 }
 
 /// The coefficients of acos: those of asin with the sign changed, the range of acos first.
@@ -199,8 +227,6 @@ std::optional<Derivative> aux_derivative(TaylorFunction f) {
         return [](const Expr &x, int k) { return k % 2 == 0 ? cosh(x) : sinh(x); };
     case TaylorFunction::log:
         return [](const Expr &x, int k) { return k == 0 ? log(x) : aux_power(x, k - 1, -1.0); };
-    case TaylorFunction::sqrt:
-        return [](const Expr &x, int k) { return aux_power(x, k, 0.5); };
     case TaylorFunction::inverse:
         return [](const Expr &x, int k) { return aux_power(x, k, -1.0); };
     default:
@@ -217,6 +243,8 @@ std::vector<Bounds> aux_recurrence(TaylorFunction f, const Bounds &X, int n) {
         return aux_tan(X, n, -1.0);
     case TaylorFunction::atan:
         return aux_atan(X, n);
+    case TaylorFunction::sqrt:
+        return aux_sqrt(X, n);
     case TaylorFunction::asin:
         return aux_asin(X, n);
     case TaylorFunction::acos:

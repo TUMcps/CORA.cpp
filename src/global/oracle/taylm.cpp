@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
-// Last update:   24-November-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle's `taylm.*` ops
@@ -24,6 +24,7 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 
 #include <array>
@@ -51,6 +52,24 @@ std::array<double, 2> aux_read_interval(const Reply &reply) {
 
 /// The model as an operand.
 Wire aux_wire(const Taylm &T) { return {T.to_json(), dtype()}; }
+
+/// The models as an array operand.
+Wire aux_wire(const std::vector<Taylm> &T) {
+    Json list = Json::array();
+    for (const Taylm &t : T) {
+        list.push(t.to_json());
+    }
+    return {std::move(list), dtype()};
+}
+
+/// The matrix of models as an array of rows.
+Wire aux_wire(const std::vector<std::vector<Taylm>> &A) {
+    Json rows = Json::array();
+    for (const std::vector<Taylm> &row : A) {
+        rows.push(aux_wire(row).json);
+    }
+    return {std::move(rows), dtype()};
+}
 
 } // namespace
 
@@ -140,6 +159,53 @@ std::array<double, 2> Taylm::bounds() const {
     const Interval I = ask("taylm.interval", {{"T", aux_wire(*this)}}).get<Interval>("I");
     const auto [lo, hi] = I.gather();
     return {lo.data()[0], hi.data()[0]};
+}
+
+
+// The functions ------------------------------------------------------------------------------
+
+Taylm Taylm::function(const std::string &op) const {
+    return from_reply(ask(("taylm." + op).c_str(), {{"T", aux_wire(*this)}}));
+}
+
+Taylm Taylm::rdivide(const Taylm &Q, bool matrix) const {
+    return from_reply(ask(matrix ? "taylm.mrdivide" : "taylm.rdivide",
+                          {{"T", aux_wire(*this)}, {"Q", aux_wire(Q)}}));
+}
+Taylm Taylm::rdivide(double s, bool matrix) const {
+    return from_reply(
+        ask(matrix ? "taylm.mrdivide" : "taylm.rdivide", {{"T", aux_wire(*this)}, {"s", s}}));
+}
+Taylm Taylm::rdivide(double s, const Taylm &Q, bool matrix) {
+    return from_reply(
+        ask(matrix ? "taylm.mrdivide" : "taylm.rdivide", {{"s", s}, {"Q", aux_wire(Q)}}));
+}
+
+
+// The lists and matrices ---------------------------------------------------------------------
+
+Taylm Taylm::sum(const std::vector<Taylm> &T) {
+    return from_reply(ask("taylm.sum", {{"T", aux_wire(T)}}));
+}
+Taylm Taylm::prod(const std::vector<Taylm> &T) {
+    return from_reply(ask("taylm.prod", {{"T", aux_wire(T)}}));
+}
+Taylm Taylm::trace(const std::vector<std::vector<Taylm>> &A) {
+    return from_reply(ask("taylm.trace", {{"A", aux_wire(A)}}));
+}
+Taylm Taylm::det(const std::vector<std::vector<Taylm>> &A) {
+    return from_reply(ask("taylm.det", {{"A", aux_wire(A)}}));
+}
+
+
+// Affine arithmetic --------------------------------------------------------------------------
+
+std::vector<Taylm> Taylm::affine(const cora::sets::Interval &I) {
+    std::vector<Taylm> out;
+    for (const Reply &Y : ask("taylm.affine", {{"I", Interval(I)}}).list("Y")) {
+        out.push_back(from_model(Y));
+    }
+    return out;
 }
 
 

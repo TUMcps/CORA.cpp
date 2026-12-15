@@ -261,35 +261,33 @@ columns is added from the last column to the first, as CORALean's `compactGens`.
 
 ## Level sets and Taylor models (PR "nln-levelset-a")
 
-**Taylor models, served (bit-exactness batch "polyTaylm"):** the ops `taylm.plus`, `minus` (a model
-`Q` or a number `s`), `uminus`, `uplus`, `times` (a model `Q` at the order `maxOrder` of the request,
-or a number `s`), `power` (`k`) and `interval` follow CORA.cpp's `Taylm` (`Taylm.plusMerged`,
-`timesMerged`, `scale`, `powBinary`, `boundsMono` in `Taylm/Float/Operations/`): the terms sorted by
-their exponents with equal monomials merged, as its map keeps them; the cross terms, then the term
-pairs; CORA's monomial ranges. A model is `{"vars", "maxOrder", "terms": [{"c", "e"}], "rem"}`, the
-reply adds the error interval `Ierr` (zero at nearest). `test_lean_taylm` compares every term and
-the remainder bit for bit. CORA.cpp truncates a product at the first model's order and CORA at the
-larger one; the op takes the order, so it serves both. The wire form has no -0, so the test's cases
-have none.
+**Taylor models, served (bit-exactness batches "polyTaylm" and "taylm-elementary"):** the ops
+`taylm.plus`, `minus` (a model `Q` or a number `s`), `uminus`, `uplus`, `times` (a model `Q` at the
+order `maxOrder` of the request, or a number `s`), `power` (`k`) and `interval` follow CORA.cpp's
+`Taylm` (`Taylm.plusMerged`, `timesMerged`, `scale`, `powBinary`, `boundsMono` in
+`Taylm/Float/Operations/`): the terms sorted by their exponents with equal monomials merged, as its
+map keeps them; the cross terms, then the term pairs; CORA's monomial ranges. A model is `{"vars",
+"maxOrder", "terms": [{"c", "e"}], "rem"}`, the reply adds the error interval `Ierr` (zero at
+nearest). `test_lean_taylm` compares every term and the remainder bit for bit. CORA.cpp truncates a
+product at the first model's order and CORA at the larger one; the op takes the order, so it serves
+both. The wire form has no -0, so the test's cases have none.
 
-**Taylor models, oracle debt (PR "taylm-46", #46):** CORALean has float definitions of the
-elementary functions, the quotient, `sum`, `prod`, `det`, `trace`, `reexpand`, the bounding methods
-and `interval`'s conversion of an interval (`Taylm/Float/Operations/`, `Conversion/`), but the pinned
-oracle (`oracle-20261203-d9ea56e6d`) serves only the ops above, so the rows are `property`
-(sampled enclosure). CORALean's functions are their own float algorithm: `Taylm.compose` sums the
-powers `(T - c)^k` (each by `powBinary`) scaled by the outward-rounded coefficient intervals and adds
-the bound `D B^(N+1)/(N+1)!` with `B = max |range(T) - c|`, where CORA and CORA.cpp take the range of
-`(T - c)^(N+1)` at the order 2N; CORA.cpp's coefficients come from closed forms and recurrences
-(`priv_taylor_coefficients`). A bit-exact test needs ops that follow CORA.cpp's steps:
+Since `oracle-20261215-1d7e33029` (CORALean !994) the oracle also serves `taylm.sin`, `cos`, `tan`, `exp`, `log`,
+`asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `rdivide`, `mrdivide` (`T / Q`, `T / s`, `s / Q`)
+and `affine` at `nearest` only, and `sum`, `prod`, `trace` and `det` at all dtypes, each in CORA.cpp's
+order (`Taylm.elemLagrange`, `rdivideLagrange`, `sumMerged`, `prodMerged`, `traceMerged`,
+`detMerged`, `affine`); a model outside a function's domain is refused as CORA.cpp refuses it.
+`test_lean_taylm_functions` compares every term and the remainder bit for bit, the refused cases
+included; the property tests of the enclosure stay.
 
-| op (proposed) | CORALean definition | request fields | reply |
-|---|---|---|---|
-| `taylm.sin`, `cos`, `tan`, `exp`, `log`, `sqrt`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh` | `Taylm.sin`, ... (`Sin.lean`, `Taylor.lean`, `Compose.lean`); a variant with CORA.cpp's series (repeated products of `T - c`, coefficients at `c`) and remainder (the coefficient `N + 1` over the hull times `B((T - c)^(N+1))` at order 2N) | the model `T` | the model |
-| `taylm.rdivide` (and `mrdivide`) | `Taylm.rdivide`, `Taylm.inv` | `T`, `S` (a model or a number `s`) | the model |
-| `taylm.sum`, `prod`, `det`, `trace` | `Taylm.sum`, `prod`, `det`, `trace` | a list or the rows of a matrix of models | the model |
-| `taylm.reexpand` | `Taylm.reexpand` (`Reexpand.lean`) | `T`, `I` (a box inside `[-1, 1]^k`) | the model |
-| `taylm.interval` with `method` | `Taylm.optBnb`, `optBnbAdv`, `optLinQuad` (proved only), `optBernstein` | `T`, `method`, `eps` | `[lo, hi]` |
-| `affine.affine` | `Interval.taylm` at order 1 | `I` | the models |
+**Taylor models, oracle debt (#46):** these rows stay `property` (sampled enclosure), and what
+CORALean needs for each is:
+
+| op (proposed) | CORALean definition | request fields | reply | why not served |
+|---|---|---|---|---|
+| `taylm.sqrt` | `Taylm.elemLagrange` with `TaylorFunction.sqrt` | the model `T` | the model | mirrorable now: CORA.cpp's coefficient `C(1/2, k) x^(1/2 - k)` is `sqrt(x) / x^k` with `x^k` the repeated product `((x x) x) ...` (`priv_taylor_coefficients`, no `std::pow`: correctly rounded operations only); the CORALean op is still to be added |
+| `taylm.reexpand` | `Taylm.reexpand` (`Reexpand.lean`) | `T`, `I` (a box inside `[-1, 1]^k`) | the model | `std::pow` of the box's centers and radii: libm's `pow` is not correctly rounded |
+| `taylm.interval` with `method` | `Taylm.optBnb`, `optBnbAdv`, `optLinQuad` (proved only), `optBernstein` | `T`, `method`, `eps` | `[lo, hi]` | CORA.cpp's bounding loops are not yet formalized in its order; `bnb` also takes `std::pow` |
 
 CORALean has float definitions of the level-set queries; the oracle serves none of them, so the
 coverage rows of `contSet/levelSet` are oracle debt. CORALean has no float `tightenDomain` (only the
