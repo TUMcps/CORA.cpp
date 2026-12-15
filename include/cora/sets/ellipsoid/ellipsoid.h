@@ -142,9 +142,9 @@ class Ellipsoid : public ContSet {
     /// modes, G' G for the inner ones; other zonotopes need an SDP, Error::not_supported.
     explicit Ellipsoid(const Zonotope &Z, const std::string &method = "outer:norm_bnd");
 
-    /// Always Error::not_supported: the radius of a polynomial zonotope needs a global
-    /// optimization.
-    explicit Ellipsoid(const PolyZonotope &poly);
+    /// The ellipsoid of PolyZonotope::ellipsoid, which contains the set: method "bernstein"
+    /// (default), "bnb", "bnbAdv", "interval" or "split" bounds its quadratic form.
+    explicit Ellipsoid(const PolyZonotope &poly, const std::string &method = "bernstein");
 
     /// The ellipsoid of a polytope, as the member of that class: method "outer" (default).
     explicit Ellipsoid(const Polytope &P, const std::string &method = "outer");

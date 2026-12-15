@@ -23,14 +23,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
+// Exponents and identifiers -----------------------------------------------------------------------
 
 /// The generators and exponents after the merge of equal columns.
 struct MergedColumns {
@@ -140,6 +144,51 @@ ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std:
 /// The vertices (p, 2) of the zonotopes of the pieces of a planar set after four halvings along
 /// the longest generator: their union keeps the shape of the set (priv_plane_pieces.cpp).
 std::vector<Tensor> priv_plane_pieces(const PolyZonotope &S);
+
+
+// Expressions and bounds --------------------------------------------------------------------------
+
+/// The dependent part c + sum_j G_j x^E_j of each coordinate as an expression of the variables
+/// x_0, x_1, ...: factor k is the variable at the position of its identifier in vars; generator
+/// entries of magnitude at most tol are left out.
+std::vector<tensor::Expr> priv_poly_exprs(const PolyZonotope &S, const std::vector<int64_t> &vars,
+                                          double tol = 0.0);
+
+/// The polynomial of priv_poly_exprs in the variables diff then id_param, the generators up to
+/// tol (resolve_tol) left out.
+std::vector<tensor::Expr> priv_handle_polynomial(const PolyZonotope &S,
+                                                 const std::vector<int64_t> &diff,
+                                                 const std::vector<int64_t> &id_param, Tol tol);
+
+/// Raises if the identifiers vars of the variables repeat one or miss a factor of S.
+void priv_check_handle_ids(const PolyZonotope &S, const std::vector<int64_t> &vars);
+
+/// An upper bound of max d'x over the set by the method: the interval enclosure, halving (splits
+/// rounds) or a Taylor-model bound (priv_support_bound.cpp); Error::wrong_value for another.
+double priv_support_bound(const PolyZonotope &S, const Tensor &d, const std::string &bound_method,
+                          int splits = 8);
+
+/// Raises Error::wrong_value unless method is one of known.
+void priv_check_bound_method(const std::string &method, const std::vector<std::string> &known);
+
+/// The orthonormal principal axes B (n, n) of the generator rows Gall: the eigenvectors of
+/// Gall' Gall.
+Tensor priv_principal_axes(const Tensor &Gall);
+
+/// The center q (n), the shape Q0 (n, n) and its pseudo-inverse Q0_pinv of the box I in the
+/// axes B.
+struct EllipsoidFrame {
+    Tensor q, Q0, Q0_pinv;
+};
+
+/// The frame of the box I (n) in the orthonormal axes B (n, n).
+EllipsoidFrame priv_ellipsoid_frame(const Tensor &B, const Interval &I);
+
+/// The identifiers a followed by those of b.
+std::vector<int64_t> priv_concat_ids(const std::vector<int64_t> &a, const std::vector<int64_t> &b);
+
+/// The second derivatives (d, d) of f along its variables x_0, ..., x_(d-1), symmetric.
+std::vector<std::vector<tensor::Expr>> priv_hessian_exprs(const tensor::Expr &f, std::size_t d);
 
 } // namespace cora::sets
 

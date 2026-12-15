@@ -16,9 +16,12 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -134,6 +137,17 @@ auto aux_plus(const ConPolyZono &S, const py::object &T) {
     return S.plus(point_of(T, "the point"));
 }
 
+/// ConPolyZono `quad_map` for Python.
+auto aux_quad_map(const ConPolyZono &S, const std::vector<py::object> &Q) {
+    // the matrices Q[i] of the map
+    std::vector<Tensor> matrices;
+    matrices.reserve(Q.size());
+    for (const py::object &q : Q) {
+        matrices.push_back(tensor_of(q, "a matrix of Q"));
+    }
+    return S.quad_map(matrices);
+}
+
 } // namespace
 
 
@@ -173,6 +187,7 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::ConPolyZono_ConPolyZono_4)
         .def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ConPolyZono_ConPolyZono_5)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConPolyZono_ConPolyZono_6)
+        .def(py::init<const std::vector<Taylm> &>(), py::arg("T"), docs::ConPolyZono_ConPolyZono_7)
         .def(py::init<PolyZonotope, PolyLevelSet>(), py::arg("pZ"), py::arg("cons"),
              docs::ConPolyZono_ConPolyZono_2)
         .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
@@ -208,8 +223,14 @@ void bind_con_poly_zono(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
-            docs::ConPolyZono_zonotope);
+    cls.def("con_zonotope", &ConPolyZono::con_zonotope, py::arg("method") = "all",
+            py::arg("contraction") = "linearize", docs::ConPolyZono_con_zonotope)
+        .def("ellipsoid", &ConPolyZono::ellipsoid, py::arg("method") = "split",
+             docs::ConPolyZono_ellipsoid)
+        .def("polytope", &ConPolyZono::polytope, py::arg("method") = "all",
+             py::arg("contraction") = "linearize", docs::ConPolyZono_polytope)
+        .def("zonotope", &ConPolyZono::zonotope, py::arg("method") = "linearize",
+             docs::ConPolyZono_zonotope);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -231,9 +252,12 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::ConPolyZono_linear_map)
         .def_static("origin", &ConPolyZono::origin, py::arg("n"), docs::ConPolyZono_origin)
         .def("plus", &aux_plus, py::arg("S"), docs::ConPolyZono_plus)
+        .def("quad_map", &aux_quad_map, py::arg("Q"), docs::ConPolyZono_quad_map)
         .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
         .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::ConPolyZono_representsa)
+        .def("rescale", &ConPolyZono::rescale, py::arg("method") = "forwardBackward",
+             docs::ConPolyZono_rescale)
         .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
              docs::ConPolyZono_split)
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),

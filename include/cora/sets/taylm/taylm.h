@@ -81,6 +81,11 @@
 #include <vector>
 
 namespace cora::sets {
+
+class ConPolyZono;
+class PolyZonotope;
+
+
 // Taylor models -----------------------------------------------------------------------------------
 
 /// A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
@@ -135,12 +140,20 @@ class Taylm {
 
     // Conversions ---------------------------------------------------------------------------------
 
+    /// The constrained polynomial zonotope of the models, one per coordinate, without a
+    /// constraint: the polynomial zonotope of poly_zonotope.
+    static ConPolyZono con_poly_zono(const std::vector<Taylm> &T);
+
     /// The bounds of the model over its variables: the remainder plus the bounds of the monomials.
     std::array<double, 2> bounds() const;
 
     /// The bounds as an interval of one dimension, by the method "int" (the monomial bounds),
     /// "bnb", "bnbAdv", "linQuad" or "bernstein", the first three to the precision eps.
     Interval interval(const std::string &method = "int", double eps = kDefaultEps) const;
+
+    /// The polynomial zonotope of the models, one per coordinate: the variables are the factors
+    /// 1, ..., k, the remainders independent generators.
+    static PolyZonotope poly_zonotope(const std::vector<Taylm> &T);
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -177,6 +190,11 @@ class Taylm {
     /// The models x_i = mid + rad a_i of the coordinates of the interval (finite bounds, one
     /// variable per coordinate).
     static std::vector<Taylm> from_interval(const Interval &I, int max_order = kDefaultMaxOrder);
+
+    /// The models of the coordinates of a polynomial zonotope over its factors, then one variable
+    /// per independent generator; degrees above max_order move into the remainder.
+    static std::vector<Taylm> from_poly_zonotope(const PolyZonotope &pz,
+                                                 int max_order = kDefaultMaxOrder);
 
     /// The models c_i + G(i, :) a of the coordinates of the zonotope (one variable per
     /// generator).

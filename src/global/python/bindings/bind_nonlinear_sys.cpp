@@ -166,7 +166,8 @@ void bind_nonlinear_sys(py::module_ &m) {
             "__pow__", [](const Expr &a, double p) { return pow(a, p); }, py::arg("p"))
         .def("diff", &Expr::diff, py::arg("i"), docs::Expr_diff)
         .def("eval", py::overload_cast<const std::vector<double> &>(&Expr::eval, py::const_),
-             py::arg("x"), docs::Expr_eval);
+             py::arg("x"), docs::Expr_eval)
+        .def("is_zero", &Expr::is_zero, docs::Expr_is_zero);
     py::implicitly_convertible<double, Expr>();
     py::implicitly_convertible<int, Expr>();
     m.def("sin", [](const Expr &a) { return sin(a); }, py::arg("e"), docs::sin);

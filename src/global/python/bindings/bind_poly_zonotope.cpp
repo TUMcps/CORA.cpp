@@ -12,15 +12,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
@@ -142,6 +145,30 @@ auto aux_plus(const PolyZonotope &P, const py::object &S) {
     return P.plus(point_of(S, "the point"));
 }
 
+/// PolyZonotope `contains_point_set` for Python.
+auto aux_contains_point_set(const PolyZonotope &P, const py::object &points, int splits, int order,
+                            Tol tol) {
+    return P.contains_point_set(tensor_of(points, "points"), splits, order, tol);
+}
+
+/// PolyZonotope `generate_random` for Python.
+auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> dimension, const py::object &center,
+                         std::optional<int64_t> nr_generators, std::optional<int64_t> nr_factors,
+                         std::optional<int64_t> nr_ind_generators) {
+    return PolyZonotope::generate_random(rng, dimension, optional_point(center, "center"),
+                                         nr_generators, nr_factors, nr_ind_generators);
+}
+
+/// PolyZonotope `polytope` for Python: the corner hull, or the template polytope of directions.
+auto aux_polytope(const PolyZonotope &P, const py::object &directions) {
+    return directions.is_none() ? P.polytope() : P.polytope(tensor_of(directions, "directions"));
+}
+
+/// PolyZonotope `split` for Python: the pair of one dimension, or the pairs of all.
+py::object aux_split(const PolyZonotope &P, const std::optional<int64_t> &dim) {
+    return dim ? py::cast(P.split(*dim)) : py::cast(P.split());
+}
+
 /// PolyZonotope `polynomial_map` for Python.
 auto aux_polynomial_map(const PolyZonotope &P, const py::object &coeff, const py::object &E) {
     const Tensor C = tensor_of(coeff, "coeff");
@@ -193,6 +220,8 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(py::init<const Ellipsoid &>(), py::arg("E"), docs::PolyZonotope_PolyZonotope_3)
         .def(py::init<const Polytope &>(), py::arg("P"), docs::PolyZonotope_PolyZonotope_4)
         .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::PolyZonotope_PolyZonotope_5)
+        .def(py::init<const std::vector<Taylm> &>(), py::arg("T"),
+             docs::PolyZonotope_PolyZonotope_11)
         .def(py::init(&aux_from_generators), py::arg("c"), py::arg("G") = py::none(),
              py::arg("GI") = py::none(), py::arg("E") = py::none(), py::arg("id") = py::none(),
              docs::PolyZonotope_PolyZonotope_6);
@@ -234,12 +263,22 @@ void bind_poly_zonotope(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def("zonotope", &PolyZonotope::zonotope, docs::PolyZonotope_zonotope);
+    cls.def("con_poly_zono", &PolyZonotope::con_poly_zono, docs::PolyZonotope_con_poly_zono)
+        .def("ellipsoid", &PolyZonotope::ellipsoid, py::arg("method") = "bernstein",
+             docs::PolyZonotope_ellipsoid)
+        .def("polytope", &aux_polytope, py::arg("directions") = py::none(),
+             docs::PolyZonotope_polytope)
+        .def("zonotope", &PolyZonotope::zonotope, docs::PolyZonotope_zonotope);
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("cart_prod", &PolyZonotope::cart_prod, py::arg("Z"), docs::PolyZonotope_cart_prod)
+    cls.def("added_terms_hessian", &PolyZonotope::added_terms_hessian,
+            py::arg("id_diff") = py::none(), py::arg("id_param") = std::vector<int64_t>{},
+            py::arg("tol") = py::none(), docs::PolyZonotope_added_terms_hessian)
+        .def("approx_volume_ratio", &PolyZonotope::approx_volume_ratio,
+             py::arg("method") = "interval", docs::PolyZonotope_approx_volume_ratio)
+        .def("cart_prod", &PolyZonotope::cart_prod, py::arg("Z"), docs::PolyZonotope_cart_prod)
         .def("compact", &aux_compact, py::arg("method") = py::none(), py::arg("tol") = py::none(),
              docs::PolyZonotope_compact)
         .def("compact_gens", &PolyZonotope::compact_gens, docs::PolyZonotope_compact_gens)
@@ -254,21 +293,35 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("convex_hull",
              py::overload_cast<const Interval &>(&PolyZonotope::convex_hull, py::const_),
              py::arg("I"), docs::PolyZonotope_convex_hull_4)
+        .def("contains_point_set", &aux_contains_point_set, py::arg("points"),
+             py::arg("splits") = 4, py::arg("order") = 10, py::arg("tol") = py::none(),
+             docs::PolyZonotope_contains_point_set)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),
              docs::PolyZonotope_cubic_map)
         .def_static("empty", &PolyZonotope::empty, py::arg("n") = 0, docs::PolyZonotope_empty)
         .def("enclose", &aux_enclose, py::arg("S"), docs::PolyZonotope_enclose)
         .def("exact_plus", &PolyZonotope::exact_plus, py::arg("S"), docs::PolyZonotope_exact_plus)
+        .def("fhandle", &PolyZonotope::fhandle, py::arg("ids") = py::none(),
+             docs::PolyZonotope_fhandle)
         .def_static("fresh_ids", &PolyZonotope::fresh_ids, py::arg("count"),
                     docs::PolyZonotope_fresh_ids)
+        .def_static("generate_random", &aux_generate_random, py::arg("rng"),
+                    py::arg("dimension") = py::none(), py::arg("center") = py::none(),
+                    py::arg("nr_generators") = py::none(), py::arg("nr_factors") = py::none(),
+                    py::arg("nr_ind_generators") = py::none(), docs::PolyZonotope_generate_random)
         .def("get_subset", &aux_get_subset, py::arg("id"), py::arg("val"),
              docs::PolyZonotope_get_subset)
+        .def("hessian_handle", &PolyZonotope::hessian_handle, py::arg("id_diff") = py::none(),
+             py::arg("id_param") = std::vector<int64_t>{}, py::arg("tol") = py::none(),
+             docs::PolyZonotope_hessian_handle)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::PolyZonotope_is_intersecting_2)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::PolyZonotope_isequal)
         .def("jacobian", &PolyZonotope::jacobian, py::arg("id") = py::none(),
              docs::PolyZonotope_jacobian)
+        .def("jacobian_handle", &PolyZonotope::jacobian_handle, py::arg("id_diff") = py::none(),
+             py::arg("id_param") = std::vector<int64_t>{}, docs::PolyZonotope_jacobian_handle)
         .def("linear_combination",
              py::overload_cast<const PolyZonotope &>(&PolyZonotope::linear_combination, py::const_),
              py::arg("S"), docs::PolyZonotope_linear_combination)
@@ -302,6 +355,7 @@ void bind_poly_zonotope(py::module_ &m) {
         .def("restore_id", &PolyZonotope::restore_id, py::arg("id"), docs::PolyZonotope_restore_id)
         .def("restructure", &PolyZonotope::restructure, docs::PolyZonotope_restructure)
         .def("rm_id", &PolyZonotope::rm_id, py::arg("id"), docs::PolyZonotope_rm_id)
+        .def("split", &aux_split, py::arg("dim") = py::none(), docs::PolyZonotope_split)
         .def("split_dep_factor", &PolyZonotope::split_dep_factor, py::arg("id"),
              docs::PolyZonotope_split_dep_factor)
         .def("split_longest_gen", &PolyZonotope::split_longest_gen,

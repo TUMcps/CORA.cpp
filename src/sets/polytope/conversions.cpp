@@ -1,8 +1,6 @@
 // conversions - the constructors of a polytope from another set
 //
-// Each forwards to the member of the other set that computes the polytope, except that of a
-// polynomial zonotope, which is refused (Error::not_supported): its support function along template
-// directions needs a branch and bound.
+// Each forwards to the member of the other set that computes the polytope.
 //
 // Syntax:
 //           Polytope P(I);
@@ -31,14 +29,15 @@
 //             "inner"             Error::not_supported
 //
 // Outputs:
-//           P - the polytope of the set, exact except for a capsule with "outer"
+//           P - the polytope of the set, exact except for a capsule with "outer" and for poly,
+//             which it contains (PolyZonotope::polytope)
 //
 // See also: polytope, Interval::polytope, EmptySet::polytope, Fullspace::polytope,
-//           Zonotope::polytope, ConZonotope::polytope, Capsule::polytope
+//           Zonotope::polytope, ConZonotope::polytope, Capsule::polytope, PolyZonotope::polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -67,10 +66,7 @@ namespace cora::sets {
 
 Polytope::Polytope(const Interval &I) : Polytope(I.polytope()) {}
 
-Polytope::Polytope(const PolyZonotope &)
-    : Polytope(detail::refuse_conversion<Polytope>(
-          "from a PolyZonotope, CORA bounds the support function along template "
-          "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
+Polytope::Polytope(const PolyZonotope &poly) : Polytope(poly.polytope()) {}
 
 Polytope::Polytope(const EmptySet &E) : Polytope(E.polytope()) {}
 

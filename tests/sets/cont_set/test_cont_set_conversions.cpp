@@ -92,10 +92,11 @@ void not_ported() {
     check(test::raises([&] { static_cast<void>(PolyZonotope(ZonoBundle::from(Z))); },
                        Error::not_supported),
           "PolyZonotope(ZonoBundle)");
-    check(test::raises([&] { static_cast<void>(Polytope(poly)); }, Error::not_supported),
-          "Polytope(PolyZonotope)");
-    check(test::raises([&] { static_cast<void>(Ellipsoid(poly)); }, Error::not_supported),
-          "Ellipsoid(PolyZonotope)");
+    // the arrows out of PolyZonotope forward to its enclosures
+    check(same_box(Polytope(poly), poly.polytope()),
+          "Polytope(PolyZonotope) forwards to the member");
+    check(same_box(Ellipsoid(poly), poly.ellipsoid()),
+          "Ellipsoid(PolyZonotope) forwards to the member");
 }
 
 } // namespace
