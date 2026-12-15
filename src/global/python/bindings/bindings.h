@@ -750,6 +750,7 @@ void bind_stl(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);
+void bind_mcp(py::module_ &m);
 void bind_algorithms(py::module_ &m);
 void bind_display(py::module_ &m);
 

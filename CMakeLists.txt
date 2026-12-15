@@ -136,6 +136,8 @@ configure_file("${CMAKE_SOURCE_DIR}/include/cora/config.h.in" "${CMAKE_BINARY_DI
 
 file(GLOB_RECURSE lib_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
 list(FILTER lib_sources EXCLUDE REGEX "/src/global/python/")
+# the main function of the program cora-mcp (scripts/cmake/mcp.cmake)
+list(FILTER lib_sources EXCLUDE REGEX "/src/global/mcp/cora_mcp\\.cpp$")
 list(FILTER lib_sources EXCLUDE REGEX "/src/global/backend/torch\\.cpp$")
 if(CORACPP_HAS_TORCH)
   list(APPEND lib_sources "${CMAKE_SOURCE_DIR}/src/global/backend/torch.cpp")
@@ -366,6 +368,8 @@ foreach(unit IN LISTS CORACPP_COVERAGE_UNITS)
 endforeach()
 
 include(scripts/cmake/install.cmake)
+
+include(scripts/cmake/mcp.cmake)
 
 include(scripts/cmake/python.cmake)
 

@@ -137,7 +137,7 @@ _register_torch()
 
 
 # the submodules, after the names above, which they and the examples read from here
-from . import dynamics, nn, plotting, sets, specification, tensor  # isort: skip  # noqa: E402
+from . import dynamics, mcp, nn, plotting, sets, specification, tensor  # isort: skip  # noqa: E402
 
 
 # CORAWarnings and infos are shown in CORA's form
@@ -169,6 +169,7 @@ __all__ = [
     "format_duration",
     "has_torch",
     "lean",
+    "mcp",
     "nn",
     "num_threads",
     "print_code",

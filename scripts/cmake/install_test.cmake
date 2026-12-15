@@ -7,7 +7,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -18,8 +18,16 @@ file(REMOVE_RECURSE "${BUILD}/install-test")
 if(NOT CONFIG)
   set(CONFIG Release)
 endif()
+# the installed programs first: a CI shard builds only its test programs, not cora-mcp
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${BUILD}" --target cora-mcp --config "${CONFIG}"
+                OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --prefix "${prefix}" --config "${CONFIG}"
                 OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
+# the program is OPTIONAL in install(): here it was built, so it must be installed
+file(GLOB server "${prefix}/bin/cora-mcp" "${prefix}/bin/cora-mcp.exe")
+if(NOT server)
+  message(FATAL_ERROR "install/consumer: cora-mcp is not installed in ${prefix}/bin")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE}/tests/install/consumer" -B "${consumer}"
                         -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_CXX_FLAGS=${CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${LINK_FLAGS}"
                         "-DCMAKE_BUILD_TYPE=${CONFIG}"

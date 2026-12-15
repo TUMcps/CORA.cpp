@@ -1,6 +1,4 @@
-// example_neural_network_train_03_interval_bounds - interval bound propagation with autograd and
-//
-// with CORA's backward pass
+// example_neural_network_train_03_interval_bounds - interval bound propagation, two backward passes
 //
 // Gowal et al.'s interval bound propagation trains the network on a mix of the loss of the outputs
 // and the loss of the worst-case logits over the interval bounds of the noise ball. The gradients
