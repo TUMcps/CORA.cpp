@@ -21,6 +21,8 @@
 // Outputs:
 //           cZres - the constrained zonotope that contains cz and the second set
 //
+// Guarantee: outer
+//
 // See also: convex_hull, Zonotope::enclose
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

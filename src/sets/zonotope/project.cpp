@@ -13,6 +13,8 @@
 // Outputs:
 //           Zp - the zonotope {P x | x in Z} of dimension len(dims)
 //
+// Guarantee: exact
+//
 // See also: vertices, Interval::project
 
 // Authors:       Claude Opus 5.5

@@ -20,6 +20,8 @@
 // Outputs:
 //           cZres - the same set with fewer rows and generators
 //
+// Guarantee: exact
+//
 // See also: Zonotope::compact, intersect
 //
 // References:

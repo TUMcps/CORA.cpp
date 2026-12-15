@@ -19,8 +19,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"

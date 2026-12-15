@@ -15,6 +15,8 @@
 // Outputs:
 //           Pres - the polytope of the kept rows, which contains P
 //
+// Guarantee: outer
+//
 // See also: select_cols, stack_rows, compact
 
 // Authors:       Claude Opus 5.5

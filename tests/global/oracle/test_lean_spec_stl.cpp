@@ -48,7 +48,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
@@ -145,7 +145,7 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
 // The comparisons ---------------------------------------------------------------------------------
 
 /// The same wire form, under the name `what`.
-void aux_same(const std::string &what, const lean::Json &mine, const lean::Json &theirs) {
+void aux_same(const std::string &what, const cora::Json &mine, const cora::Json &theirs) {
     const bool ok = mine.dump() == theirs.dump();
     if (!ok) {
         std::cerr << "  " << what << ":\n    CORA.cpp " << mine.dump() << "\n    oracle   "
@@ -155,8 +155,8 @@ void aux_same(const std::string &what, const lean::Json &mine, const lean::Json 
 }
 
 /// A list of formulas as a JSON array.
-lean::Json aux_list(const std::vector<Stl> &list) {
-    lean::Json a = lean::Json::array();
+cora::Json aux_list(const std::vector<Stl> &list) {
+    cora::Json a = cora::Json::array();
     for (const Stl &phi : list) {
         a.push(lean::stl_json(phi));
     }
@@ -164,13 +164,13 @@ lean::Json aux_list(const std::vector<Stl> &list) {
 }
 
 /// The operand `key` holding a formula or an expression.
-lean::Operand aux_operand(const char *key, const lean::Json &j) { return {key, lean::Wire(j, "")}; }
+lean::Operand aux_operand(const char *key, const cora::Json &j) { return {key, lean::Wire(j, "")}; }
 
 /// The times of get_times in the oracle's form: per identifier the windows and the points.
-std::pair<lean::Json, lean::Json> aux_times(const StlTimes &times) {
-    lean::Json ints = lean::Json::array(), points = lean::Json::array();
+std::pair<cora::Json, cora::Json> aux_times(const StlTimes &times) {
+    cora::Json ints = cora::Json::array(), points = cora::Json::array();
     for (std::size_t k = 0; k < times.time_int.size(); ++k) {
-        lean::Json w = lean::Json::array(), p = lean::Json::array();
+        cora::Json w = cora::Json::array(), p = cora::Json::array();
         for (const StlInterval &I : times.time_int[k]) {
             w.push(lean::stl_json(I));
         }
@@ -198,13 +198,13 @@ int main() {
     oracle::run("stl.stl", [](oracle::Random &) {
         for (const bool value : {true, false}) {
             aux_same("stl", lean::stl_json(Stl(value)),
-                     lean::ask("stl.stl", {{"value", value}}).get<lean::Json>("phi"));
+                     lean::ask("stl.stl", {{"value", value}}).get<cora::Json>("phi"));
         }
-        lean::Json vars = lean::Json::array();
+        cora::Json vars = cora::Json::array();
         for (const StlExpr &v : StlExpr::variables("x", 3)) {
             vars.push(lean::stl_json(v));
         }
-        aux_same("stl", vars, lean::ask("stl.stl", {{"n", 3}}).get<lean::Json>("vars"));
+        aux_same("stl", vars, lean::ask("stl.stl", {{"n", 3}}).get<cora::Json>("vars"));
     });
     // the logic and temporal builders of two formulas
     oracle::run("stl.and", [&](oracle::Random &rnd) {
@@ -219,7 +219,7 @@ int main() {
             const auto ask2 = [&](const char *op, std::vector<lean::Operand> more) {
                 more.insert(more.begin(), {lean::Operand{"n", lean::Wire(lean::stl_variables(ab))},
                                            aux_operand("phi", lean::stl_json(a)), psi});
-                return lean::ask(op, more).get<lean::Json>("phi");
+                return lean::ask(op, more).get<cora::Json>("phi");
             };
             aux_same("and", lean::stl_json(a.and_(b)), ask2("stl.and", {}));
             aux_same("or", lean::stl_json(a.or_(b)), ask2("stl.or", {}));
@@ -228,13 +228,13 @@ int main() {
             aux_same("release", lean::stl_json(a.release(b, w)), ask2("stl.release", {from, to}));
             // the builders of one formula
             aux_same("not", lean::stl_json(a.not_()),
-                     lean::ask_stl("stl.not", a).get<lean::Json>("phi"));
+                     lean::ask_stl("stl.not", a).get<cora::Json>("phi"));
             aux_same("finally", lean::stl_json(a.finally(w)),
-                     lean::ask_stl("stl.finally", a, {from, to}).get<lean::Json>("phi"));
+                     lean::ask_stl("stl.finally", a, {from, to}).get<cora::Json>("phi"));
             aux_same("globally", lean::stl_json(a.globally(w)),
-                     lean::ask_stl("stl.globally", a, {from, to}).get<lean::Json>("phi"));
+                     lean::ask_stl("stl.globally", a, {from, to}).get<cora::Json>("phi"));
             aux_same("next", lean::stl_json(a.next(w.lower())),
-                     lean::ask_stl("stl.next", a, {from}).get<lean::Json>("phi"));
+                     lean::ask_stl("stl.next", a, {from}).get<cora::Json>("phi"));
         }
     });
     // the comparisons and the arithmetic of two expressions
@@ -247,7 +247,7 @@ int main() {
                 return lean::ask(op, {{"n", 2},
                                       aux_operand("e1", lean::stl_json(a)),
                                       aux_operand("e2", lean::stl_json(b))})
-                    .get<lean::Json>(key);
+                    .get<cora::Json>(key);
             };
             // the comparison nodes, then the arithmetic nodes
             aux_same("lt", lean::stl_json(a.lt(b)), ask2("stl.lt", "phi"));
@@ -260,7 +260,7 @@ int main() {
             aux_same(
                 "power", lean::stl_json(a.power(3.0)),
                 lean::ask("stl.power", {{"n", 2}, aux_operand("e1", lean::stl_json(a)), {"k", 3}})
-                    .get<lean::Json>("e"));
+                    .get<cora::Json>("e"));
         }
     });
     // the rewritings of a formula
@@ -268,7 +268,7 @@ int main() {
         for (int trial = 0; trial < kTrials; ++trial) {
             const Stl phi = aux_formula(rnd, x, 1 + aux_pick(rnd, 3));
             const auto formula = [&](const char *op, std::vector<lean::Operand> more = {}) {
-                return lean::ask_stl(op, phi, std::move(more)).get<lean::Json>("phi");
+                return lean::ask_stl(op, phi, std::move(more)).get<cora::Json>("phi");
             };
             aux_same("desugar", lean::stl_json(phi.desugar()), formula("stl.desugar"));
             aux_same("negationNormalForm", lean::stl_json(phi.negation_normal_form()),
@@ -286,11 +286,11 @@ int main() {
             aux_same(
                 "conjunctiveNormalForm(nnf)",
                 lean::stl_json(nnf.conjunctive_normal_form(StlNnf::given)),
-                lean::ask_stl("stl.conjunctiveNormalForm", nnf, {given}).get<lean::Json>("phi"));
+                lean::ask_stl("stl.conjunctiveNormalForm", nnf, {given}).get<cora::Json>("phi"));
             aux_same(
                 "disjunctiveNormalForm(nnf)",
                 lean::stl_json(nnf.disjunctive_normal_form(StlNnf::given)),
-                lean::ask_stl("stl.disjunctiveNormalForm", nnf, {given}).get<lean::Json>("phi"));
+                lean::ask_stl("stl.disjunctiveNormalForm", nnf, {given}).get<cora::Json>("phi"));
         }
     });
     // the parts of a formula and its times
@@ -298,11 +298,11 @@ int main() {
         for (int trial = 0; trial < kTrials; ++trial) {
             const Stl phi = aux_formula(rnd, x, 1 + aux_pick(rnd, 3));
             aux_same("assignIdentifiers", aux_list(phi.assign_identifiers().second),
-                     lean::ask_stl("stl.assignIdentifiers", phi).get<lean::Json>("list"));
+                     lean::ask_stl("stl.assignIdentifiers", phi).get<cora::Json>("list"));
             for (const char *type : {"cnf", "dnf"}) {
                 aux_same(
                     std::string("getClauses ") + type, aux_list(phi.get_clauses(type)),
-                    lean::ask_stl("stl.getClauses", phi, {{"type", type}}).get<lean::Json>("list"));
+                    lean::ask_stl("stl.getClauses", phi, {{"type", type}}).get<cora::Json>("list"));
             }
             // the variables: x<i+1> is index i
             std::vector<std::string> theirs;
@@ -322,8 +322,8 @@ int main() {
             // the times of the numbered formula
             const auto [ints, points] = aux_times(phi.assign_identifiers().first.get_times());
             const lean::Reply times = lean::ask_stl("stl.getTimes", phi);
-            aux_same("getTimes (windows)", ints, times.get<lean::Json>("timeInt"));
-            aux_same("getTimes (points)", points, times.get<lean::Json>("timePoint"));
+            aux_same("getTimes (windows)", ints, times.get<cora::Json>("timeInt"));
+            aux_same("getTimes (points)", points, times.get<cora::Json>("timePoint"));
         }
     });
     // isequal: a formula, the same with & and | swapped, and another

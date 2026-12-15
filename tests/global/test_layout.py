@@ -1202,6 +1202,46 @@ def check(text, name="test_plus.cpp"):
     return layout.check_file(name, text.split("\n"))
 
 
+class GuaranteeLine(unittest.TestCase):
+    """The line 'Guarantee: exact | outer | inner' of a docstring (#543): the check of docstring_rules.py."""
+
+    PATH = "src/sets/capsule/contains.cpp"
+
+    def found(self, line, output="res - one flag per point (..., N)"):
+        """The issues of the good docstring with an output and a line after Outputs."""
+        # the output replaced, the line put after Outputs
+        text = DocstringRules.GOOD.replace("res - one flag per point (..., N)", output)
+        text = text.replace("//\n// See also:", "//\n" + line + "\n//\n// See also:") if line else text
+        return docstring_rules.guarantee_issues(self.PATH, text.split("\n"))
+
+    def test_the_three_values_pass(self):
+        for value in ("exact", "outer", "inner"):
+            self.assertEqual(self.found("// Guarantee: " + value), [], value)
+        self.assertEqual(self.found(""), [])
+
+    def test_another_value_fails(self):
+        self.assertTrue(any("is one of" in i for i in self.found("// Guarantee: sound")))
+
+    # an Outputs entry that contradicts the guarantee
+    def test_an_enclosure_is_never_exact(self):
+        found = self.found("// Guarantee: exact", "R - a capsule that contains the sum")
+        self.assertTrue(any("never 'exact'" in i for i in found), found)
+        self.assertEqual(self.found("// Guarantee: outer", "R - a capsule that contains the sum"), [])
+
+    def test_an_outer_result_is_no_subset(self):
+        found = self.found("// Guarantee: outer", "R - a capsule that lies in the sum")
+        self.assertTrue(any("subset" in i for i in found), found)
+
+    def test_it_follows_outputs(self):
+        text = DocstringRules.GOOD.replace("//\n// Syntax:", "//\n// Guarantee: outer\n//\n// Syntax:")
+        found = docstring_rules.guarantee_issues(self.PATH, text.split("\n"))
+        self.assertTrue(any("follows Outputs" in i for i in found), found)
+
+    def test_differentiability_is_not_written_by_hand(self):
+        found = self.found("// Differentiable: yes")
+        self.assertTrue(any("measured" in i for i in found), found)
+
+
 class IntervalWording(unittest.TestCase):
     """An object of the class Interval is an interval, never a box (#380): the check of docstring_rules.py."""
 

@@ -18,6 +18,8 @@
 // Outputs:
 //           S - a constrained polynomial zonotope that contains the set
 //
+// Guarantee: outer
+//
 // See also: compact
 
 // Authors:       Claude Opus 5.5

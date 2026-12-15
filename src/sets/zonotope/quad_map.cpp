@@ -17,6 +17,8 @@
 // Outputs:
 //           Zres - a zonotope with one dimension per matrix that contains the image
 //
+// Guarantee: outer
+//
 // See also: cubic_map, linear_map
 //
 // References:

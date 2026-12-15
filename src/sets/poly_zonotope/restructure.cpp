@@ -17,6 +17,8 @@
 // Outputs:
 //           S - a polynomial zonotope that contains the set, dependent generators (h + 2 n, n)
 //
+// Guarantee: outer
+//
 // See also: reduce, no_indep
 
 // Authors:       Claude Sonnet 5.5

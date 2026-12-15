@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -17,6 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
+#include "cora/global/error.h"
 #include "cora/global/help.h"
 #include "cora/global/message.h"
 #include "cora/global/options.h"
@@ -117,6 +118,17 @@ auto aux_help_text(const std::string &name, const std::string &argument, const s
     return help_text(name, argument, entry, Language::python, width);
 }
 
+/// The Python function `_help_json`: the page as JSON text, its calls in "python" or "cpp".
+auto aux_help_json(const std::string &name, const std::string &argument, const std::string &entry,
+                   const std::string &language) {
+    if (language != "python" && language != "cpp") {
+        CORA_FAIL(Error::wrong_value,
+                  "language is \"python\" or \"cpp\", not \"" + language + "\"");
+    }
+    const Language chosen = language == "cpp" ? Language::cpp : Language::python;
+    return help_json(name, argument, entry, chosen).dump();
+}
+
 /// The Python function `_choices`.
 auto aux_choices(const std::string &name, const std::string &argument) {
     return cora::detail::choices_for(name, argument, "cora.choices");
@@ -171,6 +183,9 @@ void bind_help(py::module_ &m) {
     m.def("_help_text", &aux_help_text, py::arg("name") = "", py::arg("argument") = "",
           py::arg("entry") = "", py::arg("width") = 0, py::arg("styled") = false,
           "The page of cora.help with Python's calls; in the looks of sys.stdout if styled");
+    m.def("_help_json", &aux_help_json, py::arg("name") = "", py::arg("argument") = "",
+          py::arg("entry") = "", py::arg("language") = "python",
+          "The page of cora.help_json as JSON text");
     m.def("_choices", &aux_choices, py::arg("name"), py::arg("argument") = "",
           "The table of cora.choices");
     m.def("_help_names", &help_names, "Every name that cora.help takes");

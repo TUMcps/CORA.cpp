@@ -20,6 +20,8 @@
 //           I - an interval of dimension n that contains the set
 //           s - upper bounds of the support function in the directions d (...)
 //
+// Guarantee: outer
+//
 // See also: zonotope
 
 // Authors:       Claude Opus 5.5

@@ -26,6 +26,8 @@
 //           I - an interval that holds the set; empty if a program has no solution
 //           J - the same interval, for the set without rows from the cut
 //
+// Guarantee: outer
+//
 // See also: interval, interval_tight, cut
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -9,6 +9,8 @@
 // Outputs:
 //           I - the smallest interval that contains Z, with center c and radius sum_j |G_j|
 //
+// Guarantee: outer
+//
 // See also: box, Interval
 
 // Authors:       Claude Opus 5.5

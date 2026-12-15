@@ -13,7 +13,7 @@
 
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/error.h"
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/tensor/tensor.h"
 
 #include "cora/global/oracle/interval.h"
@@ -227,6 +227,35 @@ Tensor Tensor::from_json(const std::string &dtype, const Json &j) {
         CORA_FAIL(Error::special_error, "a response matrix has the wrong number of values");
     }
     return T;
+}
+
+
+// Zeros -------------------------------------------------------------------------------------------
+
+bool zero_valued(const Json &j) {
+    // 1. an object: its data if it has any, else every member
+    if (j.kind == Json::Kind::object) {
+        for (const auto &member : j.members) {
+            if (member.first == "data") {
+                return zero_valued(member.second);
+            }
+            if (!zero_valued(member.second)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    // 2. an array: every item
+    if (j.kind == Json::Kind::array) {
+        for (const Json &item : j.items) {
+            if (!zero_valued(item)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    // 3. result: a number in the wire form is zero if its mantissa is
+    return j.kind != Json::Kind::string || j.text.rfind("0*", 0) == 0;
 }
 
 } // namespace cora::lean

@@ -24,6 +24,8 @@
 // Outputs:
 //           cz - the same set as a constrained zonotope
 //
+// Guarantee: exact
+//
 // See also: Polytope::interval, ConZonotope::ConZonotope
 //
 // References:

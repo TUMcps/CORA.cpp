@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -23,6 +23,7 @@
 #include "cora/dynamics/algorithms.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/json.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/polytope/polytope.h"
@@ -45,130 +46,6 @@
 #include <vector>
 
 namespace cora::bench {
-
-/// A JSON value; only what the instance files use (strings without escapes other than \" and \\).
-struct Json {
-    enum class Kind { null, number, string, array, object } kind = Kind::null;
-    double number = 0;
-    std::string string;
-    std::vector<Json> array;
-    std::map<std::string, Json> object;
-
-    const Json &operator[](const std::string &key) const {
-        const auto it = object.find(key);
-        if (it == object.end()) {
-            throw std::runtime_error("benchmark json: missing key " + key);
-        }
-        return it->second;
-    }
-    const Json &operator[](std::size_t i) const { return array.at(i); }
-    bool is_null() const { return kind == Kind::null; }
-    int64_t integer() const { return static_cast<int64_t>(number); }
-};
-
-/// A recursive-descent parser for the JSON of the instance files.
-class JsonParser {
-  public:
-    explicit JsonParser(const std::string &text) : s_(text) {}
-
-    Json parse() {
-        Json value = value_();
-        skip_();
-        if (i_ != s_.size()) {
-            fail_("trailing characters");
-        }
-        return value;
-    }
-
-  private:
-    const std::string &s_;
-    std::size_t i_ = 0;
-
-    [[noreturn]] void fail_(const std::string &what) const {
-        throw std::runtime_error("benchmark json: " + what + " at offset " + std::to_string(i_));
-    }
-    // whitespace is skipped before every token
-    void skip_() {
-        while (i_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[i_]))) {
-            ++i_;
-        }
-    }
-    void expect_(char c) {
-        skip_();
-        if (i_ >= s_.size() || s_[i_] != c) {
-            fail_(std::string("expected '") + c + "'");
-        }
-        ++i_;
-    }
-    std::string string_() {
-        expect_('"');
-        std::string out;
-        while (i_ < s_.size() && s_[i_] != '"') {
-            if (s_[i_] == '\\') {
-                ++i_;
-            }
-            out += s_.at(i_++);
-        }
-        expect_('"');
-        return out;
-    }
-    Json value_() {
-        skip_();
-        // one value, by its first character
-        Json v;
-        if (i_ >= s_.size()) {
-            fail_("unexpected end");
-        }
-        const char c = s_[i_];
-        // objects and arrays take their members until the closing bracket
-        if (c == '{') {
-            v.kind = Json::Kind::object;
-            expect_('{');
-            skip_();
-            while (s_.at(i_) != '}') {
-                const std::string key = string_();
-                expect_(':');
-                v.object[key] = value_();
-                skip_();
-                if (s_.at(i_) == ',') {
-                    ++i_;
-                }
-                skip_();
-            }
-            expect_('}');
-        } else if (c == '[') {
-            v.kind = Json::Kind::array;
-            expect_('[');
-            skip_();
-            while (s_.at(i_) != ']') {
-                v.array.push_back(value_());
-                skip_();
-                // members are separated by commas
-                if (s_.at(i_) == ',') {
-                    ++i_;
-                }
-                skip_();
-            }
-            expect_(']');
-        } else if (c == '"') {
-            // a string value
-            v.kind = Json::Kind::string;
-            v.string = string_();
-        } else if (s_.compare(i_, 4, "null") == 0) {
-            i_ += 4;
-        } else {
-            // anything else is a number, read with strtod for exact doubles
-            char *end = nullptr;
-            v.kind = Json::Kind::number;
-            v.number = std::strtod(s_.c_str() + i_, &end);
-            if (end == s_.c_str() + i_) {
-                fail_("unexpected character");
-            }
-            i_ = static_cast<std::size_t>(end - s_.c_str());
-        }
-        return v;
-    }
-};
 
 /// An instance: the system, what verify is given, and what MATLAB CORA returned.
 struct Instance {
@@ -199,7 +76,7 @@ inline std::vector<double> read_matrix(const Json &entry, const std::string &bin
     const int64_t nnz = entry["nnz"].integer(), offset = entry["offset"].integer();
     std::vector<double> dense(static_cast<std::size_t>(rows * cols), 0.0);
     const char *p = bin.data() + offset;
-    if (entry["storage"].string == "dense") {
+    if (entry["storage"].text == "dense") {
         std::copy_n(reinterpret_cast<const double *>(p), nnz, dense.begin());
         return dense;
     }
@@ -216,7 +93,7 @@ inline std::vector<double> read_matrix(const Json &entry, const std::string &bin
 /// The matrix of a "coo" entry as a sparse matrix (the large state matrices).
 inline SparseMatrix read_sparse(const Json &entry, const std::string &bin) {
     const int64_t nnz = entry["nnz"].integer(), offset = entry["offset"].integer();
-    if (entry["storage"].string != "coo") {
+    if (entry["storage"].text != "coo") {
         throw std::runtime_error("benchmark data: a sparse matrix must be stored as coo");
     }
     const auto *ri = reinterpret_cast<const int32_t *>(bin.data() + offset);
@@ -252,23 +129,22 @@ inline Tensor read_tensor(const Json &matrices, const std::string &bin, const st
 /// an unsafe set keeps them out of.
 inline specification::Specification read_spec(const Json &spec) {
     std::vector<double> rows;
-    const int64_t m = static_cast<int64_t>(spec["A"].array.size());
+    const int64_t m = static_cast<int64_t>(spec["A"].items.size());
     int64_t n = 0;
     std::vector<double> offsets;
-    for (std::size_t k = 0; k < spec["A"].array.size(); ++k) {
-        n = static_cast<int64_t>(spec["A"][k].array.size());
-        for (const Json &x : spec["A"][k].array) {
-            rows.push_back(x.number);
+    for (std::size_t k = 0; k < spec["A"].items.size(); ++k) {
+        n = static_cast<int64_t>(spec["A"][k].items.size());
+        for (const Json &x : spec["A"][k].items) {
+            rows.push_back(x.number());
         }
-        offsets.push_back(spec["b"][k].number);
+        offsets.push_back(spec["b"][k].number());
     }
     const sets::Polytope P(Tensor::from_data(rows, {m, n}), Tensor::from_data(offsets, {m}));
-    if (spec["type"].string == "safeSet") {
+    if (spec["type"].text == "safeSet") {
         return specification::Specification::safe_set(P);
     }
-    if (spec["type"].string != "unsafeSet") {
-        throw std::runtime_error("benchmark data: unknown specification type " +
-                                 spec["type"].string);
+    if (spec["type"].text != "unsafeSet") {
+        throw std::runtime_error("benchmark data: unknown specification type " + spec["type"].text);
     }
     return specification::Specification::unsafe_set(P);
 }
@@ -279,8 +155,8 @@ inline std::pair<Json, std::string> read_instance_files(const std::string &name)
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")
                                    ? std::getenv("CORACPP_BENCHMARK_DATA")
                                    : CORACPP_BENCHMARK_DATA;
-    Json meta = JsonParser(read_file(folder + "/" + name + ".json")).parse();
-    std::string bin = read_file(folder + "/" + meta["data"].string);
+    Json meta = Json::parse(read_file(folder + "/" + name + ".json"));
+    std::string bin = read_file(folder + "/" + meta["data"].text);
     return {std::move(meta), std::move(bin)};
 }
 
@@ -291,9 +167,9 @@ inline Instance load_instance(const std::string &name) {
 
     // the algorithm name is the one of CORA's options.verifyAlg
     Instance inst;
-    inst.benchmark = meta["benchmark"].string;
-    inst.label = meta["label"].string;
-    const std::string verify_alg = meta["verifyAlg"].string;
+    inst.benchmark = meta["benchmark"].text;
+    inst.label = meta["label"].text;
+    const std::string verify_alg = meta["verifyAlg"].text;
     if (verify_alg == "reachavoid:supportFunc") {
         inst.alg = dynamics::alg::ReachAvoidSupportFunction{};
     } else if (verify_alg == "reachavoid:zonotope") {
@@ -309,8 +185,8 @@ inline Instance load_instance(const std::string &name) {
         read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"), read_tensor(mat, bin, "C"));
     inst.params = std::make_unique<dynamics::ReachProblem<>>(
         dynamics::ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"),
-                                 read_zonotope(mat, bin, "Uc", "UG"), meta["tFinal"].number});
-    for (const Json &spec : meta["specs"].array) {
+                                 read_zonotope(mat, bin, "Uc", "UG"), meta["tFinal"].number()});
+    for (const Json &spec : meta["specs"].items) {
         inst.specs.push_back(read_spec(spec));
     }
     inst.expected = meta["expected"];
@@ -337,16 +213,16 @@ inline bool run_instance(const std::string &name) {
                res.computation_time > 0 ? res.computation_time : wall.count());
     std::cerr << "  iterations " << res.iterations << ", nrSteps " << res.num_steps << ", timeStep "
               << res.time_step;
-    if (!inst.expected.is_null() && inst.expected.object.count("nrSteps")) {
+    if (!inst.expected.is_null() && inst.expected.find("nrSteps") != nullptr) {
         std::cerr << "  (MATLAB: iterations " << inst.expected["iterations"].integer()
                   << ", nrSteps " << inst.expected["nrSteps"].integer() << ", timeStep "
-                  << inst.expected["timeStep"].number << ")";
+                  << inst.expected["timeStep"].number() << ")";
     }
     std::cerr << '\n';
-    if (inst.expected.is_null() || !inst.expected.object.count("verified")) {
+    if (inst.expected.is_null() || inst.expected.find("verified") == nullptr) {
         return true;
     }
-    return res.verified == (inst.expected["verified"].number != 0);
+    return res.verified == (inst.expected["verified"].number() != 0);
 }
 
 } // namespace cora::bench

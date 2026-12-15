@@ -24,6 +24,8 @@
 //           cZres - the constrained zonotope that encloses the image; its linear monomials come
 //             first
 //
+// Guarantee: outer
+//
 // See also: Zonotope::cubic_map, quad_map
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

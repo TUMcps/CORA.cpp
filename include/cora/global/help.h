@@ -6,7 +6,8 @@
 // constructors, properties, operators) or namespace (classes, functions). help() prints an
 // overview, help("register") the page on one's own methods, help("Zonotope") a class,
 // help("Zonotope.reduce") the documentation block of the function's file and the choices of its
-// arguments, help(name, argument) one table, help(name, argument, entry) one entry. Names are
+// arguments, help(name, argument) one table, help(name, argument, entry) one entry. help_json
+// returns the same page as data (help_json.cpp), for programs and AI assistants. Names are
 // written with dots; namespaces ("cora::sets::Zonotope") are accepted and ignored, and an unknown
 // name raises Error::wrong_value with the closest one. The texts are the comments of the headers
 // and the blocks of the source files, compiled into the library (scripts/gen_docs.cpp, in the
@@ -18,6 +19,7 @@
 //           help(name, argument);
 //           help(name, argument, entry);
 //           text = help_text(name, argument, entry, language, width);
+//           page = help_json(name, argument, entry, language);
 //           list = choices(name, argument);
 //           list = choices(name);
 //           entry = list.at(entry_name);
@@ -37,6 +39,8 @@
 //
 // Outputs:
 //           text - what help prints
+//           page - the same page as JSON: kind, name, summary, syntax, inputs, outputs, guarantee,
+//             choices, examples, the CORA counterpart, ...
 //           list - the entries of the table
 //           entry - one of them
 //           sentence - the first sentence of the comment of the declaration, "" if there is none
@@ -46,7 +50,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -55,6 +59,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
 #include "cora/global/message.h"
 #include "cora/global/registry.h"
 
@@ -133,6 +138,11 @@ std::vector<Choices> all_choices();
 std::string help_text(const std::string &name = "", const std::string &argument = "",
                       const std::string &entry = "", Language language = Language::cpp,
                       std::size_t width = 0);
+
+/// The page of help as data (see help_json.cpp): its parts, the choices of its arguments, the
+/// guarantee of its result and the call of help that shows it, its calls in `language`.
+Json help_json(const std::string &name = "", const std::string &argument = "",
+               const std::string &entry = "", Language language = Language::cpp);
 
 /// Prints help_text with the C++ call forms, to fit the terminal.
 void help(const std::string &name = "", const std::string &argument = "",

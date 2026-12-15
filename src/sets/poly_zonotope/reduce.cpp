@@ -19,6 +19,8 @@
 // Outputs:
 //           S - a polynomial zonotope that contains the set, with at most order * n generators
 //
+// Guarantee: outer
+//
 // See also: outer_approx, zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

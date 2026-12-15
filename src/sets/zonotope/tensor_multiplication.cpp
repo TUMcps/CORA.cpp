@@ -15,6 +15,8 @@
 // Outputs:
 //           R - a zonotope with center 0 that contains the image of Z
 //
+// Guarantee: outer
+//
 // See also: tensor_multiplication_zono, cubic_map
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -26,8 +26,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/polytope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -82,7 +82,7 @@ Polytope aux_extreme(const Polytope &P) { return P.compact("V"); }
 void aux_inexact_answer() {
     const Polytope P(Tensor({{1.0, 0.0}, {0.0, 1.0}}), test::vec({1.0, 2.0}));
     const lean::Polytope sent(P);
-    lean::Json answer = sent.to_json();
+    cora::Json answer = sent.to_json();
     const std::string &dtype = sent.dtype();
     const Polytope back = lean::Polytope::from_json(dtype, answer).gather();
     test::check(test::close(back.A(), P.A(), 0) && test::close(back.b(), P.b(), 0),

@@ -10,8 +10,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -29,8 +29,8 @@ using test::throws;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-static lean::Json matrix(int64_t rows, int64_t cols, const std::vector<std::string> &values) {
-    lean::Json j = lean::Json::object(), data = lean::Json::array();
+static cora::Json matrix(int64_t rows, int64_t cols, const std::vector<std::string> &values) {
+    cora::Json j = cora::Json::object(), data = cora::Json::array();
     for (const std::string &v : values) {
         data.push(v);
     }

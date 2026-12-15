@@ -22,6 +22,8 @@
 //           E - the polynomial zonotope that contains the segments; Error::dimension_mismatch if
 //             the dimensions differ
 //
+// Guarantee: outer
+//
 // See also: convex_hull, linear_combination
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

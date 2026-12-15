@@ -13,6 +13,8 @@
 // Outputs:
 //           cZres - exact: the set {x in cz | M x in cz2}
 //
+// Guarantee: exact
+//
 // See also: intersect, Zonotope::linear_map
 //
 // References:

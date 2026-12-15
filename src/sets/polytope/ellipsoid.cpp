@@ -18,6 +18,8 @@
 // Outputs:
 //           E - an ellipsoid that contains the set
 //
+// Guarantee: outer
+//
 // See also: Polytope::zonotope, Ellipsoid::enclose_points
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

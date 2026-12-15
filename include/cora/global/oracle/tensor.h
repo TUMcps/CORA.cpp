@@ -22,7 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/json.h"
+#include "cora/global/json.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
@@ -80,6 +80,9 @@ class Tensor {
     int64_t rows_ = 0, cols_ = 0;
     std::vector<std::string> data_; // row-major "m*2^e"
 };
+
+/// Whether a wire-form tensor or interval has only zero entries ("0*2^0" is the text of zero).
+bool zero_valued(const Json &j);
 
 } // namespace cora::lean
 

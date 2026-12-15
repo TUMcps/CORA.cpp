@@ -32,8 +32,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
-#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
@@ -78,7 +78,7 @@ StlInterval aux_interval(oracle::Random &rnd) {
 }
 
 /// The same wire form, under the name `what`.
-void aux_same(const std::string &what, const lean::Json &mine, const lean::Json &theirs) {
+void aux_same(const std::string &what, const cora::Json &mine, const cora::Json &theirs) {
     const bool ok = mine.dump() == theirs.dump();
     if (!ok) {
         std::cerr << "  " << what << ":\n    CORA.cpp " << mine.dump() << "\n    oracle   "
@@ -91,24 +91,24 @@ void aux_same(const std::string &what, const lean::Json &mine, const lean::Json 
 void aux_check(const char *op, const StlInterval &mine, const StlInterval &I,
                std::vector<lean::Operand> more = {}) {
     aux_same(op, lean::stl_json(mine),
-             lean::ask_stl_interval(op, I, std::move(more)).get<lean::Json>("I"));
+             lean::ask_stl_interval(op, I, std::move(more)).get<cora::Json>("I"));
 }
 
 /// An end in the oracle's form: the bound ("inf", "nan" for the empty interval) and closed.
-lean::Json aux_endpoint(const StlEndpoint &e) {
-    lean::Json j = lean::Json::object();
+cora::Json aux_endpoint(const StlEndpoint &e) {
+    cora::Json j = cora::Json::object();
     j.set("closed", e.closed);
-    return j.set("value", std::isnan(e.value)   ? lean::Json("nan")
-                          : std::isinf(e.value) ? lean::Json("inf")
-                                                : lean::Json(lean::Tensor::encode(e.value)));
+    return j.set("value", std::isnan(e.value)   ? cora::Json("nan")
+                          : std::isinf(e.value) ? cora::Json("inf")
+                                                : cora::Json(lean::Tensor::encode(e.value)));
 }
 
 /// The end `which` (infimum, supremum) of the oracle in the same form.
-lean::Json aux_their_endpoint(const char *op, const StlInterval &I) {
+cora::Json aux_their_endpoint(const char *op, const StlInterval &I) {
     const lean::Reply r = lean::ask_stl_interval(op, I);
-    lean::Json j = lean::Json::object();
+    cora::Json j = cora::Json::object();
     j.set("closed", r.get<bool>("closed"));
-    return j.set("value", r.get<lean::Json>("value"));
+    return j.set("value", r.get<cora::Json>("value"));
 }
 
 /// The interval operand `key`.
@@ -136,11 +136,11 @@ int main() {
             aux_same("stlInterval", lean::stl_json(StlInterval(lb, ub, lc, rc)),
                      lean::ask("stlInterval.stlInterval",
                                {{"lb", lb}, {"ub", ub}, {"lc", lc}, {"rc", rc}})
-                         .get<lean::Json>("I"));
+                         .get<cora::Json>("I"));
         }
         // the empty interval of dimension 1
         aux_same("empty", lean::stl_json(StlInterval::empty(1)),
-                 lean::ask("stlInterval.empty", {{"n", 1}}).get<lean::Json>("I"));
+                 lean::ask("stlInterval.empty", {{"n", 1}}).get<cora::Json>("I"));
     });
     oracle::run("stlInterval.isemptyobject", [](oracle::Random &rnd) {
         for (int trial = 0; trial < kTrials; ++trial) {

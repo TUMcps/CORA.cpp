@@ -21,6 +21,8 @@
 // Outputs:
 //           Zres - the zonotope that contains Z and Z2 (or I) intersected
 //
+// Guarantee: outer
+//
 // See also: enclose, interval
 //
 // References:

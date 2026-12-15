@@ -13,6 +13,8 @@
 // Outputs:
 //           Eres - an ellipsoid that contains the hull
 //
+// Guarantee: outer
+//
 // See also: unite, Capsule::convex_hull
 
 // Authors:       Claude Sonnet 5.5

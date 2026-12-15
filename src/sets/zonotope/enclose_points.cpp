@@ -19,6 +19,8 @@
 // Outputs:
 //           Z - a zonotope that contains every point
 //
+// Guarantee: outer
+//
 // See also: enclose, interval
 //
 // References:

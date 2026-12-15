@@ -113,7 +113,7 @@ from ._cora import (
     version,
 )
 from ._dtypes import _dtype
-from ._help import help  # noqa: A004, F401  cora.help, not exported by `from cora import *`
+from ._help import help, help_json  # noqa: A004, F401  not exported by `from cora import *`
 from ._home import adopt
 from ._progress import progress
 from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend

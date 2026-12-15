@@ -79,7 +79,7 @@ Array = numpy.typing.NDArray[numpy.float64] | torch.Tensor
 HELP_STUB = '''"""cora.help (written by scripts/stubs.py from the names of the library)."""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 #: Every name that help takes, in the dot form.
 Name = Literal[
@@ -92,6 +92,10 @@ class Help:
                  entry: str | None = None) -> None: ...
 
 help: Help
+
+def help_json(name: Name | str | object = None, argument: str | None = None, entry: str | None = None,
+              language: Literal["python", "cpp"] = "python") -> dict[str, Any]:
+    """Returns the page of cora.help as data; see cora.help_json.__doc__."""
 '''
 
 # The stub of cora/_choices.py: the names of _help.pyi.

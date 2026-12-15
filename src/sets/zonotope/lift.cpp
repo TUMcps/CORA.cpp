@@ -14,6 +14,8 @@
 // Outputs:
 //           Zl - the zonotope whose coordinate dims[i] is coordinate i of Z, exact (a permutation)
 //
+// Guarantee: exact
+//
 // See also: project
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

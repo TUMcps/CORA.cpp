@@ -21,6 +21,8 @@
 // Outputs:
 //           Cres - a capsule that contains the sum
 //
+// Guarantee: outer
+//
 // See also: convex_hull, Zonotope::plus
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

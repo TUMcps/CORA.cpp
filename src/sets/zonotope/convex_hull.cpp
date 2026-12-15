@@ -16,6 +16,8 @@
 // Outputs:
 //           Zres - Z.enclose(zonotope of Z2, I or p)
 //
+// Guarantee: outer
+//
 // See also: enclose, linear_combination
 
 // Authors:       Claude Opus 5.5

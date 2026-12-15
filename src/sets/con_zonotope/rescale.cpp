@@ -20,6 +20,8 @@
 // Outputs:
 //           cZres - the same set whose factors in [-1, 1] take every value of the range
 //
+// Guarantee: exact
+//
 // See also: quad_map, compact
 //
 // References:

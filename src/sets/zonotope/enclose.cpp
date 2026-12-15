@@ -17,6 +17,8 @@
 // Outputs:
 //           Zres - a zonotope that contains the convex hull, with center (c + c2) / 2
 //
+// Guarantee: outer
+//
 // See also: linear_combination, convex_hull
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

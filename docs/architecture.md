@@ -129,6 +129,15 @@ MCP server, reads as easily as a person reads `cora.help`.
 - Every fact has one source; whatever else shows it is generated from that source (the docstrings
   through `scripts/gen_docs.cpp`, the `.def` tables, the registries), never written twice.
 - An error leads somewhere: it names the call and ends with its help call.
+- Help is data: `help_json(name, argument, entry, language)` (Python `cora.help_json`) returns every
+  page of `help` as JSON, from the same records (`scripts/gen_docs.cpp` writes the parts of each
+  documentation block as JSON beside the text, so the binary carries them) and the registries. A
+  page states the `guarantee` of a set operation, the `Guarantee: exact | outer | inner` line of its
+  docstring (never `exact` for an enclosure, checked by `scripts/ci/docstring_rules.py`), and the
+  gradient of a Tensor operation from `ops.def`.
+- The guide for AI assistants, `AGENTS.md`, is generated from `help_json` by
+  `scripts/gen_agents_guide.py` and ships with the package and the installation;
+  `tests/python/test_agents_guide.py` fails when it is stale.
 
 **One registry for the binary operations.** plus, intersect (CORA's `and`), unite (`or`),
 convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of both operands.

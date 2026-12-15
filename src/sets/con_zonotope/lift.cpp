@@ -14,6 +14,8 @@
 // Outputs:
 //           cZl - the set whose state dims[i] is state i of cz, exact (a permutation)
 //
+// Guarantee: exact
+//
 // See also: project, Zonotope::lift
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

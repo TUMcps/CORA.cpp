@@ -24,6 +24,8 @@
 //           hull - a polynomial zonotope that contains both sets; Error::dimension_mismatch if the
 //             dimensions differ
 //
+// Guarantee: outer
+//
 // See also: linear_combination, enclose
 
 // Authors:       Claude Sonnet 5.5

@@ -23,6 +23,8 @@
 //           R - a bundle that contains the convex hull of the union; Error::dimension_mismatch if
 //             the dimensions or batch shapes differ
 //
+// Guarantee: outer
+//
 // See also: Zonotope::enclose, intersect
 //
 // References:

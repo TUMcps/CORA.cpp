@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   13-December-2026
+// Last update:   14-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -46,6 +46,10 @@ struct DocRecord {
     const char *marks;
     /// The parameter types of a function, "(Zonotope, int)"; "" for a class or property.
     const char *signature;
+    /// The parts of the block as JSON (summary, description, syntax, inputs, outputs, guarantee,
+    /// see_also, references, cora, cora_only, coralean, examples_cpp, examples_python), written by
+    /// scripts/gen_docs.cpp; "" for an overload whose first record has them.
+    const char *json;
     /// Whether the Python package binds it: the public names that the overview lists.
     bool bound;
 };

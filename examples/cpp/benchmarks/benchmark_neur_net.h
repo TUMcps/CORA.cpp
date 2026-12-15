@@ -53,18 +53,18 @@ inline nn::NeuralNetwork load_network(const std::string &name) {
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")
                                    ? std::getenv("CORACPP_BENCHMARK_DATA")
                                    : CORACPP_BENCHMARK_DATA;
-    const Json meta = JsonParser(read_file(folder + "/networks/" + name + ".nn.json")).parse();
+    const Json meta = Json::parse(read_file(folder + "/networks/" + name + ".nn.json"));
     const std::string bin = read_file(folder + "/networks/" + name + ".nn.bin");
     const auto *numbers = reinterpret_cast<const double *>(bin.data());
     // a layer: W row-major and b at their offsets, and the activation by name
     std::vector<nn::AnyLayer> layers;
-    for (const Json &layer : meta["layers"].array) {
+    for (const Json &layer : meta["layers"].items) {
         const int64_t rows = layer["out"].integer(), cols = layer["in"].integer();
         const double *W = numbers + layer["W"].integer(), *b = numbers + layer["b"].integer();
         layers.emplace_back(
             nn::Linear(Tensor::from_data(std::vector<double>(W, W + rows * cols), {rows, cols}),
                        Tensor::from_data(std::vector<double>(b, b + rows), {rows})));
-        const std::string &act = layer["activation"].string;
+        const std::string &act = layer["activation"].text;
         if (act == "relu") {
             layers.push_back(nn::ReLU());
         } else if (act == "tanh") {

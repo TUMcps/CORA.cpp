@@ -20,6 +20,8 @@
 // Outputs:
 //           E - an ellipsoid that contains every point
 //
+// Guarantee: outer
+//
 // See also: Interval::enclose_points, Zonotope::enclose_points
 //
 // References:

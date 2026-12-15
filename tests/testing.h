@@ -97,9 +97,9 @@ inline bool close(const cora::Tensor &a, std::initializer_list<double> values, d
 inline std::vector<std::string> backends() {
     std::vector<std::string> all{"eigen"};
 #ifdef CORACPP_TORCH
-    all.push_back("torch");
+    all.emplace_back("torch");
     if (torch::cuda::is_available()) {
-        all.push_back("torch:cuda");
+        all.emplace_back("torch:cuda");
     }
 #endif
     return all;
@@ -270,7 +270,7 @@ void for_each_device(F body) {
     std::vector<std::string> names{"cpu"};
     if (torch::cuda::is_available()) {
         options.push_back(torch::TensorOptions().dtype(torch::kDouble).device(torch::kCUDA, 0));
-        names.push_back("gpu");
+        names.emplace_back("gpu");
     }
     const cora::BackendScope scope("torch");
     torch::manual_seed(7);
