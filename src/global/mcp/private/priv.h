@@ -8,6 +8,7 @@
 //           tool = priv_tool_help(language);
 //           tool = priv_tool_guide(folders);
 //           tool = priv_tool_examples(folders, language);
+//           tool = priv_tool_source(folders);
 //           tool = priv_tool_run(python);
 //           tool = priv_tool_objects(source);
 //           tool = priv_tool_inspect(source);
@@ -21,6 +22,7 @@
 //           out = priv_newlines(text);
 //           schema = priv_schema(properties, required);
 //           value = priv_argument(arguments, key);
+//           ref = priv_source_ref(version, commit);
 //
 // Inputs:
 //           language - the language of help's calls when a call names none
@@ -39,6 +41,8 @@
 //           required - the names of the arguments it needs
 //           arguments - the arguments of a call
 //           key - the name of one
+//           version - the version of the library, "v2027.0.0.dev1"
+//           commit - the commit of the build, "" if none
 //
 // Outputs:
 //           tool - a tool of the server
@@ -52,12 +56,14 @@
 //           out - the text with each CRLF as LF
 //           schema - the JSON schema of the arguments
 //           value - the argument, null if absent
+//           ref - the ref of the GitHub links and its kind: {tag, "release"}, {commit, "commit"}
+//             or {"main", "branch"}
 //
 // See also: cora/global/mcp.h
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -89,6 +95,10 @@ Tool priv_tool_guide(const std::vector<std::string> &folders);
 
 /// The tool examples: the index of the examples, or the source of one.
 Tool priv_tool_examples(const std::vector<std::string> &folders, Language language);
+
+/// The tool source: the declarations and the source files of a name, or a file of src/ or
+/// include/cora/, with their GitHub links.
+Tool priv_tool_source(const std::vector<std::string> &folders);
 
 /// The tool run: a Python snippet in a subprocess, with a time and a memory limit.
 Tool priv_tool_run(const std::string &python);
@@ -150,6 +160,10 @@ Json priv_schema(const std::vector<std::array<std::string, 3>> &properties,
 
 /// The argument `key` of a call; null if absent.
 Json priv_argument(const Json &arguments, const std::string &key);
+
+/// The ref of the GitHub links of a version: the tag of a release, else the commit, else main;
+/// with its kind ("release", "commit", "branch").
+std::array<std::string, 2> priv_source_ref(const std::string &version, const std::string &commit);
 
 } // namespace cora::mcp
 

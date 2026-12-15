@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -50,7 +50,7 @@ namespace {
 
 /// What --help prints.
 const char *const usage =
-    "cora-mcp - the MCP server of CORA++ on stdio: search, help, guide, examples, run\n"
+    "cora-mcp - the MCP server of CORA++ on stdio: search, help, guide, examples, source, run\n"
     "\n"
     "  cora-mcp [--language cpp|python] [--python PATH] [--data DIR]...\n"
     "\n"

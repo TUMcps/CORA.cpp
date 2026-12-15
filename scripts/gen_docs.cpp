@@ -8,10 +8,11 @@
 // written, so nothing recompiles for a change elsewhere in the code.
 //
 // A record is a documented class, constructor, method, property, operator or function, with the
-// parts of its block as JSON for help_json (sections, CORA tags, the examples that use it). A
-// docstring constant is named <Class>_<name> (the second declaration of a name ends in _2, ...),
-// used in a binding as docs::<Class>_<name>. The scanner reads the format the conventions enforce:
-// a `///` block above a declaration, or `///<` after it, and the first `//` block of src/.
+// parts of its block as JSON for help_json, and for the MCP tool source its header, lines and
+// implementing files. A docstring constant is named <Class>_<name> (_2 for the second declaration),
+// used in a binding as docs::<Class>_<name>. The scanner reads a `///` block above a declaration,
+// or
+// `///<` after it, and the first `//` block of src/.
 //
 // Syntax:
 //           gen_docs <repository> <output directory>
@@ -83,12 +84,14 @@ struct Decl {
     bool has_comment = false;
     std::vector<std::string> params; // the parameter types as written
     std::string bases;               // the base classes of a class, separated by commas
+    int first = 0, last = 0; // the lines of the comment and the declaration (an inline body too)
 };
 
 // One record of the help.
 struct Record {
     std::string qualified, name, parent, kind, module, group, bases, comment, block, marks,
-        signature, json;
+        signature, json, header, sources;
+    int first = 0, last = 0;
     std::size_t order =
         0; // the place in the table of names, which keeps the overloads of a name in header order
 };
@@ -339,6 +342,7 @@ class Scanner {
     const std::vector<Token> &t_;
     std::vector<Decl> &out_;
     std::size_t pos_ = 0;
+    int body_end_ = 0; // the line of the closing brace of the last statement's body, 0 if none
 
     bool at(std::size_t k, const char *text) const {
         return k < t_.size() && t_[k].text == text && t_[k].kind != 's';
@@ -404,6 +408,9 @@ class Scanner {
         d.kind = kind;
         d.name = name;
         d.header = s_.rel;
+        // the lines of the declaration, through the body of an inline function
+        d.first = first_line;
+        d.last = std::max(last_line, body_end_ >= first_line ? body_end_ : 0);
         // a ///< comment after the declaration wins, with its continuation; else the one above
         if (last_line >= 1 && !s_.trailing[static_cast<std::size_t>(last_line) - 1].empty()) {
             d.raw = s_.trailing[static_cast<std::size_t>(last_line) - 1];
@@ -412,9 +419,13 @@ class Scanner {
                  starts_with(strip(s_.lines[k]), "///<");
                  ++k) {
                 d.raw += "\n" + s_.lines[k];
+                d.last = std::max(d.last, static_cast<int>(k) + 1);
             }
         } else {
             d.raw = comment_above(first_line);
+            d.first -= d.raw.empty()
+                           ? 0
+                           : static_cast<int>(std::count(d.raw.begin(), d.raw.end(), '\n')) + 1;
         }
         d.has_comment = !d.raw.empty();
         d.params = params;
@@ -432,6 +443,7 @@ class Scanner {
     Statement read_statement() {
         Statement st;
         st.begin = pos_;
+        body_end_ = 0;
         int paren = 0;
         int angle = 0;
         bool seen_paren = false;
@@ -494,6 +506,7 @@ class Scanner {
                 // else the brace opens the body of a function, which is skipped
                 st.end = pos_;
                 pos_ = skip_group(pos_, "{", "}");
+                body_end_ = t_[std::min(pos_, t_.size()) - 1].line;
                 st.how = 'b';
                 return st;
             }
@@ -1706,6 +1719,90 @@ class Generator {
         return path.string();
     }
 
+    // The files of src/ that implement an operation: its own file, else those that define it.
+    std::vector<std::string> implementation_files(const std::string &rel, const std::string &parent,
+                                                  const std::string &member,
+                                                  const std::string &kind) const {
+        if (kind != "method" && kind != "function" && kind != "constructor" && kind != "operator") {
+            return {};
+        }
+        // the folders: that of the header, and the one of the header's name in it
+        const fs::path folder = fs::path(rel).parent_path();
+        const std::string stem = kind == "constructor" ? fs::path(rel).stem().string() : member;
+        const std::vector<fs::path> folders = {fs::path("src") / folder,
+                                               fs::path("src") / folder / fs::path(rel).stem()};
+        // a file of its own
+        for (const fs::path &f : folders) {
+            if (fs::is_regular_file(root_ / f / (stem + ".cpp"))) {
+                return {(f / (stem + ".cpp")).generic_string()};
+            }
+        }
+        // else the files that define it: Class::member( for a member, member( for the rest
+        const std::string cls = last_part(replace_all(parent, ".", "::"));
+        std::vector<std::string> found;
+        for (const fs::path &f : folders) {
+            for (const auto &[path, lines] : sources_in(f)) {
+                for (const std::string &line : lines) {
+                    if (defines(line, cls, member, kind)) {
+                        found.push_back(path);
+                        break;
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    // Whether a line starts the definition: Class::member( or member( at the start, no ';'.
+    static bool defines(const std::string &line, const std::string &cls, const std::string &member,
+                        const std::string &kind) {
+        if (line.empty() || std::isspace(static_cast<unsigned char>(line[0])) || line[0] == '/' ||
+            line[0] == '#' || line.back() == ';') {
+            return false;
+        }
+        std::vector<std::string> patterns;
+        if (kind != "function" && !cls.empty()) {
+            patterns.push_back(cls + "::" + member + "(");
+        }
+        if (kind == "function" || kind == "operator") {
+            patterns.push_back(member + "(");
+        }
+        for (const std::string &pattern : patterns) {
+            for (std::size_t at = line.find(pattern); at != std::string::npos;
+                 at = line.find(pattern, at + 1)) {
+                const char before = at == 0 ? ' ' : line[at - 1];
+                const bool qualified = pattern.find("::") != std::string::npos;
+                if (qualified ? !is_ident_char(before)
+                              : (before == ' ' || before == '*' || before == '&' || at == 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // The .cpp files of a folder of the repository, sorted, each with its lines; read once.
+    const std::vector<std::pair<std::string, std::vector<std::string>>> &
+    sources_in(const fs::path &folder) const {
+        static std::map<std::string, std::vector<std::pair<std::string, std::vector<std::string>>>>
+            read;
+        const auto known = read.find(folder.generic_string());
+        if (known != read.end()) {
+            return known->second;
+        }
+        auto &list = read[folder.generic_string()];
+        if (fs::is_directory(root_ / folder)) {
+            for (const auto &entry : fs::directory_iterator(root_ / folder)) {
+                if (entry.path().extension() == ".cpp") {
+                    list.emplace_back((folder / entry.path().filename()).generic_string(),
+                                      split_lines(read_file(entry.path())));
+                }
+            }
+            std::sort(list.begin(), list.end());
+        }
+        return list;
+    }
+
     // The first block of // lines of a source file without the signs; "" if the file is missing.
     std::string file_block(const std::string &rel, const std::string &member,
                            const std::string &kind) const {
@@ -1848,6 +1945,11 @@ class Generator {
         r.json = record_json(r.block, source.empty() ? Tags{} : file_tags(read_file(source)),
                              examples_using(examples("cpp"), parent, member, example_kind),
                              examples_using(examples("python"), parent, member, example_kind));
+        // where it is declared and implemented: the header below include/, its lines, the sources
+        r.header = d.header.substr(d.header.find("include/") + 8);
+        r.first = d.first;
+        r.last = d.last;
+        r.sources = join(implementation_files(rel, parent, member, kind), "\n");
         if (kind == "method" || kind == "function" || kind == "constructor" || kind == "operator") {
             std::vector<std::string> types;
             types.reserve(d.params.size());
@@ -1925,9 +2027,10 @@ class Generator {
             out += "    // " + r.name + " (" + r.kind + ")\n    {\n";
             for (const std::string *field :
                  {&r.name, &r.parent, &r.kind, &r.module, &r.group, &r.bases, &r.comment, &r.block,
-                  &r.marks, &r.signature, &r.json}) {
+                  &r.marks, &r.signature, &r.json, &r.header, &r.sources}) {
                 out += (field->empty() ? "    \"\"" : literal(*field)) + ",\n";
             }
+            out += "    " + std::to_string(r.first) + ",\n    " + std::to_string(r.last) + ",\n";
             out +=
                 std::string("    ") + (bound_.count(r.qualified) != 0 ? "true" : "false") + "},\n";
         }

@@ -2,12 +2,12 @@
 //
 // The messages of a client through Server::serve on streams: initialize with its version, a
 // notification without reply, the tools listed, a call of each tool, the errors of JSON-RPC and of
-// a tool; the docs of guide by level (list, table of contents, section) and as resources; run
-// stopped at its time and memory limits; the objects of a program listed and inspected; the data
-// folders and their missing files; the program's options and stdio; the helpers of the Windows
-// command line and the line ends. With --serve it is the program that tests/python/test_mcp.py
-// drives over pipes: it serves the zonotope of the parity test as `Z` (cora::mcp::serve), as a C++
-// program would at a breakpoint.
+// a tool; the docs of guide by level (list, table of contents, section) and as resources; source by
+// name and by path with its errors and links; run stopped at its time and memory limits; the
+// objects of a program listed and inspected; the data folders and their missing files; the
+// program's options and stdio; the helpers of the Windows command line and the line ends. With
+// --serve it is the program that tests/python/test_mcp.py drives over pipes: it serves the zonotope
+// of the parity test as `Z` (cora::mcp::serve), as a C++ program would at a breakpoint.
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
@@ -30,6 +30,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -106,7 +107,7 @@ void protocol() {
     for (const Json &t : replies[2]["result"]["tools"].items) {
         names += t["name"].text + " ";
     }
-    check(names == "search help guide examples run ",
+    check(names == "search help guide examples source run ",
           "the tools of a server without objects: " + names);
     check(replies[3]["error"]["code"].integer() == -32700 && replies[3]["id"].is_null(),
           "a parse error");
@@ -235,6 +236,127 @@ void docs_errors() {
           "guide: no index, no docs");
 }
 
+/// The text of a file of the repository.
+std::string aux_repository_file(const std::string &path) {
+    std::ifstream in(std::filesystem::path(aux_root()) / path, std::ios::binary);
+    return mcp::priv_newlines(
+        {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()});
+}
+
+/// source: the declarations and the files of a name, a whole file of a path, the GitHub links.
+void source_code() {
+    mcp::Server server = aux_server();
+    // a name: its declaration in the header with its docstring, the file that implements it
+    const Json reduce = aux_tool(
+        server, "source", Json::object().set("name", "Zonotope.reduce"))["structuredContent"];
+    const Json &declaration = reduce["declarations"][0];
+    const Json &file = reduce["implementations"][0];
+    check(reduce["name"].text == "Zonotope.reduce" &&
+              declaration["header"].text == "cora/sets/zonotope/zonotope.h" &&
+              declaration["text"].text.find("///") != std::string::npos &&
+              declaration["text"].text.find("reduce(") != std::string::npos &&
+              declaration["lines"][0].integer() < declaration["lines"][1].integer(),
+          "source: the declaration with its docstring; got " + declaration.dump());
+    check(reduce["implementations"].size() == 1 &&
+              file["path"].text == "src/sets/zonotope/reduce.cpp" &&
+              file["text"].text == aux_repository_file("src/sets/zonotope/reduce.cpp"),
+          "source: the whole file that implements it");
+    // the links at the ref of the version: the tag, else the commit of the build, else main
+    const std::string ref = reduce["ref"].text;
+    const std::string kind = reduce["ref_kind"].text;
+    const bool known_ref = (kind == "release" && ref.rfind('v', 0) == 0) ||
+                           (kind == "commit" && ref.size() == 40) ||
+                           (kind == "branch" && ref == "main");
+    check(known_ref &&
+              file["url"].text == "https://github.com/TUMcps/CORA.cpp/blob/" + ref +
+                                      "/src/sets/zonotope/reduce.cpp" &&
+              declaration["url"].text == "https://github.com/TUMcps/CORA.cpp/blob/" + ref +
+                                             "/include/cora/sets/zonotope/zonotope.h#L" +
+                                             std::to_string(declaration["lines"][0].integer()) +
+                                             "-L" +
+                                             std::to_string(declaration["lines"][1].integer()),
+          "source: the GitHub links; got " + ref + " (" + kind + ")");
+    check(mcp::priv_source_ref("v2027.1.0", "abc")[0] == "v2027.1.0" &&
+              mcp::priv_source_ref("v2027.0.0.dev1", "abc")[1] == "commit" &&
+              mcp::priv_source_ref("v2027.0.0.dev1", "")[0] == "main",
+          "source: the ref of a release, of a commit, without a commit");
+    // another spelling; a class with the files of its constructors
+    const Json spelled = aux_tool(
+        server, "source", Json::object().set("name", "Zonotope::reduce"))["structuredContent"];
+    const Json cls =
+        aux_tool(server, "source", Json::object().set("name", "Zonotope"))["structuredContent"];
+    bool constructors = false;
+    for (const Json &f : cls["implementations"].items) {
+        constructors = constructors || f["path"].text == "src/sets/zonotope/zonotope.cpp";
+    }
+    check(spelled["name"].text == "Zonotope.reduce" &&
+              cls["declarations"][0]["text"].text.find("class Zonotope") != std::string::npos &&
+              constructors,
+          "source: C++ spelling; a class with its constructors' file");
+    // a whole file of a path: a header, a source file
+    const std::string header = "include/cora/sets/zonotope/zonotope.h";
+    const Json whole = aux_tool(server, "source", Json::object().set("path", header));
+    check(whole["structuredContent"]["text"].text == aux_repository_file(header) &&
+              whole["structuredContent"]["url"].text.find("/blob/" + ref + "/" + header) !=
+                  std::string::npos,
+          "source: a header whole by its path");
+}
+
+/// The errors of source: a path outside src/ and include/cora/, .., a missing file; an unknown,
+/// ambiguous or module name; no or both arguments.
+void source_errors() {
+    mcp::Server server = aux_server();
+    bool refused = true;
+    for (const char *path :
+         {"src/../CMakeLists.txt", "include/cora/../../AGENTS.md", "CMakeLists.txt", "/etc/passwd",
+          "include/stdio.h", "src/./global/json.cpp", "src\\global\\json.cpp", "C:/src/x.cpp"}) {
+        const Json reply = aux_tool(server, "source", Json::object().set("path", path));
+        refused = refused && reply["isError"].boolean &&
+                  reply["structuredContent"]["id"].text == "wrongValue";
+    }
+    check(refused, "source: a path outside src/ and include/cora/ or with .. is refused");
+    // a missing file; an unknown name, a bare method, a module; no or both arguments
+    const Json missing = aux_tool(server, "source", Json::object().set("path", "src/no_such.cpp"));
+    check(missing["isError"].boolean &&
+              missing["content"][0]["text"].text.find("src/no_such.cpp") != std::string::npos,
+          "source: a missing file");
+    const Json unknown = aux_tool(server, "source", Json::object().set("name", "Zonotop.reduse"));
+    check(unknown["isError"].boolean &&
+              unknown["content"][0]["text"].text.find("Zonotope.reduce") != std::string::npos,
+          "source: an unknown name names the closest one");
+    const Json several = aux_tool(server, "source", Json::object().set("name", "reduce"));
+    check(several["isError"].boolean &&
+              several["content"][0]["text"].text.find("Zonotope.reduce") != std::string::npos,
+          "source: a bare method of several classes names them");
+    const Json module = aux_tool(server, "source", Json::object().set("name", "sets"));
+    const Json neither = aux_tool(server, "source", Json::object());
+    const Json both =
+        aux_tool(server, "source", Json::object().set("name", "Zonotope").set("path", "src/x.cpp"));
+    check(module["isError"].boolean && neither["isError"].boolean && both["isError"].boolean,
+          "source: a module, no argument and both are errors");
+}
+
+/// source on data folders of their own: their src/ first, the include/ beside a share/.
+void own_source() {
+    const std::filesystem::path prefix =
+        std::filesystem::temp_directory_path() / "cora_test_mcp_source";
+    std::filesystem::remove_all(prefix);
+    const std::filesystem::path share = prefix / "share" / "cora";
+    std::filesystem::create_directories(share / "src" / "sets" / "zonotope");
+    std::filesystem::create_directories(prefix / "include" / "cora");
+    std::ofstream(share / "src" / "sets" / "zonotope" / "reduce.cpp") << "// the own reduce\n";
+    std::ofstream(prefix / "include" / "cora" / "own.h") << "// the own header\n";
+    mcp::Server own({Language::cpp, "", {share.string()}});
+    const Json reduce =
+        aux_tool(own, "source", Json::object().set("name", "Zonotope.reduce"))["structuredContent"];
+    const Json header = aux_tool(
+        own, "source", Json::object().set("path", "include/cora/own.h"))["structuredContent"];
+    check(reduce["implementations"][0]["text"].text == "// the own reduce\n" &&
+              header["text"].text == "// the own header\n",
+          "source: the src/ of a data folder first, the include/ of its installation");
+    std::filesystem::remove_all(prefix);
+}
+
 /// run: the output and exit code of a snippet; stopped at its time limit.
 void run() {
     mcp::Server server = aux_server();
@@ -318,7 +440,7 @@ void live_objects() {
     check(aux_tool(server, "inspect", Json::object().set("name", "Y"))["isError"].boolean,
           "inspect: an unknown name is an error of the tool");
     server.add_tool({"echo", "the arguments", Json::object(), [](const Json &a) { return a; }});
-    check(server.tools().size() == 8 &&
+    check(server.tools().size() == 9 &&
               aux_tool(server, "echo", Json::object().set("x", 1))["structuredContent"]["x"]
                       .integer() == 1,
           "a further tool");
@@ -326,7 +448,7 @@ void live_objects() {
     server.add_tool({"echo", "fails", Json::object(),
                      [](const Json &) -> Json { throw std::runtime_error("broken"); }});
     const Json broken = aux_tool(server, "echo", Json::object());
-    check(server.tools().size() == 8 && broken["isError"].boolean &&
+    check(server.tools().size() == 9 && broken["isError"].boolean &&
               broken["structuredContent"]["text"].text == "broken",
           "a tool replaced; its exception as the result's error");
 }
@@ -428,7 +550,7 @@ void errors() {
               "no-such-folder-cora-mcp") != std::string::npos,
           "guide: the folders searched");
     const mcp::Server installed;
-    check(installed.tools().size() == 5, "a server on the folders beside the program");
+    check(installed.tools().size() == 6, "a server on the folders beside the program");
     // an example of the index whose file is missing; a guide that cannot be read
     const std::string folder = aux_folder();
     mcp::Server own({Language::python, "", {folder}});
@@ -501,6 +623,9 @@ int main(int argc, char **argv) {
     docs();
     docs_errors();
     own_docs();
+    source_code();
+    source_errors();
+    own_source();
     run();
     run_output();
     live_objects();
