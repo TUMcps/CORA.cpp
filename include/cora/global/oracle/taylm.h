@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
-// Last update:   24-November-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -27,6 +27,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -83,6 +84,34 @@ class Taylm {
     Taylm power(int k) const;
     /// The range over the variables' box (CORA's interval, method "int").
     std::array<double, 2> bounds() const;
+
+    /// The elementary function `op` (sin, cos, tan, exp, log, asin, acos, atan, sinh, cosh,
+    /// tanh) of the model, CORA.cpp's expansion; the oracle refuses a model outside the domain.
+    Taylm function(const std::string &op) const;
+
+    /// The quotient with a model of the same variables: CORA's rdivide, or mrdivide.
+    Taylm rdivide(const Taylm &Q, bool matrix = false) const;
+
+    /// The quotient with a number.
+    Taylm rdivide(double s, bool matrix = false) const;
+
+    /// The quotient of a number by a model.
+    static Taylm rdivide(double s, const Taylm &Q, bool matrix = false);
+
+    /// The sum of the models of one list, from the first to the last.
+    static Taylm sum(const std::vector<Taylm> &T);
+
+    /// The product of the models of one list, each product at the running order.
+    static Taylm prod(const std::vector<Taylm> &T);
+
+    /// The sum of the diagonal of a square matrix of models, given as rows.
+    static Taylm trace(const std::vector<std::vector<Taylm>> &A);
+
+    /// The determinant of a square matrix of models, given as rows: Laplace's expansion.
+    static Taylm det(const std::vector<std::vector<Taylm>> &A);
+
+    /// The models of order 1 of a box, one per coordinate (CORA's affine arithmetic).
+    static std::vector<Taylm> affine(const cora::sets::Interval &I);
 
     /// The taylm as JSON, the wire format of the oracle.
     Json to_json() const;
