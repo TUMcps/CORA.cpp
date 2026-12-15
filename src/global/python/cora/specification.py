@@ -2,6 +2,10 @@
 
 `Specification` checks a reachable set or a trajectory against a safe or an unsafe set; `Stl`,
 `StlExpr` and `StlInterval` are signal temporal logic formulas and their time intervals.
+`Kleene` and `FourValued` are three- and four-valued truth values, `PointSegmentSignal`,
+`KleeneSignal`, `FourValuedSignal`, `FiniteSignal` and `FiniteKleeneSignal` signals of them,
+`TentativeKleeneSignal` and `FiniteKleeneSignalBuilder` collect observations of a value, and
+`AtomicProposition` is a set of states in some locations.
 
     from cora.specification import Specification
 
@@ -18,11 +22,28 @@ See also: cora.dynamics, cora.sets
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from ._cora import Specification, Stl, StlExpr, StlInterval
+from ._cora import (
+                    AtomicProposition,
+                    FiniteKleeneSignal,
+                    FiniteKleeneSignalBuilder,
+                    FiniteSignal,
+                    FourValued,
+                    FourValuedSignal,
+                    Kleene,
+                    KleeneSignal,
+                    PointSegmentSignal,
+                    Specification,
+                    Stl,
+                    StlExpr,
+                    StlInterval,
+                    TentativeKleeneSignal,
+)
 from ._home import adopt
 
 
-__all__ = ["Specification", "Stl", "StlExpr", "StlInterval"]
+__all__ = ["AtomicProposition", "FiniteKleeneSignal", "FiniteKleeneSignalBuilder", "FiniteSignal",
+           "FourValued", "FourValuedSignal", "Kleene", "KleeneSignal", "PointSegmentSignal",
+           "Specification", "Stl", "StlExpr", "StlInterval", "TentativeKleeneSignal"]
 
 adopt(__name__)
 

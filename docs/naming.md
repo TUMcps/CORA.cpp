@@ -297,6 +297,14 @@ changed, and the reasons are listed below.
 | `specification(S, 'unsafeSet')` | `Specification::unsafe_set(S)` | `cora.specification.Specification.unsafe_set(S)` |
 | `check(spec, S)` | `spec.check(S)` | `spec.check(S)` |
 | `specification(@(S) ..., 'custom')` | `Specification::custom(predicate)` | `cora.specification.Specification.custom(predicate)` |
+| `kleene.True`, `kleene.Unknown`, `kleene.False`; `fourValued.Inconclusive` | `Kleene::true_`, `Kleene::unknown`, `Kleene::false_`; `FourValued::inconclusive` | `cora.specification.Kleene.true_`, ...; `FourValued.inconclusive` |
+| `kleene.fromBool(b)`, `fourValued.fromKleene(k)` | `kleene::from_bool(b)`, `from_kleene(k)` | `Kleene.from_bool(b)`, `FourValued.from_kleene(k)` |
+| `pointSegmentSignal(timePoints, values)` | `PointSegmentSignal<bool>(time_points, values)` | `cora.specification.PointSegmentSignal(time_points, values)` |
+| `kleeneSignal(signal, isUnknown)`, `fourValuedSignal(...)` | `KleeneSignal(time_points, values)`, `FourValuedSignal(...)` (`PointSegmentSignal<Kleene>`, `<FourValued>`; one value per point and interval) | `KleeneSignal`, `FourValuedSignal` |
+| `[t, incl] = findLast(sig, match)` | `sig.find_last(match)`: `StlEndpoint{value, closed}` | `sig.find_last(match)`: `(t, closed)` |
+| `finiteSignal(time, value)` (Boolean, Kleene) | `FiniteSignal<bool>`, `FiniteSignal<Kleene>` (alias `FiniteKleeneSignal`) | `FiniteSignal`, `FiniteKleeneSignal` |
+| `tentativeKleeneSignal`, `finiteKleeneSignalBuilder` | `TentativeKleeneSignal`, `FiniteKleeneSignalBuilder` | the same names |
+| `atomicProposition(set, dims, locs)`, `canBeTrue(ap, S, loc)` | `AtomicProposition(S, dims, locs)` (0-based), `ap.can_be_true(S, loc)` | `AtomicProposition(S, dims=..., locs=...)`, `ap.can_be_true(S, loc)` |
 | `linearReset(A, B, c)`, `evaluate(reset, X, U)` | `LinearReset(A, B, c)`, `reset.evaluate(X, U)` | `cora.dynamics.LinearReset(A, B, c)`, `reset.evaluate(X, U)` |
 | `transition(guard, reset, target)` | `Transition(guard, reset, target)` (0-based target) | `cora.dynamics.Transition(guard, reset, target)` |
 | `levelSet(eq, vars, compOp)`, `levelSet.empty(n)`, `levelSet.Inf(n)` | `LevelSet(eq, n, ops)` (`eq` an `Expr` of the states), `LevelSet::empty(n)`, `LevelSet::inf(n)` | - |

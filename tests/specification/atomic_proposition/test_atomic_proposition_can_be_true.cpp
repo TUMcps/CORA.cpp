@@ -1,0 +1,95 @@
+// test_atomic_proposition_can_be_true - whether a set can satisfy a proposition
+
+// Authors:       Claude Opus 5.5
+// Written:       15-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Benedikt Seidl
+// CORA: specification/atomicProposition.m:canBeTrue
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/atomic_proposition.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::specification;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+
+using sets::Ellipsoid;
+using sets::Polytope;
+using sets::Zonotope;
+
+/// A matrix (r, c) of the rows.
+Tensor mat(const std::vector<double> &d, int64_t r, int64_t c) {
+    return Tensor::from_data(d, {r, c});
+}
+
+/// A vector of the entries.
+Tensor vec(const std::vector<double> &d) {
+    return Tensor::from_data(d, {static_cast<int64_t>(d.size())});
+}
+
+/// CORA's cases: the set meets the proposition's set, in its location.
+void run(const std::string &b) {
+    // CORA's propositions and sets, the generators (CORA's columns) as rows
+    const AtomicProposition ap1(Polytope(mat({0, 1, 0}, 1, 3), vec({3})));
+    const AtomicProposition ap2(Polytope(mat({-1, 0, 0}, 1, 3), vec({-2})));
+    const AtomicProposition ap3(Polytope(mat({-1, 0, -1}, 1, 3), vec({-9})));
+    const AtomicProposition ap4(Ellipsoid(vec({1, 2}), mat({13, 7, 7, 5}, 2, 2)),
+                                std::vector<int64_t>{0, 2});
+    const auto zono = [](const std::vector<double> &c, const std::vector<double> &g) {
+        return Zonotope(vec(c), mat(g, 3, 3));
+    };
+    const Zonotope set1 = zono({1, 1, 1}, {1, 1, 0, 1, -1, 1, 1, 0, 1}),
+                   set2 = zono({-7, 1, 4}, {1, 1, 0, 1, -1, 1, 1, 0, 1}),
+                   set3 = zono({1, 1, 2}, {0.5, 0.2, 0, 1, -1, 1, 0.2, 0, 0.2});
+    check(ap1.can_be_true(set1) && ap2.can_be_true(set1) && !ap3.can_be_true(set1),
+          b + ": polytopes");
+    // no intersection test of an ellipsoid and a zonotope: the box of the ellipsoid
+    const AtomicProposition ap6(Polytope(ap4.set()->interval()), std::vector<int64_t>{0, 2});
+    check(ap6.can_be_true(set1) && !ap6.can_be_true(set2) && ap6.can_be_true(set3),
+          b + ": the box of the ellipsoid");
+    check(test::raises([&] { ap4.can_be_true(set1); }, Error::noops), b + ": no test for the pair");
+    const AtomicProposition ap5(Polytope(mat({0, 1, 0}, 1, 3), vec({3})), std::nullopt, {2});
+    check(ap5.can_be_true(set1, 2) && !ap5.can_be_true(set1, 1), b + ": the location");
+    // an invalid input is refused
+    check(test::raises([&ap4] { ap4.can_be_true(Zonotope(vec({1}), mat({1}, 1, 1))); },
+                       Error::wrong_value),
+          b + ": a set without the dimensions");
+    // the same with the checks off
+    {
+        ChecksScope off(false);
+        check(ap1.can_be_true(set1), b + ": checks off");
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend(run);
+    return test::finish("test_atomic_proposition_can_be_true");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

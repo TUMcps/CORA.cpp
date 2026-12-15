@@ -748,6 +748,8 @@ void bind_plot(py::module_ &m);
 void bind_specification(py::module_ &m);
 void bind_stl_interval(py::module_ &m);
 void bind_stl(py::module_ &m);
+void bind_signals(py::module_ &m);
+void bind_atomic_proposition(py::module_ &m);
 void bind_hybrid(py::module_ &m);
 void bind_lean(py::module_ &m);
 void bind_help(py::module_ &m);

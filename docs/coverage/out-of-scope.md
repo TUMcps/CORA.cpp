@@ -71,6 +71,21 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `nn/neuralNetwork/resetGNN` | resets GNN layer state: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/setInputSize` | sets the MATLAB-side input size used by the visualization and GNN layers: plumbing |
 | `nn/neuralNetwork/visLossLandscape` | plots a loss landscape: display only |
+| `specification/pointSegmentSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
+| `specification/kleeneSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
+| `specification/fourValuedSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
+| `specification/finiteSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
+| `specification/tentativeKleeneSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
+| `specification/kleeneSignal/plotSig` | the MATLAB helper of `plot` that turns the signal into the Boolean signals it draws (`plot` is not ported) |
+| `specification/fourValuedSignal/plotSig` | the MATLAB helper of `plot` that turns the signal into the Boolean signals it draws (`plot` is not ported) |
+| `specification/logicSignal/plot` | an abstract method of the MATLAB base class, implemented by the plots of its subclasses (not ported) |
+| `specification/logicSignal/and_` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/at` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/combine` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/not` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/or_` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/set` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `specification/logicSignal/until` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 
 ## Not comparable with CORALean
 
