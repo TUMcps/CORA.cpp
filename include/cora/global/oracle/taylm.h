@@ -22,7 +22,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/json.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
 
 #include <array>
@@ -112,6 +114,21 @@ class Taylm {
 
     /// The models of order 1 of a box, one per coordinate (CORA's affine arithmetic).
     static std::vector<Taylm> affine(const cora::sets::Interval &I);
+
+
+    // Polynomial zonotopes ------------------------------------------------------------------------
+
+    /// The models of the coordinates of a polynomial zonotope (`taylm.fromPolyZonotope`, CORA.cpp's
+    /// Taylm::from_poly_zonotope at nearest): the factors, then one variable per independent
+    /// generator.
+    static std::vector<Taylm> from_poly_zonotope(const cora::sets::PolyZonotope &P, int max_order);
+
+    /// The polynomial zonotope of the models (`taylm.polyZonotope`, CORA.cpp's poly_zonotope at
+    /// nearest), on the identifiers 1..k.
+    static PolyZonotope poly_zonotope(const std::vector<Taylm> &T);
+
+
+    // Wire form -----------------------------------------------------------------------------------
 
     /// The taylm as JSON, the wire format of the oracle.
     Json to_json() const;

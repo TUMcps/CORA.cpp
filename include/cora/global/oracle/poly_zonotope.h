@@ -129,6 +129,11 @@ class PolyZonotope {
     /// [c G], CORA's three zonotope maps of the independent part, the constructor.
     PolyZonotope quad_map(const std::vector<Tensor> &Q) const;
 
+    /// CORA.cpp's split(dim): the box of zonotope(P) halved along coordinate dim (0-based), each
+    /// half a polynomial zonotope on fresh factors (`polyZonotope.split`); at a sound dtype the
+    /// halves enclose CORA.cpp's.
+    std::pair<PolyZonotope, PolyZonotope> split(int64_t dim) const;
+
     /// CORA's project(P, dims): the coordinates dims (0-based) of the center and of both blocks of
     /// generators, the exponents and the identifiers kept.
     PolyZonotope project(const std::vector<int64_t> &dims) const;

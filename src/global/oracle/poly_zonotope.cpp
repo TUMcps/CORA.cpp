@@ -168,6 +168,12 @@ PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
     return aux_set("polyZonotope.quadMap", {{"P", *this}, {"Q", Q}});
 }
 
+// the two halves of the box, along the coordinate dim
+std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split(int64_t dim) const {
+    const Reply r = ask("polyZonotope.split", {{"P", *this}, {"dim", dim}});
+    return {r.get<PolyZonotope>("P1"), r.get<PolyZonotope>("P2")};
+}
+
 // the compaction and the projection
 PolyZonotope PolyZonotope::compact() const {
     return aux_set("polyZonotope.compact", {{"P", *this}});

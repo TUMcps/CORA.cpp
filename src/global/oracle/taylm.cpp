@@ -22,6 +22,7 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -206,6 +207,23 @@ std::vector<Taylm> Taylm::affine(const cora::sets::Interval &I) {
         out.push_back(from_model(Y));
     }
     return out;
+}
+
+
+// The polynomial zonotopes ---------------------------------------------------------------------
+
+std::vector<Taylm> Taylm::from_poly_zonotope(const cora::sets::PolyZonotope &P, int max_order) {
+    std::vector<Taylm> out;
+    for (const Reply &T :
+         ask("taylm.fromPolyZonotope", {{"P", PolyZonotope(P)}, {"maxOrder", int64_t(max_order)}})
+             .list("T")) {
+        out.push_back(from_model(T));
+    }
+    return out;
+}
+
+PolyZonotope Taylm::poly_zonotope(const std::vector<Taylm> &T) {
+    return ask("taylm.polyZonotope", {{"T", aux_wire(T)}}).get<PolyZonotope>("P");
 }
 
 

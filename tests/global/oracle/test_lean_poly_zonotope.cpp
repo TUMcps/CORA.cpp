@@ -299,6 +299,17 @@ int main() {
         }
         const Raw r = aux_raw(rnd, {3, 0, 2, 3}, false);
         compare("no dependent part", r, {rnd.matrix(3, 3), rnd.matrix(3, 3)});
+        // c = 1, g = 1, -1/2 at the exponents 1, 2: the exponent 2 sums to 0 and goes
+        const Raw cancel{Tensor::from_data({1.0}, {1, 1}),
+                         Tensor::from_data({1.0, -0.5}, {1, 2}),
+                         Tensor::zeros({1, 0}),
+                         {{1}, {2}},
+                         {3}};
+        const std::vector<Tensor> Q = {Tensor::from_data({1.0}, {1, 1}),
+                                       Tensor::from_data({2.0}, {1, 1})};
+        test::check(aux_set(cancel).quad_map(Q).generators().shape()[0] == 3,
+                    "quadMap: the cancelled column is gone");
+        compare("cancelling column", cancel, Q);
     });
 
     // CORA's "approx" test: offsets around the end of a row's range, an equality in and out of it
