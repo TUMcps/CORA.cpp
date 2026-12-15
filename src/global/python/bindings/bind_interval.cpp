@@ -336,12 +336,12 @@ void bind_interval(py::module_ &m) {
             docs::Interval_ball_radius)
         .def("boundary_point", &aux_boundary_point, py::arg("dir"), py::arg("start") = py::none(),
              docs::Interval_boundary_point)
-        .def("cart_prod", &aux_cart_prod, py::arg("other"), docs::Interval_cart_prod)
+        .def("cart_prod", &aux_cart_prod, py::arg("other"), docs::Interval_cart_prod_Interval)
         .def_static("cat", &Interval::cat, py::arg("dim"), py::arg("intervals"), docs::Interval_cat)
         .def("contains", &aux_contains, py::arg("p"), py::arg("method"),
-             py::arg("tol") = py::none(), docs::Interval_contains_2)
+             py::arg("tol") = py::none(), docs::Interval_contains_Tensor_string_Tol)
         .def("contains", &aux_contains_array, py::arg("p"), py::arg("tol") = py::none(),
-             docs::Interval_contains)
+             docs::Interval_contains_Tensor_Tol)
         .def("convex_hull", &Interval::convex_hull, py::arg("I2"), docs::Interval_convex_hull)
         .def("cos", &Interval::cos, docs::Interval_cos)
         .def("cosh", &Interval::cosh, docs::Interval_cosh)
@@ -352,7 +352,7 @@ void bind_interval(py::module_ &m) {
         .def_static("empty", &Interval::empty, py::arg("n"), docs::Interval_empty)
         .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
                     docs::Interval_enclose_points)
-        .def("enlarge", &aux_enlarge, py::arg("factor"), docs::Interval_enlarge)
+        .def("enlarge", &aux_enlarge, py::arg("factor"), docs::Interval_enlarge_Tensor)
         .def("exact_square", &Interval::exact_square, docs::Interval_exact_square)
         .def("exp", &Interval::exp, docs::Interval_exp)
         .def_static("from_center_delta", &aux_from_center_delta, py::arg("center"),
@@ -384,26 +384,27 @@ void bind_interval(py::module_ &m) {
             "is_full_dim", [](const Interval &I, Tol tol) { return values(I.is_full_dim(tol)); },
             py::arg("tol") = py::none(), docs::Interval_is_full_dim)
         .def("is_intersecting", &aux_is_intersecting, py::arg("other"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Interval_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::Interval_is_intersecting_Interval_string_Tol)
         .def("isequal", &aux_isequal, py::arg("other"), py::arg("tol") = py::none(),
-             docs::Interval_isequal)
-        .def("kron", &aux_kron, py::arg("other"), py::arg("left") = false, docs::Interval_kron_3)
+             docs::Interval_isequal_Interval_Tol)
+        .def("kron", &aux_kron, py::arg("other"), py::arg("left") = false,
+             docs::Interval_kron_Tensor_Interval)
         .def("less", &Interval::less, py::arg("I2"), docs::Interval_less)
         .def("less_equal", &Interval::less_equal, py::arg("I2"), docs::Interval_less_equal)
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::Interval_linear_map)
         .def("log", &Interval::log, docs::Interval_log)
-        .def("matmul", &aux_matmul, py::arg("B"), docs::Interval_matmul)
+        .def("matmul", &aux_matmul, py::arg("B"), docs::Interval_matmul_Interval)
         .def("matrix_power", &Interval::matrix_power, py::arg("exponent"),
              docs::Interval_matrix_power)
-        .def("max", &aux_max, py::arg("other") = py::none(), docs::Interval_max)
-        .def("min", &aux_min, py::arg("other") = py::none(), docs::Interval_min)
+        .def("max", &aux_max, py::arg("other") = py::none(), docs::Interval_max_ContSet)
+        .def("min", &aux_min, py::arg("other") = py::none(), docs::Interval_min_ContSet)
         .def("mink_diff", &aux_mink_diff, py::arg("S"), py::arg("method") = py::none(),
-             docs::Interval_mink_diff_3)
-        .def("minus", &aux_minus, py::arg("other"), docs::Interval_minus)
+             docs::Interval_mink_diff_ContSet_optionalstring)
+        .def("minus", &aux_minus, py::arg("other"), docs::Interval_minus_Interval)
         .def_static("origin", &Interval::origin, py::arg("n"), docs::Interval_origin)
         .def("partition", &Interval::partition, py::arg("splits"), docs::Interval_partition)
         .def("plus", &Interval::plus, py::arg("I2"), docs::Interval_plus)
-        .def("power", &aux_power, py::arg("exponent"), docs::Interval_power)
+        .def("power", &aux_power, py::arg("exponent"), docs::Interval_power_double)
         .def_static("power_of", &aux_power_of, py::arg("base"), py::arg("exponent"),
                     "Numbers to the power of an interval")
         .def("prod", &Interval::prod, py::arg("dim") = py::none(), docs::Interval_prod)
@@ -412,9 +413,10 @@ void bind_interval(py::module_ &m) {
         .def(
             "quad_map",
             [](const Interval &I, const py::list &Q) { return I.quad_map(matrix_list_of(Q)); },
-            py::arg("Q"), docs::Interval_quad_map)
-        .def("quad_map", &aux_quad_map, py::arg("I2"), py::arg("Q"), docs::Interval_quad_map_2)
-        .def("rdivide", &aux_rdivide, py::arg("denominator"), docs::Interval_rdivide)
+            py::arg("Q"), docs::Interval_quad_map_vectorTensor)
+        .def("quad_map", &aux_quad_map, py::arg("I2"), py::arg("Q"),
+             docs::Interval_quad_map_Interval_vectorTensor)
+        .def("rdivide", &aux_rdivide, py::arg("denominator"), docs::Interval_rdivide_Tensor)
         .def_static("rdivide_of", &aux_rdivide_of, py::arg("numerator"), py::arg("denominator"),
                     "Numbers over an interval, entrywise")
         .def("reduce", &Interval::reduce, py::arg("order") = 1, docs::Interval_reduce)
@@ -436,13 +438,13 @@ void bind_interval(py::module_ &m) {
             docs::Interval_supremum)
         .def("tan", &Interval::tan, docs::Interval_tan)
         .def("tanh", &Interval::tanh, docs::Interval_tanh)
-        .def("times", &aux_times, py::arg("other"), docs::Interval_times)
+        .def("times", &aux_times, py::arg("other"), docs::Interval_times_Interval)
         .def("transpose", &Interval::transpose, docs::Interval_transpose)
         .def_property_readonly("T", &Interval::transpose, "The transposed interval")
         .def("tril", &Interval::tril, py::arg("K") = 0, docs::Interval_tril)
         .def("triu", &Interval::triu, py::arg("K") = 0, docs::Interval_triu)
         .def_static("unbounded", &Interval::unbounded, py::arg("n"), docs::Interval_unbounded)
-        .def("unite", &aux_unite, py::arg("other"), docs::Interval_unite)
+        .def("unite", &aux_unite, py::arg("other"), docs::Interval_unite_Interval)
         .def_static(
             "vertcat", [](const py::list &items) { return Interval::vertcat(intervals_of(items)); },
             py::arg("items"), docs::Interval_vertcat)

@@ -71,17 +71,17 @@ void bind_stl_interval(py::module_ &m) {
             docs::StlInterval_interval)
         .def("and_", &StlInterval::and_, py::arg("other"), docs::StlInterval_and_)
         .def("plus", py::overload_cast<const StlInterval &>(&StlInterval::plus, py::const_),
-             py::arg("other"), docs::StlInterval_plus)
+             py::arg("other"), docs::StlInterval_plus_StlInterval)
         .def("plus", py::overload_cast<double>(&StlInterval::plus, py::const_), py::arg("c"),
-             docs::StlInterval_plus_2)
+             docs::StlInterval_plus_double)
         .def("plus", py::overload_cast<const Interval &>(&StlInterval::plus, py::const_),
-             py::arg("J"), docs::StlInterval_plus_3)
+             py::arg("J"), docs::StlInterval_plus_Interval)
         .def("minus", py::overload_cast<const StlInterval &>(&StlInterval::minus, py::const_),
-             py::arg("other"), docs::StlInterval_minus)
+             py::arg("other"), docs::StlInterval_minus_StlInterval)
         .def("minus", py::overload_cast<double>(&StlInterval::minus, py::const_), py::arg("c"),
-             docs::StlInterval_minus_2)
+             docs::StlInterval_minus_double)
         .def("minus", py::overload_cast<const Interval &>(&StlInterval::minus, py::const_),
-             py::arg("J"), docs::StlInterval_minus_3)
+             py::arg("J"), docs::StlInterval_minus_Interval)
         .def("minkowski_difference", &StlInterval::minkowski_difference, py::arg("sub"),
              py::arg("type") = "exact", docs::StlInterval_minkowski_difference)
         .def("left_closure", &StlInterval::left_closure, docs::StlInterval_left_closure)
@@ -89,10 +89,10 @@ void bind_stl_interval(py::module_ &m) {
         .def("to_left", &StlInterval::to_left, docs::StlInterval_to_left)
         .def("to_right", &StlInterval::to_right, docs::StlInterval_to_right)
         .def("contains", py::overload_cast<double, Tol>(&StlInterval::contains, py::const_),
-             py::arg("t"), py::arg("tol") = py::none(), docs::StlInterval_contains)
+             py::arg("t"), py::arg("tol") = py::none(), docs::StlInterval_contains_double_Tol)
         .def("contains",
              py::overload_cast<const StlInterval &, Tol>(&StlInterval::contains, py::const_),
-             py::arg("S"), py::arg("tol") = py::none(), docs::StlInterval_contains)
+             py::arg("S"), py::arg("tol") = py::none(), docs::StlInterval_contains_StlInterval_Tol)
         .def("isequal", &StlInterval::isequal, py::arg("other"), py::arg("tol") = py::none(),
              docs::StlInterval_isequal)
         .def("representsa", &StlInterval::representsa, py::arg("type"), py::arg("tol") = py::none(),

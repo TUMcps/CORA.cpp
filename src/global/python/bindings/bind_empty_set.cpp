@@ -104,7 +104,7 @@ void bind_empty_set(py::module_ &m) {
     cls.def("ball_radius", &EmptySet::ball_radius, docs::EmptySet_ball_radius)
         .def("complement", &EmptySet::complement, docs::EmptySet_complement)
         .def("contains", &aux_lambda, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::EmptySet_contains_2)
+             py::arg("tol") = py::none(), docs::EmptySet_contains_ContSet_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), docs::EmptySet_convex_hull)
         .def_static("empty", &EmptySet::empty, py::arg("n"), docs::EmptySet_empty)
         .def_static("generate_random", &EmptySet::generate_random, py::arg("rng"),
@@ -112,11 +112,11 @@ void bind_empty_set(py::module_ &m) {
         .def("intersect", &EmptySet::intersect, py::arg("S"), docs::EmptySet_intersect)
         .def("is_bounded", &EmptySet::is_bounded, docs::EmptySet_is_bounded)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::EmptySet_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::EmptySet_is_intersecting_ContSet_string_Tol)
         .def("isequal", &EmptySet::isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::EmptySet_isequal)
-        .def("linear_map", &aux_linear_map, py::arg("M"), docs::EmptySet_linear_map)
-        .def("plus", &aux_plus, py::arg("S"), docs::EmptySet_plus)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::EmptySet_linear_map_Tensor)
+        .def("plus", &aux_plus, py::arg("S"), docs::EmptySet_plus_ContSet)
         .def("project_high_dim", &EmptySet::project_high_dim, py::arg("N"), py::arg("proj"),
              docs::EmptySet_project_high_dim)
         .def("representsa", &EmptySet::representsa, py::arg("type"), py::arg("tol") = py::none(),

@@ -386,14 +386,14 @@ void bind_hybrid(py::module_ &m) {
         .def_property_readonly(
             "A", [](const LinearReset &r) { return matrix(r.A()); }, docs::LinearReset_A)
         .def("evaluate", &aux_linear_reset_evaluate, py::arg("X"), py::arg("U") = py::none(),
-             docs::LinearReset_evaluate);
+             docs::LinearReset_evaluate_ContSet_optionalZonotope);
 
 
     // Transition ----------------------------------------------------------------------------------
 
     py::class_<Transition>(m, "Transition", docs::Transition)
         .def(py::init(&aux_transition_from_guard), py::arg("guard"), py::arg("reset"),
-             py::arg("target"), docs::Transition_Transition)
+             py::arg("target"), docs::Transition_Transition_Region_LinearReset_int64t)
         .def_property_readonly("guard", &Transition::guard, docs::Transition_guard)
         .def_property_readonly("reset", &Transition::reset, docs::Transition_reset)
         .def_property_readonly("target", &Transition::target, docs::Transition_target);
@@ -404,11 +404,13 @@ void bind_hybrid(py::module_ &m) {
     py::class_<Location>(m, "Location", docs::Location)
         .def(py::init(&aux_location_from_linear_sys), py::arg("name"), py::arg("invariant"),
              py::arg("transitions"), py::arg("flow"), py::arg("c") = py::none(),
-             docs::Location_Location)
+             docs::Location_Location_string_Region_vectorTransition_LinearSys_optionalTensor)
         .def(py::init(&aux_location_from_lin_param_sys), py::arg("name"), py::arg("invariant"),
-             py::arg("transitions"), py::arg("flow"), docs::Location_Location_2)
+             py::arg("transitions"), py::arg("flow"),
+             docs::Location_Location_string_Region_vectorTransition_LinParamSys)
         .def(py::init(&aux_location_from_nonlinear_sys), py::arg("name"), py::arg("invariant"),
-             py::arg("transitions"), py::arg("flow"), docs::Location_Location_2)
+             py::arg("transitions"), py::arg("flow"),
+             docs::Location_Location_string_Region_vectorTransition_NonlinearSys)
         .def_property_readonly("name", &Location::name, docs::Location_name)
         .def_property_readonly("invariant", &Location::invariant, docs::Location_invariant)
         .def_property_readonly("transitions", &Location::transitions, docs::Location_transitions)
@@ -440,7 +442,7 @@ void bind_hybrid(py::module_ &m) {
              py::arg("guard_intersect") = "zono_girard",
              py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
              py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
-             docs::HybridAutomaton_reach)
+             docs::HybridAutomaton_reach_HybridReachProblem_HybridReach_vectorHybridSpecification)
         .def("simulate", &aux_hybrid_automaton_simulate, py::arg("initial_state"),
              py::arg("t_final"), py::arg("start_location") = 0, py::arg("t_start") = 0.0,
              py::arg("input") = py::none(), py::arg("time_step") = 0.01,
@@ -452,7 +454,7 @@ void bind_hybrid(py::module_ &m) {
                     py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
                     py::arg("jump_factor") = 10.0, py::arg("window") = 0,
                     py::arg("replicates") = 10, py::arg("seed") = 0,
-                    docs::HybridAutomaton_identify);
+                    docs::HybridAutomaton_identify_Trajectory_HybridIdentify);
 }
 
 // NOLINTEND(backend,clones)

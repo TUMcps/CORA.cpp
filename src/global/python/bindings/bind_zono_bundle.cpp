@@ -199,9 +199,10 @@ void bind_zono_bundle(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ZonoBundle_ZonoBundle_2)
-        .def(py::init<const Polytope &>(), py::arg("P"), docs::ZonoBundle_ZonoBundle_3)
-        .def(py::init(&aux_from_zonotopes), py::arg("zonotopes"), docs::ZonoBundle_ZonoBundle);
+    cls.def(py::init<const ConZonotope &>(), py::arg("cz"), docs::ZonoBundle_ZonoBundle_ConZonotope)
+        .def(py::init<const Polytope &>(), py::arg("P"), docs::ZonoBundle_ZonoBundle_Polytope)
+        .def(py::init(&aux_from_zonotopes), py::arg("zonotopes"),
+             docs::ZonoBundle_ZonoBundle_vectorZonotope);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -220,39 +221,42 @@ void bind_zono_bundle(py::module_ &m) {
 
     // Operations ----------------------------------------------------------------------------------
 
-    cls.def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ZonoBundle_cart_prod)
+    cls.def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ZonoBundle_cart_prod_ZonoBundle)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::ZonoBundle_contains)
+             py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
         .def_static("empty", &ZonoBundle::empty, py::arg("n"), docs::ZonoBundle_empty)
-        .def("enclose", &aux_enclose, py::arg("S2"), docs::ZonoBundle_enclose)
-        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"), docs::ZonoBundle_enclose_3)
+        .def("enclose", &aux_enclose, py::arg("S2"), docs::ZonoBundle_enclose_ZonoBundle)
+        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"),
+             docs::ZonoBundle_enclose_Tensor_ZonoBundle)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
                     py::arg("dimension") = py::none(), py::arg("nr_zonotopes") = py::none(),
                     docs::ZonoBundle_generate_random)
-        .def("intersect", &aux_intersect, py::arg("S"), docs::ZonoBundle_intersect)
+        .def("intersect", &aux_intersect, py::arg("S"), docs::ZonoBundle_intersect_ZonoBundle)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::ZonoBundle_is_intersecting)
+             py::arg("tol") = py::none(), docs::ZonoBundle_is_intersecting_ZonoBundle_string_Tol)
         .def("isequal", &ZonoBundle::isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::ZonoBundle_isequal)
         .def("linear_map", &aux_linear_map, py::arg("M"), docs::ZonoBundle_linear_map)
         .def_static("origin", &ZonoBundle::origin, py::arg("n"), docs::ZonoBundle_origin)
-        .def("plus", &aux_plus, py::arg("S"), docs::ZonoBundle_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::ZonoBundle_plus_Tensor)
         .def(
             "quad_map",
             [](const ZonoBundle &Z, const py::list &Q) { return Z.quad_map(matrix_list_of(Q)); },
             py::arg("Q"), docs::ZonoBundle_quad_map)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
-             py::arg("type") = "standard", py::arg("rng") = py::none(), docs::ZonoBundle_rand_point)
+             py::arg("type") = "standard", py::arg("rng") = py::none(),
+             docs::ZonoBundle_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ZonoBundle_reduce)
         .def("replace", &ZonoBundle::replace, py::arg("index"), py::arg("Z"),
              docs::ZonoBundle_replace)
         .def("representsa", &ZonoBundle::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::ZonoBundle_representsa)
-        .def("split", py::overload_cast<>(&ZonoBundle::split, py::const_), docs::ZonoBundle_split_2)
+        .def("split", py::overload_cast<>(&ZonoBundle::split, py::const_),
+             docs::ZonoBundle_split_none)
         .def("split", py::overload_cast<int64_t>(&ZonoBundle::split, py::const_), py::arg("N"),
-             docs::ZonoBundle_split)
-        .def("unite", &aux_unite, py::arg("S"), docs::ZonoBundle_unite);
+             docs::ZonoBundle_split_int64t)
+        .def("unite", &aux_unite, py::arg("S"), docs::ZonoBundle_unite_ZonoBundle);
 }
 
 // NOLINTEND(backend,clones)

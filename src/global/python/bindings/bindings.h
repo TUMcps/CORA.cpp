@@ -764,13 +764,13 @@ void def_display(py::class_<T, Options...> &cls) {
         .def("_repr_html_", [](const T &obj) { return cora::display_html(obj.record()); })
         .def(
             "to_json", [](const T &obj) { return cora::to_json(obj.record()); },
-            cora::docs::to_json)
+            cora::docs::to_json_Record)
         .def(
             "print_code",
             [](const T &obj, const std::string &format) {
                 return cora::print(obj.record(), cora::code_format(format));
             },
-            py::arg("format") = "python", cora::docs::print);
+            py::arg("format") = "python", cora::docs::print_Record_Format);
 }
 
 // NOLINTEND(backend,clones)

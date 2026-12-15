@@ -674,9 +674,13 @@ declaration.
    first declaration under it has its own comment, so a divider never becomes the hover text.
 4. **`help()` and the docstrings:** both are the comments of the headers, written during the build by the
    program `scripts/gen_docs.cpp` (below), never a second text and never committed. The docstring
-   of a bound class, constructor and method is the constant `docs::<Class>_<name>` (the second declaration
-   of a name ends in `_2`, and a constructor is named as the class), which a binding takes as its last
-   argument: `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Add the constant when you add the
+   of a bound class, constructor and method is the constant `docs::<Class>_<name>` (a constructor is named
+   as the class), which a binding takes as its last argument: `.def("rotate", &Zonotope::rotate,
+   docs::Zonotope_rotate)`. The name of an overloaded declaration ends with its parameter types, without
+   const, references and namespaces, joined by `_` (`none` for no parameter; `_const` for a const member
+   with the parameters of a non-const one): `.def("plus", ..., docs::Zonotope_plus_Zonotope)`. A
+   binding names the overload it documents, and a `py::init<A>` or `py::overload_cast<A>` that spells its
+   types must use the constant of these types, else the build stops. Add the constant when you add the
    binding; a `docs::` name without a commented declaration stops the build, and
    `tests/python/test_docstrings.py` refuses a binding that keeps a text of its own where a header has a
    comment (the names that keep one are Python-only: operators such as `__add__`, helpers without a header

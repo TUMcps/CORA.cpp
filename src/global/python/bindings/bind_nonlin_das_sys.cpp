@@ -96,10 +96,12 @@ void bind_nonlin_das_sys(py::module_ &m) {
              py::arg("y0"), py::arg("u0") = py::list(), docs::NonlinDASys_consistent_initial_state)
         .def("steady_state", &aux_nonlin_da_sys_steady_state, py::arg("x0"), py::arg("y0"),
              py::arg("u0") = py::list(), docs::NonlinDASys_steady_state)
-        .def("reach", &aux_nonlin_da_sys_reach, docs::NonlinDASys_reach)
+        .def("reach", &aux_nonlin_da_sys_reach,
+             docs::NonlinDASys_reach_ReachProblem_DaeReachOf_DaeDecomposition)
         .def("simulate", &aux_nonlin_da_sys_simulate, py::arg("x0"), py::arg("y_guess"),
              py::arg("t_final"), py::arg("time_step"), py::arg("u") = py::list(),
-             py::arg("max_step") = 1e-3, docs::NonlinDASys_simulate);
+             py::arg("max_step") = 1e-3,
+             docs::NonlinDASys_simulate_Tensor_Tensor_Tensor_double_NonlinearSimulate);
 }
 
 // NOLINTEND(backend,clones)

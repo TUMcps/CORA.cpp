@@ -147,9 +147,9 @@ void bind_specification(py::module_ &m) {
         .def_property_readonly("locations", &Specification::locations,
                                docs::Specification_locations)
         .def("check", &aux_specification_check_set, py::arg("S"), py::arg("time"),
-             docs::Specification_check_2)
+             docs::Specification_check_ContSet_TimeSpan)
         .def("check", &aux_specification_check_reach_set, py::arg("reach_set"),
-             py::arg("tol") = py::none(), docs::Specification_check_2)
+             py::arg("tol") = py::none(), docs::Specification_check_ContSet_TimeSpan)
         .def("check_points", &aux_specification_check_points, py::arg("points"),
              py::arg("times") = std::vector<double>(), docs::Specification_check_points)
         .def("project", &Specification::project, py::arg("dims"), docs::Specification_project)
@@ -162,12 +162,13 @@ void bind_specification(py::module_ &m) {
             docs::Specification_set)
         .def(
             "check", [](const Specification &spec, const ContSet &S) { return spec.check(S); },
-            py::arg("S"), docs::Specification_check)
-        .def("check", &aux_specification_check_sets, py::arg("sets"), docs::Specification_check)
+            py::arg("S"), docs::Specification_check_ContSet)
+        .def("check", &aux_specification_check_sets, py::arg("sets"),
+             docs::Specification_check_vectorS)
         .def("first_violation", &aux_specification_first_violation, py::arg("sets"),
              docs::Specification_first_violation)
         .def_static("add", &cora::specification::add, py::arg("specs1"), py::arg("specs2"),
-                    docs::add)
+                    docs::add_vectorSpecification_vectorSpecification)
         .def_static("split_logic", &split_logic, py::arg("specs"), docs::split_logic)
         .def_static("is_empty", &is_empty, py::arg("specs"), docs::is_empty)
         .def_static("isequal_lists", &aux_specification_isequal_lists, py::arg("specs1"),
@@ -175,7 +176,8 @@ void bind_specification(py::module_ &m) {
                     "Whether two lists hold the same specifications in any order")
         .def_static("inverse", &inverse, py::arg("specs"), docs::inverse)
         .def_static("robustness", &aux_specification_robustness, py::arg("specs"),
-                    py::arg("points"), py::arg("times") = py::none(), docs::robustness_2);
+                    py::arg("points"), py::arg("times") = py::none(),
+                    docs::robustness_vectorSpecification_Tensor_vectordouble);
     def_display(cls);
 }
 

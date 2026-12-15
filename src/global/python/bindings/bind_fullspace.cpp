@@ -100,7 +100,7 @@ void bind_fullspace(py::module_ &m) {
         .def("box", &Fullspace::box, docs::Fullspace_box)
         .def("complement", &Fullspace::complement, docs::Fullspace_complement)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Fullspace_contains_2)
+             py::arg("tol") = py::none(), docs::Fullspace_contains_ContSet_string_Tol)
         .def(
             "convex_hull",
             [](const Fullspace &F, const py::object &S) { return F.convex_hull(set_of(S).get()); },
@@ -113,10 +113,10 @@ void bind_fullspace(py::module_ &m) {
         .def("intersect", &aux_intersect, py::arg("S"), docs::Fullspace_intersect)
         .def("is_bounded", &Fullspace::is_bounded, docs::Fullspace_is_bounded)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::Fullspace_is_intersecting_2)
+             py::arg("tol") = py::none(), docs::Fullspace_is_intersecting_ContSet_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::Fullspace_isequal)
-        .def("linear_map", &aux_linear_map, py::arg("M"), docs::Fullspace_linear_map)
+        .def("linear_map", &aux_linear_map, py::arg("M"), docs::Fullspace_linear_map_Tensor)
         .def("plus", &aux_plus, py::arg("S"), docs::Fullspace_plus)
         .def("project_high_dim", &Fullspace::project_high_dim, py::arg("N"), py::arg("proj"),
              docs::Fullspace_project_high_dim)

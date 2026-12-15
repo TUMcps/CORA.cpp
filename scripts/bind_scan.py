@@ -73,12 +73,13 @@ def documented(source):
 
 def key_of_doc(text):
     """The key of a documentation argument written `docs::<key>`, else None."""
-    return text[6:] if text.startswith("docs::") else None
+    # a long key stands on a line of its own: clang-format breaks after the `::`
+    return re.sub(r"\s+", "", text)[6:] if text.startswith("docs::") else None
 
 
 def used_keys(source):
     """The keys of the constants `docs::<key>` that the source uses."""
-    return re.findall(r"\bdocs::(\w+)", source)
+    return re.findall(r"\bdocs::\s*(\w+)", source)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

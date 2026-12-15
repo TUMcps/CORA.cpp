@@ -71,8 +71,9 @@ void aux_set_display_options(std::optional<int64_t> max_rows, int64_t width) {
 void bind_display(py::module_ &m) {
     // The display of objects ----------------------------------------------------------------------
 
-    m.def("print_code", &aux_print_code, py::arg("obj"), py::arg("format") = "python", docs::print);
-    m.def("to_json", &aux_to_json, py::arg("obj"), docs::to_json);
+    m.def("print_code", &aux_print_code, py::arg("obj"), py::arg("format") = "python",
+          docs::print_Record_Format);
+    m.def("to_json", &aux_to_json, py::arg("obj"), docs::to_json_Record);
     m.def("set_display_options", &aux_set_display_options, py::arg("max_rows") = 20,
           py::arg("width") = 0, docs::set_display_options);
     m.def("display_options", &aux_display_options, docs::display_options);

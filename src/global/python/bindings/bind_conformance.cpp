@@ -317,10 +317,13 @@ void bind_conformance(py::module_ &m) {
     // LinearSysDT ---------------------------------------------------------------------------------
 
     py::class_<LinearSysDT, DiscDynamics>(m, "LinearSysDT", docs::LinearSysDT)
-        .def(py::init(&aux_linear_sys_dt_from_matrices), py::arg("A"), py::arg("time_step"),
-             py::arg("B") = py::none(), py::arg("c") = py::none(), py::arg("C") = py::none(),
-             py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
-             py::arg("F") = py::none(), docs::LinearSysDT_LinearSysDT_2)
+        .def(
+            py::init(&aux_linear_sys_dt_from_matrices), py::arg("A"), py::arg("time_step"),
+            py::arg("B") = py::none(), py::arg("c") = py::none(), py::arg("C") = py::none(),
+            py::arg("D") = py::none(), py::arg("k") = py::none(), py::arg("E") = py::none(),
+            py::arg("F") = py::none(),
+            docs::
+                LinearSysDT_LinearSysDT_Tensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_optionalTensor_double)
         .def_property_readonly(
             "A", [](const LinearSysDT &s) { return values(s.A()); }, docs::LinearSysDT_A)
         .def_property_readonly(
@@ -343,20 +346,21 @@ void bind_conformance(py::module_ &m) {
         .def("reach", &aux_linear_sys_dt_reach, py::arg("initial_set"), py::arg("t_final"),
              py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
-             py::arg("zonotope_order") = 50, docs::LinearSysDT_reach)
+             py::arg("zonotope_order") = 50,
+             docs::LinearSysDT_reach_ReachProblem_ReachOfLinearSysDT)
         .def("output_set", &aux_linear_sys_dt_output_set, py::arg("R"),
              py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
-             py::arg("input") = py::none(), docs::LinearSysDT_output_set)
+             py::arg("input") = py::none(), docs::LinearSysDT_output_set_ReachSet_ReachProblem)
         .def("general_output_model", &aux_linear_sys_dt_general_output_model, py::arg("steps"),
              py::arg("x0") = py::none(), py::arg("u") = py::none(),
              docs::LinearSysDT_general_output_model)
         .def_static("identify", &aux_linear_sys_dt_identify, py::arg("trajectories"),
                     py::arg("alg") = "dmd", py::arg("time_step") = py::none(),
-                    docs::LinearSysDT_identify)
+                    docs::LinearSysDT_identify_Trajectory_LinearIdentify_optionaldouble)
         .def("conform", &aux_linear_sys_dt_conform, py::arg("test_suite"), py::arg("initial_set"),
              py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0, py::arg("alg") = "white",
-             docs::LinearSysDT_conform)
+             docs::LinearSysDT_conform_Trajectory_ReachProblem_Conform)
         .def("isconform", &aux_linear_sys_dt_isconform, py::arg("test_suite"),
              py::arg("initial_set"), py::arg("input_set") = py::none(),
              py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),

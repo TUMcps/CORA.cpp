@@ -334,7 +334,7 @@ void bind_linear_sys(py::module_ &m) {
 
     cls.def(py::init(&aux_from_matrices), py::arg("A"), py::arg("B") = py::none(),
             py::arg("C") = py::none(), py::arg("custom_backward") = false,
-            docs::LinearSys_LinearSys);
+            docs::LinearSys_LinearSys_Tensor_Tensor_optionalTensor);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -361,15 +361,16 @@ void bind_linear_sys(py::module_ &m) {
         .def("nonlinear_sys", &LinearSys::nonlinear_sys, docs::LinearSys_nonlinear_sys)
         .def("validate",
              static_cast<void (LinearSys::*)(const ReachProblem<> &) const>(&LinearSys::validate),
-             py::arg("problem"), docs::LinearSys_validate)
+             py::arg("problem"), docs::LinearSys_validate_ReachProblem)
         .def("validate", &LinearSys::validate<ReachProblem<PolyZonotope>>, py::arg("problem"),
-             docs::LinearSys_validate);
+             docs::LinearSys_validate_P);
 
 
     // Simulation ----------------------------------------------------------------------------------
 
-    cls.def("simulate", &aux_simulate, docs::LinearSys_simulate)
-        .def("simulate_random", &aux_simulate_random, docs::LinearSys_simulate_random);
+    cls.def("simulate", &aux_simulate, docs::LinearSys_simulate_SimulationProblem_LinearSimulate)
+        .def("simulate_random", &aux_simulate_random,
+             docs::LinearSys_simulate_random_ReachProblemSet_LinearSimulate_int64t_Rng);
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -402,7 +403,7 @@ void bind_linear_sys(py::module_ &m) {
              py::arg("U"), py::arg("time_step"), py::arg("taylor_terms"),
              docs::LinearSys_particular_solution_time_varying)
         .def("post", &aux_post, py::arg("state"), py::arg("alg") = "standard", docs::LinearSys_post)
-        .def("reach", &aux_reach, docs::LinearSys_reach)
+        .def("reach", &aux_reach, docs::LinearSys_reach_ReachProblem_ReachOfLinearSys)
         .def("trajectory_error", &aux_trajectory_error, py::arg("f"), py::arg("u"), py::arg("R0"),
              py::arg("t_min"), py::arg("t_max"), py::arg("t_c"), py::arg("order"), py::arg("n"),
              docs::LinearSys_trajectory_error);
@@ -410,13 +411,14 @@ void bind_linear_sys(py::module_ &m) {
 
     // Verification --------------------------------------------------------------------------------
 
-    cls.def("verify", &aux_verify, docs::LinearSys_verify);
+    cls.def("verify", &aux_verify,
+            docs::LinearSys_verify_ReachProblem_vectorSpecification_LinearVerify);
 
 
     // Conformance and identification --------------------------------------------------------------
 
     cls.def_static("identify", &aux_identify, py::arg("trajectories"), py::arg("alg") = "dmd",
-                   docs::LinearSys_identify);
+                   docs::LinearSys_identify_Trajectory_LinearIdentify);
 }
 
 // NOLINTEND(backend,clones)

@@ -152,9 +152,11 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_functions), py::arg("f"), py::arg("dim"), py::arg("time_step"),
-            py::arg("inputs") = 0, py::arg("g") = py::none(), py::arg("outputs") = 0,
-            docs::NonlinearSysDT_NonlinearSysDT_3);
+    cls.def(
+        py::init(&aux_from_functions), py::arg("f"), py::arg("dim"), py::arg("time_step"),
+        py::arg("inputs") = 0, py::arg("g") = py::none(), py::arg("outputs") = 0,
+        docs::
+            NonlinearSysDT_NonlinearSysDT_InputVectorField_int64t_int64t_double_InputVectorField_int64t);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -175,18 +177,21 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
     // Reachability --------------------------------------------------------------------------------
 
     cls.def("output_set", &aux_output_set<Zonotope>, py::arg("R"), py::arg("U") = py::none(),
-            docs::NonlinearSysDT_output_set)
+            docs::NonlinearSysDT_output_set_Zonotope_optionalZonotope_DiscreteLinearization)
         .def("output_set", &aux_output_set<PolyZonotope>, py::arg("R"), py::arg("U") = py::none(),
-             docs::NonlinearSysDT_output_set)
+             docs::NonlinearSysDT_output_set_PolyZonotope_optionalZonotope_DiscreteLinearization)
         .def("output_set", &aux_output_set_of_reach_set<Zonotope>, py::arg("R"), py::arg("problem"),
-             docs::NonlinearSysDT_output_set)
-        .def("output_set", &aux_output_set_of_reach_set<PolyZonotope>, py::arg("R"),
-             py::arg("problem"), docs::NonlinearSysDT_output_set)
-        .def("reach", &aux_reach, docs::NonlinearSysDT_reach)
+             docs::NonlinearSysDT_output_set_ReachSet_ReachProblem_DiscreteLinearization)
+        .def(
+            "output_set", &aux_output_set_of_reach_set<PolyZonotope>, py::arg("R"),
+            py::arg("problem"),
+            docs::
+                NonlinearSysDT_output_set_ReachSetPolyZonotope_ReachProblemPolyZonotope_DiscreteLinearization)
+        .def("reach", &aux_reach, docs::NonlinearSysDT_reach_ReachProblem_ReachOfNonlinearSysDT)
         .def("post", &aux_post<Zonotope>, py::arg("R"), py::arg("U") = py::none(),
-             docs::NonlinearSysDT_post)
+             docs::NonlinearSysDT_post_Zonotope_optionalZonotope_DiscreteLinearization)
         .def("post", &aux_post<PolyZonotope>, py::arg("R"), py::arg("U") = py::none(),
-             docs::NonlinearSysDT_post);
+             docs::NonlinearSysDT_post_PolyZonotope_optionalZonotope_DiscreteLinearization);
 }
 
 // NOLINTEND(backend,clones)

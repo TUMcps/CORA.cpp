@@ -282,13 +282,14 @@ void bind_con_zonotope(py::module_ &m) {
     // Construction --------------------------------------------------------------------------------
 
     cls.def(py::init(&aux_from_constraints), py::arg("c"), py::arg("G"), py::arg("A") = py::none(),
-            py::arg("b") = py::none(), docs::ConZonotope_ConZonotope_2)
-        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConZonotope_ConZonotope_4)
+            py::arg("b") = py::none(), docs::ConZonotope_ConZonotope_Tensor_Tensor_Tensor_Tensor)
+        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::ConZonotope_ConZonotope_Zonotope)
         .def(py::init<const Polytope &, const std::string &, const std::optional<Interval> &>(),
              py::arg("P"), py::arg("method") = "exact:supportFunc", py::arg("box") = py::none(),
-             docs::ConZonotope_ConZonotope_3)
-        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::ConZonotope_ConZonotope_6)
-        .def(py::init<const Interval &>(), py::arg("I"), docs::ConZonotope_ConZonotope_7);
+             docs::ConZonotope_ConZonotope_Polytope_string_optionalInterval)
+        .def(py::init<const ZonoBundle &>(), py::arg("zB"),
+             docs::ConZonotope_ConZonotope_ZonoBundle)
+        .def(py::init<const Interval &>(), py::arg("I"), docs::ConZonotope_ConZonotope_Interval);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -320,50 +321,55 @@ void bind_con_zonotope(py::module_ &m) {
                    py::arg("num_union_const") = 1, py::arg("method") = "fourier-motzkin",
                    py::arg("max_iter") = 4, py::arg("batch_union") = true,
                    py::arg("order") = "cora", docs::ConZonotope_approximate_bounds)
-        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ConZonotope_cart_prod)
+        .def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ConZonotope_cart_prod_ConZonotope)
         .def("compact", &ConZonotope::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ConZonotope_compact)
         .def("con_intersect", &aux_con_intersect, py::arg("Z2"), py::arg("M"),
              docs::ConZonotope_con_intersect)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::ConZonotope_contains)
+             py::arg("tol") = py::none(), docs::ConZonotope_contains_Tensor_string_Tol)
         .def("convex_hull", &aux_convex_hull, py::arg("S"), py::arg("method") = "exact:Raghuraman",
-             docs::ConZonotope_convex_hull)
+             docs::ConZonotope_convex_hull_ConZonotope_string)
         .def("cubic_map", &aux_cubic_map, py::arg("T"), py::arg("ind") = py::none(),
-             docs::ConZonotope_cubic_map)
-        .def("cubic_map", &aux_cubic_map_zonotopes, py::arg("Z2"), py::arg("Z3"), py::arg("T"),
-             py::arg("ind") = py::none(), docs::ConZonotope_cubic_map_2)
+             docs::ConZonotope_cubic_map_vectorvectorTensor_vectorvectorint64t)
+        .def(
+            "cubic_map", &aux_cubic_map_zonotopes, py::arg("Z2"), py::arg("Z3"), py::arg("T"),
+            py::arg("ind") = py::none(),
+            docs::
+                ConZonotope_cubic_map_ConZonotope_ConZonotope_vectorvectorTensor_vectorvectorint64t)
         .def_static("empty", &ConZonotope::empty, py::arg("n"), docs::ConZonotope_empty)
         .def("enclose", &aux_enclose, py::arg("S"), py::arg("t") = py::none(),
-             docs::ConZonotope_enclose_2)
+             docs::ConZonotope_enclose_Tensor_ConZonotope)
         .def_static("generate_random", &aux_generate_random, py::arg("rng"),
                     py::arg("dimension") = py::none(), py::arg("center") = py::none(),
                     py::arg("nr_generators") = py::none(), py::arg("nr_constraints") = py::none(),
                     docs::ConZonotope_generate_random)
-        .def("intersect", &aux_intersect, py::arg("S"), docs::ConZonotope_intersect)
+        .def("intersect", &aux_intersect, py::arg("S"), docs::ConZonotope_intersect_ConZonotope)
         .def("intersect_strip", &aux_intersect_strip, py::arg("C"), py::arg("phi"), py::arg("y"),
-             py::arg("method") = "normGen", docs::ConZonotope_intersect_strip)
+             py::arg("method") = "normGen",
+             docs::ConZonotope_intersect_strip_Tensor_Tensor_Tensor_string)
         .def("is_bounded", &ConZonotope::is_bounded, docs::ConZonotope_is_bounded)
         .def("is_full_dim", &ConZonotope::is_full_dim, py::arg("tol") = py::none(),
              docs::ConZonotope_is_full_dim)
         .def("is_full_dim_subspace", &aux_is_full_dim_subspace, py::arg("tol") = py::none(),
              docs::ConZonotope_is_full_dim_subspace)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
-             py::arg("tol") = py::none(), docs::ConZonotope_is_intersecting)
+             py::arg("tol") = py::none(), docs::ConZonotope_is_intersecting_ConZonotope_string_Tol)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
-             docs::ConZonotope_isequal)
+             docs::ConZonotope_isequal_ConZonotope_Tol)
         .def("mink_diff", &aux_mink_diff, py::arg("S2"), py::arg("method") = py::none(),
              docs::ConZonotope_mink_diff)
         .def_static("origin", &ConZonotope::origin, py::arg("n"), docs::ConZonotope_origin)
-        .def("plus", &aux_plus, py::arg("S"), docs::ConZonotope_plus)
+        .def("plus", &aux_plus, py::arg("S"), docs::ConZonotope_plus_ConZonotope)
         .def(
             "quad_map",
             [](const ConZonotope &Z, const py::list &Q) { return Z.quad_map(matrix_list_of(Q)); },
-            py::arg("Q"), docs::ConZonotope_quad_map)
-        .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"), docs::ConZonotope_quad_map_2)
+            py::arg("Q"), docs::ConZonotope_quad_map_vectorTensor)
+        .def("quad_map", &aux_quad_map, py::arg("Z2"), py::arg("Q"),
+             docs::ConZonotope_quad_map_ConZonotope_vectorTensor)
         .def("rand_point", &aux_rand_point, py::arg("num_samples") = 1,
              py::arg("type") = "standard", py::arg("rng") = py::none(),
-             docs::ConZonotope_rand_point)
+             docs::ConZonotope_rand_point_int64t_string_Rng)
         .def("reduce", &aux_reduce, py::arg("order") = 1, py::arg("method") = "girard",
              docs::ConZonotope_reduce)
         .def("representsa", &ConZonotope::representsa, py::arg("type"), py::arg("tol") = py::none(),
@@ -371,11 +377,12 @@ void bind_con_zonotope(py::module_ &m) {
         .def("rescale", &ConZonotope::rescale, py::arg("method") = "exact",
              docs::ConZonotope_rescale)
         .def("split", py::overload_cast<>(&ConZonotope::split, py::const_),
-             docs::ConZonotope_split_2)
+             docs::ConZonotope_split_none)
         .def("split", py::overload_cast<int64_t>(&ConZonotope::split, py::const_), py::arg("N"),
-             docs::ConZonotope_split)
+             docs::ConZonotope_split_int64t)
         .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "linprog",
-             py::arg("order") = py::none(), docs::ConZonotope_unite);
+             py::arg("order") = py::none(),
+             docs::ConZonotope_unite_vectorConZonotope_string_optionalint);
 }
 
 // NOLINTEND(backend,clones)
