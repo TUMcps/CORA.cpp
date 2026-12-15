@@ -24,6 +24,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |
 | `contSet/taylm/subsasgn` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
 | `contSet/taylm/subsref` | MATLAB indexing into the `taylm` object array: a vector of models is a `std::vector<Taylm>` (a Python list) |
+| `contSet/contSet/probZonotope` | the base class's conversion only raises `CORA:noops`: no set class converts to a probabilistic zonotope, and CORA.cpp's `ProbZonotope` is built from a zonotope and generators or a covariance |
+| `contSet/probZonotope/isemptyobject` | a probabilistic zonotope is a family of laws, not a set of points, and has no empty object: its means are a zonotope of dimension n >= 1 (the constructor refuses others), so the MATLAB emptiness test of the fields has nothing to ask |
+| `contSet/probZonotope/probReduce` | reduces CORA's stored probabilistic generators g to n of them through the covariance; CORA.cpp stores the covariance itself and derives its n generators (`ProbZonotope::generators`), so the reduction is the identity, as CORALean's float definition `ProbZonotope.probReduce` |
 | `nn/layers/instantiateFromString` | MATLAB string-to-layer dispatch for the legacy constructors; CORA.cpp builds the layer classes directly (and the Python front end lowers networks through `cora.OnnxNetwork.load`) |
 | `nn/layers/nnActLayerFromHandle` | activation layer from a MATLAB function handle: its derivatives come from MATLAB symbolic differentiation of the handle, which CORA.cpp does not have; CORA.cpp has the activations it is used for as their own layers (`Activation::sin`, `Activation::cos`, and the GroupSort layer) |
 | `nn/layers/nnGCNLayer` | graph-neural-network layer on MATLAB graph objects: CORA.cpp ports no GNN |

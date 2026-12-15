@@ -19,7 +19,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 ## Rules
 
-1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 12 exact, 69 outer, 0 inner.
+1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 17 exact, 71 outer, 0 inner.
 2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
    ```cpp
@@ -55,6 +55,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `PolyZonotope`: The polynomial zonotope {c + G x^E + GI y} of a center, dependent and independent generators.
 - `Polygon`: The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 - `Polytope`: The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
+- `ProbZonotope`: A probabilistic zonotope: the Gaussian laws N(mu, Sigma) of a covariance Sigma, one for every mean mu of a zonotope.
 - `Taylm`: A Taylor model: a polynomial in variables on the box [-1, 1]^vars, plus a remainder interval.
 - `ZonoBundle`: The zonotope bundle: the intersection of several zonotopes.
 - `Zonotope`: The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.

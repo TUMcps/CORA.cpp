@@ -734,6 +734,7 @@ void bind_conformance(py::module_ &m);
 void bind_identification(py::module_ &m);
 void bind_level_set(py::module_ &m);
 void bind_taylm(py::module_ &m);
+void bind_prob_zonotope(py::module_ &m);
 void bind_nonlin_das_sys(py::module_ &m);
 void bind_lin_param_sys(py::module_ &m);
 void bind_neural_network(py::module_ &m);

@@ -1036,3 +1036,37 @@ The active-set program of `"frob"` and k-means have no CORALean definition (CORA
 | `nonlinearSysDT.computeGO` | `NonlinearSysDT.computeGOFloat` (`NonlinearSysDT/Operations/ComputeGOFloat.lean`; interval matrices, points at `nearest`) | `f`, `g` (expression trees of `Expr::to_json`) with their Jacobians, `x0`, `u` (a column per time point), `nk` | `C` (`nk` matrices), `D` (`nk` lists of `nk` matrices), `y` |
 | `conform.searchOutliers` | `Conform.searchOutliers` (`Conform/Operations/SearchOutliers.lean`; the cost and the boundary points as arguments, with `searchOutliers_optimal`) | the costs and boundary test cases of the nodes (a replay of CORA.cpp's programs) | the least leaf cost and its outliers |
 | `nonlinearARX.conform` (the window selection) | `Conform.narxE`, `narxAext`, `narxBext` (`Conform/Operations/Narx*.lean`) | `q`, `p`, `m` | the selection matrices of the window |
+
+## Probabilistic zonotopes (PR "probzono-46", part of #46)
+
+`ProbZonotope` composes a `Zonotope` (the means) and the covariance `Sigma` as a matrix, with
+`gamma`; CORALean's float `ProbZonotope` (`src/CORALean/ContSet/ProbZonotope/Float/`) keeps the
+covariance as an interval matrix. The oracle serves no `probZonotope` op yet, so the rows below are
+oracle debt and their tests are property tests. CORALean's float definitions are sound outer
+bounds, rounded up: the confidence radius is `m sqrt(n Sigma_ii)` per coordinate, `max` bounds the
+least eigenvalue by Gershgorin, `enclose` maps by an interval enclosure of `e^{Ar}`. CORA.cpp
+follows CORA: the generators are the eigen square root of `Sigma` (`generators`), the density peak
+its determinant. A bit-exact test needs nearest-rounded definitions in these steps, or a test that
+compares by containment (the CORALean set must enclose CORA.cpp's).
+
+| op (proposed) | CORALean definition (`Float/Operations/`) | request fields | reply |
+|---|---|---|---|
+| `probZonotope.probZonotope` | `ProbZonotope.ofGenerators` (`Basic.lean`) | `Z` (zonotope), `g` (matrix, generators as columns) | `Z`, `cov` (matrix) |
+| `probZonotope.plus` | `ProbZonotope.plus` (`Basic.lean`) | `P`, `P2` | `Z`, `cov` |
+| `probZonotope.mtimes` | `ProbZonotope.mtimes` (`Basic.lean`) | `M` (matrix), `P` | `Z`, `cov` |
+| `probZonotope.abs` | `ProbZonotope.abs` (`Basic.lean`) | `P` | `Z`, `cov` |
+| `probZonotope.project` | `ProbZonotope.project` (`Basic.lean`) | `P`, `dims` (0-based) | `Z`, `cov` |
+| `probZonotope.reduce` | `ProbZonotope.reduceGirard` (`Basic.lean`) | `P`, `order` | `Z`, `cov` |
+| `probZonotope.polytope`, `vertices_` | `ProbZonotope.vPolytope` (`Basic.lean`) | `P` | `V` (the vertices of the means) |
+| `probZonotope.zonotope` | `ProbZonotope.zonotope` (`Basic.lean`) | `P`, `m` | `Z` |
+| `probZonotope.interval` | `ProbZonotope.interval` (`Basic.lean`) | `P`, `m` | `inf`, `sup` |
+| `probZonotope.sup` | `ProbZonotope.sup` (`Basic.lean`) | `P`, `m` | `value` |
+| `probZonotope.max` | `ProbZonotope.max` (`Max.lean`) | `P`, `m` | `value` (or `null`) |
+| `probZonotope.enclose` | `ProbZonotope.enclose` (`Enclose.lean`) | `P`, `Ar` (matrix), `Rtrans` (vector) | `Z`, `cov` |
+| `probZonotope.representsa_` | `ProbZonotope.representsaEmptySet` (`RepresentsaEmptySet.lean`) | `P`, `type` | `value` |
+| `probZonotope.mean`, `sigma` | the fields `Z`, `cov` | `P` | `Z`, `cov` |
+
+`probReduce` is the identity in CORALean and CORA.cpp (out of scope, docs/coverage/out-of-scope.md).
+`pyramid` and `generators` have real definitions and theorems (`PyramidOuter`, `PyramidNotGeProb`)
+but no float definition; `enclosingProbability`, `randPoint_`, `generateRandom` and `display` are
+out of scope in CORALean.
