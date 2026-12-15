@@ -5,11 +5,12 @@ answer one session of messages on their stdin; their replies are the same, byte 
 seconds of run. A Python script that calls cora.mcp.serve() and the C++ program
 tests/global/test_mcp --serve serve the same zonotope as `Z`; objects and inspect give the same
 data. The tool run stops at its time limit and gives its output with LF; eval runs only when allowed.
+The tool guide gives the list of the docs, a table of contents and a section, the same in both.
 """
 
 # Authors:       Claude Opus 5.5
 # Written:       15-December-2026
-# Last update:   ---
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -80,6 +81,12 @@ MESSAGES = [
     _request(10, "resources/list"),
     _request(11, "no/such"),
     "{not json",
+    # the docs of guide by level: a table of contents, a section, two errors, a resource
+    _call(12, "guide", {"name": "contributing"}),
+    _call(13, "guide", {"name": "contributing", "section": "build and"}),
+    _call(14, "guide", {"name": "nothing"}),
+    _call(15, "guide", {"name": "contributing", "section": "nowhere"}),
+    _request(16, "resources/read", {"uri": "cora://docs/readme"}),
 ]
 
 
@@ -106,6 +113,25 @@ class Protocol(unittest.TestCase):
         self.assertEqual(replies[9]["result"]["resources"][0]["uri"], "cora://guide")
         self.assertEqual(replies[10]["error"]["code"], -32601)
         self.assertEqual(replies[11]["error"]["code"], -32700)
+
+    def test_the_docs_by_level(self):
+        # the list after AGENTS.md, a table of contents, a section, two errors, a resource
+        replies = _session(_python_server(), MESSAGES)
+        self.assertIn("- `contributing` (contributor, ", replies[5]["result"]["content"][0]["text"])
+        contents = replies[12]["result"]["structuredContent"]
+        self.assertEqual(contents["path"], "docs/CONTRIBUTING.md")
+        self.assertIn({"level": 2, "heading": "Build and test"},
+                      [{k: s[k] for k in ("level", "heading")} for s in contents["sections"]])
+        self.assertTrue(replies[13]["result"]["content"][0]["text"].startswith("## Build and test\n"))
+        self.assertTrue(replies[14]["result"]["isError"])
+        self.assertIn("contributing", replies[14]["result"]["content"][0]["text"])
+        self.assertTrue(replies[15]["result"]["isError"])
+        self.assertIn('"Build and test"', replies[15]["result"]["content"][0]["text"])
+        self.assertTrue(replies[16]["result"]["contents"][0]["text"].startswith("# CORA++"))
+        uris = [r["uri"] for r in replies[9]["result"]["resources"]]
+        self.assertIn("cora://docs/contributing", uris)
+        # the package ships the docs at their paths in the repository
+        self.assertTrue(os.path.isfile(os.path.join(PACKAGE, "docs", "CONTRIBUTING.md")))
 
     def test_help_and_version_print_and_end(self):
         # on stdout, as the program of C++ prints them

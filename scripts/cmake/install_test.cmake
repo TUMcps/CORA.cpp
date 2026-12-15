@@ -28,6 +28,10 @@ file(GLOB server "${prefix}/bin/cora-mcp" "${prefix}/bin/cora-mcp.exe")
 if(NOT server)
   message(FATAL_ERROR "install/consumer: cora-mcp is not installed in ${prefix}/bin")
 endif()
+# and the docs it serves, at their paths in the repository (mcp.cmake)
+if(NOT EXISTS "${prefix}/share/cora/docs/index.md" OR NOT EXISTS "${prefix}/share/cora/docs/CONTRIBUTING.md")
+  message(FATAL_ERROR "install/consumer: the docs of cora-mcp are not installed in ${prefix}/share/cora/docs")
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${SOURCE}/tests/install/consumer" -B "${consumer}"
                         -G "${GENERATOR}" "-DCMAKE_CXX_COMPILER=${CXX}" "-DCMAKE_CXX_FLAGS=${CXX_FLAGS}" "-DCMAKE_EXE_LINKER_FLAGS=${LINK_FLAGS}"
                         "-DCMAKE_BUILD_TYPE=${CONFIG}"

@@ -15,6 +15,8 @@ CORA++ computes reachable sets, verifies specifications and neural networks, and
 
 A page of a function has `summary`, `syntax` (the calls, in the language asked for: `language="cpp"` or `"python"`), `inputs` and `outputs` (with `values` and `fields`), `guarantee`, `differentiable`, `choices`, `examples` (files that use it), `cora` (the CORA files it ports), `see_also` and `help`, the call that shows the same page. A name is written with dots in both languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.
 
+The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: `readme`, `contributing`, `architecture`, `adding_an_algorithm`, `naming`, `cora-differences`, `backend`, `tensor`, `conformance`, `nn_training`, `nn_rl`, `nn_verification`, `benchmarks`. `guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), `guide {"name": "contributing", "section": "Build and test"}` one section.
+
 ## Rules
 
 1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 11 exact, 50 outer, 0 inner.

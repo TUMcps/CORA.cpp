@@ -15,6 +15,7 @@
 //           path = priv_find_file(folders, relative);
 //           text = priv_read_file(path);
 //           examples = priv_example_index(folders);
+//           docs = priv_doc_index(folders);
 //           result = priv_run_process(command, environment, timeout, memory);
 //           line = priv_command_line(command);
 //           out = priv_newlines(text);
@@ -45,6 +46,7 @@
 //           path - the file, "" if no folder has it
 //           text - its content
 //           examples - the entries of examples/index.md: path, language, summary
+//           docs - the entries of docs/index.md: name, path, audience, summary
 //           result - the output, errors, exit code and time of the process
 //           line - the command line of Windows, each argument quoted
 //           out - the text with each CRLF as LF
@@ -81,7 +83,8 @@ Tool priv_tool_search();
 /// The tool help: the page of help_json.
 Tool priv_tool_help(Language language);
 
-/// The tool guide: AGENTS.md of the first data folder that has it.
+/// The tool guide: AGENTS.md with the list of the project docs, a doc's table of contents, or one
+/// section of it.
 Tool priv_tool_guide(const std::vector<std::string> &folders);
 
 /// The tool examples: the index of the examples, or the source of one.
@@ -111,6 +114,9 @@ std::string priv_read_file(const std::string &path);
 
 /// The entries of examples/index.md of the first folder that has it: path, language, summary.
 Json priv_example_index(const std::vector<std::string> &folders);
+
+/// The entries of docs/index.md of the first folder that has it: name, path, audience, summary.
+Json priv_doc_index(const std::vector<std::string> &folders);
 
 /// What a process did: its output, how it ended and how long it took.
 struct ProcessResult {

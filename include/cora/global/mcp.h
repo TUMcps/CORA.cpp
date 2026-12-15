@@ -1,9 +1,10 @@
-// mcp - the MCP server: the library's help, guide, examples and live objects for AI assistants
+// mcp - the MCP server: the library's help, guide, docs, examples and live objects for AI agents
 //
 // A Model Context Protocol server answers JSON-RPC 2.0 messages, one per line, on stdin and
 // stdout (initialize, ping, tools/list, tools/call, resources/list, resources/read). Its tools:
 // search (the names of help with summary, guarantee and differentiability), help (help_json),
-// guide (AGENTS.md), examples (examples/index.md and the sources), run (a Python snippet in a
+// guide (AGENTS.md and the project docs of docs/index.md, a long doc by its table of contents and
+// its sections), examples (examples/index.md and the sources), run (a Python snippet in a
 // subprocess, with a time and a memory limit) and, with objects, objects and inspect (the objects
 // of a running program by name, their display and JSON). The program cora-mcp serves the first
 // five; serve(objects) serves them with the objects at the point of the call and blocks until the
@@ -133,8 +134,8 @@ struct Options {
     Language language = Language::cpp;
     /// The Python of the tool run; "": python3 (python on Windows) on PATH.
     std::string python = "";
-    /// The folders that hold AGENTS.md and examples/, searched in order; empty: share/cora beside
-    /// the program and the folder of the build.
+    /// The folders that hold AGENTS.md, docs/ and examples/, searched in order; empty: share/cora
+    /// beside the program and the folder of the build.
     std::vector<std::string> data = {};
 };
 

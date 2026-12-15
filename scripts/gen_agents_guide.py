@@ -4,7 +4,8 @@ The guide is generated, never edited: every name, summary, call, choice and coun
 the built package through cora.help_json, the data behind cora.help, so it cannot drift from the
 docstrings. It holds what an assistant needs before its first call: how to ask the library, the rules
 (an enclosure is no exact result, algorithms are chosen through `alg`, sets are composed from sets),
-the classes of each module and one short example per module, in C++ and Python. CMake copies it into
+the classes of each module and one short example per module, in C++ and Python, and the names of the
+project docs of docs/index.md (scripts/gen_docs_index.py) that the MCP tool guide serves. CMake copies it into
 the Python package and installs it beside the headers; tests/python/test_agents_guide.py fails when
 the committed file is stale.
 
@@ -23,19 +24,22 @@ See also: src/global/help_json.cpp, tests/python/test_agents_guide.py, docs/arch
 
 # Authors:       Claude Opus 5.5
 # Written:       14-December-2026
-# Last update:   ---
+# Last update:   15-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
 import os
+import re
 import sys
 
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 GUIDE = os.path.join(ROOT, "AGENTS.md")
+
+DOCS_INDEX = os.path.join(ROOT, "docs", "index.md")
 
 # the example of each module: the operation whose calls the guide shows
 EXAMPLES = {"sets": "Zonotope.reduce", "dynamics": "LinearSys.reach", "specification": "Specification.check",
@@ -93,7 +97,19 @@ def asking():
             '`language="cpp"` or `"python"`), `inputs` and `outputs` (with `values` and `fields`), `guarantee`, '
             "`differentiable`, `choices`, `examples` (files that use it), `cora` (the CORA files it ports), "
             "`see_also` and `help`, the call that shows the same page. A name is written with dots in both "
-            "languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.\n")
+            "languages (`LinearSys.reach`); an unknown name raises an error that names the closest one.\n\n"
+            + docs_line())
+
+
+def docs_line():
+    """The line on the project docs that the MCP tool guide serves, their names read from docs/index.md."""
+    with open(DOCS_INDEX, encoding="utf-8") as handle:
+        entries = [re.match(r"- \[([^\]]*)\]\(([^)]*)\)", line) for line in handle]
+    names = [m.group(1) for m in entries if m and not m.group(2).endswith("AGENTS.md")]
+    return ("The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool `guide`: "
+            + ", ".join(f"`{name}`" for name in names) + ". "
+            '`guide {"name": "contributing"}` gives the table of contents of a long doc (a short one whole), '
+            '`guide {"name": "contributing", "section": "Build and test"}` one section.\n')
 
 
 def rules(cora, overview):

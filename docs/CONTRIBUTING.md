@@ -1,5 +1,8 @@
 # Contributing
 
+How CORA.cpp is laid out, written, documented and tested: the folders and the layout of a file, the
+conventions, coverage, the build, CI and the CORALean oracle.
+
 ## Layout
 
 ```

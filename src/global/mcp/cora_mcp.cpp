@@ -2,7 +2,7 @@
 //
 // An MCP client starts it and talks to it over stdin and stdout; the arguments are those of
 // program (cora-mcp --help). The build puts it in <build>/bin, the installation in <prefix>/bin,
-// beside share/cora with the guide and the examples it serves.
+// beside share/cora with the guide, the docs and the examples it serves.
 //
 // Syntax:
 //           cora-mcp [--language cpp|python] [--python PATH] [--data DIR]...

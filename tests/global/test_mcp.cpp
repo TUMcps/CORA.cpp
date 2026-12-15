@@ -2,15 +2,16 @@
 //
 // The messages of a client through Server::serve on streams: initialize with its version, a
 // notification without reply, the tools listed, a call of each tool, the errors of JSON-RPC and of
-// a tool; run stopped at its time and memory limits; the objects of a program listed and inspected;
-// the data folders and their missing files; the program's options and stdio; the helpers of the
-// Windows command line and the line ends. With
-// --serve it is the program that tests/python/test_mcp.py drives over pipes: it serves the zonotope
-// of the parity test as `Z` (cora::mcp::serve), as a C++ program would at a breakpoint.
+// a tool; the docs of guide by level (list, table of contents, section) and as resources; run
+// stopped at its time and memory limits; the objects of a program listed and inspected; the data
+// folders and their missing files; the program's options and stdio; the helpers of the Windows
+// command line and the line ends. With --serve it is the program that tests/python/test_mcp.py
+// drives over pipes: it serves the zonotope of the parity test as `Z` (cora::mcp::serve), as a C++
+// program would at a breakpoint.
 
 // Authors:       Claude Opus 5.5
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -164,6 +165,76 @@ void tools() {
           "resources: the guide listed and read");
 }
 
+/// The three levels of guide: the list of the docs, a table of contents, a section; the docs as
+/// resources.
+void docs() {
+    mcp::Server server = aux_server();
+    // the list after AGENTS.md; a short doc whole, a long one as its table of contents
+    const std::string listed = aux_tool(server, "guide", Json::object())["content"][0]["text"].text;
+    check(listed.find("## Project docs") != std::string::npos &&
+              listed.find("- `contributing` (contributor, ") != std::string::npos,
+          "guide: AGENTS.md, then the list of the docs");
+    const Json readme = aux_tool(server, "guide", Json::object().set("name", "readme"));
+    check(readme["content"][0]["text"].text.rfind("# CORA++", 0) == 0 &&
+              readme.find("structuredContent") == nullptr,
+          "guide: a short doc whole");
+    const Json contents =
+        aux_tool(server, "guide", Json::object().set("name", "contributing"))["structuredContent"];
+    bool build = false, fenced = false;
+    for (const Json &s : contents["sections"].items) {
+        build = build || (s["heading"].text == "Build and test" && s["level"].integer() == 2 &&
+                          s["lines"].integer() > 1);
+        fenced = fenced || s["heading"].text.rfind(' ', 0) == 0;
+    }
+    check(contents["path"].text == "docs/CONTRIBUTING.md" && contents["lines"].integer() > 150 &&
+              build && !fenced,
+          "guide: the table of contents of a long doc, no heading from fenced code");
+    // a section by a prefix of its heading, case ignored, up to the next heading of its level
+    const std::string section =
+        aux_tool(server, "guide",
+                 Json::object().set("name", "contributing").set("section", "build AND"))["content"]
+                                                                                        [0]["text"]
+                                                                                            .text;
+    check(section.rfind("## Build and test\n", 0) == 0 &&
+              section.find("\n## Code quality") == std::string::npos,
+          "guide: a section by a prefix of its heading; got " + section.substr(0, 80));
+    // the docs as resources
+    const Json resources = server.handle(aux_request(1, "resources/list"));
+    bool listed_doc = false;
+    for (const Json &r : resources["result"]["resources"].items) {
+        listed_doc = listed_doc || (r["uri"].text == "cora://docs/contributing" &&
+                                    r["name"].text == "docs/CONTRIBUTING.md");
+    }
+    const Json read = server.handle(
+        aux_request(2, "resources/read", Json::object().set("uri", "cora://docs/readme")));
+    check(listed_doc && read["result"]["contents"][0]["mimeType"].text == "text/markdown" &&
+              read["result"]["contents"][0]["text"].text.rfind("# CORA++", 0) == 0,
+          "resources: a doc listed and read");
+}
+
+/// The errors of guide: an unknown doc or section, several sections of a prefix, no index.
+void docs_errors() {
+    mcp::Server server = aux_server();
+    const Json unknown = aux_tool(server, "guide", Json::object().set("name", "nothing"));
+    check(unknown["isError"].boolean &&
+              unknown["content"][0]["text"].text.find("contributing") != std::string::npos,
+          "guide: an unknown doc names the docs");
+    const Json section = aux_tool(
+        server, "guide", Json::object().set("name", "contributing").set("section", "nowhere"));
+    check(section["isError"].boolean &&
+              section["content"][0]["text"].text.find("\"Build and test\"") != std::string::npos,
+          "guide: an unknown section names the sections");
+    const Json several =
+        aux_tool(server, "guide", Json::object().set("name", "contributing").set("section", "c"));
+    check(several["isError"].boolean &&
+              several["content"][0]["text"].text.find("match)") != std::string::npos,
+          "guide: a prefix of several sections is an error");
+    mcp::Server elsewhere({Language::cpp, "", {"no-such-folder-cora-mcp"}});
+    check(aux_tool(elsewhere, "guide", Json::object().set("name", "readme"))["content"][0]["text"]
+                  .text.find("the docs: none") != std::string::npos,
+          "guide: no index, no docs");
+}
+
 /// run: the output and exit code of a snippet; stopped at its time limit.
 void run() {
     mcp::Server server = aux_server();
@@ -292,6 +363,52 @@ std::string aux_folder() {
     return folder.string();
 }
 
+/// The docs of a data folder of its own: CRLF, a ~~~ fence, headings that are none, a doc missing.
+void aux_own_docs(const std::string &folder) {
+    const std::filesystem::path docs = std::filesystem::path(folder) / "docs";
+    std::filesystem::create_directories(docs);
+    std::ofstream(docs / "index.md", std::ios::binary)
+        << "# Docs\r\n\r\n- [own](own.md) (user): a doc of its own\r\n"
+           "- [gone](../gone.md) (contributor): a doc that is gone\r\n- [broken](x.md) no "
+           "audience\r\n";
+    std::string own =
+        "# Own\r\n\r\n## First\r\n~~~\r\n## not a heading\r\n~~~\r\n#######\r\n#x\r\n";
+    for (int i = 0; i < 160; ++i) {
+        own += "text\r\n";
+    }
+    // the 160 lines make it long: its table of contents, not the doc
+    std::ofstream(docs / "own.md", std::ios::binary) << own + "### Deep\r\n## Second\r\n";
+}
+
+/// guide on a data folder of its own: the levels without the repository's docs.
+void own_docs() {
+    const std::string folder = aux_folder();
+    mcp::Server own({Language::python, "", {folder}});
+    check(aux_tool(own, "guide", Json::object())["content"][0]["text"].text == "# the guide\n",
+          "guide: AGENTS.md alone without an index of docs");
+    // with the docs: the table of contents, a section, a doc missing, a line that is no doc
+    aux_own_docs(folder);
+    const Json contents =
+        aux_tool(own, "guide", Json::object().set("name", "own"))["structuredContent"];
+    const Json &s = contents["sections"];
+    check(s.size() == 4 && s[1]["heading"].text == "First" && s[1]["lines"].integer() == 167 &&
+              s[2]["level"].integer() == 3 && s[3]["lines"].integer() == 1,
+          "guide: the sections of CRLF lines, fenced code and no headings skipped; got " +
+              contents.dump());
+    check(aux_tool(own, "guide",
+                   Json::object().set("name", "own").set("section", "deep"))["content"][0]["text"]
+                  .text == "### Deep\n",
+          "guide: a section at the end of the doc");
+    const Json gone = aux_tool(own, "guide", Json::object().set("name", "gone"));
+    check(gone["isError"].boolean && gone["structuredContent"]["id"].text == "fileNotFound" &&
+              gone["content"][0]["text"].text.find("gone.md") != std::string::npos,
+          "guide: a doc of the index that is missing; got " + gone.dump());
+    check(aux_tool(own, "guide", Json::object())["isError"].boolean &&
+              aux_tool(own, "guide", Json::object().set("name", "broken"))["isError"].boolean,
+          "guide: the list with a missing doc fails; a line without audience is no doc");
+    std::filesystem::remove_all(folder);
+}
+
 /// The errors of the tools and of resources; the data folders searched and their files missing.
 void errors() {
     mcp::Server server = aux_server();
@@ -381,6 +498,9 @@ int main(int argc, char **argv) {
     }
     protocol();
     tools();
+    docs();
+    docs_errors();
+    own_docs();
     run();
     run_output();
     live_objects();
