@@ -90,10 +90,11 @@ def main():
     lean = cov.load_json(root / cov.FOLDER / "coralean-status.json").get("rows", {})
     apart, _ = cov.ledger_of(root, inventory["groups"], cov.APART)
     summary = summarize(measured, status, inventory["groups"], root, lean, apart)
+    table = lines_by_category(root, measured, status, inventory["groups"], lean, apart)
     # the files to write, by path
     expected = {
         data: dump(measured),
-        root / cov.FOLDER / "benchmarks.md": render_markdown(summary, lean),
+        root / cov.FOLDER / "benchmarks.md": render_markdown(summary, lean, table),
         root / "examples" / "benchmarks" / "README.md": splice(splice(fill_main_tables(
             (root / "examples" / "benchmarks" / "README.md").read_text(encoding="utf-8"), summary),
             render_table(summary)), render_overall(summary), OVERALL_BEGIN, OVERALL_END),
@@ -133,6 +134,9 @@ lists as not comparable with CORALean (`out-of-scope.md`), can never become `ora
 column of its own and is left out of the bit-exact numerator and denominator, as are the plumbing
 rows (constructors and accessors, `is_plumbing`; no operation to compare).
 A header counts a row only if the .cpp file that implements it executed a line.
+The rows are CORA's public functions and its private ones (`private/priv_*.m`, rows of their class); the
+algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
+counted in the lines, not in these row numbers.
 """
 
 
@@ -210,11 +214,9 @@ def file_rows(root, name, groups):
             for key, error in [cov.resolve(tag, groups)] if key and not error]
 
 
-def private_steps(root, name):
-    """The private CORA files (`.../private/priv_*.m`) that one file names; they have no row."""
-    path = Path(root) / name
-    return [tag for kind, tag, _ in cov.tags_of(Path(root), path, True)
-            if kind == "CORA" and "/private/" in tag]
+def file_ledger(root, name):
+    """The rows of CORA.cpp's ledger (`coracpp/<area>/<name>`) that the tags of one file name."""
+    return cov.file_ledger(root, name)
 
 
 def implemented_rows(root, groups):
@@ -259,24 +261,24 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
                   (key in apart or lean.get(key, {}).get("status") == "out-of-scope")]
         plumbing = [key for key, v in states.items()
                     if is_plumbing(key) and v != cov.OUT and key not in beyond]
-        steps = sorted({tag for file in files_of(entry) if file.endswith(".cpp")
-                        for tag in private_steps(root, file)})
+        own = sorted({key for file in files_of(entry) for key in file_ledger(root, file)})
         # the bit-exact rows and those that only a property test backs, of those that can be bit-exact
         excluded = set(plumbing) | set(beyond)
         exact = sum(v == "oracle" for key, v in states.items() if key not in excluded)
         weaker = sum(v == "property" for key, v in states.items() if key not in excluded)
         out[name] = {"rows": states, "only": only, "counts": counts, "total": len(rows),
-                     "oracle": exact, "lean_out": len(beyond), "steps": steps,
+                     "oracle": exact, "lean_out": len(beyond), "ledger": {k: status.get(k, "todo") for k in own},
                      "plumbing": len(plumbing), "property": weaker,
                      "eligible": len(rows) - counts[cov.OUT] - len(beyond) - len(plumbing)}
     return out
 
 
 def line_counts(measured, status, groups, root, lean=None, apart=None):
-    """`{status: lines, "untagged": n, "left_out": n}`: the executed lines of `measured` (a line once) by
-    the worst status of their file's rows; `untagged` files have no CORA tag, `left_out` files only
-    excluded rows (out of scope, plumbing, `apart`, CORALean out of scope)."""
+    """`{status: lines, "left_out": n, "excluded": {kind: n}, "untagged": n}`: the executed lines (a line once)
+    by the worst status of the rows that their file's tags name (`// CORA:`, `// CORA.cpp:`); files of an excluded
+    kind (`coracpp-algorithms.json`) count by kind, `left_out` files have only excluded rows, `untagged` are none."""
     lean, apart = lean or {}, apart or {}
+    _, excluded, _ = cov.algorithms_of(root)
     union = {}
     for entry in measured.values():
         for name, numbers in entry.get("lines", {}).items():
@@ -284,15 +286,20 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
     implemented = implemented_rows(root, groups)
     executed = {key for name in union if name.endswith(".cpp") for key in file_rows(root, name, groups)}
     out = {s: 0 for s in cov.STATUSES}
-    out.update({"untagged": 0, "left_out": 0})
+    out.update({"untagged": 0, "left_out": 0, "excluded": {}})
     for name, numbers in union.items():
         # a header counts a row that a .cpp file implements only if that file executed a line
         keys = file_rows(root, name, groups)
-        if not keys:
-            out["untagged"] += len(numbers)
-            continue
         if name.endswith(".h"):
             keys = [key for key in keys if key not in implemented or key in executed]
+        keys += file_ledger(root, name)
+        if not keys:
+            kind = cov.excluded_kind(name, excluded)
+            if kind:
+                out["excluded"][kind] = out["excluded"].get(kind, 0) + len(numbers)
+            else:
+                out["untagged"] += len(numbers)
+            continue
         states = [status.get(key, "todo") for key in keys
                   if status.get(key, "todo") != cov.OUT and not is_plumbing(key) and key not in apart
                   and lean.get(key, {}).get("status") != "out-of-scope"]
@@ -302,12 +309,88 @@ def line_counts(measured, status, groups, root, lean=None, apart=None):
         # the worst status: the first of `cov.STATUSES` (todo, ..., oracle)
         worst = min(states, key=cov.STATUSES.index)
         out[worst] += len(numbers)
+    out["excluded"] = dict(sorted(out["excluded"].items()))
     return out
 
 
-def render_markdown(summary, lean):
+# the ARCH-COMP categories, in the order of the paper, and the row of the VNN-COMP instances
+CATEGORIES = ("AFF", "NLN", "AINNCS")
+
+VNN = "VNN-COMP"
+
+
+def categories(names, root=None):
+    """The ARCH category of each instance, from the section of the benchmark README whose main table
+    names it; a `-script` variant goes with its instance. An instance of no category fails the run."""
+    found, section = {}, None
+    readme = (Path(root) if root else REPO) / "examples" / "benchmarks" / "README.md"
+    for line in readme.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("## "):
+            match = re.match(r"## (\w+) results", line)
+            section = match.group(1) if match and match.group(1) in CATEGORIES else None
+        elif section and line.startswith("| ") and not line.startswith("| instance"):
+            key = readme_instance(line.split("|")[1].strip(), names)
+            if key:
+                found[key] = section
+    for name in names:
+        if name not in found and name.removesuffix("-script") in found:
+            found[name] = found[name.removesuffix("-script")]
+    missing = [name for name in names if name not in found]
+    if missing:
+        sys.exit(f"benchmarks: no ARCH category for {', '.join(missing)} in examples/benchmarks/README.md")
+    return found
+
+
+def lines_by_category(root, measured, status, groups, lean=None, apart=None):
+    """`{category: {"instances": n, **line_counts}}` for AFF, NLN, AINNCS (from the measured ARCH instances)
+    and VNN-COMP (the instances of docs/coverage/vnncomp.json), the executed lines counted once per category."""
+    which = categories(list(measured), root)
+    out = {}
+    for category in CATEGORIES:
+        done = {k: m for k, m in measured.items() if which[k] == category and "lines" in m}
+        out[category] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart)}
+    vnn = cov.load_json(Path(root) / cov.FOLDER / "vnncomp.json").get("instances", {})
+    done = {k: m for k, m in vnn.items() if "lines" in m}
+    if done:
+        out[VNN] = {"instances": len(done), **line_counts(done, status, groups, root, lean, apart)}
+    return out
+
+
+def render_lines(table):
+    """The section of docs/coverage/benchmarks.md with the executed source lines per category."""
+    # the counted lines by status, then the lines of the excluded kinds
+    head = ["category", "instances", "counted lines", "oracle", "property", "ported", "untested", "todo",
+            "left out"]
+    lines = ["## Executed source lines, by status", "",
+             "The lines of `src/` and `include/` that the instances of a category execute (a line once), by the "
+             "worst status of the rows that their file's tags name (`// CORA:`, private functions of CORA "
+             "included; `// CORA.cpp:`, the ledger of CORA.cpp's own algorithms and solvers). This is panel (b) "
+             "of the status figure of the paper. `left out`: files with only rows that are out of scope, "
+             "plumbing or not comparable with CORALean. The kinds that are not counted are listed below.", "",
+             "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    # one line per category, then the table of the excluded kinds
+    kinds = sorted({k for c in table.values() for k in c["excluded"]})
+    for name, c in table.items():
+        counted = sum(c[s] for s in cov.STATUSES)
+        lines.append(f"| {name} | {c['instances']} | {counted} | " +
+                     " | ".join(str(c[s]) for s in ("oracle", "property", "ported", "untested", "todo")) +
+                     f" | {c['left_out']} |")
+    lines += ["", "### Lines that are not counted, by kind", "",
+              "| category | " + " | ".join(kinds) + " | untagged |", "|" + "---|" * (len(kinds) + 2)]
+    for name, c in table.items():
+        lines.append(f"| {name} | " + " | ".join(str(c["excluded"].get(k, 0)) for k in kinds) +
+                     f" | {c['untagged']} |")
+    # the reason of each kind
+    _, excluded, _ = cov.algorithms_of(REPO)
+    lines += ["", "The kinds, with their reasons (`coracpp-algorithms.json`, \"excluded\"):", ""]
+    lines += [f"- **{e['kind']}**: {e['reason']}" for e in excluded]
+    return "\n".join(lines)
+
+
+def render_markdown(summary, lean, table=None):
     """docs/coverage/benchmarks.md."""
-    lines = [HEADER, render_overall(summary), "", "## Per instance", "",
+    lines = [HEADER, render_overall(summary), "", *([render_lines(table), ""] if table else []),
+             "## Per instance", "",
              "| instance | rows | oracle | property | ported | untested | todo | out of scope | "
              "CORALean out of scope | plumbing | bit-exact |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -343,15 +426,16 @@ def render_markdown(summary, lean):
     lines += [f"- `{file}`: {len(names)} instance{'s' * (len(names) != 1)}"
               for file, names in sorted(apart.items())]
     lines += ["", WHY.rstrip("\n")]
-    # the private CORA files that the instances run: they have no row of their own
-    lines += ["", "## Private CORA steps that the instances run", "",
-              "A private step (`private/priv_*.m`) is no row of the inventory; its file is tagged and shows here.", ""]
-    steps = {}
+    # the algorithms of CORA.cpp's ledger that the instances run: no CORA function of their own
+    lines += ["", "## CORA.cpp's own algorithms and solvers that the instances run", "",
+              "No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md]"
+              "(coracpp-algorithms.md)); their status is computed like that of a CORA row.", ""]
+    own = {}
     for name, s in summary.items():
-        for step in s.get("steps", []):
-            steps.setdefault(step, []).append(name)
-    lines += [f"- `{step}`: {len(names)} instance{'s' * (len(names) != 1)}"
-              for step, names in sorted(steps.items())]
+        for key, state in s.get("ledger", {}).items():
+            own.setdefault(key, [state, []])[1].append(name)
+    lines += [f"- `{key}` ({state}): {len(names)} instance{'s' * (len(names) != 1)}"
+              for key, (state, names) in sorted(own.items())]
     lines += ["", "## Per instance, the rows that are not bit-exact", ""]
     for name, s in summary.items():
         if "rows" not in s:
@@ -391,7 +475,8 @@ def render_overall(summary):
     x, y = sum(s["oracle"] for s in done), sum(s["eligible"] for s in done)
     return (f"Over the {len(done)} instances, {x} of {y} rows ({100 * x / y:.1f}%) that they execute and "
             "that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed "
-            "per instance; constructors and accessors are left out, see `docs/coverage/README.md`).")
+            "per instance, CORA's private functions included; constructors and accessors are left out, see "
+            "`docs/coverage/README.md`).")
 
 
 def readme_instance(name, keys):

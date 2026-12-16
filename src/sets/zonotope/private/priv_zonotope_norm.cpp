@@ -16,14 +16,18 @@
 //           r - s and the coefficients beta (none if s is infinite)
 //
 // See also: priv_containment_vertex_enumeration, zonotope_norm
+//
+// References:
+//    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
+//        European Journal of Control, 2021.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the linear program of zonotopeNorm, on the host and unchecked, for contains and
-//                the other callers
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@zonotope/zonotopeNorm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

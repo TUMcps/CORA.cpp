@@ -19,6 +19,10 @@
 // PROPERTY: contDynamics/@contDynamics/reach.m
 // PROPERTY: contDynamics/@linParamSys/initReach.m
 // PROPERTY: contDynamics/@linParamSys/post.m
+// CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
+// CORA: contDynamics/@linParamSys/private/priv_inputTie.m
+// CORA: contDynamics/@linParamSys/private/priv_mappingMatrix.m
+// CORA: contDynamics/@linParamSys/private/priv_tie.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

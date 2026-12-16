@@ -20,6 +20,7 @@
 // CORA authors: Lukas Koller, Tobias Ladner
 // CORA: nn/@neuralNetwork/verify.m
 // PROPERTY: nn/@neuralNetwork/verify.m
+// PROPERTY: coracpp/neuralNetwork/verify_bounding
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

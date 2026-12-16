@@ -10,6 +10,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: tests cut, CORALean's float replacement of the slack factors of polytope/and_
+// PROPERTY: coracpp/conZonotope/cut
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

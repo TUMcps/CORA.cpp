@@ -20,7 +20,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of times.
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/times.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

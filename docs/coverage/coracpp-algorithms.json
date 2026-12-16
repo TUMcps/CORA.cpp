@@ -1,0 +1,272 @@
+{
+ "rows": {
+  "coracpp/conZonotope/cut": {
+   "description": "A constrained zonotope cut by a polytope, the rows kept as rows on the factors"
+  },
+  "coracpp/conZonotope/factor_programs": {
+   "description": "The factor polytope of a constrained zonotope and the linear programs over its factors (ranges, emptiness)"
+  },
+  "coracpp/conZonotope/interval_cert": {
+   "description": "Interval of a constrained zonotope from dual certificates, checked by weak duality, in floating point"
+  },
+  "coracpp/conZonotope/interval_tight": {
+   "description": "Interval of a constrained zonotope that keeps the constraints, by Fourier-Motzkin passes in floating point"
+  },
+  "coracpp/expr/build": {
+   "description": "Symbolic expressions of the state: constructors, operators and elementary functions"
+  },
+  "coracpp/expr/diff": {
+   "description": "Symbolic derivative of an expression (the Jacobian and Hessian of a nonlinear system)"
+  },
+  "coracpp/expr/enclose": {
+   "description": "Range that contains every value of an expression over an interval, by interval arithmetic"
+  },
+  "coracpp/expr/eval": {
+   "description": "Value of an expression at tensors (a batch of points), node by node"
+  },
+  "coracpp/global/exact_time": {
+   "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
+  },
+  "coracpp/global/float_primitives": {
+   "description": "Rounded scalars, boxes and intervals of CORALean's float layer at nearest, the primitives of the sound ARCH algorithms"
+  },
+  "coracpp/global/gram_schmidt": {
+   "description": "An orthonormal basis that starts with a given direction",
+   "cora": [
+    "global/functions/matlab/init/gramSchmidt.m"
+   ]
+  },
+  "coracpp/global/linprog": {
+   "description": "Dense linear program solver (two-phase simplex) behind every linear program",
+   "cora": [
+    "global/functions/matlab/converter/CORAlinprog.m"
+   ]
+  },
+  "coracpp/global/sparse_matrix": {
+   "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"
+  },
+  "coracpp/global/taylor_lin_sys": {
+   "description": "Cache of the Taylor quantities of a linear system (the matrices F, G, e^{A dt} per step size)",
+   "cora": [
+    "global/classes/taylorLinSys.m"
+   ]
+  },
+  "coracpp/global/trajectory": {
+   "description": "The class of measured or simulated trajectories: constructor, points of a time point, trajectories of simulated points",
+   "cora": [
+    "global/classes/@trajectory/trajectory.m"
+   ]
+  },
+  "coracpp/global/verify_time": {
+   "description": "Time intervals where a specification is not yet verified",
+   "cora": [
+    "global/classes/verifyTime.m"
+   ]
+  },
+  "coracpp/global/within_tol": {
+   "description": "Whether the entries of two tensors agree up to a tolerance, absolutely or relatively",
+   "cora": [
+    "global/functions/matlab/validate/check/withinTol.m"
+   ]
+  },
+  "coracpp/levelSet/functions": {
+   "description": "Values of the constraints of a level set at points or over an interval, and their partial derivatives"
+  },
+  "coracpp/linearSys/block_ops": {
+   "description": "Sets of a partitioned state: decompose, recompose, products and sums by block",
+   "cora": [
+    "global/functions/helper/sets/contSet/contSet/block_mtimes.m",
+    "global/functions/helper/sets/contSet/contSet/block_operation.m",
+    "global/functions/matlab/init/block_zeros.m"
+   ]
+  },
+  "coracpp/linearSys/expm_series": {
+   "description": "Taylor series of the interval matrix exponential from a given start, with its factorials"
+  },
+  "coracpp/linearSys/krylov_lyapunov": {
+   "description": "Checked Lyapunov weight P of a stable matrix (A'P + PA = -I, Bartels-Stewart) and the error of Krylov windows in its norm"
+  },
+  "coracpp/linearSys/krylov_windows": {
+   "description": "A Krylov trajectory in restart windows, each with a certified error bound (CORA runs one subspace to the final time)"
+  },
+  "coracpp/linearSys/verify_energy": {
+   "description": "Checked growth bound kappa e^{rt} of e^{tA} from an energy weight, all roundings at nearest (the sound ARCH verification)"
+  },
+  "coracpp/linearSys/verify_exp_ball": {
+   "description": "e^{A dt} as a matrix and a balanced radius, and the growth of e^{tA} (the sound Krylov verification)"
+  },
+  "coracpp/linearSys/verify_krylov": {
+   "description": "Sound support bounds of the Krylov verification, step by step"
+  },
+  "coracpp/linearSys/verify_ra_krylov": {
+   "description": "Reach-avoid verification of a high-dimensional linear system by Krylov supports (ARCH-COMP26 rand04-06; not in CORA v2026.1.0)"
+  },
+  "coracpp/location/box_cut": {
+   "description": "Interval enclosure of the cut of a set by a polytope guard, in floating point (CORALean's float definition replaces CORA's boxing by programs)"
+  },
+  "coracpp/location/defect": {
+   "description": "Interval of (I - B B') x for a basis that is orthogonal only up to rounding"
+  },
+  "coracpp/location/guard_sets": {
+   "description": "Reachable set of a location taken apart and put together, tested against a polytope guard, bases of a guard hyperplane"
+  },
+  "coracpp/neuralNetwork/crown_bounds": {
+   "description": "CROWN bounds of the inputs of the activation layers, for the zonotope"
+  },
+  "coracpp/neuralNetwork/verify_bounding": {
+   "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes, duals and relu-bab splits"
+  },
+  "coracpp/nonlinDASys/derivative_evaluation": {
+   "description": "Dynamics f, constraints g and their Jacobians and Hessian enclosures of a differential-algebraic system (CORA calls the handles that derivatives.m writes)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/nonlinDASys/newton_algebraic": {
+   "description": "Newton's method for the algebraic variables at columns, unchecked (the loop of CORA's consistentInitialState)",
+   "cora": [
+    "contDynamics/@nonlinDASys/consistentInitialState.m"
+   ]
+  },
+  "coracpp/nonlinearSys/derivative_evaluation": {
+   "description": "Dynamics f, Jacobians, Hessians and interval enclosures of f and its second and third derivatives of a nonlinear system (CORA calls the handles that derivatives.m writes)",
+   "cora": [
+    "contDynamics/@contDynamics/derivatives.m"
+   ]
+  },
+  "coracpp/polyZonotope/compact_gens": {
+   "description": "Equal exponents of a polynomial zonotope added, nothing else dropped (CORALean's compactGens)"
+  },
+  "coracpp/polyZonotope/exponents": {
+   "description": "Exponent matrices and identifiers of polynomial zonotopes: removal of redundant exponents and merge",
+   "cora": [
+    "global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m",
+    "global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m"
+   ]
+  },
+  "coracpp/polytope/box_programs": {
+   "description": "Linear programs over a polytope cut by a box, prepared for many costs"
+  },
+  "coracpp/polytope/factor_rows": {
+   "description": "Polytope in the coordinates of an interval: rescale, scale, select and stack columns and rows"
+  },
+  "coracpp/taylm/embedded": {
+   "description": "A Taylor model over more variables (exponent 0 for the new ones)"
+  },
+  "coracpp/taylm/evaluate": {
+   "description": "An expression evaluated on Taylor models"
+  },
+  "coracpp/taylm/from_sets": {
+   "description": "Taylor models of the coordinates of an interval, a zonotope, or a zonotope and an input box"
+  },
+  "coracpp/zonoBundle/linear_programs": {
+   "description": "Linear programs of a zonotope bundle on the host (emptiness, ranges)"
+  }
+ },
+ "excluded": [
+  {
+   "kind": "bindings",
+   "reason": "the Python bindings of the C++ API: they call the algorithms, they are none",
+   "paths": [
+    "src/global/python/*"
+   ]
+  },
+  {
+   "kind": "tensor-backends",
+   "reason": "tensor operations and backends (Eigen, host), the random generator and the host helpers that do what MATLAB's built-ins do (indexing, blkdiag, inv, sort, rand)",
+   "paths": [
+    "src/global/tensor/*",
+    "src/global/backend/*",
+    "include/cora/global/tensor/*",
+    "src/global/rng/*",
+    "include/cora/global/rng.h",
+    "src/global/blocks.h",
+    "src/global/select.h",
+    "src/global/lazy_rank.h",
+    "src/dynamics/linear_sys/private/priv_inverse.cpp",
+    "src/sets/con_zonotope/private/priv_blocks.cpp",
+    "src/sets/polytope/private/priv_host.cpp",
+    "src/sets/zonotope/private/priv_host_zonotope.cpp",
+    "src/sets/zonotope/private/priv_select_generators.cpp",
+    "src/sets/zonotope/private/priv_stacking.cpp"
+   ]
+  },
+  {
+   "kind": "threads",
+   "reason": "the thread pool: no CORA counterpart, no algorithm",
+   "paths": [
+    "src/global/threads.cpp"
+   ]
+  },
+  {
+   "kind": "options",
+   "reason": "options: the field lists of the option structs, their checks and presets, and the algorithm types that carry them",
+   "paths": [
+    "include/cora/global/options.h",
+    "src/global/options_check.cpp",
+    "src/nn/neural_network/private/priv_verify_options.cpp",
+    "include/cora/dynamics/algorithms.h",
+    "include/cora/dynamics/dynamics/algorithms/algorithm.h",
+    "include/cora/dynamics/dynamics/algorithms/steps.h"
+   ]
+  },
+  {
+   "kind": "errors",
+   "reason": "errors, warnings and the checks of inputs and data that raise them",
+   "paths": [
+    "include/cora/global/error.h",
+    "src/global/error.cpp",
+    "src/dynamics/linear_sys/validate.cpp",
+    "src/dynamics/nonlin_das_sys/validate_state.cpp",
+    "src/sets/con_zonotope/private/priv_check_data.cpp",
+    "src/sets/con_zonotope/private/priv_check_polytope.cpp",
+    "src/sets/con_zonotope/private/priv_finite.cpp",
+    "src/sets/zono_bundle/private/priv_check_members.cpp",
+    "src/sets/taylm/priv_check_order.cpp",
+    "src/sets/cont_set/private/priv_rand_point.cpp",
+    "src/sets/cont_set/private/priv_matrix_set.cpp",
+    "src/nn/neural_network/private/priv_verify_memory.cpp"
+   ]
+  },
+  {
+   "kind": "display",
+   "reason": "numbers, shapes and matrices as text, for the display of sets",
+   "paths": [
+    "src/global/format.h"
+   ]
+  },
+  {
+   "kind": "settings",
+   "reason": "the switches of the input checks, per process and per thread",
+   "paths": [
+    "include/cora/global/settings.h",
+    "src/global/settings.cpp"
+   ]
+  },
+  {
+   "kind": "plumbing",
+   "reason": "class plumbing: accessors and shape queries, forwarding operators, batch masks, the wrapper of a set of unknown class, the declarations of the private helpers",
+   "paths": [
+    "src/dynamics/*/basic.cpp",
+    "src/sets/*/basic.cpp",
+    "src/sets/*/operators.cpp",
+    "include/cora/sets/dimension_set.h",
+    "include/cora/sets/empty_mask.h",
+    "include/cora/sets/mask.h",
+    "include/cora/sets/set.h",
+    "src/sets/cont_set/empty_mask.cpp",
+    "src/sets/interval/private/priv_empty.cpp",
+    "src/sets/interval/private/priv_present.cpp",
+    "include/cora/dynamics/hybrid_automaton/region.h",
+    "src/dynamics/hybrid_automaton/location/b.cpp",
+    "src/sets/poly_zonotope/conversions.cpp",
+    "src/*/private/priv.h",
+    "src/dynamics/linear_sys/private/priv_verify.h",
+    "src/dynamics/nonlin_das_sys/private/priv_second.h",
+    "src/dynamics/nonlinear_sys/private/priv_third_order.h",
+    "src/dynamics/nonlinear_sys/private/priv_adaptive.h",
+    "src/dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
+   ]
+  }
+ ]
+}

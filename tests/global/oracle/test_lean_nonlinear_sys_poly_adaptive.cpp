@@ -20,6 +20,8 @@
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
 // CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+// ORACLE: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
+// CORA: contDynamics/@nonlinearSys/private/priv_precompStatError_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

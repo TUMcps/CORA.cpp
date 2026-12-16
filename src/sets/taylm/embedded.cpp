@@ -22,6 +22,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Taylm, split from taylm.cpp
+// CORA.cpp: coracpp/taylm/embedded
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -51,6 +51,7 @@
 
 // CORA authors: Laura Luetzow
 // CORA: global/classes/@trajectory/trajectory.m
+// CORA.cpp: coracpp/global/trajectory
 
 #pragma once
 

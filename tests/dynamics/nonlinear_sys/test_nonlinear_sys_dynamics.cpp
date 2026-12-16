@@ -11,6 +11,7 @@
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contDynamics/@nonlinearSys/nonlinearSys.m
+// PROPERTY: coracpp/nonlinearSys/derivative_evaluation
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

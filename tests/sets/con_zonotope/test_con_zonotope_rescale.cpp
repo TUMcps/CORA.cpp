@@ -8,6 +8,8 @@
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 // CORA: contSet/@conZonotope/rescale.m
 // PROPERTY: contSet/@conZonotope/rescale.m
+// PROPERTY: contSet/@conZonotope/private/priv_ksi_optimizer.m
+// PROPERTY: contSet/@conZonotope/private/priv_ksi_iterative.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -24,7 +24,9 @@
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of cat and cart_prod.
+// CORA authors: Tobias Ladner, Mark Wetzlinger
+// CORA: contSet/@interval/cat.m
+// CORA: contSet/@interval/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

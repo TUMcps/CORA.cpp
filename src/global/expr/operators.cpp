@@ -29,6 +29,7 @@
 // See also: plus, times, rdivide, square
 
 // CORA.cpp only: the operators forward to the named operations
+// CORA.cpp: coracpp/expr/build
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

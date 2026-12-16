@@ -24,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the defect of a basis that is orthogonal only up to rounding
+// CORA.cpp: coracpp/location/defect
 // CORALean: HybridDynamics/Operations/OrthDefectFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

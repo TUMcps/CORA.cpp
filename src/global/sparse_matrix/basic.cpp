@@ -3,6 +3,7 @@
 // See also: sparse_matrix
 
 // CORA.cpp only: the small members of the class
+// CORA.cpp: coracpp/global/sparse_matrix
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

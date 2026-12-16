@@ -10,6 +10,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: tests CORALean's HPolytope.selectCols
+// PROPERTY: coracpp/polytope/factor_rows
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

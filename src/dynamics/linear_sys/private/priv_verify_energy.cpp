@@ -27,6 +27,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the energy weight and the growth bound
+// CORA.cpp: coracpp/linearSys/verify_energy
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyWeightFloat.lean
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/EnergyGrowthFloat.lean
 

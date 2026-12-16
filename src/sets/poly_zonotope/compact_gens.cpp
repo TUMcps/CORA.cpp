@@ -23,6 +23,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the merge of CORALean's PolyZonotope.compactGens, which keeps every column.
+// CORA.cpp: coracpp/polyZonotope/compact_gens
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -24,6 +24,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: global/classes/@trajectory/uniformTimeStepSize.m
+// CORA.cpp: coracpp/global/trajectory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

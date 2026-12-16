@@ -26,6 +26,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
+// CORA.cpp: coracpp/taylm/evaluate
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

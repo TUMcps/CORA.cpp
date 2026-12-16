@@ -517,7 +517,7 @@ def check_tags(texts, base, issues):
             items[-1][2] = k
         else:
             issues.append(f"line {base + k + 1}: the CORA block holds only the tags CORA authors, CORA, "
-                          "CORALean, CORA.cpp only, PROPERTY and ORACLE")
+                          "CORALean, CORA.cpp only, CORA.cpp, PROPERTY and ORACLE")
             return
     # 'CORA authors' stands first where a CORA file is named
     names = [t.split(":")[0] for t, _, _ in items]
@@ -1392,9 +1392,9 @@ LABEL = re.compile(r"^([A-Z][A-Za-z.]*(?: [A-Za-z.]+){0,3}):(?:\s+(.*))?$")
 ENTRY_LABELS = ("Syntax", "Inputs", "Outputs", "See also")  # one line per entry
 
 # the tags of the CORA block, below the author block
-TAG_LABELS = ("CORA", "CORALean", "CORA.cpp only", "PROPERTY", "ORACLE")
+TAG_LABELS = ("CORA", "CORALean", "CORA.cpp only", "CORA.cpp", "PROPERTY", "ORACLE")
 
-TAG_START = re.compile(r"^(CORA authors|CORA\.cpp only|CORALean|CORA|PROPERTY|ORACLE):")
+TAG_START = re.compile(r"^(CORA authors|CORA\.cpp only|CORA\.cpp|CORALean|CORA|PROPERTY|ORACLE):")
 
 SECTION_STARTS = ("Syntax", "Inputs", "Outputs", "Guarantee", "See also", "References")  # the sections begin here
 GUARANTEE = "Guarantee"  # 'Guarantee: exact | outer | inner' after Outputs, one line (docstring_rules.py)

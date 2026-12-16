@@ -11,6 +11,11 @@
 // CORA authors: Matthias Althoff
 // CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
 // PROPERTY: contDynamics/@linearSys/private/priv_reach_krylov.m
+// CORA: contDynamics/@linearSys/private/priv_initReach_Krylov.m
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
+// CORA: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
+// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
+// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

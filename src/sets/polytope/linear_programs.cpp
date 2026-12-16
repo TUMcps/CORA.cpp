@@ -35,6 +35,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the box of the factors of a constrained zonotope is part of the programs
+// CORA.cpp: coracpp/polytope/box_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

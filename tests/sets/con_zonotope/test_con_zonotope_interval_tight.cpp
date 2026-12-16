@@ -10,6 +10,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: tests interval_tight, the float replacement of the programs of interval
+// PROPERTY: coracpp/conZonotope/interval_tight
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

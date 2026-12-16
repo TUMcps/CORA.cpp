@@ -16,7 +16,8 @@
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the conversion is CORA's zonotope(p) of the constructor, which takes a point
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

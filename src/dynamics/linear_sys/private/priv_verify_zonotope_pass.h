@@ -27,13 +27,18 @@
 //           falsified - whether the witness violates spec
 //
 // See also: priv_verify_ra_zonotope.cpp, priv_verify_exp_ball.h, priv_verify_correction.h
+//
+// References:
+//    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
+//        outer-approximations of reachable sets", IEEE TAC, 2023.
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float computation of verify's zonotope pass, at nearest
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 // CORALean: ContDynamics/LinearSys/Operations/VerifyZonotopePassFloat.lean
 
 #pragma once

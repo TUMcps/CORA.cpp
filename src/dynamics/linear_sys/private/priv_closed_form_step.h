@@ -36,7 +36,8 @@
 // Last update:   16-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA evaluates oneStep with expm and A^-1; this is its closed form in
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/oneStep.m
 
 #pragma once
 

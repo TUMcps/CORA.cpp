@@ -30,6 +30,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
+// CORA.cpp: coracpp/linearSys/verify_exp_ball
 
 #pragma once
 

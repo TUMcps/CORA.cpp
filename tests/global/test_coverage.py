@@ -93,6 +93,79 @@ class Checker(unittest.TestCase):
               "// CORA.cpp only: batching\n\nint y;\n")
         self.assertEqual(self.check(), ([], []))
 
+    # a private function of CORA is a row of its class
+    def test_a_private_function_is_a_row(self):
+        inventory = json.loads((self.root / "docs/coverage/cora-inventory.json").read_text())
+        inventory["groups"]["contSet"]["zonotope"].append("priv_reduceGirard")
+        write(self.root, "docs/coverage/cora-inventory.json", json.dumps(inventory))
+        write(self.root, "src/sets/zonotope/priv_girard.cpp", "// priv_girard - x\n//\n"
+              "// CORA: contSet/@zonotope/private/priv_reduceGirard.m\n\nint y;\n")
+        problems, _ = cov.run(self.root, check=False)
+        self.assertEqual(problems, [])
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
+        self.assertEqual(rows["contSet/zonotope/priv_reduceGirard"], "untested")
+
+    # the ledger of CORA.cpp's own algorithms: rows with a status computed from the tags
+    def test_a_ledger_row_takes_its_status_from_the_tags(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", LINPROG)
+        problems, _ = cov.run(self.root, check=False)
+        self.assertEqual(problems, [])
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
+        self.assertEqual(rows["coracpp/global/linprog"], "untested")
+        page = (self.root / "docs/coverage/coracpp-algorithms.md").read_text()
+        self.assertIn("| `coracpp/global/linprog` | untested |", page)
+        # a property test with a fixed seed raises it, once a C++ and a Python test declare it
+        write(self.root, "tests/global/test_linprog.cpp", "// test_linprog - x\n// CORA.cpp: coracpp/global/linprog\n"
+              "// PROPERTY: coracpp/global/linprog\nRng rng(4);\n")
+        write(self.root, "tests/python/test_linprog.py",
+              '"""test_linprog - x"""\n# CORA.cpp: coracpp/global/linprog\n')
+        problems, _ = cov.run(self.root, check=False)
+        self.assertEqual(problems, [])
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
+        self.assertEqual(rows["coracpp/global/linprog"], "property")
+
+    def test_a_tag_naming_no_ledger_row_fails(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", "// linprog - x\n//\n// CORA.cpp: coracpp/global/nope\n\nint y;\n")
+        self.assert_fails("`coracpp/global/nope` is no row of docs/coverage/coracpp-algorithms.json")
+
+    def test_a_ledger_row_that_no_source_names_fails(self):
+        add_ledger(self.root)
+        self.assert_fails("`coracpp/global/linprog` is tagged by no source")
+
+    # every executed file is tagged to a row or in an excluded kind
+    def test_an_executed_file_must_be_tagged_or_excluded(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", LINPROG)
+        # the mystery file is executed and tagged to nothing
+        write(self.root, "src/global/mystery.cpp", "// mystery - x\n//\n// CORA.cpp only: ?\n\nint w;\n")
+        # the instance executes the four files
+        measured = {"A": {"lines": {name: [5] for name in ("src/sets/zonotope/plus.cpp", "src/global/linprog.cpp",
+                                                          "src/global/threads.cpp", "src/global/mystery.cpp")}}}
+        write(self.root, "docs/coverage/benchmarks.json", json.dumps({"instances": measured}))
+        # only the mystery file fails
+        problems, _ = cov.run(self.root, check=False)
+        self.assertEqual([p.split(":")[0] for p in problems if "tagged to no row" in p], ["src/global/mystery.cpp"])
+
+    def test_a_file_in_an_excluded_kind_may_not_carry_a_row(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", LINPROG)
+        ledger = json.loads((self.root / "docs/coverage/coracpp-algorithms.json").read_text())
+        ledger["excluded"][0]["paths"].append("src/global/linprog.cpp")
+        write(self.root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
+        write(self.root, "docs/coverage/benchmarks.json",
+              json.dumps({"instances": {"A": {"lines": {"src/global/linprog.cpp": [5]}}}}))
+        self.assert_fails("is in the excluded kind `threads` of docs/coverage/coracpp-algorithms.json and tagged")
+
+    def test_a_pattern_that_matches_no_file_fails(self):
+        add_ledger(self.root)
+        write(self.root, "src/global/linprog.cpp", LINPROG)
+        ledger = json.loads((self.root / "docs/coverage/coracpp-algorithms.json").read_text())
+        ledger["excluded"][0]["paths"].append("src/gone/*")
+        write(self.root, "docs/coverage/coracpp-algorithms.json", json.dumps(ledger))
+        self.assert_fails("the pattern `src/gone/*` of `threads` matches no source file")
+
     def test_a_status_drop_fails_unless_accepted(self):
         # a status drop
         (self.root / "tests/python/test_zonotope.py").write_text('"""test_zonotope - the class"""\n')
@@ -259,6 +332,17 @@ def write(root, name, text):
     path = root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+LINPROG = "// linprog - x\n//\n// CORA.cpp: coracpp/global/linprog\n\nint y;\n"
+
+
+def add_ledger(root):
+    """The ledger of CORA.cpp's algorithms: one row, one excluded kind."""
+    write(root, "docs/coverage/coracpp-algorithms.json", json.dumps({
+        "rows": {"coracpp/global/linprog": {"description": "a solver", "cora": []}},
+        "excluded": [{"kind": "threads", "reason": "no algorithm", "paths": ["src/global/threads.cpp"]}]}))
+    write(root, "src/global/threads.cpp", "// threads - x\n//\n// CORA.cpp only: no CORA counterpart\n\nint z;\n")
 
 
 def make_tree(root, lean=True):

@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float definitions of CORALean's MatExp.
+// CORA.cpp: coracpp/global/float_primitives
 
 #pragma once
 

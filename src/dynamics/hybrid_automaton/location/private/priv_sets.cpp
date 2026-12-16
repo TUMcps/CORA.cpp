@@ -16,6 +16,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the guard and invariant tests that the sets of CORA carry themselves
+// CORA.cpp: coracpp/location/guard_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

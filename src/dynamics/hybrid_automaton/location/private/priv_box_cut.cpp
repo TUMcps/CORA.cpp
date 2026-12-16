@@ -24,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's float definition replaces CORA's boxing of a cut by programs
+// CORA.cpp: coracpp/location/box_cut
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

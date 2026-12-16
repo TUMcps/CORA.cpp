@@ -8,6 +8,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA spreads these over block_mtimes, block_operation, block_zeros and recompose.
+// CORA.cpp: coracpp/linearSys/block_ops
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

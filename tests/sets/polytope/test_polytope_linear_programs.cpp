@@ -11,6 +11,8 @@
 // Reviewed:      ---
 
 // CORA.cpp only: tests LinearPrograms, the programs CORA's conZonotope hands to CORAlinprog
+// PROPERTY: coracpp/polytope/box_programs
+// PROPERTY: coracpp/conZonotope/factor_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

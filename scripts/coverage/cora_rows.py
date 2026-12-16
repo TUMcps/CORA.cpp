@@ -2,8 +2,10 @@
 
 A row is `group/class/method`. It is one `.m` file of a class of `contSet/`, `contDynamics/`,
 `hybridDynamics/`, `specification/`, `nn/` or of the group `others` (`matrixSet/`, `discrDynamics/`,
-`converter/`); `private/` and `global/` have none. The inventory (inventory.py) lists the rows of a
-CORA checkout and the tags (coverage.py) name rows, both through `row_of_path`.
+`converter/`). A file of the `private/` folder of a class is a row of that class too, named as its
+file (`contDynamics/linearSys/priv_verifyRA_zonotope`); `global/` has none (CORA.cpp's ledger
+`coracpp-algorithms.json` names those files). The inventory (inventory.py) lists the rows of a CORA
+checkout and the tags (coverage.py) name rows, both through `row_of_path`.
 """
 
 # Authors:       Claude Opus 5.5
@@ -22,14 +24,20 @@ def at_class(directory):
 
 
 def row_of_path(path):
-    """`(group, class, method)` of a CORA file, method None for a single-file class (its methods
-    are in the file, see `classdef_methods`); None for a file without a row (`private/`,
-    `global/`); ValueError for a path that no row can have."""
+    """`(group, class, method)` of a CORA file, method None for a single-file class (see `classdef_methods`);
+    None for a file without a row (`global/`); ValueError for a path that no row can have. A private function
+    is a method of its class: the path without `private/` gives the class, the file name the method."""
     parts = path.split("/")
     if not path.endswith(".m"):
         raise ValueError(f"`{path}` is no .m file")
-    if parts[0] == "global" or "private" in parts[:-1]:
+    if parts[0] == "global":
         return None
+    if "private" in parts[:-1]:
+        if parts[-2] != "private" or parts.count("private") != 1:
+            raise ValueError(f"`{path}` has a folder `private/` that is not the last")
+        group, cls, method = row_of_path("/".join(parts[:-2] + parts[-1:]))
+        return (group, cls, method or parts[-1][:-2])
+    # the folder of the class and the kind of class decide the row
     name, dirs = parts[-1][:-2], parts[1:-1]
     if parts[0] not in ROOT_DIRS:
         raise ValueError(f"`{path}` is in no CORA folder of the inventory")
@@ -129,6 +137,12 @@ def inventory_of(cora):
             methods = out[group].setdefault(cls, [])
             methods.extend([method] if method else classdef_methods(file))
     return {g: {c: sorted(m) for c, m in sorted(classes.items())} for g, classes in out.items()}
+
+
+def is_private(key):
+    """Whether the row `group/class/method` is a private function of CORA (`private/priv_*.m`)."""
+    parts = key.split("/")
+    return len(parts) == 3 and parts[2].startswith("priv_")
 
 
 def key_of(group, cls, method):

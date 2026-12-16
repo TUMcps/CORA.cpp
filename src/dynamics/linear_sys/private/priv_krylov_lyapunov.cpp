@@ -36,6 +36,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the error of the restarted windows in a Lyapunov norm
+// CORA.cpp: coracpp/linearSys/krylov_lyapunov
 // CORALean: ContDynamics/LinearSys/Krylov/Operations/LyapunovCertificateFloat.lean
 // CORALean: ContDynamics/LinearSys/Krylov/Operations/RestartedErrorBoundFloat.lean
 

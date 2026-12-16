@@ -32,6 +32,8 @@
 // Last update:   ---
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
+// CORA.cpp: coracpp/global/sparse_matrix
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

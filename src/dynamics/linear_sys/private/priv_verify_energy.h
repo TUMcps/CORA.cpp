@@ -32,6 +32,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
+// CORA.cpp: coracpp/linearSys/verify_energy
 
 #pragma once
 

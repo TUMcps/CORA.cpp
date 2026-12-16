@@ -31,7 +31,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float computation of verify's zonotope pass, at nearest
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
 // CORALean: ContDynamics/LinearSys/Operations/VerifyZonotopePassFloat.lean
 // CORALean: ContDynamics/LinearSys/Operations/VerifySpecHoldsFloat.lean
 // CORALean: ContDynamics/LinearSys/Operations/VerifyGirardReduceFloat.lean

@@ -26,6 +26,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of SparseMatrix, split from sparse_matrix.cpp
+// CORA.cpp: coracpp/global/sparse_matrix
 // CORALean: ContDynamics/LinearSys/Krylov/Operations/QuadBoundUp.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

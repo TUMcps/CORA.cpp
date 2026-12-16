@@ -7,6 +7,8 @@
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/expr/enclose
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // ORACLE: hybridDynamics/@location/guardIntersect_zonoGirard.m
+// ORACLE: coracpp/location/defect
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
