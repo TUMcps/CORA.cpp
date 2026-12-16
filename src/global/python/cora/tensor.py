@@ -34,6 +34,7 @@ from ._cora import exp as _exp_expr
 from ._cora import log as _log_expr
 from ._cora import sin as _sin_expr
 from ._cora import sinh as _sinh_expr
+from ._cora import sqrt as _sqrt_expr
 from ._cora import tan as _tan_expr
 from ._cora import tanh as _tanh_expr
 from ._dtypes import _dtype
@@ -143,7 +144,7 @@ acosh = _function("acosh", _acosh_expr)
 
 atanh = _function("atanh", _atanh_expr)
 
-sqrt = _function("sqrt", None)
+sqrt = _function("sqrt", _sqrt_expr)
 
 
 class Tensor:

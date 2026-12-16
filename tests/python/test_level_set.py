@@ -25,6 +25,7 @@
 # CORA: specification/syntaxTree.m:minus
 # CORA: specification/syntaxTree.m:times
 # CORA: specification/syntaxTree.m:power
+# CORA: specification/syntaxTree.m:sqrt
 # CORA: specification/syntaxTree.m:exp
 # CORA: specification/syntaxTree.m:sin
 # CORA: specification/syntaxTree.m:cos
@@ -100,6 +101,7 @@ class Operations(unittest.TestCase):
             "minus": (x - 2.0 * y, -3.0, 3.0),
             "times": (x * y, 0.3, 3.0),
             "power": (x**3 + y, -2.0, 2.0),
+            "sqrt": (tensor.sqrt(x) + y, 0.2, 4.0),
             "exp": (tensor.exp(x) - y, -2.0, 2.0),
             "sin": (tensor.sin(x) + y, -3.0, 3.0),
             "cos": (tensor.cos(x) - y, -3.0, 3.0),
