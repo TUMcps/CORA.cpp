@@ -508,6 +508,10 @@ int main() {
             const bool done =
                 aux_drive(rec, {0.1, 1.0, 1.0, 1.0, true, 3, 10}, aux_model(rnd, 0.2), rnd);
             aux_compare("no input generators, steps not in full", rec, !done);
+            // with A itself, CORA.cpp's entry point skips the reduction share too
+            LinErrorBound z(0.1, 1.0);
+            z.compute_error_bound_reduction(Tensor::eye(2), Tensor::zeros({2, 1}));
+            test::check(z.bound_red_max == 0.0, "no input generators: no reduction share from A");
         }
         // no input set: the bisection of the non-accumulating error only, at several scales
         for (double scale : {0.01, 0.003, 0.03}) {

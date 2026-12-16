@@ -366,11 +366,13 @@ class LinearSys {
 
 // The error bookkeeping of the adaptive algorithm -------------------------------------------------
 
-/// The replay of `linearSys.linErrorBound`: whether it ended in CORA's error, each event's output
-/// (null for none) and the state after the last event, in the op's wire form.
+/// The replay of `linearSys.linErrorBound`, in the op's wire form.
 struct LinErrorBoundReplay {
+    /// Whether the replay ended in CORA's error.
     bool failed = false;
+    /// Each event's output, null for none.
     std::vector<Json> outputs;
+    /// The state after the last event.
     Json state;
 };
 
