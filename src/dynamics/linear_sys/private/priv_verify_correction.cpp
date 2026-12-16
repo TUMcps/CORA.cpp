@@ -17,13 +17,17 @@
 //           F - the order the sum stopped at and the bounds of the interval matrix, empty if none
 //
 // See also: priv_verify_correction.h, priv_verify_ra_support_function.cpp
+//
+// References: none (CORA cites only the dissertation of M. Althoff)
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float computation of the correction matrices of verify, at nearest.
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_correctionMatrixState.m
+// CORA: contDynamics/@linearSys/private/priv_correctionMatrixInput.m
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/VerifyCorrectionStateFloat.lean
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/VerifyCorrectionInputFloat.lean
 

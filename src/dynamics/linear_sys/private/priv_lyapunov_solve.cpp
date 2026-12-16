@@ -31,6 +31,7 @@
 
 // CORA.cpp only: CORA has no Lyapunov weight; the solve is Bartels-Stewart (Comm. ACM 15, 1972)
 //                and Roberts (Int. J. Control 32, 1980)
+// CORA.cpp: coracpp/linearSys/krylov_lyapunov
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

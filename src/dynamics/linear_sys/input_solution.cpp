@@ -34,8 +34,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: reach's input solution for the system's B; the particular solutions are
-//   particular_solution_time_varying and particular_solution_constant
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/initReach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

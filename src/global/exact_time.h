@@ -24,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB adds the step sizes in doubles.
+// CORA.cpp: coracpp/global/exact_time
 // CORALean: Global/Float/RatUp.lean
 
 #pragma once

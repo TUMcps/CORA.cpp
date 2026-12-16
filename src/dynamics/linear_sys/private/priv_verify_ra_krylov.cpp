@@ -43,6 +43,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: ARCH-COMP26's rand04-06 call reachSuppFuncsKrylov, not in CORA v2026.1.0
+// CORA.cpp: coracpp/linearSys/verify_ra_krylov
 // CORALean: ContDynamics/LinearSys/Operations/VerifyKrylovPassFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

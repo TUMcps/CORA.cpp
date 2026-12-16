@@ -52,7 +52,8 @@ def main():
     if args.against:
         other = json.loads(Path(args.against).read_text(encoding="utf-8"))
         other = other.get("groups", other)
-        wrong = differences(groups, other)
+        # CORALean's inventory has no private functions
+        wrong = differences(groups, other, private=False)
         print(f"inventory: equals {args.against}" if not wrong else
               f"inventory: differs from {args.against} in {', '.join(wrong)}")
         status |= bool(wrong)
@@ -105,11 +106,12 @@ def load(path=INVENTORY):
         return {}
 
 
-def differences(a, b):
-    """The classes (`group/class`) in which two inventories differ."""
+def differences(a, b, private=True):
+    """The classes (`group/class`) in which two inventories differ; `private=False` ignores `priv_` methods."""
+    keep = (lambda ms: ms) if private else (lambda ms: [m for m in ms if not m.startswith("priv_")] if ms else ms)
     return sorted(f"{g}/{c}" for g in set(a) | set(b)
                   for c in set(a.get(g, {})) | set(b.get(g, {}))
-                  if a.get(g, {}).get(c) != b.get(g, {}).get(c))
+                  if keep(a.get(g, {}).get(c)) != keep(b.get(g, {}).get(c)))
 
 
 if __name__ == "__main__":

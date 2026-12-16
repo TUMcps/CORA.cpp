@@ -19,7 +19,8 @@
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the part of the canonical form that verify uses, without building the system
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/canonicalForm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,13 +1,16 @@
 // priv_matmul - the product of two interval matrices
 //
 // See also: priv_matmul.h
+//
+// References: none (CORA cites only the dissertation of M. Althoff)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of mtimes for interval matrices.
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -16,6 +16,8 @@
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/linearSys/expm_series
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

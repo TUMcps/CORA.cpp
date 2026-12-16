@@ -29,6 +29,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: global/functions/matlab/converter/CORAlinprog.m
+// CORA.cpp: coracpp/global/linprog
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

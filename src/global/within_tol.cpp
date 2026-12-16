@@ -29,6 +29,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
+// CORA.cpp: coracpp/global/within_tol
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

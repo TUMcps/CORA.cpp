@@ -18,13 +18,21 @@
 //           the sets of one step, one list entry per block
 //
 // See also: priv_block.h, linear_sys.h
+//
+// References:
+//    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
+//        3414, pp. 291-305.
+//    [2] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
+//        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA calls these through getTaylor and the block_* helpers.
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+// CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
 
 #pragma once
 

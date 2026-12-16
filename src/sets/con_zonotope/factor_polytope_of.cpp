@@ -23,6 +23,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConZonotope, split from con_zonotope.cpp
+// CORA.cpp: coracpp/conZonotope/factor_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -17,9 +17,6 @@
 // CORA: contDynamics/@contDynamics/private/priv_conform_white.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_iterOD.m
-// PROPERTY: contDynamics/@contDynamics/private/priv_conform_white.m
-// PROPERTY: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
-// PROPERTY: contDynamics/@contDynamics/private/priv_conform_iterOD.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

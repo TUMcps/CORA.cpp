@@ -21,6 +21,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the scaling step of rescale_cols
+// CORA.cpp: coracpp/polytope/factor_rows
 // CORALean: ContSet/HPolytope/Float/Operations/RescaleCols.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

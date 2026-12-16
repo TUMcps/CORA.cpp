@@ -152,7 +152,7 @@ CLASS_HEADER_ROOTS = ("include/cora/sets/", "include/cora/matrix_set/",
 # The class folders without a Python test of their own, each with its reason.
 WITHOUT_PYTHON_TEST = {"dynamics": "the abstract class Dynamics: the tests of every system cover it"}
 
-CORA_TAG = re.compile(r"^// (CORA: \S+\.m\b|CORA\.cpp only: \S)")
+CORA_TAG = re.compile(r"^// (CORA: \S+\.m\b|CORA\.cpp only: \S|CORA\.cpp: coracpp/\S+)")
 
 # Where code may ask which backend, device or dtype a tensor has: folders named backend and tensor.
 BACKEND_FOLDER = re.compile(r"(^|/)(backend|tensor)/")

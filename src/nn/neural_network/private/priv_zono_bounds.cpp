@@ -21,6 +21,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify takes the zonotope's own bounds
+// CORA.cpp: coracpp/neuralNetwork/crown_bounds
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

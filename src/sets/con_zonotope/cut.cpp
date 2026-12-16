@@ -26,6 +26,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the rows stay rows on the factors instead of slack factors
+// CORA.cpp: coracpp/conZonotope/cut
 // CORALean: ContSet/ConZonotope/Float/Operations/IntersectHPolytope.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

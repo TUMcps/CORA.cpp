@@ -434,6 +434,12 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - A source names its CORA file (`// CORA: <path>.m`; `// CORA: <path>.m:method` for a method of a
   single-file class). The tests declare what they test with the same line (`// CORA:` in C++, `# CORA:`
   in Python), after the first comment line.
+- CORA's private functions are rows too (`contDynamics/linearSys/priv_verifyRA_zonotope`, tag
+  `// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m`). A file that has no CORA function
+  but runs in an ARCH-COMP or VNN-COMP instance names a row of the ledger `docs/coverage/coracpp-algorithms.json`
+  (`// CORA.cpp: coracpp/<area>/<name>`), or lies in one of its excluded kinds (bindings, tensor and backends,
+  threads, options, errors, display, settings, plumbing); `coverage.py --check` fails for an executed file that is
+  neither. The generated `docs/coverage/coracpp-algorithms.md` lists the rows with their status.
 - Status, low to high: `todo`, `untested` (a source, but not both tests), `ported` (a C++ and a Python
   test), `property` (`// PROPERTY:` a test of a stated property on random inputs with fixed seeds),
   `oracle` (`// ORACLE:` a test against CORALean, in `tests/**/oracle/` or `test_lean*`), `out-of-scope`

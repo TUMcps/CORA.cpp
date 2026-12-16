@@ -24,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: CORA asks the polytope of the bundle (isempty, contains); here the constrained
+// CORA.cpp: coracpp/zonoBundle/linear_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

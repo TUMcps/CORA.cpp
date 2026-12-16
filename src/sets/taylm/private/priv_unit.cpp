@@ -8,6 +8,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the C++ class, shared by its files
+// CORA.cpp: coracpp/taylm/embedded
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -10,7 +10,6 @@
 
 // CORA authors: Laura Luetzow
 // CORA: contDynamics/@contDynamics/private/priv_conform_white.m
-// PROPERTY: contDynamics/@contDynamics/private/priv_conform_white.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

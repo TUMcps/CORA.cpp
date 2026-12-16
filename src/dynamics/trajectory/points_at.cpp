@@ -23,6 +23,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Trajectory, split from trajectory.cpp
+// CORA.cpp: coracpp/global/trajectory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

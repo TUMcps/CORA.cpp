@@ -25,6 +25,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the sound Krylov support bounds
+// CORA.cpp: coracpp/linearSys/verify_krylov
 // CORALean: ContDynamics/LinearSys/Operations/VerifyKrylovBoundsFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

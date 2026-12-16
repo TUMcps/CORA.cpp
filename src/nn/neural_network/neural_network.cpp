@@ -34,7 +34,8 @@
 // Reviewed:      01-December-2026 (Tobias Ladner)
 //                08-December-2026 (Tobias Ladner)
 
-// CORA.cpp only: the class's construction and checks (the header names the CORA file).
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/neuralNetwork.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

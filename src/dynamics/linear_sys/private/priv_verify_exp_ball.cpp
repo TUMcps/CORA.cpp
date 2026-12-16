@@ -26,6 +26,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the exponential ball of the Krylov verification
+// CORA.cpp: coracpp/linearSys/verify_exp_ball
 // CORALean: ContDynamics/LinearSys/MatExp/Operations/ExpBallFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -14,6 +14,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/linprog
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

@@ -28,6 +28,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a floating-point interval by Fourier-Motzkin passes instead of linear programs
+// CORA.cpp: coracpp/conZonotope/interval_tight
 // CORALean: ContSet/Conversion/Float/Operations/ConZonotope_to_IntervalTight.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

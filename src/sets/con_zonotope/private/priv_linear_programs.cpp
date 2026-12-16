@@ -24,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB hands its matrices to CORAlinprog as they are
+// CORA.cpp: coracpp/conZonotope/factor_programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

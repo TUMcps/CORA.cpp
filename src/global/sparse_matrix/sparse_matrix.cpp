@@ -33,6 +33,7 @@
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: MATLAB's sparse matrices, as compressed rows.
+// CORA.cpp: coracpp/global/sparse_matrix
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

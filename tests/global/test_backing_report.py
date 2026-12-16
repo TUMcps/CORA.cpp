@@ -148,12 +148,48 @@ class BackingReport(unittest.TestCase):
         self.assertEqual(filled[5], "text | x | y |")
         self.assertIn("Over the 1 instances, 1 of 2 rows (50.0%)", bench.render_overall(summary))
 
-    # a private step has no row, but it is listed
-    def test_private_steps_are_listed(self):
+    # a private function is a row of its class, counted like any other
+    def test_a_private_function_is_a_row(self):
         (self.root / "src" / "priv_x.cpp").write_text(
             "// priv_x - x\n//\n// CORA: contDynamics/@linearSys/private/priv_x.m\n\nint x;\n", encoding="utf-8")
-        s = bench.summarize({"A": {"lines": {"src/priv_x.cpp": [3]}}}, STATUS, GROUPS, self.root)["A"]
-        self.assertEqual(s["steps"], ["contDynamics/@linearSys/private/priv_x.m"])
+        groups = {**GROUPS, "contDynamics": {"linearSys": ["priv_x"]}}
+        s = bench.summarize({"A": {"lines": {"src/priv_x.cpp": [3]}}}, STATUS, groups, self.root)["A"]
+        self.assertEqual((s["total"], s["eligible"], s["counts"]["todo"]), (1, 1, 1))
+        self.assertEqual(s["rows"], {"contDynamics/linearSys/priv_x": "todo"})
+
+    # a row of CORA.cpp's ledger counts in the lines, an excluded kind by its name
+    def test_ledger_rows_and_excluded_kinds_in_the_lines(self):
+        (self.root / "docs" / "coverage").mkdir(parents=True)
+        (self.root / "docs" / "coverage" / "coracpp-algorithms.json").write_text(json.dumps({
+            "rows": {"coracpp/global/linprog": {"description": "a solver"}},
+            "excluded": [{"kind": "threads", "reason": "x", "paths": ["src/threads.cpp"]}]}), encoding="utf-8")
+        (self.root / "src" / "linprog.cpp").write_text(
+            "// linprog - x\n//\n// CORA.cpp: coracpp/global/linprog\n\nint x;\n", encoding="utf-8")
+        (self.root / "src" / "threads.cpp").write_text("// threads - x\n\nint x;\n", encoding="utf-8")
+        (self.root / "src" / "plain.cpp").write_text("int y;\n", encoding="utf-8")
+        status = {**STATUS, "coracpp/global/linprog": "property"}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/linprog.cpp": [3, 4], "src/threads.cpp": [3],
+                                    "src/plain.cpp": [1]}}}
+        counts = bench.line_counts(measured, status, GROUPS, self.root)
+        self.assertEqual((counts["oracle"], counts["property"], counts["untagged"]), (1, 2, 1))
+        self.assertEqual(counts["excluded"], {"threads": 1})
+        s = bench.summarize(measured, status, GROUPS, self.root)["A"]
+        self.assertEqual(s["ledger"], {"coracpp/global/linprog": "property"})
+
+    # panel (b): the lines per category, from the instances of each
+    def test_lines_by_category(self):
+        (self.root / "examples" / "benchmarks").mkdir(parents=True)
+        (self.root / "examples" / "benchmarks" / "README.md").write_text(
+            "## AFF results\n\n| instance | x |\n|---|---|\n| A1 | 1 |\n\n## NLN results\n\n"
+            "| instance | x |\n|---|---|\n| B1 | 1 |\n", encoding="utf-8")
+        (self.root / "docs" / "coverage").mkdir(parents=True)
+        measured = {"A1": {"lines": {"src/plus.cpp": [3]}}, "B1": {"lines": {"src/center.cpp": [3, 4]}},
+                    "B1-script": {"skipped": "x"}}
+        table = bench.lines_by_category(self.root, measured, STATUS, GROUPS)
+        self.assertEqual(list(table), ["AFF", "NLN", "AINNCS"])
+        self.assertEqual((table["AFF"]["instances"], table["AFF"]["oracle"], table["AFF"]["property"]), (1, 1, 0))
+        self.assertEqual((table["NLN"]["instances"], table["NLN"]["oracle"], table["NLN"]["property"]), (1, 0, 2))
+        self.assertEqual(table["AINNCS"]["instances"], 0)
 
     # a PR that deletes or renames a measured source must say which instances to measure again
     def test_a_missing_file_names_the_instances_to_measure_again(self):

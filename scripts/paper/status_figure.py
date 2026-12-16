@@ -1,14 +1,14 @@
 """status_figure - the paper's figures of how much of CORA CORA.cpp has, and how much is bit-identical
 
-The overview (a) has a bar per CORA group, split by status (bit-identical to CORALean, property
-tests, ported, not ported), with the bit-identical share after it (rows out of scope are not
-shown); (b) has the source lines (src/, include/) that the ARCH-COMP instances execute, per category (a line
-counts once: the union over the instances), and the same for one VNN-COMP instance per benchmark
-(`vnncomp.py`); a line is certified if its file's rows are all bit-identical (`benchmarks.line_counts`:
-the other lines are split by the worst status of their file; files with no CORA tag, plumbing, rows out
-of scope or not comparable are left out). The
-appendix has the same bars per CORA class. The numbers are those of docs/coverage/ (`benchmarks.py`'s
-own summary), never re-derived; the colours are those of the paper's `cora-macs.sty`.
+The overview (a) has a bar per CORA group, split by status (bit-identical to CORALean, property tests,
+ported, not ported), with the bit-identical share after it (rows out of scope and CORA's private functions
+are not shown); (b) has the algorithmic source lines (src/, include/) that the ARCH-COMP instances execute,
+per category (a line counts once), and the same for one VNN-COMP instance per benchmark (`vnncomp.py`).
+Algorithmic: the files tagged to a CORA function (private ones included) or to a row of CORA.cpp's own
+algorithms (`coracpp-algorithms.json`); a line is certified if its file's rows are all bit-identical
+(`benchmarks.line_counts`). Not counted: bindings, tensor operations and backends, threads, options, errors,
+display, settings, class plumbing. The appendix has the same bars per CORA class. The numbers are those of
+docs/coverage/, never re-derived; the colours are those of the paper's `cora-macs.sty`.
 
 Syntax:
           python scripts/paper/status_figure.py [--check]
@@ -30,7 +30,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       24-November-2026
-# Last update:   02-December-2026
+# Last update:   16-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -62,8 +62,7 @@ SEGMENTS = [
 # a status shown in another one's segment (the user, 2026-11-24: no untested segment; untested is ported)
 MERGED = {"untested": "ported"}
 # the ARCH categories, the row of the VNN-COMP instances, and the names of the groups in the figures
-CATEGORIES = ("AFF", "NLN", "AINNCS")
-VNN = "VNN-COMP"
+CATEGORIES, VNN = bm.CATEGORIES, bm.VNN
 LABEL = {"contSet": "Set representations", "contDynamics": "Cont. dynamics",
          "hybridDynamics": "Hybrid systems", "nn": "Neural networks",
          "specification": "Specification", "others": "Others"}
@@ -118,16 +117,15 @@ def load():
     status = cov.load_json(REPO / cov.FOLDER / "status.json")["rows"]
     lean = cov.load_json(REPO / cov.FOLDER / "coralean-status.json").get("rows", {})
     apart, _ = cov.ledger_of(REPO, groups, cov.APART)
-    classes = {g: {c: count([cov.cora_rows.key_of(g, c, m) for m in ms], status)
-                   for c, ms in groups[g].items()} for g in cov.GROUP_ORDER}
-    totals = {g: count([k for k in status if k.split("/")[0] == g], status) for g in cov.GROUP_ORDER}
+    # panel (a) and the appendix count the public functions of CORA; its private ones count in panel (b)
+    public = {g: {c: [m for m in ms if not cov.cora_rows.is_private(cov.cora_rows.key_of(g, c, m))]
+                  for c, ms in groups[g].items()} for g in cov.GROUP_ORDER}
+    classes = {g: {c: count([cov.cora_rows.key_of(g, c, m) for m in ms], status) for c, ms in public[g].items()}
+               for g in cov.GROUP_ORDER}
+    totals = {g: count([cov.cora_rows.key_of(g, c, m) for c, ms in public[g].items() for m in ms], status)
+              for g in cov.GROUP_ORDER}
     measured = dict(sorted(cov.load_json(REPO / cov.FOLDER / "benchmarks.json")["instances"].items()))
-    rows = arch(measured, status, groups, lean, apart)
-    # the VNN-COMP instances, one per benchmark, counted as one more category
-    vnn_file = REPO / cov.FOLDER / "vnncomp.json"
-    if vnn_file.exists():
-        vnn = cov.load_json(vnn_file)["instances"]
-        rows[VNN] = tally(vnn, status, groups, lean, apart)
+    rows = {c: tally(v) for c, v in bm.lines_by_category(REPO, measured, status, groups, lean, apart).items()}
     return {"classes": classes, "totals": totals, "arch": rows}
 
 
@@ -142,42 +140,12 @@ def share(c):
     return 100 * c["oracle"] / scope if scope else 0.0
 
 
-def categories(names):
-    """The ARCH category of each instance, from the section of the benchmark README whose main table
-    names it; a `-script` variant goes with its instance. An instance of no category fails the run."""
-    found, section = {}, None
-    for line in (REPO / "examples" / "benchmarks" / "README.md").read_text(encoding="utf-8").split("\n"):
-        if line.startswith("## "):
-            match = re.match(r"## (\w+) results", line)
-            section = match.group(1) if match and match.group(1) in CATEGORIES else None
-        elif section and line.startswith("| ") and not line.startswith("| instance"):
-            key = bm.readme_instance(line.split("|")[1].strip(), names)
-            if key:
-                found[key] = section
-    for name in names:
-        if name not in found and name.removesuffix("-script") in found:
-            found[name] = found[name.removesuffix("-script")]
-    missing = [name for name in names if name not in found]
-    if missing:
-        sys.exit(f"status_figure: no ARCH category for {', '.join(missing)} in examples/benchmarks/README.md")
-    return found
-
-
-def arch(measured, status, groups, lean, apart):
-    """Per category: the executed lines of its instances by the status of their file."""
-    which = categories(list(measured))
-    return {c: tally({k: m for k, m in measured.items() if which[k] == c}, status, groups, lean, apart)
-            for c in CATEGORIES}
-
-
-def tally(measured, status, groups, lean, apart):
-    """The instances and the lines they execute (the union, `benchmarks.line_counts`) by status."""
-    done = {k: m for k, m in measured.items() if "lines" in m}
-    counts = bm.line_counts(done, status, groups, REPO, lean, apart)
-    entry = {"instances": len(done), **{s: 0 for s, *_ in SEGMENTS}}
+def tally(counts):
+    """One bar of panel (b): the instances and the lines (`benchmarks.lines_by_category`) by segment."""
+    entry = {"instances": counts["instances"], **{s: 0 for s, *_ in SEGMENTS}}
     for s in cov.STATUSES:
         entry[MERGED.get(s, s)] += counts[s]
-    entry["untagged"], entry["left_out"] = counts["untagged"], counts["left_out"]
+    entry["untagged"], entry["left_out"], entry["excluded"] = counts["untagged"], counts["left_out"], counts["excluded"]
     return entry
 
 
@@ -299,11 +267,14 @@ def overview(data):
               wb, 100, 5.5, False, legend="statuslegend", columns=2)
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
-% (a) CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each bar
-% (rows out of scope not shown); (b) the source lines (src/, include/) that the ARCH-COMP instances (and one VNN-COMP
-% instance per benchmark) execute, per category (the union over its instances), in percent, with
-% "certified/all" lines after each bar; a line is certified if all rows of its file are bit-identical (files
-% of constructors, accessors, rows out of scope and files with no CORA tag left out).
+% (a) the public CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each
+% bar (rows out of scope not shown); (b) the algorithmic source lines (src/, include/) that the ARCH-COMP
+% instances (and one VNN-COMP instance per benchmark) execute, per category (the union over its instances),
+% in percent, with "certified/all" lines after each bar; algorithmic: the files tagged to a CORA function
+% (private ones included) or to a row of CORA.cpp's own algorithms and solvers (energy, exp-ball, Lyapunov,
+% Krylov windows, linprog, ...); a line is certified if all rows of its file are bit-identical (files of
+% constructors, accessors and rows out of scope left out). Not counted: Python bindings, tensor operations
+% and backends, threads, options, errors, display, settings and class plumbing (coracpp-algorithms.json).
 % Sized in \\linewidth; no \\resizebox.
 {PREAMBLE}
 {a}

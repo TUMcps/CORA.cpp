@@ -25,6 +25,7 @@
 
 // CORA authors: Niklas Kochdumper, Laura Luetzow
 // CORA: global/classes/@trajectory/getDataPoints.m
+// CORA.cpp: coracpp/global/trajectory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

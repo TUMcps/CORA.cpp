@@ -25,6 +25,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Taylm, split from taylm.cpp
+// CORA.cpp: coracpp/taylm/from_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -8,6 +8,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a helper of the interval matrix exponential.
+// CORA.cpp: coracpp/linearSys/expm_series
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

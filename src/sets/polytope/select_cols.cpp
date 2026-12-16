@@ -23,6 +23,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the factor rows of a constrained zonotope
+// CORA.cpp: coracpp/polytope/factor_rows
 // CORALean: ContSet/HPolytope/Float/Operations/SelectCols.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

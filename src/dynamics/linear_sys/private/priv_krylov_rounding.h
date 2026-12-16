@@ -16,6 +16,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the rounding of CORALean's definitions has no CORA counterpart.
+// CORA.cpp: coracpp/global/float_primitives
 
 #pragma once
 

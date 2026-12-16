@@ -20,6 +20,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/verify_time
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

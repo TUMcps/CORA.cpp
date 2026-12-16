@@ -20,6 +20,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, duals, relu-bab)
+// CORA.cpp: coracpp/neuralNetwork/verify_bounding
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

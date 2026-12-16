@@ -12,6 +12,7 @@
 // See also: display, cora/global/display.h
 
 // CORA.cpp only: the operator prints what display gives
+// CORA.cpp: coracpp/global/trajectory
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
