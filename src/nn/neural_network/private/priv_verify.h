@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   ---
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -108,6 +108,9 @@ struct PgdTrace {
     std::function<void(std::vector<double> &values, double lo, double hi)> draw;
     /// The last points, best points and best losses of each descent.
     std::vector<Tensor> x, best_x, best_loss;
+    /// The points each hop starts from (before the jump) and the rows of the problem they are
+    /// taken as (their intervals, cases and radii).
+    std::vector<Tensor> hop_start, hop_rows;
 };
 
 /// The tests' hook of the attacks "pgd" and "fgsm": from here on through trace (nullptr: none).
