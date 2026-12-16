@@ -26,8 +26,8 @@
 #include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/scalars.h"
-#include "cora/global/oracle/tensor.h"
 #include "cora/global/tensor/tensor.h"
+#include "expr_program.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
@@ -36,7 +36,6 @@
 #include <cstdint>
 #include <exception>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -45,143 +44,11 @@ using cora::Json;
 using cora::Tensor;
 using namespace cora::tensor;
 namespace oracle = test::oracle;
+using test::expr::Program;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The names of the functions of one operand, as the oracle's ExprFn.
-const std::vector<std::pair<ExprOp, std::string>> &aux_functions() {
-    static const std::vector<std::pair<ExprOp, std::string>> table = {
-        {ExprOp::sin, "sin"},     {ExprOp::cos, "cos"},    {ExprOp::tan, "tan"},
-        {ExprOp::exp, "exp"},     {ExprOp::log, "log"},    {ExprOp::asin, "asin"},
-        {ExprOp::acos, "acos"},   {ExprOp::atan, "atan"},  {ExprOp::sinh, "sinh"},
-        {ExprOp::cosh, "cosh"},   {ExprOp::tanh, "tanh"},  {ExprOp::asinh, "asinh"},
-        {ExprOp::acosh, "acosh"}, {ExprOp::atanh, "atanh"}};
-    return table;
-}
-
-/// The name of a node's operation (sum and the like as the oracle prints them).
-std::string aux_name(ExprOp op) {
-    for (const auto &[o, name] : aux_functions()) {
-        if (o == op) {
-            return name;
-        }
-    }
-    switch (op) {
-    case ExprOp::add:
-        return "add";
-    case ExprOp::sub:
-        return "sub";
-    case ExprOp::mul:
-        return "mul";
-    case ExprOp::div:
-        return "div";
-    default:
-        return "neg";
-    }
-}
-
-/// A double as the oracle prints it in a tree.
-std::string aux_number(double v) { return "\"" + cora::lean::Tensor::encode(v) + "\""; }
-
-/// The tree as the oracle prints it: (c v), (x i), (add a b), (pow a n), (rpow a p), (sin a).
-std::string aux_tree(const Expr &e) {
-    const ExprView v = e.view();
-    switch (v.op) {
-    case ExprOp::constant:
-        return "(c " + aux_number(v.value) + ")";
-    case ExprOp::var:
-        return "(x " + std::to_string(v.index) + ")";
-    case ExprOp::add:
-    case ExprOp::sub:
-    case ExprOp::mul:
-    case ExprOp::div:
-        return "(" + aux_name(v.op) + " " + aux_tree(v.a) + " " + aux_tree(v.b) + ")";
-    case ExprOp::pow:
-        return "(pow " + aux_tree(v.a) + " " + std::to_string(v.index) + ")";
-    case ExprOp::rpow:
-        return "(rpow " + aux_tree(v.a) + " " + aux_number(v.value) + ")";
-    default:
-        return "(" + aux_name(v.op) + " " + aux_tree(v.a) + ")";
-    }
-}
-
-/// A program: CORA.cpp's expression of each step (none where it raised) and the step for the
-/// oracle.
-struct Program {
-    using E = const Expr &;
-    std::vector<std::optional<Expr>> built;
-    Json steps = Json::array();
-
-    /// The step's expression; an operand that raised raises again.
-    const Expr &at(int k) const {
-        if (!built[std::size_t(k)]) {
-            throw std::runtime_error("the operand raised");
-        }
-        return *built[std::size_t(k)];
-    }
-
-    /// Records the step and CORA.cpp's result of `make`.
-    template <class F>
-    int add(Json step, F make) {
-        steps.push(std::move(step));
-        try {
-            built.emplace_back(make());
-        } catch (const std::exception &) {
-            built.emplace_back(std::nullopt);
-        }
-        return int(built.size()) - 1;
-    }
-
-    // the leaves
-    int var(int i) {
-        return add(Json::object().set("op", "var").set("i", i), [&] { return Expr::var(i); });
-    }
-    int c(double v) {
-        return add(Json::object().set("op", "const").set("v", cora::lean::wire_scalar(v)),
-                   [&] { return Expr(v); });
-    }
-    /// A step of two operands.
-    template <class F>
-    int two(const char *op, int a, int b, F f) {
-        return add(Json::object().set("op", op).set("a", a).set("b", b),
-                   [&] { return f(at(a), at(b)); });
-    }
-    int plus(int a, int b) {
-        return two("plus", a, b, [](E x, E y) { return x + y; });
-    }
-    int minus(int a, int b) {
-        return two("minus", a, b, [](E x, E y) { return x - y; });
-    }
-    int times(int a, int b) {
-        return two("times", a, b, [](E x, E y) { return x * y; });
-    }
-    int rdivide(int a, int b) {
-        return two("rdivide", a, b, [](E x, E y) { return x / y; });
-    }
-    // the operations of one operand
-    int neg(int a) {
-        return add(Json::object().set("op", "neg").set("a", a), [&] { return -at(a); });
-    }
-    int pow(int a, int n) {
-        return add(Json::object().set("op", "pow").set("a", a).set("n", n),
-                   [&] { return cora::tensor::pow(at(a), n); });
-    }
-    int rpow(int a, double p) {
-        return add(
-            Json::object().set("op", "rpow").set("a", a).set("p", cora::lean::wire_scalar(p)),
-            [&] { return cora::tensor::pow(at(a), p); });
-    }
-    int fn(ExprOp op, int a) {
-        return add(Json::object().set("op", "fn").set("f", aux_name(op)).set("a", a),
-                   [&] { return Expr::function(op, at(a)); });
-    }
-    int diff(int a, int i) {
-        return add(Json::object().set("op", "diff").set("a", a).set("i", i),
-                   [&] { return at(a).diff(i); });
-    }
-};
 
 /// The Jacobian and the Hessians of the fields f by the n variables, as steps, row-major.
 std::vector<int> aux_derivatives(Program &p, const std::vector<int> &f, int n) {
@@ -234,7 +101,7 @@ void aux_check_trees(const Program &p, const Json &reply) {
         const bool raised = !reply.at("raised")[k].is_null();
         test::check(raised == !p.built[k], "step " + std::to_string(k) + ": raises as the oracle");
         if (p.built[k] && !raised) {
-            test::check(aux_tree(*p.built[k]) == tree.text,
+            test::check(test::expr::tree(*p.built[k]) == tree.text,
                         "step " + std::to_string(k) + ": the oracle's tree " + tree.text);
         }
     }
@@ -481,7 +348,7 @@ int main() {
             Program p;
             const int x = p.var(0);
             std::vector<int> f;
-            for (const auto &[op, name] : aux_functions()) {
+            for (const auto &[op, name] : test::expr::functions()) {
                 // the argument in the function's domain: [0.1, 0.9], acosh's above 1
                 const int arg = p.plus(p.times(p.c(0.4), x), p.c(op == ExprOp::acosh ? 1.5 : 0.5));
                 f.push_back(p.fn(op, arg));

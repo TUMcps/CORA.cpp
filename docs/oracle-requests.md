@@ -1214,6 +1214,16 @@ Needs the same oracle tag (`zonotope.encloseCut`).
 | `zonotope.encloseCut` | bit for bit, `nearest` | `Zonotope.encloseCut`: `Zonotope::enclose` in its generator order (`zonotope.enclose` is CORALean's sound `linComb`, in another order) |
 | `zonotope.project`, `cartProd`, `mtimes`, `mtimesInterval`, `plus`, `origin`, `encloseCut` | bit for bit, `nearest` | called in `priv_block.cpp`'s order (the own block first): `priv_decompose`, `priv_recompose`, `priv_block_mtimes`, `priv_block_plus`, `priv_block_enclose`, `priv_block_origin` (`test_lean_block_ops`) |
 
+### The derivatives of nonlinear systems
+
+Needs the same oracle tag (`global.expr` with `system`).
+
+| op | tested | against |
+|---|---|---|
+| `global.expr` with `system` | bit for bit, `nearest` | `ExprData.systemDerivativesFloat`, `thirdDerivativesFloat` (`NonlinearSys`: the constructor's Jacobian and Hessian, the third derivatives on first use) and `jacobianFloat`, `secondDerivativesFloat` (`NonlinDASys`), evaluated by `dynamics` (one point and a batch), `jacobian`, `hessian`, `enclosure`, `hessian_enclosure`, `third_order_enclosure`, and for the DAE `dynamics`, `constraints`, `jacobian`, `hessian_enclosure` (`test_lean_system_derivatives`) |
+
+No system of the test raises while differentiating, so the order of the errors is not exercised.
+
 ### Trajectories
 
 Needs the same oracle tag (`global.trajectory`).
