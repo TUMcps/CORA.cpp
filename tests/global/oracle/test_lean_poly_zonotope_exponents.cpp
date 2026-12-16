@@ -31,6 +31,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -43,6 +44,14 @@ namespace oracle = test::oracle;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The factor counts of the compact case: p = 300 (minutes in the oracle) only when slow is on.
+std::vector<std::size_t> ps_compact() {
+    if (std::getenv("CORACPP_ORACLE_SLOW") != nullptr) {
+        return {4, 300};
+    }
+    return {4};
+}
 
 /// The columns of a set: n dimensions, the exponent columns E over the identifiers id, q
 /// independent generators, random numbers.
@@ -99,8 +108,13 @@ int main() {
 
     // the merge of equal columns in the order of the hash, on every branch
     oracle::run("polyZonotope.constructor", [](oracle::Random &rnd) {
-        // p = 300 factors: the columns are hashed with a vector longer than the stored 256
-        for (const std::size_t p : {1, 2, 255, 256, 257, 300}) {
+        // p = 257 factors: the columns are hashed with a vector longer than the stored 256; the
+        // edges 255, 256 and p = 300 take minutes in the oracle, so only with CORACPP_ORACLE_SLOW
+        std::vector<std::size_t> ps = {1, 2, 257};
+        if (std::getenv("CORACPP_ORACLE_SLOW") != nullptr) {
+            ps.insert(ps.end(), {255, 256, 300});
+        }
+        for (const std::size_t p : ps) {
             Exponents E = aux_columns(rnd, 7, p);
             E[4] = E[1];
             E[6] = E[1];
@@ -162,7 +176,7 @@ int main() {
             oracle::check("only constants", aux_set(r).compact(), aux_lean(r).compact());
         }
         // several constants, equal columns, and factors that nothing reads
-        for (const std::size_t p : {4, 300}) {
+        for (const std::size_t p : ps_compact()) {
             Exponents E = aux_columns(rnd, 8, p);
             E[2] = std::vector<int>(p, 0);
             E[5] = std::vector<int>(p, 0);
