@@ -1,9 +1,10 @@
 // evaluate_signal - the signal of a formula on the signals of its propositions
 //
 // The formula, desugared (true, false, propositions, ~, &, | and until only; a comparison counts
-// as the proposition named by its text), is evaluated on the signals of its propositions: each
-// signal is cut to the duration dur + maximum_time() that the formula reads, the connectives act
-// at every time, and phi1 U[I] phi2 is the until of the signals. On Kleene signals the until is
+// as the proposition named by its text), is evaluated on the signals of its propositions, all cut
+// to the shortest of their durations (at least dur + maximum_time(), what the formula reads, so the
+// value at that time is the one of the cell that starts there): the connectives act at every time,
+// and phi1 U[I] phi2 is the until of the signals. On Kleene signals the until is
 // unknown where a witness exists only if unknown counts as true, true where one exists with true
 // values alone, and false elsewhere (the join of the two untils with up = unknown and up = true).
 // The result is cut to [0, dur]. Raises Error::wrong_value for a negative dur, a signal shorter
@@ -42,8 +43,10 @@
 #include "cora/specification/finite_signal.h"
 #include "cora/specification/kleene.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "cora/specification/truth_value.h"
 
+#include <algorithm>
 #include <concepts>
 #include <map>
 #include <string>
@@ -94,6 +97,16 @@ FiniteSignal<V> aux_inner(const Stl &phi, double dur, const Signals<V> &signals)
 
 
 // Checks ------------------------------------------------------------------------------------------
+
+/// The duration of the evaluation: the shortest signal, else what the formula reads.
+template <TruthValue V>
+double aux_duration(const Stl &phi, double dur, const Signals<V> &signals) {
+    double d = signals.empty() ? dur + phi.maximum_time() : signals.begin()->second.duration();
+    for (const auto &[name, s] : signals) {
+        d = std::min(d, s.duration());
+    }
+    return d;
+}
 
 /// Raises if a node is not of a desugared formula, or a proposition has no signal.
 template <TruthValue V>
@@ -146,8 +159,8 @@ Stl::evaluate_signal(double dur, const std::map<std::string, FiniteSignal<Kleene
         aux_check_inputs(*this, dur, signals);
     }
 
-    // 1. evaluated where the formula reads, cut to [0, dur]
-    return aux_inner(*this, dur + maximum_time(), signals).cutoff(dur);
+    // 1. evaluated on the signals as long as all of them, cut to [0, dur]
+    return aux_inner(*this, aux_duration(*this, dur, signals), signals).cutoff(dur);
 }
 
 // The Boolean form: the same evaluation on Boolean signals.
@@ -159,8 +172,8 @@ Stl::evaluate_signal(double dur, const std::map<std::string, FiniteSignal<bool>>
         aux_check_inputs(*this, dur, signals);
     }
 
-    // 1. evaluated where the formula reads, cut to [0, dur]
-    return aux_inner(*this, dur + maximum_time(), signals).cutoff(dur);
+    // 1. evaluated on the signals as long as all of them, cut to [0, dur]
+    return aux_inner(*this, aux_duration(*this, dur, signals), signals).cutoff(dur);
 }
 
 } // namespace cora::specification

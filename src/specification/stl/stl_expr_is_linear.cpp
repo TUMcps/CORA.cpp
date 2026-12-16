@@ -53,6 +53,7 @@ bool StlExpr::is_linear() const {
         }
         return right().kind() == StlExprKind::number && left().is_linear();
     case StlExprKind::pow:
+    case StlExprKind::fun:
         return false;
     }
     // 2. any other kind is a bug

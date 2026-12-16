@@ -18,8 +18,6 @@
 #include "online_analyzer_node_testing.h"
 #include "testing.h"
 
-#include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 

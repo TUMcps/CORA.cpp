@@ -26,6 +26,47 @@ using cora::specification::StlExpr;
 using cora::specification::StlExprKind;
 using cora::specification::StlKind;
 
+/// The elementary function of that name at a.
+inline double fun(const std::string &name, double a) {
+    // the trigonometric functions
+    if (name == "sin") {
+        return std::sin(a);
+    }
+    if (name == "cos") {
+        return std::cos(a);
+    }
+    if (name == "tan") {
+        return std::tan(a);
+    }
+    // the exponential, root and logarithm
+    if (name == "exp") {
+        return std::exp(a);
+    }
+    if (name == "sqrt") {
+        return std::sqrt(a);
+    }
+    if (name == "log") {
+        return std::log(a);
+    }
+    // the inverse and hyperbolic functions
+    if (name == "asin") {
+        return std::asin(a);
+    }
+    if (name == "acos") {
+        return std::acos(a);
+    }
+    if (name == "atan") {
+        return std::atan(a);
+    }
+    if (name == "sinh") {
+        return std::sinh(a);
+    }
+    if (name == "cosh") {
+        return std::cosh(a);
+    }
+    return std::tanh(a);
+}
+
 /// The value of an expression at the state s (the variable of index i reads s[i]).
 inline double eval(const cora::specification::StlExpr &e, const std::vector<double> &s) {
     switch (e.kind()) {
@@ -41,6 +82,8 @@ inline double eval(const cora::specification::StlExpr &e, const std::vector<doub
         return eval(e.left(), s) * eval(e.right(), s);
     case cora::specification::StlExprKind::pow:
         return std::pow(eval(e.left(), s), static_cast<double>(e.exponent()));
+    case cora::specification::StlExprKind::fun:
+        return fun(e.name(), eval(e.left(), s));
     }
     return 0;
 }

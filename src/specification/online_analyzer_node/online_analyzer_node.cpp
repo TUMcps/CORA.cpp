@@ -91,7 +91,7 @@ OnlineAnalyzerNode::OnlineAnalyzerNode(OnlineNodeType type, int64_t idx,
                                        std::optional<AtomicProposition> ap,
                                        std::optional<StlInterval> interval)
     : type_(type), idx_(idx), parents_(std::move(parents)), drop_propagated_(drop_propagated),
-      signal_(aux_init_signal(type)), ap_(std::move(ap)), interval_(std::move(interval)),
+      signal_(aux_init_signal(type)), ap_(std::move(ap)), interval_(interval),
       tentative_(TentativeKleeneSignal::empty_signal()) {
     // check inputs
     InputChecks checks;

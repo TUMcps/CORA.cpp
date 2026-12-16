@@ -21,9 +21,11 @@
 #include "cora/specification/trajectory_analyzer.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;

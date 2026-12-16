@@ -37,7 +37,6 @@
 
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
-#include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/level_set/level_set.h"
 #include "level_set_testing.h"

@@ -97,7 +97,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/specification/atomic_proposition.h"
@@ -109,6 +111,7 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -168,10 +171,13 @@ enum class StlExprKind {
     mul,
     /// A power.
     pow,
+    /// An elementary function of the left operand: sin, cos, tan, exp, sqrt, log, asin, acos,
+    /// atan, sinh, cosh or tanh, named by name().
+    fun,
 };
 
 /// An arithmetic expression over the state: a variable x(i), a number, and sums, differences,
-/// products and integer powers of them. A number converts to an expression.
+/// products, integer powers and elementary functions of them. A number converts to an expression.
 class StlExpr {
   public:
     /// The number c.
@@ -193,13 +199,14 @@ class StlExpr {
     /// The value of a number.
     double value() const;
 
-    /// The name of a variable, e.g. "x2", and its 0-based index.
+    /// The name of a variable, e.g. "x2", or of the function of a fun node, e.g. "sin".
     const std::string &name() const;
 
     /// The index of the variable.
     int64_t index() const;
 
-    /// The operands of a sum, difference or product, the base of a power.
+    /// The operands of a sum, difference or product, the base of a power, the argument of a
+    /// function.
     StlExpr left() const;
 
     /// The right operand of the expression.
@@ -229,6 +236,10 @@ class StlExpr {
 
     /// The power with the integer exponent k; Error::not_supported for a non-integer exponent.
     StlExpr power(double k) const;
+
+    /// The elementary function op (sin, cos, tan, exp, sqrt, log, asin, acos, atan, sinh, cosh or
+    /// tanh) of the expression; Error::wrong_value for another name.
+    StlExpr apply(const std::string &op) const;
 
     // Comparisons: the formula `this op other` ----------------------------------------------------
 
@@ -318,6 +329,16 @@ class Stl {
 
     /// The conjunction of the rows A(i,:) x <= b(i) of P, over the nonzero entries of each row.
     static Stl polytope2stl(const std::vector<StlExpr> &x, const sets::Polytope &P);
+
+    /// A random formula over x1..xn: nr_operators random predicates combined by nr_operators
+    /// random operators, windows within final_time (multiples of time_step if given), predicates
+    /// switching inside domain if given; nested_ops bounds the nesting of temporal operators.
+    static Stl generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                               std::optional<int64_t> nr_operators = std::nullopt,
+                               std::optional<int64_t> nested_ops = std::nullopt,
+                               std::optional<double> final_time = std::nullopt,
+                               std::optional<double> time_step = std::nullopt,
+                               const std::optional<sets::Interval> &domain = std::nullopt);
 
     /// ~this, this & other, this | other, ~this | other.
     Stl not_() const;
@@ -536,6 +557,7 @@ StlExpr operator-(const StlExpr &a, const StlExpr &b);
 
 /// The product of two expressions.
 StlExpr operator*(const StlExpr &a, const StlExpr &b);
+
 
 /// The formula that the first expression is less than the second.
 Stl operator<(const StlExpr &a, const StlExpr &b);

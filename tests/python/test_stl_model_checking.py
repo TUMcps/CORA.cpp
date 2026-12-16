@@ -12,8 +12,10 @@
 # CORA: specification/@stl/convert2set.m
 # CORA: specification/@stl/evalPredicates.m
 # CORA: specification/@stl/evaluateSignal.m
+# CORA: specification/@stl/generateRandom.m
 # CORA: specification/@stl/in.m
 # CORA: specification/@stl/masks.m
+# CORA: specification/@stl/nonlinearOperator.m
 # CORA: specification/@stl/modelCheckReachSet.m
 # CORA: specification/@stl/polytope2stl.m
 # CORA: specification/@stl/sampledTime.m
@@ -131,6 +133,31 @@ class SampledTime(unittest.TestCase):
 
 
 class ModelChecking(unittest.TestCase):
+    def test_generate_random(self):
+        # a seed gives one formula; the options bound the times and the nesting
+        a = sp.Stl.generate_random(cora.Rng(3), dimension=2, nr_operators=4, final_time=2.0, time_step=0.5)
+        b = sp.Stl.generate_random(cora.Rng(3), dimension=2, nr_operators=4, final_time=2.0, time_step=0.5)
+        self.assertTrue(a.isequal(b))
+        self.assertLessEqual(a.maximum_time(), 4 * 2.0)
+        dom = cora.sets.Interval(np.array([-1.0, -1.0]), np.array([1.0, 1.0]))
+        phi = sp.Stl.generate_random(cora.Rng(4), nr_operators=1, domain=dom)
+        self.assertIsInstance(phi, sp.Stl)
+        with self.assertRaises(cora.errors.WrongValue):
+            sp.Stl.generate_random(cora.Rng(1), final_time=1.0, time_step=0.5)
+
+    def test_apply(self):
+        # sin(x1) < 0.5 as a node, at a state and as a set
+        x = sp.StlExpr.variables("x", 2)
+        e = x[0].apply("sin")
+        self.assertEqual(str(e), "sin(x1)")
+        self.assertFalse(e.is_linear())
+        phi = e < 0.5
+        self.assertTrue(phi.model_check_trace(np.array([[0.1, 0.0], [0.1, 0.0]]), [0.0, 1.0]))
+        self.assertFalse(phi.model_check_trace(np.array([[1.5, 0.0], [1.5, 0.0]]), [0.0, 1.0]))
+        self.assertIsInstance(phi.convert2set(), cora.sets.LevelSet)
+        with self.assertRaises(cora.errors.WrongValue):
+            x[0].apply("cot")
+
     def test_cora_cases(self):
         # cora cases
         y = sp.StlExpr.variables("y", 2)

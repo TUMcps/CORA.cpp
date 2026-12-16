@@ -15,12 +15,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/atomic_proposition.h"
+#include "cora/specification/finite_signal.h"
 #include "cora/specification/online_analyzer_node.h"
 #include "cora/specification/online_reach_set_analyzer.h"
 #include "cora/specification/reach_set_analyzer.h"
@@ -39,7 +39,6 @@
 using namespace cora;
 using namespace cora::python;
 using namespace cora::specification;
-using cora::dynamics::ReachSet;
 using cora::dynamics::Trajectory;
 using cora::sets::PolyZonotope;
 using cora::sets::Set;
@@ -61,7 +60,7 @@ void aux_analyze_time_interval(ReachSetAnalyzer &a, const py::object &S, int64_t
 OnlineAnalyzerNode aux_node(OnlineNodeType type, int64_t idx, std::vector<int64_t> parents,
                             bool drop, std::optional<AtomicProposition> ap,
                             std::optional<StlInterval> interval) {
-    return {type, idx, std::move(parents), drop, std::move(ap), std::move(interval)};
+    return {type, idx, std::move(parents), drop, std::move(ap), interval};
 }
 
 /// OnlineAnalyzerNode `observe_set` for Python: the set as a Python object.

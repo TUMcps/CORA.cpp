@@ -14,7 +14,6 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/sets/level_set/level_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"

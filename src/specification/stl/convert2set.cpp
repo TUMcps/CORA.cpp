@@ -43,6 +43,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -72,6 +74,7 @@ int64_t aux_top(const StlExpr &e) {
     case StlExprKind::number:
         return -1;
     case StlExprKind::pow:
+    case StlExprKind::fun:
         return aux_top(e.left());
     default:
         return std::max(aux_top(e.left()), aux_top(e.right()));
@@ -118,6 +121,27 @@ std::pair<std::vector<double>, double> aux_affine(const StlExpr &e, int64_t n) {
     return {c, d1 + s * d2};
 }
 
+/// The elementary function of that name of an expression of the states.
+tensor::Expr aux_function(const std::string &name, const tensor::Expr &a) {
+    using E = tensor::Expr;
+    using F = E (*)(const E &);
+    static const std::map<std::string, F> kFunctions = {
+        {"sin", [](const E &x) { return tensor::sin(x); }},
+        {"cos", [](const E &x) { return tensor::cos(x); }},
+        {"tan", [](const E &x) { return tensor::tan(x); }},
+        {"exp", [](const E &x) { return tensor::exp(x); }},
+        {"sqrt", [](const E &x) { return tensor::sqrt(x); }},
+        {"log", [](const E &x) { return tensor::log(x); }},
+        {"asin", [](const E &x) { return tensor::asin(x); }},
+        {"acos", [](const E &x) { return tensor::acos(x); }},
+        {"atan", [](const E &x) { return tensor::atan(x); }},
+        {"sinh", [](const E &x) { return tensor::sinh(x); }},
+        {"cosh", [](const E &x) { return tensor::cosh(x); }},
+        {"tanh", [](const E &x) { return tensor::tanh(x); }},
+    };
+    return kFunctions.at(name)(a);
+}
+
 /// The expression of the states that the formula's expression denotes.
 tensor::Expr aux_expr(const StlExpr &e) {
     switch (e.kind()) {
@@ -133,6 +157,8 @@ tensor::Expr aux_expr(const StlExpr &e) {
         return aux_expr(e.left()) * aux_expr(e.right());
     case StlExprKind::pow:
         return tensor::pow(aux_expr(e.left()), static_cast<int>(e.exponent()));
+    case StlExprKind::fun:
+        return aux_function(e.name(), aux_expr(e.left()));
     }
     CORA_FAIL(Error::report_to_dev, "unknown expression kind");
 }

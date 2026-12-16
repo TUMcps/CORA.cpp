@@ -15,6 +15,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: specification/@specification/plot.m
+// PROPERTY: specification/@specification/plot.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -24,6 +25,7 @@
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
@@ -153,6 +155,67 @@ void an_edge_through_a_corner_has_no_repeated_point() {
     const Figure::RegionShape t =
         Figure::region_shape(region({{{1, 1}, 0}, {{-1, -1}, 0}}), -2, 2, -2, 2);
     check(t.lines.size() <= 1 && t.loops.size() <= 1, "two rows on one line: a strip of no area");
+}
+
+// Whether p satisfies every row, up to tol.
+bool feasible(const std::vector<Figure::Row> &rows, const Point &p, double tol) {
+    for (const Figure::Row &r : rows) {
+        if (r.a[0] * p[0] + r.a[1] * p[1] > r.b + tol) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Whether p lies on the line of some row.
+bool on_some_row(const std::vector<Figure::Row> &rows, const Point &p) {
+    for (const Figure::Row &r : rows) {
+        if (on_line({p}, r.a, r.b)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Property: for random rows, the face and the edge lie in the set, the edge on the rows.
+void random_regions_have_their_set_as_face() {
+    Rng rng(83);
+    bool in_set = true, on_rows = true, area_matches = true;
+    for (int trial = 0; trial < 60; ++trial) {
+        // one to four random rows a' x <= b
+        std::vector<Figure::Row> rows;
+        const int m = 1 + trial % 4;
+        for (int i = 0; i < m; ++i) {
+            const std::vector<double> u = rng.uniform(3, -1.0, 1.0);
+            rows.push_back({{u[0], u[1]}, 1.5 * u[2]});
+        }
+        const Figure::RegionShape s = Figure::region_shape(region(rows), -2, 2, -2, 2);
+        // the vertices of the face and of the edge
+        for (const Outline &f : s.faces) {
+            for (const Point &p : f) {
+                in_set = in_set && feasible(rows, p, 1e-9) && std::abs(p[0]) <= 2 + 1e-9 &&
+                         std::abs(p[1]) <= 2 + 1e-9;
+            }
+        }
+        for (const auto *edges : {&s.lines, &s.loops}) {
+            for (const Outline &e : *edges) {
+                for (const Point &p : e) {
+                    in_set = in_set && feasible(rows, p, 1e-9);
+                    on_rows = on_rows && on_some_row(rows, p);
+                }
+            }
+        }
+        // sampled points of the box with a margin from every row
+        bool inside = false;
+        for (int k = 0; k < 200 && !inside; ++k) {
+            const std::vector<double> z = rng.uniform(2, -2.0, 2.0);
+            inside = feasible(rows, {z[0], z[1]}, -1e-3);
+        }
+        area_matches = area_matches && (!inside || area(s.faces) > 0);
+    }
+    check(in_set, "random rows: the face and the edge lie in the set and the box");
+    check(on_rows, "random rows: the edge lies on the rows");
+    check(area_matches, "random rows: a set that meets the box has a face");
 }
 
 // The colors of the four rows of the table, and what the user's options change.
@@ -675,6 +738,7 @@ int main() {
     a_bounded_set_has_a_closed_edge();
     the_set_may_miss_or_fill_the_box();
     an_edge_through_a_corner_has_no_repeated_point();
+    random_regions_have_their_set_as_face();
     // the rest on every backend
     test::for_each_backend([](const std::string &) {
         the_style_table_holds();

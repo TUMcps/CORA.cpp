@@ -164,7 +164,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Rtl`: A formula of reachset temporal logic.
 - `Specification`: A specification on reachable sets: a set and the kind of check.
 - `Stl`: A formula of signal temporal logic.
-- `StlExpr`: An arithmetic expression over the state: a variable x(i), a number, and sums, differences, products and integer powers of them.
+- `StlExpr`: An arithmetic expression over the state: a variable x(i), a number, and sums, differences, products, integer powers and elementary functions of them.
 - `StlInterval`: A time interval of open or closed ends.
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
 - `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.

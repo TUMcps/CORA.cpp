@@ -39,6 +39,7 @@
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/online_analyzer_node.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 
 #include <cstddef>
 #include <cstdint>

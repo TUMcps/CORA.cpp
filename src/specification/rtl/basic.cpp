@@ -12,7 +12,7 @@
 
 #include "cora/specification/rtl.h"
 #include "cora/specification/stl.h"
-#include "specification/rtl/private/priv_rtl_node.h"
+#include "specification/rtl/private/priv_rtl_node.h" // IWYU pragma: keep
 
 namespace cora::specification {
 

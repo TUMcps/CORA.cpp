@@ -33,9 +33,9 @@
 
 #include "specification/stl/private/priv_model_check_incremental.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h" // IWYU pragma: keep
 #include "cora/sets/set.h"
-#include "cora/sets/zonotope/zonotope.h"
+#include "cora/sets/zonotope/zonotope.h" // IWYU pragma: keep
 #include "cora/specification/four_valued.h"
 #include "cora/specification/online_reach_set_analyzer.h"
 #include "cora/specification/stl.h"

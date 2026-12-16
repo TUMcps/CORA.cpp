@@ -13,6 +13,8 @@
 
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/specification/finite_signal.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/reach_set_analyzer.h"
 #include "cora/specification/stl_interval.h"
 #include "reach_set_analyzer_testing.h"

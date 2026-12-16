@@ -31,9 +31,9 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
-#include "cora/sets/poly_zonotope/poly_zonotope.h"
-#include "cora/sets/set.h"
-#include "cora/sets/zonotope/zonotope.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h" // IWYU pragma: keep
+#include "cora/sets/set.h"                         // IWYU pragma: keep
+#include "cora/sets/zonotope/zonotope.h"           // IWYU pragma: keep
 #include "cora/specification/reach_set_analyzer.h"
 
 #include <cstddef>

@@ -33,11 +33,11 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/set.h"
+#include "cora/specification/finite_kleene_signal_builder.h"
 #include "cora/specification/reach_set_analyzer.h"
 #include "cora/specification/stl_interval.h"
 
 #include <cstdint>
-#include <string>
 
 namespace cora::specification {
 

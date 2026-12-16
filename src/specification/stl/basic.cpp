@@ -12,6 +12,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/specification/atomic_proposition.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"

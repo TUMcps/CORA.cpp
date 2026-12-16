@@ -15,8 +15,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/reach_set_analyzer.h"
-#include "cora/specification/stl_interval.h"
 #include "reach_set_analyzer_testing.h"
 #include "testing.h"
 
@@ -27,14 +27,13 @@ using namespace cora;
 using namespace cora::specification;
 using rsa_test::halfspace;
 using rsa_test::is;
-using rsa_test::square;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
-const Kleene T = Kleene::true_, U = Kleene::unknown, F = Kleene::false_;
+const Kleene T = Kleene::true_, F = Kleene::false_;
 
 
 /// A uniform reachable set of zonotopes: the times are the steps.

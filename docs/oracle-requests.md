@@ -1258,5 +1258,6 @@ modelCheckReachSet have none and are formalization requests as well.
 | `stl.{sampledTime,stl2rtl,evalPredicates,consistentTimeStep}` | parts only: `STL.Tree.combineNext`, `FormulaScale`, `SampToCNF`, `SampToFormula` | `phi`, `dt`, the predicate tables | the formula, or the RTL clauses |
 | `stl.{masks,evaluateSignal,combineAtomicPropositions,convert2set}` | none | `phi`, `dom`, `val`, the signals, `dur` | the masks, the signal, the formula, the set |
 | `stl.modelCheckReachSet` | none | `phi`, the reachable set, `method` | `true`/`false` |
+| `stl.nonlinearOperator` | none: `STL/Definitions/Expr.lean` does not model the functions `sin`, ..., `tanh` | the expression with `op`, a state | the value of the expression, the truth of a comparison of it |
 | `stl.{in,polytope2stl}` | `STL.Tree.polytope2stl` (`STL/Operations/TreePolytope2stl.lean`, with the equalities) | the set, the state names | the formula |
 | `levelSet.tightenDomain` (every syntax-tree node) | `SyntaxTree.backpropagationFloat` with `funHan<Op>Float` of every operation | `eq` (expression tree), `I` (interval) | the contracted interval, or none |

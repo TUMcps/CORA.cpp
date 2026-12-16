@@ -79,7 +79,8 @@ int64_t aux_top(const StlExpr &e) {
         return -1;
     }
     const int64_t l = aux_top(e.left());
-    return e.kind() == StlExprKind::pow ? l : std::max(l, aux_top(e.right()));
+    const bool unary = e.kind() == StlExprKind::pow || e.kind() == StlExprKind::fun;
+    return unary ? l : std::max(l, aux_top(e.right()));
 }
 
 /// The largest variable index below a formula, -1 for none.
@@ -118,6 +119,9 @@ Json stl_json(const StlExpr &e) {
         return aux_node("mul", {stl_json(e.left()), stl_json(e.right())});
     case StlExprKind::pow:
         return aux_node("pow", {stl_json(e.left())}, {{"exponent", Json(e.exponent())}});
+    case StlExprKind::fun:
+        CORA_FAIL(Error::not_supported,
+                  "the oracle has no " + e.name() + " of an expression of signal temporal logic");
     }
     CORA_FAIL(Error::report_to_dev, "unknown expression kind");
 }

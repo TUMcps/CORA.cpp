@@ -12,14 +12,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
-#include "cora/specification/atomic_proposition.h"
+#include "cora/specification/atomic_proposition.h" // IWYU pragma: keep
 #include "cora/specification/finite_signal.h"
 #include "cora/specification/kleene.h"
-#include "cora/specification/rtl.h"
+#include "cora/specification/rtl.h" // IWYU pragma: keep
 #include "global/python/bindings/bindings.h"
 
 #include <map>
@@ -30,7 +31,6 @@ using namespace cora;
 using namespace cora::python;
 using namespace cora::specification;
 using cora::dynamics::ReachSet;
-using cora::sets::Polytope;
 using cora::sets::PolyZonotope;
 using cora::sets::Set;
 using cora::sets::Zonotope;
@@ -123,6 +123,7 @@ void bind_stl(py::module_ &m) {
         .def("variable_names", &StlExpr::variable_names, docs::StlExpr_variable_names)
         .def("is_linear", &StlExpr::is_linear, docs::StlExpr_is_linear)
         .def("power", &StlExpr::power, py::arg("k"), docs::StlExpr_power)
+        .def("apply", &StlExpr::apply, py::arg("op"), docs::StlExpr_apply)
         .def("isequal", &StlExpr::isequal, py::arg("other"), docs::StlExpr_isequal)
         .def("__add__", [](const StlExpr &a, const py::object &b) { return a.plus(stl_expr(b)); })
         .def("__radd__", [](const StlExpr &a, const py::object &c) { return stl_expr(c).plus(a); })
@@ -186,6 +187,11 @@ void bind_stl(py::module_ &m) {
         .def_static("in_", &aux_stl_in, py::arg("x"), py::arg("S"), docs::Stl_in)
         .def_static("polytope2stl", &Stl::polytope2stl, py::arg("x"), py::arg("P"),
                     docs::Stl_polytope2stl)
+        .def_static("generate_random", &Stl::generate_random, py::arg("rng"),
+                    py::arg("dimension") = py::none(), py::arg("nr_operators") = py::none(),
+                    py::arg("nested_ops") = py::none(), py::arg("final_time") = py::none(),
+                    py::arg("time_step") = py::none(), py::arg("domain") = py::none(),
+                    docs::Stl_generate_random)
         .def("combine_atomic_propositions", &Stl::combine_atomic_propositions,
              docs::Stl_combine_atomic_propositions)
         .def("consistent_time_step", &Stl::consistent_time_step, py::arg("dt"),

@@ -13,19 +13,14 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/specification/online_analyzer_node.h"
-#include "cora/specification/point_segment_signal.h"
-#include "cora/specification/stl_interval.h"
-#include "online_analyzer_node_testing.h"
 #include "testing.h"
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 
 using namespace cora;
 using namespace cora::specification;
-using namespace node_test;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -10,7 +10,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -25,7 +24,6 @@
 
 using namespace cora;
 using namespace cora::specification;
-using cora::sets::Interval;
 using cora::sets::Zonotope;
 using test::check;
 
