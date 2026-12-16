@@ -24,11 +24,13 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
-// CORA: contDynamics/@linearSys/private/priv_reach_adaptive.m
+// CORA: global/classes/linErrorBound.m
+// CORA.cpp: coracpp/global/lin_error_bound
+// CORALean: ContDynamics/LinearSys/Operations/LinErrorBoundFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -301,11 +303,11 @@ void aux_check_reduction(const LinErrorBound &b, const Committed &c, bool &res, 
 constexpr int kErrorSteps = 100; // the sets V_k the error bound of the reduction is taken over
 constexpr int kMeshSize = 1000;  // the shares of emax tried for the reduction error
 
-/// The errors of the auxiliary sets V_k = e^{A k dt} dt GU, k = 0, ..., kErrorSteps - 1.
-std::vector<double> aux_auxiliary_errors(const Tensor &A, const Tensor &GU, double t_final) {
+/// The errors of the auxiliary sets V_k = e^{A k dt} dt GU, k = 0, ..., kErrorSteps - 1, from
+/// e^{A dt}.
+std::vector<double> aux_auxiliary_errors(const Tensor &e_a_dt, const Tensor &GU, double t_final) {
     const double time_step = t_final / kErrorSteps;
-    Tensor e_at = A.eye_like();
-    const Tensor e_a_dt = (A * time_step).expm();
+    Tensor e_at = e_a_dt.eye_like();
     const Tensor DtU = GU * time_step;
     std::vector<double> err_v(kErrorSteps);
     for (int i = 0; i < kErrorSteps; ++i) {
@@ -651,8 +653,18 @@ void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor 
         bound_red_max = 0;
         return;
     }
+    // 2. the share from e^{A dt}, dt = t_final / kErrorSteps
+    compute_error_bound_reduction_exp((A * (t_final / kErrorSteps)).expm(), GU);
+}
+
+void LinErrorBound::compute_error_bound_reduction_exp(const Tensor &e_a_dt, const Tensor &GU) {
+    // 1. no input generators: nothing to reduce
+    if (GU.abs().sum().item() == 0) {
+        bound_red_max = 0;
+        return;
+    }
     // 2. the errors of the auxiliary sets V_k = e^{A k dt} dt GU
-    const std::vector<double> err_v = aux_auxiliary_errors(A, GU, t_final);
+    const std::vector<double> err_v = aux_auxiliary_errors(e_a_dt, GU, t_final);
     // 3. weights, ordering and the cumulative error of the ordered sets
     const std::vector<double> cumsum = aux_ordered_cumsum(err_v);
     // 4. how much could be reduced if a share of emax were allocated to the reduction error?

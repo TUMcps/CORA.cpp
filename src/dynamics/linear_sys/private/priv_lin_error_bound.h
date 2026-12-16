@@ -26,8 +26,10 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   16-December-2026
 // Reviewed:      ---
+
+// CORA.cpp: coracpp/global/lin_error_bound
 
 #pragma once
 
@@ -95,6 +97,9 @@ class LinErrorBound {
     /// The share bound_red_max of emax that the reduction error may take, by the heuristic of
     /// [1, Sec. IV.D.2], from the system matrix A (n, n) and the input generators GU (n, m).
     void compute_error_bound_reduction(const Tensor &A, const Tensor &GU);
+
+    /// The same from e^{A dt} (n, n), dt = t_final / 100: the matrix exponential is the caller's.
+    void compute_error_bound_reduction_exp(const Tensor &e_a_dt, const Tensor &GU);
 
     /// Coefficients of the approximation functions from the errors of the last two trials.
     void update_coefficients_approx_fun(int k, int kIter, bool fullcomp);

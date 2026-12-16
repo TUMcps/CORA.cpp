@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   16-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -17,6 +17,7 @@
 #include "cora/global/json.h"
 #include "cora/global/options.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/global/settings.h"
@@ -30,6 +31,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -548,6 +550,49 @@ VerifyKrylovPass LinearSys::verify_krylov_pass(const cora::Tensor &x0, const cor
         }
         out.dirs.push_back(std::move(res));
     }
+    return out;
+}
+
+
+// The error bookkeeping of the adaptive algorithm -------------------------------------------------
+
+Json lin_error_bound_scalar(double x) {
+    if (std::isnan(x)) {
+        return Json();
+    }
+    if (std::isinf(x)) {
+        return Json(x > 0 ? "inf" : "-inf");
+    }
+    return Json(Tensor::encode(x));
+}
+
+double lin_error_bound_value(const Json &j) {
+    if (j.is_null()) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    if (j.text == "inf" || j.text == "-inf") {
+        return (j.text == "inf" ? 1.0 : -1.0) * std::numeric_limits<double>::infinity();
+    }
+    return Tensor::decode(j.text);
+}
+
+LinErrorBoundReplay lin_error_bound(double emax, double t_final, const Json &events) {
+    // 1. the constructor's arguments and the events
+    Json request = Json::object();
+    request.set("op", "linearSys.linErrorBound")
+        .set("dtype", lean::dtype())
+        .set("emax", lin_error_bound_scalar(emax))
+        .set("tFinal", lin_error_bound_scalar(t_final))
+        .set("events", events);
+    // 2. the outputs and the state
+    const Json r = call(request);
+    LinErrorBoundReplay out;
+    out.failed = r.at("failed").boolean;
+    const Json &outs = r.at("outputs");
+    for (std::size_t i = 0; i < outs.size(); ++i) {
+        out.outputs.push_back(outs[i]);
+    }
+    out.state = r.at("state");
     return out;
 }
 

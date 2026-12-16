@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2429 of 3196 rows (76.0%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2435 of 3196 rows (76.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 4161 | 1518 | 655 | 0 | 0 | 340 |
-| NLN | 12 | 6802 | 3887 | 2512 | 403 | 0 | 0 | 525 |
+| AFF | 47 | 6334 | 4435 | 1518 | 381 | 0 | 0 | 340 |
+| NLN | 12 | 6802 | 3984 | 2512 | 306 | 0 | 0 | 525 |
 | AINNCS | 26 | 2590 | 1568 | 946 | 76 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2041 | 431 | 0 | 0 | 0 | 86 |
 
@@ -87,9 +87,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ISSC01_ISU02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | ISSF01_ISS01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | ISSF01_ISU01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
-| LALO20_W001 | 34 | 20 | 2 | 11 | 1 | 0 | 0 | 8 | 6 | 19/20 |
-| LALO20_W005 | 34 | 20 | 2 | 11 | 1 | 0 | 0 | 8 | 6 | 19/20 |
-| LALO20_W01 | 41 | 26 | 4 | 10 | 1 | 0 | 0 | 8 | 6 | 23/27 |
+| LALO20_W001 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
+| LALO20_W005 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
+| LALO20_W01 | 41 | 27 | 4 | 9 | 1 | 0 | 0 | 8 | 6 | 24/27 |
 | LOVO25 | 115 | 65 | 24 | 25 | 1 | 0 | 0 | 18 | 16 | 60/81 |
 | LOVO25-script | 124 | 72 | 25 | 25 | 2 | 0 | 0 | 19 | 16 | 67/89 |
 | NAV-robust | 85 | 49 | 17 | 17 | 2 | 0 | 0 | 19 | 11 | 40/55 |
@@ -108,9 +108,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | RND04 | 18 | 10 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 8/8 |
 | RND05 | 18 | 10 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 8/8 |
 | RND06 | not measured: failed or over 3600 s | | | | | | | | | |
-| ROBE25_1 | 34 | 20 | 2 | 11 | 1 | 0 | 0 | 8 | 6 | 19/20 |
-| ROBE25_2 | 33 | 19 | 2 | 11 | 1 | 0 | 0 | 8 | 6 | 18/19 |
-| ROBE25_3 | 34 | 20 | 2 | 11 | 1 | 0 | 0 | 8 | 6 | 19/20 |
+| ROBE25_1 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
+| ROBE25_2 | 33 | 20 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 19/19 |
+| ROBE25_3 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
 | SPRE22 | 86 | 51 | 16 | 17 | 2 | 0 | 0 | 13 | 12 | 47/61 |
 | SRA01 | 76 | 41 | 18 | 15 | 2 | 0 | 0 | 10 | 11 | 39/55 |
 | SRA02 | 82 | 45 | 18 | 17 | 2 | 0 | 0 | 12 | 12 | 42/58 |
@@ -176,7 +176,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/contSet/representsa` | ported | out-of-scope | 10 | BRKNP01, CVDP23, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, PLAN01, TORA-reach-sigmoid, TORA-remain, TSPS25 |
 | `contSet/conZonotope/supportFunc_` | property | float | 6 | BRKNC01, GRBX01, GRBX02, SRA07, SRA08, SRU02 |
 | `contSet/zonoBundle/supportFunc_` | property | float | 6 | BRKNC01, GRBX01, GRBX02, SRA07, SRA08, SRU02 |
-| `contSet/zonotope/priv_reduceAdaptive` | ported | - | 6 | LALO20_W001, LALO20_W005, LALO20_W01, ROBE25_1, ROBE25_2, ROBE25_3 |
 | `contDynamics/linParamSys/initReach` | property | float | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
 | `contDynamics/linParamSys/post` | property | float | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
 | `contDynamics/linParamSys/priv_inputSolution` | property | - | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
@@ -452,6 +451,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/exact_time` (property): 22 instances
 - `coracpp/global/float_primitives` (property): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
+- `coracpp/global/lin_error_bound` (oracle): 4 instances
 - `coracpp/global/linprog` (property): 46 instances
 - `coracpp/global/sparse_matrix` (property): 5 instances
 - `coracpp/global/taylor_lin_sys` (property): 15 instances
@@ -688,21 +688,21 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LALO20_W001: 19/20</summary>
+<details><summary>LALO20_W001: 20/20</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>LALO20_W005: 19/20</summary>
-
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>LALO20_W01: 23/27</summary>
+<details><summary>LALO20_W005: 20/20</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (property), `contDynamics/nonlinearSys/priv_precompStatError_adaptive` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>LALO20_W01: 24/27</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (property), `contDynamics/nonlinearSys/priv_precompStatError_adaptive` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -808,21 +808,21 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>ROBE25_1: 19/20</summary>
+<details><summary>ROBE25_1: 20/20</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>ROBE25_2: 18/19</summary>
-
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>ROBE25_3: 19/20</summary>
+<details><summary>ROBE25_2: 19/19</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>ROBE25_3: 20/20</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
