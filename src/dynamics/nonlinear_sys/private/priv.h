@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of nonlinear_sys.
@@ -63,6 +63,10 @@ struct AffineStep {
 AffineStep priv_affine_step(const LinearSys &sys, const sets::Zonotope &R_delta,
                             const sets::Zonotope &U, const Tensor &u_const, double time_step,
                             int taylor_terms);
+
+/// The exponential e^M that the tests give priv_affine_step's powers (none: Tensor::expm), as
+/// TaylorLinSys::set_expm takes it: the lean backend has none.
+void priv_affine_step_set_expm(std::function<Tensor(const Tensor &)> expm);
 
 /// The input set U without its center (CORA's params.U after the split into U and uTrans); without
 /// a set, the input 0; none for a system without inputs (m = 0). `like` gives the backend.

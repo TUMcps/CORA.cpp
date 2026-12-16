@@ -9,9 +9,9 @@
 //
 // See also: nonlin_das_sys.h, reach.cpp, linearize.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of nonlin_das_sys.
@@ -50,6 +50,16 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin,
                             const std::optional<sets::Zonotope> &U0,
                             const DaeDecomposition *decomposition,
                             const alg::DaeLinearization &alg);
+
+/// A call of hessian_enclosure in priv_dae_lin_error, as a test reads it: the box (x, y, u) and the
+/// second derivatives of f and g over it.
+struct DaeHessianCall {
+    tensor::Range x, y, u;
+    Hessians f, g;
+};
+
+/// Records every call of hessian_enclosure in priv_dae_lin_error into `trace` (none: stops).
+void priv_trace_dae_hessians(std::vector<DaeHessianCall> *trace);
 
 /// One step from R with the errors of the step before (CORA's linReach of nonlinDASys): the sets
 /// over the step and at its end, the algebraic variables, and the errors of this step. y0 is the

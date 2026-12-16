@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   03-December-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -313,11 +313,19 @@ class PgdAttack : public Attack {
             if (aux_polish(problem, deadline, r, best_x, best_loss, window, result)) {
                 return;
             }
-            // hops: the best points jump out of their basin and descend again, the best kept
+            // hops: the best points jump out of their basin and descend again, with their rows
+            Tensor best_rows = best_loss.argsort(0, false).arange_like(r.lo.shape()[0]);
             for (int64_t hop = 0; hop < hops_ && now_seconds() < deadline; ++hop) {
+                // the best points and the rows they belong to (the elite reorders the points)
                 const int64_t keep = std::min<int64_t>(hop_keep_, r.lo.shape()[0]);
                 const Tensor order = best_loss.argsort(0, false).slice(0, 0, keep);
-                Rows h = aux_take(r, order);
+                const Tensor picked = best_rows.take(order, 0);
+                Rows h = aux_take(r, picked);
+                if (g_pgd_trace) {
+                    g_pgd_trace->hop_start.push_back(best_x.take(order, 0));
+                    g_pgd_trace->hop_rows.push_back(picked);
+                }
+                // the jump, projected into their intervals, and the descent from there
                 std::vector<double> w(std::size_t(h.lo.numel()));
                 aux_uniform(rng, w, -1.0, 1.0);
                 const double jump = hop_jumps_[std::size_t(hop) % hop_jumps_.size()];
@@ -341,6 +349,7 @@ class PgdAttack : public Attack {
                 const Tensor top = all_loss.argsort(0, false).slice(0, 0, best_loss.shape()[0]);
                 best_loss = all_loss.take(top, 0);
                 best_x = all_x.take(top, 0);
+                best_rows = Tensor::concat({best_rows, picked}, 0).take(top, 0);
             }
         }
     }

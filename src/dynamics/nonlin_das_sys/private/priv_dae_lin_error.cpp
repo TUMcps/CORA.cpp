@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -64,6 +64,12 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The tests' hook ---------------------------------------------------------------------------------
+
+/// The calls of hessian_enclosure a test reads (none: not recorded).
+std::vector<DaeHessianCall> *g_trace = nullptr;
+
+
 // The remainder of one system ---------------------------------------------------------------------
 
 /// The second-order remainders of f and g, each as the midpoint set and the radius box: half of
@@ -126,10 +132,13 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     if (m > 0) {
         du = priv_with_origin(Uz->interval());
     }
-    const auto [Hf, Hg] = sys.hessian_enclosure(
-        Range(aux_col(dx.inf()) + p_x, aux_col(dx.sup()) + p_x),
-        Range(aux_col(dy.inf()) + p_y, aux_col(dy.sup()) + p_y),
-        du ? Range(aux_col(du->inf()) + p_u, aux_col(du->sup()) + p_u) : Range(p_u));
+    const Range bx(aux_col(dx.inf()) + p_x, aux_col(dx.sup()) + p_x),
+        by(aux_col(dy.inf()) + p_y, aux_col(dy.sup()) + p_y),
+        bu = du ? Range(aux_col(du->inf()) + p_u, aux_col(du->sup()) + p_u) : Range(p_u);
+    const auto [Hf, Hg] = sys.hessian_enclosure(bx, by, bu);
+    if (g_trace) {
+        g_trace->push_back({bx, by, bu, Hf, Hg});
+    }
     // the set of (x, y, u): the center of the added y is one more generator of y
     std::vector<Tensor> y_gens{Ry_cor.generators().matrix_transpose()};
     const std::vector<double> add_c = Ry_add.center().data();
@@ -292,6 +301,11 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
     // 6. the error set and the bounds of the errors
     return {error.set, aux_bound(error.set), aux_bound(error.x), aux_bound(error.y), algebraic};
 }
+
+
+// The tests' hook ---------------------------------------------------------------------------------
+
+void priv_trace_dae_hessians(std::vector<DaeHessianCall> *trace) { g_trace = trace; }
 
 } // namespace cora::dynamics
 

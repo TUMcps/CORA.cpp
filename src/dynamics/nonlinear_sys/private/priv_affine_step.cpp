@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -48,12 +48,29 @@
 #include "dynamics/nonlinear_sys/private/priv.h"
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <utility>
 
 using namespace cora::sets;
 
 namespace cora::dynamics {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+/// The exponential a test set (none: Tensor::expm).
+std::function<Tensor(const Tensor &)> g_expm;
+
+/// The powers of A, with the exponential a test set.
+TaylorLinSys aux_taylor(const Tensor &A) {
+    TaylorLinSys taylor(A);
+    if (g_expm) {
+        taylor.set_expm([A, expm = g_expm](double dt) { return expm(A * dt); });
+    }
+    return taylor;
+}
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -63,7 +80,7 @@ AffineStep priv_affine_step(const LinearSys &sys, const Zonotope &R_delta, const
     // 1. the number of states
     const int64_t n = R_delta.center().expand_dims(-1).shape()[0];
     // 2. the powers of A are shared by every solution of the step; one block
-    TaylorLinSys taylor(sys.A());
+    TaylorLinSys taylor = aux_taylor(sys.A());
     Blocks blocks = priv_one_block(n);
     // 3. the constant input as a point set
     const Zonotope u = Zonotope(u_const, u_const.zeros_like({0, n}));
@@ -92,6 +109,11 @@ void priv_check_exploded(const Tensor &error) {
                   "the linearization error exploded; the reachable set grows without "
                   "bound (the time_step may be too large)");
     }
+}
+
+void priv_affine_step_set_expm(std::function<Tensor(const Tensor &)> expm) {
+    // 1. the exponential of the steps from now on
+    g_expm = std::move(expm);
 }
 
 } // namespace cora::dynamics
