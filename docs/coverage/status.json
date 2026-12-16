@@ -2052,7 +2052,7 @@
   "others/spaceex2cora/str2symbolic": "todo",
   "others/spaceex2cora/xml2struct": "todo",
   "coracpp/conZonotope/cut": "property",
-  "coracpp/conZonotope/factor_programs": "property",
+  "coracpp/conZonotope/factor_programs": "oracle",
   "coracpp/conZonotope/interval_cert": "oracle",
   "coracpp/conZonotope/interval_tight": "oracle",
   "coracpp/expr/build": "property",

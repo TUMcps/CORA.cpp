@@ -56,6 +56,7 @@
 #include "cora/global/json.h"
 #include "cora/global/linprog.h"
 #include "cora/global/options.h"
+#include "cora/global/oracle/con_zonotope_programs.h"
 #include "cora/global/oracle/empty_set.h"
 #include "cora/global/oracle/exact_time.h"
 #include "cora/global/oracle/interval_matrix.h"
