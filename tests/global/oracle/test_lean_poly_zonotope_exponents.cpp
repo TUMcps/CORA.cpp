@@ -3,7 +3,8 @@
 // The helpers of priv_exponents.cpp (the hash of the exponent columns, the merge of equal columns,
 // the union and placement of identifiers, the constants folded into the center, the unused
 // identifiers dropped, the padded and extended exponents, the products of columns) against the
-// oracle's polyZonotope ops, bit for bit at nearest, on sets built to reach each branch: over 256
+// oracle's polyZonotope ops, bit for bit at nearest, on sets built to reach each branch (p = 255,
+// 256 and 300 take minutes in the oracle: only with CORACPP_ORACLE_SLOW): over 256
 // factors, groups of six equal columns, cancelling sums, zero columns at the ends, identifiers out
 // of order, disjoint, nested and identical, independent parts of different counts, constant
 // columns. priv_multiply is compared directly with PolyZonotope.mul, priv_least_equal_column by
@@ -108,8 +109,7 @@ int main() {
 
     // the merge of equal columns in the order of the hash, on every branch
     oracle::run("polyZonotope.constructor", [](oracle::Random &rnd) {
-        // p = 257 factors: the columns are hashed with a vector longer than the stored 256; the
-        // edges 255, 256 and p = 300 take minutes in the oracle, so only with CORACPP_ORACLE_SLOW
+        // p = 257: the columns are hashed with a vector longer than the stored 256
         std::vector<std::size_t> ps = {1, 2, 257};
         if (std::getenv("CORACPP_ORACLE_SLOW") != nullptr) {
             ps.insert(ps.end(), {255, 256, 300});
