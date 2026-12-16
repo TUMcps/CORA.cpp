@@ -1107,3 +1107,24 @@ interval is `{"lb","ub","lc","rc"}`. All definitions are under `src/CORALean/Spe
 | `tentativeKleeneSignal.{emptySignal,observe,setInvalid,getInterval}` | `TentativeKleeneSignal.emptySignal`, `.setInvalid` (`TentativeKleeneSignal/Operations/Basic.lean`), `.observe`, `.getInterval`, `.toFourValued` (`<Name>.lean`) | `canBeTrue`, `canBeFalse`, the interval, `value` | `canBeTrue`, `canBeFalse` or `sig` |
 | `finiteKleeneSignalBuilder.{mk,setPossiblyTrue,setPossiblyFalse,kleeneSignal}` | `FiniteKleeneSignalBuilder.mk`, `.setPossiblyTrue`, `.setPossiblyFalse`, `.kleeneSignal` (`FiniteKleeneSignalBuilder/Operations/<Name>.lean`) | `dur`, the intervals marked true and false, in order | `sig` |
 | `atomicProposition.{containsLoc,evaluatePoint,canBeTrue,canBeFalse}` | `AtomicProposition.containsLoc` (`AtomicProposition/Operations/Basic.lean`), `.evaluatePoint`, `.canBeTrue`, `.canBeFalse` (`<Name>.lean`) | the set (zonotope, polytope), `dims`, `locs`, `x` or `S`, `loc` | `value` |
+
+## The float primitives and the exponent algebra (PR "cert-batch3", part of #602)
+
+Needs an oracle tag that includes the CORALean MR of this batch (`floatPrimitives.calls`,
+`polyZonotope.mul`, `polyZonotope.compactGens`).
+
+| op | tested | against |
+|---|---|---|
+| `floatPrimitives.calls` | bit for bit, `nearest` | `MatExp.factorialDown`, `powUp`, `taylorCoeffBounds`, `expRemainderBound`, `corrCoeffLowTight` (and the Bernoulli bound outside order 2 to 1024), `half^[s]`, `normUpperBound` (interval and dense), `Interval.smul` (the box and the number scaling), `Interval.matMul` and `matMulUp`, `absolute`, `maximum`, `minimum`, `half`, `sumUp`, `maximumOver`, and the interval `plus`, `minus`, negation, meet, `times`, square on seeded finite inputs: `priv_float_scalars.h`, `priv_krylov_rounding.h`, `scalar_interval.h` (`test_lean_float_primitives`) |
+| `polyZonotope.mul` | bit for bit | `PolyZonotope.mul`: `priv_multiply`, the products of all pairs of columns with the center, the exponents added (`test_lean_poly_zonotope_exponents`) |
+| `polyZonotope.compactGens` | bit for bit | `PolyZonotope.compactGens`: `priv_least_equal_column` through `compact_gens`, on sets that keep their equal columns |
+
+Where CORA.cpp's primitives differ from CORALean's and the test stays off the difference (the first
+two are deliberate): a `0 * Inf` corner is 0 in the dense and interval products (`priv_float_mul`,
+`times_zero_inf`) and NaN in `Interval.mulLo`; `priv_float_halved` of a subnormal result is the
+subnormal where `half` is NaN; `priv_float_corr_coeff_low(0)` is `-1` where `i - 1` is `0` in the
+naturals (no caller passes 0); the signed zero is not on the wire. `priv_lin_comb` orders its
+generators as the closed-form step does and is compared through `test_lean_linear_sys_closed_form_step`.
+A group of polynomial-zonotope columns that sums to zero is kept by CORA's constructor and the
+oracle's, and dropped by CORA.cpp's (`docs/cora-differences.md`); `test_lean_poly_zonotope_exponents`
+compares it after `compact`.

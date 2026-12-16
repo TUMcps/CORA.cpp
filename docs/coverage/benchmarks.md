@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 4615 | 1338 | 381 | 0 | 0 | 340 |
-| NLN | 12 | 6802 | 4176 | 2320 | 306 | 0 | 0 | 525 |
-| AINNCS | 26 | 2590 | 1740 | 774 | 76 | 0 | 0 | 312 |
+| AFF | 47 | 6334 | 4728 | 1225 | 381 | 0 | 0 | 340 |
+| NLN | 12 | 6802 | 4493 | 2003 | 306 | 0 | 0 | 525 |
+| AINNCS | 26 | 2590 | 1866 | 648 | 76 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2041 | 431 | 0 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
@@ -449,7 +449,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/expr/enclose` (oracle): 30 instances
 - `coracpp/expr/eval` (property): 30 instances
 - `coracpp/global/exact_time` (property): 22 instances
-- `coracpp/global/float_primitives` (property): 77 instances
+- `coracpp/global/float_primitives` (oracle): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
 - `coracpp/global/lin_error_bound` (oracle): 4 instances
 - `coracpp/global/linprog` (oracle): 46 instances
@@ -473,8 +473,8 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/nonlinDASys/derivative_evaluation` (property): 1 instance
 - `coracpp/nonlinDASys/newton_algebraic` (property): 1 instance
 - `coracpp/nonlinearSys/derivative_evaluation` (property): 29 instances
-- `coracpp/polyZonotope/compact_gens` (property): 1 instance
-- `coracpp/polyZonotope/exponents` (property): 25 instances
+- `coracpp/polyZonotope/compact_gens` (oracle): 1 instance
+- `coracpp/polyZonotope/exponents` (oracle): 25 instances
 - `coracpp/polytope/box_programs` (property): 11 instances
 - `coracpp/polytope/factor_rows` (property): 7 instances
 - `coracpp/taylm/embedded` (property): 2 instances
