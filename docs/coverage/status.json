@@ -1123,7 +1123,7 @@
   "contDynamics/linearSys/homogeneousSolution": "property",
   "contDynamics/linearSys/identify": "property",
   "contDynamics/linearSys/initReach": "property",
-  "contDynamics/linearSys/initReach_adaptive": "property",
+  "contDynamics/linearSys/initReach_adaptive": "oracle",
   "contDynamics/linearSys/isCanonicalForm": "oracle",
   "contDynamics/linearSys/isequal": "ported",
   "contDynamics/linearSys/linearSys": "ported",

@@ -174,6 +174,12 @@ carried beside it) first. The operations of the polynomial zonotope float layer 
 serves none of them on its own. `linReachPolyAdaptive` (one step with its tuning) is not tested; the
 tuning formulas are the lin-adaptive ones (`dHused` aside).
 
+The linear step on its own is `oracle` (CORA.cpp#602, `initReach_adaptive`):
+`nonlinearSys.polyWindow` serves `polyWindowFloat` and `polyPointFloat` for given `A`, `V`, `X0`
+and `Vs`. `test_lean_nonlinear_sys_poly_window` compares `priv_poly_window` and `priv_poly_point`
+with it bit for bit (window, differences, end set) on stable, oscillating and three-state systems.
+The oracle drops the factors that no generator reads, as CORA.cpp's reduction does.
+
 ### Done in CORALean !926: no box cap on the varying input
 
 `polyWindowFloat` and `polyPointFloat` run `inputSolutionFloat` on `Ũ` itself, not on `Reduce Ũ 1` (the
