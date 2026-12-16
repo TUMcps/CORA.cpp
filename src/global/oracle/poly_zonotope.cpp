@@ -276,6 +276,14 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &Q) const {
     return aux_set("polyZonotope.convHull", {{"P", *this}, {"Q", Q}});
 }
 
+PolyZonotope PolyZonotope::compact_gens() const {
+    return aux_set("polyZonotope.compactGens", {{"P", *this}});
+}
+
+PolyZonotope PolyZonotope::mul(const PolyZonotope &Q) const {
+    return aux_set("polyZonotope.mul", {{"P", *this}, {"Q", Q}});
+}
+
 // the products, the partition and the interval
 PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &Q, int64_t n, int64_t k,
                                       int64_t m) const {

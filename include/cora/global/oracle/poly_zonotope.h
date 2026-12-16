@@ -199,6 +199,14 @@ class PolyZonotope {
     /// The convex hull of the polynomial zonotope and another one.
     PolyZonotope convex_hull(const PolyZonotope &Q) const;
 
+    /// Equal exponent columns added, nothing else dropped (CORALean's PolyZonotope.compactGens), of
+    /// the set as it stands.
+    PolyZonotope compact_gens() const;
+
+    /// The entrywise product of the set and another one over the same identifiers (CORALean's
+    /// PolyZonotope.mul): every pair of columns with the centers, the exponents added.
+    PolyZonotope mul(const PolyZonotope &Q) const;
+
     /// CORA's matMap (this n x k, Q k x m, each stored column by column), cubMap(P, T) and
     /// partZonotope(P, ids).
     PolyZonotope matrix_map(const PolyZonotope &Q, int64_t n, int64_t k, int64_t m) const;

@@ -1,4 +1,4 @@
-// priv_finite - a helper of the functions of ConZonotope that several files share
+// priv_finite - a helper that the files of ConZonotope and ProbZonotope share
 //
 // Syntax:
 //           bool ok = priv_finite(t);
@@ -16,7 +16,7 @@
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a helper of the C++ class, shared by its files
+// CORA.cpp only: a helper of the C++ classes, shared by their files
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

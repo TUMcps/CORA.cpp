@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/taylor_lin_sys
@@ -31,6 +31,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -52,6 +53,11 @@ class TaylorLinSys {
 
     /// e^{A dt}, computed and cached if the step size is new.
     Tensor e_adt(double dt);
+
+    /// e^{A dt} uncached: Tensor::expm of A dt, or the function set_expm gave (the lean backend has
+    /// no matrix exponential; its tests pass eigen's in).
+    Tensor expm(double dt) const;
+    void set_expm(const std::function<Tensor(double)> &expm);
 
     /// e^{A dt} if it is cached; insert_e_adt caches a value computed elsewhere.
     std::optional<Tensor> read_e_adt(double dt) const;
@@ -84,6 +90,7 @@ class TaylorLinSys {
     std::optional<Tensor> Ainv_;
     bool AinvDone_ = false;
     std::vector<PerStep> steps_;
+    std::function<Tensor(double)> expm_;
 };
 
 } // namespace cora::dynamics

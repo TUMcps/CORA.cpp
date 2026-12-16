@@ -183,10 +183,25 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the elimination of rescale's 'iter' rounds as CORALean's ConZonotope.ksiIterativeCora
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/rescale.cpp"
+                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the adaptive reachability of linear systems and its Taylor cache, inverse and norm round as
+  # CORALean's reachAdaptiveTuningFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_taylor_lin_sys.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_inverse.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_time.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_lin_error_bound.cpp"
+                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the dense simplex pivots and prices as CORALean's linprogFloat: every product and sum rounded
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/linprog.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the Chebyshev program of a polytope sums the squares of a row as CORALean's chebyshevCenterFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polytope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/poly_zonotope/private/priv_get_subset.cpp"
                               "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/reduce.cpp"

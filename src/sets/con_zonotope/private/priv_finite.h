@@ -1,4 +1,4 @@
-// priv_finite - a helper of the functions of ConZonotope that several files share
+// priv_finite - a helper that the files of ConZonotope and ProbZonotope share
 //
 // See also: priv_finite.cpp
 
