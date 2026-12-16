@@ -1909,7 +1909,7 @@
   "others/matZonotope/expmInd": "property",
   "others/matZonotope/expmIndMixed": "property",
   "others/matZonotope/expmMixed": "property",
-  "others/matZonotope/expmOneParam": "property",
+  "others/matZonotope/expmOneParam": "oracle",
   "others/matZonotope/getPrintSetInfo": "todo",
   "others/matZonotope/intervalMatrix": "oracle",
   "others/matZonotope/isempty": "todo",

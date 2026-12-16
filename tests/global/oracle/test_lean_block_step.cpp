@@ -9,7 +9,9 @@
 // powers of A with their weights dt^(i+1)/(i+1)! (libm's) and the remainder and correction
 // matrices (the rows of their own) are inputs of both sides; every other operation is compared bit
 // for bit at nearest, with all eight sets of the step, for an invertible and a singular A and for
-// an input set and a constant input that are the origin.
+// an input set and a constant input that are the origin. Whether a set represents the origin is
+// decided with the default tolerance of representsa in CORA.cpp and exactly in CORALean; the sets
+// here are far from it, or exactly the origin.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
