@@ -28,11 +28,12 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_reach_adaptive.m
+// CORALean: ContDynamics/LinearSys/Operations/ReachAdaptiveTuningFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -715,7 +716,8 @@ struct AdaptiveRun {
         } else if (savedata.reductionerrorpercentage) {
             errs.bound_red_max = errs.emax * *savedata.reductionerrorpercentage;
         } else {
-            errs.compute_error_bound_reduction(A, params.GU);
+            // e^{A dt} of the auxiliary sets, dt = t_final / 100, from the cache's exponential
+            errs.compute_error_bound_reduction_exp(taylor.expm(t_final / 100), params.GU);
             savedata.reductionerrorpercentage = errs.bound_red_max / errs.emax;
         }
         out.time_point.emplace_back(

@@ -20,12 +20,13 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
 // CORA: global/classes/taylorLinSys.m
 // CORA.cpp: coracpp/global/taylor_lin_sys
+// CORALean: ContDynamics/LinearSys/Operations/ReachAdaptiveTuningFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -38,6 +39,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <optional>
 #include <utility>
@@ -185,10 +187,20 @@ Tensor TaylorLinSys::e_adt(double dt) {
     PerStep &s = entry(dt);
     // 2. the exponential, if it is new
     if (!s.e_adt) {
-        s.e_adt = (A_ * dt).expm();
+        s.e_adt = expm(dt);
     }
     // 3. the exponential
     return *s.e_adt;
+}
+
+Tensor TaylorLinSys::expm(double dt) const {
+    // 1. the exponential that was set, else the backend's
+    return expm_ ? expm_(dt) : (A_ * dt).expm();
+}
+
+void TaylorLinSys::set_expm(std::function<Tensor(double)> expm) {
+    // 1. the exponential of every new step size from now on
+    expm_ = std::move(expm);
 }
 
 // A value cached by insert_e_adt (a product of matrices) is read like a computed one.

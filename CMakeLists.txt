@@ -183,6 +183,14 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the adaptive reachability of linear systems and its Taylor cache, inverse and norm round as
+  # CORALean's reachAdaptiveTuningFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_taylor_lin_sys.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_inverse.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_verify_time.cpp"
+                              "${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_lin_error_bound.cpp"
+                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the dense simplex pivots and prices as CORALean's linprogFloat: every product and sum rounded
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/linprog.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
