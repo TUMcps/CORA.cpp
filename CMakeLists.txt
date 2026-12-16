@@ -183,6 +183,9 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the elimination of rescale's 'iter' rounds as CORALean's ConZonotope.ksiIterativeCora
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/rescale.cpp"
+                              PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the adaptive reachability of linear systems and its Taylor cache, inverse and norm round as
   # CORALean's reachAdaptiveTuningFloat
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/dynamics/linear_sys/private/priv_reach_adaptive.cpp"
