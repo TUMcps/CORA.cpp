@@ -21,6 +21,7 @@
 // CORA: nn/@neuralNetwork/verify.m
 // PROPERTY: nn/@neuralNetwork/verify.m
 // PROPERTY: coracpp/neuralNetwork/verify_bounding
+// PROPERTY: coracpp/neuralNetwork/crown_bounds
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

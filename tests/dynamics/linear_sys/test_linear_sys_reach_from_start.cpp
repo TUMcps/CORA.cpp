@@ -11,6 +11,8 @@
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
 // CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
+// PROPERTY: contDynamics/@linearSys/private/priv_reach_fromStart.m
+// PROPERTY: contDynamics/@linearSys/private/priv_reach_decomp.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

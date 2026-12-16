@@ -10,6 +10,7 @@
 # CORA: hybridDynamics/@location/location.m
 # CORA: hybridDynamics/@transition/transition.m
 # CORA: hybridDynamics/@location/reach.m
+# CORA: hybridDynamics/@location/guardIntersect_levelSet.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

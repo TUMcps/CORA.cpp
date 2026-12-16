@@ -19,6 +19,16 @@
 # CORA: contSet/@levelSet/lift_.m
 # CORA: contSet/@levelSet/splitEquality.m
 # CORA: contSet/@levelSet/display.m
+# CORA: specification/syntaxTree.m
+# CORA: specification/syntaxTree.m:backpropagation
+# CORA: specification/syntaxTree.m:plus
+# CORA: specification/syntaxTree.m:minus
+# CORA: specification/syntaxTree.m:times
+# CORA: specification/syntaxTree.m:power
+# CORA: specification/syntaxTree.m:exp
+# CORA: specification/syntaxTree.m:sin
+# CORA: specification/syntaxTree.m:cos
+# CORA: specification/syntaxTree.m:tan
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -80,6 +90,34 @@ class Operations(unittest.TestCase):
         self.assertIsNone(sq.tighten_domain(box([-1], [1])))
         with self.assertRaises(cora.errors.NotSupported):
             line.tighten_domain(box([0], [3]), "taylor")
+
+    # the solution of f(x, y) = f(x0, y0) stays in the contracted interval
+    def test_tighten_domain_keeps_the_solution(self):
+        x, y = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
+        tensor = cora.tensor
+        cases = {
+            "plus": (x + y, -3.0, 3.0),
+            "minus": (x - 2.0 * y, -3.0, 3.0),
+            "times": (x * y, 0.3, 3.0),
+            "power": (x**3 + y, -2.0, 2.0),
+            "exp": (tensor.exp(x) - y, -2.0, 2.0),
+            "sin": (tensor.sin(x) + y, -3.0, 3.0),
+            "cos": (tensor.cos(x) - y, -3.0, 3.0),
+            "tan": (tensor.tan(x) + y, -1.2, 1.2),
+        }
+        rng = np.random.default_rng(19)
+        for name, (f, lo, hi) in cases.items():
+            for _ in range(10):
+                # a random solution point and a random interval around it
+                p = rng.uniform(lo, hi, 2)
+                w = rng.uniform(0.0, 1.0, 4)
+                ls = cora.sets.LevelSet(f - f.eval(list(p)), 2, "==")
+                low = [max(lo, p[0] - w[0] - 0.1), p[1] - w[1] - 0.1]
+                high = [min(hi, p[0] + w[2] + 0.1), p[1] + w[3] + 0.1]
+                J = ls.tighten_domain(box(low, high))
+                self.assertIsNotNone(J, name)
+                inf, sup = np.asarray(J.inf).ravel(), np.asarray(J.sup).ravel()
+                self.assertTrue(np.all(inf <= p + 1e-9) and np.all(p - 1e-9 <= sup), name)
 
     # x2 + x1^2 = 0 on [-1, 1] x [-2, 2] has x2 = -x1^2, in [-1, 0]; an empty contraction is None
     def test_intersect(self):

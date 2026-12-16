@@ -17,7 +17,19 @@
 // CORA: specification/syntaxTree.m:sin
 // CORA: specification/syntaxTree.m:cos
 // CORA: specification/syntaxTree.m:tan
+// CORA: specification/syntaxTree.m
 // PROPERTY: contSet/@levelSet/tightenDomain.m
+// PROPERTY: specification/syntaxTree.m
+// PROPERTY: specification/syntaxTree.m:backpropagation
+// PROPERTY: specification/syntaxTree.m:plus
+// PROPERTY: specification/syntaxTree.m:minus
+// PROPERTY: specification/syntaxTree.m:times
+// PROPERTY: specification/syntaxTree.m:power
+// PROPERTY: specification/syntaxTree.m:sqrt
+// PROPERTY: specification/syntaxTree.m:exp
+// PROPERTY: specification/syntaxTree.m:sin
+// PROPERTY: specification/syntaxTree.m:cos
+// PROPERTY: specification/syntaxTree.m:tan
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -107,6 +119,37 @@ void elementary_contractors(const std::string &name) {
 }
 
 
+/// Stated property: the point that makes f(x) = f(x0) true stays in the contracted interval, for
+/// random points and intervals, for the operators of the syntax tree that the contractor inverts.
+void the_solution_stays(const std::string &name) {
+    Rng rng(19);
+    const Expr x = Expr::var(0), y = Expr::var(1);
+    struct Case {
+        const char *op;
+        Expr f;
+        int dim;
+        double lo, hi; // the range of the coordinates that the operator accepts
+    };
+    const std::vector<Case> cases = {
+        {"plus", x + y, 2, -3.0, 3.0},           {"minus", x - 2.0 * y, 2, -3.0, 3.0},
+        {"times", x * y, 2, 0.3, 3.0},           {"power", pow(x, 3) + y, 2, -2.0, 2.0},
+        {"square", pow(x, 2) - y, 2, -2.0, 2.0}, {"sqrt", sqrt(x) + y, 2, 0.2, 4.0},
+        {"exp", exp(x) - y, 2, -2.0, 2.0},       {"sin", sin(x) + y, 2, -3.0, 3.0},
+        {"cos", cos(x) - y, 2, -3.0, 3.0},       {"tan", tan(x) + y, 2, -1.2, 1.2}};
+    for (const Case &c : cases) {
+        for (int k = 0; k < 15; ++k) {
+            const std::vector<double> p = rng.uniform(2, c.lo, c.hi), w = rng.uniform(4, 0.0, 1.0);
+            const double target = c.f.eval(p);
+            const LevelSet ls(c.f - target, 2, CompOp::eq);
+            const Interval I = test::box({std::max(c.lo, p[0] - w[0] - 0.1), p[1] - w[1] - 0.1},
+                                         {std::min(c.hi, p[0] + w[2] + 0.1), p[1] + w[3] + 0.1});
+            const std::optional<Interval> J = ls.tighten_domain(I);
+            check(J.has_value() && J->contains(vec({p[0], p[1]}), 1e-9),
+                  name + ": the solution of " + c.op + " stays in the interval");
+        }
+    }
+}
+
 /// Stated property: every solution of sin, cos or tan of x = c in the interval lies in the
 /// contracted interval.
 void periodic_property(const std::string &name) {
@@ -185,6 +228,7 @@ int main() {
         check(E2 && close(E2->inf(), {0.0}, 1e-12) && close(E2->sup(), {0.0}, 1e-12),
               b + ": an exponential");
         periodic_property(b);
+        the_solution_stays(b);
         // the stated property, on random circles
         contractor_property(b);
         elementary_contractors(b);

@@ -17,6 +17,7 @@
 // CORA: hybridDynamics/@location/reach.m
 // CORA: hybridDynamics/@location/guardIntersect.m
 // CORA: hybridDynamics/@location/guardIntersect_levelSet.m
+// PROPERTY: hybridDynamics/@location/guardIntersect_levelSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -29,6 +30,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
@@ -38,8 +40,10 @@
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "testing.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -164,6 +168,37 @@ void the_enclosure_is_around_the_circle(const std::string &b) {
           b + ": the jump set is around x = 1");
 }
 
+/// Property: every point of the circle that lies in a random set (a box or a zonotope around a
+/// point near the circle) lies in the enclosure of the crossing, and a set that does not meet the
+/// circle has no enclosure; the points are those of 2000 angles.
+void the_enclosure_holds_the_points_on_the_circle(const std::string &b) {
+    Rng rng(41);
+    const LevelSet guard(circle(), 2, CompOp::eq);
+    int met = 0;
+    for (int rep = 0; rep < 30; ++rep) {
+        const double angle = rng.uniform(0.0, 6.28), radius = rng.uniform(0.6, 1.4);
+        const std::vector<double> g = rng.uniform(4, -0.3, 0.3);
+        const Zonotope Z(vec({radius * std::cos(angle), radius * std::sin(angle)}),
+                         Tensor({{g[0], g[1]}, {g[2], g[3]}}));
+        const std::optional<Set> hit = priv_guard_intersect_level_set({Set(Z)}, guard);
+        int inside = 0;
+        bool held = true;
+        for (int s = 0; s < 2000; ++s) {
+            const double a = 6.2831853 * s / 2000.0;
+            const Tensor p = vec({std::cos(a), std::sin(a)});
+            if (Z.contains(p, "exact", 0.0).all()) {
+                ++inside;
+                held = held && hit.has_value() && (*hit)->interval().contains(p, 1e-9);
+            }
+        }
+        check(held, b + ": the enclosure holds the circle points of the set");
+        // a set with a point on the circle has an enclosure
+        check(inside == 0 || hit.has_value(), b + ": a set that meets the circle has an enclosure");
+        met += inside > 0;
+    }
+    check(met > 5 && met < 30, b + ": some sets meet the circle and some do not");
+}
+
 /// A guard of inequalities cannot tighten the interval of a set (equalities only): that refusal is
 /// caught and the interval stays as it is, so the error is the intersection's own.
 void an_inequality_guard_is_refused_by_the_intersection(const std::string &b) {
@@ -197,6 +232,7 @@ int main() {
         the_flow_decides(b);
         the_flow_bound_on_a_hyperplane(b);
         the_enclosure_is_around_the_circle(b);
+        the_enclosure_holds_the_points_on_the_circle(b);
         an_inequality_guard_is_refused_by_the_intersection(b);
     });
     construction();
