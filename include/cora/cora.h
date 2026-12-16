@@ -66,6 +66,7 @@
 #include "cora/global/oracle/polytope_programs.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/scalars.h"
+#include "cora/global/oracle/sparse_matrix.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
