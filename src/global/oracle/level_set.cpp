@@ -17,6 +17,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace cora::lean {
@@ -55,7 +56,12 @@ LevelSetIntersectOut level_set_intersect(const LevelSetIntersectIn &in) {
         out.G = r.get<Tensor>("G").gather();
         out.GI = r.get<Tensor>("GI").gather();
         for (const std::vector<int64_t> &e : r.get<std::vector<std::vector<int64_t>>>("E")) {
-            out.E.emplace_back(e.begin(), e.end());
+            std::vector<int> row;
+            row.reserve(e.size());
+            for (const int64_t v : e) {
+                row.push_back(static_cast<int>(v));
+            }
+            out.E.push_back(std::move(row));
         }
     }
     return out;

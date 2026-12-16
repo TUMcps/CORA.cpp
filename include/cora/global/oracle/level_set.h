@@ -32,21 +32,47 @@ namespace cora::lean {
 
 /// The inputs of levelSet.intersect: the values of the level set's function given.
 struct LevelSetIntersectIn {
+    /// Whether the set is a single point (all generators summed onto the center).
     bool point = false;
-    /// The set's center (n) and dependent generators (h, n), and f at its point.
-    cora::Tensor c0, gens;
-    double g = 0, tol = 0;
+    /// The set's center (n).
+    cora::Tensor c0;
+    /// The set's dependent generators (h, n).
+    cora::Tensor gens;
+    /// f at the point, when the set is one.
+    double g = 0;
+    /// The tolerance of the comparison with zero.
+    double tol = 0;
     /// The box contracted to the level set, none if empty.
     std::optional<std::pair<cora::Tensor, cora::Tensor>> box;
-    /// f, its gradient (n) and Hessian (n, n) at the center; the third derivatives (n * n, n).
+    /// f at the center of the box.
     double f = 0;
-    cora::Tensor grad, hess, third_lo, third_hi;
+    /// The gradient of f at the center of the box (n).
+    cora::Tensor grad;
+    /// The Hessian of f at the center of the box (n, n).
+    cora::Tensor hess;
+    /// The lower bounds of the third derivatives over the box (n * n, n).
+    cora::Tensor third_lo;
+    /// The upper bounds of the third derivatives over the box (n * n, n).
+    cora::Tensor third_hi;
 };
 
 /// The result: empty, the box, or the polynomial zonotope.
 struct LevelSetIntersectOut {
-    bool empty = false, is_box = false;
-    cora::Tensor lo, hi, c, G, GI;
+    /// Whether the intersection is empty.
+    bool empty = false;
+    /// Whether the result is the box lo, hi.
+    bool is_box = false;
+    /// The box's lower bounds (n).
+    cora::Tensor lo;
+    /// The box's upper bounds (n).
+    cora::Tensor hi;
+    /// The polynomial zonotope's center (n).
+    cora::Tensor c;
+    /// Its dependent generators (h, n).
+    cora::Tensor G;
+    /// Its independent generators (q, n).
+    cora::Tensor GI;
+    /// Its exponent matrix, row by row.
     std::vector<std::vector<int>> E;
 };
 

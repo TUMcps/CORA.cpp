@@ -67,10 +67,23 @@ class NeurNetContrSys {
 /// The verdict of verify: the violating run (sample, step) if any, the verdict (neither: unknown),
 /// the counts, and the boxes (lo, hi) of the pieces, of the verified leaves and the cut dimensions.
 struct ClosedLoopVerifyRun {
+    /// The violating run (sample, step), empty if none.
     std::vector<int64_t> violation;
-    bool falsified = false, verified = false;
-    int64_t reached = 0, verified_pieces = 0, max_splits = 0;
-    std::vector<std::pair<cora::Tensor, cora::Tensor>> pieces, leaves;
+    /// Whether verify falsified the specification.
+    bool falsified = false;
+    /// Whether verify verified it (neither: unknown).
+    bool verified = false;
+    /// The number of pieces reached.
+    int64_t reached = 0;
+    /// The number of pieces verified.
+    int64_t verified_pieces = 0;
+    /// The most splits of a piece.
+    int64_t max_splits = 0;
+    /// The boxes (lo, hi) of the pieces, in the order they are reached.
+    std::vector<std::pair<cora::Tensor, cora::Tensor>> pieces;
+    /// The boxes (lo, hi) of the verified leaves.
+    std::vector<std::pair<cora::Tensor, cora::Tensor>> leaves;
+    /// The dimension each split cuts.
     std::vector<int64_t> cuts;
 };
 
