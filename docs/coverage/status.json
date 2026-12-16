@@ -532,7 +532,7 @@
   "contSet/polyZonotope/dim": "oracle",
   "contSet/polyZonotope/display": "ported",
   "contSet/polyZonotope/ellipsoid": "property",
-  "contSet/polyZonotope/empty": "ported",
+  "contSet/polyZonotope/empty": "property",
   "contSet/polyZonotope/enclose": "oracle",
   "contSet/polyZonotope/exactPlus": "oracle",
   "contSet/polyZonotope/fhandle": "property",
