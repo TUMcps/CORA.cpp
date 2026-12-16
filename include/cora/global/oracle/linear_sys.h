@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -26,6 +26,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
@@ -361,6 +362,29 @@ class LinearSys {
     Tensor A_;
     std::optional<Tensor> B_, C_;
 };
+
+
+// The error bookkeeping of the adaptive algorithm -------------------------------------------------
+
+/// The replay of `linearSys.linErrorBound`, in the op's wire form.
+struct LinErrorBoundReplay {
+    /// Whether the replay ended in CORA's error.
+    bool failed = false;
+    /// Each event's output, null for none.
+    std::vector<Json> outputs;
+    /// The state after the last event.
+    Json state;
+};
+
+/// CORALean's LinearSys.linErrorBoundFloat on the events, from LinearSys.linErrorBoundInitFloat of
+/// emax and t_final; the events and scalars are the op's JSON (lin_error_bound_scalar).
+LinErrorBoundReplay lin_error_bound(double emax, double t_final, const Json &events);
+
+/// A scalar of `linearSys.linErrorBound`: null for NaN, "inf" or "-inf", else exact.
+Json lin_error_bound_scalar(double x);
+
+/// The double of a scalar of `linearSys.linErrorBound`.
+double lin_error_bound_value(const Json &j);
 
 } // namespace cora::lean
 
