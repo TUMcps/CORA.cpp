@@ -23,6 +23,10 @@
 // CORA: contDynamics/@linParamSys/private/priv_inputTie.m
 // CORA: contDynamics/@linParamSys/private/priv_mappingMatrix.m
 // CORA: contDynamics/@linParamSys/private/priv_tie.m
+// PROPERTY: contDynamics/@linParamSys/private/priv_inputSolution.m
+// PROPERTY: contDynamics/@linParamSys/private/priv_inputTie.m
+// PROPERTY: contDynamics/@linParamSys/private/priv_mappingMatrix.m
+// PROPERTY: contDynamics/@linParamSys/private/priv_tie.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
