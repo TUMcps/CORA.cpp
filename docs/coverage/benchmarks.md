@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2591 of 3196 rows (81.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2602 of 3196 rows (81.4%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,8 +22,8 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 5594 | 740 | 0 | 0 | 0 | 340 |
-| NLN | 12 | 6802 | 5325 | 1477 | 0 | 0 | 0 | 525 |
+| AFF | 47 | 6334 | 5735 | 599 | 0 | 0 | 0 | 340 |
+| NLN | 12 | 6802 | 5467 | 1335 | 0 | 0 | 0 | 525 |
 | AINNCS | 26 | 2590 | 2136 | 454 | 0 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2269 | 203 | 0 | 0 | 0 | 86 |
 
@@ -54,7 +54,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ACC-safe-distance | 81 | 53 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 45/56 |
 | Airplane-continuous | 81 | 53 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 45/56 |
 | Attitude_Control-avoid | 82 | 50 | 13 | 17 | 2 | 0 | 0 | 19 | 11 | 41/52 |
-| BRKDC01 | 28 | 10 | 8 | 9 | 1 | 0 | 0 | 7 | 5 | 10/16 |
+| BRKDC01 | 28 | 11 | 7 | 9 | 1 | 0 | 0 | 7 | 5 | 11/16 |
 | BRKNC01 | 83 | 46 | 17 | 19 | 1 | 0 | 0 | 12 | 12 | 44/59 |
 | BRKNP01 | 62 | 36 | 9 | 16 | 1 | 0 | 0 | 10 | 11 | 34/41 |
 | CBC01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
@@ -81,7 +81,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | GRBX02 | 85 | 48 | 17 | 19 | 1 | 0 | 0 | 12 | 12 | 46/61 |
 | HEAT01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | HEAT02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
-| HEAT03 | 41 | 18 | 14 | 8 | 1 | 0 | 0 | 6 | 5 | 18/30 |
+| HEAT03 | 41 | 22 | 10 | 8 | 1 | 0 | 0 | 6 | 5 | 22/30 |
 | HEAT04 | not measured: failed or over 3600 s | | | | | | | | | |
 | ISSC01_ISS02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | ISSC01_ISU02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
@@ -96,8 +96,8 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | NAV-standard | 91 | 59 | 13 | 17 | 2 | 0 | 0 | 19 | 11 | 50/61 |
 | PLAA01_BND42 | 51 | 29 | 10 | 11 | 1 | 0 | 0 | 9 | 6 | 28/36 |
 | PLAA01_BND50 | 51 | 29 | 10 | 11 | 1 | 0 | 0 | 9 | 6 | 28/36 |
-| PLAD01_BND30 | 38 | 18 | 10 | 9 | 1 | 0 | 0 | 7 | 5 | 18/26 |
-| PLAD01_BND42 | 38 | 18 | 10 | 9 | 1 | 0 | 0 | 7 | 5 | 18/26 |
+| PLAD01_BND30 | 38 | 19 | 9 | 9 | 1 | 0 | 0 | 7 | 5 | 19/26 |
+| PLAD01_BND42 | 38 | 19 | 9 | 9 | 1 | 0 | 0 | 7 | 5 | 19/26 |
 | PLAN01 | 68 | 43 | 13 | 11 | 1 | 0 | 0 | 9 | 6 | 42/53 |
 | QUAD-reach | 91 | 63 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 55/66 |
 | RAND01 | 27 | 18 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 16/16 |
@@ -128,7 +128,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | TORA-reach-tanh | 81 | 53 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 45/56 |
 | TORA-remain | 103 | 70 | 15 | 17 | 1 | 0 | 0 | 17 | 11 | 62/75 |
 | TRAF22 | 42 | 27 | 3 | 11 | 1 | 0 | 0 | 10 | 5 | 26/27 |
-| TSPS25 | 59 | 31 | 15 | 12 | 1 | 0 | 0 | 9 | 6 | 31/44 |
+| TSPS25 | 59 | 35 | 11 | 12 | 1 | 0 | 0 | 9 | 6 | 35/44 |
 | Unicycle-reach | 73 | 45 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 37/48 |
 | Unicycle-reach-disturbance | 73 | 45 | 13 | 14 | 1 | 0 | 0 | 15 | 10 | 37/48 |
 | VCAS-middle-19.5 | 34 | 26 | 1 | 7 | 0 | 0 | 0 | 7 | 6 | 21/21 |
@@ -179,7 +179,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/linParamSys/priv_tie` | property | - | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
 | `contDynamics/linearSys/priv_reach_decomp` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/priv_reach_fromStart` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
-| `contDynamics/linearSys/priv_reach_krylov` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/reach` | property | float | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contSet/zonotope/priv_reducePCA` | property | - | 3 | CVDP23, LOVO25, LOVO25-script |
 | `others/matZonotope/expmOneParam` | property | bound | 3 | BRKNP01, PLAA01_BND42, PLAA01_BND50 |
@@ -204,17 +203,10 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `specification/syntaxTree/tan` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/times` | property | float | 2 | LOVO25, LOVO25-script |
 | `contDynamics/contDynamics/priv_precompStatError` | property | - | 1 | CVDP23 |
-| `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_initReach_Krylov` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_inputSolution_Krylov` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_krylov_R_uTrans` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` | property | - | 1 | HEAT03 |
 | `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
-| `contDynamics/nonlinDASys/initReach` | property | proved | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/linReach` | property | proved | 1 | TSPS25 |
-| `contDynamics/nonlinDASys/post` | property | float | 1 | TSPS25 |
-| `contDynamics/nonlinDASys/priv_linError_mixed_noInt` | property | - | 1 | TSPS25 |
-| `contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp` | property | - | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/priv_linearize` | property | - | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/steadyState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinearSys/priv_precompStatError_adaptive` | property | - | 1 | LALO20_W01 |
@@ -492,9 +484,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>BRKDC01: 10/16</summary>
+<details><summary>BRKDC01: 11/16</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -648,9 +640,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>HEAT03: 18/30</summary>
+<details><summary>HEAT03: 22/30</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` (property), `contDynamics/linearSys/priv_initReach_Krylov` (property), `contDynamics/linearSys/priv_inputSolution_Krylov` (property), `contDynamics/linearSys/priv_krylov_R_uTrans` (property), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_inputSolution_Krylov` (property), `contDynamics/linearSys/priv_krylov_R_uTrans` (property), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -732,15 +724,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>PLAD01_BND30: 18/26</summary>
+<details><summary>PLAD01_BND30: 19/26</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>PLAD01_BND42: 18/26</summary>
+<details><summary>PLAD01_BND42: 19/26</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/reach` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -918,9 +910,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>TSPS25: 31/44</summary>
+<details><summary>TSPS25: 35/44</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/nonlinDASys/consistentInitialState` (property), `contDynamics/nonlinDASys/initReach` (property), `contDynamics/nonlinDASys/linReach` (property), `contDynamics/nonlinDASys/nonlinDASys` (ported), `contDynamics/nonlinDASys/post` (property), `contDynamics/nonlinDASys/priv_linError_mixed_noInt` (property), `contDynamics/nonlinDASys/priv_linError_mixed_noInt_comp` (property), `contDynamics/nonlinDASys/priv_linearize` (property), `contDynamics/nonlinDASys/steadyState` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_zonotopeContainment_pointContainment` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/contains` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/nonlinDASys/consistentInitialState` (property), `contDynamics/nonlinDASys/linReach` (property), `contDynamics/nonlinDASys/nonlinDASys` (ported), `contDynamics/nonlinDASys/priv_linearize` (property), `contDynamics/nonlinDASys/steadyState` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_zonotopeContainment_pointContainment` (property), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/contains` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

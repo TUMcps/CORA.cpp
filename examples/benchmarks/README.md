@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2591 of 3196 rows (81.1%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2602 of 3196 rows (81.4%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -123,7 +123,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HEAT01 | 1 | 1 | 0.0365 | 7/7 bit-exact, 0 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
 | HEAT02 | 1 | 1 | 1.93 | 7/7 bit-exact, 0 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
-| HEAT03 | 1 | 1 | 3.14 | 18/30 bit-exact, 12 property | - | 21.8 | 21.8 (CORA) | 6.94 |
+| HEAT03 | 1 | 1 | 3.14 | 22/30 bit-exact, 8 property | - | 21.8 | 21.8 (CORA) | 6.94 |
 | HEAT04 | 1 | 1 | 637 | 17/18 bit-exact, 0 property | - | 1193 | 1193 (CORA) [d] | 1.87 |
 | CBC01 | 1 | 1 | 0.0683 | 7/7 bit-exact, 0 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
 | CBC02 | 1 | 1 | 1.14 | 7/7 bit-exact, 0 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |
@@ -162,12 +162,12 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | DTN06 | 1 | 1 | 98.9 | 33/46 bit-exact, 13 property | - | 227 | 227 (CORA) [a] | 2.30 |
 | PLAA01_BND42 | 1 | 1 | 15.7 | 28/36 bit-exact, 8 property | - | 25.02 | 25.02 (CORA) | 1.60 |
 | PLAA01_BND50 | 1 | 1 | 3.02 | 28/36 bit-exact, 8 property | - | 7.77 | 7.77 (CORA) | 2.58 |
-| PLAD01_BND30 | 1 | 1 | 0.144 | 18/26 bit-exact, 8 property | - | 4.03 | 4.03 (CORA) | 28.1 |
-| PLAD01_BND42 | 1 | 1 | 0.0273 | 18/26 bit-exact, 8 property | - | 3.07 | 0.05 (JuliaReach) | 1.83 |
+| PLAD01_BND30 | 1 | 1 | 0.144 | 19/26 bit-exact, 7 property | - | 4.03 | 4.03 (CORA) | 28.1 |
+| PLAD01_BND42 | 1 | 1 | 0.0273 | 19/26 bit-exact, 7 property | - | 3.07 | 0.05 (JuliaReach) | 1.83 |
 | PLAN01 | 1 (script: 0) | 1 | 52.2 | 42/53 bit-exact, 11 property | 173 | 162 | - | - |
 | GRBX01 | 1 | 1 | 0.0688 [b] | 46/61 bit-exact, 15 property | - | 2.28 | 2.28 (CORA) | 33.1 |
 | GRBX02 | 1 | 1 | 0.0631 [b] | 46/61 bit-exact, 15 property | - | 2.44 | 2.44 (CORA) | 38.7 |
-| BRKDC01 | 1 | 1 | 0.0391 | 10/16 bit-exact, 6 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
+| BRKDC01 | 1 | 1 | 0.0391 | 11/16 bit-exact, 5 property | - | 22.66 | 0.1 (JuliaReach) | 2.56 |
 | BRKNC01 | 1 | 1 | 2.89 | 44/59 bit-exact, 15 property | - | 32.07 | 0.17 (JuliaReach) | 0.0589 |
 | BRKNP01 | 1 (script: 0) | 0 (reach_set_explosion) | 0.000605 | 34/41 bit-exact, 7 property | 438 | 52.2 | 16.99 (JuliaReach) | - |
 | BRKNC01-sampled | 1 | 1 | 0.0259 | - | 16.4 | 32.07 | 0.17 (JuliaReach) | 6.55 |
@@ -397,7 +397,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | LALO20 W001 | 1 | 1 | 1.64 | 20/20 bit-exact, 0 property | 12.3 | 9.3 | 9.3 (CORA) [c] | 5.68 |
 | LALO20 W005 | 1 | 1 | 9.75 | 20/20 bit-exact, 0 property | 21.9 | 17 | 17 (CORA) [c] | 1.74 |
 | LALO20 W01 | 1 | 1 | 253 | 26/27 bit-exact, 1 property | 208 | 248 | 248 (CORA) [c] | 0.981 |
-| TSPS25 | 1 | 1 | 55.6 | 31/44 bit-exact, 13 property | 312 | 299 | 299 (CORA) | 5.38 |
+| TSPS25 | 1 | 1 | 55.6 | 35/44 bit-exact, 9 property | 312 | 299 | 299 (CORA) | 5.38 |
 | LOVO25 | 1 | 1 [e] | 4.04 | 61/81 bit-exact, 20 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
@@ -871,7 +871,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | ACC-safe-distance | 45/56 | 11 | 25 |
 | Airplane-continuous | 45/56 | 11 | 25 |
 | Attitude_Control-avoid | 41/52 | 11 | 30 |
-| BRKDC01 | 10/16 | 6 | 12 |
+| BRKDC01 | 11/16 | 5 | 12 |
 | BRKNC01 | 44/59 | 15 | 24 |
 | BRKNP01 | 34/41 | 7 | 21 |
 | CBC01 | 7/7 | 0 | 10 |
@@ -898,7 +898,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | GRBX02 | 46/61 | 15 | 24 |
 | HEAT01 | 7/7 | 0 | 10 |
 | HEAT02 | 7/7 | 0 | 10 |
-| HEAT03 | 18/30 | 12 | 11 |
+| HEAT03 | 22/30 | 8 | 11 |
 | HEAT04 | - | not measured | - |
 | ISSC01_ISS02 | 7/7 | 0 | 10 |
 | ISSC01_ISU02 | 7/7 | 0 | 10 |
@@ -913,8 +913,8 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | NAV-standard | 50/61 | 11 | 30 |
 | PLAA01_BND42 | 28/36 | 8 | 15 |
 | PLAA01_BND50 | 28/36 | 8 | 15 |
-| PLAD01_BND30 | 18/26 | 8 | 12 |
-| PLAD01_BND42 | 18/26 | 8 | 12 |
+| PLAD01_BND30 | 19/26 | 7 | 12 |
+| PLAD01_BND42 | 19/26 | 7 | 12 |
 | PLAN01 | 42/53 | 11 | 15 |
 | QUAD-reach | 55/66 | 11 | 25 |
 | RAND01 | 16/16 | 0 | 11 |
@@ -945,7 +945,7 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | TORA-reach-tanh | 45/56 | 11 | 25 |
 | TORA-remain | 62/75 | 13 | 28 |
 | TRAF22 | 26/27 | 1 | 15 |
-| TSPS25 | 31/44 | 13 | 15 |
+| TSPS25 | 35/44 | 9 | 15 |
 | Unicycle-reach | 37/48 | 11 | 25 |
 | Unicycle-reach-disturbance | 37/48 | 11 | 25 |
 | VCAS-middle-19.5 | 21/21 | 0 | 13 |
