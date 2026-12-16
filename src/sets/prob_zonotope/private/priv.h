@@ -19,14 +19,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "sets/con_zonotope/private/priv_finite.h" // priv_finite, shared with ConZonotope
 
 namespace cora::sets {
 
 /// Raises Error::wrong_value unless the m of an m-sigma bound is finite and nonnegative.
 void priv_check_m(double m);
-
-/// Whether every entry of t is finite (true for a tensor without entries).
-bool priv_finite(const Tensor &t);
 
 /// The peak 1 / sqrt((2 pi)^n det(Sigma)) of the Gaussian density of the covariance Sigma (n, n),
 /// det(Sigma) the product of its eigenvalues; inf for a singular covariance.
