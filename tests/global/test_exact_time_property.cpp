@@ -31,6 +31,8 @@ using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
+// the reference is 128-bit integer arithmetic, which MSVC lacks: there the test checks nothing
+#if defined(__SIZEOF_INT128__)
 namespace {
 
 using Wide = __int128;
@@ -117,14 +119,17 @@ void doubles_come_back(Rng &rng) {
 }
 
 } // namespace
+#endif
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+#if defined(__SIZEOF_INT128__)
     Rng rng(32);
     arithmetic(rng);
     doubles_come_back(rng);
+#endif
     return test::finish("exact_time property");
 }
 
