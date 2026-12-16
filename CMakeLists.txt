@@ -183,6 +183,8 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_defect.cpp"
                               "${CMAKE_SOURCE_DIR}/src/dynamics/hybrid_automaton/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the dense simplex pivots and prices as CORALean's linprogFloat: every product and sum rounded
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/linprog.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too

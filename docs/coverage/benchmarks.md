@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 4435 | 1518 | 381 | 0 | 0 | 340 |
-| NLN | 12 | 6802 | 3984 | 2512 | 306 | 0 | 0 | 525 |
-| AINNCS | 26 | 2590 | 1568 | 946 | 76 | 0 | 0 | 312 |
+| AFF | 47 | 6334 | 4615 | 1338 | 381 | 0 | 0 | 340 |
+| NLN | 12 | 6802 | 4176 | 2320 | 306 | 0 | 0 | 525 |
+| AINNCS | 26 | 2590 | 1740 | 774 | 76 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2041 | 431 | 0 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
@@ -452,7 +452,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/float_primitives` (property): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
 - `coracpp/global/lin_error_bound` (oracle): 4 instances
-- `coracpp/global/linprog` (property): 46 instances
+- `coracpp/global/linprog` (oracle): 46 instances
 - `coracpp/global/sparse_matrix` (property): 5 instances
 - `coracpp/global/taylor_lin_sys` (property): 15 instances
 - `coracpp/global/trajectory` (property): 19 instances

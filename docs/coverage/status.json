@@ -2063,7 +2063,7 @@
   "coracpp/global/float_primitives": "property",
   "coracpp/global/gram_schmidt": "property",
   "coracpp/global/lin_error_bound": "oracle",
-  "coracpp/global/linprog": "property",
+  "coracpp/global/linprog": "oracle",
   "coracpp/global/sparse_matrix": "property",
   "coracpp/global/taylor_lin_sys": "property",
   "coracpp/global/trajectory": "property",
