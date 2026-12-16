@@ -86,7 +86,14 @@ CORA_FOLDER("sets/zono_bundle", "ZonoBundle")
 CORA_FOLDER("sets/zonotope", "Zonotope")
 // specification
 CORA_FOLDER("specification", "Specification")
+CORA_FOLDER("specification/atomic_proposition", "AtomicProposition")
+CORA_FOLDER("specification/finite_kleene_signal_builder", "FiniteKleeneSignalBuilder")
+CORA_FOLDER("specification/finite_signal", "FiniteSignal")
+CORA_FOLDER("specification/four_valued", "FourValued")
+CORA_FOLDER("specification/kleene", "Kleene")
+CORA_FOLDER("specification/point_segment_signal", "PointSegmentSignal")
 CORA_FOLDER("specification/stl", "Stl")
 CORA_FOLDER("specification/stl_interval", "StlInterval")
+CORA_FOLDER("specification/tentative_kleene_signal", "TentativeKleeneSignal")
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

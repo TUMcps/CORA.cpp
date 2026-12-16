@@ -1086,3 +1086,24 @@ The rows that stay oracle debt, with CORALean's reasons:
 `pyramid` and `generators` have real definitions and theorems (`PyramidOuter`, `PyramidNotGeProb`)
 but no float definition; `enclosingProbability`, `randPoint_`, `generateRandom` and `display` are
 out of scope in CORALean.
+
+## Logic signals and atomic propositions (PR "spec-signals", #598)
+
+The oracle serves no signal operation, so these rows are tested by properties (seeded random
+signals on the grid of halves, the semantics checked at the eighths) and CORA's unit-test values.
+A signal is `{"timePoints", "values"}` (point-segment, values per point and interval after it,
+`0/1`, Kleene `0..2`, four-valued `0..3` in CORA's codes) or `{"time", "value"}` (finite); an
+interval is `{"lb","ub","lc","rc"}`. All definitions are under `src/CORALean/Specification/`.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `kleene.{and,or,not,fromBool}` | `Kleene.and` (`Kleene/Operations/And.lean`), `Kleene.or` (`Or.lean`), `Kleene.not`, `Kleene.fromBool` (`Basic.lean`) | `a`, `b` | `value` |
+| `fourValued.{and,or,not,fromBool,fromKleene}` | `FourValued.and` (`FourValued/Operations/And.lean`), `FourValued.or` (`Or.lean`), `FourValued.not` (`Not.lean`), `FourValued.fromBool`, `FourValued.fromKleene` (`Basic.lean`) | `a`, `b` | `value` |
+| `pointSegmentSignal.{at,indicator,set,combine,findIntervals,findLast,allTrue,anyTrue,cutAtFirstFallingEdge}` | `PointSegmentSignal.at`, `.indicator`, `.set`, `.combine`, `.findIntervals`, `.findLast`, `.allTrue`, `.anyTrue`, `.cutAtFirstFallingEdge` (`PointSegmentSignal/Operations/<Name>.lean`), `.not`, `.eq` (`Basic.lean`) | `sig`, the interval, `value` or the operation by name (`and`, `or`, `xor`) and `sigs` | `sig`, `intervals`, `value`, or `time` and `closed` |
+| `pointSegmentSignal.until` | `PointSegmentSignal.until` (`Until.lean`), the float form `PointSegmentSignal.untilFloat` (`UntilFloat.lean`, inward rounding: bit-exact only where the shifts are exact) | `lhs`, `interval`, `rhs` | `sig` |
+| `kleeneSignal.{at,indicator,set,not,and_,or_,combine,findIntervals,fromBoolSignal,toBoolSignal,until}` | `KleeneSignal.at`, `.indicator`, `.set`, `.not`, `.fromBoolSignal`, `.eq` (`KleeneSignal/Operations/Basic.lean`), `.and_`, `.or_`, `.combine`, `.findIntervals`, `.toBoolSignal`, `.until`/`.untilFloat` (`<Name>.lean`) | as above, `mapUnknownTo` | `sig`, `intervals`, `value` |
+| `fourValuedSignal.{at,indicator,uniformSignal,set,not,and_,or_,combine,findIntervals,fromKleeneSignal,toKleeneSignal,merge,conclusiveInterval,until}` | `FourValuedSignal.at`, `.indicator`, `.uniformSignal`, `.set`, `.not`, `.fromKleeneSignal`, `.eq` (`FourValuedSignal/Operations/Basic.lean`), `.and_`, `.or_`, `.combine`, `.findIntervals`, `.toKleeneSignal`, `.merge`, `.conclusiveInterval`, `.until`/`.untilFloat` (`<Name>.lean`) | as above, `ignore`, `mapInconclusiveTo` | `sig`, `intervals`, `interval`, `value` |
+| `finiteSignal.{mk,at,combine,cutoff,findIntervals,indicator,max,set,until}` | `FiniteSignal.mk` (`FiniteSignal/Operations/Mk.lean`), `.at`, `.combine`, `.cutoff`, `.findIntervals`, `.indicator`, `.max`, `.set?` (`<Name>.lean`), `.until?` (`Until.lean`, Boolean) and `.untilFloat` (`UntilFloat.lean`) | `time`, `value`, the interval, `dur`, the operation by name, `low`, `up` | `sig`, `intervals`, `value` |
+| `tentativeKleeneSignal.{emptySignal,observe,setInvalid,getInterval}` | `TentativeKleeneSignal.emptySignal`, `.setInvalid` (`TentativeKleeneSignal/Operations/Basic.lean`), `.observe`, `.getInterval`, `.toFourValued` (`<Name>.lean`) | `canBeTrue`, `canBeFalse`, the interval, `value` | `canBeTrue`, `canBeFalse` or `sig` |
+| `finiteKleeneSignalBuilder.{mk,setPossiblyTrue,setPossiblyFalse,kleeneSignal}` | `FiniteKleeneSignalBuilder.mk`, `.setPossiblyTrue`, `.setPossiblyFalse`, `.kleeneSignal` (`FiniteKleeneSignalBuilder/Operations/<Name>.lean`) | `dur`, the intervals marked true and false, in order | `sig` |
+| `atomicProposition.{containsLoc,evaluatePoint,canBeTrue,canBeFalse}` | `AtomicProposition.containsLoc` (`AtomicProposition/Operations/Basic.lean`), `.evaluatePoint`, `.canBeTrue`, `.canBeFalse` (`<Name>.lean`) | the set (zonotope, polytope), `dims`, `locs`, `x` or `S`, `loc` | `value` |

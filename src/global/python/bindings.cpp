@@ -96,9 +96,12 @@ PYBIND11_MODULE(_cora, m) {
 #endif
     bind_verify(m);
     bind_plot(m);
+    // the specifications, their logics and signals
     bind_specification(m);
     bind_stl_interval(m);
     bind_stl(m);
+    bind_signals(m);
+    bind_atomic_proposition(m);
     bind_hybrid(m);
     // the oracle and the other modules
     bind_lean(m);

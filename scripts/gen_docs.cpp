@@ -148,8 +148,8 @@ std::string replace_all(std::string s, const std::string &from, const std::strin
     return s;
 }
 
-// The namespaces that the names of help keep (lean.Zonotope, mcp.Server); a module's are left out.
-const char *const kKeptNamespaces[] = {"lean", "mcp"};
+// The namespaces that help names keep (lean.Zonotope, kleene.from_bool); a module's are left out.
+const char *const kKeptNamespaces[] = {"lean", "mcp", "kleene", "four_valued"};
 
 // A qualified name with the kept namespaces dotted: lean::Vertices -> lean.Vertices.
 std::string dotted_namespaces(std::string s) {
@@ -661,8 +661,9 @@ class Scanner {
             }
             const bool kept = std::find(std::begin(kKeptNamespaces), std::end(kKeptNamespaces),
                                         last) != std::end(kKeptNamespaces);
-            // mcp's functions keep it (mcp.serve); the oracle's are bare (dtype), as bound
-            Scope inner{'n', "", kept ? last + "::" : "", last == "mcp" ? "mcp::" : "", true};
+            // mcp's and the truth values' functions keep it; the oracle's are bare, as bound
+            const bool keeps_functions = last == "mcp" || last == "kleene" || last == "four_valued";
+            Scope inner{'n', "", kept ? last + "::" : "", keeps_functions ? last + "::" : "", true};
             pos_ = st.end + 1;
             scan_scope(inner);
             ++pos_; // the }
