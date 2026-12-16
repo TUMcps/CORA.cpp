@@ -70,6 +70,9 @@ Stl aux_push(const Stl &phi, bool neg) {
         return aux_push(phi.lhs(), neg).next(phi.from());
     case StlKind::comparison:
         return neg ? Stl::compare(stl_cmp_negate(phi.cmp()), phi.expr_lhs(), phi.expr_rhs()) : phi;
+    // a proposition has no negated form: the negation stays on it
+    case StlKind::proposition:
+        return neg ? phi.not_() : phi;
     case StlKind::true_:
         return Stl(!neg);
     case StlKind::false_:

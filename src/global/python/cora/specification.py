@@ -5,7 +5,9 @@
 `Kleene` and `FourValued` are three- and four-valued truth values, `PointSegmentSignal`,
 `KleeneSignal`, `FourValuedSignal`, `FiniteSignal` and `FiniteKleeneSignal` signals of them,
 `TentativeKleeneSignal` and `FiniteKleeneSignalBuilder` collect observations of a value, and
-`AtomicProposition` is a set of states in some locations.
+`AtomicProposition` is a set of states in some locations. `ReachSetAnalyzer`,
+`TrajectoryAnalyzer` and `OnlineReachSetAnalyzer` (with its `OnlineAnalyzerNode`s) give the signals
+of propositions on reachable sets and simulations, and `Rtl` is reachset temporal logic.
 
     from cora.specification import Specification
 
@@ -15,7 +17,7 @@
 See also: cora.dynamics, cora.sets
 """
 
-# Authors:       Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       07-December-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -31,19 +33,28 @@ from ._cora import (
                     FourValuedSignal,
                     Kleene,
                     KleeneSignal,
+                    OnlineAnalyzerNode,
+                    OnlineNodeType,
+                    OnlineReachSetAnalyzer,
                     PointSegmentSignal,
+                    ReachSetAnalyzer,
+                    Rtl,
+                    RtlKind,
                     Specification,
                     Stl,
                     StlExpr,
                     StlInterval,
                     TentativeKleeneSignal,
+                    TrajectoryAnalyzer,
 )
 from ._home import adopt
 
 
 __all__ = ["AtomicProposition", "FiniteKleeneSignal", "FiniteKleeneSignalBuilder", "FiniteSignal",
-           "FourValued", "FourValuedSignal", "Kleene", "KleeneSignal", "PointSegmentSignal",
-           "Specification", "Stl", "StlExpr", "StlInterval", "TentativeKleeneSignal"]
+           "FourValued", "FourValuedSignal", "Kleene", "KleeneSignal", "OnlineAnalyzerNode",
+           "OnlineNodeType", "OnlineReachSetAnalyzer", "PointSegmentSignal", "ReachSetAnalyzer",
+           "Rtl", "RtlKind", "Specification", "Stl", "StlExpr", "StlInterval",
+           "TentativeKleeneSignal", "TrajectoryAnalyzer"]
 
 adopt(__name__)
 

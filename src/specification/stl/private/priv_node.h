@@ -11,6 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/specification/atomic_proposition.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 
@@ -31,8 +32,8 @@ struct StlExpr::Node {
     std::shared_ptr<const Node> l, r;
 };
 
-/// The node of a formula: its kind, the comparison with its sides, the children, the window, and
-/// whether a temporal operator occurs below.
+/// The node of a formula: its kind, the comparison with its sides, the children, the window,
+/// whether a temporal operator occurs below, and the name and set of an atomic proposition.
 struct Stl::Node {
     StlKind kind = StlKind::true_;
     StlCmp op = StlCmp::lt;
@@ -41,6 +42,8 @@ struct Stl::Node {
     StlInterval interval;
     bool temporal = false;
     int64_t id = 0;
+    std::string name;
+    std::shared_ptr<const AtomicProposition> ap;
 };
 
 /// The access of the operations to the private nodes of the two classes.

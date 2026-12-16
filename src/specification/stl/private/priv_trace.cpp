@@ -71,7 +71,7 @@ void aux_expr_vars(const StlExpr &e, std::map<std::string, int64_t> &stems,
 void aux_formula_vars(const Stl &phi, std::map<std::string, int64_t> &stems,
                       std::vector<std::string> &plain) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) {
+    if (k == StlKind::true_ || k == StlKind::false_ || k == StlKind::proposition) {
         return;
     }
     if (k == StlKind::comparison) {

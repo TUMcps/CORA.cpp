@@ -13,6 +13,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
@@ -63,8 +64,9 @@ std::map<std::string, Set> small_sets() {
     sets.emplace("Capsule", Set(Capsule(vec({1.0, -1.0}), vec({1.0, 0.0}), 0.5)));
     sets.emplace("Polygon", Set(Polygon(Z)));
     sets.emplace("ConPolyZono", Set(ConPolyZono(Z)));
-    sets.emplace("LevelSet",
-                 Set(LevelSet(tensor::Expr::var(0) + tensor::Expr::var(1) - 1.0, 2, CompOp::le)));
+    // the unit disc around the origin, a level set of the first two states
+    const tensor::Expr x = tensor::Expr::var(0), y = tensor::Expr::var(1);
+    sets.emplace("LevelSet", Set(LevelSet(x * x + y * y - 1.0, 2, CompOp::le)));
     return sets;
 }
 

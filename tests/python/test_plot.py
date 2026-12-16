@@ -6,6 +6,9 @@
 # Last update:   11-December-2026
 # Reviewed:      ---
 
+# CORA authors: Tobias Ladner
+# CORA: specification/@specification/plot.m
+
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest

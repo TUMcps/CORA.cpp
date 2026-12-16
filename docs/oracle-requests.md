@@ -1235,3 +1235,28 @@ Needs the same oracle tag (`global.trajectory`).
 Whether an operation raises is compared, not its message. The constructor's checks of the array
 shapes are not modelled: no request breaks them. A NaN agrees up to its payload. `display` and
 `operator<<` print and are not compared. The hybrid locations are not part of the model.
+
+## Analyzers, RTL and STL model checking (PR "spec-analyzers", #598)
+
+The oracle serves none of these, so the rows are tested by properties (seeded random formulas and
+trajectories; the verdict on a reachable set of point sets is the verdict of the trace) and CORA's
+unit-test cases. A formula is the STL record of `Stl::to_string`; a reachable set is the JSON
+record of `ReachSet`; a signal as in the section above. All definitions are under
+`src/CORALean/Specification/`. CORALean has the parts of sampledTime and stl2rtl ([Roehm et al.
+2016], `STL/Operations/SampToCNF.lean`, `SampToFormula.lean`, `FormulaScale.lean`,
+`TreeCombineNext.lean`, `RTLFinally.lean`) but no row-level definition; the STL rows evalPredicates,
+masks, evaluateSignal, combineAtomicPropositions, consistentTimeStep, convert2set and
+modelCheckReachSet have none and are formalization requests as well.
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `rtl.{mk,and,or,next}` | `Rtl`, `Rtl.and?`, `Rtl.or?`, `Rtl.next?`/`Rtl.nextFloat?` (`Rtl/Operations/<Name>.lean`) | `phi` or `lhs`, `rhs`, `time` | the formula, or none |
+| `reachSetAnalyzer.{mk,analyzeTimeInterval,analyzeSingle,analyze,signals}` | `ReachSetAnalyzer.mk?`, `.analyzeTimeInterval`, `.analyzeSingle`, `.analyze`/`.analyzeTree`, `.signals` (`ReachSetAnalyzer/Operations/<Name>.lean`) | `aps` (name, set, locations), `dur`, `masks`, the reachable set | the Kleene signals by name |
+| `trajectoryAnalyzer.{mk,analyze}` | `TrajectoryAnalyzer.analyze` (`TrajectoryAnalyzer/Operations/Analyze.lean`) | `aps`, `dur`, `t`, `x`, `loc` | the Boolean signals by name |
+| `onlineAnalyzerNode.{mk,observeSet,propagate,setPropagated}` | `OnlineAnalyzerNode.mk?`, `.observeSet`/`.observeSetFloat`, `.propagate`/`.propagateFloat`, `.setPropagated`/`.setPropagatedFloat` | the node, the set, the interval, the location, the signals of the children | the node and the propagated interval |
+| `onlineReachSetAnalyzer.{mk,observeSet,forcePropagation,getVerdict}` | `OnlineReachSetAnalyzer.mk?`, `.observeSetFloat`, `.forcePropagationFloat`, `.getVerdict` | `phi`, `propFreq`, a list of observations (set, interval, location) | the verdict (`0..3`) |
+| `stl.{sampledTime,stl2rtl,evalPredicates,consistentTimeStep}` | parts only: `STL.Tree.combineNext`, `FormulaScale`, `SampToCNF`, `SampToFormula` | `phi`, `dt`, the predicate tables | the formula, or the RTL clauses |
+| `stl.{masks,evaluateSignal,combineAtomicPropositions,convert2set}` | none | `phi`, `dom`, `val`, the signals, `dur` | the masks, the signal, the formula, the set |
+| `stl.modelCheckReachSet` | none | `phi`, the reachable set, `method` | `true`/`false` |
+| `stl.{in,polytope2stl}` | `STL.Tree.polytope2stl` (`STL/Operations/TreePolytope2stl.lean`, with the equalities) | the set, the state names | the formula |
+| `levelSet.tightenDomain` (every syntax-tree node) | `SyntaxTree.backpropagationFloat` with `funHan<Op>Float` of every operation | `eq` (expression tree), `I` (interval) | the contracted interval, or none |

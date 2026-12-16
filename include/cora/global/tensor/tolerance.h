@@ -112,8 +112,10 @@ namespace numerics {
 inline constexpr double kStepCount = 1e-9;     ///< slack of ceil(T / dt - slack): 0.3 / 0.1 is 3
 inline constexpr double kTimeStepMatch = 1e-9; ///< adaptive reach: step sizes this close are one
 inline constexpr double kTimeRound = 1e-14;    ///< times this close are the same instant
-inline constexpr double kAtMaxStep = 1e-12;    ///< a step this close to the maximum is the maximum
-inline constexpr double kMinTimeStep = 1e-12;  ///< below this step size an adaptive pass gives up
+/// STL: a window bound this near a multiple of the step is that multiple.
+inline constexpr double kStepMultiple = 1e-10;
+inline constexpr double kAtMaxStep = 1e-12;   ///< a step this close to the maximum is the maximum
+inline constexpr double kMinTimeStep = 1e-12; ///< below this step size an adaptive pass gives up
 inline constexpr double kKrylovMinTimeStep = 1e-10; ///< Krylov verify: below this step it gives up
 inline constexpr double kKrylovError = 1e-10;       ///< Krylov: default tolerance of the bound
 inline constexpr double kTaylorStepMatch = 1e-10;   ///< step sizes this close share a cache entry
@@ -274,6 +276,8 @@ inline constexpr double kParallelRows = 1e-12;  ///< unit rows this close (per e
 inline constexpr double kRankDrop = 1e-12; ///< a pivot below this part of the largest entry is zero
 /// STL: a program value below this means that a polytope meets.
 inline constexpr double kStlPolytopeMeet = 1e-8;
+/// STL model checking by RTL: a reachable set this close to an unsafe set meets it (CORA: 1e-8).
+inline constexpr double kStlUnsafeMeet = 1e-8;
 inline constexpr double kTickSlack = 1e-9; ///< part of a step that the last tick may overshoot
 
 } // namespace numerics

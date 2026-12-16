@@ -85,7 +85,7 @@ int64_t aux_top(const StlExpr &e) {
 /// The largest variable index below a formula, -1 for none.
 int64_t aux_top(const Stl &phi) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) {
+    if (k == StlKind::true_ || k == StlKind::false_ || k == StlKind::proposition) {
         return -1;
     }
     if (k == StlKind::comparison) {
@@ -138,6 +138,8 @@ Json stl_json(const Stl &phi) {
         return aux_node("false", {});
     case StlKind::comparison:
         return aux_node(aux_cmp(phi.cmp()), {stl_json(phi.expr_lhs()), stl_json(phi.expr_rhs())});
+    case StlKind::proposition:
+        CORA_FAIL(Error::not_supported, "the oracle has no atomic propositions");
     case StlKind::not_:
         return aux_node("not", {stl_json(phi.lhs())});
     case StlKind::and_:

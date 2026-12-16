@@ -115,6 +115,11 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
     if (k == StlKind::false_) {
         return Bools(m, 0);
     }
+    // a trace has states, not the sets a proposition reads
+    if (k == StlKind::proposition) {
+        CORA_FAIL(Error::not_supported, "an atomic proposition is checked on reachable sets "
+                                        "(ReachSetAnalyzer), not on a trace");
+    }
     // a comparison reads both sides at every sample
     if (k == StlKind::comparison) {
         Bools res(m, 0);

@@ -4,20 +4,36 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/atomic_proposition.h"
+#include "cora/specification/finite_signal.h"
+#include "cora/specification/kleene.h"
+#include "cora/specification/rtl.h"
 #include "global/python/bindings/bindings.h"
 
+#include <map>
+#include <string>
 #include <vector>
 
 using namespace cora;
 using namespace cora::python;
 using namespace cora::specification;
+using cora::dynamics::ReachSet;
+using cora::sets::Polytope;
+using cora::sets::PolyZonotope;
+using cora::sets::Set;
+using cora::sets::Zonotope;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
@@ -57,6 +73,33 @@ auto aux_stl_model_check_trace(const Stl &phi, const py::object &x, const std::v
 /// Stl `robustness` for Python.
 auto aux_stl_robustness(const Stl &phi, const py::object &x, const std::vector<double> &t) {
     return phi.robustness(matrix_of(x, "the states"), t);
+}
+
+/// Stl `in` for Python: the set as a Python object.
+auto aux_stl_in(const std::vector<StlExpr> &x, const py::object &S) {
+    return Stl::in(x, set_of(S));
+}
+
+/// Stl `convert2set` for Python: the set as its Python class.
+py::object aux_stl_convert2set(const Stl &phi) { return object_of(phi.convert2set()); }
+
+/// Stl `sampled_time` for Python.
+auto aux_stl_sampled_time(const Stl &phi, double dt, bool nnf, const PredicateTable &time_int,
+                          const PredicateTable &time_point) {
+    return phi.sampled_time(dt, nnf ? StlNnf::given : StlNnf::compute, time_int, time_point);
+}
+
+/// Stl `model_check_reach_set` for Python, of one reachable set of class S.
+template <class S>
+bool aux_stl_model_check(const Stl &phi, const ReachSet<S> &R, const std::string &method) {
+    return phi.model_check_reach_set(R, method);
+}
+
+/// Stl `model_check_reach_set` for Python, of the branches of a hybrid automaton.
+template <class S>
+bool aux_stl_model_check_branches(const Stl &phi, const std::vector<ReachSet<S>> &R,
+                                  const std::string &method) {
+    return phi.model_check_reach_set(R, method);
 }
 
 } // namespace
@@ -135,6 +178,50 @@ void bind_stl(py::module_ &m) {
         .def("robustness", &aux_stl_robustness, py::arg("x"), py::arg("t"), docs::Stl_robustness)
         .def("is_predicate", &Stl::is_predicate, docs::Stl_is_predicate)
         .def("is_linear_predicate", &Stl::is_linear_predicate, docs::Stl_is_linear_predicate)
+        .def_static("proposition", &Stl::proposition, py::arg("name"), py::arg("ap"),
+                    docs::Stl_proposition)
+        .def_property_readonly("name", &Stl::name, docs::Stl_name)
+        .def_property_readonly("atomic_proposition", &Stl::atomic_proposition,
+                               docs::Stl_atomic_proposition)
+        .def_static("in_", &aux_stl_in, py::arg("x"), py::arg("S"), docs::Stl_in)
+        .def_static("polytope2stl", &Stl::polytope2stl, py::arg("x"), py::arg("P"),
+                    docs::Stl_polytope2stl)
+        .def("combine_atomic_propositions", &Stl::combine_atomic_propositions,
+             docs::Stl_combine_atomic_propositions)
+        .def("consistent_time_step", &Stl::consistent_time_step, py::arg("dt"),
+             docs::Stl_consistent_time_step)
+        .def("convert2set", &aux_stl_convert2set, docs::Stl_convert2set)
+        .def("eval_predicates", &Stl::eval_predicates, py::arg("time_int"),
+             py::arg("time_point") = PredicateTable(), docs::Stl_eval_predicates)
+        .def("evaluate_signal",
+             py::overload_cast<double, const std::map<std::string, FiniteSignal<Kleene>> &>(
+                 &Stl::evaluate_signal, py::const_),
+             py::arg("dur"), py::arg("signals"),
+             docs::Stl_evaluate_signal_double_mapstringFiniteSignalKleene)
+        .def("evaluate_signal",
+             py::overload_cast<double, const std::map<std::string, FiniteSignal<bool>> &>(
+                 &Stl::evaluate_signal, py::const_),
+             py::arg("dur"), py::arg("signals"),
+             docs::Stl_evaluate_signal_double_mapstringFiniteSignalbool)
+        .def("masks", &Stl::masks, py::arg("dom") = StlInterval(0.0), py::arg("val") = "any",
+             docs::Stl_masks)
+        .def("model_check_reach_set", &aux_stl_model_check<Zonotope>, py::arg("R"),
+             py::arg("method") = "rtl", docs::Stl_model_check_reach_set_ReachSetS_string)
+        .def("model_check_reach_set", &aux_stl_model_check<PolyZonotope>, py::arg("R"),
+             py::arg("method") = "rtl", docs::Stl_model_check_reach_set_ReachSetS_string)
+        .def("model_check_reach_set", &aux_stl_model_check<Set>, py::arg("R"),
+             py::arg("method") = "rtl", docs::Stl_model_check_reach_set_ReachSetS_string)
+        .def("model_check_reach_set", &aux_stl_model_check_branches<Zonotope>, py::arg("R"),
+             py::arg("method") = "signals", docs::Stl_model_check_reach_set_vectorReachSetS_string)
+        .def("model_check_reach_set", &aux_stl_model_check_branches<PolyZonotope>, py::arg("R"),
+             py::arg("method") = "signals", docs::Stl_model_check_reach_set_vectorReachSetS_string)
+        .def("model_check_reach_set", &aux_stl_model_check_branches<Set>, py::arg("R"),
+             py::arg("method") = "signals", docs::Stl_model_check_reach_set_vectorReachSetS_string)
+        .def("sampled_time", &aux_stl_sampled_time, py::arg("dt"), py::arg("nnf") = false,
+             py::arg("time_int") = PredicateTable(), py::arg("time_point") = PredicateTable(),
+             docs::Stl_sampled_time)
+        .def("stl2rtl", &Stl::stl2rtl, py::arg("dt"), py::arg("is_sampled") = false,
+             docs::Stl_stl2rtl)
         .def("__and__", [](const Stl &a, const Stl &b) { return a.and_(b); })
         .def("__or__", [](const Stl &a, const Stl &b) { return a.or_(b); })
         .def("__invert__", [](const Stl &a) { return a.not_(); })

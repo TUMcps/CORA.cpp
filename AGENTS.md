@@ -157,12 +157,17 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `FiniteSignal`: A signal of Boolean or Kleene values on [0, duration], constant on half-open cells (V is bool or Kleene).
 - `FourValued`: A truth value of the four-valued logic of partial signals, coded 0 to 3.
 - `Kleene`: A truth value of Kleene's three-valued logic, coded 0, 1, 2.
+- `OnlineAnalyzerNode`: A subformula of the graph of an online analyzer, with its four-valued satisfaction signal.
+- `OnlineReachSetAnalyzer`: Decides a formula incrementally from reachable sets observed in time order.
 - `PointSegmentSignal`: A signal of truth values over [0, inf): a value at each time point and one after it.
+- `ReachSetAnalyzer`: Collects where atomic propositions can be true or false on reachable sets.
+- `Rtl`: A formula of reachset temporal logic.
 - `Specification`: A specification on reachable sets: a set and the kind of check.
 - `Stl`: A formula of signal temporal logic.
 - `StlExpr`: An arithmetic expression over the state: a variable x(i), a number, and sums, differences, products and integer powers of them.
 - `StlInterval`: A time interval of open or closed ends.
 - `TentativeKleeneSignal`: The observations of a Kleene value: where it can be true and where it can be false.
+- `TrajectoryAnalyzer`: Evaluates atomic propositions along a simulated trajectory.
 
 ### Settings (`cora`, `cora`)
 

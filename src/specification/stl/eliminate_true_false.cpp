@@ -133,6 +133,7 @@ Stl aux_eliminate(const Stl &f) {
     case StlKind::true_:
     case StlKind::false_:
     case StlKind::comparison:
+    case StlKind::proposition:
         return f;
     }
     CORA_FAIL(Error::report_to_dev, "unknown formula kind");

@@ -36,6 +36,21 @@
 
 namespace cora::specification {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Whether two leaves of one kind are equal: a comparison by its sides, a proposition by its name.
+bool aux_leaf_equal(const Stl &a, const Stl &b) {
+    if (a.kind() == StlKind::comparison) {
+        return a.cmp() == b.cmp() && a.expr_lhs().isequal(b.expr_lhs()) &&
+               a.expr_rhs().isequal(b.expr_rhs());
+    }
+    return a.kind() != StlKind::proposition || a.name() == b.name();
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -49,10 +64,9 @@ bool Stl::isequal(const Stl &other) const {
     switch (kind()) {
     case StlKind::true_:
     case StlKind::false_:
-        return true;
     case StlKind::comparison:
-        return cmp() == other.cmp() && expr_lhs().isequal(other.expr_lhs()) &&
-               expr_rhs().isequal(other.expr_rhs());
+    case StlKind::proposition:
+        return aux_leaf_equal(*this, other);
     case StlKind::and_:
     case StlKind::or_:
         return (lhs().isequal(other.lhs()) && rhs().isequal(other.rhs())) ||

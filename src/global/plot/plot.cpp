@@ -54,6 +54,8 @@
 // Last update:   13-December-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: specification/@specification/plot.m
 // CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

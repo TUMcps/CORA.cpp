@@ -71,6 +71,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `nn/neuralNetwork/resetGNN` | resets GNN layer state: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/setInputSize` | sets the MATLAB-side input size used by the visualization and GNN layers: plumbing |
 | `nn/neuralNetwork/visLossLandscape` | plots a loss landscape: display only |
+| `specification/specification/plotOverTime` | plots the bounds of a specification over time in MATLAB, a time axis with the bounds of one dimension per time interval; the plotting module of CORA.cpp draws regions of the state space (`plot(fig, spec)`), not time series |
+| `specification/onlineReachSetAnalyzer/plot` | plots the tree of nodes of the analyzer as a MATLAB digraph; the nodes, their children and their signals are what `nodes()` and `OnlineAnalyzerNode::to_string` give |
+| `specification/stl/subsref` | MATLAB indexing plumbing of the class `stl` (`phi.lhs`, `phi(i)`); the parts of a formula are the accessors of `Stl` |
 | `specification/pointSegmentSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
 | `specification/kleeneSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
 | `specification/fourValuedSignal/plot` | plots the signal over time in MATLAB; the values and time points are what `time_points` and `values` give, and the plotting module of CORA.cpp draws sets, not signals |
