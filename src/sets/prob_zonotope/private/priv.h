@@ -4,7 +4,6 @@
 //
 // Syntax:
 //           priv_check_m(m);
-//           bool ok = priv_finite(t);
 //           double f = priv_density_peak(Sigma);
 //
 // See also: prob_zonotope.h
@@ -19,7 +18,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
-#include "sets/con_zonotope/private/priv_finite.h" // priv_finite, shared with ConZonotope
 
 namespace cora::sets {
 

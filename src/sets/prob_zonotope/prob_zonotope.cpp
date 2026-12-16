@@ -45,7 +45,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/format.h"
-#include "sets/prob_zonotope/private/priv.h"
+#include "sets/con_zonotope/private/priv_finite.h"
 
 #include <algorithm>
 #include <cmath>

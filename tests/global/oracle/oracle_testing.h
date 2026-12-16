@@ -68,6 +68,7 @@
 #include <cstring>
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <random>
 #include <set>
@@ -674,6 +675,16 @@ inline void check_renamed(const std::string &op, const cora::sets::PolyZonotope 
 inline void check_renamed(const cora::sets::PolyZonotope &cora_result,
                           const cora::lean::PolyZonotope &lean_result) {
     check_renamed(op_name(), cora_result, lean_result);
+}
+
+/// The doubles as a 1 x n tensor with every -0 read as 0 and every NaN as the positive one: the
+/// oracle's values are rationals (no negative zero) and its NaN on the wire has no sign.
+inline cora::Tensor without_negative_zero(const std::vector<double> &values) {
+    std::vector<double> v = values;
+    for (double &x : v) {
+        x = std::isnan(x) ? std::numeric_limits<double>::quiet_NaN() : (x == 0.0 ? 0.0 : x);
+    }
+    return cora::Tensor::from_data(v, {1, static_cast<int64_t>(v.size())});
 }
 
 /// The passes to run: $CORACPP_ORACLE_PASS, else lean and the default backend (if not lean).

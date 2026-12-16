@@ -4,7 +4,7 @@
 //           bool ok = priv_finite(t);
 //
 // Inputs:
-//           t - a tensor (any shape)
+//           t - a tensor (batch..., n)
 //
 // Outputs:
 //           ok - whether every entry of t is finite, also for a tensor without entries

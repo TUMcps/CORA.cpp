@@ -200,6 +200,8 @@ if(NOT MSVC)
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the Chebyshev program of a polytope sums the squares of a row as CORALean's chebyshevCenterFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polytope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/poly_zonotope/private/priv_get_subset.cpp"
                               "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/reduce.cpp"
