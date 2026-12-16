@@ -1180,3 +1180,16 @@ generators as the closed-form step does and is compared through `test_lean_linea
 A group of polynomial-zonotope columns that sums to zero is kept by CORA's constructor and the
 oracle's, and dropped by CORA.cpp's (`docs/cora-differences.md`); `test_lean_poly_zonotope_exponents`
 compares it after `compact`.
+
+## Symbolic expressions (PR "cert-batch7", part of #602)
+
+Needs an oracle tag that includes the CORALean MR of this batch (`global.expr`).
+
+| op | tested | against |
+|---|---|---|
+| `global.expr` | bit for bit, `nearest` | `ExprData.plusFloat`, `minusFloat`, `timesFloat`, `rdivideFloat`, `negFloat`, `powIntFloat`, `powRealFloat` (the folding constructors of `operators.cpp`, `plus.cpp`, `times.cpp`, `rdivide.cpp`, `pow.cpp`, `expr.cpp`, `basic.cpp`) and `diffFloat` (`diff.cpp`): every tree and every error; `evalFloat`, `evalMatrixFloat` (`Evaluator<Tensor>`, `priv_apply`, `priv_power`, `eval`, `eval_tensor`, `eval_matrix`, `variable_columns`) and `encloseFloat`, `encloseNonzeroFloat` (`Evaluator<Range>`, `priv_div`, `priv_pow`, `priv_rpow`, `priv_trig`, `priv_tan`, `priv_has_peak`; `square` of a range against the range of `x^2`) on the fields, Jacobians and Hessians of nonlinear systems (`test_lean_expr`) |
+
+The oracle refuses the machine's `std::pow` (a real power other than 1/2, at a point or over a box)
+and `std::atanh`; those values are not compared, and every other value is. A zero is compared up to
+its sign and a NaN up to its payload: the wire's scalars carry neither. `to_json` and `to_string`
+print an expression and are not compared.
