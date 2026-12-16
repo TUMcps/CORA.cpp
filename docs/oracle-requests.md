@@ -1193,3 +1193,23 @@ The oracle refuses the machine's `std::pow` (a real power other than 1/2, at a p
 and `std::atanh`; those values are not compared, and every other value is. A zero is compared up to
 its sign and a NaN up to its payload: the wire's scalars carry neither. `to_json` and `to_string`
 print an expression and are not compared.
+
+### The normalization and first compaction of a polytope's rows
+
+Needs the same oracle tag (`polytope.compactRows`).
+
+| op | tested | against |
+|---|---|---|
+| `polytope.compactRows` | bit for bit, `nearest` | `HalfspaceRows.normalizeOffsetsFloat`, `normalizeRowsFloat`, `equalityToInequalityFloat`, `compactZerosFloat`, `compactToEqualityFloat` (`priv_normalize_offsets`, `priv_normalize_rows`, `priv_equality_to_inequality`, `priv_compact_zeros`, `priv_compact_to_equality` of `priv_compact.cpp`) on seeded rows with zero rows, opposite pairs and equalities, at two tolerances (`test_lean_polytope_compact_rows`) |
+
+A zero is compared up to its sign. The relative branch of `within_tol` never decides here: every
+test compares with 0.
+
+### The sets of a partitioned state
+
+Needs the same oracle tag (`zonotope.encloseCut`).
+
+| op | tested | against |
+|---|---|---|
+| `zonotope.encloseCut` | bit for bit, `nearest` | `Zonotope.encloseCut`: `Zonotope::enclose` in its generator order (`zonotope.enclose` is CORALean's sound `linComb`, in another order) |
+| `zonotope.project`, `cartProd`, `mtimes`, `mtimesInterval`, `plus`, `origin`, `encloseCut` | bit for bit, `nearest` | called in `priv_block.cpp`'s order (the own block first): `priv_decompose`, `priv_recompose`, `priv_block_mtimes`, `priv_block_plus`, `priv_block_enclose`, `priv_block_origin` (`test_lean_block_ops`) |

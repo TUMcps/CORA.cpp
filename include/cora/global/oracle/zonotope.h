@@ -113,6 +113,9 @@ class Zonotope {
     /// The zonotope that encloses this one and another one.
     Zonotope enclose(const Zonotope &Z2) const;
 
+    /// The enclosure in CORA.cpp's generator order (zonotope.encloseCut), not the sound one.
+    Zonotope enclose_cut(const Zonotope &Z2) const;
+
     /// The Cartesian product of the zonotope and another one.
     Zonotope cart_prod(const Zonotope &Z2) const;
 
