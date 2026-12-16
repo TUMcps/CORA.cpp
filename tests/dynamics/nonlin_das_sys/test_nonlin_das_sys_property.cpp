@@ -24,6 +24,7 @@
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
@@ -106,6 +107,16 @@ void newton_finds_the_root(Rng &rng) {
             check(gap < 1e-8, "newton: the root is the bisection's, off by " + std::to_string(gap));
         }
     }
+}
+
+/// Newton is for one point, as CORA's consistentInitialState: two columns are refused (their
+/// Jacobians are not those of one point), not solved with the Jacobian of the first.
+void newton_refuses_two_columns() {
+    const NonlinDASys sys = system();
+    const Tensor x = Tensor::concat({test::column({0.3, -0.2}), test::column({0.5, 0.1})}, -1);
+    const Tensor y0 = Tensor::zeros({2, 2}), u = test::column({0.1});
+    check(test::raises([&] { sys.newton_algebraic(x, y0, u, true); }, Error::dimension_mismatch),
+          "newton: two columns are a dimension mismatch");
 }
 
 /// The consistent initial state and the steady state satisfy their equations.
@@ -290,6 +301,7 @@ void derivatives_are_those_of_the_formulas(Rng &rng) {
 int main() {
     Rng rng(26);
     newton_finds_the_root(rng);
+    newton_refuses_two_columns();
     consistent_and_steady(rng);
     linearization_is_the_jacobian(rng);
     derivatives_are_those_of_the_formulas(rng);
