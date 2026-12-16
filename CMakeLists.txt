@@ -204,6 +204,8 @@ if(NOT MSVC)
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/polytope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the cost and the offset of a constrained zonotope's programs round as CORALean's factor programs
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/private/priv_linear_programs.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  # the rows of a cut are carried onto the factors as CORALean's cutFloat
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/con_zonotope/cut.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/sets/poly_zonotope/private/priv_get_subset.cpp"
                               "${CMAKE_SOURCE_DIR}/src/sets/con_poly_zono/reduce.cpp"

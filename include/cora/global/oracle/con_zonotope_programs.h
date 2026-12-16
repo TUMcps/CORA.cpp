@@ -62,9 +62,24 @@ struct ConZonotopePrograms {
     std::vector<ConZonotopeDirection> directions;
 };
 
+/// The rows C x <= d on the factors that `cut` of a polytope gives.
+struct ConZonotopeCut {
+    /// The rows on the factors, one per halfspace, equality and negated equality.
+    std::vector<std::vector<double>> C;
+    /// Their offsets.
+    std::vector<double> d;
+};
+
 /// The programs of the set for the directions.
 ConZonotopePrograms con_zonotope_programs(const ConZonotopeData &Z,
                                           const std::vector<std::vector<double>> &directions);
+
+/// The cut of the set by the polytope {A x <= b, Ae x = be} (rows of n numbers), as CORALean
+/// carries its rows onto the factors.
+ConZonotopeCut con_zonotope_cut(const ConZonotopeData &Z, const std::vector<std::vector<double>> &A,
+                                const std::vector<double> &b,
+                                const std::vector<std::vector<double>> &Ae,
+                                const std::vector<double> &be);
 
 } // namespace cora::lean
 

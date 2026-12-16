@@ -56,6 +56,28 @@ ConZonotopePrograms con_zonotope_programs(const ConZonotopeData &Z,
     return out;
 }
 
+ConZonotopeCut con_zonotope_cut(const ConZonotopeData &Z, const std::vector<std::vector<double>> &A,
+                                const std::vector<double> &b,
+                                const std::vector<std::vector<double>> &Ae,
+                                const std::vector<double> &be) {
+    // 1. the set and the polytope on the wire
+    Json set = Json::object();
+    set.set("n", Json(Z.n)).set("m", Json(Z.m)).set("c", wire_scalars(Z.c));
+    set.set("G", wire_rows(Z.G)).set("A", wire_rows(Z.A)).set("b", wire_scalars(Z.b));
+    Json polytope = Json::object();
+    polytope.set("A", wire_rows(A)).set("b", wire_scalars(b));
+    polytope.set("Ae", wire_rows(Ae)).set("be", wire_scalars(be));
+    // 2. the rows on the factors
+    const Reply r = ask("conZonotope.cut", {{"Z", Wire(set, "")}, {"P", Wire(polytope, "")}});
+    ConZonotopeCut out;
+    const Json rows = r.get<Json>("C");
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        out.C.push_back(read_scalars(rows[i]));
+    }
+    out.d = read_scalars(r.get<Json>("d"));
+    return out;
+}
+
 } // namespace cora::lean
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
