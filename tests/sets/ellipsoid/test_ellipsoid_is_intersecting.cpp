@@ -204,6 +204,15 @@ void checks_and_their_switch() {
           "is_intersecting: dimension");
     check(test::raises([&] { E.is_intersecting(vec({1.0})); }, Error::dimension_mismatch),
           "is_intersecting: points");
+    const Zonotope Z3(Tensor::zeros({3}), Tensor::zeros({1, 3}));
+    check(
+        test::raises([&] { E.is_intersecting(Interval(Tensor::zeros({3}), Tensor::zeros({3}))); },
+                     Error::dimension_mismatch) &&
+            test::raises([&] { E.is_intersecting(ConZonotope(Z3)); }, Error::dimension_mismatch) &&
+            test::raises([&] { E.is_intersecting(ZonoBundle(std::vector<Zonotope>{Z3})); },
+                         Error::dimension_mismatch) &&
+            test::raises([&] { E.is_intersecting(PolyZonotope(Z3)); }, Error::dimension_mismatch),
+        "is_intersecting: dimension of the other sets");
     check(test::raises([&] { E.is_intersecting(vec({1.0, 2.0}), -1.0); }, Error::wrong_value),
           "is_intersecting: tol");
     ChecksScope off(false);

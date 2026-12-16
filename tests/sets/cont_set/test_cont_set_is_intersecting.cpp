@@ -87,6 +87,10 @@ void the_pairs_completed_from_cora() {
           "the whole space meets a polynomial zonotope, an ellipsoid, a ConPolyZono");
     check(is_intersecting(F, Polygon(box)) && is_intersecting(cz, F),
           "the whole space meets a polygon, either order");
+    check(!is_intersecting(F, Ellipsoid::empty(2)) && !is_intersecting(F, ConZonotope::empty(2)) &&
+              !is_intersecting(F, Capsule::empty(2)) && !is_intersecting(F, Interval::empty(2)) &&
+              !is_intersecting(F, ZonoBundle::empty(2)),
+          "the whole space meets no empty set");
     // a level set: the interval enclosure of the other set (the unit circle)
     const LevelSet circ(test::circle(0, 0, 1), 2, CompOp::eq);
     check(is_intersecting(circ, near) && !is_intersecting(circ, far) &&
