@@ -87,9 +87,21 @@ What is not formalized, and so oracle debt (the coverage rows stay below `oracle
 | op (proposed) | CORA.cpp step | what it needs |
 |---|---|---|
 | `krylov.restart` | the window length of `KrylovWindows` (`priv_krylov_windows.cpp`): the longest window whose bound at its end meets `tol` | tuning, not checked: each window it plans is `step_verifyKrylovWindowFloat` (`linearSys.verifyKrylovPass` below) |
-| `krylov.lift` | the windows lifted through `\|s\| C V` and the ball of the bound added in the output rows (`\|C_r\|` times it) | `windowsFloat` stops at the small space |
-| `linearSys.reachKrylov` | the assembly of `priv_reach_krylov`: the sum over the vectors of `R0`, the generator curvature scaled by `[-1, 1]` | `Krylov.alg2Corrected` for one vector |
-| `krylov.inputSolution`, `krylov.constantInput` | `priv_inputSolution_Krylov`, `priv_krylov_R_uTrans`: the subspace of the integrator system `[A u; 0 0]` (the order search above applies to it), the Taylor terms `V H^i e_1 dt^i / i!`, the interval enclosure of their remainders, the correction of the step that starts at `t`, `C V G(H) H e^{H t} e_1` (CORA's `C V G(H) e_1` is unsound, #605) | the input solution of the printed corollaries fails (`Krylov.partial_input_solution_counterexample`, `varying_input_reach_counterexample`); its corrected form has no float definition |
+| `krylov.inputSolution`, `krylov.constantInput` | `priv_inputSolution_Krylov`, `priv_krylov_R_uTrans`: the subspace of the integrator system `[A u; 0 0]` (the order search above applies to it), the Taylor terms `V H^i e_1 dt^i / i!`, the interval enclosure of their remainders, the correction matrix `G(H)` (its use in the step, `C V G(H) H e^{H t} e_1`, is `linearSys.reachKrylov`'s, below) | the input solution of the printed corollaries fails (`Krylov.partial_input_solution_counterexample`, `varying_input_reach_counterexample`); its corrected form has no float definition |
+
+### The steps of `alg::Krylov` (CORA.cpp#602)
+
+`linearSys.reachKrylov` serves `LinearSys.reachKrylovFloat`, the steps of `alg::Krylov`
+(`krylov.cpp`) at nearest. Its inputs are what `krylov.cpp` takes from the other Krylov files: the
+windows of each vector of `R0` (`V`, `H`, `|v|`, `F`, error, steps), the subspaces of the input
+solution `RV` (with their bounds) and `RV`, and the constant input (`C V`, `H`, `V`, `G(H)`,
+bound). The matrix exponentials are inputs too, as the lean backend has none.
+`test_lean_linear_sys_krylov_steps` records them with `priv_trace_krylov` and takes eigen's
+exponentials through `priv_krylov_set_expm`. The oracle forms the zero vectors, the lifts `|v| C V`,
+the row lengths of `C` and the error boxes, `C R0`, `C RV`, every step with the generator curvature
+scaled by `[-1, 1]`, the curvature of the constant input (#605), and the input split `B U`, `B c_U`.
+Every set agrees bit for bit, on stable, oscillating and rotating systems and twenty states whose
+windows restart.
 
 ## Krylov support function verify (PR "verify/krylov-port", part of #45)
 

@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -194,7 +194,7 @@ Zonotope priv_krylov_input_curvature(const KrylovConstantInput &u, const Tensor 
         return {C.zeros_like({C.shape()[0]}), C.zeros_like({0, C.shape()[0]})};
     }
     // 2. V H^i e_1 = A^(i-1) u: G(H) is applied to H e^{H t_start} e_1, as the flow of a step is
-    const Tensor w = u.H.matmul((u.H * t_start).expm().slice(-1, 0, 1));
+    const Tensor w = u.H.matmul(priv_krylov_expm(u.H * t_start).slice(-1, 0, 1));
     const Interval Gw = u.G.matmul(w);
     // 3. the curvature as a zonotope of the outputs
     const Interval Gv(Gw.inf().squeeze(-1), Gw.sup().squeeze(-1));

@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   08-December-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,6 +51,7 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/linear_sys/private/priv.h"
@@ -61,6 +62,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <tuple>
@@ -74,6 +76,13 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The tests' hooks --------------------------------------------------------------------------------
+
+/// The exponential a test set (none: Tensor::expm), and the trace it reads (none: not recorded).
+std::function<Tensor(const Tensor &)> g_expm;
+KrylovTrace *g_trace = nullptr;
+
+
 // The subspaces -----------------------------------------------------------------------------------
 
 /// The center and the generators of the zonotope as host vectors; none for a zero vector.
@@ -110,12 +119,18 @@ std::vector<std::optional<Projected>> aux_subspaces(const HostMatVec &A, const Z
     // each nonzero vector in the first subspace that the error bound accepts
     for (const auto &v : aux_vectors(Z)) {
         if (!v) {
+            if (g_trace) {
+                g_trace->input_spaces.emplace_back();
+            }
             out.emplace_back();
             continue;
         }
         const KrylovSubspace S =
             priv_krylov_subspace(A, *v, order, alg.krylov_error, alg.krylov_step, t_final, C);
         priv_krylov_require_ok(S, alg.krylov_error);
+        if (g_trace) {
+            g_trace->input_spaces.emplace_back(std::in_place, S.V, S.H, S.norm, S.bound);
+        }
         bound += S.bound;
         out.emplace_back(Projected{C.matmul(S.V) * S.norm, S.H});
     }
@@ -173,6 +188,14 @@ class Homogeneous {
                        0,
                        0});
         }
+        // the windows of each vector, as a test reads them
+        if (g_trace) {
+            for (const auto &v : vectors_) {
+                g_trace->vectors.push_back(
+                    v ? std::optional<std::vector<KrylovTrace::Window>>(std::in_place)
+                      : std::nullopt);
+            }
+        }
     }
 
     /// The next time point [c, G] (p, 1 + m), the curvature over the step and the bound of the
@@ -189,7 +212,7 @@ class Homogeneous {
             }
             Vector &s = *vectors_[j];
             if (s.left == 0) {
-                aux_restart(s);
+                aux_restart(s, j);
             }
             // the curvature acts on the state at the start of the step
             const int64_t k = s.y.shape()[0];
@@ -219,15 +242,18 @@ class Homogeneous {
         int64_t left;
     };
 
-    /// The next window of the vector.
-    void aux_restart(Vector &s) const {
+    /// The next window of the vector j.
+    void aux_restart(Vector &s, size_t j) const {
         const KrylovWindow w = s.windows.next();
         s.proj = C_.matmul(w.V) * w.norm;
-        s.e_hdt = (w.H * alg_.time_step).expm();
+        s.e_hdt = priv_krylov_expm(w.H * alg_.time_step);
         s.F = LinearSys(w.H).correction_matrix_state(alg_.time_step, alg_.taylor_terms);
         s.y = w.H.eye_like(w.order).slice(-1, 0, 1);
         s.error = w.error;
         s.left = w.steps;
+        if (g_trace) {
+            g_trace->vectors[j]->push_back({w.V, w.H, w.norm, *s.F, s.error, s.left});
+        }
     }
 
     Tensor C_;
@@ -244,7 +270,7 @@ Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t
     std::vector<Tensor> columns;
     columns.reserve(spaces.size());
     for (const auto &s : spaces) {
-        columns.push_back(s ? s->proj.matmul((s->H * t).expm().slice(-1, 0, 1))
+        columns.push_back(s ? s->proj.matmul(priv_krylov_expm(s->H * t).slice(-1, 0, 1))
                             : like.zeros_like({p, 1}));
     }
     return Tensor::concat(columns, -1);
@@ -282,6 +308,9 @@ Setup aux_setup(const LinearSys &sys, const ReachProblem<> &problem, const alg::
         u_trans = B.matmul(problem.input_set->center().expand_dims(-1)).data();
     }
     // the subspaces of the constant input and the input solution, and the length of the rows of C
+    if (g_trace) {
+        *g_trace = KrylovTrace{{}, {}, std::nullopt, V, u_trans, std::nullopt};
+    }
     Tensor rows = aux_row_norms(C);
     KrylovConstantInput constant = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
     double bound_rv = 0;
@@ -290,6 +319,11 @@ Setup aux_setup(const LinearSys &sys, const ReachProblem<> &problem, const alg::
     Homogeneous homogeneous(A, R0, C, alg, t_final);
     Projected u_space{constant.proj, constant.H};
     Tensor error_rv = rows * bound_rv, error_trans = rows * constant.bound;
+    // what the setup took from the other Krylov files, as a test reads it
+    if (g_trace) {
+        g_trace->RV = RV;
+        g_trace->constant = constant;
+    }
     return {like,
             C,
             rows,
@@ -402,6 +436,24 @@ Steps<> Krylov::start(const LinearSys &sys, const ReachProblem<> &problem) const
 }
 
 } // namespace alg
+
+
+// The tests' hooks --------------------------------------------------------------------------------
+
+Tensor priv_krylov_expm(const Tensor &M) {
+    // 1. the exponential that was set, else the backend's
+    return g_expm ? g_expm(M) : M.expm();
+}
+
+void priv_krylov_set_expm(std::function<Tensor(const Tensor &)> expm) {
+    // 1. the exponential of every Krylov step from now on
+    g_expm = std::move(expm);
+}
+
+void priv_trace_krylov(KrylovTrace *trace) {
+    // 1. the trace the next runs fill (none: no trace)
+    g_trace = trace;
+}
 
 } // namespace cora::dynamics
 

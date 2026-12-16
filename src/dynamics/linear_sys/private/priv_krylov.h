@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   19-November-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -41,6 +41,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -316,6 +317,36 @@ sets::Zonotope priv_krylov_input_curvature(const KrylovConstantInput &u, const T
 /// terms of each generator in its subspace plus the box of their remainders and subspace errors.
 sets::Zonotope priv_krylov_input_solution(const HostMatVec &A, const sets::Zonotope &V,
                                           const alg::Krylov &alg, double t_final);
+
+
+// The tests' hooks --------------------------------------------------------------------------------
+
+/// e^M of the Krylov steps: Tensor::expm, or the function a test set (the lean backend has none).
+Tensor priv_krylov_expm(const Tensor &M);
+void priv_krylov_set_expm(std::function<Tensor(const Tensor &)> expm);
+
+/// What alg::Krylov takes from the other Krylov files, for the oracle test: per vector of R0 its
+/// windows (V, H, |v|, F, error, steps), the subspaces of the input solution RV (V, H, |v|, bound)
+/// and RV itself, the constant input, and the input split through B (V, u_trans).
+struct KrylovTrace {
+    struct Window {
+        Tensor V, H;
+        double norm = 0;
+        sets::Interval F;
+        double error = 0;
+        int64_t steps = 0;
+    };
+    struct Space {
+        Tensor V, H;
+        double norm = 0, bound = 0;
+    };
+    std::vector<std::optional<std::vector<Window>>> vectors;
+    std::vector<std::optional<Space>> input_spaces;
+    std::optional<sets::Zonotope> RV, V;
+    std::vector<double> u_trans;
+    std::optional<KrylovConstantInput> constant;
+};
+void priv_trace_krylov(KrylovTrace *trace);
 
 } // namespace cora::dynamics
 
