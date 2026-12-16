@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2435 of 3196 rows (76.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2454 of 3196 rows (76.8%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 4728 | 1225 | 381 | 0 | 0 | 340 |
-| NLN | 12 | 6802 | 4493 | 2003 | 306 | 0 | 0 | 525 |
-| AINNCS | 26 | 2590 | 1866 | 648 | 76 | 0 | 0 | 312 |
+| AFF | 47 | 6334 | 5267 | 1067 | 0 | 0 | 0 | 340 |
+| NLN | 12 | 6802 | 4824 | 1978 | 0 | 0 | 0 | 525 |
+| AINNCS | 26 | 2590 | 1967 | 623 | 0 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2041 | 431 | 0 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
@@ -51,9 +51,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 
 | instance | rows | oracle | property | ported | untested | todo | out of scope | CORALean out of scope | plumbing | bit-exact |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACC-safe-distance | 81 | 48 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 40/56 |
-| Airplane-continuous | 81 | 48 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 40/56 |
-| Attitude_Control-avoid | 82 | 48 | 14 | 18 | 2 | 0 | 0 | 19 | 11 | 39/52 |
+| ACC-safe-distance | 81 | 49 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 41/56 |
+| Airplane-continuous | 81 | 49 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 41/56 |
+| Attitude_Control-avoid | 82 | 49 | 14 | 17 | 2 | 0 | 0 | 19 | 11 | 40/52 |
 | BRKDC01 | 28 | 10 | 8 | 9 | 1 | 0 | 0 | 7 | 5 | 10/16 |
 | BRKNC01 | 83 | 43 | 20 | 19 | 1 | 0 | 0 | 12 | 12 | 41/59 |
 | BRKNP01 | 62 | 33 | 12 | 16 | 1 | 0 | 0 | 10 | 11 | 31/41 |
@@ -64,21 +64,21 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | CBF02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | CBF03 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | CVDP23 | 101 | 72 | 10 | 17 | 2 | 0 | 0 | 13 | 13 | 67/75 |
-| CartPole-reach | 84 | 51 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 43/59 |
-| CartPole-reach-report | 91 | 58 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 50/66 |
+| CartPole-reach | 84 | 52 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 44/59 |
+| CartPole-reach-report | 91 | 59 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 51/66 |
 | DTN01 | 64 | 31 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 30/46 |
 | DTN02 | 64 | 31 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 30/46 |
 | DTN03 | 63 | 30 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 29/45 |
 | DTN04 | 64 | 31 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 30/46 |
 | DTN05 | 64 | 31 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 30/46 |
 | DTN06 | 64 | 31 | 18 | 14 | 1 | 0 | 0 | 8 | 10 | 30/46 |
-| Docking-constraint | 64 | 47 | 3 | 14 | 0 | 0 | 0 | 13 | 8 | 41/43 |
+| Docking-constraint | 64 | 48 | 3 | 13 | 0 | 0 | 0 | 13 | 8 | 42/43 |
 | Docking-constraint-polygon | not measured: failed or over 1800 s | | | | | | | | | |
 | Double_Pendulum-less-robust | 79 | 47 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 39/54 |
 | Double_Pendulum-less-robust-script | 73 | 41 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 33/48 |
-| Double_Pendulum-more-robust | 81 | 48 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 40/56 |
-| GRBX01 | 85 | 43 | 22 | 19 | 1 | 0 | 0 | 12 | 12 | 41/61 |
-| GRBX02 | 85 | 43 | 22 | 19 | 1 | 0 | 0 | 12 | 12 | 41/61 |
+| Double_Pendulum-more-robust | 81 | 49 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 41/56 |
+| GRBX01 | 85 | 45 | 20 | 19 | 1 | 0 | 0 | 12 | 12 | 43/61 |
+| GRBX02 | 85 | 45 | 20 | 19 | 1 | 0 | 0 | 12 | 12 | 43/61 |
 | HEAT01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | HEAT02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | HEAT03 | 41 | 18 | 14 | 8 | 1 | 0 | 0 | 6 | 5 | 18/30 |
@@ -89,7 +89,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | ISSF01_ISU01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | LALO20_W001 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
 | LALO20_W005 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
-| LALO20_W01 | 41 | 27 | 4 | 9 | 1 | 0 | 0 | 8 | 6 | 24/27 |
+| LALO20_W01 | 41 | 28 | 4 | 8 | 1 | 0 | 0 | 8 | 6 | 25/27 |
 | LOVO25 | 115 | 65 | 24 | 25 | 1 | 0 | 0 | 18 | 16 | 60/81 |
 | LOVO25-script | 124 | 72 | 25 | 25 | 2 | 0 | 0 | 19 | 16 | 67/89 |
 | NAV-robust | 85 | 49 | 17 | 17 | 2 | 0 | 0 | 19 | 11 | 40/55 |
@@ -99,12 +99,12 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | PLAD01_BND30 | 38 | 18 | 10 | 9 | 1 | 0 | 0 | 7 | 5 | 18/26 |
 | PLAD01_BND42 | 38 | 18 | 10 | 9 | 1 | 0 | 0 | 7 | 5 | 18/26 |
 | PLAN01 | 68 | 43 | 13 | 11 | 1 | 0 | 0 | 9 | 6 | 42/53 |
-| QUAD-reach | 91 | 58 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 50/66 |
-| RAND01 | 27 | 17 | 1 | 9 | 0 | 0 | 0 | 4 | 7 | 15/16 |
-| RAND02 | 27 | 17 | 1 | 9 | 0 | 0 | 0 | 4 | 7 | 15/16 |
-| RND01 | 27 | 17 | 1 | 9 | 0 | 0 | 0 | 4 | 7 | 15/16 |
+| QUAD-reach | 91 | 59 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 51/66 |
+| RAND01 | 27 | 18 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 16/16 |
+| RAND02 | 27 | 18 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 16/16 |
+| RND01 | 27 | 18 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 16/16 |
 | RND02 | 18 | 10 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 8/8 |
-| RND03 | 27 | 17 | 1 | 9 | 0 | 0 | 0 | 4 | 7 | 15/16 |
+| RND03 | 27 | 18 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 16/16 |
 | RND04 | 18 | 10 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 8/8 |
 | RND05 | 18 | 10 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 8/8 |
 | RND06 | not measured: failed or over 3600 s | | | | | | | | | |
@@ -123,9 +123,9 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | SRNA01 | 68 | 34 | 18 | 14 | 2 | 0 | 0 | 9 | 11 | 32/48 |
 | SRU01 | 77 | 41 | 19 | 15 | 2 | 0 | 0 | 10 | 11 | 39/56 |
 | SRU02 | 95 | 54 | 20 | 19 | 2 | 0 | 0 | 13 | 13 | 51/69 |
-| Single_Pendulum-reach | 81 | 48 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 40/56 |
+| Single_Pendulum-reach | 81 | 49 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 41/56 |
 | TORA-reach-sigmoid | 103 | 66 | 19 | 17 | 1 | 0 | 0 | 17 | 11 | 58/75 |
-| TORA-reach-tanh | 81 | 48 | 17 | 15 | 1 | 0 | 0 | 15 | 10 | 40/56 |
+| TORA-reach-tanh | 81 | 49 | 17 | 14 | 1 | 0 | 0 | 15 | 10 | 41/56 |
 | TORA-remain | 103 | 66 | 19 | 17 | 1 | 0 | 0 | 17 | 11 | 58/75 |
 | TRAF22 | 42 | 27 | 3 | 11 | 1 | 0 | 0 | 10 | 5 | 26/27 |
 | TSPS25 | 59 | 31 | 15 | 12 | 1 | 0 | 0 | 9 | 6 | 31/44 |
@@ -171,7 +171,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/zonotope/randPoint_` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/verify` | property | float | 17 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/contSet/compact` | ported | out-of-scope | 16 | BRKNP01, CVDP23, LALO20_W001, LALO20_W005, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, PLAN01, ROBE25_1, ROBE25_2, ROBE25_3, TORA-reach-sigmoid, TORA-remain, TRAF22, TSPS25 |
-| `contSet/polyZonotope/priv_reduceAdaptive` | ported | - | 11 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-more-robust, LALO20_W01, QUAD-reach, Single_Pendulum-reach, TORA-reach-tanh |
 | `contDynamics/linearSys/priv_reach_wrappingfree` | property | - | 10 | BRKDC01, CVDP23, HEAT03, LOVO25, LOVO25-script, PLAD01_BND30, PLAD01_BND42, TORA-reach-sigmoid, TORA-remain, TSPS25 |
 | `contSet/contSet/representsa` | ported | out-of-scope | 10 | BRKNP01, CVDP23, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, PLAN01, TORA-reach-sigmoid, TORA-remain, TSPS25 |
 | `contSet/conZonotope/supportFunc_` | property | float | 6 | BRKNC01, GRBX01, GRBX02, SRA07, SRA08, SRU02 |
@@ -182,15 +181,12 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/linParamSys/priv_inputTie` | property | - | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
 | `contDynamics/linParamSys/priv_mappingMatrix` | property | - | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
 | `contDynamics/linParamSys/priv_tie` | property | - | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
-| `contDynamics/linearSys/priv_reach_adaptive` | ported | - | 4 | RAND01, RAND02, RND01, RND03 |
 | `contDynamics/linearSys/priv_reach_decomp` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/priv_reach_fromStart` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/priv_reach_krylov` | property | - | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contDynamics/linearSys/reach` | property | float | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `contSet/zonotope/priv_reducePCA` | property | - | 3 | CVDP23, LOVO25, LOVO25-script |
 | `others/matZonotope/expmOneParam` | property | bound | 3 | BRKNP01, PLAA01_BND42, PLAA01_BND50 |
-| `contSet/conZonotope/priv_ksi_iterative` | property | - | 2 | GRBX01, GRBX02 |
-| `contSet/conZonotope/priv_ksi_optimizer` | property | - | 2 | GRBX01, GRBX02 |
 | `contSet/levelSet/Inf` | property | float | 2 | LOVO25, LOVO25-script |
 | `contSet/levelSet/and_` | property | float | 2 | LOVO25, LOVO25-script |
 | `contSet/levelSet/contains_` | property | float | 2 | LOVO25, LOVO25-script |
@@ -454,7 +450,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/global/lin_error_bound` (oracle): 4 instances
 - `coracpp/global/linprog` (oracle): 46 instances
 - `coracpp/global/sparse_matrix` (property): 5 instances
-- `coracpp/global/taylor_lin_sys` (property): 15 instances
+- `coracpp/global/taylor_lin_sys` (oracle): 15 instances
 - `coracpp/global/trajectory` (property): 19 instances
 - `coracpp/global/verify_time` (property): 15 instances
 - `coracpp/global/within_tol` (property): 43 instances
@@ -484,21 +480,21 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 ## Per instance, the rows that are not bit-exact
 
-<details><summary>ACC-safe-distance: 40/56</summary>
+<details><summary>ACC-safe-distance: 41/56</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>Airplane-continuous: 40/56</summary>
-
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Attitude_Control-avoid: 39/52</summary>
+<details><summary>Airplane-continuous: 41/56</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>Attitude_Control-avoid: 40/52</summary>
+
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -562,15 +558,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>CartPole-reach: 43/59</summary>
+<details><summary>CartPole-reach: 44/59</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CartPole-reach-report: 50/66</summary>
+<details><summary>CartPole-reach-report: 51/66</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -610,9 +606,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>Docking-constraint: 41/43</summary>
+<details><summary>Docking-constraint: 42/43</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -628,21 +624,21 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>Double_Pendulum-more-robust: 40/56</summary>
+<details><summary>Double_Pendulum-more-robust: 41/56</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>GRBX01: 41/61</summary>
-
-`contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/priv_ksi_iterative` (property), `contSet/conZonotope/priv_ksi_optimizer` (property), `contSet/conZonotope/supportFunc_` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonoBundle/dim` (ported), `contSet/zonoBundle/supportFunc_` (property), `contSet/zonoBundle/zonoBundle` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>GRBX02: 41/61</summary>
+<details><summary>GRBX01: 43/61</summary>
 
-`contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/priv_ksi_iterative` (property), `contSet/conZonotope/priv_ksi_optimizer` (property), `contSet/conZonotope/supportFunc_` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonoBundle/dim` (ported), `contSet/zonoBundle/supportFunc_` (property), `contSet/zonoBundle/zonoBundle` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/supportFunc_` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonoBundle/dim` (ported), `contSet/zonoBundle/supportFunc_` (property), `contSet/zonoBundle/zonoBundle` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>GRBX02: 43/61</summary>
+
+`contDynamics/linearSys/initReach` (property), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_standard` (property), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/supportFunc_` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonoBundle/dim` (ported), `contSet/zonoBundle/supportFunc_` (property), `contSet/zonoBundle/zonoBundle` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -700,9 +696,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LALO20_W01: 24/27</summary>
+<details><summary>LALO20_W01: 25/27</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (property), `contDynamics/nonlinearSys/priv_precompStatError_adaptive` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (property), `contDynamics/nonlinearSys/priv_precompStatError_adaptive` (property), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -760,27 +756,27 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>QUAD-reach: 50/66</summary>
+<details><summary>QUAD-reach: 51/66</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>RAND01: 15/16</summary>
-
-`contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_adaptive` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>RAND02: 15/16</summary>
+<details><summary>RAND01: 16/16</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_adaptive` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>RND01: 15/16</summary>
+<details><summary>RAND02: 16/16</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_adaptive` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>RND01: 16/16</summary>
+
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -790,9 +786,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>RND03: 15/16</summary>
+<details><summary>RND03: 16/16</summary>
 
-`contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_reach_adaptive` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -898,9 +894,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>Single_Pendulum-reach: 40/56</summary>
+<details><summary>Single_Pendulum-reach: 41/56</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -910,9 +906,9 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>TORA-reach-tanh: 40/56</summary>
+<details><summary>TORA-reach-tanh: 41/56</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polyZonotope/priv_reduceAdaptive` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (property), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/priv_compact_1D` (property), `contSet/polytope/priv_compact_2D` (property), `contSet/polytope/priv_compact_alignedEq` (property), `contSet/polytope/priv_compact_alignedIneq` (property), `contSet/polytope/priv_compact_all` (property), `contSet/polytope/priv_compact_nD` (property), `contSet/polytope/priv_compact_toEquality` (property), `contSet/polytope/priv_compact_zeros` (property), `contSet/polytope/priv_equalityToInequality` (property), `contSet/polytope/priv_feasiblePoint` (property), `contSet/polytope/priv_normalizeConstraints` (property), `contSet/polytope/priv_representsa_emptySet` (property), `contSet/polytope/priv_supportFunc` (property), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
