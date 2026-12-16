@@ -452,6 +452,30 @@ NonlinearSys::orders_adaptive(const std::optional<Zonotope> &U, const cora::Tens
 }
 
 
+// The linear step of poly-adaptive ----------------------------------------------------------------
+
+// the system is x' = A x + u alone: the op reads no dynamics of f
+PolyWindowResult NonlinearSys::poly_window(const cora::Tensor &A, double time_step,
+                                           int taylor_terms, double red_factor, const Zonotope &V,
+                                           const PolyZonotope &X0,
+                                           const std::optional<PolyZonotope> &Vs) {
+    std::vector<Operand> request{{"n", A.size(-1)},
+                                 {"A", Tensor::from(A)},
+                                 {"timeStep", time_step},
+                                 {"taylorTerms", taylor_terms},
+                                 {"redFactor", red_factor},
+                                 {"p", kPrecision},
+                                 {"V", V},
+                                 {"X0", X0}};
+    if (Vs) {
+        request.push_back({"Vs", *Vs});
+    }
+    const Reply r = ask("nonlinearSys.polyWindow", request);
+    return {r.get<PolyZonotope>("timeInterval"), r.get<PolyZonotope>("diff"),
+            Vs ? std::optional<PolyZonotope>(r.get<PolyZonotope>("timePoint")) : std::nullopt};
+}
+
+
 // The tuning formulas -----------------------------------------------------------------------------
 
 // the formulas read the constants of the algorithm and nothing of the dynamics

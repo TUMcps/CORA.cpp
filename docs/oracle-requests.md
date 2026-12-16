@@ -174,6 +174,12 @@ carried beside it) first. The operations of the polynomial zonotope float layer 
 serves none of them on its own. `linReachPolyAdaptive` (one step with its tuning) is not tested; the
 tuning formulas are the lin-adaptive ones (`dHused` aside).
 
+The linear step on its own is `oracle` (CORA.cpp#602, `initReach_adaptive`):
+`nonlinearSys.polyWindow` serves `polyWindowFloat` and `polyPointFloat` for given `A`, `V`, `X0`
+and `Vs`. `test_lean_nonlinear_sys_poly_window` compares `priv_poly_window` and `priv_poly_point`
+with it bit for bit (window, differences, end set) on stable, oscillating and three-state systems.
+The oracle drops the factors that no generator reads, as CORA.cpp's reduction does.
+
 ### Done in CORALean !926: no box cap on the varying input
 
 `polyWindowFloat` and `polyPointFloat` run `inputSolutionFloat` on `Ũ` itself, not on `Reduce Ũ 1` (the
@@ -343,6 +349,13 @@ nearest), so these ops are oracle debt; the requests that would close it:
 | `levelSet.intersectPolyZonotope` | `LevelSet.guardIntersectUnsolvable` (real) needs a float layer | `f` (expression tree), `pZ` (interval as a polynomial zonotope) | `pZ` |
 | `zonotope.reducePCA` | `Zonotope.pcaBasis` (`PCABasis.lean`, real) | `Z` | `Z` |
 
+`LevelSet::intersect` (CORA's `and_` with a polynomial zonotope, `intersect.cpp`) is `oracle`
+(CORA.cpp#602): `levelSet.intersect` (`LevelSet.intersectFloat`, nearest only) reproduces its
+arithmetic in its order, then CORA.cpp's constructor. Its inputs are what the level set's function
+gives: `f`, the gradient and the Hessian at the contracted box's center, the third derivatives over
+the box, and the box itself. `test_lean_level_set_intersect` computes these as intersect.cpp does
+and compares the empty and box verdicts, the center, every generator and the exponents bit for bit.
+
 ## Neural networks and neural network controlled systems (PR "port/ainncs-a")
 
 The pinned oracle (`oracle-20261112-e3fba3c5b`) serves no `neuralNetwork` or `neurNetContrSys` op.
@@ -377,12 +390,18 @@ oracle debt until then; their tests are `property` (the sets hold every simulate
 | `sigmoidPolyRelaxation`, `tanhPolyRelaxation` (`Operations/SigmoidPolyRelaxation.lean`, `Operations/TanhPolyRelaxation.lean`; `Theorems/*PolyRelaxationEncloses.lean`), `leakyReluRelaxation` (ReLU) | `poly_method` "regression" of order 1 in `NeuralNetwork::evaluate`: the line `m x + t` of the 20-point least squares (CORA's `leastSquarePolyFunc`) and its exact error radius; CORALean takes the fit as data and certifies the error | `activation`, `l`, `u`, `coeffs` (`[m, t]`, the fit as CORA.cpp computes it); reply `error`, a certified bound: the test is containment (CORA.cpp's exact radius at most the oracle's), as the fit is not CORALean's |
 
 `NeuralNetwork::sensitivity` (CORA's `calcSensitivity`) is served since oracle-20261124-0322eafde
-(`neuralNetwork.sensitivity`, `IntervalChain.sensitivity`; `test_lean_nn_forms`). The splitting of `NeurNetContrSys::verify`
-(CORA's `splitR0`) and the VCAS loop of the benchmark program (the discrete plant step, the
-advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and `PolyZonotope`
-affine maps) have no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach` is the
-sampled loop at a discrete-time plant, with the advisory choice an argument); they are oracle debt
-with the network ops of the first table.
+(`neuralNetwork.sensitivity`, `IntervalChain.sensitivity`; `test_lean_nn_forms`).
+`NeurNetContrSys::verify` is `oracle` (CORA.cpp#602): `neurNetContrSys.verify`
+(`NeurNetContrSys.verifyFloat`, nearest only) decides as verify.cpp does on one thread (the first
+violating run, its confirmation, the whole set, the split tree depth first with CORA's `splitR0`
+cut by sensitivity or by the widest dimension). Its inputs are the verdicts of the parts that
+other rows certify: each reach's verdict (`priv_trace_verify` records them), each simulated
+point's check and the network's sensitivity per box. `test_lean_nncs_verify` compares the verdict,
+the counts and every piece's box bit for bit. The VCAS loop of the benchmark program (the discrete
+plant step, the advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and
+`PolyZonotope` affine maps) has no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach`
+is the sampled loop at a discrete-time plant, with the advisory choice an argument); it is oracle
+debt with the network ops of the first table.
 
 ### AINNCS hard instances (PR "ainncs/hard")
 
@@ -570,9 +589,13 @@ generators. `softmax_order` is `softmax_le_iff`; the MaxPool and MatMul identiti
 The convolution is checked against its definition and its matrix (`test_neural_network_conv`); a
 gather (a permutation, a pad, a nearest upsample) is exact.
 
-The ReLU rows and the iterated refinement are not formalized. The coverage rows `verify` and
-`computePGDAttack` are oracle debt until then; `computeFGSMAttack` is served since
-oracle-20261124-80eebf13a (batch 9).
+The ReLU rows and the iterated refinement are not formalized. The coverage row `verify` is oracle
+debt until then; `computeFGSMAttack` is served since oracle-20261124-80eebf13a (batch 9).
+`computePGDAttack` is `oracle` (CORA.cpp#602): `neuralNetwork.verifyPgd` (`SetBasedNet.verifyPgd`,
+`NN/Operations/VerifyPgdFloat.lean`, `nearest` only) runs the attacks `pgd`, `fgsm` and `center` of
+`priv_verify_attacks.cpp` in their order in the deterministic mode (fixed rounds, infinite deadline,
+the uniform draws taken from the test through `priv_trace_pgd`); `test_lean_nn_verify_pgd` compares
+the result, the counts and every descent's iterate and best points bit for bit.
 
 Both rows are `property` (PR "cov/nn-verify-oracle", CORA.cpp#213): `test_neural_network_verify_property`
 checks the verdicts of every strategy on random instances against a ground truth of its own

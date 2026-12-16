@@ -64,8 +64,19 @@ namespace cora::nn {
 namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
+/// The tests' deterministic mode (priv_trace_pgd), nullptr in production.
+PgdTrace *g_pgd_trace = nullptr;
+
+/// Uniform draws in [lo, hi]: the seeded generator's, or the test hook's.
+void aux_uniform(Rng &rng, std::vector<double> &values, double lo, double hi) {
+    if (g_pgd_trace && g_pgd_trace->draw) {
+        g_pgd_trace->draw(values, lo, hi);
+        return;
+    }
+    rng.uniform(values.data(), values.size(), lo, hi);
+}
 /// The polish: Adam's floor of the second moment's root, and the loss within which it starts.
-const double kAdamFloor = 5.0e7 * machine_eps(), kPolishGate = 5.0e11 * machine_eps();
+const double kAdamFloor = kPgdAdamFloor, kPolishGate = kPgdPolishGate;
 
 
 /// The forward pass of a network on rows: the input of every activation (pre) and the outputs,
@@ -185,6 +196,22 @@ Tensor aux_backward(const NeuralNetwork &net, const Forward &fw, const Tensor &g
 }
 
 
+// The targets -------------------------------------------------------------------------------------
+
+/// The slots (S, 1) of the target polytopes (S, 1) among the polytopes of each sample's case (the
+/// margins per case hold the case's polytopes only, in order).
+Tensor aux_target_slots(const Tensor &targets, const Tensor &cases,
+                        const std::vector<std::vector<int64_t>> &case_polys) {
+    const std::vector<double> t = targets.data(), c = cases.data();
+    std::vector<double> slots(t.size(), 0.0);
+    for (std::size_t s = 0; s < t.size(); ++s) {
+        const std::vector<int64_t> &mine = case_polys[std::size_t(c[s])];
+        slots[s] = double(std::find(mine.begin(), mine.end(), int64_t(t[s])) - mine.begin());
+    }
+    return Tensor::like(targets, slots, targets.shape());
+}
+
+
 // The center --------------------------------------------------------------------------------------
 
 /// The attack 'center': the center of every interval.
@@ -266,7 +293,7 @@ class PgdAttack : public Attack {
         for (int64_t round = 0; now_seconds() < deadline && (limit < 0 || round < limit); ++round) {
             // uniform restarts, the first one of each interval at its center in the first round
             std::vector<double> u(std::size_t(r.lo.numel()));
-            rng.uniform(u.data(), u.size(), 0.0, 1.0);
+            aux_uniform(rng, u, 0.0, 1.0);
             Tensor x = r.lo + Tensor::like(r.lo, u, r.lo.shape()).multiply(r.hi - r.lo);
             if (round == 0) {
                 x = Tensor::where(r.is_first, r.center, x);
@@ -292,7 +319,7 @@ class PgdAttack : public Attack {
                 const Tensor order = best_loss.argsort(0, false).slice(0, 0, keep);
                 Rows h = aux_take(r, order);
                 std::vector<double> w(std::size_t(h.lo.numel()));
-                rng.uniform(w.data(), w.size(), -1.0, 1.0);
+                aux_uniform(rng, w, -1.0, 1.0);
                 const double jump = hop_jumps_[std::size_t(hop) % hop_jumps_.size()];
                 Tensor hx = (best_x.take(order, 0) +
                              Tensor::like(h.lo, w, h.lo.shape()).multiply(h.radius) * jump)
@@ -349,6 +376,15 @@ class PgdAttack : public Attack {
         // the polish: Adam's steps of its own size, decaying at every step
         Tensor alpha = r.radius.multiply(adam ? r.radius.ones_like() * polish_step_ : r.fraction);
         Tensor mean = x.zeros_like(), square = x.zeros_like();
+        // the tests' record of the descent's end
+        const auto record = [&](bool found) {
+            if (g_pgd_trace) {
+                g_pgd_trace->x.push_back(x);
+                g_pgd_trace->best_x.push_back(best_x);
+                g_pgd_trace->best_loss.push_back(best_loss);
+            }
+            return found;
+        };
         for (int64_t step = 0; step < steps; ++step) {
             if (decay->count(step)) {
                 alpha = alpha * decay_;
@@ -389,7 +425,7 @@ class PgdAttack : public Attack {
             ++result.iterations;
             result.evaluations += x.shape()[0];
             if (priv_confirm_rows(problem, before, loss, result)) {
-                return true;
+                return record(true);
             }
             if (now_seconds() >= deadline) {
                 break;
@@ -418,7 +454,7 @@ class PgdAttack : public Attack {
                 best_loss = best_loss.take(kept, 0);
             }
         }
-        return false;
+        return record(false);
     }
 
     /// The rows of r at the indices.
@@ -539,10 +575,10 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
         *loss =
             Tensor::where(mine, margin.max(2), value.full_like(value.shape(), kInfinity)).min(1);
     }
-    // 8. the polytope a sample aims at (targets, (S, 1)), else the best one of its case
+    // 8. the polytope a sample aims at (targets, per case its slot), else the best of its case
     const Tensor best =
         targets
-            ? *targets
+            ? (per_case_ ? aux_target_slots(*targets, cases, case_polys_) : *targets)
             : Tensor::where(mine, value, value.full_like(value.shape(), kInfinity)).argmin(1, true);
     // 9. the rows of that polytope's margin
     const Tensor rows = margin.take_along_axis(best.expand_dims(-1), 1).squeeze(1);
@@ -574,6 +610,14 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
 Tensor priv_sign_step(const Tensor &x, const Tensor &g, const Tensor &alpha) {
     // 1. a step of the length alpha against the gradient's sign
     return x - alpha.multiply(g.sign());
+}
+
+
+// The tests' hook ---------------------------------------------------------------------------------
+
+void priv_trace_pgd(PgdTrace *trace) {
+    // 1. the draws and the record of the attacks from here on
+    g_pgd_trace = trace;
 }
 
 

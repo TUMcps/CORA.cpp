@@ -28,7 +28,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach
+// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach and verify
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -41,6 +41,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
@@ -100,6 +101,57 @@ NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, dou
     } catch (const std::runtime_error &) {
         return std::nullopt;
     }
+}
+
+ClosedLoopVerifyRun verify_closed_loop(const cora::Tensor &lo, const cora::Tensor &hi,
+                                       const std::string &rule, int64_t depth,
+                                       const std::vector<std::vector<std::vector<bool>>> &violates,
+                                       const std::vector<bool> &verdicts,
+                                       const std::vector<cora::Tensor> &sens) {
+    // the checks of the runs, per step and specification
+    Json runs = Json::array();
+    for (const std::vector<std::vector<bool>> &step : violates) {
+        Json specs = Json::array();
+        for (const std::vector<bool> &flags : step) {
+            Json row = Json::array();
+            for (const bool f : flags) {
+                row.push(f);
+            }
+            specs.push(std::move(row));
+        }
+        runs.push(std::move(specs));
+    }
+    // the sensitivities, a matrix each
+    const Tensor box_lo(lo), box_hi(hi);
+    Json matrices = Json::array();
+    for (const cora::Tensor &S : sens) {
+        matrices.push(Tensor(S).to_json());
+    }
+    const Reply r = ask("neurNetContrSys.verify", {{"n", lo.numel()},
+                                                   {"lo", box_lo},
+                                                   {"hi", box_hi},
+                                                   {"rule", rule},
+                                                   {"depth", depth},
+                                                   {"violates", Wire(runs, "")},
+                                                   {"verdicts", Wire(verdicts)},
+                                                   {"sens", Wire(matrices, box_lo.dtype())}});
+    // the verdict, the counts and the boxes
+    ClosedLoopVerifyRun run{r.get<std::vector<int64_t>>("violation"),
+                            r.get<bool>("falsified"),
+                            r.get<bool>("verified"),
+                            r.get<int64_t>("reached"),
+                            r.get<int64_t>("verified_pieces"),
+                            r.get<int64_t>("max_splits"),
+                            {},
+                            {},
+                            r.get<std::vector<int64_t>>("cuts")};
+    for (const Reply &b : r.list("boxes")) {
+        run.pieces.emplace_back(b.get<Tensor>("lo").gather(), b.get<Tensor>("hi").gather());
+    }
+    for (const Reply &b : r.list("leaves")) {
+        run.leaves.emplace_back(b.get<Tensor>("lo").gather(), b.get<Tensor>("hi").gather());
+    }
+    return run;
 }
 
 } // namespace cora::lean

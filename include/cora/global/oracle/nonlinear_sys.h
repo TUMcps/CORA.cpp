@@ -193,6 +193,17 @@ struct PolyAdaptivePassResult {
     std::vector<bool> g_zero;
 };
 
+/// The linear step of poly-adaptive from a polynomial zonotope: the window, the differences to its
+/// start and, with a static error, the set at the end.
+struct PolyWindowResult {
+    /// The window over the step.
+    PolyZonotope time_interval;
+    /// The differences to the start of the step.
+    PolyZonotope diff;
+    /// The set at the end of the step (with a static error).
+    std::optional<PolyZonotope> time_point;
+};
+
 
 // The class ---------------------------------------------------------------------------------------
 
@@ -256,6 +267,13 @@ class NonlinearSys {
                                  double time_step, const cora::Tensor &error_adm,
                                  const dynamics::alg::PolynomializationAdaptive &alg,
                                  bool third_order_empty = false) const;
+
+    /// The window of x' = A x + u, u in V, from X0 over time_step (nonlinearSys.polyWindow), and
+    /// the set at the end with the static error Vs if given.
+    static PolyWindowResult poly_window(const cora::Tensor &A, double time_step, int taylor_terms,
+                                        double red_factor, const Zonotope &V,
+                                        const PolyZonotope &X0,
+                                        const std::optional<PolyZonotope> &Vs = {});
 
     /// VerrorDyn for Rmax around the linearization point xs.
     AbstrErrResult abstr_err_adaptive(const std::optional<Zonotope> &U, const cora::Tensor &xs,
