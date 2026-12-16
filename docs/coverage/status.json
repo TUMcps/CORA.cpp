@@ -495,7 +495,7 @@
   "contSet/interval/zonoBundle": "oracle",
   "contSet/interval/zonotope": "oracle",
   "contSet/levelSet/Inf": "property",
-  "contSet/levelSet/and_": "property",
+  "contSet/levelSet/and_": "oracle",
   "contSet/levelSet/compact_": "todo",
   "contSet/levelSet/contains_": "property",
   "contSet/levelSet/convHull": "todo",

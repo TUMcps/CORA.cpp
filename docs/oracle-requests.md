@@ -343,6 +343,13 @@ nearest), so these ops are oracle debt; the requests that would close it:
 | `levelSet.intersectPolyZonotope` | `LevelSet.guardIntersectUnsolvable` (real) needs a float layer | `f` (expression tree), `pZ` (interval as a polynomial zonotope) | `pZ` |
 | `zonotope.reducePCA` | `Zonotope.pcaBasis` (`PCABasis.lean`, real) | `Z` | `Z` |
 
+`LevelSet::intersect` (CORA's `and_` with a polynomial zonotope, `intersect.cpp`) is `oracle`
+(CORA.cpp#602): `levelSet.intersect` (`LevelSet.intersectFloat`, nearest only) reproduces its
+arithmetic in its order, then CORA.cpp's constructor. Its inputs are what the level set's function
+gives: `f`, the gradient and the Hessian at the contracted box's center, the third derivatives over
+the box, and the box itself. `test_lean_level_set_intersect` computes these as intersect.cpp does
+and compares the empty and box verdicts, the center, every generator and the exponents bit for bit.
+
 ## Neural networks and neural network controlled systems (PR "port/ainncs-a")
 
 The pinned oracle (`oracle-20261112-e3fba3c5b`) serves no `neuralNetwork` or `neurNetContrSys` op.
