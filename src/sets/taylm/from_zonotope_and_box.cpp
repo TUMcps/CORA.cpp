@@ -29,15 +29,31 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/taylm/taylm.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cora::sets {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the input box of Taylm::from_zonotope_and_box is not one bounded interval.
+void aux_check_inputs(const Interval &U) {
+    if (!(U.is_bounded().all() && !U.is_empty() && U.elem_rank() == 1 && U.inf().ndim() == 1)) {
+        CORA_FAIL(Error::wrong_value, std::string("the input box must be one bounded interval"));
+    }
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -46,6 +62,9 @@ std::vector<Taylm> Taylm::from_zonotope_and_box(const Zonotope &Z, const Interva
                                                 int max_order) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(U);
+    }
 
     // 1. the models of the state and of the input
     std::vector<Taylm> x = from_zonotope(Z, max_order), u = from_interval(U, max_order);

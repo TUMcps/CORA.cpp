@@ -188,7 +188,8 @@ class NonlinDASys : public ContDynamics {
 
     // The columns of CORA -------------------------------------------------------------------------
 
-    /// The algebraic variables with g(x, y, u) = 0 by Newton's method from y, unchecked; the last
+    /// The algebraic variables with g(x, y, u) = 0 by Newton's method from y, for one point (the
+    /// columns (n, 1), (p, 1), (m, 1); more than one column is Error::dimension_mismatch); the last
     /// step is added if add_last (consistentInitialState), else not (priv_linearize's helper).
     Tensor newton_algebraic(const Tensor &x, const Tensor &y, const Tensor &u, bool add_last) const;
 

@@ -37,6 +37,7 @@
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -292,16 +293,24 @@ class KrylovWindows {
 
 // The inputs and the sets -------------------------------------------------------------------------
 
-/// The constant input u in its subspace (CORA's priv_krylov_R_uTrans): the state rows of V mapped
-/// by C, H, the input curvature C V G e_1 and the bound of the error of the subspace.
+/// The constant input u in its subspace (CORA's priv_krylov_R_uTrans): the state rows V of the
+/// basis, the same mapped by C, H, the correction matrix G(H) of the input and the bound of the
+/// error of the subspace.
 struct KrylovConstantInput {
-    Tensor proj, H;
-    sets::Zonotope correction;
+    Tensor proj, H, V_state;
+    sets::Interval G;
     double bound = 0;
+    bool active = true; ///< u is not zero (else the curvature is zero and not computed)
 };
 KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::vector<double> &u,
                                                const Tensor &C, const alg::Krylov &alg,
                                                double t_final);
+
+/// The curvature of the constant input over the step that starts at t_start, a zonotope of the
+/// outputs: C V G(H) H e^{H t_start} e_1 (the flow over the step is e^{A t_start} times that of the
+/// first step, and V H^i e_1 = A^(i-1) u).
+sets::Zonotope priv_krylov_input_curvature(const KrylovConstantInput &u, const Tensor &C,
+                                           double t_start);
 
 /// The input solution of the first step of V = B U (CORA's priv_inputSolution_Krylov): the Taylor
 /// terms of each generator in its subspace plus the box of their remainders and subspace errors.

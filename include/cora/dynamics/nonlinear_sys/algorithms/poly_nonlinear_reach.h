@@ -21,12 +21,18 @@
 #include "cora/dynamics/dynamics/algorithms/set_operations.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/polynomialization_adaptive.h"
 
 #include <variant>
 
 namespace cora::dynamics::alg {
 /// The algorithms of NonlinearSys::reach on polynomial zonotopes; the first is the default.
 using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
+
+/// The algorithms of NonlinearSys::reach on polynomial zonotopes that Python runs: those of
+/// PolyNonlinearReach, which have a fixed step size and so run step by step, and the adaptive one.
+using PolyNonlinearReachAll =
+    std::variant<Polynomialization, PolynomializationAdaptive, Linearization>;
 
 /// The operations the linearizing steps of NonlinearSys::reach apply to the set: the
 /// linearization point, the box of the set, the map, the sum with the input and the error, and the
