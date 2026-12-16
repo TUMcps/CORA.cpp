@@ -5,6 +5,8 @@
 // Last update:   13-December-2026
 // Reviewed:      ---
 
+// PROPERTY: coracpp/global/linprog
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"

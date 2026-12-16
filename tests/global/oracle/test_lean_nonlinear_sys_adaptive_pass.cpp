@@ -18,6 +18,7 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
+// ORACLE: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

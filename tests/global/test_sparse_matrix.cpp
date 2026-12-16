@@ -5,6 +5,8 @@
 // Last update:   13-December-2026
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/sparse_matrix
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"

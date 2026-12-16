@@ -9,8 +9,8 @@ Rows are the method files of CORA's classes ({CORA commit 904a444}, `cora-invent
 | Status | Means |
 |---|---|
 | `todo` | no source file tags it (`// CORA: <path>.m` in `src/` or `include/`) |
-| `untested` | a source tags it, but a C++ test and a Python test do not both declare it |
-| `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it |
+| `untested` | a source tags it, but a C++ test and a Python test do not both declare it (a private function of CORA and a row of CORA.cpp's ledger have no Python API: a C++ test is enough) |
+| `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it (a C++ test alone for the private and ledger rows) |
 | `property` | ported, and a test declares a property on randomized inputs with fixed seeds (`// PROPERTY: <path>.m`), or compares it with CORALean by tolerance or containment (`// CORA: <path>.m` in a test `tests/**/oracle/*_{agreement,enclosure,bound}`) |
 | `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest` |
 | `out-of-scope` | listed in [out-of-scope.md](out-of-scope.md) with a reason |

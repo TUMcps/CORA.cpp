@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: no CORA counterpart.
+// CORA.cpp: coracpp/linearSys/verify_energy
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

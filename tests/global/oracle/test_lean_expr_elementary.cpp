@@ -19,6 +19,7 @@
 // ORACLE: contSet/@interval/tanh.m
 // ORACLE: contSet/@interval/asinh.m
 // ORACLE: contSet/@interval/acosh.m
+// ORACLE: coracpp/expr/enclose
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

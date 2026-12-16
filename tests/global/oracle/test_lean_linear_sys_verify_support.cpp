@@ -19,6 +19,8 @@
 
 // ORACLE: contDynamics/@linearSys/verify.m
 // ORACLE: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+// ORACLE: coracpp/linearSys/verify_energy
+// ORACLE: coracpp/linearSys/verify_exp_ball
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

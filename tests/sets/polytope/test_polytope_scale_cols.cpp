@@ -10,6 +10,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: tests the scaling step of CORALean's HPolytope.rescaleCols
+// PROPERTY: coracpp/polytope/factor_rows
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

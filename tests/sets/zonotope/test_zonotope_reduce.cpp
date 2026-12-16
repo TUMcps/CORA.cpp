@@ -7,6 +7,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reduceGirard.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

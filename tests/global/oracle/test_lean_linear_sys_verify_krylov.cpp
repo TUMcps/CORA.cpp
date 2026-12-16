@@ -16,6 +16,9 @@
 // Reviewed:      ---
 
 // ORACLE: contDynamics/@linearSys/verify.m
+// ORACLE: coracpp/linearSys/krylov_windows
+// ORACLE: coracpp/linearSys/verify_krylov
+// ORACLE: coracpp/linearSys/verify_ra_krylov
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -20,6 +20,7 @@
 // ORACLE: contDynamics/@nonlinearSys/post.m
 // ORACLE: contSet/@polyZonotope/enclose.m
 // ORACLE: contSet/@polyZonotope/zonotope.m
+// ORACLE: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

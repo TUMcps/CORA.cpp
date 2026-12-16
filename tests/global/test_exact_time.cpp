@@ -9,6 +9,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp: coracpp/global/exact_time
+
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/exact_time.h"

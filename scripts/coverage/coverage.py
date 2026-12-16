@@ -132,8 +132,8 @@ Rows are the method files of CORA's classes ({{commit}}, `cora-inventory.json`),
 | Status | Means |
 |---|---|
 | `todo` | no source file tags it (`// CORA: <path>.m` in `src/` or `include/`) |
-| `untested` | a source tags it, but a C++ test and a Python test do not both declare it |
-| `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it |
+| `untested` | a source tags it, but a C++ test and a Python test do not both declare it (a private function of CORA and a row of CORA.cpp's ledger have no Python API: a C++ test is enough) |
+| `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it (a C++ test alone for the private and ledger rows) |
 | `property` | ported, and a test declares a property on randomized inputs with fixed seeds (`// PROPERTY: <path>.m`), or compares it with CORALean by tolerance or containment (`// CORA: <path>.m` in a test `tests/**/oracle/*_{agreement,enclosure,bound}`) |
 | `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest` |
 | `out-of-scope` | listed in [out-of-scope.md](out-of-scope.md) with a reason |
@@ -399,9 +399,16 @@ def status_of(key, evidence, ledger):
     have = evidence.get(key, {})
     if not have.get("source"):
         return "todo"
-    if not (have.get("cpp") and have.get("py")):
+    # a private function of CORA and an algorithm of CORA.cpp's ledger have no Python API: a C++ test is all there is
+    if not (have.get("cpp") and (have.get("py") or not has_python_api(key))):
         return "untested"
     return "oracle" if have.get("oracle") else "property" if have.get("property") else "ported"
+
+
+def has_python_api(key):
+    """Whether the row is public in Python too: private functions of CORA (`priv_*`) and the rows of
+    CORA.cpp's ledger are called from C++ only (the Python tests bind, they do not test the algorithms)."""
+    return not (cora_rows.is_private(key) or key.startswith(LEDGER_PREFIX))
 
 
 def statuses(groups, evidence, ledger, algorithms=()):

@@ -24,6 +24,7 @@
 // ORACLE: contDynamics/@nonlinearSys/nonlinearSys.m
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
+// ORACLE: contDynamics/@contDynamics/private/priv_abstrerr_lin.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

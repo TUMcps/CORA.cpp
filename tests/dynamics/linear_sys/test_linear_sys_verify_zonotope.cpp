@@ -15,6 +15,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: contDynamics/@linearSys/verify.m
+// CORA: contDynamics/@linearSys/private/priv_reach_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

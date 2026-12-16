@@ -7,6 +7,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polyZonotope/compact_.m
+// CORA.cpp: coracpp/polyZonotope/compact_gens
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

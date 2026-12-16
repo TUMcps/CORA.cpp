@@ -18,6 +18,7 @@
 // PROPERTY: contDynamics/@nonlinearSys/reach_adaptive.m
 // PROPERTY: contDynamics/@nonlinearSys/linReach_adaptive.m
 // PROPERTY: contSet/@polyZonotope/reduce.m
+// CORA: contSet/@polyZonotope/private/priv_reduceAdaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

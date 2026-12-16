@@ -6,6 +6,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the policy of the repository
+// CORA.cpp: coracpp/global/within_tol
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

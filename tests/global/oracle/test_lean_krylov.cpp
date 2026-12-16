@@ -21,6 +21,8 @@
 // CORA authors: Matthias Althoff
 // CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
 // CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+// ORACLE: coracpp/linearSys/krylov_lyapunov
+// ORACLE: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

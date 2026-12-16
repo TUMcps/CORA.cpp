@@ -5,8 +5,8 @@
 // MatExp.balanceScalesFloat, verifyCorrectionStateFloat and verifyCorrectionInputFloat, bit for bit
 // at nearest: random systems of two to six states at several step sizes, a stiff oscillator whose
 // norm only the scales bring down, an upper-triangular and a nilpotent matrix, and a step too large
-// for the sums to stop (both empty). Tagged CORA, not ORACLE: the rest of the algorithm is not yet
-// bit for bit.
+// for the sums to stop (both empty). Tagged ORACLE are F and G (priv_correctionMatrixState and
+// priv_correctionMatrixInput); the rest of the algorithm is in test_lean_linear_sys_verify_support.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
@@ -15,6 +15,8 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+// ORACLE: contDynamics/@linearSys/private/priv_correctionMatrixState.m
+// ORACLE: contDynamics/@linearSys/private/priv_correctionMatrixInput.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
