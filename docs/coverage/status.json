@@ -269,7 +269,7 @@
   "contSet/ellipsoid/isBigger": "oracle",
   "contSet/ellipsoid/isBounded": "oracle",
   "contSet/ellipsoid/isFullDim": "oracle",
-  "contSet/ellipsoid/isIntersecting_": "ported",
+  "contSet/ellipsoid/isIntersecting_": "property",
   "contSet/ellipsoid/isemptyobject": "todo",
   "contSet/ellipsoid/isequal": "oracle",
   "contSet/ellipsoid/isnan": "oracle",

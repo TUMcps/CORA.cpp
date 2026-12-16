@@ -52,12 +52,14 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/mask.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polygon/polygon.h"
@@ -117,6 +119,13 @@ constexpr void aux_add_predicate(Table &table, F) {
         // a batch is "every member": the generic entry answers one bool
         return aux_every(F{}(static_cast<const A &>(S1), static_cast<const B &>(S2), tol));
     };
+}
+
+
+/// Registers F(A, B, tol) -> bool for the operation Op and every class of Bs as the second operand.
+template <BinaryOp Op, class A, class... Bs, class F>
+constexpr void aux_add_predicates(Table &table, F f) {
+    (aux_add_predicate<Op, A, Bs>(table, f), ...);
 }
 
 
@@ -529,6 +538,11 @@ constexpr Table aux_build() {
     aux_add_predicate<BinaryOp::is_intersecting, Ellipsoid, Ellipsoid>(
         t,
         [](const Ellipsoid &A, const Ellipsoid &B, Tol tol) { return A.is_intersecting(B, tol); });
+    // only the approximate test exists for these pairs: false is certain, true says nothing
+    aux_add_predicates<BinaryOp::is_intersecting, Ellipsoid, Zonotope, Interval, ConZonotope,
+                       ZonoBundle, PolyZonotope>(t, [](const Ellipsoid &E, const auto &S, Tol tol) {
+        return E.is_intersecting(S, "approx", tol);
+    });
     aux_add_predicate<BinaryOp::isequal, Ellipsoid, Ellipsoid>(
         t, [](const Ellipsoid &A, const Ellipsoid &B, Tol tol) { return A.isequal(B, tol); });
     aux_add_predicate<BinaryOp::isequal, Interval, Interval>(
@@ -550,6 +564,30 @@ constexpr Table aux_build() {
         t, [](const Polygon &A, const Polygon &B) { return A.unite(B); });
     aux_add_predicate<BinaryOp::is_intersecting, Polygon, Polygon>(
         t, [](const Polygon &A, const Polygon &B, Tol tol) { return A.is_intersecting(B, tol); });
+    // empty set, whole space, level set and polygon test against the other set
+    aux_add_predicates<BinaryOp::is_intersecting, EmptySet, Polygon, LevelSet, ConPolyZono,
+                       Ellipsoid, PolyZonotope, Polytope, ConZonotope, ZonoBundle>(
+        t, [](const EmptySet &E, const auto &S, Tol tol) { return E.is_intersecting(S, tol); });
+    aux_add_predicates<BinaryOp::is_intersecting, Fullspace, Polygon, LevelSet, ConPolyZono,
+                       Ellipsoid, PolyZonotope, Polytope, ConZonotope, ZonoBundle>(
+        t, [](const Fullspace &F, const auto &S, Tol tol) { return F.is_intersecting(S, tol); });
+    aux_add_predicates<BinaryOp::is_intersecting, LevelSet, ConPolyZono, Ellipsoid, Capsule,
+                       PolyZonotope, Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(
+        t, [](const LevelSet &L, const auto &S, Tol tol) { return L.is_intersecting(S, tol); });
+    aux_add_predicates<BinaryOp::is_intersecting, Polygon, Ellipsoid, Capsule, PolyZonotope,
+                       Polytope, ConZonotope, ZonoBundle, Zonotope, Interval>(
+        t, [](const Polygon &P, const auto &S, Tol tol) {
+            return P.is_intersecting(Polygon(S), tol);
+        });
+    // the sets with a conversion in CORA's test
+    aux_add_predicate<BinaryOp::is_intersecting, PolyZonotope, Interval>(
+        t, [](const PolyZonotope &A, const Interval &I, Tol tol) {
+            return A.is_intersecting(Polytope(I), tol);
+        });
+    aux_add_predicate<BinaryOp::is_intersecting, ConZonotope, ZonoBundle>(
+        t, [](const ConZonotope &A, const ZonoBundle &B, Tol tol) {
+            return A.is_intersecting(ConZonotope(B), "exact", tol);
+        });
     return t;
 }
 

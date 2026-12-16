@@ -15,12 +15,14 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -288,6 +290,31 @@ void bind_ellipsoid(py::module_ &m) {
         .def("is_bounded", &Ellipsoid::is_bounded, docs::Ellipsoid_is_bounded)
         .def("is_full_dim", &Ellipsoid::is_full_dim, py::arg("tol") = py::none(),
              docs::Ellipsoid_is_full_dim)
+        .def("is_intersecting",
+             py::overload_cast<const Zonotope &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_Zonotope_string_Tol)
+        .def("is_intersecting",
+             py::overload_cast<const Interval &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_Interval_string_Tol)
+        .def("is_intersecting",
+             py::overload_cast<const ConZonotope &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_ConZonotope_string_Tol)
+        .def("is_intersecting",
+             py::overload_cast<const ZonoBundle &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_ZonoBundle_string_Tol)
+        .def("is_intersecting",
+             py::overload_cast<const PolyZonotope &, const std::string &, Tol>(
+                 &Ellipsoid::is_intersecting, py::const_),
+             py::arg("S"), py::arg("method") = "approx", py::arg("tol") = py::none(),
+             docs::Ellipsoid_is_intersecting_PolyZonotope_string_Tol)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::Ellipsoid_is_intersecting_Tensor_string_Tol)
         .def(

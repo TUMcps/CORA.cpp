@@ -118,6 +118,33 @@ class Operations(unittest.TestCase):
         with self.assertRaises(cora.errors.NotSupported):
             self.E.is_intersecting(self.E)
 
+    def test_intersection_with_zonotope_like_sets(self):
+        # the approximate test: the C++ default, the registry in either order, no exact test
+        Z = cora.sets.Zonotope(np.array([1.5, 1.5]), np.array([[0.5, 0.0], [0.0, 0.5]]))
+        far = cora.sets.Zonotope(np.array([30.0, 0.0]), np.array([[0.5, 0.0], [0.0, 0.5]]))
+        E = ellipsoid([[5.0, 7.0], [7.0, 13.0]], [1.0, 2.0])
+        self.assertTrue(E.is_intersecting(Z))
+        self.assertTrue(E.is_intersecting(Z, "approx"))
+        self.assertFalse(E.is_intersecting(far))
+        self.assertTrue(cora.sets.is_intersecting(Z, E))
+        self.assertFalse(cora.sets.is_intersecting(E, far))
+        with self.assertRaises(cora.errors.NoExactAlg):
+            E.is_intersecting(Z, "exact")
+        # the other sets of the family
+        box = cora.sets.Interval(np.array([1.0, 1.0]), np.array([2.0, 2.0]))
+        self.assertTrue(E.is_intersecting(box))
+        self.assertTrue(E.is_intersecting(cora.sets.ConZonotope(Z)))
+        self.assertTrue(E.is_intersecting(cora.sets.ZonoBundle([Z])))
+        self.assertTrue(E.is_intersecting(cora.sets.PolyZonotope(Z)))
+        self.assertFalse(E.is_intersecting(cora.sets.PolyZonotope(far)))
+        # a zonotope around a sampled point of the ellipsoid meets it
+        rng = np.random.default_rng(23)
+        for n in (3, 6):
+            F = random_ellipsoid(rng, n)
+            s = F.rand_point(1).reshape(n)
+            around = cora.sets.Zonotope(s, 0.1 * rng.standard_normal((n, n)))
+            self.assertTrue(F.is_intersecting(around))
+
     def test_conversions_and_samples(self):
         # the parallelotope around the ellipsoid, and its refused norm modes
         Z = self.E.zonotope()

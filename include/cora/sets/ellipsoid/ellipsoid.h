@@ -78,7 +78,9 @@ namespace cora::sets {
 
 class Polytope;
 class Capsule;
+class ConZonotope;
 class PolyZonotope;
+class ZonoBundle;
 
 /// The ellipsoid {x | (x - q)' Q^-1 (x - q) <= 1} of a center q and a shape matrix Q.
 class Ellipsoid : public ContSet {
@@ -288,6 +290,30 @@ class Ellipsoid : public ContSet {
         detail::check_predicate_method(method);
         return is_intersecting(S, tol);
     }
+
+    /// Whether the ellipsoid may meet the zonotope S: method "approx" (default) bounds the range
+    /// of (x - q)' Q^-1 (x - q) over S by intervals, so false is certain and true says nothing;
+    /// "exact" is Error::no_exact_alg. tol decides a point ellipsoid. Not a batch.
+    bool is_intersecting(const Zonotope &S, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid may meet the interval I, by the method, as for a zonotope.
+    bool is_intersecting(const Interval &I, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid may meet the constrained zonotope S, by the method, as for a
+    /// zonotope.
+    bool is_intersecting(const ConZonotope &S, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid may meet the zonotope bundle S, by the method, as for a zonotope.
+    bool is_intersecting(const ZonoBundle &S, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid may meet the polynomial zonotope S, by the method, as for a
+    /// zonotope.
+    bool is_intersecting(const PolyZonotope &S, const std::string &method = "approx",
+                         Tol tol = std::nullopt) const;
 
     /// Whether the ellipsoids are equal up to tol: the same shape matrices and centers, or both
     /// empty. tol default: the smaller tolerance of the two ellipsoids.

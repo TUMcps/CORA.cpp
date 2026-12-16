@@ -14,7 +14,6 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
-#include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/atomic_proposition.h"
@@ -64,11 +63,9 @@ void run(const std::string &b) {
                    set3 = zono({1, 1, 2}, {0.5, 0.2, 0, 1, -1, 1, 0.2, 0, 0.2});
     check(ap1.can_be_true(set1) && ap2.can_be_true(set1) && !ap3.can_be_true(set1),
           b + ": polytopes");
-    // no intersection test of an ellipsoid and a zonotope: the box of the ellipsoid
-    const AtomicProposition ap6(Polytope(ap4.set()->interval()), std::vector<int64_t>{0, 2});
-    check(ap6.can_be_true(set1) && !ap6.can_be_true(set2) && ap6.can_be_true(set3),
-          b + ": the box of the ellipsoid");
-    check(test::raises([&] { ap4.can_be_true(set1); }, Error::noops), b + ": no test for the pair");
+    // an ellipsoid and a zonotope: the approximate test, as CORA falls back to it
+    check(ap4.can_be_true(set1) && !ap4.can_be_true(set2) && ap4.can_be_true(set3),
+          b + ": an ellipsoid");
     const AtomicProposition ap5(Polytope(mat({0, 1, 0}, 1, 3), vec({3})), std::nullopt, {2});
     check(ap5.can_be_true(set1, 2) && !ap5.can_be_true(set1, 1), b + ": the location");
     // an invalid input is refused
