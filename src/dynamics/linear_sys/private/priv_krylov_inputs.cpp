@@ -2,8 +2,9 @@
 //
 // Both run Arnoldi on the integrator system [A u; 0 0] from e_{n+1}, whose state rows of
 // e^{[A u; 0 0] t} e_{n+1} are the solution of x' = A x + u from 0. The constant input keeps the
-// subspace for every step and the curvature C V G(H) e_1 (G the input correction matrix). The input
-// solution sums, per generator u of V, the Taylor terms V H^i e_1 dt^i / i! (i = 1..eta+1) as
+// subspace for every step and the curvature C V G(H) H e^{H t} e_1 of the step that starts at t (G
+// the input correction matrix; CORA has C V G(H) e_1 in every step, docs/cora-differences.md). The
+// input solution sums, per generator u of V, the Taylor terms V H^i e_1 dt^i / i! (i = 1..eta+1) as
 // generators and the supremum of V E(H) e_1 (E the remainder) as a box: entries below eps of the
 // box are 0, and krylov_error times the number of generators is added to it when
 // krylov_error > 2 eps.
@@ -179,12 +180,25 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
     priv_krylov_require_ok(S, alg.krylov_error);
     // 4. the state rows of the basis
     const Tensor V_state = S.V.slice(0, 0, n);
-    // 5. the curvature of the constant input, |e_{n+1}| = 1
+    // 5. the correction matrix of the constant input, |e_{n+1}| = 1
     const Interval G = LinearSys(S.H).correction_matrix_input(alg.time_step, alg.taylor_terms);
-    // 6. the curvature as a zonotope of the outputs
-    const Zonotope correction = aux_first_column(G).linear_map(V_state).zonotope().linear_map(C);
-    // 7. the subspace mapped by C, the input matrix, the curvature and the error bound
-    return {C.matmul(V_state), S.H, correction, S.bound};
+    // 6. the subspace mapped by C, the input matrix, the correction matrix and the error bound
+    const bool active = S.H.slice(-1, 0, 1).abs().max().item() > 0;
+    return {C.matmul(V_state), S.H, V_state, G, S.bound, active};
+}
+
+Zonotope priv_krylov_input_curvature(const KrylovConstantInput &u, const Tensor &C,
+                                     double t_start) {
+    // 1. no input, no curvature
+    if (!u.active) {
+        return {C.zeros_like({C.shape()[0]}), C.zeros_like({0, C.shape()[0]})};
+    }
+    // 2. V H^i e_1 = A^(i-1) u: G(H) is applied to H e^{H t_start} e_1, as the flow of a step is
+    const Tensor w = u.H.matmul((u.H * t_start).expm().slice(-1, 0, 1));
+    const Interval Gw = u.G.matmul(w);
+    // 3. the curvature as a zonotope of the outputs
+    const Interval Gv(Gw.inf().squeeze(-1), Gw.sup().squeeze(-1));
+    return Gv.linear_map(u.V_state).zonotope().linear_map(C);
 }
 
 

@@ -6,7 +6,7 @@
 // the bound; the input solution of a zonotope of inputs holds the exact solution at the end of the
 // step of every sampled input; and the sets of reach with alg::Krylov, from a zonotope with a set
 // of inputs that change at every step, hold the exact states at the time points and inside the
-// steps.
+// steps; so do those of fast rotations driven by a constant input (the curvature, #605).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
@@ -17,6 +17,7 @@
 // PROPERTY: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
 // PROPERTY: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
 // PROPERTY: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
+// PROPERTY: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -125,6 +126,7 @@ void subspace_bound(Rng &rng) {
 /// The constant input in its subspace and its curvature.
 void constant_input(Rng &rng) {
     for (int rep = 0; rep < 4; ++rep) {
+        // a random stable system and a constant input
         const int64_t n = 8 + 4 * rep;
         const Tensor A = stable_matrix(rng, n);
         const LinearSys sys(A, Tensor::zeros({n, 1}));
@@ -134,6 +136,7 @@ void constant_input(Rng &rng) {
         const alg::Krylov krylov{.time_step = dt, .krylov_error = 1e-8, .krylov_step = 5};
         const Tensor C = Tensor::eye(n);
         const KrylovConstantInput R = priv_krylov_constant_input(M, u, C, krylov, t_final);
+        // the subspace holds the flow of [A u; 0 0] at every step time
         const Tensor ut = Tensor::from_data(u, {n});
         const Tensor e1 = Tensor::eye(R.H.shape()[0]).slice(-1, 0, 1);
         bool within = true;
@@ -143,8 +146,7 @@ void constant_input(Rng &rng) {
             within = within && norm2(exact - approx) <= R.bound + 1e-12;
         }
         check(within, "constant input: the subspace holds the flow of [A u; 0 0] within the bound");
-        // the curvature is not claimed: it misses fast rotations (docs/cora-differences.md)
-        check(R.correction.dim() == n && R.proj.shape()[0] == n,
+        check(priv_krylov_input_curvature(R, C, 0.0).dim() == n && R.proj.shape()[0] == n,
               "constant input: the curvature and the subspace are state sized");
     }
 }
@@ -237,6 +239,92 @@ void reach_holds_the_exact_states(Rng &rng) {
     }
 }
 
+/// The time-interval sets of fast rotations with a constant input hold the exact states in the
+/// middle of every step (the curvature of the constant input, #605): the witness of the issue, then
+/// seeded random rotations; the input set is a point.
+void reach_of_fast_rotations(Rng &rng) {
+    for (int rep = 0; rep < 5; ++rep) {
+        // the witness of the issue (rep 0), then random systems of 3 to 6 states
+        const int64_t n = rep == 0 ? 2 : 2 + rep;
+        Tensor A, x0c, x0g, uc, ug;
+        if (rep == 0) {
+            A = Tensor::from_data({-0.1, -6.0, 6.0, -0.1}, {2, 2});
+            x0c = Tensor::zeros({2});
+            x0g = Tensor::zeros({0, 2});
+            uc = Tensor::from_data({1.0, 0.0}, {2});
+            ug = Tensor::zeros({0, 2});
+        } else {
+            // a skew-symmetric matrix of Frobenius norm 8 minus a small damping
+            std::vector<double> a = rng.normal(size_t(n * n), 1.0);
+            std::vector<double> sk(size_t(n * n), 0.0);
+            double fro = 0;
+            for (int64_t i = 0; i < n; ++i) {
+                for (int64_t j = 0; j < n; ++j) {
+                    sk[size_t(i * n + j)] = a[size_t(i * n + j)] - a[size_t(j * n + i)];
+                    fro += sk[size_t(i * n + j)] * sk[size_t(i * n + j)];
+                }
+            }
+            for (int64_t i = 0; i < n; ++i) {
+                for (int64_t j = 0; j < n; ++j) {
+                    sk[size_t(i * n + j)] *= 8.0 / std::sqrt(fro);
+                }
+                sk[size_t(i * n + i)] -= 0.1;
+            }
+            A = Tensor::from_data(sk, {n, n});
+            x0c = Tensor::from_data(rng.uniform(size_t(n), -0.5, 0.5), {n});
+            x0g = Tensor::from_data(rng.uniform(size_t(2 * n), -0.2, 0.2), {2, n});
+            uc = Tensor::from_data(rng.uniform(size_t(n), -1.0, 1.0), {n});
+            ug = Tensor::zeros({0, n});
+        }
+        const Zonotope X0(x0c, x0g), U(uc, ug);
+        // the sets of reach from the start set, with the point input
+        const LinearSys sys(A, Tensor::eye(n));
+        const double dt = 0.05;
+        const int steps = 10;
+        const ReachSet<> R =
+            sys.reach({.initial_set = X0, .input_set = U, .t_final = steps * dt},
+                      alg::Krylov{.time_step = dt, .krylov_error = 1e-8, .krylov_step = 5});
+        const std::vector<double> c0 = X0.center().data(), g0 = X0.generators().data(),
+                                  cu = U.center().data(), gu = U.generators().data();
+        const int64_t m0 = X0.nr_generators(), mu = U.nr_generators();
+        // exact states from sampled start points, at three times inside every step
+        const Tensor Edt = (A * dt).expm();
+        double worst = 1e9;
+        for (int s = 0; s < 8; ++s) {
+            std::vector<double> x = c0;
+            const std::vector<double> b0 = rng.uniform(size_t(m0), -1.0, 1.0);
+            for (int64_t g = 0; g < m0; ++g) {
+                for (int64_t i = 0; i < n; ++i) {
+                    x[size_t(i)] += b0[size_t(g)] * g0[size_t(g * n + i)];
+                }
+            }
+            Tensor state = Tensor::from_data(x, {n});
+            // the input is constant over the whole run, as CORA's uTrans is
+            std::vector<double> u = cu;
+            const std::vector<double> bu = rng.uniform(size_t(mu), -1.0, 1.0);
+            for (int64_t g = 0; g < mu; ++g) {
+                for (int64_t i = 0; i < n; ++i) {
+                    u[size_t(i)] += bu[size_t(g)] * gu[size_t(g * n + i)];
+                }
+            }
+            const Tensor ut = Tensor::from_data(u, {n});
+            const std::vector<double> d = rng.normal(size_t(n), 1.0);
+            for (int k = 0; k < steps; ++k) {
+                for (const double frac : {0.25, 0.5, 0.75}) {
+                    const Tensor mid =
+                        (A * (frac * dt)).expm().matmul(state.reshape({n, 1})).reshape({n}) +
+                        flow_of_input(A, ut, frac * dt);
+                    worst = std::min(worst, support(R.time_interval[size_t(k)], d) - along(d, mid));
+                }
+                state = Edt.matmul(state.reshape({n, 1})).reshape({n}) + flow_of_input(A, ut, dt);
+                worst = std::min(worst, support(R.time_point[size_t(k) + 1], d) - along(d, state));
+            }
+        }
+        check(worst >= -1e-7, "fast rotation: an exact state left the sets by " +
+                                  std::to_string(-worst) + " (system " + std::to_string(rep) + ")");
+    }
+}
+
 } // namespace
 
 
@@ -248,6 +336,7 @@ int main() {
     constant_input(rng);
     input_solution(rng);
     reach_holds_the_exact_states(rng);
+    reach_of_fast_rotations(rng);
     return test::finish("krylov property");
 }
 

@@ -123,7 +123,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | HEAT01 | 1 | 1 | 0.0365 | 7/7 bit-exact, 0 property | - | 0.13 | 0.04 (JuliaReach) | 1.10 |
 | HEAT02 | 1 | 1 | 1.93 | 7/7 bit-exact, 0 property | - | 3.04 | 2.6 (JuliaReach) | 1.35 |
-| HEAT03 | 1 | 1 | 3.14 | 18/30 bit-exact, 9 property | - | 21.8 | 21.8 (CORA) | 6.94 |
+| HEAT03 | 1 | 1 | 3.14 | 18/30 bit-exact, 10 property | - | 21.8 | 21.8 (CORA) | 6.94 |
 | HEAT04 | 1 | 1 | 637 | 17/18 bit-exact, 0 property | - | 1193 | 1193 (CORA) [d] | 1.87 |
 | CBC01 | 1 | 1 | 0.0683 | 7/7 bit-exact, 0 property | - | 0.28 | 0.05 (JuliaReach) | 0.732 |
 | CBC02 | 1 | 1 | 1.14 | 7/7 bit-exact, 0 property | - | 3.68 | 0.8 (JuliaReach) | 0.702 |

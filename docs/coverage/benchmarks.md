@@ -22,7 +22,7 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6334 | 4161 | 1272 | 901 | 0 | 0 | 340 |
+| AFF | 47 | 6334 | 4161 | 1318 | 855 | 0 | 0 | 340 |
 | NLN | 12 | 6802 | 3887 | 2239 | 478 | 198 | 0 | 525 |
 | AINNCS | 26 | 2590 | 1568 | 935 | 87 | 0 | 0 | 312 |
 | VNN-COMP | 24 | 2472 | 2041 | 431 | 0 | 0 | 0 | 86 |
@@ -81,7 +81,7 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | GRBX02 | 85 | 43 | 21 | 20 | 1 | 0 | 0 | 12 | 12 | 41/61 |
 | HEAT01 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | HEAT02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
-| HEAT03 | 41 | 18 | 11 | 11 | 1 | 0 | 0 | 6 | 5 | 18/30 |
+| HEAT03 | 41 | 18 | 12 | 10 | 1 | 0 | 0 | 6 | 5 | 18/30 |
 | HEAT04 | not measured: failed or over 3600 s | | | | | | | | | |
 | ISSC01_ISS02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
 | ISSC01_ISU02 | 17 | 9 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 7/7 |
@@ -218,7 +218,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_initReach_Krylov` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_inputSolution_Krylov` | property | - | 1 | HEAT03 |
-| `contDynamics/linearSys/priv_krylov_R_uTrans` | ported | - | 1 | HEAT03 |
+| `contDynamics/linearSys/priv_krylov_R_uTrans` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` | property | - | 1 | HEAT03 |
 | `contDynamics/nonlinDASys/consistentInitialState` | property | float | 1 | TSPS25 |
 | `contDynamics/nonlinDASys/initReach` | property | proved | 1 | TSPS25 |
@@ -660,7 +660,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 <details><summary>HEAT03: 18/30</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` (property), `contDynamics/linearSys/priv_initReach_Krylov` (property), `contDynamics/linearSys/priv_inputSolution_Krylov` (property), `contDynamics/linearSys/priv_krylov_R_uTrans` (ported), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` (property), `contDynamics/linearSys/reach` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/priv_exponential_Krylov_projected_linSysInput` (property), `contDynamics/linearSys/priv_initReach_Krylov` (property), `contDynamics/linearSys/priv_inputSolution_Krylov` (property), `contDynamics/linearSys/priv_krylov_R_uTrans` (property), `contDynamics/linearSys/priv_reach_decomp` (property), `contDynamics/linearSys/priv_reach_fromStart` (property), `contDynamics/linearSys/priv_reach_krylov` (property), `contDynamics/linearSys/priv_reach_standard` (property), `contDynamics/linearSys/priv_reach_wrappingfree` (property), `contDynamics/linearSys/priv_subspace_Krylov_jaweckiBound` (property), `contDynamics/linearSys/reach` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 

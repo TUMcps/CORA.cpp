@@ -343,8 +343,9 @@ class KrylovSteps {
         const auto [R_trans, U0_set] = inputs(t);
         // 5. the sets of the step, the error of the homogeneous part added to both of its ends
         const Zonotope Rhom_tp = Htp + R_trans;
-        const Zonotope R_ti = previous_.enclose(Rhom_tp) + U0_set +
-                              (curvature + error_box).zonotope() + setup_.constant.correction;
+        const Zonotope R_ti =
+            previous_.enclose(Rhom_tp) + U0_set + (curvature + error_box).zonotope() +
+            priv_krylov_input_curvature(setup_.constant, setup_.C, t - options_.time_step);
         // 6. the end of this step is the start of the next
         previous_ = Rhom_tp;
         // 7. both sets reduced; the one at the end also carries the error

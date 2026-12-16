@@ -1147,7 +1147,7 @@
   "contDynamics/linearSys/priv_identifyOpt": "todo",
   "contDynamics/linearSys/priv_initReach_Krylov": "property",
   "contDynamics/linearSys/priv_inputSolution_Krylov": "property",
-  "contDynamics/linearSys/priv_krylov_R_uTrans": "ported",
+  "contDynamics/linearSys/priv_krylov_R_uTrans": "property",
   "contDynamics/linearSys/priv_outputSet_canonicalForm": "todo",
   "contDynamics/linearSys/priv_reach_adaptive": "ported",
   "contDynamics/linearSys/priv_reach_backward_AE_timeinterval": "todo",
