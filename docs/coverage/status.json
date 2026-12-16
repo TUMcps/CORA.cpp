@@ -1232,7 +1232,7 @@
   "contDynamics/neurNetContrSys/neurNetContrSys": "ported",
   "contDynamics/neurNetContrSys/reach": "oracle",
   "contDynamics/neurNetContrSys/simulate": "ported",
-  "contDynamics/neurNetContrSys/verify": "property",
+  "contDynamics/neurNetContrSys/verify": "oracle",
   "contDynamics/nonlinDASys/consistentInitialState": "property",
   "contDynamics/nonlinDASys/display": "untested",
   "contDynamics/nonlinDASys/getPrintSystemInfo": "untested",

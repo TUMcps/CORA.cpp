@@ -377,12 +377,18 @@ oracle debt until then; their tests are `property` (the sets hold every simulate
 | `sigmoidPolyRelaxation`, `tanhPolyRelaxation` (`Operations/SigmoidPolyRelaxation.lean`, `Operations/TanhPolyRelaxation.lean`; `Theorems/*PolyRelaxationEncloses.lean`), `leakyReluRelaxation` (ReLU) | `poly_method` "regression" of order 1 in `NeuralNetwork::evaluate`: the line `m x + t` of the 20-point least squares (CORA's `leastSquarePolyFunc`) and its exact error radius; CORALean takes the fit as data and certifies the error | `activation`, `l`, `u`, `coeffs` (`[m, t]`, the fit as CORA.cpp computes it); reply `error`, a certified bound: the test is containment (CORA.cpp's exact radius at most the oracle's), as the fit is not CORALean's |
 
 `NeuralNetwork::sensitivity` (CORA's `calcSensitivity`) is served since oracle-20261124-0322eafde
-(`neuralNetwork.sensitivity`, `IntervalChain.sensitivity`; `test_lean_nn_forms`). The splitting of `NeurNetContrSys::verify`
-(CORA's `splitR0`) and the VCAS loop of the benchmark program (the discrete plant step, the
-advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and `PolyZonotope`
-affine maps) have no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach` is the
-sampled loop at a discrete-time plant, with the advisory choice an argument); they are oracle debt
-with the network ops of the first table.
+(`neuralNetwork.sensitivity`, `IntervalChain.sensitivity`; `test_lean_nn_forms`).
+`NeurNetContrSys::verify` is `oracle` (CORA.cpp#602): `neurNetContrSys.verify`
+(`NeurNetContrSys.verifyFloat`, nearest only) decides as verify.cpp does on one thread (the first
+violating run, its confirmation, the whole set, the split tree depth first with CORA's `splitR0`
+cut by sensitivity or by the widest dimension). Its inputs are the verdicts of the parts that
+other rows certify: each reach's verdict (`priv_trace_verify` records them), each simulated
+point's check and the network's sensitivity per box. `test_lean_nncs_verify` compares the verdict,
+the counts and every piece's box bit for bit. The VCAS loop of the benchmark program (the discrete
+plant step, the advisory and the acceleration rule, composed of `NeuralNetwork::evaluate` and
+`PolyZonotope` affine maps) has no CORALean counterpart beyond `NeurNetContrSysDT` (whose `reach`
+is the sampled loop at a discrete-time plant, with the advisory choice an argument); it is oracle
+debt with the network ops of the first table.
 
 ### AINNCS hard instances (PR "ainncs/hard")
 

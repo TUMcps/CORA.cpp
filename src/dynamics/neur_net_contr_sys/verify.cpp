@@ -70,6 +70,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "dynamics/neur_net_contr_sys/private/priv_holds.h"
+#include "dynamics/neur_net_contr_sys/private/priv_verify_trace.h"
 
 #include <algorithm>
 #include <condition_variable>
@@ -90,6 +91,9 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The tests' record (priv_trace_verify), nullptr in production.
+VerifyTrace *g_verify_trace = nullptr;
 
 /// The first run that violates a specification at a sampled time: its index (-1 if none) and
 /// the sample.
@@ -132,7 +136,12 @@ PolyZonotope aux_set(const PolyZonotope &, const Interval &box) { return PolyZon
 /// Whether a run of the reach completed and its sets satisfy the specifications.
 template <class S>
 bool aux_verified(const TimedSpecifications &specs, const ReachSet<S> &R) {
-    return R.completed && priv_holds_reach(specs, R, [](const S &s) { return aux_zonotope(s); });
+    const bool ok =
+        R.completed && priv_holds_reach(specs, R, [](const S &s) { return aux_zonotope(s); });
+    if (g_verify_trace) {
+        g_verify_trace->verdicts.push_back(ok);
+    }
+    return ok;
 }
 
 /// Whether the reach from the start of a violating run, without the specification, does not verify
@@ -216,6 +225,9 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                 piece = tree.queue.back();
                 tree.queue.pop_back();
                 ++tree.running;
+                if (g_verify_trace) {
+                    g_verify_trace->pieces.push_back(piece.box);
+                }
             }
             try {
                 const ReachSet<S> R = sys.reach(aux_set(X0, piece.box), U, t_final, options, specs);
@@ -397,6 +409,17 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
     }
     // 3. the pieces
     return pieces;
+}
+
+
+// The tests' hook ---------------------------------------------------------------------------------
+
+void priv_trace_verify(VerifyTrace *trace) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the record of the reaches from here on
+    g_verify_trace = trace;
 }
 
 
