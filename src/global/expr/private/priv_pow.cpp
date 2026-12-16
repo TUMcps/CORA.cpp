@@ -65,8 +65,8 @@ Range priv_pow(const Range &a, int n) {
     }
     // 5. the elements whose range does not contain 0: an even power has its minimum at a bound
     const std::vector<double> keep = aux_away_from_zero(a);
-    // 6. the lower bound is the smaller power, or 0 where the range holds 0; the upper the larger
-    return {p.minimum(q).multiply(priv_mask(a.lo, keep)), p.maximum(q)};
+    // 6. the lower bound: the smaller power, or 0 where the range holds 0 (a selection: Inf * 0)
+    return {Tensor::where(priv_mask(a.lo, keep), p.minimum(q), a.lo.zeros_like()), p.maximum(q)};
 }
 
 } // namespace cora::tensor

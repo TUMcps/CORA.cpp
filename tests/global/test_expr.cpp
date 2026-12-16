@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <string>
 #include <utility>
 #include <vector>
@@ -96,6 +97,23 @@ void trigonometric_ranges_know_their_extremes() {
     check(close(lower(sin(x).enclose({span(0.0, 7.0)})), -1.0), "a range of more than a period");
     // an even power
     check(close(lower(pow(x, 2).enclose({span(-2.0, 1.0)})), 0.0), "an even power reaches 0");
+}
+
+/// An even power over an unbounded range is [0, Inf] (CORALean's Interval.power, Interval::power),
+/// not NaN, and an odd one keeps its signs.
+void powers_of_unbounded_ranges() {
+    const Expr x = Expr::var(0);
+    const double inf = std::numeric_limits<double>::infinity();
+    for (const int k : {2, 4, 6}) {
+        const Range all = pow(x, k).enclose({span(-inf, inf)});
+        check(lower(all) == 0.0 && upper(all) == inf, "x^" + std::to_string(k) + " over R");
+        const Range left = pow(x, k).enclose({span(-inf, -1.0)});
+        check(lower(left) == 1.0 && upper(left) == inf, "x^" + std::to_string(k) + " left of -1");
+        const Range up = pow(x, k).enclose({span(-2.0, inf)});
+        check(lower(up) == 0.0 && upper(up) == inf, "x^" + std::to_string(k) + " above -2");
+    }
+    const Range odd = pow(x, 3).enclose({span(-inf, 2.0)});
+    check(lower(odd) == -inf && upper(odd) == 8.0, "x^3 below 2");
 }
 
 /// One call on a column of points equals the calls on the points one by one.
@@ -260,6 +278,7 @@ int main() {
     derivatives_match_finite_differences();
     enclosures_contain_the_values();
     trigonometric_ranges_know_their_extremes();
+    powers_of_unbounded_ranges();
     tensors_evaluate_elementwise();
     range_arithmetic_takes_the_extremes();
     tan_sqrt_and_real_powers();
