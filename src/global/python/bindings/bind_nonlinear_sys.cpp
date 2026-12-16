@@ -84,11 +84,11 @@ auto aux_linearize(const NonlinearSys &sys, const Zonotope &R, double time_step,
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
     return run_reach_by_set<alg::NonlinearReachOperations, alg::NonlinearReach,
-                            alg::PolyNonlinearReach>(self, "its steps", args, kwargs,
-                                                     [&](const auto &p, const auto &a) {
-                                                         // the reach of the class of X0
-                                                         return py::cast(sys.reach(p, a));
-                                                     });
+                            alg::PolyNonlinearReachAll>(self, "its steps", args, kwargs,
+                                                        [&](const auto &p, const auto &a) {
+                                                            // the reach of the class of X0
+                                                            return py::cast(sys.reach(p, a));
+                                                        });
 }
 
 /// NonlinearSys `init_reach` for Python.
