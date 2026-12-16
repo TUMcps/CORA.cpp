@@ -53,8 +53,8 @@ void aux_agree(Random &rnd, int64_t n, int64_t m, int order, int steps) {
     // 2. the steps of CORA.cpp
     StandardSteps mine(X0, e_adt, F, in, order);
     // 3. the steps of the oracle
-    const std::vector<lean::StandardStep> theirs =
-        lean::standard_steps(X0, e_adt, F, in.PU, in.Pu, in.Cinput, order, steps);
+    const std::vector<lean::StandardStep> theirs = lean::standard_steps(
+        {X0, e_adt, F, lean::StepInput{in.PU, in.Pu, in.Cinput}}, order, steps);
     test::check(theirs.size() == std::size_t(steps), "standard_steps: the number of steps");
     for (std::size_t k = 0; k < theirs.size() && k < std::size_t(steps); ++k) {
         const std::string name = "step " + std::to_string(k);
