@@ -57,7 +57,7 @@ class TaylorLinSys {
     /// e^{A dt} uncached: Tensor::expm of A dt, or the function set_expm gave (the lean backend has
     /// no matrix exponential; its tests pass eigen's in).
     Tensor expm(double dt) const;
-    void set_expm(std::function<Tensor(double)> expm);
+    void set_expm(const std::function<Tensor(double)> &expm);
 
     /// e^{A dt} if it is cached; insert_e_adt caches a value computed elsewhere.
     std::optional<Tensor> read_e_adt(double dt) const;

@@ -198,9 +198,9 @@ Tensor TaylorLinSys::expm(double dt) const {
     return expm_ ? expm_(dt) : (A_ * dt).expm();
 }
 
-void TaylorLinSys::set_expm(std::function<Tensor(double)> expm) {
+void TaylorLinSys::set_expm(const std::function<Tensor(double)> &expm) {
     // 1. the exponential of every new step size from now on
-    expm_ = std::move(expm);
+    expm_ = expm;
 }
 
 // A value cached by insert_e_adt (a product of matrices) is read like a computed one.
