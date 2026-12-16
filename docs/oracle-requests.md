@@ -570,9 +570,13 @@ generators. `softmax_order` is `softmax_le_iff`; the MaxPool and MatMul identiti
 The convolution is checked against its definition and its matrix (`test_neural_network_conv`); a
 gather (a permutation, a pad, a nearest upsample) is exact.
 
-The ReLU rows and the iterated refinement are not formalized. The coverage rows `verify` and
-`computePGDAttack` are oracle debt until then; `computeFGSMAttack` is served since
-oracle-20261124-80eebf13a (batch 9).
+The ReLU rows and the iterated refinement are not formalized. The coverage row `verify` is oracle
+debt until then; `computeFGSMAttack` is served since oracle-20261124-80eebf13a (batch 9).
+`computePGDAttack` is `oracle` (CORA.cpp#602): `neuralNetwork.verifyPgd` (`SetBasedNet.verifyPgd`,
+`NN/Operations/VerifyPgdFloat.lean`, `nearest` only) runs the attacks `pgd`, `fgsm` and `center` of
+`priv_verify_attacks.cpp` in their order in the deterministic mode (fixed rounds, infinite deadline,
+the uniform draws taken from the test through `priv_trace_pgd`); `test_lean_nn_verify_pgd` compares
+the result, the counts and every descent's iterate and best points bit for bit.
 
 Both rows are `property` (PR "cov/nn-verify-oracle", CORA.cpp#213): `test_neural_network_verify_property`
 checks the verdicts of every strategy on random instances against a ground truth of its own

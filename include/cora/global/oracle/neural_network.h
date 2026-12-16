@@ -504,6 +504,37 @@ struct NnVerifyRun {
 NnVerifyRun verify_zonotack(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
                             const nn::NnVerifyOptions &options);
 
+/// One descent of neuralNetwork.verifyPgd: per row its last point and best point (rows, n), its
+/// best loss and whether it has one (false: CORA.cpp's infinity, the loss then 0).
+struct NnPgdDescent {
+    /// The last points and the best points.
+    cora::Tensor x, best_x;
+    /// The best losses.
+    cora::Tensor best_loss;
+    /// Whether a row has a best loss.
+    std::vector<bool> best_set;
+};
+
+/// The run of neuralNetwork.verifyPgd: the counterexample and its output (if found), the counts,
+/// every descent in order and the draws taken.
+struct NnPgdRun {
+    /// Whether the confirm check passed a point.
+    bool found = false;
+    /// The counterexample (a binary32 point) and its output.
+    cora::Tensor x, y;
+    /// The steps, the rows of the steps, the confirm checks and the draws taken.
+    int64_t iterations = 0, evaluations = 0, candidates = 0, drawn = 0;
+    /// The descents.
+    std::vector<NnPgdDescent> descents;
+};
+
+// rounds, draws (a matrix each, in the attack's order), attack_batch: the deterministic mode
+/// neuralNetwork.verifyPgd (nearest only): CORALean's Float.SetBasedNet.verifyPgd, CORA.cpp's
+/// attack "pgd" ("fgsm" by its options) or "center" on a dense chain, binary32 intervals.
+NnPgdRun verify_pgd(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
+                    const nn::NnVerifyOptions &options, const std::string &method, int64_t rounds,
+                    int64_t attack_batch, const std::vector<cora::Tensor> &draws);
+
 /// neuralNetwork.verifyHeuristic (nearest only): CORALean's Float.SetBasedNet.computeHeuristic on
 /// one row (an undefined input is zero), the ids split before and the first id; the scores and
 /// whether each neuron is a candidate (false: CORA's -inf, its score then 0).

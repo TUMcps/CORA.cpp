@@ -29,11 +29,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
 
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -93,6 +95,23 @@ struct ZonotackTrace {
 /// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace
 /// from here on (nullptr: none).
 void priv_trace_zonotack(ZonotackTrace *trace);
+
+/// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
+/// within which it starts.
+inline const double kPgdAdamFloor = 5.0e7 * machine_eps(), kPgdPolishGate = 5.0e11 * machine_eps();
+
+// With a deadline at infinity and a number of rounds the attack is then a function of its inputs.
+/// The deterministic mode of the attacks "pgd" and "fgsm" for the tests: the uniform draws from
+/// `draw` (values in [lo, hi]), and per descent each row's last point, best point and best loss.
+struct PgdTrace {
+    /// The draws of the attack in the order it takes them.
+    std::function<void(std::vector<double> &values, double lo, double hi)> draw;
+    /// The last points, best points and best losses of each descent.
+    std::vector<Tensor> x, best_x, best_loss;
+};
+
+/// The tests' hook of the attacks "pgd" and "fgsm": from here on through trace (nullptr: none).
+void priv_trace_pgd(PgdTrace *trace);
 
 /// The rows (..., S) of the indices of the flat positions in `flat` of a (rows, cols) grid.
 std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols);

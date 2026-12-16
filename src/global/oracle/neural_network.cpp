@@ -30,6 +30,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/nn_results.h"
 #include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_verify.h"
 
 #include <algorithm>
 #include <array>
@@ -73,6 +74,11 @@ void aux_depths(const std::string &kind, std::vector<Operand> &args) {
 
 // A vector as CORA's column (n, 1) on the wire.
 Tensor aux_column(const cora::Tensor &t) { return Tensor(t.reshape({t.numel(), 1})); }
+
+// A list of numbers on the wire, a column.
+CORA_FROM_NUMBERS Tensor aux_list(const std::vector<double> &v) {
+    return Tensor(cora::Tensor::from_data(v, {int64_t(v.size()), 1}));
+}
 
 // A list of integers on the wire.
 Json aux_ints(const std::vector<int64_t> &v) {
@@ -207,6 +213,18 @@ Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
         list.push(std::move(j));
     }
     return list;
+}
+
+// The chain and the property (A flat by polytope) as the verify ops take them; dtype as aux_chain.
+std::vector<Operand> aux_problem(const NeuralNetwork &nn, const NnProperty &property,
+                                 std::string &dtype) {
+    const Json chain = aux_chain(nn, dtype);
+    const int64_t P = property.A.shape()[0], K = property.A.shape()[1];
+    const int64_t m = property.A.shape()[2];
+    return {{"layers", Wire(chain, dtype)}, {"lo", Tensor(property.lo)},
+            {"hi", Tensor(property.hi)},    {"A", Tensor(property.A.reshape({P * K, m}))},
+            {"b", aux_column(property.b)},  {"K", K},
+            {"cases", property.poly_case}};
 }
 
 // A zonotope of center c and generators G (columns) on the wire, without an error interval.
@@ -1024,42 +1042,33 @@ std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_ma
 // the run of the loop on the property, the options by CORA.cpp's names
 NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                             const NnVerifyOptions &o) {
-    std::string dtype;
-    const Json chain = aux_chain(nn, dtype);
-    const int64_t P = property.A.shape()[0], K = property.A.shape()[1];
-    const int64_t m = property.A.shape()[2];
     // the network, the property (A flat by polytope) and the options the loop reads
-    const std::vector<Operand> args{
-        {"layers", Wire(chain, dtype)},
-        {"lo", Tensor(property.lo)},
-        {"hi", Tensor(property.hi)},
-        {"A", Tensor(property.A.reshape({P * K, m}))},
-        {"b", aux_column(property.b)},
-        {"K", K},
-        {"cases", property.poly_case},
-        // the queue, the falsification, the splits and the refinement
-        {"mini_batch_size", o.mini_batch_size},
-        {"max_verif_iter", o.max_verif_iter},
-        {"verify_dequeue_type", o.verify_dequeue_type},
-        {"verify_enqueue_type", o.verify_enqueue_type},
-        {"bab_falsification_method", o.bab_falsification_method},
-        {"falsification_order", o.falsification_order},
-        {"root_check_first", o.root_check_first},
-        {"max_candidates", o.max_candidates},
-        {"num_splits", o.num_splits},
-        {"num_dimensions", o.num_dimensions},
-        {"input_split_heuristic", o.input_split_heuristic},
-        {"refinement_max_iter", o.refinement_max_iter},
-        {"refinement_min_move", o.refinement_min_move},
-        {"polytope_bound_approx_max_iter", o.polytope_bound_approx_max_iter},
-        {"verified_margin", o.verified_margin},
-        {"project_stale_factors", o.project_stale_factors},
-        {"frad_smoothing", numerics::kFradSmoothing},
-        {"heuristic_gradient", numerics::kHeuristicGradient},
-        // CORA's ReLU rows: counted only (inf: every ReLU neuron)
-        {"relu_constraints_all", std::isinf(o.num_relu_constraints)},
-        {"num_relu_constraints",
-         std::isinf(o.num_relu_constraints) ? int64_t(0) : int64_t(o.num_relu_constraints)}};
+    std::string dtype;
+    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    args.insert(args.end(), {// the queue, the falsification, the splits and the refinement
+                             {"mini_batch_size", o.mini_batch_size},
+                             {"max_verif_iter", o.max_verif_iter},
+                             {"verify_dequeue_type", o.verify_dequeue_type},
+                             {"verify_enqueue_type", o.verify_enqueue_type},
+                             {"bab_falsification_method", o.bab_falsification_method},
+                             {"falsification_order", o.falsification_order},
+                             {"root_check_first", o.root_check_first},
+                             {"max_candidates", o.max_candidates},
+                             {"num_splits", o.num_splits},
+                             {"num_dimensions", o.num_dimensions},
+                             {"input_split_heuristic", o.input_split_heuristic},
+                             {"refinement_max_iter", o.refinement_max_iter},
+                             {"refinement_min_move", o.refinement_min_move},
+                             {"polytope_bound_approx_max_iter", o.polytope_bound_approx_max_iter},
+                             {"verified_margin", o.verified_margin},
+                             {"project_stale_factors", o.project_stale_factors},
+                             {"frad_smoothing", numerics::kFradSmoothing},
+                             {"heuristic_gradient", numerics::kHeuristicGradient},
+                             // CORA's ReLU rows: counted only (inf: every ReLU neuron)
+                             {"relu_constraints_all", std::isinf(o.num_relu_constraints)},
+                             {"num_relu_constraints", std::isinf(o.num_relu_constraints)
+                                                          ? int64_t(0)
+                                                          : int64_t(o.num_relu_constraints)}});
     const Reply r = ask("neuralNetwork.verifyZonotack", args);
     // the verdict, the counterexample, the batches and the counts
     NnVerifyRun run;
@@ -1081,6 +1090,76 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
     for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
                             "point_children", "refined_children", "queue_peak", "relu_rows"}) {
         run.counts[key] = double(r.get<int64_t>(key));
+    }
+    return run;
+}
+
+// the attack's options as CORA.cpp's constructor resolves them (fgsm by its own), the draws
+NnPgdRun verify_pgd(const NeuralNetwork &nn, const NnProperty &property, const NnVerifyOptions &o,
+                    const std::string &method, int64_t rounds, int64_t attack_batch,
+                    const std::vector<cora::Tensor> &draws) {
+    const bool fgsm = method == "fgsm";
+    // the powers 0.9^s and 0.999^s of the polish (the C library's pow, as the attack takes them)
+    std::vector<double> beta1, beta2;
+    for (int64_t s = 0; s < (fgsm ? 0 : o.pgd_polish_steps); ++s) {
+        beta1.push_back(std::pow(0.9, double(s + 1)));
+        beta2.push_back(std::pow(0.999, double(s + 1)));
+    }
+    // the draws, one matrix each
+    Json wire = Json::array();
+    for (const cora::Tensor &d : draws) {
+        wire.push(Tensor(d).to_json());
+    }
+    const double step = fgsm ? 1.0 : o.pgd_step_size;
+    // the network, the property and the attack
+    std::string dtype;
+    std::vector<Operand> args = aux_problem(nn, property, dtype);
+    args.insert(args.end(),
+                {{"method", method == "center" ? "center" : "pgd"},
+                 // the steps, the restarts, the hops and the polish (fgsm: one step of the radius)
+                 {"steps", fgsm ? int64_t(1) : o.pgd_steps},
+                 {"restarts", fgsm ? int64_t(1) : o.pgd_restarts},
+                 {"targeted", !fgsm && o.pgd_targeted},
+                 {"sizes", aux_list(o.pgd_step_sizes.empty() || fgsm ? std::vector<double>{step}
+                                                                     : o.pgd_step_sizes)},
+                 {"decay", o.pgd_decay},
+                 {"decay_at", aux_list(fgsm ? std::vector<double>{} : o.pgd_decay_at)},
+                 {"step_decay", fgsm ? 1.0 : o.pgd_step_decay},
+                 {"momentum", fgsm ? 0.0 : o.pgd_momentum},
+                 {"hops", fgsm ? int64_t(0) : o.pgd_hops},
+                 {"hop_steps", o.pgd_hop_steps},
+                 {"hop_keep", o.pgd_hop_keep},
+                 {"hop_jumps",
+                  aux_list(o.pgd_hop_jumps.empty() ? std::vector<double>{0.4} : o.pgd_hop_jumps)},
+                 // the polish and the deterministic mode
+                 {"polish_steps", fgsm ? int64_t(0) : o.pgd_polish_steps},
+                 {"polish_step", o.pgd_polish_step},
+                 {"polish_keep", o.pgd_polish_keep},
+                 {"polish_every", o.pgd_polish_every},
+                 {"max_candidates", o.max_candidates},
+                 {"attack_batch", attack_batch},
+                 {"rounds", rounds},
+                 {"adam_floor", kPgdAdamFloor},
+                 {"polish_gate", kPgdPolishGate},
+                 {"beta1_pow", aux_list(beta1)},
+                 {"beta2_pow", aux_list(beta2)},
+                 {"draws", Wire(wire, dtype)}});
+    const Reply r = ask("neuralNetwork.verifyPgd", args);
+    // the counterexample, the counts and the descents
+    NnPgdRun run;
+    run.found = r.get<bool>("found");
+    if (run.found) {
+        run.x = r.get<Tensor>("x").gather().squeeze(-1);
+        run.y = r.get<Tensor>("y").gather().squeeze(-1);
+    }
+    run.iterations = r.get<int64_t>("iterations");
+    run.evaluations = r.get<int64_t>("evaluations");
+    run.candidates = r.get<int64_t>("candidates");
+    run.drawn = r.get<int64_t>("drawn");
+    for (const Reply &d : r.list("descents")) {
+        run.descents.push_back({d.get<Tensor>("x").gather(), d.get<Tensor>("best_x").gather(),
+                                d.get<Tensor>("best_loss").gather().squeeze(-1),
+                                d.get<std::vector<bool>>("best_set")});
     }
     return run;
 }
