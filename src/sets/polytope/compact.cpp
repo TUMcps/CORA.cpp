@@ -83,7 +83,9 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
         HostH inequalities = H;
         inequalities.Ae.clear();
         inequalities.be.clear();
-        const bool empty = priv_compact_nd(inequalities, tol);
+        // a row 0 <= b is no constraint; the minimal rows of the others
+        const bool empty =
+            priv_compact_zeros(inequalities, tol) || priv_compact_nd(inequalities, tol);
         H.A = inequalities.A;
         H.b = inequalities.b;
         return empty;
