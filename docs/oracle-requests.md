@@ -1213,3 +1213,15 @@ Needs the same oracle tag (`zonotope.encloseCut`).
 |---|---|---|
 | `zonotope.encloseCut` | bit for bit, `nearest` | `Zonotope.encloseCut`: `Zonotope::enclose` in its generator order (`zonotope.enclose` is CORALean's sound `linComb`, in another order) |
 | `zonotope.project`, `cartProd`, `mtimes`, `mtimesInterval`, `plus`, `origin`, `encloseCut` | bit for bit, `nearest` | called in `priv_block.cpp`'s order (the own block first): `priv_decompose`, `priv_recompose`, `priv_block_mtimes`, `priv_block_plus`, `priv_block_enclose`, `priv_block_origin` (`test_lean_block_ops`) |
+
+### Trajectories
+
+Needs the same oracle tag (`global.trajectory`).
+
+| op | tested | against |
+|---|---|---|
+| `global.trajectory` | bit for bit, `nearest` | `TrajectoryFloat.lean`: the constructor (time points, sampling time, constant steps, counts, checks), `from_points`, `points_at`, `initial_state`, `data_points` (finite differences), `uniform_time_step` (linear interpolation) and `concat` (NaN padding) (`test_lean_trajectory`) |
+
+Whether an operation raises is compared, not its message. The constructor's checks of the array
+shapes are not modelled: no request breaks them. A NaN agrees up to its payload. `display` and
+`operator<<` print and are not compared. The hybrid locations are not part of the model.

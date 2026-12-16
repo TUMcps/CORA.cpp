@@ -2066,7 +2066,7 @@
   "coracpp/global/linprog": "oracle",
   "coracpp/global/sparse_matrix": "oracle",
   "coracpp/global/taylor_lin_sys": "oracle",
-  "coracpp/global/trajectory": "property",
+  "coracpp/global/trajectory": "oracle",
   "coracpp/global/verify_time": "property",
   "coracpp/global/within_tol": "property",
   "coracpp/levelSet/functions": "property",
