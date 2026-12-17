@@ -297,6 +297,12 @@ Expr acosh(const Expr &a);
 /// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
 
+/// f with variable i replaced by values[i]; the operations rebuilt, so constants fold again.
+Expr substitute(const Expr &f, const std::vector<Expr> &values);
+
+/// Every expression of fs so, a node they share substituted once.
+std::vector<Expr> substitute(const std::vector<Expr> &fs, const std::vector<Expr> &values);
+
 } // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -99,6 +99,28 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `specification/logicSignal/or_` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `specification/logicSignal/set` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
 | `specification/logicSignal/until` | an abstract method of the MATLAB base class `logicSignal`; CORA.cpp's one template `PointSegmentSignal<V>` implements it for every value type, tagged at the rows of `pointSegmentSignal`, `kleeneSignal` and `fourValuedSignal` |
+| `hybridDynamics/abstractReset/abstractReset` | MATLAB's abstract superclass of the resets; CORA.cpp's `Reset` is the `std::variant` of `LinearReset` and `NonlinearReset` |
+| `hybridDynamics/abstractReset/eq` | the operator of MATLAB's abstract superclass of the resets, which CORA.cpp does not have (`Reset` is a `std::variant`) |
+| `hybridDynamics/abstractReset/isequal` | the comparison of MATLAB's abstract superclass of the resets, which CORA.cpp does not have (`Reset` is a `std::variant`) |
+| `hybridDynamics/abstractReset/ne` | the operator of MATLAB's abstract superclass of the resets, which CORA.cpp does not have (`Reset` is a `std::variant`) |
+| `hybridDynamics/hybridDynamics/hybridDynamics` | MATLAB's abstract superclass of the automata; `HybridAutomaton` and `ParallelHybridAutomaton` are classes of their own |
+| `hybridDynamics/hybridAutomaton/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `HybridAutomaton` always has its locations (the constructor checks them) |
+| `hybridDynamics/parallelHybridAutomaton/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ParallelHybridAutomaton` always has its components (the constructor checks them) |
+| `hybridDynamics/location/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Location` always has its invariant and flow (the constructor checks them) |
+| `hybridDynamics/transition/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Transition` always has its guard, reset and target (the constructor checks them) |
+| `hybridDynamics/hybridAutomaton/viewGraph` | MATLAB's plot of the graph of the locations and transitions; CORA.cpp's plots are of sets and trajectories |
+| `hybridDynamics/location/eventFcn` | the event function of MATLAB's ODE solver in simulate; CORA.cpp's simulate finds where a run leaves the invariant by bisection (`priv_simulate_runs`) |
+| `hybridDynamics/transition/eventFcn` | the event function of MATLAB's ODE solver in simulate; CORA.cpp's simulate tests the guards at the point where a run leaves the invariant (`priv_simulate_runs`) |
+| `hybridDynamics/location/adaptOptions` | MATLAB plumbing that copies the options of one location; `alg::HybridStandard` holds one step size or one per location, and the flow algorithm fits the class of each flow |
+| `hybridDynamics/location/priv_indexList` | the bookkeeping of the equations of the invariant and the guards for the ODE events of simulate (see `location/eventFcn`) |
+| `hybridDynamics/transition/convGuard` | converts a guard for the guard methods `polytope` and `conZonotope`; CORA.cpp's guard methods take the polytope guard as it is (`ConZonotope::cut` works on its rows) |
+| `hybridDynamics/transition/guard2polytope` | converts an interval or other guard to a polytope; CORA.cpp's `Transition` stores an interval guard as its polytope when it is built, and a level set stays a level set |
+| `hybridDynamics/hybridAutomaton/priv_isFinalLocation` | the membership of the location in `final_locations`, a test inline in the location reach (`priv_location_reach`) |
+| `hybridDynamics/hybridAutomaton/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
+| `hybridDynamics/hybridAutomaton/priv_flowDerivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
+| `hybridDynamics/location/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
+| `hybridDynamics/transition/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
+| `hybridDynamics/parallelHybridAutomaton/priv_derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`); the merged flows and resets of a location product are built as such |
 
 ## Not comparable with CORALean
 

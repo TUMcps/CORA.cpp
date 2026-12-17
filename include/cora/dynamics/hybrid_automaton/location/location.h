@@ -19,7 +19,7 @@
 //             of the flow
 //           transitions - the jumps out of the location, each with a guard and a reset of that
 //             dimension
-//           flow - the linear system x' = A x + B u, a LinearSys without an output map C
+//           flow - the linear system x' = A x + B u, a LinearSys (its output y = C x)
 //           c - the constant input of the flow (n); optional, default: zero
 //           param_flow - the linear parametric system x' = A x + B u + c, a LinParamSys with its
 //             own c
@@ -33,8 +33,8 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   09-November-2026
-// Reviewed:      04-December-2026 (Tobias Ladner)
+// Last update:   17-December-2026
+// Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: hybridDynamics/@location/location.m
@@ -89,7 +89,7 @@ class Location {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The flow x' = A x + B u + c of `flow` (without an output map C) and the constant input c
+    /// The flow x' = A x + B u + c of `flow` (its C the output of a component) and the input c
     /// (n, 1; none: zero) inside `invariant`, left by `transitions`.
     Location(std::string name, Region invariant, std::vector<Transition> transitions,
              LinearSys flow, std::optional<Tensor> c = std::nullopt);

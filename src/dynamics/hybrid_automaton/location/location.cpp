@@ -4,7 +4,8 @@
 //
 // Every constructor checks that the invariant, the guards and the resets of the transitions have
 // the dimension of the flow. Raises Error::wrong_input_in_constructor if they do not, if a linear
-// flow has an output map C or is a batch of systems, or if c is no vector (n).
+// flow is a batch of systems, or if c is no vector (n). The output map C of a linear flow is the
+// output of a component of a ParallelHybridAutomaton; the location's own reach ignores it.
 //
 // Syntax:
 //           Location loc(name, invariant, transitions, flow);
@@ -18,7 +19,7 @@
 //             of the flow
 //           transitions - the jumps out of the location, each with a guard and a reset of that
 //             dimension
-//           flow - the linear system x' = A x + B u, a LinearSys without an output map C
+//           flow - the linear system x' = A x + B u, a LinearSys (its output y = C x)
 //           c - the constant input of the flow (n); optional, default: zero
 //           param_flow - the linear parametric system x' = A x + B u + c, a LinParamSys with its
 //             own c
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -76,7 +77,7 @@ void aux_check_inputs(const Location &loc) {
                       ", the flow " + std::to_string(n));
     }
     for (const Transition &t : loc.transitions()) {
-        if (!(region_dim(t.guard()) == n && t.reset().post_state_dim() == n)) {
+        if (!(region_dim(t.guard()) == n && reset_post_state_dim(t.reset()) == n)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "every guard and reset must have the dimension " + std::to_string(n) +
                           " of the flow");
@@ -99,9 +100,9 @@ void aux_validate(const Location &loc) {
 /// Raises if the inputs of Location::Location are wrong.
 void aux_check_inputs(const LinearSys &sys, const std::optional<Tensor> &c) {
     const int64_t n = sys.dim();
-    if (!(sys.A().ndim() == 2 && !sys.C())) {
+    if (sys.A().ndim() != 2) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("the flow must be one system without an output map C"));
+                  std::string("the flow must be one system, not a batch"));
     }
     if (!(!c || c->shape() == std::vector<int64_t>({n}))) {
         CORA_FAIL(Error::wrong_input_in_constructor, "c must be a vector (" + std::to_string(n) +
@@ -125,7 +126,7 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
         aux_check_inputs(std::get<LinearSys>(flow_), c);
     }
 
-    // 1. one flow without an output map
+    // 1. one flow
     const auto &sys = std::get<LinearSys>(flow_);
     // 2. the offset c of its states: given or zero
     c_ = c ? std::move(*c) : sys.A().zeros_like({sys.dim()});

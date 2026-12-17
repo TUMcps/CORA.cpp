@@ -33,6 +33,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/hybrid_automaton/input_bind.h"
+#include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
@@ -40,6 +42,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 namespace cora::dynamics {
 
@@ -90,6 +93,27 @@ class LinearReset {
 
     /// The images A x + B u + c of the points x (..., n), with the inputs u (..., m) or one (m).
     Tensor evaluate(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The identity reset x+ = x of n states with m inputs (B zero, c zero).
+    static LinearReset eye(int64_t n, int64_t m = 1);
+
+    /// The reset of n states in N states: rows and columns state_bind (n) carry A, the inputs
+    /// input_bind (m) of M carry B; the other states keep their values with `identity`, else 0.
+    LinearReset lift(int64_t N, int64_t M, const std::vector<int64_t> &state_bind,
+                     const std::vector<int64_t> &input_bind, bool identity) const;
+
+    /// The sum of the resets of one shape, the identity added on the states id_states: the jump
+    /// of resets that each map some states and set the rest to 0.
+    static LinearReset synchronize(const std::vector<LinearReset> &resets,
+                                   const std::vector<int64_t> &id_states = {});
+
+    /// The reset of the joint state with the local inputs bound: outputs[k] (p_k, N) the output
+    /// of component k on the joint state, input_binds[i] the binds of component i's inputs.
+    LinearReset resolve(const std::vector<Tensor> &outputs,
+                        const std::vector<std::vector<InputBind>> &input_binds) const;
+
+    /// The same reset as a nonlinear reset f(x, u) = A x + B u + c.
+    NonlinearReset nonlinear_reset() const;
 };
 
 } // namespace cora::dynamics

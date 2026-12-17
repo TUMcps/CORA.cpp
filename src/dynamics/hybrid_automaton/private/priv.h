@@ -24,9 +24,13 @@
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/trajectory/trajectory.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -42,6 +46,31 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
 /// Whether the region holds the point x (n), each inequality up to tol (relative to its bound)
 /// and each equality up to tol as well; a level set is refused (op names the operation).
 bool priv_region_contains(const Region &R, const Tensor &x, double tol);
+
+
+// The Queue of Reach and the Runs of Simulate ----------------------------------------------------
+
+/// The location of an index: of an automaton, or built when first asked (a parallel automaton).
+using LocationAt = std::function<const Location &(int64_t)>;
+
+/// The reachable sets from the initial set of the problem: a queue of the sets that enter a
+/// location, each analysed in it (or jumped on at once by an instant transition).
+HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
+                                const alg::HybridStandard &a,
+                                const std::vector<HybridSpecification> &specs);
+
+/// The runs of simulate from the start states X0 (M, n) in the locations starts, as a trajectory
+/// with the location of every point; the problem is checked.
+Trajectory priv_simulate_runs(const LocationAt &at, const Tensor &X0,
+                              const std::vector<int64_t> &starts,
+                              const HybridSimulationProblem &problem);
+
+/// The problem of simulate from num_samples random points of X0, each run with a constant random
+/// input of U (none: no input), from t_start to t_final at the multiples of time_step.
+HybridSimulationProblem priv_random_problem(const sets::ContSet &X0,
+                                            const std::optional<sets::Zonotope> &U,
+                                            int64_t num_samples, Rng &rng, double t_start,
+                                            double t_final, double time_step);
 
 
 // The Steps of Identify ---------------------------------------------------------------------------

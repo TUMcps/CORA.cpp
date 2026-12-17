@@ -1,0 +1,189 @@
+// priv_reach_queue - the queue of reach: the sets that enter a location, one after the other
+//
+// The queue starts with the initial set in its location. Each set is analysed in its location
+// until its sets leave the invariant or reach t_final (priv_location_reach); the branch is stored
+// and its jumps join the end of the queue. A location with an instant transition (a guard that is
+// the whole space) is not analysed: the set jumps at once, its reset applied, and the branch holds
+// the set at that time alone. Instant jumps that come back to a location at one time are a
+// livelock: the analysis stops there, the last branch not completed. The analysis stops at the
+// first violated specification.
+//
+// Syntax:
+//           R = priv_reach_queue(at, problem, alg, specs);
+//
+// Inputs:
+//           at - the location of an index
+//           problem - the problem of HybridAutomaton::reach
+//           alg - the algorithm
+//           specs - the specifications with their locations
+//
+// Outputs:
+//           R - the branches, and whether every specification held
+//
+// See also: HybridAutomaton::reach, ParallelHybridAutomaton::reach, priv_location_reach
+
+// Authors:       Claude Opus 5.5
+// Written:       17-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: hybridDynamics/@location/instantReset.m
+// CORA: hybridDynamics/@parallelHybridAutomaton/private/priv_checkLivelock.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/transition/transition.h"
+#include "cora/global/progress.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/specification.h"
+#include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <optional>
+#include <utility>
+#include <vector>
+
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Pending sets ------------------------------------------------------------------------------------
+
+/// A set waiting for its location: where, when, which branch made it, and the locations it left
+/// by instant jumps at this time.
+struct Pending {
+    Set set;
+    int64_t location;
+    TimeRange time;
+    int64_t parent;
+    std::vector<int64_t> instant = {};
+};
+
+/// The specifications that are active in the location (no list: everywhere).
+std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &specs,
+                                        int64_t loc) {
+    std::vector<Specification> out;
+    for (const HybridSpecification &s : specs) {
+        if (s.locations.empty() ||
+            std::find(s.locations.begin(), s.locations.end(), loc) != s.locations.end()) {
+            out.push_back(s.spec);
+        }
+    }
+    return out;
+}
+
+/// The first instant transition of a location, or null.
+const Transition *aux_instant(const Location &loc) {
+    for (const Transition &t : loc.transitions()) {
+        if (t.is_instant()) {
+            return &t;
+        }
+    }
+    return nullptr;
+}
+
+/// The branch of an instant jump: the set at its time alone; not completed if a livelock.
+ReachSet<Set> aux_instant_branch(const Pending &next, bool livelock) {
+    ReachSet<Set> R;
+    R.time_point = {next.set};
+    R.time_point_times = {next.time};
+    R.location = next.location;
+    R.parent = next.parent;
+    R.completed = !livelock;
+    R.algorithm = "instant";
+    return R;
+}
+
+
+// The queue ---------------------------------------------------------------------------------------
+
+/// The state of the queue.
+struct Queue {
+    std::deque<Pending> pending;
+    HybridReachSet out;
+    bool livelock = false;
+};
+
+/// The first pending set: jumped on at once by an instant transition, or analysed in its location
+/// until it leaves the invariant or reaches t_final; its jumps join the end of the queue.
+void aux_analyse_next(const LocationAt &at, const HybridReachProblem &problem,
+                      const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs,
+                      Queue &q) {
+    Pending next = std::move(q.pending.front());
+    q.pending.pop_front();
+    const Location &loc = at(next.location);
+    std::optional<Zonotope> U;
+    if (!problem.input_set.empty()) {
+        U = problem.input_set[problem.input_set.size() == 1 ? 0 : std::size_t(next.location)];
+    }
+    const auto branch = int64_t(q.out.branches.size());
+    // an instant transition: the reset at once, unless the jump comes back (a livelock)
+    if (const Transition *t = aux_instant(loc)) {
+        q.livelock = std::find(next.instant.begin(), next.instant.end(), next.location) !=
+                     next.instant.end();
+        q.out.branches.push_back(aux_instant_branch(next, q.livelock));
+        if (!q.livelock) {
+            const std::optional<Zonotope> Uj = reset_input_dim(t->reset()) > 0 ? U : std::nullopt;
+            std::vector<int64_t> chain = next.instant;
+            chain.push_back(next.location);
+            q.pending.push_back({reset_evaluate(t->reset(), *next.set, Uj), t->target(), next.time,
+                                 branch, std::move(chain)});
+        }
+        return;
+    }
+    // else the sets in the location, then its jumps at the end of the queue
+    const double dt = a.time_step[a.time_step.size() == 1 ? 0 : std::size_t(next.location)];
+    LocationResult res =
+        priv_location_reach(loc, next.location, next.set, next.time, problem.t_final, U, dt, a,
+                            aux_specs_of(specs, next.location), problem.final_locations);
+    res.R.parent = next.parent;
+    q.out.branches.push_back(std::move(res.R));
+    q.out.verified = res.verified;
+    for (GuardJump &jump : res.jumps) {
+        q.pending.push_back({std::move(jump.set), jump.target, jump.time, branch});
+    }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+HybridReachSet priv_reach_queue(const LocationAt &at, const HybridReachProblem &problem,
+                                const alg::HybridStandard &a,
+                                const std::vector<HybridSpecification> &specs) {
+    // 1. the queue starts with the initial set in its location
+    Queue q;
+    q.pending.push_back(
+        {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),
+         problem.start_location,
+         {problem.t_start, problem.t_start},
+         -1});
+    // 2. the branches done, counted by the progress line
+    Progress branches(std::nullopt, "branches");
+    // 3. one location at a time until the queue is empty, a violation or a livelock
+    while (!q.pending.empty() && q.out.verified && !q.livelock) {
+        aux_analyse_next(at, problem, a, specs, q);
+        branches.step();
+    }
+    // 4. the branches
+    return q.out;
+}
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

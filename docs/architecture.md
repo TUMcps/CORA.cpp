@@ -285,7 +285,12 @@ struct, as CORA separates `params` from `options`.
   algorithm shares (`algorithm.h`, `register_algorithm.h`, `steps.h`, `flow.h`, `name_of.h`,
   `common_options.h`). There is no top-level `dynamics/algorithms/`; the namespace stays
   `cora::dynamics::alg` (Modules above). The parts of a hybrid automaton (`location/`, `transition/`,
-  `linear_reset/`, `region.h`) stand in `dynamics/hybrid_automaton/`. The conventions test checks it.
+  `linear_reset/`, `nonlinear_reset/`, `region.h`, `input_bind.h`) stand in
+  `dynamics/hybrid_automaton/`. The conventions test checks it. `ParallelHybridAutomaton`
+  (`dynamics/parallel_hybrid_automaton/`) composes hybrid automata: its location products are
+  `Location`s built when reach or simulate first reaches them, run by the queue of
+  `HybridAutomaton::reach` and the runs of `HybridAutomaton::simulate` (`priv_reach_queue`,
+  `priv_simulate_runs`), not a copy of them.
 
 **Sets are immutable values.**
 - An operation returns a new set, and the members are private behind accessors (`center()`,

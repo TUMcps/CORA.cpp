@@ -40,6 +40,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options.h"
 #include "cora/global/options_by_name.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
@@ -162,6 +163,11 @@ class HybridAutomaton {
     /// Runs of the automaton: the flows recorded at the multiples of the time
     /// step, the jumps where a run leaves its invariant through a guard.
     Trajectory simulate(const HybridSimulationProblem &problem) const;
+
+    /// Runs from num_samples random points of problem.initial_set in its start location, each with
+    /// a constant random input of the one input set (if any), at the multiples of time_step.
+    Trajectory simulate_random(const HybridReachProblem &problem, int64_t num_samples, Rng &rng,
+                               double time_step = 0.01) const;
 
 
     // Reachability --------------------------------------------------------------------------------

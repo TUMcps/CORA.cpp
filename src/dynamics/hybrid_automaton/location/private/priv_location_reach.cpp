@@ -432,8 +432,12 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
 
 /// The image of the guard intersection under the reset. With `dense`, W Rg + {w} adds the point {w}
 /// as a zonotope with a zero generator per state, for a zonotope and a reset without input.
-Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonotope> &U,
-              bool dense) {
+Set aux_reset(const Reset &r, const Set &S, const std::optional<Zonotope> &U, bool dense) {
+    const auto *linear = std::get_if<LinearReset>(&r);
+    if (!linear) {
+        return reset_evaluate(r, *S, U);
+    }
+    const LinearReset &reset = *linear;
     if (!dense || !S.is<Zonotope>() || reset.B()) {
         return reset.evaluate(S, U);
     }
