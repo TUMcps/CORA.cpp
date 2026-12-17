@@ -7,6 +7,8 @@
 
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@interval/display.m
+// CORA: contSet/@interval/string.m
+// CORA: contSet/@interval/jsonencode.m
 // CORA: contSet/@interval/getPrintSetInfo.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

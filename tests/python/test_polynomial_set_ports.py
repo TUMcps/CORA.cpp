@@ -24,6 +24,12 @@ grid_points and isnan; PolyZonotope hausdorff_distance; StlInterval of an interv
 # CORA: contSet/@interval/isnan.m
 # CORA: contSet/@interval/stlInterval.m
 # CORA: contSet/@polyZonotope/hausdorffDist.m
+# CORA: contSet/@interval/dim.m
+# CORA: contSet/@interval/display.m
+# CORA: contSet/@interval/string.m
+# CORA: contSet/@interval/jsonencode.m
+# CORA: contSet/@conPolyZono/isFullDim.m
+# CORA: contSet/@conPolyZono/isBounded.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -88,6 +94,19 @@ class Others(unittest.TestCase):
         self.assertFalse(I.isnan())
         J = cora.specification.StlInterval(cora.sets.Interval(np.array([1.0]), np.array([2.0])))
         self.assertEqual((J.lower, J.upper), (1.0, 2.0))
+
+    def test_dimension_and_text_of_an_interval(self):
+        # the dimension, the text and the JSON of an interval
+        I = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        self.assertEqual(I.dim, 2)
+        self.assertIn("Interval", str(I))
+        self.assertIn('"type":"Interval"', I.to_json())
+
+    def test_con_poly_zono_dimension_and_boundedness(self):
+        # the conversion of a box is bounded and full-dimensional
+        S = cora.sets.ZonoBundle([cora.sets.Zonotope(np.zeros(2), np.eye(2))]).con_poly_zono()
+        self.assertTrue(S.is_bounded())
+        self.assertTrue(S.is_full_dim())
 
     def test_poly_zonotope_hausdorff_distance(self):
         box = cora.sets.PolyZonotope(np.zeros(2), np.eye(2), np.zeros((0, 2)), [[1, 0], [0, 1]], [1, 2])
