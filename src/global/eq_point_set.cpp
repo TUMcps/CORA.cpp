@@ -150,7 +150,7 @@ struct Caps {
 /// libraries, so lround alone would split the regions differently on different platforms.
 int aux_round_ties_down(double x) {
     const double below = std::floor(x);
-    return std::abs(x - below - 0.5) < 1e-9 ? int(below) : int(std::lround(x));
+    return std::abs(x - below - 0.5) < numerics::kRoundingTie ? int(below) : int(std::lround(x));
 }
 
 /// The caps of the equal-area partition of S^dim (dim at least 2) into N regions.
