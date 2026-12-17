@@ -27,6 +27,14 @@
 // Last update:   11-December-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@contSet/plot.m
+// CORA: contSet/@contSet/plot1D.m
+// CORA: contSet/@contSet/plot2D.m
+// CORA: contSet/@contSet/plot3D.m
+// CORA: contSet/@contSet/plotRandPoint.m
+// CORA: contSet/@contSet/projVertices.m
+
 #pragma once
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
