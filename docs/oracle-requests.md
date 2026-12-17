@@ -1239,16 +1239,16 @@ shapes are not modelled: no request breaks them. A NaN agrees up to its payload.
 ## Analyzers, RTL and STL model checking (PR "spec-analyzers", #598)
 
 The oracle serves the RTL formulas, both analyzers of reachable sets and trajectories, the online
-analyzer and `polytope2stl` (CORALean's `Ops/RtlOps.lean`, `AnalyzerOps.lean`,
-`OnlineAnalyzerOps.lean`; `test_lean_spec_analyzers` bit for bit, every set a box); the other rows
-are tested by properties (seeded random formulas and trajectories; the verdict on a reachable set of
-point sets is the verdict of the trace) and CORA's unit-test cases. A formula is the STL record of
+analyzer, `polytope2stl`, `in`, `convert2set`, `consistentTimeStep`, `sampledTime` and `stl2rtl`
+(CORALean's `Ops/RtlOps.lean`, `AnalyzerOps.lean`, `OnlineAnalyzerOps.lean`, `StlOps.lean`;
+`test_lean_spec_analyzers` bit for bit, the analyzers' sets boxes; `test_lean_spec_sampled` the
+windows in steps, sampled time and RTL on random nested formulas); the other rows are tested by
+properties (seeded random formulas and trajectories; the verdict on a reachable set of point sets is
+the verdict of the trace) and CORA's unit-test cases. A formula is the STL record of
 `Stl::to_string`; a reachable set is the JSON record of `ReachSet`; a signal as in the section
-above. All definitions are under `src/CORALean/Specification/`. CORALean has the parts of
-sampledTime and stl2rtl ([Roehm et al. 2016], `STL/Operations/SampToCNF.lean`, `SampToFormula.lean`,
-`FormulaScale.lean`, `TreeCombineNext.lean`, `RTLFinally.lean`) but no row-level definition; the STL
-rows evalPredicates, masks, evaluateSignal, combineAtomicPropositions, consistentTimeStep,
-convert2set and modelCheckReachSet have none and are formalization requests as well.
+above. All definitions are under `src/CORALean/Specification/`. The STL rows evalPredicates, masks,
+evaluateSignal, combineAtomicPropositions and modelCheckReachSet have no definition and are
+formalization requests as well.
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
@@ -1257,11 +1257,13 @@ convert2set and modelCheckReachSet have none and are formalization requests as w
 | `trajectoryAnalyzer.analyze` | served: `TrajectoryAnalyzer.analyze` (`TrajectoryAnalyzer/Operations/Analyze.lean`), the propositions boxes | `aps`, `dur`, `t`, `x`, `loc` | the Boolean signals by name |
 | `onlineAnalyzerNode.{mk,observeSet,propagate,setPropagated}` | through `onlineReachSetAnalyzer` only; `OnlineAnalyzerNode.mk?`, `.observeSet`/`.observeSetFloat`, `.propagate`/`.propagateFloat`, `.setPropagated`/`.setPropagatedFloat` | the node, the set, the interval, the location, the signals of the children | the node and the propagated interval |
 | `onlineReachSetAnalyzer.{onlineReachSetAnalyzer,observeSet,forcePropagation,getVerdict}` | served at `nearest`: `OnlineReachSetAnalyzer.mk?`, `.observeSetFloat`, `.forcePropagationFloat`, `.getVerdict`, the propositions boxes | `phi`, `propFreq`, a list of observations (set, interval, location) | the verdict (`0..3`) |
-| `stl.{sampledTime,stl2rtl,evalPredicates,consistentTimeStep}` | parts only: `STL.Tree.combineNext`, `FormulaScale`, `SampToCNF`, `SampToFormula` | `phi`, `dt`, the predicate tables | the formula, or the RTL clauses |
-| `stl.{masks,evaluateSignal,combineAtomicPropositions,convert2set}` | none | `phi`, `dom`, `val`, the signals, `dur` | the masks, the signal, the formula, the set |
+| `stl.{consistentTimeStep,sampledTime,stl2rtl}` | served at `nearest`: `STL.Tree.scaleTimeFloat`, `sampledTimeFloat` (CORA.cpp's `Rewriter` without predicate tables), `stl2rtlFloat` (`STL/Operations/Tree<Name>Float.lean`); `tol` is `kStepMultiple` | `phi`, `dt`, `tol`, `nnf`, `isSampled` | the formula, or the RTL formula and its clauses |
+| `stl.evalPredicates` (and `sampledTime` with tables) | none: the tables are read by the identifiers of the parts, which `STL.Tree` does not carry through the rewriting | `phi`, the predicate tables | the formula |
+| `stl.convert2set` | served at `nearest` for a linear predicate: `STL.Tree.convert2setFloat` (`STL/Operations/TreeConvert2setFloat.lean`, CORA.cpp's `aux_affine` rounded in its order); the level set of a nonlinear predicate not | `phi` | the polytope |
+| `stl.{masks,evaluateSignal,combineAtomicPropositions}` | none | `phi`, `dom`, `val`, the signals, `dur` | the masks, the signal, the formula |
 | `stl.modelCheckReachSet` | none | `phi`, the reachable set, `method` | `true`/`false` |
 | `stl.nonlinearOperator` | none: `STL/Definitions/Expr.lean` does not model the functions `sin`, ..., `tanh` | the expression with `op`, a state | the value of the expression, the truth of a comparison of it |
-| `stl.{in,polytope2stl}` | `polytope2stl` served: CORA.cpp's row order (`A`, then `Ae <=`, then `Ae >=`), where `STL.Tree.polytope2stl` (`STL/Operations/TreePolytope2stl.lean`) interleaves the equalities; `in` not yet (the rows of a set's polytope) | the set, the state names | the formula |
+| `stl.{in,polytope2stl}` | served: `STL.Tree.inFloat`, `polytope2stlFloat` in CORA.cpp's row order (`A`, then `Ae <=`, then `Ae >=`; `STL/Operations/Tree<Name>Float.lean`); the set's polytope by `Interval.hPolytope`, `Zonotope.hPolytopeFacets`, `ZonoBundle.hPolytopeAll` (a zonotope bit for bit on the lean pass) | the set, the state names | the formula |
 | `levelSet.tightenDomain` (every syntax-tree node) | `SyntaxTree.backpropagationFloat` with `funHan<Op>Float` of every operation | `eq` (expression tree), `I` (interval) | the contracted interval, or none |
 
 ## Set-based observers (PR "observers", #615)

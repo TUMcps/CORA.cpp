@@ -1,15 +1,15 @@
-// test_lean_spec_analyzers - RTL, polytope2stl and the analyzers against the CORALean oracle
+// test_lean_spec_analyzers - RTL, polytope2stl, in and the analyzers against the CORALean oracle
 //
 // Bit for bit at nearest, the structure of every formula and signal: random RTL formulas over STL
 // leaves (rtl, and, or, next by multiples of 0.5, a shift off them refused on both sides), the
-// formula of random polytopes with zero and unit entries and equality rows, and the signals of
-// random box propositions (a coordinate or both, some in a location only) along random
-// trajectories and over random reachable sets of boxes: single steps, one branch, and a tree whose
-// branches the analyzer follows from copies, with and without masks; and the verdict of the online
-// analyzer of random formulas over the propositions, after each of random boxes observed in turn
-// and after a forced propagation, at several propagation frequencies, with and without dropping.
-// The times are compared exactly, so nothing rounds; the random boxes do not touch, where the
-// oracle's IsDisjoint may keep one margin.
+// formula of random polytopes with zero and unit entries and equality rows, of a box, a zonotope
+// and a polytope (in), and the signals of random box propositions (a coordinate or both, some in a
+// location only) along random trajectories and over random reachable sets of boxes: single steps,
+// one branch, and a tree whose branches the analyzer follows from copies, with and without masks;
+// and the verdict of the online analyzer of random formulas, after each of random boxes observed
+// in turn and after a forced propagation, at several propagation frequencies, with and without
+// dropping. The times are compared exactly; the random boxes do not touch, where the oracle's
+// IsDisjoint may keep one margin.
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
@@ -21,6 +21,8 @@
 // ORACLE: specification/@rtl/or.m
 // ORACLE: specification/@rtl/next.m
 // ORACLE: specification/@stl/polytope2stl.m
+// ORACLE: specification/@stl/in.m
+// ORACLE: specification/@stl/convert2set.m
 // ORACLE: specification/trajectoryAnalyzer.m:trajectoryAnalyzer
 // ORACLE: specification/trajectoryAnalyzer.m:analyze
 // ORACLE: specification/reachSetAnalyzer.m:reachSetAnalyzer
@@ -48,6 +50,7 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/finite_signal.h"
 #include "cora/specification/online_reach_set_analyzer.h"
@@ -303,6 +306,63 @@ void aux_polytope_cases(oracle::Random &rnd) {
     }
 }
 
+/// in of random boxes, zonotopes in general position and polytopes in two dimensions.
+/// The data of the rows A and b of a polytope's wire form.
+cora::Json aux_rows(const cora::Json &A, const cora::Json &b) {
+    cora::Json j = cora::Json::object();
+    return j.set("A", A.at("data")).set("b", b.at("data"));
+}
+
+/// The polytope of random linear predicates against the oracle's (bit for bit on lean).
+void aux_convert2set_cases(oracle::Random &rnd) {
+    const std::vector<StlExpr> x = StlExpr::variables("x", 3);
+    for (int trial = 0; trial < 20; ++trial) {
+        // a conjunction of comparisons of sums, differences and scaled variables
+        std::optional<Stl> phi;
+        for (int k = 0, m = 1 + aux_pick(rnd, 3); k < m; ++k) {
+            const StlExpr a = StlExpr(rnd.scalar()) * x[aux_pick(rnd, 3)];
+            const StlExpr b = x[aux_pick(rnd, 2)] * StlExpr(rnd.scalar()) + StlExpr(rnd.scalar());
+            const StlExpr l = aux_pick(rnd, 2) == 0 ? a + b : a - b;
+            const StlExpr r = aux_pick(rnd, 2) == 0 ? StlExpr(rnd.scalar()) : x[2] - a;
+            const int c = aux_pick(rnd, 4);
+            const Stl comp = c == 0 ? l < r : c == 1 ? l <= r : c == 2 ? l > r : l >= r;
+            phi = phi ? phi->and_(comp) : comp;
+        }
+        // its polytope here and the oracle's: the coefficients round, so bit for bit on lean
+        const Polytope P = phi->convert2set().as<Polytope>();
+        const lean::Reply r =
+            lean::ask("stl.convert2set",
+                      {{"n", lean::Wire(3)}, {"phi", lean::Wire(lean::stl_json(*phi), "")}});
+        const cora::Json theirs = r.get<cora::Json>("P");
+        if (oracle::pass() == "lean") {
+            aux_same("convert2set", aux_rows(lean::Wire(P.A()).json, lean::Wire(P.b()).json),
+                     aux_rows(theirs.at("A"), theirs.at("b")));
+        }
+    }
+}
+
+void aux_in_cases(oracle::Random &rnd) {
+    const std::vector<StlExpr> x = StlExpr::variables("x", 2);
+    for (int trial = 0; trial < 10; ++trial) {
+        const auto ask = [&](lean::Operand set) {
+            return lean::ask("stl.in",
+                             {{"n", lean::Wire(2)}, std::move(set), {"p", lean::Wire(20)}})
+                .get<cora::Json>("phi");
+        };
+        // a box, a zonotope with 2 to 5 generators, and the polytope of a zonotope as rows
+        const Interval I = rnd.box(2);
+        aux_same("in (box)", lean::stl_json(Stl::in(x, Set(I))), ask({"I", lean::Wire(I)}));
+        const Zonotope Z = rnd.zonotope(2, 2 + aux_pick(rnd, 4));
+        // the facet offsets are rounded: bit for bit on lean, the backends by zonotope.polytope
+        if (oracle::pass() == "lean") {
+            aux_same("in (zonotope)", lean::stl_json(Stl::in(x, Set(Z))),
+                     ask({"Z", lean::Wire(Z)}));
+        }
+        const Polytope P(rnd.matrix(3, 2), Tensor::from_data({1.0, 2.0, 0.5}, {3}));
+        aux_same("in (polytope)", lean::stl_json(Stl::in(x, Set(P))), ask({"P", lean::Wire(P)}));
+    }
+}
+
 /// The signals along random trajectories, with and without locations.
 void aux_trajectory_cases(oracle::Random &rnd) {
     for (int trial = 0; trial < 20; ++trial) {
@@ -486,6 +546,8 @@ int main() {
     // the formulas of reachset temporal logic, and of a polytope
     oracle::run("rtl.next", aux_rtl_cases);
     oracle::run("stl.polytope2stl", aux_polytope_cases);
+    oracle::run("stl.in", aux_in_cases);
+    oracle::run("stl.convert2set", aux_convert2set_cases);
     // the analyzers of trajectories and of reachable sets
     oracle::run("trajectoryAnalyzer.analyze", aux_trajectory_cases);
     oracle::run("reachSetAnalyzer.analyze", aux_reach_cases);
