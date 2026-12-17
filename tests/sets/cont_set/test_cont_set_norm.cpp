@@ -84,7 +84,16 @@ void errors_and_their_switch() {
     const Zonotope Z(vec({1.0, -1.0}), Tensor::from_data({1.0, 1.0, 0.0, 2.0}, {2, 2}));
     const ContSet &T = Z;
     check(test::raises([&] { T.norm(N::two, "bogus"); }, Error::wrong_value), "a wrong mode");
-    check(test::raises([&] { T.norm(N::two, "exact"); }, Error::not_supported), "exact");
+    // exact: the largest norm over the vertices, here the sign combinations of the generators
+    double best = 0.0;
+    for (const double s1 : {-1.0, 1.0}) {
+        for (const double s2 : {-1.0, 1.0}) {
+            const double x = 1.0 + s1 * 1.0 + s2 * 0.0;
+            const double y = -1.0 + s1 * 1.0 + s2 * 2.0;
+            best = std::max(best, std::sqrt(x * x + y * y));
+        }
+    }
+    check(test::close(T.norm(N::two, "exact"), {best}), "exact");
     check(test::raises([&] { T.norm(N::two, "ub_convex"); }, Error::not_supported), "ub_convex");
     check(test::raises([] { static_cast<const ContSet &>(Fullspace(2)).norm(); }, Error::noops),
           "the whole space");

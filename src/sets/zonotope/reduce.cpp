@@ -21,7 +21,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           order - the largest number of generators per dimension, at least 1; optional, default 1
-//           method - the reduction method, a prefix "approxdep_" is ignored:
+//           method - the reduction method; optional, default "girard"; "approxdep_" is ignored:
 //             "girard" (default)  Girard's method, the one of reduce(order)
 //             "pca"               the box in the principal axes
 //             "combastel"         the shortest generators become a box
