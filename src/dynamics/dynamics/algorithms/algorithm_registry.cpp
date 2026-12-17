@@ -96,6 +96,7 @@ bool aux_built_ins() {
     detail::register_linear_sys_identify();
     detail::register_linear_sys_dt_reach();
     detail::register_linear_sys_dt_conform();
+    detail::register_linear_sys_dt_observe();
     detail::register_linear_sys_dt_identify();
     // the nonlinear systems
     detail::register_nonlinear_sys_reach();

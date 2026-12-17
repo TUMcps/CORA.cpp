@@ -35,6 +35,8 @@ void register_linear_sys_dt_reach();
 /// Registers the built-in algorithms of LinearSysDT.conform.
 void register_linear_sys_dt_conform();
 
+/// Registers the built-in algorithms of LinearSysDT.observe.
+void register_linear_sys_dt_observe();
 /// Registers the built-in algorithms of LinearSysDT.identify.
 void register_linear_sys_dt_identify();
 

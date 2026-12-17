@@ -11,12 +11,22 @@
 //
 // Syntax:
 //           Tensor C = priv_zonotope_facet_normals(Z);
+//           double d = priv_zonotope_determinant(A, k);
+//           std::vector<double> v = priv_zonotope_cross(Q, n);
+//           std::vector<int64_t> S = priv_zonotope_subsets(m, k);
 //
 // Inputs:
 //           Z - a single zonotope without zero generators whose generators span the space
+//           A - a square matrix, row-major (k, k)
+//           Q - a matrix, row-major (n, n-1)
+//           m - the number of generators
+//           k - the size of the subsets
 //
 // Outputs:
 //           C - the normals as rows (k, n)
+//           d - the determinant of A, a number ()
+//           v - the cross product of the columns of Q, its length their volume (n)
+//           S - the subsets of k of 0..m-1 in lexicographic order, one after the other (N*k)
 //
 // See also: Zonotope::minnorm, Zonotope::mink_diff, Zonotope::polytope
 //
@@ -26,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Matthias Althoff
@@ -208,6 +218,24 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z) {
     }
     // 5. the normals as rows, the unit cross products
     return aux_normals(G, crosses, H.n, H.n - 1);
+}
+
+
+// Shared with intersect_strip ---------------------------------------------------------------------
+
+double priv_zonotope_determinant(const std::vector<double> &A, int64_t k) {
+    // 1. the expansion along the first row, memoized over the columns left
+    return aux_determinant(A, k);
+}
+
+std::vector<double> priv_zonotope_cross(const std::vector<double> &Q, int64_t n) {
+    // 1. the signed minors without each row
+    return aux_cross(Q, n);
+}
+
+std::vector<int64_t> priv_zonotope_subsets(int64_t m, int64_t k) {
+    // 1. the subsets in lexicographic order
+    return aux_subsets(m, k);
 }
 
 } // namespace cora::sets

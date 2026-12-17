@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   14-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -53,11 +53,14 @@
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <concepts>
@@ -65,11 +68,13 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace cora::dynamics {
 // Declarations ------------------------------------------------------------------------------------
 
 class LinearARX;
+class LinearSys;
 
 
 // The System --------------------------------------------------------------------------------------
@@ -140,6 +145,26 @@ class LinearSysDT : public DiscDynamics {
     /// where the system has none; the offsets c and k must be absent.
     LinearARX linear_arx(const std::string &method = "observer") const;
 
+    /// The continuous-time system whose sampling with the time step of this one, the input held,
+    /// is this system: A, B from the matrix logarithm of [A B; 0 I] / dt, and the same C.
+    LinearSys linear_sys() const;
+
+    /// The estimates of the state at the K steps of the measurements: sets that enclose x(k) for
+    /// every disturbance in W and noise in V that explains the measurements (see linear_observe.h).
+    ReachSet<sets::Set> observe(const ObserveProblem &problem,
+                                const alg::LinearObserve &alg = alg::FRadA{}) const;
+
+    /// The same with the observer named `name` (cora::choices("LinearSysDT.observe", "alg")) and
+    /// its options by name.
+    ReachSet<sets::Set> observe(const ObserveProblem &problem, std::string_view name,
+                                const Options &options = {}) const;
+
+    /// The same for an observer of one's own, whose run(sys, problem) gives the estimates.
+    ReachSet<sets::Set>
+    observe(const ObserveProblem &problem,
+            const alg::Algorithm<ReachSet<sets::Set>(const LinearSysDT &, const ObserveProblem &)>
+                &alg) const;
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -152,6 +177,12 @@ class LinearSysDT : public DiscDynamics {
                         const std::optional<Tensor> &u = std::nullopt,
                         const std::optional<Tensor> &w = std::nullopt,
                         const std::optional<Tensor> &v = std::nullopt) const;
+
+    /// A run from x0 whose input, chosen in U at each step, moves the state into targets[k] at
+    /// step k+1 for the disturbance drawn from W; outputs with noise from V.
+    Trajectory simulate_constrained(const Tensor &x0, const std::vector<sets::Zonotope> &targets,
+                                    const sets::Zonotope &U, const std::optional<sets::Zonotope> &W,
+                                    const std::optional<sets::Zonotope> &V, Rng &rng) const;
 
 
     // Reachability --------------------------------------------------------------------------------

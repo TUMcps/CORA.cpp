@@ -6,7 +6,7 @@ of Zonotope in Python, on numpy and Eigen alone.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
-# Last update:   ---
+# Last update:   17-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Adrian Kulmburg,
@@ -216,9 +216,16 @@ class IntersectStrip(unittest.TestCase):
         np.testing.assert_allclose(W.center, [0.125, 0])
         np.testing.assert_allclose(W.generators, [[0.5, 0], [0, 1], [0.25, 0]])
 
+    # the gain of least volume bound is (1, 0) by hand: 4 |1 - l1| + 2 |l1| + 2 |l2|
+    def test_alamo_volume_by_hand(self):
+        Z, C, phi, y = self.Z, self.C, self.phi, self.y
+        R = Z.intersect_strip(C, phi, y, "alamo-volume")
+        np.testing.assert_allclose(R.center, [0.25, 0], atol=1e-12)
+        np.testing.assert_allclose(R.generators, [[0, 0], [0, 1], [0.5, 0]], atol=1e-12)
+
     def test_errors(self):
         Z, C, phi, y = self.Z, self.C, self.phi, self.y
-        for method in ("svd", "radius", "alamo-volume"):
+        for method in ("svd", "radius"):
             with self.assertRaises(cora.errors.NotSupported):
                 Z.intersect_strip(C, phi, y, method)
         with self.assertRaises(cora.errors.WrongValue):
