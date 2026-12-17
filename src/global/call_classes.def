@@ -91,9 +91,14 @@ CORA_FOLDER("specification/finite_kleene_signal_builder", "FiniteKleeneSignalBui
 CORA_FOLDER("specification/finite_signal", "FiniteSignal")
 CORA_FOLDER("specification/four_valued", "FourValued")
 CORA_FOLDER("specification/kleene", "Kleene")
+CORA_FOLDER("specification/online_analyzer_node", "OnlineAnalyzerNode")
+CORA_FOLDER("specification/online_reach_set_analyzer", "OnlineReachSetAnalyzer")
 CORA_FOLDER("specification/point_segment_signal", "PointSegmentSignal")
+CORA_FOLDER("specification/reach_set_analyzer", "ReachSetAnalyzer")
+CORA_FOLDER("specification/rtl", "Rtl")
 CORA_FOLDER("specification/stl", "Stl")
 CORA_FOLDER("specification/stl_interval", "StlInterval")
 CORA_FOLDER("specification/tentative_kleene_signal", "TentativeKleeneSignal")
+CORA_FOLDER("specification/trajectory_analyzer", "TrajectoryAnalyzer")
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

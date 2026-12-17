@@ -39,7 +39,7 @@ namespace {
 /// The names of the variables below the node, with repetitions.
 void aux_collect(const Stl &phi, std::vector<std::string> &names) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) {
+    if (k == StlKind::true_ || k == StlKind::false_ || k == StlKind::proposition) {
         return;
     }
     // a comparison names the variables of its sides, the operators those of their operands

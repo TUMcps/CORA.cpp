@@ -45,6 +45,7 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [python/example_plot_sets_01.py](python/example_plot_sets_01.py): a set in one, two and three dimensions
 - [python/example_plot_tikz_01_group.py](python/example_plot_tikz_01_group.py): four axes written as one pgfplots group plot
 - [python/example_plot_zoom_01_inset.py](python/example_plot_zoom_01_inset.py): a reachable set over time with a zoomed inset of its end
+- [python/example_stl_model_check_01.py](python/example_stl_model_check_01.py): model checking an STL formula on a reachable set
 - [python/example_usage_01_intervals.py](python/example_usage_01_intervals.py): two intervals, their intersection, a figure and its TikZ export
 - [python/example_zonotope_01.py](python/example_zonotope_01.py): a zonotope that is rotated and shrunk again and again
 
@@ -84,5 +85,6 @@ Each line: the file, then its summary. `cora.mcp` serves this list (the tool `ex
 - [cpp/example_plot_sets_01.cpp](cpp/example_plot_sets_01.cpp): a set in one, two and three dimensions
 - [cpp/example_plot_tikz_01_group.cpp](cpp/example_plot_tikz_01_group.cpp): four axes written as one pgfplots group plot
 - [cpp/example_plot_zoom_01_inset.cpp](cpp/example_plot_zoom_01_inset.cpp): a reachable set over time with a zoomed inset of its end
+- [cpp/example_stl_model_check_01.cpp](cpp/example_stl_model_check_01.cpp): model checking an STL formula on a reachable set
 - [cpp/example_usage_01_intervals.cpp](cpp/example_usage_01_intervals.cpp): two intervals, their intersection, a figure and its TikZ export
 - [cpp/example_zonotope_01.cpp](cpp/example_zonotope_01.cpp): a zonotope that is rotated and shrunk again and again

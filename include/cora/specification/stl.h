@@ -20,6 +20,7 @@
 //           StlExpr e = a.power(k);
 //           Stl phi(value);
 //           Stl phi = Stl::compare(op, a, b);
+//           Stl phi = Stl::proposition(name, ap);
 //           Stl phi = a < b;
 //           Stl phi = a <= b;
 //           Stl phi = a > b;
@@ -36,13 +37,15 @@
 //
 // Inputs:
 //           c - a number, the value of the expression
-//           name - the name of a variable, or the stem of n variables name1, ..., namen; not empty
+//           name - the name of a variable, the stem of n variables name1, ..., namen, or the name
+//             of an atomic proposition; not empty
 //           index - the 0-based index of the state component the variable stands for
 //           n - the number of variables, at least 1 (otherwise Error::wrong_input_in_constructor)
 //           a - an expression
 //           b - an expression
 //           k - the exponent of a power, an integer (otherwise Error::not_supported)
 //           value - true or false, the formula that always or never holds
+//           ap - an atomic proposition, the set of states in which it holds
 //           op - the comparison:
 //             StlCmp::lt   <
 //             StlCmp::le   <=
@@ -93,18 +96,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
+#include "cora/specification/atomic_proposition.h"
+#include "cora/specification/finite_signal.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/stl_interval.h"
 
 #include <cstdint>
 #include <iosfwd>
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace cora::specification {
 
+class Rtl;
 class Stl;
 struct StlAccess;
 
@@ -129,6 +143,11 @@ StlCmp stl_cmp_negate(StlCmp op);
 /// The names ordered shortest first, then alphabetically, each once.
 void stl_sort_names(std::vector<std::string> &names);
 
+/// What is known of the identified predicates of a formula (assign_identifiers) over the steps of
+/// a reachable set: row id - 1, column k is the value of predicate id at step k (false_, true_, or
+/// unknown when the set decides nothing).
+using PredicateTable = std::vector<std::vector<Kleene>>;
+
 /// Whether a normal form starts from the formula as it is or from one that is in negation normal
 /// form already (the flag of conjunctive_normal_form and disjunctive_normal_form).
 enum class StlNnf {
@@ -152,10 +171,13 @@ enum class StlExprKind {
     mul,
     /// A power.
     pow,
+    /// An elementary function of the left operand: sin, cos, tan, exp, sqrt, log, asin, acos,
+    /// atan, sinh, cosh or tanh, named by name().
+    fun,
 };
 
 /// An arithmetic expression over the state: a variable x(i), a number, and sums, differences,
-/// products and integer powers of them. A number converts to an expression.
+/// products, integer powers and elementary functions of them. A number converts to an expression.
 class StlExpr {
   public:
     /// The number c.
@@ -177,13 +199,14 @@ class StlExpr {
     /// The value of a number.
     double value() const;
 
-    /// The name of a variable, e.g. "x2", and its 0-based index.
+    /// The name of a variable, e.g. "x2", or of the function of a fun node, e.g. "sin".
     const std::string &name() const;
 
     /// The index of the variable.
     int64_t index() const;
 
-    /// The operands of a sum, difference or product, the base of a power.
+    /// The operands of a sum, difference or product, the base of a power, the argument of a
+    /// function.
     StlExpr left() const;
 
     /// The right operand of the expression.
@@ -213,6 +236,10 @@ class StlExpr {
 
     /// The power with the integer exponent k; Error::not_supported for a non-integer exponent.
     StlExpr power(double k) const;
+
+    /// The elementary function op (sin, cos, tan, exp, sqrt, log, asin, acos, atan, sinh, cosh or
+    /// tanh) of the expression; Error::wrong_value for another name.
+    StlExpr apply(const std::string &op) const;
 
     // Comparisons: the formula `this op other` ----------------------------------------------------
 
@@ -251,6 +278,8 @@ enum class StlKind {
     false_,
     /// A comparison of two expressions.
     comparison,
+    /// An atomic proposition: a named set of states.
+    proposition,
     /// A negation.
     not_,
     /// A conjunction.
@@ -289,6 +318,27 @@ class Stl {
 
     /// The comparison `e1 op e2` with the sides arranged as lt, le, gt, ge do.
     static Stl compare(StlCmp op, const StlExpr &e1, const StlExpr &e2);
+
+    /// The atomic proposition ap under the name `name`, which other formulas and the signals of
+    /// the analyzers refer to it by; Error::wrong_input_in_constructor for an empty name.
+    static Stl proposition(const std::string &name, const AtomicProposition &ap);
+
+    /// The formula that the state x (one expression per coordinate) lies in S: polytope2stl of
+    /// its polytope for an interval, zonotope, polytope, constrained zonotope or zonotope bundle.
+    static Stl in(const std::vector<StlExpr> &x, const sets::Set &S);
+
+    /// The conjunction of the rows A(i,:) x <= b(i) of P, over the nonzero entries of each row.
+    static Stl polytope2stl(const std::vector<StlExpr> &x, const sets::Polytope &P);
+
+    /// A random formula over x1..xn: nr_operators random predicates combined by nr_operators
+    /// random operators, windows within final_time (multiples of time_step if given), predicates
+    /// switching inside domain if given; nested_ops bounds the nesting of temporal operators.
+    static Stl generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                               std::optional<int64_t> nr_operators = std::nullopt,
+                               std::optional<int64_t> nested_ops = std::nullopt,
+                               std::optional<double> final_time = std::nullopt,
+                               std::optional<double> time_step = std::nullopt,
+                               const std::optional<sets::Interval> &domain = std::nullopt);
 
     /// ~this, this & other, this | other, ~this | other.
     Stl not_() const;
@@ -343,6 +393,12 @@ class Stl {
     /// The comparison of the formula.
     StlCmp cmp() const;
 
+    /// The name of an atomic proposition.
+    const std::string &name() const;
+
+    /// The atomic proposition of a proposition node.
+    const AtomicProposition &atomic_proposition() const;
+
     /// The window of a temporal operator (a point for next); from() and to() are its bounds.
     const StlInterval &interval() const;
 
@@ -364,6 +420,32 @@ class Stl {
     /// Same structure; the operands of and and or compare in either order, window bounds by value
     /// (identifiers are ignored).
     bool isequal(const Stl &other) const;
+
+    /// The formula with every comparison replaced by the atomic proposition of its set
+    /// (convert2set), named by its text, and these propositions by name.
+    std::pair<Stl, std::map<std::string, AtomicProposition>> combine_atomic_propositions() const;
+
+    /// The windows moved to multiples of dt: until and finally shrink to them, release and
+    /// globally grow, and a next between two multiples becomes a globally over both.
+    Stl consistent_time_step(double dt) const;
+
+    /// The set of the states that satisfy a predicate: the polytope of its rows if all
+    /// comparisons are linear, else the level set; Error::not_supported for no predicate.
+    sets::Set convert2set() const;
+
+    /// The identified predicates replaced by true or false where the tables of the time-interval
+    /// and the time-point steps decide them (time_point default: unknown everywhere).
+    Stl eval_predicates(const PredicateTable &time_int,
+                        const PredicateTable &time_point = {}) const;
+
+    /// The Kleene signal of the desugared formula on [0, dur] from the signals of its
+    /// propositions, each of duration at least dur + maximum_time().
+    FiniteSignal<Kleene>
+    evaluate_signal(double dur, const std::map<std::string, FiniteSignal<Kleene>> &signals) const;
+
+    /// The Boolean signal of the desugared formula from Boolean signals of its propositions.
+    FiniteSignal<bool>
+    evaluate_signal(double dur, const std::map<std::string, FiniteSignal<bool>> &signals) const;
 
     /// The names of the variables in the formula, shortest name first, then alphabetically.
     std::vector<std::string> get_variables() const;
@@ -409,6 +491,25 @@ class Stl {
     /// Whether the formula is a linear predicate.
     bool is_linear_predicate() const;
 
+    /// The times at which the value of each proposition matters for the formula over the times
+    /// of dom: val "any", or "true" ("false") for the times at which it occurs un-negated
+    /// (negated); the signals have the duration sup(dom) + maximum_time().
+    std::map<std::string, FiniteSignal<bool>> masks(const StlInterval &dom = StlInterval(0.0),
+                                                    const std::string &val = "any") const;
+
+    /// Whether the reachable set satisfies the formula: method "rtl" (Roehm et al., the default),
+    /// "signals" (three-valued signals) or "incremental" (four-valued, online); false if it is
+    /// not shown.
+    template <class S>
+    bool model_check_reach_set(const dynamics::ReachSet<S> &R,
+                               const std::string &method = "rtl") const;
+
+    /// Whether every branch of the reachable sets of a hybrid automaton satisfies the formula, by
+    /// method "signals" (the other methods need a single branch).
+    template <class S>
+    bool model_check_reach_set(const std::vector<dynamics::ReachSet<S>> &R,
+                               const std::string &method = "signals") const;
+
     /// Whether the uniformly sampled trace satisfies the formula at its first time: x is (m, n),
     /// one state per row (column k holds the k-th variable), t the m times. Not uniform:
     /// Error::not_supported.
@@ -418,6 +519,16 @@ class Stl {
     /// formula, negative if not, the distance of the predicates' states to the boundary
     /// at best; a trace not uniformly sampled is interpolated linearly.
     double robustness(const Tensor &x, const std::vector<double> &t) const;
+
+    /// The sampled-time formula of step dt: windows scaled to steps and rewritten (Roehm et al.,
+    /// Lemma 4 and Table 1) to next and windows [0, 1]; predicates that the tables decide become
+    /// true or false.
+    Stl sampled_time(double dt, StlNnf nnf = StlNnf::compute, const PredicateTable &time_int = {},
+                     const PredicateTable &time_point = {}) const;
+
+    /// The formula of reachset temporal logic of step dt (Roehm et al., Lemma 2), and its
+    /// conjunction of clauses, each a list of disjuncts next(all(phi), time).
+    std::pair<Rtl, std::vector<std::vector<Rtl>>> stl2rtl(double dt, bool is_sampled = false) const;
 
     /// The text of the formula, e.g. "((x1 < 5) & F[0, 2](x2 >= 0))".
     std::string to_string() const;
@@ -446,6 +557,7 @@ StlExpr operator-(const StlExpr &a, const StlExpr &b);
 
 /// The product of two expressions.
 StlExpr operator*(const StlExpr &a, const StlExpr &b);
+
 
 /// The formula that the first expression is less than the second.
 Stl operator<(const StlExpr &a, const StlExpr &b);

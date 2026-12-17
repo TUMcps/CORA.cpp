@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   13-December-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -99,9 +99,10 @@ PYBIND11_MODULE(_cora, m) {
     // the specifications, their logics and signals
     bind_specification(m);
     bind_stl_interval(m);
-    bind_stl(m);
     bind_signals(m);
     bind_atomic_proposition(m);
+    bind_stl(m);
+    bind_analyzers(m);
     bind_hybrid(m);
     // the oracle and the other modules
     bind_lean(m);

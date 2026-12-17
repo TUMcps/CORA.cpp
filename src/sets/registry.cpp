@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   16-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -151,6 +151,31 @@ constexpr Table aux_build() {
     aux_add_predicate<BinaryOp::is_intersecting, Interval, Interval>(
         t, [](const Interval &I1, const Interval &I2, Tol tol) {
             return I1.is_intersecting(I2, tol);
+        });
+    // a level set and a set: by the interval enclosure of the set (LevelSet::is_intersecting)
+    aux_add_predicate<BinaryOp::is_intersecting, LevelSet, Interval>(
+        t, [](const LevelSet &L, const Interval &I, Tol tol) { return L.is_intersecting(I, tol); });
+    aux_add_predicate<BinaryOp::is_intersecting, LevelSet, Zonotope>(
+        t, [](const LevelSet &L, const Zonotope &Z, Tol tol) { return L.is_intersecting(Z, tol); });
+    aux_add_predicate<BinaryOp::is_intersecting, LevelSet, PolyZonotope>(
+        t, [](const LevelSet &L, const PolyZonotope &P, Tol tol) {
+            return L.is_intersecting(P, tol);
+        });
+    aux_add_predicate<BinaryOp::contains, LevelSet, Interval>(
+        t, [](const LevelSet &L, const Interval &I, Tol tol) { return L.contains(I, tol); });
+    aux_add_predicate<BinaryOp::contains, LevelSet, Zonotope>(
+        t, [](const LevelSet &L, const Zonotope &Z, Tol tol) {
+            return L.contains(Z.interval(), tol);
+        });
+    aux_add_predicate<BinaryOp::contains, LevelSet, PolyZonotope>(
+        t, [](const LevelSet &L, const PolyZonotope &P, Tol tol) {
+            return L.contains(P.interval(), tol);
+        });
+    // a box lies in a box exactly when its two corners do; the empty box lies in every box
+    aux_add_predicate<BinaryOp::contains, Interval, Interval>(
+        t, [](const Interval &I1, const Interval &I2, Tol tol) {
+            return I2.is_empty() ||
+                   (I1.contains(I2.inf(), tol).all() && I1.contains(I2.sup(), tol).all());
         });
     // the zonotope pairs: intersection, convex hull, union, containment and Cartesian product
     aux_add_set<BinaryOp::intersect, Zonotope, Zonotope>(

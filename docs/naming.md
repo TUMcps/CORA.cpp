@@ -343,6 +343,9 @@ changed, and the reasons are listed below.
   - `not` is a keyword of C++ (an alternative token), so the complement of `emptySet` and
     `fullspace` is `complement`.
   - `interval.Inf` is `unbounded`, because `inf` is the lower bound.
+  - `stl`'s `nonlinearOperator(e, op)` (the function `op`, such as `sin`, of an expression) is
+    `StlExpr::apply(op)`: what it does, not how CORA classifies it; C++ has no overloaded `sin` on
+    expressions of formulas beside `std::sin`.
   - `linComb` is `linear_combination` and `convHull` is `convex_hull`: words, not
     abbreviations. So are `constrSat` (`constraints_satisfied`), `cubMap` (`cubic_map`) and `dH2box`
     (`hausdorff_distance_to_box`).

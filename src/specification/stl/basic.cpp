@@ -2,9 +2,9 @@
 //
 // Each function has its own block below. StlExpr: kind, value, name, index, exponent, left and
 // right, and the comparisons lt, le, gt and ge. Stl: not_, or_, implies, with_id, kind, lhs, rhs,
-// expr_lhs, expr_rhs, cmp, to, temporal and id. An accessor reads the node without checking its
-// kind, so it is meaningful only for a kind that has the part (value of a number, name of a
-// variable, rhs of a binary operator).
+// expr_lhs, expr_rhs, cmp, to, temporal, name, atomic_proposition and id. An accessor reads the
+// node without checking its kind, so it is meaningful only for a kind that has the part (value of
+// a number, name of a variable or proposition, rhs of a binary operator).
 //
 // See also: stl.h
 
@@ -12,6 +12,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/specification/atomic_proposition.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"
@@ -271,6 +272,26 @@ double Stl::to() const { return node_->interval.supremum().value; }
 
 /// Whether a temporal operator occurs in the formula.
 bool Stl::temporal() const { return node_->temporal; }
+
+
+// ==========================================  name  ========================================== //
+// Authors:       Claude Opus 5.5
+// Written:       15-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// The name of an atomic proposition.
+const std::string &Stl::name() const { return node_->name; }
+
+
+// ===================================  atomic_proposition  =================================== //
+// Authors:       Claude Opus 5.5
+// Written:       15-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// The atomic proposition of a proposition node.
+const AtomicProposition &Stl::atomic_proposition() const { return *node_->ap; }
 
 
 // ===========================================  id  =========================================== //

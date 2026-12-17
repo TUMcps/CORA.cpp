@@ -47,6 +47,7 @@ std::vector<std::string> StlExpr::variable_names() const {
     case StlExprKind::number:
         break;
     case StlExprKind::pow:
+    case StlExprKind::fun:
         names = left().variable_names();
         break;
     default:

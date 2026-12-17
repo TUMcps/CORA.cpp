@@ -20,6 +20,7 @@
 //           StlExpr e = a.power(k);
 //           Stl phi(value);
 //           Stl phi = Stl::compare(op, a, b);
+//           Stl phi = Stl::proposition(name, ap);
 //           Stl phi = a < b;
 //           Stl phi = a <= b;
 //           Stl phi = a > b;
@@ -36,13 +37,15 @@
 //
 // Inputs:
 //           c - a number, the value of the expression
-//           name - the name of a variable, or the stem of n variables name1, ..., namen; not empty
+//           name - the name of a variable, the stem of n variables name1, ..., namen, or the name
+//             of an atomic proposition; not empty
 //           index - the 0-based index of the state component the variable stands for
 //           n - the number of variables, at least 1 (otherwise Error::wrong_input_in_constructor)
 //           a - an expression
 //           b - an expression
 //           k - the exponent of a power, an integer (otherwise Error::not_supported)
 //           value - true or false, the formula that always or never holds
+//           ap - an atomic proposition, the set of states in which it holds
 //           op - the comparison:
 //             StlCmp::lt   <
 //             StlCmp::le   <=
@@ -86,6 +89,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/specification/atomic_proposition.h"
 
 #include "specification/stl/private/priv_node.h"
 
@@ -112,6 +118,13 @@ std::tuple<StlCmp, StlExpr, StlExpr> aux_arrange(StlCmp op, const StlExpr &e1, c
         return {stl_cmp_dual(op), e2, e1};
     }
     return {op, e1.minus(e2), StlExpr(0.0)};
+}
+
+/// Raises if the name of a proposition is empty.
+void aux_check_inputs(const std::string &name) {
+    if (!(!name.empty())) {
+        CORA_FAIL(Error::wrong_input_in_constructor, "the name of a proposition must not be empty");
+    }
 }
 
 } // namespace
@@ -157,6 +170,23 @@ Stl Stl::compare(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
     // 5. right side
     node->e2 = r;
     // 6. the comparison
+    return Stl(std::shared_ptr<const Node>(node));
+}
+
+// The proposition node: a leaf with the name and the set, no temporal operator below.
+Stl Stl::proposition(const std::string &name, const AtomicProposition &ap) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(name);
+    }
+
+    // 1. the node of a proposition
+    auto node = StlAccess::make(StlKind::proposition);
+    // 2. its name and set
+    node->name = name;
+    node->ap = std::make_shared<const AtomicProposition>(ap);
+    // 3. the proposition
     return Stl(std::shared_ptr<const Node>(node));
 }
 

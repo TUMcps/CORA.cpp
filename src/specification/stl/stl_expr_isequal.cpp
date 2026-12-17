@@ -47,6 +47,8 @@ bool StlExpr::isequal(const StlExpr &other) const {
         return value() == other.value();
     case StlExprKind::pow:
         return exponent() == other.exponent() && left().isequal(other.left());
+    case StlExprKind::fun:
+        return name() == other.name() && left().isequal(other.left());
     case StlExprKind::sub:
         return left().isequal(other.left()) && right().isequal(other.right());
     default:

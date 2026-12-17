@@ -28,6 +28,7 @@
 #include "cora/specification/stl.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -62,7 +63,7 @@ void aux_expr_vars(const StlExpr &e, std::map<std::string, int64_t> &stems,
         return;
     }
     aux_expr_vars(e.left(), stems, plain);
-    if (k != StlExprKind::pow) {
+    if (k != StlExprKind::pow && k != StlExprKind::fun) {
         aux_expr_vars(e.right(), stems, plain);
     }
 }
@@ -71,7 +72,7 @@ void aux_expr_vars(const StlExpr &e, std::map<std::string, int64_t> &stems,
 void aux_formula_vars(const Stl &phi, std::map<std::string, int64_t> &stems,
                       std::vector<std::string> &plain) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) {
+    if (k == StlKind::true_ || k == StlKind::false_ || k == StlKind::proposition) {
         return;
     }
     if (k == StlKind::comparison) {
@@ -110,6 +111,26 @@ double aux_int_power(double a, int64_t exponent) {
         prod *= a;
     }
     return exponent < 0 ? 1 / prod : prod;
+}
+
+/// The elementary function of that name at a (libm; StlExpr::apply admits the names).
+double aux_function(const std::string &name, double a) {
+    using F = double (*)(double);
+    static const std::map<std::string, F> kFunctions = {
+        {"sin", [](double x) { return std::sin(x); }},
+        {"cos", [](double x) { return std::cos(x); }},
+        {"tan", [](double x) { return std::tan(x); }},
+        {"exp", [](double x) { return std::exp(x); }},
+        {"sqrt", [](double x) { return std::sqrt(x); }},
+        {"log", [](double x) { return std::log(x); }},
+        {"asin", [](double x) { return std::asin(x); }},
+        {"acos", [](double x) { return std::acos(x); }},
+        {"atan", [](double x) { return std::atan(x); }},
+        {"sinh", [](double x) { return std::sinh(x); }},
+        {"cosh", [](double x) { return std::cosh(x); }},
+        {"tanh", [](double x) { return std::tanh(x); }},
+    };
+    return kFunctions.at(name)(a);
 }
 
 } // namespace
@@ -176,17 +197,21 @@ double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const 
     if (k == StlExprKind::pow) {
         return aux_int_power(a, e.exponent());
     }
-    // 6. the value of the right operand
+    // 6. a function is its libm value at the operand
+    if (k == StlExprKind::fun) {
+        return aux_function(e.name(), a);
+    }
+    // 7. the value of the right operand
     const double b = priv_eval(e.right(), names, state);
-    // 7. a sum
+    // 8. a sum
     if (k == StlExprKind::add) {
         return a + b;
     }
-    // 8. a difference
+    // 9. a difference
     if (k == StlExprKind::sub) {
         return a - b;
     }
-    // 9. a product
+    // 10. a product
     return a * b;
 }
 

@@ -6,10 +6,11 @@
 // roots, and so on down to the variables, whose intervals are cut. An operation narrows only where
 // its inverse is sound: a real power other than the square root and a divisor are left as they are.
 // sin, cos and tan invert on their two branches shifted by whole periods of 2 pi; a root is widened
-// by one ulp against rounding. With several constraints, each cuts the interval that the previous
-// ones left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other
-// than "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if
-// the interval is not a single nonempty interval of dimension n.
+// by one ulp against rounding. Every node is contracted: neg, add, sub, mul, the powers and the
+// elementary functions. With several constraints, each cuts the interval that the previous ones
+// left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other than
+// "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if the
+// interval is not a single nonempty interval of dimension n.
 //
 // Syntax:
 //           J = L.tighten_domain(I);
@@ -36,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   15-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
@@ -52,6 +53,22 @@
 // CORA: specification/syntaxTree.m:sin
 // CORA: specification/syntaxTree.m:cos
 // CORA: specification/syntaxTree.m:tan
+// CORA: specification/syntaxTree.m:mtimes
+// CORA: specification/syntaxTree.m:mpower
+// CORA: specification/syntaxTree.m:sum
+// CORA: specification/syntaxTree.m:prod
+// CORA: specification/syntaxTree.m:uminus
+// CORA: specification/syntaxTree.m:uplus
+// CORA: specification/syntaxTree.m:log
+// CORA: specification/syntaxTree.m:asin
+// CORA: specification/syntaxTree.m:acos
+// CORA: specification/syntaxTree.m:atan
+// CORA: specification/syntaxTree.m:sinh
+// CORA: specification/syntaxTree.m:cosh
+// CORA: specification/syntaxTree.m:tanh
+// CORA: specification/syntaxTree.m:asinh
+// CORA: specification/syntaxTree.m:acosh
+// CORA: specification/syntaxTree.m:atanh
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 // CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 

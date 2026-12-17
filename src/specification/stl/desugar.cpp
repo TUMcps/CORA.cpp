@@ -77,6 +77,7 @@ Stl Stl::desugar() const {
     case StlKind::true_:
     case StlKind::false_:
     case StlKind::comparison:
+    case StlKind::proposition:
         return *this;
     default:
         return aux_desugar_temporal(*this);

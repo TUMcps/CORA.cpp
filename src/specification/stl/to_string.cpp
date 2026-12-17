@@ -56,6 +56,9 @@ std::string aux_leaf(const Stl &phi) {
     if (phi.kind() == StlKind::false_) {
         return "false";
     }
+    if (phi.kind() == StlKind::proposition) {
+        return phi.name();
+    }
     const StlCmp op = phi.cmp();
     return phi.expr_lhs().to_string() +
            (op == StlCmp::lt   ? " < "
@@ -91,16 +94,18 @@ std::string Stl::to_string() const {
     InputChecks checks;
 
     // 1. the window of a temporal operator
-    const std::string w =
-        kind() == StlKind::comparison || kind() == StlKind::true_ || kind() == StlKind::false_
-            ? ""
-            : interval().to_string();
+    const std::string w = kind() == StlKind::comparison || kind() == StlKind::proposition ||
+                                  kind() == StlKind::true_ || kind() == StlKind::false_
+                              ? ""
+                              : interval().to_string();
     // 2. written by kind
     switch (kind()) {
     case StlKind::true_:
     case StlKind::false_:
     case StlKind::comparison:
+    case StlKind::proposition:
         return aux_leaf(*this);
+    // 3. the temporal operators with their windows, the connectives
     case StlKind::until:
         return "(" + aux_side(lhs()) + " U" + w + " " + aux_side(rhs()) + ")";
     case StlKind::release:
@@ -116,7 +121,7 @@ std::string Stl::to_string() const {
     case StlKind::or_:
         return aux_connective(*this);
     }
-    // 3. no such kind
+    // 4. no such kind
     CORA_FAIL(Error::report_to_dev, "unknown formula kind");
 }
 

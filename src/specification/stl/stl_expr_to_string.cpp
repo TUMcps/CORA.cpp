@@ -104,6 +104,8 @@ std::string StlExpr::to_string() const {
                aux_operand(right(), aux_is_sum(right()) || aux_is_negative(right()));
     case StlExprKind::pow:
         return aux_power(*this);
+    case StlExprKind::fun:
+        return name() + "(" + left().to_string() + ")";
     }
     // 2. no such kind
     CORA_FAIL(Error::report_to_dev, "an unknown expression kind");
