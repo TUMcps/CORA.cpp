@@ -117,7 +117,11 @@ class Others(unittest.TestCase):
         E, A, b, EC = [[1, 0], [1, 2]], np.array([[1, -0.5]]), np.array([0.7]), [[1, 0], [0, 1]]
         P = cora.sets.ConPolyZono(np.array([1.0, 0]), G1, E, A, b, EC, np.zeros((0, 2)), [1, 2])
         Q = cora.sets.ConPolyZono(np.array([-2.0, 1]), G2, E, A, b, EC, np.zeros((0, 2)), [1, 2])
-        self.assertEqual(list(P.enclose(Q).id), [1, 2, 3])
+        ids = list(P.enclose(Q).id)
+        # the new factor has a fresh identifier (a process-wide counter, not max(id) + 1)
+        self.assertEqual(ids[:2], [1, 2])
+        self.assertEqual(len(ids), 3)
+        self.assertNotIn(ids[2], [1, 2])
         R = cora.sets.ConPolyZono.generate_random(cora.Rng(1), 3, 5, 2, 4, 2)
         self.assertEqual((np.shape(R.G)[1], np.shape(R.GI)[0]), (3, 2))
 

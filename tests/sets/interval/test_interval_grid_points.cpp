@@ -77,7 +77,7 @@ int main() {
           "grid_points: the wrong number of entries");
     {
         ChecksScope off(false);
-        check(close(I.grid_points({2}).size(0), 4), "grid_points: the same with the checks off");
+        check(I.grid_points({2}).size(0) == 4, "grid_points: the same with the checks off");
     }
     return test::finish("interval grid_points");
 }

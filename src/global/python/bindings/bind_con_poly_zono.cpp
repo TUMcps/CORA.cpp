@@ -123,6 +123,11 @@ auto aux_enclose_map(const ConPolyZono &S, const py::object &M, const py::object
                : S.enclose(tensor_of(M, "the matrix"), py::cast<Interval>(other));
 }
 
+/// ConPolyZono `enclose` for Python: a ContSet, as the base class takes it.
+auto aux_enclose(const ConPolyZono &S, const ContSet &T) {
+    return S.enclose(dynamic_cast<const ConPolyZono &>(T));
+}
+
 /// ConPolyZono `isequal` for Python.
 auto aux_isequal(const ConPolyZono &S, const py::object &T, Tol tol) {
     return S.isequal(py::cast<ConPolyZono>(T), tol);
@@ -252,8 +257,7 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("compact", &ConPolyZono::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ConPolyZono_compact)
         .def("convex_hull", &ConPolyZono::convex_hull, py::arg("S"), docs::ConPolyZono_convex_hull)
-        .def("enclose", py::overload_cast<const ConPolyZono &>(&ConPolyZono::enclose, py::const_),
-             py::arg("S"), docs::ConPolyZono_enclose_ConPolyZono)
+        .def("enclose", &aux_enclose, py::arg("S"), docs::ConPolyZono_enclose_ConPolyZono)
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"),
              docs::ConPolyZono_enclose_Tensor_Zonotope)
         .def_static("empty", &ConPolyZono::empty, py::arg("n"), docs::ConPolyZono_empty)
