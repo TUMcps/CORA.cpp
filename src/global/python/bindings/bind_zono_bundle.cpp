@@ -115,6 +115,11 @@ auto aux_enclose_map(const ZonoBundle &Z, const py::object &M, const py::object 
     return Z.enclose(tensor_of(M, "the matrix"), py::cast<ZonoBundle>(S));
 }
 
+/// ZonoBundle `enclose_tight` for Python.
+auto aux_enclose_tight(const ZonoBundle &Z, const ZonoBundle &S, const py::list &W) {
+    return Z.enclose_tight(S, matrix_list_of(W));
+}
+
 /// ZonoBundle `generate_random` for Python.
 auto aux_generate_random(cora::Rng &rng, std::optional<int64_t> dimension,
                          std::optional<int64_t> nr_zonotopes) {
@@ -228,6 +233,8 @@ void bind_zono_bundle(py::module_ &m) {
              py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
         .def("convex_hull", &ZonoBundle::convex_hull, py::arg("S"), docs::ZonoBundle_convex_hull)
         .def_static("empty", &ZonoBundle::empty, py::arg("n"), docs::ZonoBundle_empty)
+        .def("enclose_tight", &aux_enclose_tight, py::arg("S"), py::arg("W"),
+             docs::ZonoBundle_enclose_tight)
         .def("enclose", &aux_enclose, py::arg("S2"), docs::ZonoBundle_enclose_ZonoBundle)
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"),
              docs::ZonoBundle_enclose_Tensor_ZonoBundle)

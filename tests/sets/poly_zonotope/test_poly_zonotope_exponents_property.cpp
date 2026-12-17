@@ -13,8 +13,11 @@
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
 // PROPERTY: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
 // PROPERTY: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
+// CORA: contSet/@polyZonotope/private/priv_multiply.m
+// PROPERTY: contSet/@polyZonotope/private/priv_multiply.m
 // PROPERTY: coracpp/polyZonotope/exponents
 // PROPERTY: coracpp/polyZonotope/compact_gens
 

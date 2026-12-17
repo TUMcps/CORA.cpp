@@ -1328,3 +1328,10 @@ reply the center, the generators, the exponents and the constraint of the conver
 `test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance`,
 `test_zono_bundle_con_poly_zono` and `test_zono_bundle_convex_hull`.
 
+
+## Enclosures of constrained polynomial zonotopes and zonotope bundles (PR "polyzono-port2", part of #621)
+
+Two more rows have a CORALean definition and are oracle debt: `conPolyZono/enclose` (the request holds
+two sets of one structure, the reply the enclosure with its extra factor) and `zonoBundle/encloseTight`
+(the request holds two bundles and the frames, the reply the bundle). Their CORA.cpp tests are
+`test_con_poly_zono_enclose` and `test_zono_bundle_enclose_tight`.

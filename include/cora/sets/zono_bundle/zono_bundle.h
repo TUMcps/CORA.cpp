@@ -173,6 +173,10 @@ class ZonoBundle : public ContSet {
     /// The bundle that encloses this one and its image M B + Zplus.
     ZonoBundle enclose(const Tensor &M, const Zonotope &Zplus) const;
 
+    /// A bundle that tightly encloses this one and S: the hull vertices enclosed in the frame of
+    /// every matrix of W (n, n) and in their principal axes, the intersection of those zonotopes.
+    ZonoBundle enclose_tight(const ZonoBundle &S, const std::vector<Tensor> &W) const;
+
     /// A zonotope as a bundle of one member; static, because a one-element list is also a list of
     /// members.
     static ZonoBundle from(const Zonotope &Z);

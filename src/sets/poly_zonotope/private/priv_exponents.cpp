@@ -10,6 +10,7 @@
 // CORA authors: Niklas Kochdumper
 // CORA: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
 // CORA: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
+// CORA: contSet/@polyZonotope/private/priv_multiply.m
 // CORA.cpp: coracpp/polyZonotope/exponents
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
