@@ -534,11 +534,6 @@ void aux_online_cases(oracle::Random &rnd) {
     }
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
 /// The wire forms that need no oracle: refusals of what the oracle's analyzers do not read (a set
 /// other than a box, an STL kind other than the online analyzer's), the false leaf, and the signals
 /// of Kleene values.
@@ -561,6 +556,11 @@ void aux_wire_form_cases() {
     ks.emplace("p", k);
     test::check(lean::signals_json(ks).size() == 1, "signals_json: Kleene values");
 }
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
 
 int main() {
     // the wire forms without the oracle, so that both test suites run them
