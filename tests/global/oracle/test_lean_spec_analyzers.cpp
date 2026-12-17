@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // ORACLE: specification/@rtl/rtl.m
@@ -539,9 +539,34 @@ void aux_online_cases(oracle::Random &rnd) {
 
 // ===========================================  MAIN  =========================================== //
 
+/// The wire forms that need no oracle: refusals of what the oracle's analyzers do not read (a set
+/// other than a box, an STL kind other than the online analyzer's), the false leaf, and the signals
+/// of Kleene values.
+void aux_wire_form_cases() {
+    const Tensor lo = Tensor::from_data({0.0, 0.0}, {2});
+    const Tensor hi = Tensor::from_data({1.0, 1.0}, {2});
+    std::map<std::string, AtomicProposition> boxes;
+    boxes.emplace("p", AtomicProposition(Set(Interval(lo, hi))));
+    test::check(lean::aps_json(boxes).size() == 1, "aps_json: a box");
+    std::map<std::string, AtomicProposition> zonos;
+    zonos.emplace("p", AtomicProposition(Set(Zonotope(Interval(lo, hi)))));
+    test::check(test::throws([&] { lean::aps_json(zonos); }), "aps_json: a zonotope is refused");
+    test::check(lean::online_json(Stl(false)).at("op") == Json("false"), "online_json: false");
+    const Stl eventually = Stl(true).finally(StlInterval(0.0, 1.0));
+    test::check(test::throws([&] { lean::online_json(eventually); }),
+                "online_json: finally (not desugared) is refused");
+    const FiniteSignal<Kleene> k({1.0, 2.0}, {Kleene::true_, Kleene::unknown});
+    test::check(lean::finite_json(k).size() > 0, "finite_json: Kleene values");
+    std::map<std::string, FiniteSignal<Kleene>> ks;
+    ks.emplace("p", k);
+    test::check(lean::signals_json(ks).size() == 1, "signals_json: Kleene values");
+}
+
 int main() {
+    // the wire forms without the oracle, so that both test suites run them
+    aux_wire_form_cases();
     if (!oracle::available()) {
-        return 0;
+        return test::finish("test_lean_spec_analyzers");
     }
     // the formulas of reachset temporal logic, and of a polytope
     oracle::run("rtl.next", aux_rtl_cases);
