@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA dispatches by MATLAB's method lookup; the table is CORA.cpp's.
@@ -15,12 +15,14 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/capsule/capsule.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/level_set/level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
@@ -60,6 +62,9 @@ std::map<std::string, Set> small_sets() {
     sets.emplace("PolyZonotope", Set(PolyZonotope(Z)));
     sets.emplace("Capsule", Set(Capsule(vec({1.0, -1.0}), vec({1.0, 0.0}), 0.5)));
     sets.emplace("Polygon", Set(Polygon(Z)));
+    sets.emplace("ConPolyZono", Set(ConPolyZono(Z)));
+    sets.emplace("LevelSet",
+                 Set(LevelSet(tensor::Expr::var(0) + tensor::Expr::var(1) - 1.0, 2, CompOp::le)));
     return sets;
 }
 

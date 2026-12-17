@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -55,7 +55,7 @@ void aux_check_inputs(const ContSet &S, int64_t n, const Tol &tol_arg) {
         CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
                                                  " and " + std::to_string(S.dim()));
     }
-    check_tol(tol_arg, S.center().dtype());
+    check_tol(tol_arg);
 }
 
 } // namespace
