@@ -161,6 +161,16 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
 /// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
+/// The determinant of the k x k row-major matrix A (expansion along the first row, memoized).
+double priv_zonotope_determinant(const std::vector<double> &A, int64_t k);
+
+/// The cross product of the columns of the n x (n-1) row-major matrix Q: entry i is (-1)^i times
+/// the determinant of Q without row i; its length is the (n-1)-volume of the columns.
+std::vector<double> priv_zonotope_cross(const std::vector<double> &Q, int64_t n);
+
+/// The subsets of k of the m generators in lexicographic order, as one flat list.
+std::vector<int64_t> priv_zonotope_subsets(int64_t m, int64_t k);
+
 /// Whether the single zonotope Z (without zero generators, spanning the space) contains each of the
 /// points p (n, N) as columns, as 0/1 flags: certificates first, the linear program for the rest.
 std::vector<double> priv_contains_points(const Zonotope &Z, const Tensor &p, double tol);

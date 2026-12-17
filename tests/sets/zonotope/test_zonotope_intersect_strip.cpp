@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -20,6 +20,8 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -104,12 +106,37 @@ void strip_encloses_the_intersection(const std::string &b) {
     // a single strip
     const Tensor C1 = C.slice(0, 0, 1), phi1 = phi.slice(0, 0, 1), y1 = y.slice(0, 0, 1);
     check_all(Z.intersect_strip(C1, phi1, y1, "alamo-FRad"), inside(C1, phi1, y1), "alamo-FRad");
+    check_all(Z.intersect_strip(C1, phi1, y1, "alamo-volume"), inside(C1, phi1, y1),
+              "alamo-volume");
+}
+
+/// CORA's test_zonotope_intersectStrip_volumeOptimum: the gain of "alamo-volume" gives a volume
+/// within 1% of the least over the gains of the grid [-1, 1]^2 of step 0.1.
+void strip_volume_optimum() {
+    const Zonotope Z(
+        vec({-0.0889, -0.2158}),
+        Tensor({{-0.5526, 1.6579}, {-1.2237, 3.6711}, {-0.0184, -0.0447}, {-0.1200, 0.0200}}));
+    const Tensor C = Tensor({{-2.0, 1.0}}), sigma = vec({0.2}), y = vec({4.83});
+    double least = std::numeric_limits<double>::infinity();
+    for (int i = 0; i <= 20; ++i) {
+        for (int j = 0; j <= 20; ++j) {
+            const Tensor lambda = Tensor({{-1.0 + 0.1 * i}, {-1.0 + 0.1 * j}});
+            least = std::min(least, Z.intersect_strip(C, sigma, y, lambda).volume().item());
+        }
+    }
+    const double best = Z.intersect_strip(C, sigma, y, "alamo-volume").volume().item();
+    check(best < 1.01 * least, "intersect_strip: 'alamo-volume' has the least volume");
+    // a single zonotope only
+    check(test::raises(
+              [&] { (void)Zonotope::stack({Z, Z}).intersect_strip(C, sigma, y, "alamo-volume"); },
+              Error::not_supported),
+          "intersect_strip: 'alamo-volume' of a batch");
 }
 
 /// The refusals of CORA's unsupported methods and wrong inputs, and the call with the checks off.
 void strip_refuses() {
     const Strip s;
-    for (const char *method : {"svd", "radius", "alamo-volume"}) {
+    for (const char *method : {"svd", "radius"}) {
         check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, method); },
                            Error::not_supported),
               std::string("intersect_strip: ") + method);
@@ -158,6 +185,7 @@ int main() {
         strip_encloses_the_intersection(b);
     });
     strip_refuses();
+    strip_volume_optimum();
     return test::finish("zonotope intersect_strip");
 }
 

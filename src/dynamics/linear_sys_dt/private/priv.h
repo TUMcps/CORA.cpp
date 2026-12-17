@@ -30,6 +30,7 @@
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cstdint>
@@ -209,6 +210,43 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
 /// Levenberg-Marquardt; residuals(theta, J) returns r (N) and, if J is given, its Jacobian (N, P).
 Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
                                 const std::function<Tensor(const Tensor &, Tensor *)> &residuals);
+
+// The set-based observers ------------------------------------------------------------------------
+
+/// The data every observer reads, from the system and the problem: the measurements with the
+/// known parts of the output removed, the known part of each step, and the sets in the state and
+/// output space.
+struct ObserveData {
+    Tensor A;                   ///< the state matrix (n, n)
+    Tensor C;                   ///< the output matrix (p, n)
+    std::vector<Tensor> y;      ///< y(k) - D u(k) - k (p), k = 0, ..., K-1
+    std::vector<Tensor> drift;  ///< B u(k) + c (n), k = 0, ..., K-2
+    sets::Set X0;               ///< the initial set (n)
+    std::optional<sets::Set> W; ///< E W (n); none: no disturbance
+    std::optional<sets::Set> V; ///< F V (p); none: no noise
+};
+ObserveData priv_observe_data(const LinearSysDT &sys, const ObserveProblem &problem);
+
+/// The zonotope of a set of the data (an observer needs one); none: the point 0 of dimension dim.
+sets::Zonotope priv_observe_zonotope(const std::optional<sets::Set> &S, const Tensor &like,
+                                     int64_t dim, const char *what);
+
+/// The estimates of the strip-based observers FRad-A, FRad-B, VolMin-B and PRad-A to PRad-D.
+std::vector<sets::Set> priv_observe_strip(const ObserveData &d, const alg::LinearObserve &alg);
+
+/// The estimates of the observers without intersection: FRad-C, PRad-E and Nom-G.
+std::vector<sets::Set> priv_observe_intersection_free(const ObserveData &d,
+                                                      const std::optional<Tensor> &gain,
+                                                      int zonotope_order);
+
+/// The estimates of the interval observer Hinf-G with the gain L.
+std::vector<sets::Set> priv_observe_interval(const ObserveData &d, const Tensor &L);
+
+/// The estimates of the constrained-zonotope observers CZN-A (exact) and CZN-B (gain).
+std::vector<sets::Set> priv_observe_czn(const ObserveData &d, bool exact, int zonotope_order);
+
+/// The estimates of the ellipsoidal observers ESO-A (Gollamudi) and ESO-B (Liu).
+std::vector<sets::Set> priv_observe_eso(const ObserveData &d, bool liu);
 
 } // namespace cora::dynamics
 

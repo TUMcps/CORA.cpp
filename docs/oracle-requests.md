@@ -1261,3 +1261,25 @@ modelCheckReachSet have none and are formalization requests as well.
 | `stl.nonlinearOperator` | none: `STL/Definitions/Expr.lean` does not model the functions `sin`, ..., `tanh` | the expression with `op`, a state | the value of the expression, the truth of a comparison of it |
 | `stl.{in,polytope2stl}` | `STL.Tree.polytope2stl` (`STL/Operations/TreePolytope2stl.lean`, with the equalities) | the set, the state names | the formula |
 | `levelSet.tightenDomain` (every syntax-tree node) | `SyntaxTree.backpropagationFloat` with `funHan<Op>Float` of every operation | `eq` (expression tree), `I` (interval) | the contracted interval, or none |
+
+## Set-based observers (PR "observers", #615)
+
+CORALean defines CORA's observers and proves them sound, but in CORA's form: without `c`, `E`, `D`,
+`k` and `F`, and with strips around the measurement for a noise set centered at zero.
+`LinearSysDT::observe` includes all of them, so a bit-exact test needs CORALean definitions with
+the offsets and the matrices, or requests where they are absent (`c = 0`, `k = 0`, no `D`, `E`,
+`F`, `V` centered). The coverage rows of `executeObserver.m` and the `priv_observe_*` rows stay
+oracle debt until then; the C++ tests check soundness on random runs and CORA's unit-test values.
+
+| op (proposed) | CORALean definition (file under `src/CORALean/ContDynamics/LinearSysDT/Operations/`) | request fields | reply |
+|---|---|---|---|
+| `linearSysDT.observeStripBased` | `LinearSysDT.observeStripBased` at `Float.Zonotope` (`ObserveStripBased.lean`) with `ObserveStripOptions` of FRad-A, FRad-B, VolMin-A, VolMin-B and PRad-A to PRad-D | `A`, `B`, `C`, `sigma`, `W`, `R0` (zonotopes), `u`, `y` (one row per step), the method or `gain`, `order` | `R`: the zonotopes, one per measurement |
+| `linearSysDT.observePropagation` | `LinearSysDT.observePropagationFloat` (`ObservePropagationFloat.lean`) at a fixed gain (PRad-E, Nom-G) or the adaptive gain of FRad-C | `A`, `B`, `C`, `W`, `R0`, `V` (zonotopes), `u`, `y`, `gain` or none, `order` | `R`: the zonotopes |
+| `linearSysDT.observeInterval` | `LinearSysDT.observeIntervalFloat` (`ObserveIntervalFloat.lean`), with the error seeded by `R0 - center(R0)` as CORA.cpp does | `A`, `B`, `C`, `L`, `R0`, `W`, `V`, `u`, `y` | `R`: the intervals |
+| `linearSysDT.observeEso` | `LinearSysDT.observeEsoA`, `observeEsoB` (`ObserveEsoA.lean`, `ObserveEsoB.lean`; real only, a float version is missing) at the trace-optimal `p` | `A`, `B`, `C`, `R0`, `W`, `V` (ellipsoids), `u`, `y` | `R`: the ellipsoids |
+
+## The continuous-time system of a discrete-time one (PR "observers", #615)
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `linearSysDT.linearSys` | `LinearSysDT.toLinearSys` (`src/CORALean/ContDynamics/LinearSysDT/Operations/ToLinearSys.lean`): real only, CORA's `(A_d - I)^-1` branch, the logarithm an argument; a float logarithm of `[A_d B_d; 0 I]` (inverse scaling and squaring, as CORA.cpp computes it) is missing | `A`, `B`, `C`, `dt` | `A`, `B`, `C` of the `LinearSys` |

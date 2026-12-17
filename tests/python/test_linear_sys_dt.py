@@ -2,12 +2,13 @@
 
 The bindings forward: a run by hand, the reachable sets holding random
 runs, conform making a suite conformant and isconform finding a perturbed measurement, identify
-recovering a system, and, with torch, the gradient of the conformance cost against differences.
+recovering a system, linear_sys sampling back to the system, simulate_constrained reaching its
+targets, and, with torch, the gradient of the conformance cost against differences.
 """
 
 # Authors:       Claude Opus 5.5
 # Written:       30-November-2026
-# Last update:   08-December-2026
+# Last update:   17-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Laura Luetzow, Niklas Kochdumper
@@ -22,6 +23,8 @@ recovering a system, and, with torch, the gradient of the conformance cost again
 # CORA: contDynamics/@contDynamics/isconform.m
 # CORA: contDynamics/@linearSys/identify.m
 # CORA: contDynamics/@linearSys/linearSysDT.m
+# CORA: contDynamics/@linearSysDT/linearSys.m
+# CORA: contDynamics/@linearSysDT/simulateConstrained.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -163,6 +166,31 @@ class Identify(unittest.TestCase):
         np.testing.assert_allclose(np.asarray(c), [0.0, 0.0], atol=1e-6)
 
 
+class Convert(unittest.TestCase):
+    # CORA's test_linearSysDT_linearSys: sampled again, the result is the system
+    def test_linear_sys_samples_back(self):
+        sys = cora.dynamics.LinearSysDT([[0.1, 0.1], [0.3, 0.4]], 0.4, B=[[0.1], [1.0]], C=[[1.0, 0.0]])
+        back = sys.linear_sys().linear_sys_dt(0.4)
+        np.testing.assert_allclose(np.asarray(back.A), [[0.1, 0.1], [0.3, 0.4]], atol=1e-10)
+        np.testing.assert_allclose(np.asarray(back.B), [[0.1], [1.0]], atol=1e-10)
+        with self.assertRaises(cora.errors.NotSupported):
+            cora.dynamics.LinearSysDT([[-1.0]], 0.1).linear_sys()
+
+
+class SimulateConstrained(unittest.TestCase):
+    # the states reach their targets with inputs of U
+    def test_states_in_the_targets(self):
+        sys = cora.dynamics.LinearSysDT([[1.0, 0.1], [0.0, 1.0]], 0.1, B=np.eye(2))
+        targets = [box([0.5, 0.0], 0.3), box([0.0, 0.0], 0.2)]
+        T = sys.simulate_constrained([0.1, -0.1], targets, box([0.0, 0.0], 1.0),
+                                     disturbance_set=box([0.0, 0.0], 0.05), rng=cora.Rng(3))
+        x = np.asarray(T.x).reshape(3, 2)
+        for k, Z in enumerate(targets):
+            self.assertTrue(np.all(Z.contains(x[k + 1], tol=1e-9)))
+        with self.assertRaises(cora.errors.SpecialError):
+            sys.simulate_constrained([0.0, 0.0], [box([100.0, 0.0], 0.1)], box([0.0, 0.0], 1.0))
+
+
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def pedestrian(array=np.asarray):
@@ -190,6 +218,11 @@ def estimate(array=np.asarray):
     G = np.vstack([np.eye(4), np.ones((1, 4))])
     return (cora.sets.Zonotope(array(np.zeros(4)), array(G)),
             cora.sets.Zonotope(array(np.zeros(4)), array(G)))
+
+
+def box(c, r):
+    """The box of center c and radius r as a zonotope of dimension 2."""
+    return cora.sets.Zonotope(np.array(c), r * np.eye(2))
 
 
 if __name__ == "__main__":

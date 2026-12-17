@@ -15,6 +15,7 @@
 #include "cora/dynamics/dynamics/algorithms/linear_identify.h"
 #include "cora/dynamics/dynamics/algorithms/nonlinear_identify.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_linearization.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/expr.h"
@@ -297,6 +298,8 @@ void bind_identification(py::module_ &m) {
     auto linear = py::reinterpret_borrow<py::class_<LinearSysDT>>(py::type::of<LinearSysDT>());
     linear.def("linear_arx", &LinearSysDT::linear_arx, py::arg("method") = "observer",
                "The equivalent LinearARX of the input [u; w; v]: 'observer' or 'cayley_hamilton'");
+    linear.def("linear_sys", &LinearSysDT::linear_sys,
+               "The LinearSys whose sampling with the time step, the input held, is this system");
 }
 
 // NOLINTEND(backend,clones)

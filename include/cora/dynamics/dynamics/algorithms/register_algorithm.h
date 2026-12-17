@@ -149,6 +149,8 @@ inline constexpr char op_verify[] = "verify";
 inline constexpr char op_identify[] = "identify";
 /// "conform", as the texts write it.
 inline constexpr char op_conform[] = "conform";
+/// "observe", as the texts write it.
+inline constexpr char op_observe[] = "observe";
 
 /// The specifications of a verification.
 using Specs = std::vector<specification::Specification>;
@@ -222,6 +224,10 @@ using LinearSysDTReachPoly =
 using LinearSysDTConform = Operation<LinearSysDT, cls_linear_sys_dt, op_conform, alg::Conform,
                                      Member<LinearSysDT, ConformResult, const Trajectory &,
                                             const ReachProblem<> &, const alg::Conform &>>;
+/// LinearSysDT.observe.
+using LinearSysDTObserve = Operation<
+    LinearSysDT, cls_linear_sys_dt, op_observe, alg::LinearObserve,
+    Member<LinearSysDT, ReachSet<sets::Set>, const ObserveProblem &, const alg::LinearObserve &>>;
 /// LinearSysDT.identify.
 using LinearSysDTIdentify =
     Operation<LinearSysDT, cls_linear_sys_dt, op_identify, alg::LinearIdentify,
@@ -337,7 +343,7 @@ using Operations = std::tuple<
     op::LinearSysReach, op::LinearSysReachPoly, op::LinearSysSimulate, op::LinearSysSimulateOwn,
     op::LinearSysSimulateRandom, op::LinearSysVerify, op::LinearSysVerifyOwn, op::LinearSysIdentify,
     op::LinearSysIdentifyOwn, op::LinearSysDTReach, op::LinearSysDTReachPoly,
-    op::LinearSysDTConform, op::LinearSysDTIdentify, op::NonlinearSysReach,
+    op::LinearSysDTConform, op::LinearSysDTObserve, op::LinearSysDTIdentify, op::NonlinearSysReach,
     op::NonlinearSysReachPoly, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
     op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
     op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
