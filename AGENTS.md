@@ -20,7 +20,7 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 ## Rules
 
 1. **An enclosure is not an exact result.** Most set operations return a set that contains the true result (`guarantee: "outer"`); some are exact (`"exact"`), some lie inside it (`"inner"`). The guarantee is the relation in exact arithmetic; floating-point rounding is not part of it. A null `guarantee` is not stated: never assume `exact`. A safety verdict holds only through outer sets. Stated so far: 25 exact, 79 outer, 0 inner.
-2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
+2. **Algorithms are chosen through `alg`.** An operation with several algorithms takes one argument `alg`: a struct of `cora::dynamics::alg` with its options in C++, its name and options as keywords in Python. Its choices and their options are `help_json(name, "alg")`; an algorithm of one's own is registered (`help_json("register")`). The operations with `alg`: `HybridAutomaton.identify`, `HybridAutomaton.reach`, `LinParamSys.reach`, `LinearARX.conform`, `LinearARX.identify`, `LinearSys.identify`, `LinearSys.reach`, `LinearSys.simulate`, `LinearSys.simulate_random`, `LinearSys.verify`, `LinearSysDT.conform`, `LinearSysDT.identify`, `LinearSysDT.observe`, `LinearSysDT.reach`, `NonlinDASys.reach`, `NonlinDASys.simulate`, `NonlinearARX.conform`, `NonlinearARX.identify`, `NonlinearARX.reach`, `NonlinearSys.identify`, `NonlinearSys.reach`, `NonlinearSys.simulate`, `NonlinearSys.simulate_random`, `NonlinearSysDT.conform`, `NonlinearSysDT.identify`, `NonlinearSysDT.reach`.
 
    ```cpp
    ReachSet<> R = sys.reach(problem, alg);
@@ -88,13 +88,21 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 ### Algorithms (`cora.dynamics.alg`, `cora::dynamics::alg`)
 
 - `ConformWhite`: The conformance algorithm "white" [3]: the generators of the uncertain sets are scaled by factors alpha in [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in the reachable output set (task "reg") or its class wins (task "class").
+- `CznA`: CZN-A [2]: the exact intersection of the constrained zonotope with the measurement set.
+- `CznB`: CZN-B [2]: all strips at once by the Kalman-like gain of the generators of the prediction.
 - `DaeLinearization`: The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step linearizes f and g at the center, eliminates y, and bounds the linearization error by the second-order Lagrange remainder, enlarged from the step before's until it holds.
 - `Decomposition`: The linear algorithm "decomp": as fromStart, but the state is split into the blocks of `partition` (0-based [first, last] pairs that cover 0..n-1 in order), and each block is propagated on its own.
 - `DiscreteLinearization`: The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step linearizes at the center of the set and bounds the linearization error by the Lagrange remainder of tensor_order; the step is the system's sampling time.
 - `DiscreteStandard`: The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to zonotope_order * n generators (Girard) after every step.
 - `Dmd`: The identification "dmd" [4]: the least-squares fit of the next state (derivative, output) over the regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value decomposition; the candidate whose simulation fits the data best.
+- `EsoA`: ESO-A [2]: the ellipsoid of Gollamudi et al., X0, W and V ellipsoids.
+- `EsoB`: ESO-B [2]: the ellipsoid of Liu et al., X0, W and V ellipsoids.
 - `Exact`: The exact solution of a linear system, sampled every time_step or, at 0, every max_step.
+- `FRadA`: FRad-A [2]: the strips of the outputs one by one, each by the gain of the least Frobenius radius (intersect_strip "alamo-FRad").
+- `FRadB`: FRad-B [2]: all strips at once by the gain of Wang et al.
+- `FRadC`: FRad-C [1]: the Luenberger recursion with the gain that minimizes the Frobenius radius of the next estimate, recomputed from its generators at every step.
 - `FromStart`: The linear algorithm "fromStart": every step is the first step's solution mapped forward by e^{A k dt}, so the error of the sets does not accumulate; the input solutions are summed and reduced.
+- `HinfG`: Hinf-G [1]: the interval observer with the given gain L (n, p): the estimate of the Luenberger observer plus the box of every error term.
 - `HybridIdentify`: The identification of a hybrid automaton [7]: the points clustered by the affine models of windows around them (k-means [8], then each point to the best-fitting cluster model), one location per cluster, and an exit surface per observed switch or jump as invariant and guard.
 - `HybridStandard`: The reach of a hybrid automaton with the algorithm "standard": in each location the algorithm of its flow until the sets leave the invariant, then one jump per hit guard.
 - `Krylov`: The linear algorithm "krylov": the center and each generator of the initial set are propagated in their own Krylov subspace, restarted in windows; a window ends where the error bound of the subspace would exceed krylov_error.
@@ -102,6 +110,12 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `Linearization`: The algorithm "lin": each step linearizes at the center of the set (moved half a step along the flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of order tensor_order over the reachable set of the step, enlarged until it holds.
 - `LinearizationAdaptive`: The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3) and horizon are tuned from the abstraction error.
 - `Nested`: The identification "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with v = [x; u; 1], g in {z, 1/z, sin z, cos z} and op in {+, *} (and g1(a1'v) alone), fit by Levenberg-Marquardt from a = 1; the template of least squared error.
+- `NomG`: Nom-G [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
+- `PRadA`: PRad-A [1]: the strips one by one, strip i by column i of the given gain (n, p).
+- `PRadB`: PRad-B [1]: all strips at once by the given gain (n, p).
+- `PRadC`: PRad-C [1]: all strips at once by the given gain (n, p).
+- `PRadD`: PRad-D [1]: all strips at once by the given gain (n, p).
+- `PRadE`: PRad-E [1]: the Luenberger recursion of the zonotope with the given gain L (n, p).
 - `Polynomialization`: The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: as Linearization at tensor_order 3, but the static linearization error (the Hessian at the expansion point) is a polynomial zonotope that keeps its dependency on the initial set; only the rest is enclosed.
 - `PolynomializationAdaptive`: The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size and horizon are tuned from the abstraction error, the tensor order is 3.
 - `ReachAvoidKrylov`: The Krylov support function algorithm for high-dimensional systems (ARCH-COMP26 AFF RND04-06): the support function of the reachable output set along the specification directions, from the Krylov subspace of each direction under A', with the step halved until every halfspace holds.
@@ -111,6 +125,8 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 - `SimulationFit`: The identification "opt": the coefficients ([A c B] or of the templates) of the least squared error of the simulated trajectories, by Levenberg-Marquardt with exact Jacobians from the fit of Dmd.
 - `Sparse`: The identification "sparse", SINDy [5]: the support of the coefficients by sequentially thresholded least squares (|c| < threshold dropped, the rest refit), then the rank of the dynamic mode decomposition on that support whose simulation fits best.
 - `Standard`: The linear algorithm "standard": the sets of every step are enclosed and propagated.
+- `VolMinA`: VolMin-A [2]: the strips one by one, the gain of least volume bound of Alamo et al.
+- `VolMinB`: VolMin-B [2]: the strips one by one, the least volume of Bravo et al.
 - `WrappingFree`: The linear algorithm "wrapping-free": the first step is enclosed once and mapped forward.
 
 ### Neural networks (`cora.nn`, `cora::nn`)
