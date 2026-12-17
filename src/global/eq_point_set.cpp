@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Paul Leopardi
@@ -145,6 +145,14 @@ struct Caps {
     std::vector<int> regions;
 };
 
+/// The nearest integer to x, a near tie (within 1e-9 of a half) rounded down: ties like 3.5 arise
+/// exactly in theory (S^2 in 9 regions), and the last bit of sin and asin differs between math
+/// libraries, so lround alone would split the regions differently on different platforms.
+int aux_round_ties_down(double x) {
+    const double below = std::floor(x);
+    return std::abs(x - below - 0.5) < 1e-9 ? int(below) : int(std::lround(x));
+}
+
 /// The caps of the equal-area partition of S^dim (dim at least 2) into N regions.
 Caps aux_caps(int dim, int N) {
     if (N == 1) {
@@ -154,7 +162,7 @@ Caps aux_caps(int dim, int N) {
     const double polar = N == 2 ? kPi / 2.0 : aux_sradius_of_cap(dim, ideal);
     const double angle = std::pow(ideal, 1.0 / dim);
     const int collars =
-        N > 2 && angle > 0.0 ? std::max(1, int(std::lround((kPi - 2.0 * polar) / angle))) : 0;
+        N > 2 && angle > 0.0 ? std::max(1, aux_round_ties_down((kPi - 2.0 * polar) / angle)) : 0;
     // the ideal numbers of regions per collar, rounded so that the total error stays below 1/2
     std::vector<double> ideal_regions(std::size_t(collars) + 2, 1.0);
     const double fitting = collars > 0 ? (kPi - 2.0 * polar) / collars : 0.0;
@@ -167,7 +175,7 @@ Caps aux_caps(int dim, int N) {
     Caps caps{std::vector<double>(ideal_regions.size()), std::vector<int>(ideal_regions.size())};
     double discrepancy = 0.0;
     for (std::size_t i = 0; i < ideal_regions.size(); ++i) {
-        caps.regions[i] = int(std::lround(ideal_regions[i] + discrepancy));
+        caps.regions[i] = aux_round_ties_down(ideal_regions[i] + discrepancy);
         discrepancy += ideal_regions[i] - caps.regions[i];
     }
     // the colatitudes of the collars from the areas of the regions so far
