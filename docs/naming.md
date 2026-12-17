@@ -71,7 +71,7 @@ changed, and the reasons are listed below.
   `Polytope(Z)`, `Ellipsoid(C, method)`; the member of the source (`P.zonotope(method)`, CORA's
   `zonotope(P)`) stays and the constructor forwards to it. Every arrow that CORA defines has the
   constructor; those CORA computes by an algorithm that is not ported (into `PolyZonotope` from
-  the other classes, and `Polytope(PolyZonotope)`, `Ellipsoid(PolyZonotope)`) raise
+  the other classes except `Ellipsoid`, and `Polytope(PolyZonotope)`, `Ellipsoid(PolyZonotope)`) raise
   `Error::not_supported` and name the CORA file.
 - **Options** have the same names in C++ (struct fields) and in Python (keywords):
   - `time_step`, `t_final`, `taylor_terms`, `zonotope_order`;

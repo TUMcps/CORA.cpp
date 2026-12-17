@@ -83,10 +83,7 @@ void not_ported() {
           "PolyZonotope(ConZonotope)");
     check(test::raises([&] { static_cast<void>(PolyZonotope(C)); }, Error::not_supported),
           "PolyZonotope(Capsule)");
-    check(test::raises([&] { static_cast<void>(PolyZonotope(Ellipsoid(Tensor::eye(2)))); },
-                       // the next step of the same case
-                       Error::not_supported),
-          "PolyZonotope(Ellipsoid)");
+    check(PolyZonotope(Ellipsoid(Tensor::eye(2))).dim() == 2, "PolyZonotope(Ellipsoid)");
     check(test::raises([&] { static_cast<void>(PolyZonotope(Polytope(Z))); }, Error::not_supported),
           "PolyZonotope(Polytope)");
     check(test::raises([&] { static_cast<void>(PolyZonotope(ZonoBundle::from(Z))); },

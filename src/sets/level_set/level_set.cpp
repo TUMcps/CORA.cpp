@@ -11,6 +11,7 @@
 // Syntax:
 //           LevelSet L(eq, n, ops);
 //           LevelSet L(f, n, op);
+//           LevelSet L(E);
 //           LevelSet L = LevelSet::empty(n);
 //           LevelSet L = LevelSet::inf(n);
 //
@@ -20,6 +21,7 @@
 //           n - the number of states
 //           ops - the comparison of each f_i: CompOp::le (<=), CompOp::lt (<), CompOp::eq (==)
 //           op - the comparison of f
+//           E - an ellipsoid of dimension n, single, with Q positive definite
 //
 // Outputs:
 //           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
@@ -45,6 +47,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/settings.h"
 #include "cora/sets/dimension_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -134,6 +137,8 @@ LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
         grad_.push_back(std::move(row));
     }
 }
+
+LevelSet::LevelSet(const Ellipsoid &E) : LevelSet(E.level_set()) {}
 
 LevelSet::LevelSet(const Expr &eq, int64_t n, CompOp op)
     : LevelSet(std::vector<Expr>{eq}, n, {op}) {}

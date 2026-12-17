@@ -12,6 +12,7 @@
 //           ConPolyZono cPZ(Z);
 //           ConPolyZono cPZ(poly);
 //           ConPolyZono cPZ(cz);
+//           ConPolyZono cPZ(ell);
 //           ConPolyZono cPZ(I);
 //           ConPolyZono cPZ = ConPolyZono::empty(n);
 //           ConPolyZono cPZ = ConPolyZono::origin(n);
@@ -30,6 +31,7 @@
 //             (Error::wrong_input_in_constructor if their number differs)
 //           Z - a zonotope of dimension n, not a batch
 //           cz - a constrained zonotope of dimension n, not a batch
+//           ell - an ellipsoid of dimension n, single and not empty
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           n - the dimension
 //

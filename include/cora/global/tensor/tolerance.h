@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   09-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
@@ -279,6 +279,19 @@ inline constexpr double kStlPolytopeMeet = 1e-8;
 /// STL model checking by RTL: a reachable set this close to an unsafe set meets it (CORA: 1e-8).
 inline constexpr double kStlUnsafeMeet = 1e-8;
 inline constexpr double kTickSlack = 1e-9; ///< part of a step that the last tick may overshoot
+
+
+// Ellipsoids and sphere partitions ----------------------------------------------------------------
+
+/// A weighted sum of ellipsoid inverses with an eigenvalue below this part of the largest has no
+/// inverse: the derivative of the volume is not taken.
+inline constexpr double kFamilyRank = 1e-13;
+/// The part of the largest value that a root of a secular equation may be off (distance, contains).
+inline constexpr double kSecularSlack = 1e-12;
+/// A continued fraction of the incomplete beta function ends when its factor is this close to 1.
+inline constexpr double kFractionConverged = 1e-15;
+/// A value this close to a half is a rounding tie, rounded down (eq_point_set: collar counts).
+inline constexpr double kRoundingTie = 1e-9;
 
 } // namespace numerics
 

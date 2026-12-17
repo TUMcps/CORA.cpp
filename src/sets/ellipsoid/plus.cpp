@@ -2,21 +2,27 @@
 //
 // A vector shifts the center. Two ellipsoids give the enclosure of Halder (2018), (1 + 1/b) Q1 + (1
 // + b) Q2 for the fixed point b of the eigenvalues of Q1^-1 Q2; points and dimension 1 are exact.
-// The methods that need a semidefinite program are Error::not_supported. Two degenerate ellipsoids
+// With directions L the sum is enclosed by the ellipsoids that touch it in these directions
+// (lplus): their intersection ("outer") or the ellipsoid of the first direction ("inner"). The
+// methods that need a semidefinite program are Error::not_supported. Two degenerate ellipsoids
 // are not supported either. A sum with the empty set is empty.
 //
 // Syntax:
 //           Eres = E.plus(v);
 //           Eres = E.plus(S);
 //           Eres = E.plus(S, method);
+//           Eres = E.plus(S, method, L);
 //
 // Inputs:
 //           E - ellipsoid of dimension n
 //           v - vector (..., n)
 //           S - ellipsoid of dimension n, single
+//           L - directions (k, n), one per row; optional, default none
 //           method - how two ellipsoids are enclosed (optional):
 //             "outer:halder" (default)   the enclosure of Halder
-//             "outer", "inner"           Error::not_supported (a semidefinite program)
+//             "outer", "inner"           with L: the intersection of the ellipsoids of the
+//                                        directions, resp. the one of the first; without L:
+//                                        Error::not_supported (a semidefinite program)
 //
 // Outputs:
 //           Eres - an ellipsoid that contains the sum
@@ -33,11 +39,13 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/plus.m
+// CORA: contSet/@ellipsoid/private/priv_plusEllipsoid.m
+// CORA: contSet/@ellipsoid/private/priv_plusEllipsoidOA_halder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -53,6 +61,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -140,10 +149,29 @@ Ellipsoid aux_enclosure(const Ellipsoid &self, const Ellipsoid &S, const std::st
     return {self.q() + S.q(), self.Q() * (1.0 + 1.0 / beta) + S.Q() * (1.0 + beta), tol};
 }
 
+/// The sum of two proper ellipsoids by the directions L: the intersection of the outer ellipsoids
+/// of the directions, or the inner one of the first.
+Ellipsoid aux_by_directions(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
+                            const Tensor &L) {
+    const std::vector<Ellipsoid> list = Ellipsoid::lplus({self, S}, L, method);
+    Ellipsoid out = list.front();
+    for (std::size_t i = 1; method == "outer" && i < list.size() && !priv_is_empty(out); ++i) {
+        out = out.intersect(list[i], "outer");
+    }
+    return out;
+}
+
+/// The sum with a point: the other ellipsoid shifted by it (E if S is the point).
+Ellipsoid aux_shift(const Ellipsoid &E, const Ellipsoid &S) {
+    const Ellipsoid &shape = priv_is_point(S) ? E : S;
+    return {E.q() + S.q(), shape.Q(), shape.tol()};
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
 
 // The sum -----------------------------------------------------------------------------------------
 
@@ -162,7 +190,7 @@ Ellipsoid Ellipsoid::plus(const Tensor &v) const {
     return {q_ + v, Q_, tol_};
 }
 
-Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
+Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method, const Tensor &L) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -173,17 +201,17 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     if (priv_is_empty(*this) || priv_is_empty(S)) {
         return Ellipsoid::empty(dim());
     }
-    // 2. points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
-    if (priv_is_point(S)) {
-        return {q_ + S.q_, Q_, tol_};
+    // 2. a point adds exactly: a shift
+    if (priv_is_point(S) || priv_is_point(*this)) {
+        return aux_shift(*this, S);
     }
-    // 3. a point
-    if (priv_is_point(*this)) {
-        return {q_ + S.q_, S.Q_, S.tol_};
-    }
-    // 4. in one dimension the sum of the intervals is the sum of the radii
+    // 3. in one dimension the sum of the intervals is the sum of the radii
     if (dim() == 1) {
         return {q_ + S.q_, (Q_.sqrt() + S.Q_.sqrt()).square(), std::min(tol_, S.tol_)};
+    }
+    // 4. with directions: the ellipsoids that touch the sum there
+    if (L.defined() && L.shape()[0] > 0) {
+        return aux_by_directions(*this, S, method, L);
     }
     // 5. otherwise the enclosure of the sum
     return aux_enclosure(*this, S, method);

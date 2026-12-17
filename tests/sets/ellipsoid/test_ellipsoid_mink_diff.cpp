@@ -60,8 +60,7 @@ void mink_diff_known(const std::string &b) {
 void checks_and_their_switch() {
     const Ellipsoid E(vec({1.0, 2.0}), Tensor({{4.0, 0.0}, {0.0, 1.0}}));
     const Ellipsoid small(vec({0.0, 0.0}), Tensor::eye(2) * 0.25);
-    check(test::raises([&] { E.mink_diff(small); }, Error::not_supported),
-          "mink_diff: the general case");
+    check(!E.mink_diff(small).is_empty(), "mink_diff: the default directions");
     check(test::raises([&] { E.mink_diff(vec({1.0})); }, Error::dimension_mismatch),
           "mink_diff: vector");
     check(test::raises([&] { E.mink_diff(Ellipsoid(Tensor::eye(3))); }, Error::dimension_mismatch),

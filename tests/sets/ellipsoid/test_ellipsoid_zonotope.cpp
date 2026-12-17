@@ -7,7 +7,11 @@
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/zonotope.m
+// CORA: contSet/@ellipsoid/private/priv_encParallelotope.m
+// CORA: contSet/@ellipsoid/private/priv_inscParallelotope.m
 // PROPERTY: contSet/@ellipsoid/zonotope.m
+// PROPERTY: contSet/@ellipsoid/private/priv_encParallelotope.m
+// PROPERTY: contSet/@ellipsoid/private/priv_inscParallelotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

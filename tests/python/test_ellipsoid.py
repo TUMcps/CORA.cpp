@@ -203,8 +203,11 @@ class Ellipsoid(unittest.TestCase):
         point = ellipsoid(np.zeros((2, 2)), [1.0, 2.5])
         np.testing.assert_array_equal(E.intersect(point).q, [1.0, 2.5])
         self.assertEqual((E & point).Q.shape, (2, 2))
+        # two ellipsoids: the inner approximation needs a solver, the outer one is computed
         with self.assertRaises(cora.errors.NotSupported):
-            E.intersect(ellipsoid(np.eye(2)))
+            E.intersect(ellipsoid(np.eye(2)), "inner")
+        self.assertTrue(E.intersect(ellipsoid(np.eye(2))).is_empty())
+        self.assertFalse(E.intersect(ellipsoid(np.eye(2), [1.0, 2.0])).is_empty())
         # intersection and Cartesian product
         with self.assertRaises(cora.errors.WrongValue):
             E.intersect(E, method="exact")
@@ -232,8 +235,9 @@ class Ellipsoid(unittest.TestCase):
         self.assertTrue(np.all(point.contains(ellipsoid(np.zeros((2, 2)), [1.0, 2.5]))))
         with self.assertRaises(cora.errors.NotSupported):
             E.contains(inner, method="approx")
-        with self.assertRaises(cora.errors.NotSupported):
-            E.contains(ellipsoid(0.25 * np.eye(2)))
+        # an ellipsoid in an ellipsoid (the scaling of the quadratic program)
+        self.assertTrue(np.all(E.contains(ellipsoid(0.25 * np.eye(2), [1.0, 2.0]))))
+        self.assertFalse(np.all(E.contains(ellipsoid(0.25 * np.eye(2)))))
         with self.assertRaises(cora.errors.NotSupported):
             E.enclose(point)
         with self.assertRaises(cora.errors.NotSupported):

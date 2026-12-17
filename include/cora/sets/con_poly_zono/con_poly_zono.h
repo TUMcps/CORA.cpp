@@ -14,6 +14,7 @@
 //           ConPolyZono cPZ(Z);
 //           ConPolyZono cPZ(poly);
 //           ConPolyZono cPZ(cz);
+//           ConPolyZono cPZ(ell);
 //           ConPolyZono cPZ(I);
 //           ConPolyZono cPZ = ConPolyZono::empty(n);
 //           ConPolyZono cPZ = ConPolyZono::origin(n);
@@ -32,6 +33,7 @@
 //             (Error::wrong_input_in_constructor if their number differs)
 //           Z - a zonotope of dimension n, not a batch
 //           cz - a constrained zonotope of dimension n, not a batch
+//           ell - an ellipsoid of dimension n, single and not empty
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           n - the dimension
 //
@@ -153,6 +155,9 @@ class ConPolyZono : public ContSet {
 
     /// The set of a constrained zonotope: its rows A x = b on the identity monomials.
     explicit ConPolyZono(const ConZonotope &cz);
+
+    /// The set of an ellipsoid: exact, generators on n factors and an extra one in the constraint.
+    explicit ConPolyZono(const Ellipsoid &E);
 
     /// The set of an interval: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);

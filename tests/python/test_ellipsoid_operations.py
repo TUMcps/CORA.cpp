@@ -115,8 +115,8 @@ class Operations(unittest.TestCase):
         self.assertTrue(np.all(self.E.is_intersecting(point)))
         self.assertTrue(np.all(self.E.is_intersecting(np.array([1.0, 2.0]))))
         self.assertFalse(np.all(self.E.is_intersecting(np.array([5.0, 5.0]))))
-        with self.assertRaises(cora.errors.NotSupported):
-            self.E.is_intersecting(self.E)
+        self.assertTrue(np.all(self.E.is_intersecting(self.E)))
+        self.assertFalse(np.all(self.E.is_intersecting(ellipsoid(np.eye(2), [10.0, 10.0]))))
 
     def test_intersection_with_zonotope_like_sets(self):
         # the approximate test: the C++ default, the registry in either order, no exact test

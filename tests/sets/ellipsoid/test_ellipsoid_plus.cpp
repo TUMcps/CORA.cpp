@@ -7,7 +7,9 @@
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/plus.m
+// CORA: contSet/@ellipsoid/private/priv_plusEllipsoidOA_halder.m
 // PROPERTY: contSet/@ellipsoid/plus.m
+// PROPERTY: contSet/@ellipsoid/private/priv_plusEllipsoidOA_halder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,27 +1,33 @@
-// intersect - the intersection of an ellipsoid with a point or an ellipsoid
+// intersect - the intersection of an ellipsoid with a point, an ellipsoid or a polytope
 //
 // The ellipsoids are single, not batched. A point is contained up to the machine epsilon. The
 // intersection with an ellipsoid that is a point is that point or empty, the same for either
-// operand; the empty ellipsoid is the result when one operand is empty. The intersection of two
-// ellipsoids that are no points needs a semidefinite program (the outer and the inner
-// approximation) and is Error::not_supported.
+// operand; the empty ellipsoid is the result when one operand is empty. Two ellipsoids that are no
+// points give the ellipsoid of the family of Kurzhanski and Varaiya of least volume that contains
+// the intersection ("outer"); the inner approximation needs a semidefinite program and is
+// Error::not_supported. A hyperplane cuts an ellipsoid exactly. A polytope is intersected one
+// halfspace at a time, each cut an outer or an inner approximation (a cap of the ellipsoid).
 //
 // Syntax:
 //           R = E.intersect(p);
 //           R = E.intersect(S);
 //           R = E.intersect(S, method);
+//           R = E.intersect(P, method);
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
 //           p - point (n)
 //           S - ellipsoid of dimension n
-//           method - which approximation of two proper ellipsoids is asked for (optional):
-//             "outer" (default)   Error::not_supported
-//             "inner"             Error::not_supported
+//           P - polytope of dimension n (a hyperplane or with halfspaces)
+//           method - which approximation of the intersection is asked for (optional):
+//             "outer" (default)   an ellipsoid that contains the intersection
+//             "inner"             an ellipsoid inside it; for two ellipsoids Error::not_supported
 //
 // Outputs:
 //           R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty
-//             ellipsoid
+//             ellipsoid; else the approximation of the intersection
+//
+// Guarantee: outer
 //
 // See also: contains, Zonotope::intersect
 //
@@ -31,11 +37,16 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/and_.m
+// CORA: contSet/@ellipsoid/private/priv_andHyperplane.m
+// CORA: contSet/@ellipsoid/private/priv_andPolytope.m
+// CORA: contSet/@ellipsoid/private/priv_andEllipsoidOA.m
+// CORA: contSet/@ellipsoid/private/priv_rootfnc.m
+// CORA: contSet/@ellipsoid/private/priv_compIntersectionParam.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -44,11 +55,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/polytope/polytope.h"
 #include "global/format.h"
 #include "sets/ellipsoid/private/priv.h"
 
 #include <cstdint>
 #include <string>
+#include <utility>
 
 namespace cora::sets {
 
@@ -87,6 +100,42 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
     }
     priv_check_unbatched(self);
     priv_check_unbatched(S);
+}
+
+/// Raises if the inputs of Ellipsoid::intersect with a polytope are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Polytope &P, const std::string &method) {
+    if (!(P.dim() == self.dim())) {
+        CORA_FAIL(Error::dimension_mismatch, "the polytope has dimension " +
+                                                 std::to_string(P.dim()) + ", the ellipsoid " +
+                                                 std::to_string(self.dim()));
+    }
+    if (!(method == "outer" || method == "inner")) {
+        CORA_FAIL(Error::wrong_value,
+                  "the method must be 'outer' or 'inner', got '" + method + "'");
+    }
+    priv_check_unbatched(self);
+}
+
+
+// Polytopes ---------------------------------------------------------------------------------------
+
+/// The ellipsoid cut by the rows of A x <= b one after the other, then by the hyperplanes Ae x =
+/// be; the rows are scaled to unit normals. Empty as soon as one cut is empty.
+Ellipsoid aux_cut_rows(Ellipsoid E, const Polytope::Constraints &c, const std::string &method) {
+    const auto unit = [](const Tensor &A, const Tensor &b, int64_t i) {
+        const Tensor row = A.slice(0, i, i + 1).reshape({A.shape()[1]});
+        const double length = row.vector_norm(Tensor::Norm::two, -1).item();
+        return std::pair<Tensor, double>(row / length, b.slice(0, i, i + 1).item() / length);
+    };
+    for (int64_t i = 0; i < c.A.shape()[0] && !priv_is_empty(E); ++i) {
+        const auto [a, beta] = unit(c.A, c.b, i);
+        E = priv_and_halfspace(E, a, beta, method);
+    }
+    for (int64_t i = 0; i < c.Ae.shape()[0] && !priv_is_empty(E); ++i) {
+        const auto [a, beta] = unit(c.Ae, c.be, i);
+        E = priv_and_hyperplane(E, a, beta);
+    }
+    return E;
 }
 
 } // namespace
@@ -130,10 +179,33 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     if (priv_is_point(S)) {
         return contains(S.q(), "exact", eps).all() ? aux_point(S, S.q()) : empty(dim());
     }
-    // 5. the other cases need a solver
-    CORA_FAIL(Error::not_supported,
-              "two ellipsoids that are no points are intersected by SDP solvers, which "
-              "are not available");
+    // 5. the inner approximation is a maximum-volume problem for an SDP solver
+    if (method == "inner") {
+        CORA_FAIL(Error::not_supported,
+                  "the inner approximation of two ellipsoids is an SDP, which is not available");
+    }
+    // 6. the outer one: the member of least volume of the family of Kurzhanski and Varaiya
+    return priv_and_ellipsoid_oa(*this, S);
+}
+
+Ellipsoid Ellipsoid::intersect(const Polytope &P, const std::string &method) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, P, method);
+    }
+
+    // 1. an empty operand
+    if (priv_is_empty(*this) || P.representsa("emptySet")) {
+        return empty(dim());
+    }
+    // 2. a point: itself if the polytope holds it
+    if (priv_is_point(*this)) {
+        return P.contains(q_, "exact", machine_eps(Q_.dtype())).all() ? aux_point(*this, q_)
+                                                                      : empty(dim());
+    }
+    // 3. one cut per halfspace and per hyperplane
+    return aux_cut_rows(*this, P.constraints(), method);
 }
 
 } // namespace cora::sets
