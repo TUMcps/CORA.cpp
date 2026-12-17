@@ -23,7 +23,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of Taylm, split from taylm.cpp
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/taylm.m
 // CORA.cpp: coracpp/taylm/from_sets
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

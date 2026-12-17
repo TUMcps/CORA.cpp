@@ -491,7 +491,50 @@ void bind_zonotope(py::module_ &m) {
              py::arg("type") = "standard", py::arg("rng") = py::none(),
              docs::Zonotope_rand_point_int64t_string_Rng)
         .def("rank", &Zonotope::rank, py::arg("tol") = py::none(), docs::Zonotope_rank)
-        .def("reduce", &Zonotope::reduce, py::arg("order") = 1, docs::Zonotope_reduce)
+        .def("reduce", py::overload_cast<int>(&Zonotope::reduce, py::const_), py::arg("order") = 1,
+             docs::Zonotope_reduce_int)
+        .def("reduce",
+             py::overload_cast<const std::string &, int, std::optional<int>, std::optional<int>,
+                               int>(&Zonotope::reduce, py::const_),
+             py::arg("method"), py::arg("order") = 1, py::arg("filter_length1") = py::none(),
+             py::arg("filter_length2") = py::none(), py::arg("option") = 1,
+             docs::Zonotope_reduce_string_int_optionalint_optionalint_int)
+        .def("reduce_combastel", &Zonotope::reduce_combastel, py::arg("order") = 1,
+             docs::Zonotope_reduce_combastel)
+        .def("reduce_idx", &Zonotope::reduce_idx, py::arg("idx"), docs::Zonotope_reduce_idx)
+        .def("reduce_meth_a", &Zonotope::reduce_meth_a, py::arg("order") = 1,
+             docs::Zonotope_reduce_meth_a)
+        .def("reduce_meth_b", &Zonotope::reduce_meth_b, py::arg("order") = 1,
+             py::arg("filter_length") = py::none(), docs::Zonotope_reduce_meth_b)
+        .def("reduce_meth_c", &Zonotope::reduce_meth_c, py::arg("order") = 1,
+             py::arg("filter_length1") = py::none(), py::arg("filter_length2") = py::none(),
+             docs::Zonotope_reduce_meth_c)
+        .def("reduce_meth_e", &Zonotope::reduce_meth_e, py::arg("intersections") = 1,
+             docs::Zonotope_reduce_meth_e)
+        .def("reduce_meth_f", &Zonotope::reduce_meth_f, docs::Zonotope_reduce_meth_f)
+        .def("reduce_redistribute", &Zonotope::reduce_redistribute, py::arg("order") = 1,
+             docs::Zonotope_reduce_redistribute)
+        .def("reduce_cluster", &Zonotope::reduce_cluster, py::arg("order") = 1,
+             py::arg("option") = 1, docs::Zonotope_reduce_cluster)
+        .def("reduce_min_sub", &Zonotope::reduce_min_sub, py::arg("method"),
+             py::arg("order") = py::none(), py::arg("compose_volume") = false,
+             docs::Zonotope_reduce_min_sub)
+        .def("reduce_scott", &Zonotope::reduce_scott, py::arg("order") = 1,
+             docs::Zonotope_reduce_scott)
+        .def("reduce_valero", &Zonotope::reduce_valero, py::arg("order") = 1,
+             docs::Zonotope_reduce_valero)
+        .def(
+            "norm_maximizer", [](const Zonotope &Z) { return values(Z.norm_maximizer()); },
+            docs::Zonotope_norm_maximizer)
+        .def(
+            "orth_vectors", [](const Zonotope &Z) { return values(Z.orth_vectors()); },
+            docs::Zonotope_orth_vectors)
+        .def("volume_ratio", &Zonotope::volume_ratio, py::arg("P"), py::arg("dims") = py::none(),
+             docs::Zonotope_volume_ratio)
+        .def("reduce_scale", &Zonotope::reduce_scale, py::arg("order") = 1,
+             docs::Zonotope_reduce_scale)
+        .def("reduce_scale_hausdorff", &Zonotope::reduce_scale_hausdorff, py::arg("order") = 1,
+             docs::Zonotope_reduce_scale_hausdorff)
         .def("reduce_adaptive", &Zonotope::reduce_adaptive, py::arg("diag_percent"),
              docs::Zonotope_reduce_adaptive)
         .def("reduce_pca", &Zonotope::reduce_pca, docs::Zonotope_reduce_pca)

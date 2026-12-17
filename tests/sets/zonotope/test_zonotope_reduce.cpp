@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -14,7 +14,9 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "reduce_testing.h"
 #include "testing.h"
 
 #include <cstdint>
@@ -89,6 +91,42 @@ void checks_and_their_switch() {
     check(test::close(Z.reduce(1).generators(), on, 0), "reduce: the same with the checks off");
 }
 
+/// Every method name calls its method and gives the same zonotope; the prefix "approxdep_" is
+/// ignored; an unknown name is refused; every result holds the zonotope.
+void a_method_by_name(const std::string &b) {
+    Rng rng(2026);
+    const Zonotope Z = Zonotope::generate_random(rng, 3, std::nullopt, 9);
+    // the method by name gives the method's zonotope
+    const auto same = [&](const std::string &name, const Zonotope &R) {
+        check(test::close(Z.reduce(name, 2).generators(), R.generators()), b + ": " + name);
+    };
+    // every name
+    same("girard", Z.reduce(2));
+    same("pca", Z.reduce_pca());
+    same("combastel", Z.reduce_combastel(2));
+    same("methA", Z.reduce_meth_a(2));
+    same("methB", Z.reduce_meth_b(2));
+    same("methC", Z.reduce_meth_c(2));
+    same("methF", Z.reduce_meth_f());
+    same("redistribute", Z.reduce_redistribute(2));
+    same("cluster", Z.reduce_cluster(2));
+    same("scott", Z.reduce_scott(2));
+    same("valero", Z.reduce_valero(2));
+    same("scale", Z.reduce_scale(2));
+    check(test::close(Z.reduce("methB", 2, 4).generators(), Z.reduce_meth_b(2, 4).generators()),
+          b + ": methB with a filter length");
+    check(
+        test::close(Z.reduce("methC", 2, 4, 2).generators(), Z.reduce_meth_c(2, 4, 2).generators()),
+        b + ": methC with filter lengths");
+    // the prefix, an unknown name and the enclosure
+    same("approxdep_combastel", Z.reduce_combastel(2));
+    check(test::raises([&] { Z.reduce("other"); }, Error::wrong_value), b + ": unknown method");
+    for (const std::string m : {"girard", "pca", "combastel", "methA", "methB", "methC", "methF",
+                                "redistribute", "cluster", "scott", "valero", "scale"}) {
+        check(test::encloses(rng, Z, Z.reduce(m, 2)), b + ": " + m + " holds the zonotope");
+    }
+}
+
 } // namespace
 
 
@@ -101,6 +139,7 @@ int main() {
         a_small_zonotope_stays_as_it_is(b);
         wrong_arguments_are_described(b);
         a_batch_reduces_member_by_member(b);
+        a_method_by_name(b);
     });
     checks_and_their_switch();
     return test::finish("zonotope reduce");

@@ -22,6 +22,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -112,6 +113,80 @@ Tensor priv_column_subsets(const Tensor &G, const Tensor &members);
 
 /// |det| of the matrices P (..., n, n), by the diagonal of R of a QR factorization: (..., 1, 1).
 Tensor priv_abs_det(const Tensor &P);
+
+
+// Reductions --------------------------------------------------------------------------------------
+
+/// The rows of the generators G (m, n) that are not zero.
+Tensor priv_nonzero_generators(const Tensor &G);
+
+/// The generators of G (m, n) that stay and those that are reduced to order `order`, as rows:
+/// the nonzero ones, the picked ones of smallest Girard metric; none picked if there are at most
+/// n * order of them.
+std::pair<Tensor, Tensor> priv_picked_generators(const Tensor &G, int order);
+
+/// The result of priv_scale_lp: the scale of every template generator and the distance.
+struct ScaleResult {
+    std::vector<double> scale;
+    double distance = 0.0;
+};
+
+/// The scales s of the n x ny template Gy (host, row-major) so that the zonotope with the n x nx
+/// generators Gx lies in the one of Gy diag(s), minimal in length (hausdorff false) or in Hausdorff
+/// distance (true, also the distance); none if the program has no optimal solution.
+std::optional<ScaleResult> priv_scale_lp(const std::vector<double> &Gx,
+                                         const std::vector<double> &Gy, int64_t n, bool hausdorff);
+
+/// The point c + G'u of a zonotope (center c (n), generators G (m, n)) of largest Euclidean norm,
+/// by the vertices (at most 24 generators).
+Tensor priv_norm_exact(const Tensor &c, const Tensor &G);
+
+/// The centers (rem, n) of rem k-means clusters of the generators G (m, n), one per row.
+Tensor priv_kmeans_filter(const Tensor &G, int64_t rem);
+
+/// The result of priv_evaluate_rotations.
+struct Rotation {
+    int64_t axis;       ///< the plane of coordinates (axis, axis + 1), 0-based
+    double improvement; ///< the relative reduction of the volume of the box of the points
+    int direction;      ///< 1 or -1: the sign of the rotation angle
+};
+
+/// Which small rotation of the points V (N, n), in a plane of two neighbouring coordinates, shrinks
+/// the box of the points most.
+Rotation priv_evaluate_rotations(const Tensor &V, double delta_angle);
+
+/// The indices of the k smallest values, the smallest first, a tie to the first.
+std::vector<int64_t> priv_smallest(const std::vector<double> &values, int64_t k);
+
+/// The indices in [0, count) that are not in ind, in order.
+std::vector<int64_t> priv_complement(int64_t count, const std::vector<int64_t> &ind);
+
+/// The generators diag(d) P (n, n) of the parallelotope with the directions P (n rows) that
+/// contains the zonotope of the generators Gred (r, n): d is the sum of |Gred P^+| over the
+/// generators.
+Tensor priv_box_in_directions(const Tensor &P, const Tensor &Gred);
+
+/// The rows of A, then those of B (either may have none).
+Tensor priv_stack_rows(const Tensor &A, const Tensor &B);
+
+/// The volume of P box(P^-1 Z) up to the factor 2^n for the matrices P (B, n, n) and the generators
+/// G (n, m) of Z as columns: (B, 1, 1), infinity if P is singular.
+Tensor priv_volume_scores(const Tensor &P, const Tensor &G);
+
+/// The indices of the `length` longest columns of G (n, m), longest first.
+Tensor priv_longest_generators(const Tensor &G, int length);
+
+/// The n-subsets of the indices `longest`, one per row (number, n).
+Tensor priv_subsets(const Tensor &longest, int64_t n);
+
+/// The indices of the `length` subsets of largest |det| among the candidates (number, n, n); at
+/// most `count` of them.
+Tensor priv_largest_volumes(const Tensor &candidates, int length, int64_t count);
+
+/// The `picks` subsets of the shortlist `best` of least volume, one per row (picks, n): the indices
+/// of their generators; a tie goes to the first.
+Tensor priv_least_volume(const Tensor &members, const Tensor &candidates, const Tensor &best,
+                         const Tensor &G, int64_t picks);
 
 /// A zonotope on the host: the center (n) and the generators (n x m, row-major).
 struct HostZonotope {

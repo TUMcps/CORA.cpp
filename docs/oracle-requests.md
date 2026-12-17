@@ -203,6 +203,23 @@ final width only from 0.0582 to 0.0581. CORA's `Zdelta` of the second run of a s
 run (the linearization point of the other step size; conservative in the step observed, not shown
 unsound); CORALean recomputes it per pass.
 
+## Zonotope order reductions (PR "zonotope/reduce-methods", #612)
+
+CORALean has float definitions of two of the reductions that CORA.cpp ports. Their coverage rows stay
+below `oracle` until a test compares them.
+
+| op | Lean definition | request | reply |
+|---|---|---|---|
+| `zonotope.reduce` with `method: "combastel"` | `Zonotope.reduceCombastel` (`ReduceCombastel.lean`, its split `step_combastelSplit`) | `Z`, `order`, `method` | `Z`; the oracle's wrapper (`oracle::Zonotope::reduce`) offers the method, a bit-for-bit test of `reduce_combastel` (the picked generators and the box, summed from the last term) is the debt |
+| `zonotope.reduceMethC` | `Zonotope.reduceMethC` (`ReduceMethC.lean`: `step_methCResidual`, `step_methCReach`, `step_methCQ`) | `Z`, `order` | `Z`; not served, and CORALean's form (one `P` and a bound on the residual) is not CORA's steps: the filters would first have to be compared step by step |
+| `zonotope.volumeRatio` | `Zonotope.volumeRatio` (`Real/Operations/VolumeRatio.lean`, with `VolumeRatioGeOne`) | `Z`, `P`, `dims` | the ratio; CORALean has only the real definition (no float form), so the oracle cannot serve it before a float `volume` of the projections exists |
+
+`reduce_idx`, `reduce_meth_a`, `reduce_meth_b`, `reduce_meth_e`, `reduce_meth_f`, `reduce_redistribute`,
+`reduce_cluster`, `reduce_scott`, `reduce_valero`, `reduce_scale`, `reduce_scale_hausdorff`,
+`reduce_min_sub`, `norm_maximizer` (the exact norm), `orth_vectors` and `volume_ratio` have no CORALean
+definition; their tests are `property` (enclosure of sampled points, support functions, the bound on the
+generators).
+
 ## Zonotope quadMap and the facets of vertex polytopes (PR "oracle/group-b-1")
 
 `zonotope.quadMap` is served (`Zonotope.quadMap`), but it is not CORA's map: CORALean applies

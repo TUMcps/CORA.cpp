@@ -10,6 +10,7 @@
 // CORA: contSet/@taylm/dim.m
 // CORA: contSet/@taylm/getCoef.m
 // CORA: contSet/@taylm/getRem.m
+// CORA: contSet/@zonotope/taylm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

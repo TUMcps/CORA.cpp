@@ -1,17 +1,42 @@
-// reduce - fewer generators for a zonotope, by Girard's method
+// reduce - fewer generators for a zonotope, by Girard's method or a method by name
 //
 // The generators that cost the most to box stay, by the metric ||g||_1 - ||g||_inf (zero on an
 // axis-aligned one); the others are replaced by the box that encloses them. The result contains the
 // zonotope and has at most order * n generators (n the dimension). A batch reduces member by
-// member.
+// member. With a method, the reduction of that name: "girard", "pca", "combastel", "methA",
+// "methB", "methC", "methF", "redistribute", "cluster", "scott", "valero" or "scale" (see the
+// reduce_<name> functions; a prefix "approxdep_" is ignored). The methods that take other
+// arguments or give other results are called by name: reduce_idx, reduce_meth_e, reduce_adaptive,
+// reduce_scale_hausdorff and reduce_min_sub. A method does not reduce a batch.
 //
 // Syntax:
 //           Zred = Z.reduce();
 //           Zred = Z.reduce(order);
+//           Zred = Z.reduce(method);
+//           Zred = Z.reduce(method, order);
+//           Zred = Z.reduce(method, order, filter_length1);
+//           Zred = Z.reduce(method, order, filter_length1, filter_length2);
+//           Zred = Z.reduce(method, order, filter_length1, filter_length2, option);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
 //           order - the largest number of generators per dimension, at least 1; optional, default 1
+//           method - the reduction method, a prefix "approxdep_" is ignored:
+//             "girard" (default)  Girard's method, the one of reduce(order)
+//             "pca"               the box in the principal axes
+//             "combastel"         the shortest generators become a box
+//             "methA"             the box of the n generators of least volume
+//             "methB"             as methA among the filter_length1 longest
+//             "methC"             as methA on the normalized generators
+//             "methF"             the parallelotope from merging correlated generators
+//             "redistribute"      the removed generators are added to the kept ones
+//             "cluster"           the generators clustered by direction
+//             "scott"             the cheapest generators in volume are merged
+//             "valero"            the shortest generators are absorbed in n independent ones
+//             "scale"             Girard's template scaled by a linear program
+//           filter_length1 - the length of the first filter (methB, methC); optional
+//           filter_length2 - the length of the second filter (methC); optional
+//           option - the cluster method (cluster), only 1 is supported; optional, default 1
 //
 // Outputs:
 //           Zred - a zonotope that contains Z; Z itself if it has few enough generators
@@ -35,7 +60,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,7 +76,10 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "sets/zonotope/private/priv.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
+#include <optional>
 #include <string>
 
 namespace cora::sets {
@@ -71,6 +99,71 @@ void aux_check_inputs(const Zonotope &self, int order) {
     const bool reduced = self.nr_generators() > order * self.dim();
     if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single set, not a batch"));
+    }
+}
+
+
+// Names -------------------------------------------------------------------------------------------
+
+/// The name without the prefix "approxdep_".
+std::string aux_bare_name(const std::string &method) {
+    const std::string prefix = "approxdep_";
+    return method.compare(0, prefix.size(), prefix) == 0 ? method.substr(prefix.size()) : method;
+}
+
+/// The reduction of the zonotope by the method of that name.
+Zonotope aux_reduce_by_name(const Zonotope &Z, const std::string &name, int order,
+                            std::optional<int> filter_length1, std::optional<int> filter_length2,
+                            int option) {
+    // one case per method, the last is scale
+    if (name == "girard") {
+        return Z.reduce(order);
+    }
+    if (name == "pca") {
+        return Z.reduce_pca();
+    }
+    if (name == "combastel") {
+        return Z.reduce_combastel(order);
+    }
+    if (name == "methA") {
+        return Z.reduce_meth_a(order);
+    }
+    if (name == "methB") {
+        return Z.reduce_meth_b(order, filter_length1);
+    }
+    // the methods that take filter lengths
+    if (name == "methC") {
+        return Z.reduce_meth_c(order, filter_length1, filter_length2);
+    }
+    if (name == "methF") {
+        return Z.reduce_meth_f();
+    }
+    if (name == "redistribute") {
+        return Z.reduce_redistribute(order);
+    }
+    if (name == "cluster") {
+        return Z.reduce_cluster(order, option);
+    }
+    if (name == "scott") {
+        return Z.reduce_scott(order);
+    }
+    if (name == "valero") {
+        return Z.reduce_valero(order);
+    }
+    return Z.reduce_scale(order);
+}
+
+/// Raises if the name is no reduction method.
+void aux_check_name(const std::string &name) {
+    static const char *const known[] = {"girard",  "pca",   "combastel", "methA",
+                                        "methB",   "methC", "methF",     "redistribute",
+                                        "cluster", "scott", "valero",    "scale"};
+    if (std::none_of(std::begin(known), std::end(known),
+                     [&](const char *k) { return name == k; })) {
+        CORA_FAIL(Error::wrong_value,
+                  "unknown reduction method '" + name +
+                      "'; use girard, pca, combastel, methA, methB, methC, methF, redistribute, "
+                      "cluster, scott, valero or scale");
     }
 }
 
@@ -103,6 +196,19 @@ Zonotope Zonotope::reduce(int order) const {
     // 6. back to matrices, column by column
     return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
                   Z.generators().reshape({h, cols, rows}).matrix_transpose());
+}
+
+Zonotope Zonotope::reduce(const std::string &method, int order, std::optional<int> filter_length1,
+                          std::optional<int> filter_length2, int option) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_name(aux_bare_name(method));
+    }
+
+    // 1. the method of that name
+    return aux_reduce_by_name(*this, aux_bare_name(method), order, filter_length1, filter_length2,
+                              option);
 }
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }

@@ -24,6 +24,13 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/polyZonotope/print` | prints MATLAB code that rebuilds the object: CORA.cpp's text output is `display` and the JSON record (`record`), which rebuild it in C++ and Python |
 | `contSet/conPolyZono/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `ConPolyZono` is a value, so the copy constructor copies it |
 | `contSet/conPolyZono/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ConPolyZono` always has a center of its dimension, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/zonotope/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `Zonotope` is a value, so the copy constructor copies it |
+| `contSet/zonotope/empty` | CORA's empty zonotope has no generators and no center (`zonotope(zeros(n,0))`); a `Zonotope` always has a center, and the empty set is `EmptySet` |
+| `contSet/zonotope/full` | converts the sparse center and generators of the object to full matrices: CORA.cpp zonotopes are dense tensors |
+| `contSet/zonotope/sparse` | converts the center and generators of the object to sparse matrices: CORA.cpp keeps dense tensors (a sparse generator matrix is `SparseMatrix`, which no zonotope uses) |
+| `contSet/zonotope/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `Zonotope` always has a center of its dimension, and the empty set is `EmptySet` |
+| `contSet/zonotope/quadMap_parallel` | the `parfor` form of quadMap for the MATLAB Parallel Computing Toolbox: `quad_map` is the one implementation, parallelism is the backend's job |
+| `contSet/zonotope/spectraShadow` | CORA.cpp has no spectrahedral shadow class (the registry's `spectra_shadow` is not implemented); its constructor from a constrained zonotope would be the conversion |
 | `contSet/zonotope/deleteAligned` | deprecated in CORA: replaced by compact(Z,'aligned') |
 | `contSet/ellipsoid/copy` | MATLAB plumbing for dynamic dispatch on handle objects: an `Ellipsoid` is a value, so the copy constructor copies it |
 | `contSet/ellipsoid/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: an `Ellipsoid` always has a center and a shape matrix of its dimension, and the empty set is asked with `is_empty()` |
