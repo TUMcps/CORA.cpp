@@ -53,6 +53,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/atomic_proposition.h"
 #include "cora/specification/finite_signal.h"
+#include "cora/specification/kleene.h"
 #include "cora/specification/online_reach_set_analyzer.h"
 #include "cora/specification/reach_set_analyzer.h"
 #include "cora/specification/rtl.h"
