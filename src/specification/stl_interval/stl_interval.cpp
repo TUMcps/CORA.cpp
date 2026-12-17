@@ -13,6 +13,7 @@
 //           StlInterval I(lb, ub);
 //           StlInterval I(lb, ub, closed);
 //           StlInterval I(lb, ub, lc, rc);
+//           StlInterval I(J);
 //           StlInterval I = StlInterval::empty();
 //           StlInterval I = StlInterval::empty(n);
 //
@@ -24,6 +25,7 @@
 //           lc - whether the lower end is closed
 //           rc - whether the upper end is closed; an infinite upper end is open whatever rc says
 //           n - the dimension, which is 1 (Error::wrong_value otherwise)
+//           J - a single interval of dimension 1 (Error::wrong_value otherwise)
 //
 // Outputs:
 //           I - the interval; the empty one for no argument, for lb > ub, for lb == ub with an open
@@ -38,6 +40,7 @@
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/stlInterval.m
+// CORA: contSet/@interval/stlInterval.m
 // CORALean: Specification/STLInterval/STLInterval.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -45,6 +48,7 @@
 #include "cora/specification/stl_interval.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/sets/interval/interval.h"
 
 #include <cmath>
 #include <string>
@@ -64,6 +68,14 @@ void aux_check_inputs(double lb, double ub) {
     if (!(lb >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("the lower bound must be non-negative"));
+    }
+}
+
+
+/// Raises if the interval of the conversion is not a single one-dimensional interval.
+void aux_check_interval(const sets::Interval &J) {
+    if (!(J.elem_rank() == 1 && J.dim() == 1 && J.inf().numel() == 1)) {
+        CORA_FAIL(Error::wrong_value, std::string("the interval must be one-dimensional"));
     }
 }
 
@@ -93,6 +105,17 @@ StlInterval::StlInterval(double lb, double ub, bool lc, bool rc) {
     rc_ = std::isinf(ub) ? false : rc;
     // 6. not empty
     empty_ = false;
+}
+
+StlInterval::StlInterval(const sets::Interval &J) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_interval(J);
+    }
+
+    // 1. a regular interval is closed
+    *this = StlInterval(J.inf().item(), J.sup().item(), true, true);
 }
 
 } // namespace cora::specification

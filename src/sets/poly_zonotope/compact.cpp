@@ -30,6 +30,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polyZonotope/compact_.m
+// CORA: contSet/@polyZonotope/private/priv_removeZeroExponents.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

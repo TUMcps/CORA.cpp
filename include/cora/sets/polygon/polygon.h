@@ -125,6 +125,25 @@ class Polygon : public ContSet {
     /// The empty polygon: no piece; n must be 2.
     static Polygon empty(int64_t n = 2);
 
+    /// The polygon of the convex hull of the points (N, 2), one per row: one piece.
+    static Polygon enclose_points(const Tensor &points);
+
+    /// A polygon enlarged by d >= 0: every piece summed with the 32-gon circumscribing the disc of
+    /// radius d; the result holds all points within d. A negative d is Error::not_supported.
+    Polygon expand_boundaries(double d) const;
+
+    /// A random convex polygon: the hull of nr_points (at least 3, default 100) random points.
+    static Polygon generate_random(Rng &rng, int64_t nr_points = 100);
+
+    /// The groups of pieces that meet, one polygon each, in the order of their first piece.
+    std::vector<Polygon> get_regions() const;
+
+    /// The Hausdorff distance to a polygon: the largest distance of a vertex of one to the other.
+    double hausdorff_distance(const Polygon &S) const;
+
+    /// The Hausdorff distance to the points (N, 2): the largest distance of a point to the polygon.
+    double hausdorff_distance(const Tensor &points) const;
+
     /// The intersection: every pair of pieces clipped, exactly up to rounding.
     Polygon intersect(const Polygon &S) const;
 
@@ -148,6 +167,9 @@ class Polygon : public ContSet {
 
     /// The polygon shifted by the point p.
     Polygon plus(const Tensor &p) const;
+
+    /// The polygon without the vertices of its pieces that turn by an angle of sine at most tol.
+    Polygon remove_collinear_points(double tol = 0.0) const;
 
     /// Whether the polygon is also a set of the class type: "emptySet" (no piece has a vertex) or
     /// "polygon".

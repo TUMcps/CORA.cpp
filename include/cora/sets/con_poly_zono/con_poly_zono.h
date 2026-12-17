@@ -56,6 +56,7 @@
 // CORA: contSet/@conPolyZono/conPolyZono.m
 // CORA: contSet/@conPolyZono/dim.m
 // CORA: contSet/@conPolyZono/center.m
+// CORA: contSet/@conPolyZono/isBounded.m
 
 #pragma once
 
@@ -289,6 +290,7 @@ class ConPolyZono : public ContSet {
     Record record_impl() const override;
     // a constrained polynomial zonotope is compact
     bool is_bounded_impl() const override { return true; }
+    bool is_full_dim_impl(Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Set compact_impl(const std::optional<std::string> &method, Tol tol) const override {
         return compact(method, tol);

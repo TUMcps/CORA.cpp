@@ -54,6 +54,7 @@ void bind_stl_interval(py::module_ &m) {
              py::arg("closed") = true)
         .def(py::init<double, double, bool, bool>(), py::arg("lb"), py::arg("ub"), py::arg("lc"),
              py::arg("rc"))
+        .def(py::init<const Interval &>(), py::arg("J"), docs::StlInterval_StlInterval_Interval)
         .def_static("empty", &StlInterval::empty, py::arg("n") = 1, docs::StlInterval_empty)
         .def_property_readonly("lower", &StlInterval::lower, docs::StlInterval_lower)
         .def_property_readonly("upper", &StlInterval::upper, docs::StlInterval_upper)

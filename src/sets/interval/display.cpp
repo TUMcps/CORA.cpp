@@ -25,6 +25,8 @@
 
 // CORA authors: Matthias Althoff, Tobias Ladner
 // CORA: contSet/@interval/display.m
+// CORA: contSet/@interval/string.m
+// CORA: contSet/@interval/jsonencode.m
 // CORA: matrixSet/@intervalMatrix/display.m
 // CORA: contSet/@interval/getPrintSetInfo.m
 // CORA: matrixSet/@intervalMatrix/getPrintSetInfo.m

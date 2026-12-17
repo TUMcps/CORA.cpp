@@ -13,6 +13,7 @@
 //           StlInterval I(lb, ub);
 //           StlInterval I(lb, ub, closed);
 //           StlInterval I(lb, ub, lc, rc);
+//           StlInterval I(J);
 //           StlInterval I = StlInterval::empty();
 //           StlInterval I = StlInterval::empty(n);
 //
@@ -24,6 +25,7 @@
 //           lc - whether the lower end is closed
 //           rc - whether the upper end is closed; an infinite upper end is open whatever rc says
 //           n - the dimension, which is 1 (Error::wrong_value otherwise)
+//           J - a single interval of dimension 1 (Error::wrong_value otherwise)
 //
 // Outputs:
 //           I - the interval; the empty one for no argument, for lb > ub, for lb == ub with an open
@@ -81,6 +83,9 @@ class StlInterval {
     /// The interval from lb to ub with the ends closed as lc and rc say;
     /// Error::wrong_input_in_constructor for lb < 0 or a NaN bound.
     StlInterval(double lb, double ub, bool lc, bool rc);
+
+    /// The closed interval of a one-dimensional interval J; Error::wrong_value if it is not one.
+    explicit StlInterval(const sets::Interval &J);
 
     /// The empty interval; only n = 1 (STL intervals are one-dimensional, Error::wrong_value).
     static StlInterval empty(int64_t n = 1);

@@ -63,6 +63,7 @@
 
 namespace cora::sets {
 
+class ConPolyZono;
 class ConZonotope;
 class Polytope;
 
@@ -100,6 +101,9 @@ class ZonoBundle : public ContSet {
 
     /// The zonotope bundle of a polytope: the zonotopes that intersect to it.
     explicit ZonoBundle(const Polytope &P);
+
+    /// The same set as a constrained polynomial zonotope: that of con_zonotope().
+    ConPolyZono con_poly_zono() const;
 
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order.
@@ -148,6 +152,10 @@ class ZonoBundle : public ContSet {
     /// Whether the bundle contains the zonotope bundle S, by the method.
     bool contains(const ZonoBundle &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// The bundle of the convex hull of the polytopes of the two bundles; an empty bundle gives
+    /// the other.
+    ZonoBundle convex_hull(const ZonoBundle &S) const;
 
     /// The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point.
     static ZonoBundle empty(int64_t n);
@@ -275,6 +283,9 @@ class ZonoBundle : public ContSet {
 
     /// The union with an interval, enclosed by a bundle.
     ZonoBundle unite(const Interval &I) const;
+
+    /// The volume of the polytope of the bundle: Inf if unbounded, 0 if empty or flat.
+    double volume() const;
 
   protected:
     // Implementation of ContSet -------------------------------------------------------------------

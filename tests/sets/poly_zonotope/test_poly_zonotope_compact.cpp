@@ -7,16 +7,24 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polyZonotope/compact_.m
+// CORA: contSet/@polyZonotope/private/priv_removeZeroExponents.m
+// PROPERTY: contSet/@polyZonotope/private/priv_removeZeroExponents.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 
 using namespace cora;
@@ -56,6 +64,26 @@ int main() {
                              {{0}}, {1});
         check(close(K.compact().center(), {3.0}, 0) && K.compact().num_dependent() == 0,
               b + ": a constant joins c");
+        // random sets: no generator without a factor is left, and its sum is in the center
+        Rng rng(4);
+        for (int k = 0; k < 5; ++k) {
+            const PolyZonotope R = PolyZonotope::generate_random(rng, 2, std::nullopt, 4, 3);
+            Tensor expected = R.center();
+            for (std::size_t j = 0; j < R.exponents().size(); ++j) {
+                if (std::all_of(R.exponents()[j].begin(), R.exponents()[j].end(),
+                                [](int e) { return e == 0; })) {
+                    expected =
+                        expected + R.generators().slice(0, int64_t(j), int64_t(j) + 1).reshape({2});
+                }
+            }
+            const PolyZonotope packed = R.compact();
+            bool none = true;
+            for (const std::vector<int> &row : packed.exponents()) {
+                none = none && std::any_of(row.begin(), row.end(), [](int e) { return e != 0; });
+            }
+            check(none && close(packed.center(), expected, 1e-12),
+                  b + ": the constants are in the center");
+        }
     });
 
     // a polynomial zonotope has the method "all" only
