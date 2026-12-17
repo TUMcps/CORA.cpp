@@ -14,7 +14,7 @@ The rows are CORA's public functions and its private ones (`private/priv_*.m`, r
 algorithms of CORA.cpp without a CORA function are rows of their own (`coracpp-algorithms.md`) and are
 counted in the lines, not in these row numbers.
 
-Over the 85 instances, 2805 of 3196 rows (87.8%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2805 of 3228 rows (86.9%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 
 ## Executed source lines, by status
 
@@ -90,8 +90,8 @@ The kinds, with their reasons (`coracpp-algorithms.json`, "excluded"):
 | LALO20_W001 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
 | LALO20_W005 | 34 | 21 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 20/20 |
 | LALO20_W01 | 41 | 29 | 3 | 8 | 1 | 0 | 0 | 8 | 6 | 26/27 |
-| LOVO25 | 115 | 68 | 21 | 25 | 1 | 0 | 0 | 18 | 16 | 63/81 |
-| LOVO25-script | 124 | 75 | 22 | 25 | 2 | 0 | 0 | 19 | 16 | 70/89 |
+| LOVO25 | 131 | 68 | 37 | 25 | 1 | 0 | 0 | 18 | 16 | 63/97 |
+| LOVO25-script | 140 | 75 | 38 | 25 | 2 | 0 | 0 | 19 | 16 | 70/105 |
 | NAV-robust | 85 | 57 | 9 | 17 | 2 | 0 | 0 | 19 | 11 | 48/55 |
 | NAV-standard | 91 | 63 | 9 | 17 | 2 | 0 | 0 | 19 | 11 | 54/61 |
 | PLAA01_BND42 | 51 | 32 | 7 | 11 | 1 | 0 | 0 | 9 | 6 | 31/36 |
@@ -183,16 +183,32 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/zonotope/priv_zonotopeContainment_pointContainment` | property | - | 2 | PLAN01, TSPS25 |
 | `hybridDynamics/location/guardIntersect_levelSet` | property | bound | 2 | LOVO25, LOVO25-script |
 | `others/matZonotope/contains` | property | bound | 2 | PLAN01, TSPS25 |
+| `specification/syntaxTree/acos` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/acosh` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/asin` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/asinh` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/atan` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/atanh` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/backpropagation` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/cos` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/cosh` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/exp` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/log` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/minus` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/mpower` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/mtimes` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/plus` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/power` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/prod` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/sin` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/sinh` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/sqrt` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/sum` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/tan` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/tanh` | property | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/times` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/uminus` | property | float | 2 | LOVO25, LOVO25-script |
+| `specification/syntaxTree/uplus` | property | float | 2 | LOVO25, LOVO25-script |
 | `contDynamics/contDynamics/priv_precompStatError` | property | - | 1 | CVDP23 |
 | `contDynamics/linearSys/priv_inputSolution_Krylov` | property | - | 1 | HEAT03 |
 | `contDynamics/linearSys/priv_krylov_R_uTrans` | property | - | 1 | HEAT03 |
@@ -679,15 +695,15 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 
 </details>
 
-<details><summary>LOVO25: 63/81</summary>
+<details><summary>LOVO25: 63/97</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (property), `contSet/levelSet/contains_` (property), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (property), `contSet/levelSet/isIntersecting_` (property), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (ported), `contSet/taylm/getRem` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_reducePCA` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (property), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (property), `specification/syntaxTree/cos` (property), `specification/syntaxTree/exp` (property), `specification/syntaxTree/minus` (property), `specification/syntaxTree/plus` (property), `specification/syntaxTree/power` (property), `specification/syntaxTree/sin` (property), `specification/syntaxTree/sqrt` (property), `specification/syntaxTree/syntaxTree` (property), `specification/syntaxTree/tan` (property), `specification/syntaxTree/times` (property)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (property), `contSet/levelSet/contains_` (property), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (property), `contSet/levelSet/isIntersecting_` (property), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (ported), `contSet/taylm/getRem` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_reducePCA` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (property), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/acos` (property), `specification/syntaxTree/acosh` (property), `specification/syntaxTree/asin` (property), `specification/syntaxTree/asinh` (property), `specification/syntaxTree/atan` (property), `specification/syntaxTree/atanh` (property), `specification/syntaxTree/backpropagation` (property), `specification/syntaxTree/cos` (property), `specification/syntaxTree/cosh` (property), `specification/syntaxTree/exp` (property), `specification/syntaxTree/log` (property), `specification/syntaxTree/minus` (property), `specification/syntaxTree/mpower` (property), `specification/syntaxTree/mtimes` (property), `specification/syntaxTree/plus` (property), `specification/syntaxTree/power` (property), `specification/syntaxTree/prod` (property), `specification/syntaxTree/sin` (property), `specification/syntaxTree/sinh` (property), `specification/syntaxTree/sqrt` (property), `specification/syntaxTree/sum` (property), `specification/syntaxTree/syntaxTree` (property), `specification/syntaxTree/tan` (property), `specification/syntaxTree/tanh` (property), `specification/syntaxTree/times` (property), `specification/syntaxTree/uminus` (property), `specification/syntaxTree/uplus` (property)
 
 </details>
 
-<details><summary>LOVO25-script: 70/89</summary>
+<details><summary>LOVO25-script: 70/105</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/interval` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (property), `contSet/levelSet/contains_` (property), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (property), `contSet/levelSet/isIntersecting_` (property), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (ported), `contSet/taylm/getRem` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_reducePCA` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (property), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (property), `specification/syntaxTree/cos` (property), `specification/syntaxTree/exp` (property), `specification/syntaxTree/minus` (property), `specification/syntaxTree/plus` (property), `specification/syntaxTree/power` (property), `specification/syntaxTree/sin` (property), `specification/syntaxTree/sqrt` (property), `specification/syntaxTree/syntaxTree` (property), `specification/syntaxTree/tan` (property), `specification/syntaxTree/times` (property)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/interval` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (property), `contSet/levelSet/contains_` (property), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (property), `contSet/levelSet/isIntersecting_` (property), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/taylm/dim` (ported), `contSet/taylm/getCoef` (ported), `contSet/taylm/getRem` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/priv_reduceGirard` (property), `contSet/zonotope/priv_reducePCA` (property), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (property), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/acos` (property), `specification/syntaxTree/acosh` (property), `specification/syntaxTree/asin` (property), `specification/syntaxTree/asinh` (property), `specification/syntaxTree/atan` (property), `specification/syntaxTree/atanh` (property), `specification/syntaxTree/backpropagation` (property), `specification/syntaxTree/cos` (property), `specification/syntaxTree/cosh` (property), `specification/syntaxTree/exp` (property), `specification/syntaxTree/log` (property), `specification/syntaxTree/minus` (property), `specification/syntaxTree/mpower` (property), `specification/syntaxTree/mtimes` (property), `specification/syntaxTree/plus` (property), `specification/syntaxTree/power` (property), `specification/syntaxTree/prod` (property), `specification/syntaxTree/sin` (property), `specification/syntaxTree/sinh` (property), `specification/syntaxTree/sqrt` (property), `specification/syntaxTree/sum` (property), `specification/syntaxTree/syntaxTree` (property), `specification/syntaxTree/tan` (property), `specification/syntaxTree/tanh` (property), `specification/syntaxTree/times` (property), `specification/syntaxTree/uminus` (property), `specification/syntaxTree/uplus` (property)
 
 </details>
 
