@@ -34,22 +34,33 @@ namespace cora::lean {
 
 /// What the input solution of one step is computed from.
 struct LinParamInputProblem {
-    /// The input matrix, none for no input matrix, and the offset c (n).
+    /// The input matrix, none for no input matrix.
     std::optional<cora::Tensor> B;
+    /// The offset (n).
     cora::Tensor c;
-    /// The centered input set and the constant input (m).
+    /// The centered input set.
     cora::sets::Zonotope U;
+    /// The constant input (m).
     cora::Tensor u_trans;
-    /// The series: the matrix-zonotope powers, the interval powers and the remainder.
+    /// The matrix-zonotope powers of the series.
     std::vector<cora::sets::Zonotope> zono_powers;
+    /// The interval powers of the series.
     std::vector<cora::sets::Interval> int_powers;
+    /// The remainder of the series.
     cora::sets::Interval remainder;
-    /// The step, the factorials (j + 1)!, the lower ends of the boxes, Liou's phi and the norm.
+    /// The step.
     double r;
-    std::vector<double> fact, lowers;
-    double phi, norm_A;
-    /// Whether B U + c holds the origin, and the order of the input set.
+    /// The factorials (j + 1)!.
+    std::vector<double> fact;
+    /// The lower ends of the boxes.
+    std::vector<double> lowers;
+    /// Liou's phi.
+    double phi;
+    /// The norm of the system matrix.
+    double norm_A;
+    /// Whether B U + c holds the origin.
     bool holds;
+    /// The order of the input set.
     int order;
 };
 

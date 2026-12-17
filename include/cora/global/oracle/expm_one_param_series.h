@@ -45,8 +45,9 @@ struct SeriesSet {
 struct ExpmOneParamProblem {
     /// The center and the generator of the matrix zonotope.
     cora::Tensor C, G;
-    /// The step and the order of the series.
+    /// The step.
     double r;
+    /// The order of the series.
     int order;
     /// The powers r^k and the weights r^k / k!, k = 1 to the order.
     std::vector<double> rp, fk;
