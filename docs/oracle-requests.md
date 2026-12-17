@@ -1303,19 +1303,24 @@ formalization requests as well.
 
 ## Set-based observers (PR "observers", #615)
 
-CORALean defines CORA's observers and proves them sound, but in CORA's form: without `c`, `E`, `D`,
-`k` and `F`, and with strips around the measurement for a noise set centered at zero.
-`LinearSysDT::observe` includes all of them, so a bit-exact test needs CORALean definitions with
-the offsets and the matrices, or requests where they are absent (`c = 0`, `k = 0`, no `D`, `E`,
-`F`, `V` centered). The coverage rows of `executeObserver.m` and the `priv_observe_*` rows stay
-oracle debt until then; the C++ tests check soundness on random runs and CORA's unit-test values.
+Needs the oracle tag of the CORALean MR that adds `linearSysDT.observeStripBased`,
+`observePropagation` and `observeInterval` (`Ops/LinearSysDTOps.lean`, `nearest` only): CORALean
+definitions in CORA.cpp's order with `c`, `k`, `D`, `E`, `F` and a noise set off the origin
+(`LinearSysDT/Operations/Observe*CoraFloat.lean`, the data `ObserveDataCoraFloat`).
 
-| op (proposed) | CORALean definition (file under `src/CORALean/ContDynamics/LinearSysDT/Operations/`) | request fields | reply |
+| observers | tested | against |
+|---|---|---|
+| FRad-A, PRad-A to PRad-D, FRad-B, VolMin-B | bit for bit, `nearest` | `observeStripBasedCoraFloat` (`test_lean_linear_sys_dt_observe`); FRad-B's gains (an inverse) and VolMin-B's choices (singular values) recomputed by the test from CORA.cpp's estimates and sent as inputs |
+| PRad-E, Nom-G, FRad-C | bit for bit, `nearest` | `observePropagationCoraFloat`; FRad-C's gains (a solve) as inputs |
+| Hinf-G | bit for bit, `nearest` | `observeIntervalCoraFloat` |
+
+Still debt:
+
+| op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `linearSysDT.observeStripBased` | `LinearSysDT.observeStripBased` at `Float.Zonotope` (`ObserveStripBased.lean`) with `ObserveStripOptions` of FRad-A, FRad-B, VolMin-A, VolMin-B and PRad-A to PRad-D | `A`, `B`, `C`, `sigma`, `W`, `R0` (zonotopes), `u`, `y` (one row per step), the method or `gain`, `order` | `R`: the zonotopes, one per measurement |
-| `linearSysDT.observePropagation` | `LinearSysDT.observePropagationFloat` (`ObservePropagationFloat.lean`) at a fixed gain (PRad-E, Nom-G) or the adaptive gain of FRad-C | `A`, `B`, `C`, `W`, `R0`, `V` (zonotopes), `u`, `y`, `gain` or none, `order` | `R`: the zonotopes |
-| `linearSysDT.observeInterval` | `LinearSysDT.observeIntervalFloat` (`ObserveIntervalFloat.lean`), with the error seeded by `R0 - center(R0)` as CORA.cpp does | `A`, `B`, `C`, `L`, `R0`, `W`, `V`, `u`, `y` | `R`: the intervals |
-| `linearSysDT.observeEso` | `LinearSysDT.observeEsoA`, `observeEsoB` (`ObserveEsoA.lean`, `ObserveEsoB.lean`; real only, a float version is missing) at the trace-optimal `p` | `A`, `B`, `C`, `R0`, `W`, `V` (ellipsoids), `u`, `y` | `R`: the ellipsoids |
+| VolMin-A | `observeStripBased` with `cut: columns` would take the gains, but `alamo-volume` solves a linear program per strip inside `Zonotope::intersect_strip` and CORA.cpp does not expose the gain, so a test cannot send it | as `observeStripBased` | `R` |
+| `linearSysDT.observeEso` | `LinearSysDT.observeEsoA`, `observeEsoB` (`ObserveEsoA.lean`, `ObserveEsoB.lean`; real only, a float version in CORA.cpp's order is missing) at the trace-optimal `p` | `A`, `B`, `C`, `R0`, `W`, `V` (ellipsoids), `u`, `y` | `R`: the ellipsoids |
+| `linearSysDT.observeCzn` | CZN-A and CZN-B: a float definition in CORA.cpp's order (`conZonotope` intersection with the strips, the gain by a solve as input) is missing | `A`, `B`, `C`, `R0`, `W`, `V`, `u`, `y`, the gains | `R`: the constrained zonotopes |
 
 ## The continuous-time system of a discrete-time one (PR "observers", #615)
 
