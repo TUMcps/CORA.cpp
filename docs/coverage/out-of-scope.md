@@ -14,6 +14,15 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/contSet/isZero` | deprecated in CORA: replaced by representsa(S,'origin') |
 | `contSet/contSet/isZonotope` | deprecated in CORA: replaced by representsa(S,'zonotope') |
 | `contSet/contSet/isempty` | deprecated in CORA: replaced by representsa(S,'emptySet') |
+| `contSet/contSet/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a set is a value in C++ and Python, so the copy constructor copies it |
+| `contSet/contSet/double` | MATLAB plumbing: converts the numeric properties of the object to double precision; a set holds its numbers in the dtype of its tensors (`Tensor::to`), the backend of the set decides |
+| `contSet/contSet/emptySet` | an abstract method that raises `CORA:noops`: no CORA class defines a conversion to the empty set; CORA.cpp's `EmptySet(n)` and `representsa("emptySet")` are what code uses |
+| `contSet/contSet/full` | MATLAB plumbing: converts the numeric properties of the object to full matrices; storage is the business of the tensor backend |
+| `contSet/contSet/fullspace` | an abstract method that raises `CORA:noops`: no CORA class defines a conversion to the whole space; CORA.cpp's `Fullspace(n)` and `representsa("fullspace")` are what code uses |
+| `contSet/contSet/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a set of CORA.cpp always has its fields, and the empty set is asked with `representsa("emptySet")` |
+| `contSet/contSet/recompose` | returns `S.copy()`: the base method of the sets that CORA splits into blocks (`decompose`) and puts together again; no CORA.cpp class keeps a block structure, and a copy is the copy constructor |
+| `contSet/contSet/single` | MATLAB plumbing: converts the numeric properties of the object to single precision; the dtype of a set is that of its tensors (`Tensor::to`) |
+| `contSet/contSet/sparse` | MATLAB plumbing: converts the numeric properties of the object to sparse matrices; storage is the business of the tensor backend |
 | `contSet/polygon/simplify` | deprecated in CORA: replaced by compact(polygon,'douglasPeucker',tol) |
 | `contSet/conZonotope/deleteZeros` | deprecated in CORA: replaced by compact(cZ,'zeros') |
 | `contSet/polyZonotope/deleteZeros` | deprecated in CORA: replaced by compact(pZ,'zeros') |
