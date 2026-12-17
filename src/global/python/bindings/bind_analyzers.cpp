@@ -118,8 +118,8 @@ void bind_analyzers(py::module_ &m) {
 
     // ReachSetAnalyzer ----------------------------------------------------------------------------
 
-    py::class_<ReachSetAnalyzer> rsa(m, "ReachSetAnalyzer", docs::ReachSetAnalyzer);
-    rsa.def(py::init<std::map<std::string, AtomicProposition>, double,
+    py::class_<ReachSetAnalyzer> cls(m, "ReachSetAnalyzer", docs::ReachSetAnalyzer);
+    cls.def(py::init<std::map<std::string, AtomicProposition>, double,
                      std::map<std::string, FiniteSignal<bool>>>(),
             py::arg("aps"), py::arg("dur"),
             py::arg("masks") = std::map<std::string, FiniteSignal<bool>>(),
@@ -129,9 +129,9 @@ void bind_analyzers(py::module_ &m) {
         .def("analyze_time_interval", &aux_analyze_time_interval, py::arg("S"), py::arg("loc"),
              py::arg("I"), docs::ReachSetAnalyzer_analyze_time_interval)
         .def("signals", &ReachSetAnalyzer::signals, docs::ReachSetAnalyzer_signals);
-    aux_reach_set_rows<Zonotope>(rsa);
-    aux_reach_set_rows<PolyZonotope>(rsa);
-    aux_reach_set_rows<Set>(rsa);
+    aux_reach_set_rows<Zonotope>(cls);
+    aux_reach_set_rows<PolyZonotope>(cls);
+    aux_reach_set_rows<Set>(cls);
 
 
     // TrajectoryAnalyzer --------------------------------------------------------------------------
