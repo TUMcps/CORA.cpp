@@ -350,7 +350,9 @@ void bind_polytope(py::module_ &m) {
         .def("unite", &aux_unite, py::arg("S"), docs::Polytope_unite_Polytope)
         .def_property_readonly(
             "V", [](const Polytope &P) { return matrix(P.V()); }, docs::Polytope_V)
-        .def("volume", &Polytope::volume, docs::Polytope_volume);
+        .def(
+            "volume", [](const Polytope &P, const std::string &, int) { return P.volume(); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Polytope_volume);
 }
 
 // NOLINTEND(backend,clones)

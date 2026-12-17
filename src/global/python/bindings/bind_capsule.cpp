@@ -171,7 +171,9 @@ void bind_capsule(py::module_ &m) {
              docs::Capsule_rand_point_int64t_string_Rng)
         .def("representsa", &Capsule::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Capsule_representsa)
-        .def("volume", [](const Capsule &C) { return values(C.volume()); }, docs::Capsule_volume);
+        .def(
+            "volume", [](const Capsule &C, const std::string &, int) { return values(C.volume()); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Capsule_volume);
 }
 
 // NOLINTEND(backend,clones)

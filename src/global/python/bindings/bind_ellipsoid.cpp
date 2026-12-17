@@ -376,8 +376,9 @@ void bind_ellipsoid(py::module_ &m) {
         .def("unite", &aux_unite, py::arg("S"), py::arg("method") = "outer",
              docs::Ellipsoid_unite_Ellipsoid_string)
         .def(
-            "volume", [](const Ellipsoid &E) { return values(E.volume()); },
-            docs::Ellipsoid_volume);
+            "volume",
+            [](const Ellipsoid &E, const std::string &, int) { return values(E.volume()); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Ellipsoid_volume);
 }
 
 // NOLINTEND(backend,clones)

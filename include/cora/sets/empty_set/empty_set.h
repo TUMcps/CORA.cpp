@@ -171,6 +171,12 @@ class EmptySet : public detail::DimensionSet {
     Tensor rand_point_impl(int64_t num_samples, Rng &rng) const override;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    bool representsa_impl(const std::string &type, Tol tol) const override {
+        return representsa(type, tol);
+    }
+    Tensor volume_impl(const std::string &, int) const override {
+        return volume_number_impl(volume());
+    }
     Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set linear_map_impl(const Tensor &M) const override;

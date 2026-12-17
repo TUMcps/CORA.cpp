@@ -121,7 +121,9 @@ void bind_empty_set(py::module_ &m) {
              docs::EmptySet_project_high_dim)
         .def("representsa", &EmptySet::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::EmptySet_representsa)
-        .def("volume", &EmptySet::volume, docs::EmptySet_volume);
+        .def(
+            "volume", [](const EmptySet &S, const std::string &, int) { return S.volume(); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::EmptySet_volume);
 }
 
 // NOLINTEND(backend,clones)
