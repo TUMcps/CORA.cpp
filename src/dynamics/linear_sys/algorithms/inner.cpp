@@ -40,6 +40,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "dynamics/linear_sys/private/priv.h"
 
 #include <cmath>
 #include <cstdint>
@@ -79,16 +80,9 @@ ReachSet<> aux_time_points(const ReachProblem<> &problem, const Inner &alg, cons
                            const std::optional<Zonotope> &TBU) {
     ReachSet<> R;
     R.time_step = alg.time_step;
-    Zonotope X = *problem.initial_set;
-    R.time_point.push_back(X);
-    for (int64_t k = 0; k < aux_steps(problem, alg.time_step); ++k) {
-        X = X.linear_map(M.e_at);
-        if (TBU) {
-            X = X.plus(*TBU);
-        }
-        X = X.reduce_under_approx(alg.reduction_technique, alg.zonotope_order);
-        R.time_point.push_back(X);
-    }
+    R.time_point =
+        priv_inner_time_points(*problem.initial_set, M.e_at, TBU, aux_steps(problem, alg.time_step),
+                               alg.reduction_technique, alg.zonotope_order);
     return R;
 }
 
