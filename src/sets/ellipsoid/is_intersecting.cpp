@@ -2,7 +2,7 @@
 //
 // For points the answer is whether each lies in the ellipsoid (contains). For an ellipsoid an empty
 // one meets nothing, and if one is a point (up to tol) the other must contain it. Two proper
-// ellipsoids need the distance of ellipsoids, which needs a solver: Error::not_supported. Not a
+// ellipsoids meet if the distance of the one to the other is at most the tolerance of E. Not a
 // batch.
 //
 // A zonotope, an interval, a constrained zonotope, a zonotope bundle or a polynomial zonotope S has
@@ -49,8 +49,8 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   16-December-2026
-// Reviewed:      08-December-2026 (Tobias Ladner)
+// Last update:   17-December-2026
+// Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/isIntersecting_.m
@@ -199,6 +199,22 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_
     check_tol(tol_arg, Q.dtype());
 }
 
+/// Whether two non-empty ellipsoids meet: a point by containment in the other, else by the least
+/// measure of the one against the other, at most the tolerance of the ellipsoid.
+bool aux_meets(const Ellipsoid &E, const Ellipsoid &S, double tol) {
+    const auto is_point = [&](const Ellipsoid &P) {
+        return within_tol(P.Q(), P.Q().zeros_like(), tol).min().item() != 0.0;
+    };
+    if (is_point(E)) {
+        return S.contains(E.q(), "exact", tol).all();
+    }
+    if (is_point(S)) {
+        return E.contains(S.q(), "exact", tol).all();
+    }
+    const double value = E.distance(S);
+    return value < E.tol() || within_tol(value, E.tol(), E.tol());
+}
+
 } // namespace
 
 
@@ -231,21 +247,8 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
     if (priv_is_empty(*this) || priv_is_empty(S)) {
         return false;
     }
-
-    // 3. a point meets the other ellipsoid if the other contains it
-    const auto is_point = [&](const Ellipsoid &E) {
-        return within_tol(E.Q_, E.Q_.zeros_like(), tol).min().item() != 0.0;
-    };
-    // 4. a point of this
-    if (is_point(*this)) {
-        return S.contains(q_, "exact", tol).all();
-    }
-    // 5. a point of the other
-    if (is_point(S)) {
-        return contains(S.q_, "exact", tol).all();
-    }
-    // 6. not supported
-    CORA_FAIL(Error::not_supported, "the distance of two ellipsoids needs a solver");
+    // 3. a point meets the other ellipsoid if it lies in it, else the distance decides
+    return aux_meets(*this, S, tol);
 }
 
 bool Ellipsoid::is_intersecting(const Zonotope &S, const std::string &method, Tol tol_arg) const {

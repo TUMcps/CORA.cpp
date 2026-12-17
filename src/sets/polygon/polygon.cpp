@@ -13,10 +13,14 @@
 //           Polygon pgon(pieces);
 //           Polygon pgon(V);
 //           Polygon pgon(S);
+//           Polygon pgon(E);
+//           Polygon pgon(E, N);
 //           Polygon pgon = Polygon::empty();
 //           Polygon pgon = Polygon::empty(n);
 //
 // Inputs:
+//           E - a planar ellipsoid, single and not empty
+//           N - the number of vertices of the polygon of E, at least 3; optional, default 1000
 //           pieces - convex polytopes of two dimensions, bounded, none a batch; a halfspace
 //             polytope is kept by its vertices; none: the empty polygon
 //           V - the boundary (p, 2), one vertex per row, in either orientation; NaN rows separate
@@ -47,11 +51,13 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 #include "sets/polygon/private/priv.h"
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -259,6 +265,8 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
 }
 
 Polygon::Polygon(const ContSet &S) : Polygon(aux_polygon_of_set(S)) {}
+
+Polygon::Polygon(const Ellipsoid &E, int64_t N) : Polygon(E.polygon(N)) {}
 
 } // namespace cora::sets
 

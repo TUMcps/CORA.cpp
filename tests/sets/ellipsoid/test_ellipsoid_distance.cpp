@@ -7,7 +7,9 @@
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@ellipsoid/distance.m
+// CORA: contSet/@ellipsoid/private/priv_distancePoint.m
 // PROPERTY: contSet/@ellipsoid/distance.m
+// PROPERTY: contSet/@ellipsoid/private/priv_distancePoint.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

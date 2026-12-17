@@ -7,7 +7,11 @@
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/contains_.m
+// CORA: contSet/@ellipsoid/private/priv_containsPoint.m
+// CORA: contSet/@ellipsoid/private/priv_venumZonotope.m
 // PROPERTY: contSet/@ellipsoid/contains_.m
+// PROPERTY: contSet/@ellipsoid/private/priv_containsPoint.m
+// PROPERTY: contSet/@ellipsoid/private/priv_venumZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -135,10 +139,9 @@ void checks_and_their_switch() {
     check(test::raises([&] { Ellipsoid(Tensor::zeros({2, 2, 2})).contains(vec({0.0, 0.0})); },
                        Error::not_supported),
           "contains: a batch is not supported");
-    // an ellipsoid in an ellipsoid needs an SDP
-    check(test::raises([&] { E.contains(Ellipsoid(Tensor({{0.25, 0.0}, {0.0, 0.25}}))); },
-                       Error::not_supported),
-          "contains: an ellipsoid in an ellipsoid needs an SDP solver");
+    // an ellipsoid in an ellipsoid: the secular equation decides
+    check(E.contains(Ellipsoid(Tensor({{0.25, 0.0}, {0.0, 0.25}}))),
+          "contains: an ellipsoid in an ellipsoid");
     check(test::raises([&] { E.contains(vec({0.0, 0.0}), "exact", -1.0); }, Error::wrong_value),
           "contains: the tolerance is nonnegative");
     const bool on = E.contains(Z);

@@ -1,7 +1,8 @@
 // conversions - the constructors of a polynomial zonotope from another set
 //
-// The zonotope, the interval and a list of Taylor models forward to the member that computes the
-// polynomial zonotope, Z.poly_zonotope(), I.zonotope() and Taylm::poly_zonotope(T). The other sets
+// The zonotope, the interval, an ellipsoid and a list of Taylor models forward to the member that
+// computes the polynomial zonotope, Z.poly_zonotope(), I.zonotope(), E.poly_zonotope() and
+// Taylm::poly_zonotope(T). The other sets
 // are refused (Error::not_supported): their conversion needs the vertices of the set or a Taylor
 // model.
 //
@@ -20,7 +21,7 @@
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           cz - a constrained zonotope of dimension n: Error::not_supported
 //           C - a capsule of dimension n: Error::not_supported
-//           ell - an ellipsoid of dimension n: Error::not_supported
+//           ell - an ellipsoid of dimension n, not a batch
 //           P - a polytope of dimension n: Error::not_supported
 //           bundle - a zonotope bundle of dimension n: Error::not_supported
 //           T - the Taylor models of the n coordinates, a list (Error::wrong_value if empty)
@@ -76,10 +77,7 @@ PolyZonotope::PolyZonotope(const Capsule &)
           "the conversion of a Capsule parametrizes the capsule by "
           "Taylor models (contSet/@capsule/polyZonotope.m)")) {}
 
-PolyZonotope::PolyZonotope(const Ellipsoid &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "the conversion of an Ellipsoid parametrizes the ellipsoid by Taylor models "
-          "(contSet/@ellipsoid/polyZonotope.m)")) {}
+PolyZonotope::PolyZonotope(const Ellipsoid &E) : PolyZonotope(E.poly_zonotope()) {}
 
 PolyZonotope::PolyZonotope(const Polytope &)
     : PolyZonotope(

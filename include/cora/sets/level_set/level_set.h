@@ -11,6 +11,7 @@
 // Syntax:
 //           LevelSet L(eq, n, ops);
 //           LevelSet L(f, n, op);
+//           LevelSet L(E);
 //           LevelSet L = LevelSet::empty(n);
 //           LevelSet L = LevelSet::inf(n);
 //
@@ -20,6 +21,7 @@
 //           n - the number of states
 //           ops - the comparison of each f_i: CompOp::le (<=), CompOp::lt (<), CompOp::eq (==)
 //           op - the comparison of f
+//           E - an ellipsoid of dimension n, single, with Q positive definite
 //
 // Outputs:
 //           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
@@ -58,6 +60,8 @@
 
 namespace cora::sets {
 
+class Ellipsoid;
+
 /// The comparison of a constraint with 0: '<=', '<' or '=='.
 enum class CompOp {
     /// The comparison f(x) <= 0.
@@ -89,6 +93,9 @@ class LevelSet : public detail::DimensionSet {
 
     /// One constraint f(x) op 0.
     LevelSet(const tensor::Expr &eq, int64_t n, CompOp op);
+
+    /// The level set of an ellipsoid with Q positive definite: Ellipsoid::level_set.
+    explicit LevelSet(const Ellipsoid &E);
 
     /// The empty set of n dimensions: the constraint 1 <= 0.
     static LevelSet empty(int64_t n);

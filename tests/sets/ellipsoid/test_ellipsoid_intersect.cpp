@@ -52,10 +52,10 @@ void intersect_known(const std::string &b) {
               Ellipsoid::empty(2).intersect(E).is_empty(),
           b + ": with the empty ellipsoid");
     check(E.intersect(point, "inner").q().numel() == 2, b + ": the mode 'inner' for a point");
-    // the intersection of two ellipsoids that are no points needs the solvers of CORA
-    check(test::raises([&] { E.intersect(Ellipsoid(Tensor({{1.0, 0.0}, {0.0, 1.0}}))); },
+    // the inner approximation of two ellipsoids that are no points needs an SDP solver
+    check(test::raises([&] { E.intersect(Ellipsoid(Tensor({{1.0, 0.0}, {0.0, 1.0}})), "inner"); },
                        Error::not_supported),
-          b + ": two proper ellipsoids need a solver");
+          b + ": the inner approximation of two proper ellipsoids needs a solver");
 }
 
 /// Stated property: the result is a subset of both operands, and a point of E stays.

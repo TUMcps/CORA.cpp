@@ -81,6 +81,9 @@ class Capsule;
 class ConZonotope;
 class PolyZonotope;
 class ZonoBundle;
+class ConPolyZono;
+class LevelSet;
+class Polygon;
 
 /// The ellipsoid {x | (x - q)' Q^-1 (x - q) <= 1} of a center q and a shape matrix Q.
 class Ellipsoid : public ContSet {
@@ -154,6 +157,19 @@ class Ellipsoid : public ContSet {
     /// The ellipsoid that holds or lies in a capsule, by the method.
     explicit Ellipsoid(const Capsule &C, const std::string &method = "exact");
 
+    /// The constrained polynomial zonotope of the ellipsoid: exact. Not a batch.
+    ConPolyZono con_poly_zono() const;
+
+    /// The level set {x | (x - q)' Q^-1 (x - q) <= 1} of a full-dimensional ellipsoid: exact.
+    LevelSet level_set() const;
+
+    /// A polynomial zonotope (Taylor models of order 10 of the spherical coordinates) that holds
+    /// the ellipsoid. Not a batch.
+    PolyZonotope poly_zonotope() const;
+
+    /// A polygon (the hull of N points of the boundary, default 1000) inside a planar ellipsoid.
+    Polygon polygon(int64_t N = 1000) const;
+
     /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"); the norm
     /// modes need the equal-area partition of the sphere: Error::not_supported.
     Zonotope zonotope(const std::string &method = "outer:box",
@@ -165,6 +181,10 @@ class Ellipsoid : public ContSet {
     /// The radius of the ball around the center that encloses the ellipsoid: the largest semi-axis,
     /// (...); 0 for the empty ellipsoid.
     Tensor ball_radius() const;
+
+    /// N points on the boundary (N, n) and the directions they support (N, n), by the equal-area
+    /// partition of the sphere of the range of Q. Not a batch.
+    std::pair<Tensor, Tensor> boundary(int64_t N) const;
 
     /// The Cartesian product with an ellipsoid or a point (..., n2), method
     /// "outer": exact for a point, else the ellipsoid of the product of the two interval
@@ -203,6 +223,14 @@ class Ellipsoid : public ContSet {
     /// ellipsoid. Not a batch.
     Tensor distance(const Tensor &p) const;
 
+    /// The least measure against S of the points of this ellipsoid (negative where they meet; 0
+    /// for the empty S). One of the two full-dimensional. Not a batch.
+    double distance(const Ellipsoid &S) const;
+
+    /// The least distance measure of the points of the polytope P against this ellipsoid; for
+    /// a hyperplane the signed Euclidean distance. Not a batch.
+    double distance(const Polytope &P) const;
+
     /// The norm of p (..., n) whose unit ball is the ellipsoid shifted to the origin,
     /// sqrt(|p' Q^+ p|), as (...); Inf outside the range of Q.
     Tensor ellipsoid_norm(const Tensor &p) const;
@@ -238,10 +266,14 @@ class Ellipsoid : public ContSet {
     /// if the ellipsoid contains it up to the machine epsilon, else the empty ellipsoid.
     Ellipsoid intersect(const Tensor &p) const;
 
-    /// The intersection with an ellipsoid: method "outer" (default) or "inner". An ellipsoid that
-    /// is a point is intersected as such; the other cases need the intersection tests and solvers
-    /// of the polytope and ellipsoid classes and are Error::not_supported. Not a batch.
+    /// The intersection with an ellipsoid: method "outer" (default), an ellipsoid of least volume
+    /// of Kurzhanski's family that holds it, or "inner" (Error::not_supported: an SDP). An
+    /// ellipsoid that is a point is intersected as such. Not a batch.
     Ellipsoid intersect(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The intersection with a polytope, halfspace by halfspace: an ellipsoid that holds it
+    /// ("outer", default) or lies in it ("inner"); a hyperplane cuts exactly. Not a batch.
+    Ellipsoid intersect(const Polytope &P, const std::string &method = "outer") const;
 
     /// An ellipsoid that contains the intersection with the strip ||C x - y||_2 <= phi (Gollamudi
     /// 1996), and the level sigma_sq of the update. Not a batch.
@@ -329,16 +361,27 @@ class Ellipsoid : public ContSet {
     /// M E for a matrix M (..., m, n): M Q M' (symmetrized) and M q.
     Ellipsoid linear_map(const Tensor &M) const;
 
-    /// The Minkowski difference with a vector (..., n): the shift by -v; with an
-    /// ellipsoid only the cases without directions of the equal-area partition, else
-    /// Error::not_supported.
+    /// For every row l of L (k, n), the ellipsoid that touches the difference with S2 in l:
+    /// "outer" holds it, "inner" lies in it. No direction of L may be bad.
+    std::vector<Ellipsoid> lmink_diff(const Ellipsoid &S2, const Tensor &L,
+                                      const std::string &method = "outer") const;
+
+    /// For every row l of L (k, n), the ellipsoid that touches the sum of the ellipsoids of the
+    /// list in l: "outer" holds it, "inner" lies in it.
+    static std::vector<Ellipsoid> lplus(const std::vector<Ellipsoid> &list, const Tensor &L,
+                                        const std::string &method = "outer");
+
+    /// The Minkowski difference with a vector (..., n): the shift by -v.
     using ContSet::mink_diff;
 
     /// The ellipsoid shifted by -v, as the Minkowski difference with a point.
     Ellipsoid mink_diff(const Tensor &v) const;
 
-    /// The Minkowski difference with an ellipsoid S2.
-    Ellipsoid mink_diff(const Ellipsoid &S2) const;
+    /// The Minkowski difference with an ellipsoid S2, by the directions L (k, n; none: the
+    /// equal-area partition of the sphere): the intersection of the outer ellipsoids of the
+    /// directions ("outer"), the one of the first direction ("inner").
+    Ellipsoid mink_diff(const Ellipsoid &S2, const std::string &method = "outer",
+                        const Tensor &L = Tensor()) const;
 
     /// The ellipsoid that is the origin of R^n, n >= 1: Q = 0, q = 0.
     static Ellipsoid origin(int64_t n);
@@ -348,8 +391,10 @@ class Ellipsoid : public ContSet {
     /// not_supported.
     Ellipsoid plus(const Tensor &v) const;
 
-    /// The sum with an ellipsoid S, by the method.
-    Ellipsoid plus(const Ellipsoid &S, const std::string &method = "outer:halder") const;
+    /// The sum with an ellipsoid S, by the method; with the directions L (k, n) the intersection of
+    /// the ellipsoids lplus of the directions ("outer") or the one of the first ("inner").
+    Ellipsoid plus(const Ellipsoid &S, const std::string &method = "outer:halder",
+                   const Tensor &L = Tensor()) const;
 
     using ContSet::rand_point;
 

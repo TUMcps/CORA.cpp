@@ -15,6 +15,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "global/python/bindings/bindings.h"
 
@@ -113,8 +114,9 @@ void bind_level_set(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_expressions), py::arg("eq"), py::arg("n"), py::arg("ops"),
-            docs::LevelSet_LevelSet_vectorExpr_int64t_vectorCompOp)
+    cls.def(py::init<const Ellipsoid &>(), py::arg("E"), docs::LevelSet_LevelSet_Ellipsoid)
+        .def(py::init(&aux_from_expressions), py::arg("eq"), py::arg("n"), py::arg("ops"),
+             docs::LevelSet_LevelSet_vectorExpr_int64t_vectorCompOp)
         .def(py::init(&aux_from_expression), py::arg("eq"), py::arg("n"), py::arg("op"),
              docs::LevelSet_LevelSet_vectorExpr_int64t_vectorCompOp)
         .def_static("empty", &LevelSet::empty, py::arg("n"), docs::LevelSet_empty)

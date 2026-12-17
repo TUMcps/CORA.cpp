@@ -1283,3 +1283,28 @@ oracle debt until then; the C++ tests check soundness on random runs and CORA's 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
 | `linearSysDT.linearSys` | `LinearSysDT.toLinearSys` (`src/CORALean/ContDynamics/LinearSysDT/Operations/ToLinearSys.lean`): real only, CORA's `(A_d - I)^-1` branch, the logarithm an argument; a float logarithm of `[A_d B_d; 0 I]` (inverse scaling and squaring, as CORA.cpp computes it) is missing | `A`, `B`, `C`, `dt` | `A`, `B`, `C` of the `LinearSys` |
+
+## Ellipsoid cuts, distances and directions (PR "ellipsoid-port", part of #617)
+
+CORALean has no definition of these yet (its ellipsoid operations are point cuts, strips, sums by
+Halder's weights and the factor-based float definitions). Each row needs a definition in
+`Ellipsoid/Real/Operations` or `Float/Operations` before the CORA.cpp test can become an oracle
+test; until then the tests compare by containment of sampled points and CORA's printed values
+(`tests/sets/ellipsoid/test_ellipsoid_*`), and the coverage rows are oracle debt.
+
+| op | needs | CORA.cpp test |
+|---|---|---|
+| `ellipsoid/and_` (hyperplane, halfspace, `priv_andHyperplane`, `priv_andPolytope`) | the section and the two caps of the unit ball and their affine images | `test_ellipsoid_intersect_cut` |
+| `ellipsoid/and_` (two ellipsoids, `priv_andEllipsoidOA`, `priv_rootfnc`, `priv_compIntersectionParam`) | the Kurzhanski-Varaiya family, the derivative of its volume and its least-volume member | `test_ellipsoid_intersect_cut` |
+| `ellipsoid/distance` (`priv_distanceHyperplane`, `priv_distanceEllipsoid`, `priv_distancePolytope`) | the signed distances and the least measure of one ellipsoid against another (secular equation) | `test_ellipsoid_distance_set` |
+| `ellipsoid/contains_` (`priv_containsEllipsoid`, `priv_venumZonotope`) | the maximum of a convex quadratic over a ball | `test_ellipsoid_contains_ellipsoid` |
+| `ellipsoid/lplus`, `lminkDiff`, `plus`, `minkDiff` with directions | the support-matched sum and difference along a direction (`vecalign` as CORA's reflector product) | `test_ellipsoid_lplus`, `test_ellipsoid_lmink_diff` |
+| `ellipsoid/priv_boundary` | the points of the equal-area partition of the sphere | `test_ellipsoid_boundary`, `test_eq_point_set` |
+
+The four conversions of an ellipsoid have a CORALean definition and are oracle debt: `ellipsoid/levelSet`
+(`Ellipsoid.levelSet`, exact: the request gives `E` and the reply the quadratic form), `ellipsoid/conPolyZono`
+(`Ellipsoid.conPolyZono`, Conversion/Float/Operations/Ellipsoid_to_ConPolyZono), `ellipsoid/polyZonotope`
+(`Ellipsoid.polyZonotope`, bound; CORALean's takes the scale `s` of the factor, CORA.cpp's Taylor models are
+those of CORA) and `ellipsoid/polygon` (`Ellipsoid.polygon`, float: the caller proposes the support directions
+and the definition keeps the certified vertices). Their CORA.cpp tests are `test_ellipsoid_level_set`,
+`test_ellipsoid_con_poly_zono`, `test_ellipsoid_poly_zonotope` and `test_ellipsoid_polygon`.

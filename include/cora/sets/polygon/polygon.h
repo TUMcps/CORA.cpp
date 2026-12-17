@@ -13,10 +13,14 @@
 //           Polygon pgon(pieces);
 //           Polygon pgon(V);
 //           Polygon pgon(S);
+//           Polygon pgon(E);
+//           Polygon pgon(E, N);
 //           Polygon pgon = Polygon::empty();
 //           Polygon pgon = Polygon::empty(n);
 //
 // Inputs:
+//           E - a planar ellipsoid, single and not empty
+//           N - the number of vertices of the polygon of E, at least 3; optional, default 1000
 //           pieces - convex polytopes of two dimensions, bounded, none a batch; a halfspace
 //             polytope is kept by its vertices; none: the empty polygon
 //           V - the boundary (p, 2), one vertex per row, in either orientation; NaN rows separate
@@ -59,6 +63,8 @@
 
 namespace cora::sets {
 
+class Ellipsoid;
+
 /// The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 class Polygon : public ContSet {
   private:
@@ -85,6 +91,10 @@ class Polygon : public ContSet {
 
     /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
     explicit Polygon(const ContSet &S);
+
+    /// A planar ellipsoid as the polygon of N points of its boundary (default 1000):
+    /// Ellipsoid::polygon.
+    explicit Polygon(const Ellipsoid &E, int64_t N = 1000);
 
 
     // Basic ---------------------------------------------------------------------------------------

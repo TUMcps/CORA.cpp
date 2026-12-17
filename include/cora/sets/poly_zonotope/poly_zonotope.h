@@ -197,8 +197,8 @@ class PolyZonotope : public ContSet {
     /// Refused with Error::not_supported: the conversion needs a Taylor model.
     explicit PolyZonotope(const Capsule &);
 
-    /// Refused with Error::not_supported: the conversion needs a Taylor model.
-    explicit PolyZonotope(const Ellipsoid &);
+    /// The polynomial zonotope of an ellipsoid, which holds it: Ellipsoid::poly_zonotope.
+    explicit PolyZonotope(const Ellipsoid &E);
 
     /// Refused with Error::not_supported: the conversion goes through the vertices.
     explicit PolyZonotope(const Polytope &);

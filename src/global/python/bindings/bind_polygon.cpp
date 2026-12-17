@@ -13,6 +13,7 @@
 
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/python/bindings/bindings.h"
@@ -82,7 +83,9 @@ void bind_polygon(py::module_ &m) {
 
     // Construction --------------------------------------------------------------------------------
 
-    cls.def(py::init(&aux_from_outline), py::arg("V"), docs::Polygon_Polygon_vectorPolytope);
+    cls.def(py::init(&aux_from_outline), py::arg("V"), docs::Polygon_Polygon_vectorPolytope)
+        .def(py::init<const Ellipsoid &, int64_t>(), py::arg("E"), py::arg("N") = 1000,
+             docs::Polygon_Polygon_Ellipsoid_int64t);
 
 
     // Basic ---------------------------------------------------------------------------------------

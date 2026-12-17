@@ -25,6 +25,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contSet/conPolyZono/copy` | MATLAB plumbing for dynamic dispatch on handle objects: a `ConPolyZono` is a value, so the copy constructor copies it |
 | `contSet/conPolyZono/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: a `ConPolyZono` always has a center of its dimension, and the empty set is asked with `representsa("emptySet")` |
 | `contSet/zonotope/deleteAligned` | deprecated in CORA: replaced by compact(Z,'aligned') |
+| `contSet/ellipsoid/copy` | MATLAB plumbing for dynamic dispatch on handle objects: an `Ellipsoid` is a value, so the copy constructor copies it |
+| `contSet/ellipsoid/isemptyobject` | MATLAB plumbing that tests whether the fields of the object are empty: an `Ellipsoid` always has a center and a shape matrix of its dimension, and the empty set is asked with `is_empty()` |
+| `contSet/ellipsoid/spectraShadow` | CORA.cpp has no `SpectraShadow` class (a set given by a linear matrix inequality, which needs a semidefinite solver to decide anything); the ellipsoid is already a quadratic set of its own |
 | `contSet/taylm/isemptyobject` | MATLAB plumbing of the `taylm` object array: a Taylm is one scalar model, never an empty object |
 | `contSet/taylm/set` | sets the MATLAB properties `max_order`, `opt_method`, `eps` and `tolerance` of the object: a Taylm keeps only its order, fixed at construction, and the bounding method and its precision are arguments of `interval` |
 | `contSet/taylm/setName` | names the variable of a model: the variables of a Taylm are positions (`Expr::var(i)` in `get_syms`), not names |

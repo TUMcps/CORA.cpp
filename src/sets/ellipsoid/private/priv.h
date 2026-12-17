@@ -20,7 +20,9 @@
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/polytope/polytope.h"
 
+#include <string>
 #include <utility>
 
 namespace cora::sets {
@@ -66,6 +68,70 @@ Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p);
 
 /// The shape matrix M Q M' of the image of an ellipsoid under M, symmetrized.
 Tensor priv_congruence(const Tensor &M, const Tensor &Q);
+
+/// An orthogonal matrix (n, n) that maps the direction of the column y to that of the column x
+/// (the identity if either is zero).
+Tensor priv_vecalign(const Tensor &x, const Tensor &y);
+
+
+// Intersections and distances ---------------------------------------------------------------------
+
+/// Raises Error::degenerate_set unless one of the two ellipsoids is full-dimensional.
+void priv_require_full_dim(const Ellipsoid &E1, const Ellipsoid &E2);
+
+/// The result of priv_rootfnc: the derivative y of the volume of the family of enclosing ellipsoids
+/// in the parameter p, and the ellipsoid (shape Q (n, n), center q (n, 1)) of that parameter.
+struct Rootfnc {
+    /// The derivative of the volume with respect to the parameter.
+    double y;
+    /// The shape matrix of the ellipsoid of the parameter.
+    Tensor Q;
+    /// The center of the ellipsoid of the parameter, a column.
+    Tensor q;
+};
+
+/// The ellipsoid p W1 + (1 - p) W2 family of Kurzhanski and Varaiya for the ellipsoids
+/// {(x - q_i)' W_i (x - q_i) <= 1} (W_i (n, n) positive semidefinite, q_i (n, 1)) at the parameter
+/// p in [0, 1], and the derivative of its volume.
+Rootfnc priv_rootfnc(double p, const Tensor &W1, const Tensor &q1, const Tensor &W2,
+                     const Tensor &q2);
+
+/// The parameter p in [0, 1] of the family of priv_rootfnc that minimizes the volume: the zero of
+/// the derivative; where it has none (or is not finite at an end), the end of the larger
+/// determinant of W.
+double priv_comp_intersection_param(const Tensor &W1, const Tensor &q1, const Tensor &W2,
+                                    const Tensor &q2);
+
+/// The ellipsoid that is the intersection of E with the hyperplane {x | a'x = beta}, a of unit
+/// length: exact, empty if the hyperplane is farther than the tolerance of E.
+Ellipsoid priv_and_hyperplane(const Ellipsoid &E, const Tensor &a, double beta);
+
+/// An ellipsoid for the intersection of E with the halfspace {x | a'x <= beta}, a of unit length:
+/// side "outer" contains it, "inner" lies in it; E itself if the halfspace holds it, empty if the
+/// halfspace misses it by more than the tolerance of E, a point if it only touches.
+Ellipsoid priv_and_halfspace(const Ellipsoid &E, const Tensor &a, double beta,
+                             const std::string &side);
+
+/// An ellipsoid that contains the intersection of two ellipsoids, at least one of them
+/// full-dimensional, of the smallest volume in the family of Kurzhanski and Varaiya.
+Ellipsoid priv_and_ellipsoid_oa(const Ellipsoid &E1, const Ellipsoid &E2);
+
+/// The signed distance (|beta - a'q| - sqrt(a' Q a)) / |a| of the ellipsoid from the hyperplane
+/// {y | a'y = beta}, negative if they meet.
+double priv_distance_hyperplane(const Ellipsoid &E, const Tensor &a, double beta);
+
+/// The least value of (x - q2)' Q2^+ (x - q2) - 1 over the points x of E1 (the measure of E1 as
+/// a set of points against E2); a direction in which Q2 is degenerate counts 1 / tol.
+double priv_distance_ellipsoid(const Ellipsoid &E1, const Ellipsoid &E2);
+
+/// The least value of (x - q)' Q^+ (x - q) - 1 over the points x of the polytope P of dimension n;
+/// a direction in which Q is degenerate counts 1 / tol.
+double priv_distance_polytope(const Ellipsoid &E, const Polytope &P);
+
+/// The maximum of |Theta b + theta|^2 over the unit ball |b| <= 1, the squared scaling that makes
+/// the ellipsoid E1 hold E2 (generators of E2 (n, m), offset (n)); E1 full-dimensional or the
+/// offset in its range.
+double priv_contains_ellipsoid_scaling(const Ellipsoid &E1, const Ellipsoid &E2);
 
 } // namespace cora::sets
 

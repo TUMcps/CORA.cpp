@@ -5,8 +5,10 @@
 // signs of the generators, longest first, that cuts a branch when no completion can exceed 1 + tol.
 // An unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only
 // points within tol of it, an empty one only the empty set. A contained set that is a point is
-// compared with the tolerance (docs/cora-differences.md). An ellipsoid is contained only if it is a
-// point or empty, else Error::not_supported. Not a batch.
+// compared with the tolerance (docs/cora-differences.md). Another ellipsoid is contained if the
+// greatest squared scaling of it against this one, a convex quadratic over a ball solved by its
+// secular equation, is at most 1 + tol; it is not contained if it reaches out of the affine hull
+// of a degenerate ellipsoid. Not a batch.
 //
 // Syntax:
 //           m = E.contains(p);
@@ -42,11 +44,14 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
 // CORA: contSet/@ellipsoid/contains_.m
+// CORA: contSet/@ellipsoid/private/priv_containsPoint.m
+// CORA: contSet/@ellipsoid/private/priv_venumZonotope.m
+// CORA: contSet/@ellipsoid/private/priv_containsEllipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -124,8 +129,9 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
     std::vector<double> norms = aux_norms(E, all);
     std::vector<int64_t> order(norms.size());
     std::iota(order.begin(), order.end(), 0);
-    std::stable_sort(order.begin(), order.end(),
-                     [&](int64_t a, int64_t b) { return norms[a] > norms[b]; });
+    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
+        return norms[a] > norms[b] || (norms[a] == norms[b] && a < b);
+    });
     const double total = std::accumulate(norms.begin(), norms.end(), 0.0);
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
 }
@@ -242,6 +248,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 
 // ===========================================  MAIN  =========================================== //
 
+
 // Entries -----------------------------------------------------------------------------------------
 
 Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
@@ -331,9 +338,8 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     if (s_point) {
         return aux_contains_points(*this, c, tol);
     }
-    // 7. an ellipsoid in an ellipsoid needs an SDP
-    CORA_FAIL(Error::not_supported,
-              "an ellipsoid in an ellipsoid is decided by an SDP, which is not available");
+    // 7. an ellipsoid in an ellipsoid: the greatest squared scaling of E2 against E1 is at most 1
+    return priv_contains_ellipsoid_scaling(*this, S) <= 1.0 + tol;
 }
 
 Mask Ellipsoid::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {

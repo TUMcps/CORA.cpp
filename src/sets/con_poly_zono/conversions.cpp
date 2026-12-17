@@ -1,12 +1,13 @@
 // conversions - the constructors of a constrained polynomial zonotope from another set
 //
-// A zonotope, a polynomial zonotope, a constrained zonotope, an interval and a list of Taylor
-// models forward to the member that computes the set.
+// A zonotope, a polynomial zonotope, a constrained zonotope, an ellipsoid, an interval and a list
+// of Taylor models forward to the member that computes the set.
 //
 // Syntax:
 //           ConPolyZono cPZ(Z);
 //           ConPolyZono cPZ(poly);
 //           ConPolyZono cPZ(cz);
+//           ConPolyZono cPZ(E);
 //           ConPolyZono cPZ(I);
 //           ConPolyZono cPZ(T);
 //
@@ -14,6 +15,7 @@
 //           Z - a zonotope of dimension n, not a batch
 //           poly - a polynomial zonotope of dimension n
 //           cz - a constrained zonotope of dimension n, not a batch
+//           E - an ellipsoid of dimension n, not a batch
 //           I - an interval of dimension n, not empty and not an interval matrix
 //           T - the Taylor models of the n coordinates, a list (Error::wrong_value if empty)
 //
@@ -35,6 +37,7 @@
 
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/taylm/taylm.h"
@@ -52,6 +55,8 @@ ConPolyZono::ConPolyZono(const Zonotope &Z) : ConPolyZono(Z.con_poly_zono()) {}
 ConPolyZono::ConPolyZono(const PolyZonotope &poly) : ConPolyZono(poly.con_poly_zono()) {}
 
 ConPolyZono::ConPolyZono(const ConZonotope &cz) : ConPolyZono(cz.con_poly_zono()) {}
+
+ConPolyZono::ConPolyZono(const Ellipsoid &E) : ConPolyZono(E.con_poly_zono()) {}
 
 ConPolyZono::ConPolyZono(const Interval &I) : ConPolyZono(I.con_poly_zono()) {}
 

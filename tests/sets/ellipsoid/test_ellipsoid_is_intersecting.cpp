@@ -54,8 +54,9 @@ void intersecting_known(const std::string &b) {
           b + ": a point outside");
     check(!E.is_intersecting(Ellipsoid::empty(2)) && !Ellipsoid::empty(2).is_intersecting(E),
           b + ": empty");
-    check(test::raises([&] { E.is_intersecting(E); }, Error::not_supported),
-          b + ": two proper ones");
+    check(E.is_intersecting(E) && E.is_intersecting(Ellipsoid(vec({1.0, 0.5}), Tensor::eye(2))) &&
+              !E.is_intersecting(Ellipsoid(vec({9.0, 0.0}), Tensor::eye(2))),
+          b + ": two proper ones: the distance decides");
     check(is_intersecting(E, point) && is_intersecting(point, E), b + ": registry");
 }
 
