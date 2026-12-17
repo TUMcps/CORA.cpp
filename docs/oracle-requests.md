@@ -1180,3 +1180,58 @@ generators as the closed-form step does and is compared through `test_lean_linea
 A group of polynomial-zonotope columns that sums to zero is kept by CORA's constructor and the
 oracle's, and dropped by CORA.cpp's (`docs/cora-differences.md`); `test_lean_poly_zonotope_exponents`
 compares it after `compact`.
+
+## Symbolic expressions (PR "cert-batch7", part of #602)
+
+Needs an oracle tag that includes the CORALean MR of this batch (`global.expr`).
+
+| op | tested | against |
+|---|---|---|
+| `global.expr` | bit for bit, `nearest` | `ExprData.plusFloat`, `minusFloat`, `timesFloat`, `rdivideFloat`, `negFloat`, `powIntFloat`, `powRealFloat` (the folding constructors of `operators.cpp`, `plus.cpp`, `times.cpp`, `rdivide.cpp`, `pow.cpp`, `expr.cpp`, `basic.cpp`) and `diffFloat` (`diff.cpp`): every tree and every error; `evalFloat`, `evalMatrixFloat` (`Evaluator<Tensor>`, `priv_apply`, `priv_power`, `eval`, `eval_tensor`, `eval_matrix`, `variable_columns`) and `encloseFloat`, `encloseNonzeroFloat` (`Evaluator<Range>`, `priv_div`, `priv_pow`, `priv_rpow`, `priv_trig`, `priv_tan`, `priv_has_peak`; `square` of a range against the range of `x^2`) on the fields, Jacobians and Hessians of nonlinear systems (`test_lean_expr`) |
+
+The oracle refuses the machine's `std::pow` (a real power other than 1/2, at a point or over a box)
+and `std::atanh`; those values are not compared, and every other value is. A zero is compared up to
+its sign and a NaN up to its payload: the wire's scalars carry neither. `to_json` and `to_string`
+print an expression and are not compared.
+
+### The normalization and first compaction of a polytope's rows
+
+Needs the same oracle tag (`polytope.compactRows`).
+
+| op | tested | against |
+|---|---|---|
+| `polytope.compactRows` | bit for bit, `nearest` | `HalfspaceRows.normalizeOffsetsFloat`, `normalizeRowsFloat`, `equalityToInequalityFloat`, `compactZerosFloat`, `compactToEqualityFloat` (`priv_normalize_offsets`, `priv_normalize_rows`, `priv_equality_to_inequality`, `priv_compact_zeros`, `priv_compact_to_equality` of `priv_compact.cpp`) on seeded rows with zero rows, opposite pairs and equalities, at two tolerances (`test_lean_polytope_compact_rows`) |
+
+A zero is compared up to its sign. The relative branch of `within_tol` never decides here: every
+test compares with 0.
+
+### The sets of a partitioned state
+
+Needs the same oracle tag (`zonotope.encloseCut`).
+
+| op | tested | against |
+|---|---|---|
+| `zonotope.encloseCut` | bit for bit, `nearest` | `Zonotope.encloseCut`: `Zonotope::enclose` in its generator order (`zonotope.enclose` is CORALean's sound `linComb`, in another order) |
+| `zonotope.project`, `cartProd`, `mtimes`, `mtimesInterval`, `plus`, `origin`, `encloseCut` | bit for bit, `nearest` | called in `priv_block.cpp`'s order (the own block first): `priv_decompose`, `priv_recompose`, `priv_block_mtimes`, `priv_block_plus`, `priv_block_enclose`, `priv_block_origin` (`test_lean_block_ops`) |
+
+### The derivatives of nonlinear systems
+
+Needs the same oracle tag (`global.expr` with `system`).
+
+| op | tested | against |
+|---|---|---|
+| `global.expr` with `system` | bit for bit, `nearest` | `ExprData.systemDerivativesFloat`, `thirdDerivativesFloat` (`NonlinearSys`: the constructor's Jacobian and Hessian, the third derivatives on first use) and `jacobianFloat`, `secondDerivativesFloat` (`NonlinDASys`), evaluated by `dynamics` (one point and a batch), `jacobian`, `hessian`, `enclosure`, `hessian_enclosure`, `third_order_enclosure`, and for the DAE `dynamics`, `constraints`, `jacobian`, `hessian_enclosure` (`test_lean_system_derivatives`) |
+
+No system of the test raises while differentiating, so the order of the errors is not exercised.
+
+### Trajectories
+
+Needs the same oracle tag (`global.trajectory`).
+
+| op | tested | against |
+|---|---|---|
+| `global.trajectory` | bit for bit, `nearest` | `TrajectoryFloat.lean`: the constructor (time points, sampling time, constant steps, counts, checks), `from_points`, `points_at`, `initial_state`, `data_points` (finite differences), `uniform_time_step` (linear interpolation) and `concat` (NaN padding) (`test_lean_trajectory`) |
+
+Whether an operation raises is compared, not its message. The constructor's checks of the array
+shapes are not modelled: no request breaks them. A NaN agrees up to its payload. `display` and
+`operator<<` print and are not compared. The hybrid locations are not part of the model.

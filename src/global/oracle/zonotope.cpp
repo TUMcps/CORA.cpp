@@ -174,6 +174,9 @@ Zonotope Zonotope::convex_hull(const Zonotope &Z2) const {
 Zonotope Zonotope::enclose(const Zonotope &Z2) const {
     return aux_set("zonotope.enclose", {{"Z", *this}, {"Z2", Z2}});
 }
+Zonotope Zonotope::enclose_cut(const Zonotope &Z2) const {
+    return aux_set("zonotope.encloseCut", {{"Z", *this}, {"Z2", Z2}});
+}
 Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
     return aux_set("zonotope.cartProd", {{"Z", *this}, {"Z2", Z2}});
 }
