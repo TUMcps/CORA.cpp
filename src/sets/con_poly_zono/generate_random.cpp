@@ -12,7 +12,7 @@
 //           S = ConPolyZono::generate_random(rng, n, nr_generators, nr_constraints);
 //           S = ConPolyZono::generate_random(rng, n, nr_generators, nr_constraints, nr_factors);
 //           S = ConPolyZono::generate_random(rng, n, nr_generators, nr_constraints, nr_factors,
-//                                            nr_ind_generators);
+//             nr_ind_generators);
 //
 // Inputs:
 //           rng - the random number generator
