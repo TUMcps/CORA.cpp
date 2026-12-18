@@ -21,6 +21,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contDynamics/@linearSys/identify.m
+// CORA: contDynamics/@linearSys/private/priv_identifyDMD.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyDMD.m
 
 #pragma once

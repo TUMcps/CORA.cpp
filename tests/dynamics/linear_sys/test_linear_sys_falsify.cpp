@@ -1,0 +1,258 @@
+// test_linear_sys_falsify - linearSys falsify: violations found by linear programs
+//
+// CORA's example: x' = A x + u with a rotating, stable A, the initial set [9.9, 10.1]^2 and the
+// input set [-1, 0]^2 on [0, 1]. An unsafe box around a reachable state is falsified, one far away
+// is not, with the robustness of the nearest reachable output; the run returned, simulated on its
+// own, has that robustness, and no sampled initial state and input does better (the optimum is
+// global); a finer input grid is never worse; a safe set that is too small is falsified, one
+// that holds everything is not; a window that holds no grid point gets its centre; the output
+// y = C x is checked; wrong calls are refused.
+
+// Authors:       Claude Sonnet 5.5
+// Written:       17-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSys/falsify.m
+// PROPERTY: contDynamics/@linearSys/falsify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/set.h"
+#include "cora/specification/specification.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The system of CORA's test with B = I, and its problem.
+LinearSys rotation() { return LinearSys(Tensor({{-0.7, -2.0}, {2.0, -0.7}}), Tensor::eye(2)); }
+
+FalsifyProblem problem() {
+    FalsifyProblem p;
+    p.initial_set = Set(Interval(test::vec({9.9, 9.9}), test::vec({10.1, 10.1})));
+    p.input_set = Set(Interval(test::vec({-1.0, -1.0}), test::vec({0.0, 0.0})));
+    p.t_final = 1.0;
+    return p;
+}
+
+/// The state of the system at t after the run: the input pieces from the start times tu.
+std::vector<double> flow(const LinearSys &sys, const FalsifyRun &run, double t) {
+    const Tensor &A = sys.A(), &B = *sys.B();
+    std::vector<double> x = run.x0.data();
+    const std::vector<double> tu = run.tu.data(), u = run.u.data();
+    const auto n = int64_t(x.size());
+    for (size_t i = 0; i < tu.size(); ++i) {
+        const double a = tu[i], b = i + 1 < tu.size() ? std::min(tu[i + 1], t) : t;
+        if (b <= a) {
+            continue;
+        }
+        const Tensor M = Tensor::concat({Tensor::concat({A, B}, -1), A.zeros_like({2, 4})}, -2);
+        // x' = A x + B u over [a, b], the input constant
+        std::vector<double> uvec(u.begin() + std::ptrdiff_t(i) * 2,
+                                 u.begin() + std::ptrdiff_t(i + 1) * 2);
+        const Tensor aug = Tensor::from_data({x[0], x[1], uvec[0], uvec[1]}, {4, 1});
+        const Tensor E = (M * (b - a)).expm().matmul(aug);
+        const std::vector<double> e = E.data();
+        x = {e[0], e[1]};
+        (void)n;
+    }
+    return x;
+}
+
+/// The robustness of a point to an unsafe box: the largest signed distance over the rows.
+double box_robustness(const std::vector<double> &x, const std::vector<double> &lo,
+                      const std::vector<double> &hi) {
+    double r = -1e300;
+    for (size_t i = 0; i < x.size(); ++i) {
+        r = std::max({r, x[i] - hi[i], lo[i] - x[i]});
+    }
+    return r;
+}
+
+/// The input pieces drawn from the input set: N values in [-1, 0]^2.
+FalsifyRun random_run(Rng &rng, int64_t N) {
+    const std::vector<double> x0 = rng.uniform(2, 9.9, 10.1),
+                              w = rng.uniform(size_t(2 * N), -1.0, 0.0);
+    std::vector<double> tu;
+    tu.reserve(size_t(N));
+    for (int64_t i = 0; i < N; ++i) {
+        tu.push_back(double(i) / double(N));
+    }
+    return {Tensor::from_data(x0, {2}), Tensor::from_data(w, {N, 2}), Tensor::from_data(tu, {N})};
+}
+
+/// A reachable state is falsified by an unsafe box around it, a far box is not.
+void unsafe_box(const std::string &b) {
+    const LinearSys sys = rotation();
+    FalsifyProblem p = problem();
+    FalsifyOptions o;
+    o.n_const_inp = 4;
+    // the state of the start (10, 10) with the input -0.5 on all of [0, 1]
+    FalsifyRun mid;
+    mid.x0 = test::vec({10.0, 10.0});
+    mid.u = Tensor({{-0.5, -0.5}});
+    mid.tu = test::vec({0.0});
+    const std::vector<double> y = flow(sys, mid, 1.0);
+    const Interval around(test::vec({y[0] - 0.3, y[1] - 0.3}), test::vec({y[0] + 0.3, y[1] + 0.3}));
+    const Specification hit = Specification::unsafe_set(Set(around)).with_time(1.0, 1.0);
+    const FalsifyResult r = falsify(sys, p, {hit}, o);
+    check(r.falsified && r.robustness < 0, b + ": a box around a reachable state is hit");
+    // the run, simulated on its own, has the robustness
+    const std::vector<double> end = flow(sys, r.run, 1.0);
+    check(std::abs(box_robustness(end, {y[0] - 0.3, y[1] - 0.3}, {y[0] + 0.3, y[1] + 0.3}) -
+                   r.robustness) < 1e-6,
+          b + ": the run has the robustness of the optimum");
+    // a far box is not hit, and the robustness is the least over the runs
+    const Interval far(test::vec({100.0, 100.0}), test::vec({101.0, 101.0}));
+    const Specification miss = Specification::unsafe_set(Set(far)).with_time(1.0, 1.0);
+    const FalsifyResult s = falsify(sys, p, {miss}, o);
+    check(!s.falsified && s.robustness > 0, b + ": a far box is not hit");
+    Rng rng(4);
+    double least = 1e300;
+    for (int i = 0; i < 300; ++i) {
+        least = std::min(least, box_robustness(flow(sys, random_run(rng, 4), 1.0), {100.0, 100.0},
+                                               {101.0, 101.0}));
+    }
+    check(least >= s.robustness - 1e-6, b + ": no sampled run is below the optimum " +
+                                            std::to_string(s.robustness) + " (" +
+                                            std::to_string(least) + ")");
+    check(std::abs(box_robustness(flow(sys, s.run, 1.0), {100.0, 100.0}, {101.0, 101.0}) -
+                   s.robustness) < 1e-6,
+          b + ": the run attains the optimum");
+    // a finer grid of input intervals is never worse
+    o.n_const_inp = 8;
+    check(falsify(sys, p, {miss}, o).robustness <= s.robustness + 1e-9,
+          b + ": a finer input grid is not worse");
+}
+
+/// A safe set that holds everything is not falsified, a small one is; a window without a grid
+/// point.
+void safe_box_and_windows(const std::string &b) {
+    const LinearSys sys = rotation();
+    const FalsifyProblem p = problem();
+    FalsifyOptions o;
+    o.n_const_inp = 4;
+    const Interval big(test::vec({-50.0, -50.0}), test::vec({50.0, 50.0}));
+    const FalsifyResult safe = falsify(sys, p, {Specification::safe_set(Set(big))}, o);
+    check(!safe.falsified && safe.robustness > 0, b + ": a big safe set holds everything");
+    const Interval small(test::vec({-0.1, -0.1}), test::vec({0.1, 0.1}));
+    const FalsifyResult unsafe = falsify(sys, p, {Specification::safe_set(Set(small))}, o);
+    check(unsafe.falsified, b + ": a small safe set is left");
+    // a window that holds no grid point of the five intervals gets its centre
+    const Specification narrow = Specification::unsafe_set(Set(small)).with_time(0.31, 0.33);
+    FalsifyOptions five;
+    five.n_const_inp = 5;
+    const FalsifyResult w = falsify(sys, p, {narrow}, five);
+    check(w.robustness < 1e300 && w.robustness > 0, b + ": a window without a grid point");
+    const std::vector<double> at = flow(sys, w.run, 0.32);
+    check(std::abs(box_robustness(at, {-0.1, -0.1}, {0.1, 0.1}) - w.robustness) < 1e-6,
+          b + ": the run has the robustness at the centre of the window");
+}
+
+/// The refinement from five intervals converges and stops.
+void refinement(const std::string &b) {
+    const LinearSys sys = rotation();
+    const FalsifyProblem p = problem();
+    const Interval far(test::vec({100.0, 100.0}), test::vec({101.0, 101.0}));
+    FalsifyOptions o;
+    o.max_time = 5;
+    const FalsifyResult r = falsify(sys, p, {Specification::unsafe_set(Set(far))}, o);
+    check(!r.falsified && r.n_const_inp >= 10, b + ": the grid was refined");
+}
+
+/// The output y = C x is checked.
+void output_matrix(const std::string &b) {
+    const LinearSys sys(Tensor({{-0.7, -2.0}, {2.0, -0.7}}), Tensor::eye(2), Tensor({{1.0, 0.0}}));
+    const FalsifyProblem p = problem();
+    FalsifyOptions o;
+    o.n_const_inp = 4;
+    const Interval y1(test::vec({-100.0}), test::vec({100.0}));
+    check(!falsify(sys, p, {Specification::safe_set(Set(y1))}, o).falsified,
+          b + ": a one-dimensional output within bounds");
+    const Interval narrow(test::vec({-0.01}), test::vec({0.01}));
+    check(falsify(sys, p, {Specification::safe_set(Set(narrow))}, o).falsified,
+          b + ": a one-dimensional output outside bounds");
+    check(test::raises(
+              [&] {
+                  falsify(sys, p,
+                          {Specification::safe_set(
+                              Set(Interval(test::vec({0.0, 0.0}), test::vec({1.0, 1.0}))))},
+                          o);
+              },
+              Error::dimension_mismatch),
+          b + ": a specification of the state's dimension is refused for a 1-D output");
+}
+
+/// Wrong calls are refused.
+void refusals(const std::string &b) {
+    // a system, a problem and an unsafe box
+    const LinearSys sys = rotation();
+    FalsifyProblem p = problem();
+    const Specification spec =
+        Specification::unsafe_set(Set(Interval(test::vec({0.0, 0.0}), test::vec({1.0, 1.0}))));
+    // no initial set, no horizon, another algorithm, a custom specification
+    FalsifyProblem none = p;
+    none.initial_set.reset();
+    check(test::raises([&] { falsify(sys, none, {spec}); }, Error::wrong_value),
+          b + ": no initial set");
+    FalsifyProblem flat = p;
+    flat.t_final = 0.0;
+    check(test::raises([&] { falsify(sys, flat, {spec}); }, Error::wrong_value),
+          b + ": no horizon");
+    FalsifyOptions multi;
+    multi.algorithm = "multi_opt";
+    check(test::raises([&] { falsify(sys, p, {spec}, multi); }, Error::not_supported),
+          b + ": another algorithm");
+    check(
+        test::raises(
+            [&] { falsify(sys, p, {Specification::custom([](const ContSet &) { return true; })}); },
+            Error::not_supported),
+        b + ": a custom specification");
+    // with the checks off the grid is solved as given
+    ChecksScope off(false);
+    FalsifyOptions o;
+    o.n_const_inp = 2;
+    check(falsify(sys, p, {spec}, o).n_const_inp == 2, b + ": the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        unsafe_box(b);
+        safe_box_and_windows(b);
+        refinement(b);
+        output_matrix(b);
+        refusals(b);
+    });
+    return test::finish("linear_sys falsify");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

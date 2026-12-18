@@ -35,6 +35,8 @@ from .._cora import (
     DiscDynamics,
     Dynamics,
     Falsification,
+    FalsifyResult,
+    FalsifyRun,
     GeneralOutputModel,
     HomogeneousSolution,
     HybridAutomaton,
@@ -69,6 +71,7 @@ from .._cora import (
     Transition,
     VerifyResult,
     create_test_suite,
+    krylov_subspace,
     mat_exp,
 )
 from .._home import adopt
@@ -109,6 +112,8 @@ __all__ = [
     "DiscDynamics",
     "Dynamics",
     "Falsification",
+    "FalsifyResult",
+    "FalsifyRun",
     "GeneralOutputModel",
     "HomogeneousSolution",
     "HybridAutomaton",
@@ -144,6 +149,7 @@ __all__ = [
     "Transition",
     "VerifyResult",
     "create_test_suite",
+    "krylov_subspace",
     "mat_exp",
     "register_algorithm",
 ]

@@ -14,19 +14,42 @@
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "global/python/bindings/bindings.h"
 
+#include <optional>
+
 using namespace cora;
 using namespace cora::python;
 using namespace cora::dynamics;
 
 // NOLINTBEGIN(backend,clones): .def rows repeat
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// ContDynamics `dynamics` for Python: the field at the points x (and the inputs u).
+auto aux_dynamics(const ContDynamics &sys, const py::object &x, const py::object &u) {
+    const std::optional<Tensor> input =
+        u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "the input"));
+    return values(sys.dynamics(point_of(x, "the states"), input));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_dynamics(py::module_ &m) {
     py::class_<Dynamics> dynamics(m, "Dynamics", docs::Dynamics);
-    py::class_<ContDynamics, Dynamics> cont(m, "ContDynamics", docs::ContDynamics);
-    py::class_<DiscDynamics, Dynamics> disc(m, "DiscDynamics", docs::DiscDynamics);
+    {
+        py::class_<ContDynamics, Dynamics> cls(m, "ContDynamics", docs::ContDynamics);
+        cls.def("dynamics", &aux_dynamics, py::arg("x"), py::arg("u") = py::none(),
+                docs::ContDynamics_dynamics);
+    }
+    {
+        py::class_<DiscDynamics, Dynamics> cls(m, "DiscDynamics", docs::DiscDynamics);
+        cls.def_property_readonly("time_step", &DiscDynamics::time_step,
+                                  docs::DiscDynamics_time_step);
+    }
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -36,7 +59,6 @@ void bind_dynamics(py::module_ &m) {
         .def_property_readonly("input_dim", &Dynamics::input_dim, docs::Dynamics_input_dim)
         .def_property_readonly("output_dim", &Dynamics::output_dim, docs::Dynamics_output_dim);
     def_display(dynamics);
-    disc.def_property_readonly("time_step", &DiscDynamics::time_step, docs::DiscDynamics_time_step);
 }
 
 // NOLINTEND(backend,clones)
