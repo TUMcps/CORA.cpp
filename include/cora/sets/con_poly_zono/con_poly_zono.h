@@ -269,6 +269,11 @@ class ConPolyZono : public ContSet {
     /// ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.
     ConPolyZono reduce(int order = 1) const;
 
+    /// A set with fewer constraints that contains this one: constraints are solved for a monomial
+    /// and substituted into the states; exactly while one is possible (no number), or until nr_con
+    /// remain.
+    ConPolyZono reduce_constraints(const std::optional<int64_t> &nr_con = std::nullopt) const;
+
     /// Whether the set is a point (type "point": no generator in either block) or empty (type
     /// "emptySet": only the row 0 = 1 of no monomial is recognized); other types are not supported.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
@@ -288,6 +293,22 @@ class ConPolyZono : public ContSet {
     /// The halves along the factor of the largest summed squared length; a set without factors
     /// twice.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
+
+    /// A set that contains the union of this set and S, a constrained polynomial zonotope or a set
+    /// that converts to one.
+    ConPolyZono unite(const ConPolyZono &S) const;
+
+    /// The union with a polynomial zonotope.
+    ConPolyZono unite(const PolyZonotope &S) const;
+
+    /// The union with a zonotope.
+    ConPolyZono unite(const Zonotope &S) const;
+
+    /// The union with a constrained zonotope.
+    ConPolyZono unite(const ConZonotope &S) const;
+
+    /// The union with an interval.
+    ConPolyZono unite(const Interval &S) const;
 
   protected:
     // Implementation of ContSet -------------------------------------------------------------------

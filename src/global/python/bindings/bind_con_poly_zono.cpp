@@ -116,6 +116,23 @@ auto aux_EC(const ConPolyZono &S) {
     return exponents_to_python(S.constraint_exponents(), int64_t(S.ids().size()));
 }
 
+/// ConPolyZono `unite` for Python: with a constrained polynomial zonotope or a set that converts.
+auto aux_unite(const ConPolyZono &S, const py::object &other) {
+    if (py::isinstance<PolyZonotope>(other)) {
+        return S.unite(py::cast<PolyZonotope>(other));
+    }
+    if (py::isinstance<Zonotope>(other)) {
+        return S.unite(py::cast<Zonotope>(other));
+    }
+    if (py::isinstance<ConZonotope>(other)) {
+        return S.unite(py::cast<ConZonotope>(other));
+    }
+    if (py::isinstance<Interval>(other)) {
+        return S.unite(py::cast<Interval>(other));
+    }
+    return S.unite(py::cast<ConPolyZono>(other));
+}
+
 /// ConPolyZono `enclose` for Python: with a matrix and a zonotope or an interval.
 auto aux_enclose_map(const ConPolyZono &S, const py::object &M, const py::object &other) {
     return py::isinstance<Zonotope>(other)
@@ -281,6 +298,8 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("reduce", &ConPolyZono::reduce, py::arg("order") = 1, docs::ConPolyZono_reduce)
         .def("representsa", &ConPolyZono::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::ConPolyZono_representsa)
+        .def("reduce_constraints", &ConPolyZono::reduce_constraints, py::arg("nr_con") = py::none(),
+             docs::ConPolyZono_reduce_constraints)
         .def("rescale", &ConPolyZono::rescale, py::arg("method") = "forwardBackward",
              docs::ConPolyZono_rescale)
         .def("split", &ConPolyZono::split, py::arg("dim"), py::arg("I") = py::none(),
@@ -288,7 +307,8 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("split_dep_factor", &ConPolyZono::split_dep_factor, py::arg("id"),
              docs::ConPolyZono_split_dep_factor)
         .def("split_longest_gen", &ConPolyZono::split_longest_gen,
-             docs::ConPolyZono_split_longest_gen);
+             docs::ConPolyZono_split_longest_gen)
+        .def("unite", &aux_unite, py::arg("S"), docs::ConPolyZono_unite_ConPolyZono);
 }
 
 // NOLINTEND(backend,clones)

@@ -191,6 +191,11 @@ auto aux_quad_map(const PolyZonotope &P, const std::vector<py::object> &Q) {
     return P.quad_map(matrices);
 }
 
+/// PolyZonotope `relax_exponents_graph` for Python.
+auto aux_relax_exponents_graph(const PolyZonotope &P, int64_t eta) {
+    return matrix(P.relax_exponents_graph(eta));
+}
+
 /// PolyZonotope `replace_id` for Python.
 auto aux_replace_id(const PolyZonotope &P, const std::vector<int64_t> &old_ids,
                     const std::optional<std::vector<int64_t>> &new_ids) {
@@ -325,6 +330,7 @@ void bind_poly_zonotope(py::module_ &m) {
              docs::PolyZonotope_hessian_handle)
         .def("is_intersecting", &aux_is_intersecting, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::PolyZonotope_is_intersecting_Polytope_string_Tol)
+        .def("is_polytope", &PolyZonotope::is_polytope, docs::PolyZonotope_is_polytope)
         .def("isequal", &aux_isequal, py::arg("S"), py::arg("tol") = py::none(),
              docs::PolyZonotope_isequal_PolyZonotope_Tol)
         .def("jacobian", &PolyZonotope::jacobian, py::arg("id") = py::none(),
@@ -355,6 +361,10 @@ void bind_poly_zonotope(py::module_ &m) {
              docs::PolyZonotope_polynomial_map)
         .def("quad_map", &aux_quad_map, py::arg("Q"), docs::PolyZonotope_quad_map)
         .def("reduce", &PolyZonotope::reduce, py::arg("order") = 1, docs::PolyZonotope_reduce)
+        .def("relax_exponents", &PolyZonotope::relax_exponents, py::arg("eta") = 1,
+             docs::PolyZonotope_relax_exponents)
+        .def("relax_exponents_graph", &aux_relax_exponents_graph, py::arg("eta") = 1,
+             docs::PolyZonotope_relax_exponents_graph)
         .def("replace_id", &aux_replace_id, py::arg("id_old"), py::arg("id_new") = py::none(),
              docs::PolyZonotope_replace_id_vectorint64t_vectorint64t)
         .def("representsa", &PolyZonotope::representsa, py::arg("type"),

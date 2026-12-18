@@ -8,6 +8,7 @@
 //           Tensor R = priv_block_rows(A, B);
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
 //           std::vector<Tensor> V = priv_constrained_plane_pieces(set);
+//           ConPolyZono C = priv_compact_all(S, tol);
 //
 // See also: con_poly_zono.h
 
@@ -60,6 +61,10 @@ std::optional<Interval> priv_contract_poly(const Tensor &A, const Tensor &b, con
 /// Raises Error::wrong_value unless method is "all", "extend" or "linearize" and contraction
 /// is a contractor of rescale or "none".
 void priv_check_enclosure_methods(const std::string &method, const std::string &contraction);
+
+/// The set with the independent generators of norm below tol dropped, equal exponents merged, zero
+/// generators dropped, constants moved to the center and to b, and unread factors removed.
+ConPolyZono priv_compact_all(const ConPolyZono &S, double tol);
 
 /// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero computed as -0 is
 /// compared as +0.

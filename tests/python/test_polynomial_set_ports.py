@@ -27,6 +27,10 @@ grid_points and isnan; PolyZonotope hausdorff_distance; StlInterval of an interv
 # CORA: contSet/@conPolyZono/enclose.m
 # CORA: contSet/@conPolyZono/generateRandom.m
 # CORA: contSet/@zonoBundle/encloseTight.m
+# CORA: contSet/@polyZonotope/relaxExponents.m
+# CORA: contSet/@polyZonotope/isPolytope.m
+# CORA: contSet/@conPolyZono/reduceConstraints.m
+# CORA: contSet/@conPolyZono/or.m
 # CORA: contSet/@interval/dim.m
 # CORA: contSet/@interval/display.m
 # CORA: contSet/@interval/string.m
@@ -131,6 +135,61 @@ class Others(unittest.TestCase):
         bundle = cora.sets.ZonoBundle([square, square])
         tight = bundle.enclose_tight(bundle, [np.eye(2)])
         self.assertEqual(len(tight.zonotopes), 2)
+
+    def test_poly_zonotope_relax_exponents(self):
+        # CORA's example: two merges, one shift of the center, the graph of the merges
+        P = cora.sets.PolyZonotope(
+            np.array([1.0, 2]),
+            np.array([[1, 0], [2, 1], [-1, 3], [0.5, -2]]),
+            np.array([[0.1, 0.2]]),
+            np.array([[3, 1, 2, 4], [1, 1, 0, 0]]),
+            [1, 2],
+        )
+        np.testing.assert_allclose(P.relax_exponents().c, [0.9375, 2.25])
+        self.assertAlmostEqual(P.relax_exponents_graph()[0, 1], 0.384900179459751)
+
+    def test_poly_zonotope_is_polytope(self):
+        # the examples of CORA: one polytope, one curved set
+        E = np.array([[1, 0, 1], [0, 1, 1]])
+        G1 = np.array([[1.5, -0.5], [-0.5, -2], [-0.5, 0.5]])
+        G2 = np.array([[-0.5, 0.5], [-0.5, -2], [1.5, -0.5]])
+        c = np.array([-0.5, 0.0])
+        P1 = cora.sets.PolyZonotope(c, G1, np.zeros((0, 2)), E, [1, 2])
+        P2 = cora.sets.PolyZonotope(c, G2, np.zeros((0, 2)), E, [1, 2])
+        self.assertTrue(P1.is_polytope())
+        self.assertFalse(P2.is_polytope())
+
+    def test_con_poly_zono_reduce_constraints(self):
+        # the unit test of CORA: all constraints are removed by substitution
+        S = cora.sets.ConPolyZono(
+            np.zeros(2),
+            np.array([[1.0, 0], [0, 1], [1, 1], [-1, 1]]),
+            np.array([[1, 0, 1, 2], [0, 1, 1, 0], [0, 0, 1, 1]]),
+            np.array([[1, -0.5, 0.5]]),
+            np.array([0.5]),
+            np.array([[0, 1, 2], [1, 0, 0], [0, 1, 0]]),
+            np.zeros((0, 2)),
+            [1, 2, 3],
+        )
+        R = S.reduce_constraints(0)
+        np.testing.assert_allclose(R.c, [0.0, 0.5])
+        self.assertEqual(np.shape(R.A)[0], 0)
+
+    def test_con_poly_zono_unite(self):
+        # the union with a zonotope adds two factors and the constraint block
+        S = cora.sets.ConPolyZono(
+            np.array([1.0, -1]),
+            np.array([[0.5, 1], [1, -0.5]]),
+            np.eye(2, dtype=int),
+            np.array([[1.0, 1]]),
+            np.array([0.3]),
+            np.eye(2, dtype=int),
+            np.zeros((0, 2)),
+            [1, 2],
+        )
+        U = S.unite(cora.sets.Zonotope(np.array([2.0, 0]), np.eye(2)))
+        np.testing.assert_allclose(U.c, [1.5, -0.5])
+        self.assertEqual(len(U.id), 6)
 
     def test_poly_zonotope_hausdorff_distance(self):
         box = cora.sets.PolyZonotope(np.zeros(2), np.eye(2), np.zeros((0, 2)), [[1, 0], [0, 1]], [1, 2])
