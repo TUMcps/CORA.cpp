@@ -267,7 +267,9 @@ void bind_zono_bundle(py::module_ &m) {
         .def("split", py::overload_cast<int64_t>(&ZonoBundle::split, py::const_), py::arg("N"),
              docs::ZonoBundle_split_int64t)
         .def("unite", &aux_unite, py::arg("S"), docs::ZonoBundle_unite_ZonoBundle)
-        .def("volume", &ZonoBundle::volume, docs::ZonoBundle_volume);
+        .def(
+            "volume", [](const ZonoBundle &Z, const std::string &, int) { return Z.volume(); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::ZonoBundle_volume);
 }
 
 // NOLINTEND(backend,clones)
