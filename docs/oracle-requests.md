@@ -1345,13 +1345,13 @@ test; until then the tests compare by containment of sampled points and CORA's p
 | `ellipsoid/lplus`, `lminkDiff`, `plus`, `minkDiff` with directions | the support-matched sum and difference along a direction (`vecalign` as CORA's reflector product) | `test_ellipsoid_lplus`, `test_ellipsoid_lmink_diff` |
 | `ellipsoid/priv_boundary` | the points of the equal-area partition of the sphere | `test_ellipsoid_boundary`, `test_eq_point_set` |
 
-The four conversions of an ellipsoid have a CORALean definition and are oracle debt: `ellipsoid/levelSet`
-(`Ellipsoid.levelSet`, exact: the request gives `E` and the reply the quadratic form), `ellipsoid/conPolyZono`
-(`Ellipsoid.conPolyZono`, Conversion/Float/Operations/Ellipsoid_to_ConPolyZono), `ellipsoid/polyZonotope`
-(`Ellipsoid.polyZonotope`, bound; CORALean's takes the scale `s` of the factor, CORA.cpp's Taylor models are
-those of CORA) and `ellipsoid/polygon` (`Ellipsoid.polygon`, float: the caller proposes the support directions
-and the definition keeps the certified vertices). Their CORA.cpp tests are `test_ellipsoid_level_set`,
-`test_ellipsoid_con_poly_zono`, `test_ellipsoid_poly_zonotope` and `test_ellipsoid_polygon`.
+Two conversions of an ellipsoid are certified in CORA.cpp's order by `test_lean_ellipsoid_conversions`:
+`ellipsoid/conPolyZono` (`Ellipsoid.conPolyZonoCora`) and `ellipsoid/polyZonotope` (`Ellipsoid.polyZonotopeCora`),
+both from the backend's `svd` of `Q` as an input. Two stay oracle debt: `ellipsoid/levelSet` (CORALean's
+`Ellipsoid.levelSet` is exact, CORA.cpp's form needs the backend's inverse of `Q` and is an expression, which
+the oracle does not compare) and `ellipsoid/polygon` (`Ellipsoid.polygon`, float; CORA.cpp's builds `Polygon(V)`
+from the equal-area points of `boundary`, and neither `Polygon(V)` nor `eq_point_set` has a definition in
+CORA.cpp's order). Their CORA.cpp tests are `test_ellipsoid_level_set` and `test_ellipsoid_polygon`.
 
 ## Polygons, zonotope bundles and intervals (PR "polyzono-port", part of #621)
 

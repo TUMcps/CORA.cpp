@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -35,6 +35,7 @@
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
@@ -66,6 +67,10 @@ class ConPolyZono {
     /// The set of the Taylor models, one per coordinate (`taylm.conPolyZono`): their polynomial
     /// zonotope without rows.
     static ConPolyZono from_taylm(const std::vector<Taylm> &T);
+
+    /// The set of an ellipsoid (`ellipsoid.conPolyZono`), from CORA.cpp's decomposition of its
+    /// shape matrix.
+    static ConPolyZono from_ellipsoid(const cora::sets::Ellipsoid &E);
 
     /// The set {0} and the empty set of n dimensions.
     static ConPolyZono origin(int64_t n);

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -24,16 +24,19 @@
 #include "cora/global/error.h"
 #include "cora/global/json.h"
 #include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/poly_level_set/poly_level_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zonotope/zonotope.h"
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -126,6 +129,14 @@ ConPolyZono ConPolyZono::from_taylm(const std::vector<Taylm> &T) {
         list.push(t.to_json());
     }
     return of_reply(ask("taylm.conPolyZono", {{"T", Wire(std::move(list), cora::lean::dtype())}}));
+}
+
+ConPolyZono ConPolyZono::from_ellipsoid(const cora::sets::Ellipsoid &E) {
+    // 1. the decomposition Q = U diag(s) U' of CORA.cpp's backend
+    const std::array<cora::Tensor, 3> usv = E.Q().svd();
+    // 2. the oracle's set from it
+    return of_reply(ask("ellipsoid.conPolyZono",
+                        {{"E", Ellipsoid(E)}, {"U", Tensor(usv[0])}, {"s", Tensor(usv[1])}}));
 }
 
 ConPolyZono ConPolyZono::origin(int64_t n) {
