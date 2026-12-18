@@ -20,11 +20,14 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/capsule/capsule.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
@@ -84,6 +87,18 @@ void volume_of_every_class(const std::string &b) {
     const Ellipsoid ball(Tensor({{4.0, 0.0}, {0.0, 4.0}}));
     check(std::abs(scalar(ball.volume()) - 4.0 * std::numbers::pi * 1.0) < 1e-9 * 20,
           b + ": the disk");
+    // through the base class: the volume of the class itself
+    const ContSet &SB = ball;
+    check(std::abs(scalar(SB.volume()) - scalar(ball.volume())) < 1e-12,
+          b + ": the disk, the base");
+    const Capsule cap(vec({0.0, 0.0}), vec({1.0, 0.0}), 0.5);
+    const ContSet &SC = cap;
+    check(std::abs(scalar(SC.volume()) - scalar(cap.volume())) < 1e-12, b + ": a capsule");
+    const ContSet &SF = Fullspace(2);
+    check(std::isinf(scalar(SF.volume())), b + ": the whole space");
+    const Polygon square(Tensor({{0.0, 0.0}, {2.0, 0.0}, {2.0, 2.0}, {0.0, 2.0}}));
+    const ContSet &SP = square;
+    check(std::abs(scalar(SP.volume()) - 4.0) < 1e-12, b + ": a square polygon");
     // the empty set and the arguments
     const ContSet &E = EmptySet(2);
     check(scalar(E.volume()) == 0.0, b + ": the empty set");

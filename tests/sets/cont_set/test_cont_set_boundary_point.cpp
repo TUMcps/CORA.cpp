@@ -24,6 +24,7 @@
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -62,11 +63,20 @@ void boundary_point_of_interval_and_zonotope(const std::string &b) {
                   b + ": on the ray of " + S->class_name());
         }
     }
+    // the inputs: the direction, the start and the class
     check(test::raises([&] { B.boundary_point(vec({0.0, 0.0})); }, Error::wrong_value),
           b + ": a zero direction");
     check(test::raises([&] { B.boundary_point(vec({1.0, 0.0}), vec({10.0, 10.0})); },
                        Error::wrong_value),
           b + ": a start outside");
+    check(test::raises([&] { B.boundary_point(vec({1.0, 0.0, 0.0})); }, Error::dimension_mismatch),
+          b + ": a direction of another dimension");
+    check(test::raises([&] { B.boundary_point(vec({1.0, 0.0}), vec({std::nan(""), 0.0})); },
+                       Error::wrong_value),
+          b + ": a NaN start");
+    check(test::raises([&] { B.boundary_point(vec({1.0, 0.0}), vec({0.0, 0.0, 0.0})); },
+                       Error::dimension_mismatch),
+          b + ": a start of another dimension");
     check(test::raises([&] { Polytope(box).boundary_point(vec({1.0, 0.0})); }, Error::noops),
           b + ": a class without it");
     const ContSet &E = Interval::empty(2);

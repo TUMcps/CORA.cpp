@@ -23,7 +23,9 @@
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polygon/polygon.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -69,6 +71,12 @@ void representsa_of_every_class(const std::string &b) {
     const ContSet &C = cap;
     check(!C.representsa("emptySet") && !C.representsa("origin"), b + ": a capsule");
     check(EmptySet(3).representsa("emptySet"), b + ": the empty set");
+    // a polygon and a bundle answer through the base class
+    const Polygon square(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
+    const ZonoBundle bundle({Zb, Zb});
+    for (const ContSet *S : std::vector<const ContSet *>{&square, &bundle}) {
+        check(!S->representsa("emptySet"), b + ": not empty: " + S->class_name());
+    }
     check(Fullspace(3).representsa("fullspace"), b + ": the whole space");
     check(Zonotope::origin(2).representsa("origin"), b + ": the origin");
     const Ellipsoid E(Tensor::eye(2));
