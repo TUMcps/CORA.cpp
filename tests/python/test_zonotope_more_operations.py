@@ -92,9 +92,10 @@ class Measures(unittest.TestCase):
         self.assertAlmostEqual(Z.norm(), np.sqrt(13))
         self.assertEqual(Z.norm(1), 5)
         self.assertEqual(Z.norm(float("inf")), 3)
-        for method in ("exact", "ub_convex"):
-            with self.assertRaises(cora.errors.NotSupported):
-                Z.norm(2, method)
+        # the exact norm: the largest norm of a vertex, here the corner (2, -3)
+        self.assertAlmostEqual(float(Z.norm(2, "exact")), np.sqrt(13))
+        with self.assertRaises(cora.errors.NotSupported):
+            Z.norm(2, "ub_convex")
         with self.assertRaises(cora.errors.WrongValue):
             Z.norm(3)
 

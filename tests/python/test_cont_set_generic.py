@@ -253,9 +253,8 @@ class Generic(unittest.TestCase):
                      lambda: self.Z.norm(2, "bogus")):
             with self.assertRaises(cora.errors.WrongValue):
                 call()
-        for method in ("exact", "ub_convex"):
-            with self.assertRaises(cora.errors.NotSupported):
-                self.Z.norm(2, method)
+        with self.assertRaises(cora.errors.NotSupported):
+            self.Z.norm(2, "ub_convex")
         with self.assertRaises(cora.errors.Noops):
             cora.sets.Fullspace(2).norm()
         with self.assertRaises(cora.errors.Noops):

@@ -439,8 +439,16 @@ class Zonotope : public ContSet {
     /// the set; 0 if the set is flat) and the nearest point of the boundary (n). Not a batch.
     std::pair<Tensor, Tensor> minnorm() const;
 
+    /// The point of the zonotope of largest norm (the 2-norm only, at most 24 generators): the
+    /// vertex that gives norm(Euclidean, "exact"). Not a batch.
+    Tensor norm_maximizer(Tensor::Norm type = Tensor::Norm::two) const;
+
     /// The origin {0} in n dimensions (no generators), n >= 1.
     static Zonotope origin(int64_t n);
+
+    /// n - m orthonormal vectors, one per row, orthogonal to the m generators (none if m >= n).
+    /// Not a batch.
+    Tensor orth_vectors() const;
 
     /// The Minkowski sum: the centers add, the generators are joined.
     Zonotope plus(const Zonotope &Z2) const;
@@ -480,18 +488,84 @@ class Zonotope : public ContSet {
     /// Girard's method: the longest generators stay, the others become a box. Not a batch.
     Zonotope reduce(int order = 1) const;
 
+    /// The reduction by the method of that name (girard, pca, combastel, methA, methB, methC,
+    /// methF, redistribute, cluster, scott, valero, scale; "approxdep_" is ignored), see
+    /// reduce_<name>. Not a batch.
+    Zonotope reduce(const std::string &method, int order = 1,
+                    std::optional<int> filter_length1 = std::nullopt,
+                    std::optional<int> filter_length2 = std::nullopt, int option = 1) const;
+
     /// The reduction by the adaptive method: the generators of least Girard metric are boxed
-    /// while the box's distance stays within diag_percent of ||box(Z)||; the others stay in order,
-    /// then n box generators. Not a batch.
+    /// while the box's distance stays within diag_percent of ||box(Z)||; the others stay in
+    /// order, then n box generators. Not a batch.
     Zonotope reduce_adaptive(double diag_percent) const;
+
+    /// The picked generators clustered by direction (option 1: k-means), boxed in the cluster
+    /// directions. Not a batch.
+    Zonotope reduce_cluster(int order = 1, int option = 1) const;
+
+    /// The reduction by Combastel's method: the shortest generators become a box.
+    Zonotope reduce_combastel(int order = 1) const;
+
+    /// The generators with the 0-based indices idx are replaced by their box. Not a batch.
+    Zonotope reduce_idx(const std::vector<int64_t> &idx) const;
+
+    /// The reduction by Method A: the picked generators in the box of the n of them whose
+    /// parallelotope has the least volume. Not a batch.
+    Zonotope reduce_meth_a(int order = 1) const;
+
+    /// The reduction by Method B: as Method A among the filter_length (default n + 8) longest
+    /// picked generators. Not a batch.
+    Zonotope reduce_meth_b(int order = 1, std::optional<int> filter_length = std::nullopt) const;
+
+    /// The reduction by Method C: as Method A on the generators normalized by their box, among the
+    /// filter_length1 (default n + 8) longest and the filter_length2 (default n + 3) subsets of
+    /// largest |det|. Not a batch.
+    Zonotope reduce_meth_c(int order = 1, std::optional<int> filter_length1 = std::nullopt,
+                           std::optional<int> filter_length2 = std::nullopt) const;
+
+    /// The `intersections` parallelotopes of least volume among those of n generators, each of
+    /// which contains the zonotope. Not a batch.
+    std::vector<Zonotope> reduce_meth_e(int intersections = 1) const;
+
+    /// The parallelotope that results from merging the shortest generator into the most
+    /// correlated one until n are left. Not a batch.
+    Zonotope reduce_meth_f() const;
+
+    /// Removes one generator at a time and rescales n others (method minVolume, VSF, TSF,
+    /// shortestGenVol, shortestGenTSF, scalingDet) down to `order`; the volume of the result for
+    /// minVolume, shortestGenVol or compose_volume. Not a batch.
+    std::pair<Zonotope, std::optional<double>>
+    reduce_min_sub(const std::string &method, std::optional<double> order = std::nullopt,
+                   bool compose_volume = false) const;
 
     /// The reduction by the principal axes: with more nonzero generators than dimensions, the box
     /// of the generators in their principal axes (the left singular vectors of G G'). Not a batch.
     Zonotope reduce_pca() const;
 
+    /// The kept generators grown by the removed ones, which are distributed over frames of n kept
+    /// generators. Not a batch.
+    Zonotope reduce_redistribute(int order = 1) const;
+
+    /// Girard's template scaled by the factors of least total length that still enclose the
+    /// zonotope (a linear program). Not a batch.
+    Zonotope reduce_scale(int order = 1) const;
+
+    /// Girard's template scaled by the factors of least Hausdorff distance that still enclose the
+    /// zonotope, and an upper bound on that distance. Not a batch.
+    std::pair<Zonotope, double> reduce_scale_hausdorff(int order = 1) const;
+
+    /// The reduction by the method of Scott et al.: the cheapest generators in volume are merged
+    /// into n independent ones. Not a batch.
+    Zonotope reduce_scott(int order = 1) const;
+
     /// A zonotope inside this one with at most order * n generators, method "yang", "raghuraman" or
     /// "kochdumper". Not a batch.
     Zonotope reduce_under_approx(const std::string &method, double order) const;
+
+    /// The reduction by the method of Valero et al.: the shortest generators are absorbed in n
+    /// well-conditioned ones. Not a batch.
+    Zonotope reduce_valero(int order = 1) const;
 
     /// Whether the zonotope is also a set of the class ("origin", "point", "interval",
     /// "capsule", ...), judged after dropping the zero generators. Not a batch.
@@ -587,6 +661,10 @@ class Zonotope : public ContSet {
     /// The volume (...): method "exact" (default) is 2^n times the sum of |det| over the
     /// n-subsets of generators, "alamo" is a lower bound.
     Tensor volume(const std::string &method = "exact", int order = 5) const;
+
+    /// The mean over the projections onto dims consecutive coordinates (default n) of the dims-th
+    /// root of the volume of the polytope P over the volume of the zonotope. Not a batch.
+    double volume_ratio(const Polytope &P, std::optional<int64_t> dims = std::nullopt) const;
 
     /// The norm () of the point p (n) w.r.t. the zonotope centered at the origin (its
     /// center is ignored): min s with G beta = p, |beta|_inf <= s, by a linear program; infinity if

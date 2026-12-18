@@ -16,7 +16,7 @@
 //             Tensor::Norm::fro
 //           method - how the bound is computed:
 //             "ub" (default)   the norm of the interval enclosure of the zonotope
-//             "exact"          Error::not_supported, it needs a mixed-integer solver
+//             "exact"          the largest norm of a vertex, 2-norm only, at most 24 generators
 //             "ub_convex"      Error::not_supported, it needs a semidefinite solver
 //
 // Outputs:
@@ -31,17 +31,21 @@
 
 // CORA authors: Victor Gassmann
 // CORA: contSet/@zonotope/norm_.m
+// CORA: contSet/@zonotope/private/priv_norm_exact.m
 // CORA: contSet/@interval/norm_.m
 // CORA: matrixSet/@matZonotope/norm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "sets/zonotope/private/priv.h"
 
 #include <cmath>
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
@@ -64,34 +68,58 @@ Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
     return largest.max(-1);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::norm_maximizer are wrong.
+void aux_check_maximizer(Tensor::Norm type, const Tensor &c, int64_t elem_rank) {
+    if (!(type == Tensor::Norm::two)) {
+        CORA_FAIL(Error::not_supported, std::string("only the Euclidean norm is supported"));
+    }
+    if (!(elem_rank == 1 && c.ndim() == 1)) {
+        CORA_FAIL(Error::not_supported, std::string("only a single vector zonotope is supported"));
+    }
+}
+
+/// The norm of the interval enclosure `box` of a vector zonotope (the norm of the largest
+/// magnitudes of its coordinates) or of a matrix zonotope (the norm of its interval matrix, not the
+/// 2-norm).
+Tensor aux_bound(const Interval &box, Tensor::Norm type, int64_t elem_rank) {
+    if (elem_rank == 2 && type == Tensor::Norm::two) {
+        CORA_FAIL(Error::wrong_value,
+                  "the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
+    }
+    return elem_rank == 2 || type == Tensor::Norm::fro ? box.norm(type)
+                                                       : aux_norm_of_magnitudes(box, type);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
-    // 1. only the upper bound is computed
+    // 1. the exact norm: the largest norm of a vertex
+    if (method == "exact") {
+        return norm_maximizer(type).vector_norm(Tensor::Norm::two, -1);
+    }
+    // 2. the convex bound needs a solver
     if (method != "ub") {
-        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs a " +
-                                            (method == "exact" ? "mixed-integer" : "semidefinite") +
-                                            " solver");
+        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs a semidefinite solver");
     }
-    // 2. a matrix zonotope: the norm of its interval matrix, not the 2-norm
-    if (elem_rank_ == 2) {
-        if (type == Tensor::Norm::two) {
-            CORA_FAIL(Error::wrong_value,
-                      "the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
-        }
-        return interval_impl().norm(type);
+    // 3. the upper bound: the norm of the interval enclosure
+    return aux_bound(interval_impl(), type, elem_rank_);
+}
+
+Tensor Zonotope::norm_maximizer(Tensor::Norm type) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_maximizer(type, c_, elem_rank_);
     }
-    // 3. the Frobenius norm of the interval enclosure
-    if (type == Tensor::Norm::fro) {
-        return interval_impl().norm(type);
-    }
-    // 4. the interval enclosure of the zonotope
-    const Interval box = interval_impl();
-    // 5. the norm of the largest magnitude of each coordinate
-    return aux_norm_of_magnitudes(box, type);
+
+    // 1. the vertex of largest Euclidean norm
+    return priv_norm_exact(c_, G_);
 }
 
 } // namespace cora::sets

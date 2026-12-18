@@ -59,10 +59,14 @@ std::vector<std::string> aux_names(const Json &items, const std::string &key = "
 void a_function() {
     const Json j = help_json("Zonotope.reduce");
     check(j["kind"].text == "function" && j["name"].text == "Zonotope.reduce", "the kind and name");
-    check(j["summary"].text == "fewer generators for a zonotope, by Girard's method", "summary");
+    check(j["summary"].text ==
+              "fewer generators for a zonotope, by Girard's method or a method by name",
+          "summary");
     check(j["syntax"][0].text == "Zred = Z.reduce();", "the calls of Syntax in C++");
-    check(aux_names(j["inputs"]) == std::vector<std::string>{"Z", "order"} &&
-              j["inputs"][1]["optional"].boolean,
+    check(aux_names(j["inputs"]) == std::vector<std::string>{"Z", "order", "method",
+                                                             "filter_length1", "filter_length2",
+                                                             "option"} &&
+              j["inputs"][1]["optional"].boolean && j["inputs"][2]["optional"].boolean,
           "the inputs, the optional one marked");
     check(j["outputs"][0]["name"].text == "Zred", "the outputs");
     check(j["guarantee"].text == "outer", "the guarantee of the block");

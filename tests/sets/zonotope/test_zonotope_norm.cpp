@@ -8,7 +8,9 @@
 // CORA authors: Victor Gassmann
 // CORA: contSet/@zonotope/norm_.m
 // CORA: contSet/@interval/norm_.m
+// CORA: contSet/@zonotope/private/priv_norm_exact.m
 // PROPERTY: contSet/@zonotope/norm_.m
+// PROPERTY: contSet/@zonotope/private/priv_norm_exact.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -77,12 +79,49 @@ void norm_bounds_the_points(const std::string &b) {
     }
 }
 
+/// CORA's test: the exact norm of a zonotope is the largest norm of a vertex, below the upper
+/// bound; with a center too, and no point of the zonotope exceeds it.
+void norm_exact(const std::string &b) {
+    // 1. CORA's zonotope: the vertices are the 16 sign combinations of the generators
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{2.0, -4.0}, {5.0, -6.0}, {4.0, 2.0}, {3.0, 3.0}}));
+    double best = 0.0;
+    for (int mask = 0; mask < 16; ++mask) {
+        double x = 0.0, y = 0.0;
+        const double g[4][2] = {{2, -4}, {5, -6}, {4, 2}, {3, 3}};
+        for (int j = 0; j < 4; ++j) {
+            const double s = ((mask >> j) & 1) ? 1.0 : -1.0;
+            x += s * g[j][0], y += s * g[j][1];
+        }
+        best = std::max(best, std::sqrt(x * x + y * y));
+    }
+    const double exact = Z.norm(Norm::two, "exact").item();
+    check(std::abs(exact - best) <= 1e-12 * best, b + ": the largest vertex");
+    check(exact <= Z.norm(Norm::two, "ub").item() + 1e-12, b + ": below the upper bound");
+    // 2. a center: the maximizer is a point of the zonotope and no sampled point is farther
+    cora::Rng rng(21);
+    const Zonotope Y = Zonotope::generate_random(rng, 3, std::nullopt, 7);
+    const Tensor x = Y.norm_maximizer();
+    check(Y.contains(x, "exact", 1e-9).all(), b + ": the maximizer lies in the zonotope");
+    const double value = Y.norm(Norm::two, "exact").item();
+    check(std::abs(value - x.vector_norm(Tensor::Norm::two, -1).item()) <= 1e-12, b + ": its norm");
+    const std::vector<double> sampled =
+        Y.rand_point(300, "standard", rng).vector_norm(Tensor::Norm::two, -1).data();
+    check(*std::max_element(sampled.begin(), sampled.end()) <= value + 1e-9,
+          b + ": no point is farther");
+}
+
 /// The modes that need a solver and an unknown type or mode are refused; with the checks off the
 /// result is the same.
 void norm_refuses() {
+    cora::Rng rng30(1);
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 1.0}}));
-    check(test::raises([&] { Z.norm(Norm::two, "exact"); }, Error::not_supported),
-          "norm: mode exact");
+    check(test::raises([&] { Z.norm(Norm::one, "exact"); }, Error::not_supported),
+          "norm: mode exact, 1-norm");
+    check(
+        test::raises(
+            [&] { Zonotope::generate_random(rng30, 2, std::nullopt, 30).norm(Norm::two, "exact"); },
+            Error::not_supported),
+        "norm: mode exact, too many generators");
     check(test::raises([&] { Z.norm(Norm::two, "ub_convex"); }, Error::not_supported),
           "norm: mode ub_convex");
     check(test::raises([&] { Z.norm(Norm::two, "other"); }, Error::wrong_value),
@@ -101,6 +140,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         norm_known(b);
         norm_bounds_the_points(b);
+        norm_exact(b);
     });
     norm_refuses();
     return test::finish("zonotope norm");
