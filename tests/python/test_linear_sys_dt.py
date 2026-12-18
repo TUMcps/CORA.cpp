@@ -25,6 +25,7 @@ targets, and, with torch, the gradient of the conformance cost against differenc
 # CORA: contDynamics/@linearSys/linearSysDT.m
 # CORA: contDynamics/@linearSysDT/linearSys.m
 # CORA: contDynamics/@linearSysDT/simulateConstrained.m
+# PROPERTY: contDynamics/@contDynamics/private/priv_isconform_BF.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -103,6 +104,24 @@ class Conformance(unittest.TestCase):
             y[0, 0, 1, 0] += 1.0
             moved = cora.dynamics.Trajectory(u=suite.u, x=suite.x, y=y, time_step=0.01)
             self.assertFalse(sys.isconform(moved, sets.initial_set, input_set=sets.input_set))
+
+    # the brute-force check flags as dyn does
+    def test_brute_force_flags_as_dyn(self):
+        suite, sys = pedestrian_suite(np.random.default_rng(2))
+        R0, U = estimate()
+        sets = sys.conform(suite, R0, input_set=U).sets
+        y = np.array(suite.y)
+        y[0, 0, 1, 0] += 1.0
+        moved = cora.dynamics.Trajectory(u=suite.u, x=suite.x, y=y, time_step=0.01)
+        for alg in ("dyn", "brute_force"):
+            check = sys.isconform(suite, sets.initial_set, input_set=sets.input_set, tol=1e-7, alg=alg)
+            self.assertTrue(check.conform, alg)
+            flags = sys.isconform(moved, sets.initial_set, input_set=sets.input_set, alg=alg).inside
+            self.assertEqual(np.asarray(flags)[0, 0, 1], 0.0, alg)
+        # the options of brute force are keywords
+        boxed = sys.isconform(moved, sets.initial_set, input_set=sets.input_set, alg="brute_force",
+                              post_processing_order=1)
+        self.assertGreaterEqual(np.asarray(boxed.inside).sum(), np.asarray(flags).sum())
 
     # unknown options raise
     def test_unknown_options_raise(self):

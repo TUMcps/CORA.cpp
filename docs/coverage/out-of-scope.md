@@ -121,6 +121,11 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `hybridDynamics/location/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
 | `hybridDynamics/transition/derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`) |
 | `hybridDynamics/parallelHybridAutomaton/priv_derivatives` | the derivative files of the nonlinear flows and resets, which CORA writes before reach; CORA.cpp derives a `NonlinearSys` and a `NonlinearReset` symbolically when it is built (`Expr::diff`, the row `contDynamics/contDynamics/derivatives`); the merged flows and resets of a location product are built as such |
+| `contDynamics/contDynamics/isemptyobject` | MATLAB plumbing of object arrays (a system of no states): a system of CORA.cpp always has its dimension, `dim()` |
+| `contDynamics/contDynamics/isequal` | the base method compares only the name and the numbers of states, inputs and outputs: each class of CORA.cpp compares all its fields (`LinearSys::isequal`) |
+| `contDynamics/contDynamics/symVariables` | builds the MATLAB symbolic vectors `x`, `u`, `y`, `o`, `p` of the Symbolic Math Toolbox: the variables of an `Expr` are positions (`Expr::var(i)`), with no names |
+| `contDynamics/contDynamics/priv_checkTensorRecomputation` | decides whether the generated MATLAB files of the derivatives in the models folder must be written again: CORA.cpp derives the expressions in memory and writes no files |
+| `contDynamics/contDynamics/priv_linError` | called nowhere in CORA (dead code): the linearization error of `linReach` is `priv_abstrerr_lin` |
 
 ## Not comparable with CORALean
 

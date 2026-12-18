@@ -21,6 +21,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
@@ -42,6 +45,10 @@ namespace cora::dynamics::detail {
 void register_nonlinear_sys_simulate_random() {
     // 1. runge_kutta4 (the default)
     register_algorithm<alg::RungeKutta4>(&NonlinearSys::simulate_random, "runge_kutta4");
+    // 2. the samplings of CORA's simulateRandom
+    register_algorithm<alg::RandomStandard>(&NonlinearSys::simulate_random, "standard");
+    register_algorithm<alg::RandomGaussian>(&NonlinearSys::simulate_random, "gaussian");
+    register_algorithm<alg::RandomRrt>(&NonlinearSys::simulate_random, "rrt");
 }
 
 } // namespace cora::dynamics::detail

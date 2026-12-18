@@ -46,9 +46,11 @@
 // Last update:   09-December-2026
 // Reviewed:      ---
 
-// CORA authors: Laura Luetzow, Matthias Althoff
+// CORA authors: Laura Luetzow, Matthias Althoff, Stefan Liu
 // CORA: contDynamics/@contDynamics/private/priv_conform_white.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
+// CORA: contDynamics/@linearSysDT/confSynth_dyn.m
+// CORA: contDynamics/@linearSysDT/private/priv_conform_reachableHalfspaces.m
 
 #pragma once
 

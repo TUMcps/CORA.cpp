@@ -11,14 +11,23 @@
 // Syntax:
 //           ConformCheck c = sys.isconform(suite, problem);
 //           ConformCheck c = sys.isconform(suite, problem, tol);
+//           ConformCheck c = sys.isconform(suite, problem, alg);
+//           ConformCheck c = sys.isconform(suite, problem, alg, tol);
+//           ConformCheck c = sys.isconform(suite, problem, name);
+//           ConformCheck c = sys.isconform(suite, problem, name, options);
+//           ConformCheck c = sys.isconform(suite, problem, name, options, tol);
 //
 // Inputs:
 //           sys - a linear discrete-time system
 //           suite - the test cases with inputs u, initial states x and outputs y
 //           problem - the sets: initial_set R0 (required), input_set U, disturbance_set W,
 //             noise_set V, and t_final (infinity: every horizon; 0: the whole suite)
+//           alg - alg::IsconformDyn (the default) or alg::IsconformBruteForce, the reachable output
+//             sets of every test case
+//           name - the name of a registered algorithm, with its options by name
 //           tol - the tolerance of the containment, absolute or relative; optional, default: the
 //             repository tolerance
+//           options - the options of the named algorithm; optional, default: none
 //
 // Outputs:
 //           c.conform - whether every measurement lies inside
@@ -46,9 +55,12 @@
 
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/isconform_brute_force.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -57,6 +69,8 @@
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <type_traits>
+#include <variant>
 
 using namespace cora::sets;
 
@@ -138,6 +152,26 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
     c.conform = c.inside.min().item() > 0;
     // 8. the result
     return c;
+}
+
+ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                                    const alg::LinearIsconform &alg, Tol tol) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        validate_options(alg);
+    }
+
+    // 1. the check of the algorithm: the closed form, or the reachable sets of every test case
+    return std::visit(
+        [&](const auto &a) {
+            if constexpr (std::is_same_v<std::decay_t<decltype(a)>, alg::IsconformBruteForce>) {
+                return priv_isconform_brute_force(*this, test_suite, problem, a, tol);
+            } else {
+                return isconform(test_suite, problem, tol);
+            }
+        },
+        alg);
 }
 
 } // namespace cora::dynamics

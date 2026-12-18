@@ -17,11 +17,14 @@
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/dynamics/test_suite.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/discrete_standard.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/observe_problem.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -189,12 +192,36 @@ auto aux_linear_sys_dt_isconform(const LinearSysDT &s, const Trajectory &test_su
                                  const Zonotope &initial_set,
                                  const std::optional<Zonotope> &input_set,
                                  const std::optional<Zonotope> &disturbance_set,
-                                 const std::optional<Zonotope> &noise_set, double t_final,
-                                 Tol tol) {
+                                 const std::optional<Zonotope> &noise_set, double t_final, Tol tol,
+                                 const std::string &alg, const py::kwargs &kwargs) {
+    // the options of the algorithm are the keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
     return s.isconform(
         test_suite,
         reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(), t_final),
-        tol);
+        step_algorithm<alg::LinearIsconform>(alg, options), tol);
+}
+
+/// `create_test_suite` for Python: the sets of the problem and the options as keywords.
+Trajectory aux_create_test_suite(const DiscDynamics &sys, const Zonotope &initial_set, int64_t n_k,
+                                 int64_t n_m, int64_t n_s, const std::optional<Zonotope> &input_set,
+                                 double p_extr, const std::vector<std::string> &input_curve,
+                                 const std::optional<Interval> &curve_set,
+                                 const std::optional<Zonotope> &state_set,
+                                 std::optional<std::reference_wrapper<Rng>> rng) {
+    // the options, a state set as a set
+    TestSuiteOptions options{.p_extr = p_extr, .input_curve = input_curve, .curve_set = curve_set};
+    if (state_set) {
+        options.state_set = Set(*state_set);
+    }
+    // the draws from rng, or from a fresh seeded one
+    Rng fresh(kSeed);
+    return create_test_suite(sys,
+                             ReachProblem<>{.initial_set = initial_set, .input_set = input_set},
+                             n_k, n_m, n_s, options, rng ? rng->get() : fresh);
 }
 
 /// LinearSysDT `observe` for Python: the problem as keywords, the observer by name.
@@ -400,7 +427,8 @@ void bind_conformance(py::module_ &m) {
         .def("isconform", &aux_linear_sys_dt_isconform, py::arg("test_suite"),
              py::arg("initial_set"), py::arg("input_set") = py::none(),
              py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-             py::arg("t_final") = 0.0, py::arg("tol") = py::none(), docs::LinearSysDT_isconform)
+             py::arg("t_final") = 0.0, py::arg("tol") = py::none(), py::arg("alg") = "dyn",
+             docs::LinearSysDT_isconform_Trajectory_ReachProblem_LinearIsconform_Tol)
         .def("observe", &aux_linear_sys_dt_observe, py::arg("initial_set"), py::arg("measurements"),
              py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
              py::arg("input") = py::none(), py::arg("alg") = "frad_a",
@@ -409,6 +437,18 @@ void bind_conformance(py::module_ &m) {
              py::arg("targets"), py::arg("input_set"), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("rng") = py::none(),
              docs::LinearSysDT_simulate_constrained);
+
+
+    // Test suites ---------------------------------------------------------------------------------
+
+    m.def(
+        "create_test_suite", &aux_create_test_suite, py::arg("sys"), py::arg("initial_set"),
+        py::arg("n_k"), py::arg("n_m"), py::arg("n_s"), py::arg("input_set") = py::none(),
+        py::arg("p_extr") = 0.0, py::arg("input_curve") = std::vector<std::string>{"randn"},
+        py::arg("curve_set") = py::none(), py::arg("state_set") = py::none(),
+        py::arg("rng") = py::none(),
+        docs::
+            create_test_suite_DiscDynamics_ReachProblem_int64t_int64t_int64t_TestSuiteOptions_Rng);
 }
 
 // NOLINTEND(backend,clones)

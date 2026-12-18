@@ -1,9 +1,11 @@
 // simulate_random - trajectories of a nonlinear system from random start points
 //
 // Draws `num_samples` random start points from the initial set and, for a system with inputs, one
-// random constant input per trajectory from the input set, and simulates them as simulate does.
-// The problem is the one reach takes, so one problem serves both; fields that a simulation does
-// not use are refused.
+// random constant input per trajectory from the input set, and simulates them as simulate does
+// (alg::RungeKutta4). alg::RandomStandard, RandomGaussian and RandomRrt sample otherwise (extreme
+// points and piecewise-constant inputs, normal draws, a random tree in the reachable set); they run
+// the pieces with alg::RungeKutta4. The problem is the one reach takes, so one problem serves both;
+// fields that a simulation does not use are refused.
 //
 // Raises Error::wrong_value if the problem has no initial_set or num_samples < 1;
 // Error::not_supported if the system has no inputs but an input_set is given, or the problem sets a
@@ -25,7 +27,8 @@
 //             input_set is a zonotope of dimension m, none for a system without inputs; t_final is
 //             the time horizon, positive and finite
 //           alg - alg::RungeKutta4, as for simulate; time_step left at 0 gives every integration
-//             step (dense output, smooth in a plot)
+//             step (dense output, smooth in a plot); or alg::RandomStandard,
+//             alg::RandomGaussian, alg::RandomRrt
 //           num_samples - the number of trajectories, at least 1
 //           rng - the random number generator that draws the points, whose stream the draws
 //             continue, optional (default: a fresh Rng(kSeed)), so a call without one repeats
@@ -37,7 +40,7 @@
 // Outputs:
 //           traj - one trajectory per random start point, as simulate returns them
 //
-// See also: simulate, ContSet::rand_point
+// See also: simulate, ContSet::rand_point, random_standard.h, random_gaussian.h, random_rrt.h
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -51,20 +54,27 @@
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
+#include "dynamics/dynamics/private/priv_simulate_random.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <variant>
 
 namespace cora::dynamics {
 
@@ -84,8 +94,8 @@ Trajectory aux_seeded(const NonlinearSys &sys, const ReachProblem<sets::Set> &pr
 /// The simulation with the default algorithm, dense.
 Trajectory aux_default_algorithm(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
                                  int64_t num_samples, Rng &rng) {
-    return sys.simulate_random(problem, alg::NonlinearSimulate{alg::RungeKutta4{}}, num_samples,
-                               rng);
+    return sys.simulate_random(problem, alg::NonlinearSimulateRandom{alg::RungeKutta4{}},
+                               num_samples, rng);
 }
 
 /// The simulation with the default algorithm and the draws of a fresh generator.
@@ -138,28 +148,68 @@ SimulationProblem aux_sampled_problem(const ReachProblem<sets::Set> &problem, in
     return {.initial_state = x0, .input = u, .t_final = problem.t_final};
 }
 
+
+// The samplings -----------------------------------------------------------------------------------
+
+/// The runs of one piece: alg::RungeKutta4 sampled every time_step from x0 with the inputs u.
+priv::SimulatePiece aux_piece(const NonlinearSys &sys, double time_step) {
+    return [&sys, time_step](const Tensor &x0, const std::optional<Tensor> &u, double duration) {
+        return sys.simulate({.initial_state = x0, .input = u, .t_final = duration},
+                            alg::NonlinearSimulate{alg::RungeKutta4{.time_step = time_step}});
+    };
+}
+
+/// The reachable set of the rrt sampling: alg::Linearization with the step.
+priv::ReachWithStep aux_reach(const NonlinearSys &sys) {
+    return [&sys](const ReachProblem<> &p, double step) {
+        return sys.reach(p, alg::Linearization{.time_step = step});
+    };
+}
+
+/// The runs of one algorithm of simulate_random from the draws of rng.
+Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RungeKutta4 &alg, int64_t num_samples, int64_t m, Rng &rng) {
+    const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, m, rng);
+    return sys.simulate(sampled, alg::NonlinearSimulate{alg});
+}
+Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomStandard &alg, int64_t num_samples, int64_t /*m*/, Rng &rng) {
+    return priv::priv_random_standard(problem, alg, num_samples, rng,
+                                      aux_piece(sys, alg.time_step));
+}
+Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomGaussian &alg, int64_t num_samples, int64_t /*m*/, Rng &rng) {
+    return priv::priv_random_gaussian(problem, alg, num_samples, rng,
+                                      aux_piece(sys, alg.time_step));
+}
+Trajectory aux_run(const NonlinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomRrt &alg, int64_t num_samples, int64_t /*m*/, Rng &rng) {
+    return priv::priv_random_rrt(problem, alg, num_samples, rng, aux_piece(sys, alg.reach_step),
+                                 aux_reach(sys));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory NonlinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
-                                         const alg::NonlinearSimulate &alg, int64_t num_samples,
-                                         Rng &rng) const {
+                                         const alg::NonlinearSimulateRandom &alg,
+                                         int64_t num_samples, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(problem, num_samples, m_);
+        validate_options(alg);
     }
 
-    // 1. the simulation from random points of the sets
-    const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, m_, rng);
-    // 2. the trajectories, dense unless the algorithm has a time_step
-    return simulate(sampled, alg);
+    // 1. the trajectories of the algorithm: Runge-Kutta from uniform draws, or a sampling
+    return std::visit(
+        [&](const auto &a) { return aux_run(*this, problem, a, num_samples, m_, rng); }, alg);
 }
 
 Trajectory NonlinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
-                                         const alg::NonlinearSimulate &alg,
+                                         const alg::NonlinearSimulateRandom &alg,
                                          int64_t num_samples) const {
     // 1. the trajectories of a fresh generator
     return aux_seeded(*this, problem, alg, num_samples);

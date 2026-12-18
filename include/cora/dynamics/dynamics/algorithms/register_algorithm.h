@@ -58,6 +58,7 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlin_das_sys/nonlin_das_sys.h"
@@ -71,6 +72,7 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/specification/specification.h"
 
@@ -153,6 +155,8 @@ inline constexpr char op_identify[] = "identify";
 inline constexpr char op_conform[] = "conform";
 /// "observe", as the texts write it.
 inline constexpr char op_observe[] = "observe";
+/// "isconform", as the texts write it.
+inline constexpr char op_isconform[] = "isconform";
 
 /// The specifications of a verification.
 using Specs = std::vector<specification::Specification>;
@@ -191,9 +195,9 @@ using LinearSysSimulateOwn =
                      const Own<Trajectory, const LinearSys &, const SimulationProblem &> &>>;
 /// LinearSys.simulate_random.
 using LinearSysSimulateRandom =
-    Operation<LinearSys, cls_linear_sys, op_simulate_random, alg::LinearSimulate,
+    Operation<LinearSys, cls_linear_sys, op_simulate_random, alg::LinearSimulateRandom,
               Member<LinearSys, Trajectory, const ReachProblem<sets::Set> &,
-                     const alg::LinearSimulate &, int64_t, Rng &>>;
+                     const alg::LinearSimulateRandom &, int64_t, Rng &>>;
 /// LinearSys.reach_backward.
 using LinearSysReachBackward = Operation<
     LinearSys, cls_linear_sys, op_reach_backward, alg::BackwardOf,
@@ -234,6 +238,11 @@ using LinearSysDTConform = Operation<LinearSysDT, cls_linear_sys_dt, op_conform,
 using LinearSysDTObserve = Operation<
     LinearSysDT, cls_linear_sys_dt, op_observe, alg::LinearObserve,
     Member<LinearSysDT, ReachSet<sets::Set>, const ObserveProblem &, const alg::LinearObserve &>>;
+/// LinearSysDT.isconform.
+using LinearSysDTIsconform =
+    Operation<LinearSysDT, cls_linear_sys_dt, op_isconform, alg::LinearIsconform,
+              Member<LinearSysDT, ConformCheck, const Trajectory &, const ReachProblem<> &,
+                     const alg::LinearIsconform &, Tol>>;
 /// LinearSysDT.identify.
 using LinearSysDTIdentify =
     Operation<LinearSysDT, cls_linear_sys_dt, op_identify, alg::LinearIdentify,
@@ -265,9 +274,9 @@ using NonlinearSysSimulateOwn =
                      const Own<Trajectory, const NonlinearSys &, const SimulationProblem &> &>>;
 /// NonlinearSys.simulate_random.
 using NonlinearSysSimulateRandom =
-    Operation<NonlinearSys, cls_nonlinear_sys, op_simulate_random, alg::NonlinearSimulate,
+    Operation<NonlinearSys, cls_nonlinear_sys, op_simulate_random, alg::NonlinearSimulateRandom,
               Member<NonlinearSys, Trajectory, const ReachProblem<sets::Set> &,
-                     const alg::NonlinearSimulate &, int64_t, Rng &>>;
+                     const alg::NonlinearSimulateRandom &, int64_t, Rng &>>;
 /// NonlinearSys.identify.
 using NonlinearSysIdentify =
     Operation<NonlinearSys, cls_nonlinear_sys, op_identify, alg::NonlinearIdentify,
@@ -350,18 +359,20 @@ namespace op = detail;
 
 /// Every operation that takes an algorithm; a new one is added here (a CI check compares the list
 /// with the headers).
-using Operations = std::tuple<
-    op::LinearSysReach, op::LinearSysReachPoly, op::LinearSysSimulate, op::LinearSysSimulateOwn,
-    op::LinearSysSimulateRandom, op::LinearSysReachBackward, op::LinearSysVerify,
-    op::LinearSysVerifyOwn, op::LinearSysIdentify, op::LinearSysIdentifyOwn, op::LinearSysDTReach,
-    op::LinearSysDTReachPoly, op::LinearSysDTConform, op::LinearSysDTObserve,
-    op::LinearSysDTIdentify, op::NonlinearSysReach, op::NonlinearSysReachPoly,
-    op::NonlinearSysReachInner, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
-    op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
-    op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
-    op::LinParamSysReach, op::NonlinearARXReach, op::NonlinearARXConform, op::NonlinearARXIdentify,
-    op::LinearARXConform, op::LinearARXIdentify, op::NonlinDASysReach, op::NonlinDASysSimulate,
-    op::HybridAutomatonReach, op::HybridAutomatonIdentify>;
+using Operations =
+    std::tuple<op::LinearSysReach, op::LinearSysReachPoly, op::LinearSysSimulate,
+               op::LinearSysSimulateOwn, op::LinearSysSimulateRandom, op::LinearSysReachBackward,
+               op::LinearSysVerify, op::LinearSysVerifyOwn, op::LinearSysIdentify,
+               op::LinearSysIdentifyOwn, op::LinearSysDTReach, op::LinearSysDTReachPoly,
+               op::LinearSysDTConform, op::LinearSysDTIsconform, op::LinearSysDTObserve,
+               op::LinearSysDTIdentify, op::NonlinearSysReach, op::NonlinearSysReachPoly,
+               op::NonlinearSysReachInner, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
+               op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
+               op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
+               op::LinParamSysReach, op::NonlinearARXReach, op::NonlinearARXConform,
+               op::NonlinearARXIdentify, op::LinearARXConform, op::LinearARXIdentify,
+               op::NonlinDASysReach, op::NonlinDASysSimulate, op::HybridAutomatonReach,
+               op::HybridAutomatonIdentify>;
 
 
 // The registry ------------------------------------------------------------------------------------

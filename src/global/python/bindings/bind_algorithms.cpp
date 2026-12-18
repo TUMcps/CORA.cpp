@@ -30,6 +30,7 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
@@ -260,7 +261,8 @@ void bind_algorithms(py::module_ &m) {
     aux_bind_variants<alg::LinearReach, std::variant<alg::Inner>, alg::LinearBackward,
                       alg::LinearSimulate, alg::LinearVerify, alg::DiscreteReach,
                       alg::LinParamReach, alg::NonlinearReach, std::variant<alg::InnerMinkdiff>,
-                      alg::NonlinearSimulate, alg::DaeReach>(algorithms);
+                      alg::NonlinearSimulate, alg::DaeReach, alg::LinearSimulateRandom,
+                      alg::NonlinearSimulateRandom, alg::LinearIsconform>(algorithms);
 
 
     // Option checks -------------------------------------------------------------------------------

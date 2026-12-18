@@ -18,6 +18,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/algorithms/runge_kutta4.h"
 
 #include <variant>
@@ -25,6 +28,11 @@
 namespace cora::dynamics::alg {
 /// The algorithms of NonlinearSys::simulate; the first is the default.
 using NonlinearSimulate = std::variant<RungeKutta4>;
+
+/// The algorithms of NonlinearSys::simulate_random: Runge-Kutta from uniform draws (the default),
+/// then the samplings standard, gaussian and rrt.
+using NonlinearSimulateRandom =
+    std::variant<RungeKutta4, RandomStandard, RandomGaussian, RandomRrt>;
 
 } // namespace cora::dynamics::alg
 

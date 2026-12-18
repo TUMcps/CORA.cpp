@@ -21,6 +21,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/exact.h"
@@ -42,6 +45,10 @@ namespace cora::dynamics::detail {
 void register_linear_sys_simulate_random() {
     // 1. exact (the default)
     register_algorithm<alg::Exact>(&LinearSys::simulate_random, "exact");
+    // 2. the samplings of CORA's simulateRandom
+    register_algorithm<alg::RandomStandard>(&LinearSys::simulate_random, "standard");
+    register_algorithm<alg::RandomGaussian>(&LinearSys::simulate_random, "gaussian");
+    register_algorithm<alg::RandomRrt>(&LinearSys::simulate_random, "rrt");
 }
 
 } // namespace cora::dynamics::detail

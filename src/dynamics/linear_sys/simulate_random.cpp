@@ -1,11 +1,13 @@
 // simulate_random - the exact trajectories of x' = A x + B u from random points of a set
 //
-// num_samples points are drawn from the initial set; if the problem has an input set, as many
-// inputs are drawn from it and held constant along the trajectories. Then simulate computes the
-// trajectories from them. Without an input set there is no input. The problem is the one reach
-// takes, so one problem serves both; fields that a simulation does not use are refused. Raises
-// Error::wrong_value if there is no initial set or num_samples < 1, Error::not_supported for a
-// field the problem sets that is not used, and the errors of simulate.
+// With alg::Exact, num_samples points are drawn from the initial set; if the problem has an input
+// set, as many inputs are drawn from it and held constant along the trajectories, and simulate
+// computes the trajectories from them. Without an input set there is no input. alg::RandomStandard,
+// RandomGaussian and RandomRrt sample otherwise (extreme points and piecewise-constant inputs,
+// normal draws, a random tree in the reachable set); they run the pieces with alg::Exact. The
+// problem is the one reach takes, so one problem serves both; fields that a simulation does not use
+// are refused. Raises Error::wrong_value if there is no initial set or num_samples < 1,
+// Error::not_supported for a field the problem sets that is not used, and the errors of simulate.
 //
 // Syntax:
 //           Trajectory T = sys.simulate_random(problem, alg, num_samples, rng);
@@ -26,7 +28,8 @@
 //               B), or none
 //             t_final - the time horizon, positive and finite
 //           alg - alg::Exact with its time_step, the sampling step; default: 0, which is every
-//             max_step (dense output, smooth in a plot)
+//             max_step (dense output, smooth in a plot); or alg::RandomStandard,
+//             alg::RandomGaussian, alg::RandomRrt
 //           num_samples - the number of trajectories, at least 1
 //           rng - the random generator, whose stream the draws continue, optional (default: a
 //             fresh Rng(kSeed)), so a call without one gives the same trajectories each time
@@ -38,7 +41,7 @@
 // Outputs:
 //           T - the num_samples trajectories, as returned by simulate
 //
-// See also: simulate, ContSet::rand_point
+// See also: simulate, ContSet::rand_point, random_standard.h, random_gaussian.h, random_rrt.h
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -51,21 +54,28 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/exact.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
+#include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/set.h"
+#include "dynamics/dynamics/private/priv_simulate_random.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <variant>
 
 
 namespace cora::dynamics {
@@ -86,7 +96,7 @@ Trajectory aux_seeded(const LinearSys &sys, const ReachProblem<sets::Set> &probl
 /// The simulation with the default algorithm, dense.
 Trajectory aux_default_algorithm(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
                                  int64_t num_samples, Rng &rng) {
-    return sys.simulate_random(problem, alg::LinearSimulate{alg::Exact{}}, num_samples, rng);
+    return sys.simulate_random(problem, alg::LinearSimulateRandom{alg::Exact{}}, num_samples, rng);
 }
 
 /// The simulation with the default algorithm and the draws of a fresh generator.
@@ -131,28 +141,69 @@ SimulationProblem aux_sampled_problem(const ReachProblem<sets::Set> &problem, in
     return {.initial_state = x0, .input = u, .t_final = problem.t_final};
 }
 
+
+// The samplings -----------------------------------------------------------------------------------
+
+/// The runs of one piece: alg::Exact sampled every time_step from x0 with the constant inputs u.
+priv::SimulatePiece aux_piece(const LinearSys &sys, double time_step) {
+    return [&sys, time_step](const Tensor &x0, const std::optional<Tensor> &u, double duration) {
+        return sys.simulate({.initial_state = x0, .input = u, .t_final = duration},
+                            alg::LinearSimulate{alg::Exact{.time_step = time_step}});
+    };
+}
+
+/// The reachable set of the rrt sampling: alg::Standard with the step.
+priv::ReachWithStep aux_reach(const LinearSys &sys) {
+    return [&sys](const ReachProblem<> &p, double step) {
+        return sys.reach(p, alg::Standard{.time_step = step});
+    };
+}
+
+/// The runs of one algorithm of simulate_random from the draws of rng.
+Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::Exact &alg, int64_t num_samples, Rng &rng) {
+    const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, rng);
+    return sys.simulate(sampled, alg::LinearSimulate{alg});
+}
+Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomStandard &alg, int64_t num_samples, Rng &rng) {
+    return priv::priv_random_standard(problem, alg, num_samples, rng,
+                                      aux_piece(sys, alg.time_step));
+}
+Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomGaussian &alg, int64_t num_samples, Rng &rng) {
+    return priv::priv_random_gaussian(problem, alg, num_samples, rng,
+                                      aux_piece(sys, alg.time_step));
+}
+Trajectory aux_run(const LinearSys &sys, const ReachProblem<sets::Set> &problem,
+                   const alg::RandomRrt &alg, int64_t num_samples, Rng &rng) {
+    return priv::priv_random_rrt(problem, alg, num_samples, rng, aux_piece(sys, alg.reach_step),
+                                 aux_reach(sys));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
-                                      const alg::LinearSimulate &alg, int64_t num_samples,
+                                      const alg::LinearSimulateRandom &alg, int64_t num_samples,
                                       Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(problem, num_samples);
+        validate_options(alg);
     }
 
-    // 1. the simulation from random points of the sets
-    const SimulationProblem sampled = aux_sampled_problem(problem, num_samples, rng);
-    // 2. the trajectories, dense unless the algorithm has a time_step
-    return simulate(sampled, alg);
+    // 1. the trajectories of the algorithm: exact from uniform draws, or a sampling
+    return std::visit([&](const auto &a) { return aux_run(*this, problem, a, num_samples, rng); },
+                      alg);
 }
 
 Trajectory LinearSys::simulate_random(const ReachProblem<sets::Set> &problem,
-                                      const alg::LinearSimulate &alg, int64_t num_samples) const {
+                                      const alg::LinearSimulateRandom &alg,
+                                      int64_t num_samples) const {
     // 1. the trajectories of a fresh generator
     return aux_seeded(*this, problem, alg, num_samples);
 }

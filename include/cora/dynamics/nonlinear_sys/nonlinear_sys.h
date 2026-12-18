@@ -69,6 +69,10 @@
 #include <string_view>
 #include <vector>
 
+namespace cora::specification {
+class Stl;
+} // namespace cora::specification
+
 namespace cora::dynamics {
 // The dynamics and the results of its operations --------------------------------------------------
 
@@ -215,16 +219,16 @@ class NonlinearSys : public ContDynamics {
     simulate(const SimulationProblem &problem,
              const alg::AlgorithmOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const;
 
-    /// simulate from `num_samples` random points of initial_set (any set), each with a constant
-    /// random input of input_set; the problem is that of reach. rng is a fresh Rng(kSeed) if left
-    /// out, and a time_step of 0 gives every integration step (dense output).
+    /// simulate from `num_samples` random points of initial_set (any set) and inputs of input_set,
+    /// drawn as alg samples them (alg::RungeKutta4: uniform, constant inputs); the problem is that
+    /// of reach. rng is a fresh Rng(kSeed) if left out; a time_step of 0 gives every step.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
-                               const alg::NonlinearSimulate &alg, int64_t num_samples,
+                               const alg::NonlinearSimulateRandom &alg, int64_t num_samples,
                                Rng &rng) const;
 
     /// The same from a fresh Rng(kSeed): the trajectories are the same at each call.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
-                               const alg::NonlinearSimulate &alg, int64_t num_samples) const;
+                               const alg::NonlinearSimulateRandom &alg, int64_t num_samples) const;
 
     /// The default algorithm, dense output, with the generator rng.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,
@@ -371,6 +375,14 @@ class NonlinearSys : public ContDynamics {
     std::vector<std::optional<tensor::Range>>
     third_order_enclosure(const tensor::Range &x,
                           const std::optional<tensor::Range> &u = std::nullopt) const;
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    /// Whether the formula spec holds for every run of problem: the reachable set by alg, model
+    /// checked by method ("rtl", "signals" or "incremental"); false if it is not shown.
+    bool verify(const ReachProblem<> &problem, const specification::Stl &spec,
+                const alg::ReachOf<NonlinearSys> &alg, const std::string &method = "rtl") const;
 
 
     // Conformance and identification --------------------------------------------------------------

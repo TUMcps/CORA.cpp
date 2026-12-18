@@ -18,6 +18,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/dynamics/dynamics/algorithms/random_gaussian.h"
+#include "cora/dynamics/dynamics/algorithms/random_rrt.h"
+#include "cora/dynamics/dynamics/algorithms/random_standard.h"
 #include "cora/dynamics/linear_sys/algorithms/exact.h"
 
 #include <variant>
@@ -25,6 +28,10 @@
 namespace cora::dynamics::alg {
 /// The algorithms of LinearSys::simulate; the first is the default.
 using LinearSimulate = std::variant<Exact>;
+
+/// The algorithms of LinearSys::simulate_random: exact from uniform draws (the default), then the
+/// samplings standard, gaussian and rrt.
+using LinearSimulateRandom = std::variant<Exact, RandomStandard, RandomGaussian, RandomRrt>;
 
 } // namespace cora::dynamics::alg
 

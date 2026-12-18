@@ -26,6 +26,7 @@
 
 // CORA authors: Matthias Althoff, Laura Luetzow
 // CORA: contDynamics/@contDynamics/conform.m
+// CORA: contDynamics/@linearSysDT/private/priv_conform_unifyTrajectories.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
