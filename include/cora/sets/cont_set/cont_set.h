@@ -6,7 +6,11 @@
 // protected `<operation>_impl`, which checks nothing: support_function and
 // support_function_impl. Sets are immutable values: an operation returns a new set. They run on
 // every Tensor backend and batch wherever the backend does; a point is (..., n), N points are
-// (..., N, n) (#163). A class that does not implement an operation raises Error::noops.
+// (..., N, n) (#163). A class that does not implement an operation raises Error::noops. A
+// conversion into a class (zonotope, polytope, ...) is the constructor of that class from a set
+// (Zonotope(P)), the sets that make a set (empty, origin, inf) are static factories
+// (Polytope::empty(n)), and enclose_points, quad_map and cubic_map are the static or member
+// functions of the classes that have them (Zonotope::enclose_points, Z.quad_map, Z.cubic_map).
 //
 // See also: sets/set.h, sets/registry.h, sets/zonotope/zonotope.h
 
@@ -23,6 +27,27 @@
 // CORA: contSet/@contSet/norm.m
 // CORA: contSet/@contSet/norm_.m
 // CORA: contSet/@contSet/enclose.m
+// CORA: contSet/@contSet/volume.m
+// CORA: contSet/@contSet/volume_.m
+// CORA: contSet/@contSet/representsa_.m
+// CORA: contSet/@contSet/boundaryPoint.m
+// CORA: contSet/@contSet/randPoint_.m
+// CORA: contSet/@contSet/vertices_.m
+// CORA: contSet/@contSet/capsule.m
+// CORA: contSet/@contSet/conPolyZono.m
+// CORA: contSet/@contSet/conZonotope.m
+// CORA: contSet/@contSet/ellipsoid.m
+// CORA: contSet/@contSet/polyZonotope.m
+// CORA: contSet/@contSet/polygon.m
+// CORA: contSet/@contSet/polytope.m
+// CORA: contSet/@contSet/zonoBundle.m
+// CORA: contSet/@contSet/zonotope.m
+// CORA: contSet/@contSet/empty.m
+// CORA: contSet/@contSet/origin.m
+// CORA: contSet/@contSet/Inf.m
+// CORA: contSet/@contSet/enclosePoints.m
+// CORA: contSet/@contSet/quadMap.m
+// CORA: contSet/@contSet/cubMap.m
 
 #pragma once
 
@@ -155,6 +180,22 @@ class ContSet {
     /// plane an ordered outline, counter-clockwise, non-convex for a non-convex set.
     Tensor vertices() const;
 
+    /// The volume (...) of the set, a number per member: 0 for the empty set, Inf for an unbounded
+    /// set of full dimension. method ("exact", "reduce" or "alamo") and the order >= 1 of "reduce"
+    /// are used by the classes that have them; Error::noops for a class without a volume.
+    Tensor volume(const std::string &method = "exact", int order = 5) const;
+
+    /// Whether the set is, up to tol, a set of the kind `type` ("emptySet", "origin", "point",
+    /// "interval", "zonotope", "polytope", ...: those the class knows); Error::noops for a class
+    /// without it.
+    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The point where the ray from `start` in the direction dir leaves the set (the start
+    /// defaults to the center; it must lie in the set). dir is a nonzero vector (n); the empty set
+    /// gives no point (n, 0). Error::noops for a class without it.
+    Tensor boundary_point(const Tensor &dir,
+                          const std::optional<Tensor> &start = std::nullopt) const;
+
     /// The block of the set as text: its class, a summary and its fields, what `std::cout << S`
     /// prints (display.h).
     std::string display() const;
@@ -280,6 +321,14 @@ class ContSet {
     /// The flags of contains (the points are (..., n), the tolerance is valid); noops for a class
     /// without point containment.
     virtual Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const;
+    /// The volume v of a set that has one number, as a tensor: what volume_impl returns for it.
+    static Tensor volume_number_impl(double v);
+    /// The volume (the method and the order are valid); noops for a class without it.
+    virtual Tensor volume_impl(const std::string &method, int order) const;
+    /// representsa (the type is any string, the tolerance valid); noops for a class without it.
+    virtual bool representsa_impl(const std::string &type, Tol tol) const;
+    /// The boundary point (dir is nonzero and start lies in the set); noops for a class without it.
+    virtual Tensor boundary_point_impl(const Tensor &dir, const Tensor &start) const;
     virtual bool is_bounded_impl() const;
     virtual bool is_full_dim_impl(Tol tol) const;
     virtual Set reduce_impl(int order) const;

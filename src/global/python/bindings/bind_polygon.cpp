@@ -18,6 +18,7 @@
 #include "cora/sets/polytope/polytope.h"
 #include "global/python/bindings/bindings.h"
 
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -141,7 +142,9 @@ void bind_polygon(py::module_ &m) {
              docs::Polygon_split_into_convex_sets)
         .def("triangulation", &Polygon::triangulation, docs::Polygon_triangulation)
         .def("unite", &Polygon::unite, py::arg("S"), docs::Polygon_unite)
-        .def("volume", &Polygon::volume, docs::Polygon_volume);
+        .def(
+            "volume", [](const Polygon &P, const std::string &, int) { return P.volume(); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Polygon_volume);
 }
 
 // NOLINTEND(backend,clones)

@@ -122,7 +122,9 @@ void bind_fullspace(py::module_ &m) {
              docs::Fullspace_project_high_dim)
         .def("representsa", &Fullspace::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Fullspace_representsa)
-        .def("volume", &Fullspace::volume, docs::Fullspace_volume);
+        .def(
+            "volume", [](const Fullspace &S, const std::string &, int) { return S.volume(); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Fullspace_volume);
 }
 
 // NOLINTEND(backend,clones)

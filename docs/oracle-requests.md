@@ -1385,3 +1385,9 @@ The rows are open requests: CORALean has no definition of these sets in the form
 | `linearSys.reachBackward` (`backward_ae`, `backward_ea`, time point) | none for the continuous-time sets; `Examples/BackwardReach.lean` and `BackwardReachExists.lean` treat a discrete-time example, and `Examples/Oracle/Ops/LinearSysOps.lean` lists `reachBackward` as not served | `A`, `B`, `target` (A, b), `U`, `W`, `dt`, `t_final`, the variant | the offsets of the halfspaces of the set at `-t_final`, or the constrained zonotope |
 | `linearSys.reachInner` (`alg::Inner`) | `LinearSys.reachInner` is a different algorithm (an outer run minus its error bound, as in [Wetzlinger et al., TAC 2023]), not CORA's forward map `e^{A dt} X + T B U`; a check against it is an inclusion of the sets at the step times, never an equality | `A`, `B`, `X0`, `U`, `dt`, `eta`, `o`, `k` | the inner zonotope at step `k` |
 | `nonlinearSys.reachInner` (`alg::InnerMinkdiff`), `contDynamics.linReachInner` | none: `Examples` has no inner approximation of a nonlinear system and no Minkowski difference of a polytope and a zonotope; the pieces (`PolyZonotope` and `Zonotope` operations of `reach`) are outer | `f`, `A`, `b` of the start polytope, `U`, `dt`, `t_final`, `tensor_order` | the halfspace offsets of the polytope at step `k` and the box of the constrained zonotope over it |
+
+## The generic operations of contSet (PR "contset-generic", #631)
+
+| op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|
+| `contSet.polygon` (the conversion `Polygon(S)` of any set of the plane) | `ContSet.polygon`, `ContSet.toSet_polygon` (the class-specific `Zonotope.polygon`, `Ellipsoid.polygon`, ... exist; no op serves the generic conversion) | `S` (a set of the plane, its class and fields) | the vertices of the polygon, in order |

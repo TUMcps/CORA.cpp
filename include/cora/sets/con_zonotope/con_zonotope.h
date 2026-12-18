@@ -551,6 +551,9 @@ class ConZonotope : public ContSet {
     Tensor rand_point_impl(int64_t num_samples, Rng &rng, const std::string &type) const;
     Set project_impl(const std::vector<int64_t> &dims) const override;
     Tensor vertices_impl() const override;
+    bool representsa_impl(const std::string &type, Tol tol) const override {
+        return representsa(type, tol);
+    }
     Record record_impl() const override;
     Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 

@@ -249,6 +249,18 @@ auto aux_cont_set_lift(const ContSet &S, int64_t N,
     return object_of(S.lift(N, proj));
 }
 
+/// ContSet `volume` for Python.
+auto aux_cont_set_volume(const ContSet &S, const std::string &method, int order) {
+    return values(S.volume(method, order));
+}
+
+/// ContSet `boundary_point` for Python.
+auto aux_cont_set_boundary_point(const ContSet &S, const py::object &dir, const py::object &start) {
+    const std::optional<Tensor> from =
+        start.is_none() ? std::nullopt : std::optional<Tensor>(point_of(start, "the start point"));
+    return values(S.boundary_point(point_of(dir, "the direction"), from));
+}
+
 /// ContSet `norm` for Python.
 auto aux_cont_set_norm(const ContSet &S, const py::object &type, const std::string &method) {
     // the norm bound
@@ -420,6 +432,12 @@ void bind_cont_set(py::module_ &m) {
             "vertices", [](const ContSet &S) { return values(S.vertices()); },
             docs::ContSet_vertices)
         .def("is_bounded", &ContSet::is_bounded, docs::ContSet_is_bounded)
+        .def("volume", &aux_cont_set_volume, py::arg("method") = "exact", py::arg("order") = 5,
+             docs::ContSet_volume)
+        .def("representsa", &ContSet::representsa, py::arg("type"), py::arg("tol") = py::none(),
+             docs::ContSet_representsa)
+        .def("boundary_point", &aux_cont_set_boundary_point, py::arg("dir"),
+             py::arg("start") = py::none(), docs::ContSet_boundary_point)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),
              docs::ContSet_is_full_dim)
         .def("lift", &aux_cont_set_lift, py::arg("N"), py::arg("proj") = py::none(),

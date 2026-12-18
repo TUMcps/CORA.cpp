@@ -459,7 +459,10 @@ void bind_interval(py::module_ &m) {
             "vertcat", [](const py::list &items) { return Interval::vertcat(intervals_of(items)); },
             py::arg("items"), docs::Interval_vertcat)
         .def("vertex_matrices", &aux_vertex_matrices, docs::Interval_vertex_matrices)
-        .def("volume", [](const Interval &I) { return values(I.volume()); }, docs::Interval_volume);
+        .def(
+            "volume",
+            [](const Interval &I, const std::string &, int) { return values(I.volume()); },
+            py::arg("method") = "exact", py::arg("order") = 5, docs::Interval_volume);
 }
 
 // NOLINTEND(backend,clones)
