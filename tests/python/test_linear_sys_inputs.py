@@ -11,7 +11,11 @@
 # CORA authors: Matthias Althoff, Mark Wetzlinger
 # CORA: contDynamics/@contDynamics/simulateRandom.m
 # CORA: contDynamics/@linearSys/outputSet.m
+# CORA: contDynamics/@linearSys/private/priv_curvatureInput.m
+# CORA: contDynamics/@linearSys/private/priv_curvatureState.m
 # CORA: contDynamics/@linearSys/reach.m
+# PROPERTY: contDynamics/@linearSys/private/priv_curvatureInput.m
+# PROPERTY: contDynamics/@linearSys/private/priv_curvatureState.m
 # CORA: contDynamics/@linearSys/simulate.m
 # CORA: contDynamics/@linearSys/taylorMatrices.m
 

@@ -14,9 +14,11 @@
 #include "cora/dynamics/dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/poly_nonlinear_reach.h"
 #include "cora/global/expr.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -83,6 +85,21 @@ auto aux_linearize(const NonlinearSys &sys, const Zonotope &R, double time_step,
 /// NonlinearSys `reach` for Python: the set stays in the class of the initial set.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
+    // a polytope as the initial set: the inner approximation, whose algorithm is the default
+    const py::object X0 = initial_set_argument(args, kwargs);
+    if (!X0.is_none() && py::isinstance<sets::Polytope>(X0)) {
+        py::kwargs named;
+        for (const auto &item : kwargs) {
+            named[item.first] = item.second;
+        }
+        if (args.size() < 2 && !named.contains("alg")) {
+            named["alg"] = "inner_minkdiff";
+        }
+        return run_with_kwargs<ReachProblem<Polytope>, std::variant<alg::InnerMinkdiff>>(
+            self, "reach", args, named, {}, [&](const ReachProblem<Polytope> &p, const auto &a) {
+                return py::cast(sys.reach(p, a));
+            });
+    }
     return run_reach_by_set<alg::NonlinearReachOperations, alg::NonlinearReach,
                             alg::PolyNonlinearReachAll>(self, "its steps", args, kwargs,
                                                         [&](const auto &p, const auto &a) {

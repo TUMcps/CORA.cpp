@@ -31,6 +31,8 @@
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_curvatureInput.m
+// CORA: contDynamics/@linearSys/private/priv_curvatureState.m
 // CORA: contDynamics/@linearSys/private/priv_reach_standard.m
 // CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
 

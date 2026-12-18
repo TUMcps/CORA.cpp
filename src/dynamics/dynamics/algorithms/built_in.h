@@ -23,6 +23,9 @@ void register_linear_sys_simulate();
 /// Registers the built-in algorithms of LinearSys.simulate_random.
 void register_linear_sys_simulate_random();
 
+/// Registers the built-in algorithms of LinearSys.reach_backward.
+void register_linear_sys_reach_backward();
+
 /// Registers the built-in algorithms of LinearSys.verify.
 void register_linear_sys_verify();
 

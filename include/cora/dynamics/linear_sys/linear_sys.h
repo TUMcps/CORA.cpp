@@ -46,6 +46,7 @@
 #include "cora/dynamics/linear_sys/algorithms/decomposition.h"
 #include "cora/dynamics/linear_sys/algorithms/from_start.h"
 #include "cora/dynamics/linear_sys/algorithms/krylov.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_backward.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
@@ -468,6 +469,22 @@ class LinearSys : public ContDynamics {
     /// no sets. The algorithm must go step by step (Error::not_supported otherwise).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::ReachOf<LinearSys> &alg,
                      const std::function<void(const sets::Zonotope &)> &on_time_interval) const;
+
+    /// The states from which the target of the problem is reached at t_final, by the algorithm
+    /// (alg::BackwardAe or alg::BackwardEa, or one of one's own); the set at -t_final is
+    /// time_point[0], the sets per step time_interval (time "interval").
+    ReachSet<sets::Set> reach_backward(const BackwardProblem &problem,
+                                       const alg::BackwardOf &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSys.reach_backward", "alg"))
+    /// and its options by name.
+    ReachSet<sets::Set> reach_backward(const BackwardProblem &problem, std::string_view name,
+                                       const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this operation, at compile time.
+    template <alg::DoesNotFit<alg::BackwardOf> AlgorithmThatDoesNotFitThisOperation>
+    ReachSet<sets::Set> reach_backward(const BackwardProblem &,
+                                       const AlgorithmThatDoesNotFitThisOperation &) const = delete;
 
     /// The error of the trajectories of x' = A x + u from R0 against their linearization at t_c,
     /// for t in [t_min, t_max]; f holds the flow (dim) at the start and

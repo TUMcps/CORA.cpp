@@ -24,12 +24,15 @@
 #include "cora/dynamics/dynamics/algorithms/steps.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_reach.h"
+#include "cora/dynamics/linear_sys/algorithms/inner.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_backward.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/dynamics/nonlin_das_sys/algorithms/dae_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys_dt/algorithms/discrete_reach.h"
 #include "cora/global/options.h"
@@ -254,9 +257,10 @@ void bind_algorithms(py::module_ &m) {
     // Algorithms ----------------------------------------------------------------------------------
 
     py::module_ algorithms = m.def_submodule("alg", "The built-in algorithms, as classes.");
-    aux_bind_variants<alg::LinearReach, alg::LinearSimulate, alg::LinearVerify, alg::DiscreteReach,
-                      alg::LinParamReach, alg::NonlinearReach, alg::NonlinearSimulate,
-                      alg::DaeReach>(algorithms);
+    aux_bind_variants<alg::LinearReach, std::variant<alg::Inner>, alg::LinearBackward,
+                      alg::LinearSimulate, alg::LinearVerify, alg::DiscreteReach,
+                      alg::LinParamReach, alg::NonlinearReach, std::variant<alg::InnerMinkdiff>,
+                      alg::NonlinearSimulate, alg::DaeReach>(algorithms);
 
 
     // Option checks -------------------------------------------------------------------------------

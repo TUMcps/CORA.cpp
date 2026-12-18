@@ -14,13 +14,16 @@
 #include "cora/dynamics/dynamics/algorithms/linear_identify.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys/algorithms/linear_backward.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_reach.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_simulate.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
+#include "cora/dynamics/linear_sys/backward_problem.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
@@ -269,7 +272,8 @@ auto aux_post(const LinearSys &sys, const ReachState &state, const std::string &
 /// LinearSys `reach` for Python: the set stays in the class of the initial set.
 auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     const LinearSys &sys = py::cast<const LinearSys &>(self);
-    return run_reach_by_set<alg::StandardOperations, alg::LinearReach, alg::PolyLinearReach>(
+    return run_reach_by_set<alg::StandardOperations, alg::ZonotopeLinearReach,
+                            alg::PolyLinearReach>(
         self, "its steps", args, kwargs,
         [&](const auto &p, const auto &a) { return py::cast(sys.reach(p, a)); },
         [&](const auto &p) { sys.validate(p); });
@@ -290,6 +294,39 @@ auto aux_trajectory_error(const LinearSys &sys, const py::object &f, const py::o
     }
     return sys.trajectory_error(flows, point_of(u, "u"), R0, t_min, t_max, t_c, order,
                                 point_of(n, "n"));
+}
+
+/// LinearSys `reach_backward` for Python: the algorithm by name, with its options as keywords, or
+/// as an object of cora.dynamics.alg.
+auto aux_reach_backward(const LinearSys &sys, const Polytope &target_set, double t_final,
+                        const py::object &input_set, const py::object &disturbance_set,
+                        const py::object &alg, const py::kwargs &kwargs) {
+    // 1. the problem
+    BackwardProblem problem{.target_set = target_set, .t_final = t_final};
+    if (!input_set.is_none()) {
+        problem.input_set = py::cast<Zonotope>(input_set);
+    }
+    if (!disturbance_set.is_none()) {
+        problem.disturbance_set = py::cast<Zonotope>(disturbance_set);
+    }
+    // 2. an object of cora.dynamics.alg takes no keyword; a name takes its options as keywords
+    py::dict options;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
+    if (!alg.is_none() && !py::isinstance<py::str>(alg)) {
+        const std::optional<alg::LinearBackward> chosen =
+            variant_of_object<alg::LinearBackward>(alg);
+        if (!chosen) {
+            CORA_FAIL(Error::wrong_value, std::string(py::str(py::repr(alg))) +
+                                              " is no algorithm of LinearSys.reach_backward");
+        }
+        refuse_leftovers(options, {"target_set", "t_final", "input_set", "disturbance_set"});
+        return py::cast(sys.reach_backward(problem, *chosen));
+    }
+    const std::string name = alg.is_none() ? "backward_ae" : py::cast<std::string>(alg);
+    return py::cast(
+        sys.reach_backward(problem, step_algorithm<alg::LinearBackward>(name, std::move(options))));
 }
 
 /// LinearSys `verify` for Python.
@@ -406,7 +443,11 @@ void bind_linear_sys(py::module_ &m) {
         .def("reach", &aux_reach, docs::LinearSys_reach_ReachProblem_ReachOfLinearSys)
         .def("trajectory_error", &aux_trajectory_error, py::arg("f"), py::arg("u"), py::arg("R0"),
              py::arg("t_min"), py::arg("t_max"), py::arg("t_c"), py::arg("order"), py::arg("n"),
-             docs::LinearSys_trajectory_error);
+             docs::LinearSys_trajectory_error)
+        .def("reach_backward", &aux_reach_backward, py::arg("target_set"), py::arg("t_final"),
+             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
+             py::arg("alg") = py::none(),
+             docs::LinearSys_reach_backward_BackwardProblem_BackwardOf);
 
 
     // Verification --------------------------------------------------------------------------------

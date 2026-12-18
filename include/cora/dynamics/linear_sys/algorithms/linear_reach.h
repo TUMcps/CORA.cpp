@@ -20,6 +20,7 @@
 
 #include "cora/dynamics/linear_sys/algorithms/decomposition.h"
 #include "cora/dynamics/linear_sys/algorithms/from_start.h"
+#include "cora/dynamics/linear_sys/algorithms/inner.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
 
@@ -28,6 +29,10 @@
 namespace cora::dynamics::alg {
 /// The algorithms of LinearSys::reach; the first is the default.
 using LinearReach = std::variant<Standard, WrappingFree, FromStart, Decomposition>;
+
+/// The algorithms of LinearSys::reach for a zonotope as the initial set: those of LinearReach,
+/// which have steps, and Inner, which computes the sets at the step times only.
+using ZonotopeLinearReach = std::variant<Standard, WrappingFree, FromStart, Decomposition, Inner>;
 
 /// The algorithms of LinearSys::reach on polynomial zonotopes, which keep the class of the set;
 /// the first is the default.
