@@ -26,6 +26,7 @@
 #include "cora/dynamics/dynamics/algorithms/conform_white.h"
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/isconform_brute_force.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/tensor/tensor.h"
@@ -177,6 +178,11 @@ Tensor priv_conform_contains(const sets::Zonotope &Z, const Tensor &points, Tol 
 
 /// The flags (M, S, K) of the measurements inside their output set (NaN measurements inside).
 Tensor priv_conform_inside(const ConformData &data, Tol tol);
+
+/// isconform by the reachable output sets of every test case (alg::IsconformBruteForce).
+ConformCheck priv_isconform_brute_force(const LinearSysDT &sys, const Trajectory &suite,
+                                        const ReachProblem<> &problem,
+                                        const alg::IsconformBruteForce &alg, Tol tol);
 
 /// The general output model of the linearizations x(k+1) ~ A_k x(k) + B_k u(k), y(k) ~ C_k x(k) +
 /// D_k u(k) along a run: A (K, n, n), B (K, n, m), C (K, p, n), D (K, p, m) give C_k A_(k-1)..A_0

@@ -20,6 +20,7 @@
 #include "cora/global/expr.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "cora/specification/stl.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
@@ -67,9 +68,9 @@ auto aux_simulate(const py::object &self, const py::args &args, const py::kwargs
 auto aux_simulate_random(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     // random simulations from points of the sets of the problem of reach
     const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
-    return run_simulate_random<alg::NonlinearSimulate>(
+    return run_simulate_random<alg::NonlinearSimulateRandom>(
         self, args, kwargs,
-        [&](const ReachProblem<Set> &p, const alg::NonlinearSimulate &a, int64_t num_samples,
+        [&](const ReachProblem<Set> &p, const alg::NonlinearSimulateRandom &a, int64_t num_samples,
             cora::Rng *rng) {
             return py::cast(rng ? sys.simulate_random(p, a, num_samples, *rng)
                                 : sys.simulate_random(p, a, num_samples));
@@ -106,6 +107,37 @@ auto aux_reach(const py::object &self, const py::args &args, const py::kwargs &k
                                                             // the reach of the class of X0
                                                             return py::cast(sys.reach(p, a));
                                                         });
+}
+
+/// NonlinearSys `verify` for Python: the arguments of reach with the formula second (or spec=) and
+/// the keyword method.
+auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+    // the formula and the method out of the arguments, the rest are those of reach
+    py::list rest;
+    py::object spec = kwargs.contains("spec") ? py::object(kwargs["spec"]) : py::object(py::none());
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        if (i == 1 && spec.is_none()) {
+            spec = args[i];
+        } else {
+            rest.append(args[i]);
+        }
+    }
+    py::kwargs others;
+    for (const auto &item : kwargs) {
+        const std::string key = py::cast<std::string>(item.first);
+        if (key != "spec" && key != "method") {
+            others[item.first] = item.second;
+        }
+    }
+    const std::string method =
+        kwargs.contains("method") ? py::cast<std::string>(kwargs["method"]) : std::string("rtl");
+    // the reachable set, model checked
+    const py::object R = aux_reach(self, py::reinterpret_borrow<py::args>(py::tuple(rest)), others);
+    const specification::Stl &phi = py::cast<const specification::Stl &>(spec);
+    if (py::isinstance<ReachSet<>>(R)) {
+        return phi.model_check_reach_set(py::cast<const ReachSet<> &>(R), method);
+    }
+    return phi.model_check_reach_set(py::cast<const ReachSet<sets::PolyZonotope> &>(R), method);
 }
 
 /// NonlinearSys `init_reach` for Python.
@@ -221,7 +253,7 @@ void bind_nonlinear_sys(py::module_ &m) {
     cls.def("simulate", &aux_simulate,
             docs::NonlinearSys_simulate_SimulationProblem_NonlinearSimulate)
         .def("simulate_random", &aux_simulate_random,
-             docs::NonlinearSys_simulate_random_ReachProblemSet_NonlinearSimulate_int64t_Rng);
+             docs::NonlinearSys_simulate_random_ReachProblemSet_NonlinearSimulateRandom_int64t_Rng);
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -235,6 +267,11 @@ void bind_nonlinear_sys(py::module_ &m) {
         .def("post", &aux_post, py::arg("step"), py::arg("U") = py::none(),
              py::arg("alg") = "linearization",
              docs::NonlinearSys_post_NonlinearStep_optionalZonotope_NonlinearReach);
+
+
+    // Verification --------------------------------------------------------------------------------
+
+    cls.def("verify", &aux_verify, docs::NonlinearSys_verify);
 }
 
 // NOLINTEND(backend,clones)

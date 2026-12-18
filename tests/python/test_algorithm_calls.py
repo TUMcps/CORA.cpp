@@ -119,9 +119,10 @@ class EveryBuiltIn(unittest.TestCase):
 
     def test_every_class_is_a_registered_algorithm_with_its_options(self):
         # each class: made with its defaults, listed by an operation with the registry's options
-        operations = ["LinearSys.reach", "LinearSys.reach_backward", "LinearSys.simulate", "LinearSys.verify",
-                      "LinearSysDT.reach",
-                      "LinParamSys.reach", "NonlinearSys.reach", "NonlinearSys.simulate",
+        operations = ["LinearSys.reach", "LinearSys.reach_backward", "LinearSys.simulate",
+                      "LinearSys.simulate_random", "LinearSys.verify", "LinearSysDT.reach",
+                      "LinearSysDT.isconform", "LinParamSys.reach", "NonlinearSys.reach",
+                      "NonlinearSys.simulate", "NonlinearSys.simulate_random",
                       "NonlinDASys.reach", "NonlinearSysDT.reach"]
         for cls in (getattr(alg, name) for name in alg.__all__):
             listed = [cora.choices(op, "alg")[cls.name] for op in operations

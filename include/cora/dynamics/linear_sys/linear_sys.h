@@ -329,15 +329,16 @@ class LinearSys : public ContDynamics {
     simulate(const SimulationProblem &problem,
              const alg::AlgorithmOf<Trajectory, LinearSys, SimulationProblem> &alg) const;
 
-    /// simulate from `num_samples` random points of initial_set (any set), with as many random
-    /// constant inputs of input_set if given; the problem is that of reach. rng is a fresh
-    /// Rng(kSeed) if left out, and a time_step of 0 gives every step (dense output).
+    /// simulate from `num_samples` random points of initial_set (any set) and inputs of input_set,
+    /// drawn as alg samples them (alg::Exact: uniform, constant inputs); the problem is that of
+    /// reach. rng is a fresh Rng(kSeed) if left out; a time_step of 0 gives every step.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
-                               const alg::LinearSimulate &alg, int64_t num_samples, Rng &rng) const;
+                               const alg::LinearSimulateRandom &alg, int64_t num_samples,
+                               Rng &rng) const;
 
     /// The same from a fresh Rng(kSeed): the trajectories are the same at each call.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem,
-                               const alg::LinearSimulate &alg, int64_t num_samples) const;
+                               const alg::LinearSimulateRandom &alg, int64_t num_samples) const;
 
     /// The default algorithm, dense output, with the generator rng.
     Trajectory simulate_random(const ReachProblem<sets::Set> &problem, int64_t num_samples,

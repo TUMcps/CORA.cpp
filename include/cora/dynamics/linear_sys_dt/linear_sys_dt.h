@@ -53,6 +53,7 @@
 #include "cora/dynamics/dynamics/conformance.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
+#include "cora/dynamics/linear_sys_dt/algorithms/linear_isconform.h"
 #include "cora/dynamics/linear_sys_dt/algorithms/linear_observe.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/options_by_name.h"
@@ -275,6 +276,17 @@ class LinearSysDT : public DiscDynamics {
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity
     /// checks every horizon by Corollary 1 of [Liu et al.], which needs the measured states.
     ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                           Tol tol = std::nullopt) const;
+
+    /// The same by the algorithm alg: alg::IsconformDyn (the check above) or
+    /// alg::IsconformBruteForce (the reachable output sets of every test case).
+    ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                           const alg::LinearIsconform &alg, Tol tol = std::nullopt) const;
+
+    /// The same with the algorithm named `name` (cora::choices("LinearSysDT.isconform", "alg"))
+    /// and its options by name.
+    ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                           std::string_view name, const Options &options = {},
                            Tol tol = std::nullopt) const;
 
   protected:

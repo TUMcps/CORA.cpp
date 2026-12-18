@@ -212,9 +212,9 @@ auto aux_simulate(const py::object &self, const py::args &args, const py::kwargs
 auto aux_simulate_random(const py::object &self, const py::args &args, const py::kwargs &kwargs) {
     // random simulations from points of the sets of the problem of reach
     const LinearSys &sys = py::cast<const LinearSys &>(self);
-    return run_simulate_random<alg::LinearSimulate>(
+    return run_simulate_random<alg::LinearSimulateRandom>(
         self, args, kwargs,
-        [&](const ReachProblem<Set> &p, const alg::LinearSimulate &a, int64_t num_samples,
+        [&](const ReachProblem<Set> &p, const alg::LinearSimulateRandom &a, int64_t num_samples,
             cora::Rng *rng) {
             return py::cast(rng ? sys.simulate_random(p, a, num_samples, *rng)
                                 : sys.simulate_random(p, a, num_samples));
@@ -407,7 +407,7 @@ void bind_linear_sys(py::module_ &m) {
 
     cls.def("simulate", &aux_simulate, docs::LinearSys_simulate_SimulationProblem_LinearSimulate)
         .def("simulate_random", &aux_simulate_random,
-             docs::LinearSys_simulate_random_ReachProblemSet_LinearSimulate_int64t_Rng);
+             docs::LinearSys_simulate_random_ReachProblemSet_LinearSimulateRandom_int64t_Rng);
 
 
     // Reachability --------------------------------------------------------------------------------

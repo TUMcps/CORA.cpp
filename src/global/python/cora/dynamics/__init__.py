@@ -68,6 +68,7 @@ from .._cora import (
     TrajectoryError,
     Transition,
     VerifyResult,
+    create_test_suite,
     mat_exp,
 )
 from .._home import adopt
@@ -142,6 +143,7 @@ __all__ = [
     "TrajectoryError",
     "Transition",
     "VerifyResult",
+    "create_test_suite",
     "mat_exp",
     "register_algorithm",
 ]
