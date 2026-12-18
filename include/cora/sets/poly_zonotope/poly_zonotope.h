@@ -316,6 +316,11 @@ class PolyZonotope : public ContSet {
     /// Error::wrong_value.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const Interval &val) const;
 
+    /// An approximation of the Hausdorff distance to the cloud (N, n): the largest distance of a
+    /// vertex of the zonotope enclosures of the 2^splits parts (halved along the longest
+    /// generator, default 4) to the nearest point; the set to cloud direction only.
+    double hausdorff_distance(const Tensor &points, int64_t splits = 4) const;
+
     /// The Hessian (d, d) of the polynomial of a one-dimensional set along the factors id_diff
     /// (default: all), as expressions of those factors and the parameters id_param.
     std::vector<std::vector<tensor::Expr>>

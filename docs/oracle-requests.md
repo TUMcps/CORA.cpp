@@ -1312,3 +1312,26 @@ The four conversions of an ellipsoid have a CORALean definition and are oracle d
 those of CORA) and `ellipsoid/polygon` (`Ellipsoid.polygon`, float: the caller proposes the support directions
 and the definition keeps the certified vertices). Their CORA.cpp tests are `test_ellipsoid_level_set`,
 `test_ellipsoid_con_poly_zono`, `test_ellipsoid_poly_zonotope` and `test_ellipsoid_polygon`.
+
+## Polygons, zonotope bundles and intervals (PR "polyzono-port", part of #621)
+
+Four rows have a CORALean definition and are oracle debt until the request is served:
+`interval/stlInterval` (`Interval/Real/Operations/StlInterval.lean`: a one-dimensional interval as the
+closed time interval, so the request holds `inf` and `sup` and the reply the two bounds and their
+closure), `polygon/hausdorffDist` (`Polygon/Real/Operations/HausdorffDist.lean`: the request holds two
+polygons or a polygon and points, the reply one number; CORA.cpp's `Polygon::hausdorff_distance`
+follows CORA's vertex rule, the definition is the exact distance, so the test compares by containment
+until the float definition exists), `zonoBundle/conPolyZono`
+(`Conversion/Float/Operations/ZonoBundle_to_ConPolyZono.lean`: the request holds the bundle, the
+reply the center, the generators, the exponents and the constraint of the conversion) and
+`zonoBundle/convHull_` (the same hull of two bundles). Their CORA.cpp tests are
+`test_stl_interval_stl_interval`, `test_polygon_hausdorff_distance`,
+`test_zono_bundle_con_poly_zono` and `test_zono_bundle_convex_hull`.
+
+
+## Enclosures of constrained polynomial zonotopes and zonotope bundles (PR "polyzono-port2", part of #621)
+
+Two more rows have a CORALean definition and are oracle debt: `conPolyZono/enclose` (the request holds
+two sets of one structure, the reply the enclosure with its extra factor) and `zonoBundle/encloseTight`
+(the request holds two bundles and the frames, the reply the bundle). Their CORA.cpp tests are
+`test_con_poly_zono_enclose` and `test_zono_bundle_enclose_tight`.

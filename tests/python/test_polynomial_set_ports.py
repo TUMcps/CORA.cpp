@@ -1,0 +1,148 @@
+"""test_polynomial_set_ports - the polygon, zonotope bundle, interval and polynomial zonotope ports
+
+Polygon enclose_points, generate_random, hausdorff_distance, remove_collinear_points,
+expand_boundaries and get_regions; ZonoBundle volume, convex_hull and con_poly_zono; Interval
+grid_points and isnan; PolyZonotope hausdorff_distance; StlInterval of an interval.
+"""
+
+# Authors:       Claude Sonnet 5.5
+# Written:       17-December-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger, Matthias Althoff
+# CORA: contSet/@polygon/enclosePoints.m
+# CORA: contSet/@polygon/generateRandom.m
+# CORA: contSet/@polygon/hausdorffDist.m
+# CORA: contSet/@polygon/removeCollinearPoints.m
+# CORA: contSet/@polygon/expandBoundaries.m
+# CORA: contSet/@polygon/getRegions.m
+# CORA: contSet/@zonoBundle/volume_.m
+# CORA: contSet/@zonoBundle/convHull_.m
+# CORA: contSet/@zonoBundle/conPolyZono.m
+# CORA: contSet/@interval/gridPoints.m
+# CORA: contSet/@interval/isnan.m
+# CORA: contSet/@interval/stlInterval.m
+# CORA: contSet/@polyZonotope/hausdorffDist.m
+# CORA: contSet/@conPolyZono/enclose.m
+# CORA: contSet/@conPolyZono/generateRandom.m
+# CORA: contSet/@zonoBundle/encloseTight.m
+# CORA: contSet/@interval/dim.m
+# CORA: contSet/@interval/display.m
+# CORA: contSet/@interval/string.m
+# CORA: contSet/@interval/jsonencode.m
+# CORA: contSet/@conPolyZono/isFullDim.m
+# CORA: contSet/@conPolyZono/isBounded.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+import unittest
+
+import cora
+import numpy as np
+
+
+class Polygons(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(cora.backend("eigen"))
+        self.square = cora.sets.Polygon(np.array([[0.0, 0], [1, 0], [1, 1], [0, 1]]))
+
+    def test_enclose_points_and_generate_random(self):
+        # the hull of the corners and an inner point is the square
+        points = np.array([[0.0, 0], [2, 0], [2, 2], [0, 2], [1, 1]])
+        self.assertAlmostEqual(cora.sets.Polygon.enclose_points(points).volume(), 4.0)
+        pgon = cora.sets.Polygon.generate_random(cora.Rng(1))
+        self.assertEqual(pgon.num_pieces, 1)
+        self.assertGreater(pgon.volume(), 0.0)
+
+    def test_distances_and_regions(self):
+        # the Hausdorff distance to a shifted copy and to points; two squares apart are two regions
+        moved = self.square.plus(np.array([1.0, 0.0]))
+        self.assertAlmostEqual(self.square.hausdorff_distance(moved), 1.0)
+        self.assertAlmostEqual(self.square.hausdorff_distance(np.array([[0.5, 0.5], [2.0, 0.5]])), 1.0)
+        apart = self.square.unite(self.square.plus(np.array([3.0, 0.0])))
+        self.assertEqual(len(apart.get_regions()), 2)
+
+    def test_collinear_points_and_expansion(self):
+        # a square with the midpoints of its edges has four vertices without them
+        eight = cora.sets.Polygon(
+            np.array([[0.0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]])
+        )
+        self.assertEqual(eight.remove_collinear_points().vertices().shape[0], 4)
+        # the square expanded by 1 holds the points within 1; shrinking is not available
+        big = self.square.expand_boundaries(1.0)
+        self.assertTrue(np.all(big.contains(np.array([1.9, 0.5]))))
+        # shrinking needs the difference of non-convex regions
+        with self.assertRaises(cora.errors.NotSupported):
+            self.square.expand_boundaries(-1.0)
+
+
+class Others(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(cora.backend("eigen"))
+
+    def test_zono_bundle(self):
+        # two copies of a square: the volume, the hull and the conversion
+        square = cora.sets.Zonotope(np.zeros(2), np.eye(2))
+        bundle = cora.sets.ZonoBundle([square, square])
+        self.assertAlmostEqual(bundle.volume(), 4.0)
+        self.assertAlmostEqual(bundle.convex_hull(bundle).volume(), 4.0, places=6)
+        self.assertEqual(bundle.con_poly_zono().dim, 2)
+
+    def test_interval_and_stl_interval(self):
+        I = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        np.testing.assert_allclose(
+            I.grid_points([3, 2]), [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]]
+        )
+        self.assertFalse(I.isnan())
+        J = cora.specification.StlInterval(cora.sets.Interval(np.array([1.0]), np.array([2.0])))
+        self.assertEqual((J.lower, J.upper), (1.0, 2.0))
+
+    def test_dimension_and_text_of_an_interval(self):
+        # the dimension, the text and the JSON of an interval
+        I = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        self.assertEqual(I.dim, 2)
+        self.assertIn("Interval", str(I))
+        self.assertIn('"type":"Interval"', I.to_json())
+
+    def test_con_poly_zono_dimension_and_boundedness(self):
+        # the conversion of a box is bounded and full-dimensional
+        S = cora.sets.ZonoBundle([cora.sets.Zonotope(np.zeros(2), np.eye(2))]).con_poly_zono()
+        self.assertTrue(S.is_bounded())
+        self.assertTrue(S.is_full_dim())
+
+    def test_con_poly_zono_enclose_and_generate_random(self):
+        # the enclosure adds a factor; random sets have the requested counts
+        G1, G2 = np.array([[1, 0.5], [0, 1.0]]), np.array([[0.3, -1], [2, 0.1]])
+        E, A, b, EC = [[1, 0], [1, 2]], np.array([[1, -0.5]]), np.array([0.7]), [[1, 0], [0, 1]]
+        P = cora.sets.ConPolyZono(np.array([1.0, 0]), G1, E, A, b, EC, np.zeros((0, 2)), [1, 2])
+        Q = cora.sets.ConPolyZono(np.array([-2.0, 1]), G2, E, A, b, EC, np.zeros((0, 2)), [1, 2])
+        ids = list(P.enclose(Q).id)
+        # the new factor has a fresh identifier (a process-wide counter, not max(id) + 1)
+        self.assertEqual(ids[:2], [1, 2])
+        self.assertEqual(len(ids), 3)
+        self.assertNotIn(ids[2], [1, 2])
+        R = cora.sets.ConPolyZono.generate_random(cora.Rng(1), 3, 5, 2, 4, 2)
+        self.assertEqual((np.shape(R.G)[1], np.shape(R.GI)[0]), (3, 2))
+
+    def test_zono_bundle_enclose_tight(self):
+        # one zonotope per frame and one around the principal axes
+        square = cora.sets.Zonotope(np.zeros(2), np.eye(2))
+        bundle = cora.sets.ZonoBundle([square, square])
+        tight = bundle.enclose_tight(bundle, [np.eye(2)])
+        self.assertEqual(len(tight.zonotopes), 2)
+
+    def test_poly_zonotope_hausdorff_distance(self):
+        box = cora.sets.PolyZonotope(np.zeros(2), np.eye(2), np.zeros((0, 2)), [[1, 0], [0, 1]], [1, 2])
+        self.assertAlmostEqual(box.hausdorff_distance(np.zeros((1, 2)), 0), np.sqrt(2.0))
+        with self.assertRaises(cora.errors.DimensionMismatch):
+            box.hausdorff_distance(np.zeros((1, 3)))
+
+
+# ===========================================  MAIN  =========================================== #
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #

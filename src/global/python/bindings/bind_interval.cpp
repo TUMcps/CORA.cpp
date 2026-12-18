@@ -144,6 +144,14 @@ auto aux_is_intersecting(const Interval &I, const py::object &other, const std::
     return values(I.is_intersecting(point_of(other, "the point"), method, tol));
 }
 
+/// Interval `grid_points` for Python: one number of values, or one per coordinate.
+auto aux_grid_points(const Interval &I, const py::object &segments) {
+    const std::vector<int64_t> counts = py::isinstance<py::int_>(segments)
+                                            ? std::vector<int64_t>{py::cast<int64_t>(segments)}
+                                            : py::cast<std::vector<int64_t>>(segments);
+    return matrix(I.grid_points(counts));
+}
+
 /// Interval `isequal` for Python.
 auto aux_isequal(const Interval &I, const py::object &other, Tol tol) {
     if (py::isinstance<Interval>(other)) {
@@ -363,6 +371,7 @@ void bind_interval(py::module_ &m) {
         .def_static("generate_random_matrix", &aux_generate_random_matrix, py::arg("rng"),
                     py::arg("dimension") = py::none(), py::arg("center") = py::none(),
                     py::arg("max_radius") = py::none(), docs::Interval_generate_random_matrix)
+        .def("grid_points", &aux_grid_points, py::arg("segments"), docs::Interval_grid_points)
         .def_property_readonly(
             "half_width", [](const Interval &I) { return values(I.half_width()); },
             docs::Interval_half_width)
@@ -387,6 +396,7 @@ void bind_interval(py::module_ &m) {
              py::arg("tol") = py::none(), docs::Interval_is_intersecting_Interval_string_Tol)
         .def("isequal", &aux_isequal, py::arg("other"), py::arg("tol") = py::none(),
              docs::Interval_isequal_Interval_Tol)
+        .def("isnan", &Interval::isnan, docs::Interval_isnan)
         .def("kron", &aux_kron, py::arg("other"), py::arg("left") = false,
              docs::Interval_kron_Tensor_Interval)
         .def("less", &Interval::less, py::arg("I2"), docs::Interval_less)

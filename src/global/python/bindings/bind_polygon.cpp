@@ -64,6 +64,19 @@ auto aux_contains(const Polygon &pgon, const py::object &p, Tol tol) {
     return values(pgon.contains(point_of(p, "the points"), tol));
 }
 
+/// Polygon `enclose_points` for Python.
+auto aux_enclose_points(const py::object &points) {
+    return Polygon::enclose_points(matrix_of(points, "the points"));
+}
+
+/// Polygon `hausdorff_distance` for Python: to a polygon or to points.
+auto aux_hausdorff_distance(const Polygon &pgon, const py::object &S) {
+    if (py::isinstance<Polygon>(S)) {
+        return pgon.hausdorff_distance(py::cast<Polygon>(S));
+    }
+    return pgon.hausdorff_distance(matrix_of(S, "the points"));
+}
+
 /// Polygon `plus` for Python.
 auto aux_plus(const Polygon &pgon, const py::object &S) {
     if (py::isinstance<Polygon>(S)) {
@@ -100,7 +113,16 @@ void bind_polygon(py::module_ &m) {
             docs::Polygon_contains)
         .def("convex_hull", &Polygon::convex_hull, docs::Polygon_convex_hull)
         .def("polytope", &Polygon::polytope, docs::Polygon_polytope)
+        .def_static("enclose_points", &aux_enclose_points, py::arg("points"),
+                    docs::Polygon_enclose_points)
         .def_static("empty", &Polygon::empty, py::arg("n") = 2, docs::Polygon_empty)
+        .def("expand_boundaries", &Polygon::expand_boundaries, py::arg("d"),
+             docs::Polygon_expand_boundaries)
+        .def_static("generate_random", &Polygon::generate_random, py::arg("rng"),
+                    py::arg("nr_points") = 100, docs::Polygon_generate_random)
+        .def("get_regions", &Polygon::get_regions, docs::Polygon_get_regions)
+        .def("hausdorff_distance", &aux_hausdorff_distance, py::arg("S"),
+             docs::Polygon_hausdorff_distance_Polygon)
         .def("intersect", &Polygon::intersect, py::arg("S"), docs::Polygon_intersect)
         .def("is_convex", &Polygon::is_convex, docs::Polygon_is_convex)
         .def("is_intersecting", &Polygon::is_intersecting, py::arg("S"),
@@ -110,6 +132,8 @@ void bind_polygon(py::module_ &m) {
         .def("linear_combination", &Polygon::linear_combination, py::arg("S"),
              docs::Polygon_linear_combination)
         .def("plus", &aux_plus, py::arg("S"), docs::Polygon_plus_Polygon)
+        .def("remove_collinear_points", &Polygon::remove_collinear_points, py::arg("tol") = 0.0,
+             docs::Polygon_remove_collinear_points)
         .def("representsa", &Polygon::representsa, py::arg("type"), py::arg("tol") = py::none(),
              docs::Polygon_representsa)
         .def("set_difference", &Polygon::set_difference, py::arg("S"), docs::Polygon_set_difference)

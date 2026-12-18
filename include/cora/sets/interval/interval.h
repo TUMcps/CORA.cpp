@@ -289,6 +289,11 @@ class Interval : public ContSet {
                                            const std::optional<Tensor> &center = std::nullopt,
                                            const std::optional<Tensor> &max_radius = std::nullopt);
 
+    /// The points (N, n) of the uniform grid: segments values per coordinate (one number, or one
+    /// per coordinate) from the infimum to the supremum, the center for one value or width zero;
+    /// the first coordinate varies slowest. An interval matrix is Error::not_supported.
+    Tensor grid_points(const std::vector<int64_t> &segments) const;
+
     /// (sup - inf) / 2, elementwise, of the shape of the bounds.
     Tensor half_width() const;
 
@@ -343,6 +348,9 @@ class Interval : public ContSet {
 
     /// Whether each member equals the point p.
     Mask isequal(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether a bound of any member is NaN.
+    bool isnan() const;
 
     /// The Kronecker product, as the hull of the products at the corners.
     Interval kron(const Interval &I2) const;

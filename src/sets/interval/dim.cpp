@@ -23,6 +23,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: matrixSet/@intervalMatrix/dim.m
+// CORA: contSet/@interval/dim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

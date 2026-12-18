@@ -13,6 +13,7 @@
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
@@ -112,6 +113,11 @@ auto aux_enclose_map(const ZonoBundle &Z, const py::object &M, const py::object 
         return Z.enclose(tensor_of(M, "the matrix"), py::cast<Zonotope>(S));
     }
     return Z.enclose(tensor_of(M, "the matrix"), py::cast<ZonoBundle>(S));
+}
+
+/// ZonoBundle `enclose_tight` for Python.
+auto aux_enclose_tight(const ZonoBundle &Z, const ZonoBundle &S, const py::list &W) {
+    return Z.enclose_tight(S, matrix_list_of(W));
 }
 
 /// ZonoBundle `generate_random` for Python.
@@ -214,7 +220,8 @@ void bind_zono_bundle(py::module_ &m) {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    cls.def("con_zonotope", &ZonoBundle::con_zonotope, docs::ZonoBundle_con_zonotope)
+    cls.def("con_poly_zono", &ZonoBundle::con_poly_zono, docs::ZonoBundle_con_poly_zono)
+        .def("con_zonotope", &ZonoBundle::con_zonotope, docs::ZonoBundle_con_zonotope)
         .def("polytope", &ZonoBundle::polytope, docs::ZonoBundle_polytope)
         .def("zonotope", &ZonoBundle::zonotope, docs::ZonoBundle_zonotope);
 
@@ -224,7 +231,10 @@ void bind_zono_bundle(py::module_ &m) {
     cls.def("cart_prod", &aux_cart_prod, py::arg("S"), docs::ZonoBundle_cart_prod_ZonoBundle)
         .def("contains", &aux_contains, py::arg("S"), py::arg("method") = "exact",
              py::arg("tol") = py::none(), docs::ZonoBundle_contains_Tensor_string_Tol)
+        .def("convex_hull", &ZonoBundle::convex_hull, py::arg("S"), docs::ZonoBundle_convex_hull)
         .def_static("empty", &ZonoBundle::empty, py::arg("n"), docs::ZonoBundle_empty)
+        .def("enclose_tight", &aux_enclose_tight, py::arg("S"), py::arg("W"),
+             docs::ZonoBundle_enclose_tight)
         .def("enclose", &aux_enclose, py::arg("S2"), docs::ZonoBundle_enclose_ZonoBundle)
         .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"),
              docs::ZonoBundle_enclose_Tensor_ZonoBundle)
@@ -256,7 +266,8 @@ void bind_zono_bundle(py::module_ &m) {
              docs::ZonoBundle_split_none)
         .def("split", py::overload_cast<int64_t>(&ZonoBundle::split, py::const_), py::arg("N"),
              docs::ZonoBundle_split_int64t)
-        .def("unite", &aux_unite, py::arg("S"), docs::ZonoBundle_unite_ZonoBundle);
+        .def("unite", &aux_unite, py::arg("S"), docs::ZonoBundle_unite_ZonoBundle)
+        .def("volume", &ZonoBundle::volume, docs::ZonoBundle_volume);
 }
 
 // NOLINTEND(backend,clones)

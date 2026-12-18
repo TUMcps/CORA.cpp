@@ -7,19 +7,25 @@
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/stlInterval.m
+// CORA: contSet/@interval/stlInterval.m
+// PROPERTY: contSet/@interval/stlInterval.m
 // CORA: specification/@stlInterval/dim.m
 // CORA: specification/@stlInterval/isemptyobject.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl_interval.h"
 #include "stl_interval_testing.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::specification;
@@ -51,6 +57,24 @@ void run(const std::string &b) {
           b + ": negative");
     check(test::raises([] { StlInterval(std::nan(""), 1); }, Error::wrong_input_in_constructor),
           b + ": NaN");
+    // the closed interval of a one-dimensional interval (CORA's stlInterval(I)), and the errors
+    const StlInterval from_interval{
+        sets::Interval(Tensor::from_data({1.0}, {1}), Tensor::from_data({2.0}, {1}))};
+    check(from_interval.lower() == 1 && from_interval.upper() == 2 && from_interval.left_closed() &&
+              from_interval.right_closed(),
+          b + ": from an interval");
+    check(test::raises([] { StlInterval(sets::Interval::origin(2)); }, Error::wrong_value),
+          b + ": a two-dimensional interval");
+    // random one-dimensional intervals keep their bounds
+    Rng rng(4);
+    for (int k = 0; k < 5; ++k) {
+        std::vector<double> x(2);
+        rng.uniform(x.data(), x.size(), 0.0, 5.0);
+        const double lo = std::min(x[0], x[1]), hi = std::max(x[0], x[1]);
+        const StlInterval R{
+            sets::Interval(Tensor::from_data({lo}, {1}), Tensor::from_data({hi}, {1}))};
+        check(R.lower() == lo && R.upper() == hi, b + ": random bounds");
+    }
     // the same with the checks off
     {
         ChecksScope off(false);

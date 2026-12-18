@@ -56,6 +56,7 @@
 // CORA: contSet/@conPolyZono/conPolyZono.m
 // CORA: contSet/@conPolyZono/dim.m
 // CORA: contSet/@conPolyZono/center.m
+// CORA: contSet/@conPolyZono/isBounded.m
 
 #pragma once
 
@@ -203,9 +204,26 @@ class ConPolyZono : public ContSet {
     /// The empty set of dimension n: the constraint 0 = 1.
     static ConPolyZono empty(int64_t n);
 
+    /// A set that holds the segments between this set and S, which share factors, exponents and
+    /// constraints; Error::wrong_value otherwise.
+    ConPolyZono enclose(const ConPolyZono &S) const;
+
+    /// The same with the second set M cPZ + Z (the zonotope Z).
+    ConPolyZono enclose(const Tensor &M, const Zonotope &Z) const;
+
+    /// The same with the second set M cPZ + I (the interval I).
+    ConPolyZono enclose(const Tensor &M, const Interval &I) const;
+
     /// The sum over the same factors: both sets have the identifiers of this one and the same
     /// constraint; the generators join.
     ConPolyZono exact_plus(const ConPolyZono &S) const;
+
+    /// A random constrained polynomial zonotope that is not empty; the counts default to random.
+    static ConPolyZono generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                                       std::optional<int64_t> nr_generators = std::nullopt,
+                                       std::optional<int64_t> nr_constraints = std::nullopt,
+                                       std::optional<int64_t> nr_factors = std::nullopt,
+                                       std::optional<int64_t> nr_ind_generators = std::nullopt);
 
     /// The set at the factor id restricted to val, a sub-interval of [-1, 1]: the factor becomes
     /// center + radius * a in the generators and in the rows.
@@ -289,6 +307,7 @@ class ConPolyZono : public ContSet {
     Record record_impl() const override;
     // a constrained polynomial zonotope is compact
     bool is_bounded_impl() const override { return true; }
+    bool is_full_dim_impl(Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Set compact_impl(const std::optional<std::string> &method, Tol tol) const override {
         return compact(method, tol);

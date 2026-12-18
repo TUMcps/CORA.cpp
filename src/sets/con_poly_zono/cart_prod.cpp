@@ -26,6 +26,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@conPolyZono/cartProd_.m
+// CORA: contSet/@conPolyZono/private/priv_updateConstraints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

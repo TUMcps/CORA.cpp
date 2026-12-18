@@ -116,6 +116,18 @@ auto aux_EC(const ConPolyZono &S) {
     return exponents_to_python(S.constraint_exponents(), int64_t(S.ids().size()));
 }
 
+/// ConPolyZono `enclose` for Python: with a matrix and a zonotope or an interval.
+auto aux_enclose_map(const ConPolyZono &S, const py::object &M, const py::object &other) {
+    return py::isinstance<Zonotope>(other)
+               ? S.enclose(tensor_of(M, "the matrix"), py::cast<Zonotope>(other))
+               : S.enclose(tensor_of(M, "the matrix"), py::cast<Interval>(other));
+}
+
+/// ConPolyZono `enclose` for Python: a ContSet, as the base class takes it.
+auto aux_enclose(const ConPolyZono &S, const ContSet &T) {
+    return S.enclose(dynamic_cast<const ConPolyZono &>(T));
+}
+
 /// ConPolyZono `isequal` for Python.
 auto aux_isequal(const ConPolyZono &S, const py::object &T, Tol tol) {
     return S.isequal(py::cast<ConPolyZono>(T), tol);
@@ -245,8 +257,15 @@ void bind_con_poly_zono(py::module_ &m) {
         .def("compact", &ConPolyZono::compact, py::arg("method") = py::none(),
              py::arg("tol") = py::none(), docs::ConPolyZono_compact)
         .def("convex_hull", &ConPolyZono::convex_hull, py::arg("S"), docs::ConPolyZono_convex_hull)
+        .def("enclose", &aux_enclose, py::arg("S"), docs::ConPolyZono_enclose_ConPolyZono)
+        .def("enclose", &aux_enclose_map, py::arg("M"), py::arg("S"),
+             docs::ConPolyZono_enclose_Tensor_Zonotope)
         .def_static("empty", &ConPolyZono::empty, py::arg("n"), docs::ConPolyZono_empty)
         .def("exact_plus", &ConPolyZono::exact_plus, py::arg("S"), docs::ConPolyZono_exact_plus)
+        .def_static("generate_random", &ConPolyZono::generate_random, py::arg("rng"),
+                    py::arg("dimension") = py::none(), py::arg("nr_generators") = py::none(),
+                    py::arg("nr_constraints") = py::none(), py::arg("nr_factors") = py::none(),
+                    py::arg("nr_ind_generators") = py::none(), docs::ConPolyZono_generate_random)
         .def("get_subset", &ConPolyZono::get_subset, py::arg("id"), py::arg("val"),
              docs::ConPolyZono_get_subset)
         .def("intersect", &ConPolyZono::intersect, py::arg("S"), docs::ConPolyZono_intersect)

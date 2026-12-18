@@ -63,6 +63,7 @@
 
 namespace cora::sets {
 
+class ConPolyZono;
 class ConZonotope;
 class Polytope;
 
@@ -100,6 +101,9 @@ class ZonoBundle : public ContSet {
 
     /// The zonotope bundle of a polytope: the zonotopes that intersect to it.
     explicit ZonoBundle(const Polytope &P);
+
+    /// The same set as a constrained polynomial zonotope: that of con_zonotope().
+    ConPolyZono con_poly_zono() const;
 
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order.
@@ -149,6 +153,10 @@ class ZonoBundle : public ContSet {
     bool contains(const ZonoBundle &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
+    /// The bundle of the convex hull of the polytopes of the two bundles; an empty bundle gives
+    /// the other.
+    ZonoBundle convex_hull(const ZonoBundle &S) const;
+
     /// The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point.
     static ZonoBundle empty(int64_t n);
 
@@ -164,6 +172,10 @@ class ZonoBundle : public ContSet {
 
     /// The bundle that encloses this one and its image M B + Zplus.
     ZonoBundle enclose(const Tensor &M, const Zonotope &Zplus) const;
+
+    /// A bundle that tightly encloses this one and S: the hull vertices enclosed in the frame of
+    /// every matrix of W (n, n) and in their principal axes, the intersection of those zonotopes.
+    ZonoBundle enclose_tight(const ZonoBundle &S, const std::vector<Tensor> &W) const;
 
     /// A zonotope as a bundle of one member; static, because a one-element list is also a list of
     /// members.
@@ -275,6 +287,9 @@ class ZonoBundle : public ContSet {
 
     /// The union with an interval, enclosed by a bundle.
     ZonoBundle unite(const Interval &I) const;
+
+    /// The volume of the polytope of the bundle: Inf if unbounded, 0 if empty or flat.
+    double volume() const;
 
   protected:
     // Implementation of ContSet -------------------------------------------------------------------

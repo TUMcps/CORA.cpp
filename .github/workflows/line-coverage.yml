@@ -66,6 +66,11 @@ jobs:
           else
             units=ALL; tests=ALL
           fi
+          # a list too long for one environment variable (128 KiB on Linux) is measured in full
+          if [ "${#units}" -gt 100000 ] || [ "${#tests}" -gt 100000 ]; then
+            echo "the changed units or tests exceed an environment variable: everything is measured"
+            units=ALL; tests=ALL
+          fi
           if [ "$units" = ALL ]; then preset=coverage; else preset=core; fi
           if [ "$WARM" = true ]; then shards='["1/1"]'; else shards='["1/4", "2/4", "3/4", "4/4"]'; fi
           echo "units: $units"

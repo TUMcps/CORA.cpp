@@ -97,6 +97,11 @@ auto aux_enclose(const PolyZonotope &P, const ContSet &S) {
     return P.enclose(dynamic_cast<const PolyZonotope &>(S));
 }
 
+/// PolyZonotope `hausdorff_distance` for Python.
+auto aux_hausdorff_distance(const PolyZonotope &P, const py::object &points, int64_t splits) {
+    return P.hausdorff_distance(matrix_of(points, "the points"), splits);
+}
+
 /// PolyZonotope `get_subset` for Python.
 auto aux_get_subset(const PolyZonotope &P, const std::vector<int64_t> &ids, const py::object &val) {
     if (py::isinstance<Interval>(val)) {
@@ -313,6 +318,8 @@ void bind_poly_zonotope(py::module_ &m) {
                     py::arg("nr_ind_generators") = py::none(), docs::PolyZonotope_generate_random)
         .def("get_subset", &aux_get_subset, py::arg("id"), py::arg("val"),
              docs::PolyZonotope_get_subset_vectorint64t_Tensor)
+        .def("hausdorff_distance", &aux_hausdorff_distance, py::arg("points"),
+             py::arg("splits") = 4, docs::PolyZonotope_hausdorff_distance)
         .def("hessian_handle", &PolyZonotope::hessian_handle, py::arg("id_diff") = py::none(),
              py::arg("id_param") = std::vector<int64_t>{}, py::arg("tol") = py::none(),
              docs::PolyZonotope_hessian_handle)
