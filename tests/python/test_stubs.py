@@ -69,7 +69,8 @@ class Stubs(unittest.TestCase):
         # the path ends at the colon before the line number (a Windows path has one after its drive)
         paths = [re.match(r"(.+?):\d+:", line).group(1) for line in errors]
         self.assertEqual(paths, [wrong] * 3, "\n".join(errors))
-        for code in ("arg-type", "attr-defined", "assignment"):
+        # reduce is overloaded (an order, or a method and an order): a wrong argument is call-overload
+        for code in ("call-overload", "attr-defined", "assignment"):
             self.assertEqual(sum(f"[{code}]" in line for line in errors), 1, "\n".join(errors))
 
     def test_every_set_class_accepts_what_contset_accepts(self):
@@ -113,7 +114,7 @@ def mypy(folder, *files):
 # one file that must fail the check with exactly these messages: the stubs say what a call takes
 WRONG = """import cora
 Z = cora.sets.Zonotope(cora.Tensor([0.0]), cora.Tensor([[1.0]]))
-Z.reduce("two")
+Z.reduce([2])
 Z.nonexistent()
 x: int = Z.center
 """

@@ -45,6 +45,7 @@
 #include "sets/zonotope/private/priv.h"
 
 #include <cmath>
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {
@@ -71,7 +72,7 @@ Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::norm_maximizer are wrong.
-void aux_check_maximizer(Tensor::Norm type, const Tensor &c, int elem_rank) {
+void aux_check_maximizer(Tensor::Norm type, const Tensor &c, int64_t elem_rank) {
     if (!(type == Tensor::Norm::two)) {
         CORA_FAIL(Error::not_supported, std::string("only the Euclidean norm is supported"));
     }
@@ -83,7 +84,7 @@ void aux_check_maximizer(Tensor::Norm type, const Tensor &c, int elem_rank) {
 /// The norm of the interval enclosure `box` of a vector zonotope (the norm of the largest
 /// magnitudes of its coordinates) or of a matrix zonotope (the norm of its interval matrix, not the
 /// 2-norm).
-Tensor aux_bound(const Interval &box, Tensor::Norm type, int elem_rank) {
+Tensor aux_bound(const Interval &box, Tensor::Norm type, int64_t elem_rank) {
     if (elem_rank == 2 && type == Tensor::Norm::two) {
         CORA_FAIL(Error::wrong_value,
                   "the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
