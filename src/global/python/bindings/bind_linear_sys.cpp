@@ -20,6 +20,7 @@
 #include "cora/dynamics/linear_sys/algorithms/linear_verify.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/backward_problem.h"
+#include "cora/dynamics/linear_sys/falsify.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
@@ -342,6 +343,24 @@ auto aux_verify(const py::object &self, const py::args &args, const py::kwargs &
         });
 }
 
+/// LinearSys `falsify` for Python.
+auto aux_falsify(const LinearSys &sys, const std::vector<Specification> &specs,
+                 const py::object &initial_set, double t_final, const py::object &input_set,
+                 double t_start, const py::object &input, const std::string &algorithm,
+                 double max_time, std::optional<int64_t> n_const_inp) {
+    FalsifyProblem problem;
+    problem.initial_set = set_of(initial_set);
+    if (!input_set.is_none()) {
+        problem.input_set = set_of(input_set);
+    }
+    problem.t_start = t_start;
+    problem.t_final = t_final;
+    if (!input.is_none()) {
+        problem.input = point_of(input, "the nominal input");
+    }
+    return falsify(sys, problem, specs, {algorithm, max_time, n_const_inp});
+}
+
 /// LinearSys `identify` for Python.
 auto aux_identify(const Trajectory &trajectories, const std::string &alg,
                   const py::kwargs &kwargs) {
@@ -363,6 +382,18 @@ auto aux_identify(const Trajectory &trajectories, const std::string &alg,
 void bind_linear_sys(py::module_ &m) {
 
     py::class_<CanonicalForm> canonical = bind_linear_steps(m);
+    py::class_<FalsifyRun>(m, "FalsifyRun", docs::FalsifyRun)
+        .def_property_readonly(
+            "x0", [](const FalsifyRun &r) { return values(r.x0); }, docs::FalsifyRun_x0)
+        .def_property_readonly(
+            "u", [](const FalsifyRun &r) { return matrix(r.u); }, docs::FalsifyRun_u)
+        .def_property_readonly(
+            "tu", [](const FalsifyRun &r) { return values(r.tu); }, docs::FalsifyRun_tu);
+    py::class_<FalsifyResult>(m, "FalsifyResult", docs::FalsifyResult)
+        .def_readonly("falsified", &FalsifyResult::falsified, docs::FalsifyResult_falsified)
+        .def_readonly("robustness", &FalsifyResult::robustness, docs::FalsifyResult_robustness)
+        .def_readonly("n_const_inp", &FalsifyResult::n_const_inp, docs::FalsifyResult_n_const_inp)
+        .def_readonly("run", &FalsifyResult::run, docs::FalsifyResult_run);
     py::class_<LinearSys, ContDynamics> cls(m, "LinearSys", docs::LinearSys);
     canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
 
@@ -453,7 +484,11 @@ void bind_linear_sys(py::module_ &m) {
     // Verification --------------------------------------------------------------------------------
 
     cls.def("verify", &aux_verify,
-            docs::LinearSys_verify_ReachProblem_vectorSpecification_LinearVerify);
+            docs::LinearSys_verify_ReachProblem_vectorSpecification_LinearVerify)
+        .def("falsify", &aux_falsify, py::arg("specs"), py::arg("initial_set"), py::arg("t_final"),
+             py::arg("input_set") = py::none(), py::arg("t_start") = 0.0,
+             py::arg("input") = py::none(), py::arg("algorithm") = "single_opt",
+             py::arg("max_time") = 600.0, py::arg("n_const_inp") = py::none(), docs::falsify);
 
 
     // Conformance and identification --------------------------------------------------------------

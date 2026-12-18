@@ -21,6 +21,7 @@
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/dynamics/linear_arx/linear_arx.h"
+#include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -728,6 +729,7 @@ void bind_operators(py::module_ &m);
 void bind_problems(py::module_ &m);
 void bind_dynamics(py::module_ &m);
 void bind_linear_sys(py::module_ &m);
+void bind_krylov_subspace(py::module_ &m);
 void bind_nonlinear_sys(py::module_ &m);
 void bind_nonlinear_sys_dt(py::module_ &m);
 void bind_conformance(py::module_ &m);

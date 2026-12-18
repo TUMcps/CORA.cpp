@@ -10,7 +10,11 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contDynamics/@linearSys/identify.m
+// CORA: contDynamics/@linearSys/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearSys/private/priv_identifyOpt.m
 // PROPERTY: contDynamics/@linearSys/identify.m
+// PROPERTY: contDynamics/@linearSys/private/priv_identifyDMD.m
+// PROPERTY: contDynamics/@linearSys/private/priv_identifyOpt.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -50,6 +54,22 @@ void dmd_matches_matlab(const std::string &b) {
           b + ": the fit of MATLAB CORA");
 }
 
+/// Dmd recovers A of a known system from its own trajectories (the derivatives are central
+/// differences of step 0.01, so the match is to 1e-2).
+void dmd_recovers_the_system(const std::string &b) {
+    const LinearSys truth(Tensor({{-0.5, 1.0}, {-1.0, -0.3}}), Tensor({{0.0}, {1.0}}));
+    const LinearSysDT sampled = truth.linear_sys_dt(0.01);
+    Rng rng(4);
+    const int64_t M = 5, K = 60;
+    const Tensor x0 = Zonotope(Tensor::zeros({2}), Tensor::eye(2)).rand_point(M, rng);
+    const Tensor u = Tensor::zeros({M, K, 1});
+    const Trajectory run = sampled.simulate(x0, double(K - 1) * 0.01, u);
+    const Trajectory T(u, run.x(), std::nullopt, run.t());
+    const LinearFit fit = LinearSys::identify(T, alg::Dmd{});
+    check(test::close(fit.sys.A(), truth.A(), 1e-2) && test::close(fit.c, {0.0, 0.0}, 1e-2),
+          b + ": dmd recovers A and c");
+}
+
 /// Opt recovers the system.
 void opt_recovers_the_system(const std::string &b) {
     const LinearSys truth(Tensor({{-0.5, 1.0}, {-1.0, -0.3}}), Tensor({{0.0}, {1.0}}));
@@ -82,6 +102,7 @@ void opt_recovers_the_system(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         dmd_matches_matlab(b);
+        dmd_recovers_the_system(b);
         opt_recovers_the_system(b);
     });
     return test::finish("linearSys identify");

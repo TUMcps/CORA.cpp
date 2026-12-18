@@ -7,7 +7,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the vector field behind the flow of a linear system, which CORA has no method for
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/getfcn.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

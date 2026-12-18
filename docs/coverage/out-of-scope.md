@@ -135,6 +135,9 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `contDynamics/contDynamics/symVariables` | builds the MATLAB symbolic vectors `x`, `u`, `y`, `o`, `p` of the Symbolic Math Toolbox: the variables of an `Expr` are positions (`Expr::var(i)`), with no names |
 | `contDynamics/contDynamics/priv_checkTensorRecomputation` | decides whether the generated MATLAB files of the derivatives in the models folder must be written again: CORA.cpp derives the expressions in memory and writes no files |
 | `contDynamics/contDynamics/priv_linError` | called nowhere in CORA (dead code): the linearization error of `linReach` is `priv_abstrerr_lin` |
+| `contDynamics/linearSys/full` | a storage conversion: a LinearSys holds A dense or as a SparseMatrix from its construction (the constructor of the other form), and B and C are dense tensors, so no operation converts the matrices |
+| `contDynamics/linearSys/sparse` | a storage conversion: see `contDynamics/linearSys/full`; build the system from a SparseMatrix to get a sparse A |
+| `contDynamics/linearSys/priv_checkSpecification` | CORA's reach checks the specification after every step and stops at the first violation; CORA.cpp's reach has no specification option, the specification is checked on the finished sets by `Specification::check`, and `verify` decides it |
 
 ## Not comparable with CORALean
 

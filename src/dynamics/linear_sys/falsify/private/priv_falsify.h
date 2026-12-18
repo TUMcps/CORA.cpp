@@ -1,0 +1,110 @@
+// priv_falsify - the grid and the linear programs of the falsification of a linear system
+//
+// The outputs of the system at the points of a time grid are affine in the initial state and the
+// values of the piecewise constant input deviation (priv_falsify_grid); the initial set, the input
+// set and the specifications give linear constraints and costs on them (priv_falsify_solve).
+//
+// Syntax:
+//           FalsifyGrid grid = priv_falsify_grid(sys, problem, N, extra_times);
+//           FalsifySolution s = priv_falsify_solve(sys, problem, grid, rows, N);
+//
+// See also: falsify.cpp
+//
+// References: none (the method is a linear program per grid point)
+
+// Authors:       Claude Sonnet 5.5
+// Written:       17-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSys/falsify.m
+// CORA: global/functions/helper/dynamics/falsify/falsifySingleOpt.m
+// CORA: global/functions/helper/dynamics/falsify/setContainmentEncoding.m
+// CORA: global/functions/helper/dynamics/falsify/preprocessFalsify.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace cora::dynamics {
+
+/// A dense row-major matrix on the host.
+struct FalsifyMat {
+    int64_t rows = 0, cols = 0;
+    std::vector<double> a;
+    FalsifyMat() = default;
+    FalsifyMat(int64_t r, int64_t c) : rows(r), cols(c), a(size_t(r * c), 0.0) {}
+    double &at(int64_t i, int64_t j) { return a[size_t(i * cols + j)]; }
+    double at(int64_t i, int64_t j) const { return a[size_t(i * cols + j)]; }
+};
+
+/// The output at one time: y = P z + c for the variables z = (x0, w_0, ..., w_{N-1}).
+struct FalsifyOutput {
+    double t = 0;
+    FalsifyMat P;
+    std::vector<double> c;
+};
+
+/// The outputs at the grid times (the grid of N equal intervals and the extra times, sorted).
+struct FalsifyGrid {
+    std::vector<FalsifyOutput> outputs;
+    int64_t variables = 0;
+};
+
+/// A halfspace a y <= b on the output, normalized to |a| = 1, of the sets of a specification.
+struct FalsifyRow {
+    std::vector<double> a;
+    double b = 0;
+};
+
+/// A specification as the window of time and the halfspaces of its set.
+struct FalsifySpec {
+    bool unsafe = false;
+    double t_lo = 0, t_hi = 0;
+    std::vector<FalsifyRow> rows;
+};
+
+/// The least robustness of the programs and the variables that attain it.
+struct FalsifySolution {
+    double robustness = 0;
+    std::vector<double> z;
+    bool found = false;
+};
+
+/// The tolerance of times of the horizon: default_tol of the data type of the system, times its
+/// length.
+inline double priv_time_tol(const LinearSys &sys, const FalsifyProblem &p) {
+    return default_tol(sys.A().dtype()) * (p.t_final - p.t_start);
+}
+
+/// The outputs of the system at the N + 1 equal grid points and the extra times.
+FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
+                              const std::vector<double> &extra_times);
+
+/// The least robustness over the specifications at the grid times of their windows.
+FalsifySolution priv_falsify_solve(const LinearSys &sys, const FalsifyProblem &problem,
+                                   const FalsifyGrid &grid, const std::vector<FalsifySpec> &specs,
+                                   int64_t N);
+
+/// The halfspaces and window of a specification (a safe or unsafe set of a supported class).
+FalsifySpec priv_falsify_spec(const specification::Specification &spec, double t_start,
+                              double t_final);
+
+/// Whether the sequence of optima has stopped improving (its estimated limits stop falling).
+bool priv_check_convergence(const std::vector<double> &y);
+
+/// The run of the solution: the initial state and the input pieces.
+FalsifyRun priv_falsify_run(const LinearSys &sys, const FalsifyProblem &problem,
+                            const std::vector<double> &z, int64_t N);
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

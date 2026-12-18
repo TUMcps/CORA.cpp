@@ -80,6 +80,7 @@ PYBIND11_MODULE(_cora, m) {
     // the base classes of the systems, before the systems that derive from them
     bind_dynamics(m);
     bind_linear_sys(m);
+    bind_krylov_subspace(m);
     bind_nonlinear_sys(m);
     bind_nonlinear_sys_dt(m);
     bind_conformance(m);

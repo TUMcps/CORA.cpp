@@ -1,0 +1,263 @@
+// priv_falsify_grid - the outputs of a linear system at a time grid as affine maps of the unknowns
+//
+// The state at the end of each piece of a piecewise constant input is x+ = Ad x + Bd (u_nom + w)
+// from the exponential of [A B; 0 0] dt; the pieces are split where the nominal input changes, and
+// the deviation w of the input interval that holds the piece is the variable. The state is kept as
+// x = P z + c in the unknowns z = (x0, w_0, ..., w_{N-1}), the output is C x.
+//
+// Syntax:
+//           FalsifyGrid grid = priv_falsify_grid(sys, problem, N, extra_times);
+//
+// Inputs:
+//           sys - the system
+//           problem - the horizon [t_start, t_final] and the nominal input
+//           N - the number of equal input intervals
+//           extra_times - the times added to the grid of the N + 1 points
+//
+// Outputs:
+//           grid - the output of every time of the grid as y = P z + c
+//
+// See also: priv_falsify_solve
+
+// Authors:       Claude Sonnet 5.5
+// Written:       17-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSys/falsify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/linear_sys/falsify.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/global/tensor/tensor.h"
+#include "dynamics/linear_sys/falsify/private/priv_falsify.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+namespace cora::dynamics {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// The times ---------------------------------------------------------------------------------------
+
+/// The sorted times with the ones closer than tol dropped.
+std::vector<double> aux_sorted(std::vector<double> t, double tol) {
+    std::sort(t.begin(), t.end());
+    std::vector<double> out;
+    for (const double v : t) {
+        if (out.empty() || v - out.back() > tol) {
+            out.push_back(v);
+        }
+    }
+    return out;
+}
+
+/// The grid times: the N + 1 equal points of the horizon and the extra ones, sorted.
+std::vector<double> aux_times(const LinearSys &sys, const FalsifyProblem &p, int64_t N,
+                              const std::vector<double> &extra) {
+    const double T = p.t_final - p.t_start;
+    std::vector<double> t;
+    for (int64_t i = 0; i <= N; ++i) {
+        t.push_back(p.t_start + T * double(i) / double(N));
+    }
+    t.insert(t.end(), extra.begin(), extra.end());
+    return aux_sorted(std::move(t), priv_time_tol(sys, p));
+}
+
+/// The number of equal pieces of the nominal input.
+int64_t aux_pieces(const FalsifyProblem &p) {
+    return p.input && p.input->shape().size() > 1 ? p.input->shape()[0] : 1;
+}
+
+/// The cuts of the interval [a, b]: its ends and the switching times of the nominal input in it.
+std::vector<double> aux_cuts(const LinearSys &sys, const FalsifyProblem &p, double a, double b) {
+    const double T = p.t_final - p.t_start, eps = priv_time_tol(sys, p);
+    const int64_t K = aux_pieces(p);
+    std::vector<double> cuts{a, b};
+    for (int64_t k = 1; k < K; ++k) {
+        const double s = p.t_start + T * double(k) / double(K);
+        if (s > a + eps && s < b - eps) {
+            cuts.push_back(s);
+        }
+    }
+    return aux_sorted(std::move(cuts), 0.0);
+}
+
+
+// The pieces --------------------------------------------------------------------------------------
+
+/// The matrices of one piece: x+ = Ad x + Bd u, from the exponential of [A B; 0 0] dt.
+struct Discrete {
+    FalsifyMat Ad, Bd;
+};
+
+/// The matrices of the piece of length dt.
+CORA_FROM_NUMBERS Discrete aux_discretize(const LinearSys &sys, double dt, int64_t n, int64_t m) {
+    // 1. the augmented matrix [A B; 0 0] dt
+    const std::vector<double> A = sys.A().data();
+    std::vector<double> B;
+    if (m > 0) {
+        B = sys.B()->data();
+    }
+    const int64_t d = n + m;
+    std::vector<double> M(size_t(d * d), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
+            M[size_t(i * d + j)] = A[size_t(i * n + j)] * dt;
+        }
+        for (int64_t j = 0; j < m; ++j) {
+            M[size_t(i * d + n + j)] = B[size_t(i * m + j)] * dt;
+        }
+    }
+    // 2. its exponential
+    const std::vector<double> E = Tensor::from_data(M, Shape{d, d}).expm().data();
+    // 3. the blocks
+    Discrete out{FalsifyMat(n, n), FalsifyMat(n, m)};
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
+            out.Ad.at(i, j) = E[size_t(i * d + j)];
+        }
+        for (int64_t j = 0; j < m; ++j) {
+            out.Bd.at(i, j) = E[size_t(i * d + n + j)];
+        }
+    }
+    return out;
+}
+
+/// The nominal input of the piece with the midpoint `mid` (m), the K rows spread over the horizon.
+std::vector<double> aux_nominal(const FalsifyProblem &p, int64_t m, double mid) {
+    std::vector<double> u(size_t(m), 0.0);
+    if (!p.input || m == 0) {
+        return u;
+    }
+    const std::vector<double> v = p.input->data();
+    const int64_t K = aux_pieces(p);
+    const double T = p.t_final - p.t_start;
+    const int64_t k =
+        std::clamp<int64_t>(int64_t(std::floor((mid - p.t_start) / T * double(K))), 0, K - 1);
+    for (int64_t j = 0; j < m; ++j) {
+        u[size_t(j)] = v[size_t(k * m + j)];
+    }
+    return u;
+}
+
+/// The affine state: x = P z + c over the unknowns.
+struct State {
+    FalsifyMat P;
+    std::vector<double> c;
+};
+
+/// The state after one piece with the nominal input u_nom and the deviation of interval s.
+void aux_advance(State &x, const Discrete &D, const std::vector<double> &u_nom, int64_t n,
+                 int64_t m, int64_t s) {
+    const int64_t vars = x.P.cols;
+    FalsifyMat P(n, vars);
+    std::vector<double> c(size_t(n), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t k = 0; k < n; ++k) {
+            const double a = D.Ad.at(i, k);
+            for (int64_t j = 0; j < vars; ++j) {
+                P.at(i, j) += a * x.P.at(k, j);
+            }
+            c[size_t(i)] += a * x.c[size_t(k)];
+        }
+        for (int64_t k = 0; k < m; ++k) {
+            P.at(i, n + s * m + k) += D.Bd.at(i, k);
+            c[size_t(i)] += D.Bd.at(i, k) * u_nom[size_t(k)];
+        }
+    }
+    x.P = std::move(P);
+    x.c = std::move(c);
+}
+
+/// The output y = C x of the state.
+FalsifyOutput aux_output(const LinearSys &sys, const State &x, double t, int64_t n) {
+    FalsifyOutput out;
+    out.t = t;
+    if (!sys.C()) {
+        out.P = x.P;
+        out.c = x.c;
+        return out;
+    }
+    const std::vector<double> C = sys.C()->data();
+    const int64_t q = sys.C()->shape()[0];
+    out.P = FalsifyMat(q, x.P.cols);
+    out.c.assign(size_t(q), 0.0);
+    for (int64_t i = 0; i < q; ++i) {
+        for (int64_t k = 0; k < n; ++k) {
+            const double w = C[size_t(i * n + k)];
+            for (int64_t j = 0; j < x.P.cols; ++j) {
+                out.P.at(i, j) += w * x.P.at(k, j);
+            }
+            out.c[size_t(i)] += w * x.c[size_t(k)];
+        }
+    }
+    return out;
+}
+
+
+// The outputs -------------------------------------------------------------------------------------
+
+/// The state at t_start: x = x0.
+State aux_start(int64_t n, int64_t vars) {
+    State x{FalsifyMat(n, vars), std::vector<double>(size_t(n), 0.0)};
+    for (int64_t i = 0; i < n; ++i) {
+        x.P.at(i, i) = 1.0;
+    }
+    return x;
+}
+
+/// The state advanced over [a, b], split where the nominal input switches.
+void aux_advance_interval(State &x, const LinearSys &sys, const FalsifyProblem &p, int64_t N,
+                          double a, double b) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    const double T = p.t_final - p.t_start;
+    const std::vector<double> cuts = aux_cuts(sys, p, a, b);
+    for (size_t i = 0; i + 1 < cuts.size(); ++i) {
+        // 1. the piece's midpoint decides which deviation and nominal input hold on it
+        const double mid = 0.5 * (cuts[i] + cuts[i + 1]);
+        const int64_t s =
+            std::clamp<int64_t>(int64_t(std::floor((mid - p.t_start) / T * double(N))), 0, N - 1);
+        // 2. the state after the piece
+        aux_advance(x, aux_discretize(sys, cuts[i + 1] - cuts[i], n, m), aux_nominal(p, m, mid), n,
+                    m, s);
+    }
+}
+
+/// The outputs at the times, the state advanced from one time to the next.
+FalsifyGrid aux_outputs(const LinearSys &sys, const FalsifyProblem &p, int64_t N,
+                        const std::vector<double> &t) {
+    const int64_t n = sys.dim(), m = sys.B() ? sys.B()->shape()[1] : 0;
+    State x = aux_start(n, n + N * m);
+    FalsifyGrid grid{{aux_output(sys, x, t.front(), n)}, n + N * m};
+    for (size_t j = 0; j + 1 < t.size(); ++j) {
+        aux_advance_interval(x, sys, p, N, t[j], t[j + 1]);
+        grid.outputs.push_back(aux_output(sys, x, t[j + 1], n));
+    }
+    return grid;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+FalsifyGrid priv_falsify_grid(const LinearSys &sys, const FalsifyProblem &problem, int64_t N,
+                              const std::vector<double> &extra_times) {
+    // 1. the grid times: the N + 1 equal points of the horizon and the extra ones
+    const std::vector<double> t = aux_times(sys, problem, N, extra_times);
+    // 2. the outputs at the times, as affine maps of the unknowns (x0, w_0, ..., w_{N-1})
+    return aux_outputs(sys, problem, N, t);
+}
+
+} // namespace cora::dynamics
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
