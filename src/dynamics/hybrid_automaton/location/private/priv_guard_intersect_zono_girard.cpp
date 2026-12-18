@@ -6,7 +6,8 @@
 // gamma, the support function rounded up. The cuts of all sets are
 // united per basis as the interval [-U(-l), U(l)], and mapped back by the basis. The guard's
 // inequalities then cut the interval (a constrained zonotope, rescaled). An interval with an end
-// below its other end is an empty cut, and the part is dropped.
+// below its other end is an empty cut, and the part is dropped. Raises Error::wrong_value if the
+// guard has no equality constraint.
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
@@ -175,42 +176,47 @@ bool aux_inverted(const Box &box) {
 std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
                                                     const Polytope &guard,
                                                     const std::vector<Tensor> &B, bool dense) {
-    // 1. the normal and the offset of the hyperplane n'x = gamma
+    // 1. the method cuts a hyperplane: a guard without one is refused
+    if (guard.Ae().ndim() != 2 || guard.Ae().shape()[0] == 0) {
+        CORA_FAIL(Error::wrong_value, "the guard intersection ZonoGirard needs a guard with a "
+                                      "hyperplane (an equality constraint)");
+    }
+    // 2. the normal and the offset of the hyperplane n'x = gamma
     const Tensor normal = guard.Ae().slice(-2, 0, 1).matrix_transpose();
     const double gamma = guard.be().data()[0];
-    // 2. whether the guard has inequalities besides the hyperplane
+    // 3. whether the guard has inequalities besides the hyperplane
     const bool inequalities = guard.A().shape()[0] > 0;
-    // 3. the parts of the bundle
+    // 4. the parts of the bundle
     std::vector<Zonotope> parts;
-    // 4. one part per basis
+    // 5. one part per basis
     for (const Tensor &basis : B) {
-        // 4.a the cuts of all sets as one interval along the basis
+        // 5.a the cuts of all sets as one interval along the basis
         const Box box = aux_joined(R, normal, gamma, basis);
-        // 4.b an interval with inverted ends is an empty cut
+        // 5.b an interval with inverted ends is an empty cut
         if (aux_inverted(box)) {
             return std::nullopt;
         }
-        // 4.c the interval back in the state space
+        // 5.c the interval back in the state space
         Zonotope Z = priv_box_zonotope(box.first, box.second, basis, dense).linear_map(basis);
-        // 4.d widened by the interval of (I - B B') x, for a basis orthogonal only up to rounding
+        // 5.d widened by the interval of (I - B B') x, for a basis orthogonal only up to rounding
         if (const auto defect = priv_defect(basis, R, dense)) {
             Z = Z.plus(*defect);
         }
-        // 4.e the part cut by the inequalities of the guard, if it has any
+        // 5.e the part cut by the inequalities of the guard, if it has any
         const std::optional<Zonotope> part =
             inequalities ? aux_tighten(Z, Polytope(guard.A(), guard.b())) : std::optional(Z);
-        // 4.f the basis is dropped where that cut is empty
+        // 5.f the basis is dropped where that cut is empty
         if (!part) {
             continue;
         }
-        // 4.g the part
+        // 5.g the part
         parts.push_back(*part);
     }
-    // 5. no enclosure without a part
+    // 6. no enclosure without a part
     if (parts.empty()) {
         return std::nullopt;
     }
-    // 6. one part is a zonotope, several are their bundle
+    // 7. one part is a zonotope, several are their bundle
     return priv_bundle(std::move(parts));
 }
 

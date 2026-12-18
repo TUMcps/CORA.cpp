@@ -1,0 +1,84 @@
+// test_parallel_hybrid_automaton_location_product - the location of a location tuple
+//
+// The products of the thermostats equal the locations of the flat automaton built by hand: the
+// same flow, offset and targets.
+
+// Authors:       Claude Opus 5.5
+// Written:       17-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Johann Schoepfer, Niklas Kochdumper, Mark Wetzlinger, Maximilian Perschl
+// CORA: hybridDynamics/@parallelHybridAutomaton/locationProduct.m
+// PROPERTY: hybridDynamics/@parallelHybridAutomaton/locationProduct.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "parallel_hybrid_automaton_testing.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using test::check;
+using test::close;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Every product equals the flat location of the same index.
+void product_equals_flat() {
+    const ParallelHybridAutomaton P = test::thermostats();
+    const HybridAutomaton F = test::flat();
+    Rng rng(4);
+    // random tuples (each index drawn from the four)
+    for (const double draw : rng.uniform(8, 0.0, 4.0)) {
+        const auto i = std::min<int64_t>(int64_t(draw), 3);
+        const Location L = P.location_product(P.location_tuple(i));
+        const Location &G = F.locations()[std::size_t(i)];
+        const auto &sys = std::get<LinearSys>(L.flow());
+        check(close(sys.A(), std::get<LinearSys>(G.flow()).A(), 0) && close(L.c(), G.c(), 0) &&
+                  L.transitions().size() == 2 &&
+                  L.transitions()[0].target() == G.transitions()[0].target() &&
+                  L.transitions()[1].target() == G.transitions()[1].target(),
+              "locationProduct: the flow and the targets of the flat location");
+    }
+}
+
+
+/// A tuple out of range is refused; with the checks off a valid one gives the same location.
+void checks() {
+    const ParallelHybridAutomaton P = test::thermostats();
+    check(test::raises([&] { (void)P.location_product({2, 0}); }, Error::wrong_value),
+          "locationProduct: a tuple out of range");
+    ChecksScope off(false);
+    check(P.location_product({1, 1}).transitions().size() == 2,
+          "locationProduct: the same with the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    product_equals_flat();
+    checks();
+    return test::finish("parallel hybrid automaton: locationProduct");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

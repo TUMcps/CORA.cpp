@@ -83,13 +83,11 @@ void checks_and_their_switch() {
     check(test::raises([&] { Location("a", guard, {}, flow, vec({1.0})); },
                        Error::wrong_input_in_constructor),
           "location: c of another dimension");
-    check(test::raises(
-              [&] {
-                  Location("a", guard, {},
-                           LinearSys(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}), Tensor::eye(2)));
-              },
-              Error::wrong_input_in_constructor),
-          "location: an output map C");
+    check(Location("a", guard, {},
+                   LinearSys(Tensor::zeros({2, 2}), Tensor::zeros({2, 1}), Tensor::eye(2)))
+                  .c()
+                  .numel() == 2,
+          "location: an output map C, the output of a parallel component");
     ChecksScope off(false);
     check(Transition(guard, id, 0).target() == 0, "transition: the same with the checks off");
 }

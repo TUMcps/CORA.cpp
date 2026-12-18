@@ -24,6 +24,9 @@
   "coracpp/expr/eval": {
    "description": "Value of an expression at tensors (a batch of points), node by node"
   },
+  "coracpp/expr/substitute": {
+   "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
+  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },

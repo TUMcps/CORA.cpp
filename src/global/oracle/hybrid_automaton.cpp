@@ -37,6 +37,7 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
@@ -216,11 +217,12 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAut
         // its transitions
         for (const cora::dynamics::Transition &t : loc.transitions()) {
             const auto *guard = std::get_if<cora::sets::Polytope>(&t.guard());
-            aux_require(guard && !t.reset().B(),
+            const auto *reset = std::get_if<cora::dynamics::LinearReset>(&t.reset());
+            aux_require(guard && reset && !reset->B() && !t.is_instant(),
                         "lean reach: polytope guards, resets x -> W x + w");
             const cora::Tensor w =
-                (t.reset().c() ? *t.reset().c() : loc.c().zeros_like()).expand_dims(-1);
-            out.transitions.push_back({*guard, t.reset().A(), w, t.target()});
+                (reset->c() ? *reset->c() : loc.c().zeros_like()).expand_dims(-1);
+            out.transitions.push_back({*guard, reset->A(), w, t.target()});
         }
         locations.push_back(std::move(out));
     }

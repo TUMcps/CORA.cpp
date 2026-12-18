@@ -413,9 +413,11 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
         }
         const Set ti = std::move(*next);
         R.time_interval.push_back(ti);
-        R.time_interval_times.push_back({t0 + k * dt, t0 + (k + 1) * dt});
+        R.time_interval_times.push_back(
+            {t0 + static_cast<double>(k) * dt, t0 + static_cast<double>(k + 1) * dt});
         R.time_point.push_back(step.time_point());
-        R.time_point_times.push_back({t0 + (k + 1) * dt, t0 + (k + 1) * dt});
+        R.time_point_times.push_back(
+            {t0 + static_cast<double>(k + 1) * dt, t0 + static_cast<double>(k + 1) * dt});
         if (!aux_specs_hold(specs, ti)) {
             return {R, false};
         }
@@ -432,8 +434,12 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
 
 /// The image of the guard intersection under the reset. With `dense`, W Rg + {w} adds the point {w}
 /// as a zonotope with a zero generator per state, for a zonotope and a reset without input.
-Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonotope> &U,
-              bool dense) {
+Set aux_reset(const Reset &r, const Set &S, const std::optional<Zonotope> &U, bool dense) {
+    const auto *linear = std::get_if<LinearReset>(&r);
+    if (!linear) {
+        return reset_evaluate(r, *S, U);
+    }
+    const LinearReset &reset = *linear;
     if (!dense || !S.is<Zonotope>() || reset.B()) {
         return reset.evaluate(S, U);
     }

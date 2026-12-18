@@ -95,7 +95,7 @@ void finds_the_ball(const std::string &b) {
           b + ": the flow of the ball");
     // the jump: through the floor, v := -0.75 v
     check(L.transitions().size() == 1, b + ": one transition");
-    const LinearReset &R = L.transitions().front().reset();
+    const auto &R = std::get<LinearReset>(L.transitions().front().reset());
     check(std::abs(R.A().data()[3] + 0.75) < 0.05,
           b + ": the reset of v, " + std::to_string(R.A().data()[3]));
     const double e = aux_error(HA, x, std::nullopt, 0.01, 1.0);

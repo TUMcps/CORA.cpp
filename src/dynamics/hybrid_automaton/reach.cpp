@@ -3,8 +3,8 @@
 // A queue holds the sets that enter a location (first the initial set): each is analysed in its
 // location until its sets leave the invariant or reach t_final, its jumps join the end of the queue
 // with their uncertain times, and the location's sets are stored as one branch. The analysis stops
-// when the queue is empty or a specification is violated. Instant transitions (a guard that is all
-// of R^n) and output maps are not supported.
+// when the queue is empty or a specification is violated. An instant transition (a guard that is
+// all of R^n) fires at once (priv_reach_queue). Output maps are not supported.
 //
 // Raises Error::wrong_value if the problem has not exactly one initial set, the initial set has
 // another dimension than n, a flow alg::Polynomialization has no polynomial initial set,
@@ -45,7 +45,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   11-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -55,27 +55,22 @@
 
 #include "cora/dynamics/dynamics/algorithms/algorithm.h"
 #include "cora/dynamics/dynamics/algorithms/flow.h"
-#include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_reach.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/progress.h"
 #include "cora/global/settings.h"
-#include "cora/sets/set.h"
-#include "cora/specification/specification.h"
-#include "dynamics/hybrid_automaton/location/private/priv.h"
+#include "dynamics/hybrid_automaton/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <optional>
 #include <string>
-#include <utility>
 #include <variant>
 #include <vector>
 
@@ -87,17 +82,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The queue ---------------------------------------------------------------------------------------
-
-/// A set waiting for its location: where, when, and which branch made it.
-struct Pending {
-    Set set;
-    int64_t location;
-    TimeRange time;
-    int64_t parent;
-};
-
-
 // The checks --------------------------------------------------------------------------------------
 
 /// Whether a flow of the algorithm is alg::Polynomialization.
@@ -210,6 +194,9 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
     }
 }
 
+
+// Validation --------------------------------------------------------------------------------------
+
 /// The checks of the problem, the algorithm and the specifications against the automaton.
 void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
                   const alg::HybridStandard *a, const std::vector<HybridSpecification> &specs) {
@@ -220,21 +207,6 @@ void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
     }
 }
 
-
-// The specifications per location -----------------------------------------------------------------
-
-/// The specifications that are active in the location (no list: everywhere).
-std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &specs,
-                                        int64_t loc) {
-    std::vector<Specification> out;
-    for (const HybridSpecification &s : specs) {
-        if (s.locations.empty() ||
-            std::find(s.locations.begin(), s.locations.end(), loc) != s.locations.end()) {
-            out.push_back(s.spec);
-        }
-    }
-    return out;
-}
 
 /// Raises if the inputs of HybridAutomaton::reach are wrong.
 void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
@@ -255,34 +227,6 @@ void aux_check_inputs(
 }
 
 
-// The steps ---------------------------------------------------------------------------------------
-
-/// The first pending set analysed in its location until it leaves the invariant or reaches t_final:
-/// its sets are stored as one branch, its jumps join the end of the queue.
-void aux_analyse_next(const HybridAutomaton &HA, const HybridReachProblem &problem,
-                      const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs,
-                      std::deque<Pending> &queue, HybridReachSet &out) {
-    const Pending next = std::move(queue.front());
-    queue.pop_front();
-    const auto loc = std::size_t(next.location);
-    std::optional<Zonotope> U;
-    if (!problem.input_set.empty()) {
-        U = problem.input_set[problem.input_set.size() == 1 ? 0 : loc];
-    }
-    const double dt = a.time_step[a.time_step.size() == 1 ? 0 : loc];
-    LocationResult res = priv_location_reach(
-        HA.locations()[loc], next.location, next.set, next.time, problem.t_final, U, dt, a,
-        aux_specs_of(specs, next.location), problem.final_locations);
-    // the branch, then its jumps at the end of the queue
-    res.R.parent = next.parent;
-    const auto branch = int64_t(out.branches.size());
-    out.branches.push_back(std::move(res.R));
-    out.verified = res.verified;
-    for (GuardJump &jump : res.jumps) {
-        queue.push_back({std::move(jump.set), jump.target, jump.time, branch});
-    }
-}
-
 } // namespace
 
 
@@ -300,23 +244,10 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::HybridStandard>(alg);
-    // 2. the reachable sets of the branches
-    HybridReachSet out;
-    // 3. the queue starts with the initial set in its location
-    std::deque<Pending> queue{
-        {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),
-         problem.start_location,
-         {problem.t_start, problem.t_start},
-         -1}};
-    // 4. the branches done, counted by the progress line
-    Progress branches(std::nullopt, "branches");
-    // 5. one location at a time, first come first served, until the queue is empty or a violation
-    while (!queue.empty() && out.verified) {
-        aux_analyse_next(*this, problem, a, specs, queue, out);
-        branches.step();
-    }
-    // 6. the branches
-    return out;
+    // 2. the queue of the sets that enter a location, analysed one after the other
+    return priv_reach_queue(
+        [this](int64_t i) -> const Location & { return locations_[std::size_t(i)]; }, problem, a,
+        specs);
 }
 
 

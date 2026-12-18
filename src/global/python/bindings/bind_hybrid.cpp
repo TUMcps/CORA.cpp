@@ -22,8 +22,10 @@
 #include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/nondet_guard.h"
 #include "cora/dynamics/hybrid_automaton/algorithms/zono_girard.h"
+#include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
+#include "cora/dynamics/hybrid_automaton/nonlinear_reset/nonlinear_reset.h"
 #include "cora/dynamics/hybrid_automaton/region.h"
 #include "cora/dynamics/hybrid_automaton/transition/transition.h"
 #include "cora/dynamics/lin_param_sys/algorithms/lin_param_standard.h"
@@ -36,7 +38,10 @@
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/interval/interval.h"
@@ -58,6 +63,7 @@ using namespace cora::python;
 using namespace cora::sets;
 using namespace cora::dynamics;
 using namespace cora::specification;
+using cora::tensor::Expr;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
@@ -137,15 +143,53 @@ auto aux_linear_reset_evaluate(const LinearReset &r, const py::object &X,
 }
 
 /// A Transition from Python arguments.
-auto aux_transition_from_guard(const py::object &guard, const LinearReset &reset, int64_t target) {
+auto aux_transition_from_guard(const py::object &guard, const py::object &r, int64_t target,
+                               const std::string &label) {
+    // the reset: linear or nonlinear
+    const Reset reset = py::isinstance<NonlinearReset>(r) ? Reset(py::cast<NonlinearReset>(r))
+                                                          : Reset(py::cast<LinearReset>(r));
     // an interval guard is held as its polytope
     if (py::isinstance<Interval>(guard)) {
-        return Transition(py::cast<Interval>(guard), reset, target);
+        return Transition(py::cast<Interval>(guard), reset, target, label);
     }
     if (py::isinstance<LevelSet>(guard)) {
-        return Transition(py::cast<LevelSet>(guard), reset, target);
+        return Transition(py::cast<LevelSet>(guard), reset, target, label);
     }
-    return Transition(py::cast<Polytope>(guard), reset, target);
+    return Transition(py::cast<Polytope>(guard), reset, target, label);
+}
+
+/// A NonlinearReset from Python arguments: f(x, u) runs once on symbolic states and inputs.
+auto aux_nonlinear_reset_from_function(const py::function &f, int64_t n, int64_t m, int64_t q) {
+    return NonlinearReset(
+        [&f](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return f(x, u).cast<std::vector<Expr>>();
+        },
+        n, m, q);
+}
+
+/// NonlinearReset `evaluate` for Python.
+auto aux_nonlinear_reset_evaluate(const NonlinearReset &r, const py::object &X,
+                                  const std::optional<Zonotope> &U, const py::object &u) {
+    // a set maps to an enclosing zonotope, points (..., n) to points
+    if (py::isinstance<ContSet>(X)) {
+        return py::cast(r.evaluate(*set_of(X), U));
+    }
+    std::optional<Tensor> uu;
+    if (!u.is_none()) {
+        uu = tensor_of(u, "u");
+    }
+    return py::object(values(r.evaluate(tensor_of(X, "x"), uu)));
+}
+
+/// The output matrices of LinearReset `resolve` from Python arrays.
+auto aux_linear_reset_resolve(const LinearReset &r, const std::vector<py::object> &outputs,
+                              const std::vector<std::vector<InputBind>> &input_binds) {
+    std::vector<Tensor> C;
+    C.reserve(outputs.size());
+    for (const py::object &o : outputs) {
+        C.push_back(matrix_of(o, "outputs"));
+    }
+    return r.resolve(C, input_binds);
 }
 
 /// A Location from Python arguments.
@@ -292,6 +336,38 @@ std::vector<alg::FlowAlgorithm> aux_flows(const py::object &flow) {
     return flows;
 }
 
+/// The one algorithm of reach, "standard", with the algorithm of the flows and of the guards.
+alg::HybridStandard aux_hybrid_alg(const py::object &time_step, const std::string &algorithm,
+                                   const py::object &flow, const std::string &guard_intersect,
+                                   const std::vector<std::string> &enclose, int guard_order,
+                                   const std::string &box, int fm_passes) {
+    if (algorithm != alg::HybridStandard::name) {
+        CORA_FAIL(Error::wrong_value,
+                  "alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
+                      algorithm + "'");
+    }
+    alg::HybridStandard a;
+    a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}
+                                       : py::cast<std::vector<double>>(time_step);
+    a.flow = aux_flows(flow);
+    a.guard_intersect = hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
+    return a;
+}
+
+/// The specifications of reach: a specification, or (specification, locations).
+std::vector<HybridSpecification> aux_hybrid_specs(const py::list &specs) {
+    std::vector<HybridSpecification> hs;
+    for (const py::handle &s : specs) {
+        if (py::isinstance<Specification>(s)) {
+            hs.push_back({py::cast<Specification>(s), {}});
+        } else {
+            hs.push_back({py::cast<Specification>(s[py::int_(0)]),
+                          py::cast<std::vector<int64_t>>(s[py::int_(1)])});
+        }
+    }
+    return hs;
+}
+
 /// HybridAutomaton `reach` for Python.
 auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initial_set,
                                 double t_final, const py::object &time_step, int64_t start_location,
@@ -313,28 +389,10 @@ auto aux_hybrid_automaton_reach(const HybridAutomaton &HA, const Zonotope &initi
     } else if (!input_set.is_none()) {
         p.input_set = py::cast<std::vector<Zonotope>>(input_set);
     }
-    // the one algorithm, "standard", with the algorithm of the flows
-    if (algorithm != alg::HybridStandard::name) {
-        CORA_FAIL(Error::wrong_value,
-                  "alg must be 'standard', the one algorithm of HybridAutomaton.reach, got '" +
-                      algorithm + "'");
-    }
-    alg::HybridStandard a;
-    a.time_step = is_number(time_step) ? std::vector<double>{py::cast<double>(time_step)}
-                                       : py::cast<std::vector<double>>(time_step);
-    a.flow = aux_flows(flow);
-    a.guard_intersect = hybrid_guard_method(guard_intersect, enclose, guard_order, box, fm_passes);
-    // a specification, or (specification, locations)
-    std::vector<HybridSpecification> hs;
-    for (const py::handle &s : specs) {
-        if (py::isinstance<Specification>(s)) {
-            hs.push_back({py::cast<Specification>(s), {}});
-        } else {
-            hs.push_back({py::cast<Specification>(s[py::int_(0)]),
-                          py::cast<std::vector<int64_t>>(s[py::int_(1)])});
-        }
-    }
-    return HA.reach(p, a, hs);
+    return HA.reach(p,
+                    aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
+                                   guard_order, box, fm_passes),
+                    aux_hybrid_specs(specs));
 }
 
 /// HybridAutomaton `simulate` for Python.
@@ -355,6 +413,69 @@ auto aux_hybrid_automaton_simulate(const HybridAutomaton &HA, const py::object &
     return HA.simulate(p);
 }
 
+/// ParallelHybridAutomaton `reach` for Python.
+auto aux_parallel_reach(const ParallelHybridAutomaton &PHA, const Zonotope &initial_set,
+                        double t_final, const py::object &time_step,
+                        const std::vector<int64_t> &start_locations, double t_start,
+                        const std::optional<Zonotope> &input_set,
+                        const std::vector<std::vector<int64_t>> &final_locations,
+                        const std::string &algorithm, const py::object &flow,
+                        const std::string &guard_intersect, const std::vector<std::string> &enclose,
+                        int guard_order, const std::string &box, int fm_passes,
+                        const py::list &specs) {
+    const ParallelReachProblem p{.initial_set = initial_set,
+                                 .start_locations = start_locations,
+                                 .t_start = t_start,
+                                 .t_final = t_final,
+                                 .input_set = input_set,
+                                 .final_locations = final_locations};
+    return PHA.reach(p,
+                     aux_hybrid_alg(time_step, algorithm, flow, guard_intersect, enclose,
+                                    guard_order, box, fm_passes),
+                     aux_hybrid_specs(specs));
+}
+
+/// ParallelHybridAutomaton `simulate` for Python.
+auto aux_parallel_simulate(const ParallelHybridAutomaton &PHA, const py::object &initial_state,
+                           double t_final, const std::vector<int64_t> &start_locations,
+                           double t_start, const py::object &input, double time_step) {
+    return PHA.simulate({.initial_state = point_of(initial_state, "initial_state"),
+                         .start_locations = start_locations,
+                         .t_start = t_start,
+                         .t_final = t_final,
+                         .input = optional_array(input, "input"),
+                         .time_step = time_step});
+}
+
+/// ParallelHybridAutomaton `simulate_random` for Python.
+auto aux_parallel_simulate_random(const ParallelHybridAutomaton &PHA, const Zonotope &initial_set,
+                                  double t_final, const std::vector<int64_t> &start_locations,
+                                  int64_t num_samples, Rng &rng, double t_start,
+                                  const std::optional<Zonotope> &input_set, double time_step) {
+    const ParallelReachProblem p{.initial_set = initial_set,
+                                 .start_locations = start_locations,
+                                 .t_start = t_start,
+                                 .t_final = t_final,
+                                 .input_set = input_set};
+    return PHA.simulate_random(p, num_samples, rng, time_step);
+}
+
+/// HybridAutomaton `simulate_random` for Python.
+auto aux_hybrid_automaton_simulate_random(const HybridAutomaton &HA, const Zonotope &initial_set,
+                                          double t_final, int64_t num_samples, Rng &rng,
+                                          int64_t start_location, double t_start,
+                                          const std::optional<Zonotope> &input_set,
+                                          double time_step) {
+    HybridReachProblem p{.initial_set = initial_set,
+                         .start_location = start_location,
+                         .t_start = t_start,
+                         .t_final = t_final};
+    if (input_set) {
+        p.input_set = {*input_set};
+    }
+    return HA.simulate_random(p, num_samples, rng, time_step);
+}
+
 /// HybridAutomaton `best_initial_location` for Python.
 auto aux_hybrid_automaton_best_initial_location(const HybridAutomaton &HA, const py::object &x,
                                                 double time_step, const py::object &u) {
@@ -372,6 +493,33 @@ auto aux_hybrid_automaton_identify(const Trajectory &T, int max_locations, doubl
                                                             .seed = seed});
 }
 
+
+/// NonlinearReset.jacobian: the Jacobians in x and u at a point, as matrices.
+py::tuple aux_nonlinear_reset_jacobian(const NonlinearReset &r, const py::object &x,
+                                       const py::object &u) {
+    const std::optional<Tensor> uu = u.is_none() ? std::nullopt : std::optional(point_of(u, "u"));
+    const Jacobians J = r.jacobian(point_of(x, "x"), uu);
+    return py::make_tuple(matrix(J.x), matrix(J.u));
+}
+
+/// InputBind.__repr__.
+std::string aux_input_bind_repr(const InputBind &b) {
+    return "InputBind(component=" + std::to_string(b.component) +
+           ", index=" + std::to_string(b.index) + ")";
+}
+
+/// Transition.reset: the linear or nonlinear reset as itself.
+py::object aux_transition_reset(const Transition &t) {
+    return std::visit([](const auto &r) { return py::cast(r); }, t.reset());
+}
+
+/// ParallelHybridAutomaton.merge_flows: the merged system and its offset (None if nonlinear).
+py::tuple aux_merge_flows(const ParallelHybridAutomaton &PHA,
+                          const std::vector<int64_t> &locations) {
+    MergedFlow f = PHA.merge_flows(locations);
+    const py::object c = f.c ? py::object(values(*f.c)) : py::none();
+    return std::visit([&](auto &sys) { return py::make_tuple(py::cast(sys), c); }, f.flow);
+}
 } // namespace
 
 
@@ -385,18 +533,82 @@ void bind_hybrid(py::module_ &m) {
              py::arg("c") = py::none(), docs::LinearReset_LinearReset)
         .def_property_readonly(
             "A", [](const LinearReset &r) { return matrix(r.A()); }, docs::LinearReset_A)
+        .def_property_readonly(
+            "B",
+            [](const LinearReset &r) { return r.B() ? py::object(matrix(*r.B())) : py::none(); },
+            docs::LinearReset_B)
+        .def_property_readonly(
+            "c",
+            [](const LinearReset &r) { return r.c() ? py::object(values(*r.c())) : py::none(); },
+            docs::LinearReset_c)
+        .def_property_readonly("pre_state_dim", &LinearReset::pre_state_dim,
+                               docs::LinearReset_pre_state_dim)
+        .def_property_readonly("post_state_dim", &LinearReset::post_state_dim,
+                               docs::LinearReset_post_state_dim)
+        .def_property_readonly("input_dim", &LinearReset::input_dim, docs::LinearReset_input_dim)
         .def("evaluate", &aux_linear_reset_evaluate, py::arg("X"), py::arg("U") = py::none(),
-             docs::LinearReset_evaluate_ContSet_optionalZonotope);
+             docs::LinearReset_evaluate_ContSet_optionalZonotope)
+        .def_static("eye", &LinearReset::eye, py::arg("n"), py::arg("m") = 1, docs::LinearReset_eye)
+        .def("lift", &LinearReset::lift, py::arg("N"), py::arg("M"), py::arg("state_bind"),
+             py::arg("input_bind"), py::arg("identity"), docs::LinearReset_lift)
+        .def_static("synchronize", &LinearReset::synchronize, py::arg("resets"),
+                    py::arg("id_states") = std::vector<int64_t>{}, docs::LinearReset_synchronize)
+        .def("resolve", &aux_linear_reset_resolve, py::arg("outputs"), py::arg("input_binds"),
+             docs::LinearReset_resolve)
+        .def("nonlinear_reset", &LinearReset::nonlinear_reset, docs::LinearReset_nonlinear_reset);
+
+
+    // NonlinearReset ------------------------------------------------------------------------------
+
+    py::class_<NonlinearReset>(m, "NonlinearReset", docs::NonlinearReset)
+        .def(py::init(&aux_nonlinear_reset_from_function), py::arg("f"), py::arg("n"), py::arg("m"),
+             py::arg("q"),
+             docs::NonlinearReset_NonlinearReset_InputVectorField_int64t_int64t_int64t)
+        .def_property_readonly("pre_state_dim", &NonlinearReset::pre_state_dim,
+                               docs::NonlinearReset_pre_state_dim)
+        .def_property_readonly("post_state_dim", &NonlinearReset::post_state_dim,
+                               docs::NonlinearReset_post_state_dim)
+        .def_property_readonly("input_dim", &NonlinearReset::input_dim,
+                               docs::NonlinearReset_input_dim)
+        .def_property_readonly("expressions", &NonlinearReset::expressions,
+                               docs::NonlinearReset_expressions)
+        .def("evaluate", &aux_nonlinear_reset_evaluate, py::arg("X"), py::arg("U") = py::none(),
+             py::arg("u") = py::none(), docs::NonlinearReset_evaluate_ContSet_optionalZonotope)
+        .def("jacobian", &aux_nonlinear_reset_jacobian, py::arg("x"), py::arg("u") = py::none(),
+             docs::NonlinearReset_jacobian)
+        .def("lift", &NonlinearReset::lift, py::arg("N"), py::arg("M"), py::arg("state_bind"),
+             py::arg("input_bind"), py::arg("identity"), docs::NonlinearReset_lift)
+        .def_static("synchronize", &NonlinearReset::synchronize, py::arg("resets"),
+                    py::arg("id_states") = std::vector<int64_t>{}, docs::NonlinearReset_synchronize)
+        .def("resolve", &NonlinearReset::resolve, py::arg("outputs"), py::arg("input_binds"),
+             docs::NonlinearReset_resolve);
+
+
+    // InputBind -----------------------------------------------------------------------------------
+
+    py::class_<InputBind>(m, "InputBind", docs::InputBind)
+        .def(py::init([](int64_t component, int64_t index) { return InputBind{component, index}; }),
+             py::arg("component"), py::arg("index"), docs::InputBind)
+        .def_readonly("component", &InputBind::component, docs::InputBind_component)
+        .def_readonly("index", &InputBind::index, docs::InputBind_index)
+        .def("__repr__", &aux_input_bind_repr);
 
 
     // Transition ----------------------------------------------------------------------------------
 
     py::class_<Transition>(m, "Transition", docs::Transition)
         .def(py::init(&aux_transition_from_guard), py::arg("guard"), py::arg("reset"),
-             py::arg("target"), docs::Transition_Transition_Region_LinearReset_int64t)
+             py::arg("target"), py::arg("label") = "",
+             docs::Transition_Transition_Region_Reset_int64t_string)
         .def_property_readonly("guard", &Transition::guard, docs::Transition_guard)
-        .def_property_readonly("reset", &Transition::reset, docs::Transition_reset)
-        .def_property_readonly("target", &Transition::target, docs::Transition_target);
+        .def_property_readonly("reset", &aux_transition_reset, docs::Transition_reset)
+        .def_property_readonly("target", &Transition::target, docs::Transition_target)
+        .def_property_readonly("label", &Transition::label, docs::Transition_label)
+        .def_property_readonly("is_instant", &Transition::is_instant, docs::Transition_is_instant)
+        .def("lift", &Transition::lift, py::arg("N"), py::arg("M"), py::arg("state_bind"),
+             py::arg("input_bind"), py::arg("identity"), docs::Transition_lift)
+        .def_static("synchronize", &Transition::synchronize, py::arg("transitions"),
+                    py::arg("id_states"), py::arg("target"), docs::Transition_synchronize);
 
 
     // Location ------------------------------------------------------------------------------------
@@ -454,7 +666,63 @@ void bind_hybrid(py::module_ &m) {
                     py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
                     py::arg("jump_factor") = 10.0, py::arg("window") = 0,
                     py::arg("replicates") = 10, py::arg("seed") = 0,
-                    docs::HybridAutomaton_identify_Trajectory_HybridIdentify);
+                    docs::HybridAutomaton_identify_Trajectory_HybridIdentify)
+        .def("simulate_random", &aux_hybrid_automaton_simulate_random, py::arg("initial_set"),
+             py::arg("t_final"), py::arg("num_samples"), py::arg("rng"),
+             py::arg("start_location") = 0, py::arg("t_start") = 0.0,
+             py::arg("input_set") = py::none(), py::arg("time_step") = 0.01,
+             docs::HybridAutomaton_simulate_random);
+
+
+    // ParallelHybridAutomaton ---------------------------------------------------------------------
+
+    py::class_<ParallelHybridAutomaton>(m, "ParallelHybridAutomaton", docs::ParallelHybridAutomaton)
+        .def(py::init<std::string, std::vector<HybridAutomaton>,
+                      std::vector<std::vector<InputBind>>>(),
+             py::arg("name"), py::arg("components"), py::arg("input_binds"),
+             docs::ParallelHybridAutomaton_ParallelHybridAutomaton)
+        .def_property_readonly("name", &ParallelHybridAutomaton::name,
+                               docs::ParallelHybridAutomaton_name)
+        .def_property_readonly("components", &ParallelHybridAutomaton::components,
+                               docs::ParallelHybridAutomaton_components)
+        .def_property_readonly("input_binds", &ParallelHybridAutomaton::input_binds,
+                               docs::ParallelHybridAutomaton_input_binds)
+        .def_property_readonly("state_binds", &ParallelHybridAutomaton::state_binds,
+                               docs::ParallelHybridAutomaton_state_binds)
+        .def_property_readonly("dim", &ParallelHybridAutomaton::dim,
+                               docs::ParallelHybridAutomaton_dim)
+        .def_property_readonly("input_dim", &ParallelHybridAutomaton::input_dim,
+                               docs::ParallelHybridAutomaton_input_dim)
+        .def_property_readonly("number_of_locations", &ParallelHybridAutomaton::number_of_locations,
+                               docs::ParallelHybridAutomaton_number_of_locations)
+        .def("location_index", &ParallelHybridAutomaton::location_index, py::arg("locations"),
+             docs::ParallelHybridAutomaton_location_index)
+        .def("location_tuple", &ParallelHybridAutomaton::location_tuple, py::arg("index"),
+             docs::ParallelHybridAutomaton_location_tuple)
+        .def("location_product", &ParallelHybridAutomaton::location_product, py::arg("locations"),
+             docs::ParallelHybridAutomaton_location_product)
+        .def("merge_flows", &aux_merge_flows, py::arg("locations"),
+             docs::ParallelHybridAutomaton_merge_flows)
+        .def("merge_invariants", &ParallelHybridAutomaton::merge_invariants, py::arg("locations"),
+             docs::ParallelHybridAutomaton_merge_invariants)
+        .def("merge_transition_sets", &ParallelHybridAutomaton::merge_transition_sets,
+             py::arg("locations"), docs::ParallelHybridAutomaton_merge_transition_sets)
+        .def("reach", &aux_parallel_reach, py::arg("initial_set"), py::arg("t_final"),
+             py::arg("time_step"), py::arg("start_locations"), py::arg("t_start") = 0.0,
+             py::arg("input_set") = py::none(),
+             py::arg("final_locations") = std::vector<std::vector<int64_t>>(),
+             py::arg("alg") = "standard", py::arg("flow") = py::none(),
+             py::arg("guard_intersect") = "zono_girard",
+             py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
+             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
+             docs::ParallelHybridAutomaton_reach)
+        .def("simulate", &aux_parallel_simulate, py::arg("initial_state"), py::arg("t_final"),
+             py::arg("start_locations"), py::arg("t_start") = 0.0, py::arg("input") = py::none(),
+             py::arg("time_step") = 0.01, docs::ParallelHybridAutomaton_simulate)
+        .def("simulate_random", &aux_parallel_simulate_random, py::arg("initial_set"),
+             py::arg("t_final"), py::arg("start_locations"), py::arg("num_samples"), py::arg("rng"),
+             py::arg("t_start") = 0.0, py::arg("input_set") = py::none(),
+             py::arg("time_step") = 0.01, docs::ParallelHybridAutomaton_simulate_random);
 }
 
 // NOLINTEND(backend,clones)

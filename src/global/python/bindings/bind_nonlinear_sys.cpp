@@ -184,6 +184,10 @@ void bind_nonlinear_sys(py::module_ &m) {
     m.def("asinh", [](const Expr &a) { return asinh(a); }, py::arg("e"), docs::asinh);
     m.def("acosh", [](const Expr &a) { return acosh(a); }, py::arg("e"), docs::acosh);
     m.def("atanh", [](const Expr &a) { return atanh(a); }, py::arg("e"), docs::atanh);
+    m.def("substitute",
+          py::overload_cast<const std::vector<Expr> &, const std::vector<Expr> &>(
+              &tensor::substitute),
+          py::arg("f"), py::arg("values"), docs::substitute_vectorExpr_vectorExpr);
     m.def("sqrt", [](const Expr &a) { return sqrt(a); }, py::arg("e"), docs::sqrt);
 
     py::class_<NonlinearSys, ContDynamics> cls(m, "NonlinearSys", docs::NonlinearSys);

@@ -5,16 +5,18 @@
 // points and with shared subexpressions is the host's value; its derivative with respect to each
 // variable is the central finite difference of the host function; the sum and product rules and the
 // chain rule of a composition hold between the derivatives at random points; a constant has the
-// derivative 0 and is zero.
+// derivative 0 and is zero; a formula with formulas substituted for its variables is the host's
+// composition.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 // PROPERTY: coracpp/expr/build
 // PROPERTY: coracpp/expr/eval
 // PROPERTY: coracpp/expr/diff
+// PROPERTY: coracpp/expr/substitute
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -224,6 +226,26 @@ void rules(Rng &rng) {
     check(Expr::var(0).diff(0).eval({0.7, 0.2}) == 1.0, "diff: dx/dx is 1");
 }
 
+
+/// A formula with formulas substituted for its variables is the composition of the host functions.
+void compositions(Rng &rng) {
+    for (int rep = 0; rep < 20; ++rep) {
+        const Formula F = random_formula(rng, 2), G = random_formula(rng, 2),
+                      H = random_formula(rng, 2);
+        const std::vector<Expr> outer = substitute({F.e, F.e * G.e}, {G.e, H.e});
+        bool ok = outer.size() == 2;
+        // the values at random points against the host's composition
+        for (int s = 0; s < 4 && ok; ++s) {
+            const std::vector<double> x = rng.uniform(2, -1.2, 1.2), inner = {G.f(x), H.f(x)};
+            ok = agree(substitute(F.e, {G.e, H.e}).eval(x), F.f(inner)) &&
+                 agree(outer[0].eval(x), F.f(inner)) &&
+                 agree(outer[1].eval(x), F.f(inner) * G.f(inner));
+        }
+        check(ok,
+              "substitute: the composition of the host functions, formula " + std::to_string(rep));
+    }
+}
+
 } // namespace
 
 
@@ -233,6 +255,7 @@ int main() {
     Rng rng(31);
     values(rng);
     rules(rng);
+    compositions(rng);
     return test::finish("expr property");
 }
 
