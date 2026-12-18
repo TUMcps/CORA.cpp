@@ -46,6 +46,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/dynamics/dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
@@ -311,6 +312,22 @@ class NonlinearSys : public ContDynamics {
                   AlgorithmThatDoesNotFitThisSystem>
     ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &,
                                        const AlgorithmThatDoesNotFitThisSystem &) const = delete;
+
+    /// An inner approximation of the reachable set from a polytope by the algorithm
+    /// alg::InnerMinkdiff (or one of one's own): time_point[k] (a polytope) holds states that the
+    /// system reaches at k dt, time_interval[k] (a constrained zonotope) those over the step.
+    ReachSet<sets::Set> reach(const ReachProblem<sets::Polytope> &problem,
+                              const alg::InnerReachOf &alg) const;
+
+    /// The same with the algorithm named `name` (cora::choices("NonlinearSys.reach", "alg")) and
+    /// its options by name.
+    ReachSet<sets::Set> reach(const ReachProblem<sets::Polytope> &problem, std::string_view name,
+                              const Options &options = {}) const;
+
+    /// Refuses an algorithm that does not fit this system, at compile time.
+    template <alg::DoesNotFit<alg::InnerReachOf> AlgorithmThatDoesNotFitThisSystem>
+    ReachSet<sets::Set> reach(const ReachProblem<sets::Polytope> &,
+                              const AlgorithmThatDoesNotFitThisSystem &) const = delete;
 
     /// The first step of that reach; post continues from it.
     PolyNonlinearStep init_reach(const sets::PolyZonotope &R0,

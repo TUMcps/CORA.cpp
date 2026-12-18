@@ -143,6 +143,8 @@ inline constexpr char op_reach[] = "reach";
 inline constexpr char op_simulate[] = "simulate";
 /// "simulate_random", as the texts write it.
 inline constexpr char op_simulate_random[] = "simulate_random";
+/// "reach_backward", as the texts write it.
+inline constexpr char op_reach_backward[] = "reach_backward";
 /// "verify", as the texts write it.
 inline constexpr char op_verify[] = "verify";
 /// "identify", as the texts write it.
@@ -192,6 +194,10 @@ using LinearSysSimulateRandom =
     Operation<LinearSys, cls_linear_sys, op_simulate_random, alg::LinearSimulate,
               Member<LinearSys, Trajectory, const ReachProblem<sets::Set> &,
                      const alg::LinearSimulate &, int64_t, Rng &>>;
+/// LinearSys.reach_backward.
+using LinearSysReachBackward = Operation<
+    LinearSys, cls_linear_sys, op_reach_backward, alg::BackwardOf,
+    Member<LinearSys, ReachSet<sets::Set>, const BackwardProblem &, const alg::BackwardOf &>>;
 /// LinearSys.verify.
 using LinearSysVerify = Operation<LinearSys, cls_linear_sys, op_verify, alg::LinearVerify,
                                   Member<LinearSys, VerifyResult, const ReachProblem<> &,
@@ -242,6 +248,11 @@ using NonlinearSysReachPoly =
     Operation<NonlinearSys, cls_nonlinear_sys, op_reach, alg::ReachOf<NonlinearSys, PolyZ>,
               Member<NonlinearSys, ReachSet<PolyZ>, const ReachProblem<PolyZ> &,
                      const alg::ReachOf<NonlinearSys, PolyZ> &>>;
+/// NonlinearSys.reach, an inner approximation from a polytope.
+using NonlinearSysReachInner =
+    Operation<NonlinearSys, cls_nonlinear_sys, op_reach, alg::InnerReachOf,
+              Member<NonlinearSys, ReachSet<sets::Set>, const ReachProblem<sets::Polytope> &,
+                     const alg::InnerReachOf &>>;
 /// NonlinearSys.simulate.
 using NonlinearSysSimulate = Operation<
     NonlinearSys, cls_nonlinear_sys, op_simulate, alg::NonlinearSimulate,
@@ -341,10 +352,11 @@ namespace op = detail;
 /// with the headers).
 using Operations = std::tuple<
     op::LinearSysReach, op::LinearSysReachPoly, op::LinearSysSimulate, op::LinearSysSimulateOwn,
-    op::LinearSysSimulateRandom, op::LinearSysVerify, op::LinearSysVerifyOwn, op::LinearSysIdentify,
-    op::LinearSysIdentifyOwn, op::LinearSysDTReach, op::LinearSysDTReachPoly,
-    op::LinearSysDTConform, op::LinearSysDTObserve, op::LinearSysDTIdentify, op::NonlinearSysReach,
-    op::NonlinearSysReachPoly, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
+    op::LinearSysSimulateRandom, op::LinearSysReachBackward, op::LinearSysVerify,
+    op::LinearSysVerifyOwn, op::LinearSysIdentify, op::LinearSysIdentifyOwn, op::LinearSysDTReach,
+    op::LinearSysDTReachPoly, op::LinearSysDTConform, op::LinearSysDTObserve,
+    op::LinearSysDTIdentify, op::NonlinearSysReach, op::NonlinearSysReachPoly,
+    op::NonlinearSysReachInner, op::NonlinearSysSimulate, op::NonlinearSysSimulateOwn,
     op::NonlinearSysSimulateRandom, op::NonlinearSysIdentify, op::NonlinearSysDTReach,
     op::NonlinearSysDTReachPoly, op::NonlinearSysDTConform, op::NonlinearSysDTIdentify,
     op::LinParamSysReach, op::NonlinearARXReach, op::NonlinearARXConform, op::NonlinearARXIdentify,

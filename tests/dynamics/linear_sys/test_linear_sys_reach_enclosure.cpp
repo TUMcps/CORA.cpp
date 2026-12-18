@@ -9,6 +9,10 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/reach.m
+// CORA: contDynamics/@linearSys/private/priv_curvatureInput.m
+// CORA: contDynamics/@linearSys/private/priv_curvatureState.m
+// PROPERTY: contDynamics/@linearSys/private/priv_curvatureInput.m
+// PROPERTY: contDynamics/@linearSys/private/priv_curvatureState.m
 // PROPERTY: contDynamics/@linearSys/reach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

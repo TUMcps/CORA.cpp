@@ -136,6 +136,9 @@ void bind_problems(py::module_ &m) {
     bind_reach_problem<PolyZonotope>(
         m, "ReachProblemPolyZonotope",
         "What reach is asked from a polynomial zonotope, which the sets stay (CORA's params).");
+    bind_reach_problem<Polytope>(
+        m, "ReachProblemPolytope",
+        "What reach is asked from a polytope, for an inner approximation (CORA's params).");
 
 
     // Falsification -------------------------------------------------------------------------------

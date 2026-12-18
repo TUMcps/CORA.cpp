@@ -11,10 +11,12 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
-//           Rp = sys.reach(problem_poly, alg_poly);
-//           Rp = sys.reach(problem_poly, alg_adaptive);
 //           R = sys.reach(problem, custom);
+//           R = sys.reach(problem, custom, options);
+//           Rp = sys.reach(problem_poly, alg_poly);
+//           Rp = sys.reach(problem_poly, alg_adaptive, options);
 //           Rp = sys.reach(problem_poly, custom_poly);
+//           Rp = sys.reach(problem_polytope, inner, options);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
@@ -41,11 +43,16 @@
 //           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
 //             of the problem and the options are those of the built-in algorithms
 //           custom_poly - the same for a polynomial zonotope
+//           problem_polytope - the same with a bounded polytope of dimension n as initial_set
+//           inner - alg::InnerMinkdiff, an inner approximation [3]: reads time_step, tensor_order,
+//             error_order and intermediate_order
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [k dt, (k+1) dt], time_point[k] those at
 //             k dt, with dt = time_step, for the number of steps that cover t_final; for the
-//             adaptive algorithms time_step is 0 and time holds the step times
+//             adaptive algorithms time_step is 0 and time holds the step times; for a polytope
+//             the sets are inside the reachable set (polytopes at the step times, constrained
+//             zonotopes over the steps), and the run stops early (completed false) if one is empty
 //
 // See also: linearize, simulate, LinearSys::reach
 //
@@ -54,6 +61,8 @@
 //        polynomialization and non-convex sets", HSCC 2013.
 //    [2] L. Wetzlinger, M. Althoff, N. Kochdumper. "Adaptive parameter tuning for reachability
 //        analysis of nonlinear systems", NAHS 2022.
+//    [3] M. Wetzlinger, A. Kulmburg, M. Althoff. "Inner approximations of reachable sets for
+//        nonlinear systems using the Minkowski difference", IEEE Control Systems Letters, 2024.
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -64,6 +73,7 @@
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: contDynamics/@nonlinearSys/initReach.m
 // CORA: contDynamics/@nonlinearSys/post.m
+// CORA: contDynamics/@nonlinearSys/reachInner.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -72,6 +82,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/linear_step.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/error_bound.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/nonlinear_reach.h"
@@ -83,6 +94,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/polytope/polytope.h"
+#include "cora/sets/set.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "dynamics/nonlinear_sys/private/priv.h"
 
@@ -393,6 +406,23 @@ NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
     }
 
     // 1. the reachable sets, computed by the algorithm
+    return alg.run(*this, problem);
+}
+
+
+// The inner approximation from a polytope ---------------------------------------------------------
+
+ReachSet<Set> NonlinearSys::reach(const ReachProblem<Polytope> &problem,
+                                  const alg::InnerReachOf &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_problem(problem);
+        validate_options(alg, problem);
+        alg.check(*this, problem);
+    }
+
+    // 1. the inner approximation, computed by the algorithm
     return alg.run(*this, problem);
 }
 

@@ -23,6 +23,7 @@
 
 #include "cora/dynamics/dynamics/algorithms/register_algorithm.h"
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/nonlinear_sys/algorithms/inner_minkdiff.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/linearization_adaptive.h"
 #include "cora/dynamics/nonlinear_sys/algorithms/polynomialization.h"
@@ -30,6 +31,7 @@
 #include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/options_by_name.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/set.h"
 #include "dynamics/dynamics/algorithms/built_in.h"
 
 #include <string_view>
@@ -49,6 +51,8 @@ void register_nonlinear_sys_reach() {
     // 4. polynomialization_adaptive
     register_algorithm<alg::PolynomializationAdaptive>(&NonlinearSys::reach,
                                                        "polynomialization_adaptive");
+    // 5. inner_minkdiff, an inner approximation from a polytope
+    register_algorithm<alg::InnerMinkdiff>(&NonlinearSys::reach, "inner_minkdiff");
 }
 
 } // namespace cora::dynamics::detail
@@ -67,6 +71,13 @@ ReachSet<sets::PolyZonotope> NonlinearSys::reach(const ReachProblem<sets::PolyZo
                                                  const Options &options) const {
     // 1. result: the operation with the algorithm of the name, built in or one's own
     return call_by_name<op::NonlinearSysReachPoly>(
+        name, options, [&](const auto &a) { return reach(problem, a); });
+}
+
+ReachSet<sets::Set> NonlinearSys::reach(const ReachProblem<sets::Polytope> &problem,
+                                        std::string_view name, const Options &options) const {
+    // 1. result: the operation with the algorithm of the name, built in or one's own
+    return call_by_name<op::NonlinearSysReachInner>(
         name, options, [&](const auto &a) { return reach(problem, a); });
 }
 

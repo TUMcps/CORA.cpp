@@ -25,6 +25,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/algorithms/decomposition.h"
 #include "cora/dynamics/linear_sys/algorithms/from_start.h"
+#include "cora/dynamics/linear_sys/algorithms/inner.h"
 #include "cora/dynamics/linear_sys/algorithms/krylov.h"
 #include "cora/dynamics/linear_sys/algorithms/standard.h"
 #include "cora/dynamics/linear_sys/algorithms/wrapping_free.h"
@@ -51,6 +52,8 @@ void register_linear_sys_reach() {
     register_algorithm<alg::Decomposition>(&LinearSys::reach, "decomposition");
     // 5. krylov
     register_algorithm<alg::Krylov>(&LinearSys::reach, "krylov");
+    // 6. inner
+    register_algorithm<alg::Inner>(&LinearSys::reach, "inner");
 }
 
 } // namespace cora::dynamics::detail

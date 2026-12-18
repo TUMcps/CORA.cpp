@@ -92,6 +92,7 @@ bool aux_built_ins() {
     detail::register_linear_sys_reach();
     detail::register_linear_sys_simulate();
     detail::register_linear_sys_simulate_random();
+    detail::register_linear_sys_reach_backward();
     detail::register_linear_sys_verify();
     detail::register_linear_sys_identify();
     detail::register_linear_sys_dt_reach();
