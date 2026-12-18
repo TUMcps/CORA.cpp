@@ -12,7 +12,7 @@ tools, the programs and how to run them, and the rows that CORALean backs bit-ex
 | AINNCS | 27 | 23 of 23 in ARCH26 (24 of 25 equal CORA's; the two new rows verify what no tool did) | 21 of 23 | 19.1 / 13.8 | 39 / 25 (23 instances) |
 
 <!-- BEGIN overall -->
-Over the 85 instances, 2805 of 3253 rows (86.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
+Over the 85 instances, 2805 of 3255 rows (86.2%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance, CORA's private functions included; constructors and accessors are left out, see `docs/coverage/README.md`).
 <!-- END overall -->
 
 The speedups are over the instances where CORA.cpp's verdict is the expected one and the ARCH26 report
@@ -398,7 +398,7 @@ width of s, LOVO area) belong to the instances that have one; TRAF22, SPRE22 and
 | LALO20 W005 | 1 | 1 | 9.75 | 20/20 bit-exact, 0 property | 21.9 | 17 | 17 (CORA) [c] | 1.74 |
 | LALO20 W01 | 1 | 1 | 253 | 26/28 bit-exact, 2 property | 208 | 248 | 248 (CORA) [c] | 0.981 |
 | TSPS25 | 1 | 1 | 55.6 | 37/44 bit-exact, 7 property | 312 | 299 | 299 (CORA) | 5.38 |
-| LOVO25 | 1 | 1 [e] | 4.04 | 63/98 bit-exact, 35 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
+| LOVO25 | 1 | 1 [e] | 4.04 | 63/99 bit-exact, 35 property | 11.4 | 9.6 | 9.6 (CORA) [d] | 2.38 |
 
 [a] TRAF22: JuliaReach's ARCH-COMP 2026 repeatability code (32 s, `vehicle.jl`) holds the disturbances w constant (w' = 0), where the problem lets them vary arbitrarily over time, as the report states (p. 58).
 
@@ -907,8 +907,8 @@ of scope cannot be, and is left out of the denominator (`docs/coverage/benchmark
 | LALO20_W001 | 20/20 | 0 | 14 |
 | LALO20_W005 | 20/20 | 0 | 14 |
 | LALO20_W01 | 26/28 | 2 | 14 |
-| LOVO25 | 63/98 | 35 | 34 |
-| LOVO25-script | 70/106 | 36 | 35 |
+| LOVO25 | 63/99 | 36 | 34 |
+| LOVO25-script | 70/107 | 37 | 35 |
 | NAV-robust | 48/56 | 8 | 30 |
 | NAV-standard | 54/62 | 8 | 30 |
 | PLAA01_BND42 | 31/36 | 5 | 15 |
