@@ -13,13 +13,11 @@
 
 #include "cora/dynamics/linear_sys/krylov_subspace.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "global/python/bindings/bindings.h"
 
 #include <cstdint>
-#include <optional>
 
 using namespace cora;
 using namespace cora::python;

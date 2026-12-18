@@ -25,9 +25,14 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "testing.h"
 
@@ -207,6 +212,74 @@ void output_matrix(const std::string &b) {
           b + ": a specification of the state's dimension is refused for a 1-D output");
 }
 
+/// The initial and input sets in other classes give the robustness of the same box; a subset
+/// is never less robust; a class without a linear encoding is refused.
+void set_classes(const std::string &b) {
+    // the robustness of the interval problem against a far box
+    const LinearSys sys = rotation();
+    const FalsifyProblem p = problem();
+    const Specification far = Specification::unsafe_set(
+        Set(Interval(test::vec({100.0, 100.0}), test::vec({101.0, 101.0}))));
+    FalsifyOptions o;
+    o.n_const_inp = 3;
+    const double r = falsify(sys, p, {far}, o).robustness;
+    const Interval box(test::vec({9.9, 9.9}), test::vec({10.1, 10.1}));
+    // the box as a polytope, a constrained zonotope with a void generator and a bundle
+    const ConZonotope cz(test::vec({10.0, 10.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}, {0.05, 0.05}}),
+                         Tensor({{0.0, 0.0, 1.0}}), test::vec({0.0}));
+    for (const Set &S : std::vector<Set>{Set(Polytope(box)), Set(cz)}) {
+        FalsifyProblem q = p;
+        q.initial_set = S;
+        check(std::abs(falsify(sys, q, {far}, o).robustness - r) < 1e-6,
+              b + ": the initial box as a " + S.class_name());
+    }
+    FalsifyProblem bundle = p;
+    const Zonotope U(Interval(test::vec({-1.0, -1.0}), test::vec({0.0, 0.0})));
+    bundle.input_set = Set(ZonoBundle({U, U}));
+    check(std::abs(falsify(sys, bundle, {far}, o).robustness - r) < 1e-6,
+          b + ": the input box as a bundle");
+    // the diagonal of the box, a polytope with an equality, is not less robust
+    FalsifyProblem diagonal = p;
+    diagonal.initial_set = Set(Polytope(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), test::vec({10.1, -9.9}),
+                                        Tensor({{1.0, -1.0}}), test::vec({0.0})));
+    check(falsify(sys, diagonal, {far}, o).robustness >= r - 1e-9, b + ": the diagonal");
+    // an ellipsoid has no linear encoding
+    FalsifyProblem ball = p;
+    ball.initial_set = Set(Ellipsoid(test::vec({10.0, 10.0}), Tensor::eye(2) * 0.01));
+    check(test::raises([&] { falsify(sys, ball, {far}, o); }, Error::not_supported),
+          b + ": an ellipsoid");
+}
+
+/// A nominal input in two pieces cuts the input intervals; the run attains the robustness.
+void nominal_pieces(const std::string &b) {
+    // the problem with the nominal input -0.5 on the first half and 0 on the second
+    const LinearSys sys = rotation();
+    FalsifyProblem p = problem();
+    p.input = Tensor({{-0.5, -0.5}, {0.0, 0.0}});
+    FalsifyOptions o;
+    o.n_const_inp = 3;
+    const FalsifyResult r =
+        falsify(sys, p,
+                {Specification::unsafe_set(
+                     Set(Interval(test::vec({100.0, 100.0}), test::vec({101.0, 101.0}))))
+                     .with_time(1.0, 1.0)},
+                o);
+    // the run, simulated on its own, has the robustness at the end of the horizon
+    check(std::abs(box_robustness(flow(sys, r.run, 1.0), {100.0, 100.0}, {101.0, 101.0}) -
+                   r.robustness) < 1e-6,
+          b + ": the run with the nominal pieces attains the optimum");
+    check(r.run.tu.numel() >= 4, b + ": the half time cuts an input interval");
+    // no time for a refinement: the first grid is the answer
+    FalsifyOptions none;
+    none.max_time = 0;
+    check(falsify(sys, problem(),
+                  {Specification::unsafe_set(
+                      Set(Interval(test::vec({100.0, 100.0}), test::vec({101.0, 101.0}))))},
+                  none)
+                  .n_const_inp == 5,
+          b + ": no time to refine");
+}
+
 /// Wrong calls are refused.
 void refusals(const std::string &b) {
     // a system, a problem and an unsafe box
@@ -232,6 +305,24 @@ void refusals(const std::string &b) {
             [&] { falsify(sys, p, {Specification::custom([](const ContSet &) { return true; })}); },
             Error::not_supported),
         b + ": a custom specification");
+    // a negative time, and sets and inputs of other dimensions
+    FalsifyOptions negative;
+    negative.max_time = -1;
+    check(test::raises([&] { falsify(sys, p, {spec}, negative); }, Error::wrong_value),
+          b + ": a negative time");
+    const Interval cube(test::vec({0.0, 0.0, 0.0}), test::vec({1.0, 1.0, 1.0}));
+    FalsifyProblem wide = p;
+    wide.initial_set = Set(cube);
+    check(test::raises([&] { falsify(sys, wide, {spec}); }, Error::dimension_mismatch),
+          b + ": an initial set of another dimension");
+    FalsifyProblem wide_u = p;
+    wide_u.input_set = Set(cube);
+    check(test::raises([&] { falsify(sys, wide_u, {spec}); }, Error::dimension_mismatch),
+          b + ": an input set of another dimension");
+    FalsifyProblem wide_in = p;
+    wide_in.input = test::vec({0.0, 0.0, 0.0});
+    check(test::raises([&] { falsify(sys, wide_in, {spec}); }, Error::dimension_mismatch),
+          b + ": a nominal input of another dimension");
     // with the checks off the grid is solved as given
     ChecksScope off(false);
     FalsifyOptions o;
@@ -250,6 +341,8 @@ int main() {
         safe_box_and_windows(b);
         refinement(b);
         output_matrix(b);
+        set_classes(b);
+        nominal_pieces(b);
         refusals(b);
     });
     return test::finish("linear_sys falsify");
