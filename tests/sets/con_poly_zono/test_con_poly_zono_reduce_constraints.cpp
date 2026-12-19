@@ -30,6 +30,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -169,6 +170,138 @@ void property(const std::string &b) {
     }
 }
 
+/// A random set with two constraints whose pivots a3 and a4 appear linearly and only in their row,
+/// and h random state monomials over the four factors with exponents up to 2.
+struct Pivoted {
+    ConPolyZono S;
+    std::vector<double> row1, row2, b;
+    Tensor G;
+    Exponents E;
+};
+
+Pivoted aux_pivoted(Rng &rng, int64_t h) {
+    // the state generators: random monomials, some of them powers of the pivots
+    const std::vector<double> g = rng.uniform(std::size_t(2 * h), -1.0, 1.0);
+    // the exponents of the states, the first two fixed
+    Exponents E;
+    for (int64_t j = 0; j < h; ++j) {
+        const std::vector<double> u = rng.uniform(4, 0.0, 3.0);
+        E.push_back({int(u[0]), int(u[1]), int(u[2]), int(u[3])});
+    }
+    E[0] = {0, 0, 2, 0};
+    E[1] = {1, 0, 0, 1};
+    // the constraints a3 + r1 a1 + r2 a1 a2 = b1 and a4 + r3 a2 + r4 a1 = b2
+    const std::vector<double> r = rng.uniform(4, -0.3, 0.3), b = rng.uniform(2, -0.2, 0.2);
+    const Tensor G = Tensor::from_data(g, {h, 2});
+    const ConPolyZono S(
+        vec({0.0, 0.0}), G, E,
+        Tensor::from_data({1, r[0], r[1], 0, 0, 0, 0, 0, 0, r[3], r[2], 1}, {2, 6}), vec(b),
+        {{0, 0, 1, 0}, {1, 0, 0, 0}, {1, 1, 0, 0}, {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 0, 1}},
+        Tensor::zeros({0, 2}), {1, 2, 3, 4});
+    return {S, {r[0], r[1]}, {r[2], r[3]}, b, G, E};
+}
+
+/// A point of the set: free a1, a2, the pivots from the constraints; none if a pivot leaves [-1,
+/// 1].
+std::optional<std::vector<double>> aux_point(const Pivoted &P, double a1, double a2) {
+    const double a3 = P.b[0] - P.row1[0] * a1 - P.row1[1] * a1 * a2;
+    const double a4 = P.b[1] - P.row2[0] * a2 - P.row2[1] * a1;
+    if (std::abs(a3) > 1 || std::abs(a4) > 1) {
+        return std::nullopt;
+    }
+    // the point: the sum of the monomials times their generators
+    const std::vector<double> a = {a1, a2, a3, a4}, g = P.G.data();
+    std::vector<double> x = {0.0, 0.0};
+    for (std::size_t j = 0; j < P.E.size(); ++j) {
+        double m = 1.0;
+        for (std::size_t i = 0; i < 4; ++i) {
+            m *= std::pow(a[i], P.E[j][i]);
+        }
+        x[0] += g[2 * j] * m;
+        x[1] += g[2 * j + 1] * m;
+    }
+    return x;
+}
+
+/// Random sets with powers of the constraint monomials: the points of the set lie in the
+/// enclosures of every reduction; a set beyond the generator limit is boxed in part.
+void random_sets(const std::string &b) {
+    Rng rng(7);
+    for (const int64_t h : {6, 9, 12, 1100}) {
+        // the set and its reductions to no, one and the exact constraints
+        const Pivoted P = aux_pivoted(rng, h);
+        const std::vector<ConPolyZono> R = {P.S.reduce_constraints(0), P.S.reduce_constraints(1),
+                                            P.S.reduce_constraints()};
+        check(R[0].A().size(0) == 0 && R[1].A().size(0) <= 1,
+              b + ": the constraints left, " + std::to_string(h) + " generators");
+        // points of the set from random free factors
+        int tested = 0;
+        for (int k = 0; k < 40 && tested < 8; ++k) {
+            const std::vector<double> a = rng.uniform(2, -1.0, 1.0);
+            const auto x = aux_point(P, a[0], a[1]);
+            if (!x) {
+                continue;
+            }
+            ++tested;
+            check(in_box(R[0], *x) && in_box(R[1], *x) && in_box(R[2], *x),
+                  b + ": a point of the set in the reductions, " + std::to_string(h) +
+                      " generators");
+        }
+        check(tested > 0, b + ": points were found");
+    }
+}
+
+/// Constraints a3 + a1 + a5 = b1 and a4 + a2 + a6 = b2 whose monomials appear in the states only
+/// as their powers: every removal keeps the dependencies and leaves factors outside [-1, 1], so the
+/// error estimate picks one; the points of the set lie in the enclosures of the reductions.
+void estimated_removals(const std::string &b) {
+    Rng rng(11);
+    for (int k = 0; k < 4; ++k) {
+        // the states g . (a1, a2, a3, a3^2, a4, a4^2, a5, a6)
+        const std::vector<double> g = rng.uniform(16, -1.0, 1.0), c = rng.uniform(2, -0.3, 0.3);
+        const ConPolyZono S(vec({0.0, 0.0}), Tensor::from_data(g, {8, 2}),
+                            {{1, 0, 0, 0, 0, 0},
+                             {0, 1, 0, 0, 0, 0},
+                             {0, 0, 1, 0, 0, 0},
+                             {0, 0, 2, 0, 0, 0},
+                             {0, 0, 0, 1, 0, 0},
+                             {0, 0, 0, 2, 0, 0},
+                             {0, 0, 0, 0, 1, 0},
+                             {0, 0, 0, 0, 0, 1}},
+                            Tensor::from_data({1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1}, {2, 6}), vec(c),
+                            {{0, 0, 1, 0, 0, 0},
+                             {1, 0, 0, 0, 0, 0},
+                             {0, 0, 0, 0, 1, 0},
+                             {0, 0, 0, 1, 0, 0},
+                             {0, 1, 0, 0, 0, 0},
+                             {0, 0, 0, 0, 0, 1}},
+                            Tensor::zeros({0, 2}), {1, 2, 3, 4, 5, 6});
+        // the reductions to no, one and the exact constraints
+        const std::vector<ConPolyZono> R = {S.reduce_constraints(0), S.reduce_constraints(1),
+                                            S.reduce_constraints()};
+        check(R[0].A().size(0) == 0 && R[1].A().size(0) <= 1, b + ": the constraints left");
+        // points: a1, a2, a5, a6 free, a3 and a4 from the constraints
+        int tested = 0;
+        for (int t = 0; t < 40 && tested < 6; ++t) {
+            const std::vector<double> a = rng.uniform(4, -1.0, 1.0);
+            const double a3 = c[0] - a[0] - a[2], a4 = c[1] - a[1] - a[3];
+            if (std::abs(a3) > 1 || std::abs(a4) > 1) {
+                continue;
+            }
+            ++tested;
+            const std::vector<double> m = {a[0], a[1], a3, a3 * a3, a4, a4 * a4, a[2], a[3]};
+            std::vector<double> x = {0.0, 0.0};
+            for (std::size_t j = 0; j < m.size(); ++j) {
+                x[0] += g[2 * j] * m[j];
+                x[1] += g[2 * j + 1] * m[j];
+            }
+            check(in_box(R[0], x) && in_box(R[1], x) && in_box(R[2], x),
+                  b + ": a point of the set in the estimated reductions");
+        }
+        check(tested > 0, b + ": points were found");
+    }
+}
+
 } // namespace
 
 
@@ -178,6 +311,8 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         hand_cases(b);
         property(b);
+        random_sets(b);
+        estimated_removals(b);
     });
     check(test::raises([] { (void)known().reduce_constraints(-1); }, Error::wrong_value),
           "reduce_constraints: a negative number");
