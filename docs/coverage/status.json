@@ -963,7 +963,7 @@
   "contSet/zonotope/priv_norm_ub": "todo",
   "contSet/zonotope/priv_reduceAdaptive": "oracle",
   "contSet/zonotope/priv_reduceCluster": "property",
-  "contSet/zonotope/priv_reduceCombastel": "property",
+  "contSet/zonotope/priv_reduceCombastel": "oracle",
   "contSet/zonotope/priv_reduceConstOpt": "todo",
   "contSet/zonotope/priv_reduceGirard": "property",
   "contSet/zonotope/priv_reduceIdx": "property",

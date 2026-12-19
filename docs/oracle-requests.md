@@ -223,14 +223,18 @@ unsound); CORALean recomputes it per pass.
 
 ## Zonotope order reductions (PR "zonotope/reduce-methods", #612)
 
-CORALean has float definitions of two of the reductions that CORA.cpp ports. Their coverage rows stay
-below `oracle` until a test compares them.
+`reduce_combastel` is certified once the oracle tag of the CORALean MR that adds `method:
+"combastelCora"` to `zonotope.reduce` (`Zonotope.reduceCombastelCora`, `ReduceCombastelCora.lean`,
+`nearest` only, with `p` the precision of the square root) is pinned: bit for bit by
+`test_lean_zonotope_reduce_combastel` (the zero generators dropped, the shortest by the 2-norm boxed,
+a tie to the first, the others in their order, the box summed from the last term). The sound
+`method: "combastel"` (`Zonotope.reduceCombastel`) ranks by the squared length, keeps the zero
+generators and the kept ones in sorted order, so it is not CORA.cpp's.
 
 | op | Lean definition | request | reply |
 |---|---|---|---|
-| `zonotope.reduce` with `method: "combastel"` | `Zonotope.reduceCombastel` (`ReduceCombastel.lean`, its split `step_combastelSplit`) | `Z`, `order`, `method` | `Z`; the oracle's wrapper (`oracle::Zonotope::reduce`) offers the method, a bit-for-bit test of `reduce_combastel` (the picked generators and the box, summed from the last term) is the debt |
-| `zonotope.reduceMethC` | `Zonotope.reduceMethC` (`ReduceMethC.lean`: `step_methCResidual`, `step_methCReach`, `step_methCQ`) | `Z`, `order` | `Z`; not served, and CORALean's form (one `P` and a bound on the residual) is not CORA's steps: the filters would first have to be compared step by step |
-| `zonotope.volumeRatio` | `Zonotope.volumeRatio` (`Real/Operations/VolumeRatio.lean`, with `VolumeRatioGeOne`) | `Z`, `P`, `dims` | the ratio; CORALean has only the real definition (no float form), so the oracle cannot serve it before a float `volume` of the projections exists |
+| `zonotope.reduceMethC` | `Zonotope.reduceMethC` (`ReduceMethC.lean`: `step_methCResidual`, `step_methCReach`, `step_methCQ`) | `Z`, `order` | `Z`; not served, and CORALean's form (one `P` and a bound on the residual) is not CORA's steps: CORA.cpp normalizes by `W.pinv()`, filters the subsets by determinants and boxes in `P.pinv()`, so a float form in its order would take the pseudo-inverses and the chosen subset as inputs |
+| `zonotope.volumeRatio` | `Zonotope.volumeRatio` (`Real/Operations/VolumeRatio.lean`, with `VolumeRatioGeOne`) | `Z`, `P`, `dims` | the ratio; CORALean has only the real definition (no float form), and CORA.cpp's ratio needs the volume of each projected polytope (vertex enumeration), which no float definition computes |
 
 `reduce_idx`, `reduce_meth_a`, `reduce_meth_b`, `reduce_meth_e`, `reduce_meth_f`, `reduce_redistribute`,
 `reduce_cluster`, `reduce_scott`, `reduce_valero`, `reduce_scale`, `reduce_scale_hausdorff`,
