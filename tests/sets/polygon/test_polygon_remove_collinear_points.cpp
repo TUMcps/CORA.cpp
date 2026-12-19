@@ -39,6 +39,16 @@ void hand_case(const std::string &b) {
     const Polygon four = eight.remove_collinear_points();
     check(four.vertices().size(0) == 4 && close(four.volume(), 4.0),
           b + ": four vertices of area 4");
+    // MATLAB R2024b: a vertex whose edges have a least singular value of 0.0014 goes at tol 0.0015
+    const Polygon bump = test::boundary({{0, 0}, {1, 0.001}, {2, 0}, {2, 2}, {1, 2}, {0, 2}});
+    check(bump.remove_collinear_points(0.0015).vertices().size(0) == 4,
+          b + ": a small bump goes with the tolerance");
+    check(bump.remove_collinear_points(0.001).vertices().size(0) == 5,
+          b + ": and stays with a smaller one");
+    // a U shape that is not star-shaped about its mean keeps its area (CORA's angle sort breaks it)
+    const Polygon U = test::boundary(
+        {{0, 0}, {3, 0}, {3, 3}, {2.5, 3}, {2.5, 0.5}, {0.5, 0.5}, {0.5, 3}, {0, 3}});
+    check(close(U.remove_collinear_points().volume(), 4.0), b + ": a U shape keeps its area");
 }
 
 /// The region of a random polygon is unchanged.

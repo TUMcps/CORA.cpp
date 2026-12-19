@@ -342,6 +342,10 @@ class PolyZonotope : public ContSet {
         return is_intersecting(P, tol);
     }
 
+    /// Whether the dependent part is a polytope: no exponent above one, and every vertex of the
+    /// corners of the factor box sees the others in its normal cone (a linear program each).
+    bool is_polytope() const;
+
     /// Whether the set has the data of S up to tol: both compacted, the identifiers aligned, the
     /// generators compared up to order (the independent ones also up to sign).
     bool isequal(const PolyZonotope &S, Tol tol = std::nullopt) const;
@@ -431,6 +435,14 @@ class PolyZonotope : public ContSet {
     /// A polynomial zonotope of at most order * n generators that contains this one: the longest
     /// generators stay, the others become a zonotope of order 1 that joins the independent part.
     PolyZonotope reduce(int order = 1) const;
+
+    /// A set that contains this one with fewer distinct monomials: generators merge into others
+    /// that differ in one factor, with the error as independent generators; exponents below eta
+    /// (default 1) stay.
+    PolyZonotope relax_exponents(int64_t eta = 1) const;
+
+    /// The weights (h, h) of all possible merges of relax_exponents, 0 where there is none.
+    Tensor relax_exponents_graph(int64_t eta = 1) const;
 
     /// The set with the identifiers old_ids renamed to new_ids: factors that get the same
     /// identifier merge, their exponents add.
