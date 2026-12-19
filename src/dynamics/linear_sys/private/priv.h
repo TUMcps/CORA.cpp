@@ -10,7 +10,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   14-December-2026
+// Last update:   17-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -25,6 +25,10 @@
 #include "cora/sets/zonotope/zonotope.h"
 
 #include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::dynamics {
 
@@ -78,6 +82,13 @@ inline sets::PolyZonotope priv_enclose(const sets::PolyZonotope &X, const sets::
 
 /// Whether M is a square matrix equal to the identity (exact comparison).
 bool priv_is_identity(const Tensor &M);
+
+/// The sets of alg::Inner at 0, dt, ..., steps dt: each the one before mapped by e_at, plus TBU
+/// (none: no input), reduced by reduce_under_approx(technique, order).
+std::vector<sets::Zonotope> priv_inner_time_points(const sets::Zonotope &X0, const Tensor &e_at,
+                                                   const std::optional<sets::Zonotope> &TBU,
+                                                   int64_t steps, const std::string &technique,
+                                                   double order);
 
 /// The steps of "standard" with inputs one at a time, for callers that stop early (a location
 /// of a hybrid automaton stops once its sets leave the invariant); alg::Standard::start is the
