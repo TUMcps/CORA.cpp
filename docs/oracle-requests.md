@@ -31,21 +31,16 @@ compare the time-interval sets of one stay.
 
 ## Resets, transitions and parallel hybrid automata (#622)
 
-CORA.cpp has these since #622 and tests them by properties; the files are under
-`src/CORALean/HybridDynamics/Operations/`. The nonlinear reset of CORA.cpp evaluates a set by the
-output set of a discrete-time system (`NonlinearSysDT::output_set`), which CORALean's
-`NonlinearReset.evaluateFloat` would have to follow for a bit-exact comparison.
+The oracle serves the reset algebra, the transitions and the merges of a parallel automaton in
+CORA.cpp's order (`linearReset.*`, `nonlinearReset.*`, `parallelHybridAutomaton.*`;
+`test_lean_parallel_hybrid_automaton`). Still open: the nonlinear reset of a set. CORA.cpp
+evaluates it by the output set of a discrete-time system (`NonlinearSysDT::output_set`), which
+CORALean's `NonlinearReset.evaluateFloat` would have to follow for a bit-exact comparison; the
+test compares its values at points only (`global.expr`).
 
 | op (proposed) | CORALean definition | request fields | reply |
 |---|---|---|---|
-| `linearReset.lift` | `LinearResetLift.lean` | `A`, `B`, `c`, `N`, `M`, `stateBind`, `inputBind`, `id` | `A`, `B`, `c` |
-| `linearReset.synchronize` | `LinearResetSynchronizeFloat.lean` | `resets` (`A`, `B`, `c` each), `idStates` | `A`, `B`, `c` |
-| `linearReset.resolve` | `LinearResetResolveFloat.lean` | `A`, `B`, `c`, the output matrices `C` of the components on the joint state, `inputBinds` | `A`, `B`, `c` |
-| `nonlinearReset.lift` | `NonlinearResetLiftFloat.lean` | `f` (expressions), `n`, `m`, `N`, `M`, `stateBind`, `inputBind`, `id` | `f` |
-| `nonlinearReset.synchronize` | `NonlinearResetSynchronizeFloat.lean` | `resets` (`f`, `n`, `m` each), `idStates` | `f` |
-| `nonlinearReset.resolve` | `NonlinearResetResolveFloat.lean` | `f`, `n`, `m`, the outputs (expressions), `inputBinds` | `f` |
 | `nonlinearReset.evaluate` | `NonlinearResetEvaluateFloat.lean` | `f`, `n`, `m`, `X`, `U` (zonotopes) | `Z` (zonotope) |
-| `transition.synchronize` | `TransitionSynchronizeFloat.lean` (guard, reset and target) | the lifted transitions (`guard`, reset), `idStates`, `target` | `guard`, reset, `target` |
 
 ## Linear parametric systems (PR "platoon")
 
