@@ -199,7 +199,11 @@ std::map<std::string, Operation> aux_table() {
     };
     t["nonzero"] = [](O x, N) {
         const std::vector<int64_t> idx = x[0].nonzero();
-        const Numbers values(idx.begin(), idx.end());
+        Numbers values;
+        values.reserve(idx.size());
+        for (const int64_t k : idx) {
+            values.push_back(double(k));
+        }
         return Results{Tensor::like(x[0], values, Shape{int64_t(values.size())})};
     };
     // linear algebra
