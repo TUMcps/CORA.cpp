@@ -52,6 +52,10 @@
    "status": "unproven",
    "reason": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem"
   },
+  "global.linprog": {
+   "status": "unproven",
+   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+  },
   "interval.supportFuncCora": {
    "status": "unproven",
    "reason": "`Float.Interval.boundDotCora` (CORA's order) has no theorem"
@@ -90,24 +94,35 @@
    ]
   },
   "neuralNetwork.backprop": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; `Chain.backprop` (real, exact) is another definition",
+   "status": "proven",
+   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "lean": [
+    "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
+   ],
+   "theorems": [
+    "Float.IntervalChain.backprop_ofReluLayers_outer"
    ]
   },
   "neuralNetwork.backpropIntervalBatch": {
-   "status": "conditional",
-   "reason": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "status": "proven",
+   "reason": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "lean": [
+    "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
+   ],
+   "theorems": [
+    "Float.IntervalChain.backprop_ofReluLayers_outer"
    ]
   },
   "neuralNetwork.backpropZonotopeBatch": {
-   "status": "conditional",
-   "reason": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "status": "proven",
+   "reason": "`HeldChain.backprop_toReal_outer` (CORALean !1017): any float held chain's real backprop lies in its float box, no hypothesis",
    "lean": [
     "Float.HeldChain.backprop"
+   ],
+   "theorems": [
+    "Float.HeldChain.backprop_toReal_outer"
    ]
   },
   "neuralNetwork.computeFGSMAttack": {
@@ -151,10 +166,13 @@
    "reason": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)"
   },
   "nnLayer.backpropZonotopeBatch": {
-   "status": "conditional",
-   "reason": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "status": "proven",
+   "reason": "`HeldChain.backprop_toReal_outer` (CORALean !1017): any float held chain's real backprop lies in its float box, no hypothesis",
    "lean": [
     "Float.HeldChain.backprop"
+   ],
+   "theorems": [
+    "Float.HeldChain.backprop_toReal_outer"
    ]
   },
   "nnLayer.generatorReduction": {
@@ -174,6 +192,14 @@
   "polyZonotope.isIntersecting": {
    "status": "unproven",
    "reason": "the row-box test is written inline in the oracle handler; no theorem states its verdict"
+  },
+  "polytope.boxPrograms": {
+   "status": "unproven",
+   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+  },
+  "polytope.programs": {
+   "status": "unproven",
+   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
   },
   "reachSetAnalyzer.analyzeTimeInterval": {
    "status": "proven",
