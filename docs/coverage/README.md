@@ -12,7 +12,7 @@ Rows are the method files of CORA's classes ({CORA commit 904a444}, `cora-invent
 | `untested` | a source tags it, but a C++ test and a Python test do not both declare it (a private function of CORA and a row of CORA.cpp's ledger have no Python API: a C++ test is enough) |
 | `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it (a C++ test alone for the private and ledger rows) |
 | `property` | ported, and a test declares a property on randomized inputs with fixed seeds (`// PROPERTY: <path>.m`), or compares it with CORALean by tolerance or containment (`// CORA: <path>.m` in a test `tests/**/oracle/*_{agreement,enclosure,bound}`) |
-| `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest` |
+| `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest`, and every oracle operation the test calls is proven in CORALean ([certificates.md](certificates.md)) |
 | `out-of-scope` | listed in [out-of-scope.md](out-of-scope.md) with a reason |
 
 To raise a row, add the tag with the test that earns it; `python scripts/coverage/coverage.py`
@@ -22,6 +22,15 @@ rewrites these files. A single-file class names its method: `// CORA: specificat
 `ctest` runs `coverage.py --check` first: a row may not fall below the status in `status.json`
 (`--accept-drop <row>` records a drop), and no row may become **oracle debt**, `ported` or
 `property` while CORALean has it (`--accept-debt`). `coverage.py --summary` prints the totals.
+
+**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition
+computes; that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json)
+lists every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it
+sound (an enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test
+certifies a row only if the operations that the row's method names (all the test's operations if none does) are
+proven, or compute nothing to prove; otherwise the row is `property` if a property test backs it, else `ported`.
+[certificates.md](certificates.md) is the table; the inventory is regenerated against CORALean when an oracle
+operation or a test changes.
 
 **CORA.cpp's own algorithms.** The algorithms and solvers that the ARCH-COMP and VNN-COMP instances run and
 that have no CORA function (energy, exp-ball, Lyapunov, Krylov windows, linprog, ...) are rows `coracpp/<area>/<name>`
