@@ -314,8 +314,14 @@ std::vector<const RegistryBase *> registries() {
     // 1. the list is locked while it is copied
     Globals &globals = aux_globals();
     const std::lock_guard<std::mutex> lock(globals.mutex);
-    // 2. result
-    return globals.registries;
+    // 2. the order is by argument: the order of creation depends on which registry a program uses
+    // first
+    std::vector<const RegistryBase *> out = globals.registries;
+    std::sort(out.begin(), out.end(), [](const RegistryBase *a, const RegistryBase *b) {
+        return a->argument() < b->argument();
+    });
+    // 3. result
+    return out;
 }
 
 void declare_base(std::type_index derived, std::type_index base) {
