@@ -1,5 +1,5 @@
 {
- "coralean_commit": "1799389d80ccb6a39e89aeabe7c600a2d4b7ed0a",
+ "coralean_commit": "4d2da1ff993785de8248526ef13fbecb8d13c58a",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641",
  "operations": {
   "capsule.center": {

@@ -1061,6 +1061,7 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
         cx = cx + bc0.expand_dims(1).matmul(Gx).squeeze(1);
         Gx = Gx.multiply(br0.expand_dims(-1));
         if (has_rows) {
+            // d - C beta_c over all factors (the error factors' rows are real at the first pass)
             d = d - C.matmul(bc.expand_dims(-1)).squeeze(-1);
             C = C.multiply(br.expand_dims(1));
             if (q > q0) {
