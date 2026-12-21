@@ -565,8 +565,9 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   only if the last one's time fits before the deadline, and the deadline is checked per chunk. Out
   of memory, the ReLU rows and then the batch shrink as in CORA. `stats`: `batch_size` (at the
   start), `queue_peak`, and `verified_sets` as the sum of `check_verified` (intervals the check
-  decides), `empty_children` and `point_children` (children of the refinement that are empty or
-  points).
+  decides) and `empty_children` (children of the refinement that are empty); `point_children`
+  counts the children that are points, checked and kept in the queue (a point the check does not
+  confirm is not verified).
 - **Deadline inside the steps:** every pass (the zonotope forward, the sensitivity, the reverse and
   backward passes, the interval gradient, the attack's gradient) checks the deadline once per layer
   (`check_deadline`), and candidate points are evaluated in chunks. A pass that reaches it raises
@@ -857,7 +858,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | rescaling, `aux_scaleAndOffsetZonotope` | yes | the factors' box holds every feasible factor | as CORA |
 | input and neuron splits | yes (the pieces cover the factor box) | `SetBasedNet.verify_sound` for any covering split | as CORA |
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
-| split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (`project_stale_factors`): after the first iteration the rows keep the input factors, the error factors' share moves into the offsets |
+| split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (always): after every iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (`drop_dummy_duplicates`): the duplicate child is dropped, the other is refined |
 | a neuron split's bound under an interval center | **no** | the split hyperplane is at the interval's middle, so `x >= 0` does not follow on the child | repaired (`remember_point_splits_only`): the bound is remembered only at a point center |
 | single precision on the GPU | **no** (no rounding control) | CORA's `verify.m` casts to `single` | float64 bounds and `verified_margin`; the float64 re-check of the leaves is Phase 2 |
@@ -869,7 +870,7 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 | ReLU slope `alpha` in `[0, 1]` (`zonotope-alpha`) | yes, in the reals | `relu(x) - a x` lies in `[0, max(-a l, (1 - a) u)]` on `[l, u]` for `a` in `[0, 1]` (convex, 0 at 0); not formalized | every iteration's bound is a bound; a polytope excluded once stays excluded |
 | alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
-| chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, under `project_stale_factors` |
+| chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, projected to the input factors after every iteration |
 | dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
 

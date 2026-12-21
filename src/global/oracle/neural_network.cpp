@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   25-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -1061,7 +1061,6 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
                              {"refinement_min_move", o.refinement_min_move},
                              {"polytope_bound_approx_max_iter", o.polytope_bound_approx_max_iter},
                              {"verified_margin", o.verified_margin},
-                             {"project_stale_factors", o.project_stale_factors},
                              {"frad_smoothing", numerics::kFradSmoothing},
                              {"heuristic_gradient", numerics::kHeuristicGradient},
                              // CORA's ReLU rows: counted only (inf: every ReLU neuron)

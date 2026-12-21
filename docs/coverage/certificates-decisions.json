@@ -162,8 +162,16 @@
    ]
   },
   "neuralNetwork.verifyHeuristic": {
-   "status": "unproven",
-   "reason": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)"
+   "status": "proven",
+   "reason": "a split score, not a set: `SetBasedNet.computeHeuristic_candidate` proves that a scored neuron is a candidate (unstable where required, not split before), and verify's VERIFIED (`verify_encloseChain_verified`) holds whichever factors the score picks (`verify_children_cover`'s proof generalizes the split); served at every dtype",
+   "lean": [
+    "Float.SetBasedNet.computeHeuristic"
+   ],
+   "theorems": [
+    "Float.SetBasedNet.computeHeuristic_candidate",
+    "Float.SetBasedNet.verify_children_cover",
+    "Float.SetBasedNet.verify_encloseChain_verified"
+   ]
   },
   "nnLayer.backpropZonotopeBatch": {
    "status": "proven",

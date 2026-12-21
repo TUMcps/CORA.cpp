@@ -8,9 +8,9 @@
 // combination of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as
 // factor constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled
 // to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
-// verified. The three repairs of unsound steps of the published algorithm are options (on):
-// project_stale_factors, drop_dummy_duplicates, remember_point_splits_only
-// (docs/nn_verification.md). Out of memory: fewer ReLU rows, then half the batch.
+// verified, a point child queued; the rows keep the input factors after every pass. Two repairs
+// are options (on): drop_dummy_duplicates, remember_point_splits_only (docs/nn_verification.md).
+// Out of memory: fewer ReLU rows, then half the batch.
 // Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   14-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -682,7 +682,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     }
     step.empty_children = n_empty;
     step.verified += n_empty;
-    // the point sets are checked and dropped
+    // the point sets are checked and stay in the queue (a point not confirmed is not verified)
     const std::vector<int64_t> point = priv_where(children.r.equal(children.r.zeros_like()).all(1));
     if (!point.empty()) {
         if (priv_check_points(*problem_, children.x.take(point, 0), children.cases.take(point, 0),
@@ -691,10 +691,6 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
             return step;
         }
         step.point_children = int64_t(point.size());
-        step.verified += int64_t(point.size());
-        const std::vector<int64_t> rest = aux_rest(children.x.shape()[0], point);
-        children = {children.x.take(rest, 0), children.r.take(rest, 0),
-                    children.cases.take(rest, 0), children.splits.take(rest, 0)};
     }
     step.children = children;
     return step;
@@ -1067,8 +1063,8 @@ std::pair<Children, int64_t> ConZonotopeBounding::aux_refine(const Tensor &ci, c
         if (has_rows) {
             d = d - C.matmul(bc.expand_dims(-1)).squeeze(-1);
             C = C.multiply(br.expand_dims(1));
-            if (it == 1 && o_.project_stale_factors && q > q0) {
-                // the repair: the rows keep the input factors, the error factors' share in d
+            if (q > q0) {
+                // every pass: the rows keep the input factors, the error factors' share in d
                 d = d + C.slice(2, q0, q).abs().sum(2);
                 C = Tensor::concat({C.slice(2, 0, q0), C.slice(2, q0, q).zeros_like()}, 2);
             }

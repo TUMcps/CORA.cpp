@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   09-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -1960,8 +1960,7 @@ void switches(const std::string &b) {
         o.num_relu_constraints = 4;
         o.num_approx_err = 3;
         if (variant == 1) {
-            o.project_stale_factors = o.drop_dummy_duplicates = o.remember_point_splits_only =
-                false;
+            o.drop_dummy_duplicates = o.remember_point_splits_only = false;
         }
         // one switch per variant, the repairs off in the first
         if (variant == 2) {

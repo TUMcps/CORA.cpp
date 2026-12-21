@@ -1,5 +1,5 @@
 {
- "coralean_commit": "b2beb51fced15886f142483f3ab40e9742cd44e9",
+ "coralean_commit": "1799389d80ccb6a39e89aeabe7c600a2d4b7ed0a",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641",
  "operations": {
   "capsule.center": {
@@ -5125,6 +5125,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "Float.SetBasedNet.aux_errorBound (private, NN/Theorems/VerifyFloatVerified.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "Float.SetBasedNet.aux_memBox (private, NN/Theorems/VerifyFloatChildrenCover.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.Zoo.ofInterval_attains",
      "states": "states the result"
     },
@@ -7841,6 +7849,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "Float.SetBasedNet.aux_errorBound (private, NN/Theorems/VerifyFloatVerified.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "Float.SetBasedNet.aux_memBox (private, NN/Theorems/VerifyFloatChildrenCover.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.Zoo.ofInterval_attains",
      "states": "states the result"
     },
@@ -10483,6 +10499,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.GraphNet.evaluateGraph_containsAt",
+     "states": "encloses (contains)"
+    },
+    {
      "name": "CORALean.Float.GraphNet.evaluateGraph_encloses",
      "states": "encloses"
     },
@@ -11568,10 +11588,22 @@
    "lean": [
     "Float.SetBasedNet.computeHeuristic"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)",
-   "missing": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.computeHeuristic_candidate",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_children_cover",
+     "states": "the pieces cover the set"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_encloseChain_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
+   "note": "a split score, not a set: `SetBasedNet.computeHeuristic_candidate` proves that a scored neuron is a candidate (unstable where required, not split before), and verify's VERIFIED (`verify_encloseChain_verified`) holds whichever factors the score picks (`verify_children_cover`'s proof generalizes the split); served at every dtype",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -11600,10 +11632,17 @@
    "lean": [
     "Float.SetBasedNet.verify"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_children_cover",
+     "states": "the pieces cover the set"
+    },
+    {
+     "name": "CORALean.Float.SetBasedNet.verify_encloseChain_verified",
+     "states": "states the result"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -26477,14 +26516,14 @@
     "neuralNetwork.verifyHeuristic",
     "neuralNetwork.verifyZonotack"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/neuralNetwork/verify": {
      "ops": [
       "neuralNetwork.verifyHeuristic",
       "neuralNetwork.verifyZonotack"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },

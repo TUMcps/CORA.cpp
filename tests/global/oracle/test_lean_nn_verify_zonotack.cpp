@@ -7,7 +7,7 @@
 // the counts, bit for bit on lean. The options vary the queue (batch size, front or half-half,
 // prepend or append), the falsification (vertices or centers; attack-first, bound-first, the root
 // check first), the input splits (input radius or the F-radius gradient, 2 or 3 pieces of 1 or 2
-// dimensions) and the refinement (passes, least move, stale factors); short budgets of batches.
+// dimensions) and the refinement (passes, least move); short budgets of batches.
 // Also CORA's ReLU rows counted (the oracle builds none), a point interval, and out of memory in a
 // batch (half the batch, or the branch and bound open) against the oracle at the batch that
 // follows. The intervals are binary32, every row finite (the oracle's scope); a zero is compared as
@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // ORACLE: nn/@neuralNetwork/verify.m
@@ -278,7 +278,6 @@ int main() {
             o.root_check_first = true;
             o.refinement_max_iter = 8;
             o.refinement_min_move = 0.03;
-            o.project_stale_factors = false;
             aux_check_run("small " + name + " center", small, p, o);
         }
         // a deeper net on a wider interval: many batches, the queue to the budget or empty
@@ -319,7 +318,7 @@ int main() {
             o.num_relu_constraints = std::numeric_limits<double>::infinity();
             aux_check_run("small ReLU rows", small, p, o);
         }
-        // a point interval inside the verified margin: its point children checked and dropped
+        // a point interval inside the verified margin: its point children kept in the queue
         {
             NnProperty p = base;
             p.hi = p.lo;
