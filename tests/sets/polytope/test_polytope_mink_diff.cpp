@@ -19,6 +19,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
+#include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
 #include "polytope_testing.h"
@@ -65,6 +66,31 @@ void differences(const std::string &b) {
     check(Polytope::inf(2).mink_diff(box).as<Polytope>().representsa("fullspace"), b + ": R^n");
 }
 
+/// A set that is unbounded along a facet leaves nothing; a polytope with an equality keeps it only
+/// for a set that is flat along it.
+void unbounded_and_equalities(const std::string &b) {
+    check(test::square_h().mink_diff(Fullspace(2)).as<Polytope>().representsa("emptySet"),
+          b + ": the whole space leaves nothing");
+    // the segment 0 <= x1 <= 4 on the line x2 = 1
+    const Polytope segment(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), vec({4.0, 0.0}), Tensor({{0.0, 1.0}}),
+                           vec({1.0}));
+    // flat along x2: the segment shrinks to 1 <= x1 <= 3, and D + S lies in the segment
+    const Interval flat(vec({-1.0, 0.0}), vec({1.0, 0.0}));
+    const Polytope D = segment.mink_diff(flat).as<Polytope>();
+    check(D.contains(vec({2.0, 1.0})) && D.contains(vec({1.0, 1.0})) &&
+              !D.contains(vec({0.5, 1.0})) && !D.contains(vec({3.5, 1.0})),
+          b + ": a segment minus a flat interval: [1, 3] on the line");
+    Rng rng(8);
+    const Tensor x = test::sample_points(D, rng, 10);
+    check(segment.contains(x + vec({1.0, 0.0}), "exact", 1e-8).all() &&
+              segment.contains(x - vec({1.0, 0.0}), "exact", 1e-8).all(),
+          b + ": D + S lies in the segment");
+    // thick along x2: no point of the line stays in the segment
+    const Interval thick(vec({-1.0, -0.1}), vec({1.0, 0.1}));
+    check(segment.mink_diff(thick).as<Polytope>().representsa("emptySet"),
+          b + ": a set that is thick along the equality leaves nothing");
+}
+
 /// The points of the difference plus the corners of the interval lie in the set.
 void properties(const std::string &b) {
     Rng rng(4);
@@ -90,6 +116,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         differences(b);
         properties(b);
+        unbounded_and_equalities(b);
     });
     const Interval box(vec({-0.25, -0.25}), vec({0.25, 0.25}));
     check(test::raises([&] { test::square_h().mink_diff(box, std::string("inner")); },

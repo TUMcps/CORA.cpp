@@ -20,7 +20,9 @@
 #include "testing.h"
 
 #include <cmath>
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -53,6 +55,38 @@ void flow_property(const std::string &name) {
             check(bl - 1e-12 <= v && v <= bu + 1e-12, name + ": the model bounds the flow");
         }
     }
+}
+
+/// Negation, real and negative integer powers: the model of each holds the values at samples of the
+/// interval, and the operators on models are the operations on the values.
+void negation_and_powers_property(const std::string &name) {
+    const Expr x = Expr::var(0);
+    const Interval I(vec({0.5, 1.0}), vec({2.0, 3.0}));
+    const std::vector<Taylm> v = Taylm::from_interval(I);
+    const std::vector<std::pair<Expr, std::function<double(double)>>> cases = {
+        {-x, [](double a) { return -a; }},
+        {pow(x, 2.5), [](double a) { return std::pow(a, 2.5); }},
+        {pow(x, -2), [](double a) { return 1.0 / (a * a); }},
+        {-pow(x, 3) + x, [](double a) { return -a * a * a + a; }}};
+    for (const auto &[f, value] : cases) {
+        const auto [l, u] = Taylm::evaluate(f, v).bounds();
+        bool inside = true;
+        for (int k = 0; k <= 15; ++k) {
+            const double a = 0.5 + 1.5 * k / 15.0;
+            inside = inside && l - 1e-12 <= value(a) && value(a) <= u + 1e-12;
+        }
+        check(inside, name + ": the model holds the values");
+    }
+    // the operators on models: a - b and -a hold the differences and the negations of samples
+    const auto [dl, du] = (v[0] - v[1]).bounds();
+    const auto [nl, nu] = (-v[0]).bounds();
+    bool inside = true;
+    for (int k = 0; k <= 10; ++k) {
+        const double a = 0.5 + 1.5 * k / 10.0, c = 1.0 + 2.0 * k / 10.0;
+        inside = inside && dl - 1e-12 <= a - c && a - c <= du + 1e-12 && nl - 1e-12 <= -a &&
+                 -a <= nu + 1e-12;
+    }
+    check(inside, name + ": the difference and the negation of models");
 }
 
 } // namespace
@@ -101,6 +135,7 @@ int main() {
         check(Taylm::evaluate(asin(x), one).bounds()[1] >= std::asin(1.0) - 1e-12,
               b + ": asin over [-1, 1] holds pi/2 (a case where CORA is unsound)");
         flow_property(b);
+        negation_and_powers_property(b);
     });
     check(test::raises([] { Taylm::evaluate(Expr::var(0), {}); }, Error::wrong_value),
           "evaluate: no model");

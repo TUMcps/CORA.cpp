@@ -49,6 +49,12 @@ int main() {
                 [&] { Zonotope(Tensor({0.0}), Tensor({{1.0}, {2.0}})).reduce_scale_hausdorff(0); },
                 Error::wrong_value),
             b + ": order");
+        // a batch of zonotopes is refused
+        const Zonotope batch(
+            Tensor::from_data({0.0, 0.0, 1.0, 1.0}, {2, 2}),
+            Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0}, {2, 2, 2}));
+        check(test::raises([&] { batch.reduce_scale_hausdorff(1); }, Error::not_supported),
+              b + ": a batch");
         // the stated property on random zonotopes
         Rng rng(2026);
         // the bound on the distance holds in sampled directions

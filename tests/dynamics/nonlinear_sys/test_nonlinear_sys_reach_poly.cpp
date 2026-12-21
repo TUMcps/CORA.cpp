@@ -145,6 +145,29 @@ void the_steps_continue_and_reduce(const std::string &b) {
           b + ": a sensible enclosure");
 }
 
+/// The overload by name is the call with the struct of that name, set by set; an unknown name is
+/// refused.
+void by_name_is_by_type() {
+    const NonlinearSys sys = van_der_pol();
+    const ReachProblem<PolyZonotope> problem{.initial_set = start(), .t_final = 0.1};
+    const ReachSet<PolyZonotope> a = sys.reach(problem, options(0.01));
+    const ReachSet<PolyZonotope> b = sys.reach(problem, "polynomialization",
+                                               {{"time_step", 0.01},
+                                                {"taylor_terms", 4},
+                                                {"zonotope_order", 20},
+                                                {"error_order", 5},
+                                                {"intermediate_order", 10}});
+    check(a.time_point.size() == b.time_point.size() && a.time_point.size() == 11,
+          "by name: the same steps");
+    for (std::size_t k = 0; k < a.time_point.size() && k < b.time_point.size(); ++k) {
+        const Interval x = a.time_point[k].interval(), y = b.time_point[k].interval();
+        check(test::close(x.inf(), y.inf(), 0.0) && test::close(x.sup(), y.sup(), 0.0),
+              "by name: the same set at step " + std::to_string(k));
+    }
+    check(test::raises([&] { (void)sys.reach(problem, "linearization"); }, Error::wrong_value),
+          "by name: a name of another operation is refused");
+}
+
 } // namespace
 
 
@@ -156,6 +179,7 @@ int main() {
         simulations_stay_in_the_enclosures(b);
         the_steps_continue_and_reduce(b);
     });
+    by_name_is_by_type();
     // the checks: a wrong dimension and tensor order 2 are refused
     const NonlinearSys sys = van_der_pol();
     check(test::raises(

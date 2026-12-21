@@ -161,7 +161,7 @@ static_assert(alg::IsFlowAlgorithm<MyFlow> && alg::IsFlowAlgorithm<alg::Standard
               alg::IsFlowAlgorithm<alg::LinParamStandard> && !alg::IsFlowAlgorithm<RunOnly>);
 
 /// How the steps of FrozenFlow end, or what is wrong with them.
-enum class Frozen { full, early, no_interval, long_steps };
+enum class Frozen { full, early, no_interval, long_steps, own_type };
 
 /// The steps of FrozenFlow: `count` steps of `length`, each the start set itself.
 struct FrozenSteps {
@@ -184,6 +184,30 @@ struct FrozenSteps {
     }
 };
 
+/// A step of a type of one's own: its members are read as the members of a step.
+struct OwnStep {
+    Zonotope time_point, time_interval;
+    double length;
+};
+
+/// The steps of a flow with a step of a type of one's own, and a run that ends by itself.
+struct OwnSteps {
+    Zonotope start;
+    int count;
+    double length;
+
+    Zonotope initial() const { return start; }
+
+    std::optional<OwnStep> next() {
+        if (count-- <= 0) {
+            return std::nullopt;
+        }
+        return OwnStep{start, start, length};
+    }
+
+    alg::Ending ending() const { return alg::Ending::completed; }
+};
+
 /// A flow of one's own on every class of flow: the start set stays where it is, up to the horizon
 /// (full), for three steps (early), without sets over the steps, or with steps of twice the length.
 struct FrozenFlow {
@@ -199,6 +223,9 @@ struct FrozenFlow {
     template <class Sys>
     alg::Steps<> start(const Sys & /*sys*/, const ReachProblem<> &problem) const {
         const int all = int(std::lround(problem.t_final / time_step));
+        if (frozen == Frozen::own_type) {
+            return OwnSteps{*problem.initial_set, all, time_step};
+        }
         return FrozenSteps{.start = *problem.initial_set,
                            .count = frozen == Frozen::early ? 3 : all,
                            .length = frozen == Frozen::long_steps ? 2 * time_step : time_step,
@@ -433,6 +460,14 @@ void flows_of_every_class() {
                   close(b.time_interval.back().as<Zonotope>().center(), vec({1.1, 0.0}), 1e-12),
               "flows: a frozen flow of one's own stays put");
     }
+    // the steps of a type of one's own are those of the frozen flow
+    alg::HybridStandard own = none;
+    own.flow = {FrozenFlow{.frozen = Frozen::own_type}};
+    const HybridReachSet O = aux_ball().reach(aux_drop(), own);
+    check(O.branches.size() == 1 && O.branches.front().time_interval.size() == 150 &&
+              close(O.branches.front().time_interval.back().as<Zonotope>().center(),
+                    vec({1.1, 0.0}), 1e-12),
+          "flows: the steps of a type of one's own");
     // steps that end before the horizon end the branch
     alg::HybridStandard early = none;
     early.flow = {FrozenFlow{.frozen = Frozen::early}};
@@ -545,6 +580,35 @@ void checks_and_their_switch() {
     check(HA.reach(aux_drop(), a).branches.size() == on, "reach: the same with the checks off");
 }
 
+/// The overload by name is the call with the struct of that name, set by set; an unknown name is
+/// refused.
+void by_name_is_by_type() {
+    // 1. the same run by the struct and by the name, on a short horizon before the first bounce
+    HybridReachProblem problem = aux_drop();
+    problem.t_final = 0.3;
+    const HybridAutomaton HA = aux_ball();
+    const std::vector<HybridSpecification> no_specs;
+    alg::HybridStandard typed;
+    typed.time_step = {0.01};
+    const HybridReachSet a = HA.reach(problem, typed);
+    const HybridReachSet b = HA.reach(problem, "standard", no_specs, {{"time_step", 0.01}});
+    // 2. the same sets, step by step
+    check(a.branches.size() == b.branches.size() && !a.branches.empty(),
+          "by name: the same branches");
+    for (std::size_t i = 0; i < a.branches.size() && i < b.branches.size(); ++i) {
+        const ReachSet<Set> &x = a.branches[i], &y = b.branches[i];
+        check(x.time_interval.size() == y.time_interval.size() && !x.time_interval.empty(),
+              "by name: the same steps");
+        for (std::size_t k = 0; k < x.time_interval.size() && k < y.time_interval.size(); ++k) {
+            const Interval p = x.time_interval[k]->interval(), q = y.time_interval[k]->interval();
+            check(test::close(p.inf(), q.inf(), 0.0) && test::close(p.sup(), q.sup(), 0.0),
+                  "by name: the same set");
+        }
+    }
+    check(test::raises([&] { (void)HA.reach(problem, "krylov", no_specs); }, Error::wrong_value),
+          "by name: an unknown name is refused");
+}
+
 } // namespace
 
 
@@ -571,6 +635,7 @@ int main() {
     ball("NonlinearSys nondetGuard pca", alg::NondetGuard{{Enclose::pca}}, BallFlow::nonlinear);
     ball("NonlinearSys zonoGirard flow", alg::ZonoGirard{{Enclose::flow}}, BallFlow::nonlinear);
     ball_poly();
+    by_name_is_by_type();
     time_triggered();
     specifications();
     flows();

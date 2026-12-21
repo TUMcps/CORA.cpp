@@ -51,20 +51,11 @@ namespace cora::sets {
 
 namespace {
 
-/// Raises if the inputs of aux_same_dim are wrong.
+/// Raises if the inputs of ConPolyZono::plus of a set are wrong.
 void aux_check_inputs(int64_t n, int64_t m) {
     if (!(n == m)) {
         CORA_FAIL(Error::dimension_mismatch, "the sets differ in dimension, " + std::to_string(n) +
                                                  " and " + std::to_string(m));
-    }
-}
-
-/// The dimensions agree, else Error::dimension_mismatch.
-void aux_same_dim(int64_t n, int64_t m) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(n, m);
     }
 }
 
@@ -88,12 +79,13 @@ void aux_check_inputs(const ConPolyZono &self, const Tensor &v) {
 ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(dim(), S.dim());
+    }
 
-    // 1. the dimensions must match
-    aux_same_dim(dim(), S.dim());
-    // 2. the number of factors of each set
+    // 1. the number of factors of each set
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
-    // 3. the sum: the centers add, the generators and constraints side by side
+    // 2. the sum: the centers add, the generators and constraints side by side
     return priv_set(c() + S.c(), Tensor::concat({generators(), S.generators()}, 0),
                     Tensor::concat({independent_generators(), S.independent_generators()}, 0),
                     priv_block_exponents(exponents(), p1, S.exponents(), p2),
@@ -103,14 +95,15 @@ ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
 ConPolyZono ConPolyZono::plus(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(dim(), Z.dim());
+    }
 
-    // 1. the dimensions must match
-    aux_same_dim(dim(), Z.dim());
-    // 2. the zonotope joins the independent generators
+    // 1. the zonotope joins the independent generators
     const PolyZonotope P(c() + Z.center(), generators(),
                          Tensor::concat({independent_generators(), Z.generators()}, 0), exponents(),
                          ids(), detail::Verbatim{});
-    // 3. the sum, the constraints stay
+    // 2. the sum, the constraints stay
     return {P, cons_};
 }
 

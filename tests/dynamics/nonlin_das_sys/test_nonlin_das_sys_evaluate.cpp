@@ -94,6 +94,17 @@ void wrong_arguments_are_described(const std::string &b) {
               },
               Error::wrong_input_in_constructor),
           b + ": f with two rows for one state");
+    // the Jacobian: y of the wrong length, and an input of the wrong length for a system with one
+    check(test::raises([&] { sys.jacobian(col(2.0), test::vec({3.0, 4.0}), Tensor::zeros({0})); },
+                       Error::dimension_mismatch),
+          b + ": an algebraic variable of the wrong size");
+    const NonlinDASys driven(
+        [](const Vars &x, const Vars &y, const Vars &) { return Vars{-1 * x[0] + y[0]}; },
+        [](const Vars &x, const Vars &y, const Vars &u) { return Vars{y[0] - 0.5 * x[0] - u[0]}; },
+        1, 1, 1);
+    check(test::raises([&] { driven.jacobian(col(1.0), col(0.0), test::vec({1.0, 2.0})); },
+                       Error::dimension_mismatch),
+          b + ": an input of the wrong size");
     check(test::raises([&] { NonlinDASys(nullptr, nullptr, 0, 0, 1); },
                        Error::wrong_input_in_constructor),
           b + ": no state");

@@ -13609,6 +13609,25 @@
     "contSet/polygon/times"
    ]
   },
+  "polygon.vertices": {
+   "handler": "src/CORALean/Examples/Oracle/Ops/PolygonOps.lean: handlePolygonOp",
+   "lean": [
+    "Float.Polygon.vertices"
+   ],
+   "theorems": [
+    {
+     "name": "CORALean.Float.Polygon.vertices_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "tests": [
+    "tests/global/oracle/test_lean_polygon_vertices.cpp"
+   ],
+   "rows": [
+    "contSet/polygon/vertices_"
+   ]
+  },
   "polytope.Inf": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeOps.lean: handlePolytopeOp",
    "lean": [
@@ -26684,6 +26703,20 @@
     "contSet/polygon/times": {
      "ops": [
       "polygon.times"
+     ],
+     "certified": true
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_polygon_vertices.cpp": {
+   "ops": [
+    "polygon.vertices"
+   ],
+   "certified": true,
+   "rows": {
+    "contSet/polygon/vertices_": {
+     "ops": [
+      "polygon.vertices"
      ],
      "certified": true
     }

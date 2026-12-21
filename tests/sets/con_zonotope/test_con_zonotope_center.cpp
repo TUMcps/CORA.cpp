@@ -48,6 +48,10 @@ void center_known(const std::string &b) {
     const ConZonotope shifted(vec({2.0}), Tensor({{1.0}, {1.0}}), Tensor({{1.0, -1.0}}),
                               vec({0.0}));
     check(close(shifted.center(), {2}, 1e-9), b + ": xi1 = xi2: the points 2 + 2 xi, center 2");
+    // every factor pinned by the constraints (A the identity): the set is the point c + G' b
+    const ConZonotope pinned(vec({1.0, 2.0}), Tensor({{1.0, 2.0}, {0.5, -1.0}}),
+                             Tensor({{1.0, 0.0}, {0.0, 1.0}}), vec({0.5, -0.5}));
+    check(close(pinned.center(), {1.25, 3.5}, 1e-9), b + ": a set that is a point is its center");
     check(ConZonotope::empty(2).center().shape() == Shape{2} &&
               std::isnan(ConZonotope::empty(2).center().data()[0]),
           b + ": empty: NaN, as the empty interval");

@@ -24,6 +24,7 @@
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -101,6 +102,19 @@ int main() {
         check(lo0 <= x0[0] + 1e-9 && x0[0] <= hi0 + 1e-9 && lo1 <= x0[1] + 1e-9 &&
                   x0[1] <= hi1 + 1e-9,
               "vertices reach x0");
+    }
+    // a set without dependent factors is its zonotope: the support of the vertices is its support
+    {
+        const Zonotope Zi(test::vec({1.0, -1.0}), Tensor({{1.0, 0.2}, {0.1, 0.8}, {-0.3, 0.4}}));
+        const ConPolyZono independent(Zi.center(), Tensor::zeros({0, 2}), {}, Tensor::zeros({0, 0}),
+                                      Tensor::zeros({0}), {}, Zi.generators(), {});
+        const Tensor V = independent.vertices();
+        bool same = true;
+        for (int k = 0; k < 20; ++k) {
+            const std::vector<double> d = test::random_direction(rng, 2);
+            same = same && std::abs(test::vertex_support(V, d) - test::support(Zi, d)) < 1e-9;
+        }
+        check(same, "vertices: without dependent factors, those of the zonotope");
     }
     {
         ChecksScope off(false);

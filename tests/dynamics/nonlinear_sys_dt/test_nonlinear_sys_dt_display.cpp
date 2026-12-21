@@ -60,6 +60,27 @@ void the_block_the_json_and_the_code(const std::string &b) {
     check(S.display() == on, b + ": the same with the checks off");
 }
 
+/// A system with an output equation shows its outputs y(k) as well as the states, one line each.
+void the_outputs_are_shown() {
+    const NonlinearSysDT S([](const std::vector<Expr> &x,
+                              const std::vector<Expr> &) { return std::vector<Expr>{0.5 * x[0]}; },
+                           1, 0, 0.1,
+                           [](const std::vector<Expr> &x, const std::vector<Expr> &) {
+                               return std::vector<Expr>{2.0 * x[0], x[0] * x[0]};
+                           },
+                           2);
+    const std::string text = display(S.record(), kPlain);
+    check(text.find("x1(k+1)") != std::string::npos && text.find("y1(k)") != std::string::npos &&
+              text.find("y2(k)") != std::string::npos &&
+              text.find("2 outputs") != std::string::npos,
+          "the block lists the states and both outputs: " + text);
+    // the system with the identity output shows no output lines
+    const NonlinearSysDT identity(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{0.5 * x[0]}; }, 1, 0.1);
+    check(display(identity.record(), kPlain).find("y1(k)") == std::string::npos,
+          "the identity output is not listed");
+}
+
 } // namespace
 
 
@@ -67,6 +88,7 @@ void the_block_the_json_and_the_code(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) { the_block_the_json_and_the_code(b); });
+    the_outputs_are_shown();
     return test::finish("nonlinear sys dt display");
 }
 

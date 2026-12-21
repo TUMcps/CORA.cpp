@@ -43,6 +43,18 @@ int main() {
                   close(R[0].generators().abs().sum(-2, true), Tensor({{1.1, 1.1}}), 1e-12),
               b + ": the box of the axes");
         check(test::raises([&] { Z.reduce_meth_e(0); }, Error::wrong_value), b + ": intersections");
+        // a batch of zonotopes is refused
+        const Zonotope batch(
+            Tensor::from_data({0.0, 0.0, 1.0, 1.0}, {2, 2}),
+            Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0}, {2, 2, 2}));
+        check(test::raises([&] { batch.reduce_meth_e(1); }, Error::not_supported), b + ": a batch");
+        // fewer nonzero generators than dimensions
+        const Zonotope flat(Tensor({0.0, 0.0}), Tensor({{1.0, 0.0}}));
+        check(test::raises([&] { flat.reduce_meth_e(1); }, Error::degenerate_set),
+              b + ": degenerate");
+        // more parallelotopes than the generators form
+        check(test::raises([&] { Z.reduce_meth_e(50); }, Error::wrong_value),
+              b + ": too many parallelotopes");
         // the stated property on random zonotopes
         Rng rng(2026);
         for (int k = 0; k < 10; ++k) {

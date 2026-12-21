@@ -13,7 +13,9 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/cont_set/cont_set.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/fullspace/fullspace.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -119,6 +121,18 @@ void lists_and_refusals(const std::string &b) {
     check(test::close(robustness(std::vector<Specification>{timed, unsafe}, P, times),
                       std::min(robustness(timed, P, times), robustness(unsafe, P, times))),
           b + ": the least over a list over a trajectory");
+    // a polynomial zonotope that is linear robustly like its zonotope; an ellipsoid has no polytope
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}}));
+    check(test::close(robustness(Specification::safe_set(PolyZonotope(Z)), P),
+                      robustness(Specification::safe_set(Z), P), 1e-9),
+          b + ": a polynomial zonotope like its zonotope");
+    check(test::raises(
+              [&] {
+                  robustness(Specification::safe_set(Ellipsoid(vec({0.0, 0.0}), Tensor::eye(2))),
+                             P);
+              },
+              Error::noops),
+          b + ": an ellipsoid");
     check(test::raises([&] { robustness(timed, vec({0.5, 0.5})); }, Error::wrong_value),
           b + ": a point that is no row");
     check(test::raises([&] { robustness(Specification::safe_set(Fullspace::inf(2)), P); },

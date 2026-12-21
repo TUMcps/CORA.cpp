@@ -120,6 +120,19 @@ int main() {
         const Tensor P = known().rand_point(50, rng);
         check(test::vertices_enclose(Polytope(P), V, rng), b + ": random points inside");
     });
+    // a set without dependent factors is its zonotope: the hull of the vertices has its support
+    {
+        Rng rng(6);
+        const Zonotope Zi(vec({1.0, -1.0}), Tensor({{1.0, 0.2}, {0.1, 0.8}, {-0.3, 0.4}}));
+        const PolyZonotope independent(Zi.center(), Tensor::zeros({0, 2}), Zi.generators(), {}, {});
+        const Tensor V = independent.vertices();
+        bool same = true;
+        for (int k = 0; k < 20; ++k) {
+            const std::vector<double> d = test::random_direction(rng, 2);
+            same = same && std::abs(test::vertex_support(V, d) - test::support(Zi, d)) < 1e-9;
+        }
+        check(same, "vertices: without dependent factors, those of the zonotope");
+    }
     // beyond the plane the zonotope's vertices
     const PolyZonotope S3(vec({0.0, 0.0, 0.0}), Tensor::eye(3), Tensor::zeros({0, 3}),
                           {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {1, 2, 3});

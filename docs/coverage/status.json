@@ -642,7 +642,7 @@
   "contSet/polygon/supportFunc_": "oracle",
   "contSet/polygon/times": "oracle",
   "contSet/polygon/triangulation": "property",
-  "contSet/polygon/vertices_": "property",
+  "contSet/polygon/vertices_": "oracle",
   "contSet/polygon/volume_": "property",
   "contSet/polytope/Inf": "oracle",
   "contSet/polytope/and_": "oracle",

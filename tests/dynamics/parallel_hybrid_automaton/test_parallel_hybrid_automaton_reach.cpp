@@ -20,6 +20,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/dynamics/cont_dynamics.h"
+#include "cora/dynamics/hybrid_automaton/algorithms/hybrid_standard.h"
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
@@ -130,6 +131,52 @@ void cora_instant_transitions() {
     check(same, "reach: CORA's unit test 02, instant transitions");
 }
 
+/// A problem without one initial set of the joint dimension, with a wrong input set, with two step
+/// sizes or with a tuple out of range is refused; the final tuples stop the analysis.
+void refusals_and_final_locations() {
+    const ParallelHybridAutomaton P = test::thermostats();
+    const Zonotope R0(vec({1.5, 2.0}), Tensor::from_data({0.05, 0.0, 0.0, 0.05}, {2, 2}));
+    const Zonotope U(vec({0.2}), Tensor::from_data({0.05}, {1, 1}));
+    const ParallelReachProblem good{
+        .initial_set = R0, .start_locations = {0, 0}, .t_final = 2.0, .input_set = U};
+    const auto refused = [&](ParallelReachProblem p, alg::HybridStandard a, Error::Id id) {
+        return test::raises([&] { (void)P.reach(p, a); }, id);
+    };
+    ParallelReachProblem none = good;
+    none.initial_set.reset();
+    check(refused(none, test::hybrid_alg(), Error::wrong_value), "reach: no initial set");
+    ParallelReachProblem wrong_dim = good;
+    wrong_dim.initial_set = Zonotope(vec({1.0}), Tensor::from_data({0.05}, {1, 1}));
+    check(refused(wrong_dim, test::hybrid_alg(), Error::wrong_value), "reach: the initial set");
+    ParallelReachProblem wrong_input = good;
+    wrong_input.input_set = Zonotope(vec({0.0, 0.0}), Tensor::eye(2));
+    check(refused(wrong_input, test::hybrid_alg(), Error::dimension_mismatch),
+          "reach: the input set");
+    // two step sizes and a final tuple out of range
+    alg::HybridStandard two = test::hybrid_alg();
+    two.time_step = {0.01, 0.02};
+    check(refused(good, two, Error::wrong_value), "reach: two step sizes");
+    ParallelReachProblem bad_tuple = good;
+    bad_tuple.final_locations = {{0, 5}};
+    check(refused(bad_tuple, test::hybrid_alg(), Error::wrong_value), "reach: a final tuple");
+
+    // a final tuple is entered but not left: no branch is analysed in it
+    ParallelReachProblem stop = good;
+    stop.final_locations = {{1, 0}};
+    const HybridReachSet all = P.reach(good, test::hybrid_alg());
+    const HybridReachSet cut = P.reach(stop, test::hybrid_alg());
+    const int64_t index = P.location_index({1, 0});
+    bool in_all = false, in_cut = false;
+    for (const ReachSet<Set> &b : all.branches) {
+        in_all = in_all || b.location == index;
+    }
+    for (const ReachSet<Set> &b : cut.branches) {
+        in_cut = in_cut || b.location == index;
+    }
+    check(in_all && !in_cut && cut.branches.size() < all.branches.size(),
+          "reach: the analysis stops at a final tuple");
+}
+
 /// A cycle of instant jumps is a livelock: the analysis stops there.
 void livelock_stops() {
     const Polytope full = Polytope::inf(2);
@@ -209,6 +256,7 @@ void checks_off() {
 int main() {
     sets_equal_flat();
     sets_hold_runs();
+    refusals_and_final_locations();
     cora_instant_transitions();
     livelock_stops();
     halfspace_guard_refused();

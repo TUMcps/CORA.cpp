@@ -13,6 +13,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/sets/interval/interval.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
@@ -64,6 +65,15 @@ void checks_and_their_switch() {
 
 int main() {
     test::for_each_backend([](const std::string &b) { plus_is_the_minkowski_sum(b); });
+    // an interval plus a zonotope is the zonotope plus the interval, as a zonotope
+    {
+        const Interval I(Tensor::from_data({-1.0, 0.0}, {2}), Tensor::from_data({1.0, 2.0}, {2}));
+        const Zonotope Z(Tensor::from_data({1.0, 1.0}, {2}), Tensor({{1.0, 0.0}, {0.0, 0.5}}));
+        const Zonotope a = I + Z, b = Z.plus(I);
+        check(a.isequal(b, 0.0), "interval + zonotope is zonotope + interval");
+        check(test::close(a.center(), Tensor::from_data({1.0, 2.0}, {2}), 1e-15),
+              "the center of the sum is the sum of the centers");
+    }
     checks_and_their_switch();
     return test::finish("zonotope plus");
 }
