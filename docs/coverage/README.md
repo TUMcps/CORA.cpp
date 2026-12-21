@@ -29,8 +29,9 @@ lists every oracle operation that an ORACLE test calls: the definition it evalua
 sound (an enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test
 certifies a row only if the operations that the row's method names (all the test's operations if none does) are
 proven, or compute nothing to prove; otherwise the row is `property` if a property test backs it, else `ported`.
-[certificates.md](certificates.md) is the table; the inventory is regenerated against CORALean when an oracle
-operation or a test changes.
+[certificates.md](certificates.md) is the table. `python scripts/coverage/certificates.py <CORALean>` regenerates the
+inventory (`--check` compares it); the reviewed decisions, each with its reason, are in
+[certificates-decisions.json](certificates-decisions.json).
 
 **CORA.cpp's own algorithms.** The algorithms and solvers that the ARCH-COMP and VNN-COMP instances run and
 that have no CORA function (energy, exp-ball, Lyapunov, Krylov windows, linprog, ...) are rows `coracpp/<area>/<name>`

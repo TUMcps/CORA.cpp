@@ -1,0 +1,483 @@
+{
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, and optionally the CORALean definitions and theorems); `trivial` is the only way to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind).",
+ "overrides": {
+  "capsule.center": {
+   "status": "trivial",
+   "reason": "an accessor: `Capsule.center C := C.c` returns the field; `center_mem_toSet_iff` is about the field, not a computation"
+  },
+  "capsule.supportFunc": {
+   "status": "unproven",
+   "reason": "`Float.Capsule.boundDotUp` has no theorem"
+  },
+  "conPolyZono.ofConZonotope": {
+   "status": "proven",
+   "reason": "evaluates `ConZonotope.conPolyZono`; `materialise_eq` alone would not say it",
+   "lean": [
+    "Float.ConZonotope.conPolyZono"
+   ],
+   "theorems": [
+    "Float.ConZonotope.conPolyZono_contains"
+   ]
+  },
+  "conPolyZono.ofPolyZonotope": {
+   "status": "proven",
+   "reason": "evaluates `PolyZonotope.conPolyZono`; `materialise_eq` alone would not say it",
+   "lean": [
+    "Float.PolyZonotope.conPolyZono"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.conPolyZono_contains"
+   ]
+  },
+  "conPolyZono.ofZonotope": {
+   "status": "proven",
+   "reason": "evaluates `Zonotope.conPolyZono`; `materialise_eq` alone would not say it",
+   "lean": [
+    "Float.Zonotope.conPolyZono"
+   ],
+   "theorems": [
+    "Float.Zonotope.conPolyZono_contains"
+   ]
+  },
+  "fullspace.supportFunc": {
+   "status": "trivial",
+   "reason": "a constant: `inf` (0 for the zero direction), computed inline; the support function of R^n"
+  },
+  "fullspace.vertices": {
+   "status": "unproven",
+   "reason": "the corners are computed inline in the handler; no theorem",
+   "lean": []
+  },
+  "global.expr": {
+   "status": "unproven",
+   "reason": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem"
+  },
+  "interval.supportFuncCora": {
+   "status": "unproven",
+   "reason": "`Float.Interval.boundDotCora` (CORA's order) has no theorem"
+  },
+  "linearSys.oneStepClosedForm": {
+   "status": "proven",
+   "reason": "evaluates `oneStepClosedFormFloat`, proven at the time point and over the time interval",
+   "lean": [
+    "LinearSys.oneStepClosedFormFloat"
+   ],
+   "theorems": [
+    "LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timePoint_outer",
+    "LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timeInterval_outer"
+   ]
+  },
+  "linearSys.outputSet": {
+   "status": "proven",
+   "reason": "evaluates `sys.outputEq.outputSet` / `outputSetNoise`, generic over the scalar and the set class",
+   "lean": [
+    "OutputEq.outputSet",
+    "OutputEq.outputSetNoise"
+   ],
+   "theorems": [
+    "OutputEq.outputSet_outer",
+    "OutputEq.outputSetNoise_outer"
+   ]
+  },
+  "location.checkFlow": {
+   "status": "proven",
+   "reason": "evaluates `checkFlowFloat`; `mem_checkFlowFloat_of_jump` states that no set a trajectory leaves through is dropped",
+   "lean": [
+    "Location.checkFlowFloat"
+   ],
+   "theorems": [
+    "Location.mem_checkFlowFloat_of_jump"
+   ]
+  },
+  "neuralNetwork.backprop": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; `Chain.backprop` (real, exact) is another definition",
+   "lean": [
+    "Float.IntervalChain.backprop"
+   ]
+  },
+  "neuralNetwork.backpropIntervalBatch": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "lean": [
+    "Float.IntervalChain.backprop"
+   ]
+  },
+  "neuralNetwork.backpropZonotopeBatch": {
+   "status": "conditional",
+   "reason": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "lean": [
+    "Float.HeldChain.backprop"
+   ]
+  },
+  "neuralNetwork.computeFGSMAttack": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "lean": [
+    "Float.IntervalChain.fgsmAttack"
+   ]
+  },
+  "neuralNetwork.evaluateTaylm": {
+   "status": "unproven",
+   "reason": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition"
+  },
+  "neuralNetwork.getInputNeuronOrder": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.getInputNeuronOrder_eq` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "lean": [
+    "Float.IntervalChain.getInputNeuronOrder"
+   ]
+  },
+  "neuralNetwork.getRefinableLayers": {
+   "status": "trivial",
+   "reason": "metadata: the indices of the layers that can be refined; no set is computed"
+  },
+  "neuralNetwork.normalForm": {
+   "status": "conditional",
+   "reason": "`Float.WeightNetwork.normalForm_encloses` assumes `N.Encloses N'`; `WeightLayer.Encloses` needs `EnclosesScalar` for the activations the oracle's `aux_build` makes, which no lemma discharges",
+   "lean": [
+    "Float.WeightNetwork.normalForm"
+   ]
+  },
+  "neuralNetwork.sensitivity": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.sensitivity_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; ReLU is not smooth",
+   "lean": [
+    "Float.IntervalChain.sensitivity"
+   ]
+  },
+  "neuralNetwork.verifyHeuristic": {
+   "status": "unproven",
+   "reason": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)"
+  },
+  "nnLayer.backpropZonotopeBatch": {
+   "status": "conditional",
+   "reason": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "lean": [
+    "Float.HeldChain.backprop"
+   ]
+  },
+  "nnLayer.generatorReduction": {
+   "status": "proven",
+   "reason": "evaluates `Zonotope.reduceShortest` (the handler's `dz.Z.reduceShortest`)",
+   "lean": [
+    "Float.Zonotope.reduceShortest"
+   ],
+   "theorems": [
+    "Float.Zonotope.reduceShortest_outer"
+   ]
+  },
+  "nonlinearSys.ordersAdaptive": {
+   "status": "unproven",
+   "reason": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only"
+  },
+  "polyZonotope.isIntersecting": {
+   "status": "unproven",
+   "reason": "the row-box test is written inline in the oracle handler; no theorem states its verdict"
+  },
+  "reachSetAnalyzer.analyzeTimeInterval": {
+   "status": "proven",
+   "reason": "a chain: the float analyzer maps to the real one (`aux_analyzeTimeInterval_mapTime`), whose spec is `analyzeTimeInterval_spec`",
+   "lean": [
+    "ReachSetAnalyzer.analyzeTimeInterval"
+   ],
+   "theorems": [
+    "ReachSetAnalyzer.analyzeTimeInterval_spec",
+    "aux_analyzeTimeInterval_mapTime"
+   ]
+  },
+  "reachSetAnalyzer.signals": {
+   "status": "proven",
+   "reason": "a chain: `signals_mapTime` (float to real) and `signals_spec`",
+   "lean": [
+    "ReachSetAnalyzer.signals"
+   ],
+   "theorems": [
+    "ReachSetAnalyzer.signals_spec",
+    "ReachSetAnalyzer.signals_mapTime"
+   ]
+  },
+  "stl.assignIdentifiers": {
+   "status": "unproven",
+   "reason": "only `assignIdentifiers_toReal` (commutes with the real definition) and a membership fact; no theorem says what the numbering satisfies",
+   "lean": [
+    "STL.Tree.assignIdentifiers"
+   ]
+  },
+  "stl.combineNext": {
+   "status": "proven",
+   "reason": "a chain: `combineNextFloat_toReal` (the float result is the real one) and `sat_combineNext` (it preserves satisfaction)",
+   "lean": [
+    "STL.Tree.combineNextFloat"
+   ],
+   "theorems": [
+    "STL.Tree.combineNextFloat_toReal",
+    "STL.Tree.sat_combineNext"
+   ]
+  },
+  "stl.getClauses": {
+   "status": "proven",
+   "reason": "a chain: `getClauses` is `getClausesCnf`/`getClausesDnf`, which preserve satisfaction; the float tree commutes with the real one",
+   "lean": [
+    "STL.Tree.getClauses"
+   ],
+   "theorems": [
+    "STL.Tree.sat_getClausesCnf",
+    "STL.Tree.sat_getClausesDnf",
+    "STL.Tree.getClauses_toReal"
+   ]
+  },
+  "stl.getTimes": {
+   "status": "unproven",
+   "reason": "the oracle computes the times inline (`aux_times`); no theorem about them",
+   "lean": []
+  },
+  "stl.maximumTime": {
+   "status": "proven",
+   "reason": "evaluates `maximumTimeFloat`, proven to bound the real maximum time",
+   "lean": [
+    "STL.Tree.maximumTimeFloat"
+   ],
+   "theorems": [
+    "STL.Tree.maximumTimeFloat_outer"
+   ]
+  },
+  "stl.minimumTime": {
+   "status": "proven",
+   "reason": "evaluates `minimumTimeFloat`, proven to bound the real minimum time",
+   "lean": [
+    "STL.Tree.minimumTimeFloat"
+   ],
+   "theorems": [
+    "STL.Tree.minimumTimeFloat_outer"
+   ]
+  },
+  "stl.minus": {
+   "status": "proven",
+   "reason": "a chain: `minus_toReal` and `eval_minus`",
+   "lean": [
+    "STL.Expr.minus"
+   ],
+   "theorems": [
+    "STL.Expr.minus_toReal",
+    "STL.Expr.eval_minus"
+   ]
+  },
+  "stl.plus": {
+   "status": "proven",
+   "reason": "a chain: `plus_toReal` and `eval_plus` (the sum evaluates to the sum)",
+   "lean": [
+    "STL.Expr.plus"
+   ],
+   "theorems": [
+    "STL.Expr.plus_toReal",
+    "STL.Expr.eval_plus"
+   ]
+  },
+  "stl.power": {
+   "status": "proven",
+   "reason": "a chain: `power_toReal` and `eval_power`",
+   "lean": [
+    "STL.Expr.power"
+   ],
+   "theorems": [
+    "STL.Expr.power_toReal",
+    "STL.Expr.eval_power"
+   ]
+  },
+  "stl.times": {
+   "status": "proven",
+   "reason": "a chain: `times_toReal` and `eval_times`",
+   "lean": [
+    "STL.Expr.times"
+   ],
+   "theorems": [
+    "STL.Expr.times_toReal",
+    "STL.Expr.eval_times"
+   ]
+  },
+  "stlInterval.and": {
+   "status": "proven",
+   "reason": "evaluates `STLInterval.and_`; `set_and_` states the exact intersection",
+   "lean": [
+    "STLInterval.and_"
+   ],
+   "theorems": [
+    "STLInterval.set_and_"
+   ]
+  },
+  "stlInterval.infimum": {
+   "status": "proven",
+   "reason": "`infimum_value` states the value is the infimum of the set",
+   "lean": [
+    "STLInterval.infimum"
+   ],
+   "theorems": [
+    "STLInterval.infimum_value"
+   ]
+  },
+  "stlInterval.interval": {
+   "status": "proven",
+   "reason": "evaluates `STLInterval.interval`; `set_interval` states it is the closure",
+   "lean": [
+    "STLInterval.interval"
+   ],
+   "theorems": [
+    "STLInterval.set_interval"
+   ]
+  },
+  "stlInterval.isemptyobject": {
+   "status": "trivial",
+   "reason": "the constructor tag of the parsed interval (`.empty` or not); nothing computed"
+  },
+  "stlInterval.stlInterval": {
+   "status": "proven",
+   "reason": "the constructor; `set_stlInterval` states its set",
+   "lean": [
+    "STLInterval.stlInterval"
+   ],
+   "theorems": [
+    "STLInterval.set_stlInterval"
+   ]
+  },
+  "stlInterval.supremum": {
+   "status": "proven",
+   "reason": "`supremum_value` states the value is the supremum of the set",
+   "lean": [
+    "STLInterval.supremum"
+   ],
+   "theorems": [
+    "STLInterval.supremum_value"
+   ]
+  },
+  "stlInterval.toLeft": {
+   "status": "proven",
+   "reason": "`set_toLeft` states the set of the result",
+   "lean": [
+    "STLInterval.toLeft"
+   ],
+   "theorems": [
+    "STLInterval.set_toLeft"
+   ]
+  },
+  "stlInterval.toRight": {
+   "status": "proven",
+   "reason": "`set_toRight` states the set of the result",
+   "lean": [
+    "STLInterval.toRight"
+   ],
+   "theorems": [
+    "STLInterval.set_toRight"
+   ]
+  },
+  "taylm.mrdivide": {
+   "status": "unproven",
+   "reason": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only"
+  },
+  "zonoBundle.project": {
+   "status": "unproven",
+   "reason": "no theorem about `Float.ZonoBundle.project` (the float instances prove plus, reduce, mtimes, reindex only)"
+  },
+  "zonoBundle.quadMap": {
+   "status": "unproven",
+   "reason": "no theorem about `Float.ZonoBundle.quadMap` (the float instances prove plus, reduce, mtimes, reindex only)"
+  },
+  "zonotope.isIntersectingApprox": {
+   "status": "unproven",
+   "reason": "the box test is written inline in the oracle handler (its docstring cites `Zonotope.interval_contains`); no theorem states the handler's verdict"
+  },
+  "zonotope.reduce": {
+   "status": "proven",
+   "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`",
+   "lean": [
+    "Float.Zonotope.reduceGirard",
+    "Float.Zonotope.reduceCombastel",
+    "Float.Zonotope.reduceAdaptive"
+   ],
+   "theorems": [
+    "Float.Zonotope.reduceGirard_outer",
+    "Float.Zonotope.reduceCombastel_outer",
+    "Float.Zonotope.reduceAdaptive_outer"
+   ]
+  }
+ },
+ "trivial": {
+  "capsule.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.A": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.G": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.b": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.c": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.dim": "an accessor or a query of the stored data: nothing computed",
+  "conZonotope.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "ellipsoid.dim": "an accessor or a query of the stored data: nothing computed",
+  "ellipsoid.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "ellipsoid.isnan": "an accessor or a query of the stored data: nothing computed",
+  "interval.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "interval.origin": "an accessor or a query of the stored data: nothing computed",
+  "matZonotope.center": "an accessor or a query of the stored data: nothing computed",
+  "rtl.rtl": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.and": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.finally": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.ge": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.globally": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.gt": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.isLinearPredicate": "a syntactic query of the formula tree: nothing computed on sets or signals",
+  "stl.isPredicate": "a syntactic query of the formula tree: nothing computed on sets or signals",
+  "stl.isequal": "a syntactic query of the formula tree: nothing computed on sets or signals",
+  "stl.le": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.lt": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.next": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.not": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.or": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.release": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.stl": "a formula constructor: builds the syntax tree, nothing computed",
+  "stl.until": "a formula constructor: builds the syntax tree, nothing computed",
+  "stlInterval.empty": "an accessor or a query of the stored data: nothing computed",
+  "zonoBundle.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "zonotope.center": "an accessor or a query of the stored data: nothing computed",
+  "zonotope.isBounded": "an accessor or a query of the stored data: nothing computed",
+  "zonotope.origin": "an accessor or a query of the stored data: nothing computed"
+ },
+ "variants": {
+  "neuralNetwork.evaluate": [
+   {
+    "literal": "poly",
+    "status": "conditional",
+    "reason": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
+    "lean": [
+     "Layer.activationPowers"
+    ]
+   }
+  ],
+  "nnLayer.evaluatePolyZonotope": [
+   {
+    "literal": "poly",
+    "status": "conditional",
+    "reason": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
+    "lean": [
+     "Layer.activationPowers"
+    ]
+   }
+  ],
+  "nnLayer.evaluateZonotope": [
+   {
+    "literal": "poly",
+    "status": "conditional",
+    "reason": "layer kind `poly`: `Layer.activationPowers_encloses` assumes `hP : ∀ i, (P i).Encloses σ` for the fits given in the request, which no proof discharges",
+    "lean": [
+     "Layer.activationPowers"
+    ]
+   }
+  ],
+  "zonotope.reduce": [
+   {
+    "literal": "combastelCora",
+    "status": "unproven",
+    "reason": "method `combastelCora` (`Float.Zonotope.reduceCombastelCora`, CORA.cpp's order): no theorem, refused at guaranteed dtypes (its box is not rounded up)",
+    "lean": [
+     "Float.Zonotope.reduceCombastelCora"
+    ]
+   }
+  ]
+ }
+}
