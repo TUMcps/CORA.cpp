@@ -1,15 +1,17 @@
 """certificates - which CORALean theorem backs each oracle operation that CORA.cpp's ORACLE tests call (#641)
 
-A bit-exact ORACLE test certifies a row only if CORALean proves the definition the oracle evaluates sound.
-For every operation that a test names (its `oracle::run` labels and requests, else the calls of the C++
-client `src/global/oracle/`), the script finds the handler in `Examples/Oracle/Ops/`, the CORALean
-definitions it evaluates, and the theorems about them: a theorem counts for a definition when its name
-names the definition and its statement mentions it (or it is the proof field of an instance that
-implements it), and it says what a sound result says (outer, inner, exact, sound verdict, ...). A float
-definition that only commutes with the real one (`_toReal`) needs a theorem about the real one too. An
-operation served at nearest only (`requireUnguaranteed`, or refused at the guaranteed dtypes) is never
-proven. The reviewed decisions (overrides, the trivial allowlist, the variants by method) are in
-docs/coverage/certificates-decisions.json, each with its reason.
+A bit-exact ORACLE test certifies a row only if CORALean proves the definition the oracle evaluates sound,
+on the path the nearest run takes. For every operation that a test names, the script finds the handler in
+`Examples/Oracle/Ops/`, the CORALean definitions it evaluates and the theorems that mention them. The script
+never guesses in favour of proven: a flagged operation is undecided until a reviewed override decides it, and
+a `proven` override names a theorem per definition and lists the `dtype:`, `probe:` and `refusal` flags it
+checked (docs/coverage/certificates-decisions.json). The flags:
+          unmatched             no definition the handler evaluates is named like the operation
+          interface             no definition found, only an interface instance
+          no-theorem:<def>      no named theorem mentions the definition
+          dtype:<branch>        the handler branches on the dtype
+          probe:<def>           a definition it reaches branches on the rounding mode
+          refusal               an arm of the handler is refused at the guaranteed dtypes
 
 Syntax:
           python scripts/coverage/certificates.py <CORALean checkout> [--check]
@@ -25,15 +27,18 @@ Writes:
           rows; per test its operations and per row the operations it depends on and whether certified
 
 Checks:
-          --check: the committed docs/coverage/certificates.json is what a regeneration writes
+          --check: the committed docs/coverage/certificates.json is what a regeneration writes. With and
+          without it: a proven override without a named theorem about its definitions, a flagged operation
+          without a decision, a decision that answers a flag the script does not raise, that is redundant,
+          contradicts the script or names no tested operation
 
 Exit code:
-          0 if written (or current), else 1 with what differs.
+          0 if written (or current) with no problem, else 1 with each problem.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       21-December-2026
-# Last update:   ---
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -63,21 +68,24 @@ def main():
     if not (lean / "src" / "CORALean" / "Examples" / "Oracle").is_dir():
         print(f"certificates: {lean} is no CORALean checkout (no src/CORALean/Examples/Oracle)")
         return 1
-    # the inventory, then the comparison or the file
-    text = render(generate(lean, REPO))
-    out = REPO / cov.FOLDER / OUT
+    # the inventory and the problems of the decisions, then the comparison or the file
+    data, problems = generate(lean, REPO)
+    text, out = render(data), REPO / cov.FOLDER / OUT
+    for p in problems:
+        print(f"certificates: {p}")
     if args.check:
         same = out.is_file() and out.read_text(encoding="utf-8") == text
         print("certificates: current" if same else f"certificates: {cov.FOLDER}/{OUT} is stale; rerun "
               "`python scripts/coverage/certificates.py <CORALean>`")
-        return 0 if same else 1
+        return 0 if same and not problems else 1
     out.write_text(text, encoding="utf-8")
     print(f"certificates: wrote {cov.FOLDER}/{OUT}")
-    return 0
+    return 1 if problems else 0
 
 
 def generate(lean, repo):
-    """The inventory as a dict: the rule, the commit, the operations and the tests."""
+    """`(inventory, problems)`: the inventory as a dict (the rule, the commit, the operations and the tests)
+    and what is wrong with the decisions."""
     lean, repo = Path(lean), Path(repo)
     decisions = cov.load_json(repo / cov.FOLDER / DECISIONS)
     # 1. CORALean: the declarations, the theorems about each definition, the handlers of the oracle
@@ -89,14 +97,20 @@ def generate(lean, repo):
     known = {op for op in operation_names(repo, handlers) if handlers.find(op)}
     tests = tests_of(repo, known)
     used = sorted({op for t in tests.values() for op in t["ops"]})
-    # 3. every operation classified, the decisions applied, the variants added
-    ops = {}
+    # 3. every operation classified and flagged, the decisions applied, the variants added
+    ops, problems, probes = {}, unused_decisions(decisions, used), rounding_probes(decls)
+    reach = Reach(decls, defs, probes)
     for op in used:
-        ops[op] = classify(op, handlers.find(op), decls, links, named, lean)
-        apply_decisions(op, ops, decisions, decls)
+        found = handlers.find(op)
+        ops[op] = classify(op, found, decls, links, named, lean)
+        flags, asks = flags_of(op, found, ops[op], decls, links, reach)
+        problems += apply_decisions(op, ops, decisions, decls, links, flags, asks, found)
     # 4. the tests: their operations (variants by literal) and per row the ones it depends on
     rows_of = row_keys(repo)
-    out_tests = {}
+    out_tests, excluded = {}, decisions.get("rows", {})
+    tagged = {k for t in tests for k in rows_of.get(t, [])}
+    problems += [f"{DECISIONS}: `rows` names `{k}`, which no ORACLE test tags: remove the entry"
+                 for k in sorted(set(excluded) - tagged)]
     for name, t in sorted(tests.items()):
         names = []
         for op in t["ops"]:
@@ -105,8 +119,8 @@ def generate(lean, repo):
             names += hit or [op]
         names = sorted(names)
         rows = {k: {"ops": row_ops(k, names)} for k in rows_of.get(name, [])}
-        for r in rows.values():
-            r["certified"] = all(ops[o]["status"] in CERTIFIED for o in r["ops"])
+        for key, r in rows.items():
+            r["certified"] = key not in excluded and all(ops[o]["status"] in CERTIFIED for o in r["ops"])
         out_tests[name] = {"ops": names, "certified": all(ops[o]["status"] in CERTIFIED for o in names),
                            "rows": rows}
     # 5. the tests and rows of each operation
@@ -114,7 +128,7 @@ def generate(lean, repo):
         e["tests"] = sorted(f for f, t in out_tests.items() if op in t["ops"])
         e["rows"] = sorted({k for f in e["tests"] for k, r in out_tests[f]["rows"].items() if op in r["ops"]})
     return {"coralean_commit": commit_of(lean), "rule": RULE,
-            "operations": {k: ops[k] for k in sorted(ops) if ops[k]["tests"]}, "tests": out_tests}
+            "operations": {k: ops[k] for k in sorted(ops) if ops[k]["tests"]}, "tests": out_tests}, problems
 
 
 def render(data):
@@ -133,7 +147,8 @@ CERTIFIED = ("proven", "trivial")
 
 RULE = ("A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the "
         "CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a "
-        "sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641")
+        "sound verdict) that names it and covers the path the nearest run takes, or the operation computes "
+        "nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641")
 
 # the Lean declarations: kind and name, after attributes and modifiers
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|public)\s+)*"
@@ -179,6 +194,15 @@ NOISE = {"Vec", "Mat", "Float.Polygon", "LinearSysDT.canonical", "LinearSysDT.re
 # the oracle files of codecs and plumbing, whose definitions are not followed
 CODEC = {"Codec.lean", "Json.lean", "Dtype.lean", "ExactScalar.lean", "OpCommon.lean", "SetCodec.lean",
          "PolyZonotopeCodec.lean", "SignalCodec.lean", "StlCodec.lean", "WireScalars.lean", "GitInfo.lean"}
+
+# what a handler asks of its dtype: `requireUnguaranteed` and the refusals are classified, these are flags
+BRANCH = re.compile(r"\b(dops\.guaranteed|dops\.label(?=\s*[=!]=?\s)|requireNearestSolver|requireProvedDynModel|"
+                    r"certifyField|elemOverride)\b")
+
+# a definition that asks for the rounding mode: a sum rounded up compared with one, or with its rounding down
+PROBE = re.compile(r"\bstrictMargin\b|\b(?:step_nearest|aux_nearest|isNearest)\b|"
+                   r"\b(?:le|lt|beq)\s+\((add|sub|mul|div)Up\s+([^()]+?)\)\s*\(\1Down\s+\2\)|"
+                   r"\b(?:le|lt|beq)\s+\((?:add|sub)Up\s+\(?one\b")
 
 PLUMBING = re.compile(r"^(parse|print|show|read|field|check|natField|value|json|decode|encode|wire)")
 
@@ -228,7 +252,17 @@ def index_declarations(root):
             full = re.sub(r"^CORALean\.", "", full)
             out[full] = {"kind": "theorem" if kind == "lemma" else kind, "file": rel, "ns": prefix,
                          "opens": sorted(opens), "stmt": statement(lines, i, kind)}
+            if kind in ("def", "abbrev"):
+                out[full]["body"] = body_of(lines, i)
     return out
+
+
+def body_of(lines, i):
+    """The text of the declaration at line `i`, up to the next one, comments dropped."""
+    j = i + 1
+    while j < len(lines) and not DECL.match(lines[j]) and not re.match(r"^(end|namespace|section)\b", lines[j]):
+        j += 1
+    return strip_comments("\n".join(lines[i:j]))
 
 
 def statement(lines, i, kind):
@@ -422,6 +456,16 @@ class Handlers:
     def _find(self, op):
         cls, _, short = op.partition(".")
         cls, short = (cls, short) if short else ("", op)
+        # a conversion of the box or the zonotope: the arm of that class (the other's arms have the same names)
+        name = f"handle{cls[:1].upper()}{cls[1:]}Conversion"
+        listed = self.bodies.get(f"{cls}ConversionNames", [])
+        if listed and re.search(f'"{short}"', listed[0][1]):
+            for f, body in self.bodies.get(name, []):
+                # its `if op = ...` guard, else its arm in the last match on the op (not the tuning's)
+                guard = re.search(f'if op = "{short}"', body)
+                text = arm(body if guard else body[max(body.rfind("match op with"), 0):], short, not guard)
+                if text:
+                    return self._evaluate(name, f, text, short, cls)
         # every handler reachable from the class, then its arm: explicit ones first, then a catch-all
         order, queue = [], list(self.handlers_of(cls))
         while queue:
@@ -471,7 +515,8 @@ class Handlers:
                     r"\b(?:" + "|".join(INTERFACES) + r")\.\w+|\b(?:isDisjoint|contains)\w*(?:Outer|Box)\w*", x)}),
                 "unguaranteed": any("requireUnguaranteed" in x for x in texts),
                 "refused": any(re.search(r"if dops\.guaranteed then\s*\n?\s*throw", x) for x in texts),
-                "refusal": refusal}
+                "refusal": refusal,
+                "branches": sorted({m.group(1) for x in texts for m in BRANCH.finditer(x)})}
 
 
 def interpolations(m):
@@ -551,6 +596,7 @@ def classify(op, found, decls, links, named, lean):
                      "the model `Encloses` the system, which no proof discharges for the model built from the request")
     elif found["unguaranteed"]:
         entry["note"] += "; served at nearest only (requireUnguaranteed)"
+    entry["names"] = entry["theorems"]
     entry["theorems"] = [describe(t, decls) for t in entry["theorems"]]
     return entry
 
@@ -567,16 +613,111 @@ def step_of(d, proven, decls, lean):
     return False
 
 
-def apply_decisions(op, ops, decisions, decls):
-    """The reviewed decisions: an override replaces the classification, the trivial allowlist is the only
-    other way to `trivial`, a variant (an arm by method or kind) is an operation of its own."""
+def rounding_probes(decls):
+    """The definitions whose body asks for the rounding mode: `nearest` takes another path there."""
+    return {k for k, v in decls.items() if PROBE.search(v.get("body", ""))}
+
+
+class Reach:
+    """The rounding probes that definitions reach through their bodies."""
+
+    def __init__(self, decls, defs, probes):
+        self.decls, self.probes, self.cache = decls, probes, {}
+        self.resolver = Resolver(defs)
+
+    def calls(self, d):
+        if d not in self.cache:
+            v = self.decls[d]
+            self.cache[d] = self.resolver.resolve(v.get("body", ""), v["ns"], v["opens"], loose=False) - {d}
+        return self.cache[d]
+
+    def of(self, roots):
+        seen, queue = set(), [d for d in roots if d in self.decls and d not in NOISE]
+        while queue:
+            d = queue.pop()
+            if d not in seen and d not in NOISE:
+                seen.add(d)
+                queue += self.calls(d)
+        return seen & self.probes
+
+
+def mentions(t, d, links, decls):
+    """Whether the statement of the named theorem `t` mentions the definition `d`: as the links resolve it, or
+    as the projection `x.f` of an `x` of `d`'s class."""
+    if t in links.get(d, []):
+        return True
+    cls, _, last = d.rpartition(".")
+    stmt = decls[t]["stmt"] if t in decls else ""
+    return bool(cls) and cls.split(".")[-1] in stmt and re.search(r"\." + re.escape(last) + r"\b", stmt) is not None
+
+
+def named_about(d, theorems, links, decls):
+    """Whether one of the theorems (by name, no instance field) mentions the definition."""
+    return any(t in decls and mentions(t, d, links, decls) for t in theorems)
+
+
+def stem_hit(short, d):
+    """Whether the definition is named like the operation."""
+    s, st = short.rstrip("_").lower(), stem(d)
+    return bool(st) and (st == s or st.startswith(s) or (s.startswith(st) and len(st) >= 4))
+
+
+def flags_of(op, found, entry, decls, links, reach):
+    """`(open, asks)`: what keeps the script from establishing the classification `proven`. `open` are the flags
+    of a `proven` classification (which an override answers by naming definitions and theorems), `asks` those
+    of the handler and of the definitions it reaches, which an override must list."""
+    lean = entry["lean"]
+    asks = [f"dtype:{b}" for b in found["branches"]]
+    asks += [f"probe:{p}" for p in sorted(reach.of(set(lean) | set(found["defs"])))]
+    asks += ["refusal"] if found["refused"] else []
+    if entry["status"] != "proven":
+        return [], asks
+    flags = []
+    if not lean:
+        flags.append("interface")
+    elif not any(stem_hit(op.split(".", 1)[-1], d) for d in lean):
+        flags.append("unmatched")
+    flags += [f"no-theorem:{d}" for d in lean if not named_about(d, entry["names"], links, decls)]
+    return flags + asks, asks
+
+
+def unused_decisions(decisions, used):
+    """The decisions about an operation no ORACLE test calls."""
+    return [f"{DECISIONS}: `{section}` names `{op}`, which no test calls: remove the entry"
+            for section in ("overrides", "trivial", "variants") for op in sorted(decisions.get(section, {}))
+            if op not in used]
+
+
+def apply_decisions(op, ops, decisions, decls, links=None, flags=(), asks=(), found=None):
+    """The reviewed decisions of one operation (override, trivial list, variants) applied; returns the problems.
+    An operation with `flags` is certified only by an override."""
     e, o = ops[op], decisions.get("overrides", {}).get(op)
+    auto = {"status": e["status"], "lean": list(e.get("lean", [])), "names": list(e.pop("names", []))}
+    problems, where = [], f"{DECISIONS}: {op}"
+    # flagged: undecided, whatever the classification said
+    if flags:
+        e.update(status="unproven", note="undecided: " + ", ".join(flags), theorems=[])
+    # an override, checked where it claims proven
     if o:
-        unknown = [t for t in o.get("theorems", []) if t not in decls]
+        theorems = o.get("theorems", [])
+        unknown = [t for t in theorems if t not in decls]
         if unknown:
             raise SystemExit(f"certificates: {DECISIONS}: {op} names unknown theorems {unknown}")
-        e.update(status=o["status"], note=o["reason"], lean=o.get("lean", e["lean"]))
-        e["theorems"] = [describe(t, decls) for t in o.get("theorems", [])] if "theorems" in o else e["theorems"]
+        lean = o.get("lean", auto["lean"])
+        if o["status"] == "proven":
+            problems = override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found)
+        elif o.get("flags"):
+            problems.append(f"{where}: `flags` belong to a `proven` override: remove them")
+        elif o["status"] == "trivial" and auto["status"] == "trivial" and op in decisions.get("trivial", {}):
+            problems.append(f"{where} is no longer needed: the trivial list already has it")
+        status = "unproven" if problems and o["status"] == "proven" else o["status"]
+        e.update(status=status, note=o["reason"], lean=lean)
+        e["theorems"] = [describe(t, decls) for t in theorems] if "theorems" in o else e["theorems"]
+    elif flags:
+        # no decision for a flagged operation
+        problems.append(f"{op} looks proven but the script cannot establish it ({', '.join(flags)}): read the "
+                        f"definition and its theorem and record a decision in {DECISIONS} (`overrides`: "
+                        "`proven` with `lean`, `theorems` and `flags`, or `unproven` with the reason)")
     elif e["status"] == "trivial":
         reason = decisions.get("trivial", {}).get(op)
         e.update(note=reason) if reason else e.update(
@@ -588,6 +729,35 @@ def apply_decisions(op, ops, decisions, decls):
     for v in decisions.get("variants", {}).get(op, []):
         ops[f"{op}:{v['literal']}"] = {"handler": e["handler"], "lean": v.get("lean", []), "theorems": [],
                                        "status": v["status"], "note": v["reason"], "missing": v["reason"]}
+    return problems
+
+
+def override_problems(op, o, lean, decisions, decls, links, auto, flags, asks, found):
+    """What is wrong with a `proven` override."""
+    out, where = [], f"{DECISIONS}: {op}"
+    theorems = o.get("theorems", [])
+    # named theorems about each definition
+    if not theorems:
+        out.append(f"{where} is proven without a named theorem: list it in `theorems`")
+    else:
+        bare = [d for d in lean if not named_about(d, theorems, links, decls)]
+        if bare or not lean:
+            out.append(f"{where}: no listed theorem mentions {bare or 'any definition'}: name the definition the "
+                       "handler runs in `lean` and a theorem about it")
+    # the flags it checked, the refusal at every guaranteed dtype, and whether it is needed at all
+    missing, stale = sorted(set(asks) - set(o.get("flags", []))), sorted(set(o.get("flags", [])) - set(asks))
+    if missing:
+        out.append(f"{where} is proven but does not answer {missing}: check them and list them in `flags`, or "
+                   "decide unproven")
+    if stale:
+        out.append(f"{where} answers {stale}, which the script does not raise: remove them")
+    if found and found["unguaranteed"]:
+        out.append(f"{where} is proven, but the handler serves it at nearest only (requireUnguaranteed): that "
+                   "contradicts the script; decide conditional or unproven")
+    if auto["status"] == "proven" and not flags and set(theorems) <= set(auto["names"]) \
+            and set(lean) <= set(auto["lean"]):
+        out.append(f"{where} is no longer needed: the script establishes it without the override")
+    return out
 
 
 # ------------------------------------------------------------------------- CORA.cpp's tests
