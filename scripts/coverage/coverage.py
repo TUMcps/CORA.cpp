@@ -19,7 +19,7 @@ Reads:
 
 Writes:
           docs/coverage/status.json, README.md, coracpp-algorithms.md, certificates.md and
-          <group>/<class>.md; never by hand;
+          <group>/<class>.md and src/global/proof_table.def (proof_table.py); never by hand;
           --summary prints the totals per group and class (no committed file holds totals)
 
 Checks:
@@ -57,6 +57,7 @@ sys.path.insert(0, str(HERE))
 
 import cora_rows  # noqa: E402
 import inventory as inventory_file  # noqa: E402
+import proof_table  # noqa: E402
 
 
 def main():
@@ -730,7 +731,19 @@ def generate(root, inventory, lean, evidence, ledger, names, algorithms=None):
     certificates = load_json(root / FOLDER / CERTIFICATES)
     if certificates:
         files[f"{FOLDER}/certificates.md"] = certificates_page(certificates)
+        excluded = load_json(root / FOLDER / "certificates-decisions.json").get("rows", {})
+        files[proof_table.TABLE] = proof_table.render(root, certificates, excluded, tagged_sources(root, groups))
     return files, status
+
+
+def tagged_sources(root, groups):
+    """`{file: [row]}`: the rows that the tags of each file of src/ and include/ name."""
+    out = {}
+    for file in source_files(root):
+        keys = {resolve(path, groups)[0] for _, path, _ in tags_of(root, file, True)}
+        if keys - {None}:
+            out[file.relative_to(root).as_posix()] = sorted(keys - {None})
+    return out
 
 
 def status_text(inventory, status):
