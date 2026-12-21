@@ -25,6 +25,11 @@ if(MSVC)
   endif()
 else()
   target_compile_options(gen_docs PRIVATE -Wall -Wextra)
+  # GCC 13 reports a false -Wmaybe-uninitialized inside std::regex (a moved-from std::function in
+  # libstdc++'s NFA construction); -Werror would make it fatal, so only this warning is exempted here
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(gen_docs PRIVATE -Wno-maybe-uninitialized)
+  endif()
   if(CORACPP_WERROR)
     target_compile_options(gen_docs PRIVATE -Werror)
   endif()
