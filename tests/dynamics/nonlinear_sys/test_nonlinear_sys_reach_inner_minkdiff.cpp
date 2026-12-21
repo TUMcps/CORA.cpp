@@ -317,6 +317,43 @@ void names_and_checks(const std::string &b) {
           b + ": a field the system does not use");
 }
 
+/// The checks of the algorithm refuse a horizon below a step and an unbounded start set.
+void the_algorithm_checks_its_problem(const std::string &b) {
+    const NonlinearSys sys = jet_engine();
+    const alg::InnerMinkdiff alg{.time_step = 0.01};
+    check(test::raises([&] { alg.check(sys, jet_problem(0.005)); }, Error::wrong_value),
+          b + ": a horizon below a step");
+    const Polytope half(Tensor({{1.0, 0.0}}), Tensor({1.0}));
+    check(test::raises([&] { alg.check(sys, {.initial_set = half, .t_final = 0.05}); },
+                       Error::not_supported),
+          b + ": an unbounded start set");
+    alg.check(sys, jet_problem(0.05));
+}
+
+/// A linearization with a singular matrix (x1' = x2, x2' = 0.1 x2^2): the constant input solution
+/// is a series; the states of the inner set run backward into the start set.
+void a_singular_linearization_runs_backward(const std::string &b) {
+    const auto field = [](double sign) {
+        return NonlinearSys(
+            [sign](const std::vector<Expr> &x) {
+                return std::vector<Expr>{sign * x[1], sign * 0.1 * x[1] * x[1]};
+            },
+            2);
+    };
+    const Polytope X0(Interval(Tensor({0.9, 0.9}), Tensor({1.1, 1.1})));
+    const ReachSet<Set> R = field(1.0).reach({.initial_set = X0, .t_final = 0.2},
+                                             alg::InnerMinkdiff{.time_step = 0.01});
+    check(R.time_point.size() == 21, b + ": the steps of the singular system");
+    const NonlinearSys back = field(-1.0);
+    for (std::size_t k : {std::size_t(5), std::size_t(20)}) {
+        cora::Rng rng(5);
+        const Tensor V =
+            Tensor::concat({R.time_point[k]->vertices(), R.time_point[k]->rand_point(10, rng)}, 0);
+        check(X0.contains(aux_simulate(back, V, 0.01 * double(k)), "exact", 1e-6).all(),
+              b + ": the points of step " + std::to_string(k) + " land in X0");
+    }
+}
+
 } // namespace
 
 
@@ -332,6 +369,8 @@ int main() {
         an_input_set_is_the_center_input(b);
         an_empty_set_stops_the_run(b);
         names_and_checks(b);
+        the_algorithm_checks_its_problem(b);
+        a_singular_linearization_runs_backward(b);
     });
     return test::finish("nonlinear_sys reach inner_minkdiff");
 }

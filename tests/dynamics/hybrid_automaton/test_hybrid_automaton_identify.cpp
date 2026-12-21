@@ -98,6 +98,16 @@ void finds_the_ball(const std::string &b) {
     const auto &R = std::get<LinearReset>(L.transitions().front().reset());
     check(std::abs(R.A().data()[3] + 0.75) < 0.05,
           b + ": the reset of v, " + std::to_string(R.A().data()[3]));
+    // the algorithm by its name gives the same automaton; an unknown name is refused
+    const Trajectory data(std::nullopt, x.expand_dims(1), std::nullopt, {}, 0.01);
+    const HybridAutomaton named = HybridAutomaton::identify(data, "clustering");
+    check(
+        named.locations().size() == 1 &&
+            test::close(std::get<LinearSys>(named.locations().front().flow()).A(), flow.A(), 0.0) &&
+            test::close(named.locations().front().c(), L.c(), 0.0),
+        b + ": by name, the same flow");
+    check(test::raises([&] { (void)HybridAutomaton::identify(data, "dmd"); }, Error::wrong_value),
+          b + ": an unknown name is refused");
     const double e = aux_error(HA, x, std::nullopt, 0.01, 1.0);
     check(e < ref::error, b + ": closer than MATLAB CORA, " + std::to_string(e) + " vs " +
                               std::to_string(ref::error));

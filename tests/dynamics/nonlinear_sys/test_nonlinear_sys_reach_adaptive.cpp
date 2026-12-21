@@ -92,13 +92,13 @@ void check_times(const ReachSet<> &R, double t_final, const std::string &b) {
 
 /// Trajectories of a system with constant inputs stay in the sets over the step they are in, and in
 /// the sets at the step times.
-void simulations_stay_in_the_enclosures(const std::string &b) {
+void simulations_stay_in_the_enclosures(const std::string &b,
+                                        const alg::LinearizationAdaptive &a = {}) {
     const NonlinearSys sys = van_der_pol();
     const Zonotope X0(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
     const double T = 1.0, h = 1e-3;
-    const ReachSet<> R =
-        sys.reach({.initial_set = X0, .input_set = U, .t_final = T}, alg::LinearizationAdaptive{});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = T}, a);
     check_times(R, T, b);
     // trajectories from random points of the start set, with constant random inputs
     cora::Rng rng(3);
@@ -257,6 +257,9 @@ void wrong_arguments_are_described(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         simulations_stay_in_the_enclosures(b);
+        // the linear step of CORA's block step, and the step of the float implementation
+        simulations_stay_in_the_enclosures(b, {.linear_step = alg::LinearStep::cora});
+        simulations_stay_in_the_enclosures(b, {.linear_step = alg::LinearStep::coralean});
         a_weak_nonlinearity_and_a_linear_system(b);
         robertson_sums_stay_conserved(b);
         tuning_formulas_hold(b);

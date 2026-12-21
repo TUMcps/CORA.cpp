@@ -254,6 +254,59 @@ void wrong_arguments_are_described(const std::string &b) {
               },
               Error::wrong_value),
           b + ": a state owned by no subsystem");
+    // a decomposition without subsystems, and with a selection matrix of the wrong shape
+    DaeDecomposition empty = coupled_decomposition();
+    empty.subsystems.clear();
+    DaeDecomposition shaped = coupled_decomposition();
+    shaped.subsystems[0].X = Tensor::zeros({1, 5});
+    for (const DaeDecomposition *d : {&empty, &shaped}) {
+        check(test::raises(
+                  [&] {
+                      coupled_system().reach(
+                          {.initial_set = X2, .t_final = 0.1, .y0_guess = test::vec({0.0, 0.0})},
+                          alg::DaeLinearization{.time_step = 0.01}, d);
+                  },
+                  d == &empty ? Error::wrong_value : Error::dimension_mismatch),
+              b + ": a decomposition " +
+                  (d == &empty ? "without subsystems" : "of the wrong shape"));
+    }
+    // the horizon, the guess of y, the constant input and the initial set
+    const auto refused = [&](const ReachProblem<> &p, Error::Id id) {
+        return test::raises([&] { (void)sys.reach(p, a); }, id);
+    };
+    check(refused({.initial_set = X0, .t_final = 0.0, .y0_guess = y_guess}, Error::wrong_value),
+          b + ": t_final not after t_start");
+    check(refused({.initial_set = X0, .t_final = 1.0, .y0_guess = test::vec({0.0, 0.0})},
+                  Error::dimension_mismatch),
+          b + ": a guess of y of the wrong length");
+    check(
+        refused({.initial_set = X0, .t_final = 1.0, .input = test::vec({1.0}), .y0_guess = y_guess},
+                Error::dimension_mismatch),
+        b + ": an input for a system without inputs");
+    check(refused({.initial_set =
+                       Zonotope(Tensor({{0.4}, {0.5}}), Tensor::from_data({0.2, 0.1}, {2, 1, 1})),
+                   .t_final = 1.0,
+                   .y0_guess = y_guess},
+                  Error::not_supported),
+          b + ": a batch of initial sets");
+    // a nominal input of fewer rows than the steps
+    check(test::raises(
+              [&] {
+                  (void)linear_system().reach({.initial_set = X0,
+                                               .t_final = 1.0,
+                                               .input = Tensor::zeros({2, 1}),
+                                               .y0_guess = y_guess},
+                                              alg::DaeLinearization{.time_step = 0.05});
+              },
+              Error::dimension_mismatch),
+          b + ": an input of two rows for twenty steps");
+    // the errors of a step handed to post are columns of the dimensions of the system
+    const ReachProblem<> one{.initial_set = X0, .t_final = 0.1, .y0_guess = y_guess};
+    DaeStep step = sys.init_reach(one, a);
+    step.error_x = Tensor::zeros({2, 1});
+    check(test::raises([&] { (void)sys.post(step, one, Tensor::zeros({1, 1}), a); },
+                       Error::dimension_mismatch),
+          b + ": the errors of a step of the wrong shape");
     // the same problem with the checks on, then off
     const ReachProblem<> problem{.initial_set = X0, .t_final = 0.1, .y0_guess = y_guess};
     const Tensor on = (sys.reach(problem, a).time_point.back()).center();

@@ -78,6 +78,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -170,6 +171,20 @@ bool aux_encloses(const ReachSet<Set> &R, const Run &run) {
 }
 
 
+// An observer of one's own -------------------------------------------------------------------------
+
+/// An observer of one's own that runs CZN-A: the result of its run is the result of the call.
+struct OwnObserver {
+    static constexpr const char *name = "own";
+
+    static constexpr auto fields() { return std::make_tuple(); }
+
+    ReachSet<Set> run(const LinearSysDT &sys, const ObserveProblem &problem) const {
+        return sys.observe(problem, alg::CznA{});
+    }
+};
+
+
 // The properties ----------------------------------------------------------------------------------
 
 /// Every observer encloses the states of random runs at every step.
@@ -210,6 +225,31 @@ void estimates_enclose_the_state() {
         for (const auto &[name, alg] : observers) {
             check(aux_encloses(sys.observe(problem, alg), run), name + " encloses every state");
         }
+    }
+}
+
+/// An observer of one's own is run by observe: its estimates are those it computes, and they enclose
+/// the states of a random run.
+void own_observer_encloses_the_state() {
+    const LinearSysDT sys = aux_system();
+    const Zonotope X0(Tensor::from_data({1.0, -0.5, 0.2}, {3}),
+                      Tensor::from_data({0.5, 0.1, 0.0, 0.0, 0.4, 0.1, 0.1, 0.0, 0.3}, {3, 3}));
+    const Zonotope W(Tensor::from_data({0.01, 0.0}, {2}),
+                     Tensor::from_data({0.05, 0.0, 0.01, 0.04}, {2, 2}));
+    const Zonotope V(Tensor::from_data({0.0, 0.02}, {2}),
+                     Tensor::from_data({0.03, 0.01, 0.0, 0.05}, {2, 2}));
+    Rng rng(11);
+    const Run run = aux_run(sys, X0, W, V, 8, rng);
+    const ObserveProblem problem{X0, W, V, run.y, run.u};
+    const ReachSet<Set> own = sys.observe(problem, OwnObserver{});
+    check(aux_encloses(own, run), "an observer of one's own encloses every state");
+    // its run is the run of CZN-A, step by step
+    const ReachSet<Set> czn = sys.observe(problem, alg::CznA{});
+    check(own.time_point.size() == czn.time_point.size(), "an observer of one's own: the steps");
+    for (std::size_t k = 0; k < own.time_point.size() && k < czn.time_point.size(); ++k) {
+        const Interval a = own.time_point[k]->interval(), b = czn.time_point[k]->interval();
+        check(test::close(a.inf(), b.inf(), 0.0) && test::close(a.sup(), b.sup(), 0.0),
+              "an observer of one's own: the estimate of its run");
     }
 }
 
@@ -331,6 +371,7 @@ void refusals() {
 
 int main() {
     estimates_enclose_the_state();
+    own_observer_encloses_the_state();
     ellipsoids_enclose_the_state();
     cora_two_dim();
     refusals();

@@ -15,8 +15,10 @@
 
 #include "cora/dynamics/hybrid_automaton/linear_reset/linear_reset.h"
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
 #include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
@@ -86,6 +88,27 @@ void checks_and_their_switch() {
     check(close(reset.evaluate(Z)->center(), on, 0), "evaluate: the same with the checks off");
 }
 
+/// A polynomial zonotope maps with its input set and offset: the image encloses A x + B u + c of
+/// sampled points and inputs; an input set of the wrong dimension and inputs of the wrong width are
+/// refused.
+void polynomial_zonotope_with_input() {
+    const LinearReset reset(Tensor({{1.0, 0.5}, {0.0, -0.5}}), Tensor({{1.0}, {2.0}}),
+                            vec({0.25, -1.0}));
+    const PolyZonotope X(Zonotope(vec({1.0, 2.0}), Tensor({{0.5, 0.0}, {0.0, 0.25}})));
+    const Zonotope U(vec({0.5}), Tensor({{0.25}}));
+    const Set image = reset.evaluate(X, U);
+    Rng rng(3);
+    const Tensor P = X.rand_point(40, rng), V = U.rand_point(40, rng);
+    check(image->interval().contains(reset.evaluate(P, V), "exact", 1e-9).all(),
+          "evaluate: the box of the image of a polynomial zonotope holds A x + B u + c");
+    check(test::raises([&] { reset.evaluate(X, Zonotope(vec({0.0, 0.0}), Tensor::eye(2))); },
+                       Error::dimension_mismatch),
+          "evaluate: an input set of the wrong dimension");
+    check(
+        test::raises([&] { reset.evaluate(P, Tensor::zeros({40, 3})); }, Error::dimension_mismatch),
+        "evaluate: inputs of the wrong width");
+}
+
 } // namespace
 
 
@@ -94,6 +117,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) { box_by_hand(b); });
     checks_and_their_switch();
+    polynomial_zonotope_with_input();
     return test::finish("linear_reset evaluate");
 }
 

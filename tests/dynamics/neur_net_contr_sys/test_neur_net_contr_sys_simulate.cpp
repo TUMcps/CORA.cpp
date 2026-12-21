@@ -64,6 +64,29 @@ void a_period_holds_the_output_of_its_start(const std::string &b) {
           b + ": the open loop with the output held");
 }
 
+/// A simulation problem is the call with its fields, sampled every control period; the fields of
+/// discrete-time systems are refused, and start points that are not rows too.
+void the_problem_is_the_call(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    const Tensor x0({{1.4, 2.3}}), u({{0.0}});
+    const Trajectory call = sys.simulate(x0, u, 0.1, 0.05);
+    const Trajectory problem = sys.simulate({.initial_state = x0, .input = u, .t_final = 0.1});
+    check(call.num_steps() == problem.num_steps() &&
+              test::close(call.points_at(call.num_steps() - 1),
+                          problem.points_at(problem.num_steps() - 1), 0.0),
+          b + ": the problem is the call");
+    check(test::raises(
+              [&] {
+                  sys.simulate(
+                      {.initial_state = x0, .input = u, .t_final = 0.1, .with_output = true});
+              },
+              Error::not_supported),
+          b + ": with_output is refused");
+    check(test::raises([&] { sys.simulate(Tensor({1.4, 2.3}), u, 0.1, 0.05); },
+                       Error::dimension_mismatch),
+          b + ": start points that are not rows");
+}
+
 } // namespace
 
 
@@ -73,6 +96,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         the_output_is_held_over_a_period(b);
         a_period_holds_the_output_of_its_start(b);
+        the_problem_is_the_call(b);
     });
     const NeurNetContrSys sys(plant(), network(), 0.05);
     check(test::raises([&] { sys.simulate(Tensor({{1.0, 2.0}}), std::nullopt, 0.1, 0.05); },

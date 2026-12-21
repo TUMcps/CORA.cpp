@@ -72,6 +72,28 @@ void verify_decides(const std::string &b) {
           b + ": no run from a zonotope");
 }
 
+/// A specification at an instant is checked on the set at the start of a step, at its end, or on
+/// the set over the step that holds it: a loose half-space is verified at each, and the runs stay
+/// in it.
+void instants_are_checked_at_the_steps(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    cora::Rng rng(5);
+    const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1}));
+    // the start of the first step, the middle of a step of 0.025, and the end of the horizon
+    for (const double t : {0.0, 0.0125, 0.5}) {
+        const TimedSpecification at{Specification::safe_set(loose),
+                                    std::pair<double, double>{t, t}};
+        const ClosedLoopVerdict verdict = sys.verify(X0(), U(), 0.5, options(), at, 10, rng);
+        check(verdict.verdict == Verdict::verified,
+              b + ": a loose half-space at the instant " + std::to_string(t));
+    }
+    // an instant that the horizon does not reach is not covered: not verified
+    const TimedSpecification late{Specification::safe_set(loose),
+                                  std::pair<double, double>{0.75, 0.75}};
+    check(sys.verify(X0(), U(), 0.5, options(), late, 10, rng).verdict != Verdict::verified,
+          b + ": an instant after the horizon");
+}
+
 /// Without an rng the runs are those of a fresh Rng(kSeed), the same at each call, for all four
 /// overloads.
 void without_an_rng_the_runs_are_seeded(const std::string &b) {
@@ -309,6 +331,7 @@ void refusals() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         verify_decides(b);
+        instants_are_checked_at_the_steps(b);
         without_an_rng_the_runs_are_seeded(b);
         a_violating_run_does_not_verify_the_whole_set(b);
         a_hard_specification_is_unknown(b);

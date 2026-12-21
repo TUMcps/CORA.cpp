@@ -34,12 +34,18 @@
 #include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/interval/interval.h"
+#include "cora/sets/poly_zonotope/poly_zonotope.h"
+#include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "testing.h"
 
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -118,6 +124,47 @@ void sets_enclose_the_images() {
           "evaluate: no input set, the input 0");
 }
 
+/// evaluate of a polynomial zonotope, a bundle and an interval encloses the images of their points,
+/// and the wrong shapes are refused.
+void other_sets_and_refusals() {
+    Rng rng(15);
+    const NonlinearReset r = aux_reset();
+    const Zonotope Z(vec({0.5, 0.25}), Tensor({{0.1, 0.0}, {0.0, 0.05}}));
+    const Zonotope Z2(vec({0.55, 0.3}), Tensor({{0.05, 0.1}, {0.1, 0.0}}));
+    const std::vector<std::pair<std::string, Set>> sets = {
+        {"a polynomial zonotope", PolyZonotope(Z)},
+        {"a bundle", ZonoBundle({Z, Z2})},
+        {"an interval", Interval(vec({0.4, 0.2}), vec({0.6, 0.3}))}};
+    const Zonotope U(vec({0.0}), Tensor({{0.1}}));
+    for (const auto &[name, S] : sets) {
+        const Zonotope Y = r.evaluate(*S, U);
+        const Tensor P = S->rand_point(50, rng), V = U.rand_point(50, rng);
+        check(Y.contains(r.evaluate(P, V), "exact", 1e-9).all(),
+              "evaluate: the image of " + name + " holds f of its points");
+    }
+    // the shapes: points, inputs, the set and the input set
+    check(test::raises([&] { (void)r.evaluate(Tensor::zeros({3})); }, Error::dimension_mismatch),
+          "evaluate: points of the wrong width");
+    check(test::raises([&] { (void)r.evaluate(Tensor::zeros({4, 2}), Tensor::zeros({4, 3})); },
+                       Error::dimension_mismatch),
+          "evaluate: inputs of the wrong width");
+    check(test::raises([&] { (void)r.evaluate(Zonotope(vec({1.0}), Tensor({{1.0}})), U); },
+                       Error::dimension_mismatch),
+          "evaluate: a set of the wrong dimension");
+    check(test::raises([&] { (void)r.evaluate(Z, Zonotope(vec({0.0, 0.0}), Tensor::eye(2))); },
+                       Error::dimension_mismatch),
+          "evaluate: an input set of the wrong dimension");
+    // a reset without inputs has no columns in the Jacobian of u
+    const NonlinearReset autonomous(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &) {
+            return std::vector<Expr>{x[0] * x[1], x[0] + x[1]};
+        },
+        2, 0, 2);
+    const Jacobians J = autonomous.jacobian(vec({2.0, 3.0}));
+    check(J.u.shape()[1] == 0 && close(J.x.reshape({4}), {3.0, 2.0, 1.0, 1.0}, 1e-14),
+          "derivatives: no input columns, the Jacobian of x");
+}
+
 /// The Jacobians agree with the analytic ones.
 void jacobians_are_exact() {
     Rng rng(13);
@@ -168,6 +215,7 @@ void compositions_agree() {
 int main() {
     construction_and_points();
     sets_enclose_the_images();
+    other_sets_and_refusals();
     jacobians_are_exact();
     compositions_agree();
     return test::finish("nonlinear reset");

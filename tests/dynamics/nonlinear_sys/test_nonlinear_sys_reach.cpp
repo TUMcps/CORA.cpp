@@ -38,6 +38,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -156,7 +157,8 @@ void the_zonotope_order_limits_the_generators(const std::string &b) {
 }
 
 /// The forced van der Pol oscillator x0' = x1, x1' = (1 - x0^2) x1 - x0 + u, u in [-0.1, 0.1]:
-/// trajectories with random constant inputs stay in the enclosures, at tensor orders 2 and 3.
+/// trajectories with random constant inputs stay in the enclosures, at tensor orders 2 and 3 and
+/// with each of the linear steps.
 void forced_simulations_stay_in_the_enclosures(const std::string &b) {
     const NonlinearSys sys(
         [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
@@ -164,14 +166,17 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
         },
         2, 1);
     const Zonotope X0 = van_der_pol_start(), U(Tensor({0.0}), Tensor({{0.1}}));
-    for (int order : {2, 3}) {
+    for (const auto &[order, linear_step] :
+         {std::pair{2, alg::LinearStep::closed_form}, std::pair{3, alg::LinearStep::closed_form},
+          std::pair{2, alg::LinearStep::cora}, std::pair{2, alg::LinearStep::coralean}}) {
         const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
                                        alg::Linearization{.time_step = 0.01,
                                                           .taylor_terms = 4,
                                                           .zonotope_order = 20,
                                                           .tensor_order = order,
                                                           .error_order = 5,
-                                                          .intermediate_order = 10});
+                                                          .intermediate_order = 10,
+                                                          .linear_step = linear_step});
         // random runs under constant inputs
         cora::Rng rng(7);
         const std::vector<Tensor> x =
@@ -186,8 +191,9 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
                 outside += !in_box(R.time_point[k], d, j, 1e-9);
             }
         }
-        check(outside == 0, b + ": tensor order " + std::to_string(order) + ": " +
-                                std::to_string(outside) + " points outside");
+        check(outside == 0, b + ": tensor order " + std::to_string(order) + ", linear step " +
+                                std::to_string(int(linear_step)) + ": " + std::to_string(outside) +
+                                " points outside");
     }
 }
 
@@ -221,6 +227,27 @@ void wrong_arguments_are_described(const std::string &b) {
                         alg::Linearization{.time_step = 0.01, .tensor_order = 3});
           }),
           b + ": tensor order 3 without its orders");
+}
+
+/// A step too large for the Taylor series of a stiff system has no admissible order: refused for
+/// the closed form and the float step.
+void a_stiff_step_is_refused() {
+    const NonlinearSys stiff(
+        [](const std::vector<Expr> &x) {
+            return std::vector<Expr>{-1e5 * x[0] + 0.1 * x[0] * x[0]};
+        },
+        1);
+    const Zonotope X0(Tensor({1.0}), Tensor({{0.1}}));
+    for (const alg::LinearStep step : {alg::LinearStep::closed_form, alg::LinearStep::coralean}) {
+        check(test::raises(
+                  [&] {
+                      (void)stiff.reach({.initial_set = X0, .t_final = 1.0},
+                                        alg::Linearization{.time_step = 1.0, .linear_step = step});
+                  },
+                  Error::not_converged),
+              "a stiff system: no admissible Taylor order, linear step " +
+                  std::to_string(int(step)));
+    }
 }
 
 /// An input set is refused (no inputs); with the checks off the sets are the same.
@@ -290,6 +317,7 @@ int main() {
         wrong_arguments_are_described(b);
     });
     checks_and_their_switch();
+    a_stiff_step_is_refused();
     post_continues_init_reach();
     return test::finish("nonlinearSys reach");
 }

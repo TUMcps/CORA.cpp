@@ -15,10 +15,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/dynamics/hybrid_automaton/input_bind.h"
 #include "cora/dynamics/hybrid_automaton/location/location.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
+#include "cora/dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/dynamics/parallel_hybrid_automaton/parallel_hybrid_automaton.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "parallel_hybrid_automaton_testing.h"
@@ -60,6 +63,28 @@ void product_equals_flat() {
 }
 
 
+/// The product of nonlinear flows is a location with the merged nonlinear flow: x' = -x^2 and
+/// y' = -y + x (x the output of the first), as the flow of a location of the product.
+void nonlinear_product() {
+    using tensor::Expr;
+    const NonlinearSys nl(
+        [](const std::vector<Expr> &x) { return std::vector<Expr>{Expr(-1.0) * x[0] * x[0]}; }, 1);
+    const HybridAutomaton H1("H1", {Location("l", test::half({1}, 5), {}, nl)});
+    const HybridAutomaton H2(
+        "H2", {Location("l", test::half({1}, 5), {}, LinearSys(test::m1(-1), test::m1(1)))});
+    const ParallelHybridAutomaton P("p", {H1, H2}, {{}, {InputBind{0, 0}}});
+    const Location L = P.location_product({0, 0});
+    const NonlinearSys &sys = std::get<NonlinearSys>(L.flow());
+    Rng rng(5);
+    bool same = true;
+    for (int k = 0; k < 10; ++k) {
+        const std::vector<double> x = rng.uniform(2, -2.0, 2.0);
+        same = same && close(sys.dynamics(test::vec({x[0], x[1]})),
+                             test::vec({-x[0] * x[0], -x[1] + x[0]}), 1e-14);
+    }
+    check(same, "locationProduct: the nonlinear flow of the product");
+}
+
 /// A tuple out of range is refused; with the checks off a valid one gives the same location.
 void checks() {
     const ParallelHybridAutomaton P = test::thermostats();
@@ -77,6 +102,7 @@ void checks() {
 
 int main() {
     product_equals_flat();
+    nonlinear_product();
     checks();
     return test::finish("parallel hybrid automaton: locationProduct");
 }
