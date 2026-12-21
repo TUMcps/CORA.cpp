@@ -163,7 +163,7 @@
   },
   "neuralNetwork.verifyHeuristic": {
    "status": "proven",
-   "reason": "a split score, not a set: `SetBasedNet.computeHeuristic_candidate` proves that a scored neuron is a candidate (unstable where required, not split before), and verify's VERIFIED (`verify_encloseChain_verified`) holds whichever factors the score picks (`verify_children_cover`'s proof generalizes the split); served at every dtype",
+   "reason": "a split score, not a set: `SetBasedNet.computeHeuristic_candidate` proves that a scored neuron is a candidate (unstable where required, not split before). Covers the score as `SetBasedNet.verify` uses it, the input split of bounding `conzonotope`, refinement `zonotack`, `num_neuron_splits` 0, `num_relu_constraints` 0, every input a generator: VERIFIED (`verify_encloseChain_verified`) holds whichever input factors it picks (`verify_children_cover`'s proof generalizes the split). Its other uses, the neurons of neuron splits and ReLU rows and the inputs of `num_init_gens`, belong to configurations CORALean's verify does not model; served at every dtype",
    "lean": [
     "Float.SetBasedNet.computeHeuristic"
    ],
