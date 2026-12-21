@@ -60,9 +60,9 @@ void aux_check_inputs(const StlInterval &I) {
 template <TruthValue V>
 V aux_largest(const std::vector<double> &time, const std::vector<V> &value, std::size_t i,
               double ub) {
-    V val = std::max(false_value<V>(), value[i]);
+    V val = std::max<V>(false_value<V>(), value[i]);
     for (std::size_t j = i; j + 1 < time.size() && time[j] <= ub; ++j) {
-        val = std::max(val, value[j + 1]);
+        val = std::max<V>(val, value[j + 1]);
     }
     return val;
 }

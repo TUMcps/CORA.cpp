@@ -28,6 +28,7 @@
 
 #include "benchmark_neur_net.h"
 #include "cora/cora.h"
+#include "cora/nn/neural_network/options/nn_options.h"
 
 #include <optional>
 #include <utility>

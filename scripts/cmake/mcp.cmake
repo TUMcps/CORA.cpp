@@ -22,7 +22,9 @@ set(mcp_bin "${CMAKE_BINARY_DIR}/bin")
 set_target_properties(cora-mcp PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${mcp_bin}"
   RUNTIME_OUTPUT_DIRECTORY_DEBUG "${mcp_bin}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${mcp_bin}"
   RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${mcp_bin}")
-# the installed program finds the library in ../lib
+# the installed program finds the library in ../lib and, beside it, the libraries the library links
+# (the directory of libtorch in a torch build: CMake drops the build RPATH on installing)
+set_target_properties(cora-mcp PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
 if(APPLE)
   set_target_properties(cora-mcp PROPERTIES INSTALL_RPATH "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
 elseif(NOT WIN32)

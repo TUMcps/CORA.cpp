@@ -5,6 +5,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/help.h"
+#include "cora/global/message.h"
 #include "cora/global/registry.h"
 
 #include <ostream>
