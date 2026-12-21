@@ -92,6 +92,8 @@ jobs:
       - run: python3 scripts/ci/check_quality.py format --all
       - run: python3 scripts/ci/check_quality.py lint --all
       - run: cmake --preset python -DCORACPP_NATIVE=OFF
+      # the bindings include the generated documentation; without it every binding is a bogus finding
+      - run: cmake --build build/python --target generated_docs
       - run: python3 scripts/ci/check_quality.py tidy --all -j "$(nproc)"
 
   # Every test, the Python ones and the long tier included, against the CORALean oracle pinned in
