@@ -1,5 +1,5 @@
 {
- "coralean_commit": "1dd2d3cc55c31026be713dae86f77ad6834f23c8",
+ "coralean_commit": "b2beb51fced15886f142483f3ab40e9742cd44e9",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641",
  "operations": {
   "capsule.center": {
@@ -1339,18 +1339,15 @@
   "conZonotope.factorPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/ConZonotopeProgramOps.lean: handleConZonotopeProgramOp",
    "lean": [
-    "Float.ConZonotope.boundDot",
-    "Float.ConZonotope.hPolytope",
-    "Float.ConZonotope.interval",
-    "Float.ConZonotope.plus",
-    "Float.ConZonotope.toSet",
-    "Real.ConZonotope.ellipsoid",
-    "Real.ConZonotope.vPolytope"
+    "factorIsEmptyFloat",
+    "factorRangeFloat",
+    "factorRangesFloat",
+    "factorSupportFloat"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
+   "note": "no theorem names the definition the handler evaluates",
+   "missing": "no theorem names the definition the handler evaluates",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_programs.cpp"
    ],
@@ -3064,16 +3061,12 @@
   "global.linprog": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "Float.Binary64.toDyadic",
-    "Real.HPolytope.rowLin",
-    "Real.relu",
-    "reduceOnTheFly",
-    "reluSlope"
+    "linprogFloat"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
+   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp",
     "tests/global/oracle/test_lean_linprog.cpp"
@@ -3826,6 +3819,10 @@
      "states": "sound verdict"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_one_add_sum_le_softmaxDenomUp (private, NN/Layers/Theorems/SoftmaxRawLowerLe.lean)",
      "states": "bound holds"
     },
@@ -4328,6 +4325,10 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "CORALean.DynExpr.encloseFloat_mem",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.EnclosesScalar.vec_mem",
      "states": "encloses (membership)"
     },
@@ -4341,6 +4342,10 @@
     },
     {
      "name": "CORALean.Float.HeldChain.backprop_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HeldChain.backprop_toReal_outer",
      "states": "encloses (outer)"
     },
     {
@@ -4964,6 +4969,10 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "CORALean.Float.IntervalChain.backprop_ofReluLayers_outer",
+     "states": "encloses (outer)"
+    },
+    {
      "name": "CORALean.Float.IntervalChain.backprop_outer",
      "states": "encloses (outer)"
     },
@@ -5484,6 +5493,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_f_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_hessRem_abs_le (private, ContDynamics/NonlinearSys/Theorems/HessRemainderAbstractionError.lean)",
      "states": "bound holds"
     },
@@ -5496,11 +5513,27 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_hess_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_intervalIntegrable_param (private, ContDynamics/LinParamSys/Theorems/IsTrajectoryExistsIntegralEq.lean)",
      "states": "states the result"
     },
     {
+     "name": "aux_jacU_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_jacX_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_linReach_mem_hull (private, ContDynamics/NonlinearSys/Theorems/LinReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
      "states": "encloses (membership)"
     },
     {
@@ -7008,6 +7041,10 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "CORALean.DynExpr.encloseFloat_mem",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.EnclosesScalar.vec_mem",
      "states": "encloses (membership)"
     },
@@ -7021,6 +7058,10 @@
     },
     {
      "name": "CORALean.Float.HeldChain.backprop_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HeldChain.backprop_toReal_outer",
      "states": "encloses (outer)"
     },
     {
@@ -7644,6 +7685,10 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "CORALean.Float.IntervalChain.backprop_ofReluLayers_outer",
+     "states": "encloses (outer)"
+    },
+    {
      "name": "CORALean.Float.IntervalChain.backprop_outer",
      "states": "encloses (outer)"
     },
@@ -8164,6 +8209,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_f_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_hessRem_abs_le (private, ContDynamics/NonlinearSys/Theorems/HessRemainderAbstractionError.lean)",
      "states": "bound holds"
     },
@@ -8176,11 +8229,27 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_hess_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_intervalIntegrable_param (private, ContDynamics/LinParamSys/Theorems/IsTrajectoryExistsIntegralEq.lean)",
      "states": "states the result"
     },
     {
+     "name": "aux_jacU_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_jacX_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_linReach_mem_hull (private, ContDynamics/NonlinearSys/Theorems/LinReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
      "states": "encloses (membership)"
     },
     {
@@ -9865,12 +9934,17 @@
   "neuralNetwork.backprop": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
+    "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; `Chain.backprop` (real, exact) is another definition",
-   "missing": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives; `Chain.backprop` (real, exact) is another definition",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.backprop_ofReluLayers_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "tests": [
     "tests/global/oracle/test_lean_nn_forms.cpp"
    ],
@@ -9882,12 +9956,17 @@
   "neuralNetwork.backpropIntervalBatch": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NnOps.lean: handleNeuralNetworkOp",
    "lean": [
+    "Float.IntervalChain.ofReluLayers",
     "Float.IntervalChain.backprop"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
-   "missing": "`Float.IntervalChain.backprop_outer` assumes `hc : c.Encloses r`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
+   "theorems": [
+    {
+     "name": "CORALean.Float.IntervalChain.backprop_ofReluLayers_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "the oracle builds the chain with `IntervalChain.ofReluLayers` (CORALean !1017); `backprop_ofReluLayers_outer` leaves no Encloses hypothesis",
    "tests": [
     "tests/global/oracle/test_lean_nn_forms.cpp"
    ],
@@ -9901,10 +9980,14 @@
    "lean": [
     "Float.HeldChain.backprop"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
-   "missing": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "theorems": [
+    {
+     "name": "CORALean.Float.HeldChain.backprop_toReal_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "`HeldChain.backprop_toReal_outer` (CORALean !1017): any float held chain's real backprop lies in its float box, no hypothesis",
    "tests": [
     "tests/global/oracle/test_lean_nn_backprop_zonotope.cpp"
    ],
@@ -11518,9 +11601,9 @@
     "Float.SetBasedNet.verify"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `Float.SetBasedNet.verify`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `Float.SetBasedNet.verify`; served at nearest only (requireUnguaranteed)",
+   "status": "conditional",
+   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -11533,10 +11616,14 @@
    "lean": [
     "Float.HeldChain.backprop"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
-   "missing": "`Float.HeldChain.backprop_outer` assumes `hc : c.Encloses r`, not discharged for the chain the oracle builds",
+   "theorems": [
+    {
+     "name": "CORALean.Float.HeldChain.backprop_toReal_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
+   "note": "`HeldChain.backprop_toReal_outer` (CORALean !1017): any float held chain's real backprop lies in its float box, no hypothesis",
    "tests": [
     "tests/global/oracle/test_lean_nn_backprop_zonotope.cpp"
    ],
@@ -11946,10 +12033,17 @@
     "NonlinearSys.FloatHessModel.linReachFloat",
     "NonlinearSys.FloatHessModel.linReachLoopFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachLoopFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp"
    ],
@@ -11968,10 +12062,17 @@
     "NonlinearSys.FloatHessModel.linReachAdaptiveFloat",
     "NonlinearSys.linReachAdaptiveInit"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinearSys.linReachAdaptiveInit`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `NonlinearSys.linReachAdaptiveInit`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.linReachAdaptiveInit_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
@@ -11985,10 +12086,13 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp"
    ],
@@ -12002,10 +12106,13 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp"
    ],
@@ -12037,13 +12144,12 @@
   "nonlinearSys.ordersAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
-    "NonlinearSys.FloatModel.reachFloat",
-    "NonlinearSys.adaptiveOrdersFloat"
+    "NonlinearSys.adaptiveOrdersFloat",
+    "NonlinearSys.dynModelFloat"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only",
-   "missing": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only",
+   "status": "trivial",
+   "note": "picks the tensor orders only; `NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer` holds for any orders, so no soundness claim rests on the choice",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp"
    ],
@@ -12091,10 +12197,29 @@
     "NonlinearSys.FloatHessModel.reachLoopFloat",
     "NonlinearSys.FloatModel.reachFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.reachAlgFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.Encloses.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
@@ -12115,10 +12240,21 @@
     "NonlinearSys.FloatHessModel.reachAdaptiveFloat",
     "NonlinearSys.FloatModel.reachFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.Encloses.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
@@ -13783,8 +13919,8 @@
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
+   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp"
    ],
@@ -14631,10 +14767,661 @@
     "Real.HPolytope.vPolytope",
     "Real.VPolytope.map"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
+   "theorems": [
+    {
+     "name": "CORALean.Float.HPolytope.absorbRounding_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.anchorEqsInBox_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "Float.HPolytope.aux_conZonotopeInnerOf_subset (private, ContDynamics/LinearSys/Theorems/MaxBackReachCZFloatInner.lean)",
+     "states": "inner approximation"
+    },
+    {
+     "name": "Float.HPolytope.aux_conZonotopeInner_subset (private, ContDynamics/LinearSys/Theorems/MaxBackReachCZFloatInner.lean)",
+     "states": "inner approximation"
+    },
+    {
+     "name": "Float.HPolytope.aux_mem_cartProd_iff (private, ContSet/HPolytope/Float/Theorems/CartProdExact.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.HPolytope.aux_mem_halfScaledLeft (private, ContDynamics/LinearSys/Theorems/MaxBackReachStepFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.HPolytope.aux_mem_halfScaledRight (private, ContDynamics/LinearSys/Theorems/MaxBackReachStepFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.HPolytope.aux_smul_mem_halfScaledRight (private, ContSet/ConZonotope/Float/Theorems/LinCombOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.HPolytope.aux_translate_outer (private, ContSet/HPolytope/Float/Theorems/MinusOuter.lean)",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.boundOfDual_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.boxToSlack_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.cartProd_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.cartProd_nominal_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.compactAlignedIneq_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.compactAtoAe_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.compactZeros_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.conPolyZono_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.conZonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.containsOrigin_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.contractBox_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.dotProduct_of_hyperplane",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.dropAligned_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.dropZeros_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.ellipsoid_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.excludesPoint_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.inHalfspace_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.intersection_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.intersection_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.interval_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.isFullDim_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.le_errUp",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.levelSet_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.levelSet_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.lift_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.linCombOf_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_eqs_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_fullspace",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_ineqs_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_keepCols_nominal",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_lift_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_nominal_iff_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_nominal_of_origin",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_padLeft_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_padLeft_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_padRight_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_padRight_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_rescaleCols_nominal",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_restrict_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_selectCols_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_setRhs_nominal",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_slab_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_slab_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_stackRows_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_stackRows_nominal_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_stackRows_toSet_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_toSet_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mem_unitBox_iff",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.minkDiffOf_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.minus_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.mtimesOf_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.normalizeConstraintsCora_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.normalizeConstraints_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.normalizeRows_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.not_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.origin_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.pairsToEq_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.plusOf_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.polyZonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.posSemidef_spectraShadow",
+     "states": "meets its spec"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.projectHighDim_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.reduceOverDomain_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.representsaFullspace_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.rows_of_mem_toSet",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.scaleRowsDiv_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.scaleRows_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.smul_mem_halfScaledLeft",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.spectraShadow_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.subset_conZonotopeOf",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.subset_ofBounds",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.toSet_congr",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.toSet_emptySet",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.toSet_eq_nominal",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.vPolytopeBox_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.zonoBundle_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.HPolytope.zonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "Float.Polygon.aux_convHullOfList_outer (private, ContSet/Polygon/Float/Theorems/ConvHullOuter.lean)",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "Float.Polygon.aux_intervalOfList_contains (private, ContSet/Polygon/Float/Theorems/IntervalContains.lean)",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "Float.Polygon.aux_subtractPiece_outer (private, ContSet/Polygon/Float/Theorems/SubtractOuter.lean)",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.Polygon.splitIntoConvexSets_union",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.Polygon.toSet_ofPieces",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "Float.VPolytope.aux_mem_matColumnGap (private, ContSet/VPolytope/Float/Theorems/MatMulOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.boundDot_le",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.centerBox_meets",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.conPolyZono_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.conZonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.convHull_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.ellipsoid_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.enclosePoints_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.hPolytope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.intersectionCut_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.intersection_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.intervalMatrix_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.interval_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.isCompact_toSet",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.isFullDim_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.linComb_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.matPolytope_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.mem_columnGap",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.mtimes_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.origin_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.plus_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.polyZonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.projectHighDim_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.project_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.toSet_emptySet",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.vec_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.zonoBundle_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Float.VPolytope.zonotope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "Float.aux_mem_foldl (private, ContSet/Conversion/Float/Theorems/ZonoBundleHPolytopeAllContains.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Float.aux_mem_foldl_subtractPiece (private, ContSet/Polygon/Float/Theorems/SubtractOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Float.step_containsRows_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Float.step_disjointRows_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.LinearSys.maxBackReachCZFloat_subset",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.LinearSys.maxBackReachPolyFloat_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.maxBackReachRunFloat_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "CORALean.LinearSys.maxBackReachRunFloat_inner",
+     "states": "inner approximation"
+    },
+    {
+     "name": "CORALean.LinearSys.minBackReachTimeInterval_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.LinearSys.minkowskiDiff_subset_maxBackReachCZ",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Location.guardIntersectFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.guardIntersectNondetHFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.guardIntersectPolytopeHFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Location.guardOrientFloat?_sound",
+     "states": "sound verdict"
+    },
+    {
+     "name": "CORALean.Location.mem_queueSetsFloat_of_jump",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.contains_vPolytope",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.ineqs_eq_drop_iff_supportFunc",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.ineqs_eq_iff_supportFunc",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.ineqs_subset_iff_supportFunc",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.minkowskiDiff_ineqs_eq",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.vPolytope_contains",
+     "states": "encloses (contains)"
+    },
+    {
+     "name": "CORALean.Real.HPolytope.vPolytope_exact",
+     "states": "exact"
+    },
+    {
+     "name": "Real.MatExp.aux_foldl_plus_mem_poly (private, ContDynamics/LinearSys/MatExp/Theorems/ExpmIndPolytopeOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "CORALean.Real.MatExp.expmIndPolytope_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "Real.Polygon.aux_linComb_subset (private, ContSet/Polygon/Real/Theorems/MinkDiffSandwich.lean)",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "Real.Polygon.aux_union_eq (private, ContSet/Polygon/Real/Theorems/VolumeEqPieceAreas.lean)",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "Real.Polygon.aux_union_le (private, ContSet/Polygon/Real/Theorems/VolumeLePieceAreas.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "CORALean.Real.Polygon.toSet_ofPieces",
+     "states": "states the set of the result"
+    },
+    {
+     "name": "Real.VPolytope.aux_range_map (private, ContSet/VPolytope/Real/Theorems/MapExact.lean)",
+     "states": "states the result"
+    },
+    {
+     "name": "CORALean.Real.VPolytope.map_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Real.VPolytope.matMulLeft_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Real.VPolytope.matMulRight_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Real.VPolytope.mtimes_eq_map",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "Real.aux_notMem_iff_extreme (private, ContSet/VPolytope/Real/Theorems/ToSetEqIffOfInjective.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "Real.aux_redundant_iff (private, ContSet/HPolytope/Real/Theorems/IsequalNondegIff.lean)",
+     "states": "characterizes the result"
+    },
+    {
+     "name": "Real.aux_subset_of_extreme (private, ContSet/VPolytope/Real/Theorems/ToSetEqIffOfInjective.lean)",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Real.subset_hPolytope",
+     "states": "encloses (subset)"
+    },
+    {
+     "name": "CORALean.Transition.convGuard_guard_exact",
+     "states": "exact"
+    },
+    {
+     "name": "CORALean.Transition.convGuard_guard_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.Transition.synchronizeFloat_encloses",
+     "states": "encloses"
+    },
+    {
+     "name": "aux_synchronizeGuard_fold_eq (private, HybridDynamics/Theorems/TransitionSynchronizeGuardExact.lean)",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "instance field `plus_outer` (ContSet/VPolytope/Float/Instances.lean)",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "instance field `reindex_exact` (ContSet/VPolytope/Real/Instances.lean)",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp"
    ],
@@ -16311,12 +17098,13 @@
     "Float.VPolytope.toSet",
     "Float.VPolytope.vec",
     "Real.HPolytope.rowLin",
-    "Real.HPolytope.vPolytope"
+    "Real.HPolytope.vPolytope",
+    "Real.VPolytope.map"
    ],
    "theorems": [],
    "status": "unproven",
-   "note": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
-   "missing": "served at nearest only: the solver branches on rounded values (refused at guaranteed dtypes; no theorem)",
+   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp"
    ],
@@ -25141,35 +25929,35 @@
     "neuralNetwork.backpropZonotopeBatch",
     "nnLayer.backpropZonotopeBatch"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "nn/layers/backpropZonotopeBatch": {
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "nnLayer.backpropZonotopeBatch"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/layers/nnLinearLayer": {
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "nnLayer.backpropZonotopeBatch"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/backpropZonotopeBatch": {
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "nnLayer.backpropZonotopeBatch"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/backpropZonotopeBatch_": {
      "ops": [
       "neuralNetwork.backpropZonotopeBatch",
       "nnLayer.backpropZonotopeBatch"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25427,14 +26215,14 @@
       "neuralNetwork.backprop",
       "neuralNetwork.backpropIntervalBatch"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/backpropIntervalBatch": {
      "ops": [
       "neuralNetwork.backprop",
       "neuralNetwork.backpropIntervalBatch"
      ],
-     "certified": false
+     "certified": true
     },
     "nn/neuralNetwork/calcSensitivity": {
      "ops": [
@@ -25827,21 +26615,21 @@
     "nonlinearSys.linReachAdaptivePass",
     "nonlinearSys.ordersAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25850,54 +26638,54 @@
     "nonlinearSys.linReach",
     "nonlinearSys.reach"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_lin": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/reach": {
      "ops": [
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/linearize": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25905,43 +26693,43 @@
    "ops": [
     "nonlinearSys.linReachPoly"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_poly": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/enclose": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/zonotope": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25996,21 +26784,21 @@
     "nonlinearSys.linReachAdaptive",
     "nonlinearSys.reachAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
