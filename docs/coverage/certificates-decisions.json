@@ -168,8 +168,8 @@
    ]
   },
   "nonlinearSys.ordersAdaptive": {
-   "status": "unproven",
-   "reason": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only"
+   "status": "trivial",
+   "reason": "picks the tensor orders only; `NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer` holds for any orders, so no soundness claim rests on the choice"
   },
   "polyZonotope.isIntersecting": {
    "status": "unproven",

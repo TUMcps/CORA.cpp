@@ -1,5 +1,5 @@
 {
- "coralean_commit": "1dd2d3cc55c31026be713dae86f77ad6834f23c8",
+ "coralean_commit": "06e3bf9be311daaa75dc47703a7e867936f66f53",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641",
  "operations": {
   "capsule.center": {
@@ -3826,6 +3826,10 @@
      "states": "sound verdict"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_one_add_sum_le_softmaxDenomUp (private, NN/Layers/Theorems/SoftmaxRawLowerLe.lean)",
      "states": "bound holds"
     },
@@ -4326,6 +4330,10 @@
     {
      "name": "CORALean.ContSet.projectOnHyperplaneIntervalFloat_outer",
      "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.DynExpr.encloseFloat_mem",
+     "states": "encloses (membership)"
     },
     {
      "name": "CORALean.Float.EnclosesScalar.vec_mem",
@@ -5484,6 +5492,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_f_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_hessRem_abs_le (private, ContDynamics/NonlinearSys/Theorems/HessRemainderAbstractionError.lean)",
      "states": "bound holds"
     },
@@ -5496,11 +5512,27 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_hess_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_intervalIntegrable_param (private, ContDynamics/LinParamSys/Theorems/IsTrajectoryExistsIntegralEq.lean)",
      "states": "states the result"
     },
     {
+     "name": "aux_jacU_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_jacX_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_linReach_mem_hull (private, ContDynamics/NonlinearSys/Theorems/LinReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
      "states": "encloses (membership)"
     },
     {
@@ -7008,6 +7040,10 @@
      "states": "encloses (outer)"
     },
     {
+     "name": "CORALean.DynExpr.encloseFloat_mem",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.EnclosesScalar.vec_mem",
      "states": "encloses (membership)"
     },
@@ -8164,6 +8200,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_exp_mem (private, ContDynamics/NonlinearSys/Theorems/DynExprEncloseFloatMem.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_f_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_hessRem_abs_le (private, ContDynamics/NonlinearSys/Theorems/HessRemainderAbstractionError.lean)",
      "states": "bound holds"
     },
@@ -8176,11 +8220,27 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "aux_hess_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_intervalIntegrable_param (private, ContDynamics/LinParamSys/Theorems/IsTrajectoryExistsIntegralEq.lean)",
      "states": "states the result"
     },
     {
+     "name": "aux_jacU_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_jacX_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "aux_linReach_mem_hull (private, ContDynamics/NonlinearSys/Theorems/LinReachFloatOuter.lean)",
+     "states": "encloses (membership)"
+    },
+    {
+     "name": "aux_mem (private, ContDynamics/NonlinearSys/Theorems/DynModelFloatEncloses.lean)",
      "states": "encloses (membership)"
     },
     {
@@ -11946,10 +12006,17 @@
     "NonlinearSys.FloatHessModel.linReachFloat",
     "NonlinearSys.FloatHessModel.linReachLoopFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachLoopFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp"
    ],
@@ -11968,10 +12035,17 @@
     "NonlinearSys.FloatHessModel.linReachAdaptiveFloat",
     "NonlinearSys.linReachAdaptiveInit"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "no theorem about `NonlinearSys.linReachAdaptiveInit`; served at nearest only (requireUnguaranteed)",
-   "missing": "no theorem about `NonlinearSys.linReachAdaptiveInit`; served at nearest only (requireUnguaranteed)",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.linReachAdaptiveInit_exact",
+     "states": "exact"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
@@ -11985,10 +12059,13 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp"
    ],
@@ -12002,10 +12079,13 @@
    "lean": [
     "NonlinearSys.FloatHessModel.linReachPolyFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer",
+     "states": "encloses (outer)"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach_poly.cpp"
    ],
@@ -12037,13 +12117,12 @@
   "nonlinearSys.ordersAdaptive": {
    "handler": "src/CORALean/Examples/Oracle/Ops/NonlinearSysOps.lean: handleNonlinearSysOp",
    "lean": [
-    "NonlinearSys.FloatModel.reachFloat",
-    "NonlinearSys.adaptiveOrdersFloat"
+    "NonlinearSys.adaptiveOrdersFloat",
+    "NonlinearSys.dynModelFloat"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only",
-   "missing": "`NonlinearSys.adaptiveOrdersFloat` has no theorem; served at nearest only",
+   "status": "trivial",
+   "note": "picks the tensor orders only; `NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer` holds for any orders, so no soundness claim rests on the choice",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_adaptive_pass.cpp"
    ],
@@ -12091,10 +12170,29 @@
     "NonlinearSys.FloatHessModel.reachLoopFloat",
     "NonlinearSys.FloatModel.reachFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachLoopFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.reachAlgFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.Encloses.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_lin_reach.cpp",
     "tests/global/oracle/test_lean_nonlinear_sys_poly_adaptive.cpp"
@@ -12115,10 +12213,21 @@
     "NonlinearSys.FloatHessModel.reachAdaptiveFloat",
     "NonlinearSys.FloatModel.reachFloat"
    ],
-   "theorems": [],
-   "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "theorems": [
+    {
+     "name": "CORALean.NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.Encloses.reachFloat_outer",
+     "states": "encloses (outer)"
+    },
+    {
+     "name": "CORALean.NonlinearSys.FloatModel.reachFloatChecked_eq_some",
+     "states": "equals a proven definition"
+    }
+   ],
+   "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_nonlinear_sys_reach_adaptive.cpp"
    ],
@@ -25827,21 +25936,21 @@
     "nonlinearSys.linReachAdaptivePass",
     "nonlinearSys.ordersAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/priv_abstractionError_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptivePass",
       "nonlinearSys.ordersAdaptive"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25850,54 +25959,54 @@
     "nonlinearSys.linReach",
     "nonlinearSys.reach"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_lin": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/reach": {
      "ops": [
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/linearize": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/nonlinearSys": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReach",
       "nonlinearSys.reach"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25905,43 +26014,43 @@
    "ops": [
     "nonlinearSys.linReachPoly"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/contDynamics/linReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/contDynamics/priv_abstrerr_poly": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/initReach": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/post": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/enclose": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     },
     "contSet/polyZonotope/zonotope": {
      "ops": [
       "nonlinearSys.linReachPoly"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
@@ -25996,21 +26105,21 @@
     "nonlinearSys.linReachAdaptive",
     "nonlinearSys.reachAdaptive"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "contDynamics/nonlinearSys/linReach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     },
     "contDynamics/nonlinearSys/reach_adaptive": {
      "ops": [
       "nonlinearSys.linReachAdaptive",
       "nonlinearSys.reachAdaptive"
      ],
-     "certified": false
+     "certified": true
     }
    }
   },
