@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -60,7 +60,7 @@ void aux_check_inputs(const Polytope &self, const Tensor &like) {
     if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
-    if (!(!priv_is_fullspace(self) && priv_polytope_is_bounded(self))) {
+    if (!(!priv_is_fullspace(self) && priv_polytope_solver_bounded(self))) {
         CORA_FAIL(Error::special_error,
                   std::string("Polytope is unbounded and can therefore not be converted "
                               "into a zonotope bundle."));

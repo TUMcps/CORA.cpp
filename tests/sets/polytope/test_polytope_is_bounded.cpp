@@ -1,10 +1,12 @@
 // test_polytope_is_bounded - Polytope::is_bounded: whether the set is bounded
 //
 // Property: the random polytopes with the box |x| <= 3 are bounded, a halfspace is not
+// Regression: the polytope of a zonotope (test_plot_cont_set) and its projections are proved
+//           bounded, though rounding tilts their facets and the solver's basis misses one
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -17,12 +19,15 @@
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/zonotope/zonotope.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -66,6 +71,18 @@ void properties(const std::string &b) {
     check(bounded && finite, b + ": random polytopes with the box |x| <= 3 are bounded");
 }
 
+/// The polytope of a zonotope of the plotting test and its projections: proved bounded.
+void tilted(const std::string &b) {
+    const Zonotope Z(vec({1.0, 0.0, 2.0}),
+                     Tensor({{1.0, 0.3, 0.0}, {0.2, 0.8, 0.1}, {0.0, 0.2, 0.9}, {0.4, -0.3, 0.5}}));
+    bool bounded = Polytope(Z).is_bounded();
+    for (const std::vector<int64_t> &dims :
+         std::vector<std::vector<int64_t>>{{0, 1}, {0, 2}, {1, 2}}) {
+        bounded = bounded && Polytope(Z.project(dims).as<Zonotope>()).is_bounded();
+    }
+    check(bounded, b + ": the polytope of a zonotope and its projections are bounded");
+}
+
 } // namespace
 
 
@@ -75,6 +92,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         boundedness(b);
         properties(b);
+        tilted(b);
     });
     // a batch of halfspaces needs a program per member
     check(test::raises([] { Polytope(Tensor::ones({3, 2, 2}), Tensor::ones({3, 2})).is_bounded(); },

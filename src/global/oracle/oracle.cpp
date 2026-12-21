@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   13-December-2026
+// Last update:   21-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -29,6 +29,7 @@
 #include <io.h>
 #include <windows.h>
 #else
+#include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -162,6 +163,23 @@ void aux_wait(Process &oracle) { waitpid(oracle.pid, nullptr, 0); }
 
 #endif
 
+/// The request line written and flushed. On POSIX, SIGPIPE is ignored meanwhile: an oracle that has
+/// ended makes the write fail (EPIPE) instead of ending this process, and the read finds no answer.
+void aux_write_line(Process &oracle, const std::string &line) {
+#ifndef _WIN32
+    struct sigaction ignore{}, previous{};
+    ignore.sa_handler = SIG_IGN;
+    sigemptyset(&ignore.sa_mask);
+    sigaction(SIGPIPE, &ignore, &previous);
+#endif
+    fputs(line.c_str(), oracle.out);
+    fflush(oracle.out);
+#ifndef _WIN32
+    // the handler of the program again
+    sigaction(SIGPIPE, &previous, nullptr);
+#endif
+}
+
 std::string aux_read_line(Process &oracle) {
     std::string line;
     int ch;
@@ -240,8 +258,7 @@ Json call(const Json &request) {
     if (!oracle.running) {
         aux_start(oracle);
     }
-    fputs((request.dump() + "\n").c_str(), oracle.out);
-    fflush(oracle.out);
+    aux_write_line(oracle, request.dump() + "\n");
     // one line per request, one per response
     const Json response = Json::parse(aux_read_line(oracle));
     // a failure is "ok": false with an "error" (the krylov ops reply their order test in "ok")

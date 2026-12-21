@@ -3,11 +3,12 @@
 // A segment of the plane in the unit box and a halfspace in a box, by hand: emptiness, the
 // range of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev
 // center. On random constrained zonotopes the programs of the factor polytope give the same bits as
-// the linear program with the box as bounds (the stated property: the box stays bounds).
+// the certificate (linprog_certify) of the linear program with the box as bounds (the stated
+// property: the box stays bounds); a side without a proved bound is infinite.
 
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
-// Last update:   19-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: tests LinearPrograms, the programs CORA's conZonotope hands to CORAlinprog
@@ -79,11 +80,13 @@ void halfspace(const std::string &b) {
     check(x && std::abs((*x)[0] + 1.0) < 1e-12 && std::abs((*x)[1]) < 1e-12,
           b + ": the ball of radius 1 centered at (-1, 0)");
     const Polytope::LinearPrograms free = H.linear_programs({-kInf, -kInf}, {kInf, kInf});
-    check(!free.is_empty() && !free.range({1.0, 0.0}), b + ": unbounded below, no range");
+    const auto r = free.range({1.0, 0.0});
+    check(!free.is_empty() && r && r->first == -kInf && r->second == 0.0,
+          b + ": unbounded below, a range from -Inf");
 }
 
-/// The programs of the factor polytope of random sets: the bits of the program with the box as
-/// bounds.
+/// The programs of the factor polytope of random sets: the bits of the certificate of the program
+/// with the box as bounds.
 void same_programs() {
     Rng rng(7);
     for (int k = 0; k < 10; ++k) {
@@ -102,11 +105,11 @@ void same_programs() {
         for (double &x : direct.f) {
             x = -x;
         }
-        // the program with the box as bounds, solved directly
-        const LinProgResult r = linprog(direct);
+        // the program with the box as bounds, certified directly
+        const LinProgCertificate q = linprog_certify(direct, {direct.f}).front();
         const auto best = lp.maximum(f);
-        check(r.status == LinProgResult::Status::optimal && best && best->value == -r.fval &&
-                  best->x == r.x,
+        check(q.lower && best && best->value == -*q.lower &&
+                  best->x == q.point.value_or(q.solved.x),
               "the maximum of the factor programs is the program's, bit for bit (" +
                   std::to_string(k) + ")");
     }

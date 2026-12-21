@@ -2,10 +2,12 @@
 //
 // Property: the interval enclosure of vertices is their coordinate-wise extremes; of halfspaces it
 //           is the 2n linear programs, whose bounds are met by points of the set
+// Regression: P = {3x <= 1, -x <= 0, 0 <= y <= 1} holds (1/3, 0); the solver's optimum of x is
+//           1/3 - 2^-54/3, below it, and the proved bound (linprog_certify) is not
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
@@ -19,6 +21,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
+#include "global/exact_rational.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
@@ -62,6 +65,19 @@ void halfspaces(const std::string &b) {
                       vec({2.0, 2.0, 2.0, 2.0}), Tensor({{1.0, 1.0}}), vec({1.0}));
     check(close(eq.interval().inf(), {-1, -1}, 1e-9) && close(eq.interval().sup(), {2, 2}, 1e-9),
           b + ": with an equality");
+}
+
+/// The largest x of P = {3x <= 1, -x <= 0, 0 <= y <= 1} is 1/3, which no double is: the interval
+/// and the support function reach 1/3 or beyond, so the point (1/3, 0) of P is in its interval.
+void third(const std::string &b) {
+    const Polytope P(Tensor({{3.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
+                     vec({1.0, 0.0, 1.0, 0.0}));
+    const ExactRational third(ExactInt(1), ExactInt(3));
+    const double sup = P.interval().sup().data()[0];
+    check(third <= ExactRational::from_double(sup), b + ": the interval holds x = 1/3");
+    const double h = P.support_function(vec({1.0, 0.0})).item();
+    check(third <= ExactRational::from_double(h), b + ": the support function reaches 1/3");
+    check(sup - 1.0 / 3.0 <= 1e-15, b + ": and stays tight");
 }
 
 /// A checks-off call on a valid set.
@@ -108,6 +124,7 @@ int main() {
         properties(b);
         vertices(b);
         halfspaces(b);
+        third(b);
     });
     refusals();
     return test::finish("polytope interval");

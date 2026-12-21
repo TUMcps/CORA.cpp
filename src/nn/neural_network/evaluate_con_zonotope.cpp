@@ -3,13 +3,14 @@
 // The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
 // b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
 // neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
-// (options.bound_approx) or two linear programs: a neuron that is never positive is zeroed, an
-// unstable one becomes a new factor y in [0, up] with the triangle's constraints y >= 0, y >= g x +
-// c, y <= up / (up - lo) (g x + c - lo). The star set returns to a constrained zonotope: rows that
-// bound one factor become its box, the others equalities with a slack factor each
-// (docs/cora-differences.md). An infeasible set is the empty set. Raises Error::dimension_mismatch
-// for a wrong input dimension and Error::not_supported for a batch of sets, a graph of layers or an
-// activation other than the identity and the ReLU.
+// (options.bound_approx) or two linear programs (the bounds linprog_certify proves; the factor
+// ranges too): a neuron that is never positive is zeroed, an unstable one becomes a new factor y in
+// [0, up] with the triangle's constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo).
+// The star set returns to a constrained zonotope: rows that bound one factor become its box, the
+// others equalities with a slack factor each (docs/cora-differences.md). A set proved infeasible is
+// the empty set. Raises Error::dimension_mismatch for a wrong input dimension and
+// Error::not_supported for a batch of sets, a graph of layers or an activation other than the
+// identity and the ReLU.
 //
 // Syntax:
 //           ConZonotope Y = nn.evaluate_con_zonotope(X);
@@ -30,9 +31,9 @@
 //    [1] S. Bak, H.-D. Tran, K. Hobbs, T. T. Johnson. "Improved geometric path enumeration for
 //        verifying ReLU neural networks", CAV 2020.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -75,19 +76,21 @@ struct Star {
     std::size_t rows() const { return d.size(); }
 };
 
-/// The least value of f'x over C x <= d (x free); NaN if the set is empty or f is unbounded.
+/// A proved lower bound of f'x over C x <= d (x free; linprog_certify): NaN if the set is proved
+/// empty, -Inf where no bound is proved.
 double aux_minimum(const std::vector<double> &f, const Star &S) {
     if (S.k == 0) {
         return 0.0;
     }
     LinProg lp;
     lp.n = int(S.k);
-    lp.f = f;
     lp.Aineq = S.C;
     lp.bineq = S.d;
-    const LinProgResult r = linprog(lp);
-    return r.status == LinProgResult::Status::optimal ? r.fval
-                                                      : std::numeric_limits<double>::quiet_NaN();
+    const LinProgCertificate q = linprog_certify(lp, {f}).front();
+    if (q.empty) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return q.lower.value_or(-std::numeric_limits<double>::infinity());
 }
 
 /// The star set of a constrained zonotope; false if its factors have no point (empty set).

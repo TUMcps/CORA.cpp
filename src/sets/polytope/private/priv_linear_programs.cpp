@@ -3,13 +3,18 @@
 // The Chebyshev center, boundedness, membership in a hull and the extreme points of a cloud are
 // programs too.
 //
-// The optimum is of a linear function; the center that of the largest ball; the answers also say
-// whether a point is a convex combination and the indices of the extreme points.
+// The support values, the box, emptiness and boundedness are what an exact check of the solver's
+// answers proves (linprog_certify): a support value is a bound (+-Inf where none is proved), the
+// set is empty only by a Farkas certificate and bounded only where every coordinate has both
+// bounds. The hull programs (priv_in_hull, priv_extreme_points), the Chebyshev center and
+// priv_solver_bounded (the check before an enumeration) stay the solver's verdicts: weights of a
+// point in a hull rarely hold exactly in doubles, so a proof would keep nearly every point.
 //
 // Syntax:
 //           Support s = priv_support(H, direction, true);
 //           bool empty = priv_is_empty(H);
 //           bool bounded = priv_is_bounded(H);
+//           bool solver_bounded = priv_solver_bounded(H);
 //           auto c = priv_chebyshev_center(H);
 //           bool in = priv_in_hull(points, x);
 //           auto kept = priv_extreme_points(points);
@@ -23,15 +28,16 @@
 //
 // See also: priv_compact, priv_vertices, linprog
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
 // CORA: contSet/@polytope/private/priv_supportFunc.m
 // CORA: contSet/@polytope/private/priv_representsa_emptySet.m
 // CORA: contSet/@polytope/private/priv_feasiblePoint.m
+// CORALean: Global/LinProg/Certify/Theorems/CertifySound.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -65,16 +71,33 @@ std::vector<double> aux_flatten(const Rows &rows) {
     return flat;
 }
 
-/// The program min f'x over the polytope H, free variables.
-LinProgResult aux_solve(const HostH &H, const Row &f) {
+/// The program over the polytope H, free variables, without a cost.
+LinProg aux_program(const HostH &H) {
     LinProg lp;
     lp.n = int(H.n);
-    lp.f = f;
     lp.Aineq = aux_flatten(H.A);
     lp.bineq = H.b;
     lp.Aeq = aux_flatten(H.Ae);
     lp.beq = H.be;
-    return linprog(lp);
+    return lp;
+}
+
+/// The certificates of the costs over the polytope H.
+std::vector<LinProgCertificate> aux_certify(const HostH &H, const std::vector<Row> &costs) {
+    return linprog_certify(aux_program(H), costs);
+}
+
+/// The unit costs of both ends of every coordinate: e_j, then -e_j.
+std::vector<Row> aux_unit_costs(int64_t n) {
+    std::vector<Row> costs;
+    for (int64_t j = 0; j < n; ++j) {
+        Row e(std::size_t(n), 0.0);
+        e[std::size_t(j)] = 1.0;
+        costs.push_back(e);
+        e[std::size_t(j)] = -1.0;
+        costs.push_back(e);
+    }
+    return costs;
 }
 
 /// Whether a row 0 <= b or 0 = b cannot hold (the row has only zeros).
@@ -115,24 +138,28 @@ Row aux_objective(const Row &direction, bool upper) {
     return f;
 }
 
-/// The support value from the result of the program min f'x: its optimum and point, +-Inf for an
-/// empty set, or +-Inf with the point at infinity along the improving direction when unbounded.
-Support aux_support_of(const LinProgResult &r, const Row &f, bool upper) {
+/// The support value from the certificate of the program min f'x: the proved lower bound (negated
+/// for the maximum) and the solver's point, +-Inf for a set proved empty, or +-Inf where no bound
+/// is proved, with the solver's point or the point at infinity along the improving direction.
+Support aux_support_of(const LinProgCertificate &q, const Row &f, bool upper) {
     Support s;
-    if (r.status == LinProgResult::Status::optimal) {
+    if (q.lower) {
         s.status = Support::Status::optimal;
-        s.value = upper ? -r.fval : r.fval;
-        s.x = r.x;
-    } else if (r.status == LinProgResult::Status::infeasible) {
+        s.value = upper ? -*q.lower : *q.lower;
+        s.x = q.solved.x;
+    } else if (q.empty) {
         s.status = Support::Status::infeasible;
         s.value = upper ? -kInf : kInf;
     } else {
         s.status = Support::Status::unbounded;
         s.value = upper ? kInf : -kInf;
-        // the point at infinity along the improving direction
-        s.x.resize(f.size());
-        for (std::size_t i = 0; i < f.size(); ++i) {
-            s.x[i] = f[i] > 0 ? -kInf : (f[i] < 0 ? kInf : 0.0);
+        s.x = q.solved.x;
+        // without the solver's point: the point at infinity along the improving direction
+        if (s.x.empty()) {
+            s.x.resize(f.size());
+            for (std::size_t i = 0; i < f.size(); ++i) {
+                s.x[i] = f[i] > 0 ? -kInf : (f[i] < 0 ? kInf : 0.0);
+            }
         }
     }
     return s;
@@ -144,6 +171,9 @@ bool aux_empty_1d(const HostH &H) {
     priv_vertices_1d(H, empty);
     return empty;
 }
+
+
+// Boundedness -------------------------------------------------------------------------------------
 
 /// Whether a one-dimensional set is bounded: no vertex is infinite.
 bool aux_bounded_1d(const HostH &H) {
@@ -169,29 +199,33 @@ bool aux_all_restricted(const HostH &H) {
     return true;
 }
 
-/// The direction of the axis i in n dimensions, or the all-ones negative for i = n.
-Row aux_axis_or_diagonal(int64_t n, int64_t i) {
-    Row direction(std::size_t(n), i < n ? 0.0 : -1.0);
-    if (i < n) {
-        direction[i] = 1.0;
-    }
-    return direction;
+/// Whether every coordinate has a proved bound at both ends; a set proved empty is bounded.
+bool aux_bounds_proved(const HostH &H) {
+    const std::vector<LinProgCertificate> qs = aux_certify(H, aux_unit_costs(H.n));
+    return std::all_of(qs.begin(), qs.end(),
+                       [](const LinProgCertificate &q) { return q.lower.has_value() || q.empty; });
 }
 
-/// Whether the support function along the axes and the diagonal of a simplex is finite; an
-/// infeasible program means an empty set, which is bounded.
-bool aux_finite_along_axes(const HostH &H) {
-    for (int64_t i = 0; i <= H.n; ++i) {
-        const Support s = priv_support(H, aux_axis_or_diagonal(H.n, i), true);
-        if (s.status == Support::Status::unbounded) {
-            return false;
+/// Whether the solver finds every axis and the diagonal -(1, ..., 1) bounded above (the corners of
+/// a simplex around the set), or no point at all.
+bool aux_solver_finite_along_axes(const HostH &H) {
+    std::vector<Row> costs;
+    for (int64_t j = 0; j <= H.n; ++j) {
+        // maximize e_j, then the diagonal: minimize -e_j, then the sum
+        Row f(std::size_t(H.n), j < H.n ? 0.0 : 1.0);
+        if (j < H.n) {
+            f[std::size_t(j)] = -1.0;
         }
-        if (s.status == Support::Status::infeasible) {
-            return true;
-        }
+        costs.push_back(f);
     }
-    return true;
+    const std::vector<LinProgResult> rs = linprog_costs(aux_program(H), costs);
+    return std::none_of(rs.begin(), rs.end(), [](const LinProgResult &r) {
+        return r.status == LinProgResult::Status::unbounded;
+    });
 }
+
+
+// Centers and hulls -------------------------------------------------------------------------------
 
 /// The program of the Chebyshev center: variables (x, r), maximize the radius r, a_i x + |a_i| r <=
 /// b_i, Ae x = be, r >= 0.
@@ -221,13 +255,6 @@ LinProg aux_chebyshev_program(const HostH &H) {
     return lp;
 }
 
-/// The unit vector of the axis i in n dimensions.
-Row aux_unit_direction(int64_t n, int64_t i) {
-    Row direction(std::size_t(n), 0.0);
-    direction[std::size_t(i)] = 1.0;
-    return direction;
-}
-
 /// The feasibility program of the hull: sum_k lambda_k v_k = x, sum_k lambda_k = 1, lambda >= 0.
 LinProg aux_hull_program(const Rows &points, const Row &x) {
     const std::size_t n = x.size(), p = points.size();
@@ -246,6 +273,21 @@ LinProg aux_hull_program(const Rows &points, const Row &x) {
     lp.beq.push_back(1.0);
     lp.lb.assign(p, 0.0);
     return lp;
+}
+
+/// The bounds of every coordinate from the certificates of e_j and -e_j: the lower bound of e_j'x
+/// and the negated one of -e_j'x, +-Inf where none is proved.
+std::pair<Row, Row> aux_box_of(const std::vector<LinProgCertificate> &qs, int64_t n) {
+    Row lower(std::size_t(n), -kInf), upper(std::size_t(n), kInf);
+    for (std::size_t j = 0; j < std::size_t(n); ++j) {
+        if (qs[2 * j].lower) {
+            lower[j] = *qs[2 * j].lower;
+        }
+        if (qs[2 * j + 1].lower) {
+            upper[j] = -*qs[2 * j + 1].lower;
+        }
+    }
+    return {lower, upper};
 }
 
 /// The points that are still kept, except the point i.
@@ -284,10 +326,10 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
     }
     // 2. the objective of the program: the direction, negated for the maximum
     const Row f = aux_objective(direction, upper);
-    // 3. the program min f'x over the polytope
-    const LinProgResult r = aux_solve(H, f);
-    // 4. its optimum, or the infinity of an empty or an unbounded set
-    return aux_support_of(r, f, upper);
+    // 3. the program min f'x over the polytope, its answer checked
+    const LinProgCertificate q = aux_certify(H, {f}).front();
+    // 4. the bound proved, or the infinity of an empty set or of no bound
+    return aux_support_of(q, f, upper);
 }
 
 
@@ -310,8 +352,8 @@ bool priv_is_empty(const HostH &H) {
     if (H.n == 0) {
         return false;
     }
-    // 5. else a program with the zero objective is infeasible
-    return aux_solve(H, Row(std::size_t(H.n), 0.0)).status == LinProgResult::Status::infeasible;
+    // 5. else a Farkas certificate of the program with the zero objective
+    return aux_certify(H, {Row(std::size_t(H.n), 0.0)}).front().empty;
 }
 
 bool priv_is_bounded(const HostH &H) {
@@ -323,8 +365,21 @@ bool priv_is_bounded(const HostH &H) {
     if (!aux_all_restricted(H)) {
         return false;
     }
-    // 3. the support function along the axes and the diagonal of a simplex is finite
-    return aux_finite_along_axes(H);
+    // 3. every coordinate has a proved bound at both ends
+    return aux_bounds_proved(H);
+}
+
+bool priv_solver_bounded(const HostH &H) {
+    // 1. in 1D no vertex is infinite
+    if (H.n == 1) {
+        return aux_bounded_1d(H);
+    }
+    // 2. a coordinate that no row restricts is free
+    if (!aux_all_restricted(H)) {
+        return false;
+    }
+    // 3. the solver finds no direction of the axes and the diagonal unbounded
+    return aux_solver_finite_along_axes(H);
 }
 
 std::optional<Row> priv_chebyshev_center(const HostH &H) {
@@ -345,21 +400,14 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
 }
 
 std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
-    // 1. the bounds of every coordinate
-    Row lower(static_cast<std::size_t>(H.n)), upper(static_cast<std::size_t>(H.n));
-    // 2. each coordinate's largest value first, which reveals an empty set, then its least
-    for (int64_t i = 0; i < H.n; ++i) {
-        const Row direction = aux_unit_direction(H.n, i);
-        const Support up = priv_support(H, direction, true);
-        // no point: the set is empty
-        if (up.status == Support::Status::infeasible) {
-            return std::nullopt;
-        }
-        upper[std::size_t(i)] = up.value;
-        lower[std::size_t(i)] = priv_support(H, direction, false).value;
+    // 1. the programs of both ends of every coordinate, checked (they share phase 1)
+    const std::vector<LinProgCertificate> qs = aux_certify(H, aux_unit_costs(H.n));
+    // 2. a set proved empty has no box
+    if (std::any_of(qs.begin(), qs.end(), [](const LinProgCertificate &q) { return q.empty; })) {
+        return std::nullopt;
     }
-    // 3. the interval
-    return std::pair{lower, upper};
+    // 3. the proved bounds, +-Inf where none is proved
+    return aux_box_of(qs, H.n);
 }
 
 

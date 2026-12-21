@@ -3,10 +3,11 @@
 // The domain [-1, 1]^p of the factors is cut to the points that can solve the rows
 // -b + A x^EC = 0, in one pass. The methods are "forwardBackward" (the forward-backward contractor
 // of LevelSet::tighten_domain), "linearize" (the rows in mean-value form as parallel planes, one
-// linear program per bound), "interval" (the same form solved for one factor at a time),
-// "polynomial" (box consistency with the extremal functions of each factor [2]) and "all" (these
-// four in turn). A term with the coefficient 0 is left out of the expressions of the
-// forward-backward contractor. Raises Error::wrong_value for an unknown method.
+// linear program per bound, a bound kept only where linprog_certify proves it), "interval" (the
+// same form solved for one factor at a time), "polynomial" (box consistency with the extremal
+// functions of each factor [2]) and "all" (these four in turn). A term with the coefficient 0 is
+// left out of the expressions of the forward-backward contractor. Raises Error::wrong_value for an
+// unknown method.
 //
 // Syntax:
 //           std::optional<Interval> dom = priv_contract_poly(A, b, EC, p, method);
@@ -32,9 +33,9 @@
 //    [1] L. Jaulin et al. "Applied Interval Analysis", 2006.
 //    [2] G. Trombettoni et al. "A Box-Consistency Contractor Based on Extremal Functions", 2010.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -308,16 +309,18 @@ MaybeBox aux_linearize(const Rows &R, const Box &box) {
                 lp.lb.push_back(v.lo);
                 lp.ub.push_back(v.hi);
             }
-            const LinProgResult r = linprog(lp);
-            if (r.status == LinProgResult::Status::optimal) {
+            // only a proved bound cuts the box, only a Farkas certificate empties it
+            const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
+            if (q.empty) {
+                return std::nullopt;
+            }
+            if (q.lower) {
                 Iv &v = dom[std::size_t(i)];
                 if (pass == 0) {
-                    v.lo = std::max(v.lo, r.fval);
+                    v.lo = std::max(v.lo, *q.lower);
                 } else {
-                    v.hi = std::min(v.hi, -r.fval);
+                    v.hi = std::min(v.hi, -*q.lower);
                 }
-            } else if (r.status == LinProgResult::Status::infeasible) {
-                return std::nullopt;
             }
         }
     }

@@ -1,11 +1,12 @@
 // test_lean_process - the process of the oracle: what happens when it cannot start or ends
 //
-// Without CORACPP_ORACLE, with a command that ends at once, or with no descriptors or processes
-// left, a call raises an error of the id special_error (the process is stopped for the next call);
-// an unknown dtype is refused with wrong_value, a known one is kept; and with the oracle, a call
-// after shutdown starts a new process that serves again.
+// Without CORACPP_ORACLE, with a command that ends at once (also for a request larger than the
+// pipe, whose write would raise SIGPIPE, which the client ignores), or with no descriptors or
+// processes left, a call raises an error of the id special_error (the process is stopped for the
+// next call); an unknown dtype is refused with wrong_value, a known one is kept; and with the
+// oracle, a call after shutdown starts a new process that serves again.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       21-December-2026
 // Last update:   21-December-2026
 // Reviewed:      ---
@@ -15,6 +16,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "testing.h"
 
@@ -44,6 +46,15 @@ bool aux_ping_fails() {
 }
 
 #ifndef _WIN32
+/// Whether a request of a megabyte, more than a pipe holds, raises special_error: the oracle reads
+/// none of it, so the write meets a closed pipe for certain.
+bool aux_large_call_fails() {
+    const Json request = Json::object().set("op", "ping").set("pad", std::string(1 << 20, 'x'));
+    const bool raised = test::raises([&] { lean::call(request); }, Error::special_error);
+    lean::shutdown();
+    return raised;
+}
+
 /// Whether a call fails while `resource` is limited to `limit`; false (to skip) if the limit does
 /// not hold for this process (a process may fork without one, e.g. as root).
 bool aux_fails_under_limit(int resource, rlim_t limit) {
@@ -85,6 +96,9 @@ int main() {
     check(aux_ping_fails(), "no CORACPP_ORACLE: special_error");
     setenv("CORACPP_ORACLE", "true", 1);
     check(aux_ping_fails(), "an oracle that ends at once: special_error");
+    // a request larger than the pipe to an oracle that ends: the write fails (SIGPIPE ignored)
+    setenv("CORACPP_ORACLE", "true", 1);
+    check(aux_large_call_fails(), "a large request to an oracle that ends: special_error");
     // no descriptor for the pipes, no process to fork
     setenv("CORACPP_ORACLE", "true", 1);
     check(aux_fails_under_limit(RLIMIT_NOFILE, 3), "no descriptors: special_error");

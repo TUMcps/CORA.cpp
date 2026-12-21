@@ -36,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
@@ -265,7 +265,7 @@ bool aux_contains_by_form(const Polytope &P, const ContSet &S, const std::string
     }
     // all vertex polytopes are bounded, so an unbounded set is not in one
     if (by_vertices && S.class_id() == ClassId::polytope &&
-        !priv_polytope_is_bounded(static_cast<const Polytope &>(S))) {
+        !priv_polytope_solver_bounded(static_cast<const Polytope &>(S))) {
         return false;
     }
     const Polytope::Constraints C = P.constraints();

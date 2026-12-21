@@ -1,20 +1,19 @@
 // test_lean_polytope_programs - the linear programs over a polytope against CORALean, bit for bit
 //
-// `priv_support`, `priv_is_empty`, `priv_is_bounded`, `priv_box_bounds`, `priv_chebyshev_center`,
-// `priv_in_hull` and `priv_extreme_points` (priv_linear_programs.cpp) and the programs of
-// `Polytope::linear_programs` over a polytope cut by a box (linear_programs.cpp: emptiness, range,
-// maximum, bounds, the Chebyshev center of the rows and the sides of the box) are CORALean's
-// `supportFloat`, `isEmptyFloat`, `isBoundedFloat`, `boxBoundsFloat`, `chebyshevCenterFloat`,
-// `inHullFloat`, `extremePointsFloat` and `boxProgramsFloat` on `linprogFloat`, at dtype nearest.
-// The polytopes are bounded (a box and random rows, equalities too), unbounded, empty (opposite
-// halfspaces, a row 0 <= b with b < 0), lower-dimensional (equalities) and without rows. The
-// one-dimensional emptiness and boundedness read the compacted vertices in CORA.cpp
-// (priv_vertices_1d) and are not compared; a result is the oracle's up to the sign of a zero (its
-// values are rationals).
+// `priv_support`, `priv_is_empty`, `priv_is_bounded` and `priv_box_bounds`
+// (priv_linear_programs.cpp) and the programs of `Polytope::linear_programs` over a polytope cut by
+// a box (linear_programs.cpp: emptiness, range, maximum, bounds) are what CORALean's
+// LinProg.certify proves of the solver's answers (ops with certify, at dtype nearest): a bound is
+// the oracle's where it proves one and infinite where not, emptiness true only by a Farkas
+// certificate. The Chebyshev centers, priv_in_hull and priv_extreme_points (the solver's verdicts)
+// are chebyshevCenterFloat, inHullFloat and extremePointsFloat. The polytopes are bounded (a box
+// and random rows, equalities too), unbounded, empty (opposite halfspaces, a row 0 <= b with b <
+// 0), lower-dimensional (equalities) and without rows. The one-dimensional emptiness and
+// boundedness read the compacted vertices in CORA.cpp (priv_vertices_1d) and are not compared.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@polytope/private/priv_supportFunc.m
@@ -145,18 +144,27 @@ std::vector<Case> aux_cases(Random &rnd, int64_t n) {
     return cases;
 }
 
-/// The status of a support as the oracle names it.
-std::string aux_status(Support::Status s) {
-    return s == Support::Status::optimal     ? "optimal"
-           : s == Support::Status::unbounded ? "unbounded"
-                                             : "infeasible";
+/// A bound of CORA.cpp against the oracle's: the same where the oracle proves one, else infinite
+/// toward the side it bounds (or NaN).
+void aux_bound(double mine, const std::optional<double> &theirs, bool upper,
+               const std::string &what) {
+    const double inf = upper ? kInf : -kInf;
+    test::check(theirs ? mine == *theirs : (mine == inf || std::isnan(mine)),
+                "polytope programs: " + what);
 }
 
-/// Two supports agree: status, value and point.
-void aux_agree(const Support &mine, const lean::SupportAnswer &theirs) {
-    test::check(aux_status(mine.status) == theirs.status, "polytope programs: the status");
-    check(without_negative_zero({mine.value}), without_negative_zero({theirs.value}));
-    check(without_negative_zero(mine.x), without_negative_zero(theirs.x));
+/// A support of CORA.cpp against the oracle's bound: the proved value, else an empty set proved by
+/// the oracle too or no bound.
+void aux_support(const Support &mine, const std::optional<double> &theirs, bool upper,
+                 const lean::CertifiedPrograms &all) {
+    if (mine.status == Support::Status::infeasible) {
+        test::check(!theirs && all.is_empty == true,
+                    "polytope programs: a support of an empty set");
+        return;
+    }
+    test::check((mine.status == Support::Status::optimal) == theirs.has_value(),
+                "polytope programs: a support is proved");
+    aux_bound(mine.value, theirs, upper, "a support");
 }
 
 /// The programs of `priv_linear_programs.cpp` on a polytope against the oracle's.
@@ -164,28 +172,34 @@ void aux_programs(Random &rnd, const Case &c) {
     // the directions: random, an axis, zero, the diagonal
     std::vector<Row> directions = {aux_row(rnd, c.H.n), aux_axis(c.H.n, 0, 1.0),
                                    Row(std::size_t(c.H.n), 0.0), Row(std::size_t(c.H.n), -1.0)};
-    const lean::PolytopePrograms theirs = lean::polytope_programs(c.P, directions);
-    for (std::size_t i = 0; i < directions.size(); ++i) {
-        aux_agree(priv_support(c.H, directions[i], true), theirs.supports[i].upper);
-        aux_agree(priv_support(c.H, directions[i], false), theirs.supports[i].lower);
+    const lean::CertifiedPrograms theirs = lean::polytope_programs_certified(c.P, directions);
+    // without rows CORA.cpp answers R^n at once, which bounds nothing
+    for (std::size_t i = 0; i < directions.size() && !(c.H.A.empty() && c.H.Ae.empty()); ++i) {
+        aux_support(priv_support(c.H, directions[i], true), theirs.supports[i].upper, true, theirs);
+        aux_support(priv_support(c.H, directions[i], false), theirs.supports[i].lower, false,
+                    theirs);
     }
     if (c.H.n != 1) {
-        check(priv_is_empty(c.H), *theirs.is_empty);
-        check(priv_is_bounded(c.H), *theirs.is_bounded);
+        check(priv_is_empty(c.H), theirs.is_empty == true);
+        // bounded where the oracle proves every bound; CORA.cpp also where it proves emptiness
+        const bool bounded = priv_is_bounded(c.H);
+        test::check(bounded == (theirs.is_bounded || (bounded && theirs.is_empty == true)),
+                    "polytope programs: boundedness");
     }
     const std::optional<std::pair<Row, Row>> box = priv_box_bounds(c.H);
-    check(box.has_value(), theirs.box.has_value());
-    if (box && theirs.box) {
-        check(without_negative_zero(box->first), without_negative_zero(theirs.box->first));
-        check(without_negative_zero(box->second), without_negative_zero(theirs.box->second));
+    check(!box.has_value(), theirs.is_empty == true);
+    for (std::size_t j = 0; box && j < box->first.size(); ++j) {
+        aux_bound(box->first[j], theirs.box[j].lower, false, "the box");
+        aux_bound(box->second[j], theirs.box[j].upper, true, "the box");
     }
-    // a NaN center (an unbounded radius) is NaN on both sides
+    // the Chebyshev center, the solver's point; a NaN center (an unbounded radius) on both sides
     const std::optional<Row> center = priv_chebyshev_center(c.H);
-    check(center.has_value(), theirs.chebyshev.has_value());
-    if (center && theirs.chebyshev) {
+    const lean::PolytopePrograms raw = lean::polytope_programs(c.P, {});
+    check(center.has_value(), raw.chebyshev.has_value());
+    if (center && raw.chebyshev) {
         for (std::size_t j = 0; j < center->size(); ++j) {
-            const bool same = std::isnan((*center)[j]) ? std::isnan((*theirs.chebyshev)[j])
-                                                       : (*center)[j] == (*theirs.chebyshev)[j];
+            const bool same = std::isnan((*center)[j]) ? std::isnan((*raw.chebyshev)[j])
+                                                       : (*center)[j] == (*raw.chebyshev)[j];
             test::check(same, "polytope programs: the Chebyshev center");
         }
     }
@@ -212,32 +226,37 @@ void aux_box_programs(Random &rnd, const Case &c, const Row &lb, const Row &ub) 
     const Polytope::LinearPrograms mine = P.linear_programs(lb, ub);
     const std::vector<Row> costs = {aux_row(rnd, c.H.n), aux_axis(c.H.n, c.H.n - 1, -1.0),
                                     Row(std::size_t(c.H.n), 0.0)};
-    const lean::BoxPrograms theirs = lean::box_programs(c.P, lb, ub, costs);
-    check(mine.is_empty(), theirs.empty);
+    const lean::CertifiedBoxPrograms theirs = lean::box_programs_certified(c.P, lb, ub, costs);
+    const bool empty = mine.is_empty();
+    check(empty, theirs.empty == true);
     // the range and the maximum of every cost
     for (std::size_t i = 0; i < costs.size(); ++i) {
         const auto range = mine.range(costs[i]);
-        check(range.has_value(), theirs.ranges[i].has_value());
-        if (range && theirs.ranges[i]) {
-            check(without_negative_zero({range->first, range->second}),
-                  without_negative_zero({theirs.ranges[i]->first, theirs.ranges[i]->second}));
+        check(!range.has_value(), empty);
+        if (range) {
+            aux_bound(range->first, theirs.ranges[i].lower, false, "a range");
+            aux_bound(range->second, theirs.ranges[i].upper, true, "a range");
         }
         const auto best = mine.maximum(costs[i]);
-        check(best.has_value(), theirs.maxima[i].has_value());
-        if (best && theirs.maxima[i]) {
-            check(without_negative_zero({best->value}),
-                  without_negative_zero({theirs.maxima[i]->first}));
-            check(without_negative_zero(best->x), without_negative_zero(theirs.maxima[i]->second));
+        check(!best.has_value(), empty);
+        if (best) {
+            aux_bound(best->value, theirs.maximum_values[i], true, "a maximum");
+        }
+        if (best && theirs.maximum_points[i]) {
+            check(without_negative_zero(best->x), without_negative_zero(*theirs.maximum_points[i]));
         }
     }
-    // the bounds of every coordinate and the Chebyshev center
+    // the bounds of every coordinate, and the Chebyshev center (the solver's point)
     const auto bounds = mine.bounds();
-    check(without_negative_zero(bounds.first), without_negative_zero(theirs.bounds.first));
-    check(without_negative_zero(bounds.second), without_negative_zero(theirs.bounds.second));
+    for (std::size_t j = 0; j < bounds.first.size(); ++j) {
+        aux_bound(bounds.first[j], theirs.bounds[j].lower, false, "the bounds");
+        aux_bound(bounds.second[j], theirs.bounds[j].upper, true, "the bounds");
+    }
+    const lean::BoxPrograms raw = lean::box_programs(c.P, lb, ub, {});
     const auto center = mine.chebyshev_center();
-    check(center.has_value(), theirs.chebyshev.has_value());
-    if (center && theirs.chebyshev) {
-        check(without_negative_zero(*center), without_negative_zero(*theirs.chebyshev));
+    check(center.has_value(), raw.chebyshev.has_value());
+    if (center && raw.chebyshev) {
+        check(without_negative_zero(*center), without_negative_zero(*raw.chebyshev));
     }
 }
 
@@ -267,6 +286,7 @@ int main() {
             points.push_back(points[0]);
             points.emplace_back(std::size_t(n), 0.0);
             Rows queries = {Row(std::size_t(n), 0.0), aux_row(rnd, n), points[1], aux_row(rnd, n)};
+            // the solver's verdicts
             const lean::HullPrograms theirs = lean::hull_programs(points, queries);
             for (std::size_t i = 0; i < queries.size(); ++i) {
                 check(priv_in_hull(points, queries[i]), bool(theirs.in_hull[i]));

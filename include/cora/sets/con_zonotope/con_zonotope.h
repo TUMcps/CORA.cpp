@@ -44,7 +44,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   08-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
@@ -141,13 +141,13 @@ class ConZonotope : public ContSet {
         /// ConZonotope::interval_tight); empty if a pass proves the rows infeasible.
         Interval interval_tight(int passes) const;
 
-        /// The multipliers of the linear programs of every coordinate (see CertWeights); none if
-        /// a program has no solution, the set being empty.
+        /// The multipliers of the linear programs of every coordinate (see CertWeights), zero
+        /// where a program has none; none if the set is proved empty (a Farkas certificate).
         std::optional<Certificate> certificate() const;
 
         /// The interval of the weak-duality bounds at the multipliers (see
         /// ConZonotope::interval_cert); the second form takes them from the linear programs, empty
-        /// if there are none.
+        /// if the set is proved empty.
         Interval interval_cert(const Certificate &w) const;
 
         /// The interval enclosure of the set from its certificates.
@@ -397,8 +397,8 @@ class ConZonotope : public ContSet {
     Interval interval_cert(const Certificate &w) const;
 
     /// The same at the dual solutions of the linear programs of interval (the solver
-    /// proposes, the bound checks): outer whatever the solver says, the empty interval if a
-    /// program has no solution. Not a batch.
+    /// proposes, the bound checks): outer whatever the solver says, the empty interval if the set
+    /// is proved empty (a Farkas certificate). Not a batch.
     Interval interval_cert() const;
 
     /// An interval that holds the set and keeps the constraints, from `passes` Fourier-Motzkin

@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -281,7 +281,7 @@ Tensor Polytope::rand_point(int64_t num_samples, const std::string &type, Rng &r
     // 4. the set on the host
     const Host host = aux_host(*this);
     // 5. whether it is bounded
-    const bool bounded = priv_polytope_is_bounded(*this);
+    const bool bounded = priv_polytope_solver_bounded(*this);
     // 6. the walk of hit and run
     if (type == "uniform:hitAndRun") {
         return aux_matrix(like, dim(), aux_walk(*this, host, bounded, num_samples, rng));
