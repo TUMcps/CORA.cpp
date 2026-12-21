@@ -11588,22 +11588,10 @@
    "lean": [
     "Float.SetBasedNet.computeHeuristic"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.SetBasedNet.computeHeuristic_candidate",
-     "states": "states the result"
-    },
-    {
-     "name": "CORALean.Float.SetBasedNet.verify_children_cover",
-     "states": "the pieces cover the set"
-    },
-    {
-     "name": "CORALean.Float.SetBasedNet.verify_encloseChain_verified",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
-   "note": "a split score, not a set: `SetBasedNet.computeHeuristic_candidate` proves that a scored neuron is a candidate (unstable where required, not split before). Covers the score as `SetBasedNet.verify` uses it, the input split of bounding `conzonotope`, refinement `zonotack`, `num_neuron_splits` 0, `num_relu_constraints` 0, every input a generator: VERIFIED (`verify_encloseChain_verified`) holds whichever input factors it picks (`verify_children_cover`'s proof generalizes the split). Its other uses, the neurons of neuron splits and ReLU rows and the inputs of `num_init_gens`, belong to configurations CORALean's verify does not model; served at every dtype",
+   "theorems": [],
+   "status": "conditional",
+   "note": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits, ReLU rows and num_init_gens is outside CORALean's verify",
+   "missing": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits, ReLU rows and num_init_gens is outside CORALean's verify",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -11632,17 +11620,10 @@
    "lean": [
     "Float.SetBasedNet.verify"
    ],
-   "theorems": [
-    {
-     "name": "CORALean.Float.SetBasedNet.verify_children_cover",
-     "states": "the pieces cover the set"
-    },
-    {
-     "name": "CORALean.Float.SetBasedNet.verify_encloseChain_verified",
-     "states": "states the result"
-    }
-   ],
-   "status": "proven",
+   "theorems": [],
+   "status": "conditional",
+   "note": "proven (`verify_encloseChain_verified`) for bounding conzonotope, refinement zonotack, input splits only (num_neuron_splits 0, num_relu_constraints 0), every input a generator; not modelled: neuron-split rows and their remembered bounds, ReLU rows (>= 0, >= x, triangle chord), which need hidden-layer factor images, and the zonotope-alpha / backward-bound / folded bounding of the VNN-COMP presets, which CORA.cpp's VNN-COMP runs use",
+   "missing": "proven (`verify_encloseChain_verified`) for bounding conzonotope, refinement zonotack, input splits only (num_neuron_splits 0, num_relu_constraints 0), every input a generator; not modelled: neuron-split rows and their remembered bounds, ReLU rows (>= 0, >= x, triangle chord), which need hidden-layer factor images, and the zonotope-alpha / backward-bound / folded bounding of the VNN-COMP presets, which CORA.cpp's VNN-COMP runs use",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -26516,14 +26497,14 @@
     "neuralNetwork.verifyHeuristic",
     "neuralNetwork.verifyZonotack"
    ],
-   "certified": true,
+   "certified": false,
    "rows": {
     "nn/neuralNetwork/verify": {
      "ops": [
       "neuralNetwork.verifyHeuristic",
       "neuralNetwork.verifyZonotack"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
