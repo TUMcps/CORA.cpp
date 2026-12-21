@@ -15,9 +15,9 @@
 //
 // See also: priv_compact, Polytope::constraints
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Viktor Kotsev
@@ -580,7 +580,7 @@ Rows priv_vertices(const HostH &H) {
         return {};
     }
     // 2. an unbounded set has none to list
-    if (!priv_is_bounded(H)) {
+    if (!priv_solver_bounded(H)) {
         CORA_FAIL(Error::not_supported, "Vertex enumeration requires a bounded polytope.");
     }
     // 3. few rows: the minimal representation, which finds the empty set too

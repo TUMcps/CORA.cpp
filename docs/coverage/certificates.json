@@ -1,5 +1,5 @@
 {
- "coralean_commit": "063a5bc0d8bc7fc3e71ad4fa8daa1642c021fa11",
+ "coralean_commit": "179a31d203160d6f8edfc0f629140d3c3d3e5119",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict) that names it and covers the path the nearest run takes, or the operation computes nothing to prove (trivial, reviewed). What the script cannot establish is not certified. #641",
  "operations": {
   "capsule.center": {
@@ -2904,20 +2904,26 @@
   "global.linprog": {
    "handler": "src/CORALean/Examples/Oracle/Ops/GlobalOps.lean: handleGlobalOp",
    "lean": [
-    "linprogFloat"
+    "LinProg.certify"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
-   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.certify_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_con_zonotope_rescale_ranges.cpp",
-    "tests/global/oracle/test_lean_linprog.cpp"
+    "tests/global/oracle/test_lean_linprog.cpp",
+    "tests/global/oracle/test_lean_linprog_certify.cpp"
    ],
    "rows": [
     "contSet/conZonotope/priv_ksi_iterative",
     "contSet/conZonotope/priv_ksi_optimizer",
-    "coracpp/global/linprog"
+    "coracpp/global/linprog",
+    "coracpp/global/linprog_certify"
    ]
   },
   "global.trajectory": {
@@ -9475,12 +9481,16 @@
   "polytope.boxPrograms": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
    "lean": [
-    "boxProgramsFloat"
+    "LinProg.certify"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
-   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.certify_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp"
    ],
@@ -9948,26 +9958,16 @@
   "polytope.programs": {
    "handler": "src/CORALean/Examples/Oracle/Ops/PolytopeProgramOps.lean: handlePolytopeProgramOp",
    "lean": [
-    "Float.HPolytope.conZonotope",
-    "Float.HPolytope.ellipsoid",
-    "Float.HPolytope.interval",
-    "Float.HPolytope.toSet",
-    "Float.VPolytope.boundDot",
-    "Float.VPolytope.conZonotope",
-    "Float.VPolytope.ellipsoid",
-    "Float.VPolytope.hPolytope",
-    "Float.VPolytope.interval",
-    "Float.VPolytope.plus",
-    "Float.VPolytope.toSet",
-    "Float.VPolytope.vec",
-    "Real.HPolytope.rowLin",
-    "Real.HPolytope.vPolytope",
-    "Real.VPolytope.map"
+    "LinProg.certify"
    ],
-   "theorems": [],
-   "status": "unproven",
-   "note": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
-   "missing": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies",
+   "theorems": [
+    {
+     "name": "CORALean.LinProg.certify_sound",
+     "states": "sound verdict"
+    }
+   ],
+   "status": "proven",
+   "note": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
    "tests": [
     "tests/global/oracle/test_lean_polytope_programs.cpp"
    ],
@@ -18023,13 +18023,27 @@
    "ops": [
     "global.linprog"
    ],
-   "certified": false,
+   "certified": true,
    "rows": {
     "coracpp/global/linprog": {
      "ops": [
       "global.linprog"
      ],
      "certified": false
+    }
+   }
+  },
+  "tests/global/oracle/test_lean_linprog_certify.cpp": {
+   "ops": [
+    "global.linprog"
+   ],
+   "certified": true,
+   "rows": {
+    "coracpp/global/linprog_certify": {
+     "ops": [
+      "global.linprog"
+     ],
+     "certified": true
     }
    }
   },

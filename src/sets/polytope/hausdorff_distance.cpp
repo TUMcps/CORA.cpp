@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -125,7 +125,7 @@ double Polytope::hausdorff_distance(const Tensor &points) const {
     }
 
     // 1. unbounded: infinite
-    if (!priv_polytope_is_bounded(*this)) {
+    if (!priv_polytope_solver_bounded(*this)) {
         return kInf;
     }
     // 2. empty
@@ -150,8 +150,8 @@ double Polytope::hausdorff_distance(const Polytope &P2) const {
         return empty && other_empty ? 0.0 : kInf;
     }
     // 3. the distance of two nonempty sets is finite only if both are bounded
-    const bool bounded = priv_polytope_is_bounded(*this),
-               other_bounded = priv_polytope_is_bounded(P2);
+    const bool bounded = priv_polytope_solver_bounded(*this),
+               other_bounded = priv_polytope_solver_bounded(P2);
     // 4. two unbounded sets: 0 if they are the same
     if (!bounded && !other_bounded) {
         return aux_unbounded_distance(*this, P2);

@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -88,7 +88,7 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
 /// vertices, the slack of each row from its least value over them.
 ConZonotope aux_by_vertices(const Polytope &P) {
     const int64_t n = P.dim();
-    if (!priv_polytope_is_bounded(P)) {
+    if (!priv_polytope_solver_bounded(P)) {
         aux_unbounded();
     }
     const Rows vertices = priv_polytope_vertices(P);

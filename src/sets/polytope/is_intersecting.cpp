@@ -3,7 +3,8 @@
 // Method "exact" decides by a linear program: two halfspace sets by the emptiness of their rows, a
 // halfspace set and a vertex set by a convex combination, two vertex sets likewise; a constrained
 // zonotope (a zonotope and an interval are one) by the least violation of the rows over its points,
-// which meets if it is below 1e-6; a bundle by the sum of the slacks. Method "approx" says false if
+// which meets if it is below 1e-6; a bundle by the sum of the slacks. The sets are apart only where
+// an exact check of the solver's answer proves it (linprog_certify). Method "approx" says false if
 // the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
 // exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
 // each other. In one dimension the interval enclosures decide. Not a batch.
@@ -40,11 +41,12 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   08-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
 // CORA: contSet/@polytope/isIntersecting_.m
+// CORALean: Global/LinProg/Certify/Theorems/CertifySound.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -78,7 +80,6 @@ namespace cora::sets {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
-using Status = LinProgResult::Status;
 
 
 // Linear programs ---------------------------------------------------------------------------------
@@ -140,14 +141,9 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
         lp.beq.push_back(Z.b()[std::size_t(i)]);
     }
     lp.lb.assign(width, -kInf);
-    const LinProgResult r = linprog(lp);
-    if (r.status == Status::infeasible) {
-        return false;
-    }
-    if (r.status == Status::unbounded) {
-        return true;
-    }
-    return r.fval < numerics::kPolytopeMeet;
+    // apart only if proved: the set empty, or the least violation at least the threshold
+    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
+    return !q.empty && !(q.lower && *q.lower >= numerics::kPolytopeMeet);
 }
 
 /// Whether the polytope meets every zonotope of a bundle: x in P and in each one, with the slacks
@@ -205,9 +201,9 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
         offset += m;
     }
     lp.lb.assign(width, -kInf);
-    const LinProgResult r = linprog(lp);
-    return r.status != Status::infeasible &&
-           !(r.status == Status::optimal && r.fval > 0.0 && !within_tol(r.fval, 0.0));
+    // apart only if proved: the set empty, or the least sum of the slacks positive
+    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
+    return !q.empty && !(q.lower && *q.lower > 0.0 && !within_tol(*q.lower, 0.0));
 }
 
 /// Whether a point in the convex hull of the vertices V (n, p) satisfies the rows of H: the
@@ -246,7 +242,8 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
     lp.Aeq.insert(lp.Aeq.end(), ones.begin(), ones.end());
     lp.beq.push_back(1.0);
     lp.lb.assign(n + p, -kInf);
-    return linprog(lp).status != Status::infeasible;
+    // apart only if proved empty (a Farkas certificate)
+    return !linprog_certify(lp, {lp.f}).front().empty;
 }
 
 

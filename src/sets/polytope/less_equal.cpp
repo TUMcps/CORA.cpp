@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev
@@ -127,7 +127,7 @@ bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
         return *decided;
     }
     // 4. an unbounded set is in no bounded set
-    if (!priv_polytope_is_bounded(*this)) {
+    if (!priv_polytope_solver_bounded(*this)) {
         return false;
     }
     // 5. else by the vertices

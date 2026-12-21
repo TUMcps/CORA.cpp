@@ -19,9 +19,9 @@
 //
 // See also: Polytope::is_bounded, Polytope::is_full_dim
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -120,7 +120,7 @@ double Polytope::volume() const {
     }
 
     // 1. unbounded: infinite
-    if (priv_is_fullspace(*this) || !priv_polytope_is_bounded(*this)) {
+    if (priv_is_fullspace(*this) || !priv_polytope_solver_bounded(*this)) {
         return std::numeric_limits<double>::infinity();
     }
     // 2. no interior: zero

@@ -1,7 +1,8 @@
 // priv_union_linprog - the union of zonotopes as a zonotope, by a linear program on an enclosure
 //
 // A linear program scales and moves them to the least that still covers every set along the facet
-// normals of the enclosure.
+// normals of the enclosure. Its solution is kept only if it meets every row exactly
+// (linprog_certify); else the enclosure is the union.
 //
 // Syntax:
 //           Zonotope Zu = priv_union_linprog(enclosure, support);
@@ -11,7 +12,8 @@
 //           support - the largest support value over the sets along each row of A (k, n): (k, 1)
 //
 // Outputs:
-//           Zu - the generators of the enclosure, unit length, scaled, with the center moved
+//           Zu - the generators of the enclosure, unit length, scaled, with the center moved (the
+//             enclosure itself where the solution misses a row)
 //
 // See also: Zonotope::unite, ConZonotope::unite
 //
@@ -21,11 +23,12 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contSet/@zonotope/or.m
+// CORALean: Global/LinProg/Certify/Theorems/CertifySound.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -83,13 +86,13 @@ LinProg aux_program(const Tensor &A, const Tensor &G, const Tensor &d, int64_t n
     return lp;
 }
 
-/// The zonotope of the solution: the center c, the first n variables, and the unit generators
+/// The zonotope of the solution x: the center c, the first n variables, and the unit generators
 /// scaled by the rest.
-Zonotope aux_solution_zonotope(const Tensor &G, const LinProgResult &r, int64_t n) {
+Zonotope aux_solution_zonotope(const Tensor &G, const std::vector<double> &x, int64_t n) {
     const int64_t ng = G.shape().back();
-    const Tensor c = Tensor::like(G, std::vector<double>(r.x.begin(), r.x.begin() + n), {n, 1});
+    const Tensor c = Tensor::like(G, std::vector<double>(x.begin(), x.begin() + n), {n, 1});
     // the scaling of the generators is the second part of the solution
-    const Tensor scal = Tensor::like(G, std::vector<double>(r.x.begin() + n, r.x.end()), {1, ng});
+    const Tensor scal = Tensor::like(G, std::vector<double>(x.begin() + n, x.end()), {1, ng});
     return Zonotope(c.squeeze(-1), G.multiply(scal).matrix_transpose());
 }
 
@@ -113,14 +116,14 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
     const Tensor d = support(A);
     // 6. the program: the center c and the scaling scal that cover d along every normal, least scal
     const LinProg lp = aux_program(A, G, d, n);
-    // 7. its solution
-    const LinProgResult r = linprog(lp);
+    // 7. its solution, checked
+    const LinProgCertificate q = linprog_certify(lp, {lp.f}).front();
     // 8. a union without a solution is an error
-    if (r.status != LinProgResult::Status::optimal) {
+    if (q.solved.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "the linear program of 'linprog' has no solution");
     }
-    // 9. the zonotope of the scaled unit generators around the center
-    return aux_solution_zonotope(G, r, n);
+    // 9. the scaled unit generators around the center if they meet every row, else the enclosure
+    return q.point ? aux_solution_zonotope(G, *q.point, n) : iterative;
 }
 
 } // namespace cora::sets

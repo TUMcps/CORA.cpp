@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -106,8 +106,8 @@ bool priv_compact_all(HostH &H, double tol, bool &minimal);
 
 // Linear programs ---------------------------------------------------------------------------------
 
-/// The optimum of a linear function over a polytope: its value (+-Inf if unbounded, the sign of
-/// the direction; -Inf for the maximum and +Inf for the minimum of an empty set) and a point.
+/// A proved bound of the optimum of a linear function over a polytope (linprog_certify): optimal,
+/// infeasible if proved empty (-+Inf), unbounded where no bound is proved (+-Inf); and a point.
 struct Support {
     enum class Status { optimal, infeasible, unbounded } status = Status::infeasible;
     double value = 0.0;
@@ -118,12 +118,16 @@ struct Support {
 /// direction is zero.
 Support priv_support(const HostH &H, const Row &direction, bool upper);
 
-/// Whether the polytope has no point, by a primal program.
+/// Whether the polytope is proved to have no point (a Farkas certificate); false where unproved.
 bool priv_is_empty(const HostH &H);
 
-/// Whether the (nonempty) polytope is bounded: the support function along the axes and the
-/// all-ones negative is finite.
+/// Whether the polytope is proved bounded: both ends of every coordinate have a proved bound, or
+/// the set is proved empty.
 bool priv_is_bounded(const HostH &H);
+
+/// Whether the solver finds the polytope bounded (no axis and not the diagonal unbounded), for the
+/// checks before an enumeration; not a proof (priv_is_bounded is).
+bool priv_solver_bounded(const HostH &H);
 
 /// The center of the largest ball (the Chebyshev center): the point, or none if the set is
 /// empty, or the point of NaNs if the radius is unbounded.
@@ -186,8 +190,12 @@ bool priv_polytope_is_empty(const Polytope &P);
 /// an infinite vertex; a halfspace form by programs. The empty set is bounded.
 bool priv_polytope_is_bounded(const Polytope &P);
 
-/// The least and the largest value of every coordinate over the polytope (2n programs); none if it
-/// is empty. The bounds may be infinite.
+/// priv_polytope_is_bounded by the solver's verdict (priv_solver_bounded), for the checks before
+/// vertices, volumes, distances, samples and conversions.
+bool priv_polytope_solver_bounded(const Polytope &P);
+
+/// Proved bounds of every coordinate over the polytope (2n programs sharing phase 1), +-Inf where
+/// none is proved; none if the set is proved empty.
 std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H);
 
 /// Refuses a batch and an unbounded set (R^n too) as the source of an enclosure by `target`

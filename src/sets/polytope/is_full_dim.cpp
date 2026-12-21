@@ -3,8 +3,9 @@
 // A vertex polytope is full-dimensional if its centered vertices have rank n. A one-dimensional
 // halfspace set is if it has two vertices (one at infinity counts). A halfspace set without
 // equalities is if no pair of opposite rows is flat or empty and the largest slack of all rows is
-// positive. The subspace of a halfspace set (a basis of the directions of the affine hull) is found
-// by one linear program per axis and step. Not a batch.
+// positive: half the solver's slack is checked at its point in exact arithmetic. The subspace of a
+// halfspace set (a basis of the directions of the affine hull) is found by one linear program per
+// axis and step. Not a batch.
 //
 // Syntax:
 //           res = P.is_full_dim();
@@ -25,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -42,6 +43,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/sets/polytope/polytope.h"
 #include "global/blocks.h"
+#include "global/exact_rational.h"
 #include "sets/polytope/private/priv.h"
 
 #include <algorithm>
@@ -87,8 +89,23 @@ bool aux_flat_pair(HostH H, double tol) {
     return false;
 }
 
+/// Whether every row keeps the slack s at x: a_i'x + s <= b_i in exact arithmetic.
+bool aux_slack_holds(const HostH &H, const Row &x, double s) {
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        ExactRational lhs = ExactRational::from_double(s);
+        for (std::size_t j = 0; j < x.size(); ++j) {
+            lhs = lhs + ExactRational::from_double(H.A[i][j]) * ExactRational::from_double(x[j]);
+        }
+        if (!(lhs <= ExactRational::from_double(H.b[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /// Whether a halfspace set without equalities has an interior: the largest common slack t of
-/// A x + t <= b is positive.
+/// A x + t <= b is positive, proved by half the solver's slack at its point x in exact arithmetic
+/// (or the solver finds no bound on t).
 bool aux_slack_positive(const HostH &H) {
     LinProg lp;
     lp.n = int(H.n + 1);
@@ -102,14 +119,17 @@ bool aux_slack_positive(const HostH &H) {
     lp.lb.assign(std::size_t(lp.n), -kInf);
     lp.lb[std::size_t(H.n)] = 0.0;
     const LinProgResult r = linprog(lp);
-    // no point: empty; no bound on the slack: an unbounded set with interior
-    if (r.status == LinProgResult::Status::infeasible) {
-        return false;
-    }
+    // no bound on the slack: an unbounded set with interior
     if (r.status == LinProgResult::Status::unbounded) {
         return true;
     }
-    return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim);
+    if (r.status != LinProgResult::Status::optimal) {
+        return false;
+    }
+    // a slack beyond the tolerance, half of it kept by every row at the solver's point
+    const Row x(r.x.begin(), r.x.begin() + std::ptrdiff_t(H.n));
+    return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim) && r.fval < 0.0 &&
+           aux_slack_holds(H, x, -0.5 * r.fval);
 }
 
 

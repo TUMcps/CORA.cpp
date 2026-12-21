@@ -213,8 +213,18 @@
    "reason": "`ExprData.evalMatrixFloat`, `jacobianFloat`, `secondDerivativesFloat`, `thirdDerivativesFloat` have no theorem"
   },
   "global.linprog": {
-   "status": "unproven",
-   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+   "status": "proven",
+   "reason": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "lean": [
+    "LinProg.certify"
+   ],
+   "theorems": [
+    "LinProg.certify_sound"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:dops.guaranteed"
+   ]
   },
   "interval.and": {
    "status": "proven",
@@ -1051,8 +1061,18 @@
    ]
   },
   "polytope.boxPrograms": {
-   "status": "unproven",
-   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+   "status": "proven",
+   "reason": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "lean": [
+    "LinProg.certify"
+   ],
+   "theorems": [
+    "LinProg.certify_sound"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:dops.guaranteed"
+   ]
   },
   "polytope.contains": {
    "status": "proven",
@@ -1118,8 +1138,18 @@
    ]
   },
   "polytope.programs": {
-   "status": "unproven",
-   "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+   "status": "proven",
+   "reason": "CORA.cpp runs linprog_certify, bit-exact with `LinProg.certify`, which the oracle runs at every dtype, `nearest` included, for the requests with `certify` that CORA.cpp sends; the arithmetic of the check is exact",
+   "lean": [
+    "LinProg.certify"
+   ],
+   "theorems": [
+    "LinProg.certify_sound"
+   ],
+   "flags": [
+    "dtype:certifyField",
+    "dtype:dops.guaranteed"
+   ]
   },
   "polytope.supportFunc": {
    "status": "proven",
@@ -1611,6 +1641,7 @@
  "rows": {
   "nn/layers/nnBatchNormLayer": "the handler folds `scale`, `var`, `mean`, `epsilon` into factor and bias inline (rounded); `Layer.batchNorm_encloses` is about the folded factor and bias",
   "nn/layers/nnLipConstrLinearLayer": "the handler divides `W` and `b` by the Lipschitz row norms inline (rounded); `Layer.linear_encloses` is about the divided weights",
-  "nn/layers/nnAvgPool2DLayer": "the handler rounds `1/area` up inline; `Layer.avgPool_encloses` is about that weight, not about the mean"
+  "nn/layers/nnAvgPool2DLayer": "the handler rounds `1/area` up inline; `Layer.avgPool_encloses` is about that weight, not about the mean",
+  "coracpp/global/linprog": "test_lean_linprog compares the raw solver answers (`linprogFloat`, no theorem); what is proven is the check of them, row coracpp/global/linprog_certify"
  }
 }

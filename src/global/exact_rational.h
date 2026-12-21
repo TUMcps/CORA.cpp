@@ -1,0 +1,651 @@
+// exact_rational - integers and rationals of any size, for the exact checks of linprog_certify
+//
+// ExactInt is an integer of any size (a sign and the magnitude in 32-bit limbs); ExactRational a
+// fraction of two in lowest terms with a positive denominator. A double is read exactly from its
+// bits (from_double; inf and NaN as the value their bits denote: 2^1024 times the significand).
+// rat_up rounds a fraction to a double: the numerator and the denominator built bit by bit from
+// their highest bit in doubles (v = 2 v + bit), then divided. Division is Knuth's algorithm D, the
+// greatest common divisor the binary one; a dyadic fraction is reduced by its factors 2 alone.
+//
+// Syntax:
+//           ExactRational q = ExactRational::from_double(x);
+//           ExactRational s = q + r * ExactRational(3);
+//           bool below = q < r;
+//           double v = q.rat_up();
+//           ExactInt f = q.floor();
+//
+// See also: linprog_certify, exact_time
+
+// Authors:       Claude Opus 5.5
+// Written:       21-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: CORALean's ℚ and ToRat, for the checks of linprog_certify
+// CORALean: Global/Float/RatUp.lean
+// CORA.cpp: coracpp/global/exact_rational
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <utility>
+#include <vector>
+
+namespace cora {
+
+/// The limbs of a magnitude, the least significant first: up to eight in place, more on the heap
+/// (the numbers of the checks of a program of doubles mostly fit in 256 bits).
+class ExactLimbs {
+  public:
+    ExactLimbs() = default;
+
+    /// count limbs of the value v.
+    ExactLimbs(std::size_t count, std::uint32_t v) { assign(count, v); }
+
+    std::size_t size() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    std::uint32_t *data() { return size_ <= kInline ? inline_.data() : heap_.data(); }
+    const std::uint32_t *data() const { return size_ <= kInline ? inline_.data() : heap_.data(); }
+    std::uint32_t &operator[](std::size_t i) { return data()[i]; }
+    std::uint32_t operator[](std::size_t i) const { return data()[i]; }
+    std::uint32_t &back() { return data()[size_ - 1]; }
+    std::uint32_t back() const { return data()[size_ - 1]; }
+
+    /// count limbs of the value v, the old ones dropped.
+    void assign(std::size_t count, std::uint32_t v) {
+        size_ = count;
+        if (count <= kInline) {
+            heap_.clear();
+            std::fill(inline_.begin(), inline_.begin() + std::ptrdiff_t(count), v);
+        } else {
+            heap_.assign(count, v);
+        }
+    }
+
+    /// No limbs.
+    void clear() {
+        size_ = 0;
+        heap_.clear();
+    }
+
+    /// One more limb at the top.
+    void push_back(std::uint32_t v) {
+        if (size_ == kInline) {
+            heap_.assign(inline_.begin(), inline_.end());
+        }
+        if (size_ >= kInline) {
+            heap_.push_back(v);
+        } else {
+            inline_[size_] = v;
+        }
+        ++size_;
+    }
+
+    /// The top limb dropped, back in place at eight limbs.
+    void pop_back() {
+        --size_;
+        if (size_ >= kInline) {
+            heap_.pop_back();
+        }
+        if (size_ == kInline) {
+            std::copy(heap_.begin(), heap_.end(), inline_.begin());
+            heap_.clear();
+        }
+    }
+
+    bool operator==(const ExactLimbs &b) const {
+        return size_ == b.size_ && std::equal(data(), data() + size_, b.data());
+    }
+
+  private:
+    static constexpr std::size_t kInline = 8;
+    std::array<std::uint32_t, kInline> inline_{}; ///< the limbs while there are at most eight
+    std::vector<std::uint32_t> heap_;             ///< the limbs beyond eight
+    std::size_t size_ = 0;                        ///< the number of limbs
+};
+
+/// An integer of any size: a sign and the magnitude in 32-bit limbs, the least significant first.
+class ExactInt {
+  public:
+    using Mag = ExactLimbs;
+
+    ExactInt() = default;
+
+    /// The integer v.
+    explicit ExactInt(std::int64_t v) {
+        neg_ = v < 0;
+        // the magnitude of INT64_MIN too, in unsigned arithmetic
+        std::uint64_t m = neg_ ? std::uint64_t(0) - std::uint64_t(v) : std::uint64_t(v);
+        while (m != 0) {
+            mag_.push_back(std::uint32_t(m & 0xffffffffU));
+            m >>= 32;
+        }
+    }
+
+    /// The integer of the sign and the magnitude.
+    ExactInt(bool negative, Mag mag) : mag_(std::move(mag)), neg_(negative) { trim(); }
+
+    /// 2^k, k >= 0.
+    static ExactInt pow2(std::int64_t k) {
+        Mag m(std::size_t(k / 32) + 1, 0U);
+        m.back() = std::uint32_t(1) << (k % 32);
+        return {false, std::move(m)};
+    }
+
+
+    // Queries -------------------------------------------------------------------------------------
+
+    bool is_zero() const { return mag_.empty(); }
+    bool negative() const { return neg_; }
+    /// -1, 0 or 1.
+    int sign() const { return neg_ ? -1 : (mag_.empty() ? 0 : 1); }
+    /// Whether the integer is 1.
+    bool is_one() const { return !neg_ && mag_.size() == 1 && mag_[0] == 1U; }
+    const Mag &magnitude() const { return mag_; }
+
+    /// The number of bits of the magnitude: 0 for 0.
+    std::int64_t bit_length() const {
+        if (mag_.empty()) {
+            return 0;
+        }
+        return std::int64_t(mag_.size() - 1) * 32 + std::int64_t(std::bit_width(mag_.back()));
+    }
+
+    /// Bit i of the magnitude.
+    bool bit(std::int64_t i) const {
+        const std::size_t limb = std::size_t(i / 32);
+        return limb < mag_.size() && ((mag_[limb] >> (i % 32)) & 1U) != 0;
+    }
+
+    /// The number of factors 2 of the magnitude (0 for 0).
+    std::int64_t trailing_zeros() const {
+        for (std::size_t i = 0; i < mag_.size(); ++i) {
+            if (mag_[i] != 0) {
+                return std::int64_t(i) * 32 + std::int64_t(std::countr_zero(mag_[i]));
+            }
+        }
+        return 0;
+    }
+
+    /// Whether the magnitude is a power of two.
+    bool is_power_of_two() const { return !mag_.empty() && trailing_zeros() + 1 == bit_length(); }
+
+
+    // Arithmetic ----------------------------------------------------------------------------------
+
+    ExactInt operator-() const { return {!neg_, mag_}; }
+    ExactInt abs() const { return {false, mag_}; }
+
+    ExactInt operator+(const ExactInt &b) const {
+        // equal signs add the magnitudes, else the smaller is taken from the larger
+        if (neg_ == b.neg_) {
+            return {neg_, mag_add(mag_, b.mag_)};
+        }
+        const int c = mag_compare(mag_, b.mag_);
+        if (c == 0) {
+            return {};
+        }
+        return c > 0 ? ExactInt(neg_, mag_sub(mag_, b.mag_))
+                     : ExactInt(b.neg_, mag_sub(b.mag_, mag_));
+    }
+
+    ExactInt operator-(const ExactInt &b) const { return *this + (-b); }
+
+    ExactInt operator*(const ExactInt &b) const { return {neg_ != b.neg_, mag_mul(mag_, b.mag_)}; }
+
+    /// The quotient rounded toward zero and the remainder, of the sign of *this; b nonzero.
+    void divmod(const ExactInt &b, ExactInt &q, ExactInt &r) const {
+        Mag qm, rm;
+        mag_divmod(mag_, b.mag_, qm, rm);
+        q = ExactInt(neg_ != b.neg_, std::move(qm));
+        r = ExactInt(neg_, std::move(rm));
+    }
+
+    /// The exact quotient by a divisor of the magnitude.
+    ExactInt divided_by(const ExactInt &b) const {
+        ExactInt q, r;
+        divmod(b, q, r);
+        return q;
+    }
+
+    /// *this 2^k (k >= 0).
+    ExactInt shl(std::int64_t k) const { return {neg_, mag_shl(mag_, k)}; }
+    /// *this / 2^k toward zero (k >= 0).
+    ExactInt shr(std::int64_t k) const { return {neg_, mag_shr(mag_, k)}; }
+
+    /// The greatest common divisor of the magnitudes, binary: the factors 2, then subtractions.
+    static ExactInt gcd(const ExactInt &a, const ExactInt &b) {
+        if (a.is_zero() || b.is_zero()) {
+            return a.is_zero() ? b.abs() : a.abs();
+        }
+        const std::int64_t twos = std::min(a.trailing_zeros(), b.trailing_zeros());
+        Mag u = mag_shr(a.mag_, a.trailing_zeros()), v = b.mag_;
+        // u odd throughout; v loses its factors 2, then the smaller of the two
+        while (!v.empty()) {
+            v = mag_shr(v, ExactInt(false, v).trailing_zeros());
+            if (mag_compare(u, v) > 0) {
+                std::swap(u, v);
+            }
+            v = mag_sub(v, u);
+        }
+        return ExactInt(false, std::move(u)).shl(twos);
+    }
+
+    /// -1, 0 or 1 as a < b, a = b, a > b.
+    static int compare(const ExactInt &a, const ExactInt &b) {
+        if (a.neg_ != b.neg_) {
+            return a.neg_ ? -1 : 1;
+        }
+        const int c = mag_compare(a.mag_, b.mag_);
+        return a.neg_ ? -c : c;
+    }
+
+    bool operator==(const ExactInt &b) const { return neg_ == b.neg_ && mag_ == b.mag_; }
+
+    /// The magnitude in a double built from its highest bit: v = 2 v + bit, rounded each step.
+    double nearest_bits() const {
+        double v = 0.0;
+        for (std::int64_t i = bit_length() - 1; i >= 0; --i) {
+            v = v + v;
+            if (bit(i)) {
+                v = v + 1.0;
+            }
+        }
+        return v;
+    }
+
+  private:
+    Mag mag_;          ///< the magnitude, no leading zero limb
+    bool neg_ = false; ///< the sign, false for 0
+
+    /// No leading zero limb, and 0 is not negative.
+    void trim() {
+        while (!mag_.empty() && mag_.back() == 0U) {
+            mag_.pop_back();
+        }
+        neg_ = neg_ && !mag_.empty();
+    }
+
+
+    // Magnitudes ----------------------------------------------------------------------------------
+
+    static int mag_compare(const Mag &a, const Mag &b) {
+        if (a.size() != b.size()) {
+            return a.size() < b.size() ? -1 : 1;
+        }
+        for (std::size_t i = a.size(); i-- > 0;) {
+            if (a[i] != b[i]) {
+                return a[i] < b[i] ? -1 : 1;
+            }
+        }
+        return 0;
+    }
+
+    static Mag mag_add(const Mag &a, const Mag &b) {
+        const Mag &x = a.size() >= b.size() ? a : b, &y = a.size() >= b.size() ? b : a;
+        Mag out(x.size() + 1, 0U);
+        std::uint64_t carry = 0;
+        for (std::size_t i = 0; i < x.size(); ++i) {
+            carry += std::uint64_t(x[i]) + (i < y.size() ? y[i] : 0U);
+            out[i] = std::uint32_t(carry & 0xffffffffU);
+            carry >>= 32;
+        }
+        out.back() = std::uint32_t(carry);
+        return out;
+    }
+
+    /// a - b for a >= b.
+    static Mag mag_sub(const Mag &a, const Mag &b) {
+        Mag out(a.size(), 0U);
+        std::int64_t borrow = 0;
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            std::int64_t t = std::int64_t(a[i]) - (i < b.size() ? std::int64_t(b[i]) : 0) - borrow;
+            // a negative limb borrows one from the next
+            borrow = t < 0 ? 1 : 0;
+            out[i] = std::uint32_t(std::uint64_t(t + (borrow << 32)) & 0xffffffffU);
+        }
+        while (!out.empty() && out.back() == 0U) {
+            out.pop_back();
+        }
+        return out;
+    }
+
+    /// a b.
+    static Mag mag_mul(const Mag &a, const Mag &b) {
+        if (a.empty() || b.empty()) {
+            return {};
+        }
+        Mag out(a.size() + b.size(), 0U);
+        // schoolbook, a row of b per limb of a
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            std::uint64_t carry = 0;
+            for (std::size_t j = 0; j < b.size(); ++j) {
+                carry += std::uint64_t(a[i]) * b[j] + out[i + j];
+                out[i + j] = std::uint32_t(carry & 0xffffffffU);
+                carry >>= 32;
+            }
+            out[i + b.size()] = std::uint32_t(carry);
+        }
+        return out;
+    }
+
+
+    // Shifts and division -------------------------------------------------------------------------
+
+    /// a 2^k.
+    static Mag mag_shl(const Mag &a, std::int64_t k) {
+        if (a.empty()) {
+            return {};
+        }
+        const std::size_t limbs = std::size_t(k / 32);
+        const int bits = int(k % 32);
+        Mag out(a.size() + limbs + 1, 0U);
+        // each limb shifted across two limbs of the result
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            const std::uint64_t v = std::uint64_t(a[i]) << bits;
+            out[i + limbs] |= std::uint32_t(v & 0xffffffffU);
+            out[i + limbs + 1] |= std::uint32_t(v >> 32);
+        }
+        return out;
+    }
+
+    /// floor(a / 2^k).
+    static Mag mag_shr(const Mag &a, std::int64_t k) {
+        const std::size_t limbs = std::size_t(k / 32);
+        if (limbs >= a.size()) {
+            return {};
+        }
+        const int bits = int(k % 32);
+        Mag out(a.size() - limbs, 0U);
+        for (std::size_t i = 0; i < out.size(); ++i) {
+            std::uint64_t v = a[i + limbs];
+            if (i + limbs + 1 < a.size()) {
+                v |= std::uint64_t(a[i + limbs + 1]) << 32;
+            }
+            out[i] = std::uint32_t((v >> bits) & 0xffffffffU);
+        }
+        while (!out.empty() && out.back() == 0U) {
+            out.pop_back();
+        }
+        return out;
+    }
+
+    /// u = q v + r, Knuth's algorithm D (Hacker's Delight, divmnu); v nonzero.
+    static void mag_divmod(const Mag &u, const Mag &v, Mag &q, Mag &r) {
+        q.clear();
+        r.clear();
+        if (mag_compare(u, v) < 0) {
+            r = u;
+            return;
+        }
+        // one limb: short division
+        if (v.size() == 1) {
+            q.assign(u.size(), 0U);
+            std::uint64_t rest = 0;
+            for (std::size_t i = u.size(); i-- > 0;) {
+                const std::uint64_t cur = (rest << 32) | u[i];
+                q[i] = std::uint32_t(cur / v[0]);
+                rest = cur % v[0];
+            }
+            if (rest != 0) {
+                r.push_back(std::uint32_t(rest));
+            }
+            while (!q.empty() && q.back() == 0U) {
+                q.pop_back();
+            }
+            return;
+        }
+        // normalized: the divisor's top limb has its highest bit set
+        const int s = std::countl_zero(v.back());
+        const Mag vn = aux_shift_limbs(v, s, v.size());
+        Mag un = aux_shift_limbs(u, s, u.size() + 1);
+        const std::size_t n = vn.size(), m = u.size() - n;
+        q.assign(m + 1, 0U);
+        constexpr std::uint64_t kBase = std::uint64_t(1) << 32;
+        for (std::size_t j = m + 1; j-- > 0;) {
+            // the estimate of the quotient digit, corrected at most twice
+            const std::uint64_t top = (std::uint64_t(un[j + n]) << 32) | un[j + n - 1];
+            std::uint64_t qhat = top / vn[n - 1], rhat = top % vn[n - 1];
+            while (qhat >= kBase || qhat * vn[n - 2] > ((rhat << 32) | un[j + n - 2])) {
+                --qhat;
+                rhat += vn[n - 1];
+                if (rhat >= kBase) {
+                    break;
+                }
+            }
+            // multiply and subtract; add back if that went below zero
+            std::int64_t k = 0, t = 0;
+            for (std::size_t i = 0; i < n; ++i) {
+                const std::uint64_t p = qhat * vn[i];
+                t = std::int64_t(un[i + j]) - k - std::int64_t(p & 0xffffffffU);
+                un[i + j] = std::uint32_t(std::uint64_t(t) & 0xffffffffU);
+                k = std::int64_t(p >> 32) - (t >> 32);
+            }
+            t = std::int64_t(un[j + n]) - k;
+            un[j + n] = std::uint32_t(std::uint64_t(t) & 0xffffffffU);
+            q[j] = std::uint32_t(qhat);
+            if (t < 0) {
+                q[j] = q[j] - 1U;
+                std::uint64_t c = 0;
+                for (std::size_t i = 0; i < n; ++i) {
+                    c = std::uint64_t(un[i + j]) + vn[i] + c;
+                    un[i + j] = std::uint32_t(c & 0xffffffffU);
+                    c >>= 32;
+                }
+                un[j + n] = std::uint32_t(un[j + n] + c);
+            }
+        }
+        // the remainder, shifted back
+        r.assign(n, 0U);
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::uint64_t pair =
+                un[i] | (i + 1 < un.size() ? std::uint64_t(un[i + 1]) << 32 : 0U);
+            r[i] = std::uint32_t((pair >> s) & 0xffffffffU);
+        }
+        while (!r.empty() && r.back() == 0U) {
+            r.pop_back();
+        }
+        while (!q.empty() && q.back() == 0U) {
+            q.pop_back();
+        }
+    }
+
+    /// a shifted left by s < 32 bits into size limbs.
+    static Mag aux_shift_limbs(const Mag &a, int s, std::size_t size) {
+        Mag out(size, 0U);
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            const std::uint64_t v = std::uint64_t(a[i]) << s;
+            out[i] |= std::uint32_t(v & 0xffffffffU);
+            if (i + 1 < size) {
+                out[i + 1] |= std::uint32_t(v >> 32);
+            }
+        }
+        return out;
+    }
+};
+
+
+/// A rational in lowest terms with a positive denominator.
+class ExactRational {
+  public:
+    ExactRational() : den_(1) {}
+
+    /// The integer v.
+    explicit ExactRational(std::int64_t v) : num_(v), den_(1) {}
+
+    /// num / den, den nonzero.
+    ExactRational(ExactInt num, ExactInt den) : num_(std::move(num)), den_(std::move(den)) {
+        normalize();
+    }
+
+    /// The number the bits of x denote, inf and NaN included (as if their exponent were finite).
+    static ExactRational from_double(double x) {
+        std::uint64_t bits = 0;
+        std::memcpy(&bits, &x, sizeof bits);
+        const bool negative = (bits >> 63) != 0;
+        const std::int64_t field = std::int64_t((bits >> 52) & 0x7ffU);
+        const std::uint64_t sig = bits & ((std::uint64_t(1) << 52) - 1);
+        // m 2^e: the subnormal branch at the field 0, else the implicit leading one
+        std::uint64_t m = field == 0 ? sig : sig + (std::uint64_t(1) << 52);
+        std::int64_t e = field == 0 ? -1074 : field - 1075;
+        if (m == 0) {
+            return {};
+        }
+        // an odd m: lowest terms against the power of two
+        const int twos = std::countr_zero(m);
+        m >>= twos;
+        e += twos;
+        const ExactInt mi = negative ? -ExactInt(std::int64_t(m)) : ExactInt(std::int64_t(m));
+        return e >= 0 ? aux_raw(mi.shl(e), ExactInt(1)) : aux_raw(mi, ExactInt::pow2(-e));
+    }
+
+    /// 2^k for any integer k.
+    static ExactRational pow2(std::int64_t k) {
+        return k >= 0 ? ExactRational(ExactInt::pow2(k), ExactInt(1))
+                      : ExactRational(ExactInt(1), ExactInt::pow2(-k));
+    }
+
+
+    // Queries -------------------------------------------------------------------------------------
+
+    const ExactInt &num() const { return num_; }
+    const ExactInt &den() const { return den_; }
+    bool is_zero() const { return num_.is_zero(); }
+    int sign() const { return num_.sign(); }
+
+
+    // Arithmetic ----------------------------------------------------------------------------------
+
+    ExactRational operator-() const { return aux_raw(-num_, den_); }
+
+    ExactRational operator+(const ExactRational &b) const {
+        if (b.is_zero()) {
+            return *this;
+        }
+        if (is_zero()) {
+            return b;
+        }
+        // one denominator: the numerators add
+        if (den_ == b.den_) {
+            return {num_ + b.num_, den_};
+        }
+        // two powers of two: the numerators aligned to the larger
+        if (den_.is_power_of_two() && b.den_.is_power_of_two()) {
+            const std::int64_t i = den_.trailing_zeros(), j = b.den_.trailing_zeros();
+            return i > j ? ExactRational(num_ + b.num_.shl(i - j), den_)
+                         : ExactRational(num_.shl(j - i) + b.num_, b.den_);
+        }
+        return {num_ * b.den_ + b.num_ * den_, den_ * b.den_};
+    }
+
+    ExactRational operator-(const ExactRational &b) const { return *this + (-b); }
+
+    ExactRational operator*(const ExactRational &b) const {
+        if (num_.is_zero() || b.num_.is_zero()) {
+            return {};
+        }
+        // two odd numerators over powers of two above 1: lowest terms already
+        if (!den_.is_one() && !b.den_.is_one() && den_.is_power_of_two() &&
+            b.den_.is_power_of_two()) {
+            return aux_raw(num_ * b.num_,
+                           ExactInt::pow2(den_.trailing_zeros() + b.den_.trailing_zeros()));
+        }
+        return {num_ * b.num_, den_ * b.den_};
+    }
+
+    /// The quotient, b nonzero.
+    ExactRational operator/(const ExactRational &b) const { return *this * b.inverse(); }
+
+    /// 1 / *this, nonzero: already in lowest terms.
+    ExactRational inverse() const {
+        return num_.negative() ? aux_raw(-den_, num_.abs()) : aux_raw(den_, num_);
+    }
+
+    /// The largest integer at most *this.
+    ExactInt floor() const {
+        ExactInt q, r;
+        num_.divmod(den_, q, r);
+        return r.negative() ? q - ExactInt(1) : q;
+    }
+
+    /// The least integer at least *this.
+    ExactInt ceil() const {
+        ExactInt q, r;
+        num_.divmod(den_, q, r);
+        return r.sign() > 0 ? q + ExactInt(1) : q;
+    }
+
+    /// The fraction as a double: the numerator (0 if negative) and the denominator from their bits,
+    /// divided.
+    double rat_up() const {
+        const double top = num_.negative() ? 0.0 : num_.nearest_bits();
+        return top / den_.nearest_bits();
+    }
+
+    /// -1, 0 or 1 as a < b, a = b, a > b.
+    static int compare(const ExactRational &a, const ExactRational &b) {
+        if (a.sign() != b.sign()) {
+            return a.sign() < b.sign() ? -1 : 1;
+        }
+        if (a.den_ == b.den_) {
+            return ExactInt::compare(a.num_, b.num_);
+        }
+        return ExactInt::compare(a.num_ * b.den_, b.num_ * a.den_);
+    }
+
+    bool operator==(const ExactRational &b) const { return num_ == b.num_ && den_ == b.den_; }
+    bool operator!=(const ExactRational &b) const { return !(*this == b); }
+    bool operator<(const ExactRational &b) const { return compare(*this, b) < 0; }
+    bool operator<=(const ExactRational &b) const { return compare(*this, b) <= 0; }
+    bool operator>(const ExactRational &b) const { return compare(*this, b) > 0; }
+
+  private:
+    ExactInt num_; ///< the numerator
+    ExactInt den_; ///< the denominator, positive, coprime to the numerator
+
+    /// A fraction already in lowest terms with a positive denominator.
+    static ExactRational aux_raw(ExactInt num, ExactInt den) {
+        ExactRational q;
+        q.num_ = std::move(num);
+        q.den_ = std::move(den);
+        return q;
+    }
+
+    /// Lowest terms with a positive denominator: the factors 2 first, the gcd only if needed.
+    void normalize() {
+        if (den_.negative()) {
+            num_ = -num_;
+            den_ = -den_;
+        }
+        if (num_.is_zero()) {
+            den_ = ExactInt(1);
+            return;
+        }
+        const std::int64_t twos = std::min(num_.trailing_zeros(), den_.trailing_zeros());
+        if (twos > 0) {
+            num_ = num_.shr(twos);
+            den_ = den_.shr(twos);
+        }
+        // a power of two against an odd number, or 1: coprime already
+        if (den_.is_one() || num_.abs().is_one() || den_.is_power_of_two() ||
+            num_.is_power_of_two()) {
+            return;
+        }
+        const ExactInt g = ExactInt::gcd(num_, den_);
+        if (!g.is_one()) {
+            num_ = num_.divided_by(g);
+            den_ = den_.divided_by(g);
+        }
+    }
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

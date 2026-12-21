@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB reads its matrices as they are
@@ -287,6 +287,16 @@ bool priv_polytope_is_bounded(const Polytope &P) {
 }
 
 
+bool priv_polytope_solver_bounded(const Polytope &P) {
+    // 1. vertices are finite in several dimensions; in 1D a bound can be infinite
+    if (P.is_v_rep()) {
+        return P.dim() > 1 || P.V().numel() == 0 || P.V().detach().isinf().max().item() == 0.0;
+    }
+    // 2. a halfspace form by the solver along the axes
+    return priv_solver_bounded(priv_host_h(P.constraints()));
+}
+
+
 // Vertices ----------------------------------------------------------------------------------------
 
 Rows priv_polytope_vertices(const Polytope &P) {
@@ -312,7 +322,7 @@ void priv_require_enclosable(const Polytope &P, const std::string &target) {
         CORA_FAIL(Error::not_supported, std::string("it supports a single polytope, not a batch"));
     }
     // 3. nor has an unbounded set
-    if (priv_is_fullspace(P) || !priv_polytope_is_bounded(P)) {
+    if (priv_is_fullspace(P) || !priv_polytope_solver_bounded(P)) {
         CORA_FAIL(Error::special_error,
                   "Polytope is unbounded and can therefore not be enclosed by " + target + ".");
     }

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   09-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
@@ -48,7 +48,7 @@ Rows aux_vertices(const Polytope &P) {
     if (like.ndim() != 2) {
         CORA_FAIL(Error::not_supported, "it supports a single polytope, not a batch");
     }
-    if (!priv_polytope_is_bounded(P)) {
+    if (!priv_polytope_solver_bounded(P)) {
         CORA_FAIL(Error::special_error, "The vertices of an unbounded polytope are not defined.");
     }
     return priv_polytope_vertices(P);

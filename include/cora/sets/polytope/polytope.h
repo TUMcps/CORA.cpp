@@ -48,8 +48,8 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   08-December-2026
-// Reviewed:      04-December-2026 (Tobias Ladner)
+// Last update:   21-December-2026
+// Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 // CORA: contSet/@polytope/polytope.m
@@ -124,27 +124,27 @@ class Polytope : public ContSet {
         /// The linear programs of the polytope with the lower and upper bounds lb and ub.
         LinearPrograms(const Polytope &P, std::vector<double> lb, std::vector<double> ub);
 
-        /// Whether no point of the set lies in the box (a feasibility program; never without
-        /// rows).
+        /// Whether no point of the set is proved to lie in the box (a Farkas certificate; never
+        /// without rows).
         bool is_empty() const;
 
-        /// The least and the largest value of f'x (two programs that share phase 1); none if no
-        /// point of the set lies in the box.
+        /// Proved bounds of the least and the largest value of f'x (two programs that share phase
+        /// 1), +-Inf where none is proved; none if the set is proved to miss the box.
         std::optional<std::pair<double, double>> range(const std::vector<double> &f) const;
 
-        /// The largest value of f'x and a point that takes it; none if there is no point.
+        /// A bound of the largest value of f'x and a point near the maximizer.
         struct Maximum {
-            /// The optimal value.
+            /// At least the largest value (+Inf where no bound is proved).
             double value;
-            /// The optimal point.
+            /// The maximizer if it holds exactly, else the solver's point (NaN if it has none).
             std::vector<double> x;
         };
 
-        /// The maximum of f' x over the polytope, or nothing if it is empty or unbounded.
+        /// The maximum of f' x over the polytope, or nothing if it is proved empty.
         std::optional<Maximum> maximum(const std::vector<double> &f) const;
 
-        /// The least and the largest value of every coordinate (2 n programs that share phase 1)
-        /// over a set that has a point in the box.
+        /// Proved bounds of the least and the largest value of every coordinate (2 n programs that
+        /// share phase 1), +-Inf where none is proved, NaN if the set is proved empty.
         std::pair<std::vector<double>, std::vector<double>> bounds() const;
 
         /// The center of the largest ball in the set and the box (the

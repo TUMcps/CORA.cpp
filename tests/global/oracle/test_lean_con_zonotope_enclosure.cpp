@@ -7,13 +7,14 @@
 // intersectStrip, reduce and split as enclosures of the oracle's own construction (its split cuts
 // its own interval): the center c matches bit for bit where kept and CORA.cpp's interval lies
 // inside the oracle's. cubMap sums all N^3 terms in closed form: its hull lies inside the oracle's
-// up to a relative 1e-10. None of these is bit-exact, so there is no ORACLE tag; intersectStrip at
-// a given gain, reduce and split at CORA.cpp's interval are, in
-// test_lean_con_zonotope_rescale_split.
+// up to a relative 1e-10. The interval of a set with constraints is the proved bound of
+// linprog_certify, which may lie a few units in the last place outside the oracle's rounded one
+// (four are allowed). None of these is bit-exact, so there is no ORACLE tag; intersectStrip at a
+// given gain, reduce and split at CORA.cpp's interval are, in test_lean_con_zonotope_rescale_split.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper
@@ -29,6 +30,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/interval/interval.h"
 #include "oracle_testing.h"
@@ -36,6 +38,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 using namespace cora;
@@ -47,6 +50,27 @@ namespace oracle = test::oracle;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The interval of CORA.cpp inside the oracle's, each proved bound at most four units in the last
+/// place outside the oracle's rounded bound.
+void aux_check_proved_inside(const Interval &mine, const lean::Interval &theirs) {
+    const std::vector<double> lo = mine.inf().data(), hi = mine.sup().data();
+    const std::vector<double> blo = theirs.inf().gather().data(),
+                              bhi = theirs.sup().gather().data();
+    // the bound moved four units in the last place outward
+    const auto widen = [](double x, double to) {
+        for (int k = 0; k < 4; ++k) {
+            x = std::nextafter(x, to);
+        }
+        return x;
+    };
+    const double inf = std::numeric_limits<double>::infinity();
+    bool ok = lo.size() == blo.size();
+    for (std::size_t i = 0; ok && i < lo.size(); ++i) {
+        ok = widen(blo[i], -inf) <= lo[i] && hi[i] <= widen(bhi[i], inf);
+    }
+    test::check(ok, oracle::op_name() + ": inside the oracle's interval (four ulp)");
+}
 
 /// The result of an operation that builds another form of the set: its center agrees and its
 /// interval lies in the oracle's interval.
@@ -115,12 +139,12 @@ int main() {
     oracle::run("conZonotope.interval", [](oracle::Random &rnd) {
         const ConZonotope a = rnd.con_zonotope(3, 5, 2);
         // interval hull and bounds
-        oracle::check_inside(a.interval(), lean::ConZonotope(a).interval());
+        aux_check_proved_inside(a.interval(), lean::ConZonotope(a).interval());
     });
     // reduce, quadMap and split build another form of the set: CORALean's layout of the new factors
     oracle::run("conZonotope.reduce", [](oracle::Random &rnd) {
         const ConZonotope a = rnd.con_zonotope(2, 8, 2);
-        oracle::check_inside(a.reduce(2).interval(), lean::ConZonotope(a).reduce(2).interval());
+        aux_check_proved_inside(a.reduce(2).interval(), lean::ConZonotope(a).reduce(2).interval());
     });
     oracle::run("conZonotope.quadMap", [](oracle::Random &rnd) {
         const ConZonotope a = rnd.con_zonotope(2, 3, 0);

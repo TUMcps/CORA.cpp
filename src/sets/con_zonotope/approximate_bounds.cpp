@@ -4,9 +4,10 @@
 //
 // The sets of the batch are given by their parts; q >= m, the factors without generators are
 // padded. Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter
-// times, and the interval follows from them; "exact" solves a linear program per bound on the host.
+// times, and the interval follows from them; "exact" solves a linear program per bound on the host
+// and keeps what an exact check proves of it (linprog_certify; +-Inf where no bound is proved).
 // The first num_union_const rows of A x <= b are a union: the bounds are the least and the largest
-// of the bounds of each of these rows with the other rows. A member without a point has NaN bounds
+// of the bounds of each of these rows with the other rows. A member proved empty has NaN bounds
 // (0 for bl and bu). Any batch shape works, the result has it too. The union rows are treated
 // differently from the MATLAB implementation (docs/cora-differences.md).
 //
@@ -47,12 +48,13 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
 // CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
 // CORALean: ContSet/ConZonotope/Float/Operations/FourierMotzkinBounds.lean
+// CORALean: Global/LinProg/Certify/Theorems/CertifySound.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -73,6 +75,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -114,7 +117,38 @@ LinProg aux_member_program(const Tensor &A, const Tensor &b, int64_t i) {
     return Polytope::LinearPrograms(Polytope(Ai, bi), lb, ub).program();
 }
 
-/// The bounds by a linear program per bound, for every member of the batch.
+/// The costs of the member's programs: each row of G and its negation, then e_j and -e_j of
+/// every factor.
+std::vector<std::vector<double>> aux_member_costs(const std::vector<double> &host_G, int64_t i,
+                                                  int64_t n, int64_t q) {
+    std::vector<std::vector<double>> costs;
+    for (int64_t j = 0; j < n; ++j) {
+        const auto row = host_G.begin() + (i * n + j) * q;
+        std::vector<double> f(row, row + q);
+        costs.push_back(f);
+        for (double &x : f) {
+            x = -x;
+        }
+        costs.push_back(f);
+    }
+    for (int64_t j = 0; j < q; ++j) {
+        std::vector<double> f(std::size_t(q), 0.0);
+        f[std::size_t(j)] = 1.0;
+        costs.push_back(f);
+        f[std::size_t(j)] = -1.0;
+        costs.push_back(f);
+    }
+    return costs;
+}
+
+/// The proved least value of the cost k (-Inf where none is proved) and the proved largest value
+/// of the cost k + 1 negated (+Inf where none is).
+std::pair<double, double> aux_ends(const std::vector<LinProgCertificate> &qs, std::size_t k) {
+    return {qs[k].lower.value_or(-kInf), qs[k + 1].lower ? -*qs[k + 1].lower : kInf};
+}
+
+/// The bounds by a linear program per bound, each checked (linprog_certify), for every member of
+/// the batch; NaN for a member proved empty.
 Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                  const Tensor &dr) {
     const int64_t B = c.shape()[0], n = c.shape()[1], q = A.shape()[2];
@@ -122,42 +156,21 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
     std::vector<double> l(std::size_t(B * n), kNaN), u(std::size_t(B * n), kNaN),
         bl(std::size_t(B * q), kNaN), bu(std::size_t(B * q), kNaN);
     for (int64_t i = 0; i < B; ++i) {
-        LinProg lp = aux_member_program(A, b, i);
-        const auto minimum = [&](const std::vector<double> &f, double &value) {
-            lp.f = f;
-            const LinProgResult r = linprog(lp);
-            value = r.fval;
-            return r.status == LinProgResult::Status::optimal;
-        };
-        // the interval of the coordinates, then the factor bounds; the first failure ends it
-        bool feasible = true;
-        for (int64_t j = 0; j < n && feasible; ++j) {
-            const auto row = host_G.begin() + (i * n + j) * q;
-            std::vector<double> f(row, row + q);
-            double lo = 0, hi = 0;
-            // the minimum of the row, then of its negation (the maximum)
-            feasible = minimum(f, lo);
-            for (double &x : f) {
-                x = -x;
-            }
-            feasible = feasible && minimum(f, hi);
-            if (feasible) {
-                l[i * n + j] = host_c[i * n + j] + lo;
-                u[i * n + j] = host_c[i * n + j] - hi;
-            }
+        // the programs of the coordinates, then of the factors, sharing phase 1
+        const std::vector<std::vector<double>> costs = aux_member_costs(host_G, i, n, q);
+        const std::vector<LinProgCertificate> qs =
+            costs.empty() ? std::vector<LinProgCertificate>{}
+                          : linprog_certify(aux_member_program(A, b, i), costs);
+        if (qs.empty() || qs.front().empty) {
+            continue;
         }
-        // the same for the bounds of each factor
-        for (int64_t j = 0; j < q && feasible; ++j) {
-            std::vector<double> f(std::size_t(q), 0.0);
-            f[j] = 1.0;
-            double lo = 0, hi = 0;
-            feasible = minimum(f, lo);
-            f[j] = -1.0;
-            feasible = feasible && minimum(f, hi);
-            if (feasible) {
-                bl[i * q + j] = lo;
-                bu[i * q + j] = -hi;
-            }
+        for (int64_t j = 0; j < n; ++j) {
+            const auto [lo, hi] = aux_ends(qs, std::size_t(2 * j));
+            l[i * n + j] = host_c[i * n + j] + lo;
+            u[i * n + j] = host_c[i * n + j] + hi;
+        }
+        for (int64_t j = 0; j < q; ++j) {
+            std::tie(bl[i * q + j], bu[i * q + j]) = aux_ends(qs, std::size_t(2 * (n + j)));
         }
     }
     const Tensor lt = Tensor::like(c, l, {B, n, 1}), ut = Tensor::like(c, u, {B, n, 1});

@@ -1,17 +1,18 @@
 // test_lean_con_zonotope_rescale_ranges - the ranges of the factors of rescale against CORALean
 //
-// Both methods of ConZonotope::rescale end to end, bit for bit at nearest: "exact" takes the
-// ranges of the factors from the linear programs of the factor polytope, which go to CORALean's
-// linprogFloat (op global.linprog, the emptiness program and the unit costs); "iter" takes them
-// from CORA.cpp's Gauss-Jordan elimination with full pivoting and one pass of interval arithmetic,
-// which go to CORALean's ConZonotope.ksiIterativeFloat (op conZonotope.ksiIterative). The set is
-// then rescaled at those ranges by ConZonotope.rescale (op conZonotope.rescale), on the permuted
-// factors and the eliminated constraints for "iter". Sets with identity blocks and dense
-// constraints, ones whose ranges are narrowed and an empty one (both raise).
+// Both methods of ConZonotope::rescale end to end, bit for bit at nearest: "exact" takes the ranges
+// of the factors from the certified programs of the factor polytope, which go to CORALean's
+// LinProg.certify (op global.linprog with certify: emptiness by Farkas, the proved bounds of the
+// unit costs, infinite where none is proved); "iter" takes them from CORA.cpp's Gauss-Jordan
+// elimination with full pivoting and one pass of interval arithmetic, which go to CORALean's
+// ConZonotope.ksiIterativeFloat (op conZonotope.ksiIterative). The set is then rescaled at those
+// ranges by ConZonotope.rescale (op conZonotope.rescale), on the permuted factors and the
+// eliminated constraints for "iter". Sets with identity blocks and dense constraints, ones whose
+// ranges are narrowed and an empty one (both raise).
 
 // Authors:       Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // ORACLE: contSet/@conZonotope/private/priv_ksi_optimizer.m
@@ -115,8 +116,8 @@ bool aux_same(const ConZonotope &cz, const cora::lean::ConZonotope &lz) {
            aux_same(cz.A().data(), o.A().data()) && aux_same(cz.b().data(), o.b().data());
 }
 
-/// The oracle's emptiness and ranges of the factors: the program of the factor polytope with no
-/// cost, then e_j and -e_j for every factor.
+/// The oracle's emptiness and ranges of the factors, certified: the program of the factor polytope
+/// with no cost, then e_j and -e_j for every factor.
 struct Ranges {
     bool empty;
     std::vector<double> lo, hi;
@@ -144,14 +145,18 @@ Ranges aux_lp_ranges(const LinProg &lp) {
         .set("beq", aux_scalars(lp.beq))
         .set("lb", aux_scalars(lp.lb))
         .set("ub", aux_scalars(lp.ub))
-        .set("costs", std::move(costs));
+        .set("costs", std::move(costs))
+        .set("certify", true);
     const Json reply = cora::lean::call(request);
-    // empty unless the first is optimal; the ranges are the values of the unit costs
+    // empty if proved so; the ranges are the proved bounds of the unit costs, else infinite
     const Json &r = reply.at("results");
-    Ranges out{r[0].at("status").text != "optimal", {}, {}};
+    const double inf = std::numeric_limits<double>::infinity();
+    Ranges out{r[0].at("empty").boolean, {}, {}};
     for (int j = 0; j < lp.n; ++j) {
-        out.lo.push_back(aux_read(r[1 + 2 * std::size_t(j)].at("fval")));
-        out.hi.push_back(-aux_read(r[2 + 2 * std::size_t(j)].at("fval")));
+        const Json &low = r[1 + 2 * std::size_t(j)].at("lower");
+        const Json &high = r[2 + 2 * std::size_t(j)].at("lower");
+        out.lo.push_back(low.is_null() ? -inf : aux_read(low));
+        out.hi.push_back(high.is_null() ? inf : -aux_read(high));
     }
     return out;
 }

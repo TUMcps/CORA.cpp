@@ -27,6 +27,9 @@
   "coracpp/expr/substitute": {
    "description": "Expression with every variable replaced by an expression (the composition of the flows and resets of a parallel hybrid automaton)"
   },
+  "coracpp/global/exact_rational": {
+   "description": "Integers and rationals of any size, for the exact checks of linprog_certify"
+  },
   "coracpp/global/exact_time": {
    "description": "A time that is a sum of doubles, kept exactly (the adaptive algorithms compare the time left with a step size exactly)"
   },
@@ -50,6 +53,9 @@
    "cora": [
     "global/functions/matlab/converter/CORAlinprog.m"
    ]
+  },
+  "coracpp/global/linprog_certify": {
+   "description": "The exact check of the solver's answers (CORALean's LinProg.certify): proved bounds by weak duality, exactly feasible points and Farkas certificates of emptiness"
   },
   "coracpp/global/sparse_matrix": {
    "description": "Sparse matrix of doubles: products rounded from the last entry, bound of the quadratic form, transpose, column augmentation"

@@ -4,6 +4,8 @@
 //           lean::PolytopePrograms r = lean::polytope_programs(P, directions);
 //           lean::HullPrograms h = lean::hull_programs(points, queries);
 //           lean::BoxPrograms b = lean::box_programs(P, lb, ub, costs);
+//           lean::CertifiedPrograms rc = lean::polytope_programs_certified(P, directions);
+//           lean::CertifiedBoxPrograms bc = lean::box_programs_certified(P, lb, ub, costs);
 //
 // Inputs:
 //           P - the halfspace polytope {A x <= b, Ae x = be} (rows of n numbers)
@@ -18,12 +20,15 @@
 //           r - the supports, emptiness, boundedness, box and Chebyshev center
 //           h - the memberships and the extreme points
 //           b - the emptiness, ranges, maxima, bounds and Chebyshev center
+//           rc - the supports, emptiness, boundedness and box an exact check proves
+//           hc - the memberships proved by weights that hold exactly, and the extreme points
+//           bc - the emptiness, ranges, maxima and bounds an exact check proves
 //
 // See also: lean/request.h, lean/linprog.h, sets/polytope/private/priv.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -39,6 +44,7 @@
 #include <vector>
 
 namespace cora::lean {
+// Data and solver answers -------------------------------------------------------------------------
 
 /// A polytope in halfspace form on the host: n coordinates, the rows A x <= b and Ae x = be.
 struct HalfspaceData {
@@ -107,6 +113,43 @@ struct BoxPrograms {
     std::optional<std::vector<double>> chebyshev;
 };
 
+
+// The checked answers -----------------------------------------------------------------------------
+
+/// Bounds of a linear function over a set that an exact check proves; none where unproved.
+struct CertifiedBounds {
+    /// At most the least value.
+    std::optional<double> lower;
+    /// At least the largest value.
+    std::optional<double> upper;
+};
+
+/// The answers of `polytope.programs` with `certify` (LinProg.certify).
+struct CertifiedPrograms {
+    /// The bounds along the directions.
+    std::vector<CertifiedBounds> supports;
+    /// True by a Farkas certificate, false by a point that holds exactly, none where neither.
+    std::optional<bool> is_empty;
+    /// Whether both ends of every coordinate have a proved bound.
+    bool is_bounded = false;
+    /// The proved bounds of every coordinate.
+    std::vector<CertifiedBounds> box;
+};
+
+/// The answers of `polytope.boxPrograms` with `certify` (LinProg.certify).
+struct CertifiedBoxPrograms {
+    /// True by a Farkas certificate, false by a point that holds exactly, none where neither.
+    std::optional<bool> empty;
+    /// Per cost the proved bounds of its least and its largest value.
+    std::vector<CertifiedBounds> ranges;
+    /// Per cost a proved bound of its largest value.
+    std::vector<std::optional<double>> maximum_values;
+    /// Per cost the maximizer if it holds exactly.
+    std::vector<std::optional<std::vector<double>>> maximum_points;
+    /// The proved bounds of every coordinate.
+    std::vector<CertifiedBounds> bounds;
+};
+
 /// The programs of `priv_linear_programs.cpp` over P: the supports along the directions, emptiness,
 /// boundedness, the box and the Chebyshev center.
 PolytopePrograms polytope_programs(const HalfspaceData &P,
@@ -120,6 +163,16 @@ HullPrograms hull_programs(const std::vector<std::vector<double>> &points,
 BoxPrograms box_programs(const HalfspaceData &P, const std::vector<double> &lb,
                          const std::vector<double> &ub,
                          const std::vector<std::vector<double>> &costs);
+
+/// The programs over P with the solver's answers checked: the supports along the directions,
+/// emptiness, boundedness and the box.
+CertifiedPrograms polytope_programs_certified(const HalfspaceData &P,
+                                              const std::vector<std::vector<double>> &directions);
+
+/// The programs of `Polytope::linear_programs(lb, ub)` for the costs, the answers checked.
+CertifiedBoxPrograms box_programs_certified(const HalfspaceData &P, const std::vector<double> &lb,
+                                            const std::vector<double> &ub,
+                                            const std::vector<std::vector<double>> &costs);
 
 } // namespace cora::lean
 

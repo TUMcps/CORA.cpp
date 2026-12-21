@@ -6,12 +6,13 @@
 // Syntax:
 //           LinProgResult r = linprog(lp);
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
+//           std::vector<LinProgCertificate> qs = linprog_certify(lp, {f1, f2});
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp: coracpp/global/linprog
@@ -21,6 +22,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <limits>
+#include <optional>
 #include <vector>
 
 namespace cora {
@@ -69,6 +71,28 @@ LinProgResult linprog(const LinProg &lp);
 /// simplex method run) once, which the costs share.
 std::vector<LinProgResult> linprog_costs(const LinProg &lp,
                                          const std::vector<std::vector<double>> &costs);
+
+/// What an exact check proves of the solver's answer to one cost; each part is absent (false)
+/// where the check fails. The values hold of the program in exact arithmetic, whatever the solver
+/// answered.
+struct LinProgCertificate {
+    /// At most the cost of every feasible point.
+    std::optional<double> lower;
+    /// At least the cost of the feasible point `point`.
+    std::optional<double> upper;
+    /// A point that meets every row and bound exactly (the solver's minimizer).
+    std::optional<std::vector<double>> point;
+    /// The program has no feasible point (a Farkas certificate).
+    bool empty = false;
+    /// The solver's answer that was checked.
+    LinProgResult solved;
+};
+
+/// linprog_costs(lp, costs) with each answer checked in exact arithmetic: per cost a lower bound
+/// of the cost, an exactly feasible point with an upper bound of its cost, and emptiness, each kept
+/// only where the check proves it.
+std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
+                                                const std::vector<std::vector<double>> &costs);
 
 } // namespace cora
 

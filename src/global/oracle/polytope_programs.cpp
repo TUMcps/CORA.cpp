@@ -2,9 +2,9 @@
 //
 // See also: lean/polytope_programs.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       16-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
@@ -47,6 +47,31 @@ SupportAnswer aux_support(const Json &j) {
     return s;
 }
 
+/// A certified value of the reply: none for null.
+std::optional<double> aux_certified(const Json &j) {
+    if (j.is_null()) {
+        return std::nullopt;
+    }
+    return read_scalar(j);
+}
+
+/// A certified Boolean of the reply: none for null.
+std::optional<bool> aux_certified_bool(const Json &j) {
+    if (j.is_null()) {
+        return std::nullopt;
+    }
+    return j.boolean;
+}
+
+/// The certified bounds of every coordinate of the reply's `lower` and `upper` lists.
+std::vector<CertifiedBounds> aux_certified_box(const Json &j) {
+    std::vector<CertifiedBounds> out;
+    for (std::size_t i = 0; i < j.at("lower").size(); ++i) {
+        out.push_back({aux_certified(j.at("lower")[i]), aux_certified(j.at("upper")[i])});
+    }
+    return out;
+}
+
 /// A list of doubles of the reply that is null for none.
 std::optional<std::vector<double>> aux_optional_list(const Json &j) {
     if (j.is_null()) {
@@ -55,16 +80,42 @@ std::optional<std::vector<double>> aux_optional_list(const Json &j) {
     return read_scalars(j);
 }
 
+/// The request of `polytope.programs`, with `certify` if checked.
+Reply aux_ask_programs(const HalfspaceData &P, const std::vector<std::vector<double>> &directions,
+                       bool certify) {
+    std::vector<Operand> operands = {{"P", Wire(aux_polytope(P), "")},
+                                     {"directions", Wire(wire_rows(directions), "")}};
+    if (certify) {
+        operands.push_back({"certify", Wire(true)});
+    }
+    return ask("polytope.programs", operands);
+}
+
+/// The request of `polytope.boxPrograms`, with `certify` if checked.
+Reply aux_ask_box(const HalfspaceData &P, const std::vector<double> &lb,
+                  const std::vector<double> &ub, const std::vector<std::vector<double>> &costs,
+                  bool certify) {
+    std::vector<Operand> operands = {{"P", Wire(aux_polytope(P), "")},
+                                     {"lb", Wire(wire_scalars(lb), "")},
+                                     {"ub", Wire(wire_scalars(ub), "")},
+                                     {"costs", Wire(wire_rows(costs), "")}};
+    if (certify) {
+        operands.push_back({"certify", Wire(true)});
+    }
+    return ask("polytope.boxPrograms", operands);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+// Solver answers ----------------------------------------------------------------------------------
+
 PolytopePrograms polytope_programs(const HalfspaceData &P,
                                    const std::vector<std::vector<double>> &directions) {
     // 1. the polytope and the directions
-    const Reply r = ask("polytope.programs", {{"P", Wire(aux_polytope(P), "")},
-                                              {"directions", Wire(wire_rows(directions), "")}});
+    const Reply r = aux_ask_programs(P, directions, false);
     // 2. the answers
     PolytopePrograms out;
     const Json supports = r.get<Json>("supports");
@@ -103,10 +154,7 @@ BoxPrograms box_programs(const HalfspaceData &P, const std::vector<double> &lb,
                          const std::vector<double> &ub,
                          const std::vector<std::vector<double>> &costs) {
     // 1. the polytope, the box and the costs
-    const Reply r = ask("polytope.boxPrograms", {{"P", Wire(aux_polytope(P), "")},
-                                                 {"lb", Wire(wire_scalars(lb), "")},
-                                                 {"ub", Wire(wire_scalars(ub), "")},
-                                                 {"costs", Wire(wire_rows(costs), "")}});
+    const Reply r = aux_ask_box(P, lb, ub, costs, false);
     // 2. the answers
     BoxPrograms out;
     out.empty = r.get<bool>("empty");
@@ -130,6 +178,44 @@ BoxPrograms box_programs(const HalfspaceData &P, const std::vector<double> &lb,
     const Json bounds = r.get<Json>("bounds");
     out.bounds = {read_scalars(bounds.at("lower")), read_scalars(bounds.at("upper"))};
     out.chebyshev = aux_optional_list(r.get<Json>("chebyshev"));
+    return out;
+}
+
+
+// The checked answers -----------------------------------------------------------------------------
+
+CertifiedPrograms polytope_programs_certified(const HalfspaceData &P,
+                                              const std::vector<std::vector<double>> &directions) {
+    // 1. the polytope and the directions, the answers checked
+    const Reply r = aux_ask_programs(P, directions, true);
+    // 2. the answers
+    CertifiedPrograms out;
+    const Json supports = r.get<Json>("supports");
+    for (std::size_t i = 0; i < supports.size(); ++i) {
+        out.supports.push_back(
+            {aux_certified(supports[i].at("lower")), aux_certified(supports[i].at("upper"))});
+    }
+    out.is_empty = aux_certified_bool(r.get<Json>("isEmpty"));
+    out.is_bounded = aux_certified_bool(r.get<Json>("isBounded")).value_or(false);
+    out.box = aux_certified_box(r.get<Json>("boxBounds"));
+    return out;
+}
+
+CertifiedBoxPrograms box_programs_certified(const HalfspaceData &P, const std::vector<double> &lb,
+                                            const std::vector<double> &ub,
+                                            const std::vector<std::vector<double>> &costs) {
+    // 1. the polytope, the box and the costs, the answers checked
+    const Reply r = aux_ask_box(P, lb, ub, costs, true);
+    // 2. the answers
+    CertifiedBoxPrograms out;
+    out.empty = aux_certified_bool(r.get<Json>("empty"));
+    const Json ranges = r.get<Json>("ranges"), maxima = r.get<Json>("maxima");
+    for (std::size_t i = 0; i < ranges.size(); ++i) {
+        out.ranges.push_back({aux_certified(ranges[i][0]), aux_certified(ranges[i][1])});
+        out.maximum_values.push_back(aux_certified(maxima[i].at("value")));
+        out.maximum_points.push_back(aux_optional_list(maxima[i].at("x")));
+    }
+    out.bounds = aux_certified_box(r.get<Json>("bounds"));
     return out;
 }
 

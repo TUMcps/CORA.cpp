@@ -7,7 +7,8 @@
 // The bound is outer for every multiplier, so a poor or wrong multiplier loosens the interval and
 // never makes it unsound; all zero is the interval enclosure of the zonotope. The form without w
 // takes the multipliers from the dual solutions of the linear programs of every coordinate (the
-// programs only propose), and the interval is empty if a program has no solution. Not a batch.
+// programs only propose; zero where a program has none), and the interval is empty if the set is
+// proved empty (a Farkas certificate, linprog_certify). Not a batch.
 //
 // Syntax:
 //           Interval I = cut.interval_cert();
@@ -23,7 +24,7 @@
 //           passes - number of Fourier-Motzkin passes of the interval that is intersected with it
 //
 // Outputs:
-//           I - an interval that holds the set; empty if a program has no solution
+//           I - an interval that holds the set; empty if the set is proved empty
 //           J - the same interval, for the set without rows from the cut
 //
 // Guarantee: outer
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   13-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the dual solutions of the linear programs of interval are checked by weak duality
@@ -57,7 +58,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -270,19 +270,29 @@ std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host 
     return linprog_costs(aux_program(K, H), costs);
 }
 
-/// The multipliers of each end, in the order of the costs; none if a program has no solution.
-std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
+/// Whether the set is proved empty: a Farkas certificate of its factor program.
+bool aux_proved_empty(const ConZonotope::Cut &K, const Host &H) {
+    return H.h > 0 && linprog_certify(aux_program(K, H), {{}}).front().empty;
+}
+
+/// The multipliers of each end, in the order of the costs, zero where a program has no solution;
+/// none if the set is proved empty.
+std::optional<ConZonotope::Certificate> aux_multipliers(const ConZonotope::Cut &K, const Host &H,
                                                         const std::vector<LinProgResult> &solved) {
     ConZonotope::Certificate w;
+    const ConZonotope::CertWeights zero{std::vector<double>(std::size_t(H.m), 0.0),
+                                        std::vector<double>(std::size_t(H.p), 0.0),
+                                        std::vector<double>(std::size_t(H.p), 0.0)};
     for (int64_t i = 0; i < H.n; ++i) {
         const std::size_t k = std::size_t(2 * i);
         auto up = aux_dual(H, H.h > 0 ? solved[k] : LinProgResult{});
         auto lo = aux_dual(H, H.h > 0 ? solved[k + 1] : LinProgResult{});
-        if (!up || !lo) {
+        // no solution: empty only if proved, else the zero multipliers (the zonotope's bound)
+        if ((!up || !lo) && aux_proved_empty(K, H)) {
             return std::nullopt;
         }
-        w.up.push_back(std::move(*up));
-        w.lo.push_back(std::move(*lo));
+        w.up.push_back(up.value_or(zero));
+        w.lo.push_back(lo.value_or(zero));
     }
     return w;
 }
@@ -357,7 +367,7 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
     // 2. a program per end of each coordinate
     const std::vector<LinProgResult> solved = aux_solve_ends(*this, H);
     // 3. the multipliers of each end
-    return aux_multipliers(H, solved);
+    return aux_multipliers(*this, H, solved);
 }
 
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {

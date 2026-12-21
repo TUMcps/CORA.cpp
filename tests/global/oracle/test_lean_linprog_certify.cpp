@@ -1,0 +1,412 @@
+// test_lean_linprog_certify - the exact check of the solver's answers against CORALean
+//
+// linprog_certify against CORALean's LinProg.certify (op global.linprog with certify, proved by
+// LinProg.certify_sound), bit for bit at nearest: per cost the lower bound, the point, the upper
+// bound of its cost and the emptiness, each absent where unproved. The programs are those of
+// test_lean_linprog: support functions of polytopes (free variables, the residual repaired over the
+// rationals), the bounds of constrained zonotopes, emptiness (a Farkas certificate), Chebyshev
+// centers, one-sided bounds and negative right-hand sides, degenerate vertices, unbounded programs
+// and the programs the solver refuses; P = {3x <= 1, -x <= 0, 0 <= y <= 1}, whose largest x the
+// solver rounds below 1/3; and polytopes whose facets rounding tilts (fixtures 12413-12415), where
+// the repair adds one row or a row per column.
+
+// Authors:       Claude Opus 5.5
+// Written:       21-December-2026
+// Last update:   21-December-2026
+// Reviewed:      ---
+
+// ORACLE: coracpp/global/linprog_certify
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/json.h"
+#include "cora/global/linprog.h"
+#include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/tensor.h"
+#include "oracle_testing.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <exception>
+#include <limits>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+using cora::Json;
+using cora::LinProg;
+using cora::LinProgCertificate;
+namespace oracle = test::oracle;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+constexpr double kInf = std::numeric_limits<double>::infinity();
+
+/// A scalar for the wire: NaN is null, the infinities "inf" and "-inf".
+Json aux_scalar(double x) {
+    if (std::isnan(x)) {
+        return Json();
+    }
+    if (std::isinf(x)) {
+        return Json(x > 0 ? "inf" : "-inf");
+    }
+    return Json(cora::lean::Tensor::encode(x));
+}
+
+/// A list of scalars for the wire.
+Json aux_scalars(const std::vector<double> &v) {
+    Json out = Json::array();
+    for (double x : v) {
+        out.push(aux_scalar(x));
+    }
+    return out;
+}
+
+/// Whether a certified value of the wire (null where unproved) is v, bit for bit.
+bool aux_same(const Json &j, const std::optional<double> &v) {
+    if (j.is_null() || !v) {
+        return j.is_null() && !v;
+    }
+    const double x = cora::lean::Tensor::decode(j.text);
+    return x == *v && std::signbit(x) == std::signbit(*v);
+}
+
+/// Whether a certified point of the wire (null where unproved) is p, entry by entry.
+bool aux_same(const Json &j, const std::optional<std::vector<double>> &p) {
+    if (j.is_null() || !p) {
+        return j.is_null() && !p;
+    }
+    if (j.size() != p->size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < p->size(); ++i) {
+        if (!aux_same(j[i], std::optional<double>((*p)[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/// linprog_certify(lp, costs) against the oracle: both raise, or every certificate is the same.
+void aux_compare(const std::string &what, const LinProg &lp,
+                 const std::vector<std::vector<double>> &costs) {
+    // CORA.cpp's certificates, or its error
+    std::vector<LinProgCertificate> qs;
+    bool raised = false;
+    try {
+        qs = cora::linprog_certify(lp, costs);
+    } catch (const std::exception &) {
+        raised = true;
+    }
+    // the oracle's
+    Json request = Json::object();
+    Json cs = Json::array();
+    for (const std::vector<double> &c : costs) {
+        cs.push(aux_scalars(c));
+    }
+    request.set("op", "global.linprog")
+        .set("dtype", cora::lean::dtype())
+        .set("certify", true)
+        .set("n", lp.n)
+        .set("Aineq", aux_scalars(lp.Aineq))
+        .set("bineq", aux_scalars(lp.bineq))
+        .set("Aeq", aux_scalars(lp.Aeq))
+        .set("beq", aux_scalars(lp.beq))
+        .set("lb", aux_scalars(lp.lb))
+        .set("ub", aux_scalars(lp.ub))
+        .set("costs", std::move(cs));
+    const Json reply = cora::lean::call(request);
+    const bool lean_raised = !reply.at("raised").is_null();
+    test::check(raised == lean_raised, what + ": both raise or neither");
+    if (raised || lean_raised) {
+        return;
+    }
+    // each cost: the bounds, the point, the emptiness
+    const Json &results = reply.at("results");
+    test::check(results.size() == qs.size(), what + ": one certificate per cost");
+    for (std::size_t k = 0; k < qs.size() && k < results.size(); ++k) {
+        const Json &r = results[k];
+        const std::string at = what + ", cost " + std::to_string(k);
+        test::check(aux_same(r.at("lower"), qs[k].lower), at + ": lower bound");
+        test::check(aux_same(r.at("upper"), qs[k].upper), at + ": upper bound");
+        test::check(aux_same(r.at("x"), qs[k].point), at + ": point");
+        test::check(r.at("empty").boolean == qs[k].empty, at + ": emptiness");
+    }
+}
+
+/// n numbers of the standard normal distribution.
+std::vector<double> aux_normal(oracle::Random &rnd, int n) {
+    std::vector<double> v(n);
+    for (double &x : v) {
+        x = rnd.scalar();
+    }
+    return v;
+}
+
+/// The product of the rows (r, n) of A with x.
+std::vector<double> aux_times(const std::vector<double> &A, const std::vector<double> &x) {
+    const std::size_t n = x.size(), r = n == 0 ? 0 : A.size() / n;
+    std::vector<double> b(r, 0.0);
+    for (std::size_t i = 0; i < r; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
+            b[i] += A[i * n + j] * x[j];
+        }
+    }
+    return b;
+}
+
+/// The costs of a support function in each direction and its negation, the unit vectors, none.
+std::vector<std::vector<double>> aux_directions(oracle::Random &rnd, int n, int count) {
+    std::vector<std::vector<double>> costs;
+    for (int k = 0; k < count; ++k) {
+        std::vector<double> d = aux_normal(rnd, n);
+        costs.push_back(d);
+        for (double &x : d) {
+            x = -x;
+        }
+        costs.push_back(d);
+    }
+    for (int j = 0; j < n; ++j) {
+        std::vector<double> e(n, 0.0);
+        e[j] = 1.0;
+        costs.push_back(e);
+        e[j] = -1.0;
+        costs.push_back(e);
+    }
+    costs.emplace_back();
+    return costs;
+}
+
+/// A polytope A x <= b around a random center c: m random normals at random distances.
+LinProg aux_polytope(oracle::Random &rnd, int n, int m) {
+    LinProg lp;
+    lp.n = n;
+    lp.Aineq = aux_normal(rnd, n * m);
+    const std::vector<double> c = aux_normal(rnd, n);
+    lp.bineq = aux_times(lp.Aineq, c);
+    for (double &b : lp.bineq) {
+        b += rnd.uniform(0.2, 2.0);
+    }
+    return lp;
+}
+
+/// Polytopes with free variables, with an equality and without.
+void aux_polytopes(oracle::Random &rnd) {
+    for (int n : {2, 3, 5}) {
+        for (int m : {n + 1, 3 * n}) {
+            LinProg lp = aux_polytope(rnd, n, m);
+            aux_compare("polytope n = " + std::to_string(n) + ", m = " + std::to_string(m), lp,
+                        aux_directions(rnd, n, 3));
+            const std::vector<double> a = aux_normal(rnd, n);
+            lp.Aeq = a;
+            lp.beq = {aux_times(a, aux_normal(rnd, n))[0] * 0.01};
+            aux_compare("polytope with an equality, n = " + std::to_string(n), lp,
+                        aux_directions(rnd, n, 2));
+        }
+    }
+}
+
+/// The factors of constrained zonotopes in [-1, 1] under p equalities, and an infeasible one.
+void aux_con_zonotopes(oracle::Random &rnd) {
+    for (int h : {3, 6, 10}) {
+        for (int p : {1, 2}) {
+            LinProg lp;
+            lp.n = h;
+            lp.Aeq = aux_normal(rnd, p * h);
+            std::vector<double> beta(h);
+            for (double &x : beta) {
+                x = rnd.uniform(-0.5, 0.5);
+            }
+            lp.beq = aux_times(lp.Aeq, beta);
+            lp.lb.assign(h, -1.0);
+            lp.ub.assign(h, 1.0);
+            const std::string at = "conZonotope h = " + std::to_string(h);
+            aux_compare(at, lp, aux_directions(rnd, h, 2));
+            for (double &b : lp.beq) {
+                b = 10.0 * h;
+            }
+            aux_compare(at + ", infeasible", lp, aux_directions(rnd, h, 1));
+        }
+    }
+}
+
+/// Empty programs: opposite halfspaces, and a row 0 <= -1.
+void aux_empty(oracle::Random &rnd) {
+    LinProg lp = aux_polytope(rnd, 3, 6);
+    aux_compare("emptiness, feasible", lp, {{}});
+    const std::vector<double> a = aux_normal(rnd, 3);
+    for (double s : {1.0, -1.0}) {
+        for (double x : a) {
+            lp.Aineq.push_back(s * x);
+        }
+        lp.bineq.push_back(-1.0);
+    }
+    aux_compare("emptiness, infeasible", lp, {{}, {1.0, 0.0, 0.0}});
+    LinProg zero;
+    zero.n = 2;
+    zero.Aineq = {0.0, 0.0, 1.0, 1.0};
+    zero.bineq = {-1.0, 1.0};
+    aux_compare("emptiness, a row 0 <= -1", zero, {{1.0, 0.0}});
+}
+
+/// A Chebyshev center: the radius a nonnegative variable of its own.
+void aux_chebyshev(oracle::Random &rnd) {
+    const int n = 3, m = 7;
+    const LinProg P = aux_polytope(rnd, n, m);
+    LinProg lp;
+    lp.n = n + 1;
+    for (int i = 0; i < m; ++i) {
+        double norm = 0;
+        for (int j = 0; j < n; ++j) {
+            lp.Aineq.push_back(P.Aineq[i * n + j]);
+            norm += P.Aineq[i * n + j] * P.Aineq[i * n + j];
+        }
+        lp.Aineq.push_back(std::sqrt(norm));
+    }
+    lp.bineq = P.bineq;
+    lp.lb.assign(n + 1, -kInf);
+    lp.lb[n] = 0.0;
+    lp.ub.assign(n + 1, kInf);
+    std::vector<double> f(n + 1, 0.0);
+    f[n] = -1.0;
+    aux_compare("Chebyshev center", lp, {f});
+}
+
+/// One-sided and two-sided bounds, negative right-hand sides, a degenerate vertex.
+void aux_bounds(oracle::Random &rnd) {
+    LinProg lp = aux_polytope(rnd, 4, 6);
+    lp.lb = {-kInf, 0.5, -2.0, -kInf};
+    lp.ub = {1.0, kInf, 3.0, kInf};
+    for (double &b : lp.bineq) {
+        b -= 1.5;
+    }
+    aux_compare("mixed bounds", lp, aux_directions(rnd, 4, 3));
+    lp.Aeq = aux_normal(rnd, 4);
+    lp.beq = {-0.25};
+    aux_compare("mixed bounds with an equality", lp, aux_directions(rnd, 4, 2));
+    // many rows through the origin: ties in the ratio test
+    LinProg deg;
+    deg.n = 3;
+    deg.Aineq = aux_normal(rnd, 3 * 12);
+    deg.bineq.assign(12, 0.0);
+    deg.lb.assign(3, -1.0);
+    deg.ub.assign(3, 1.0);
+    aux_compare("degenerate vertex", deg, aux_directions(rnd, 3, 3));
+}
+
+/// Unbounded programs, none without constraints, and the refused ones.
+void aux_special() {
+    LinProg lp;
+    lp.n = 2;
+    lp.Aineq = {1.0, 0.0};
+    lp.bineq = {1.0};
+    aux_compare("unbounded", lp, {{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}});
+    LinProg free;
+    free.n = 2;
+    aux_compare("no constraint", free, {{0.0, 0.0}, {1.0, 0.0}, {}});
+    LinProg crossed;
+    crossed.n = 2;
+    crossed.lb = {0.0, 1.0};
+    crossed.ub = {1.0, 0.5};
+    aux_compare("crossed bounds", crossed, {{1.0, 1.0}});
+    LinProg none;
+    aux_compare("no variable", none, {{}});
+}
+
+/// The box programs of a polygon and a polytope of a zonotope (test_plot_cont_set) whose facets
+/// rounding tilts, and of a tilted cube: the repair adds the facets the solver's basis leaves out.
+void aux_tilted() {
+    // the polygon: 8 rows of 2 coordinates
+    LinProg polygon;
+    polygon.n = 2;
+    polygon.Aineq = {-0x1.0000000000000p+0,  -0x1.2fda06041b922p-57,
+                     0x1.371ef127922a9p-58,  -0x1.0000000000000p+0,
+                     0x1.c9f25c5bfedd8p-2,   -0x1.c9f25c5bfedd8p-1,
+                     0x1.8fce095e0c6d4p-1,   -0x1.3fd8077e70577p-1,
+                     0x1.0000000000000p+0,   0x0.0p+0,
+                     -0x1.1c825cd82bdd4p-57, 0x1.0000000000000p+0,
+                     -0x1.c9f25c5bfeddbp-2,  0x1.c9f25c5bfeddap-1,
+                     -0x1.8fce095e0c6d5p-1,  0x1.3fd8077e70577p-1};
+    polygon.bineq = {0x1.3333333333333p-1, -0x1.ffffffffffffcp-2, 0x1.6e5b7d16657e9p-3,
+                     0x1.efc20b9d94878p-1, 0x1.4ccccccccccccp+1,  0x1.c000000000000p+1,
+                     0x1.6e5b7d16657e1p+1, 0x1.e7c30b6d9e855p+0};
+    // the polytope: 12 rows of 3 coordinates
+    LinProg polytope;
+    polytope.n = 3;
+    polytope.Aineq = {
+        0x1.6aa29a421b3cdp-1,  0x1.60d58f2b901f8p-1,  -0x1.39a162d163aa4p-3, 0x1.7d938fade63f3p-1,
+        -0x1.a9f21d68d1644p-4, -0x1.513501f2fb1a1p-1, 0x1.ef1c5a39dd485p-1,  -0x1.fd41bbe3bf089p-3,
+        0x1.c4ac353c3807bp-5,  0x1.ca81e9131abf0p-3,  -0x1.7e16ece540f48p-1, -0x1.40f4898d5f85bp-1,
+        0x1.1fcc0e1119bb8p-2,  -0x1.dfa96cc72ae32p-1, 0x1.aa5db6065f02dp-3,  0x1.48d9f11be6871p-5,
+        -0x1.120af397401b4p-3, 0x1.fafaa90b03659p-1,  -0x1.6aa29a421b3cdp-1, -0x1.60d58f2b901f8p-1,
+        0x1.39a162d163aa4p-3,  -0x1.7d938fade63f3p-1, 0x1.a9f21d68d1644p-4,  0x1.513501f2fb1a1p-1,
+        -0x1.ef1c5a39dd485p-1, 0x1.fd41bbe3bf089p-3,  -0x1.c4ac353c3807bp-5, -0x1.ca81e9131abf0p-3,
+        0x1.7e16ece540f48p-1,  0x1.40f4898d5f85bp-1,  -0x1.1fcc0e1119bb8p-2, 0x1.dfa96cc72ae32p-1,
+        -0x1.aa5db6065f02dp-3, -0x1.48d9f11be6871p-5, 0x1.120af397401b4p-3,  -0x1.fafaa90b03659p-1};
+    polytope.bineq = {0x1.fea1281683112p+0, 0x1.82e6967268dd5p-1, 0x1.3abfbd03def54p+1,
+                      0x1.31abf0b7672a0p-2, 0x1.de101d0e2f02dp+0, 0x1.b7d6b27bb787ep+1,
+                      0x1.30cf3f3d19a96p+0, 0x1.e649bf714463ap+0, 0x1.3736649966854p-2,
+                      0x1.2dd9ca81e9131p+1, 0x1.e3ecec09ca8ecp-2, -0x1.35ab1860ac47ap-1};
+    // a tilted cube: no single extra row repairs it, a row per column does (fixture 12415)
+    const double e = 0x1p-57;
+    LinProg cube;
+    cube.n = 3;
+    cube.Aineq = {-1.0, -e,   -e,  1.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+                  0.0,  -1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.0};
+    cube.bineq = {0.6, 1.0, 1.0, 1.0, 1.0, 1.0};
+    // both ends of every coordinate, against the oracle and proved
+    for (const LinProg *lp : {&polygon, &polytope, &cube}) {
+        std::vector<std::vector<double>> costs;
+        for (int j = 0; j < lp->n; ++j) {
+            for (const double s : {1.0, -1.0}) {
+                std::vector<double> f(std::size_t(lp->n), 0.0);
+                f[std::size_t(j)] = s;
+                costs.push_back(f);
+            }
+        }
+        aux_compare("a tilted polytope of " + std::to_string(lp->n) + " coordinates", *lp, costs);
+        const std::vector<LinProgCertificate> qs = cora::linprog_certify(*lp, costs);
+        test::check(std::all_of(qs.begin(), qs.end(), [](const auto &q) { return q.lower; }),
+                    "a tilted polytope: every bound proved");
+    }
+}
+
+/// P = {3x <= 1, -x <= 0, 0 <= y <= 1}: the largest x is 1/3, which no double is.
+void aux_third() {
+    LinProg P;
+    P.n = 2;
+    P.Aineq = {3.0, 0.0, -1.0, 0.0};
+    P.bineq = {1.0, 0.0};
+    P.lb = {-kInf, 0.0};
+    P.ub = {kInf, 1.0};
+    aux_compare("P with the largest x 1/3", P, {{-1.0, 0.0}, {1.0, 0.0}, {0.0, -1.0}});
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    if (!oracle::available()) {
+        return 0;
+    }
+    oracle::run("global.linprog", [](oracle::Random &rnd) {
+        aux_polytopes(rnd);
+        aux_con_zonotopes(rnd);
+        aux_empty(rnd);
+        aux_chebyshev(rnd);
+        aux_bounds(rnd);
+        aux_special();
+        aux_third();
+        aux_tilted();
+    });
+    return test::finish("lean linprog certify");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
