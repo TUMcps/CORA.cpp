@@ -102,7 +102,10 @@ int main() {
 
     // a process that was shut down is started anew
     if (!oracle.empty()) {
+#ifndef _WIN32
+        // the variable as given (the checks above changed it)
         setenv("CORACPP_ORACLE", oracle.c_str(), 1);
+#endif
         check(!lean::call(Json::object().set("op", "ping")).at("ops").items.empty(),
               "the oracle lists its ops");
         lean::shutdown();
