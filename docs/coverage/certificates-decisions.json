@@ -1,23 +1,58 @@
 {
- "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, and optionally the CORALean definitions and theorems); `trivial` is the only way to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind).",
+ "about": "The reviewed decisions of scripts/coverage/certificates.py (#641): `overrides` replace the classification of an operation (status, reason, CORALean definitions and theorems; a `proven` one lists in `flags` the dtype branches, rounding probes and refusals it has checked); `trivial` and an override `trivial` are the only ways to the status trivial; `variants` split an operation by a literal its tests send (an arm by method or kind); `rows` are not certified whatever their operations say.",
  "overrides": {
   "capsule.center": {
    "status": "trivial",
    "reason": "an accessor: `Capsule.center C := C.c` returns the field; `center_mem_toSet_iff` is about the field, not a computation"
   },
+  "capsule.isIntersecting": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Capsule.isDisjoint`; `Float.Capsule.isDisjoint_sound` states what a sound result is",
+   "lean": [
+    "Float.Capsule.isDisjoint"
+   ],
+   "theorems": [
+    "Float.Capsule.isDisjoint_sound"
+   ]
+  },
+  "capsule.lift": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Capsule.reindex`; `Float.Capsule.reindex_exact` states what a sound result is",
+   "lean": [
+    "Float.Capsule.reindex"
+   ],
+   "theorems": [
+    "Float.Capsule.reindex_exact"
+   ]
+  },
+  "capsule.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Capsule.hPolytope`; `Float.Capsule.hPolytope_contains` states what a sound result is",
+   "lean": [
+    "Float.Capsule.hPolytope"
+   ],
+   "theorems": [
+    "Float.Capsule.hPolytope_contains"
+   ]
+  },
   "capsule.supportFunc": {
    "status": "unproven",
    "reason": "`Float.Capsule.boundDotUp` has no theorem"
   },
-  "conPolyZono.ofConZonotope": {
+  "conPolyZono.and": {
    "status": "proven",
-   "reason": "evaluates `ConZonotope.conPolyZono`; `materialise_eq` alone would not say it",
+   "reason": "the handler runs `Float.ConPolyZono.intersection`; `Float.ConPolyZono.intersection_outer` states what a sound result is",
    "lean": [
-    "Float.ConZonotope.conPolyZono"
+    "Float.ConPolyZono.intersection"
    ],
    "theorems": [
-    "Float.ConZonotope.conPolyZono_contains"
+    "Float.ConPolyZono.intersection_outer"
    ]
+  },
+  "conPolyZono.dim": {
+   "status": "trivial",
+   "reason": "an accessor: the dimension of the parsed set",
+   "lean": []
   },
   "conPolyZono.ofPolyZonotope": {
    "status": "proven",
@@ -39,6 +74,131 @@
     "Float.Zonotope.conPolyZono_contains"
    ]
   },
+  "conZonotope.and": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ConZonotope.intersection`; `Float.ConZonotope.intersection_outer` states what a sound result is",
+   "lean": [
+    "Float.ConZonotope.intersection"
+   ],
+   "theorems": [
+    "Float.ConZonotope.intersection_outer"
+   ]
+  },
+  "conZonotope.isIntersecting": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ConZonotope.isDisjointLP`; `Float.ConZonotope.isDisjointLP_sound` states what a sound result is",
+   "lean": [
+    "Float.ConZonotope.isDisjointLP"
+   ],
+   "theorems": [
+    "Float.ConZonotope.isDisjointLP_sound"
+   ]
+  },
+  "conZonotope.lift": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ConZonotope.reindex`; `Float.ConZonotope.reindex_exact` states what a sound result is",
+   "lean": [
+    "Float.ConZonotope.reindex"
+   ],
+   "theorems": [
+    "Float.ConZonotope.reindex_exact"
+   ]
+  },
+  "ellipsoid.lift": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Ellipsoid.reindex`; `Float.Ellipsoid.reindex_exact` states what a sound result is",
+   "lean": [
+    "Float.Ellipsoid.reindex"
+   ],
+   "theorems": [
+    "Float.Ellipsoid.reindex_exact"
+   ]
+  },
+  "ellipsoid.reduce": {
+   "status": "trivial",
+   "reason": "the `Reduce` instance returns the set (`E.materialise`, `Ellipsoid.materialise_eq`): the order is ignored, nothing computed",
+   "lean": []
+  },
+  "emptySet.contains": {
+   "status": "trivial",
+   "reason": "a constant answer about the empty set, nothing computed",
+   "lean": []
+  },
+  "emptySet.isIntersecting": {
+   "status": "trivial",
+   "reason": "a constant answer about the empty set, nothing computed",
+   "lean": []
+  },
+  "emptySet.mtimes": {
+   "status": "trivial",
+   "reason": "prints the empty set of the new dimension, nothing computed",
+   "lean": []
+  },
+  "emptySet.plus": {
+   "status": "trivial",
+   "reason": "prints the empty set, nothing computed",
+   "lean": []
+  },
+  "emptySet.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.HPolytope.emptySet`; `Float.HPolytope.toSet_emptySet` states what a sound result is",
+   "lean": [
+    "Float.HPolytope.emptySet"
+   ],
+   "theorems": [
+    "Float.HPolytope.toSet_emptySet"
+   ]
+  },
+  "emptySet.representsa": {
+   "status": "trivial",
+   "reason": "a constant answer per `type`, nothing computed",
+   "lean": []
+  },
+  "emptySet.supportFunc": {
+   "status": "trivial",
+   "reason": "the constant `-inf`, nothing computed",
+   "lean": []
+  },
+  "fullspace.contains": {
+   "status": "trivial",
+   "reason": "a constant answer about R^n, nothing computed",
+   "lean": []
+  },
+  "fullspace.interval": {
+   "status": "trivial",
+   "reason": "the constant box `[-inf, inf]`, nothing computed",
+   "lean": []
+  },
+  "fullspace.isIntersecting": {
+   "status": "trivial",
+   "reason": "a constant answer about R^n, nothing computed",
+   "lean": []
+  },
+  "fullspace.mtimes": {
+   "status": "trivial",
+   "reason": "prints R^m, nothing computed",
+   "lean": []
+  },
+  "fullspace.plus": {
+   "status": "trivial",
+   "reason": "prints R^n, nothing computed",
+   "lean": []
+  },
+  "fullspace.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.HPolytope.fullspace`; `Float.HPolytope.mem_fullspace` states what a sound result is",
+   "lean": [
+    "Float.HPolytope.fullspace"
+   ],
+   "theorems": [
+    "Float.HPolytope.mem_fullspace"
+   ]
+  },
+  "fullspace.representsa": {
+   "status": "trivial",
+   "reason": "a constant answer per `type`, nothing computed",
+   "lean": []
+  },
   "fullspace.supportFunc": {
    "status": "trivial",
    "reason": "a constant: `inf` (0 for the zero direction), computed inline; the support function of R^n"
@@ -56,19 +216,239 @@
    "status": "unproven",
    "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
   },
+  "interval.and": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.intersection`; `Float.Interval.intersection_exact` states what a sound result is",
+   "lean": [
+    "Float.Interval.intersection"
+   ],
+   "theorems": [
+    "Float.Interval.intersection_exact"
+   ]
+  },
+  "interval.cartProd": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.stackProd`; `Float.Interval.stackProd_exact` states what a sound result is",
+   "lean": [
+    "Float.Interval.stackProd"
+   ],
+   "theorems": [
+    "Float.Interval.stackProd_exact"
+   ]
+  },
+  "interval.cat": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.vertcat`, `Float.Interval.horzcat`; `Float.Interval.vertcat_exact`, `Float.Interval.horzcat_exact` state what a sound result is",
+   "lean": [
+    "Float.Interval.vertcat",
+    "Float.Interval.horzcat"
+   ],
+   "theorems": [
+    "Float.Interval.vertcat_exact",
+    "Float.Interval.horzcat_exact"
+   ]
+  },
+  "interval.contains": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_containsBox`; `Float.step_containsBox_sound` states what a sound result is",
+   "lean": [
+    "Float.step_containsBox"
+   ],
+   "theorems": [
+    "Float.step_containsBox_sound"
+   ]
+  },
+  "interval.enclose": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.linComb`; `Float.Interval.linComb_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.linComb"
+   ],
+   "theorems": [
+    "Float.Interval.linComb_outer"
+   ]
+  },
+  "interval.intervalMatrix": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.ofCenterRadius`; `Float.Interval.ofCenterRadius_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.ofCenterRadius"
+   ],
+   "theorems": [
+    "Float.Interval.ofCenterRadius_outer"
+   ]
+  },
+  "interval.isIntersecting": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointBox`; `Float.step_disjointBox_sound` states what a sound result is",
+   "lean": [
+    "Float.step_disjointBox"
+   ],
+   "theorems": [
+    "Float.step_disjointBox_sound"
+   ]
+  },
+  "interval.mpower": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matPow`; `Float.Interval.matPow_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.matPow"
+   ],
+   "theorems": [
+    "Float.Interval.matPow_outer"
+   ]
+  },
+  "interval.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.hPolytope`; `Float.Interval.hPolytope_exact` states what a sound result is",
+   "lean": [
+    "Float.Interval.hPolytope"
+   ],
+   "theorems": [
+    "Float.Interval.hPolytope_exact"
+   ]
+  },
+  "interval.reduce": {
+   "status": "trivial",
+   "reason": "the `Reduce` instance returns the box (`I.materialise`, `Interval.materialise_eq`): the order is ignored, nothing computed",
+   "lean": []
+  },
+  "interval.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.boundDot`; `Float.Interval.boundDot_le` states what a sound result is",
+   "lean": [
+    "Float.Interval.boundDot"
+   ],
+   "theorems": [
+    "Float.Interval.boundDot_le"
+   ]
+  },
   "interval.supportFuncCora": {
    "status": "unproven",
    "reason": "`Float.Interval.boundDotCora` (CORA's order) has no theorem"
   },
-  "linearSys.oneStepClosedForm": {
+  "interval.vertices": {
    "status": "proven",
-   "reason": "evaluates `oneStepClosedFormFloat`, proven at the time point and over the time interval",
+   "reason": "the handler runs `Float.Interval.vPolytope`; `Float.Interval.vPolytope_contains` states what a sound result is",
    "lean": [
-    "LinearSys.oneStepClosedFormFloat"
+    "Float.Interval.vPolytope"
    ],
    "theorems": [
-    "LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timePoint_outer",
-    "LinearSys.IsCanonicalTrajectory.oneStepClosedFormFloat_timeInterval_outer"
+    "Float.Interval.vPolytope_contains"
+   ]
+  },
+  "intervalMatrix.abs": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.magnitudeMat`; `Float.Interval.magnitudeMat_eq_absMax` states what a sound result is",
+   "lean": [
+    "Float.Interval.magnitudeMat"
+   ],
+   "theorems": [
+    "Float.Interval.magnitudeMat_eq_absMax"
+   ]
+  },
+  "intervalMatrix.matZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.ofIntervalMat`; `Float.Zonotope.ofIntervalMat_outer` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.ofIntervalMat"
+   ],
+   "theorems": [
+    "Float.Zonotope.ofIntervalMat_outer"
+   ]
+  },
+  "intervalMatrix.mpower": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matPow`; `Float.Interval.matPow_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.matPow"
+   ],
+   "theorems": [
+    "Float.Interval.matPow_outer"
+   ]
+  },
+  "intervalMatrix.mtimes": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matMul`; `Float.Interval.matMul_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.matMul"
+   ],
+   "theorems": [
+    "Float.Interval.matMul_outer"
+   ]
+  },
+  "intervalMatrix.norm": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matNorm`; `Float.Interval.matNorm_le` states what a sound result is",
+   "lean": [
+    "Float.Interval.matNorm"
+   ],
+   "theorems": [
+    "Float.Interval.matNorm_le"
+   ]
+  },
+  "intervalMatrix.plus": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matPlus`; `Float.Interval.matPlus_outer` states what a sound result is",
+   "lean": [
+    "Float.Interval.matPlus"
+   ],
+   "theorems": [
+    "Float.Interval.matPlus_outer"
+   ]
+  },
+  "intervalMatrix.vertices": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matPolytope`; `Float.Interval.matPolytope_contains` states what a sound result is",
+   "lean": [
+    "Float.Interval.matPolytope"
+   ],
+   "theorems": [
+    "Float.Interval.matPolytope_contains"
+   ]
+  },
+  "intervalMatrix.volume": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Interval.matVolume`; `Float.Interval.matVolume_le` states what a sound result is",
+   "lean": [
+    "Float.Interval.matVolume"
+   ],
+   "theorems": [
+    "Float.Interval.matVolume_le"
+   ]
+  },
+  "krylov.restartedBound": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Krylov.restartedErrorBoundFloat`, `Float.Krylov.restartedErrorOkFloat`; `Float.Krylov.restartedErrorBoundFloat_sound` states what a sound result is",
+   "lean": [
+    "Float.Krylov.restartedErrorBoundFloat",
+    "Float.Krylov.restartedErrorOkFloat"
+   ],
+   "theorems": [
+    "Float.Krylov.restartedErrorBoundFloat_sound"
+   ]
+  },
+  "krylov.windowBound": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Krylov.windowErrorBoundFloat`, `Float.Krylov.windowErrorOkFloat`, `Float.Krylov.carryMinFloat`; `Float.Krylov.windowErrorBoundFloat_sound`, `Float.Krylov.carryMinFloat_sound` state what a sound result is",
+   "lean": [
+    "Float.Krylov.windowErrorBoundFloat",
+    "Float.Krylov.windowErrorOkFloat",
+    "Float.Krylov.carryMinFloat"
+   ],
+   "theorems": [
+    "Float.Krylov.windowErrorBoundFloat_sound",
+    "Float.Krylov.carryMinFloat_sound"
+   ]
+  },
+  "linearSys.errorSolution_adaptive": {
+   "status": "proven",
+   "reason": "the handler runs `LinearSys.errorSolutionAdaptiveFloat`; `LinearSys.expIntegral_mem_errorSolutionAdaptiveFloat` states what a sound result is",
+   "lean": [
+    "LinearSys.errorSolutionAdaptiveFloat"
+   ],
+   "theorems": [
+    "LinearSys.expIntegral_mem_errorSolutionAdaptiveFloat"
    ]
   },
   "linearSys.outputSet": {
@@ -83,14 +463,98 @@
     "OutputEq.outputSetNoise_outer"
    ]
   },
-  "location.checkFlow": {
+  "location.guardIntersect_conZonotope": {
    "status": "proven",
-   "reason": "evaluates `checkFlowFloat`; `mem_checkFlowFloat_of_jump` states that no set a trajectory leaves through is dropped",
+   "reason": "the handler runs `Location.guardIntersectPolytopeFloat`, `Location.guardIntersectPolytopeHFloat`; `Location.guardIntersectPolytopeFloat_outer`, `Location.guardIntersectPolytopeHFloat_outer` state what a sound result is",
    "lean": [
-    "Location.checkFlowFloat"
+    "Location.guardIntersectPolytopeFloat",
+    "Location.guardIntersectPolytopeHFloat"
    ],
    "theorems": [
-    "Location.mem_checkFlowFloat_of_jump"
+    "Location.guardIntersectPolytopeFloat_outer",
+    "Location.guardIntersectPolytopeHFloat_outer"
+   ]
+  },
+  "location.guardIntersect_nondetGuard": {
+   "status": "proven",
+   "reason": "the handler runs `Location.guardIntersectNondetFloat`, `Location.guardIntersectNondetHFloat`; `Location.guardIntersectNondetFloat_outer`, `Location.guardIntersectNondetHFloat_outer` state what a sound result is",
+   "lean": [
+    "Location.guardIntersectNondetFloat",
+    "Location.guardIntersectNondetHFloat"
+   ],
+   "theorems": [
+    "Location.guardIntersectNondetFloat_outer",
+    "Location.guardIntersectNondetHFloat_outer"
+   ]
+  },
+  "location.guardIntersect_zonoGirard": {
+   "status": "proven",
+   "reason": "the handler runs `Location.guardIntersectZonoGirardFloat`; `Location.guardIntersectZonoGirardFloat_outer` states what a sound result is",
+   "lean": [
+    "Location.guardIntersectZonoGirardFloat"
+   ],
+   "theorems": [
+    "Location.guardIntersectZonoGirardFloat_outer"
+   ]
+  },
+  "matZonotope.intervalMatrix": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.matInterval`; `Float.Zonotope.matInterval_contains` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.matInterval"
+   ],
+   "theorems": [
+    "Float.Zonotope.matInterval_contains"
+   ]
+  },
+  "matZonotope.mtimes": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.matMul`; `Float.Zonotope.matMul_outer` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.matMul"
+   ],
+   "theorems": [
+    "Float.Zonotope.matMul_outer"
+   ]
+  },
+  "matZonotope.norm": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.matNorm`; `Float.Zonotope.matNorm_le` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.matNorm"
+   ],
+   "theorems": [
+    "Float.Zonotope.matNorm_le"
+   ]
+  },
+  "matZonotope.plus": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.matPlus`; `Float.Zonotope.matPlus_outer` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.matPlus"
+   ],
+   "theorems": [
+    "Float.Zonotope.matPlus_outer"
+   ]
+  },
+  "matZonotope.vertices": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.matPolytope`; `Float.Zonotope.matPolytope_contains` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.matPolytope"
+   ],
+   "theorems": [
+    "Float.Zonotope.matPolytope_contains"
+   ]
+  },
+  "matZonotope.zonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.vec`; `Float.Zonotope.vec_exact` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.vec"
+   ],
+   "theorems": [
+    "Float.Zonotope.vec_exact"
    ]
   },
   "neuralNetwork.backprop": {
@@ -125,6 +589,11 @@
     "Float.HeldChain.backprop_toReal_outer"
    ]
   },
+  "neuralNetwork.castWeights": {
+   "status": "unproven",
+   "reason": "the handler rounds the weights to the dtype inline; no definition or theorem",
+   "lean": []
+  },
   "neuralNetwork.computeFGSMAttack": {
    "status": "conditional",
    "reason": "`Float.IntervalChain.fgsmAttack_outer` assumes `c.Encloses r` and `r.IsSmooth`: the oracle builds the chain with its private activation boxes (`aux_chain`, `aux_reluBox`, `aux_reluSlope`); the theorem assumes `c.Encloses r`, whose `act` case needs `EnclosesScalar` for those boxes, which no proof gives",
@@ -132,9 +601,54 @@
     "Float.IntervalChain.fgsmAttack"
    ]
   },
+  "neuralNetwork.evaluate": {
+   "status": "proven",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "lean": [
+    "Layer.linear",
+    "Layer.relu",
+    "Layer.leakyRelu",
+    "Layer.sigmoid",
+    "Layer.sigmoidSingh",
+    "Layer.sigmoidRegression",
+    "Layer.sigmoidRegressionExact",
+    "Layer.tanh",
+    "Layer.tanhSingh",
+    "Layer.tanhRegression",
+    "Layer.tanhRegressionExact",
+    "Layer.activation",
+    "Layer.elementwiseAffine",
+    "Layer.batchNorm",
+    "Layer.conv",
+    "Layer.avgPool"
+   ],
+   "theorems": [
+    "Layer.linear_encloses",
+    "Layer.relu_encloses",
+    "Layer.leakyRelu_encloses",
+    "Layer.sigmoid_encloses",
+    "Layer.sigmoidSingh_encloses",
+    "Layer.sigmoidRegression_encloses",
+    "Layer.sigmoidRegressionExact_encloses",
+    "Layer.tanh_encloses",
+    "Layer.tanhSingh_encloses",
+    "Layer.tanhRegression_encloses",
+    "Layer.tanhRegressionExact_encloses",
+    "Layer.activation_encloses",
+    "Layer.elementwiseAffine_encloses",
+    "Layer.batchNorm_encloses",
+    "Layer.conv_encloses",
+    "Layer.avgPool_encloses"
+   ]
+  },
   "neuralNetwork.evaluateTaylm": {
    "status": "unproven",
    "reason": "`SoundLayer.activationTaylmFit` and `SoundLayer.affineTaylm` have no theorem; `Layer.activationTaylmFit_encloses` is about another definition"
+  },
+  "neuralNetwork.generateRandom": {
+   "status": "unproven",
+   "reason": "the handler draws sizes and weights inline; no theorem about them",
+   "lean": []
   },
   "neuralNetwork.getInputNeuronOrder": {
    "status": "conditional",
@@ -143,9 +657,29 @@
     "Float.IntervalChain.getInputNeuronOrder"
    ]
   },
+  "neuralNetwork.getNumNeurons": {
+   "status": "trivial",
+   "reason": "metadata: counts from the layer shapes; no set is computed",
+   "lean": []
+  },
+  "neuralNetwork.getNumParams": {
+   "status": "trivial",
+   "reason": "metadata: counts from the layer shapes; no set is computed",
+   "lean": []
+  },
+  "neuralNetwork.getOrderPattern": {
+   "status": "trivial",
+   "reason": "metadata: the orders expanded over the layer shapes; no set is computed",
+   "lean": []
+  },
   "neuralNetwork.getRefinableLayers": {
    "status": "trivial",
    "reason": "metadata: the indices of the layers that can be refined; no set is computed"
+  },
+  "neuralNetwork.initWeights": {
+   "status": "unproven",
+   "reason": "the handler computes Glorot and Shi weights inline, with the dtype's elementary functions (`elemOverride`); no theorem about them",
+   "lean": []
   },
   "neuralNetwork.normalForm": {
    "status": "conditional",
@@ -153,6 +687,23 @@
    "lean": [
     "Float.WeightNetwork.normalForm"
    ]
+  },
+  "neuralNetwork.prepareForZonoBatchEval": {
+   "status": "trivial",
+   "reason": "metadata: generator counts from the layer shapes; no set is computed",
+   "lean": []
+  },
+  "neuralNetwork.propagateBounds": {
+   "status": "conditional",
+   "reason": "`Float.IntervalChain.fwd_outer` assumes `c.Encloses r`: the handler builds the chain with its private box `aux_reluBox` and `reluDerEnclosure`; no theorem gives `Encloses` for that chain",
+   "lean": [
+    "Float.IntervalChain.fwd"
+   ]
+  },
+  "neuralNetwork.resetApproxOrder": {
+   "status": "trivial",
+   "reason": "metadata: ones per neuron; no set is computed",
+   "lean": []
   },
   "neuralNetwork.sensitivity": {
    "status": "conditional",
@@ -179,6 +730,86 @@
     "Float.HeldChain.backprop_toReal_outer"
    ]
   },
+  "nnLayer.evaluatePolyZonotope": {
+   "status": "proven",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "lean": [
+    "Layer.linear",
+    "Layer.relu",
+    "Layer.leakyRelu",
+    "Layer.sigmoid",
+    "Layer.sigmoidSingh",
+    "Layer.sigmoidRegression",
+    "Layer.sigmoidRegressionExact",
+    "Layer.tanh",
+    "Layer.tanhSingh",
+    "Layer.tanhRegression",
+    "Layer.tanhRegressionExact",
+    "Layer.activation",
+    "Layer.elementwiseAffine",
+    "Layer.batchNorm",
+    "Layer.conv",
+    "Layer.avgPool"
+   ],
+   "theorems": [
+    "Layer.linear_encloses",
+    "Layer.relu_encloses",
+    "Layer.leakyRelu_encloses",
+    "Layer.sigmoid_encloses",
+    "Layer.sigmoidSingh_encloses",
+    "Layer.sigmoidRegression_encloses",
+    "Layer.sigmoidRegressionExact_encloses",
+    "Layer.tanh_encloses",
+    "Layer.tanhSingh_encloses",
+    "Layer.tanhRegression_encloses",
+    "Layer.tanhRegressionExact_encloses",
+    "Layer.activation_encloses",
+    "Layer.elementwiseAffine_encloses",
+    "Layer.batchNorm_encloses",
+    "Layer.conv_encloses",
+    "Layer.avgPool_encloses"
+   ]
+  },
+  "nnLayer.evaluateZonotope": {
+   "status": "proven",
+   "reason": "the layers by kind, each with its `Layer.<kind>_encloses` (the kind `poly` is the variant; the rows whose parameters the handler folds inline are in `rows`)",
+   "lean": [
+    "Layer.linear",
+    "Layer.relu",
+    "Layer.leakyRelu",
+    "Layer.sigmoid",
+    "Layer.sigmoidSingh",
+    "Layer.sigmoidRegression",
+    "Layer.sigmoidRegressionExact",
+    "Layer.tanh",
+    "Layer.tanhSingh",
+    "Layer.tanhRegression",
+    "Layer.tanhRegressionExact",
+    "Layer.activation",
+    "Layer.elementwiseAffine",
+    "Layer.batchNorm",
+    "Layer.conv",
+    "Layer.avgPool"
+   ],
+   "theorems": [
+    "Layer.linear_encloses",
+    "Layer.relu_encloses",
+    "Layer.leakyRelu_encloses",
+    "Layer.sigmoid_encloses",
+    "Layer.sigmoidSingh_encloses",
+    "Layer.sigmoidRegression_encloses",
+    "Layer.sigmoidRegressionExact_encloses",
+    "Layer.tanh_encloses",
+    "Layer.tanhSingh_encloses",
+    "Layer.tanhRegression_encloses",
+    "Layer.tanhRegressionExact_encloses",
+    "Layer.activation_encloses",
+    "Layer.elementwiseAffine_encloses",
+    "Layer.batchNorm_encloses",
+    "Layer.conv_encloses",
+    "Layer.avgPool_encloses"
+   ]
+  },
   "nnLayer.generatorReduction": {
    "status": "proven",
    "reason": "evaluates `Zonotope.reduceShortest` (the handler's `dz.Z.reduceShortest`)",
@@ -189,21 +820,331 @@
     "Float.Zonotope.reduceShortest_outer"
    ]
   },
+  "nnLayer.mergeBuckets": {
+   "status": "proven",
+   "reason": "the handler runs `ActivationKind.mergeValues`; `ActivationKind.mergeValues_iff` states what a sound result is",
+   "lean": [
+    "ActivationKind.mergeValues"
+   ],
+   "theorems": [
+    "ActivationKind.mergeValues_iff"
+   ]
+  },
+  "nonlinearSys.linReach": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachFloat",
+    "NonlinearSys.FloatHessModel.linReachLoopFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.linReachFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.linReachLoopFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
+  "nonlinearSys.linReachAdaptive": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachAdaptiveFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
+  "nonlinearSys.linReachAdaptivePass": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachAdaptivePassFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.linReachAdaptivePassFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
+  "nonlinearSys.linReachPoly": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.linReachPolyFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.linReachPolyFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
   "nonlinearSys.ordersAdaptive": {
    "status": "trivial",
    "reason": "picks the tensor orders only; `NonlinearSys.FloatHessModel.Encloses.linReachAdaptiveFloat_outer` holds for any orders, so no soundness claim rests on the choice"
+  },
+  "nonlinearSys.reach": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.reachAlgFloat",
+    "NonlinearSys.FloatHessModel.reachLoopFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.reachAlgFloat_outer",
+    "NonlinearSys.FloatHessModel.Encloses.reachLoopFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
+  "nonlinearSys.reachAdaptive": {
+   "status": "proven",
+   "reason": "the nearest run takes the definitions the guaranteed dtypes take (`requireProvedDynModel` only refuses trees there); the theorem's model hypothesis is discharged for the proved fragment (`dynModelFloat_encloses`: no div, sqrt, log, tan, atan), which is what the certificate covers",
+   "lean": [
+    "NonlinearSys.FloatHessModel.reachAdaptiveFloat"
+   ],
+   "theorems": [
+    "NonlinearSys.FloatHessModel.Encloses.reachAdaptiveFloat_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "dtype:requireProvedDynModel"
+   ]
+  },
+  "polyZonotope.dim": {
+   "status": "trivial",
+   "reason": "an accessor: the dimension of the parsed set",
+   "lean": []
+  },
+  "polyZonotope.isBounded": {
+   "status": "trivial",
+   "reason": "the constant `true`, nothing computed",
+   "lean": []
+  },
+  "polyZonotope.isFullDim": {
+   "status": "proven",
+   "reason": "`PolyZonotope.isFullDim` is `isFullDimWith` at the default candidate inverse; `PolyZonotope.isFullDim_sound` holds at every candidate",
+   "lean": [
+    "Float.PolyZonotope.isFullDimWith"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.isFullDim_sound"
+   ]
   },
   "polyZonotope.isIntersecting": {
    "status": "unproven",
    "reason": "the row-box test is written inline in the oracle handler; no theorem states its verdict"
   },
+  "polyZonotope.lift": {
+   "status": "proven",
+   "reason": "the handler runs `Float.PolyZonotope.reindex`; `Float.PolyZonotope.reindex_exact` states what a sound result is",
+   "lean": [
+    "Float.PolyZonotope.reindex"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.reindex_exact"
+   ]
+  },
+  "polyZonotope.resolve": {
+   "status": "unproven",
+   "reason": "the handler composes `getSubset`, `construct`, `foldConstants`, `compactFactors` and the oracle's `nonzeroIndepGens` inline; no theorem states the composition (and none is about `nonzeroIndepGens`)",
+   "lean": [
+    "Float.PolyZonotope.getSubset"
+   ]
+  },
+  "polyZonotope.restoreId": {
+   "status": "proven",
+   "reason": "the handler runs `Float.PolyZonotope.padBack`; `Float.PolyZonotope.padBack_exact` states what a sound result is",
+   "lean": [
+    "Float.PolyZonotope.padBack"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.padBack_exact"
+   ]
+  },
+  "polyZonotope.splitDepFactor": {
+   "status": "proven",
+   "reason": "the handler runs `Float.PolyZonotope.splitFactor`; `Float.PolyZonotope.splitFactor_outer` states what a sound result is",
+   "lean": [
+    "Float.PolyZonotope.splitFactor"
+   ],
+   "theorems": [
+    "Float.PolyZonotope.splitFactor_outer"
+   ]
+  },
+  "polygon.isBounded": {
+   "status": "trivial",
+   "reason": "the constant `true`, nothing computed",
+   "lean": []
+  },
+  "polygon.isIntersecting": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Polygon.isDisjoint`; `Float.Polygon.isDisjoint_sound` states what a sound result is",
+   "lean": [
+    "Float.Polygon.isDisjoint"
+   ],
+   "theorems": [
+    "Float.Polygon.isDisjoint_sound"
+   ]
+  },
+  "polygon.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Polygon.convHull`; `Float.Polygon.convHull_outer` states what a sound result is",
+   "lean": [
+    "Float.Polygon.convHull"
+   ],
+   "theorems": [
+    "Float.Polygon.convHull_outer"
+   ]
+  },
+  "polygon.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Polygon.boundDot`; `Float.Polygon.boundDot_le` states what a sound result is",
+   "lean": [
+    "Float.Polygon.boundDot"
+   ],
+   "theorems": [
+    "Float.Polygon.boundDot_le"
+   ]
+  },
+  "polytope.Inf": {
+   "status": "proven",
+   "reason": "the handler runs `Float.HPolytope.fullspace`; `Float.HPolytope.mem_fullspace` states what a sound result is",
+   "lean": [
+    "Float.HPolytope.fullspace"
+   ],
+   "theorems": [
+    "Float.HPolytope.mem_fullspace"
+   ]
+  },
+  "polytope.and": {
+   "status": "proven",
+   "reason": "the handler runs `Float.HPolytope.intersection`, `Float.VPolytope.intersection`; `Float.HPolytope.intersection_outer`, `Float.VPolytope.intersection_outer` state what a sound result is",
+   "lean": [
+    "Float.HPolytope.intersection",
+    "Float.VPolytope.intersection"
+   ],
+   "theorems": [
+    "Float.HPolytope.intersection_outer",
+    "Float.VPolytope.intersection_outer"
+   ]
+  },
+  "polytope.box": {
+   "status": "proven",
+   "reason": "the handler runs `Float.VPolytope.interval`; `Float.VPolytope.interval_contains` states what a sound result is",
+   "lean": [
+    "Float.VPolytope.interval"
+   ],
+   "theorems": [
+    "Float.VPolytope.interval_contains"
+   ]
+  },
   "polytope.boxPrograms": {
    "status": "unproven",
    "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
   },
+  "polytope.contains": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_containsRows`; `Float.step_containsRows_sound` states what a sound result is",
+   "lean": [
+    "Float.step_containsRows"
+   ],
+   "theorems": [
+    "Float.step_containsRows_sound"
+   ]
+  },
+  "polytope.hullPrograms": {
+   "status": "unproven",
+   "reason": "at `nearest` without `certify`, which is what CORA.cpp sends, the handler returns the raw solver answers (`inHullFloat`, `extremePointsFloat`, no theorem); proven once CORA.cpp certifies",
+   "lean": [
+    "inHullFloat",
+    "extremePointsFloat"
+   ]
+  },
+  "polytope.isBounded": {
+   "status": "trivial",
+   "reason": "the constant `true` of a vertex polytope (a halfspace one is refused), nothing computed",
+   "lean": []
+  },
+  "polytope.isFullDim": {
+   "status": "proven",
+   "reason": "`VPolytope.isFullDim` is `isFullDimWith` at the default candidate inverse; `VPolytope.isFullDim_sound` holds at every candidate",
+   "lean": [
+    "Float.VPolytope.isFullDimWith"
+   ],
+   "theorems": [
+    "Float.VPolytope.isFullDim_sound"
+   ]
+  },
+  "polytope.isIntersecting": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointRows`; `Float.step_disjointRows_sound` states what a sound result is",
+   "lean": [
+    "Float.step_disjointRows"
+   ],
+   "theorems": [
+    "Float.step_disjointRows_sound"
+   ]
+  },
+  "polytope.minkDiffCora": {
+   "status": "proven",
+   "reason": "the handler runs `Float.HPolytope.minkDiffOf`; `Float.HPolytope.minkDiffOf_inner` states what a sound result is",
+   "lean": [
+    "Float.HPolytope.minkDiffOf"
+   ],
+   "theorems": [
+    "Float.HPolytope.minkDiffOf_inner"
+   ]
+  },
+  "polytope.or": {
+   "status": "proven",
+   "reason": "the handler runs `Float.VPolytope.convHull`; `Float.VPolytope.convHull_outer` states what a sound result is",
+   "lean": [
+    "Float.VPolytope.convHull"
+   ],
+   "theorems": [
+    "Float.VPolytope.convHull_outer"
+   ]
+  },
   "polytope.programs": {
    "status": "unproven",
    "reason": "at guaranteed dtypes the oracle answers with `LinProg.certify` (`certify_sound`, CORALean !1018), but at nearest, what CORA.cpp is bit-exact against, it returns the raw solver answer; proven once CORA.cpp runs linprog_certify and the nearest path certifies"
+  },
+  "polytope.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Float.VPolytope.boundDot`; `Float.VPolytope.boundDot_le` states what a sound result is",
+   "lean": [
+    "Float.VPolytope.boundDot"
+   ],
+   "theorems": [
+    "Float.VPolytope.boundDot_le"
+   ]
+  },
+  "probZonotope.probZonotope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ProbZonotope.ofGenerators`; `Float.ProbZonotope.ofGenerators_laws_outer` states what a sound result is",
+   "lean": [
+    "Float.ProbZonotope.ofGenerators"
+   ],
+   "theorems": [
+    "Float.ProbZonotope.ofGenerators_laws_outer"
+   ]
+  },
+  "probZonotope.sigma": {
+   "status": "trivial",
+   "reason": "an accessor: the parsed covariance",
+   "lean": []
   },
   "reachSetAnalyzer.analyzeTimeInterval": {
    "status": "proven",
@@ -214,6 +1155,17 @@
    "theorems": [
     "ReachSetAnalyzer.analyzeTimeInterval_spec",
     "aux_analyzeTimeInterval_mapTime"
+   ]
+  },
+  "reachSetAnalyzer.reachSetAnalyzer": {
+   "status": "proven",
+   "reason": "the handler runs `ReachSetAnalyzer.signals`; `ReachSetAnalyzer.signals_spec`, `ReachSetAnalyzer.signals_mapTime` state what a sound result is",
+   "lean": [
+    "ReachSetAnalyzer.signals"
+   ],
+   "theorems": [
+    "ReachSetAnalyzer.signals_spec",
+    "ReachSetAnalyzer.signals_mapTime"
    ]
   },
   "reachSetAnalyzer.signals": {
@@ -235,14 +1187,10 @@
    ]
   },
   "stl.combineNext": {
-   "status": "proven",
-   "reason": "a chain: `combineNextFloat_toReal` (the float result is the real one) and `sat_combineNext` (it preserves satisfaction)",
+   "status": "unproven",
+   "reason": "undecided: `combineNextFloat` merges `next a (next b)` where `addUp a b <= addDown a b`, which always holds at `nearest`, so the nearest run merges inexact sums that the proven run (`combineNextFloat_toReal`, sound arithmetic) keeps nested",
    "lean": [
     "STL.Tree.combineNextFloat"
-   ],
-   "theorems": [
-    "STL.Tree.combineNextFloat_toReal",
-    "STL.Tree.sat_combineNext"
    ]
   },
   "stl.getClauses": {
@@ -400,25 +1348,149 @@
     "STLInterval.set_toRight"
    ]
   },
+  "taylm.constant": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.constSparse`; `Float.Taylm.constSparse_outer` states what a sound result is",
+   "lean": [
+    "Float.Taylm.constSparse"
+   ],
+   "theorems": [
+    "Float.Taylm.constSparse_outer"
+   ]
+  },
   "taylm.mrdivide": {
    "status": "unproven",
    "reason": "`Float.Taylm.rdivideLagrange`, `elemLagrange` have no theorem; served at nearest only"
+  },
+  "taylm.power": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Taylm.powBinary`; `Float.Taylm.powBinary_outer` states what a sound result is",
+   "lean": [
+    "Float.Taylm.powBinary"
+   ],
+   "theorems": [
+    "Float.Taylm.powBinary_outer"
+   ]
+  },
+  "zonoBundle.and": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ZonoBundle.intersection`; `Float.ZonoBundle.intersection_exact` states what a sound result is",
+   "lean": [
+    "Float.ZonoBundle.intersection"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.intersection_exact"
+   ]
+  },
+  "zonoBundle.isIntersecting": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointBundles`; `Float.step_disjointBundles_sound` states what a sound result is",
+   "lean": [
+    "Float.step_disjointBundles"
+   ],
+   "theorems": [
+    "Float.step_disjointBundles_sound"
+   ]
+  },
+  "zonoBundle.lift": {
+   "status": "unproven",
+   "reason": "no named theorem about `Float.ZonoBundle.reindex`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+   "lean": [
+    "Float.ZonoBundle.reindex"
+   ]
+  },
+  "zonoBundle.mtimes": {
+   "status": "unproven",
+   "reason": "no named theorem about `Float.ZonoBundle.mtimes`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+   "lean": [
+    "Float.ZonoBundle.mtimes"
+   ]
+  },
+  "zonoBundle.plus": {
+   "status": "unproven",
+   "reason": "no named theorem about `Float.ZonoBundle.plus`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+   "lean": [
+    "Float.ZonoBundle.plus"
+   ]
   },
   "zonoBundle.project": {
    "status": "unproven",
    "reason": "no theorem about `Float.ZonoBundle.project` (the float instances prove plus, reduce, mtimes, reindex only)"
   },
-  "zonoBundle.quadMap": {
+  "zonoBundle.reduce": {
    "status": "unproven",
-   "reason": "no theorem about `Float.ZonoBundle.quadMap` (the float instances prove plus, reduce, mtimes, reindex only)"
+   "reason": "no named theorem about `Float.ZonoBundle.reduce`: only the anonymous instance field about `(..).materialise` in ContSet/ZonoBundle/Float/Instances.lean",
+   "lean": [
+    "Float.ZonoBundle.reduce"
+   ]
+  },
+  "zonotope.box": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.interval`; `Float.Zonotope.interval_contains` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.interval"
+   ],
+   "theorems": [
+    "Float.Zonotope.interval_contains"
+   ]
+  },
+  "zonotope.convHull": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.linComb`; `Float.Zonotope.linComb_outer` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.linComb"
+   ],
+   "theorems": [
+    "Float.Zonotope.linComb_outer"
+   ]
+  },
+  "zonotope.enclose": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.linComb`; `Float.Zonotope.linComb_outer` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.linComb"
+   ],
+   "theorems": [
+    "Float.Zonotope.linComb_outer"
+   ]
+  },
+  "zonotope.isIntersecting": {
+   "status": "proven",
+   "reason": "through the interface instance, whose verdict is `Float.step_disjointBox`; `Float.step_disjointBox_sound` states what a sound result is",
+   "lean": [
+    "Float.step_disjointBox"
+   ],
+   "theorems": [
+    "Float.step_disjointBox_sound"
+   ]
   },
   "zonotope.isIntersectingApprox": {
    "status": "unproven",
    "reason": "the box test is written inline in the oracle handler (its docstring cites `Zonotope.interval_contains`); no theorem states the handler's verdict"
   },
+  "zonotope.lift": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.reindex`; `Float.Zonotope.reindex_exact` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.reindex"
+   ],
+   "theorems": [
+    "Float.Zonotope.reindex_exact"
+   ]
+  },
+  "zonotope.polytope": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.hPolytopeFacets`; `Float.Zonotope.hPolytopeFacets_contains` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.hPolytopeFacets"
+   ],
+   "theorems": [
+    "Float.Zonotope.hPolytopeFacets_contains"
+   ]
+  },
   "zonotope.reduce": {
    "status": "proven",
-   "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`",
+   "reason": "methods girard, combastel, adaptive; `combastelCora` is the variant `zonotope.reduce:combastelCora`; the handler's only dtype branch and refusal are that method's",
    "lean": [
     "Float.Zonotope.reduceGirard",
     "Float.Zonotope.reduceCombastel",
@@ -428,6 +1500,32 @@
     "Float.Zonotope.reduceGirard_outer",
     "Float.Zonotope.reduceCombastel_outer",
     "Float.Zonotope.reduceAdaptive_outer"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
+  },
+  "zonotope.supportFunc": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.boundDot`; `Float.Zonotope.boundDot_le` states what a sound result is",
+   "lean": [
+    "Float.Zonotope.boundDot"
+   ],
+   "theorems": [
+    "Float.Zonotope.boundDot_le"
+   ]
+  },
+  "zonotope.vertices": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Zonotope.polygon`, `Float.Zonotope.vPolytope`; `Float.Zonotope.polygon_contains`, `Float.Zonotope.vPolytope_contains` state what a sound result is",
+   "lean": [
+    "Float.Zonotope.polygon",
+    "Float.Zonotope.vPolytope"
+   ],
+   "theorems": [
+    "Float.Zonotope.polygon_contains",
+    "Float.Zonotope.vPolytope_contains"
    ]
   }
  },
@@ -509,5 +1607,10 @@
     ]
    }
   ]
+ },
+ "rows": {
+  "nn/layers/nnBatchNormLayer": "the handler folds `scale`, `var`, `mean`, `epsilon` into factor and bias inline (rounded); `Layer.batchNorm_encloses` is about the folded factor and bias",
+  "nn/layers/nnLipConstrLinearLayer": "the handler divides `W` and `b` by the Lipschitz row norms inline (rounded); `Layer.linear_encloses` is about the divided weights",
+  "nn/layers/nnAvgPool2DLayer": "the handler rounds `1/area` up inline; `Layer.avgPool_encloses` is about that weight, not about the mean"
  }
 }

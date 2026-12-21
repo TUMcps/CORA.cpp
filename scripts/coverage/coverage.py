@@ -32,7 +32,7 @@ Exit code:
           0 if all holds (or the files are written), else 1 with what is wrong.
 """
 
-# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 # Written:       02-November-2026
 # Last update:   21-December-2026
 # Reviewed:      ---
@@ -156,15 +156,18 @@ rewrites these files. A single-file class names its method: `// CORA: specificat
 
 # the certificates: certified means proven
 HEADER += """
-**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition
-computes; that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json)
-lists every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it
-sound (an enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test
-certifies a row only if the operations that the row's method names (all the test's operations if none does) are
-proven, or compute nothing to prove; otherwise the row is `property` if a property test backs it, else `ported`.
-[certificates.md](certificates.md) is the table. `python scripts/coverage/certificates.py <CORALean>` regenerates the
-inventory (`--check` compares it); the reviewed decisions, each with its reason, are in
-[certificates-decisions.json](certificates-decisions.json).
+**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition computes;
+that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json) lists
+every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it sound (an
+enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test certifies
+a row only if the operations that the row's method names (all the test's operations if none does) are proven, or
+compute nothing to prove; otherwise the row is `property` if a property test backs it, else `ported`. The nearest
+run must execute the proven algorithm, and the script never guesses: an operation whose definition it cannot match
+to a named theorem, or that branches on the dtype or the rounding mode, is unproven until a reviewed decision says
+why it is not; rows whose parameters a handler computes without a theorem are excluded in `rows` of the decisions.
+[certificates.md](certificates.md) is the table. `python scripts/coverage/certificates.py <CORALean>` regenerates
+the inventory (`--check` compares it, and fails on an undecided operation or a decision that no longer holds); the
+reviewed decisions, each with its reason, are in [certificates-decisions.json](certificates-decisions.json).
 """
 
 # the ledger of CORA.cpp's own algorithms
