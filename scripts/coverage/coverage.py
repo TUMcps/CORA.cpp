@@ -4,7 +4,9 @@ Tags: `// CORA: <path>.m[:method]` in a source or a C++ test (`# CORA:` in Pytho
 <reason>` in a source with no CORA file, `// CORA.cpp: coracpp/<area>/<name>` in a source (or a test) of an
 algorithm of the ledger docs/coverage/coracpp-algorithms.json, `// PROPERTY: <path>.m` a test of a stated
 property on random inputs with fixed seeds, `// ORACLE: <path>.m` a test against CORALean; `<path>` is the CORA
-file (a ledger key `coracpp/...` replaces it for the algorithms of CORA.cpp).
+file (a ledger key `coracpp/...` replaces it for the algorithms of CORA.cpp). An ORACLE test certifies its rows
+only if docs/coverage/certificates.json lists it as certified: every oracle operation it calls evaluates a
+CORALean definition with a soundness theorem (#641); otherwise the row falls back to `property` or `ported`.
 
 Syntax:
           python scripts/coverage/coverage.py [--check] [--accept-drop <row>]... [--accept-debt] [--summary]
@@ -12,10 +14,12 @@ Syntax:
 Reads:
           docs/coverage/cora-inventory.json (the rows), coralean-status.json (what CORALean has),
           out-of-scope.md (the ledger), coracpp-algorithms.json (CORA.cpp's own algorithms and the kinds
-          that are not counted), and the tags of the sources and the tests
+          that are not counted), certificates.json (the oracle operations and the theorems behind them),
+          and the tags of the sources and the tests
 
 Writes:
-          docs/coverage/status.json, README.md, coracpp-algorithms.md and <group>/<class>.md; never by hand;
+          docs/coverage/status.json, README.md, coracpp-algorithms.md, certificates.md and
+          <group>/<class>.md; never by hand;
           --summary prints the totals per group and class (no committed file holds totals)
 
 Checks:
@@ -30,7 +34,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   19-November-2026
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -113,6 +117,9 @@ ONLY = re.compile(r"^// CORA\.cpp only: \S")
 SEED = re.compile(r"Rng\s+\w+\(\s*\d+\s*\)|Rng\(\s*\d+\s*\)|manual_seed\(|default_rng\(\s*\d+|"
                   r"RandomState\(\s*\d+|random\.seed\(|Random\(\s*\d+")
 
+# the oracle operations, the CORALean theorems behind them and the tests they certify (#641)
+CERTIFICATES = "certificates.json"
+
 # CORA.cpp's own algorithms (rows `coracpp/<area>/<name>`) and the kinds not counted: coracpp-algorithms.json
 LEDGER_FILE = "coracpp-algorithms.json"
 
@@ -135,7 +142,7 @@ Rows are the method files of CORA's classes ({{commit}}, `cora-inventory.json`),
 | `untested` | a source tags it, but a C++ test and a Python test do not both declare it (a private function of CORA and a row of CORA.cpp's ledger have no Python API: a C++ test is enough) |
 | `ported` | a C++ test (`// CORA: <path>.m`) and a Python test (`# CORA: <path>.m`) declare it (a C++ test alone for the private and ledger rows) |
 | `property` | ported, and a test declares a property on randomized inputs with fixed seeds (`// PROPERTY: <path>.m`), or compares it with CORALean by tolerance or containment (`// CORA: <path>.m` in a test `tests/**/oracle/*_{agreement,enclosure,bound}`) |
-| `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest` |
+| `oracle` | ported, and a test compares it with CORALean (`// ORACLE: <path>.m`, in `tests/**/oracle/` or `test_lean*`): the lean backend bit-exact at `nearest`, and every oracle operation the test calls is proven in CORALean ([certificates.md](certificates.md)) |
 | `out-of-scope` | listed in [out-of-scope.md](out-of-scope.md) with a reason |
 
 To raise a row, add the tag with the test that earns it; `python scripts/coverage/coverage.py`
@@ -146,6 +153,19 @@ rewrites these files. A single-file class names its method: `// CORA: specificat
 (`--accept-drop <row>` records a drop), and no row may become **oracle debt**, `ported` or
 `property` while CORALean has it (`--accept-debt`). `coverage.py --summary` prints the totals.
 """  # noqa: E501 (the table rows of the generated README are one line each)
+
+# the certificates: certified means proven
+HEADER += """
+**Certified means proven (#641).** A bit-exact test says that CORA.cpp computes what a CORALean definition
+computes; that is a certificate only if CORALean proves the definition sound. [certificates.json](certificates.json)
+lists every oracle operation that an ORACLE test calls: the definition it evaluates, the theorem that makes it
+sound (an enclosure, an exact result, an inner approximation or a sound verdict), or what is missing. An ORACLE test
+certifies a row only if the operations that the row's method names (all the test's operations if none does) are
+proven, or compute nothing to prove; otherwise the row is `property` if a property test backs it, else `ported`.
+[certificates.md](certificates.md) is the table. `python scripts/coverage/certificates.py <CORALean>` regenerates the
+inventory (`--check` compares it); the reviewed decisions, each with its reason, are in
+[certificates-decisions.json](certificates-decisions.json).
+"""
 
 # the ledger of CORA.cpp's own algorithms
 HEADER += """
@@ -390,6 +410,48 @@ def apart_problems(evidence, ledger, apart):
     return [f"{FOLDER}/out-of-scope.md: `{k}` is not implemented (no source tags it): "
             f"it belongs in the first table" for k in apart if not evidence.get(k, {}).get("source")] + \
            [f"{FOLDER}/out-of-scope.md: `{k}` is in both tables" for k in apart if k in ledger]
+
+
+def certified_evidence(evidence, certificates):
+    """`(evidence, warnings)`: the ORACLE files of each row kept only if certificates.json certifies that row's
+    operations of the test (the evidence unchanged without the file, as in a tree that has none); an ORACLE test
+    it does not list warns."""
+    tests = certificates.get("tests")
+    if tests is None:
+        return evidence, []
+    out, unknown = {}, set()
+    for key, have in evidence.items():
+        have = dict(have)
+        unknown.update(f for f in have.get("oracle", []) if f not in tests)
+        # the operations that the row's method names, or else all the test's
+        have["oracle"] = [f for f in have.get("oracle", []) if f in tests and
+                          tests[f].get("rows", {}).get(key, {}).get("certified", tests[f].get("certified"))]
+        out[key] = have
+    return out, [f"{f}: an ORACLE test that {FOLDER}/{CERTIFICATES} does not list: its rows are not certified "
+                 "until the inventory names its operations" for f in sorted(unknown)]
+
+
+def certificates_page(certificates):
+    """docs/coverage/certificates.md: every oracle operation, its CORALean definition and theorem, or the gap."""
+    ops = certificates.get("operations", {})
+    tally = {s: sum(e["status"] == s for e in ops.values()) for s in ("proven", "trivial", "conditional", "unproven")}
+    tests = certificates.get("tests", {})
+    lines = ["# Certificates: the CORALean theorems behind the oracle operations", "",
+             f"Generated by `scripts/coverage/coverage.py` from `{CERTIFICATES}` (written by "
+             f"`scripts/coverage/certificates.py`, CORALean "
+             f"{certificates.get('coralean_commit', 'unknown')[:9]}); never edited by hand. "
+             f"{certificates.get('rule', '')}", "",
+             f"{len(ops)} operations: {tally['proven']} proven, {tally['trivial']} with nothing to prove, "
+             f"{tally['conditional']} conditional on a hypothesis no proof discharges, {tally['unproven']} unproven. "
+             f"{sum(t['certified'] for t in tests.values())} of {len(tests)} ORACLE tests certify their rows.", "",
+             "| Operation | Status | CORALean definition | Theorem, or what is missing | Rows |",
+             "|---|---|---|---|---|"]
+    for op, e in ops.items():
+        lean = ", ".join(f"`{d}`" for d in e.get("lean", [])[:4]) or "-"
+        why = "; ".join(f"`{t['name']}` ({t['states']})" for t in e.get("theorems", [])[:3]) or e.get("note", "-")
+        rows = ", ".join(f"`{r}`" for r in e.get("rows", [])[:3]) + (" ..." if len(e.get("rows", [])) > 3 else "")
+        lines.append(f"| `{op}` | {e['status']} | {lean} | {why.replace('|', '/')} | {rows or '-'} |")
+    return "\n".join(lines) + "\n"
 
 
 def status_of(key, evidence, ledger):
@@ -662,6 +724,9 @@ def generate(root, inventory, lean, evidence, ledger, names, algorithms=None):
     files[f"{FOLDER}/status.json"] = status_text(inventory, status)
     if algorithms:
         files[f"{FOLDER}/coracpp-algorithms.md"] = algorithms_page(algorithms, status, evidence)
+    certificates = load_json(root / FOLDER / CERTIFICATES)
+    if certificates:
+        files[f"{FOLDER}/certificates.md"] = certificates_page(certificates)
     return files, status
 
 
@@ -729,6 +794,8 @@ def run(root, check=True, accept_drop=(), accept_debt=False, cora=None):
     groups, lean = inventory["groups"], load_json(root / FOLDER / "coralean-status.json").get("rows", {})
     algorithms, excluded, more = algorithms_of(root)
     evidence, problems = scan(root, groups, algorithms)
+    # an ORACLE test certifies only with the theorems behind its operations
+    evidence, uncertified = certified_evidence(evidence, load_json(root / FOLDER / CERTIFICATES))
     problems += more + untagged_operations(root, conventions())
     # the ledger, and the rows apart that CORA.cpp implements and CORALean will not formalize
     ledger, more = ledger_of(root, groups)
@@ -741,10 +808,12 @@ def run(root, check=True, accept_drop=(), accept_debt=False, cora=None):
                      for key, row in sorted(algorithms.items()) for path in row.get("cora", [])
                      if not (cora / path).is_file()]
     problems += classification_problems(root, groups, algorithms, excluded, evidence)
+    # the generated files, and the statuses against the committed ones
     expected, status = generate(root, inventory, lean, evidence, ledger, python_names(root), algorithms)
     committed = load_json(root / FOLDER / "status.json")
     more, warnings = ratchet(status, committed, lean, set(accept_drop), accept_debt, set(apart))
     problems += more
+    warnings += uncertified
     if check:
         compare(root, expected, problems)
     if not check and not problems:

@@ -17,7 +17,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
-# Last update:   21-November-2026
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -300,6 +300,39 @@ class Checker(unittest.TestCase):
         members, _, _ = cov.python_names(self.root)
         self.assertEqual(members["Zonotope"], {"box"})
 
+    def test_an_unproven_certificate_does_not_make_a_row_oracle(self):
+        # certified = proven (#641): the row needs the test's operations proven, else it drops
+        certify(self.root, "unproven")
+        self.assert_fails("contSet/zonotope/plus: oracle -> ported: coverage may only go up")
+        # proven: the row stays oracle, and the table lists the operation
+        certify(self.root, "proven")
+        self.assertEqual(cov.run(self.root, check=False)[0], [])
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
+        self.assertEqual(rows["contSet/zonotope/plus"], "oracle")
+        self.assertIn("zonotope.plus", (self.root / "docs/coverage/certificates.md").read_text())
+
+    def test_an_oracle_test_the_certificates_do_not_list_is_not_certified(self):
+        certify(self.root, "proven", test="tests/global/oracle/test_lean_other.cpp")
+        problems, warnings = self.check()
+        self.assertTrue(any("does not list" in w for w in warnings), warnings)
+        self.assertTrue(any("oracle -> ported" in p for p in problems), problems)
+
+    def test_the_decisions_override_trivial_and_split_by_variant(self):
+        sys.path.insert(0, str(ROOT / "scripts" / "coverage"))
+        import certificates as cert
+        base = {"handler": "h", "lean": ["A.f"], "theorems": [], "status": "trivial"}
+        decisions = {"overrides": {"a.g": {"status": "conditional", "reason": "assumes a model"}},
+                     "trivial": {"a.h": "an accessor"},
+                     "variants": {"a.h": [{"literal": "poly", "status": "unproven", "reason": "no theorem"}]}}
+        ops = {k: dict(base) for k in ("a.f", "a.g", "a.h")}
+        for k in ("a.f", "a.g", "a.h"):
+            cert.apply_decisions(k, ops, decisions, {})
+        # a trivial operation not on the list is unproven; an override and a variant are what they say
+        self.assertEqual(ops["a.f"]["status"], "unproven")
+        self.assertEqual((ops["a.g"]["status"], ops["a.g"]["missing"]), ("conditional", "assumes a model"))
+        self.assertEqual((ops["a.h"]["status"], ops["a.h"]["note"]), ("trivial", "an accessor"))
+        self.assertEqual(ops["a.h:poly"]["status"], "unproven")
+
     def test_a_missing_inventory_fails(self):
         (self.root / "docs/coverage/cora-inventory.json").unlink()
         # a missing inventory
@@ -343,6 +376,15 @@ def add_ledger(root):
         "rows": {"coracpp/global/linprog": {"description": "a solver", "cora": []}},
         "excluded": [{"kind": "threads", "reason": "no algorithm", "paths": ["src/global/threads.cpp"]}]}))
     write(root, "src/global/threads.cpp", "// threads - x\n//\n// CORA.cpp only: no CORA counterpart\n\nint z;\n")
+
+
+def certify(root, status, test="tests/global/oracle/test_lean_plus.cpp"):
+    """The certificates of the fake tree: the oracle test's one operation, with the given status."""
+    write(root, "docs/coverage/certificates.json", json.dumps({
+        "operations": {"zonotope.plus": {"status": status}},
+        "tests": {test: {"ops": ["zonotope.plus"], "certified": status == "proven",
+                         "rows": {"contSet/zonotope/plus": {"ops": ["zonotope.plus"],
+                                                            "certified": status == "proven"}}}}}))
 
 
 def make_tree(root, lean=True):
