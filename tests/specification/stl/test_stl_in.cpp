@@ -13,9 +13,11 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/set.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/stl.h"
 #include "stl_testing.h"
@@ -25,9 +27,11 @@
 
 using namespace cora;
 using namespace cora::specification;
+using cora::sets::ConZonotope;
 using cora::sets::Ellipsoid;
 using cora::sets::Interval;
 using cora::sets::Set;
+using cora::sets::ZonoBundle;
 using cora::sets::Zonotope;
 using test::check;
 
@@ -52,6 +56,13 @@ void run(const std::string &b) {
     check(agrees(Stl::in(x, I), I), b + ": an interval");
     const Set Z = Zonotope(test::vec({0, 0}), Tensor::from_data({1, 0.5, 0, 0.5}, {2, 2}));
     check(agrees(Stl::in(x, Z), Z), b + ": a zonotope");
+    const Set C =
+        ConZonotope(Zonotope(test::vec({0, 0}), Tensor::from_data({1, 0.5, 0, 0.5}, {2, 2})));
+    check(agrees(Stl::in(x, C), C), b + ": a constrained zonotope");
+    const Set B =
+        ZonoBundle({Zonotope(test::vec({0, 0}), Tensor::from_data({1, 0.5, 0, 0.5}, {2, 2})),
+                    Zonotope(test::vec({0.2, 0}), Tensor::eye(2))});
+    check(agrees(Stl::in(x, B), B), b + ": a zonotope bundle");
     const Set E = Ellipsoid(test::vec({0, 0}), Tensor::eye(2));
     check(test::raises([&] { (void)Stl::in(x, E); }, Error::not_supported), b + ": an ellipsoid");
     check(test::raises([&] { (void)Stl::in(StlExpr::variables("x", 3), I); }, Error::wrong_value),

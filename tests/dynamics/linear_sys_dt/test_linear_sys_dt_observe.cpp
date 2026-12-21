@@ -171,7 +171,7 @@ bool aux_encloses(const ReachSet<Set> &R, const Run &run) {
 }
 
 
-// An observer of one's own -------------------------------------------------------------------------
+// Own observer ----------------------------------------------------------------------------------
 
 /// An observer of one's own that runs CZN-A: the result of its run is the result of the call.
 struct OwnObserver {
@@ -228,8 +228,8 @@ void estimates_enclose_the_state() {
     }
 }
 
-/// An observer of one's own is run by observe: its estimates are those it computes, and they enclose
-/// the states of a random run.
+/// An observer of one's own is run by observe: its estimates are those it computes, and they
+/// enclose the states of a random run.
 void own_observer_encloses_the_state() {
     const LinearSysDT sys = aux_system();
     const Zonotope X0(Tensor::from_data({1.0, -0.5, 0.2}, {3}),

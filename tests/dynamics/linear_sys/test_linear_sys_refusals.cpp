@@ -54,6 +54,7 @@ void constructors() {
     check(raises([&] { LinearSys(A, Tensor({{1.0}, {1.0}}), Tensor({{1.0, 0.0, 0.0}})); },
                  Error::wrong_input_in_constructor),
           "C with the wrong number of columns");
+    // a non-square A, with and without B
     check(raises([&] { LinearSys(Tensor({{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}})); },
                  Error::wrong_input_in_constructor),
           "A that is not square");

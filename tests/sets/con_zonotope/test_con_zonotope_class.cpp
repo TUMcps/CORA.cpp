@@ -86,6 +86,22 @@ void refusals() {
     check(test::raises([&] { ConZonotope(vec({1.0, std::nan("")}), G); },
                        Error::wrong_input_in_constructor),
           "ConZonotope: finite entries");
+    // an undefined part, a scalar center and a scalar offset
+    check(test::raises([&] { ConZonotope(vec({1.0, 2.0}), G, Tensor(), vec({1.0})); },
+                       Error::wrong_input_in_constructor),
+          "ConZonotope: the parts are tensors");
+    check(
+        test::raises(
+            [&] { ConZonotope(Tensor::from_data({1.0}, {}), G, Tensor({{1.0, 1.0}}), vec({1.0})); },
+            Error::wrong_input_in_constructor),
+        "ConZonotope: the center is a vector");
+    check(test::raises(
+              [&] {
+                  ConZonotope(vec({1.0, 2.0}), G, Tensor({{1.0, 1.0}}),
+                              Tensor::from_data({1.0}, {}));
+              },
+              Error::wrong_input_in_constructor),
+          "ConZonotope: the offset is a vector");
     // with the checks off the same valid call builds the same set
     const ConZonotope on(vec({1.0, 2.0}), G, Tensor({{1.0, 1.0}}), vec({0.5}));
     ChecksScope off(false);

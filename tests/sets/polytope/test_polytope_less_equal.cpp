@@ -16,9 +16,12 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/con_zonotope/con_zonotope.h"
+#include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/empty_set/empty_set.h"
 #include "cora/sets/fullspace/fullspace.h"
 #include "cora/sets/polytope/polytope.h"
+#include "cora/sets/zono_bundle/zono_bundle.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
@@ -45,6 +48,24 @@ void containments(const std::string &b) {
     check(test::square_h().less_equal(Zonotope(vec({0.5, 0.5}), Tensor::eye(2))) &&
               !test::square_h().less_equal(Zonotope(vec({0.5, 0.5}), Tensor::eye(2) * 0.2)),
           b + ": a zonotope");
+    // a constrained zonotope and a bundle give the answers of the zonotopes they are made of
+    const Zonotope big_z(vec({0.5, 0.5}), Tensor::eye(2)),
+        small_z(vec({0.5, 0.5}), Tensor::eye(2) * 0.2);
+    check(test::square_h().less_equal(ConZonotope(big_z)) &&
+              !test::square_h().less_equal(ConZonotope(small_z)),
+          b + ": a constrained zonotope");
+    check(test::square_h().less_equal(
+              ZonoBundle({big_z, Zonotope(vec({0.5, 0.5}), Tensor::eye(2) * 2.0)})) &&
+              !test::square_h().less_equal(ZonoBundle({big_z, small_z})),
+          b + ": a bundle holds it if both zonotopes do");
+    // no containment in an ellipsoid yet
+    check(test::raises(
+              [] {
+                  (void)test::square_h().less_equal(
+                      Ellipsoid(vec({0.5, 0.5}), Tensor::eye(2) * 4.0));
+              },
+              Error::not_supported),
+          b + ": an ellipsoid");
     // the whole space holds all, the empty set only itself; an unbounded set is in no bounded set
     check(test::square_h().less_equal(Fullspace(2)) &&
               Polytope::empty(2).less_equal(test::square_h()) &&

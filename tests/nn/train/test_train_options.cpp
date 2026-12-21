@@ -60,6 +60,14 @@ int main() {
               defaults.print_freq == 50 && defaults.optim.kind == OptimizerOptions::Kind::adam &&
               defaults.optim.lr == 1e-3,
           "CORA's defaults");
+    // the objective of the mean squared error has no loss of its own
+    check(Objective::mse().custom == nullptr, "mse has no loss of its own");
+    // the library says whether it can train: with libtorch only
+#ifdef CORACPP_TORCH
+    check(can_train(), "this build trains");
+#else
+    check(!can_train(), "a build without libtorch cannot train");
+#endif
     check(field([](TrainOptions &o) { o.max_epoch = 0; }), "max_epoch is a positive integer");
     check(field([](TrainOptions &o) { o.mini_batch_size = 0; }), "mini_batch_size is positive");
     check(field([](TrainOptions &o) { o.lr_decay = -1; }), "lr_decay is nonnegative");

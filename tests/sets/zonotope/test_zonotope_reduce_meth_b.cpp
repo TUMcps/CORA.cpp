@@ -43,6 +43,14 @@ int main() {
               b + ": the box of the axes");
         check(test::raises([&] { Z.reduce_meth_b(1, 1); }, Error::wrong_value),
               b + ": filter length");
+        // a batch of zonotopes is refused
+        const Zonotope batch(
+            Tensor::from_data({0.0, 0.0, 1.0, 1.0}, {2, 2}),
+            Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0}, {2, 2, 2}));
+        check(test::raises([&] { batch.reduce_meth_b(1); }, Error::not_supported), b + ": a batch");
+        check(test::raises([&] { Z.reduce_meth_b(0); }, Error::wrong_value), b + ": order 0");
+        // a zonotope of at most the order stays itself: the same generators
+        check(close(Z.reduce_meth_b(4).generators(), Z.generators(), 0), b + ": nothing to reduce");
         // the stated property on random zonotopes
         Rng rng(2026);
         test::check_reduction(

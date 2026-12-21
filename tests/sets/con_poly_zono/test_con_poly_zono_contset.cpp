@@ -14,6 +14,7 @@
 
 #include "con_poly_zono_testing.h"
 #include "cora/global/error.h"
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/con_poly_zono/con_poly_zono.h"
 #include "cora/sets/cont_set/cont_set.h"
@@ -59,6 +60,13 @@ void compact_refuses_other_methods() {
           "compact: a method the class does not have");
 }
 
+/// Random points of a constrained polynomial zonotope are not ported: refused with not_supported.
+void rand_point_is_refused() {
+    cora::Rng rng(3);
+    check(test::raises([&] { (void)known().rand_point(5, rng); }, Error::not_supported),
+          "rand_point: not ported");
+}
+
 } // namespace
 
 
@@ -67,6 +75,7 @@ void compact_refuses_other_methods() {
 int main() {
     test::for_each_backend([](const std::string &b) { entries_agree_with_the_members(b); });
     compact_refuses_other_methods();
+    rand_point_is_refused();
     return test::finish("con_poly_zono contset");
 }
 

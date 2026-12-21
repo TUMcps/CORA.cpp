@@ -16,6 +16,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/interval/interval.h"
 #include "sets/interval/interval_matrix_testing.h"
+#include "sets/interval/private/priv_vec.h"
 #include "testing.h"
 
 #include <string>
@@ -75,6 +76,16 @@ int main() {
         volume_scales_and_batches(b);
     });
     checks_and_their_switch();
+    // an interval of dimension n is its own column; a matrix is its columns one after the other
+    const Interval v(Tensor::from_data({0.0, 1.0, 2.0}, {3}),
+                     Tensor::from_data({1.0, 2.0, 3.0}, {3}));
+    check(test::close(priv_vec(v).inf(), v.inf(), 0.0) &&
+              test::close(priv_vec(v).sup(), v.sup(), 0.0),
+          "priv_vec: an interval vector is itself");
+    const Interval M =
+        Interval::matrix(test::matrix({0, 1, 2, 3}, 2, 2), test::matrix({1, 2, 3, 4}, 2, 2));
+    check(test::close(priv_vec(M).inf(), Tensor::from_data({0.0, 2.0, 1.0, 3.0}, {4}), 0.0),
+          "priv_vec: a matrix by columns");
     return test::finish("interval_matrix volume");
 }
 

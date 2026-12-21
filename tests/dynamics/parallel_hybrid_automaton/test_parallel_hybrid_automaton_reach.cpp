@@ -151,6 +151,7 @@ void refusals_and_final_locations() {
     wrong_input.input_set = Zonotope(vec({0.0, 0.0}), Tensor::eye(2));
     check(refused(wrong_input, test::hybrid_alg(), Error::dimension_mismatch),
           "reach: the input set");
+    // two step sizes and a final tuple out of range
     alg::HybridStandard two = test::hybrid_alg();
     two.time_step = {0.01, 0.02};
     check(refused(good, two, Error::wrong_value), "reach: two step sizes");

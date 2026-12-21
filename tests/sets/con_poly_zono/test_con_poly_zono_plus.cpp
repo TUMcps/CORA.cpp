@@ -40,6 +40,15 @@ int main() {
     });
     check(test::raises([] { (void)known().plus(test::vec({1.0})); }, Error::dimension_mismatch),
           "plus: an invalid operand");
+    // a set of another dimension
+    const ConPolyZono S3(Zonotope(test::vec({0.0, 0.0, 0.0}), Tensor::eye(3)));
+    check(test::raises([&] { (void)known().plus(S3); }, Error::dimension_mismatch,
+                       "differ in dimension"),
+          "plus: a set of another dimension, with the message of the check");
+    check(test::raises(
+              [&] { (void)known().plus(Zonotope(test::vec({0.0, 0.0, 0.0}), Tensor::eye(3))); },
+              Error::dimension_mismatch, "differ in dimension"),
+          "plus: a zonotope of another dimension, with the message of the check");
     {
         ChecksScope off(false);
         (void)known().plus(test::vec({1.0, 1.0}));

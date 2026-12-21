@@ -62,6 +62,7 @@ void constructor() {
     check(raises([] { (void)aux_system(kNone, kNone, Tensor({{0.0, 0.0}, {0.0, 0.0}})); },
                  Error::wrong_input_in_constructor),
           "D with the wrong number of columns");
+    // the offsets and the feedthrough
     check(raises([] { (void)aux_system(kNone, kNone, kNone, Tensor({0.0})); },
                  Error::wrong_input_in_constructor),
           "k of the wrong length");
@@ -83,7 +84,7 @@ void column_offset() {
 void signals() {
     const LinearSysDT sys = aux_system();
     const Tensor x0({{1.0, 1.0}, {0.5, -1.0}});
-    // 1. one input for every step and run, a row per step, and a row per step and run (11 time points)
+    // 1. inputs: one for all, a row per step, a row per step and run (11 time points)
     const Tensor u1({0.3});
     const Tensor rows = u1.expand_dims(0).broadcast_to(Shape{11, 1});
     const Tensor runs = rows.expand_dims(0).broadcast_to(Shape{2, 11, 1});

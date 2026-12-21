@@ -161,7 +161,7 @@ static_assert(alg::IsFlowAlgorithm<MyFlow> && alg::IsFlowAlgorithm<alg::Standard
               alg::IsFlowAlgorithm<alg::LinParamStandard> && !alg::IsFlowAlgorithm<RunOnly>);
 
 /// How the steps of FrozenFlow end, or what is wrong with them.
-enum class Frozen { full, early, no_interval, long_steps };
+enum class Frozen { full, early, no_interval, long_steps, own_type };
 
 /// The steps of FrozenFlow: `count` steps of `length`, each the start set itself.
 struct FrozenSteps {
@@ -184,6 +184,30 @@ struct FrozenSteps {
     }
 };
 
+/// A step of a type of one's own: its members are read as the members of a step.
+struct OwnStep {
+    Zonotope time_point, time_interval;
+    double length;
+};
+
+/// The steps of a flow with a step of a type of one's own, and a run that ends by itself.
+struct OwnSteps {
+    Zonotope start;
+    int count;
+    double length;
+
+    Zonotope initial() const { return start; }
+
+    std::optional<OwnStep> next() {
+        if (count-- <= 0) {
+            return std::nullopt;
+        }
+        return OwnStep{start, start, length};
+    }
+
+    alg::Ending ending() const { return alg::Ending::completed; }
+};
+
 /// A flow of one's own on every class of flow: the start set stays where it is, up to the horizon
 /// (full), for three steps (early), without sets over the steps, or with steps of twice the length.
 struct FrozenFlow {
@@ -199,6 +223,9 @@ struct FrozenFlow {
     template <class Sys>
     alg::Steps<> start(const Sys & /*sys*/, const ReachProblem<> &problem) const {
         const int all = int(std::lround(problem.t_final / time_step));
+        if (frozen == Frozen::own_type) {
+            return OwnSteps{*problem.initial_set, all, time_step};
+        }
         return FrozenSteps{.start = *problem.initial_set,
                            .count = frozen == Frozen::early ? 3 : all,
                            .length = frozen == Frozen::long_steps ? 2 * time_step : time_step,
@@ -433,6 +460,14 @@ void flows_of_every_class() {
                   close(b.time_interval.back().as<Zonotope>().center(), vec({1.1, 0.0}), 1e-12),
               "flows: a frozen flow of one's own stays put");
     }
+    // the steps of a type of one's own are those of the frozen flow
+    alg::HybridStandard own = none;
+    own.flow = {FrozenFlow{.frozen = Frozen::own_type}};
+    const HybridReachSet O = aux_ball().reach(aux_drop(), own);
+    check(O.branches.size() == 1 && O.branches.front().time_interval.size() == 150 &&
+              close(O.branches.front().time_interval.back().as<Zonotope>().center(),
+                    vec({1.1, 0.0}), 1e-12),
+          "flows: the steps of a type of one's own");
     // steps that end before the horizon end the branch
     alg::HybridStandard early = none;
     early.flow = {FrozenFlow{.frozen = Frozen::early}};
