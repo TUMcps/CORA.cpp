@@ -19,7 +19,6 @@
 #include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
-#include "cora/dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -30,6 +29,7 @@
 #include "dynamics/linear_sys_dt/conform_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>

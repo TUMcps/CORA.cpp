@@ -12,8 +12,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/dynamics/dynamics/cont_dynamics.h"
-#include "cora/dynamics/linear_arx/linear_arx.h"
 #include "cora/dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -23,6 +21,7 @@
 #include "testing.h"
 
 #include <optional>
+#include <string>
 #include <vector>
 
 using namespace cora;

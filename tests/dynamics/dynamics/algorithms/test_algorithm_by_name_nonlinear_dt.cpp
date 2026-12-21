@@ -68,7 +68,7 @@ void nonlinear_sys_dt() {
     const int64_t M = 4, K = 20;
     const Tensor x0 = Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(M, rng);
     const Trajectory run = map.simulate({.initial_state = x0, .t_final = double(K - 1) * 0.1});
-    const Trajectory T(std::nullopt, *run.x(), std::nullopt, {}, 0.1);
+    const Trajectory T(std::nullopt, run.x(), std::nullopt, {}, 0.1);
     const NonlinearSysDT typed = NonlinearSysDT::identify(T, alg::Dmd{}, {.kind = "quad"});
     const NonlinearSysDT named = NonlinearSysDT::identify(T, "dmd", {.kind = "quad"});
     const Tensor x = Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(10, rng);

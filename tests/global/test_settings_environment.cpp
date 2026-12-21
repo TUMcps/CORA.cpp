@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iostream>
+#include <stdio.h>
 #include <string>
 
 using test::check;

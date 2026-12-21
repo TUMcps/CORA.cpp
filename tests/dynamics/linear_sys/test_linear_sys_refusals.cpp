@@ -21,13 +21,13 @@
 #include "cora/global/options.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
 #include "testing.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>

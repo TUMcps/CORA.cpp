@@ -49,6 +49,7 @@ std::vector<std::vector<double>> aux_data(oracle::Random &rnd, int m) {
 /// The polygon of the pieces of the given vertices.
 Polygon aux_polygon(const std::vector<std::vector<double>> &data) {
     std::vector<Polytope> pieces;
+    pieces.reserve(data.size());
     for (const std::vector<double> &x : data) {
         pieces.emplace_back(Tensor::from_data(x, {int64_t(x.size() / 2), 2}));
     }

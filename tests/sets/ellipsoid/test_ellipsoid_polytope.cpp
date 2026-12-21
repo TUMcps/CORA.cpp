@@ -11,12 +11,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
 #include "cora/sets/polytope/polytope.h"
 #include "cora/sets/set.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

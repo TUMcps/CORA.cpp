@@ -24,6 +24,9 @@
 #include "dynamics/hybrid_automaton/location/private/priv.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <vector>
+
 using namespace cora;
 using namespace cora::sets;
 using namespace cora::dynamics;

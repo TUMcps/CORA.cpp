@@ -32,10 +32,12 @@ namespace {
 const std::optional<Tensor> kNone = std::nullopt;
 
 /// A system of two states, one input and two outputs with all matrices given, one of them replaced.
-LinearSysDT
-aux_system(std::optional<Tensor> c = std::nullopt, std::optional<Tensor> C = std::nullopt,
-           std::optional<Tensor> D = std::nullopt, std::optional<Tensor> k = std::nullopt,
-           std::optional<Tensor> E = std::nullopt, std::optional<Tensor> F = std::nullopt) {
+LinearSysDT aux_system(const std::optional<Tensor> &c = std::nullopt,
+                       const std::optional<Tensor> &C = std::nullopt,
+                       const std::optional<Tensor> &D = std::nullopt,
+                       const std::optional<Tensor> &k = std::nullopt,
+                       const std::optional<Tensor> &E = std::nullopt,
+                       const std::optional<Tensor> &F = std::nullopt) {
     return LinearSysDT(Tensor({{0.9, 0.1}, {0.0, 0.8}}), Tensor({{1.0}, {0.5}}),
                        c ? c : std::optional<Tensor>(Tensor({0.1, 0.0})),
                        C ? C : std::optional<Tensor>(Tensor({{1.0, 0.0}, {0.0, 1.0}})),
