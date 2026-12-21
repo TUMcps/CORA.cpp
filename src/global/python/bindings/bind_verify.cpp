@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -216,7 +216,6 @@ void bind_verify(py::module_ &m) {
         optimize_gap,
         "zonotope-alpha and dual_certificate: the largest gap of a set they optimize");
     CORA_VERIFY_FIELD(alpha_step_size, "zonotope-alpha: Adam's step on the slopes");
-    CORA_VERIFY_FIELD(project_stale_factors, "Repair: the split rows keep the input factors");
     CORA_VERIFY_FIELD(drop_dummy_duplicates, "Repair: a dummy split drops its duplicate only");
     CORA_VERIFY_FIELD(remember_point_splits_only, "Repair: split bounds at a point center only");
 // CORA's presets and the registered names

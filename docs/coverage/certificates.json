@@ -1,5 +1,5 @@
 {
- "coralean_commit": "b2beb51fced15886f142483f3ab40e9742cd44e9",
+ "coralean_commit": "063a5bc0d8bc7fc3e71ad4fa8daa1642c021fa11",
  "rule": "A test certifies a row (status oracle) only if the oracle operations the row depends on are proven: the CORALean definition an operation evaluates has a theorem that it is sound (encloses, exact, inner, or a sound verdict), or the operation computes nothing to prove (trivial, reviewed). #641",
  "operations": {
   "capsule.center": {
@@ -5125,6 +5125,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "Float.SetBasedNet.aux_errorBound (private, NN/Theorems/VerifyFloatVerified.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "Float.SetBasedNet.aux_memBox (private, NN/Theorems/VerifyFloatChildrenCover.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.Zoo.ofInterval_attains",
      "states": "states the result"
     },
@@ -7841,6 +7849,14 @@
      "states": "encloses (membership)"
     },
     {
+     "name": "Float.SetBasedNet.aux_errorBound (private, NN/Theorems/VerifyFloatVerified.lean)",
+     "states": "bound holds"
+    },
+    {
+     "name": "Float.SetBasedNet.aux_memBox (private, NN/Theorems/VerifyFloatChildrenCover.lean)",
+     "states": "encloses (membership)"
+    },
+    {
      "name": "CORALean.Float.Zoo.ofInterval_attains",
      "states": "states the result"
     },
@@ -10483,6 +10499,10 @@
    ],
    "theorems": [
     {
+     "name": "CORALean.Float.GraphNet.evaluateGraph_containsAt",
+     "states": "encloses (contains)"
+    },
+    {
      "name": "CORALean.Float.GraphNet.evaluateGraph_encloses",
      "states": "encloses"
     },
@@ -11569,9 +11589,9 @@
     "Float.SetBasedNet.computeHeuristic"
    ],
    "theorems": [],
-   "status": "unproven",
-   "note": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)",
-   "missing": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)",
+   "status": "conditional",
+   "note": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits, ReLU rows and num_init_gens is outside CORALean's verify",
+   "missing": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits, ReLU rows and num_init_gens is outside CORALean's verify",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],
@@ -11602,8 +11622,8 @@
    ],
    "theorems": [],
    "status": "conditional",
-   "note": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
-   "missing": "served at nearest only (requireUnguaranteed): its theorem assumes the model `Encloses` the system, which no proof discharges for the model built from the request",
+   "note": "proven (`verify_encloseChain_verified`) for bounding conzonotope, refinement zonotack, input splits only (num_neuron_splits 0, num_relu_constraints 0), every input a generator; not modelled: neuron-split rows and their remembered bounds, ReLU rows (>= 0, >= x, triangle chord), which need hidden-layer factor images, and the zonotope-alpha / backward-bound / folded bounding of the VNN-COMP presets, which CORA.cpp's VNN-COMP runs use",
+   "missing": "proven (`verify_encloseChain_verified`) for bounding conzonotope, refinement zonotack, input splits only (num_neuron_splits 0, num_relu_constraints 0), every input a generator; not modelled: neuron-split rows and their remembered bounds, ReLU rows (>= 0, >= x, triangle chord), which need hidden-layer factor images, and the zonotope-alpha / backward-bound / folded bounding of the VNN-COMP presets, which CORA.cpp's VNN-COMP runs use",
    "tests": [
     "tests/global/oracle/test_lean_nn_verify_zonotack.cpp"
    ],

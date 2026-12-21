@@ -11,7 +11,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   22-November-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -129,13 +129,11 @@ int main() {
     std::cout << "repaired: " << wrong << " wrong of " << kNetworks << "\n";
     check(wrong == 0, "the repaired verify answers no instance with unsafe inputs unsat");
     // each repair off, CORA's step
-    NnVerifyOptions dummy = repaired, stale = repaired, center = repaired;
+    NnVerifyOptions dummy = repaired, center = repaired;
     dummy.drop_dummy_duplicates = false;
-    stale.project_stale_factors = false;
     center.remember_point_splits_only = false;
     const int wrong_dummy = aux_wrong(dummy);
     std::cout << "dummy splits as CORA: " << wrong_dummy << " wrong\n"
-              << "stale factors as CORA: " << aux_wrong(stale) << " wrong\n"
               << "interval-center splits as CORA: " << aux_wrong(center) << " wrong\n";
     check(wrong_dummy > 0, "CORA's dummy splits answer some instance with unsafe inputs unsat");
     // Phase 2's slopes, backward bound, dual certificate, look-ahead and chord rows: none unsat

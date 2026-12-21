@@ -162,8 +162,12 @@
    ]
   },
   "neuralNetwork.verifyHeuristic": {
-   "status": "unproven",
-   "reason": "`Float.SetBasedNet.computeHeuristic` has no theorem; served at nearest only (requireUnguaranteed)"
+   "status": "conditional",
+   "reason": "covers the input-split score inside the proven configuration of neuralNetwork.verifyZonotack; its use for neuron splits, ReLU rows and num_init_gens is outside CORALean's verify"
+  },
+  "neuralNetwork.verifyZonotack": {
+   "status": "conditional",
+   "reason": "proven (`verify_encloseChain_verified`) for bounding conzonotope, refinement zonotack, input splits only (num_neuron_splits 0, num_relu_constraints 0), every input a generator; not modelled: neuron-split rows and their remembered bounds, ReLU rows (>= 0, >= x, triangle chord), which need hidden-layer factor images, and the zonotope-alpha / backward-bound / folded bounding of the VNN-COMP presets, which CORA.cpp's VNN-COMP runs use"
   },
   "nnLayer.backpropZonotopeBatch": {
    "status": "proven",

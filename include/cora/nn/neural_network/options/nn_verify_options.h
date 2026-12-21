@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       11-December-2026
-// Last update:   11-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -260,8 +260,7 @@ struct NnVerifyOptions {
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
     // the repairs of unsound steps (docs/nn_verification.md), on by default
-    bool project_stale_factors = true; ///< the split rows keep the input factors after one pass
-    bool drop_dummy_duplicates = true; ///< a dummy split drops its duplicate child only
+    bool drop_dummy_duplicates = true;      ///< a dummy split drops its duplicate child only
     bool remember_point_splits_only = true; ///< a split bound is remembered at a point center only
 
     /// Fails with wrong_field_value for an unknown name of a strategy or an option.
