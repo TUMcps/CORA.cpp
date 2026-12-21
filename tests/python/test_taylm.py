@@ -11,6 +11,7 @@ accessors and the bounding methods.
 
 # CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 # CORA: contSet/@taylm/taylm.m
+# CORA: contSet/@zonotope/taylm.m
 # CORA: contSet/@taylm/dim.m
 # CORA: contSet/@taylm/plus.m
 # CORA: contSet/@taylm/minus.m
