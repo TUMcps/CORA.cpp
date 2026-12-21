@@ -5,9 +5,9 @@ by Python, are the same dicts (up to the algorithms that other tests of the proc
 asked for by an object is the page of its name.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       14-December-2026
-# Last update:   ---
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # CORA.cpp only: MATLAB CORA has one language.
@@ -75,6 +75,25 @@ class Pages(unittest.TestCase):
         self.assertEqual(page["help"], 'cora.help("Zonotope.reduce")')
         self.assertEqual(page["guarantee"], "outer")
         self.assertEqual(cora.help_json("Zonotope.reduce", language="cpp")["syntax"][0], "Zred = Z.reduce();")
+
+    def test_the_proofs(self):
+        # the query of C++, by status, class (or its object) and guarantee
+        proven = cora.proofs("proven", Zonotope, "outer")
+        self.assertEqual(proven, cora.proofs("proven", "Zonotope", "outer"))
+        self.assertIn("Zonotope.reduce", [r["name"] for r in proven["results"]])
+        self.assertEqual(cora.help_json("Zonotope.plus")["proof"]["status"], "proven")
+        reduce = cora.help_json("Zonotope.reduce")["proof"]
+        methods = {v["name"]: v["status"] for v in reduce["variants"]}
+        self.assertNotEqual(reduce["status"], "proven")
+        self.assertEqual((methods["girard"], methods["scott"]), ("proven", "none"))
+        order = cora.help_json("NeuralNetwork.sensitivity")["proof"]
+        self.assertEqual(order["status"], "conditional")
+        # an operation with algorithms is not proven as a whole
+        reach = cora.help_json("LinearSys.reach")["proof"]
+        self.assertNotEqual(reach["status"], "proven")
+        self.assertIn("krylov", [a["name"] for a in reach["variants"]])
+        with self.assertRaises(cora.CORAError):
+            cora.proofs("maybe")
 
     def test_a_wrong_language_or_name_raises(self):
         with self.assertRaises(cora.CORAError):

@@ -7,9 +7,9 @@
 //
 // See also: bindings/bindings.h, cora/global/help.h, cora/_help.py, cora/dynamics/extend.py
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-December-2026
-// Last update:   14-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -129,6 +129,12 @@ auto aux_help_json(const std::string &name, const std::string &argument, const s
     return help_json(name, argument, entry, chosen).dump();
 }
 
+/// The Python function `_proofs_json`: the result of proofs as JSON text.
+auto aux_proofs_json(const std::string &status, const std::string &cls,
+                     const std::string &guarantee) {
+    return proofs(status, cls, guarantee).dump();
+}
+
 /// The Python function `_choices`.
 auto aux_choices(const std::string &name, const std::string &argument) {
     return cora::detail::choices_for(name, argument, "cora.choices");
@@ -186,6 +192,8 @@ void bind_help(py::module_ &m) {
     m.def("_help_json", &aux_help_json, py::arg("name") = "", py::arg("argument") = "",
           py::arg("entry") = "", py::arg("language") = "python",
           "The page of cora.help_json as JSON text");
+    m.def("_proofs_json", &aux_proofs_json, py::arg("status") = "", py::arg("cls") = "",
+          py::arg("guarantee") = "", "The result of cora.proofs as JSON text");
     m.def("_choices", &aux_choices, py::arg("name"), py::arg("argument") = "",
           "The table of cora.choices");
     m.def("_help_names", &help_names, "Every name that cora.help takes");

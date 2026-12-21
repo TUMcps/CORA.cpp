@@ -9,9 +9,9 @@
 // --serve it is the program that tests/python/test_mcp.py drives over pipes: it serves the zonotope
 // of the parity test as `Z` (cora::mcp::serve), as a C++ program would at a breakpoint.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   15-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -137,6 +137,27 @@ void tools() {
         all_outer = all_outer && r["guarantee"].text == "outer" && r["class"].text == "Zonotope";
     }
     check(all_outer, "search: the filters of class and guarantee");
+    // search: which operations are proven, with their theorems
+    const Json proven = aux_tool(server, "search",
+                                 Json::object()
+                                     .set("class", "Zonotope")
+                                     .set("guarantee", "outer")
+                                     .set("proof", "proven")
+                                     .set("limit", 500));
+    bool all_proven = proven["structuredContent"]["count"].integer() > 0;
+    for (const Json &r : proven["structuredContent"]["results"].items) {
+        bool variant = false;
+        for (const Json &v : r["proof"]["variants"].items) {
+            variant = variant || v["status"].text == "proven";
+        }
+        all_proven = all_proven && (r["proof"]["status"].text == "proven" || variant) &&
+                     r["proof"].find("theorems") != nullptr;
+    }
+    check(all_proven, "search: the filter proof");
+    const Json algorithm = aux_tool(
+        server, "search", Json::object().set("query", "LinearSys.reach").set("proof", "unproven"));
+    check(algorithm["structuredContent"]["results"][0]["name"].text == "LinearSys.reach",
+          "search: the proof of an algorithm");
     // help: a page, and an unknown name
     const Json page = aux_tool(server, "help", Json::object().set("name", "Zonotope.reduce"));
     check(page["structuredContent"]["kind"].text == "function" &&

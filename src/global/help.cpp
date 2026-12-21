@@ -30,9 +30,9 @@
 //
 // See also: cora/global/help.h, choices.cpp, help_text.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-December-2026
-// Last update:   14-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -41,11 +41,13 @@
 
 #include "cora/global/help.h"
 #include "cora/global/error.h"
+#include "cora/global/json.h"
 #include "cora/global/message.h"
 #include "cora/global/registry.h"
 #include "cora/global/terminal.h"
 #include "global/doc_index.h"
 #include "global/help_text.h"
+#include "global/proof_of.h"
 
 #include <algorithm>
 #include <cctype>
@@ -171,6 +173,12 @@ std::string aux_overview(Language language, std::size_t width) {
                                  (functions.size() == 1 ? " function)" : " functions)");
         out += aux_names_block({line}, width);
     }
+    // what "proven" means, once, and how to list the proofs
+    out += "\nProofs (CORALean " + detail::proof_commit().substr(0, 9) + "; " +
+           (py ? "cora.proofs" : "cora::proofs") + "(\"proven\"))\n";
+    for (const std::string &line : detail::wrap(detail::proof_definition(), width - 2)) {
+        out += "  " + line + "\n";
+    }
     // how to go on
     out += "\nNext:\n";
     for (const std::string &args : {std::string("\"Zonotope\""), std::string("\"sets\""),
@@ -278,6 +286,12 @@ std::string aux_function_page(const std::string &name, Language language, std::s
             }
         }
     }
+    // whether it is proven, in one line (wrapped)
+    out += "\n";
+    for (const std::string &line :
+         detail::wrap(detail::proof_line(detail::proof_of(name, false)), width)) {
+        out += line + "\n";
+    }
     for (const auto &[registry, owner] : detail::registries_of(name)) {
         out += "\n" + detail::choices_for(name, registry->argument(), detail::help_name(language))
                           .text(language, width);
@@ -332,12 +346,25 @@ std::string aux_page(const detail::Resolved &what, Language language, std::size_
     return aux_spelling_line(what) + aux_page_of(what, language, width);
 }
 
+
+// The tables --------------------------------------------------------------------------------------
+
 /// A table of an argument or group, or one entry of it.
 std::string aux_table_page(const std::string &name, const std::string &argument,
                            const std::string &entry, Language language, std::size_t width) {
     const Choices table = detail::choices_for(name, argument, detail::help_name(language));
-    return entry.empty() ? table.text(language, width)
-                         : choice_text(table.at(entry), language, width);
+    std::string out =
+        entry.empty() ? table.text(language, width) : choice_text(table.at(entry), language, width);
+    // the proofs of the algorithms: of all with the operation's line, or of the one entry
+    if (table.argument() == "alg" && !table.group()) {
+        const Json proof = entry.empty() ? detail::proof_of(table.function(), false)
+                                         : detail::algorithm_proof(table.function(), entry,
+                                                                   table.at(entry).built_in);
+        for (const std::string &line : detail::wrap(detail::proof_line(proof), width)) {
+            out += line + "\n";
+        }
+    }
+    return out;
 }
 
 } // namespace

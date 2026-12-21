@@ -10,14 +10,15 @@
 //           tool = priv_tool_search();
 //
 // Outputs:
-//           tool - the tool search: {query, kind, module, class, guarantee, limit} ->
-//             {count, results: [{name, kind, module, class, summary, guarantee, differentiable}]}
+//           tool - the tool search: {query, kind, module, class, guarantee, proof, limit} ->
+//             {count, results: [{name, kind, module, class, summary, guarantee, differentiable,
+//             proof}]}
 //
 // See also: priv.h, cora/global/help.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       15-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB CORA has no server for AI assistants.
@@ -29,6 +30,7 @@
 #include "cora/global/json.h"
 #include "cora/global/mcp.h"
 #include "global/mcp/private/priv.h"
+#include "global/proof_of.h"
 
 #include <algorithm>
 #include <cctype>
@@ -36,6 +38,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -86,11 +89,22 @@ Json aux_entry(const std::string &name) {
         .set("class", member("member_of"))
         .set("summary", member("summary"))
         .set("guarantee", member("guarantee"))
-        .set("differentiable", member("differentiable"));
+        .set("differentiable", member("differentiable"))
+        .set("proof", member("kind").text == "function" ? detail::proof_of(name, false) : Json());
 }
 
 
 // Search ------------------------------------------------------------------------------------------
+
+/// Raises Error::wrong_value for a proof status that there is none of.
+void aux_known_status(const Json &proof) {
+    static const std::set<std::string> statuses = {"proven", "conditional", "unproven", "none"};
+    if (proof.kind == Json::Kind::string && statuses.count(proof.text) == 0) {
+        CORA_FAIL(Error::wrong_value,
+                  "proof is \"proven\", \"conditional\", \"unproven\" or \"none\", not \"" +
+                      proof.text + "\"");
+    }
+}
 
 /// Whether an entry passes the filters of the arguments: each given one equals its field.
 bool aux_passes(const Json &entry, const Json &arguments) {
@@ -100,7 +114,19 @@ bool aux_passes(const Json &entry, const Json &arguments) {
             return false;
         }
     }
-    return true;
+    // the proof status of the operation or of one of its variants
+    const Json proof = priv_argument(arguments, "proof");
+    if (proof.kind != Json::Kind::string) {
+        return true;
+    }
+    if (entry["proof"].is_null()) {
+        return false;
+    }
+    bool found = entry["proof"]["status"].text == proof.text;
+    for (const Json &a : entry["proof"]["variants"].items) {
+        found = found || a["status"].text == proof.text;
+    }
+    return found;
 }
 
 /// How an entry matches the words: 0 the exact name, 1 every word in the name, 2 every word in
@@ -119,6 +145,7 @@ int aux_rank(const Json &entry, const std::string &query, const std::vector<std:
 
 /// The result of a search of the index.
 Json aux_search(const std::vector<Json> &entries, const Json &arguments) {
+    aux_known_status(priv_argument(arguments, "proof"));
     const Json query = priv_argument(arguments, "query");
     const Json limit = priv_argument(arguments, "limit");
     const std::string lowered = aux_lower(query.kind == Json::Kind::string ? query.text : "");
@@ -168,14 +195,20 @@ Tool priv_tool_search() {
         "search",
         "Find classes, functions and methods of CORA++ by words of their name or summary, with "
         "filters. Each result has its kind, module, class, one-line summary, guarantee (exact, "
-        "outer = an enclosure, inner, or null: not stated) and differentiability. Read a result "
-        "with the tool help.",
+        "outer = an enclosure, inner, or null: not stated), differentiability and proof (proven, "
+        "conditional, unproven or none, with the CORALean theorems; the guarantee is prose, "
+        "only proof says what is proven). Which operations are proven outer approximations: "
+        "guarantee \"outer\", proof \"proven\". Read a result with the tool help.",
         priv_schema(
             {{"query", "string", "words that the name or summary holds, e.g. \"reduce\""},
              {"kind", "string", "only this kind: \"function\" or \"class\""},
              {"module", "string", "only this module: \"sets\", \"dynamics\", \"nn\", ..."},
              {"class", "string", "only the methods of this class, e.g. \"Zonotope\""},
              {"guarantee", "string", "only this guarantee: \"exact\", \"outer\" or \"inner\""},
+             {"proof", "string",
+              "only operations (or one of their algorithms or methods) of this proof status: "
+              "\"proven\", "
+              "\"conditional\", \"unproven\" or \"none\""},
              {"limit", "integer", "the most results to list (default 20)"}}),
         search};
 }

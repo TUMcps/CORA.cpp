@@ -136,6 +136,15 @@ MCP server, reads as easily as a person reads `cora.help`.
   page states the `guarantee` of a set operation, the `Guarantee: exact | outer | inner` line of its
   docstring (never `exact` for an enclosure, checked by `scripts/ci/docstring_rules.py`), and the
   gradient of a Tensor operation from `ops.def`.
+- A guarantee is the docstring's claim, `proof` is what is proven. A function's page holds `proof`:
+  `status` (`proven`, `conditional`, `unproven`, `none`), `reason`, the CORALean `theorems` and
+  `coralean_commit`, per row of the coverage table (with its oracle operations) and per variant (an algorithm, a
+  value of `method` or `type`).
+  The status of the whole is the weakest, so that one proven variant does not make an operation
+  proven. `cora.proofs(status, cls, guarantee)` (`cora::proofs`) and the MCP tool `search` with
+  `proof` list operations by it. The source is `docs/coverage/certificates.json`: `coverage.py`
+  writes it into `src/global/proof_table.def`, which the library compiles in (`--check` fails when
+  the table is stale); what the statuses mean is stated in `help()`.
 - The guide for AI assistants, `AGENTS.md`, is generated from `help_json` by
   `scripts/gen_agents_guide.py` and ships with the package and the installation;
   `tests/python/test_agents_guide.py` fails when it is stale.
@@ -144,7 +153,7 @@ MCP server, reads as easily as a person reads `cora.help`.
   `cora::Json`. One implementation, in C++, so that a C++-only installation has it; Python binds the
   same `cora::mcp::Server` (`cora.mcp`), so both languages serve the same tools, replies and texts
   (`tests/python/test_mcp.py` compares them). Its tools: `search` (the names of help with summary,
-  guarantee and differentiability), `help` (`help_json`), `guide` (`AGENTS.md` and the project
+  guarantee, differentiability and proof), `help` (`help_json`), `guide` (`AGENTS.md` and the project
   docs, see below), `examples` (`examples/index.md`, generated from the first line of each example
   by `scripts/gen_examples_index.py`, `--check` in CI, and the sources), `source` (the code, see
   below) and `run` (a Python snippet

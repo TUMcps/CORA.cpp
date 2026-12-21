@@ -20,6 +20,7 @@
 //           help(name, argument, entry);
 //           text = help_text(name, argument, entry, language, width);
 //           page = help_json(name, argument, entry, language);
+//           result = proofs(status, cls, guarantee);
 //           list = choices(name, argument);
 //           list = choices(name);
 //           entry = list.at(entry_name);
@@ -40,7 +41,8 @@
 // Outputs:
 //           text - what help prints
 //           page - the same page as JSON: kind, name, summary, syntax, inputs, outputs, guarantee,
-//             choices, examples, the CORA counterpart, ...
+//             proof, choices, examples, the CORA counterpart, ...
+//           result - the operations by their proof status (proofs.cpp)
 //           list - the entries of the table
 //           entry - one of them
 //           sentence - the first sentence of the comment of the declaration, "" if there is none
@@ -48,9 +50,9 @@
 //
 // See also: registry.h, dynamics/dynamics/algorithms/register_algorithm.h
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-December-2026
-// Last update:   14-December-2026
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help reads the comments of the files.
@@ -143,6 +145,11 @@ std::string help_text(const std::string &name = "", const std::string &argument 
 /// guarantee of its result and the call of help that shows it, its calls in `language`.
 Json help_json(const std::string &name = "", const std::string &argument = "",
                const std::string &entry = "", Language language = Language::cpp);
+
+/// The operations of help by their proof status ("proven", "conditional", "unproven", "none"), of
+/// one class or all, with one guarantee ("outer", "exact", "inner") or any (see proofs.cpp).
+Json proofs(const std::string &status = "", const std::string &cls = "",
+            const std::string &guarantee = "");
 
 /// Prints help_text with the C++ call forms, to fit the terminal.
 void help(const std::string &name = "", const std::string &argument = "",

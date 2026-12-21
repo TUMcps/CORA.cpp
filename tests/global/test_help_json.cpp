@@ -3,9 +3,9 @@
 // With --print it prints the pages of tests/python/test_help_json.py's names in both languages,
 // one line `<language> <name>\t<JSON>` each, which the Python test compares with cora.help_json.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       14-December-2026
-// Last update:   ---
+// Last update:   21-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's help prints the comments of the files as text.
@@ -19,6 +19,7 @@
 #include "testing.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <regex>
 #include <stdexcept>
@@ -43,7 +44,10 @@ const std::vector<std::vector<std::string>> kParityNames = {{""},
                                                             {"LinearSys.reach", "alg", "standard"},
                                                             {"Zonotope", "methods"},
                                                             {"Tensor.add"},
-                                                            {"reduce"}};
+                                                            {"reduce"},
+                                                            {"NeuralNetwork.sensitivity"},
+                                                            {"NeuralNetwork.evaluate"},
+                                                            {"LinearSys.reach", "alg", "krylov"}};
 
 /// The names of the members of an array of objects.
 std::vector<std::string> aux_names(const Json &items, const std::string &key = "name") {
@@ -168,6 +172,103 @@ void every_name_has_a_page() {
                                                            std::to_string(targets) + " do not)");
 }
 
+/// Whether some entry of a JSON array has this text at the key.
+bool aux_any(const Json &entries, const std::string &key, const std::string &value) {
+    for (const Json &entry : entries.items) {
+        if (entry[key].text == value) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/// The proof of a page: a proven operation with its theorems and rows, a conditional one with its
+/// condition, one that is proven in part, the algorithms one by one.
+void proof_fields() {
+    // proven: theorems, the CORALean commit, per row the oracle operations
+    const Json plus = help_json("Zonotope.plus")["proof"];
+    check(plus["status"].text == "proven" && plus["theorems"].size() > 0 &&
+              plus["coralean_commit"].text.size() == 40,
+          "a proven operation: " + plus.dump());
+    // one proven method does not make reduce proven: each method on its own
+    const Json reduce = help_json("Zonotope.reduce")["proof"];
+    const auto status_of = [&reduce](const std::string &name) {
+        for (const Json &v : reduce["variants"].items) {
+            if (v["name"].text == name) {
+                return v["status"].text;
+            }
+        }
+        return std::string("missing");
+    };
+    check(reduce["status"].text != "proven" && status_of("girard") == "proven" &&
+              status_of("scott") == "none" && status_of("combastel") == "unproven",
+          "a partly proven operation by method: " + reduce.dump());
+    bool listed = false;
+    for (const Json &row : reduce["rows"].items) {
+        listed = listed || (row["row"].text == "contSet/zonotope/reduce" &&
+                            aux_any(row["operations"], "operation", "zonotope.reduce"));
+    }
+    check(listed, "its rows and their operations");
+    // a private helper without a test of its own is listed and does not weaken the status
+    check(aux_any(reduce["rows"], "status", "none"), "the helper of reduce: " + reduce.dump());
+    // conditional: the condition is the reason
+    const Json order = help_json("NeuralNetwork.sensitivity")["proof"];
+    check(order["status"].text == "conditional" &&
+              order["reason"].text.find("assumes") != std::string::npos,
+          "a conditional operation: " + order.dump());
+    // proven in part: a layer kind without a theorem keeps the whole from being proven
+    const Json evaluate = help_json("NeuralNetwork.evaluate")["proof"];
+    const Json &operations = evaluate["rows"][0]["operations"];
+    check(evaluate["status"].text != "proven" && aux_any(operations, "status", "proven") &&
+              aux_any(operations, "status", "unproven"),
+          "a partly proven operation: " + evaluate.dump());
+    // the algorithms one by one, in the page and in the table
+    const Json reach = help_json("LinearSys.reach");
+    check(reach["proof"]["status"].text != "proven" &&
+              aux_any(reach["proof"]["variants"], "name", "standard"),
+          "reach is not proven as a whole: " + reach["proof"].dump());
+    const Json entry = help_json("LinearSys.reach", "alg", "krylov");
+    check(entry["proof"]["status"].text == "unproven" && !entry["proof"]["rows"].items.empty(),
+          "the proof of one algorithm: " + entry["proof"].dump());
+    // the overview says what the statuses mean; the text of help has one line
+    check(help_json()["proof"]["definition"].text.find("bit for bit") != std::string::npos,
+          "the definition of proven");
+    check(help_text("Zonotope.plus").find("\nProof: proven") != std::string::npos,
+          "the line of the text of a function");
+    check(help_text("LinearSys.reach", "alg").find("Proof: ") != std::string::npos &&
+              help_text("LinearSys.reach", "alg", "krylov").find("Proof: unproven") !=
+                  std::string::npos,
+          "the lines of the algorithms");
+    check(help_text().find("Proofs (CORALean ") != std::string::npos, "the overview's paragraph");
+}
+
+/// The query proofs: by status, class and guarantee, its counts and its errors.
+void the_query() {
+    const Json proven = proofs("proven", "Zonotope", "outer");
+    check(aux_any(proven["results"], "name", "Zonotope.quad_map") &&
+              aux_any(proven["results"], "name", "Zonotope.reduce"),
+          "proven outer approximations of Zonotope, reduce by its method girard");
+    for (const Json &r : proven["results"].items) {
+        check(r["class"].text == "Zonotope" && r["guarantee"].text == "outer" &&
+                  (r["proof"]["status"].text == "proven" ||
+                   aux_any(r["proof"]["variants"], "status", "proven")),
+              "each passes the filters: " + r.dump());
+    }
+    // every operation has one status of its own, a wrong filter is refused
+    const Json all = proofs();
+    int64_t counted = 0;
+    for (const char *s : {"proven", "conditional", "unproven", "none"}) {
+        counted += all["counts"][s].integer();
+    }
+    check(counted == all["count"].integer() && all["counts"]["conditional"].integer() > 0,
+          "the counts by status");
+    check(aux_any(proofs("conditional")["results"], "name", "NeuralNetwork.sensitivity"),
+          "a conditional operation is found");
+    check(test::raises([] { proofs("maybe"); }, Error::wrong_value, "status"), "a wrong status");
+    check(test::raises([] { proofs("", "", "upper"); }, Error::wrong_value, "guarantee"),
+          "a wrong guarantee");
+}
+
 /// The pages of the parity names, for the Python test.
 int aux_print() {
     for (const Language language : {Language::python, Language::cpp}) {
@@ -196,6 +297,8 @@ int main(int argc, char **argv) {
     choices_and_entries();
     the_other_kinds();
     every_name_has_a_page();
+    proof_fields();
+    the_query();
     return test::finish("help_json");
 }
 

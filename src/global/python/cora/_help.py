@@ -10,6 +10,7 @@
     cora.help(LinearSys.reach, "alg", "krylov")  # one of them in detail
     table = cora.choices(LinearSys.reach, "alg") # the same table as an object: table["krylov"]
     page = cora.help_json(LinearSys.reach)       # the same page as data (a dict), for programs
+    cora.proofs("proven", Zonotope, "outer")     # which operations are proven (a dict)
 
 cora.help prints, cora.choices (_choices.py) returns. Both take a class, an instance, a function or
 a bound method, or its name as a string ("LinearSys.reach", "cora.sets.Zonotope"); the texts are
@@ -17,9 +18,9 @@ written by the library (cora/global/help.h) with Python's calls. Neither is expo
 import *`.
 """
 
-# Authors:       Claude Opus 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 # Written:       09-December-2026
-# Last update:   14-December-2026
+# Last update:   21-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -91,6 +92,29 @@ def help_json(name=None, argument=None, entry=None, language="python"):
     See also: cora.help, cora.choices
     """
     return json.loads(_cora._help_json(_name_of(name), argument or "", entry or "", language))
+
+
+def proofs(status=None, cls=None, guarantee=None):
+    """Returns the operations of cora.help by their proof status, with the CORALean theorems.
+
+    Syntax:
+        result = cora.proofs()
+        result = cora.proofs(status)
+        result = cora.proofs(status, cls, guarantee)
+
+    Inputs:
+        status - "proven", "conditional", "unproven" or "none", of the operation or of one of its
+                 variants (an
+                 algorithm, a value of method or type); optional, default any
+        cls - a class or its name ("Zonotope"), only its methods; optional, default all
+        guarantee - "outer", "exact" or "inner", the guarantee the docstring states; optional
+
+    Outputs:
+        result - the dict, the same as C++'s cora::proofs(...).dump() read by json.loads
+
+    See also: cora.help_json
+    """
+    return json.loads(_cora._proofs_json(status or "", _name_of(cls), guarantee or ""))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
