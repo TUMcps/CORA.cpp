@@ -869,7 +869,6 @@ TESTS_OWED = (
     "src/sets/level_set/gradient.cpp",
     # src/sets/taylm
     "src/sets/taylm/from_interval.cpp",
-    "src/sets/taylm/from_zonotope.cpp",
     "src/sets/taylm/from_zonotope_and_box.cpp",
     "src/sets/taylm/priv_check_order.cpp",
     # src/specification/stl
