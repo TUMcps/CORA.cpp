@@ -10,7 +10,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_verify_ra_krylov.cpp)
@@ -22,6 +22,7 @@
 #include "cora/global/error.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/sets/polytope/polytope.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <string>
 #include <vector>
 
 using namespace cora;
@@ -93,6 +95,24 @@ double exact_maximum(const Tensor &A, const Tensor &B, const Tensor &C, const Zo
         best = std::max(best, h);
     }
     return best;
+}
+
+/// An input so large that its integral overflows to -inf: no bound follows from it. x' = 0.1 J x +
+/// (u, 0) with u = -q reaches q x1 = 10 q^2 at t = 47, far above the limit q^2 / 2.
+void an_overflow_verifies_nothing(const std::string &b) {
+    const double q = 1e154;
+    const LinearSys sys(mat(2, 2, {0, 0.1, -0.1, 0}), mat(2, 1, {1, 0}));
+    const Zonotope origin(Tensor({0.0, 0.0}), Tensor({{0.0, 0.0}}));
+    const Zonotope u(Tensor({-q}), Tensor({{0.0}}));
+    const Specification limit =
+        Specification::safe_set(Polytope(Tensor({{q, 0.0}}), Tensor({q * q / 2})));
+    for (const double error : {1e-10, 1e140}) {
+        const alg::ReachAvoidKrylov K{
+            .time_step = 0.02, .min_time_step = 0.005, .krylov_error = error};
+        check(!sys.verify({origin, u, 60}, {limit}, K).verified,
+              b + ": an integral of -inf bounds nothing, " +
+                  (error < 1 ? "a small krylov_error" : "a large krylov_error"));
+    }
 }
 
 } // namespace
@@ -173,6 +193,12 @@ int main() {
               },
               Error::wrong_value),
           "krylov_step 0 is refused");
+    // An overflow is not a bound, on the default and on the lean backend.
+    an_overflow_verifies_nothing("default");
+    {
+        const BackendScope lean("lean");
+        an_overflow_verifies_nothing("lean");
+    }
     return test::finish("linear_sys verify krylov");
 }
 

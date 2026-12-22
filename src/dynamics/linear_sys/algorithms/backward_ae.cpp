@@ -3,7 +3,8 @@
 // The checks of the problem and the dispatch to the time-point and time-interval computations: the
 // target must be a polytope of inequalities of the dimension of the system, the input set needs B
 // and the dimension of its columns, the disturbance set the dimension of the state, and t_final at
-// least one step. The result holds the set at -t_final as time_point[0].
+// least one step. The result holds the set at -t_final as time_point[0]. A set with NaN or infinite
+// entries is Error::reach_set_explosion.
 //
 // Syntax:
 //           ReachSet<Set> R = alg.run(sys, problem);
@@ -27,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       17-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger

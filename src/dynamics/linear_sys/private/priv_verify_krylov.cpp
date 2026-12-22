@@ -2,7 +2,8 @@
 //
 // Every rounded operation runs at nearest and in a fixed order: sums nested to the right (from the
 // last term), the maximum over the elements from the last, and the corner products of an interval
-// product rounded down and up.
+// product rounded down and up. A departure from the Lean bounds: where a bound or the input's
+// integral overflows, there is no bound; Lean's definition returns the -inf or NaN.
 //
 // Syntax:
 //           VerifyKrylovStepper s(vectors, windows, ratio, dt);
@@ -15,13 +16,13 @@
 //           dt - step size
 //
 // Outputs:
-//           b - the bound over the next step
+//           b - the bound over the next step, finite; none if there is no finite one
 //
 // See also: priv_verify_krylov.h, priv_verify_ra_krylov.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the float computation of the sound Krylov support bounds
@@ -336,8 +337,8 @@ std::optional<double> VerifyKrylovStepper::next() {
     update_floor();
     // 7. on to the next step
     advance(E2, integrand);
-    // 8. the bound
-    return bound;
+    // 8. the bound; one that is not finite, also through the integral so far, bounds nothing
+    return std::isfinite(bound) && std::isfinite(integral_) ? std::optional(bound) : std::nullopt;
 }
 
 void VerifyKrylovStepper::row_terms(double E2) {

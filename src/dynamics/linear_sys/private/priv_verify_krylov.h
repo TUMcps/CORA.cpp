@@ -81,7 +81,8 @@ class VerifyKrylovStepper {
     VerifyKrylovStepper(const VerifyKrylovVectors &vectors, const std::vector<KrylovWindow> &wins,
                         int64_t ratio, double dt);
 
-    /// The bound over the next step; empty if no enclosure or no window is left.
+    /// The bound over the next step; empty if no enclosure or no window is left, or if the bound or
+    /// the integral of the input is not finite.
     std::optional<double> next();
     /// Tuning: what no finer step removes of the last bound (the points, the error, the input's
     /// integral from below); not a certificate.

@@ -36,6 +36,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -269,12 +270,62 @@ void checks_and_their_switch() {
           "krylov: the same with the checks off");
 }
 
+/// Raises Error::reach_set_explosion with the algorithm to take instead.
+template <class F>
+bool explodes(const F &f) {
+    return test::raises(f, Error::reach_set_explosion, "alg::Standard with linear_step = coralean");
+}
+
+/// A state that decays below 1e-307: the halving in the sets over the steps gave NaN there, which
+/// a specification took for contained. Every way to the sets refuses it, the algorithm that the
+/// message names has finite sets, and a horizon before the decay keeps its sets.
+void decayed_states_are_refused(const std::string &b) {
+    for (const bool output : {false, true}) {
+        const Tensor A({{-1.0, 0.0}, {0.0, -100.0}}), B = Tensor::zeros({2, 1});
+        const LinearSys sys = output ? LinearSys(A, B, Tensor({{1.0, 1.0}})) : LinearSys(A, B);
+        const Zonotope R0(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
+        const alg::Krylov krylov{.time_step = 0.02};
+        ReachProblem<> problem{.initial_set = R0, .t_final = 20};
+        const std::string name = b + (output ? ": the output set" : ": the state");
+        // all sets, a callback, step by step
+        check(explodes([&] { (void)sys.reach(problem, krylov); }), name + ", reach");
+        check(explodes([&] { (void)sys.reach(problem, krylov, [](const Zonotope &) {}); }),
+              name + ", callback");
+        check(explodes([&] {
+                  auto steps = krylov.start(sys, problem);
+                  while (steps.next()) {
+                  }
+              }),
+              name + ", step by step");
+        // the algorithm that the message names
+        const ReachSet<> standard = sys.reach(
+            problem, alg::Standard{.time_step = 0.02, .linear_step = alg::LinearStep::coralean});
+        check(std::isfinite(standard.time_interval.back().interval().sup().sum().item()),
+              name + ", alg::Standard is finite");
+        // before the decay
+        problem.t_final = 5;
+        check(sys.reach(problem, krylov).time_interval.size() == 250, name + ", until t = 5");
+    }
+    // an initial set that is not finite
+    const LinearSys sys(Tensor({{-1.0}}), Tensor({{0.0}}));
+    const Zonotope bad(Tensor({std::numeric_limits<double>::quiet_NaN()}), Tensor({{1.0}}));
+    check(explodes([&] {
+              (void)sys.reach({.initial_set = bad, .t_final = 1}, alg::Krylov{.time_step = 0.1});
+          }),
+          b + ": an initial set with NaN");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
+    decayed_states_are_refused("default");
+    {
+        const BackendScope lean("lean");
+        decayed_states_are_refused("lean");
+    }
     flow_in_one_dimension();
     callback_receives_the_time_intervals();
     agrees_with_standard();

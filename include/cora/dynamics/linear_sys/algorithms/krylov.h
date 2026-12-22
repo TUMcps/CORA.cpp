@@ -6,7 +6,7 @@
 // enclosure with outward rounding (here every step of it, rounded to nearest): the error bounds
 // and the curvature enter the sets. The sets are the output's (y = C x), and A is only multiplied,
 // so it may be sparse. Choose it for systems of very high dimension, where e^{A dt} cannot be
-// formed.
+// formed. A step whose sets are not finite is Error::reach_set_explosion; CORALean returns them.
 //
 // Syntax:
 //           sys.reach(problem, alg::Krylov{.time_step = 0.01});
@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff

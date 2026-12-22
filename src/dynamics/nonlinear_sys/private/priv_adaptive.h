@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   16-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of the adaptive algorithm.
@@ -171,9 +171,9 @@ AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
                                               const std::optional<sets::Zonotope> &U,
                                               const Tensor &center, double dt);
 
-/// The error loop of a pass: from the admissible error, the true error of the guess (computed by
-/// true_error_of, which keeps what else it computes) is checked and the guess becomes 1.1 times
-/// it, until it holds; none if the ratio does not shrink after two rounds or the fuel runs out.
+/// The error loop of a pass: the true error of the admissible one (by true_error_of) is checked and
+/// 1.1 times it is the next guess, until it holds; none if the ratio does not shrink after two
+/// rounds, the fuel runs out or an error is not finite (CORALean takes inf <= inf there).
 std::optional<Vec> priv_error_loop_adaptive(const Vec &error_adm, int fuel,
                                             const std::function<Vec(const Vec &)> &true_error_of);
 

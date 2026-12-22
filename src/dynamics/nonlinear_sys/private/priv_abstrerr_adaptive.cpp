@@ -33,7 +33,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -161,10 +161,11 @@ Zonotope aux_base_input(const NonlinearSys &sys, const Tensor &like, const Vec &
     return Vbase;
 }
 
-/// How the error of a pass compares with the admissible one: the largest ratio, and whether it is
-/// within everywhere.
+/// How the error of a pass compares with the admissible one: the largest ratio, whether every error
+/// is finite, and whether it is within everywhere (never where it is not finite: inf <= inf).
 struct Comparison {
     double current = 0;
+    bool finite = true;
     bool within = true;
 };
 
@@ -172,7 +173,8 @@ Comparison aux_compare(const Vec &true_error, const Vec &admissible) {
     Comparison c;
     for (std::size_t i = 0; i < admissible.size(); ++i) {
         c.current = std::max(c.current, true_error[i] <= 0 ? 0.0 : true_error[i] / admissible[i]);
-        c.within = c.within && true_error[i] <= admissible[i];
+        c.finite = c.finite && std::isfinite(true_error[i]);
+        c.within = c.within && c.finite && true_error[i] <= admissible[i];
     }
     return c;
 }
@@ -411,13 +413,17 @@ std::optional<Vec> priv_error_loop_adaptive(const Vec &error_adm, int fuel,
         if (cmp.within) {
             return true_error;
         }
-        // d. diverging after two passes: no solution
+        // d. an error with NaN or infinity: no solution, and no later pass has one
+        if (!cmp.finite) {
+            return std::nullopt;
+        }
+        // e. diverging after two passes: no solution
         if (2 < counter && !(cmp.current <= previous)) {
             return std::nullopt;
         }
-        // e. the ratio of this pass
+        // f. the ratio of this pass
         previous = cmp.current;
-        // f. the admissible error grows to 1.1 times the error
+        // g. the admissible error grows to 1.1 times the error
         for (std::size_t i = 0; i < admissible.size(); ++i) {
             admissible[i] = 1.1 * true_error[i];
         }
