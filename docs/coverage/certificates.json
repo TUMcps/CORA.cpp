@@ -13604,8 +13604,8 @@
    ],
    "theorems": [],
    "status": "proven",
-   "note": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "missing": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "note": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "missing": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
    "tests": [
     "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
    ],
@@ -13620,8 +13620,8 @@
    ],
    "theorems": [],
    "status": "proven",
-   "note": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "missing": "for a set, with the check of the programs on (the default on lean): true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "note": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
+   "missing": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
    "tests": [
     "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
    ],
@@ -15896,7 +15896,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/contSet/decompose": {
      "ops": [
@@ -16275,7 +16275,7 @@
       "interval.contains",
       "zonotope.contains"
      ],
-     "certified": true
+     "certified": false
     },
     "contSet/zonotope/center": {
      "ops": [
