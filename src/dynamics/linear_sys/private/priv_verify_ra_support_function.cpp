@@ -10,13 +10,9 @@
 // A homogeneous system whose growth is bounded (an accepted energy weight of a second-order system,
 // priv_verify_energy.h, or mu t_final <= 1, mu its balanced log norm) runs the sound algorithm,
 // bit for bit on the lean backend: e^{A dt} with a radius, the rows' errors carried, exact
-// times. The others propagate with the sound F and G and the support |l|'v of the boxes F_r |X0|,
-// G_r |u|. Beyond the proven algorithm, only "not verified" is answered after an overflow (a step
-// is verified and a hit counts by finite distances alone; a distance that is not finite ends the
-// run), for a step size below 1e-12 in every pass, and for a count of steps that is no int.
-//
-// A specification with a time window is required at the times of the window only: they are the
-// unverified times at the start, and a hit counts at a time point of the window.
+// times. The others have no proof (their rounding errors are in no distance): sound F and G and the
+// support |l|'v of the boxes F_r |X0|, G_r |u|. Departures from the proof, only to "not verified":
+// a distance that is not finite, a step below 1e-12 in every pass, a count of steps that is no int.
 //
 // Syntax:
 //           res = priv_verify_ra_support_function(sys, params, specs);
@@ -350,6 +346,9 @@ Tensor aux_power_tensor(Expmat &E, const Tensor &A, int i) {
     return Tensor::like(A, E.powers->power(i), {n, n});
 }
 
+
+// The solutions of a step ------------------------------------------------------------------------
+
 /// An interval matrix of lower and upper bounds as its center and radius.
 IntMat aux_center_radius(const Tensor &A, const VerifyCorrection &M) {
     const int64_t n = A.shape()[0];
@@ -384,10 +383,9 @@ bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &
     return true;
 }
 
-/// The particular solution int_0^dt e^{A s} ds X, without A^-1 (an inverse of a nearly singular A
-/// is wrong by more than any tolerance): the series for a step h = dt / 2^k with |A h| <= 1/2,
-/// doubled by P(2h) = P(h) + e^{Ah} P(h). Its rounding error is of the order eps max(1, |A| dt)
-/// |P|, which no distance accounts for. Empty if it is not finite.
+/// The particular solution int_0^dt e^{A s} ds X without A^-1 (wrong for a nearly singular A): the
+/// series for h = dt / 2^k with |A h| <= 1/2, doubled by P(2h) = P(h) + e^{Ah} P(h); empty if not
+/// finite. Its rounding error, of the order eps max(1, |A| dt) |P|, is in no distance.
 std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, const Expmat &E,
                                      double time_step) {
     constexpr double kNorm = 0.5;
@@ -1112,8 +1110,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             }
         }
     }
-    // the steps: the larger end plus the curvature terms and the outer input below 0, all finite (a
-    // sum that overflows to -Inf is below 0 as well)
+    // the steps: the larger end, the curvature and the outer input; -Inf is no verdict
     out.flag.assign(S, std::vector<char>(N, 0));
     for (int64_t k = 0; k < N; ++k) {
         for (int q = 0; q < S; ++q) {
@@ -1245,6 +1242,7 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             }
             continue;
         }
+        // the passes that end the run
         if (pass.kind == SoundPass::Kind::overflow) {
             aux_warn_undecided(kOverflow);
             return finish();

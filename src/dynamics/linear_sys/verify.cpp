@@ -78,6 +78,7 @@
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/sets/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
 #include "dynamics/linear_sys/private/priv_verify.h"
@@ -183,7 +184,6 @@ void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
 /// that is ignored gives a wrong verdict).
 std::vector<Specification> aux_windows(const std::vector<Specification> &specs, double t_final,
                                        const alg::LinearVerify &alg) {
-    constexpr double kNarrow = 1e-6; // a hit needs a time point inside the window
     std::vector<Specification> out;
     for (const Specification &spec : specs) {
         out.push_back(spec);
@@ -194,17 +194,19 @@ std::vector<Specification> aux_windows(const std::vector<Specification> &specs, 
                      t1 = std::min(spec.time()->second, t_final);
         const std::string window = "the window [" + std::to_string(spec.time()->first) + ", " +
                                    std::to_string(spec.time()->second) + "] of a specification ";
+        // no part of the horizon: nothing would be checked
         if (t0 > t1) {
             CORA_FAIL(Error::wrong_value,
                       window + "has no time of the horizon [0, " + std::to_string(t_final) + "]");
         }
+        // a part of the horizon: a hit needs a time point inside the window
         if (t0 > 0 || t1 < t_final) {
             if (!std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
                 CORA_FAIL(Error::not_supported,
                           window + "does not cover the horizon, which this algorithm needs; use "
                                    "reach_avoid_support_function");
             }
-            if (!(t1 - t0 >= kNarrow * t_final)) {
+            if (!(t1 - t0 >= numerics::kMinWindow * t_final)) {
                 CORA_FAIL(Error::not_supported,
                           window +
                               "is shorter than 1e-6 of the horizon within it; give a wider one");

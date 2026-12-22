@@ -14,9 +14,6 @@
 // 100 steps): CORA.cpp's curvature term is sound (|l|'v and the remainder of F; CORA's |l'v| is
 // below the support), the margin is within it, and a second pass at 0.01 over the 4.5 s still
 // unverified decides.
-//
-// Overflow (CORA.cpp only): a NaN or an infinite distance is no verdict. The examples were verified
-// or falsified wrongly, or did not end; the true outputs are in closed form.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
@@ -32,6 +29,7 @@
 #include "cora/dynamics/dynamics/cont_dynamics.h"
 #include "cora/dynamics/linear_sys/linear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/message.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/sets/zonotope/zonotope.h"
@@ -150,15 +148,15 @@ void aux_undecided(const std::string &name, const std::string &backend,
     check(warnings > 0, name + " on " + backend + ": a warning says why");
 }
 
-/// An overflow, a NaN or a count of steps that no int holds is no verdict, and the run ends.
+/// An overflow, a NaN or a count of steps that no int holds is no verdict, and the run ends. (The
+/// examples were verified or falsified wrongly, or did not end.)
 void overflow_gives_no_verdict() {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const std::vector<double> zero(16, 0.0), ones(4, 1.0), up{-1.5e308, -1.5e308, 1.7e308, 1.6e308},
         rotated{1.6e308, 1.7e308, -1.5e308, -1.5e308}, down{1.5e308, 1.5e308, -1.7e308, -1.6e308},
         turned{-1.6e308, -1.7e308, 1.5e308, 1.5e308};
     for (const std::string b : {"lean", "eigen"}) {
-        // y = 1e300 t violates y <= 0.995e300 at t = 1, where the third direction is Inf and Inf *
-        // 0
+        // y = 1e300 t violates the bound at t = 1, where the third direction is Inf and Inf * 0
         const std::vector<double> growing{0, 1, 0, 0, 0, 0, 0, 0, 1};
         aux_undecided("NaN at the end", b, growing, {1e300, 0, 6.65e307}, {0, 1, 0}, 0.995e300);
         const VerifyResult hit =
