@@ -13585,6 +13585,7 @@
    "status": "proven",
    "tests": [
     "tests/global/oracle/test_lean_cont_set.cpp",
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp",
     "tests/global/oracle/test_lean_zonotope_set_operations.cpp"
    ],
    "rows": [
@@ -13594,39 +13595,8 @@
     "contSet/contSet/ne",
     "contSet/contSet/times",
     "contSet/interval/contains_",
-    "contSet/zonotope/contains_"
-   ]
-  },
-  "zonotope.contains:approx": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
-   "lean": [
-    "Float.Zonotope.containsZonotope"
-   ],
-   "theorems": [],
-   "status": "proven",
-   "note": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "missing": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "tests": [
-    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
-   ],
-   "rows": [
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
-   ]
-  },
-  "zonotope.contains:approx:st": {
-   "handler": "src/CORALean/Examples/Oracle/Ops/ZonotopeMethods.lean: handleZonotopeOp",
-   "lean": [
-    "Float.Zonotope.containsZonotope"
-   ],
-   "theorems": [],
-   "status": "proven",
-   "note": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "missing": "true only if `containsZonotope` accepts a witness for the sets lifted by further coordinates (`containsZonotope_sound`), whose projections are the given sets",
-   "tests": [
-    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
-   ],
-   "rows": [
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
+    "contSet/zonotope/contains_",
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.convHull": {
@@ -14734,10 +14704,10 @@
    ],
    "status": "proven",
    "tests": [
-    "tests/global/oracle/test_lean_zonotope_contains_approx.cpp"
+    "tests/global/oracle/test_lean_zonotope_contains_witness.cpp"
    ],
    "rows": [
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake"
+    "contSet/zonotope/priv_reduceScale"
    ]
   },
   "zonotope.reduceUnderApproxSum": {
@@ -22399,21 +22369,19 @@
     }
    }
   },
-  "tests/global/oracle/test_lean_zonotope_contains_approx.cpp": {
+  "tests/global/oracle/test_lean_zonotope_contains_witness.cpp": {
    "ops": [
-    "zonotope.contains:approx",
-    "zonotope.contains:approx:st",
+    "zonotope.contains",
     "zonotope.reduceUnderApprox"
    ],
    "certified": true,
    "rows": {
-    "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake": {
+    "contSet/zonotope/priv_reduceScale": {
      "ops": [
-      "zonotope.contains:approx",
-      "zonotope.contains:approx:st",
+      "zonotope.contains",
       "zonotope.reduceUnderApprox"
      ],
-     "certified": true
+     "certified": false
     }
    }
   },
