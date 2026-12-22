@@ -19,6 +19,8 @@
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/nn/layer/layer.h"
+#include "cora/nn/layer/linear/conv2d.h"
+#include "cora/nn/layer/nonlinear/relu.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/neural_network/options/nn_verify_options.h"
 #include "cora/nn/neural_network/verify.h"
@@ -30,8 +32,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -44,15 +48,21 @@ namespace {
 using cora::DType;
 using cora::Tensor;
 using cora::nn::Activation;
+using cora::nn::Conv2d;
+using cora::nn::Conv2dOptions;
 using cora::nn::HeuristicInputs;
 using cora::nn::Layer;
 using cora::nn::NeuralNetwork;
 using cora::nn::NnProperty;
+using cora::nn::NnReluBabGuide;
 using cora::nn::NnVerifyGuide;
 using cora::nn::NnVerifyOptions;
 using cora::nn::NnVerifyResult;
 using cora::nn::priv_trace_guides;
+using cora::nn::priv_trace_relu_guides;
 using cora::nn::priv_trace_zonotack;
+using cora::nn::ReLU;
+using cora::nn::vnncomp_options;
 using cora::nn::ZonotackTrace;
 
 /// The dense ReLU chain of the layer sizes, the identity last.
@@ -65,6 +75,37 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, do
         acts.push_back(k + 2 < sizes.size() ? Activation::relu : Activation::identity);
     }
     return {cora::nn::detail::Pairs{}, layers, acts};
+}
+
+/// A residual ReLU network from 3 inputs to 3 outputs: kind 0 an identity and a mapped skip of the
+/// input, 1 layers that read the input with several residuals (two of one output), 2 two blocks.
+[[maybe_unused]] NeuralNetwork aux_graph_net(oracle::Random &rnd, int kind) {
+    const auto layer = [&](int64_t m, int64_t n, double scale) {
+        return Layer{rnd.matrix(m, n) * scale, rnd.point(m) * 0.1};
+    };
+    const auto map = [&](int64_t m, int64_t n, double scale) {
+        return std::make_shared<Layer>(layer(m, n, scale));
+    };
+    const Activation R = Activation::relu, I = Activation::identity;
+    if (kind % 3 == 0) {
+        Layer l0 = layer(5, 3, 0.8), l1 = layer(5, 5, 0.6), l2 = layer(3, 5, 0.7);
+        l1.residuals = {{0, nullptr}};
+        l2.residuals = {{-1, map(3, 3, 0.5)}};
+        return {cora::nn::detail::Pairs{}, {l0, l1, l2}, {R, R, I}};
+    }
+    if (kind % 3 == 1) {
+        Layer l0 = layer(4, 3, 0.8), l1 = layer(5, 3, 0.8), l2 = layer(4, 5, 0.6),
+              l3 = layer(3, 4, 0.7);
+        l1.source = -1;
+        l2.residuals = {{0, nullptr}, {0, map(4, 4, 0.3)}, {-1, map(4, 3, 0.4)}};
+        l3.residuals = {{1, map(3, 5, 0.3)}, {2, map(3, 4, 0.2)}};
+        return {cora::nn::detail::Pairs{}, {l0, l1, l2, l3}, {R, R, R, I}};
+    }
+    Layer l0 = layer(4, 3, 0.8), l1 = layer(4, 4, 0.6), l2 = layer(4, 4, 0.6),
+          l3 = layer(4, 4, 0.6), l4 = layer(4, 4, 0.6), l5 = layer(3, 4, 0.8);
+    l2.residuals = {{0, nullptr}};
+    l4.residuals = {{2, map(4, 4, 0.5)}};
+    return {cora::nn::detail::Pairs{}, {l0, l1, l2, l3, l4, l5}, {R, R, R, R, R, I}};
 }
 
 /// The values as binary32 numbers.
@@ -253,6 +294,96 @@ Tensor aux_plain(const Tensor &t) { return t + 0.0; }
         test::check(stat("crown_bab_root_margin") == *theirs.root_margin,
                     what + ": the oracle's root margin");
     }
+}
+
+/// CORA.cpp's verify at "relu-bab" against the oracle's at CORA.cpp's order of the splits, slopes
+/// and multipliers: the verdict, the open polytopes and the bound of every node.
+[[maybe_unused]] void aux_check_relu_run(const std::string &what, const NeuralNetwork &nn,
+                                         const NnProperty &p, const NnVerifyOptions &o,
+                                         std::map<std::string, int> &seen) {
+    std::vector<NnReluBabGuide> guides;
+    priv_trace_relu_guides(&guides);
+    const NnVerifyResult mine = nn.verify(p, 1e6, o);
+    priv_trace_relu_guides(nullptr);
+    const lean::NnReluBabRun theirs = lean::verify_relu_bab(nn, p, o, guides);
+    ++seen[theirs.status];
+    // the oracle leaves out the points CORA.cpp checks on the way
+    test::check(mine.status == theirs.status ||
+                    (theirs.status == "unknown" && mine.status == "sat"),
+                what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
+    // the bounds in the oracle's order: a node before its children, at most zero first
+    std::vector<double> bounds;
+    for (NnReluBabGuide &g : guides) {
+        std::sort(g.nodes.begin(), g.nodes.end(), [](const auto &a, const auto &b) {
+            return std::lexicographical_compare(a.path.begin(), a.path.end(), b.path.begin(),
+                                                b.path.end());
+        });
+        for (const NnReluBabGuide::Node &node : g.nodes) {
+            bounds.push_back(node.bound);
+        }
+    }
+    test::check(bounds == theirs.bounds, what + ": the oracle's bound of each of " +
+                                             std::to_string(theirs.bounds.size()) + " nodes, " +
+                                             std::to_string(bounds.size()) + " in CORA.cpp");
+    const auto open = mine.stats.find("relu_bab_open_polytopes");
+    test::check((open == mine.stats.end() ? 0.0 : open->second) == theirs.open_polytopes,
+                what + ": the oracle's open polytopes");
+}
+
+/// The preset of the benchmark, without the attack before the branch and bound, with its batches
+/// bounded, and in float64: the lean backend has no float32, so the steps of the search, whose
+/// numbers the theorems leave free, run in float64 and the same pass decides.
+[[maybe_unused]] NnVerifyOptions aux_preset(const std::string &benchmark, int64_t batches) {
+    NnVerifyOptions o = vnncomp_options(benchmark);
+    o.falsification_order = "bound-first";
+    o.falsification_method = "center";
+    o.max_verif_iter = batches;
+    o.dtype = DType::float64;
+    return o;
+}
+
+/// A convolution chain on one channel of size x size: two 3x3 convolutions, then a linear layer.
+[[maybe_unused]] NeuralNetwork aux_conv_net(oracle::Random &rnd, int64_t size, int64_t channels,
+                                            int64_t outputs) {
+    Conv2dOptions strided;
+    strided.stride = {2, 2};
+    const int64_t half = (size - 3) / 2 + 1, last = half - 2;
+    const Tensor K1 = rnd.matrix(channels, 9) * 0.3, K2 = rnd.matrix(2 * channels, 9) * 0.2;
+    return NeuralNetwork({Conv2d(K1.reshape({channels, 1, 3, 3}),
+                                 rnd.point(channels * half * half) * 0.1, {1, size, size}, strided),
+                          ReLU(),
+                          Conv2d(K2.reshape({2, channels, 3, 3}), rnd.point(2 * last * last) * 0.1,
+                                 {channels, half, half}, {}),
+                          ReLU(),
+                          {rnd.matrix(outputs, 2 * last * last) * 0.2, rnd.point(outputs) * 0.1}});
+}
+
+/// The preset's runs on a network, with offsets of the first row around its least sampled value:
+/// below it (to be verified), barely below and above it (falsified).
+[[maybe_unused]] void aux_check_preset(oracle::Random &rnd, const std::string &benchmark,
+                                       const NeuralNetwork &nn, int64_t n, int64_t m, double width,
+                                       const std::vector<double> &gaps, int64_t batches,
+                                       bool both = true) {
+    const NnProperty base = aux_property(rnd, n, m, 1, width, 1, 0.0);
+    const double least = aux_least_row(rnd, nn, base);
+    std::map<std::string, int> seen;
+    for (const double gap : gaps) {
+        NnProperty p = base;
+        p.b = p.b.full_like(p.b.shape(), least + gap);
+        const std::string what = benchmark + " " + std::to_string(gap);
+        const NnVerifyOptions o = aux_preset(benchmark, batches);
+        if (o.refinement_method == "relu-bab") {
+            aux_check_relu_run(what, nn, p, o, seen);
+        } else if (o.refinement_method == "crown-bab") {
+            aux_check_crown_run(what, nn, p, o, seen);
+        } else {
+            ++seen[aux_check_run(what, nn, p, o)];
+        }
+    }
+    std::printf("[%s unsat %d sat %d unknown %d]\n", benchmark.c_str(), seen["unsat"], seen["sat"],
+                seen["unknown"]);
+    test::check(!both || (seen["unsat"] > 0 && seen["sat"] > 0),
+                benchmark + ": a proof and a counterexample");
 }
 
 } // namespace

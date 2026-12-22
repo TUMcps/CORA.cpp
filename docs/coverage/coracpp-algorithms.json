@@ -147,7 +147,10 @@
    "description": "Phase 2 of the verification bounding: memory budget, CROWN, slopes and the root of crown-bab"
   },
   "coracpp/neuralNetwork/verify_dual_bound": {
-   "description": "The dual certificate of verify's check and the ReLU splits under it (relu-bab)"
+   "description": "The dual certificate of verify's check, a bound under factor rows"
+  },
+  "coracpp/neuralNetwork/verify_relu_bab": {
+   "description": "relu-bab: the branch and bound of ReLU splits on a frozen zonotope by the dual certificate of the nodes' phases"
   },
   "coracpp/neuralNetwork/verify_split_heuristics": {
    "description": "The heuristics that choose verify's splits and the registries of its strategies"

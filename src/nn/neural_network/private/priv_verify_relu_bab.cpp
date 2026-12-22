@@ -1,10 +1,10 @@
-// priv_verify_relu_bab - the dual bounds of verify: the dual certificate and relu-bab
+// priv_verify_relu_bab - relu-bab: the branch and bound of ReLU splits on a frozen zonotope
 //
-// The check's dual certificate (dual_certificate) and the branch and bound of ReLU splits on a
-// frozen root zonotope (refinement_method "relu-bab", docs/nn_verification.md), both by the
-// Lagrangian bound of priv_verify_dual.cpp. No CORALean theorem covers this bound.
+// The branch and bound of ReLU splits on a frozen root zonotope (refinement_method "relu-bab",
+// docs/nn_verification.md) by the Lagrangian bound of priv_verify_dual_phases.cpp. CORALean's
+// Float.SetBasedNet.verifyReluBab proves unsat at any order, slopes and multipliers.
 //
-// See also: priv_verify_zonotack.h, priv_verify_dual.cpp, priv_verify_phase2.cpp
+// See also: priv_verify_zonotack.h, priv_verify_dual_phases.cpp, priv_verify_phase2.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
@@ -12,7 +12,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the dual bound of the check and relu-bab (CORA has neither)
-// CORA.cpp: coracpp/neuralNetwork/verify_dual_bound
+// CORA.cpp: coracpp/neuralNetwork/verify_relu_bab
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -44,37 +44,74 @@ namespace {
 // The bound of an open node ----------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
+/// The record of priv_trace_relu_guides, none by default.
+std::vector<NnReluBabGuide> *&aux_guides() {
+    static std::vector<NnReluBabGuide> *guides = nullptr;
+    return guides;
+}
+
+/// A new search of the record: the neurons {l, i} and slopes of the splits in their order.
+void aux_record_search(const ZonoPropagation &out, const ZonoNet &net, const PrivSplitTable &table,
+                       const std::vector<int64_t> &order, int64_t box_case, int64_t polytope) {
+    NnReluBabGuide g;
+    g.box_case = box_case;
+    g.polytope = polytope;
+    const std::vector<double> ids = table.ids.data();
+    const std::vector<double> slopes = priv_chord_slopes(table.l, table.u).data();
+    for (const int64_t j : order) {
+        // the ReLU layer and neuron of the table's row j
+        int64_t layer = 0;
+        for (const ZonoLayerRecord &rec : out.layers) {
+            if (net.activations[std::size_t(rec.index)] != Activation::relu) {
+                continue;
+            }
+            const int64_t k = int64_t(ids[std::size_t(j)]) - rec.first_id;
+            if (k >= 0 && k < rec.l.shape()[1]) {
+                g.order.push_back({layer, k});
+            }
+            ++layer;
+        }
+        g.slopes.push_back(slopes[std::size_t(j)]);
+    }
+    aux_guides()->push_back(std::move(g));
+}
+
+/// The nodes of signs s (N, d), their bounds low (N, K) and, of D > 0 neurons, the multipliers
+/// mu (N, K, 3 D) block by block, into the last search of the record.
+void aux_record_nodes(const Tensor &s, const Tensor &low, const Tensor &mu, int64_t D) {
+    const std::vector<double> sv = s.data(), lv = low.data(),
+                              mv = D > 0 ? mu.data() : std::vector<double>{};
+    const int64_t N = low.shape()[0], K = low.shape()[1], d = s.shape()[1];
+    for (int64_t i = 0; i < N; ++i) {
+        NnReluBabGuide::Node node;
+        node.bound = -kInf;
+        for (int64_t j = 0; j < d; ++j) {
+            node.path.push_back(sv[std::size_t(i * d + j)] < 0);
+        }
+        for (int64_t k = 0; k < K; ++k) {
+            node.bound = std::max(node.bound, lv[std::size_t(i * K + k)]);
+            std::vector<double> row;
+            for (int64_t j = 0; j < D; ++j) {
+                for (int64_t b = 0; b < 3; ++b) {
+                    row.push_back(mv[std::size_t((i * K + k) * 3 * D + b * D + j)]);
+                }
+            }
+            node.rows.push_back(std::move(row));
+        }
+        aux_guides()->back().nodes.push_back(std::move(node));
+    }
+}
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-// The dual certificate ----------------------------------------------------------------------------
+// The record of the searches ----------------------------------------------------------------------
 
-Tensor ConZonotopeBounding::aux_dual_margins(const ZonoPropagation &out, const Tensor &si) const {
-    // 1. the number of sets, and the dual rows of the splits and the ReLU faces
-    const int64_t B = out.c.shape()[0];
-    const auto [C, d] = priv_dual_rows(out, *net_, si, o_.dual_relu_rows);
+void priv_trace_relu_guides(std::vector<NnReluBabGuide> *guides) { aux_guides() = guides; }
 
-    // 2. without dual rows the margins are the zonotope's
-    if (!C.defined()) {
-        return aux_margins(out);
-    }
-
-    // 3. the polytopes' rows a_k y - b_k at the zonotope's center
-    Tensor base = out.c.matmul(AT_) - b_.reshape({P_ * K_});
-
-    // 4. less the interval center's radius at its worst, |a_k| dr
-    if (out.dr.defined()) {
-        base = base - out.dr.matmul(abs_at_);
-    }
-
-    // 5. the rows' coefficients w on the generators, and their dual lower bound (priv_dual_lower)
-    const Tensor w = out.G.matmul(AT_).permute_dims({0, 2, 1});
-    const Tensor dual =
-        priv_dual_lower(w, C, d, o_.dual_iterations, o_.dual_step_size, problem_->options().dtype);
-    return priv_sure_lower(base + dual).reshape({B, P_, K_});
-}
+std::vector<NnReluBabGuide> *priv_relu_guide_trace() { return aux_guides(); }
 
 
 // The branch and bound of ReLU splits on a frozen zonotope ----------------------------------------
@@ -117,13 +154,8 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
                 excluded = aux_excluded_lower(
                     aux_crown_lower(out, xi, ri, si, aux_margins(out), excluded, false), ci);
             }
-            if (alpha_ && o_.relu_bab_alpha_iterations > 0 && excluded.min().item() == 0) {
-                std::vector<Tensor> alpha;
-                excluded = aux_alpha_excluded(xi, ri, ci, si, excluded, &alpha,
-                                              o_.relu_bab_alpha_iterations, given);
-                out = net.forward(in.c, in.dr, in.G, si, nullptr, true, &alpha, given);
-                excluded = excluded.maximum(aux_excluded(out, ci));
-            }
+            // the optional slope steps at the root (off in the preset, not proven)
+            aux_relu_bab_alpha(xi, ri, ci, si, in, given, excluded, out);
         }
         // 2.c the crossing neurons, split in the order of their lines' errors (largest first)
         const PrivSplitTable table = priv_split_table(out, net);
@@ -201,6 +233,11 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         });
     }
 
+    // the search in the tests' record
+    if (aux_guides()) {
+        aux_record_search(out, *net_, table, order, int64_t(ci.item()), p);
+    }
+
     // 7. the root's bound: the best row's, the weakest open polytope's (below 0: open)
     const double root = (base - w.abs().sum(-1)).max().item();
     stats["relu_bab_root_margin"] =
@@ -230,8 +267,14 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     const auto bound = [&](const PrivSplitTable &sub, const Tensor &sg, int64_t m, const Tensor &l0,
                            Tensor *best, int64_t steps) {
         const StepTimer timer(&stats, "relu_bab_bound_seconds");
-        return base.expand_dims(0) + priv_dual_lower_phases(w, sub, signs(sg, m), steps,
-                                                            o_.dual_step_size, dtype, l0, best);
+        Tensor mu;
+        Tensor low = base.expand_dims(0) +
+                     priv_dual_lower_phases(w, sub, signs(sg, m), steps, o_.dual_step_size, dtype,
+                                            l0, best, nullptr, aux_guides() ? &mu : nullptr);
+        if (aux_guides()) {
+            aux_record_nodes(sg, low, mu, sg.shape()[1] + m);
+        }
+        return low;
     };
     Tensor L;
 
@@ -245,6 +288,9 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
         } else {
             lows = (base - w.abs().sum(-1)).expand_dims(0);
             L = w.zeros_like({1, K_, 0}).to(dtype);
+            if (aux_guides()) {
+                aux_record_nodes(w.zeros_like({1, 0}), lows, Tensor(), 0);
+            }
         }
         // decided at the root: no split
         stats["relu_bab_root_faces_margin"] = lows.max(1).min().item();
@@ -333,16 +379,10 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
             // infeasible (Farkas over the interval) among the rest: min_beta mu^T (C beta - d) > 0
             std::vector<int64_t> open = kept;
             if (o_.relu_bab_farkas_steps > 0) {
-                const Tensor farkas =
-                    priv_dual_lower_phases(zero_w, sub, signs(s.take(kept, 0), m1),
-                                           o_.relu_bab_farkas_steps, o_.dual_step_size, dtype)
-                        .squeeze(1);
-                const Tensor empty = farkas.greater(farkas.full_like({1}, o_.verified_margin));
-                open = priv_where(1.0 - empty);
+                open = priv_farkas_open(zero_w, sub, signs(s.take(kept, 0), m1), kept,
+                                        o_.relu_bab_farkas_steps, o_.dual_step_size,
+                                        o_.verified_margin, dtype);
                 stats["relu_bab_infeasible_nodes"] += double(kept.size() - open.size());
-                for (int64_t &v : open) {
-                    v = kept[std::size_t(v)];
-                }
             }
             if (open.empty()) {
                 continue;

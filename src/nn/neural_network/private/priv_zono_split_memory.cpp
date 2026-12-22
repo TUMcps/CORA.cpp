@@ -1,8 +1,8 @@
 // priv_zono_split_memory - the clamps of a layer's bounds by remembered neuron splits
 //
-// A child of a neuron split may hold the split's side in later propagations: the neuron's lower
-// bound at least 0 (id -i) or its upper bound at most 0 (id +i). This clamp is not proven sound;
-// no preset with a certified verdict splits neurons of the zonotope.
+// A child of a neuron split may hold the split's side in later propagations: at least 0 (id -i),
+// the neuron's line is x (bounds [0, u]); at most 0 (id +i), it is 0 (bounds [l, 0]). The split's
+// rows hold with the input's error radius at worst (CORALean's ReluLayer.hold).
 //
 // See also: priv_zono_batch.h, priv_verify_zonotack.cpp
 //
@@ -47,34 +47,35 @@ std::pair<Tensor, Tensor> aux_split_masks(int64_t first_id, const Tensor &l, con
 /// The clamped bounds and their partial derivatives (priv_clamp_jacobian).
 ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
                                  const Tensor &splits) {
-    const Tensor zero = l.zeros_like(), one = l.ones_like();
+    const Tensor zero = l.zeros_like(), one = l.ones_like(), none = one.negative();
     if (!splits.defined() || splits.shape()[1] == 0) {
         return {l, u, one, zero, zero, one};
     }
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
-    // lc = max(l, min(u, 0)) where held at least 0
-    const Tensor inner = u.minimum(zero);
-    const Tensor take_l = l.greater_equal(inner);
-    const Tensor lc = Tensor::where(lower, l.maximum(inner), l);
-    const Tensor lc_l = Tensor::where(lower, take_l, one);
-    const Tensor lc_u = Tensor::where(lower, (1.0 - take_l).multiply(u.less(zero)), zero);
-    // uc = min(u, max(lc, 0)) where held at most 0
-    const Tensor inner2 = lc.maximum(zero);
-    const Tensor take_u = u.less_equal(inner2);
-    const Tensor uc = Tensor::where(upper, u.minimum(inner2), u);
-    const Tensor via_lc = Tensor::where(upper, (1.0 - take_u).multiply(lc.greater(zero)), zero);
-    return {lc,
-            uc,
-            lc_l,
-            lc_u,
-            via_lc.multiply(lc_l),
-            Tensor::where(upper, take_u, one) + via_lc.multiply(lc_u)};
+    // held at most 0 (which wins): [l, 0], l = -1 if l >= 0; held at least 0: [0, u], u = 1 if u <=
+    // 0
+    const Tensor neg = l.less(zero), pos = u.greater(zero);
+    const Tensor lc =
+        Tensor::where(upper, Tensor::where(neg, l, none), Tensor::where(lower, zero, l));
+    const Tensor uc =
+        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, u, one), u));
+    // a bound of the line moves with the set only where it is the set's own
+    const Tensor lc_l =
+        Tensor::where(upper, Tensor::where(neg, one, zero), Tensor::where(lower, zero, one));
+    const Tensor uc_u =
+        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, one, zero), one));
+    return {lc, uc, lc_l, zero, zero, uc_u};
 }
 
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
+
+Tensor priv_held_positive(int64_t first_id, const Tensor &l, const Tensor &splits) {
+    // 1. the neurons with a split -id
+    return aux_split_masks(first_id, l, splits).first;
+}
 
 ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor &u,
                                   const Tensor &splits) {
@@ -84,23 +85,21 @@ ClampJacobian priv_clamp_jacobian(int64_t first_id, const Tensor &l, const Tenso
 
 std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, const Tensor &u,
                                          const Tensor &splits) const {
-    // 1. the neurons that the splits constrain: -id at least 0, +id at most 0
-    const auto [lower, upper] = aux_split_masks(first_id, l, splits);
+    // 1. the clamped bounds: a neuron held at least 0 gets the identity's line, at most 0 the
+    // zero's
+    const ClampJacobian held = aux_clamp_jacobian(first_id, l, u, splits);
 
-    // 2. the bounds clamped to the splits' side of 0
-    const Tensor zero = l.zeros_like();
-    const Tensor lc = Tensor::where(lower, l.maximum(u.minimum(zero)), l);
-    const Tensor uc = Tensor::where(upper, u.minimum(lc.maximum(zero)), u);
-
-    // 3. the clamped bounds
-    return {lc, uc};
+    // 2. the bounds alone
+    return {held.lc, held.uc};
 }
 
-Tensor priv_remember_splits(const Tensor &nid, const Tensor &inside, const Tensor &j,
-                            const Tensor &dr, int64_t first_id, int64_t pieces, bool point_only) {
+std::pair<Tensor, Tensor> priv_remember_splits(const Tensor &nid, const Tensor &raise,
+                                               const Tensor &inside, const Tensor &j,
+                                               const Tensor &dr, int64_t first_id, int64_t pieces,
+                                               bool point_only) {
     // 1. a bound is remembered for two pieces only
     if (pieces != 2) {
-        return nid;
+        return {nid, raise};
     }
 
     // 2. at a point center only, where asked (the repair)
@@ -108,8 +107,11 @@ Tensor priv_remember_splits(const Tensor &nid, const Tensor &inside, const Tenso
                              ? inside.multiply(dr.take_along_axis(j, 1).equal(j.zeros_like()))
                              : inside;
 
-    // 3. the split neurons' ids
-    return Tensor::where(point, j + double(first_id), nid);
+    // 3. the split neurons' error radius, which raises their rows
+    const Tensor up = dr.defined() ? Tensor::where(point, dr.take_along_axis(j, 1), raise) : raise;
+
+    // 4. the split neurons' ids
+    return {Tensor::where(point, j + double(first_id), nid), up};
 }
 
 } // namespace cora::nn

@@ -105,6 +105,11 @@ void priv_trace_guides(std::vector<NnVerifyGuide> *guides);
 /// The record of priv_trace_guides.
 std::vector<NnVerifyGuide> *priv_guide_trace();
 
+/// The tests' record of relu-bab's searches: one guide each, from here on (nullptr: none).
+void priv_trace_relu_guides(std::vector<NnReluBabGuide> *guides);
+/// The record of priv_trace_relu_guides.
+std::vector<NnReluBabGuide> *priv_relu_guide_trace();
+
 /// The polish of the attack "pgd": Adam's floor of the second moment's root, and the best loss
 /// within which it starts.
 inline const double kPgdAdamFloor = 5.0e7 * machine_eps(), kPgdPolishGate = 5.0e11 * machine_eps();

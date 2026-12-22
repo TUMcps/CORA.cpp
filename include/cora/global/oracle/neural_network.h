@@ -520,6 +520,19 @@ struct NnCrownBabRun {
     std::optional<double> root_margin;
 };
 
+/// The run of neuralNetwork.verifyReluBab: the verdict, the counts of open polytopes and nodes and
+/// the bound of every node (a node before its children, the child at most zero first).
+struct NnReluBabRun {
+    std::string status;
+    double open_polytopes = 0, nodes = 0;
+    std::vector<double> bounds;
+};
+/// neuralNetwork.verifyReluBab (nearest only): CORALean's Float.SetBasedNet.verifyReluBab,
+/// CORA.cpp's verify at refinement_method "relu-bab" at the guides' order, slopes and multipliers.
+NnReluBabRun verify_relu_bab(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
+                             const nn::NnVerifyOptions &options,
+                             const std::vector<nn::NnReluBabGuide> &guides);
+
 /// neuralNetwork.verifyCrownBab (nearest only): Float.SetBasedNet.verifyCrownBab, CORA.cpp's
 /// "crown-bab" (with affine_bab) on a ReLU chain without CROWN's windows or the closing attack.
 /// The steps in float32 only choose numbers: the oracle bounds the nodes at `guides`.

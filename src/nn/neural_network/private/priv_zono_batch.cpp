@@ -894,9 +894,9 @@ Tensor ZonoNet::residual(std::size_t k, std::size_t i, const Tensor &x, bool abs
 }
 
 Tensor ZonoNet::linear(std::size_t k, const std::vector<Tensor> &outs, bool absolute) const {
-    // 1. the source's map of its output
+    // 1. the source's map of its output, plus the bias (before the residuals, as CORALean)
     const Tensor &x = outs[std::size_t(sources[k] + 1)];
-    Tensor z = absolute ? map_abs(k, x) : map(k, x);
+    Tensor z = absolute ? map_abs(k, x) : map(k, x) + b[k];
 
     // 2. plus each residual's map of its source
     for (std::size_t i = 0; i < residuals[k].size(); ++i) {
@@ -932,7 +932,7 @@ Tensor ZonoNet::evaluate(const Tensor &x) const {
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
         // the layer's linear part and activation; an output no later layer reads is dropped
-        outs.push_back(aux_apply(activations[k], linear(k, outs) + b[k]));
+        outs.push_back(aux_apply(activations[k], linear(k, outs)));
         if (!kept[k]) {
             outs[k] = Tensor();
         }
@@ -953,7 +953,7 @@ ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
     // 2. each layer's input to its activation, and its output
     for (std::size_t k = 0; k < W.size(); ++k) {
         check_deadline(deadline);
-        pre.push_back(linear(k, outs) + b[k]);
+        pre.push_back(linear(k, outs));
         outs.push_back(aux_apply(activations[k], pre.back()));
     }
 
@@ -1223,7 +1223,11 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                        approx_error_order == "sensitivity*length") {
                 const bool sens = approx_error_order == "sensitivity*length" && layer_sens &&
                                   (*layer_sens)[k].defined();
-                const Tensor score = sens ? reach.multiply((*layer_sens)[k]) : reach;
+                Tensor score = sens ? reach.multiply((*layer_sens)[k]) : reach;
+                if (split) { // a neuron held at least 0 has no error: behind all others
+                    const Tensor on = priv_held_positive(first_ids[k], l, splits);
+                    score = Tensor::where(on, score.full_like({1}, -1.0), score);
+                }
                 neurons = score.detach().argsort(1, true).slice(1, 0, dn);
             } else {
                 CORA_FAIL(Error::wrong_field_value,
@@ -1652,7 +1656,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     for (std::size_t k = 0; k < top; ++k) {
         check_deadline(net.deadline);
         // layer k's input at the corner, through its linear part
-        const Tensor g = net.linear(k, gs) + net.b[k];
+        const Tensor g = net.linear(k, gs);
         const Lines &L = kept[k];
         if (k + 1 < top && kept[k + 1].soft.ok.defined()) {
             d_in = g;
@@ -1815,7 +1819,7 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
                 return best;
             }
             // through the linear layer: Lambda_k W_k, plus the bias
-            Tensor g = net.linear(k, gs) + net.b[k];
+            Tensor g = net.linear(k, gs);
             if (net.activations[k] == Activation::identity) {
                 gs.push_back(g);
                 continue;
