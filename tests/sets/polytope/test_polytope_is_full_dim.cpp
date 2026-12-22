@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -94,6 +94,9 @@ void properties(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         interiors(b);
+        // without a bound on the slack: a cone, by a point with the slack 1
+        check(Polytope(Tensor({{-1.0, 0.0}, {0.0, -1.0}}), test::vec({5.0, -3.0})).is_full_dim(),
+              b + ": a quadrant");
         subspaces(b);
         properties(b);
     });

@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -103,10 +103,10 @@ bool aux_slack_holds(const HostH &H, const Row &x, double s) {
     return true;
 }
 
-/// Whether a halfspace set without equalities has an interior: the largest common slack t of
-/// A x + t <= b is positive, proved (linprog_checked) by half the solver's slack at its point x in
-/// exact arithmetic (or the solver finds no bound on t).
-bool aux_slack_positive(const HostH &H) {
+/// Whether a halfspace set without equalities has an interior: the largest common slack t <= limit
+/// of A x + t <= b is positive, proved (linprog_checked) by half the solver's slack at its point x
+/// in exact arithmetic. Where the solver finds no bound on t, the limit 1 gives the point.
+bool aux_slack_positive(const HostH &H, double limit = kInf) {
     LinProg lp;
     lp.n = int(H.n + 1);
     lp.f.assign(std::size_t(lp.n), 0.0);
@@ -118,10 +118,12 @@ bool aux_slack_positive(const HostH &H) {
     lp.bineq = H.b;
     lp.lb.assign(std::size_t(lp.n), -kInf);
     lp.lb[std::size_t(H.n)] = 0.0;
+    lp.ub.assign(std::size_t(lp.n), kInf);
+    lp.ub[std::size_t(H.n)] = limit;
     const LinProgResult r = linprog(lp);
-    // no bound on the slack: an unbounded set with interior
+    // no bound on the slack: a point with the slack 1 shows it
     if (r.status == LinProgResult::Status::unbounded) {
-        return true;
+        return limit == kInf && aux_slack_positive(H, 1.0);
     }
     if (r.status != LinProgResult::Status::optimal) {
         return false;
