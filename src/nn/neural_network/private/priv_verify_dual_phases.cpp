@@ -411,7 +411,10 @@ Tensor priv_dual_certificate(const Tensor &w, const Tensor &C, const Tensor &d,
                              const Tensor &lambda, Tensor *sum) {
     // 1. weak duality at every lambda >= 0, and at least lambda = 0's bound
     const Tensor at = priv_dual_value(w, C, d, lambda.maximum(0.0), sum);
-    return at.maximum(w.abs().sum(-1).negative());
+    const Tensor low = at.maximum(w.abs().sum(-1).negative());
+
+    // 2. an overflowed or NaN value bounds nothing
+    return priv_sure_lower(low);
 }
 
 } // namespace cora::nn

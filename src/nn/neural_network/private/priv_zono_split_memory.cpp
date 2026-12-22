@@ -53,16 +53,17 @@ ClampJacobian aux_clamp_jacobian(int64_t first_id, const Tensor &l, const Tensor
     }
     const auto [lower, upper] = aux_split_masks(first_id, l, splits);
     // at most 0 (it wins): [l, 0] with l = -1 if l >= 0; at least 0: [0, u] with u = 1 if u <= 0
-    const Tensor neg = l.less(zero), pos = u.greater(zero);
+    // a NaN bound stays NaN: the line's other end is 0 whatever it is
+    const Tensor neg = l.greater_equal(zero), pos = u.less_equal(zero);
     const Tensor lc =
-        Tensor::where(upper, Tensor::where(neg, l, none), Tensor::where(lower, zero, l));
+        Tensor::where(upper, Tensor::where(neg, none, l), Tensor::where(lower, zero, l));
     const Tensor uc =
-        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, u, one), u));
+        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, one, u), u));
     // a bound of the line moves with the set only where it is the set's own
     const Tensor lc_l =
-        Tensor::where(upper, Tensor::where(neg, one, zero), Tensor::where(lower, zero, one));
+        Tensor::where(upper, Tensor::where(neg, zero, one), Tensor::where(lower, zero, one));
     const Tensor uc_u =
-        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, one, zero), one));
+        Tensor::where(upper, zero, Tensor::where(lower, Tensor::where(pos, zero, one), one));
     return {lc, uc, lc_l, zero, zero, uc_u};
 }
 

@@ -1037,13 +1037,17 @@ ConZonotopeBounding::aux_refine(const Tensor &ci, const Tensor &si, const Artifa
             side[std::size_t(s)] = t[std::size_t(s)] == 0 ? 1.0 : -1.0;
         }
         // the bounds of the piece: x >= lower and x <= upper (NaN: none)
-        const Tensor lower = padded.take_along_axis(Tensor::like(padded, t, {1, ps, 1}), 2);
-        const Tensor upper = padded.take_along_axis(Tensor::like(padded, t1, {1, ps, 1}), 2);
+        const Tensor lo = padded.take_along_axis(Tensor::like(padded, t, {1, ps, 1}), 2);
+        const Tensor hi = padded.take_along_axis(Tensor::like(padded, t1, {1, ps, 1}), 2);
+        // a row whose raise overflowed (or is NaN) bounds nothing
+        const Tensor up = split.raise.expand_dims(-1);
+        const Tensor lower = Tensor::where(up.isfinite(), lo, nan);
+        const Tensor upper = Tensor::where(up.isfinite(), hi, nan);
         const Tensor zero = split.rows.zeros_like();
         const Tensor lo_row = Tensor::where(lower.isnan(), zero, split.rows.negative());
         const Tensor up_row = Tensor::where(upper.isnan(), zero, split.rows);
         Cs.push_back(Tensor::stack({lo_row, up_row}, 2).reshape({B, 2 * ps, q}));
-        const Tensor none = lower.zeros_like(), up = split.raise.expand_dims(-1);
+        const Tensor none = lower.zeros_like();
         ds.push_back(
             Tensor::stack({Tensor::where(lower.isnan(), none, lower.negative() + up).squeeze(-1),
                            Tensor::where(upper.isnan(), none, upper + up).squeeze(-1)},
