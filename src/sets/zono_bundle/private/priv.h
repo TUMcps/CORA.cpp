@@ -6,6 +6,7 @@
 // Syntax:
 //           priv_check_members(Zs);
 //           bool empty = priv_bundle_is_empty(bundle);
+//           bool apart = priv_bundle_proved_disjoint(bundle);
 //
 // See also: zono_bundle.h
 
@@ -48,6 +49,10 @@ void priv_check_batch(const Tensor &like);
 
 /// Whether no point lies in all members of the bundle.
 bool priv_bundle_is_empty(const ZonoBundle &bundle);
+
+/// Whether it is proved in exact arithmetic that no point lies in all members of the bundle;
+/// false where nothing is proved.
+bool priv_bundle_proved_disjoint(const ZonoBundle &bundle);
 
 /// Whether the constrained zonotope A lies in the zonotope B (plus tol, as within_tol): the
 /// support function of A along every facet normal of B stays below the facet's offset. An empty A

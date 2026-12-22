@@ -19,6 +19,7 @@
 
 // ORACLE: coracpp/polyZonotope/exponents
 // ORACLE: coracpp/polyZonotope/compact_gens
+// ORACLE: contSet/@polyZonotope/private/priv_multiply.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

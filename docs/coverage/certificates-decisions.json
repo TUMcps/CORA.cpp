@@ -27,9 +27,10 @@
   },
   "ZonoBundle.is_intersecting": {
    "values": [
-    "approx"
+    "approx",
+    "exact"
    ],
-   "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\", never the default \"exact\""
+   "reason": "test_lean_zono_bundle.cpp calls is_intersecting with \"approx\" and with the default \"exact\""
   },
   "Zonotope.contains": {
    "values": [
@@ -223,6 +224,52 @@
    "status": "trivial",
    "reason": "the constant `-inf`, nothing computed",
    "lean": []
+  },
+  "floatPrimitives.calls": {
+   "status": "proven",
+   "reason": "every value is that of a CORALean definition with a bound theorem, and the handler refuses a call outside the theorem's hypothesis (power a >= 0, taylorCoeff r >= 0, remainderBound 0 <= nrm <= (eta + 2) / 2, corrCoeffLowTight i >= 2); the dense product is `dotUp` per entry; absolute, maximum, minimum and half are exact by the laws of `SoundFloatArithmetic`",
+   "lean": [
+    "Float.MatExp.factorialDown",
+    "Float.MatExp.powUp",
+    "Float.MatExp.taylorCoeffBounds",
+    "Float.MatExp.expRemainderBound",
+    "Float.MatExp.corrCoeffLowTight",
+    "Float.MatExp.normUpperBound",
+    "Float.Interval.smul",
+    "Float.Interval.matMul",
+    "Float.Interval.plus",
+    "Float.Interval.minus",
+    "Float.Interval.uminus",
+    "Float.Interval.intersection",
+    "Float.Interval.times",
+    "Float.Interval.power",
+    "Float.maximumOver",
+    "Float.sumUp"
+   ],
+   "theorems": [
+    "Float.MatExp.factorialDown_mem",
+    "Float.MatExp.le_powUp",
+    "Float.MatExp.taylorCoeffBounds_mem",
+    "Float.MatExp.expRemainderBound_le",
+    "Float.MatExp.corrCoeffLowTight_le",
+    "Float.MatExp.norm_absMax_le_normUpperBound",
+    "Float.Interval.smul_outer",
+    "Float.Interval.matMul_outer",
+    "Float.Interval.plus_outer",
+    "Float.Interval.minus_outer",
+    "Float.Interval.uminus_exact",
+    "Float.Interval.intersection_exact",
+    "Float.Interval.times_outer",
+    "Float.Interval.power_outer",
+    "Float.le_maximumOver",
+    "Float.sum_le_sumUp",
+    "Float.le_dotUp",
+    "Float.toReal_absolute"
+   ],
+   "flags": [
+    "dtype:dops.guaranteed",
+    "refusal"
+   ]
   },
   "fullspace.contains": {
    "status": "trivial",
@@ -498,6 +545,17 @@
     "Float.Interval.matVolume_le"
    ]
   },
+  "krylov.arnoldi": {
+   "status": "proven",
+   "reason": "the handler runs `Float.Krylov.arnoldiFloat` with nu = normUp c; `Float.Krylov.arnoldiFloat_relation` bounds nu, the Hessenberg shape, the start error and every column residual, with no hypothesis",
+   "lean": [
+    "Float.Krylov.arnoldiFloat"
+   ],
+   "theorems": [
+    "Float.Krylov.arnoldiFloat_relation"
+   ],
+   "limits": "the basis and the Hessenberg entries enclose no exact Arnoldi output; they satisfy the Krylov identity up to the computed bounds"
+  },
   "krylov.restartedBound": {
    "status": "proven",
    "reason": "the handler runs `Float.Krylov.restartedErrorBoundFloat`, `Float.Krylov.restartedErrorOkFloat`; `Float.Krylov.restartedErrorBoundFloat_sound` states what a sound result is",
@@ -542,6 +600,16 @@
    "theorems": [
     "OutputEq.outputSet_outer",
     "OutputEq.outputSetNoise_outer"
+   ]
+  },
+  "location.calcBasis": {
+   "status": "proven",
+   "reason": "'pca' is `Location.calcBasisPcaFloat`, whose guard intersection holds every state on the guard; 'box' is the constant identity, exact in every format, and the same theorem holds for any basis (`Location.zonoGirardMemberFloat_mem`)",
+   "lean": [
+    "Location.calcBasisPcaFloat"
+   ],
+   "theorems": [
+    "Location.calcBasisPcaFloat_zonoGirardMember_mem"
    ]
   },
   "location.guardIntersect_conZonotope": {
@@ -1610,6 +1678,22 @@
     "Float.Zonotope.polygon_contains",
     "Float.Zonotope.vPolytope_contains"
    ]
+  },
+  "zonoBundle.isIntersectingExact": {
+   "status": "proven",
+   "reason": "the handler runs `Float.ZonoBundle.disjointExact` of the intersection of the bundles; `disjointExact_sound` and `disjointExact_intersection` state that a true answer proves they share no point",
+   "lean": [
+    "Float.ZonoBundle.disjointExact",
+    "Float.ZonoBundle.intersection"
+   ],
+   "theorems": [
+    "Float.ZonoBundle.disjointExact_sound",
+    "Float.ZonoBundle.disjointExact_intersection"
+   ]
+  },
+  "conZonotope.factorPrograms": {
+   "status": "unproven",
+   "reason": "not reviewed: the test calls the checked arm (`LinProg.certify`, `certifyAffine`) and the handler also has an unchecked one"
   }
  },
  "trivial": {

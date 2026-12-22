@@ -1,10 +1,12 @@
 // priv_derivative - the derivatives of dynamics with partial operations
 //
-// The steps of reach are those of CORALean only if the trees it evaluates are: a quotient divides
-// by the square of the divisor, log, atan and sqrt divide the derivative of the argument, the
-// Hessian derives both orders of every pair, and the Jacobians at a point are the midpoints of
-// their enclosures (a division is a multiplication by the reciprocal). A total f keeps the rules of
-// Expr::diff, which give the same numbers.
+// The steps of reach are those of CORALean only if the trees it evaluates are: the derivative of
+// a / b is (a' - (a / b) b') / b, log, atan and sqrt divide the derivative of the argument, a zero
+// summand, factor or numerator, a factor 1 and a^0, a^1 are dropped, and the Jacobians at a point
+// are the midpoints of their enclosures (a division is a multiplication by the reciprocal). The
+// rules of Expr::diff, which a total f keeps, give the same numbers. A zero or one that a rule
+// wrote is the constant 0 or 1, which Expr's operators drop; constants that they fold give the
+// same number to the last bit.
 //
 // See also: priv_domain.h
 
@@ -47,20 +49,32 @@ namespace cora::dynamics {
 namespace {
 // The rules ---------------------------------------------------------------------------------------
 
-/// The derivative of an operation of two operands.
-Expr aux_binary(const ExprView &v, int i) {
+/// a - b, a zero operand dropped (step_sub).
+Expr aux_minus(const Expr &a, const Expr &b) {
+    if (b.is_zero()) {
+        return a;
+    }
+    return a.is_zero() ? -b : a - b;
+}
+
+/// a / b, a zero numerator a zero (step_div).
+Expr aux_over(const Expr &a, const Expr &b) { return a.is_zero() ? Expr(0.0) : a / b; }
+
+/// The derivative of e, an operation of two operands.
+Expr aux_binary(const Expr &e, const ExprView &v, int i) {
     const Expr da = priv_diff(v.a, i), db = priv_diff(v.b, i);
     switch (v.op) {
     case ExprOp::add:
         return da + db;
     case ExprOp::sub:
-        return da.is_zero() ? -db : da - db;
+        return aux_minus(da, db);
     case ExprOp::mul:
         return da * v.b + v.a * db;
     default:
         break;
     }
-    return (da * v.b - v.a * db) / pow(v.b, 2);
+    // (a' - (a / b) b') / b: the divisor once per term, no power of it
+    return aux_over(aux_minus(da, e * db), v.b);
 }
 
 /// The derivative of an operation that CORALean has, of one operand, given that of the operand.
@@ -78,14 +92,14 @@ std::optional<Expr> aux_unary(const ExprView &v, const Expr &da) {
         return exp(v.a) * da;
     // the functions with a domain: the derivative of the argument over a divisor
     case ExprOp::log:
-        return da / v.a;
+        return aux_over(da, v.a);
     case ExprOp::atan:
-        return da / (1 + pow(v.a, 2));
+        return aux_over(da, 1 + pow(v.a, 2));
     case ExprOp::tan:
         return (1 + pow(tan(v.a), 2)) * da;
     case ExprOp::rpow:
         if (v.value == 0.5) {
-            return da / (Expr(2.0) * sqrt(v.a));
+            return aux_over(da, Expr(2.0) * sqrt(v.a));
         }
         return std::nullopt;
     default:
@@ -299,7 +313,7 @@ Expr priv_diff(const Expr &e, int i) {
     }
     // 3. sum, difference, product and quotient
     if (v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul || v.op == ExprOp::div) {
-        return aux_binary(v, i);
+        return aux_binary(e, v, i);
     }
     // 4. a function of one operand
     const Expr da = priv_diff(v.a, i);

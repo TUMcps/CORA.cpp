@@ -4,11 +4,15 @@
 //
 // A vector shifts the center by -v. For an ellipsoid S2 two points give a point, a point minuend
 // with a proper S2 the empty set, a point S2 a shift, a smaller minuend the empty set, and equal
-// shape matrices a point. The general case runs over directions L (rows; the bad ones are dropped):
-// the intersection of the outer ellipsoids of the directions (lmink_diff), or the inner ellipsoid
-// of the first direction. Without L, the first 2 n directions of an equal-area partition of the
-// sphere that are not bad are taken (CORA drops no bad direction there, docs/cora-differences.md).
-// An empty S2 gives the whole space.
+// shape matrices a point. Nearly equal shapes (|Q1 - Q2| <= 1e-6 |Q1|) give k S2 around q1 - q2,
+// the smallest such set that holds the difference ("outer") or the largest one in it ("inner"),
+// from the eigenvalues mu of Q1 - Q2 relative to Q2 (k = sqrt(1 + mu) - 1, the least mu inner, the
+// largest outer); Q1 - Q2 cancels nothing, where the directions' square roots cancel and their
+// tiny ellipsoids read as points. L is not used there. The general case runs over
+// directions L (rows; the bad ones are dropped): the intersection of the outer ellipsoids of the
+// directions (lmink_diff), or the inner ellipsoid of the first direction. Without L, the first 2 n
+// directions of an equal-area partition of the sphere that are not bad are taken (CORA drops no bad
+// direction there, docs/cora-differences.md). An empty S2 gives the whole space.
 //
 // Syntax:
 //           Eres = E.mink_diff(v);
@@ -35,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   17-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -47,6 +51,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/sets/cont_set/cont_set.h"
 #include "cora/sets/ellipsoid/ellipsoid.h"
@@ -57,10 +62,12 @@
 #include "sets/ellipsoid/private/priv.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::sets {
@@ -157,15 +164,88 @@ Tensor aux_default_directions(const Ellipsoid &S1, const Ellipsoid &S2) {
 }
 
 
+// Nearly equal shapes -----------------------------------------------------------------------------
+
+/// The least or largest eigenvalue mu of B1 - B2 relative to B2 (positive definite), widened by
+/// its rounding: down for the inner set, up for the outer one. None if B2 is ill conditioned.
+std::optional<std::pair<double, double>> aux_relative_eigenvalue(const Tensor &D, const Tensor &B2,
+                                                                 bool outer) {
+    // 1. B2 = W diag(l) W', and its condition
+    const auto eig = B2.eigh();
+    const double least = eig.first.min().item(), largest = eig.first.max().item();
+    if (!(least > numerics::kIllConditioned * largest)) {
+        return std::nullopt;
+    }
+    // 2. the difference in the basis in which B2 is the identity
+    const Tensor T = eig.second.divide(eig.first.sqrt().matrix_transpose());
+    const Tensor M = T.matrix_transpose().matmul(D).matmul(T);
+    const Tensor mu = ((M + M.matrix_transpose()) * 0.5).eigh().first;
+    // 3. the rounding of the eigenvalues
+    const double margin = 8.0 * double(D.shape()[0]) * machine_eps(D.dtype()) * (largest / least) *
+                          mu.abs().max().item();
+    return std::make_pair(outer ? mu.max().item() + margin : mu.min().item() - margin, largest);
+}
+
+/// The difference of nearly equal shapes (or one so small that the intersection of the
+/// directions' ellipsoids would see a point) as k E2; none for other shapes.
+std::optional<Ellipsoid> aux_nearly_equal(const Ellipsoid &S1, const Ellipsoid &S2,
+                                          const std::string &method) {
+    const bool outer = method == "outer";
+    const Tensor D = S1.Q() - S2.Q();
+    // 1. the range of Q1, in which Q2 lies
+    const auto eig = S1.Q().eigh();
+    const std::vector<double> values = eig.first.data();
+    const double top = eig.first.max().item();
+    std::vector<int64_t> range;
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (values[i] > numerics::kRangeEigenvalue * top) {
+            range.push_back(int64_t(i));
+        }
+    }
+    if (range.empty()) {
+        return std::nullopt;
+    }
+    Tensor DR = D, B2 = S2.Q();
+    if (int64_t(range.size()) < S1.dim()) {
+        const Tensor V = eig.second.take(range, -1), Vt = V.matrix_transpose();
+        DR = Vt.matmul(D).matmul(V);
+        B2 = Vt.matmul(S2.Q()).matmul(V);
+    }
+    // 2. mu, and whether the shapes are near enough for this form
+    const auto found = aux_relative_eigenvalue(DR, B2, outer);
+    if (!found) {
+        return std::nullopt;
+    }
+    const auto [mu, largest] = *found;
+    const double k = mu > 0 ? mu / (std::sqrt(1.0 + mu) + 1.0) : 0.0;
+    const bool near = D.abs().max().item() <= numerics::kNearShapes * S1.Q().abs().max().item();
+    if (!(near || k * k * largest <= numerics::kPointShape)) {
+        return std::nullopt;
+    }
+    // 3. k E2, rounded to the safe side
+    const double rounding = 8.0 * machine_eps(D.dtype());
+    return Ellipsoid(S1.q() - S2.q(), S2.Q() * (k * k * (outer ? 1.0 + rounding : 1.0 - rounding)),
+                     S1.tol());
+}
+
+
 // Difference --------------------------------------------------------------------------------------
 
-/// The difference of two ellipsoids of equal shape (the point of S1 at the center difference);
-/// another shape by the directions L, the default ones if there are none.
+/// The difference of two ellipsoids: a point for equal shapes, k E2 for nearly equal ones,
+/// otherwise by the directions L, the default ones if there are none.
 Ellipsoid aux_difference(const Ellipsoid &S1, const Ellipsoid &S2, const std::string &method,
                          const Tensor &L) {
+    const Ellipsoid point(S1.q() - S2.q(), S1.Q().zeros_like(), S1.tol());
+    if ((S1.Q() - S2.Q()).abs().max().item() == 0.0) {
+        return point;
+    }
+    if (const std::optional<Ellipsoid> close = aux_nearly_equal(S1, S2, method)) {
+        return *close;
+    }
+    // shapes within the tolerance that have no such form (Q2 ill conditioned)
     const double tol = std::min(S1.tol(), S2.tol());
     if (within_tol(S1.Q(), S2.Q(), tol).min().item() != 0.0) {
-        return {S1.q() - S2.q(), S1.Q().zeros_like(), S1.tol()};
+        return point;
     }
     return aux_by_directions(S1, S2, method,
                              L.defined() && L.shape()[0] > 0 ? L : aux_default_directions(S1, S2));

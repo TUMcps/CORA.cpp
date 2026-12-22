@@ -134,6 +134,9 @@ class ZonoBundle {
     /// CORA's "approx"): the result is certified, true (intersecting) unproved, false proved.
     Certified is_intersecting(const ZonoBundle &other, double tol = 0) const;
 
+    /// The exact test of the two bundles: a true `disjoint` proves that they share no point.
+    Certified is_intersecting_exact(const ZonoBundle &other, double tol = 0) const;
+
     /// Whether the zonotope bundle equals another one.
     bool isequal(const ZonoBundle &other, double tol = 0) const;
 
