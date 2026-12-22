@@ -72,6 +72,9 @@ void aux_both_sides(double a, double c, double r) {
 
 int main() {
     const BackendScope backend("eigen"); // lean has no exponential for a system without a bound
+    // x_1(1) = 1 violates x_1 <= 0.5
+    const VerifyResult r = aux_verify(1e-14, 1.0, 0.0, 0.5);
+    check(!r.verified && r.falsification.has_value(), "a = 1e-14, x_1 <= 0.5: falsified");
     for (const double a : {0.0, 1e-17, 1e-16, 1e-15, 1e-14, 1e-13, 1e-12, 1e-10, 1e-3, -1e-14}) {
         aux_both_sides(a, 1.0, 0.0);
         aux_both_sides(a, 0.0, 1.0);
