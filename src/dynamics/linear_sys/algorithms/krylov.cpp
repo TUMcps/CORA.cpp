@@ -7,6 +7,10 @@
 // integrand boxed per step (KrylovSets). Every step runs at nearest; its error terms are 0 there.
 // The set before the first step, C R0, is not a step of the proven algorithm.
 //
+// Two departures from the Lean algorithm, which returns such sets: a step whose sets have NaN or
+// infinite entries (an overflow, or the halving of a sum that has decayed below 1e-307) is
+// Error::reach_set_explosion, and so is an initial set with such entries.
+//
 // Syntax:
 //           alg::Steps<> steps = alg.start(sys, problem);
 //           std::optional<alg::Step<>> step = steps.next();
@@ -31,7 +35,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -55,6 +59,7 @@
 #include "dynamics/linear_sys/private/priv_krylov_reach.h"
 #include "dynamics/linear_sys/private/priv_krylov_rounding.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -137,6 +142,22 @@ void aux_check_inputs(const LinearSys &sys, const ReachProblem<> &problem) {
     }
 }
 
+/// Raises if an entry of Z is NaN or infinite: `name` says which set it is.
+void aux_check_finite(const Zonotope &Z, const std::string &name) {
+    for (const Tensor &entries : {Z.center(), Z.generators()}) {
+        for (const double x : entries.data()) {
+            if (!std::isfinite(x)) {
+                CORA_FAIL(Error::reach_set_explosion,
+                          name +
+                              " has NaN or infinite entries: the state overflows (lower t_final), "
+                              "or it decays below 1e-307, where halving has no exact result "
+                              "(lower t_final, or use alg::Standard with linear_step = coralean "
+                              "and time_step <= 1 / ||A||)");
+            }
+        }
+    }
+}
+
 
 // The steps ---------------------------------------------------------------------------------------
 
@@ -154,7 +175,9 @@ class KrylovSteps {
                 problem.input_set ? problem.input_set->center().data() : std::vector<double>(),
                 aux_input_radius(problem), options.time_step, options.zonotope_order,
                 problem.initial_set->center()) {
-        // 1. a track per vector: the center, the generators, the columns of B
+        // 1. the set before the first step
+        aux_check_finite(initial_, "the initial set");
+        // 2. a track per vector: the center, the generators, the columns of B
         tracks_.reserve(size_t(1 + h_));
         for (auto &v : aux_vectors(sys, problem)) {
             tracks_.emplace_back(A_, std::move(v), outputs_, options.time_step, steps_,
@@ -184,7 +207,11 @@ class KrylovSteps {
         }
         // 3. the sets at the end of the step and over it
         auto [time_point, time_interval] = sets_.next(rc, rg, rb);
-        // 4. what the tracks ran, for a test
+        // 4. sets with NaN are no enclosure, and a test on them could answer "safe"
+        const std::string step = "step " + std::to_string(k_);
+        aux_check_finite(time_point, "the set at the end of " + step);
+        aux_check_finite(time_interval, "the set over " + step);
+        // 5. what the tracks ran, for a test
         record();
         return alg::Step<>{std::move(time_point), std::move(time_interval), options_.time_step};
     }
