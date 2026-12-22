@@ -20,11 +20,14 @@
 // Outputs:
 //           R - the sets of the plant's states over the steps and at their ends
 //
+// The steps of the plant are those of CORALean: error_bound region is taken as loop, and only
+// linear_step cora steps as CORA does.
+//
 // See also: reach.cpp, simulate, verify
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       22-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the polynomial zonotope loop of CORA's reach, not proven, in a file of its own
@@ -64,8 +67,7 @@ struct PolyZonotopeLoop {
                       const std::optional<Zonotope> &U, const alg::Linearization &alg) {
         Step step = sys.init_reach(R0, U, alg);
         // this step reduces so that it keeps the zero independent generators
-        if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
-            alg.error_bound == alg::ErrorBound::loop) {
+        if (priv_is_proven_poly_step(alg)) {
             step.time_interval = priv_poly_reduce_cora(step.time_interval, alg.zonotope_order);
             step.time_point = priv_poly_reduce_cora(step.time_point, alg.zonotope_order);
             return step;
@@ -119,8 +121,11 @@ ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
 
     // 1. the options of the plant's algorithm
     validate_options(options.plant);
-    // 2. the reach with the start set and the specifications
-    return priv_closed_loop<PolyZonotopeLoop>(*this, X0, U, t_final, options, specs);
+    // 2. the error by CORALean's loop: the region check does not apply to polynomial zonotopes
+    ClosedLoopOptions proven = options;
+    proven.plant.error_bound = alg::ErrorBound::loop;
+    // 3. the reach with the start set and the specifications
+    return priv_closed_loop<PolyZonotopeLoop>(*this, X0, U, t_final, proven, specs);
 }
 
 } // namespace cora::dynamics

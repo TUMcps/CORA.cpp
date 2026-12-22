@@ -1,7 +1,8 @@
 // priv_lin_loop - CORA's loop of linReach.m as CORALean's linReachLoopFloat, for any kind of set
 //
 // 1.1 times the error of the step before is the input [-g, g] of one linear step, the Hessian
-// remainder over the zonotope of its time-interval set (joined with the expansion point x*) is the
+// remainder over the zonotope of its time-interval set (joined with the expansion point x*; at
+// tensor order 3 priv_order_three_error, CORALean's abstrErrLinFloat 3) is the
 // error, accepted when it is at most g entry by entry (floats, not their quotient), else it is the
 // next guess; the sets are one step with the accepted remainder in the input. NaN repeats, fuel
 // fails. The linear step is a callable from the input zonotope to (time-interval set, end set); the
@@ -26,9 +27,9 @@
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
 
-// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       13-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -93,9 +94,16 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
         // the Hessian remainder over Rmax joined with x*, its magnitude
         const Box Xh = priv_hull(priv_zonotope_box(Rmax), L.xs);
         priv_check_domain(sys, like, Xh, Uh); // CORALean: the remainder's box is regular
-        const sets::Zonotope Verror = priv_box_zonotope(
-            like, priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n,
-                                         priv_slope(sys, like, Xh, Uh, L.xs, us)));
+        const Hessian H = priv_hessian(sys, like, Xh, Uh);
+        const sets::Zonotope Verror =
+            alg.tensor_order == 3
+                ? priv_order_three_error(
+                      sys, like, Rmax, Uz, H, Xh, Uh, L.xs, us,
+                      [&](const sets::Zonotope &Z) { return Z.reduce(alg.error_order); },
+                      [&](const sets::Zonotope &V) { return V.reduce(alg.intermediate_order); })
+                : priv_box_zonotope(
+                      like, priv_hessian_remainder(H, {}, Xh, Uh, L.xs, us, n,
+                                                   priv_slope(sys, like, Xh, Uh, L.xs, us)));
         const Vec true_error = priv_norm_mag(priv_zonotope_box(Verror));
         priv_check_exploded(priv_column(like, true_error));
         bool holds = true;

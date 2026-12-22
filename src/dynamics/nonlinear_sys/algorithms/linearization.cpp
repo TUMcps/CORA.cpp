@@ -23,9 +23,9 @@
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Sonnet 5.6
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -107,8 +107,7 @@ class LinearizationStepper {
 /// Both sets of a polynomial step reduced: with the reduction that keeps zero independent
 /// generators where that applies, else to zonotope_order.
 PolyNonlinearStep aux_reduce_poly(const PolyNonlinearStep &next, const Linearization &options) {
-    if (options.linear_step != LinearStep::cora && options.tensor_order == 2 &&
-        options.error_bound == ErrorBound::loop) {
+    if (priv_is_proven_poly_step(options)) {
         return {priv_poly_reduce_cora(next.time_interval, options.zonotope_order),
                 priv_poly_reduce_cora(next.time_point, options.zonotope_order), next.error};
     }

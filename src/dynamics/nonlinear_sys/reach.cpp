@@ -64,9 +64,9 @@
 //    [3] M. Wetzlinger, A. Kulmburg, M. Althoff. "Inner approximations of reachable sets for
 //        nonlinear systems using the Minkowski difference", IEEE Control Systems Letters, 2024.
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       02-November-2026
-// Last update:   09-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -386,8 +386,7 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
     // 1. the same step as for polynomialization
     const PolyNonlinearStep next = aux_poly_step(*this, step.time_point, step.error, U, alg);
     // 2. the reduction of the step that keeps zero independent generators, where that applies
-    if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
-        alg.error_bound == alg::ErrorBound::loop) {
+    if (priv_is_proven_poly_step(alg)) {
         return {priv_poly_reduce_cora(next.time_interval, alg.zonotope_order),
                 priv_poly_reduce_cora(next.time_point, alg.zonotope_order), next.error};
     }

@@ -8,8 +8,8 @@
 // center c of the representation, which is a point of the set (all factors zero); the region of
 // the Hessian still joins the box with it (priv_abstrerr_lin).
 //
-// With another linear step than cora, tensor order 2 and error_bound = loop the step is bit for
-// bit at nearest (priv_lin_loop): [e^{A dt}] R keeps the factors,
+// With another linear step than cora and error_bound = loop the step is bit for
+// bit at nearest (priv_lin_loop, at either tensor order): [e^{A dt}] R keeps the factors,
 // the hull of R and [e^{A dt}] R + Pu is enclose with one new factor, [F] R and the input solutions
 // join as independent generators; the Hessian is read over zonotope(Rmax).
 //
@@ -34,9 +34,9 @@
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -158,12 +158,16 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
     }
 }
 
+bool priv_is_proven_poly_step(const alg::Linearization &alg) {
+    // 1. CORALean's loop has no region check and its own linear step
+    return alg.linear_step != alg::LinearStep::cora && alg.error_bound == alg::ErrorBound::loop;
+}
+
 PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotope &R,
                                       const Tensor &error, const std::optional<Zonotope> &U,
                                       const alg::Linearization &alg) {
-    // 1. the loop at tensor order 2 with another linear step than cora, bit for bit at nearest
-    if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
-        alg.error_bound == alg::ErrorBound::loop) {
+    // 1. the loop with another linear step than cora, bit for bit at nearest
+    if (priv_is_proven_poly_step(alg)) {
         return aux_lean_step(sys, R, error, U, alg);
     }
     // 2. the affine system and its step from R - x*, the sets of the input

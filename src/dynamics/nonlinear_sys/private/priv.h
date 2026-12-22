@@ -8,9 +8,9 @@
 //
 // See also: nonlinear_sys.h, reach.cpp, linearize.cpp
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       09-November-2026
-// Last update:   16-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of nonlinear_sys.
@@ -134,6 +134,10 @@ struct PolyStepPieces {
     std::optional<sets::Zonotope>
         U0; ///< the centered input set (CORA's params.U), none without inputs
 };
+
+/// Whether the step of "lin" from a polynomial zonotope is CORALean's linReachPolyLoopFloat: at
+/// error_bound = loop with a linear step other than cora, at both tensor orders.
+bool priv_is_proven_poly_step(const alg::Linearization &alg);
 
 /// One step of "lin" from a polynomial zonotope (CORA's linReach with alg 'lin' and a
 /// polyZonotope): the dependency stays through the linear part, the error is a zonotope.
