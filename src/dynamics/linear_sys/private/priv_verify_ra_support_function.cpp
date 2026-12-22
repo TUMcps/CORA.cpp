@@ -109,11 +109,10 @@ struct Csr {
     std::vector<double> val;
 };
 
-/// A^i / i!, kept over the passes; A^-1 if A is invertible.
+/// A^i / i!, kept over the passes.
 struct Expmat {
     std::optional<VerifyPowers> powers;
     std::vector<double> scales; // balanceScalesFloat of A, for the remainders of F and G
-    std::optional<Tensor> Ainv;
     // A by rows (CSR) when it is sparse: the powers then cost n nnz(A) instead of n^3.
     bool sparse_a = false;
     Csr a;
@@ -151,18 +150,6 @@ struct Pass {
 bool aux_all_finite(const std::vector<double> &x) {
     return std::all_of(x.begin(), x.end(), [](double v) { return std::isfinite(v); });
 }
-
-/// The largest entry of t, NaN if there is one.
-double aux_max_all(const Tensor &t) {
-    double m = -std::numeric_limits<double>::infinity();
-    for (double v : t.data()) {
-        m = lean_maximum(m, v);
-    }
-    return m;
-}
-
-/// Whether a <= b holds for every entry.
-bool aux_all_le(const Tensor &a, const Tensor &b) { return aux_max_all(a - b) <= 0; }
 
 
 // Sparse products ---------------------------------------------------------------------------------
@@ -392,26 +379,39 @@ bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &
     return true;
 }
 
-/// The matrix X of a particular solution A^-1 (e^{A dt} - I) X, by the series
-/// sum_j A^{j-1} dt^j / j! until it stops changing if A is singular; empty if it diverges.
-std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, Expmat &E,
-                                     const Tensor &Delta, double time_step) {
-    if (E.Ainv) {
-        return E.Ainv->matmul((Delta - A.eye_like()).matmul(X));
+/// The particular solution int_0^dt e^{A s} ds X, without A^-1 (an inverse of a nearly singular A
+/// is wrong by more than any tolerance): the series for a step h = dt / 2^k with |A h| <= 1/2,
+/// doubled by P(2h) = P(h) + e^{Ah} P(h). Its rounding error is of the order eps max(1, |A| dt)
+/// |P|, which no distance accounts for. Empty if it is not finite.
+std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, const Expmat &E,
+                                     double time_step) {
+    constexpr double kNorm = 0.5;
+    constexpr int kTerms = 20; // the next term is below 1e-26 |X| h
+    const std::vector<double> rows = A.abs().sum(-1, true).data();
+    double norm = 0;
+    for (double r : rows) {
+        norm = lean_maximum(norm, r * time_step);
     }
-    Tensor Asum = A.eye_like() * time_step;
-    for (int eta = 2;; ++eta) {
-        const Tensor add_term = aux_power_tensor(E, A, eta - 1) * (std::pow(time_step, eta) / eta);
-        // Too large a step size diverges; an unbounded loop would never end.
-        if (!std::isfinite(aux_max_all(add_term.abs())) || eta > 1000) {
-            return std::nullopt;
-        }
-        if (aux_all_le(add_term.abs(), Asum.abs() * machine_eps())) {
-            break;
-        }
-        Asum = Asum + add_term;
+    if (!std::isfinite(norm)) {
+        return std::nullopt;
     }
-    return Asum.matmul(X);
+    const int doublings = norm > kNorm ? static_cast<int>(std::ceil(std::log2(norm / kNorm))) : 0;
+    const double h = std::ldexp(time_step, -doublings);
+    // the series of the small step
+    Tensor term = X * h, P = term;
+    for (int k = 2; k <= kTerms; ++k) {
+        term = A.matmul(term) * (h / k);
+        P = P + term;
+    }
+    // the doublings
+    if (doublings > 0) {
+        Tensor D = aux_expm(A, E, h);
+        for (int k = 0; k < doublings; ++k) {
+            P = P + D.matmul(P);
+            D = D.matmul(D);
+        }
+    }
+    return aux_all_finite(P.data()) ? std::optional<Tensor>(P) : std::nullopt;
 }
 
 /// The generators of the outer approximation of the particular solution of U over one step,
@@ -1340,13 +1340,8 @@ struct SfRun {
         return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa, start);
     }
 
-    /// The other systems flush denormals, and A^-1 is formed if there is an input.
-    void start_loop() {
-        flush.emplace();
-        if (isu || is_u) {
-            E.Ainv = priv_inverse(A);
-        }
-    }
+    /// The other systems flush denormals.
+    void start_loop() { flush.emplace(); }
 
     /// The distance of the initial output set to each halfspace: > 0 means it is already violated.
     void check_initial_set() {
@@ -1416,7 +1411,7 @@ struct SfRun {
     bool constant_input() {
         Pu = u.zeros_like();
         if (isu) {
-            const std::optional<Tensor> P = aux_particular(A, u, E, Delta, time_step);
+            const std::optional<Tensor> P = aux_particular(A, u, E, time_step);
             if (!P) {
                 shrink_nonconverged();
                 return false;
@@ -1472,7 +1467,7 @@ struct SfRun {
     /// hit; the outer one is returned in over_pu. False if the pass stops: a sum is slow (the step
     /// shrinks) or a hit is found.
     bool input_solution() {
-        const std::optional<Tensor> under_g = aux_particular(A, GU, E, Delta, time_step);
+        const std::optional<Tensor> under_g = aux_particular(A, GU, E, time_step);
         if (!under_g) {
             shrink_nonconverged();
             return false;
@@ -1581,7 +1576,7 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
     if (run.sound_applies()) {
         return run.verify_sound();
     }
-    // 3. the other systems flush denormals, and A^-1 is formed if there is an input
+    // 3. the other systems flush denormals
     run.start_loop();
     // 4. the initial set may violate a halfspace already
     run.check_initial_set();
