@@ -20,7 +20,7 @@
 //
 // See also: priv_check_finite.h
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

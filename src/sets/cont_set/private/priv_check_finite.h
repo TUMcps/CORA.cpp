@@ -20,7 +20,7 @@
 //
 // See also: Specification::check, AtomicProposition::can_be_true, priv_location_reach
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---

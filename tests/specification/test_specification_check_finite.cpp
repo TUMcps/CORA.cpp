@@ -4,7 +4,7 @@
 // the center or a generator and with infinite entries: Error::reach_set_explosion, never
 // "satisfied" and never "violated". Bounds that are meant to be infinite keep their answer.
 
-// Authors:       ---
+// Authors:       Claude Opus 5.6
 // Written:       22-December-2026
 // Last update:   ---
 // Reviewed:      ---
