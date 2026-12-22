@@ -3,14 +3,14 @@
 // The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
 // b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
 // neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
-// (options.bound_approx) or two linear programs (the bounds linprog_certify proves; the factor
-// ranges too): a neuron that is never positive is zeroed, an unstable one becomes a new factor y in
-// [0, up] with the triangle's constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo).
-// The star set returns to a constrained zonotope: rows that bound one factor become its box, the
-// others equalities with a slack factor each (docs/cora-differences.md). A set proved infeasible is
-// the empty set. Raises Error::dimension_mismatch for a wrong input dimension and
-// Error::not_supported for a batch of sets, a graph of layers or an activation other than the
-// identity and the ReLU.
+// (options.bound_approx) or two linear programs (the bounds linprog_certify proves, the factor
+// ranges too; where a program proves none, the box): a neuron that is never positive is zeroed, an
+// unstable one becomes a new factor y in [0, up] with the triangle's constraints y >= 0, y >= g x +
+// c, y <= up / (up - lo) (g x + c - lo). The star set returns to a constrained zonotope: rows that
+// bound one factor become its box, the others equalities with a slack factor each
+// (docs/cora-differences.md). A set proved infeasible is the empty set. Raises
+// Error::dimension_mismatch for a wrong input dimension and Error::not_supported for a batch of
+// sets, a graph of layers or an activation other than the identity and the ReLU.
 //
 // Syntax:
 //           ConZonotope Y = nn.evaluate_con_zonotope(X);
@@ -31,9 +31,9 @@
 //    [1] S. Bak, H.-D. Tran, K. Hobbs, T. T. Johnson. "Improved geometric path enumeration for
 //        verifying ReLU neural networks", CAV 2020.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       23-November-2026
-// Last update:   21-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -76,6 +76,42 @@ struct Star {
     std::size_t rows() const { return d.size(); }
 };
 
+/// Whether row a of C has one nonzero entry, equal to sign (at column col).
+bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
+    std::size_t count = 0;
+    for (std::size_t i = 0; i < S.k; ++i) {
+        if (S.C[a * S.k + i] != 0.0) {
+            ++count;
+            col = i;
+        }
+    }
+    return count == 1 && S.C[a * S.k + col] == sign;
+}
+
+/// The program over C x <= d with every row +-x_i <= d as a bound of x_i: the same set, of which
+/// linprog_certify pays the residual with the bound where it would repair a row's to exactly 0
+/// (which fails for tiny generators).
+LinProg aux_bounds_program(const Star &S) {
+    const double inf = std::numeric_limits<double>::infinity();
+    LinProg lp;
+    lp.n = int(S.k);
+    lp.lb.assign(S.k, -inf);
+    lp.ub.assign(S.k, inf);
+    for (std::size_t a = 0; a < S.rows(); ++a) {
+        std::size_t col = 0;
+        if (aux_unit_row(S, a, 1.0, col)) {
+            lp.ub[col] = std::min(lp.ub[col], S.d[a]);
+        } else if (aux_unit_row(S, a, -1.0, col)) {
+            lp.lb[col] = std::max(lp.lb[col], -S.d[a]);
+        } else {
+            lp.Aineq.insert(lp.Aineq.end(), S.C.begin() + std::ptrdiff_t(a * S.k),
+                            S.C.begin() + std::ptrdiff_t((a + 1) * S.k));
+            lp.bineq.push_back(S.d[a]);
+        }
+    }
+    return lp;
+}
+
 /// A proved lower bound of f'x over C x <= d (x free; linprog_certify): NaN if the set is proved
 /// empty, -Inf where no bound is proved.
 double aux_minimum(const std::vector<double> &f, const Star &S) {
@@ -86,7 +122,11 @@ double aux_minimum(const std::vector<double> &f, const Star &S) {
     lp.n = int(S.k);
     lp.Aineq = S.C;
     lp.bineq = S.d;
-    const LinProgCertificate q = linprog_certify(lp, {f}).front();
+    LinProgCertificate q = linprog_certify(lp, {f}).front();
+    // nothing proved from the rows: once more with the unit rows as bounds
+    if (!q.empty && !q.lower) {
+        q = linprog_certify(aux_bounds_program(S), {f}).front();
+    }
     if (q.empty) {
         return std::numeric_limits<double>::quiet_NaN();
     }
@@ -150,6 +190,13 @@ bool aux_star(const ConZonotope &X, Star &S) {
         S.l[j] = aux_minimum(f, S);
         f[j] = -1.0;
         S.u[j] = -aux_minimum(f, S);
+        // no proof: y = T' (xi - p) with |xi| <= 1, as T is orthonormal and p orthogonal to it
+        double reach = 0.0;
+        for (std::size_t i = 0; i < std::size_t(m); ++i) {
+            reach += std::abs(t[i * S.k + j]) * (1.0 + std::abs(pv[i]));
+        }
+        S.l[j] = std::isinf(S.l[j]) ? -reach : S.l[j];
+        S.u[j] = std::isinf(S.u[j]) ? reach : S.u[j];
     }
     for (const double v : S.d) {
         if (S.k == 0 && v < 0.0) {
@@ -193,22 +240,22 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
     const std::vector<double> g(S.G.begin() + std::ptrdiff_t(j * k),
                                 S.G.begin() + std::ptrdiff_t((j + 1) * k));
     // the bounds of the neuron: the box of the factors, or two linear programs
-    double lo = 0.0, up = 0.0;
-    if (bound_approx) {
-        double mid = S.c[j], rad = 0.0;
-        for (std::size_t i = 0; i < k; ++i) {
-            mid += 0.5 * g[i] * (S.u[i] + S.l[i]);
-            rad += std::abs(0.5 * g[i] * (S.u[i] - S.l[i]));
-        }
-        lo = mid - rad;
-        up = mid + rad;
-    } else {
+    double mid = S.c[j], rad = 0.0;
+    for (std::size_t i = 0; i < k; ++i) {
+        mid += 0.5 * g[i] * (S.u[i] + S.l[i]);
+        rad += std::abs(0.5 * g[i] * (S.u[i] - S.l[i]));
+    }
+    double lo = mid - rad, up = mid + rad;
+    if (!bound_approx) {
         std::vector<double> minus(k);
         for (std::size_t i = 0; i < k; ++i) {
             minus[i] = -g[i];
         }
-        lo = S.c[j] + aux_minimum(g, S);
-        up = S.c[j] - aux_minimum(minus, S);
+        const double least = S.c[j] + aux_minimum(g, S);
+        const double largest = S.c[j] - aux_minimum(minus, S);
+        // an end no program proves stays the box's: the triangle needs finite ends
+        lo = std::isinf(least) ? lo : least;
+        up = std::isinf(largest) ? up : largest;
     }
     if (!(lo < 0.0)) {
         return;
@@ -257,18 +304,6 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
 
 
 // Back to a constrained zonotope ------------------------------------------------------------------
-
-/// Whether row a of C has one nonzero entry, equal to sign (at column col).
-bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
-    std::size_t count = 0;
-    for (std::size_t i = 0; i < S.k; ++i) {
-        if (S.C[a * S.k + i] != 0.0) {
-            ++count;
-            col = i;
-        }
-    }
-    return count == 1 && S.C[a * S.k + col] == sign;
-}
 
 /// The constrained zonotope of a star set; empty if the
 /// constraints cannot hold.
