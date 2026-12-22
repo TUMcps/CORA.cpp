@@ -23,9 +23,11 @@
 #include "cora/sets/interval/interval.h"
 #include "cora/sets/registry.h"
 #include "cora/sets/zonotope/zonotope.h"
+#include "global/exact_rational.h"
 #include "sets/zonotope/private/priv.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstddef>
@@ -441,6 +443,72 @@ void tiny_and_mixed_sets(const std::string &b, const std::string &setting) {
 }
 
 
+// Intervals ---------------------------------------------------------------------------------------
+
+using Q = ExactRational;
+
+/// Whether the zonotope Z, a generator per axis, encloses the interval I, computed exactly.
+bool encloses(const Zonotope &Z, const Interval &I) {
+    const std::vector<double> c = Z.center().data(), low = I.inf().data(), high = I.sup().data();
+    const HostZonotope box = priv_host_zonotope(Z);
+    for (std::size_t i = 0; i < c.size(); ++i) {
+        Q r;
+        for (std::size_t j = 0; j < std::size_t(box.m); ++j) {
+            r = r + Q::from_double(std::abs(box.G[i * std::size_t(box.m) + j]));
+        }
+        const Q mid = Q::from_double(c[i]);
+        if (Q::from_double(low[i]) < mid - r || mid + r < Q::from_double(high[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/// An interval of dimension n with ends of the sizes 2^-70 to 2^20.
+Interval random_interval(cora::Rng &rng, int64_t n) {
+    const std::vector<double> size = rng.uniform(std::size_t(2 * n), -70.0, 20.0);
+    const std::vector<double> part = rng.uniform(std::size_t(2 * n), -1.0, 1.0);
+    std::vector<double> low, high;
+    for (std::size_t i = 0; i < std::size_t(n); ++i) {
+        const std::size_t k = i + std::size_t(n);
+        const double a = std::exp2(size[i]) * part[i], c = std::exp2(size[k]) * part[k];
+        low.push_back(std::min(a, c));
+        high.push_back(std::max(a, c));
+    }
+    return Interval(vec(low), vec(high));
+}
+
+/// Stated property: the zonotope that the checked programs take for an interval encloses it, in
+/// both types; Interval::zonotope(), rounded to nearest, misses an end of some.
+void zonotopes_around_intervals(const std::string &b) {
+    // 1. ends that the center and the radius lose
+    std::vector<Interval> sets{Interval(vec({-1e-20}), vec({1.0})),
+                               Interval(vec({-1e-17}), vec({1.0})),
+                               Interval(vec({-1.0}), vec({1e-17})),
+                               Interval(vec({-1e-20, 0.5, -1.0}), vec({1.0, 0.5, 1e-300}))};
+    for (const Interval &I : sets) {
+        check(!encloses(I.zonotope(), I), b + ": the case loses an end to nearest");
+    }
+    // 2. ends of many sizes
+    cora::Rng rng(29);
+    for (int trial = 0; trial < 300; ++trial) {
+        sets.push_back(random_interval(rng, 1 + trial % 4));
+    }
+    for (const Interval &I : sets) {
+        check(encloses(priv_zonotope_around(I), I), b + ": the zonotope encloses the interval");
+        const Interval single(I.inf().to(DType::float32), I.sup().to(DType::float32));
+        const Zonotope Z = priv_zonotope_around(single);
+        check(Z.generators().dtype() == DType::float32 && encloses(Z, single),
+              b + ": the zonotope encloses the interval, float32");
+    }
+    // 3. an axis without a radius has no generator, a point none at all
+    const Interval flat(vec({0.1, 2.0}), vec({0.1, 3.0})), point(vec({0.1, 2.0}), vec({0.1, 2.0}));
+    check(priv_zonotope_around(flat).nr_generators() == 1 &&
+              priv_zonotope_around(point).nr_generators() == 0,
+          b + ": axes without a radius");
+}
+
+
 // Not finite --------------------------------------------------------------------------------------
 
 /// A NaN or an infinite entry in a center, a generator or a point has no answer, whatever the
@@ -499,6 +567,7 @@ int main() {
         wrong_witnesses(b);
         not_finite(b);
         touching_sets(b, "auto");
+        zonotopes_around_intervals(b);
         // with and without the check of the programs
         for (const std::string setting : {"on", "off"}) {
             touching_sets(b, setting);
