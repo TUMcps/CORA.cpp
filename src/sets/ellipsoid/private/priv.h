@@ -49,6 +49,11 @@ void priv_check_unbatched(const Ellipsoid &E);
 /// above tol times the largest; as a count (..., 1, 1).
 Tensor priv_rank(const Tensor &Q, double tol);
 
+/// The enclosing ellipsoid of a cloud (centered (n, p), mean c (n, 1)) of the given rank >= 1 that
+/// is not a spanning cloud of method "cov" in dimension 2 and more; T its rotation.
+Ellipsoid priv_ellipsoid_enclose_flat(const Tensor &c, const Tensor &centered, const Tensor &T,
+                                      int64_t rank, const std::string &method);
+
 /// Whether the ellipsoid (every member of a batch) is nonempty and Q has rank n up to the
 /// relative tolerance tol.
 bool priv_is_full_dim_tolerance(const Ellipsoid &E, double tol);

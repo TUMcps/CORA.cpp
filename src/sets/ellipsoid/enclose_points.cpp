@@ -27,9 +27,9 @@
 // References:
 //    [1] S. Boyd, L. Vandenberghe. "Convex Optimization", Cambridge University Press, 2004.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Claude Sonnet 5.6
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Victor Gassmann
@@ -53,35 +53,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Degenerate clouds -------------------------------------------------------------------------------
-
-/// The shape matrix and center of the ellipsoid of the centered points (k, p), k >= 1 of them
-/// spanning R^k, in the same coordinates; method "cov" only.
-std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &method) {
-    const int64_t k = points.shape()[0], count = points.shape()[1];
-    const Tensor origin = points.zeros_like({k, 1});
-    if (k == 1) {
-        // the range of the points is exact in one dimension
-        const Tensor high = points.max(1, true), low = points.min(1, true);
-        const Tensor radius = (high - low) * 0.5;
-        return {radius.multiply(radius), (high + low) * 0.5};
-    }
-    if (method != "cov") {
-        CORA_FAIL(Error::not_supported, "the method '" + method + "' needs an SDP solver");
-    }
-    // the sample covariance of the points, normalized by p - 1
-    const Tensor deviations = points - points.mean(1, true);
-    const Tensor covariance = deviations.matmul(deviations.matrix_transpose()) / double(count - 1);
-    const Tensor U = covariance.svd()[0];
-    const Tensor oriented = U.matrix_transpose().matmul(points);
-    // the radius of each axis is its largest coordinate
-    const Tensor radius = oriented.max(1, true).maximum(oriented.min(1, true));
-    const Tensor scaled = oriented.square().divide(radius.square()).sum(0, true);
-    const Tensor B = radius.square().diag() * scaled.max().item();
-    return {priv_congruence(U, B), origin};
-}
-
-
 // Spanning clouds ---------------------------------------------------------------------------------
 
 /// The ellipsoid of a cloud (n, p) around its mean c that spans R^n, n >= 2, method "cov", in
@@ -111,23 +82,6 @@ std::pair<Tensor, int64_t> aux_rotation(const Tensor &centered) {
         count < n ? Tensor::concat({centered, centered.zeros_like({n, n - count})}, 1) : centered;
     return {padded.svd()[0], padded.matrix_rank()};
 }
-
-/// The ellipsoid of a cloud that does not span the space: the reduced ellipsoid of the cloud in the
-/// rotation T, back in the original space with no extent in the directions without spread.
-Ellipsoid aux_rank_deficient(const Tensor &c, const Tensor &centered, const Tensor &T, int64_t rank,
-                             const std::string &method) {
-    const int64_t n = centered.shape()[0];
-    const auto [Q_reduced, q_reduced] =
-        aux_reduced(T.matrix_transpose().matmul(centered).slice(0, 0, rank), method);
-    const int64_t missing = n - rank;
-    const Tensor Q_full =
-        missing > 0 ? Tensor::block_diag({Q_reduced, centered.zeros_like({missing, missing})})
-                    : Q_reduced;
-    const Tensor q_full =
-        missing > 0 ? Tensor::concat({q_reduced, centered.zeros_like({missing, 1})}, 0) : q_reduced;
-    return {(T.matmul(q_full) + c).squeeze(-1), priv_congruence(T, Q_full)};
-}
-
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -173,7 +127,7 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
         return aux_full_rank(c, centered, T);
     }
     // 8. otherwise the cloud has fewer directions of spread
-    return aux_rank_deficient(c, centered, T, rank, method);
+    return priv_ellipsoid_enclose_flat(c, centered, T, rank, method);
 }
 
 } // namespace cora::sets

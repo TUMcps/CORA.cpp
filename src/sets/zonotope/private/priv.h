@@ -291,6 +291,12 @@ bool &priv_contains_certificates();
 /// including a degenerate one, without the polytope class.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z);
 
+/// The halfspaces of a full-dimensional zonotope: its facet normals with both signs.
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_full(const Zonotope &Z);
+
+/// The halfspaces of a degenerate zonotope of center c (n, 1) and generators G (n, m), m >= 1.
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces_flat(const Tensor &c, const Tensor &G);
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

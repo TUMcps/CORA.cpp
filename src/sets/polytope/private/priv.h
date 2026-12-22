@@ -231,6 +231,9 @@ bool priv_has_no_vertices(const Polytope &P);
 /// of the halfspaces; a single polytope.
 bool priv_polytope_is_empty(const Polytope &P);
 
+/// The image M * P of a polytope in halfspace form, M (..., m, n).
+Polytope priv_halfspace_image(const Polytope &P, const Tensor &M);
+
 /// Whether the interior is nonempty up to the tolerance tol, numerically (no proof).
 bool priv_polytope_full_dim_tolerance(const Polytope &P, double tol);
 

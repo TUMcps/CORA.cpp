@@ -23,7 +23,7 @@
 // CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Viktor Kotsev
 // CORA: contSet/@polytope/private/priv_vertices_1D.m
 // CORA: contSet/@polytope/vertices_.m
-// CORA: contSet/@polytope/constraints.m
+// CORA.cpp: coracpp/polytope/facets_of_vertices
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

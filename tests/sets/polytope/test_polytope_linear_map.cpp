@@ -5,12 +5,14 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   22-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/mtimes.m
 // PROPERTY: contSet/@polytope/mtimes.m
+// CORA.cpp: coracpp/polytope/halfspace_image
+// PROPERTY: coracpp/polytope/halfspace_image
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
