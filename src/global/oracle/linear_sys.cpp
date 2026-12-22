@@ -130,7 +130,7 @@ std::optional<Reply> aux_ask_adaptive(const std::vector<Operand> &fields) {
     } catch (const std::runtime_error &error) {
         const std::string text = error.what();
         if (text.find("a step of the finest level exceeds") == std::string::npos) {
-            throw;
+            CORA_FAIL(Error::special_error, text);
         }
         return std::nullopt;
     }
