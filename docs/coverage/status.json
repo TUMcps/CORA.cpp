@@ -2060,7 +2060,7 @@
   "coracpp/expr/enclose": "oracle",
   "coracpp/expr/eval": "property",
   "coracpp/expr/substitute": "property",
-  "coracpp/global/exact_rational": "ported",
+  "coracpp/global/exact_rational": "property",
   "coracpp/global/exact_time": "property",
   "coracpp/global/float_primitives": "property",
   "coracpp/global/gram_schmidt": "property",

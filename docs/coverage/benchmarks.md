@@ -22,9 +22,9 @@ The lines of `src/` and `include/` that the instances of a category execute (a l
 
 | category | instances | counted lines | oracle | property | ported | untested | todo | left out |
 |---|---|---|---|---|---|---|---|---|
-| AFF | 47 | 6797 | 4068 | 2462 | 267 | 0 | 0 | 332 |
-| NLN | 12 | 7166 | 3932 | 3012 | 222 | 0 | 0 | 515 |
-| AINNCS | 26 | 3076 | 1635 | 1156 | 285 | 0 | 0 | 308 |
+| AFF | 47 | 6797 | 4068 | 2729 | 0 | 0 | 0 | 332 |
+| NLN | 12 | 7166 | 3932 | 3234 | 0 | 0 | 0 | 515 |
+| AINNCS | 26 | 3076 | 1635 | 1439 | 2 | 0 | 0 | 308 |
 | VNN-COMP | 24 | 2472 | 834 | 1324 | 314 | 0 | 0 | 86 |
 
 ### Lines that are not counted, by kind
@@ -492,7 +492,7 @@ No CORA function of their own (`coracpp-algorithms.json`, [coracpp-algorithms.md
 - `coracpp/expr/diff` (property): 30 instances
 - `coracpp/expr/enclose` (oracle): 30 instances
 - `coracpp/expr/eval` (property): 30 instances
-- `coracpp/global/exact_rational` (ported): 34 instances
+- `coracpp/global/exact_rational` (property): 34 instances
 - `coracpp/global/exact_time` (property): 22 instances
 - `coracpp/global/float_primitives` (property): 77 instances
 - `coracpp/global/gram_schmidt` (property): 1 instance
