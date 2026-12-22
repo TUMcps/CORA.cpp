@@ -678,6 +678,8 @@ void hard_paths() {
 /// Tiny and huge coefficients: the solver may answer wrong (its tolerances are absolute), or give
 /// up, but the check of its answer never contradicts the reference.
 void extreme_coefficients() {
+    // the certificates are the subject: the check is on, whatever the backend
+    const LinProgCheckScope on("on");
     Rng rng(4);
     int wrong = 0, total = 0;
     for (int draw = 0; draw < 240; ++draw) {

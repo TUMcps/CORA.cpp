@@ -200,9 +200,12 @@ The MCP server (`cora-mcp`, `cora.mcp`) serves the project docs through its tool
 
 - `backend`: The backend `backend`, name[:device][,option]...: "eigen", "lean", "torch", "torch:cuda:1,tf32", or any name that register_backend registered.
 - `checks_enabled`: Whether this thread checks inputs: its innermost ChecksScope, else the process default.
+- `current_linprog_check`: The setting in force on this thread, "auto", "on" or "off": its innermost LinProgCheckScope, else the process default.
 - `current_tolerance`: The tolerance on this thread without an argument: its innermost ToleranceScope, else the process default; empty if both are unset.
+- `linprog_checked`: Whether the solver's answers are checked exactly now: "on" and "off" say it, "auto" (the default) checks while this thread's backend (not that of a set's tensors) is lean.
 - `set_checks_enabled`: The process default of the checks, for threads without a ChecksScope (initially true, or false if the environment has CORACPP_CHECKS=0).
 - `set_default_backend`: The backend on which new tensors are made, for every thread without a BackendScope: initially $CORACPP_BACKEND, else Eigen (libtorch only when chosen).
+- `set_default_linprog_check`: The process default, for threads without a LinProgCheckScope: "auto", "on" or "off" (initially $CORACPP_LINPROG_CHECK, else "auto").
 - `set_default_tolerance`: The process default for threads without a ToleranceScope; std::nullopt restores default_tol.
 - `set_num_threads`: Sets the width of every pool to `n`; `n < 1` goes back to the default above.
 - `version`: The version of the library, "v2027.0.0.dev1" (vYEAR.MAJOR.MINOR, .devN before the release).

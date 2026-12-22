@@ -754,6 +754,7 @@ LinProgCertificate aux_certify_cost(const LinProg &lp, std::optional<Exact> &E, 
     return q;
 }
 
+
 // Unchecked ---------------------------------------------------------------------------------------
 
 /// The solver's answers taken as they are: a finite optimal value (plus the offset d'c of its
@@ -838,6 +839,16 @@ std::vector<LinProgCertificate> aux_offsets(const std::vector<Function> &F) {
     return out;
 }
 
+/// The functions d'(G x + c) of the directions d, or d'x without G and c.
+std::vector<Function> aux_functions(const std::vector<std::vector<double>> &directions,
+                                    const std::vector<double> *G, const std::vector<double> *c) {
+    std::vector<Function> F;
+    for (const std::vector<double> &d : directions) {
+        F.push_back({d, G, c});
+    }
+    return F;
+}
+
 } // namespace
 
 
@@ -846,10 +857,7 @@ std::vector<LinProgCertificate> aux_offsets(const std::vector<Function> &F) {
 std::vector<LinProgCertificate> linprog_certify(const LinProg &lp,
                                                 const std::vector<std::vector<double>> &costs) {
     // 1. the functions the costs are
-    std::vector<Function> F;
-    for (const std::vector<double> &f : costs) {
-        F.push_back({f, nullptr, nullptr});
-    }
+    const std::vector<Function> F = aux_functions(costs, nullptr, nullptr);
     // 2. the solver's answers, each checked
     return aux_certify_costs(lp, costs, F);
 }
@@ -860,10 +868,7 @@ linprog_certify_affine(const LinProg &lp, const std::vector<double> &G,
                        const std::vector<std::vector<double>> &directions) {
     // 1. per direction the cost the solver is handed and the function read exactly
     const std::vector<std::vector<double>> costs = aux_hint_costs(G, directions, c.size(), lp.n);
-    std::vector<Function> F;
-    for (const std::vector<double> &d : directions) {
-        F.push_back({d, &G, &c});
-    }
+    const std::vector<Function> F = aux_functions(directions, &G, &c);
     // 2. without variables the function is d'c, else the solver's answers are checked
     return lp.n == 0 ? aux_offsets(F) : aux_certify_costs(lp, costs, F);
 }
