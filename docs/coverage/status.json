@@ -982,7 +982,7 @@
   "contSet/zonotope/priv_reorderingFilter": "property",
   "contSet/zonotope/priv_volumeFilter": "untested",
   "contSet/zonotope/priv_zonotopeContainment_DIRECTMaximization": "todo",
-  "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake": "oracle",
+  "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrake": "property",
   "contSet/zonotope/priv_zonotopeContainment_SadraddiniTedrakeDual": "todo",
   "contSet/zonotope/priv_zonotopeContainment_ellipsoidSampling": "todo",
   "contSet/zonotope/priv_zonotopeContainment_ellipsoidSamplingDual": "todo",
